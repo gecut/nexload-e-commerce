@@ -1,0 +1,342 @@
+import {
+  createHmac,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
+
+import { sql } from "@payloadcms/db-postgres";
+import { cmsOperations } from "@repo/contracts/cms";
+import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import {
+  normalizeIranianPhone,
+} from "./auth-policy";
+import {
+  hashCustomerPassword,
+  passwordAttemptState,
+  verifyCustomerPassword,
+} from "./customer-credentials";
+import { cmsEnv } from "../../lib/env";
+
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+import type { PayloadRequest } from "payload";
+
+type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
+
+type VerificationPayload = {
+  expiresAt: number;
+  purpose: "login" | "set-password";
+  userId: number;
+};
+
+function digest(value: string): string {
+  return createHmac("sha256", cmsEnv.payloadSecret)
+    .update(value)
+    .digest("base64url");
+}
+
+function matchesDigest(value: string, expected: string): boolean {
+  const actualBuffer = Buffer.from(digest(value));
+  const expectedBuffer = Buffer.from(expected);
+  return (
+    actualBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(actualBuffer, expectedBuffer)
+  );
+}
+
+function signVerificationToken(payload: VerificationPayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${encoded}.${digest(encoded)}`;
+}
+
+function readVerificationToken(token: string): VerificationPayload | null {
+  const [encoded, signature] = token.split(".");
+  if (!encoded || !signature || !matchesDigest(encoded, signature)) return null;
+  try {
+    const value = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8"),
+    ) as Partial<VerificationPayload>;
+    if (
+      typeof value.expiresAt !== "number" ||
+      typeof value.userId !== "number" ||
+      (value.purpose !== "login" && value.purpose !== "set-password") ||
+      value.expiresAt <= Date.now()
+    )
+      return null;
+    return value as VerificationPayload;
+  } catch {
+    return null;
+  }
+}
+
+function challengePurpose(purpose: "login" | "set-password") {
+  return purpose === "set-password"
+    ? ("reset-password" as const)
+    : ("login" as const);
+}
+
+function transactionFor(req: PayloadRequest) {
+  const transactionId = req.transactionID;
+  const transaction = transactionId
+    ? req.payload.db.sessions?.[String(transactionId)]?.db
+    : null;
+  if (
+    !transaction ||
+    typeof (transaction as { execute?: unknown }).execute !== "function"
+  ) {
+    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
+  }
+  return transaction as {
+    execute: (query: unknown) => Promise<{ rows: Array<{ id: number }> }>;
+  };
+}
+
+export const authHandlers: AuthHandlers = {
+  async authenticatePassword({ errors, input, req }) {
+    let phone: string;
+    try {
+      phone = normalizeIranianPhone(input.phone);
+    } catch (error) {
+      throw errors.BAD_REQUEST({ cause: error });
+    }
+    const customers = await req.payload.find({
+      collection: "customers",
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      req,
+      where: { phone: { equals: phone } },
+    });
+    const customer = customers.docs[0];
+    if (
+      !customer
+      || !customer.passwordHash
+      || (
+        customer.passwordLockUntil
+        && Date.parse(customer.passwordLockUntil) > Date.now()
+      )
+    ) {
+      throw errors.UNAUTHORIZED();
+    }
+
+    const matches = await verifyCustomerPassword(
+      input.password, customer.passwordHash
+    );
+    if (!matches) {
+      await req.payload.update({
+        collection: "customers",
+        data: passwordAttemptState(
+          customer.passwordFailedAttempts ?? 0,
+          new Date()
+        ),
+        id: customer.id,
+        overrideAccess: true,
+        req,
+      });
+      throw errors.UNAUTHORIZED();
+    }
+
+    await req.payload.update({
+      collection: "customers",
+      data: passwordAttemptState(
+        customer.passwordFailedAttempts ?? 0,
+        new Date(),
+        true
+      ),
+      id: customer.id,
+      overrideAccess: true,
+      req,
+    });
+    return { phone: customer.phone, userId: customer.id };
+  },
+
+  async requestOtp({ errors, input, req }) {
+    let phone: string;
+    try {
+      phone = normalizeIranianPhone(input.phone);
+    } catch (error) {
+      throw errors.BAD_REQUEST({ cause: error });
+    }
+
+    const recent = await req.payload.count({
+      collection: "auth-challenges",
+      overrideAccess: false,
+      req,
+      where: {
+        and: [
+          { phone: { equals: phone } },
+          { purpose: { equals: challengePurpose(input.purpose) } },
+          {
+            createdAt: {
+              greater_than: new Date(Date.now() - 60_000).toISOString(),
+            },
+          },
+        ],
+      },
+    });
+    if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
+
+    const challengeToken = randomUUID();
+    const deliveryCode = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
+    await req.payload.create({
+      collection: "auth-challenges",
+      data: {
+        attempts: 0,
+        codeHash: digest(`${challengeToken}:${deliveryCode}`),
+        expiresAt,
+        phone,
+        purpose: challengePurpose(input.purpose),
+        token: challengeToken,
+      },
+      overrideAccess: false,
+      req,
+      user: req.user,
+    });
+    return { challengeToken, deliveryCode, expiresAt, phone };
+  },
+
+  async setPassword({ errors, input, req }) {
+    const verification = readVerificationToken(input.verificationToken);
+    if (!verification || verification.purpose !== "set-password") {
+      throw errors.UNAUTHORIZED();
+    }
+
+    await req.payload.update({
+      collection: "customers",
+      data: {
+        passwordChangedAt: new Date().toISOString(),
+        passwordFailedAttempts: 0,
+        passwordHash: await hashCustomerPassword(input.password),
+        passwordLockUntil: null,
+      },
+      id: verification.userId,
+      overrideAccess: true,
+      req,
+      user: req.user,
+    });
+    return { userId: verification.userId };
+  },
+
+  async verifyOtp({ errors, input, req }) {
+    let phone: string;
+    try {
+      phone = normalizeIranianPhone(input.phone);
+    } catch (error) {
+      throw errors.BAD_REQUEST({ cause: error });
+    }
+    const challenges = await req.payload.find({
+      collection: "auth-challenges",
+      depth: 0,
+      limit: 1,
+      overrideAccess: false,
+      req,
+      where: {
+        and: [
+          { token: { equals: input.challengeToken } },
+          { phone: { equals: phone } },
+          { consumedAt: { exists: false } },
+        ],
+      },
+    });
+    const challenge = challenges.docs[0];
+    if (!challenge || Date.parse(challenge.expiresAt) <= Date.now()) {
+      throw errors.UNAUTHORIZED();
+    }
+    if ((challenge.attempts ?? 0) >= 5) throw errors.RATE_LIMITED();
+    if (
+      !challenge.codeHash ||
+      !matchesDigest(
+        `${input.challengeToken}:${input.code}`,
+        challenge.codeHash,
+      )
+    ) {
+      await req.payload.update({
+        collection: "auth-challenges",
+        data: { attempts: (challenge.attempts ?? 0) + 1 },
+        id: challenge.id,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      throw errors.UNAUTHORIZED();
+    }
+
+    const started = await initTransaction(req);
+    try {
+      const consumed = await transactionFor(req).execute(sql`
+        UPDATE auth_challenges
+        SET consumed_at = now(), updated_at = now()
+        WHERE id = ${challenge.id}
+          AND consumed_at IS NULL
+          AND expires_at > now()
+        RETURNING id
+      `);
+      if (consumed.rows.length !== 1) throw errors.UNAUTHORIZED();
+
+      const customers = await req.payload.find({
+        collection: "customers",
+        depth: 0,
+        limit: 1,
+        overrideAccess: false,
+        req,
+        where: { phone: { equals: phone } },
+      });
+      const existing = customers.docs[0];
+      if (existing && existing.status !== "active") {
+        throw errors.UNAUTHORIZED();
+      }
+      const customer =
+        existing
+          ? existing.phoneVerifiedAt
+            ? existing
+            : await req.payload.update({
+                collection: "customers",
+                data: { phoneVerifiedAt: new Date().toISOString() },
+                id: existing.id,
+                overrideAccess: false,
+                req,
+                user: req.user,
+              })
+          : await req.payload.create({
+              collection: "customers",
+              data: {
+                phone,
+                phoneVerifiedAt: new Date().toISOString(),
+                status: "active",
+              },
+              overrideAccess: false,
+              req,
+              user: req.user,
+            });
+
+      await req.payload.update({
+        collection: "auth-challenges",
+        data: {
+          consumedAt: new Date().toISOString(),
+          customer: customer.id,
+        },
+        id: challenge.id,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+
+      if (started) await commitTransaction(req);
+      return {
+        isNewCustomer: !existing,
+        phone,
+        userId: customer.id,
+        verificationToken: signVerificationToken({
+          expiresAt: Date.now() + 10 * 60_000,
+          purpose: challenge.purpose === "login" ? "login" : "set-password",
+          userId: customer.id,
+        }),
+      };
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
+};

@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@layer base {
+  :root {
+    --accent: oklch(0.4886 0.0906 77.08);
+    --accent-foreground: oklch(0.9485 0.0429 77.08);
+
+    --background: oklch(0.99 0.0015 77.08);
+    --foreground: oklch(0.1228 0.0122 77.08);
+
+    --surface: oklch(0.99 0.001 77.08);
+    --surface-foreground: oklch(0.1228 0.0122 77.08);
+
+    --overlay: oklch(0.98 0.003 77.08);
+    --overlay-foreground: oklch(0.1228 0.0122 77.08);
+
+    --success: oklch(0.6 0.1762 150.81);
+  }
+}
+
+@theme {
+  --animate-filter-color: filter-color 5s linear infinite;
+
+  @keyframes filter-color {
+    0% {
+      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
+    }
+
+    25% {
+      filter: saturate(120%) contrast(105%) hue-rotate(5deg);
+    }
+
+    50% {
+      filter: saturate(110%) contrast(95%) hue-rotate(-5deg);
+    }
+
+    75% {
+      filter: saturate(125%) contrast(102%) hue-rotate(5deg);
+    }
+
+    100% {
+      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
+    }
+  }
+}
+
+@theme {
+  --animate-testimonials: testimonials 5s linear infinite;
+
+  @keyframes testimonials {
+    0% {
+      transform: translateX(0);
+    }
+
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@theme {
+  --animate-fade-in: fade-in 500ms ease both;
+  --animate-fade-in-up: fade-in-up 500ms ease both;
+  --animate-fade-in-down: fade-in-down 750ms ease both;
+  --animate-fade-in-start: fade-in-start 1000ms ease both;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: inherit;
+    }
+  }
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(15%);
+    }
+
+    10% {
+      opacity: 0;
+    }
+
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in-down {
+    0% {
+      opacity: 0;
+      transform: translateY(-15%);
+    }
+
+    10% {
+      opacity: 0;
+    }
+
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in-start {
+    0% {
+      opacity: 0;
+      transform: translateX(15%);
+    }
+
+    10% {
+      opacity: 0;
+    }
+
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateX(0);
+    }
+  }
+}
+
+@theme {
+  --animate-rotate: rotate 30s linear both infinite;
+  --animate-rotate-reverse: rotate 30s reverse linear both infinite;
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@theme inline {
+  --animate-marquee: marquee var(--duration) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+html,
+body,
+main {
+  scroll-behavior: smooth;
+}
+
+.button {
+  @apply rounded-xl;
+}
+
+.listbox {
+  @apply [direction:rtl];
+}
+
+.select .select__trigger .select__indicator {
+  @apply end-4 right-[unset];
+}
+.select .select__trigger .select__value {
+  @apply text-start text-sm md:text-base;
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@repo/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.js"
+    },
+    "./cms": {
+      "types": "./src/cms/index.ts",
+      "import": "./src/cms/index.ts",
+      "default": "./src/cms/index.js"
+    },
+    "./api": {
+      "types": "./src/api/index.ts",
+      "import": "./src/api/index.ts",
+      "default": "./src/api/index.js"
+    },
+    "./api/client": {
+      "types": "./src/api/client.ts",
+      "import": "./src/api/client.ts",
+      "default": "./src/api/client.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "pnpm lint --fix",
+    "test": "node --import tsx --test src/**/*.test.ts"
+  },
+  "devDependencies": {
+    "@nexload-sdk/eslint-config": "^4.0.0",
+    "@nexload-sdk/typescript-config": "^4.0.0",
+    "@types/node": "^25.9.2",
+    "eslint": "^9.39.2",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@nexload-sdk/payload-operations": "1.0.0",
+    "@orpc/contract": "^1.14.5",
+    "@repo/schema": "workspace:*",
+    "zod": "^4.4.3"
+  }
+}

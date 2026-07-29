@@ -1,0 +1,53 @@
+{
+  "name": "nexload",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "build:ci": "turbo run build --cache= --ui stream",
+    "build:deps": "turbo run build --filter @repo/schema --filter @repo/contracts --cache= --ui stream",
+    "dev": "turbo run dev",
+    "dev:safe": "pnpm install --frozen-lockfile && turbo run dev",
+    "lint": "turbo run lint --cache= --ui stream",
+    "lint:fix": "turbo run lint:fix --cache= --ui stream",
+    "format": "pnpm run format:prettier && turbo run lint:fix",
+    "format:prettier": "prettier --config prettier.config.mjs --write \"**/*.{json,js,ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test --cache= --ui stream",
+    "pre:commit": "pnpm run format  && pnpm run lint && pnpm run build:ci",
+    "env:check": "node scripts/check-env-examples.mjs",
+    "env:audit": "node scripts/check-env-boundaries.mjs",
+    "secrets:scan": "command -v gitleaks >/dev/null 2>&1 && gitleaks detect --redact --source . || (echo 'gitleaks is not installed. Install gitleaks to run secret scanning locally.' >&2; exit 127)",
+    "check-boundaries": "node scripts/check-boundaries.mjs",
+    "check-nexload-adoption": "node scripts/check-nexload-adoption.mjs",
+    "check-payload-schema-coverage": "node scripts/check-payload-schema-coverage.mjs",
+    "check-workspace-boundaries": "node scripts/check-boundaries.mjs",
+    "check-cycles": "node scripts/check-workspace-cycles.mjs",
+    "check-unused": "node scripts/check-unused-workspaces.mjs",
+    "graphify:build": "graphify update .",
+    "graphify:query": "graphify query",
+    "graphify:check": "test -f graphify-out/graph.json"
+  },
+  "devDependencies": {
+    "prettier": "3.8.3",
+    "prettier-plugin-tailwindcss": "0.8.0",
+    "tsx": "^4.22.4",
+    "turbo": "^2.9.16",
+    "typescript": "6.0.3"
+  },
+  "packageManager": "pnpm@10.26.0+sha512.3b3f6c725ebe712506c0ab1ad4133cf86b1f4b687effce62a9b38b4d72e3954242e643190fc51fa1642949c735f403debd44f5cb0edd657abe63a8b6a7e1e402",
+  "pnpm": {
+    "overrides": {
+      "fast-uri@<=3.1.3": "3.1.4",
+      "immutable@<4.3.9": "4.3.9",
+      "immutable@>=5.0.0-beta.1 <5.1.8": "5.1.8",
+      "js-yaml@>=4.0.0 <4.3.0": "4.3.0",
+      "next@>=16.0.0 <16.2.11": "16.2.12",
+      "postcss@<=8.5.17": "8.5.18",
+      "sharp@<0.35.0": "0.35.3",
+      "undici@>=7.0.0 <7.28.0": "7.28.0"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

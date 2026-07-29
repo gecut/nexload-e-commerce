@@ -1,0 +1,41 @@
+{
+  "extends": "@nexload-sdk/typescript-config/next.json",
+  "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@/*": ["./src/*"],
+      "#/*": ["./public/*"]
+    },
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "incremental": true
+  },
+  "include": [
+    "src/app/**/*.ts",
+    "src/app/**/*.tsx",
+    "src/modules/shop/catalog.server.ts",
+    "src/modules/shop/product-grid.tsx",
+    "src/modules/shop/types.ts",
+    "src/modules/shop/add-to-cart.tsx",
+    "src/modules/reviews/product-reviews.tsx",
+    "src/modules/auth/auth-form.tsx",
+    "src/modules/checkout/checkout-panel.tsx",
+    "src/modules/profile/profile-panel.tsx",
+    "src/shared/lib/api.client.ts",
+    "src/shared/lib/cms.server.ts",
+    "src/shared/lib/env.server.ts",
+    "src/shared/lib/health-routes.server.ts",
+    "src/shared/lib/healthcheck.server.ts",
+    "next-env.d.ts",
+    "next.config.ts",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,253 @@
+import { sql } from "@payloadcms/db-postgres";
+import { cmsOperations } from "@repo/contracts/cms";
+import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import { isStaff } from "../access";
+import { hasValidCustomerAssertion } from "../customer-assertion";
+
+import type { Order } from "../../generated/payload-types";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+import type { PayloadRequest } from "payload";
+
+type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
+
+function relationId(value: number | { id: number }): number {
+  return typeof value === "number" ? value : value.id;
+}
+
+function transactionFor(req: PayloadRequest) {
+  const transactionId = req.transactionID;
+  const transaction = transactionId
+    ? req.payload.db.sessions?.[String(transactionId)]?.db
+    : null;
+  if (!transaction || typeof (transaction as { execute?: unknown }).execute !== "function") {
+    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
+  }
+  return transaction as {
+    execute: (query: unknown) => Promise<{ rows: Array<Record<string, unknown>> }>
+  };
+}
+
+function toOrderSummary(order: Order) {
+  const status = order.status ?? "pending-payment";
+  const availableActions: Array<"cancel" | "pay"> = [];
+  if (status === "pending-payment") availableActions.push("pay", "cancel");
+
+  return {
+    availableActions,
+    finalAmount: order.finalAmount ?? 0,
+    id: order.id,
+    status,
+  };
+}
+
+async function findCustomerOrder(
+  customerId: string | number,
+  orderId: string | number,
+  req: Parameters<OrderHandlers["getForCustomer"]>[0]["req"],
+) {
+  const order = await req.payload.findByID({
+    collection: "orders",
+    depth: 0,
+    id: orderId,
+    overrideAccess: false,
+    req,
+  });
+  return relationId(order.customer) === Number(customerId) ? order : null;
+}
+
+export const orderHandlers: OrderHandlers = {
+  async cancel({ errors, input, req, }) {
+    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    const started = await initTransaction(req);
+    try {
+      const order = await findCustomerOrder(input.customerId, input.orderId, req);
+      if (!order) throw errors.FORBIDDEN();
+      const locked = await transactionFor(req).execute(sql`
+        SELECT status FROM orders WHERE id = ${order.id} FOR UPDATE
+      `);
+      if (locked.rows[0]?.status !== "pending-payment") throw errors.CONFLICT();
+
+      const items = await req.payload.find({
+        collection: "order-items",
+        depth: 1,
+        limit: 100,
+        overrideAccess: false,
+        req,
+        where: { order: { equals: order.id, }, },
+      });
+      for (const item of items.docs) {
+        if (!item.variant) continue;
+        const variantId = typeof item.variant === "number"
+          ? item.variant
+          : item.variant.id;
+        await transactionFor(req).execute(sql`
+          UPDATE product_variants
+          SET stock_quantity = stock_quantity + ${item.quantity}, updated_at = now()
+          WHERE id = ${variantId}
+        `);
+      }
+      const cancelled = await req.payload.update({
+        collection: "orders",
+        data: { status: "cancelled", },
+        id: order.id,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      await req.payload.create({
+        collection: "order-events",
+        data: {
+          actorId: String(input.customerId),
+          actorName: order.customerSnapshot
+            ? `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim()
+            : "مشتری",
+          actorType: "customer",
+          metadata: { reason: input.reason, },
+          order: order.id,
+          type: "cancelled",
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      await req.payload.create({
+        collection: "outbox-events",
+        data: {
+          aggregate: "order",
+          aggregateId: String(order.id),
+          nextAttemptAt: new Date().toISOString(),
+          payload: { orderId: order.id, },
+          status: "pending",
+          type: "order.cancelled",
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+
+      if (started) await commitTransaction(req);
+      return toOrderSummary(cancelled);
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
+
+  async getForCustomer({ errors, input, req, }) {
+    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    const order = await findCustomerOrder(input.customerId, input.orderId, req);
+    if (!order) throw errors.NOT_FOUND();
+    const items = await req.payload.find({
+      collection: "order-items",
+      depth: 0,
+      limit: 100,
+      overrideAccess: false,
+      req,
+      where: { order: { equals: order.id, }, },
+    });
+
+    return {
+      ...toOrderSummary(order),
+      address: {
+        ...order.shippingAddressSnapshot,
+        fullAddress: [
+          order.shippingAddressSnapshot.addressLine,
+          `پلاک ${order.shippingAddressSnapshot.plaque}`,
+          order.shippingAddressSnapshot.unit
+            ? `واحد ${order.shippingAddressSnapshot.unit}`
+            : null
+        ].filter(Boolean).join("، "),
+        phone: order.shippingAddressSnapshot.recipientPhone,
+        receiverName: [
+          order.shippingAddressSnapshot.recipientFirstName,
+          order.shippingAddressSnapshot.recipientLastName
+        ].join(" "),
+      },
+      items: items.docs.map((item) => ({
+        id: item.id,
+        lineTotal: item.lineTotal ?? 0,
+        productSnapshot: {
+          ...item.productSnapshot,
+          options: item.productSnapshot.options ?? [],
+        },
+        quantity: item.quantity,
+        unitPrice: item.unitPrice ?? 0,
+      })),
+    };
+  },
+
+  async listForCustomer({ errors, input, req, }) {
+    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    const result = await req.payload.find({
+      collection: "orders",
+      depth: 0,
+      limit: input.pageSize,
+      overrideAccess: false,
+      page: input.page,
+      req,
+      sort: "-createdAt",
+      where: { customer: { equals: input.customerId, }, },
+    });
+    return {
+      items: result.docs.map(toOrderSummary),
+      page: result.page ?? input.page,
+      totalItems: result.totalDocs,
+      totalPages: result.totalPages,
+    };
+  },
+
+  async transition({ errors, input, req, }) {
+    if (!isStaff(req.user)) throw errors.FORBIDDEN();
+    const allowedPrevious = {
+      delivered: "shipped",
+      processing: "paid",
+      shipped: "processing",
+    } as const;
+    const started = await initTransaction(req);
+    try {
+      const order = await req.payload.findByID({
+        collection: "orders",
+        depth: 0,
+        id: input.orderId,
+        overrideAccess: false,
+        req,
+      });
+      const locked = await transactionFor(req).execute(sql`
+        SELECT status FROM orders WHERE id = ${order.id} FOR UPDATE
+      `);
+      if (locked.rows[0]?.status !== allowedPrevious[input.status]) {
+        throw errors.CONFLICT();
+      }
+      const updated = await req.payload.update({
+        collection: "orders",
+        data: { status: input.status, },
+        id: order.id,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      await req.payload.create({
+        collection: "order-events",
+        data: {
+          actorId: String(req.user!.id),
+          actorName: req.user && "firstName" in req.user
+            ? [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") || "کارمند"
+            : "کارمند",
+          actorType: "staff",
+          metadata: {},
+          order: order.id,
+          type: input.status,
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      if (started) await commitTransaction(req);
+      return toOrderSummary(updated);
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
+};

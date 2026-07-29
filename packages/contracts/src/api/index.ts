@@ -1,0 +1,317 @@
+import { oc } from "@orpc/contract";
+import {
+  addressEntity,
+  cartItemEntity,
+  discountEntity,
+  orderEntity,
+  productEntity,
+  productVariantEntity,
+  reviewEntity,
+  shippingMethodEntity,
+  customerEntity as userEntity
+} from "@repo/schema";
+import { z } from "zod";
+
+import {
+  addressProjectionSchema,
+  cartProjectionSchema,
+  checkoutPreviewSchema,
+  orderDetailSchema,
+  orderSummarySchema,
+  productCardSchema,
+  productVariantProjectionSchema,
+  reviewProjectionSchema
+} from "../cms";
+
+const pageInput = z.object({
+  page: z.coerce.number().int()
+    .positive()
+    .default(1),
+  pageSize: z.coerce.number().int()
+    .min(1)
+    .max(100)
+    .default(24),
+});
+
+const emptyInput = z.object({});
+
+const auth = {
+  loginWithPassword: oc.route({ method: "POST", path: "/auth/password/login", })
+    .input(z.object({
+      password: z.string().min(8)
+        .max(128),
+      phone: z.string().trim()
+        .min(1),
+    }))
+    .output(z.object({ userId: userEntity.idSchema, })),
+  me: oc.route({ method: "GET", path: "/auth/me", })
+    .input(emptyInput)
+    .output(z.object({
+      displayName: z.string().trim()
+        .min(1)
+        .nullable(),
+      id: userEntity.idSchema,
+      phone: z.string().trim()
+        .min(1),
+    })),
+  requestOtp: oc.route({ method: "POST", path: "/auth/otp/request", })
+    .input(z.object({
+      phone: z.string().trim()
+        .min(1),
+    }))
+    .output(z.object({
+      challengeToken: z.string().min(1),
+      expiresAt: z.iso.datetime(),
+    })),
+  requestPasswordReset: oc.route({ method: "POST", path: "/auth/password/reset/request", })
+    .input(z.object({
+      phone: z.string().trim()
+        .min(1),
+    }))
+    .output(z.object({
+      challengeToken: z.string().min(1),
+      expiresAt: z.iso.datetime(),
+    })),
+  resetPassword: oc.route({ method: "POST", path: "/auth/password/reset", })
+    .input(z.object({
+      challengeToken: z.string().min(1),
+      code: z.string().regex(/^\d{6}$/u),
+      password: z.string().min(8)
+        .max(128),
+      phone: z.string().trim()
+        .min(1),
+    }))
+    .output(z.object({ userId: userEntity.idSchema, })),
+  signOut: oc.route({ method: "POST", path: "/auth/sign-out", })
+    .input(emptyInput)
+    .output(z.object({ success: z.literal(true), })),
+  verifyOtp: oc.route({ method: "POST", path: "/auth/otp/verify", })
+    .input(z.object({
+      challengeToken: z.string().min(1),
+      code: z.string().regex(/^\d{6}$/u),
+      phone: z.string().trim()
+        .min(1),
+    }))
+    .output(z.object({
+      isNewCustomer: z.boolean(),
+      userId: userEntity.idSchema,
+    })),
+};
+
+const catalog = {
+  detail: oc.route({ method: "GET", path: "/catalog/products/{slug}", })
+    .input(z.object({ slug: productEntity.fields.slug.schema, }))
+    .output(productCardSchema.extend({
+      description: productEntity.fields.description.schema,
+      gallery: z.array(z.object({
+        alt: z.string(),
+        height: z.number().nullable(),
+        id: z.union([
+          z.string(),
+          z.number()
+        ]),
+        url: z.url(),
+        width: z.number().nullable(),
+      })),
+      variants: z.array(productVariantProjectionSchema),
+    })),
+  listing: oc.route({ method: "GET", path: "/catalog/products", })
+    .input(pageInput.extend({
+      category: z.string().optional(),
+      maximumPrice: z.number().int()
+        .nonnegative()
+        .optional(),
+      minimumPrice: z.number().int()
+        .nonnegative()
+        .optional(),
+      query: z.string().trim()
+        .max(200)
+        .optional(),
+      sort: z.enum([
+        "newest",
+        "price-asc",
+        "price-desc"
+      ]).default("newest"),
+      tags: z.array(z.string()).max(20)
+        .default([]),
+    }))
+    .output(z.object({
+      items: z.array(productCardSchema),
+      page: z.number().int()
+        .positive(),
+      pageSize: z.number().int()
+        .positive(),
+      totalItems: z.number().int()
+        .nonnegative(),
+      totalPages: z.number().int()
+        .nonnegative(),
+    })),
+};
+
+const customers = {
+  createAddress: oc.route({ method: "POST", path: "/customers/addresses", })
+    .input(addressProjectionSchema.omit({ id: true, isDefault: true, }))
+    .output(addressProjectionSchema),
+  listAddresses: oc.route({ method: "GET", path: "/customers/addresses", })
+    .input(emptyInput)
+    .output(z.array(addressProjectionSchema)),
+  removeAddress: oc.route({ method: "DELETE", path: "/customers/addresses/{addressId}", })
+    .input(z.object({ addressId: addressEntity.idSchema, }))
+    .output(z.object({ removed: z.literal(true), })),
+  setDefaultAddress: oc.route({
+    method: "POST",
+    path: "/customers/addresses/{addressId}/default",
+  })
+    .input(z.object({ addressId: addressEntity.idSchema, }))
+    .output(z.object({ addressId: addressEntity.idSchema, })),
+  updateAddress: oc.route({ method: "PATCH", path: "/customers/addresses/{addressId}", })
+    .input(addressProjectionSchema.omit({ id: true, isDefault: true, }).partial()
+      .extend({ addressId: addressEntity.idSchema, }))
+    .output(addressProjectionSchema),
+};
+
+const cart = {
+  clear: oc.route({ method: "DELETE", path: "/cart", })
+    .input(emptyInput)
+    .output(cartProjectionSchema),
+  get: oc.route({ method: "GET", path: "/cart", })
+    .input(emptyInput)
+    .output(cartProjectionSchema),
+  removeItem: oc.route({ method: "DELETE", path: "/cart/items/{itemId}", })
+    .input(z.object({ itemId: cartItemEntity.idSchema, }))
+    .output(cartProjectionSchema),
+  setItem: oc.route({ method: "PUT", path: "/cart/items/{variantId}", })
+    .input(z.object({
+      quantity: cartItemEntity.fields.quantity.schema,
+      variantId: productVariantEntity.idSchema,
+    }))
+    .output(cartProjectionSchema),
+};
+
+const wishlist = {
+  list: oc.route({ method: "GET", path: "/wishlist", })
+    .input(emptyInput)
+    .output(z.array(productCardSchema)),
+  toggle: oc.route({ method: "PUT", path: "/wishlist/{productId}", })
+    .input(z.object({ productId: productEntity.idSchema, }))
+    .output(z.object({ wished: z.boolean(), })),
+};
+
+const checkout = {
+  placeOrder: oc.route({ method: "POST", path: "/checkout/orders", })
+    .input(z.object({
+      addressId: addressEntity.idSchema,
+      discountCode: discountEntity.fields.code.schema.optional(),
+      idempotencyKey: z.uuid(),
+      shippingMethodId: shippingMethodEntity.idSchema,
+    }))
+    .output(orderSummarySchema),
+  preview: oc.route({ method: "POST", path: "/checkout/preview", })
+    .input(z.object({
+      addressId: addressEntity.idSchema,
+      discountCode: discountEntity.fields.code.schema.optional(),
+      shippingMethodId: shippingMethodEntity.idSchema.optional(),
+    }))
+    .output(checkoutPreviewSchema),
+};
+
+const orders = {
+  cancel: oc.route({ method: "POST", path: "/orders/{orderId}/cancel", })
+    .input(z.object({
+      orderId: orderEntity.idSchema,
+      reason: z.string().trim()
+        .min(1)
+        .max(500),
+    }))
+    .output(orderSummarySchema),
+  detail: oc.route({ method: "GET", path: "/orders/{orderId}", })
+    .input(z.object({ orderId: orderEntity.idSchema, }))
+    .output(orderDetailSchema),
+  list: oc.route({ method: "GET", path: "/orders", })
+    .input(pageInput)
+    .output(z.object({
+      items: z.array(orderSummarySchema),
+      page: z.number().int()
+        .positive(),
+      totalItems: z.number().int()
+        .nonnegative(),
+      totalPages: z.number().int()
+        .nonnegative(),
+    })),
+};
+
+const payments = {
+  createAttempt: oc.route({ method: "POST", path: "/payments/attempts", })
+    .input(z.object({
+      idempotencyKey: z.uuid(),
+      orderId: orderEntity.idSchema,
+    }))
+    .output(z.object({
+      amount: z.number().int()
+        .safe()
+        .nonnegative(),
+      attemptId: z.union([
+        z.string(),
+        z.number()
+      ]),
+      redirectUrl: z.url(),
+    })),
+  verify: oc.route({ method: "POST", path: "/payments/callback/{provider}", })
+    .input(z.object({
+      provider: z.string().min(1),
+      providerReference: z.string().min(1),
+    }))
+    .output(z.object({
+      orderId: orderEntity.idSchema,
+      status: z.enum([
+        "failed",
+        "succeeded"
+      ]),
+    })),
+};
+
+const reviews = {
+  list: oc.route({ method: "GET", path: "/products/{productId}/reviews", })
+    .input(pageInput.extend({ productId: productEntity.idSchema, }))
+    .output(z.object({
+      items: z.array(reviewProjectionSchema),
+      page: z.number().int()
+        .positive(),
+      totalItems: z.number().int()
+        .nonnegative(),
+      totalPages: z.number().int()
+        .nonnegative(),
+    })),
+  submit: oc.route({ method: "POST", path: "/products/{productId}/reviews", })
+    .input(z.object({
+      body: reviewEntity.fields.body.schema,
+      productId: productEntity.idSchema,
+      rating: reviewEntity.fields.rating.schema,
+      title: reviewEntity.fields.title.schema,
+    }))
+    .output(reviewProjectionSchema),
+};
+
+export const apiContract = oc
+  .errors({
+    BAD_REQUEST: { message: "درخواست ارسال‌شده نامعتبر است.", },
+    CONFLICT: { message: "درخواست با وضعیت فعلی سازگار نیست.", },
+    FORBIDDEN: { message: "اجازه انجام این عملیات را ندارید.", },
+    INTERNAL_SERVER_ERROR: { message: "خطای پیش‌بینی‌نشده‌ای رخ داد.", },
+    NOT_FOUND: { message: "مورد درخواستی پیدا نشد.", },
+    RATE_LIMITED: { message: "تعداد درخواست‌ها بیش از حد مجاز است.", },
+    UNAUTHORIZED: { message: "ابتدا وارد حساب کاربری شوید.", },
+  })
+  .router({
+    auth,
+    cart,
+    catalog,
+    checkout,
+    customers,
+    orders,
+    payments,
+    reviews,
+    wishlist,
+  });
+
+export type ApiContract = typeof apiContract;

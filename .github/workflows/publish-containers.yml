@@ -1,0 +1,134 @@
+name: Build and Publish Containers
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - next
+      - release
+  pull_request:
+  release:
+    types:
+      - created
+
+env:
+  REGISTRY: ghcr.io
+  REGISTRY_USER: ${{ github.repository_owner }}
+  REPO_NAME: choobinooo.ir
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+concurrency:
+  group: containers-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-publish:
+    name: ${{ matrix.path }} container
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - path: api
+          - path: web
+          - path: cms
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log into GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.REGISTRY_USER }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract container metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ${{ env.REGISTRY }}/${{ env.REGISTRY_USER }}/${{ env.REPO_NAME }}/${{ matrix.path }}
+          tags: |
+            type=semver,pattern={{version}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=semver,pattern={{major}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=ref,event=branch,enable=${{ github.event_name != 'pull_request' }}
+            type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+            type=sha,format=short,enable=${{ github.event_name != 'pull_request' }}
+          labels: |
+            org.opencontainers.image.title=${{ env.REPO_NAME }}-${{ matrix.path }}
+            org.opencontainers.image.source=${{ github.repositoryUrl }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          flavor: |
+            latest=false
+
+      - name: Build local image for PR validation
+        if: github.event_name == 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/${{ matrix.path }}/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: choobinooo-${{ matrix.path }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.path }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.path }}
+          build-args: |
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+            BUILD_REV=${{ github.sha }}
+            NEXT_PUBLIC_CHOOBINOO_WEB_API_URL=${{ vars.NEXT_PUBLIC_CHOOBINOO_WEB_API_URL || 'https://api.choobino.art/rpc' }}
+            NEXT_PUBLIC_CHOOBINOO_WEB_SITE_URL=${{ vars.NEXT_PUBLIC_CHOOBINOO_WEB_SITE_URL || 'https://choobino.art/' }}
+
+      - name: Build and push GHCR image
+        id: build-and-push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/${{ matrix.path }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.path }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.path }}
+          sbom: true
+          provenance: mode=max
+          build-args: |
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+            BUILD_REV=${{ github.sha }}
+            NEXT_PUBLIC_CHOOBINOO_WEB_API_URL=${{ vars.NEXT_PUBLIC_CHOOBINOO_WEB_API_URL || 'https://api.choobino.art/rpc' }}
+            NEXT_PUBLIC_CHOOBINOO_WEB_SITE_URL=${{ vars.NEXT_PUBLIC_CHOOBINOO_WEB_SITE_URL || 'https://choobino.art' }}
+
+      - name: Install Cosign
+        if: github.event_name != 'pull_request' && steps.build-and-push.outputs.digest != ''
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign container images
+        if: github.event_name != 'pull_request' && steps.build-and-push.outputs.digest != ''
+        run: |
+          for image in ${{ steps.meta.outputs.images }}; do
+            cosign sign --yes "${image}@${{ steps.build-and-push.outputs.digest }}"
+          done
+
+      - name: Build summary
+        if: always()
+        run: |
+          echo "### Container result: ${{ matrix.path }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Status: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Published digest: ${{ steps.build-and-push.outputs.digest || 'not published' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Platform: linux/amd64" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,126 @@
+import type { ApiContract } from "./index";
+
+const procedure = (
+  method: string, path: string
+) => ({
+  "~orpc": {
+    errorMap: {},
+    meta: {},
+    route: { method, path, },
+  },
+});
+
+/**
+ * Route-only browser contract.
+ *
+ * This is the checked-in equivalent of oRPC's minified contract output. The
+ * full validation contract remains server-only so canonical schema, Payload,
+ * and editor dependencies cannot enter browser chunks.
+ */
+export const browserApiContract = {
+  auth: {
+    loginWithPassword: procedure(
+      "POST", "/auth/password/login"
+    ),
+    me: procedure(
+      "GET", "/auth/me"
+    ),
+    requestOtp: procedure(
+      "POST", "/auth/otp/request"
+    ),
+    requestPasswordReset: procedure(
+      "POST", "/auth/password/reset/request"
+    ),
+    resetPassword: procedure(
+      "POST", "/auth/password/reset"
+    ),
+    signOut: procedure(
+      "POST", "/auth/sign-out"
+    ),
+    verifyOtp: procedure(
+      "POST", "/auth/otp/verify"
+    ),
+  },
+  cart: {
+    clear: procedure(
+      "DELETE", "/cart"
+    ),
+    get: procedure(
+      "GET", "/cart"
+    ),
+    removeItem: procedure(
+      "DELETE", "/cart/items/{itemId}"
+    ),
+    setItem: procedure(
+      "PUT", "/cart/items/{variantId}"
+    ),
+  },
+  catalog: {
+    detail: procedure(
+      "GET", "/catalog/products/{slug}"
+    ),
+    listing: procedure(
+      "GET", "/catalog/products"
+    ),
+  },
+  checkout: {
+    placeOrder: procedure(
+      "POST", "/checkout/orders"
+    ),
+    preview: procedure(
+      "POST", "/checkout/preview"
+    ),
+  },
+  customers: {
+    createAddress: procedure(
+      "POST", "/customers/addresses"
+    ),
+    listAddresses: procedure(
+      "GET", "/customers/addresses"
+    ),
+    removeAddress: procedure(
+      "DELETE", "/customers/addresses/{addressId}"
+    ),
+    setDefaultAddress: procedure(
+      "POST", "/customers/addresses/{addressId}/default"
+    ),
+    updateAddress: procedure(
+      "PATCH", "/customers/addresses/{addressId}"
+    ),
+  },
+  orders: {
+    cancel: procedure(
+      "POST", "/orders/{orderId}/cancel"
+    ),
+    detail: procedure(
+      "GET", "/orders/{orderId}"
+    ),
+    list: procedure(
+      "GET", "/orders"
+    ),
+  },
+  payments: {
+    createAttempt: procedure(
+      "POST", "/payments/attempts"
+    ),
+    verify: procedure(
+      "POST", "/payments/callback/{provider}"
+    ),
+  },
+  reviews: {
+    list: procedure(
+      "GET", "/products/{productId}/reviews"
+    ),
+    submit: procedure(
+      "POST", "/products/{productId}/reviews"
+    ),
+  },
+  wishlist: {
+    list: procedure(
+      "GET", "/wishlist"
+    ),
+    toggle: procedure(
+      "PUT", "/wishlist/{productId}"
+    ),
+  },
+} as unknown as ApiContract;

@@ -1,0 +1,43 @@
+{
+  "name": "@repo/schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth/*": "./src/auth/*.entity.ts",
+    "./carts/*": "./src/carts/*.entity.ts",
+    "./catalog/*": "./src/catalog/*.entity.ts",
+    "./checkout/*": "./src/checkout/*.entity.ts",
+    "./content/*": "./src/content/*.entity.ts",
+    "./customers/*": "./src/customers/*.entity.ts",
+    "./integration/*": "./src/integration/*.entity.ts",
+    "./orders/*": "./src/orders/*.entity.ts",
+    "./payments/*": "./src/payments/*.entity.ts",
+    "./reviews/*": "./src/reviews/*.entity.ts",
+    "./wishlist/*": "./src/wishlist/*.entity.ts",
+    "./semantic-fields": "./src/semantic-fields.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "pnpm lint --fix",
+    "test": "node --import tsx --test src/**/*.test.ts"
+  },
+  "dependencies": {
+    "@nexload-sdk/payload-fields": "3.1.0",
+    "@nexload-sdk/payload-schema": "1.1.0",
+    "payload": "3.86.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@nexload-sdk/eslint-config": "^4.0.0",
+    "@nexload-sdk/typescript-config": "^4.0.0",
+    "@types/node": "^25.9.2",
+    "@types/react": "19.2.17",
+    "eslint": "^9.39.2",
+    "tsx": "^4.22.4",
+    "typescript": "6.0.3"
+  }
+}

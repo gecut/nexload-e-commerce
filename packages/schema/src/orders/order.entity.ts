@@ -1,0 +1,118 @@
+import { defineEntity, field } from "@nexload-sdk/payload-schema";
+import { z } from "zod";
+
+import { addressSnapshotFields } from "../customers/address.entity";
+import {
+  canonicalJalaliDate,
+  canonicalMoney,
+  inverseJoinField,
+  iranianMobileField,
+  ltrTextField
+} from "../semantic-fields";
+
+export const shippingMethodSnapshotFields = {
+  code: field.text({ required: true, trim: true, }),
+  deliveryEstimate: field.text({ required: true, trim: true, }),
+  freeAbove: canonicalMoney(
+    "freeAbove", { nullable: true, }
+  ),
+  price: canonicalMoney("price"),
+  title: field.text({ required: true, trim: true, }),
+} as const;
+
+export const discountSnapshotFields = {
+  amount: canonicalMoney("amount"),
+  code: field.text({ required: true, trim: true, }),
+  kind: field.select({
+    values: [
+      "fixed",
+      "percentage"
+    ] as const,
+  }),
+  value: field.number({ integer: true, minimum: 1, required: true, }),
+} as const;
+
+export const customerSnapshotFields = {
+  firstName: field.text({ required: true, trim: true, }),
+  lastName: field.text({ required: true, trim: true, }),
+  phone: iranianMobileField({ required: true, }),
+} as const;
+
+export const orderEntity = defineEntity({
+  name: "Order",
+  fields: {
+    customer: field.relationship({
+      payload: { index: true, label: "مشتری", },
+      relationTo: "customers",
+      required: true,
+    }),
+    number: ltrTextField({
+      index: true,
+      label: "شماره سفارش",
+      required: true,
+      unique: true,
+    }),
+    idempotencyKey: ltrTextField({
+      index: true,
+      label: "کلید تکرارناپذیری",
+      required: true,
+    }),
+    paymentDeadline: canonicalJalaliDate(
+      "paymentDeadline", { overrides: { index: true, label: "مهلت پرداخت", required: true, }, }
+    ),
+    status: field.select({
+      defaultValue: "pending-payment",
+      labels: {
+        "pending-payment": "در انتظار پرداخت",
+        paid: "پرداخت‌شده",
+        processing: "در حال پردازش",
+        shipped: "ارسال‌شده",
+        delivered: "تحویل‌شده",
+        cancelled: "لغوشده",
+        expired: "منقضی‌شده",
+      },
+      payload: { index: true, label: "وضعیت", },
+      values: [
+        "pending-payment",
+        "paid",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "expired"
+      ] as const,
+    }),
+    subtotal: canonicalMoney("subtotal"),
+    shippingAmount: canonicalMoney("shippingAmount"),
+    discountAmount: canonicalMoney("discountAmount"),
+    finalAmount: canonicalMoney("finalAmount"),
+    customerSnapshot: field.group({ fields: customerSnapshotFields, required: true, }),
+    shippingAddressSnapshot: field.group({ fields: addressSnapshotFields, required: true, }),
+    shippingMethodSnapshot: field.group({
+      fields: shippingMethodSnapshotFields,
+      required: true,
+    }),
+    discountSnapshot: field.native({
+      payload: {
+        label: "تصویر تخفیف",
+        required: false,
+        type: "json",
+      },
+      schema: z.object({
+        amount: discountSnapshotFields.amount.schema,
+        code: discountSnapshotFields.code.schema,
+        kind: discountSnapshotFields.kind.schema,
+        value: discountSnapshotFields.value.schema,
+      }).nullable(),
+    }),
+    items: inverseJoinField(
+      "order-items", "order"
+    ),
+    events: inverseJoinField(
+      "order-events", "order"
+    ),
+    payment: inverseJoinField(
+      "payments", "order"
+    ),
+  },
+});

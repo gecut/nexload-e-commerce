@@ -1,0 +1,193 @@
+import { createHmac, randomUUID } from "node:crypto";
+
+import { sql } from "@payloadcms/db-postgres";
+import { cacheInvalidationEventSchema } from "@repo/contracts/cms";
+import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import { cmsEnv } from "../lib/env";
+
+import type { PayloadRequest, TaskConfig } from "payload";
+
+const MAX_ATTEMPTS = 10;
+const CLAIM_TIMEOUT_MS = 10 * 60_000;
+
+type OutboxTaskContract = {
+  input: Record<string, never>
+  output: {
+    delivered: number
+    failed: number
+    scanned: number
+  }
+};
+
+export function createInvalidationHeaders(
+  body: string,
+  timestamp = String(Math.floor(Date.now() / 1_000)),
+  nonce: string = randomUUID(),
+): Record<string, string> {
+  const signature = createHmac("sha256", cmsEnv.webRevalidationSecret)
+    .update(`${timestamp}.${nonce}.${body}`)
+    .digest("base64url");
+  return {
+    "content-type": "application/json",
+    "x-invalidation-nonce": nonce,
+    "x-invalidation-signature": signature,
+    "x-invalidation-timestamp": timestamp,
+  };
+}
+
+function transactionFor(req: PayloadRequest) {
+  const transactionId = req.transactionID;
+  const transaction = transactionId
+    ? req.payload.db.sessions?.[String(transactionId)]?.db
+    : null;
+  if (!transaction || typeof (transaction as { execute?: unknown }).execute !== "function") {
+    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
+  }
+  return transaction as {
+    execute: (query: unknown) => Promise<{ rows: Array<{ id: number }> }>
+  };
+}
+
+async function claimEvents(req: PayloadRequest, workerId: string) {
+  const started = await initTransaction(req);
+  try {
+    const claimed = await transactionFor(req).execute(sql`
+      WITH candidates AS (
+        SELECT id
+        FROM outbox_events
+        WHERE attempts < ${MAX_ATTEMPTS}
+          AND next_attempt_at <= now()
+          AND (
+            status IN ('pending', 'failed')
+            OR (
+              status = 'processing'
+              AND claimed_at < ${new Date(Date.now() - CLAIM_TIMEOUT_MS).toISOString()}
+            )
+          )
+        ORDER BY created_at
+        FOR UPDATE SKIP LOCKED
+        LIMIT 50
+      )
+      UPDATE outbox_events AS events
+      SET
+        status = 'processing',
+        claimed_at = now(),
+        claimed_by = ${workerId},
+        updated_at = now()
+      FROM candidates
+      WHERE events.id = candidates.id
+      RETURNING events.id
+    `);
+    if (started) await commitTransaction(req);
+    return claimed.rows.map((row) => row.id);
+  } catch (error) {
+    if (started) await killTransaction(req);
+    throw error;
+  }
+}
+
+export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
+  slug: "deliverOutbox",
+  schedule: [{ cron: "* * * * *", queue: "commerce-outbox", }],
+  handler: async ({ req, }) => {
+    const workerId = randomUUID();
+    const ids = await claimEvents(req, workerId);
+    if (ids.length === 0) {
+      return { output: { delivered: 0, failed: 0, scanned: 0, }, };
+    }
+    const events = await req.payload.find({
+      collection: "outbox-events",
+      depth: 0,
+      limit: 50,
+      overrideAccess: true,
+      req,
+      sort: "createdAt",
+      where: { id: { in: ids, }, },
+    });
+    let delivered = 0;
+    let failed = 0;
+
+    for (const event of events.docs) {
+      if (event.type !== "cache.invalidate") {
+        await req.payload.update({
+          collection: "outbox-events",
+          data: {
+            attempts: MAX_ATTEMPTS,
+            lastError: `Unsupported outbox event type: ${event.type}`,
+            status: "failed",
+          },
+          id: event.id,
+          overrideAccess: true,
+          req,
+        });
+        failed += 1;
+        continue;
+      }
+      const parsed = cacheInvalidationEventSchema.safeParse(event.payload);
+      if (!parsed.success) {
+        await req.payload.update({
+          collection: "outbox-events",
+          data: {
+            attempts: MAX_ATTEMPTS,
+            lastError: "Invalid cache invalidation payload.",
+            status: "failed",
+          },
+          id: event.id,
+          overrideAccess: true,
+          req,
+        });
+        failed += 1;
+        continue;
+      }
+      const body = JSON.stringify(parsed.data);
+      try {
+        const response = await fetch(cmsEnv.webInvalidationUrl, {
+          body,
+          headers: createInvalidationHeaders(body),
+          method: "POST",
+          signal: AbortSignal.timeout(5_000),
+        });
+        if (!response.ok) throw new Error(`Web invalidation returned ${response.status}.`);
+        await req.payload.update({
+          collection: "outbox-events",
+          data: {
+            attempts: (event.attempts ?? 0) + 1,
+            deliveredAt: new Date().toISOString(),
+            lastError: null,
+            status: "delivered",
+          },
+          id: event.id,
+          overrideAccess: true,
+          req,
+        });
+        delivered += 1;
+      } catch (error) {
+        const attempts = (event.attempts ?? 0) + 1;
+        await req.payload.update({
+          collection: "outbox-events",
+          data: {
+            attempts,
+            nextAttemptAt: new Date(
+              Date.now() + Math.min(3_600_000, 2 ** attempts * 1_000),
+            ).toISOString(),
+            lastError: error instanceof Error ? error.message.slice(0, 2_000) : "Unknown delivery error.",
+            status: "failed",
+          },
+          id: event.id,
+          overrideAccess: true,
+          req,
+        });
+        failed += 1;
+      }
+    }
+
+    return { output: { delivered, failed, scanned: events.docs.length, }, };
+  },
+  inputSchema: [],
+  outputSchema: [
+    { name: "delivered", type: "number", required: true, },
+    { name: "failed", type: "number", required: true, },
+    { name: "scanned", type: "number", required: true, },
+  ],
+};

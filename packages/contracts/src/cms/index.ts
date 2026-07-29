@@ -1,0 +1,589 @@
+import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations";
+import {
+  addressEntity,
+  addressSnapshotSchema,
+  customerEntity as userEntity,
+  cartItemEntity,
+  categoryEntity,
+  createAddressInput,
+  discountEntity,
+  mediaEntity,
+  orderEntity,
+  orderItemEntity,
+  pageEntity,
+  paymentAttemptEntity,
+  paymentEntity,
+  paymentRefundProjectionSchema,
+  productEntity,
+  productVariantEntity,
+  reviewEntity,
+  shippingMethodEntity,
+  submitReviewInput,
+  updateAddressInput
+} from "@repo/schema";
+import { z } from "zod";
+
+const page = z.number().int()
+  .positive()
+  .default(1);
+const pageSize = z.number().int()
+  .min(1)
+  .max(100)
+  .default(24);
+const money = z.number().int()
+  .nonnegative();
+const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
+
+export const commerceOperationErrors = {
+  BAD_REQUEST: { message: "درخواست ارسال‌شده نامعتبر است.", status: 400, },
+  CONFLICT: { message: "درخواست با وضعیت فعلی سازگار نیست.", status: 409, },
+  FORBIDDEN: { message: "اجازه انجام این عملیات را ندارید.", status: 403, },
+  NOT_FOUND: { message: "مورد درخواستی پیدا نشد.", status: 404, },
+  RATE_LIMITED: { message: "تعداد درخواست‌ها بیش از حد مجاز است.", status: 429, },
+  UNAUTHORIZED: { message: "ابتدا وارد حساب کاربری شوید.", status: 401, },
+} as const;
+
+export const mediaProjectionSchema = z.object({
+  alt: mediaEntity.fields.alt.schema,
+  height: z.number().int()
+    .positive()
+    .nullable(),
+  id: mediaEntity.idSchema,
+  url: z.url(),
+  width: z.number().int()
+    .positive()
+    .nullable(),
+});
+
+export const productCardSchema = z.object({
+  id: productEntity.idSchema,
+  image: mediaProjectionSchema.nullable(),
+  maximumPrice: money,
+  minimumPrice: money,
+  slug: productEntity.fields.slug.schema,
+  title: productEntity.fields.title.schema,
+});
+
+export const productVariantProjectionSchema = z.object({
+  active: productVariantEntity.fields.active.schema,
+  compareAtPrice: productVariantEntity.fields.compareAtPrice.schema.optional(),
+  id: productVariantEntity.idSchema,
+  price: money,
+  sku: productVariantEntity.fields.sku.schema,
+  stockQuantity: productVariantEntity.fields.stockQuantity.schema,
+  title: productVariantEntity.fields.title.schema,
+});
+
+export const addressProjectionSchema = z.object({
+  recipientFirstName: addressSnapshotSchema.shape.recipientFirstName.optional(),
+  recipientLastName: addressSnapshotSchema.shape.recipientLastName.optional(),
+  recipientPhone: addressSnapshotSchema.shape.recipientPhone.optional(),
+  addressLine: addressSnapshotSchema.shape.addressLine.optional(),
+  plaque: addressSnapshotSchema.shape.plaque.optional(),
+  unit: addressSnapshotSchema.shape.unit.optional(),
+  receiverName: z.string().trim()
+    .min(1),
+  phone: addressSnapshotSchema.shape.recipientPhone,
+  fullAddress: z.string().trim()
+    .min(1),
+  province: addressSnapshotSchema.shape.province,
+  city: addressSnapshotSchema.shape.city,
+  postalCode: addressSnapshotSchema.shape.postalCode,
+  id: addressEntity.idSchema,
+  isDefault: addressEntity.fields.isDefault.schema,
+  label: addressEntity.fields.label.schema,
+});
+
+export const cartProjectionSchema = z.object({
+  id: z.string().min(1),
+  items: z.array(z.object({
+    id: cartItemEntity.idSchema,
+    lineTotal: money,
+    product: productCardSchema.pick({
+      id: true,
+      image: true,
+      slug: true,
+      title: true,
+    }),
+    quantity: cartItemEntity.fields.quantity.schema,
+    unitPrice: money,
+    variant: productVariantProjectionSchema.pick({
+      id: true,
+      sku: true,
+      title: true,
+    }),
+  })),
+  subtotal: money,
+});
+
+export const checkoutPreviewSchema = z.object({
+  availableShippingMethods: z.array(z.object({
+    deliveryEstimate: shippingMethodEntity.fields.deliveryEstimate.schema,
+    id: shippingMethodEntity.idSchema,
+    price: money,
+    title: shippingMethodEntity.fields.title.schema,
+  })),
+  discountAmount: money,
+  finalAmount: money,
+  shippingAmount: money,
+  subtotal: money,
+});
+
+export const orderSummarySchema = z.object({
+  availableActions: z.array(z.enum([
+    "cancel",
+    "pay"
+  ])),
+  finalAmount: money,
+  id: orderEntity.idSchema,
+  status: orderEntity.fields.status.schema,
+});
+
+export const orderDetailSchema = orderSummarySchema.extend({
+  address: addressProjectionSchema.omit({ id: true, isDefault: true, label: true, }),
+  items: z.array(z.object({
+    id: orderItemEntity.idSchema,
+    lineTotal: money,
+    productSnapshot: orderItemEntity.fields.productSnapshot.schema,
+    quantity: orderItemEntity.fields.quantity.schema,
+    unitPrice: money,
+  })),
+});
+
+export const reviewProjectionSchema = z.object({
+  body: reviewEntity.fields.body.schema,
+  id: reviewEntity.idSchema,
+  rating: reviewEntity.fields.rating.schema,
+  reviewer: z.object({
+    displayName: z.string().trim()
+      .min(1)
+      .nullable(),
+    id: userEntity.idSchema,
+  }),
+  title: reviewEntity.fields.title.schema,
+});
+
+export const cmsOperations = defineCMSOperations({
+  auth: {
+    authenticatePassword: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        password: z.string().min(8)
+          .max(128),
+        phone: z.string().trim()
+          .min(1),
+      }),
+      output: z.object({
+        phone: canonicalPhone,
+        userId: userEntity.idSchema,
+      }),
+    }),
+    requestOtp: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        phone: z.string().trim()
+          .min(1),
+        purpose: z.enum([
+          "login",
+          "set-password"
+        ]),
+      }),
+      output: z.object({
+        challengeToken: z.string().min(1),
+        deliveryCode: z.string().regex(/^\d{6}$/u),
+        expiresAt: z.iso.datetime(),
+        phone: canonicalPhone,
+      }),
+    }),
+    setPassword: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        password: z.string().min(8)
+          .max(128),
+        verificationToken: z.string().min(1),
+      }),
+      output: z.object({ userId: userEntity.idSchema, }),
+    }),
+    verifyOtp: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        challengeToken: z.string().min(1),
+        code: z.string().regex(/^\d{6}$/u),
+        phone: z.string().trim()
+          .min(1),
+      }),
+      output: z.object({
+        isNewCustomer: z.boolean(),
+        phone: canonicalPhone,
+        userId: userEntity.idSchema,
+        verificationToken: z.string().min(1),
+      }),
+    }),
+  },
+  carts: {
+    clear: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: cartProjectionSchema,
+    }),
+    get: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: cartProjectionSchema,
+    }),
+    removeItem: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        itemId: cartItemEntity.idSchema,
+      }),
+      output: cartProjectionSchema,
+    }),
+    setItem: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        quantity: cartItemEntity.fields.quantity.schema,
+        variantId: productVariantEntity.idSchema,
+      }),
+      output: cartProjectionSchema,
+    }),
+  },
+  catalog: {
+    getProductPage: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ slug: productEntity.fields.slug.schema, }),
+      output: productCardSchema.extend({
+        description: productEntity.fields.description.schema,
+        gallery: z.array(mediaProjectionSchema),
+        variants: z.array(productVariantProjectionSchema),
+      }),
+    }),
+    listStorefrontProducts: operation({
+      input: z.object({
+        category: categoryEntity.fields.slug.schema.optional(),
+        maximumPrice: money.optional(),
+        minimumPrice: money.optional(),
+        page,
+        pageSize,
+        query: z.string().trim()
+          .max(200)
+          .optional(),
+        sort: z.enum([
+          "newest",
+          "price-asc",
+          "price-desc"
+        ]).default("newest"),
+        tags: z.array(z.string().min(1)).max(20)
+          .default([]),
+      }),
+      output: z.object({
+        items: z.array(productCardSchema),
+        page: z.number().int()
+          .positive(),
+        pageSize: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    publishProduct: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ productId: productEntity.idSchema, }),
+      output: z.object({
+        productId: productEntity.idSchema,
+        status: z.literal("published"),
+      }),
+    }),
+  },
+  checkout: {
+    placeOrder: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        addressId: addressEntity.idSchema,
+        customerId: userEntity.idSchema,
+        discountCode: discountEntity.fields.code.schema.optional(),
+        idempotencyKey: z.uuid(),
+        shippingMethodId: shippingMethodEntity.idSchema,
+      }),
+      output: orderSummarySchema.extend({ status: z.literal("pending-payment"), }),
+    }),
+    preview: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        addressId: addressEntity.idSchema,
+        customerId: userEntity.idSchema,
+        discountCode: discountEntity.fields.code.schema.optional(),
+        shippingMethodId: shippingMethodEntity.idSchema.optional(),
+      }),
+      output: checkoutPreviewSchema,
+    }),
+  },
+  content: {
+    getLanding: operation({
+      input: z.object({}),
+      output: z.object({
+        featuredProducts: z.array(productCardSchema),
+        navigation: z.array(z.object({
+          label: z.string().min(1),
+          newTab: z.boolean(),
+          url: z.string().min(1),
+        })),
+        storeName: z.string().min(1),
+      }),
+    }),
+    getPage: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ slug: pageEntity.fields.slug.schema, }),
+      output: z.object({
+        content: pageEntity.fields.content.schema,
+        slug: pageEntity.fields.slug.schema,
+        title: pageEntity.fields.title.schema,
+      }),
+    }),
+  },
+  customers: {
+    completeProfile: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        firstName: z.string().trim()
+          .min(1)
+          .max(100),
+        lastName: z.string().trim()
+          .min(1)
+          .max(100),
+      }),
+      output: z.object({
+        customerId: userEntity.idSchema,
+        fullName: z.string().trim()
+          .min(1),
+      }),
+    }),
+    createAddress: operation({
+      errors: commerceOperationErrors,
+      input: createAddressInput,
+      output: addressProjectionSchema,
+    }),
+    listAddresses: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.array(addressProjectionSchema),
+    }),
+    removeAddress: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        addressId: addressEntity.idSchema,
+        customerId: userEntity.idSchema,
+      }),
+      output: z.object({ removed: z.literal(true), }),
+    }),
+    setDefaultAddress: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        addressId: addressEntity.idSchema,
+        customerId: userEntity.idSchema,
+      }),
+      output: z.object({ addressId: addressEntity.idSchema, }),
+    }),
+    updateAddress: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        addressId: addressEntity.idSchema,
+        customerId: userEntity.idSchema,
+        data: updateAddressInput,
+      }),
+      output: addressProjectionSchema,
+    }),
+  },
+  orders: {
+    cancel: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        orderId: orderEntity.idSchema,
+        reason: z.string().trim()
+          .min(1)
+          .max(500),
+      }),
+      output: orderSummarySchema,
+    }),
+    getForCustomer: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        orderId: orderEntity.idSchema,
+      }),
+      output: orderDetailSchema,
+    }),
+    listForCustomer: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, page, pageSize, }),
+      output: z.object({
+        items: z.array(orderSummarySchema),
+        page: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    transition: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        orderId: orderEntity.idSchema,
+        status: z.enum([
+          "processing",
+          "shipped",
+          "delivered"
+        ]),
+      }),
+      output: orderSummarySchema,
+    }),
+  },
+  payments: {
+    attachGatewayToken: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        attemptId: paymentAttemptEntity.idSchema,
+        customerId: userEntity.idSchema,
+        gatewayToken: z.string().min(1),
+      }),
+      output: z.object({
+        amount: money,
+        attemptId: paymentAttemptEntity.idSchema,
+        gatewayToken: z.string().min(1),
+      }),
+    }),
+    createAttempt: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        idempotencyKey: z.uuid(),
+        orderId: orderEntity.idSchema,
+        provider: z.string().trim()
+          .min(1),
+      }),
+      output: z.object({
+        amount: money,
+        attemptId: paymentAttemptEntity.idSchema,
+        gatewayToken: z.string().min(1)
+          .nullable(),
+      }),
+    }),
+    recordVerification: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        provider: z.string().trim()
+          .min(1),
+        providerData: z.record(
+          z.string(), z.unknown()
+        ),
+        providerReference: z.string().min(1),
+        verifiedAmount: money,
+      }),
+      output: z.object({
+        orderId: orderEntity.idSchema,
+        paymentId: paymentEntity.idSchema,
+        status: z.enum([
+          "failed",
+          "succeeded"
+        ]),
+      }),
+    }),
+    recordRefund: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        amount: z.number().int()
+          .positive(),
+        paymentId: paymentEntity.idSchema,
+        providerReference: z.string().trim()
+          .min(1),
+        reason: z.string().trim()
+          .min(1)
+          .max(500),
+        restock: z.boolean(),
+      }),
+      output: paymentRefundProjectionSchema,
+    }),
+  },
+  reviews: {
+    listForProduct: operation({
+      input: z.object({
+        page,
+        pageSize: z.number().int()
+          .min(1)
+          .max(20)
+          .default(10),
+        productId: productEntity.idSchema,
+      }),
+      output: z.object({
+        items: z.array(reviewProjectionSchema),
+        page: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    moderate: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        reviewId: reviewEntity.idSchema,
+        status: z.enum([
+          "approved",
+          "rejected"
+        ]),
+      }),
+      output: z.object({
+        reviewId: reviewEntity.idSchema,
+        status: z.enum([
+          "approved",
+          "rejected"
+        ]),
+      }),
+    }),
+    submit: operation({
+      errors: commerceOperationErrors,
+      input: submitReviewInput,
+      output: reviewProjectionSchema,
+    }),
+  },
+  wishlist: {
+    list: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.array(productCardSchema),
+    }),
+    toggle: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        productId: productEntity.idSchema,
+      }),
+      output: z.object({ wished: z.boolean(), }),
+    }),
+  },
+});
+
+export const cacheInvalidationEventSchema = z.object({
+  action: z.enum([
+    "created",
+    "updated",
+    "deleted"
+  ]),
+  affectedParents: z.array(z.string()).default([]),
+  entity: z.enum([
+    "category",
+    "content",
+    "product"
+  ]),
+  id: z.string().optional(),
+  slug: z.string().optional(),
+});
+
+export type CacheInvalidationEvent = z.infer<typeof cacheInvalidationEventSchema>;
