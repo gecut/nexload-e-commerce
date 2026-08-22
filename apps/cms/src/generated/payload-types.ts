@@ -637,6 +637,7 @@ export interface Order {
    * پس از این زمان سفارش پرداخت‌نشده می‌تواند منقضی شود.
    */
   paymentDeadline: string;
+  stockReleasedAt?: string | null;
   status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
   subtotal: number;
   shippingAmount: number;
@@ -1729,6 +1730,7 @@ export interface OrdersSelect<T extends boolean = true> {
   number?: T;
   idempotencyKey?: T;
   paymentDeadline?: T;
+  stockReleasedAt?: T;
   status?: T;
   subtotal?: T;
   shippingAmount?: T;

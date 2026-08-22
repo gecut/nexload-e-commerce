@@ -53,7 +53,7 @@ importers:
         version: 4.1.0
       '@nexload-sdk/payload-operations':
         specifier: 1.0.0
-        version: 1.0.0(@payloadcms/sdk@3.85.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
+        version: 1.0.0(@payloadcms/sdk@3.86.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
       '@orpc/openapi':
         specifier: ^1.14.5
         version: 1.14.5(ws@8.21.0)
@@ -61,8 +61,8 @@ importers:
         specifier: ^1.14.5
         version: 1.14.5(ws@8.21.0)
       '@payloadcms/sdk':
-        specifier: 3.85.0
-        version: 3.85.0(graphql@16.12.0)(typescript@6.0.3)
+        specifier: 3.86.0
+        version: 3.86.0(graphql@16.12.0)(typescript@6.0.3)
       '@repo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -126,7 +126,7 @@ importers:
         version: 2.1.0(graphql@16.12.0)(typescript@6.0.3)
       '@nexload-sdk/payload-operations':
         specifier: 1.0.0
-        version: 1.0.0(@payloadcms/sdk@3.85.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
+        version: 1.0.0(@payloadcms/sdk@3.86.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
       '@nexload-sdk/payload-schema':
         specifier: 1.1.0
         version: 1.1.0(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
@@ -392,7 +392,7 @@ importers:
     dependencies:
       '@nexload-sdk/payload-operations':
         specifier: 1.0.0
-        version: 1.0.0(@payloadcms/sdk@3.85.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
+        version: 1.0.0(@payloadcms/sdk@3.86.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)
       '@orpc/contract':
         specifier: ^1.14.5
         version: 1.14.5
@@ -1984,6 +1984,9 @@ packages:
   '@payloadcms/sdk@3.85.0':
     resolution: {integrity: sha512-j6JStszuUKq1Ge6ZjJ40qGmIbm0xSDNe09B19r4WLvhZbOKtiDMrF7Btm+WWvLPOeJEhDe57z/ayNNJmsmP4hg==}
 
+  '@payloadcms/sdk@3.86.0':
+    resolution: {integrity: sha512-UPAXQB0+evS496uB+YFyyFKX0HZvsL4EUckKG9qGMvTl1DoFo5ve7Kvzr1V8dl+rcEYhmA1XIzZBnwIQ4+q04A==}
+
   '@payloadcms/translations@3.85.0':
     resolution: {integrity: sha512-dZQc3OfVtp7IkL9R3e4t1n7MbDaKfhF6C6ewISOzJgkgrcdoCfrqXonwMYE4Ue6IDEqAtJuyEkOvFWew5tBHKw==}
 
@@ -2396,6 +2399,7 @@ packages:
   '@solar-icons/react-perf@2.1.1':
     resolution: {integrity: sha512-8+Z/NAUAbovHS/G7gneMbCFdGyFDgV8mGuFOqxYwICEKZZUAdW5RhUsCLJZk/cNTQuhHyVnxMsVpjlkwS8aJTQ==}
     engines: {node: '>=16'}
+    deprecated: Discontinued. Use @solar-icons/react (>=2.0.0) instead.
     peerDependencies:
       react: '>= 16.8'
       react-dom: '>= 16.8'
@@ -6360,6 +6364,12 @@ snapshots:
       payload: 3.86.0(graphql@16.12.0)(typescript@6.0.3)
       zod: 4.4.3
 
+  '@nexload-sdk/payload-operations@1.0.0(@payloadcms/sdk@3.86.0(graphql@16.12.0)(typescript@6.0.3))(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)':
+    dependencies:
+      '@payloadcms/sdk': 3.86.0(graphql@16.12.0)(typescript@6.0.3)
+      payload: 3.86.0(graphql@16.12.0)(typescript@6.0.3)
+      zod: 4.4.3
+
   '@nexload-sdk/payload-schema@1.1.0(payload@3.86.0(graphql@16.12.0)(typescript@6.0.3))(zod@4.4.3)':
     dependencies:
       payload: 3.86.0(graphql@16.12.0)(typescript@6.0.3)
@@ -6853,6 +6863,18 @@ snapshots:
   '@payloadcms/sdk@3.85.0(graphql@16.12.0)(typescript@6.0.3)':
     dependencies:
       payload: 3.85.0(graphql@16.12.0)(typescript@6.0.3)
+      qs-esm: 8.0.1
+      ts-essentials: 10.0.3(typescript@6.0.3)
+    transitivePeerDependencies:
+      - bufferutil
+      - graphql
+      - supports-color
+      - typescript
+      - utf-8-validate
+
+  '@payloadcms/sdk@3.86.0(graphql@16.12.0)(typescript@6.0.3)':
+    dependencies:
+      payload: 3.86.0(graphql@16.12.0)(typescript@6.0.3)
       qs-esm: 8.0.1
       ts-essentials: 10.0.3(typescript@6.0.3)
     transitivePeerDependencies:

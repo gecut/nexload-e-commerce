@@ -2,6 +2,7 @@ import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import { postgresTransaction } from "../../lib/postgres-transaction";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 import type {
@@ -45,25 +46,12 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-function transactionFor(req: PayloadRequest) {
-  const transactionId = req.transactionID;
-  const transaction = transactionId
-    ? req.payload.db.sessions?.[String(transactionId)]?.db
-    : null;
-  if (!transaction || typeof (transaction as { execute?: unknown }).execute !== "function") {
-    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
-  }
-  return transaction as {
-    execute: (query: unknown) => Promise<{ rows: Array<Record<string, unknown>> }>
-  };
-}
-
 async function reserveStock(
   req: PayloadRequest,
   variantId: number,
   quantity: number,
 ): Promise<void> {
-  const result = await transactionFor(req).execute(sql`
+  const result = await postgresTransaction(req).execute<{ id: number }>(sql`
     UPDATE product_variants
     SET stock_quantity = stock_quantity - ${quantity}, updated_at = now()
     WHERE id = ${variantId}
@@ -82,7 +70,7 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
       req,
       slug: "store-settings",
     }),
-    transactionFor(req).execute(sql`
+    postgresTransaction(req).execute<{ value: string }>(sql`
       SELECT nextval('commerce_order_number_seq')::text AS value
     `)
   ]);
@@ -96,7 +84,7 @@ async function enforceDiscountLimits(
   discount: Discount,
   customerId: string | number,
 ) {
-  await transactionFor(req).execute(sql`
+  await postgresTransaction(req).execute(sql`
     SELECT id FROM discounts WHERE id = ${discount.id} FOR UPDATE
   `);
   const [total, customer] = await Promise.all([

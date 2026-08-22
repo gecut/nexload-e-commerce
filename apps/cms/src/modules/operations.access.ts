@@ -1,15 +1,18 @@
+import { isAdmin, isService } from "./access";
+
 import type {
   CMSOperationAccess,
   CMSOperationAccessOverrides,
 } from "@nexload-sdk/payload-operations/server";
 import type { cmsOperations } from "@repo/contracts/cms";
 
-type OperationUser = { roles?: string[] };
+export const commerceOperationAccess: CMSOperationAccess = ({ req }) =>
+  isAdmin(req.user) || isService(req.user, "commerce:write");
 
-export const serviceOperationAccess: CMSOperationAccess = ({ req }) => {
-  const roles = (req.user as OperationUser | null)?.roles ?? [];
-  return roles.includes("service") || roles.includes("admin");
-};
+export const paymentVerificationOperationAccess: CMSOperationAccess = ({ req }) =>
+  isAdmin(req.user) || isService(req.user, "payments:verify");
+
+export const serviceOperationAccess = commerceOperationAccess;
 
 const publicOperationAccess: CMSOperationAccess = () => true;
 
@@ -21,6 +24,9 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   content: {
     getLanding: publicOperationAccess,
     getPage: publicOperationAccess,
+  },
+  payments: {
+    recordVerification: paymentVerificationOperationAccess,
   },
   reviews: {
     listForProduct: publicOperationAccess,

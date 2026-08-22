@@ -60,6 +60,9 @@ export const orderEntity = defineEntity({
     paymentDeadline: canonicalJalaliDate(
       "paymentDeadline", { overrides: { index: true, label: "مهلت پرداخت", required: true, }, }
     ),
+    stockReleasedAt: canonicalJalaliDate(
+      "stockReleasedAt", { nullable: true, overrides: { index: true, label: "زمان آزادسازی موجودی", }, }
+    ),
     status: field.select({
       defaultValue: "pending-payment",
       labels: {

@@ -587,3 +587,55 @@ export const cacheInvalidationEventSchema = z.object({
 });
 
 export type CacheInvalidationEvent = z.infer<typeof cacheInvalidationEventSchema>;
+
+const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
+
+export const outboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: cacheInvalidationEventSchema,
+      type: z.literal("cache.invalidate"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.placed"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.processing"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.shipped"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.delivered"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.cancelled"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.expired"),
+    }),
+    z.object({
+      payload: z.object({
+        orderId: orderEntity.idSchema,
+        paymentId: paymentEntity.idSchema,
+        succeeded: z.boolean(),
+      }),
+      type: z.literal("payment.verified"),
+    }),
+    z.object({
+      payload: z.object({
+        orderId: orderEntity.idSchema,
+        paymentId: paymentEntity.idSchema,
+      }),
+      type: z.literal("payment.late-confirmed"),
+    })
+  ]
+);
+
+export type OutboxEvent = z.infer<typeof outboxEventSchema>;

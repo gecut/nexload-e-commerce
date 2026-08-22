@@ -2,8 +2,13 @@ import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import {
+  lockOrderForUpdate,
+  postgresTransaction,
+} from "../../lib/postgres-transaction";
 import { isAdmin } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
+import { classifySuccessfulVerification } from "./payment-verification-policy";
 
 import type {
   Payment,
@@ -16,19 +21,6 @@ type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
-}
-
-function transactionFor(req: PayloadRequest) {
-  const transactionId = req.transactionID;
-  const transaction = transactionId
-    ? req.payload.db.sessions?.[String(transactionId)]?.db
-    : null;
-  if (!transaction || typeof (transaction as { execute?: unknown }).execute !== "function") {
-    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
-  }
-  return transaction as {
-    execute: (query: unknown) => Promise<{ rows: Array<Record<string, unknown>> }>
-  };
 }
 
 function attemptProjection(attempt: PaymentAttempt) {
@@ -106,7 +98,10 @@ export const paymentHandlers: PaymentHandlers = {
       });
       if (relationId(order.customer) !== Number(input.customerId)) throw errors.FORBIDDEN();
 
-      const locked = await transactionFor(req).execute(sql`
+      const locked = await postgresTransaction(req).execute<{
+        payment_deadline: string | Date | null
+        status: string
+      }>(sql`
         SELECT status, payment_deadline
         FROM orders
         WHERE id = ${order.id}
@@ -244,16 +239,22 @@ export const paymentHandlers: PaymentHandlers = {
       const attempt = attempts.docs[0];
       if (!attempt || typeof attempt.payment === "number") throw errors.NOT_FOUND();
 
-      const locked = await transactionFor(req).execute(sql`
+      const payment = attempt.payment;
+      const orderId = relationId(payment.order);
+      const order = await lockOrderForUpdate(req, orderId);
+      if (!order) throw errors.NOT_FOUND();
+      const locked = await postgresTransaction(req).execute<{ status: string }>(sql`
         SELECT status FROM payment_attempts WHERE id = ${attempt.id} FOR UPDATE
       `);
       if (locked.rows[0]?.status === "verified") throw errors.CONFLICT();
       if (input.verifiedAmount !== attempt.amount) throw errors.CONFLICT();
 
-      const payment = attempt.payment;
-      const orderId = relationId(payment.order);
       const succeeded = input.providerData.success === true;
-      const now = new Date().toISOString();
+      const nowMs = Date.now();
+      const now = new Date(nowMs).toISOString();
+      const verificationDecision = succeeded
+        ? classifySuccessfulVerification(order, nowMs)
+        : null;
 
       await req.payload.create({
         collection: "payment-verifications",
@@ -288,7 +289,7 @@ export const paymentHandlers: PaymentHandlers = {
         req,
         user: req.user,
       });
-      if (succeeded) {
+      if (verificationDecision === "fulfill") {
         await req.payload.update({
           collection: "orders",
           data: { status: "paid", },
@@ -318,9 +319,15 @@ export const paymentHandlers: PaymentHandlers = {
           aggregate: "payment",
           aggregateId: String(payment.id),
           nextAttemptAt: now,
-          payload: { orderId, paymentId: payment.id, succeeded, },
+          payload: {
+            orderId,
+            paymentId: payment.id,
+            ...(verificationDecision === "late-confirmation" ? {} : { succeeded, }),
+          },
           status: "pending",
-          type: "payment.verified",
+          type: verificationDecision === "late-confirmation"
+            ? "payment.late-confirmed"
+            : "payment.verified",
         },
         overrideAccess: false,
         req,
@@ -351,7 +358,14 @@ export const paymentHandlers: PaymentHandlers = {
         overrideAccess: false,
         req,
       });
-      const locked = await transactionFor(req).execute(sql`
+      const orderId = relationId(payment.order);
+      const lockedOrder = await lockOrderForUpdate(req, orderId);
+      if (!lockedOrder) throw errors.NOT_FOUND();
+      const locked = await postgresTransaction(req).execute<{
+        paid_amount: number
+        refunded_amount: number
+        status: string
+      }>(sql`
         SELECT paid_amount, refunded_amount, status
         FROM payments
         WHERE id = ${payment.id}
@@ -378,6 +392,7 @@ export const paymentHandlers: PaymentHandlers = {
       if (duplicate.totalDocs > 0) throw errors.CONFLICT();
 
       if (input.restock) {
+        if (lockedOrder.stockReleasedAt !== null) throw errors.CONFLICT();
         const priorRestock = await req.payload.count({
           collection: "payment-refunds",
           overrideAccess: false,
@@ -402,12 +417,17 @@ export const paymentHandlers: PaymentHandlers = {
         });
         for (const item of items.docs) {
           if (!item.variant) continue;
-          await transactionFor(req).execute(sql`
+          await postgresTransaction(req).execute(sql`
             UPDATE product_variants
             SET stock_quantity = stock_quantity + ${item.quantity}, updated_at = now()
             WHERE id = ${relationId(item.variant)}
           `);
         }
+        await postgresTransaction(req).execute(sql`
+          UPDATE orders
+          SET stock_released_at = now(), updated_at = now()
+          WHERE id = ${orderId}
+        `);
       }
 
       const now = new Date().toISOString();

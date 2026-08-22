@@ -20,7 +20,7 @@
     "@repo/contracts": "workspace:*",
     "@orpc/openapi": "^1.14.5",
     "@orpc/server": "^1.14.5",
-    "@payloadcms/sdk": "3.85.0"
+    "@payloadcms/sdk": "3.86.0"
   },
   "devDependencies": {
     "@nexload-sdk/eslint-config": "^4.0.0",

@@ -1,0 +1,73 @@
+import { sql } from "@payloadcms/db-postgres";
+
+import type { PayloadRequest } from "payload";
+
+type QueryResult<Row> = { rows: Row[] };
+
+export type PostgresTransaction = {
+  execute<Row extends Record<string, unknown>>(
+    query: unknown,
+  ): Promise<QueryResult<Row>>
+};
+
+type TransactionSession = {
+  db?: { execute?: (query: unknown) => Promise<unknown> }
+};
+
+export type LockedOrder = {
+  id: number
+  paymentDeadline: string | null
+  status: string
+  stockReleasedAt: string | null
+};
+
+export function postgresTransaction(req: PayloadRequest): PostgresTransaction {
+  const transactionId = req.transactionID;
+  const session = transactionId
+    ? req.payload.db.sessions?.[String(transactionId)] as TransactionSession | undefined
+    : undefined;
+  const database = session?.db;
+  const execute = database?.execute;
+  if (typeof execute !== "function") {
+    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
+  }
+
+  return {
+    async execute<Row extends Record<string, unknown>>(query: unknown) {
+      const result = await execute.call(database, query);
+      if (!result || typeof result !== "object" || !("rows" in result)) {
+        throw new Error("POSTGRES_QUERY_RESULT_INVALID");
+      }
+      return result as QueryResult<Row>;
+    },
+  };
+}
+
+export async function lockOrderForUpdate(
+  req: PayloadRequest,
+  orderId: number,
+): Promise<LockedOrder | null> {
+  const result = await postgresTransaction(req).execute<{
+    id: number
+    payment_deadline: string | Date | null
+    status: string
+    stock_released_at: string | Date | null
+  }>(sql`
+    SELECT id, status, payment_deadline, stock_released_at
+    FROM orders
+    WHERE id = ${orderId}
+    FOR UPDATE
+  `);
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    paymentDeadline: row.payment_deadline === null
+      ? null
+      : new Date(row.payment_deadline).toISOString(),
+    status: row.status,
+    stockReleasedAt: row.stock_released_at === null
+      ? null
+      : new Date(row.stock_released_at).toISOString(),
+  };
+}
