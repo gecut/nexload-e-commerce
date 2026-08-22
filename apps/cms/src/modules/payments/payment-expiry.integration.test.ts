@@ -171,6 +171,14 @@ async function createFixture(
         variantId: String(variant.id),
         variantTitle: variant.title,
       },
+      pricingSnapshot: {
+        baseUnitPrice: 100,
+        effectiveUnitPrice: 100,
+        maximumQuantity: null,
+        minimumQuantity: null,
+        source: "base",
+        tierId: null,
+      },
       quantity: 2,
       unitPrice: 100,
       variant: variant.id,
@@ -309,7 +317,16 @@ test("real Payload verification and expiry preserve payment and stock invariants
     assert.ok(expiryResult.output.expired >= 1);
     assert.equal(verificationResult.status, "succeeded");
 
-    const [order, payment, attempt, variant, verifications, outbox, paidEvents] = await Promise.all([
+    const [
+      order,
+      payment,
+      attempt,
+      variant,
+      verifications,
+      orderExpiredOutbox,
+      lateConfirmedOutbox,
+      paidEvents,
+    ] = await Promise.all([
       payload.findByID({ collection: "orders", depth: 0, id: fixture.orderId, }),
       payload.findByID({ collection: "payments", depth: 0, id: fixture.paymentId, }),
       payload.findByID({ collection: "payment-attempts", depth: 0, id: fixture.attemptId, }),
@@ -321,15 +338,22 @@ test("real Payload verification and expiry preserve payment and stock invariants
       payload.find({
         collection: "outbox-events",
         depth: 0,
-        limit: 10,
         where: {
           and: [
             { aggregateId: { equals: String(fixture.orderId), }, },
-            {
-              type: {
-                in: ["order.expired", "payment.late-confirmed"],
-              },
-            }
+            { aggregate: { equals: "order", }, },
+            { type: { equals: "order.expired", }, }
+          ],
+        },
+      }),
+      payload.find({
+        collection: "outbox-events",
+        depth: 0,
+        where: {
+          and: [
+            { aggregateId: { equals: String(fixture.paymentId), }, },
+            { aggregate: { equals: "payment", }, },
+            { type: { equals: "payment.late-confirmed", }, }
           ],
         },
       }),
@@ -351,10 +375,12 @@ test("real Payload verification and expiry preserve payment and stock invariants
     assert.equal(variant.stockQuantity, 7);
     assert.equal(verifications.totalDocs, 1);
     assert.equal(paidEvents.totalDocs, 0);
-    assert.deepEqual(
-      outbox.docs.map((event) => event.type).sort(),
-      ["order.expired", "payment.late-confirmed"],
-    );
+    assert.equal(orderExpiredOutbox.totalDocs, 1);
+    assert.equal(lateConfirmedOutbox.totalDocs, 1);
+    assert.deepEqual(lateConfirmedOutbox.docs[0]?.payload, {
+      orderId: fixture.orderId,
+      paymentId: fixture.paymentId,
+    });
 
     await runExpiry(await createAdminRequest(payload));
     const variantAfterReplay = await payload.findByID({

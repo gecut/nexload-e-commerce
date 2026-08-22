@@ -71,3 +71,18 @@ export async function lockOrderForUpdate(
       : new Date(row.stock_released_at).toISOString(),
   };
 }
+
+export async function lockProductsForPricing(
+  req: PayloadRequest,
+  productIds: number[],
+): Promise<void> {
+  const sortedProductIds = [...new Set(productIds)].sort((left, right) => left - right);
+  if (sortedProductIds.length === 0) return;
+  await postgresTransaction(req).execute(sql`
+    SELECT id
+    FROM products
+    WHERE id IN (${sql.join(sortedProductIds.map((id) => sql`${id}`), sql`, `)})
+    ORDER BY id
+    FOR UPDATE
+  `);
+}

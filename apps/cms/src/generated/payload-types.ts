@@ -76,6 +76,8 @@ export interface Config {
     categories: Category;
     products: Product;
     'product-variants': ProductVariant;
+    'pricing-tiers': PricingTier;
+    'pricing-tier-prices': PricingTierPrice;
     'product-categories': ProductCategory;
     'product-media': ProductMedia;
     tags: Tag;
@@ -147,6 +149,8 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
+    'pricing-tiers': PricingTiersSelect<false> | PricingTiersSelect<true>;
+    'pricing-tier-prices': PricingTierPricesSelect<false> | PricingTierPricesSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'product-media': ProductMediaSelect<false> | ProductMediaSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -716,6 +720,15 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  pricingTier?: (number | null) | PricingTier;
+  pricingSnapshot: {
+    source?: ('base' | 'tier') | null;
+    baseUnitPrice: number;
+    effectiveUnitPrice: number;
+    tierId?: number | null;
+    minimumQuantity?: number | null;
+    maximumQuantity?: number | null;
+  };
   productSnapshot: {
     productId: string;
     variantId: string;
@@ -737,6 +750,21 @@ export interface OrderItem {
     title: string;
     variantTitle: string;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * تعریف بازه‌های تعدادی قیمت برای هر محصول
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-tiers".
+ */
+export interface PricingTier {
+  id: number;
+  product: number | Product;
+  minimumQuantity: number;
+  maximumQuantity?: number | null;
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -946,6 +974,20 @@ export interface AuthChallenge {
   attempts?: number | null;
   expiresAt: string;
   consumedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * ثبت قیمت هر تنوع محصول در سطح‌های قیمت تعدادی
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-tier-prices".
+ */
+export interface PricingTierPrice {
+  id: number;
+  pricingTier: number | PricingTier;
+  variant: number | ProductVariant;
+  unitPrice: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1261,6 +1303,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-variants';
         value: number | ProductVariant;
+      } | null)
+    | ({
+        relationTo: 'pricing-tiers';
+        value: number | PricingTier;
+      } | null)
+    | ({
+        relationTo: 'pricing-tier-prices';
+        value: number | PricingTierPrice;
       } | null)
     | ({
         relationTo: 'product-categories';
@@ -1581,6 +1631,29 @@ export interface ProductVariantsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-tiers_select".
+ */
+export interface PricingTiersSelect<T extends boolean = true> {
+  product?: T;
+  minimumQuantity?: T;
+  maximumQuantity?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-tier-prices_select".
+ */
+export interface PricingTierPricesSelect<T extends boolean = true> {
+  pricingTier?: T;
+  variant?: T;
+  unitPrice?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-categories_select".
  */
 export interface ProductCategoriesSelect<T extends boolean = true> {
@@ -1783,6 +1856,17 @@ export interface OrderItemsSelect<T extends boolean = true> {
   quantity?: T;
   unitPrice?: T;
   lineTotal?: T;
+  pricingTier?: T;
+  pricingSnapshot?:
+    | T
+    | {
+        source?: T;
+        baseUnitPrice?: T;
+        effectiveUnitPrice?: T;
+        tierId?: T;
+        minimumQuantity?: T;
+        maximumQuantity?: T;
+      };
   productSnapshot?:
     | T
     | {

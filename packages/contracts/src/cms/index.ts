@@ -14,6 +14,9 @@ import {
   paymentAttemptEntity,
   paymentEntity,
   paymentRefundProjectionSchema,
+  pricingSnapshotFields,
+  pricingTierEntity,
+  pricingTierPriceEntity,
   productEntity,
   productVariantEntity,
   reviewEntity,
@@ -33,6 +36,28 @@ const pageSize = z.number().int()
 const money = z.number().int()
   .nonnegative();
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
+
+export const pricingTierReferenceSchema = z.object({
+  id: pricingTierEntity.idSchema,
+  maximumQuantity: pricingTierEntity.fields.maximumQuantity.schema.optional(),
+  minimumQuantity: pricingTierEntity.fields.minimumQuantity.schema,
+});
+
+export const pricingTierProjectionSchema = pricingTierReferenceSchema.extend({
+  variantPrices: z.array(z.object({
+    unitPrice: pricingTierPriceEntity.fields.unitPrice.schema,
+    variantId: productVariantEntity.idSchema,
+  })),
+});
+
+export const pricingSnapshotSchema = z.object({
+  baseUnitPrice: pricingSnapshotFields.baseUnitPrice.schema,
+  effectiveUnitPrice: pricingSnapshotFields.effectiveUnitPrice.schema,
+  maximumQuantity: pricingSnapshotFields.maximumQuantity.schema.optional(),
+  minimumQuantity: pricingSnapshotFields.minimumQuantity.schema.optional(),
+  source: pricingSnapshotFields.source.schema,
+  tierId: pricingSnapshotFields.tierId.schema.optional(),
+});
 
 export const commerceOperationErrors = {
   BAD_REQUEST: { message: "درخواست ارسال‌شده نامعتبر است.", status: 400, },
@@ -56,10 +81,12 @@ export const mediaProjectionSchema = z.object({
 });
 
 export const productCardSchema = z.object({
+  hasTierPricing: z.boolean(),
   id: productEntity.idSchema,
   image: mediaProjectionSchema.nullable(),
   maximumPrice: money,
   minimumPrice: money,
+  minimumTierPrice: money.nullable(),
   slug: productEntity.fields.slug.schema,
   title: productEntity.fields.title.schema,
 });
@@ -97,8 +124,12 @@ export const addressProjectionSchema = z.object({
 export const cartProjectionSchema = z.object({
   id: z.string().min(1),
   items: z.array(z.object({
+    appliedTier: pricingTierReferenceSchema.nullable(),
+    baseUnitPrice: money,
     id: cartItemEntity.idSchema,
     lineTotal: money,
+    nextTier: pricingTierReferenceSchema.nullable(),
+    pricingSource: pricingSnapshotSchema.shape.source,
     product: productCardSchema.pick({
       id: true,
       image: true,
@@ -106,6 +137,7 @@ export const cartProjectionSchema = z.object({
       title: true,
     }),
     quantity: cartItemEntity.fields.quantity.schema,
+    savingsAmount: money,
     unitPrice: money,
     variant: productVariantProjectionSchema.pick({
       id: true,
@@ -144,6 +176,7 @@ export const orderDetailSchema = orderSummarySchema.extend({
   items: z.array(z.object({
     id: orderItemEntity.idSchema,
     lineTotal: money,
+    pricingSnapshot: pricingSnapshotSchema,
     productSnapshot: orderItemEntity.fields.productSnapshot.schema,
     quantity: orderItemEntity.fields.quantity.schema,
     unitPrice: money,
@@ -256,6 +289,7 @@ export const cmsOperations = defineCMSOperations({
       output: productCardSchema.extend({
         description: productEntity.fields.description.schema,
         gallery: z.array(mediaProjectionSchema),
+        pricingTiers: z.array(pricingTierProjectionSchema),
         variants: z.array(productVariantProjectionSchema),
       }),
     }),

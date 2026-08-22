@@ -13,6 +13,24 @@ export const productSnapshotFields = {
   variantTitle: field.text({ required: true, }),
 } as const;
 
+export const pricingSnapshotFields = {
+  source: field.select({
+    labels: {
+      base: "قیمت پایه",
+      tier: "قیمت تعدادی",
+    },
+    values: [
+      "base",
+      "tier"
+    ] as const,
+  }),
+  baseUnitPrice: canonicalMoney("baseUnitPrice"),
+  effectiveUnitPrice: canonicalMoney("effectiveUnitPrice"),
+  tierId: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
+  minimumQuantity: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
+  maximumQuantity: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
+} as const;
+
 export const orderItemEntity = defineEntity({
   name: "OrderItem",
   fields: {
@@ -34,6 +52,12 @@ export const orderItemEntity = defineEntity({
     quantity: field.number({ integer: true, minimum: 1, required: true, }),
     unitPrice: canonicalMoney("unitPrice"),
     lineTotal: canonicalMoney("lineTotal"),
+    pricingTier: field.relationship({
+      nullable: true,
+      payload: { index: true, },
+      relationTo: "pricing-tiers",
+    }),
+    pricingSnapshot: field.group({ fields: pricingSnapshotFields, required: true, }),
     productSnapshot: field.group({ fields: productSnapshotFields, required: true, }),
   },
 });

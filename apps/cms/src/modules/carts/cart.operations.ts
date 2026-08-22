@@ -1,5 +1,6 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
+import { quotePricingItems } from "../catalog/pricing-resolver";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 import type { Cart, Product, ProductVariant } from "../../generated/payload-types";
@@ -49,42 +50,70 @@ async function renderCart(req: PayloadRequest, cart: Cart) {
   const result = await req.payload.find({
     collection: "cart-items",
     depth: 2,
-    limit: 100,
     overrideAccess: false,
+    pagination: false,
     req,
     where: { cart: { equals: cart.id, }, },
   });
 
-  const items = result.docs.flatMap((item) => {
+  const resolvedItems = result.docs.flatMap((item) => {
     if (typeof item.variant === "number") return [];
     const variant: ProductVariant = item.variant;
     if (typeof variant.product === "number") return [];
     const product: Product = variant.product;
-    const unitPrice = variant.price ?? 0;
-
     return [{
-      id: item.id,
-      lineTotal: unitPrice * item.quantity,
+      item,
       product: {
         id: product.id,
         image: null,
         slug: product.slug,
         title: product.title,
       },
+      variant,
+    }];
+  });
+  const quote = await quotePricingItems(
+    req,
+    resolvedItems.map(({ item, product, variant, }) => ({
+      baseUnitPrice: variant.price ?? 0,
+      productId: product.id,
       quantity: item.quantity,
-      unitPrice,
+      variantId: variant.id,
+    })),
+  );
+  const items = resolvedItems.map(({ item, product, variant, }, index) => {
+    const line = quote.lineQuotes[index];
+    if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
+    const tierReference = (tier: typeof line.appliedTier) => tier
+      ? {
+        id: tier.id,
+        maximumQuantity: tier.maximumQuantity,
+        minimumQuantity: tier.minimumQuantity,
+      }
+      : null;
+    return {
+      appliedTier: tierReference(line.appliedTier),
+      baseUnitPrice: line.baseUnitPrice,
+      id: item.id,
+      lineTotal: line.lineTotal,
+      nextTier: tierReference(line.nextTier),
+      pricingSource: line.pricingSource,
+      product,
+      quantity: item.quantity,
+      savingsAmount: line.savingsPerUnit * item.quantity,
+      unitPrice: line.effectiveUnitPrice,
       variant: {
         id: variant.id,
         sku: variant.sku,
         title: variant.title,
       },
-    }];
+    };
   });
 
   return {
     id: String(cart.id),
     items,
-    subtotal: items.reduce((sum, item) => sum + item.lineTotal, 0),
+    subtotal: quote.subtotal,
   };
 }
 

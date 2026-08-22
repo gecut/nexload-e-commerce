@@ -162,6 +162,10 @@ export const orderHandlers: OrderHandlers = {
       items: items.docs.map((item) => ({
         id: item.id,
         lineTotal: item.lineTotal ?? 0,
+        pricingSnapshot: {
+          ...item.pricingSnapshot,
+          source: item.pricingSnapshot.source ?? "base",
+        },
         productSnapshot: {
           ...item.productSnapshot,
           options: item.productSnapshot.options ?? [],

@@ -1,6 +1,7 @@
 import { productVariantEntity } from "@repo/schema/catalog/product-variant";
 
 import { publishedOrStaff, staffOnly } from "../access";
+import { validateActiveVariantPricing } from "./pricing-tier.hooks";
 
 import type { CollectionConfig } from "payload";
 
@@ -21,4 +22,5 @@ export const ProductVariants: CollectionConfig = {
     useAsTitle: "sku",
   },
   fields: productVariantEntity.payload.all(),
+  hooks: { beforeChange: [validateActiveVariantPricing], },
 };

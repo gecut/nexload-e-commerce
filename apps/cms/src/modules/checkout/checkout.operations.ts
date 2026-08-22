@@ -2,7 +2,11 @@ import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
+import {
+  lockProductsForPricing,
+  postgresTransaction,
+} from "../../lib/postgres-transaction";
+import { quotePricingItems } from "../catalog/pricing-resolver";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 import type {
@@ -22,8 +26,16 @@ import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
 type ResolvedItem = {
+  appliedTier: {
+    id: number
+    maximumQuantity: number | null
+    minimumQuantity: number
+  } | null
+  baseUnitPrice: number
   item: CartItem
+  lineTotal: number
   product: Product
+  pricingSource: "base" | "tier"
   quantity: number
   unitPrice: number
   variant: ProductVariant
@@ -63,17 +75,15 @@ async function reserveStock(
 }
 
 async function nextOrderNumber(req: PayloadRequest): Promise<string> {
-  const [settings, sequence] = await Promise.all([
-    req.payload.findGlobal({
-      depth: 0,
-      overrideAccess: false,
-      req,
-      slug: "store-settings",
-    }),
-    postgresTransaction(req).execute<{ value: string }>(sql`
-      SELECT nextval('commerce_order_number_seq')::text AS value
-    `)
-  ]);
+  const settings = await req.payload.findGlobal({
+    depth: 0,
+    overrideAccess: false,
+    req,
+    slug: "store-settings",
+  });
+  const sequence = await postgresTransaction(req).execute<{ value: string }>(sql`
+    SELECT nextval('commerce_order_number_seq')::text AS value
+  `);
   const value = sequence.rows[0]?.value;
   if (typeof value !== "string") throw new Error("ORDER_SEQUENCE_UNAVAILABLE");
   return `${settings.orderNumberPrefix}-${value.padStart(8, "0")}`;
@@ -87,25 +97,23 @@ async function enforceDiscountLimits(
   await postgresTransaction(req).execute(sql`
     SELECT id FROM discounts WHERE id = ${discount.id} FOR UPDATE
   `);
-  const [total, customer] = await Promise.all([
-    req.payload.count({
-      collection: "discount-redemptions",
-      overrideAccess: false,
-      req,
-      where: { discount: { equals: discount.id, }, },
-    }),
-    req.payload.count({
-      collection: "discount-redemptions",
-      overrideAccess: false,
-      req,
-      where: {
-        and: [
-          { discount: { equals: discount.id, }, },
-          { customer: { equals: customerId, }, }
-        ],
-      },
-    })
-  ]);
+  const total = await req.payload.count({
+    collection: "discount-redemptions",
+    overrideAccess: false,
+    req,
+    where: { discount: { equals: discount.id, }, },
+  });
+  const customer = await req.payload.count({
+    collection: "discount-redemptions",
+    overrideAccess: false,
+    req,
+    where: {
+      and: [
+        { discount: { equals: discount.id, }, },
+        { customer: { equals: customerId, }, }
+      ],
+    },
+  });
   if (discount.usageLimit && total.totalDocs >= discount.usageLimit) {
     throw new Error("DISCOUNT_USAGE_LIMIT");
   }
@@ -133,53 +141,52 @@ async function resolveCheckout(
   addressId: string | number,
   shippingMethodId: string | number | undefined,
   discountCode?: string,
+  lockPricing = false,
 ): Promise<ResolvedCheckout> {
-  const [carts, address, shipping, customer] = await Promise.all([
-    req.payload.find({
-      collection: "carts",
+  const carts = await req.payload.find({
+    collection: "carts",
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    req,
+    where: {
+      and: [
+        { customer: { equals: customerId, }, },
+        { status: { equals: "active", }, }
+      ],
+    },
+  });
+  const address = await req.payload.findByID({
+    collection: "addresses",
+    depth: 0,
+    id: addressId,
+    overrideAccess: false,
+    req,
+  });
+  const shipping = await (shippingMethodId === undefined
+    ? req.payload.find({
+      collection: "shipping-methods",
       depth: 0,
       limit: 1,
       overrideAccess: false,
       req,
-      where: {
-        and: [
-          { customer: { equals: customerId, }, },
-          { status: { equals: "active", }, }
-        ],
-      },
-    }),
-    req.payload.findByID({
-      collection: "addresses",
+      sort: "sortOrder",
+      where: { active: { equals: true, }, },
+    }).then((result) => result.docs[0] ?? null)
+    : req.payload.findByID({
+      collection: "shipping-methods",
       depth: 0,
-      id: addressId,
+      id: shippingMethodId,
       overrideAccess: false,
       req,
-    }),
-    shippingMethodId === undefined
-      ? req.payload.find({
-        collection: "shipping-methods",
-        depth: 0,
-        limit: 1,
-        overrideAccess: false,
-        req,
-        sort: "sortOrder",
-        where: { active: { equals: true, }, },
-      }).then((result) => result.docs[0] ?? null)
-      : req.payload.findByID({
-        collection: "shipping-methods",
-        depth: 0,
-        id: shippingMethodId,
-        overrideAccess: false,
-        req,
-      }),
-    req.payload.findByID({
-      collection: "customers",
-      depth: 0,
-      id: customerId,
-      overrideAccess: false,
-      req,
-    })
-  ]);
+    }));
+  const customer = await req.payload.findByID({
+    collection: "customers",
+    depth: 0,
+    id: customerId,
+    overrideAccess: false,
+    req,
+  });
   const cart = carts.docs[0];
   if (!cart) throw new Error("ACTIVE_CART_NOT_FOUND");
   if (relationId(address.customer) !== Number(customerId)) {
@@ -193,12 +200,12 @@ async function resolveCheckout(
   const cartItems = await req.payload.find({
     collection: "cart-items",
     depth: 2,
-    limit: 100,
     overrideAccess: false,
+    pagination: false,
     req,
     where: { cart: { equals: cart.id, }, },
   });
-  const items = cartItems.docs.map((item): ResolvedItem => {
+  let baseItems = cartItems.docs.map((item) => {
     if (typeof item.variant === "number" || typeof item.variant.product === "number") {
       throw new Error("CART_VARIANT_NOT_POPULATED");
     }
@@ -212,16 +219,57 @@ async function resolveCheckout(
       item,
       product,
       quantity: item.quantity,
-      unitPrice: variant.price ?? 0,
       variant,
     };
   });
-  if (items.length === 0) throw new Error("EMPTY_CART");
-
-  const subtotal = items.reduce(
-    (total, item) => total + item.unitPrice * item.quantity,
-    0,
+  if (baseItems.length === 0) throw new Error("EMPTY_CART");
+  if (lockPricing) {
+    await lockProductsForPricing(
+      req,
+      baseItems.map(({ product, }) => product.id),
+    );
+    const refreshedVariants = await req.payload.find({
+      collection: "product-variants",
+      depth: 1,
+      overrideAccess: false,
+      pagination: false,
+      req,
+      where: { id: { in: baseItems.map(({ variant, }) => variant.id), }, },
+    });
+    const variantsById = new Map(refreshedVariants.docs.map((variant) => [variant.id, variant]));
+    baseItems = baseItems.map((item) => {
+      const variant = variantsById.get(item.variant.id);
+      if (!variant || typeof variant.product === "number") {
+        throw new Error("CART_VARIANT_NOT_POPULATED");
+      }
+      if (variant.active === false || (variant.stockQuantity ?? 0) < item.quantity) {
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+      return { ...item, product: variant.product, variant, };
+    });
+  }
+  const pricing = await quotePricingItems(
+    req,
+    baseItems.map(({ product, quantity, variant, }) => ({
+      baseUnitPrice: variant.price ?? 0,
+      productId: product.id,
+      quantity,
+      variantId: variant.id,
+    })),
   );
+  const items: ResolvedItem[] = baseItems.map((item, index) => {
+    const line = pricing.lineQuotes[index];
+    if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
+    return {
+      ...item,
+      appliedTier: line.appliedTier,
+      baseUnitPrice: line.baseUnitPrice,
+      lineTotal: line.lineTotal,
+      pricingSource: line.pricingSource,
+      unitPrice: line.effectiveUnitPrice,
+    };
+  });
+  const subtotal = pricing.subtotal;
   let discount: Discount | null = null;
   let discountAmount = 0;
   if (discountCode) {
@@ -304,19 +352,18 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.addressId,
         input.shippingMethodId,
         input.discountCode,
+        true,
       );
       if (checkout.discount) {
         await enforceDiscountLimits(req, checkout.discount, input.customerId);
       }
-      const [number, settings] = await Promise.all([
-        nextOrderNumber(req),
-        req.payload.findGlobal({
-          depth: 0,
-          overrideAccess: false,
-          req,
-          slug: "store-settings",
-        })
-      ]);
+      const number = await nextOrderNumber(req);
+      const settings = await req.payload.findGlobal({
+        depth: 0,
+        overrideAccess: false,
+        req,
+        slug: "store-settings",
+      });
       const selectedDiscount = checkout.discount;
       if (selectedDiscount && !selectedDiscount.kind) {
         throw errors.CONFLICT();
@@ -380,7 +427,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         await req.payload.create({
           collection: "order-items",
           data: {
-            lineTotal: resolved.unitPrice * resolved.quantity,
+            lineTotal: resolved.lineTotal,
             order: order.id,
             product: resolved.product.id,
             productSnapshot: {
@@ -393,6 +440,15 @@ export const checkoutHandlers: CheckoutHandlers = {
               variantTitle: resolved.variant.title,
             },
             quantity: resolved.quantity,
+            pricingSnapshot: {
+              baseUnitPrice: resolved.baseUnitPrice,
+              effectiveUnitPrice: resolved.unitPrice,
+              maximumQuantity: resolved.appliedTier?.maximumQuantity ?? null,
+              minimumQuantity: resolved.appliedTier?.minimumQuantity ?? null,
+              source: resolved.pricingSource,
+              tierId: resolved.appliedTier?.id ?? null,
+            },
+            pricingTier: resolved.appliedTier?.id ?? null,
             unitPrice: resolved.unitPrice,
             variant: resolved.variant.id,
           },

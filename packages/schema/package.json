@@ -8,6 +8,7 @@
     "./auth/*": "./src/auth/*.entity.ts",
     "./carts/*": "./src/carts/*.entity.ts",
     "./catalog/*": "./src/catalog/*.entity.ts",
+    "./catalog/product-pricing": "./src/catalog/product-pricing.ts",
     "./checkout/*": "./src/checkout/*.entity.ts",
     "./content/*": "./src/content/*.entity.ts",
     "./customers/*": "./src/customers/*.entity.ts",
