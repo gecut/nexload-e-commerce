@@ -237,6 +237,7 @@ export const reviewProjectionSchema = z.object({
     id: userEntity.idSchema,
   }),
   title: reviewEntity.fields.title.schema,
+  verifiedPurchase: reviewEntity.fields.verifiedPurchase.schema,
 });
 
 export const notificationProjectionSchema = z.object({

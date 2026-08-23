@@ -1,15 +1,40 @@
 import { reviewEntity } from "@repo/schema/reviews/review";
 
-import { publishedOrStaff, serviceOrAdmin, staffOnly } from "../access";
+import { isAdmin, isService, isStaff, publishedOrStaff, staffOnly } from "../access";
 
-import type { CollectionConfig } from "payload";
+import type { Access, CollectionConfig, FieldAccess } from "payload";
+
+const createVerifiedReview: Access = ({ req, }) =>
+  isAdmin(req.user) || isService(req.user, "commerce:write");
+const immutableServerField: FieldAccess = () => false;
+const staffField: FieldAccess = ({ req, }) => isStaff(req.user);
+
+const fields = reviewEntity.payload.all();
+for (const field of fields) {
+  if (!("name" in field)) continue;
+  const access = "access" in field ? field.access : undefined;
+  if (field.name === "verifiedPurchase") {
+    Object.assign(field, { access: {
+      ...access,
+      create: immutableServerField,
+      update: immutableServerField,
+    }, });
+  }
+  if (["status", "moderatedBy", "moderatedAt"].includes(field.name)) {
+    Object.assign(field, { access: {
+      ...access,
+      create: staffField,
+      update: staffField,
+    }, });
+  }
+}
 
 export const Reviews: CollectionConfig = {
   slug: "reviews",
   labels: { plural: "دیدگاه‌ها", singular: "دیدگاه", },
   defaultSort: "-createdAt",
   access: {
-    create: serviceOrAdmin,
+    create: createVerifiedReview,
     delete: () => false,
     read: publishedOrStaff("status", "approved"),
     update: staffOnly,
@@ -19,6 +44,6 @@ export const Reviews: CollectionConfig = {
     group: "فروش و سفارش",
     useAsTitle: "title",
   },
-  fields: reviewEntity.payload.all(),
+  fields,
   indexes: [{ fields: ["customer", "product"], unique: true }],
 };

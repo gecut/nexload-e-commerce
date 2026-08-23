@@ -63,3 +63,24 @@ test("only explicitly public operations bypass authentication", () => {
     false,
   );
 });
+
+test("review submission uses commerce scope while moderation remains staff-owned", () => {
+  assert.equal(cmsOperationAccess.reviews?.submit?.(accessFor({
+    active: true,
+    collection: "service-accounts",
+    id: 2,
+    scopes: ["commerce:write"],
+  })), true);
+  assert.equal(cmsOperationAccess.reviews?.moderate?.(accessFor({
+    collection: "staff",
+    id: 3,
+    role: "employee",
+    status: "active",
+  })), true);
+  assert.equal(cmsOperationAccess.reviews?.moderate?.(accessFor({
+    active: true,
+    collection: "service-accounts",
+    id: 2,
+    scopes: ["commerce:write"],
+  })), false);
+});

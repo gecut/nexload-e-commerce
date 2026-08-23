@@ -1,4 +1,4 @@
-import { isAdmin, isService } from "./access";
+import { isAdmin, isService, isStaff } from "./access";
 
 import type {
   CMSOperationAccess,
@@ -13,6 +13,8 @@ export const paymentVerificationOperationAccess: CMSOperationAccess = ({ req }) 
   isAdmin(req.user) || isService(req.user, "payments:verify");
 
 export const serviceOperationAccess = commerceOperationAccess;
+
+export const staffOperationAccess: CMSOperationAccess = ({ req }) => isStaff(req.user);
 
 const publicOperationAccess: CMSOperationAccess = () => true;
 
@@ -32,5 +34,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   },
   reviews: {
     listForProduct: publicOperationAccess,
+    moderate: staffOperationAccess,
+    submit: commerceOperationAccess,
   },
 };

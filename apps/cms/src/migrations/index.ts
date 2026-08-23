@@ -4,6 +4,7 @@ import * as migration_20260822_164423_tier_pricing from './20260822_164423_tier_
 import * as migration_20260822_180000_discount_eligibility from './20260822_180000_discount_eligibility';
 import * as migration_20260823_090000_notifications from './20260823_090000_notifications';
 import * as migration_20260823_132641_article_content from './20260823_132641_article_content';
+import * as migration_20260823_180000_verified_reviews from './20260823_180000_verified_reviews';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20260823_132641_article_content.up,
     down: migration_20260823_132641_article_content.down,
     name: '20260823_132641_article_content'
+  },
+  {
+    up: migration_20260823_180000_verified_reviews.up,
+    down: migration_20260823_180000_verified_reviews.down,
+    name: '20260823_180000_verified_reviews'
   },
 ];

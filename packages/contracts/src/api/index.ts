@@ -349,7 +349,7 @@ const reviews = {
       body: reviewEntity.fields.body.schema,
       productId: productEntity.idSchema,
       rating: reviewEntity.fields.rating.schema,
-      title: reviewEntity.fields.title.schema,
+      title: reviewEntity.fields.title.schema.optional(),
     }))
     .output(reviewProjectionSchema),
 };
