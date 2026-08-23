@@ -37,6 +37,8 @@ import { DiscountProducts } from "./modules/checkout/discount-product.collection
 import { DiscountRedemptions } from "./modules/checkout/discount-redemption.collection";
 import { Discounts } from "./modules/checkout/discount.collection";
 import { ShippingMethods } from "./modules/checkout/shipping-method.collection";
+import { ArticleCategories } from "./modules/content/article-category.collection";
+import { Articles } from "./modules/content/article.collection";
 import { Faqs } from "./modules/content/faq.collection";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
@@ -93,6 +95,8 @@ export const commerceCollections = [
   Reviews,
   Notifications,
   NotificationDeliveries,
+  ArticleCategories,
+  Articles,
   Pages,
   Faqs,
   OutboxEvents,
@@ -125,7 +129,16 @@ export default buildConfig({
   editor: createEditor({
     preset: "standard",
     features: {
-      relationship: { allowedCollections: ["products", "categories", "pages"], maxDepth: 1, },
+      relationship: {
+        allowedCollections: [
+          "products",
+          "categories",
+          "pages",
+          "articles",
+          "article-categories",
+        ],
+        maxDepth: 1,
+      },
       upload: { allowedCollections: ["media"], maxDepth: 1, },
     },
   }),

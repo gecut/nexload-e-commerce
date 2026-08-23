@@ -101,6 +101,8 @@ export interface Config {
     reviews: Review;
     notifications: Notification;
     'notification-deliveries': NotificationDelivery;
+    'article-categories': ArticleCategory;
+    articles: Article;
     pages: Page;
     faqs: Faq;
     'outbox-events': OutboxEvent;
@@ -178,6 +180,8 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
+    'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
@@ -212,6 +216,7 @@ export interface Config {
       deliverOutbox: TaskDeliverOutbox;
       projectNotifications: TaskProjectNotifications;
       deliverNotificationsSms: TaskDeliverNotificationsSms;
+      schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
         output: unknown;
@@ -1151,6 +1156,75 @@ export interface NotificationDelivery {
   createdAt: string;
 }
 /**
+ * دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories".
+ */
+export interface ArticleCategory {
+  id: number;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  description?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * مقاله‌های مستقل فروشگاه با گردش‌کار پیش‌نویس، زمان‌بندی و انتشار.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  category: number | ArticleCategory;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  excerpt: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  featuredImage?: (number | null) | Media;
+  author?: (number | null) | Staff;
+  /**
+   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
+   */
+  publishedAt?: string | null;
+  publishedBy?: (number | null) | Staff;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * صفحه‌های محتوایی فروشگاه و تنظیمات انتشار و سئوی آن‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1325,7 +1399,8 @@ export interface PayloadJob {
           | 'expirePendingOrders'
           | 'deliverOutbox'
           | 'projectNotifications'
-          | 'deliverNotificationsSms';
+          | 'deliverNotificationsSms'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1359,7 +1434,14 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | ('inline' | 'expirePendingOrders' | 'deliverOutbox' | 'projectNotifications' | 'deliverNotificationsSms')
+    | (
+        | 'inline'
+        | 'expirePendingOrders'
+        | 'deliverOutbox'
+        | 'projectNotifications'
+        | 'deliverNotificationsSms'
+        | 'schedulePublish'
+      )
     | null;
   queue?: string | null;
   waitUntil?: string | null;
@@ -1514,6 +1596,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'notification-deliveries';
         value: number | NotificationDelivery;
+      } | null)
+    | ({
+        relationTo: 'article-categories';
+        value: number | ArticleCategory;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
       } | null)
     | ({
         relationTo: 'pages';
@@ -2170,6 +2260,40 @@ export interface NotificationDeliveriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories_select".
+ */
+export interface ArticleCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  description?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  category?: T;
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  excerpt?: T;
+  content?: T;
+  featuredImage?: T;
+  author?: T;
+  publishedAt?: T;
+  publishedBy?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -2445,6 +2569,23 @@ export interface TaskDeliverNotificationsSms {
     scanned: number;
     sent: number;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?: {
+      relationTo: 'articles';
+      value: number | Article;
+    } | null;
+    global?: string | null;
+    user?: (number | null) | Staff;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

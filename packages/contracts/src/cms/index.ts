@@ -27,6 +27,9 @@ import {
   submitReviewInput,
   updateAddressInput
 } from "@repo/schema";
+import { staffEntity } from "@repo/schema/auth/staff";
+import { articleEntity } from "@repo/schema/content/article";
+import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { z } from "zod";
 
 const page = z.number().int()
@@ -81,6 +84,34 @@ export const mediaProjectionSchema = z.object({
   width: z.number().int()
     .positive()
     .nullable(),
+});
+
+export const articleCategoryProjectionSchema = z.object({
+  description: articleCategoryEntity.fields.description.schema,
+  id: articleCategoryEntity.idSchema,
+  slug: articleCategoryEntity.fields.slug.schema,
+  title: articleCategoryEntity.fields.title.schema,
+});
+
+export const articleCardProjectionSchema = z.object({
+  category: articleCategoryProjectionSchema,
+  excerpt: articleEntity.fields.excerpt.schema,
+  featuredImage: mediaProjectionSchema.nullable(),
+  id: articleEntity.idSchema,
+  publishedAt: articleEntity.fields.publishedAt.schema,
+  slug: articleEntity.fields.slug.schema,
+  title: articleEntity.fields.title.schema,
+});
+
+export const articleDetailProjectionSchema = articleCardProjectionSchema.extend({
+  author: z.object({
+    displayName: z.string().trim()
+      .min(1),
+    id: staffEntity.idSchema,
+  }).nullable(),
+  content: articleEntity.fields.content.schema,
+  seoDescription: articleEntity.fields.seoDescription.schema,
+  seoTitle: articleEntity.fields.seoTitle.schema,
 });
 
 export const productCardSchema = z.object({
@@ -387,10 +418,16 @@ export const cmsOperations = defineCMSOperations({
     }),
   },
   content: {
+    getArticle: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ slug: articleEntity.fields.slug.schema, }),
+      output: articleDetailProjectionSchema,
+    }),
     getLanding: operation({
       input: z.object({}),
       output: z.object({
         featuredProducts: z.array(productCardSchema),
+        latestArticles: z.array(articleCardProjectionSchema),
         navigation: z.array(z.object({
           label: z.string().min(1),
           newTab: z.boolean(),
@@ -406,6 +443,24 @@ export const cmsOperations = defineCMSOperations({
         content: pageEntity.fields.content.schema,
         slug: pageEntity.fields.slug.schema,
         title: pageEntity.fields.title.schema,
+      }),
+    }),
+    listArticles: operation({
+      input: z.object({
+        categorySlug: articleCategoryEntity.fields.slug.schema.optional(),
+        page,
+        pageSize,
+      }),
+      output: z.object({
+        items: z.array(articleCardProjectionSchema),
+        page: z.number().int()
+          .positive(),
+        pageSize: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
       }),
     }),
   },

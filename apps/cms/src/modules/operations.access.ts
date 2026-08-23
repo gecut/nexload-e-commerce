@@ -22,8 +22,10 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     listStorefrontProducts: publicOperationAccess,
   },
   content: {
+    getArticle: publicOperationAccess,
     getLanding: publicOperationAccess,
     getPage: publicOperationAccess,
+    listArticles: publicOperationAccess,
   },
   payments: {
     recordVerification: paymentVerificationOperationAccess,

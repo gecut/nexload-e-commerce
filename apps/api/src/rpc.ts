@@ -204,6 +204,10 @@ const router = base.router({
       { customerId: context.session.userId, ...input, }, customerHeaders(context)
     )),
   },
+  content: {
+    getArticle: publicProcedures.content.getArticle.handler(({ input, }) => cms.operations.content.getArticle(input)),
+    listArticles: publicProcedures.content.listArticles.handler(({ input, }) => cms.operations.content.listArticles(input)),
+  },
   customers: {
     createAddress: protectedProcedures.customers.createAddress.handler(({ context, input, }) => cms.operations.customers.createAddress(
       { customer: context.session.userId, ...input, }, customerHeaders(context)

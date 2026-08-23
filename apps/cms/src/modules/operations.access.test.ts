@@ -54,7 +54,9 @@ test("payment verification requires its dedicated service scope", () => {
 
 test("only explicitly public operations bypass authentication", () => {
   assert.equal(cmsOperationAccess.catalog?.getProductPage?.(accessFor(null)), true);
+  assert.equal(cmsOperationAccess.content?.getArticle?.(accessFor(null)), true);
   assert.equal(cmsOperationAccess.content?.getPage?.(accessFor(null)), true);
+  assert.equal(cmsOperationAccess.content?.listArticles?.(accessFor(null)), true);
   assert.equal(cmsOperationAccess.reviews?.listForProduct?.(accessFor(null)), true);
   assert.equal(
     cmsOperationAccess.payments?.recordVerification?.(accessFor(null)),

@@ -1,6 +1,8 @@
 import type { CollectionConfig, Field, GlobalConfig } from "payload";
 
 const entityDescriptions: Record<string, string> = {
+  "article-categories": "دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.",
+  articles: "مقاله‌های مستقل فروشگاه با گردش‌کار پیش‌نویس، زمان‌بندی و انتشار.",
   "auth-challenges": "سوابق یک‌بارمصرف احراز هویت مشتریان؛ این اطلاعات به‌صورت سیستمی مدیریت می‌شود.",
   "cart-items": "اقلام داخلی سبدهای خرید؛ تغییر مستقیم این داده‌ها توصیه نمی‌شود.",
   "customers": "پروفایل و وضعیت مشتریان فروشگاه؛ شماره همراه شناسه یکتای هر مشتری است.",
@@ -54,6 +56,7 @@ const fieldLabels: Record<string, string> = {
   alt: "متن جایگزین",
   amount: "مبلغ",
   answer: "پاسخ",
+  author: "نویسنده",
   attempt: "تلاش پرداخت",
   attempts: "تعداد تلاش‌ها",
   authority: "شناسه تراکنش درگاه (Authority)",
@@ -87,8 +90,10 @@ const fieldLabels: Record<string, string> = {
   endsAt: "پایان اعتبار",
   events: "رویدادها",
   expiresAt: "زمان انقضا",
+  excerpt: "خلاصه",
   finalAmount: "مبلغ نهایی",
   firstName: "نام",
+  featuredImage: "تصویر شاخص",
   fixedAmount: "مبلغ ثابت تخفیف",
   freeAbove: "ارسال رایگان از مبلغ",
   fullName: "نام کامل",

@@ -11,10 +11,14 @@ import {
   shippingMethodEntity,
   customerEntity as userEntity
 } from "@repo/schema";
+import { articleEntity } from "@repo/schema/content/article";
+import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { z } from "zod";
 
 import {
   addressProjectionSchema,
+  articleCardProjectionSchema,
+  articleDetailProjectionSchema,
   cartProjectionSchema,
   cartQuoteSchema,
   checkoutPreviewSchema,
@@ -142,6 +146,25 @@ const catalog = {
     }))
     .output(z.object({
       items: z.array(productCardSchema),
+      page: z.number().int()
+        .positive(),
+      pageSize: z.number().int()
+        .positive(),
+      totalItems: z.number().int()
+        .nonnegative(),
+      totalPages: z.number().int()
+        .nonnegative(),
+    })),
+};
+
+const content = {
+  getArticle: oc.route({ method: "GET", path: "/content/articles/{slug}", })
+    .input(z.object({ slug: articleEntity.fields.slug.schema, }))
+    .output(articleDetailProjectionSchema),
+  listArticles: oc.route({ method: "GET", path: "/content/articles", })
+    .input(pageInput.extend({ categorySlug: articleCategoryEntity.fields.slug.schema.optional(), }))
+    .output(z.object({
+      items: z.array(articleCardProjectionSchema),
       page: z.number().int()
         .positive(),
       pageSize: z.number().int()
@@ -346,6 +369,7 @@ export const apiContract = oc
     cart,
     catalog,
     checkout,
+    content,
     customers,
     notifications,
     orders,

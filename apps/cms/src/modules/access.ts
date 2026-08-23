@@ -73,9 +73,10 @@ export const ownerThroughOrPrivileged = (ownerPath: string): Access => ({ req })
 export function publishedOrStaff(
   fieldName: string,
   publishedValue: string | boolean,
+  serviceScope = "catalog:read",
 ): Access {
   return ({ req }) => {
-    if (isStaff(req.user) || isService(req.user, "catalog:read")) return true;
+    if (isStaff(req.user) || isService(req.user, serviceScope)) return true;
     return {
       [fieldName]: { equals: publishedValue, },
     } satisfies Where;

@@ -74,6 +74,14 @@ export const browserApiContract = {
       "POST", "/checkout/preview"
     ),
   },
+  content: {
+    getArticle: procedure(
+      "GET", "/content/articles/{slug}"
+    ),
+    listArticles: procedure(
+      "GET", "/content/articles"
+    ),
+  },
   customers: {
     createAddress: procedure(
       "POST", "/customers/addresses"

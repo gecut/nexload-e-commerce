@@ -21,6 +21,8 @@ export * from "./checkout/discount-evaluation";
 export * from "./checkout/discount-product.entity";
 export * from "./checkout/discount.entity";
 export * from "./checkout/shipping-method.entity";
+export * from "./content/article-category.entity";
+export * from "./content/article.entity";
 export * from "./content/faq.entity";
 export * from "./content/navigation.entity";
 export * from "./content/page.entity";

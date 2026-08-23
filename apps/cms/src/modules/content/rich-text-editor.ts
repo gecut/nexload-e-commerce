@@ -18,7 +18,16 @@ export function configureRichTextEditor (
       editor: createEditor({
         preset,
         features: {
-          relationship: { allowedCollections: ["products", "categories", "pages"], maxDepth: 1, },
+          relationship: {
+            allowedCollections: [
+              "products",
+              "categories",
+              "pages",
+              "articles",
+              "article-categories",
+            ],
+            maxDepth: 1,
+          },
           upload: { allowedCollections: ["media"], maxDepth: 1, },
         },
       }),

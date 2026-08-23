@@ -7,6 +7,7 @@ import type { JobsConfig } from "payload";
 
 export const jobs: JobsConfig = {
   autoRun: [
+    { queue: "default", },
     { queue: "commerce-orders", },
     { queue: "commerce-outbox", },
     { queue: "commerce-notifications", },
