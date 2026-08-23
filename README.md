@@ -38,7 +38,6 @@ pnpm env:check
 pnpm env:audit
 pnpm lint
 pnpm check-types
-pnpm test
 pnpm check-payload-schema-coverage
 pnpm check-nexload-adoption
 pnpm check-workspace-boundaries
