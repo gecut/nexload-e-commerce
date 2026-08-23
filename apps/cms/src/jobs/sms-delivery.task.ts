@@ -9,6 +9,10 @@ import {
 } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import {
+  commerceQueueBacklogLog,
+  readCommerceQueueBacklog,
+} from "./commerce-queue-backlog";
 import { sendSmsDelivery } from "./sms-delivery";
 import { cmsEnv } from "../lib/env";
 import { postgresTransaction } from "../lib/postgres-transaction";
@@ -266,9 +270,18 @@ export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
   slug: "deliverNotificationsSms",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications-sms", }],
   handler: async ({ req, }) => {
+    const backlogBeforeDelivery = await readCommerceQueueBacklog(req);
     if (!cmsEnv.commerceSmsEnabled) {
+      req.payload.logger.info(commerceQueueBacklogLog(
+        "sms-disabled",
+        backlogBeforeDelivery,
+      ));
       return { output: { failed: 0, scanned: 0, sent: 0, }, };
     }
+    req.payload.logger.info(commerceQueueBacklogLog(
+      "before-sms-delivery",
+      backlogBeforeDelivery,
+    ));
     const workerId = randomUUID();
     const ids = await claimSmsDeliveries(req, workerId);
     let sent = 0;
@@ -278,6 +291,10 @@ export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
       if (result === "sent") sent += 1;
       if (result === "failed") failed += 1;
     }
+    req.payload.logger.info(commerceQueueBacklogLog(
+      "after-sms-delivery",
+      await readCommerceQueueBacklog(req),
+    ));
     return { output: { failed, scanned: ids.length, sent, }, };
   },
   inputSchema: [],

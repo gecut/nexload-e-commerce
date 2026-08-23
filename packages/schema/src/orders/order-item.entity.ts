@@ -19,6 +19,7 @@ export const pricingSnapshotFields = {
       base: "قیمت پایه",
       tier: "قیمت تعدادی",
     },
+    required: true,
     values: [
       "base",
       "tier"

@@ -1,6 +1,7 @@
 import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
+import { orderItemEntity } from "@repo/schema/orders/order-item";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import {
@@ -10,7 +11,7 @@ import {
 import { isStaff } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
-import type { Order } from "../../generated/payload-types";
+import type { Order, OrderItem } from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
@@ -29,6 +30,31 @@ function toOrderSummary(order: Order) {
     finalAmount: order.finalAmount ?? 0,
     id: order.id,
     status,
+  };
+}
+
+export function projectOrderItem(
+  item: OrderItem,
+) {
+  const pricingSnapshot = orderItemEntity.fields.pricingSnapshot.schema.parse(
+    item.pricingSnapshot,
+  );
+  const productSnapshot = orderItemEntity.fields.productSnapshot.schema.parse(
+    {
+      ...item.productSnapshot,
+      options: item.productSnapshot.options ?? [],
+    },
+  );
+  return {
+    id: item.id,
+    lineTotal: item.lineTotal,
+    pricingSnapshot,
+    productSnapshot: {
+      ...productSnapshot,
+      options: productSnapshot.options,
+    },
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
   };
 }
 
@@ -163,20 +189,7 @@ export const orderHandlers: OrderHandlers = {
       discountSnapshot: orderEntity.fields.discountSnapshot.schema.parse(
         order.discountSnapshot ?? null,
       ),
-      items: items.docs.map((item) => ({
-        id: item.id,
-        lineTotal: item.lineTotal ?? 0,
-        pricingSnapshot: {
-          ...item.pricingSnapshot,
-          source: item.pricingSnapshot.source ?? "base",
-        },
-        productSnapshot: {
-          ...item.productSnapshot,
-          options: item.productSnapshot.options ?? [],
-        },
-        quantity: item.quantity,
-        unitPrice: item.unitPrice ?? 0,
-      })),
+      items: items.docs.map(projectOrderItem),
     };
   },
 

@@ -737,7 +737,7 @@ export interface OrderItem {
   lineTotal: number;
   pricingTier?: (number | null) | PricingTier;
   pricingSnapshot: {
-    source?: ('base' | 'tier') | null;
+    source: 'base' | 'tier';
     baseUnitPrice: number;
     effectiveUnitPrice: number;
     tierId?: number | null;

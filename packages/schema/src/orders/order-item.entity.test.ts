@@ -91,6 +91,9 @@ describe(
           "name" in compiledField && compiledField.name === "source"
         ));
         assert.ok(source?.type === "select");
+        assert.equal(
+          source.required, true
+        );
         assert.deepEqual(
           source.options, [
             { label: "قیمت پایه", value: "base", },

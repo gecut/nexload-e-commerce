@@ -248,6 +248,15 @@ test("notification projector, customer operations, and SMS retries are transacti
       req,
       user: req.user,
     });
+    const { readCommerceQueueBacklog, } = await import(
+      "../../jobs/commerce-queue-backlog"
+    );
+    assert.deepEqual(await readCommerceQueueBacklog(req), {
+      notificationDeliveryFailed: 0,
+      notificationDeliveryPending: 0,
+      outboxFailed: 0,
+      outboxPending: 2,
+    });
     const {
       claimNotificationEvents,
       projectClaimedNotificationEvent,
