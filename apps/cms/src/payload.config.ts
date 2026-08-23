@@ -32,6 +32,8 @@ import { ProductTags } from "./modules/catalog/product-tag.collection";
 import { ProductVariants } from "./modules/catalog/product-variant.collection";
 import { Products } from "./modules/catalog/product.collection";
 import { Tags } from "./modules/catalog/tag.collection";
+import { DiscountCategories } from "./modules/checkout/discount-category.collection";
+import { DiscountProducts } from "./modules/checkout/discount-product.collection";
 import { DiscountRedemptions } from "./modules/checkout/discount-redemption.collection";
 import { Discounts } from "./modules/checkout/discount.collection";
 import { ShippingMethods } from "./modules/checkout/shipping-method.collection";
@@ -76,6 +78,8 @@ export const commerceCollections = [
   WishlistItems,
   ShippingMethods,
   Discounts,
+  DiscountProducts,
+  DiscountCategories,
   DiscountRedemptions,
   Orders,
   OrderItems,

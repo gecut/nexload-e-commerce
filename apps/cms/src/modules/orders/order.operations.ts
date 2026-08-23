@@ -1,5 +1,6 @@
 import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
+import { orderEntity } from "@repo/schema/orders/order";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import {
@@ -159,6 +160,9 @@ export const orderHandlers: OrderHandlers = {
           order.shippingAddressSnapshot.recipientLastName
         ].join(" "),
       },
+      discountSnapshot: orderEntity.fields.discountSnapshot.schema.parse(
+        order.discountSnapshot ?? null,
+      ),
       items: items.docs.map((item) => ({
         id: item.id,
         lineTotal: item.lineTotal ?? 0,

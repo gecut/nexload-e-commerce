@@ -88,6 +88,8 @@ export interface Config {
     'wishlist-items': WishlistItem;
     'shipping-methods': ShippingMethod;
     discounts: Discount;
+    'discount-products': DiscountProduct;
+    'discount-categories': DiscountCategory;
     'discount-redemptions': DiscountRedemption;
     orders: Order;
     'order-items': OrderItem;
@@ -161,6 +163,8 @@ export interface Config {
     'wishlist-items': WishlistItemsSelect<false> | WishlistItemsSelect<true>;
     'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    'discount-products': DiscountProductsSelect<false> | DiscountProductsSelect<true>;
+    'discount-categories': DiscountCategoriesSelect<false> | DiscountCategoriesSelect<true>;
     'discount-redemptions': DiscountRedemptionsSelect<false> | DiscountRedemptionsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
@@ -1027,7 +1031,30 @@ export interface Discount {
   endsAt: string;
   usageLimit?: number | null;
   perCustomerLimit?: number | null;
+  scope?: ('all' | 'products' | 'categories') | null;
   active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-products".
+ */
+export interface DiscountProduct {
+  id: number;
+  discount: number | Discount;
+  product: number | Product;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-categories".
+ */
+export interface DiscountCategory {
+  id: number;
+  discount: number | Discount;
+  category: number | Category;
   updatedAt: string;
   createdAt: string;
 }
@@ -1351,6 +1378,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'discounts';
         value: number | Discount;
+      } | null)
+    | ({
+        relationTo: 'discount-products';
+        value: number | DiscountProduct;
+      } | null)
+    | ({
+        relationTo: 'discount-categories';
+        value: number | DiscountCategory;
       } | null)
     | ({
         relationTo: 'discount-redemptions';
@@ -1778,7 +1813,28 @@ export interface DiscountsSelect<T extends boolean = true> {
   endsAt?: T;
   usageLimit?: T;
   perCustomerLimit?: T;
+  scope?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-products_select".
+ */
+export interface DiscountProductsSelect<T extends boolean = true> {
+  discount?: T;
+  product?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-categories_select".
+ */
+export interface DiscountCategoriesSelect<T extends boolean = true> {
+  discount?: T;
+  category?: T;
   updatedAt?: T;
   createdAt?: T;
 }

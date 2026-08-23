@@ -10,6 +10,7 @@
     "./catalog/*": "./src/catalog/*.entity.ts",
     "./catalog/product-pricing": "./src/catalog/product-pricing.ts",
     "./checkout/*": "./src/checkout/*.entity.ts",
+    "./checkout/discount-evaluation": "./src/checkout/discount-evaluation.ts",
     "./content/*": "./src/content/*.entity.ts",
     "./customers/*": "./src/customers/*.entity.ts",
     "./integration/*": "./src/integration/*.entity.ts",

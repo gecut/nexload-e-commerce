@@ -1,6 +1,7 @@
 import * as migration_20260727_144727_commerce_baseline from './20260727_144727_commerce_baseline';
 import * as migration_20260822_153941_commerce_hardening from './20260822_153941_commerce_hardening';
 import * as migration_20260822_164423_tier_pricing from './20260822_164423_tier_pricing';
+import * as migration_20260822_180000_discount_eligibility from './20260822_180000_discount_eligibility';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20260822_164423_tier_pricing.up,
     down: migration_20260822_164423_tier_pricing.down,
-    name: '20260822_164423_tier_pricing'
+    name: '20260822_164423_tier_pricing',
+  },
+  {
+    up: migration_20260822_180000_discount_eligibility.up,
+    down: migration_20260822_180000_discount_eligibility.down,
+    name: '20260822_180000_discount_eligibility',
   },
 ];

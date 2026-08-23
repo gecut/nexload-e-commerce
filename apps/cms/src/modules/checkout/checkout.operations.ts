@@ -2,6 +2,7 @@ import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import { resolveDiscountEvaluation } from "./discount-resolver";
 import {
   lockProductsForPricing,
   postgresTransaction,
@@ -21,6 +22,7 @@ import type {
   ShippingMethod,
 } from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+import type { DiscountEvaluationResult } from "@repo/schema";
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
@@ -46,7 +48,7 @@ type ResolvedCheckout = {
   cart: Cart
   customer: Customer
   discount: Discount | null
-  discountAmount: number
+  discountResult: DiscountEvaluationResult
   finalAmount: number
   items: ResolvedItem[]
   shipping: ShippingMethod
@@ -87,39 +89,6 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
   const value = sequence.rows[0]?.value;
   if (typeof value !== "string") throw new Error("ORDER_SEQUENCE_UNAVAILABLE");
   return `${settings.orderNumberPrefix}-${value.padStart(8, "0")}`;
-}
-
-async function enforceDiscountLimits(
-  req: PayloadRequest,
-  discount: Discount,
-  customerId: string | number,
-) {
-  await postgresTransaction(req).execute(sql`
-    SELECT id FROM discounts WHERE id = ${discount.id} FOR UPDATE
-  `);
-  const total = await req.payload.count({
-    collection: "discount-redemptions",
-    overrideAccess: false,
-    req,
-    where: { discount: { equals: discount.id, }, },
-  });
-  const customer = await req.payload.count({
-    collection: "discount-redemptions",
-    overrideAccess: false,
-    req,
-    where: {
-      and: [
-        { discount: { equals: discount.id, }, },
-        { customer: { equals: customerId, }, }
-      ],
-    },
-  });
-  if (discount.usageLimit && total.totalDocs >= discount.usageLimit) {
-    throw new Error("DISCOUNT_USAGE_LIMIT");
-  }
-  if (discount.perCustomerLimit && customer.totalDocs >= discount.perCustomerLimit) {
-    throw new Error("DISCOUNT_CUSTOMER_LIMIT");
-  }
 }
 
 function toOrderSummary(order: Order) {
@@ -270,51 +239,27 @@ async function resolveCheckout(
     };
   });
   const subtotal = pricing.subtotal;
-  let discount: Discount | null = null;
-  let discountAmount = 0;
-  if (discountCode) {
-    const discounts = await req.payload.find({
-      collection: "discounts",
-      depth: 0,
-      limit: 1,
-      overrideAccess: false,
-      req,
-      where: {
-        and: [
-          { code: { equals: discountCode.toLowerCase(), }, },
-          { active: { equals: true, }, }
-        ],
-      },
-    });
-    discount = discounts.docs[0] ?? null;
-    const now = Date.now();
-    if (
-      discount
-      && Date.parse(discount.startsAt) <= now
-      && Date.parse(discount.endsAt) >= now
-      && subtotal >= (discount.minSubtotal ?? 0)
-    ) {
-      discountAmount = discount.kind === "percentage"
-        ? Math.floor(subtotal * (discount.basisPoints ?? 0) / 10_000)
-        : Math.min(subtotal, discount.fixedAmount ?? 0);
-      if (discount.maxDiscount) {
-        discountAmount = Math.min(discountAmount, discount.maxDiscount);
-      }
-    } else {
-      discount = null;
-    }
-  }
-
-  const shippingAmount = shipping.freeAbove && subtotal >= shipping.freeAbove
+  const discount = await resolveDiscountEvaluation({
+    customerId,
+    discountCode,
+    items: items.map(({ lineTotal, product, }) => ({
+      lineTotal,
+      productId: product.id,
+    })),
+    lockDiscount: lockPricing,
+    req,
+  });
+  const shippingAmount = shipping.freeAbove
+    && discount.result.discountedSubtotal >= shipping.freeAbove
     ? 0
     : shipping.price ?? 0;
   return {
     address,
     cart,
     customer,
-    discount,
-    discountAmount,
-    finalAmount: Math.max(0, subtotal + shippingAmount - discountAmount),
+    discount: discount.discount,
+    discountResult: discount.result,
+    finalAmount: discount.result.discountedSubtotal + shippingAmount,
     items,
     shipping,
     shippingAmount,
@@ -354,8 +299,10 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.discountCode,
         true,
       );
-      if (checkout.discount) {
-        await enforceDiscountLimits(req, checkout.discount, input.customerId);
+      if (input.discountCode !== undefined && (
+        checkout.discount === null || checkout.discountResult.status !== "applied"
+      )) {
+        throw new Error("DISCOUNT_REJECTED");
       }
       const number = await nextOrderNumber(req);
       const settings = await req.payload.findGlobal({
@@ -370,9 +317,11 @@ export const checkoutHandlers: CheckoutHandlers = {
       }
       const discountSnapshot = selectedDiscount && selectedDiscount.kind
         ? {
-          amount: checkout.discountAmount,
+          amount: checkout.discountResult.discountAmount,
           code: selectedDiscount.code,
+          eligibleSubtotal: checkout.discountResult.eligibleSubtotal,
           kind: selectedDiscount.kind,
+          scope: checkout.discountResult.scope,
           value: selectedDiscount.kind === "percentage"
             ? selectedDiscount.basisPoints ?? 0
             : selectedDiscount.fixedAmount ?? 0,
@@ -385,7 +334,7 @@ export const checkoutHandlers: CheckoutHandlers = {
             lastName: checkout.customer.lastName ?? "",
             phone: checkout.customer.phone,
           },
-          discountAmount: checkout.discountAmount,
+          discountAmount: checkout.discountResult.discountAmount,
           discountSnapshot,
           finalAmount: checkout.finalAmount,
           idempotencyKey: input.idempotencyKey,
@@ -459,11 +408,11 @@ export const checkoutHandlers: CheckoutHandlers = {
         await reserveStock(req, resolved.variant.id, resolved.quantity);
       }
 
-      if (checkout.discount) {
+      if (checkout.discount && checkout.discountResult.status === "applied") {
         await req.payload.create({
           collection: "discount-redemptions",
           data: {
-            amount: checkout.discountAmount,
+            amount: checkout.discountResult.discountAmount,
             customer: Number(input.customerId),
             discount: checkout.discount.id,
             order: order.id,
@@ -522,6 +471,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         "CUSTOMER_PROFILE_INCOMPLETE",
         "DISCOUNT_USAGE_LIMIT",
         "DISCOUNT_CUSTOMER_LIMIT",
+        "DISCOUNT_REJECTED",
       ].includes(error.message)) {
         throw errors.CONFLICT({ cause: error, });
       }
@@ -542,6 +492,9 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.shippingMethodId,
         input.discountCode,
       );
+      if (input.discountCode !== undefined && checkout.discount === null) {
+        throw new Error("DISCOUNT_NOT_FOUND");
+      }
       const shippingMethods = await req.payload.find({
         collection: "shipping-methods",
         depth: 0,
@@ -555,12 +508,15 @@ export const checkoutHandlers: CheckoutHandlers = {
         availableShippingMethods: shippingMethods.docs.map((method) => ({
           deliveryEstimate: method.deliveryEstimate ?? "",
           id: method.id,
-          price: method.freeAbove && checkout.subtotal >= method.freeAbove
+          price: method.freeAbove
+            && checkout.discountResult.discountedSubtotal >= method.freeAbove
             ? 0
             : method.price ?? 0,
           title: method.title,
         })),
-        discountAmount: checkout.discountAmount,
+        discountAmount: checkout.discountResult.discountAmount,
+        discountedSubtotal: checkout.discountResult.discountedSubtotal,
+        discountResult: checkout.discountResult,
         finalAmount: checkout.finalAmount,
         shippingAmount: checkout.shippingAmount,
         subtotal: checkout.subtotal,

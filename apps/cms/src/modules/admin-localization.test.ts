@@ -65,9 +65,14 @@ function auditFields(fields: Field[], parent: string) {
 }
 
 test("all collections and globals expose Persian admin metadata", () => {
-  assert.equal(commerceCollections.length, 32);
+  assert.equal(commerceCollections.length, 34);
   assert.equal(commerceGlobals.length, 2);
-  for (const slug of ["pricing-tiers", "pricing-tier-prices"]) {
+  for (const slug of [
+    "discount-categories",
+    "discount-products",
+    "pricing-tier-prices",
+    "pricing-tiers",
+  ]) {
     const collection = commerceCollections.find((item) => item.slug === slug);
     assert.ok(collection, `${slug} باید در پیکربندی Payload ثبت شده باشد`);
     assertPersianLabel(collection.labels?.singular, `${slug}.singular`);

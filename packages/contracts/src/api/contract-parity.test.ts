@@ -44,3 +44,22 @@ test(
     );
   }
 );
+
+test(
+  "exposes an authenticated cart quote route without client-owned authority", () => {
+    const route = apiContract.cart.quote["~orpc"].route;
+    const inputSchema = apiContract.cart.quote["~orpc"].inputSchema;
+
+    assert.deepEqual(
+      route, { method: "POST", path: "/cart/quote", }
+    );
+    assert.ok(inputSchema);
+    assert.deepEqual(
+      inputSchema.parse({
+        customerId: 99,
+        discountCode: "SUMMER",
+        finalAmount: 1,
+      }), { discountCode: "summer", }
+    );
+  }
+);

@@ -6,6 +6,7 @@ import {
   cartItemEntity,
   categoryEntity,
   createAddressInput,
+  discountEvaluationResultSchema,
   discountEntity,
   mediaEntity,
   orderEntity,
@@ -148,6 +149,12 @@ export const cartProjectionSchema = z.object({
   subtotal: money,
 });
 
+export const cartQuoteSchema = cartProjectionSchema.extend({
+  discountedSubtotal: money,
+  discountResult: discountEvaluationResultSchema,
+  eligibleSubtotal: money,
+});
+
 export const checkoutPreviewSchema = z.object({
   availableShippingMethods: z.array(z.object({
     deliveryEstimate: shippingMethodEntity.fields.deliveryEstimate.schema,
@@ -156,6 +163,8 @@ export const checkoutPreviewSchema = z.object({
     title: shippingMethodEntity.fields.title.schema,
   })),
   discountAmount: money,
+  discountedSubtotal: money,
+  discountResult: discountEvaluationResultSchema,
   finalAmount: money,
   shippingAmount: money,
   subtotal: money,
@@ -173,6 +182,7 @@ export const orderSummarySchema = z.object({
 
 export const orderDetailSchema = orderSummarySchema.extend({
   address: addressProjectionSchema.omit({ id: true, isDefault: true, label: true, }),
+  discountSnapshot: orderEntity.fields.discountSnapshot.schema,
   items: z.array(z.object({
     id: orderItemEntity.idSchema,
     lineTotal: money,
@@ -263,6 +273,14 @@ export const cmsOperations = defineCMSOperations({
       errors: commerceOperationErrors,
       input: z.object({ customerId: userEntity.idSchema, }),
       output: cartProjectionSchema,
+    }),
+    quote: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        discountCode: discountEntity.fields.code.schema.optional(),
+      }),
+      output: cartQuoteSchema,
     }),
     removeItem: operation({
       errors: commerceOperationErrors,

@@ -86,3 +86,15 @@ export async function lockProductsForPricing(
     FOR UPDATE
   `);
 }
+
+export async function lockDiscountForUpdate(
+  req: PayloadRequest,
+  discountId: number,
+): Promise<void> {
+  await postgresTransaction(req).execute(sql`
+    SELECT id
+    FROM discounts
+    WHERE id = ${discountId}
+    FOR UPDATE
+  `);
+}

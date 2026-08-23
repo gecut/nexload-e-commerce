@@ -12,6 +12,9 @@ test(
       typeof cmsOperations.checkout.placeOrder, "object"
     );
     assert.equal(
+      typeof cmsOperations.carts.quote, "object"
+    );
+    assert.equal(
       typeof cmsOperations.payments.recordVerification, "object"
     );
     assert.equal(

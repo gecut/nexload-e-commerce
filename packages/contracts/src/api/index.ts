@@ -15,6 +15,7 @@ import { z } from "zod";
 import {
   addressProjectionSchema,
   cartProjectionSchema,
+  cartQuoteSchema,
   checkoutPreviewSchema,
   orderDetailSchema,
   orderSummarySchema,
@@ -179,6 +180,9 @@ const cart = {
   get: oc.route({ method: "GET", path: "/cart", })
     .input(emptyInput)
     .output(cartProjectionSchema),
+  quote: oc.route({ method: "POST", path: "/cart/quote", })
+    .input(z.object({ discountCode: discountEntity.fields.code.schema.optional(), }))
+    .output(cartQuoteSchema),
   removeItem: oc.route({ method: "DELETE", path: "/cart/items/{itemId}", })
     .input(z.object({ itemId: cartItemEntity.idSchema, }))
     .output(cartProjectionSchema),

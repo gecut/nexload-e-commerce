@@ -3,6 +3,14 @@ import { z } from "zod";
 
 import { canonicalJalaliDate, canonicalMoney } from "../semantic-fields";
 
+export const discountScopeSchema = z.enum([
+  "all",
+  "products",
+  "categories"
+]);
+
+export type DiscountScope = z.infer<typeof discountScopeSchema>;
+
 export const discountEntity = defineEntity({
   name: "Discount",
   fields: {
@@ -39,7 +47,13 @@ export const discountEntity = defineEntity({
     ),
     usageLimit: field.number({ integer: true, minimum: 1, nullable: true, }),
     perCustomerLimit: field.number({ integer: true, minimum: 1, nullable: true, }),
-    active: field.boolean({ defaultValue: true, payload: { index: true, }, }),
+    scope: field.select({
+      defaultValue: "all",
+      payload: { index: true, },
+      required: true,
+      values: discountScopeSchema.options,
+    }),
+    active: field.boolean({ defaultValue: false, payload: { index: true, }, }),
   },
 });
 

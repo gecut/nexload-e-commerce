@@ -1,6 +1,7 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
 import { quotePricingItems } from "../catalog/pricing-resolver";
+import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 import type { Cart, Product, ProductVariant } from "../../generated/payload-types";
@@ -46,7 +47,7 @@ async function requireCart(
   });
 }
 
-async function renderCart(req: PayloadRequest, cart: Cart) {
+async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
   const result = await req.payload.find({
     collection: "cart-items",
     depth: 2,
@@ -111,10 +112,20 @@ async function renderCart(req: PayloadRequest, cart: Cart) {
   });
 
   return {
-    id: String(cart.id),
-    items,
-    subtotal: quote.subtotal,
+    discountItems: resolvedItems.map(({ product, }, index) => ({
+      lineTotal: quote.lineQuotes[index]?.lineTotal ?? 0,
+      productId: product.id,
+    })),
+    projection: {
+      id: String(cart.id),
+      items,
+      subtotal: quote.subtotal,
+    },
   };
+}
+
+async function renderCart(req: PayloadRequest, cart: Cart) {
+  return (await resolveCartPricing(req, cart)).projection;
 }
 
 export const cartHandlers: CartHandlers = {
@@ -135,6 +146,27 @@ export const cartHandlers: CartHandlers = {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
     const cart = await requireCart(req, input.customerId);
     return renderCart(req, cart);
+  },
+
+  async quote({ errors, input, req, }) {
+    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input.customerId);
+    const pricedCart = await resolveCartPricing(req, cart);
+    const discount = await resolveDiscountEvaluation({
+      customerId: input.customerId,
+      discountCode: input.discountCode,
+      items: pricedCart.discountItems,
+      req,
+    });
+    if (input.discountCode !== undefined && discount.discount === null) {
+      throw errors.NOT_FOUND();
+    }
+    return {
+      ...pricedCart.projection,
+      discountedSubtotal: discount.result.discountedSubtotal,
+      discountResult: discount.result,
+      eligibleSubtotal: discount.result.eligibleSubtotal,
+    };
   },
 
   async removeItem({ errors, input, req, }) {

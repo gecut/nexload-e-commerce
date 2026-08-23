@@ -1,6 +1,7 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import { z } from "zod";
 
+import { discountScopeSchema } from "../checkout/discount.entity";
 import { addressSnapshotFields } from "../customers/address.entity";
 import {
   canonicalJalaliDate,
@@ -23,12 +24,14 @@ export const shippingMethodSnapshotFields = {
 export const discountSnapshotFields = {
   amount: canonicalMoney("amount"),
   code: field.text({ required: true, trim: true, }),
+  eligibleSubtotal: canonicalMoney("eligibleSubtotal"),
   kind: field.select({
     values: [
       "fixed",
       "percentage"
     ] as const,
   }),
+  scope: field.select({ values: discountScopeSchema.options, }),
   value: field.number({ integer: true, minimum: 1, required: true, }),
 } as const;
 
@@ -104,7 +107,9 @@ export const orderEntity = defineEntity({
       schema: z.object({
         amount: discountSnapshotFields.amount.schema,
         code: discountSnapshotFields.code.schema,
+        eligibleSubtotal: discountSnapshotFields.eligibleSubtotal.schema,
         kind: discountSnapshotFields.kind.schema,
+        scope: discountSnapshotFields.scope.schema,
         value: discountSnapshotFields.value.schema,
       }).nullable(),
     }),

@@ -48,6 +48,9 @@ export const browserApiContract = {
     get: procedure(
       "GET", "/cart"
     ),
+    quote: procedure(
+      "POST", "/cart/quote"
+    ),
     removeItem: procedure(
       "DELETE", "/cart/items/{itemId}"
     ),

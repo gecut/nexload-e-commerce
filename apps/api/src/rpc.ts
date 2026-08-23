@@ -179,6 +179,12 @@ const router = base.router({
     get: protectedProcedures.cart.get.handler(({ context, }) => cms.operations.carts.get(
       { customerId: context.session.userId, }, customerHeaders(context)
     )),
+    quote: protectedProcedures.cart.quote.handler(({ context, input, }) => cms.operations.carts.quote(
+      {
+        customerId: context.session.userId,
+        discountCode: input.discountCode,
+      }, customerHeaders(context)
+    )),
     removeItem: protectedProcedures.cart.removeItem.handler(({ context, input, }) => cms.operations.carts.removeItem(
       { customerId: context.session.userId, itemId: input.itemId, }, customerHeaders(context)
     )),

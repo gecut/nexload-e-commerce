@@ -50,5 +50,29 @@ describe(
         );
       }
     );
+
+    it(
+      "captures discount eligibility scope and subtotal in the immutable snapshot", () => {
+        const parsed = orderEntity.fields.discountSnapshot.schema.parse({
+          amount: 2_000,
+          code: "summer",
+          eligibleSubtotal: 10_000,
+          kind: "percentage",
+          scope: "products",
+          value: 2_000,
+        });
+
+        assert.deepEqual(
+          parsed, {
+            amount: 2_000,
+            code: "summer",
+            eligibleSubtotal: 10_000,
+            kind: "percentage",
+            scope: "products",
+            value: 2_000,
+          }
+        );
+      }
+    );
   }
 );
