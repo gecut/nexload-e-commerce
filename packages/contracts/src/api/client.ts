@@ -91,6 +91,20 @@ export const browserApiContract = {
       "PATCH", "/customers/addresses/{addressId}"
     ),
   },
+  notifications: {
+    list: procedure(
+      "GET", "/notifications"
+    ),
+    markAllRead: procedure(
+      "POST", "/notifications/read-all"
+    ),
+    markRead: procedure(
+      "POST", "/notifications/{notificationId}/read"
+    ),
+    unreadCount: procedure(
+      "GET", "/notifications/unread-count"
+    ),
+  },
   orders: {
     cancel: procedure(
       "POST", "/orders/{orderId}/cancel"

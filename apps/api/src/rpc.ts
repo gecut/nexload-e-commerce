@@ -224,6 +224,20 @@ const router = base.router({
       );
     }),
   },
+  notifications: {
+    list: protectedProcedures.notifications.list.handler(({ context, input, }) => cms.operations.notifications.listForCustomer(
+      { customerId: context.session.userId, ...input, }, customerHeaders(context)
+    )),
+    markAllRead: protectedProcedures.notifications.markAllRead.handler(({ context, }) => cms.operations.notifications.markAllRead(
+      { customerId: context.session.userId, }, customerHeaders(context)
+    )),
+    markRead: protectedProcedures.notifications.markRead.handler(({ context, input, }) => cms.operations.notifications.markRead(
+      { customerId: context.session.userId, ...input, }, customerHeaders(context)
+    )),
+    unreadCount: protectedProcedures.notifications.unreadCount.handler(({ context, }) => cms.operations.notifications.unreadCount(
+      { customerId: context.session.userId, }, customerHeaders(context)
+    )),
+  },
   orders: {
     cancel: protectedProcedures.orders.cancel.handler(({ context, input, }) => cms.operations.orders.cancel(
       { customerId: context.session.userId, ...input, }, customerHeaders(context)

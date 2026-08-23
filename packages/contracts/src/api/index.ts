@@ -3,6 +3,7 @@ import {
   addressEntity,
   cartItemEntity,
   discountEntity,
+  notificationEntity,
   orderEntity,
   productEntity,
   productVariantEntity,
@@ -17,6 +18,7 @@ import {
   cartProjectionSchema,
   cartQuoteSchema,
   checkoutPreviewSchema,
+  notificationProjectionSchema,
   orderDetailSchema,
   orderSummarySchema,
   productCardSchema,
@@ -246,6 +248,37 @@ const orders = {
     })),
 };
 
+const notifications = {
+  list: oc.route({ method: "GET", path: "/notifications", })
+    .input(pageInput)
+    .output(z.object({
+      items: z.array(notificationProjectionSchema),
+      page: z.number().int()
+        .positive(),
+      pageSize: z.number().int()
+        .positive(),
+      totalItems: z.number().int()
+        .nonnegative(),
+      totalPages: z.number().int()
+        .nonnegative(),
+    })),
+  markAllRead: oc.route({ method: "POST", path: "/notifications/read-all", })
+    .input(emptyInput)
+    .output(z.object({
+      updatedCount: z.number().int()
+        .nonnegative(),
+    })),
+  markRead: oc.route({ method: "POST", path: "/notifications/{notificationId}/read", })
+    .input(z.object({ notificationId: notificationEntity.idSchema, }))
+    .output(notificationProjectionSchema),
+  unreadCount: oc.route({ method: "GET", path: "/notifications/unread-count", })
+    .input(emptyInput)
+    .output(z.object({
+      count: z.number().int()
+        .nonnegative(),
+    })),
+};
+
 const payments = {
   createAttempt: oc.route({ method: "POST", path: "/payments/attempts", })
     .input(z.object({
@@ -314,6 +347,7 @@ export const apiContract = oc
     catalog,
     checkout,
     customers,
+    notifications,
     orders,
     payments,
     reviews,

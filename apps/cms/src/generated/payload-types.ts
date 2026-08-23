@@ -99,6 +99,8 @@ export interface Config {
     'payment-verifications': PaymentVerification;
     'payment-refunds': PaymentRefund;
     reviews: Review;
+    notifications: Notification;
+    'notification-deliveries': NotificationDelivery;
     pages: Page;
     faqs: Faq;
     'outbox-events': OutboxEvent;
@@ -174,6 +176,8 @@ export interface Config {
     'payment-verifications': PaymentVerificationsSelect<false> | PaymentVerificationsSelect<true>;
     'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+    'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
@@ -206,6 +210,8 @@ export interface Config {
     tasks: {
       expirePendingOrders: TaskExpirePendingOrders;
       deliverOutbox: TaskDeliverOutbox;
+      projectNotifications: TaskProjectNotifications;
+      deliverNotificationsSms: TaskDeliverNotificationsSms;
       inline: {
         input: unknown;
         output: unknown;
@@ -1031,12 +1037,14 @@ export interface Discount {
   endsAt: string;
   usageLimit?: number | null;
   perCustomerLimit?: number | null;
-  scope?: ('all' | 'products' | 'categories') | null;
+  scope: 'all' | 'products' | 'categories';
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * محصول‌های هدف هر تخفیف محدود به محصول.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discount-products".
  */
@@ -1048,6 +1056,8 @@ export interface DiscountProduct {
   createdAt: string;
 }
 /**
+ * دسته‌های هدف هر تخفیف محدود به دسته‌بندی.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discount-categories".
  */
@@ -1070,6 +1080,73 @@ export interface DiscountRedemption {
   customer: number | Customer;
   order: number | Order;
   amount: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * اعلان‌های داخل حساب مشتریان و وضعیت خوانده‌شدن آن‌ها.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  customer: number | Customer;
+  order?: (number | null) | Order;
+  type:
+    | 'order-placed'
+    | 'payment-confirmed'
+    | 'order-processing'
+    | 'order-shipped'
+    | 'order-delivered'
+    | 'order-cancelled'
+    | 'order-expired'
+    | 'payment-late-confirmed';
+  title: string;
+  body: string;
+  actionUrl?: string | null;
+  eventKey: string;
+  readAt?: string | null;
+  metadata:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * صف داخلی ارسال پیامک اعلان‌ها، تلاش‌ها و وضعیت پاسخ ارائه‌دهنده.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-deliveries".
+ */
+export interface NotificationDelivery {
+  id: number;
+  notification: number | Notification;
+  channel: 'sms';
+  /**
+   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+   */
+  recipient: string;
+  provider: string;
+  status: 'pending' | 'processing' | 'sent' | 'failed';
+  /**
+   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
+   */
+  idempotencyKey: string;
+  attempts: number;
+  claimedAt?: string | null;
+  claimedBy?: string | null;
+  nextAttemptAt?: string | null;
+  providerReference?: string | null;
+  lastError?: string | null;
+  sentAt?: string | null;
+  failedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1243,7 +1320,12 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'expirePendingOrders' | 'deliverOutbox';
+        taskSlug:
+          | 'inline'
+          | 'expirePendingOrders'
+          | 'deliverOutbox'
+          | 'projectNotifications'
+          | 'deliverNotificationsSms';
         taskID: string;
         input?:
           | {
@@ -1276,7 +1358,9 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'expirePendingOrders' | 'deliverOutbox') | null;
+  taskSlug?:
+    | ('inline' | 'expirePendingOrders' | 'deliverOutbox' | 'projectNotifications' | 'deliverNotificationsSms')
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1422,6 +1506,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reviews';
         value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: number | Notification;
+      } | null)
+    | ({
+        relationTo: 'notification-deliveries';
+        value: number | NotificationDelivery;
       } | null)
     | ({
         relationTo: 'pages';
@@ -2039,6 +2131,45 @@ export interface ReviewsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  customer?: T;
+  order?: T;
+  type?: T;
+  title?: T;
+  body?: T;
+  actionUrl?: T;
+  eventKey?: T;
+  readAt?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-deliveries_select".
+ */
+export interface NotificationDeliveriesSelect<T extends boolean = true> {
+  notification?: T;
+  channel?: T;
+  recipient?: T;
+  provider?: T;
+  status?: T;
+  idempotencyKey?: T;
+  attempts?: T;
+  claimedAt?: T;
+  claimedBy?: T;
+  nextAttemptAt?: T;
+  providerReference?: T;
+  lastError?: T;
+  sentAt?: T;
+  failedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -2289,6 +2420,30 @@ export interface TaskDeliverOutbox {
     delivered: number;
     failed: number;
     scanned: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProjectNotifications".
+ */
+export interface TaskProjectNotifications {
+  input?: unknown;
+  output: {
+    delivered: number;
+    failed: number;
+    scanned: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskDeliverNotificationsSms".
+ */
+export interface TaskDeliverNotificationsSms {
+  input?: unknown;
+  output: {
+    failed: number;
+    scanned: number;
+    sent: number;
   };
 }
 /**

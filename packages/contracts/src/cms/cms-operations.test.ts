@@ -18,6 +18,18 @@ test(
       typeof cmsOperations.payments.recordVerification, "object"
     );
     assert.equal(
+      typeof cmsOperations.notifications.listForCustomer, "object"
+    );
+    assert.equal(
+      typeof cmsOperations.notifications.unreadCount, "object"
+    );
+    assert.equal(
+      typeof cmsOperations.notifications.markRead, "object"
+    );
+    assert.equal(
+      typeof cmsOperations.notifications.markAllRead, "object"
+    );
+    assert.equal(
       "query" in cmsOperations, false
     );
     assert.equal(

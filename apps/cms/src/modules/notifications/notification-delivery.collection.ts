@@ -1,0 +1,33 @@
+import { notificationDeliveryEntity } from "@repo/schema/notifications/notification-delivery";
+
+import { isAdmin, isService } from "../access";
+
+import type { Access, CollectionConfig } from "payload";
+
+const notificationDeliveryAccess: Access = ({ req, }) =>
+  isAdmin(req.user) || isService(req.user, "commerce:write");
+
+export const NotificationDeliveries: CollectionConfig = {
+  slug: "notification-deliveries",
+  labels: { plural: "ارسال‌های اعلان", singular: "ارسال اعلان", },
+  defaultSort: "-createdAt",
+  access: {
+    create: notificationDeliveryAccess,
+    delete: () => false,
+    read: notificationDeliveryAccess,
+    update: notificationDeliveryAccess,
+  },
+  admin: {
+    defaultColumns: [
+      "notification",
+      "channel",
+      "status",
+      "attempts",
+      "nextAttemptAt",
+      "createdAt"
+    ],
+    group: "فروش و سفارش",
+    hidden: true,
+  },
+  fields: notificationDeliveryEntity.payload.all(),
+};

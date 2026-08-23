@@ -65,11 +65,13 @@ function auditFields(fields: Field[], parent: string) {
 }
 
 test("all collections and globals expose Persian admin metadata", () => {
-  assert.equal(commerceCollections.length, 34);
+  assert.equal(commerceCollections.length, 36);
   assert.equal(commerceGlobals.length, 2);
   for (const slug of [
     "discount-categories",
     "discount-products",
+    "notification-deliveries",
+    "notifications",
     "pricing-tier-prices",
     "pricing-tiers",
   ]) {

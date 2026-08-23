@@ -46,7 +46,10 @@ export function createInvalidationHeaders(
   };
 }
 
-async function claimEvents(req: PayloadRequest, workerId: string) {
+export async function claimOutboxDeliveryEvents(
+  req: PayloadRequest,
+  workerId: string,
+) {
   const started = await initTransaction(req);
   try {
     const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
@@ -90,7 +93,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
   schedule: [{ cron: "* * * * *", queue: "commerce-outbox", }],
   handler: async ({ req, }) => {
     const workerId = randomUUID();
-    const ids = await claimEvents(req, workerId);
+    const ids = await claimOutboxDeliveryEvents(req, workerId);
     if (ids.length === 0) {
       return { output: { delivered: 0, failed: 0, scanned: 0, }, };
     }

@@ -9,6 +9,7 @@ import { up as baselineUp } from "../../migrations/20260727_144727_commerce_base
 import { up as hardeningUp } from "../../migrations/20260822_153941_commerce_hardening";
 import { up as tierPricingUp } from "../../migrations/20260822_164423_tier_pricing";
 import { up as discountEligibilityUp } from "../../migrations/20260822_180000_discount_eligibility";
+import { up as notificationsUp } from "../../migrations/20260823_090000_notifications";
 
 import type { Payload, PayloadRequest } from "payload";
 
@@ -141,6 +142,7 @@ test("cart, checkout and order share discount facts with concurrent usage and ro
       await hardeningUp({ db, } as never);
       await tierPricingUp({ db, } as never);
       await discountEligibilityUp({ db, } as never);
+      await notificationsUp({ db, } as never);
     } finally {
       await migrationClient.end();
     }

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { outboxEventSchema } from "./index";
+import {
+  notificationOutboxEventSchema,
+  outboxEventSchema
+} from "./index";
 
 test(
   "parses every outbox event emitted by current commerce flows", () => {
@@ -49,6 +52,26 @@ test(
 
     assert.equal(
       result.success, false
+    );
+  }
+);
+
+test(
+  "exposes the exact commerce event subset consumed by the notification projector", () => {
+    assert.equal(
+      notificationOutboxEventSchema.safeParse({
+        payload: { orderId: 1, },
+        type: "order.shipped",
+      }).success, true
+    );
+    assert.equal(
+      notificationOutboxEventSchema.safeParse({
+        payload: {
+          action: "updated",
+          entity: "product",
+        },
+        type: "cache.invalidate",
+      }).success, false
     );
   }
 );

@@ -43,6 +43,8 @@ import { Pages } from "./modules/content/page.collection";
 import { StoreSettings } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
 import { OutboxEvents } from "./modules/integration/outbox-event.collection";
+import { NotificationDeliveries } from "./modules/notifications/notification-delivery.collection";
+import { Notifications } from "./modules/notifications/notification.collection";
 import { cmsOperationHandlers } from "./modules/operations";
 import { cmsOperationAccess, serviceOperationAccess } from "./modules/operations.access";
 import { OrderEvents } from "./modules/orders/order-event.collection";
@@ -89,6 +91,8 @@ export const commerceCollections = [
   PaymentVerifications,
   PaymentRefunds,
   Reviews,
+  Notifications,
+  NotificationDeliveries,
   Pages,
   Faqs,
   OutboxEvents,

@@ -9,6 +9,8 @@ import {
   discountEvaluationResultSchema,
   discountEntity,
   mediaEntity,
+  notificationEntity,
+  notificationTypeSchema,
   orderEntity,
   orderItemEntity,
   pageEntity,
@@ -204,6 +206,17 @@ export const reviewProjectionSchema = z.object({
     id: userEntity.idSchema,
   }),
   title: reviewEntity.fields.title.schema,
+});
+
+export const notificationProjectionSchema = z.object({
+  actionUrl: notificationEntity.fields.actionUrl.schema.nullable(),
+  body: notificationEntity.fields.body.schema,
+  createdAt: z.iso.datetime(),
+  id: notificationEntity.idSchema,
+  orderId: orderEntity.idSchema.nullable(),
+  readAt: notificationEntity.fields.readAt.schema.nullable(),
+  title: notificationEntity.fields.title.schema,
+  type: notificationTypeSchema,
 });
 
 export const cmsOperations = defineCMSOperations({
@@ -496,6 +509,47 @@ export const cmsOperations = defineCMSOperations({
       output: orderSummarySchema,
     }),
   },
+  notifications: {
+    listForCustomer: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, page, pageSize, }),
+      output: z.object({
+        items: z.array(notificationProjectionSchema),
+        page: z.number().int()
+          .positive(),
+        pageSize: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    markAllRead: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        updatedCount: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    markRead: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        notificationId: notificationEntity.idSchema,
+      }),
+      output: notificationProjectionSchema,
+    }),
+    unreadCount: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        count: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+  },
   payments: {
     attachGatewayToken: operation({
       errors: commerceOperationErrors,
@@ -642,12 +696,8 @@ export type CacheInvalidationEvent = z.infer<typeof cacheInvalidationEventSchema
 
 const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
 
-export const outboxEventSchema = z.discriminatedUnion(
+export const notificationOutboxEventSchema = z.discriminatedUnion(
   "type", [
-    z.object({
-      payload: cacheInvalidationEventSchema,
-      type: z.literal("cache.invalidate"),
-    }),
     z.object({
       payload: orderEventPayloadSchema,
       type: z.literal("order.placed"),
@@ -690,4 +740,15 @@ export const outboxEventSchema = z.discriminatedUnion(
   ]
 );
 
+export const outboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: cacheInvalidationEventSchema,
+      type: z.literal("cache.invalidate"),
+    }),
+    ...notificationOutboxEventSchema.options
+  ]
+);
+
+export type NotificationOutboxEvent = z.infer<typeof notificationOutboxEventSchema>;
 export type OutboxEvent = z.infer<typeof outboxEventSchema>;
