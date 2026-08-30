@@ -1,11 +1,12 @@
+import { formatSlug } from "@nexload-sdk/payload-fields";
 import { cmsOperations } from "@repo/contracts/cms";
+import { minimumVariantTierPrice } from "@repo/schema";
+import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { isStaff } from "../access";
-import { loadProductPricing } from "./pricing-resolver";
 
 import type { Media, Product, ProductVariant } from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PricingTier, PricingTierPrice } from "@repo/schema";
 import type { Where } from "payload";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
@@ -29,38 +30,95 @@ function toProductCard(
   product: Product,
   variants: ProductVariant[],
   image: Media | number | null | undefined,
-  tiers: PricingTier[] = [],
-  tierPrices: PricingTierPrice[] = [],
 ) {
-  const prices = variants
-    .filter((variant) => variant.active !== false && typeof variant.price === "number")
-    .map((variant) => variant.price as number);
+  const activeVariants = variants.filter((variant) => (
+    variant.active !== false && typeof variant.price === "number"
+  ));
+  const prices = activeVariants.map((variant) => variant.price as number);
+  const tierPrices = activeVariants.flatMap((variant) => {
+    const price = minimumVariantTierPrice(
+      variant.price as number,
+      variant.pricingTiers ?? [],
+    );
+    return price === null ? [] : [price];
+  });
 
   return {
-    hasTierPricing: tiers.length > 0,
+    hasTierPricing: activeVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
     id: product.id,
     image: toMedia(image),
     maximumPrice: prices.length > 0 ? Math.max(...prices) : 0,
     minimumPrice: prices.length > 0 ? Math.min(...prices) : 0,
-    minimumTierPrice: tierPrices.length > 0
-      ? Math.min(...tierPrices.map((price) => price.unitPrice))
-      : null,
+    minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
     slug: product.slug,
     title: product.title,
   };
 }
 
-function pricesForVariants(
-  tierPrices: PricingTierPrice[],
-  variants: ProductVariant[],
-): PricingTierPrice[] {
-  const activeVariantIds = new Set(variants
-    .filter((variant) => variant.active !== false)
-    .map((variant) => variant.id));
-  return tierPrices.filter((price) => activeVariantIds.has(price.variantId));
-}
-
 export const catalogHandlers: CatalogHandlers = {
+  async createProductQuick({ errors, input, req, }) {
+    const ownsTransaction = await initTransaction(req);
+    try {
+      const product = await req.payload.create({
+        collection: "products",
+        data: {
+          slug: input.slug ?? formatSlug(input.title),
+          slugLock: input.slugLock ?? true,
+          status: "draft",
+          title: input.title,
+        },
+        draft: false,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      const variant = await req.payload.create({
+        collection: "product-variants",
+        data: {
+          active: true,
+          price: input.price,
+          product: product.id,
+          sku: input.sku,
+          stockQuantity: input.stockQuantity,
+          title: "تنوع پیش‌فرض",
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+
+      await Promise.all(input.categoryIds.map((category) => req.payload.create({
+        collection: "product-categories",
+        data: { category, product: product.id, },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      })));
+      await Promise.all((input.tagIds ?? []).map((tag) => req.payload.create({
+        collection: "product-tags",
+        data: { product: product.id, tag, },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      })));
+      for (const media of input.mediaIds ?? []) {
+        await req.payload.create({
+          collection: "product-media",
+          data: { media, product: product.id, },
+          overrideAccess: false,
+          req,
+          user: req.user,
+        });
+      }
+
+      if (ownsTransaction) await commitTransaction(req);
+      return { productId: product.id, status: "draft", variantId: variant.id, };
+    } catch (error) {
+      if (ownsTransaction) await killTransaction(req);
+      throw errors.CONFLICT({ cause: error, });
+    }
+  },
+
   async getProductPage({ errors, input, req, }) {
     const products = await req.payload.find({
       collection: "products",
@@ -78,7 +136,7 @@ export const catalogHandlers: CatalogHandlers = {
     const product = products.docs[0];
     if (!product) throw errors.NOT_FOUND();
 
-    const [variantsResult, mediaResult, pricing] = await Promise.all([
+    const [variantsResult, mediaResult] = await Promise.all([
       req.payload.find({
         collection: "product-variants",
         depth: 0,
@@ -102,40 +160,26 @@ export const catalogHandlers: CatalogHandlers = {
         sort: "sortOrder",
         where: { product: { equals: product.id, }, },
       }),
-      loadProductPricing(req, [product.id])
     ]);
     const gallery = mediaResult.docs
       .map((item) => toMedia(item.media))
       .filter((item): item is NonNullable<typeof item> => item !== null);
-    const visibleTierPrices = pricesForVariants(pricing.tierPrices, variantsResult.docs);
     const card = toProductCard(
       product,
       variantsResult.docs,
-      mediaResult.docs[0]?.media,
-      pricing.tiers,
-      visibleTierPrices,
+      mediaResult.docs.find((item) => item.isPrimary === true)?.media,
     );
 
     return {
       ...card,
       description: product.description ?? null,
       gallery,
-      pricingTiers: pricing.tiers.map((tier) => ({
-        id: tier.id,
-        maximumQuantity: tier.maximumQuantity,
-        minimumQuantity: tier.minimumQuantity,
-        variantPrices: visibleTierPrices
-          .filter((price) => price.pricingTierId === tier.id)
-          .map((price) => ({
-            unitPrice: price.unitPrice,
-            variantId: price.variantId,
-          })),
-      })),
       variants: variantsResult.docs.map((variant) => ({
         active: variant.active ?? true,
         compareAtPrice: variant.compareAtPrice ?? null,
         id: variant.id,
         price: variant.price ?? 0,
+        pricingTiers: variant.pricingTiers ?? [],
         sku: variant.sku,
         stockQuantity: variant.stockQuantity ?? 0,
         title: variant.title,
@@ -272,11 +316,10 @@ export const catalogHandlers: CatalogHandlers = {
       ? sortedProducts.slice(pageStart, pageStart + input.pageSize)
       : sortedProducts;
     const productIds = pageProducts.map((product) => product.id);
-    const [variantsResult, mediaResult, pricing] = productIds.length === 0
+    const [variantsResult, mediaResult] = productIds.length === 0
       ? [
         { docs: [] as ProductVariant[], },
         { docs: [], },
-        { tierPrices: [], tiers: [], },
       ]
       : await Promise.all([
         req.payload.find({
@@ -301,18 +344,15 @@ export const catalogHandlers: CatalogHandlers = {
           sort: "sortOrder",
           where: { product: { in: productIds, }, },
         }),
-        loadProductPricing(req, productIds)
       ]);
 
     return {
       items: pageProducts.map((product) => toProductCard(
         product,
         variantsResult.docs.filter((variant) => relationId(variant.product) === product.id),
-        mediaResult.docs.find((item) => relationId(item.product) === product.id)?.media,
-        pricing.tiers.filter((tier) => tier.productId === product.id),
-        pricesForVariants(pricing.tierPrices, variantsResult.docs).filter((price) => pricing.tiers.some((tier) => (
-          tier.productId === product.id && tier.id === price.pricingTierId
-        ))),
+        mediaResult.docs.find((item) => (
+          relationId(item.product) === product.id && item.isPrimary === true
+        ))?.media,
       )),
       page: input.page,
       pageSize: input.pageSize,
@@ -344,8 +384,6 @@ export const catalogHandlers: CatalogHandlers = {
     const product = await req.payload.update({
       collection: "products",
       data: {
-        publishedAt: new Date().toISOString(),
-        publishedBy: req.user!.id,
         status: "published",
       },
       id: input.productId,

@@ -18,10 +18,9 @@ import {
   paymentEntity,
   paymentRefundProjectionSchema,
   pricingSnapshotFields,
-  pricingTierEntity,
-  pricingTierPriceEntity,
   productEntity,
   productVariantEntity,
+  variantPricingTierFields,
   reviewEntity,
   shippingMethodEntity,
   submitReviewInput,
@@ -43,26 +42,17 @@ const money = z.number().int()
   .nonnegative();
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
 
-export const pricingTierReferenceSchema = z.object({
-  id: pricingTierEntity.idSchema,
-  maximumQuantity: pricingTierEntity.fields.maximumQuantity.schema.optional(),
-  minimumQuantity: pricingTierEntity.fields.minimumQuantity.schema,
-});
-
-export const pricingTierProjectionSchema = pricingTierReferenceSchema.extend({
-  variantPrices: z.array(z.object({
-    unitPrice: pricingTierPriceEntity.fields.unitPrice.schema,
-    variantId: productVariantEntity.idSchema,
-  })),
+export const variantPricingTierProjectionSchema = z.object({
+  discountBasisPoints: variantPricingTierFields.discountBasisPoints.schema,
+  minimumQuantity: variantPricingTierFields.minimumQuantity.schema,
 });
 
 export const pricingSnapshotSchema = z.object({
   baseUnitPrice: pricingSnapshotFields.baseUnitPrice.schema,
   effectiveUnitPrice: pricingSnapshotFields.effectiveUnitPrice.schema,
-  maximumQuantity: pricingSnapshotFields.maximumQuantity.schema.optional(),
+  discountBasisPoints: pricingSnapshotFields.discountBasisPoints.schema.optional(),
   minimumQuantity: pricingSnapshotFields.minimumQuantity.schema.optional(),
   source: pricingSnapshotFields.source.schema,
-  tierId: pricingSnapshotFields.tierId.schema.optional(),
 });
 
 export const commerceOperationErrors = {
@@ -130,6 +120,7 @@ export const productVariantProjectionSchema = z.object({
   compareAtPrice: productVariantEntity.fields.compareAtPrice.schema.optional(),
   id: productVariantEntity.idSchema,
   price: money,
+  pricingTiers: z.array(variantPricingTierProjectionSchema),
   sku: productVariantEntity.fields.sku.schema,
   stockQuantity: productVariantEntity.fields.stockQuantity.schema,
   title: productVariantEntity.fields.title.schema,
@@ -158,11 +149,11 @@ export const addressProjectionSchema = z.object({
 export const cartProjectionSchema = z.object({
   id: z.string().min(1),
   items: z.array(z.object({
-    appliedTier: pricingTierReferenceSchema.nullable(),
+    appliedTier: variantPricingTierProjectionSchema.nullable(),
     baseUnitPrice: money,
     id: cartItemEntity.idSchema,
     lineTotal: money,
-    nextTier: pricingTierReferenceSchema.nullable(),
+    nextTier: variantPricingTierProjectionSchema.nullable(),
     pricingSource: pricingSnapshotSchema.shape.source,
     product: productCardSchema.pick({
       id: true,
@@ -346,13 +337,37 @@ export const cmsOperations = defineCMSOperations({
     }),
   },
   catalog: {
+    createProductQuick: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        categoryIds: z.array(z.number().int()
+          .positive()).min(1)
+          .max(20),
+        mediaIds: z.array(z.number().int()
+          .positive()).max(20)
+          .optional(),
+        sku: productVariantEntity.fields.sku.schema,
+        slug: productEntity.fields.slug.schema.optional(),
+        slugLock: productEntity.fields.slugLock.schema.optional(),
+        stockQuantity: productVariantEntity.fields.stockQuantity.schema,
+        tagIds: z.array(z.number().int()
+          .positive()).max(20)
+          .optional(),
+        price: money,
+        title: productEntity.fields.title.schema,
+      }),
+      output: z.object({
+        productId: productEntity.idSchema,
+        status: z.literal("draft"),
+        variantId: productVariantEntity.idSchema,
+      }),
+    }),
     getProductPage: operation({
       errors: commerceOperationErrors,
       input: z.object({ slug: productEntity.fields.slug.schema, }),
       output: productCardSchema.extend({
         description: productEntity.fields.description.schema,
         gallery: z.array(mediaProjectionSchema),
-        pricingTiers: z.array(pricingTierProjectionSchema),
         variants: z.array(productVariantProjectionSchema),
       }),
     }),

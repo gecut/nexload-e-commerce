@@ -73,11 +73,10 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
       variant,
     }];
   });
-  const quote = await quotePricingItems(
-    req,
-    resolvedItems.map(({ item, product, variant, }) => ({
+  const quote = quotePricingItems(
+    resolvedItems.map(({ item, variant, }) => ({
       baseUnitPrice: variant.price ?? 0,
-      productId: product.id,
+      pricingTiers: variant.pricingTiers ?? [],
       quantity: item.quantity,
       variantId: variant.id,
     })),
@@ -87,8 +86,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
     if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
     const tierReference = (tier: typeof line.appliedTier) => tier
       ? {
-        id: tier.id,
-        maximumQuantity: tier.maximumQuantity,
+        discountBasisPoints: tier.discountBasisPoints,
         minimumQuantity: tier.minimumQuantity,
       }
       : null;

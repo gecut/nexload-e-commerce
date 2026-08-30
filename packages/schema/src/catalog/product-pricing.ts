@@ -1,57 +1,42 @@
 export type PricingSource = "base" | "tier";
 
+export type VariantPricingTier = {
+  discountBasisPoints: number
+  minimumQuantity: number
+};
+
 export type ProductPricingItem = {
   baseUnitPrice: number
-  productId: number
+  pricingTiers: VariantPricingTier[]
   quantity: number
   variantId: number
 };
 
-export type PricingTier = {
-  active: boolean
-  id: number
-  maximumQuantity: number | null
-  minimumQuantity: number
-  productId: number
-};
-
-export type PricingTierPrice = {
-  pricingTierId: number
-  unitPrice: number
-  variantId: number
-};
-
 export type ProductPricingLineQuote = ProductPricingItem & {
-  appliedTier: PricingTier | null
+  appliedTier: VariantPricingTier | null
   effectiveUnitPrice: number
   lineTotal: number
-  nextTier: PricingTier | null
+  nextTier: VariantPricingTier | null
   pricingSource: PricingSource
   savingsPerUnit: number
 };
 
 export type ProductPricingQuote = {
   lineQuotes: ProductPricingLineQuote[]
-  selectedTier: PricingTier | null
   subtotal: number
 };
 
 export type PricingConfigurationErrorCode
-  = | "AMBIGUOUS_TIER"
-    | "DUPLICATE_TIER_PRICE"
-    | "INVALID_ID"
+  = | "DUPLICATE_TIER"
     | "INVALID_MONEY"
-    | "INVALID_PRODUCT_ITEMS"
     | "INVALID_QUANTITY"
-    | "INVALID_TIER_RANGE"
-    | "MISSING_TIER_PRICE";
+    | "INVALID_TIER";
 
 export class PricingConfigurationError extends Error {
   readonly code: PricingConfigurationErrorCode;
 
   constructor (
-    code: PricingConfigurationErrorCode,
-    message: string
+    code: PricingConfigurationErrorCode, message: string
   ) {
     super(message);
     this.name = "PricingConfigurationError";
@@ -60,23 +45,11 @@ export class PricingConfigurationError extends Error {
 }
 
 function assertMoney (
-  value: number,
-  label: string
+  value: number, label: string
 ): void {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new PricingConfigurationError(
       "INVALID_MONEY", `${label} must be a non-negative safe integer in minor units.`
-    );
-  }
-}
-
-function assertIdentifier (
-  value: number,
-  label: string
-): void {
-  if (!Number.isSafeInteger(value) || value < 1) {
-    throw new PricingConfigurationError(
-      "INVALID_ID", `${label} must be a positive safe integer.`
     );
   }
 }
@@ -89,147 +62,108 @@ function assertQuantity (value: number): void {
   }
 }
 
-export function validatePricingTierRange (tier: Pick<PricingTier, "maximumQuantity" | "minimumQuantity">): void {
-  if (!Number.isSafeInteger(tier.minimumQuantity) || tier.minimumQuantity < 1) {
-    throw new PricingConfigurationError(
-      "INVALID_TIER_RANGE", "Tier minimum quantity must be a positive safe integer."
-    );
-  }
-
-  if (tier.maximumQuantity !== null && (
-    !Number.isSafeInteger(tier.maximumQuantity)
-    || tier.maximumQuantity < tier.minimumQuantity
-  )) {
-    throw new PricingConfigurationError(
-      "INVALID_TIER_RANGE", "Tier maximum quantity must be greater than or equal to its minimum."
-    );
+export function validateVariantPricingTiers (tiers: VariantPricingTier[]): void {
+  const seenMinimumQuantities = new Set<number>();
+  let previousMinimumQuantity = 0;
+  for (const tier of tiers) {
+    if (!Number.isSafeInteger(tier.minimumQuantity) || tier.minimumQuantity < 1) {
+      throw new PricingConfigurationError(
+        "INVALID_TIER", "Tier minimum quantity must be a positive safe integer."
+      );
+    }
+    if (!Number.isSafeInteger(tier.discountBasisPoints)
+      || tier.discountBasisPoints < 1
+      || tier.discountBasisPoints > 10_000) {
+      throw new PricingConfigurationError(
+        "INVALID_TIER", "Tier discount basis points must be between 1 and 10,000."
+      );
+    }
+    if (seenMinimumQuantities.has(tier.minimumQuantity)) {
+      throw new PricingConfigurationError(
+        "DUPLICATE_TIER", "Tier minimum quantities must be unique."
+      );
+    }
+    if (tier.minimumQuantity <= previousMinimumQuantity) {
+      throw new PricingConfigurationError(
+        "INVALID_TIER", "Tier minimum quantities must be strictly increasing."
+      );
+    }
+    seenMinimumQuantities.add(tier.minimumQuantity);
+    previousMinimumQuantity = tier.minimumQuantity;
   }
 }
 
-function tierMatchesQuantity (
-  tier: PricingTier,
-  quantity: number
-): boolean {
-  return tier.minimumQuantity <= quantity
-    && (tier.maximumQuantity === null || quantity <= tier.maximumQuantity);
+function sortTiers (tiers: VariantPricingTier[]): VariantPricingTier[] {
+  return [...tiers].sort((
+    left, right
+  ) => left.minimumQuantity - right.minimumQuantity);
 }
 
 function findSelectedTier (
-  tiers: PricingTier[],
+  tiers: VariantPricingTier[],
   quantity: number
-): PricingTier | null {
-  const matchingTiers = tiers.filter((tier) => tierMatchesQuantity(
-    tier, quantity
-  ));
-
-  if (matchingTiers.length > 1) {
-    throw new PricingConfigurationError(
-      "AMBIGUOUS_TIER", "More than one active pricing tier matches the product quantity."
-    );
-  }
-
-  return matchingTiers[0] ?? null;
+): VariantPricingTier | null {
+  return sortTiers(tiers)
+    .filter((tier) => tier.minimumQuantity <= quantity)
+    .at(-1) ?? null;
 }
 
 function findNextTier (
-  tiers: PricingTier[],
+  tiers: VariantPricingTier[],
   quantity: number
-): PricingTier | null {
-  return tiers
-    .filter((tier) => tier.minimumQuantity > quantity)
-    .sort((
-      left, right
-    ) => left.minimumQuantity - right.minimumQuantity)[0] ?? null;
+): VariantPricingTier | null {
+  return sortTiers(tiers).find((tier) => tier.minimumQuantity > quantity) ?? null;
 }
 
-function priceForVariant (
-  tier: PricingTier,
-  variantId: number,
-  tierPrices: PricingTierPrice[]
+function discountedUnitPrice (
+  baseUnitPrice: number, tier: VariantPricingTier
 ): number {
-  const matchingPrices = tierPrices.filter((price) => (
-    price.pricingTierId === tier.id && price.variantId === variantId
-  ));
-
-  if (matchingPrices.length === 0) {
+  const discounted = BigInt(baseUnitPrice) * BigInt(10_000 - tier.discountBasisPoints) / 10_000n;
+  if (discounted > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new PricingConfigurationError(
-      "MISSING_TIER_PRICE", `Active pricing tier ${tier.id} has no price for variant ${variantId}.`
+      "INVALID_MONEY", "Discounted unit price exceeds the safe integer range."
     );
   }
-  if (matchingPrices.length > 1) {
-    throw new PricingConfigurationError(
-      "DUPLICATE_TIER_PRICE", `Active pricing tier ${tier.id} has duplicate prices for variant ${variantId}.`
-    );
-  }
-
-  const unitPrice = matchingPrices[0]?.unitPrice;
-  if (unitPrice === undefined) {
-    throw new PricingConfigurationError(
-      "MISSING_TIER_PRICE", `Active pricing tier ${tier.id} has no price for variant ${variantId}.`
-    );
-  }
-  assertMoney(
-    unitPrice, "Tier unit price"
-  );
-  return unitPrice;
+  return Number(discounted);
 }
 
-export function quoteProductPricing (
-  productItems: ProductPricingItem[],
-  tiers: PricingTier[],
-  tierPrices: PricingTierPrice[]
-): ProductPricingQuote {
-  if (productItems.length === 0) {
-    return { lineQuotes: [], selectedTier: null, subtotal: 0, };
-  }
+export function minimumVariantTierPrice (
+  baseUnitPrice: number,
+  tiers: VariantPricingTier[]
+): number | null {
+  assertMoney(
+    baseUnitPrice, "Base unit price"
+  );
+  validateVariantPricingTiers(tiers);
+  const bestTier = tiers.reduce<VariantPricingTier | null>(
+    (
+      best, tier
+    ) => (
+      best === null || tier.discountBasisPoints > best.discountBasisPoints ? tier : best
+    ), null
+  );
+  return bestTier === null
+    ? null
+    : discountedUnitPrice(
+      baseUnitPrice, bestTier
+    );
+}
 
-  const productId = productItems[0]?.productId;
-  if (productId === undefined || productItems.some((item) => item.productId !== productId)) {
-    throw new PricingConfigurationError(
-      "INVALID_PRODUCT_ITEMS", "A product pricing quote can contain items from only one product."
-    );
-  }
-
-  let totalQuantity = 0;
-  for (const item of productItems) {
-    assertIdentifier(
-      item.productId, "Product identifier"
-    );
-    assertIdentifier(
-      item.variantId, "Variant identifier"
-    );
+export function quoteVariantPricing (productItems: ProductPricingItem[]): ProductPricingQuote {
+  let subtotal = 0;
+  const lineQuotes = productItems.map((item): ProductPricingLineQuote => {
     assertQuantity(item.quantity);
     assertMoney(
       item.baseUnitPrice, "Base unit price"
     );
-    totalQuantity += item.quantity;
-    if (!Number.isSafeInteger(totalQuantity)) {
-      throw new PricingConfigurationError(
-        "INVALID_QUANTITY", "Total product quantity exceeds the safe integer range."
-      );
-    }
-  }
-
-  const activeTiers = tiers.filter((tier) => tier.active && tier.productId === productId);
-  for (const tier of activeTiers) {
-    assertIdentifier(
-      tier.id, "Pricing tier identifier"
+    validateVariantPricingTiers(item.pricingTiers);
+    const appliedTier = findSelectedTier(
+      item.pricingTiers, item.quantity
     );
-    validatePricingTierRange(tier);
-  }
-
-  const selectedTier = findSelectedTier(
-    activeTiers, totalQuantity
-  );
-  const nextTier = findNextTier(
-    activeTiers, totalQuantity
-  );
-  let subtotal = 0;
-  const lineQuotes = productItems.map((item): ProductPricingLineQuote => {
-    const effectiveUnitPrice = selectedTier === null
+    const effectiveUnitPrice = appliedTier === null
       ? item.baseUnitPrice
-      : priceForVariant(
-        selectedTier, item.variantId, tierPrices
+      : discountedUnitPrice(
+        item.baseUnitPrice, appliedTier
       );
     const lineTotal = effectiveUnitPrice * item.quantity;
     assertMoney(
@@ -237,21 +171,21 @@ export function quoteProductPricing (
     );
     subtotal += lineTotal;
     assertMoney(
-      subtotal, "Product subtotal"
+      subtotal, "Subtotal"
     );
 
     return {
       ...item,
-      appliedTier: selectedTier,
+      appliedTier,
       effectiveUnitPrice,
       lineTotal,
-      nextTier,
-      pricingSource: selectedTier === null ? "base" : "tier",
-      savingsPerUnit: Math.max(
-        0, item.baseUnitPrice - effectiveUnitPrice
+      nextTier: findNextTier(
+        item.pricingTiers, item.quantity
       ),
+      pricingSource: appliedTier === null ? "base" : "tier",
+      savingsPerUnit: item.baseUnitPrice - effectiveUnitPrice,
     };
   });
 
-  return { lineQuotes, selectedTier, subtotal, };
+  return { lineQuotes, subtotal, };
 }

@@ -26,7 +26,6 @@ import {
   orderDetailSchema,
   orderSummarySchema,
   productCardSchema,
-  pricingTierProjectionSchema,
   productVariantProjectionSchema,
   reviewProjectionSchema
 } from "../cms";
@@ -121,7 +120,6 @@ const catalog = {
         url: z.url(),
         width: z.number().nullable(),
       })),
-      pricingTiers: z.array(pricingTierProjectionSchema),
       variants: z.array(productVariantProjectionSchema),
     })),
   listing: oc.route({ method: "GET", path: "/catalog/products", })

@@ -1,12 +1,10 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { variantOptionFields } from "../catalog/product-variant.entity";
 import { canonicalMoney, ltrTextField } from "../semantic-fields";
 
 export const productSnapshotFields = {
   productId: ltrTextField({ label: "شناسه محصول", required: true, }),
   variantId: ltrTextField({ label: "شناسه تنوع", required: true, }),
-  options: field.array({ fields: variantOptionFields, }),
   sku: ltrTextField({ label: "SKU", required: true, }),
   slug: ltrTextField({ label: "Slug", required: true, }),
   title: field.text({ required: true, }),
@@ -27,9 +25,14 @@ export const pricingSnapshotFields = {
   }),
   baseUnitPrice: canonicalMoney("baseUnitPrice"),
   effectiveUnitPrice: canonicalMoney("effectiveUnitPrice"),
-  tierId: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
   minimumQuantity: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
-  maximumQuantity: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
+  discountBasisPoints: field.number({
+    integer: true,
+    maximum: 10_000,
+    minimum: 1,
+    nullable: true,
+    safe: true,
+  }),
 } as const;
 
 export const orderItemEntity = defineEntity({
@@ -53,11 +56,6 @@ export const orderItemEntity = defineEntity({
     quantity: field.number({ integer: true, minimum: 1, required: true, }),
     unitPrice: canonicalMoney("unitPrice"),
     lineTotal: canonicalMoney("lineTotal"),
-    pricingTier: field.relationship({
-      nullable: true,
-      payload: { index: true, },
-      relationTo: "pricing-tiers",
-    }),
     pricingSnapshot: field.group({ fields: pricingSnapshotFields, required: true, }),
     productSnapshot: field.group({ fields: productSnapshotFields, required: true, }),
   },

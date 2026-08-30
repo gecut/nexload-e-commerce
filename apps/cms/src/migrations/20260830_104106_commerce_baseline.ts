@@ -145,25 +145,23 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "products" (
   	"id" serial PRIMARY KEY NOT NULL,
+  	"status" "enum_products_status" DEFAULT 'draft',
   	"title" varchar NOT NULL,
   	"slug" varchar NOT NULL,
   	"slug_lock" boolean DEFAULT true,
   	"description" jsonb,
-  	"status" "enum_products_status" DEFAULT 'draft',
-  	"published_at" timestamp(3) with time zone,
-  	"published_by_id" integer,
   	"seo_title" varchar,
   	"seo_description" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "product_variants_options" (
+  CREATE TABLE "product_variants_pricing_tiers" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"value" varchar NOT NULL
+  	"minimum_quantity" numeric NOT NULL,
+  	"discount_basis_points" numeric NOT NULL
   );
   
   CREATE TABLE "product_variants" (
@@ -175,25 +173,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"compare_at_price" numeric,
   	"stock_quantity" numeric DEFAULT 0,
   	"active" boolean DEFAULT true,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "pricing_tiers" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"product_id" integer NOT NULL,
-  	"minimum_quantity" numeric NOT NULL,
-  	"maximum_quantity" numeric,
-  	"active" boolean DEFAULT false,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "pricing_tier_prices" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"pricing_tier_id" integer NOT NULL,
-  	"variant_id" integer NOT NULL,
-  	"unit_price" numeric NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -368,14 +347,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "order_items_product_snapshot_options" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"value" varchar NOT NULL
-  );
-  
   CREATE TABLE "order_items" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order_id" integer NOT NULL,
@@ -384,13 +355,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"quantity" numeric NOT NULL,
   	"unit_price" numeric NOT NULL,
   	"line_total" numeric NOT NULL,
-  	"pricing_tier_id" integer,
   	"pricing_snapshot_source" "enum_order_items_pricing_snapshot_source" NOT NULL,
   	"pricing_snapshot_base_unit_price" numeric NOT NULL,
   	"pricing_snapshot_effective_unit_price" numeric NOT NULL,
-  	"pricing_snapshot_tier_id" numeric,
   	"pricing_snapshot_minimum_quantity" numeric,
-  	"pricing_snapshot_maximum_quantity" numeric,
+  	"pricing_snapshot_discount_basis_points" numeric,
   	"product_snapshot_product_id" varchar NOT NULL,
   	"product_snapshot_variant_id" varchar NOT NULL,
   	"product_snapshot_sku" varchar NOT NULL,
@@ -684,8 +653,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"categories_id" integer,
   	"products_id" integer,
   	"product_variants_id" integer,
-  	"pricing_tiers_id" integer,
-  	"pricing_tier_prices_id" integer,
   	"product_categories_id" integer,
   	"product_media_id" integer,
   	"tags_id" integer,
@@ -782,12 +749,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "auth_challenges" ADD CONSTRAINT "auth_challenges_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "categories" ADD CONSTRAINT "categories_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "categories" ADD CONSTRAINT "categories_parent_id_categories_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "products" ADD CONSTRAINT "products_published_by_id_staff_id_fk" FOREIGN KEY ("published_by_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "product_variants_options" ADD CONSTRAINT "product_variants_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."product_variants"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "product_variants_pricing_tiers" ADD CONSTRAINT "product_variants_pricing_tiers_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."product_variants"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "product_variants" ADD CONSTRAINT "product_variants_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "pricing_tiers" ADD CONSTRAINT "pricing_tiers_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "pricing_tier_prices" ADD CONSTRAINT "pricing_tier_prices_pricing_tier_id_pricing_tiers_id_fk" FOREIGN KEY ("pricing_tier_id") REFERENCES "public"."pricing_tiers"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "pricing_tier_prices" ADD CONSTRAINT "pricing_tier_prices_variant_id_product_variants_id_fk" FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "product_categories" ADD CONSTRAINT "product_categories_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "product_categories" ADD CONSTRAINT "product_categories_category_id_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "product_media" ADD CONSTRAINT "product_media_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
@@ -808,11 +771,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "discount_redemptions" ADD CONSTRAINT "discount_redemptions_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "discount_redemptions" ADD CONSTRAINT "discount_redemptions_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders" ADD CONSTRAINT "orders_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "order_items_product_snapshot_options" ADD CONSTRAINT "order_items_product_snapshot_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."order_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_variant_id_product_variants_id_fk" FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "order_items" ADD CONSTRAINT "order_items_pricing_tier_id_pricing_tiers_id_fk" FOREIGN KEY ("pricing_tier_id") REFERENCES "public"."pricing_tiers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_events" ADD CONSTRAINT "order_events_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payments" ADD CONSTRAINT "payments_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_attempts" ADD CONSTRAINT "payment_attempts_payment_id_payments_id_fk" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE set null ON UPDATE no action;
@@ -846,8 +807,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_products_fk" FOREIGN KEY ("products_id") REFERENCES "public"."products"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_variants_fk" FOREIGN KEY ("product_variants_id") REFERENCES "public"."product_variants"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pricing_tiers_fk" FOREIGN KEY ("pricing_tiers_id") REFERENCES "public"."pricing_tiers"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pricing_tier_prices_fk" FOREIGN KEY ("pricing_tier_prices_id") REFERENCES "public"."pricing_tier_prices"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_categories_fk" FOREIGN KEY ("product_categories_id") REFERENCES "public"."product_categories"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_media_fk" FOREIGN KEY ("product_media_id") REFERENCES "public"."product_media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_tags_fk" FOREIGN KEY ("tags_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;
@@ -913,30 +872,18 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "categories_active_idx" ON "categories" USING btree ("active");
   CREATE INDEX "categories_updated_at_idx" ON "categories" USING btree ("updated_at");
   CREATE INDEX "categories_created_at_idx" ON "categories" USING btree ("created_at");
-  CREATE UNIQUE INDEX "products_slug_idx" ON "products" USING btree ("slug");
   CREATE INDEX "products_status_idx" ON "products" USING btree ("status");
-  CREATE INDEX "products_published_by_idx" ON "products" USING btree ("published_by_id");
+  CREATE UNIQUE INDEX "products_slug_idx" ON "products" USING btree ("slug");
   CREATE INDEX "products_updated_at_idx" ON "products" USING btree ("updated_at");
   CREATE INDEX "products_created_at_idx" ON "products" USING btree ("created_at");
-  CREATE INDEX "product_variants_options_order_idx" ON "product_variants_options" USING btree ("_order");
-  CREATE INDEX "product_variants_options_parent_id_idx" ON "product_variants_options" USING btree ("_parent_id");
+  CREATE INDEX "product_variants_pricing_tiers_order_idx" ON "product_variants_pricing_tiers" USING btree ("_order");
+  CREATE INDEX "product_variants_pricing_tiers_parent_id_idx" ON "product_variants_pricing_tiers" USING btree ("_parent_id");
   CREATE INDEX "product_variants_product_idx" ON "product_variants" USING btree ("product_id");
   CREATE UNIQUE INDEX "product_variants_sku_idx" ON "product_variants" USING btree ("sku");
   CREATE INDEX "product_variants_stock_quantity_idx" ON "product_variants" USING btree ("stock_quantity");
   CREATE INDEX "product_variants_active_idx" ON "product_variants" USING btree ("active");
   CREATE INDEX "product_variants_updated_at_idx" ON "product_variants" USING btree ("updated_at");
   CREATE INDEX "product_variants_created_at_idx" ON "product_variants" USING btree ("created_at");
-  CREATE INDEX "pricing_tiers_product_idx" ON "pricing_tiers" USING btree ("product_id");
-  CREATE INDEX "pricing_tiers_minimum_quantity_idx" ON "pricing_tiers" USING btree ("minimum_quantity");
-  CREATE INDEX "pricing_tiers_active_idx" ON "pricing_tiers" USING btree ("active");
-  CREATE INDEX "pricing_tiers_updated_at_idx" ON "pricing_tiers" USING btree ("updated_at");
-  CREATE INDEX "pricing_tiers_created_at_idx" ON "pricing_tiers" USING btree ("created_at");
-  CREATE UNIQUE INDEX "product_minimumQuantity_idx" ON "pricing_tiers" USING btree ("product_id","minimum_quantity");
-  CREATE INDEX "pricing_tier_prices_pricing_tier_idx" ON "pricing_tier_prices" USING btree ("pricing_tier_id");
-  CREATE INDEX "pricing_tier_prices_variant_idx" ON "pricing_tier_prices" USING btree ("variant_id");
-  CREATE INDEX "pricing_tier_prices_updated_at_idx" ON "pricing_tier_prices" USING btree ("updated_at");
-  CREATE INDEX "pricing_tier_prices_created_at_idx" ON "pricing_tier_prices" USING btree ("created_at");
-  CREATE UNIQUE INDEX "pricingTier_variant_idx" ON "pricing_tier_prices" USING btree ("pricing_tier_id","variant_id");
   CREATE INDEX "product_categories_product_idx" ON "product_categories" USING btree ("product_id");
   CREATE INDEX "product_categories_category_idx" ON "product_categories" USING btree ("category_id");
   CREATE INDEX "product_categories_updated_at_idx" ON "product_categories" USING btree ("updated_at");
@@ -1012,12 +959,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "orders_updated_at_idx" ON "orders" USING btree ("updated_at");
   CREATE INDEX "orders_created_at_idx" ON "orders" USING btree ("created_at");
   CREATE UNIQUE INDEX "customer_idempotencyKey_idx" ON "orders" USING btree ("customer_id","idempotency_key");
-  CREATE INDEX "order_items_product_snapshot_options_order_idx" ON "order_items_product_snapshot_options" USING btree ("_order");
-  CREATE INDEX "order_items_product_snapshot_options_parent_id_idx" ON "order_items_product_snapshot_options" USING btree ("_parent_id");
   CREATE INDEX "order_items_order_idx" ON "order_items" USING btree ("order_id");
   CREATE INDEX "order_items_product_idx" ON "order_items" USING btree ("product_id");
   CREATE INDEX "order_items_variant_idx" ON "order_items" USING btree ("variant_id");
-  CREATE INDEX "order_items_pricing_tier_idx" ON "order_items" USING btree ("pricing_tier_id");
   CREATE INDEX "order_items_updated_at_idx" ON "order_items" USING btree ("updated_at");
   CREATE INDEX "order_items_created_at_idx" ON "order_items" USING btree ("created_at");
   CREATE INDEX "order_events_order_idx" ON "order_events" USING btree ("order_id");
@@ -1154,8 +1098,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_categories_id_idx" ON "payload_locked_documents_rels" USING btree ("categories_id");
   CREATE INDEX "payload_locked_documents_rels_products_id_idx" ON "payload_locked_documents_rels" USING btree ("products_id");
   CREATE INDEX "payload_locked_documents_rels_product_variants_id_idx" ON "payload_locked_documents_rels" USING btree ("product_variants_id");
-  CREATE INDEX "payload_locked_documents_rels_pricing_tiers_id_idx" ON "payload_locked_documents_rels" USING btree ("pricing_tiers_id");
-  CREATE INDEX "payload_locked_documents_rels_pricing_tier_prices_id_idx" ON "payload_locked_documents_rels" USING btree ("pricing_tier_prices_id");
   CREATE INDEX "payload_locked_documents_rels_product_categories_id_idx" ON "payload_locked_documents_rels" USING btree ("product_categories_id");
   CREATE INDEX "payload_locked_documents_rels_product_media_id_idx" ON "payload_locked_documents_rels" USING btree ("product_media_id");
   CREATE INDEX "payload_locked_documents_rels_tags_id_idx" ON "payload_locked_documents_rels" USING btree ("tags_id");
@@ -1237,62 +1179,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
         AND "stock_quantity" >= 0 AND "stock_quantity" = trunc("stock_quantity")
         AND ("compare_at_price" IS NULL OR ("compare_at_price" > "price" AND "compare_at_price" = trunc("compare_at_price")))
       );
-    ALTER TABLE "pricing_tiers"
-      ADD CONSTRAINT "pricing_tiers_minimum_check" CHECK ("minimum_quantity" >= 1 AND "minimum_quantity" = trunc("minimum_quantity")),
-      ADD CONSTRAINT "pricing_tiers_range_check" CHECK ("maximum_quantity" IS NULL OR ("maximum_quantity" >= "minimum_quantity" AND "maximum_quantity" = trunc("maximum_quantity")));
-    ALTER TABLE "pricing_tier_prices"
-      ADD CONSTRAINT "pricing_tier_prices_unit_price_check" CHECK ("unit_price" >= 0 AND "unit_price" = trunc("unit_price"));
-
-    CREATE FUNCTION lock_pricing_product(target_product_id integer)
-    RETURNS void LANGUAGE plpgsql AS $$
-    BEGIN
-      PERFORM id FROM products WHERE id = target_product_id FOR UPDATE;
-      PERFORM pg_advisory_xact_lock(70101, target_product_id);
-    END;
-    $$;
-    CREATE FUNCTION enforce_pricing_tier_overlap()
-    RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      IF TG_OP = 'UPDATE' AND NEW.product_id <> OLD.product_id THEN RAISE EXCEPTION 'cannot reparent a pricing tier with prices' USING ERRCODE = '23514'; END IF;
-      PERFORM lock_pricing_product(NEW.product_id);
-      IF NEW.active AND EXISTS (
-        SELECT 1 FROM pricing_tiers tier WHERE tier.product_id = NEW.product_id AND tier.active
-          AND tier.id <> COALESCE(NEW.id, 0)
-          AND tier.minimum_quantity <= COALESCE(NEW.maximum_quantity, 9007199254740991)
-          AND NEW.minimum_quantity <= COALESCE(tier.maximum_quantity, 9007199254740991)
-      ) THEN RAISE EXCEPTION 'active pricing tier ranges overlap' USING ERRCODE = '23514'; END IF;
-      RETURN NEW;
-    END;
-    $$;
-    CREATE TRIGGER pricing_tiers_prevent_overlap BEFORE INSERT OR UPDATE ON pricing_tiers
-      FOR EACH ROW EXECUTE FUNCTION enforce_pricing_tier_overlap();
-    CREATE FUNCTION enforce_complete_pricing_tier()
-    RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      IF NEW.active AND (NEW.id IS NULL OR EXISTS (
-        SELECT 1 FROM product_variants variant WHERE variant.product_id = NEW.product_id AND variant.active
-          AND NOT EXISTS (SELECT 1 FROM pricing_tier_prices price WHERE price.pricing_tier_id = NEW.id AND price.variant_id = variant.id)
-      )) THEN RAISE EXCEPTION 'active pricing tier is missing variant prices' USING ERRCODE = '23514'; END IF;
-      RETURN NEW;
-    END;
-    $$;
-    CREATE TRIGGER pricing_tiers_require_complete_prices BEFORE INSERT OR UPDATE ON pricing_tiers
-      FOR EACH ROW EXECUTE FUNCTION enforce_complete_pricing_tier();
-    CREATE FUNCTION enforce_active_variant_tier_prices()
-    RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      IF TG_OP = 'UPDATE' AND NEW.product_id <> OLD.product_id THEN RAISE EXCEPTION 'cannot reparent a variant with tier prices' USING ERRCODE = '23514'; END IF;
-      IF NEW.active THEN
-        PERFORM lock_pricing_product(NEW.product_id);
-        IF EXISTS (SELECT 1 FROM pricing_tiers tier WHERE tier.product_id = NEW.product_id AND tier.active
-          AND (NEW.id IS NULL OR NOT EXISTS (SELECT 1 FROM pricing_tier_prices price WHERE price.pricing_tier_id = tier.id AND price.variant_id = NEW.id))
-        ) THEN RAISE EXCEPTION 'active variant is missing tier prices' USING ERRCODE = '23514'; END IF;
-      END IF;
-      RETURN NEW;
-    END;
-    $$;
-    CREATE TRIGGER product_variants_require_active_tier_prices BEFORE INSERT OR UPDATE ON product_variants
-      FOR EACH ROW EXECUTE FUNCTION enforce_active_variant_tier_prices();
 
     CREATE FUNCTION lock_discount_scope(target_discount_id integer)
     RETURNS void LANGUAGE plpgsql AS $$
@@ -1342,7 +1228,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     CREATE CONSTRAINT TRIGGER discount_scope_target_check
       AFTER INSERT OR UPDATE OF scope, active ON discounts DEFERRABLE INITIALLY IMMEDIATE
       FOR EACH ROW EXECUTE FUNCTION enforce_discount_scope();
-  `);
+  `)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
@@ -1356,10 +1242,8 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "media" CASCADE;
   DROP TABLE "categories" CASCADE;
   DROP TABLE "products" CASCADE;
-  DROP TABLE "product_variants_options" CASCADE;
+  DROP TABLE "product_variants_pricing_tiers" CASCADE;
   DROP TABLE "product_variants" CASCADE;
-  DROP TABLE "pricing_tiers" CASCADE;
-  DROP TABLE "pricing_tier_prices" CASCADE;
   DROP TABLE "product_categories" CASCADE;
   DROP TABLE "product_media" CASCADE;
   DROP TABLE "tags" CASCADE;
@@ -1374,7 +1258,6 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "discount_categories" CASCADE;
   DROP TABLE "discount_redemptions" CASCADE;
   DROP TABLE "orders" CASCADE;
-  DROP TABLE "order_items_product_snapshot_options" CASCADE;
   DROP TABLE "order_items" CASCADE;
   DROP TABLE "order_events" CASCADE;
   DROP TABLE "payments" CASCADE;
@@ -1403,6 +1286,10 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "navigation" CASCADE;
   DROP TABLE "store_settings" CASCADE;
   DROP TABLE "payload_jobs_stats" CASCADE;
+  DROP FUNCTION IF EXISTS enforce_discount_scope();
+  DROP FUNCTION IF EXISTS enforce_discount_scope_target();
+  DROP FUNCTION IF EXISTS lock_discount_scope(integer);
+  DROP SEQUENCE IF EXISTS "commerce_order_number_seq";
   DROP TYPE "public"."enum_staff_role";
   DROP TYPE "public"."enum_staff_status";
   DROP TYPE "public"."enum_customers_status";

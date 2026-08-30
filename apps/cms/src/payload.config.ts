@@ -24,8 +24,6 @@ import { CartItems } from "./modules/carts/cart-item.collection";
 import { Carts } from "./modules/carts/cart.collection";
 import { Categories } from "./modules/catalog/category.collection";
 import { Media } from "./modules/catalog/media.collection";
-import { PricingTierPrices } from "./modules/catalog/pricing-tier-price.collection";
-import { PricingTiers } from "./modules/catalog/pricing-tier.collection";
 import { ProductCategories } from "./modules/catalog/product-category.collection";
 import { ProductMedia } from "./modules/catalog/product-media.collection";
 import { ProductTags } from "./modules/catalog/product-tag.collection";
@@ -70,8 +68,6 @@ export const commerceCollections = [
   Categories,
   Products,
   ProductVariants,
-  PricingTiers,
-  PricingTierPrices,
   ProductCategories,
   ProductMedia,
   Tags,

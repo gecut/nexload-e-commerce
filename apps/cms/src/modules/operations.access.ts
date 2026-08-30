@@ -20,6 +20,7 @@ const publicOperationAccess: CMSOperationAccess = () => true;
 
 export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperations> = {
   catalog: {
+    createProductQuick: staffOperationAccess,
     getProductPage: publicOperationAccess,
     listStorefrontProducts: publicOperationAccess,
   },

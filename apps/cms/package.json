@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack --port 3001",
+    "dev": "NODE_OPTIONS='--max-old-space-size=1536' nice -n 10 next dev --webpack --port 3001",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint --ignore-pattern .next --max-warnings 0 .",

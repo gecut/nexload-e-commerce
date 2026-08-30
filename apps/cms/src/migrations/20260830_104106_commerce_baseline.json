@@ -1242,6 +1242,14 @@
           "primaryKey": true,
           "notNull": true
         },
+        "status": {
+          "name": "status",
+          "type": "enum_products_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
         "title": {
           "name": "title",
           "type": "varchar",
@@ -1264,26 +1272,6 @@
         "description": {
           "name": "description",
           "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_products_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'draft'"
-        },
-        "published_at": {
-          "name": "published_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_by_id": {
-          "name": "published_by_id",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -1315,21 +1303,6 @@
         }
       },
       "indexes": {
-        "products_slug_idx": {
-          "name": "products_slug_idx",
-          "columns": [
-            {
-              "expression": "slug",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "products_status_idx": {
           "name": "products_status_idx",
           "columns": [
@@ -1345,17 +1318,17 @@
           "method": "btree",
           "with": {}
         },
-        "products_published_by_idx": {
-          "name": "products_published_by_idx",
+        "products_slug_idx": {
+          "name": "products_slug_idx",
           "columns": [
             {
-              "expression": "published_by_id",
+              "expression": "slug",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1391,29 +1364,15 @@
           "with": {}
         }
       },
-      "foreignKeys": {
-        "products_published_by_id_staff_id_fk": {
-          "name": "products_published_by_id_staff_id_fk",
-          "tableFrom": "products",
-          "tableTo": "staff",
-          "columnsFrom": [
-            "published_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.product_variants_options": {
-      "name": "product_variants_options",
+    "public.product_variants_pricing_tiers": {
+      "name": "product_variants_pricing_tiers",
       "schema": "",
       "columns": {
         "_order": {
@@ -1434,22 +1393,22 @@
           "primaryKey": true,
           "notNull": true
         },
-        "label": {
-          "name": "label",
-          "type": "varchar",
+        "minimum_quantity": {
+          "name": "minimum_quantity",
+          "type": "numeric",
           "primaryKey": false,
           "notNull": true
         },
-        "value": {
-          "name": "value",
-          "type": "varchar",
+        "discount_basis_points": {
+          "name": "discount_basis_points",
+          "type": "numeric",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "product_variants_options_order_idx": {
-          "name": "product_variants_options_order_idx",
+        "product_variants_pricing_tiers_order_idx": {
+          "name": "product_variants_pricing_tiers_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -1463,8 +1422,8 @@
           "method": "btree",
           "with": {}
         },
-        "product_variants_options_parent_id_idx": {
-          "name": "product_variants_options_parent_id_idx",
+        "product_variants_pricing_tiers_parent_id_idx": {
+          "name": "product_variants_pricing_tiers_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -1480,9 +1439,9 @@
         }
       },
       "foreignKeys": {
-        "product_variants_options_parent_id_fk": {
-          "name": "product_variants_options_parent_id_fk",
-          "tableFrom": "product_variants_options",
+        "product_variants_pricing_tiers_parent_id_fk": {
+          "name": "product_variants_pricing_tiers_parent_id_fk",
+          "tableFrom": "product_variants_pricing_tiers",
           "tableTo": "product_variants",
           "columnsFrom": [
             "_parent_id"
@@ -1668,335 +1627,6 @@
           "tableTo": "products",
           "columnsFrom": [
             "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.pricing_tiers": {
-      "name": "pricing_tiers",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "product_id": {
-          "name": "product_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "minimum_quantity": {
-          "name": "minimum_quantity",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "maximum_quantity": {
-          "name": "maximum_quantity",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "active": {
-          "name": "active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "pricing_tiers_product_idx": {
-          "name": "pricing_tiers_product_idx",
-          "columns": [
-            {
-              "expression": "product_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tiers_minimum_quantity_idx": {
-          "name": "pricing_tiers_minimum_quantity_idx",
-          "columns": [
-            {
-              "expression": "minimum_quantity",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tiers_active_idx": {
-          "name": "pricing_tiers_active_idx",
-          "columns": [
-            {
-              "expression": "active",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tiers_updated_at_idx": {
-          "name": "pricing_tiers_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tiers_created_at_idx": {
-          "name": "pricing_tiers_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "product_minimumQuantity_idx": {
-          "name": "product_minimumQuantity_idx",
-          "columns": [
-            {
-              "expression": "product_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "minimum_quantity",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "pricing_tiers_product_id_products_id_fk": {
-          "name": "pricing_tiers_product_id_products_id_fk",
-          "tableFrom": "pricing_tiers",
-          "tableTo": "products",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.pricing_tier_prices": {
-      "name": "pricing_tier_prices",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "pricing_tier_id": {
-          "name": "pricing_tier_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "variant_id": {
-          "name": "variant_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "unit_price": {
-          "name": "unit_price",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "pricing_tier_prices_pricing_tier_idx": {
-          "name": "pricing_tier_prices_pricing_tier_idx",
-          "columns": [
-            {
-              "expression": "pricing_tier_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tier_prices_variant_idx": {
-          "name": "pricing_tier_prices_variant_idx",
-          "columns": [
-            {
-              "expression": "variant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tier_prices_updated_at_idx": {
-          "name": "pricing_tier_prices_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tier_prices_created_at_idx": {
-          "name": "pricing_tier_prices_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricingTier_variant_idx": {
-          "name": "pricingTier_variant_idx",
-          "columns": [
-            {
-              "expression": "pricing_tier_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "variant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "pricing_tier_prices_pricing_tier_id_pricing_tiers_id_fk": {
-          "name": "pricing_tier_prices_pricing_tier_id_pricing_tiers_id_fk",
-          "tableFrom": "pricing_tier_prices",
-          "tableTo": "pricing_tiers",
-          "columnsFrom": [
-            "pricing_tier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "pricing_tier_prices_variant_id_product_variants_id_fk": {
-          "name": "pricing_tier_prices_variant_id_product_variants_id_fk",
-          "tableFrom": "pricing_tier_prices",
-          "tableTo": "product_variants",
-          "columnsFrom": [
-            "variant_id"
           ],
           "columnsTo": [
             "id"
@@ -4474,94 +4104,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.order_items_product_snapshot_options": {
-      "name": "order_items_product_snapshot_options",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "varchar",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "value": {
-          "name": "value",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "order_items_product_snapshot_options_order_idx": {
-          "name": "order_items_product_snapshot_options_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "order_items_product_snapshot_options_parent_id_idx": {
-          "name": "order_items_product_snapshot_options_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "order_items_product_snapshot_options_parent_id_fk": {
-          "name": "order_items_product_snapshot_options_parent_id_fk",
-          "tableFrom": "order_items_product_snapshot_options",
-          "tableTo": "order_items",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.order_items": {
       "name": "order_items",
       "schema": "",
@@ -4608,12 +4150,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "pricing_tier_id": {
-          "name": "pricing_tier_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "pricing_snapshot_source": {
           "name": "pricing_snapshot_source",
           "type": "enum_order_items_pricing_snapshot_source",
@@ -4633,20 +4169,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "pricing_snapshot_tier_id": {
-          "name": "pricing_snapshot_tier_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "pricing_snapshot_minimum_quantity": {
           "name": "pricing_snapshot_minimum_quantity",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
         },
-        "pricing_snapshot_maximum_quantity": {
-          "name": "pricing_snapshot_maximum_quantity",
+        "pricing_snapshot_discount_basis_points": {
+          "name": "pricing_snapshot_discount_basis_points",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
@@ -4748,21 +4278,6 @@
           "method": "btree",
           "with": {}
         },
-        "order_items_pricing_tier_idx": {
-          "name": "order_items_pricing_tier_idx",
-          "columns": [
-            {
-              "expression": "pricing_tier_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "order_items_updated_at_idx": {
           "name": "order_items_updated_at_idx",
           "columns": [
@@ -4827,19 +4342,6 @@
           "tableTo": "product_variants",
           "columnsFrom": [
             "variant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "order_items_pricing_tier_id_pricing_tiers_id_fk": {
-          "name": "order_items_pricing_tier_id_pricing_tiers_id_fk",
-          "tableFrom": "order_items",
-          "tableTo": "pricing_tiers",
-          "columnsFrom": [
-            "pricing_tier_id"
           ],
           "columnsTo": [
             "id"
@@ -8740,18 +8242,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "pricing_tiers_id": {
-          "name": "pricing_tiers_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pricing_tier_prices_id": {
-          "name": "pricing_tier_prices_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "product_categories_id": {
           "name": "product_categories_id",
           "type": "integer",
@@ -9077,36 +8567,6 @@
           "columns": [
             {
               "expression": "product_variants_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_pricing_tiers_id_idx": {
-          "name": "payload_locked_documents_rels_pricing_tiers_id_idx",
-          "columns": [
-            {
-              "expression": "pricing_tiers_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_pricing_tier_prices_id_idx": {
-          "name": "payload_locked_documents_rels_pricing_tier_prices_id_idx",
-          "columns": [
-            {
-              "expression": "pricing_tier_prices_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -9649,32 +9109,6 @@
           "tableTo": "product_variants",
           "columnsFrom": [
             "product_variants_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_pricing_tiers_fk": {
-          "name": "payload_locked_documents_rels_pricing_tiers_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "pricing_tiers",
-          "columnsFrom": [
-            "pricing_tiers_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_pricing_tier_prices_fk": {
-          "name": "payload_locked_documents_rels_pricing_tier_prices_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "pricing_tier_prices",
-          "columnsFrom": [
-            "pricing_tier_prices_id"
           ],
           "columnsTo": [
             "id"
@@ -10922,6 +10356,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4671fbee-fd88-4a88-96af-ff1102c3a016",
+  "id": "50877474-55b1-415a-93dd-e22fe8b74344",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -12,8 +12,6 @@ export * from "./catalog/product-pricing";
 export * from "./catalog/product-tag.entity";
 export * from "./catalog/product-variant.entity";
 export * from "./catalog/product.entity";
-export * from "./catalog/pricing-tier-price.entity";
-export * from "./catalog/pricing-tier.entity";
 export * from "./catalog/tag.entity";
 export * from "./checkout/discount-redemption.entity";
 export * from "./checkout/discount-category.entity";

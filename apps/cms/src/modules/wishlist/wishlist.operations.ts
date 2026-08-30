@@ -1,6 +1,6 @@
 import { cmsOperations } from "@repo/contracts/cms";
+import { minimumVariantTierPrice } from "@repo/schema";
 
-import { loadProductPricing } from "../catalog/pricing-resolver";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
@@ -24,40 +24,36 @@ export const wishlistHandlers: WishlistHandlers = {
       return [link.product];
     });
     const productIds = products.map((product) => product.id);
-    const [variants, pricing] = productIds.length === 0
-      ? [{ docs: [], }, { tierPrices: [], tiers: [], }]
-      : await Promise.all([
-        req.payload.find({
-          collection: "product-variants",
-          depth: 0,
-          overrideAccess: false,
-          pagination: false,
-          req,
-          where: {
-            and: [
-              { product: { in: productIds, }, },
-              { active: { equals: true, }, },
-            ],
-          },
-        }),
-        loadProductPricing(req, productIds),
-      ]);
+    const variants = productIds.length === 0
+      ? { docs: [], }
+      : await req.payload.find({
+        collection: "product-variants",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: {
+          and: [
+            { product: { in: productIds, }, },
+            { active: { equals: true, }, },
+          ],
+        },
+      });
 
     return products.map((product) => {
       const productVariants = variants.docs.filter((variant) => (
         (typeof variant.product === "number" ? variant.product : variant.product.id) === product.id
       ));
       const basePrices = productVariants.map((variant) => variant.price);
-      const productTiers = pricing.tiers.filter((tier) => tier.productId === product.id);
-      const tierIds = new Set(productTiers.map((tier) => tier.id));
-      const activeVariantIds = new Set(productVariants.map((variant) => variant.id));
-      const tierPrices = pricing.tierPrices
-        .filter((price) => (
-          tierIds.has(price.pricingTierId) && activeVariantIds.has(price.variantId)
-        ))
-        .map((price) => price.unitPrice);
+      const tierPrices = productVariants.flatMap((variant) => {
+        const price = minimumVariantTierPrice(
+          variant.price,
+          variant.pricingTiers ?? [],
+        );
+        return price === null ? [] : [price];
+      });
       return {
-        hasTierPricing: productTiers.length > 0,
+        hasTierPricing: productVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
         id: product.id,
         image: null,
         maximumPrice: basePrices.length > 0 ? Math.max(...basePrices) : 0,

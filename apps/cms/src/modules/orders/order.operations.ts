@@ -39,20 +39,12 @@ export function projectOrderItem(
   const pricingSnapshot = orderItemEntity.fields.pricingSnapshot.schema.parse(
     item.pricingSnapshot,
   );
-  const productSnapshot = orderItemEntity.fields.productSnapshot.schema.parse(
-    {
-      ...item.productSnapshot,
-      options: item.productSnapshot.options ?? [],
-    },
-  );
+  const productSnapshot = orderItemEntity.fields.productSnapshot.schema.parse(item.productSnapshot);
   return {
     id: item.id,
     lineTotal: item.lineTotal,
     pricingSnapshot,
-    productSnapshot: {
-      ...productSnapshot,
-      options: productSnapshot.options,
-    },
+    productSnapshot,
     quantity: item.quantity,
     unitPrice: item.unitPrice,
   };

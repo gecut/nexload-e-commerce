@@ -76,8 +76,6 @@ export interface Config {
     categories: Category;
     products: Product;
     'product-variants': ProductVariant;
-    'pricing-tiers': PricingTier;
-    'pricing-tier-prices': PricingTierPrice;
     'product-categories': ProductCategory;
     'product-media': ProductMedia;
     tags: Tag;
@@ -125,10 +123,10 @@ export interface Config {
       products: 'product-categories';
     };
     products: {
-      variants: 'product-variants';
       categories: 'product-categories';
-      media: 'product-media';
       tags: 'product-tags';
+      variants: 'product-variants';
+      media: 'product-media';
     };
     carts: {
       items: 'cart-items';
@@ -155,8 +153,6 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
-    'pricing-tiers': PricingTiersSelect<false> | PricingTiersSelect<true>;
-    'pricing-tier-prices': PricingTierPricesSelect<false> | PricingTierPricesSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'product-media': ProductMediaSelect<false> | ProductMediaSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -428,17 +424,23 @@ export interface ProductVariant {
   product: number | Product;
   sku: string;
   title: string;
+  /**
+   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+   */
   price: number;
   /**
-   * فقط زمانی وارد کنید که از قیمت فروش بیشتر باشد.
+   * اختیاری است؛ فقط باید از قیمت بیشتر باشد. اگر تخفیفی ندارید، آن را خالی بگذارید.
    */
   compareAtPrice?: number | null;
   stockQuantity?: number | null;
   active?: boolean | null;
-  options?:
+  pricingTiers?:
     | {
-        label: string;
-        value: string;
+        minimumQuantity: number;
+        /**
+         * درصد را به‌صورت معمولی وارد کنید؛ مثلاً ۱۵ برای ۱۵٪. این مقدار در سیستم با دقت یک‌صدم درصد ذخیره می‌شود.
+         */
+        discountBasisPoints: number;
         id?: string | null;
       }[]
     | null;
@@ -453,6 +455,10 @@ export interface ProductVariant {
  */
 export interface Product {
   id: number;
+  /**
+   * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
+   */
+  status?: ('draft' | 'published' | 'retired') | null;
   title: string;
   /**
    * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
@@ -477,34 +483,40 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  status?: ('draft' | 'published' | 'retired') | null;
   /**
-   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
+   * دسته‌بندی‌هایی را انتخاب کنید که محصول در فروشگاه زیر آن‌ها نمایش داده می‌شود.
    */
-  publishedAt?: string | null;
-  publishedBy?: (number | null) | Staff;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  variants?: {
-    docs?: (number | ProductVariant)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   categories?: {
     docs?: (number | ProductCategory)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  media?: {
-    docs?: (number | ProductMedia)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
+  /**
+   * برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصول را انتخاب کنید.
+   */
   tags?: {
     docs?: (number | ProductTag)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * هر تنوع قیمت، موجودی و پله‌های قیمت جداگانه دارد. محصول به‌تنهایی قابل‌فروش نیست.
+   */
+  variants?: {
+    docs?: (number | ProductVariant)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * تصاویر و رسانه‌های محصول را اضافه و ترتیب نمایش آن‌ها را مشخص کنید.
+   */
+  media?: {
+    docs?: (number | ProductMedia)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -591,21 +603,6 @@ export interface Media {
   };
 }
 /**
- * ارتباط و ترتیب تصاویر هر محصول.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-media".
- */
-export interface ProductMedia {
-  id: number;
-  product: number | Product;
-  media: number | Media;
-  sortOrder?: number | null;
-  isPrimary?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * ارتباط داخلی محصولات و برچسب‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -635,6 +632,21 @@ export interface Tag {
    * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
    */
   slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * ارتباط و ترتیب تصاویر هر محصول.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-media".
+ */
+export interface ProductMedia {
+  id: number;
+  product: number | Product;
+  media: number | Media;
+  sortOrder?: number | null;
+  isPrimary?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -691,6 +703,9 @@ export interface Order {
     code: string;
     deliveryEstimate: string;
     freeAbove?: number | null;
+    /**
+     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+     */
     price: number;
     title: string;
   };
@@ -735,25 +750,16 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
-  pricingTier?: (number | null) | PricingTier;
   pricingSnapshot: {
     source: 'base' | 'tier';
     baseUnitPrice: number;
     effectiveUnitPrice: number;
-    tierId?: number | null;
     minimumQuantity?: number | null;
-    maximumQuantity?: number | null;
+    discountBasisPoints?: number | null;
   };
   productSnapshot: {
     productId: string;
     variantId: string;
-    options?:
-      | {
-          label: string;
-          value: string;
-          id?: string | null;
-        }[]
-      | null;
     /**
      * شناسه یکتا و پایدار تنوع محصول در انبار.
      */
@@ -765,21 +771,6 @@ export interface OrderItem {
     title: string;
     variantTitle: string;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * تعریف بازه‌های تعدادی قیمت برای هر محصول
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pricing-tiers".
- */
-export interface PricingTier {
-  id: number;
-  product: number | Product;
-  minimumQuantity: number;
-  maximumQuantity?: number | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -993,20 +984,6 @@ export interface AuthChallenge {
   createdAt: string;
 }
 /**
- * ثبت قیمت هر تنوع محصول در سطح‌های قیمت تعدادی
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pricing-tier-prices".
- */
-export interface PricingTierPrice {
-  id: number;
-  pricingTier: number | PricingTier;
-  variant: number | ProductVariant;
-  unitPrice: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * روش‌های ارسال، هزینه، ترتیب نمایش و شرایط ارسال رایگان.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1016,6 +993,9 @@ export interface ShippingMethod {
   id: number;
   code: string;
   title: string;
+  /**
+   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+   */
   price: number;
   freeAbove?: number | null;
   active?: boolean | null;
@@ -1498,14 +1478,6 @@ export interface PayloadLockedDocument {
         value: number | ProductVariant;
       } | null)
     | ({
-        relationTo: 'pricing-tiers';
-        value: number | PricingTier;
-      } | null)
-    | ({
-        relationTo: 'pricing-tier-prices';
-        value: number | PricingTierPrice;
-      } | null)
-    | ({
         relationTo: 'product-categories';
         value: number | ProductCategory;
       } | null)
@@ -1808,19 +1780,17 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
+  status?: T;
   title?: T;
   slug?: T;
   slugLock?: T;
   description?: T;
-  status?: T;
-  publishedAt?: T;
-  publishedBy?: T;
+  categories?: T;
+  tags?: T;
+  variants?: T;
+  media?: T;
   seoTitle?: T;
   seoDescription?: T;
-  variants?: T;
-  categories?: T;
-  media?: T;
-  tags?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1836,36 +1806,13 @@ export interface ProductVariantsSelect<T extends boolean = true> {
   compareAtPrice?: T;
   stockQuantity?: T;
   active?: T;
-  options?:
+  pricingTiers?:
     | T
     | {
-        label?: T;
-        value?: T;
+        minimumQuantity?: T;
+        discountBasisPoints?: T;
         id?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pricing-tiers_select".
- */
-export interface PricingTiersSelect<T extends boolean = true> {
-  product?: T;
-  minimumQuantity?: T;
-  maximumQuantity?: T;
-  active?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pricing-tier-prices_select".
- */
-export interface PricingTierPricesSelect<T extends boolean = true> {
-  pricingTier?: T;
-  variant?: T;
-  unitPrice?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2094,29 +2041,20 @@ export interface OrderItemsSelect<T extends boolean = true> {
   quantity?: T;
   unitPrice?: T;
   lineTotal?: T;
-  pricingTier?: T;
   pricingSnapshot?:
     | T
     | {
         source?: T;
         baseUnitPrice?: T;
         effectiveUnitPrice?: T;
-        tierId?: T;
         minimumQuantity?: T;
-        maximumQuantity?: T;
+        discountBasisPoints?: T;
       };
   productSnapshot?:
     | T
     | {
         productId?: T;
         variantId?: T;
-        options?:
-          | T
-          | {
-              label?: T;
-              value?: T;
-              id?: T;
-            };
         sku?: T;
         slug?: T;
         title?: T;

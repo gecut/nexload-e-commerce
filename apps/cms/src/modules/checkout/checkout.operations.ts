@@ -29,8 +29,7 @@ type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
 type ResolvedItem = {
   appliedTier: {
-    id: number
-    maximumQuantity: number | null
+    discountBasisPoints: number
     minimumQuantity: number
   } | null
   baseUnitPrice: number
@@ -217,11 +216,10 @@ async function resolveCheckout(
       return { ...item, product: variant.product, variant, };
     });
   }
-  const pricing = await quotePricingItems(
-    req,
-    baseItems.map(({ product, quantity, variant, }) => ({
+  const pricing = quotePricingItems(
+    baseItems.map(({ quantity, variant, }) => ({
       baseUnitPrice: variant.price ?? 0,
-      productId: product.id,
+      pricingTiers: variant.pricingTiers ?? [],
       quantity,
       variantId: variant.id,
     })),
@@ -380,7 +378,6 @@ export const checkoutHandlers: CheckoutHandlers = {
             order: order.id,
             product: resolved.product.id,
             productSnapshot: {
-              options: resolved.variant.options ?? [],
               productId: String(resolved.product.id),
               sku: resolved.variant.sku,
               slug: resolved.product.slug,
@@ -391,13 +388,11 @@ export const checkoutHandlers: CheckoutHandlers = {
             quantity: resolved.quantity,
             pricingSnapshot: {
               baseUnitPrice: resolved.baseUnitPrice,
+              discountBasisPoints: resolved.appliedTier?.discountBasisPoints ?? null,
               effectiveUnitPrice: resolved.unitPrice,
-              maximumQuantity: resolved.appliedTier?.maximumQuantity ?? null,
               minimumQuantity: resolved.appliedTier?.minimumQuantity ?? null,
               source: resolved.pricingSource,
-              tierId: resolved.appliedTier?.id ?? null,
             },
-            pricingTier: resolved.appliedTier?.id ?? null,
             unitPrice: resolved.unitPrice,
             variant: resolved.variant.id,
           },
