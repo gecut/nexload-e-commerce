@@ -305,7 +305,7 @@ export function inverseJoinField (
       collection,
       on,
       maxDepth: 1,
-      admin: { allowCreate: false, },
+      admin: { allowCreate: true, },
     } as Omit<JoinField, "name">,
   });
 }

@@ -1,4 +1,5 @@
 import { cmsOperations } from "@repo/contracts/cms";
+import { ValidationError } from "payload";
 
 import { isStaff } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
@@ -6,6 +7,24 @@ import { hasValidCustomerAssertion } from "../customer-assertion";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 type ReviewHandlers = CMSOperationHandlers<typeof cmsOperations>["reviews"];
+
+function isUniqueViolation(error: unknown): boolean {
+  if (
+    error instanceof ValidationError
+    && error.data.collection === "reviews"
+    && error.data.errors.some(({ path, }) => (
+      path.includes("customer") && path.includes("product")
+    ))
+  ) return true;
+  const visited = new Set<unknown>();
+  let current: unknown = error;
+  while (current && typeof current === "object" && !visited.has(current)) {
+    visited.add(current);
+    if ("code" in current && current.code === "23505") return true;
+    current = "cause" in current ? current.cause : undefined;
+  }
+  return false;
+}
 
 function customerName(customer: {
   firstName?: string | null
@@ -45,6 +64,7 @@ export const reviewHandlers: ReviewHandlers = {
             id: review.customer.id,
           },
           title: review.title ?? null,
+          verifiedPurchase: review.verifiedPurchase === true,
         }];
       }),
       page: result.page ?? input.page,
@@ -72,28 +92,17 @@ export const reviewHandlers: ReviewHandlers = {
 
   async submit({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customer)) throw errors.FORBIDDEN();
-    const orders = await req.payload.find({
-      collection: "orders",
-      depth: 0,
-      limit: 1_000,
-      overrideAccess: false,
-      req,
-      where: {
-        and: [
-          { customer: { equals: input.customer, }, },
-          { status: { in: ["paid", "processing", "shipped", "delivered"], }, }
-        ],
-      },
-    });
     const orderItems = await req.payload.find({
       collection: "order-items",
       depth: 0,
       limit: 1,
       overrideAccess: false,
       req,
+      sort: "id",
       where: {
         and: [
-          { order: { in: orders.docs.map((order) => order.id), }, },
+          { "order.customer": { equals: input.customer, }, },
+          { "order.status": { in: ["paid", "processing", "shipped", "delivered"], }, },
           { product: { equals: input.product, }, }
         ],
       },
@@ -101,21 +110,26 @@ export const reviewHandlers: ReviewHandlers = {
     const verifiedItem = orderItems.docs[0];
     if (!verifiedItem) throw errors.FORBIDDEN();
 
-    const review = await req.payload.create({
-      collection: "reviews",
-      data: {
-        body: input.body,
-        customer: Number(input.customer),
-        orderItem: verifiedItem.id,
-        product: Number(input.product),
-        rating: input.rating,
-        status: "pending",
-        title: input.title ?? null,
-      },
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
+    let review;
+    try {
+      review = await req.payload.create({
+        collection: "reviews",
+        data: {
+          body: input.body,
+          customer: Number(input.customer),
+          orderItem: verifiedItem.id,
+          product: Number(input.product),
+          rating: input.rating,
+          title: input.title ?? null,
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw errors.CONFLICT({ cause: error, });
+      throw error;
+    }
     const customer = await req.payload.findByID({
       collection: "customers",
       depth: 0,
@@ -133,6 +147,7 @@ export const reviewHandlers: ReviewHandlers = {
         id: customer.id,
       },
       title: review.title ?? null,
+      verifiedPurchase: review.verifiedPurchase === true,
     };
   },
 };

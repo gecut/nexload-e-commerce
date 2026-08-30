@@ -1,28 +1,41 @@
+import { isAdmin, isService, isStaff } from "./access";
+
 import type {
   CMSOperationAccess,
   CMSOperationAccessOverrides,
 } from "@nexload-sdk/payload-operations/server";
 import type { cmsOperations } from "@repo/contracts/cms";
 
-type OperationUser = { roles?: string[] };
+export const commerceOperationAccess: CMSOperationAccess = ({ req }) =>
+  isAdmin(req.user) || isService(req.user, "commerce:write");
 
-export const serviceOperationAccess: CMSOperationAccess = ({ req }) => {
-  const roles = (req.user as OperationUser | null)?.roles ?? [];
-  return roles.includes("service") || roles.includes("admin");
-};
+export const paymentVerificationOperationAccess: CMSOperationAccess = ({ req }) =>
+  isAdmin(req.user) || isService(req.user, "payments:verify");
+
+export const serviceOperationAccess = commerceOperationAccess;
+
+export const staffOperationAccess: CMSOperationAccess = ({ req }) => isStaff(req.user);
 
 const publicOperationAccess: CMSOperationAccess = () => true;
 
 export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperations> = {
   catalog: {
+    createProductQuick: staffOperationAccess,
     getProductPage: publicOperationAccess,
     listStorefrontProducts: publicOperationAccess,
   },
   content: {
+    getArticle: publicOperationAccess,
     getLanding: publicOperationAccess,
     getPage: publicOperationAccess,
+    listArticles: publicOperationAccess,
+  },
+  payments: {
+    recordVerification: paymentVerificationOperationAccess,
   },
   reviews: {
     listForProduct: publicOperationAccess,
+    moderate: staffOperationAccess,
+    submit: commerceOperationAccess,
   },
 };

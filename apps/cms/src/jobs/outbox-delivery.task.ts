@@ -1,15 +1,25 @@
 import { createHmac, randomUUID } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
-import { cacheInvalidationEventSchema } from "@repo/contracts/cms";
+import { outboxEventSchema } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { cmsEnv } from "../lib/env";
+import { postgresTransaction } from "../lib/postgres-transaction";
 
 import type { PayloadRequest, TaskConfig } from "payload";
 
 const MAX_ATTEMPTS = 10;
 const CLAIM_TIMEOUT_MS = 10 * 60_000;
+
+export function classifyOutboxDelivery(type: unknown, payload: unknown) {
+  const parsed = outboxEventSchema.safeParse({ payload, type, });
+  if (!parsed.success) return { kind: "invalid" as const, };
+  if (parsed.data.type !== "cache.invalidate") {
+    return { kind: "internal" as const, };
+  }
+  return { kind: "cache-invalidation" as const, payload: parsed.data.payload, };
+}
 
 type OutboxTaskContract = {
   input: Record<string, never>
@@ -36,28 +46,19 @@ export function createInvalidationHeaders(
   };
 }
 
-function transactionFor(req: PayloadRequest) {
-  const transactionId = req.transactionID;
-  const transaction = transactionId
-    ? req.payload.db.sessions?.[String(transactionId)]?.db
-    : null;
-  if (!transaction || typeof (transaction as { execute?: unknown }).execute !== "function") {
-    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
-  }
-  return transaction as {
-    execute: (query: unknown) => Promise<{ rows: Array<{ id: number }> }>
-  };
-}
-
-async function claimEvents(req: PayloadRequest, workerId: string) {
+export async function claimOutboxDeliveryEvents(
+  req: PayloadRequest,
+  workerId: string,
+) {
   const started = await initTransaction(req);
   try {
-    const claimed = await transactionFor(req).execute(sql`
+    const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH candidates AS (
         SELECT id
         FROM outbox_events
         WHERE attempts < ${MAX_ATTEMPTS}
           AND next_attempt_at <= now()
+          AND type = 'cache.invalidate'
           AND (
             status IN ('pending', 'failed')
             OR (
@@ -92,7 +93,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
   schedule: [{ cron: "* * * * *", queue: "commerce-outbox", }],
   handler: async ({ req, }) => {
     const workerId = randomUUID();
-    const ids = await claimEvents(req, workerId);
+    const ids = await claimOutboxDeliveryEvents(req, workerId);
     if (ids.length === 0) {
       return { output: { delivered: 0, failed: 0, scanned: 0, }, };
     }
@@ -109,23 +110,22 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
     let failed = 0;
 
     for (const event of events.docs) {
-      if (event.type !== "cache.invalidate") {
+      const delivery = classifyOutboxDelivery(event.type, event.payload);
+      if (delivery.kind === "internal") {
         await req.payload.update({
           collection: "outbox-events",
           data: {
-            attempts: MAX_ATTEMPTS,
-            lastError: `Unsupported outbox event type: ${event.type}`,
-            status: "failed",
+            claimedAt: null,
+            claimedBy: null,
+            status: "pending",
           },
           id: event.id,
           overrideAccess: true,
           req,
         });
-        failed += 1;
         continue;
       }
-      const parsed = cacheInvalidationEventSchema.safeParse(event.payload);
-      if (!parsed.success) {
+      if (delivery.kind === "invalid") {
         await req.payload.update({
           collection: "outbox-events",
           data: {
@@ -140,7 +140,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
         failed += 1;
         continue;
       }
-      const body = JSON.stringify(parsed.data);
+      const body = JSON.stringify(delivery.payload);
       try {
         const response = await fetch(cmsEnv.webInvalidationUrl, {
           body,

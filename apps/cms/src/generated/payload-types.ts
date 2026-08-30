@@ -86,6 +86,8 @@ export interface Config {
     'wishlist-items': WishlistItem;
     'shipping-methods': ShippingMethod;
     discounts: Discount;
+    'discount-products': DiscountProduct;
+    'discount-categories': DiscountCategory;
     'discount-redemptions': DiscountRedemption;
     orders: Order;
     'order-items': OrderItem;
@@ -95,6 +97,10 @@ export interface Config {
     'payment-verifications': PaymentVerification;
     'payment-refunds': PaymentRefund;
     reviews: Review;
+    notifications: Notification;
+    'notification-deliveries': NotificationDelivery;
+    'article-categories': ArticleCategory;
+    articles: Article;
     pages: Page;
     faqs: Faq;
     'outbox-events': OutboxEvent;
@@ -117,10 +123,10 @@ export interface Config {
       products: 'product-categories';
     };
     products: {
-      variants: 'product-variants';
       categories: 'product-categories';
-      media: 'product-media';
       tags: 'product-tags';
+      variants: 'product-variants';
+      media: 'product-media';
     };
     carts: {
       items: 'cart-items';
@@ -157,6 +163,8 @@ export interface Config {
     'wishlist-items': WishlistItemsSelect<false> | WishlistItemsSelect<true>;
     'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    'discount-products': DiscountProductsSelect<false> | DiscountProductsSelect<true>;
+    'discount-categories': DiscountCategoriesSelect<false> | DiscountCategoriesSelect<true>;
     'discount-redemptions': DiscountRedemptionsSelect<false> | DiscountRedemptionsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
@@ -166,6 +174,10 @@ export interface Config {
     'payment-verifications': PaymentVerificationsSelect<false> | PaymentVerificationsSelect<true>;
     'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+    'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
+    'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
@@ -198,6 +210,9 @@ export interface Config {
     tasks: {
       expirePendingOrders: TaskExpirePendingOrders;
       deliverOutbox: TaskDeliverOutbox;
+      projectNotifications: TaskProjectNotifications;
+      deliverNotificationsSms: TaskDeliverNotificationsSms;
+      schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
         output: unknown;
@@ -409,17 +424,23 @@ export interface ProductVariant {
   product: number | Product;
   sku: string;
   title: string;
+  /**
+   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+   */
   price: number;
   /**
-   * فقط زمانی وارد کنید که از قیمت فروش بیشتر باشد.
+   * اختیاری است؛ فقط باید از قیمت بیشتر باشد. اگر تخفیفی ندارید، آن را خالی بگذارید.
    */
   compareAtPrice?: number | null;
   stockQuantity?: number | null;
   active?: boolean | null;
-  options?:
+  pricingTiers?:
     | {
-        label: string;
-        value: string;
+        minimumQuantity: number;
+        /**
+         * درصد را به‌صورت معمولی وارد کنید؛ مثلاً ۱۵ برای ۱۵٪. این مقدار در سیستم با دقت یک‌صدم درصد ذخیره می‌شود.
+         */
+        discountBasisPoints: number;
         id?: string | null;
       }[]
     | null;
@@ -434,6 +455,10 @@ export interface ProductVariant {
  */
 export interface Product {
   id: number;
+  /**
+   * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
+   */
+  status?: ('draft' | 'published' | 'retired') | null;
   title: string;
   /**
    * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
@@ -458,34 +483,40 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  status?: ('draft' | 'published' | 'retired') | null;
   /**
-   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
+   * دسته‌بندی‌هایی را انتخاب کنید که محصول در فروشگاه زیر آن‌ها نمایش داده می‌شود.
    */
-  publishedAt?: string | null;
-  publishedBy?: (number | null) | Staff;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  variants?: {
-    docs?: (number | ProductVariant)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   categories?: {
     docs?: (number | ProductCategory)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  media?: {
-    docs?: (number | ProductMedia)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
+  /**
+   * برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصول را انتخاب کنید.
+   */
   tags?: {
     docs?: (number | ProductTag)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * هر تنوع قیمت، موجودی و پله‌های قیمت جداگانه دارد. محصول به‌تنهایی قابل‌فروش نیست.
+   */
+  variants?: {
+    docs?: (number | ProductVariant)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * تصاویر و رسانه‌های محصول را اضافه و ترتیب نمایش آن‌ها را مشخص کنید.
+   */
+  media?: {
+    docs?: (number | ProductMedia)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -572,21 +603,6 @@ export interface Media {
   };
 }
 /**
- * ارتباط و ترتیب تصاویر هر محصول.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-media".
- */
-export interface ProductMedia {
-  id: number;
-  product: number | Product;
-  media: number | Media;
-  sortOrder?: number | null;
-  isPrimary?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * ارتباط داخلی محصولات و برچسب‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -620,6 +636,21 @@ export interface Tag {
   createdAt: string;
 }
 /**
+ * ارتباط و ترتیب تصاویر هر محصول.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-media".
+ */
+export interface ProductMedia {
+  id: number;
+  product: number | Product;
+  media: number | Media;
+  sortOrder?: number | null;
+  isPrimary?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * سفارش‌های مشتریان؛ وضعیت و مبالغ را فقط مطابق فرایند عملیاتی تغییر دهید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -637,6 +668,7 @@ export interface Order {
    * پس از این زمان سفارش پرداخت‌نشده می‌تواند منقضی شود.
    */
   paymentDeadline: string;
+  stockReleasedAt?: string | null;
   status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
   subtotal: number;
   shippingAmount: number;
@@ -671,6 +703,9 @@ export interface Order {
     code: string;
     deliveryEstimate: string;
     freeAbove?: number | null;
+    /**
+     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+     */
     price: number;
     title: string;
   };
@@ -715,16 +750,16 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  pricingSnapshot: {
+    source: 'base' | 'tier';
+    baseUnitPrice: number;
+    effectiveUnitPrice: number;
+    minimumQuantity?: number | null;
+    discountBasisPoints?: number | null;
+  };
   productSnapshot: {
     productId: string;
     variantId: string;
-    options?:
-      | {
-          label: string;
-          value: string;
-          id?: string | null;
-        }[]
-      | null;
     /**
      * شناسه یکتا و پایدار تنوع محصول در انبار.
      */
@@ -958,6 +993,9 @@ export interface ShippingMethod {
   id: number;
   code: string;
   title: string;
+  /**
+   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+   */
   price: number;
   freeAbove?: number | null;
   active?: boolean | null;
@@ -984,7 +1022,34 @@ export interface Discount {
   endsAt: string;
   usageLimit?: number | null;
   perCustomerLimit?: number | null;
+  scope: 'all' | 'products' | 'categories';
   active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * محصول‌های هدف هر تخفیف محدود به محصول.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-products".
+ */
+export interface DiscountProduct {
+  id: number;
+  discount: number | Discount;
+  product: number | Product;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * دسته‌های هدف هر تخفیف محدود به دسته‌بندی.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-categories".
+ */
+export interface DiscountCategory {
+  id: number;
+  discount: number | Discount;
+  category: number | Category;
   updatedAt: string;
   createdAt: string;
 }
@@ -1002,6 +1067,142 @@ export interface DiscountRedemption {
   amount: number;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * اعلان‌های داخل حساب مشتریان و وضعیت خوانده‌شدن آن‌ها.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  customer: number | Customer;
+  order?: (number | null) | Order;
+  type:
+    | 'order-placed'
+    | 'payment-confirmed'
+    | 'order-processing'
+    | 'order-shipped'
+    | 'order-delivered'
+    | 'order-cancelled'
+    | 'order-expired'
+    | 'payment-late-confirmed';
+  title: string;
+  body: string;
+  actionUrl?: string | null;
+  eventKey: string;
+  readAt?: string | null;
+  metadata:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * صف داخلی ارسال پیامک اعلان‌ها، تلاش‌ها و وضعیت پاسخ ارائه‌دهنده.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-deliveries".
+ */
+export interface NotificationDelivery {
+  id: number;
+  notification: number | Notification;
+  channel: 'sms';
+  /**
+   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+   */
+  recipient: string;
+  provider: string;
+  status: 'pending' | 'processing' | 'sent' | 'failed';
+  /**
+   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
+   */
+  idempotencyKey: string;
+  attempts: number;
+  claimedAt?: string | null;
+  claimedBy?: string | null;
+  nextAttemptAt?: string | null;
+  providerReference?: string | null;
+  lastError?: string | null;
+  sentAt?: string | null;
+  failedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories".
+ */
+export interface ArticleCategory {
+  id: number;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  description?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * مقاله‌های مستقل فروشگاه با گردش‌کار پیش‌نویس، زمان‌بندی و انتشار.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  category: number | ArticleCategory;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  excerpt: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  featuredImage?: (number | null) | Media;
+  author?: (number | null) | Staff;
+  /**
+   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
+   */
+  publishedAt?: string | null;
+  publishedBy?: (number | null) | Staff;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * صفحه‌های محتوایی فروشگاه و تنظیمات انتشار و سئوی آن‌ها.
@@ -1173,7 +1374,13 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'expirePendingOrders' | 'deliverOutbox';
+        taskSlug:
+          | 'inline'
+          | 'expirePendingOrders'
+          | 'deliverOutbox'
+          | 'projectNotifications'
+          | 'deliverNotificationsSms'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1206,7 +1413,16 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'expirePendingOrders' | 'deliverOutbox') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'expirePendingOrders'
+        | 'deliverOutbox'
+        | 'projectNotifications'
+        | 'deliverNotificationsSms'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1302,6 +1518,14 @@ export interface PayloadLockedDocument {
         value: number | Discount;
       } | null)
     | ({
+        relationTo: 'discount-products';
+        value: number | DiscountProduct;
+      } | null)
+    | ({
+        relationTo: 'discount-categories';
+        value: number | DiscountCategory;
+      } | null)
+    | ({
         relationTo: 'discount-redemptions';
         value: number | DiscountRedemption;
       } | null)
@@ -1336,6 +1560,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reviews';
         value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: number | Notification;
+      } | null)
+    | ({
+        relationTo: 'notification-deliveries';
+        value: number | NotificationDelivery;
+      } | null)
+    | ({
+        relationTo: 'article-categories';
+        value: number | ArticleCategory;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
       } | null)
     | ({
         relationTo: 'pages';
@@ -1540,19 +1780,17 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
+  status?: T;
   title?: T;
   slug?: T;
   slugLock?: T;
   description?: T;
-  status?: T;
-  publishedAt?: T;
-  publishedBy?: T;
+  categories?: T;
+  tags?: T;
+  variants?: T;
+  media?: T;
   seoTitle?: T;
   seoDescription?: T;
-  variants?: T;
-  categories?: T;
-  media?: T;
-  tags?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1568,11 +1806,11 @@ export interface ProductVariantsSelect<T extends boolean = true> {
   compareAtPrice?: T;
   stockQuantity?: T;
   active?: T;
-  options?:
+  pricingTiers?:
     | T
     | {
-        label?: T;
-        value?: T;
+        minimumQuantity?: T;
+        discountBasisPoints?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1704,7 +1942,28 @@ export interface DiscountsSelect<T extends boolean = true> {
   endsAt?: T;
   usageLimit?: T;
   perCustomerLimit?: T;
+  scope?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-products_select".
+ */
+export interface DiscountProductsSelect<T extends boolean = true> {
+  discount?: T;
+  product?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-categories_select".
+ */
+export interface DiscountCategoriesSelect<T extends boolean = true> {
+  discount?: T;
+  category?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1729,6 +1988,7 @@ export interface OrdersSelect<T extends boolean = true> {
   number?: T;
   idempotencyKey?: T;
   paymentDeadline?: T;
+  stockReleasedAt?: T;
   status?: T;
   subtotal?: T;
   shippingAmount?: T;
@@ -1781,18 +2041,20 @@ export interface OrderItemsSelect<T extends boolean = true> {
   quantity?: T;
   unitPrice?: T;
   lineTotal?: T;
+  pricingSnapshot?:
+    | T
+    | {
+        source?: T;
+        baseUnitPrice?: T;
+        effectiveUnitPrice?: T;
+        minimumQuantity?: T;
+        discountBasisPoints?: T;
+      };
   productSnapshot?:
     | T
     | {
         productId?: T;
         variantId?: T;
-        options?:
-          | T
-          | {
-              label?: T;
-              value?: T;
-              id?: T;
-            };
         sku?: T;
         slug?: T;
         title?: T;
@@ -1894,6 +2156,79 @@ export interface ReviewsSelect<T extends boolean = true> {
   moderatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  customer?: T;
+  order?: T;
+  type?: T;
+  title?: T;
+  body?: T;
+  actionUrl?: T;
+  eventKey?: T;
+  readAt?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-deliveries_select".
+ */
+export interface NotificationDeliveriesSelect<T extends boolean = true> {
+  notification?: T;
+  channel?: T;
+  recipient?: T;
+  provider?: T;
+  status?: T;
+  idempotencyKey?: T;
+  attempts?: T;
+  claimedAt?: T;
+  claimedBy?: T;
+  nextAttemptAt?: T;
+  providerReference?: T;
+  lastError?: T;
+  sentAt?: T;
+  failedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories_select".
+ */
+export interface ArticleCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  description?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  category?: T;
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  excerpt?: T;
+  content?: T;
+  featuredImage?: T;
+  author?: T;
+  publishedAt?: T;
+  publishedBy?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2148,6 +2483,47 @@ export interface TaskDeliverOutbox {
     failed: number;
     scanned: number;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProjectNotifications".
+ */
+export interface TaskProjectNotifications {
+  input?: unknown;
+  output: {
+    delivered: number;
+    failed: number;
+    scanned: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskDeliverNotificationsSms".
+ */
+export interface TaskDeliverNotificationsSms {
+  input?: unknown;
+  output: {
+    failed: number;
+    scanned: number;
+    sent: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?: {
+      relationTo: 'articles';
+      value: number | Article;
+    } | null;
+    global?: string | null;
+    user?: (number | null) | Staff;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

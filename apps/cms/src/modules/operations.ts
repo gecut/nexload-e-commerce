@@ -6,6 +6,7 @@ import { catalogHandlers } from "./catalog/catalog.operations";
 import { checkoutHandlers } from "./checkout/checkout.operations";
 import { contentHandlers } from "./content/content.operations";
 import { customerHandlers } from "./customers/customer.operations";
+import { notificationHandlers } from "./notifications/notification.operations";
 import { orderHandlers } from "./orders/order.operations";
 import { paymentHandlers } from "./payments/payment.operations";
 import { reviewHandlers } from "./reviews/review.operations";
@@ -31,6 +32,9 @@ export const cmsOperationHandlers: CMSOperationHandlers<typeof cmsOperations> = 
   },
   customers: {
     ...customerHandlers,
+  },
+  notifications: {
+    ...notificationHandlers,
   },
   orders: {
     ...orderHandlers,

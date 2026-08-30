@@ -1,16 +1,43 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import { z } from "zod";
 
-import {
-  canonicalJalaliDate,
-  canonicalSlug,
-  inverseJoinField
-} from "../semantic-fields";
+import { canonicalSlug, inverseJoinField } from "../semantic-fields";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",
   overrides: { slug: { index: true, required: true, unique: true, }, },
 });
+
+const lexicalDocumentSchema = z
+  .object({
+    root: z
+      .object({
+        children: z.array(z
+          .object({
+            type: z.string(),
+            version: z.number().int(),
+          })
+          .passthrough()),
+        direction: z.enum([
+          "ltr",
+          "rtl"
+        ]).nullable(),
+        format: z.enum([
+          "left",
+          "start",
+          "center",
+          "right",
+          "end",
+          "justify",
+          ""
+        ]),
+        indent: z.number().int(),
+        type: z.string(),
+        version: z.number().int(),
+      })
+      .passthrough(),
+  })
+  .passthrough();
 
 export const productEntity = defineEntity({
   name: "Product",
@@ -20,7 +47,7 @@ export const productEntity = defineEntity({
     slugLock,
     description: field.richText({
       nullable: true,
-      schema: z.unknown(),
+      schema: lexicalDocumentSchema,
     }),
     status: field.select({
       defaultValue: "draft",
@@ -31,19 +58,12 @@ export const productEntity = defineEntity({
         "retired"
       ] as const,
     }),
-    publishedAt: canonicalJalaliDate(
-      "publishedAt", {
-        nullable: true,
-        overrides: { label: "زمان انتشار", },
-      }
-    ),
-    publishedBy: field.relationship({
-      nullable: true,
-      payload: { label: "منتشرکننده", maxDepth: 1, },
-      relationTo: "staff",
-    }),
     seoTitle: field.text({ maxLength: 70, nullable: true, trim: true, }),
-    seoDescription: field.textarea({ maxLength: 170, nullable: true, trim: true, }),
+    seoDescription: field.textarea({
+      maxLength: 170,
+      nullable: true,
+      trim: true,
+    }),
     variants: inverseJoinField(
       "product-variants", "product"
     ),
@@ -66,8 +86,6 @@ export const createProductInput = productEntity.schema(({ pick, }) => pick(
     "slugLock",
     "description",
     "status",
-    "publishedAt",
-    "publishedBy",
     "seoTitle",
     "seoDescription"
   ], {
@@ -76,8 +94,6 @@ export const createProductInput = productEntity.schema(({ pick, }) => pick(
       "slugLock",
       "description",
       "status",
-      "publishedAt",
-      "publishedBy",
       "seoTitle",
       "seoDescription"
     ],

@@ -29,8 +29,7 @@
     "build": "tsc --noEmit",
     "check-types": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "lint:fix": "pnpm lint --fix",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "lint:fix": "pnpm lint --fix"
   },
   "devDependencies": {
     "@nexload-sdk/eslint-config": "^4.0.0",

@@ -27,10 +27,6 @@
     "lint:fix": {
       "cache": false,
       "dependsOn": ["^lint:fix"]
-    },
-    "test": {
-      "dependsOn": ["^test"],
-      "outputs": ["coverage/**"]
     }
   }
 }

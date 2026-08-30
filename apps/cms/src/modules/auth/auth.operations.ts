@@ -18,9 +18,9 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials";
 import { cmsEnv } from "../../lib/env";
+import { postgresTransaction } from "../../lib/postgres-transaction";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PayloadRequest } from "payload";
 
 type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
 
@@ -74,22 +74,6 @@ function challengePurpose(purpose: "login" | "set-password") {
   return purpose === "set-password"
     ? ("reset-password" as const)
     : ("login" as const);
-}
-
-function transactionFor(req: PayloadRequest) {
-  const transactionId = req.transactionID;
-  const transaction = transactionId
-    ? req.payload.db.sessions?.[String(transactionId)]?.db
-    : null;
-  if (
-    !transaction ||
-    typeof (transaction as { execute?: unknown }).execute !== "function"
-  ) {
-    throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
-  }
-  return transaction as {
-    execute: (query: unknown) => Promise<{ rows: Array<{ id: number }> }>;
-  };
 }
 
 export const authHandlers: AuthHandlers = {
@@ -265,7 +249,7 @@ export const authHandlers: AuthHandlers = {
 
     const started = await initTransaction(req);
     try {
-      const consumed = await transactionFor(req).execute(sql`
+      const consumed = await postgresTransaction(req).execute<{ id: number }>(sql`
         UPDATE auth_challenges
         SET consumed_at = now(), updated_at = now()
         WHERE id = ${challenge.id}

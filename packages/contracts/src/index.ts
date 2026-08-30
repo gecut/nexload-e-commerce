@@ -2,6 +2,12 @@ export { apiContract } from "./api";
 export type { ApiContract } from "./api";
 export {
   cacheInvalidationEventSchema,
-  cmsOperations
+  cmsOperations,
+  notificationOutboxEventSchema,
+  outboxEventSchema
 } from "./cms";
-export type { CacheInvalidationEvent } from "./cms";
+export type {
+  CacheInvalidationEvent,
+  NotificationOutboxEvent,
+  OutboxEvent
+} from "./cms";

@@ -48,6 +48,9 @@ export const browserApiContract = {
     get: procedure(
       "GET", "/cart"
     ),
+    quote: procedure(
+      "POST", "/cart/quote"
+    ),
     removeItem: procedure(
       "DELETE", "/cart/items/{itemId}"
     ),
@@ -71,6 +74,14 @@ export const browserApiContract = {
       "POST", "/checkout/preview"
     ),
   },
+  content: {
+    getArticle: procedure(
+      "GET", "/content/articles/{slug}"
+    ),
+    listArticles: procedure(
+      "GET", "/content/articles"
+    ),
+  },
   customers: {
     createAddress: procedure(
       "POST", "/customers/addresses"
@@ -86,6 +97,20 @@ export const browserApiContract = {
     ),
     updateAddress: procedure(
       "PATCH", "/customers/addresses/{addressId}"
+    ),
+  },
+  notifications: {
+    list: procedure(
+      "GET", "/notifications"
+    ),
+    markAllRead: procedure(
+      "POST", "/notifications/read-all"
+    ),
+    markRead: procedure(
+      "POST", "/notifications/{notificationId}/read"
+    ),
+    unreadCount: procedure(
+      "GET", "/notifications/unread-count"
     ),
   },
   orders: {

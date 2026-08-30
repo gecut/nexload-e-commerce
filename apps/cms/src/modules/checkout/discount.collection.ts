@@ -2,6 +2,7 @@ import { discountEntity } from "@repo/schema/checkout/discount";
 import { APIError } from "payload";
 
 import { serviceOrStaff, staffOnly } from "../access";
+import { validateDiscountScopeChange } from "./discount-scope.hooks";
 
 import type { CollectionBeforeValidateHook, CollectionConfig } from "payload";
 
@@ -44,5 +45,8 @@ export const Discounts: CollectionConfig = {
     useAsTitle: "code",
   },
   fields: discountEntity.payload.all(),
-  hooks: { beforeValidate: [validateDiscount], },
+  hooks: {
+    beforeChange: [validateDiscountScopeChange],
+    beforeValidate: [validateDiscount],
+  },
 };

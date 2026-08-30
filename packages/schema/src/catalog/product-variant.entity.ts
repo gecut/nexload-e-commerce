@@ -2,9 +2,24 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { canonicalMoney } from "../semantic-fields";
 
-export const variantOptionFields = {
-  label: field.text({ required: true, trim: true, }),
-  value: field.text({ required: true, trim: true, }),
+export const variantPricingTierFields = {
+  minimumQuantity: field.number({
+    integer: true,
+    minimum: 1,
+    required: true,
+    safe: true,
+  }),
+  discountBasisPoints: field.number({
+    integer: true,
+    maximum: 10_000,
+    minimum: 1,
+    payload: {
+      label: "درصد تخفیف",
+      admin: { components: { Field: { path: "@/components/payload/percentage-discount-field#PercentageDiscountField", }, }, },
+    },
+    required: true,
+    safe: true,
+  }),
 } as const;
 
 export const productVariantEntity = defineEntity({
@@ -15,7 +30,11 @@ export const productVariantEntity = defineEntity({
       relationTo: "products",
       required: true,
     }),
-    sku: field.text({ payload: { index: true, unique: true, }, required: true, trim: true, }),
+    sku: field.text({
+      payload: { index: true, unique: true, },
+      required: true,
+      trim: true,
+    }),
     title: field.text({ required: true, trim: true, }),
     price: canonicalMoney("price"),
     compareAtPrice: canonicalMoney(
@@ -29,7 +48,10 @@ export const productVariantEntity = defineEntity({
       safe: true,
     }),
     active: field.boolean({ defaultValue: true, payload: { index: true, }, }),
-    options: field.array({ fields: variantOptionFields, maxRows: 12, }),
+    pricingTiers: field.array({
+      fields: variantPricingTierFields,
+      label: "سطح‌های قیمت تعدادی",
+    }),
   },
 });
 
@@ -42,13 +64,13 @@ export const productVariantMutationSchema = productVariantEntity.schema(({ pick,
     "compareAtPrice",
     "stockQuantity",
     "active",
-    "options"
+    "pricingTiers"
   ], {
     optional: [
       "active",
       "compareAtPrice",
-      "options",
-      "stockQuantity"
+      "stockQuantity",
+      "pricingTiers"
     ],
   }
 ));

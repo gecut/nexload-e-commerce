@@ -5,7 +5,12 @@ import { publishedOrStaff, staffOnly } from "../access";
 import { configureRichTextEditor } from "../content/rich-text-editor";
 import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
 
-import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+import type {
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+  Field,
+  SelectField,
+} from "payload";
 
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   data,
@@ -35,13 +40,57 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
     throw new APIError("انتشار محصول بدون تنوع فعال مجاز نیست.", 400);
   }
 
-  const actor = req.user as { collection?: string; id?: number | string } | null;
-  return {
-    ...data,
-    publishedAt: data.publishedAt ?? new Date().toISOString(),
-    ...(actor?.collection === "staff" ? { publishedBy: actor.id, } : {}),
-  };
+  const categories = await req.payload.count({
+    collection: "product-categories",
+    overrideAccess: false,
+    req,
+    where: { product: { equals: originalDoc.id } },
+  });
+  if (categories.totalDocs === 0) {
+    throw new APIError("انتشار محصول بدون دسته‌بندی مجاز نیست.", 400);
+  }
+
+  return data;
 };
+
+const productFields = productEntity.payload;
+
+const statusField = productFields.field("status") as SelectField;
+statusField.admin = { ...statusField.admin, position: "sidebar" };
+
+const productFormFields: Field[] = [
+  statusField,
+  {
+    type: "tabs",
+    tabs: [
+      {
+        label: "اطلاعات اصلی",
+        fields: productFields.pick([
+          "title",
+          "slug",
+          "slugLock",
+          "description",
+        ]),
+      },
+      {
+        label: "دسته‌بندی و برچسب",
+        fields: productFields.pick(["categories", "tags"]),
+      },
+      {
+        label: "تنوع و قیمت‌گذاری",
+        fields: productFields.pick(["variants"]),
+      },
+      {
+        label: "رسانه",
+        fields: productFields.pick(["media"]),
+      },
+      {
+        label: "سئو",
+        fields: productFields.pick(["seoTitle", "seoDescription"]),
+      },
+    ],
+  },
+];
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -54,13 +103,13 @@ export const Products: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "status", "slug", "publishedAt", "updatedAt"],
+    defaultColumns: ["title", "status", "slug", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
-    productEntity.payload.all(),
+    productFormFields,
     "description",
     "product-description",
   ),

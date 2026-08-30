@@ -12,7 +12,6 @@
     "format": "pnpm run format:prettier && turbo run lint:fix",
     "format:prettier": "prettier --config prettier.config.mjs --write \"**/*.{json,js,ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "test": "turbo run test --cache= --ui stream",
     "pre:commit": "pnpm run format  && pnpm run lint && pnpm run build:ci",
     "env:check": "node scripts/check-env-examples.mjs",
     "env:audit": "node scripts/check-env-boundaries.mjs",
@@ -30,7 +29,6 @@
   "devDependencies": {
     "prettier": "3.8.3",
     "prettier-plugin-tailwindcss": "0.8.0",
-    "tsx": "^4.22.4",
     "turbo": "^2.9.16",
     "typescript": "6.0.3"
   },

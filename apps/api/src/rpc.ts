@@ -179,6 +179,12 @@ const router = base.router({
     get: protectedProcedures.cart.get.handler(({ context, }) => cms.operations.carts.get(
       { customerId: context.session.userId, }, customerHeaders(context)
     )),
+    quote: protectedProcedures.cart.quote.handler(({ context, input, }) => cms.operations.carts.quote(
+      {
+        customerId: context.session.userId,
+        discountCode: input.discountCode,
+      }, customerHeaders(context)
+    )),
     removeItem: protectedProcedures.cart.removeItem.handler(({ context, input, }) => cms.operations.carts.removeItem(
       { customerId: context.session.userId, itemId: input.itemId, }, customerHeaders(context)
     )),
@@ -197,6 +203,10 @@ const router = base.router({
     preview: protectedProcedures.checkout.preview.handler(({ context, input, }) => cms.operations.checkout.preview(
       { customerId: context.session.userId, ...input, }, customerHeaders(context)
     )),
+  },
+  content: {
+    getArticle: publicProcedures.content.getArticle.handler(({ input, }) => cms.operations.content.getArticle(input)),
+    listArticles: publicProcedures.content.listArticles.handler(({ input, }) => cms.operations.content.listArticles(input)),
   },
   customers: {
     createAddress: protectedProcedures.customers.createAddress.handler(({ context, input, }) => cms.operations.customers.createAddress(
@@ -217,6 +227,20 @@ const router = base.router({
         { addressId, customerId: context.session.userId, data, }, customerHeaders(context)
       );
     }),
+  },
+  notifications: {
+    list: protectedProcedures.notifications.list.handler(({ context, input, }) => cms.operations.notifications.listForCustomer(
+      { customerId: context.session.userId, ...input, }, customerHeaders(context)
+    )),
+    markAllRead: protectedProcedures.notifications.markAllRead.handler(({ context, }) => cms.operations.notifications.markAllRead(
+      { customerId: context.session.userId, }, customerHeaders(context)
+    )),
+    markRead: protectedProcedures.notifications.markRead.handler(({ context, input, }) => cms.operations.notifications.markRead(
+      { customerId: context.session.userId, ...input, }, customerHeaders(context)
+    )),
+    unreadCount: protectedProcedures.notifications.unreadCount.handler(({ context, }) => cms.operations.notifications.unreadCount(
+      { customerId: context.session.userId, }, customerHeaders(context)
+    )),
   },
   orders: {
     cancel: protectedProcedures.orders.cancel.handler(({ context, input, }) => cms.operations.orders.cancel(

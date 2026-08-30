@@ -30,15 +30,21 @@ import { ProductTags } from "./modules/catalog/product-tag.collection";
 import { ProductVariants } from "./modules/catalog/product-variant.collection";
 import { Products } from "./modules/catalog/product.collection";
 import { Tags } from "./modules/catalog/tag.collection";
+import { DiscountCategories } from "./modules/checkout/discount-category.collection";
+import { DiscountProducts } from "./modules/checkout/discount-product.collection";
 import { DiscountRedemptions } from "./modules/checkout/discount-redemption.collection";
 import { Discounts } from "./modules/checkout/discount.collection";
 import { ShippingMethods } from "./modules/checkout/shipping-method.collection";
+import { ArticleCategories } from "./modules/content/article-category.collection";
+import { Articles } from "./modules/content/article.collection";
 import { Faqs } from "./modules/content/faq.collection";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
 import { StoreSettings } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
 import { OutboxEvents } from "./modules/integration/outbox-event.collection";
+import { NotificationDeliveries } from "./modules/notifications/notification-delivery.collection";
+import { Notifications } from "./modules/notifications/notification.collection";
 import { cmsOperationHandlers } from "./modules/operations";
 import { cmsOperationAccess, serviceOperationAccess } from "./modules/operations.access";
 import { OrderEvents } from "./modules/orders/order-event.collection";
@@ -72,6 +78,8 @@ export const commerceCollections = [
   WishlistItems,
   ShippingMethods,
   Discounts,
+  DiscountProducts,
+  DiscountCategories,
   DiscountRedemptions,
   Orders,
   OrderItems,
@@ -81,6 +89,10 @@ export const commerceCollections = [
   PaymentVerifications,
   PaymentRefunds,
   Reviews,
+  Notifications,
+  NotificationDeliveries,
+  ArticleCategories,
+  Articles,
   Pages,
   Faqs,
   OutboxEvents,
@@ -113,7 +125,16 @@ export default buildConfig({
   editor: createEditor({
     preset: "standard",
     features: {
-      relationship: { allowedCollections: ["products", "categories", "pages"], maxDepth: 1, },
+      relationship: {
+        allowedCollections: [
+          "products",
+          "categories",
+          "pages",
+          "articles",
+          "article-categories",
+        ],
+        maxDepth: 1,
+      },
       upload: { allowedCollections: ["media"], maxDepth: 1, },
     },
   }),

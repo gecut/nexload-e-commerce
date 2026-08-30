@@ -51,14 +51,8 @@ export const submitReviewInput = reviewEntity.schema(({ pick, }) => pick(
   [
     "customer",
     "product",
-    "orderItem",
     "rating",
     "title",
     "body"
-  ], {
-    optional: [
-      "orderItem",
-      "title"
-    ],
-  }
+  ], { optional: ["title"], }
 ));

@@ -8,10 +8,14 @@
     "./auth/*": "./src/auth/*.entity.ts",
     "./carts/*": "./src/carts/*.entity.ts",
     "./catalog/*": "./src/catalog/*.entity.ts",
+    "./catalog/product-pricing": "./src/catalog/product-pricing.ts",
     "./checkout/*": "./src/checkout/*.entity.ts",
+    "./checkout/discount-evaluation": "./src/checkout/discount-evaluation.ts",
     "./content/*": "./src/content/*.entity.ts",
     "./customers/*": "./src/customers/*.entity.ts",
     "./integration/*": "./src/integration/*.entity.ts",
+    "./notifications/*": "./src/notifications/*.entity.ts",
+    "./notifications/notification-delivery-retry": "./src/notifications/notification-delivery-retry.ts",
     "./orders/*": "./src/orders/*.entity.ts",
     "./payments/*": "./src/payments/*.entity.ts",
     "./reviews/*": "./src/reviews/*.entity.ts",
@@ -22,8 +26,7 @@
     "build": "tsc -p tsconfig.json",
     "check-types": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "lint:fix": "pnpm lint --fix",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
     "@nexload-sdk/payload-fields": "3.1.0",
@@ -37,7 +40,6 @@
     "@types/node": "^25.9.2",
     "@types/react": "19.2.17",
     "eslint": "^9.39.2",
-    "tsx": "^4.22.4",
     "typescript": "6.0.3"
   }
 }

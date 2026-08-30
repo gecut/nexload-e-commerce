@@ -1,4 +1,5 @@
 import { cmsOperations } from "@repo/contracts/cms";
+import { minimumVariantTierPrice } from "@repo/schema";
 
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
@@ -18,16 +19,49 @@ export const wishlistHandlers: WishlistHandlers = {
       where: { customer: { equals: input.customerId, }, },
     });
 
-    return links.docs.flatMap((link) => {
+    const products = links.docs.flatMap((link) => {
       if (typeof link.product === "number" || link.product.status !== "published") return [];
-      return [{
-        id: link.product.id,
+      return [link.product];
+    });
+    const productIds = products.map((product) => product.id);
+    const variants = productIds.length === 0
+      ? { docs: [], }
+      : await req.payload.find({
+        collection: "product-variants",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: {
+          and: [
+            { product: { in: productIds, }, },
+            { active: { equals: true, }, },
+          ],
+        },
+      });
+
+    return products.map((product) => {
+      const productVariants = variants.docs.filter((variant) => (
+        (typeof variant.product === "number" ? variant.product : variant.product.id) === product.id
+      ));
+      const basePrices = productVariants.map((variant) => variant.price);
+      const tierPrices = productVariants.flatMap((variant) => {
+        const price = minimumVariantTierPrice(
+          variant.price,
+          variant.pricingTiers ?? [],
+        );
+        return price === null ? [] : [price];
+      });
+      return {
+        hasTierPricing: productVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
+        id: product.id,
         image: null,
-        maximumPrice: 0,
-        minimumPrice: 0,
-        slug: link.product.slug,
-        title: link.product.title,
-      }];
+        maximumPrice: basePrices.length > 0 ? Math.max(...basePrices) : 0,
+        minimumPrice: basePrices.length > 0 ? Math.min(...basePrices) : 0,
+        minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
+        slug: product.slug,
+        title: product.title,
+      };
     });
   },
 

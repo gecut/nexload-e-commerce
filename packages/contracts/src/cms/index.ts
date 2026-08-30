@@ -6,21 +6,29 @@ import {
   cartItemEntity,
   categoryEntity,
   createAddressInput,
+  discountEvaluationResultSchema,
   discountEntity,
   mediaEntity,
+  notificationEntity,
+  notificationTypeSchema,
   orderEntity,
   orderItemEntity,
   pageEntity,
   paymentAttemptEntity,
   paymentEntity,
   paymentRefundProjectionSchema,
+  pricingSnapshotFields,
   productEntity,
   productVariantEntity,
+  variantPricingTierFields,
   reviewEntity,
   shippingMethodEntity,
   submitReviewInput,
   updateAddressInput
 } from "@repo/schema";
+import { staffEntity } from "@repo/schema/auth/staff";
+import { articleEntity } from "@repo/schema/content/article";
+import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { z } from "zod";
 
 const page = z.number().int()
@@ -33,6 +41,19 @@ const pageSize = z.number().int()
 const money = z.number().int()
   .nonnegative();
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
+
+export const variantPricingTierProjectionSchema = z.object({
+  discountBasisPoints: variantPricingTierFields.discountBasisPoints.schema,
+  minimumQuantity: variantPricingTierFields.minimumQuantity.schema,
+});
+
+export const pricingSnapshotSchema = z.object({
+  baseUnitPrice: pricingSnapshotFields.baseUnitPrice.schema,
+  effectiveUnitPrice: pricingSnapshotFields.effectiveUnitPrice.schema,
+  discountBasisPoints: pricingSnapshotFields.discountBasisPoints.schema.optional(),
+  minimumQuantity: pricingSnapshotFields.minimumQuantity.schema.optional(),
+  source: pricingSnapshotFields.source.schema,
+});
 
 export const commerceOperationErrors = {
   BAD_REQUEST: { message: "درخواست ارسال‌شده نامعتبر است.", status: 400, },
@@ -55,11 +76,41 @@ export const mediaProjectionSchema = z.object({
     .nullable(),
 });
 
+export const articleCategoryProjectionSchema = z.object({
+  description: articleCategoryEntity.fields.description.schema,
+  id: articleCategoryEntity.idSchema,
+  slug: articleCategoryEntity.fields.slug.schema,
+  title: articleCategoryEntity.fields.title.schema,
+});
+
+export const articleCardProjectionSchema = z.object({
+  category: articleCategoryProjectionSchema,
+  excerpt: articleEntity.fields.excerpt.schema,
+  featuredImage: mediaProjectionSchema.nullable(),
+  id: articleEntity.idSchema,
+  publishedAt: articleEntity.fields.publishedAt.schema,
+  slug: articleEntity.fields.slug.schema,
+  title: articleEntity.fields.title.schema,
+});
+
+export const articleDetailProjectionSchema = articleCardProjectionSchema.extend({
+  author: z.object({
+    displayName: z.string().trim()
+      .min(1),
+    id: staffEntity.idSchema,
+  }).nullable(),
+  content: articleEntity.fields.content.schema,
+  seoDescription: articleEntity.fields.seoDescription.schema,
+  seoTitle: articleEntity.fields.seoTitle.schema,
+});
+
 export const productCardSchema = z.object({
+  hasTierPricing: z.boolean(),
   id: productEntity.idSchema,
   image: mediaProjectionSchema.nullable(),
   maximumPrice: money,
   minimumPrice: money,
+  minimumTierPrice: money.nullable(),
   slug: productEntity.fields.slug.schema,
   title: productEntity.fields.title.schema,
 });
@@ -69,6 +120,7 @@ export const productVariantProjectionSchema = z.object({
   compareAtPrice: productVariantEntity.fields.compareAtPrice.schema.optional(),
   id: productVariantEntity.idSchema,
   price: money,
+  pricingTiers: z.array(variantPricingTierProjectionSchema),
   sku: productVariantEntity.fields.sku.schema,
   stockQuantity: productVariantEntity.fields.stockQuantity.schema,
   title: productVariantEntity.fields.title.schema,
@@ -97,8 +149,12 @@ export const addressProjectionSchema = z.object({
 export const cartProjectionSchema = z.object({
   id: z.string().min(1),
   items: z.array(z.object({
+    appliedTier: variantPricingTierProjectionSchema.nullable(),
+    baseUnitPrice: money,
     id: cartItemEntity.idSchema,
     lineTotal: money,
+    nextTier: variantPricingTierProjectionSchema.nullable(),
+    pricingSource: pricingSnapshotSchema.shape.source,
     product: productCardSchema.pick({
       id: true,
       image: true,
@@ -106,6 +162,7 @@ export const cartProjectionSchema = z.object({
       title: true,
     }),
     quantity: cartItemEntity.fields.quantity.schema,
+    savingsAmount: money,
     unitPrice: money,
     variant: productVariantProjectionSchema.pick({
       id: true,
@@ -116,6 +173,12 @@ export const cartProjectionSchema = z.object({
   subtotal: money,
 });
 
+export const cartQuoteSchema = cartProjectionSchema.extend({
+  discountedSubtotal: money,
+  discountResult: discountEvaluationResultSchema,
+  eligibleSubtotal: money,
+});
+
 export const checkoutPreviewSchema = z.object({
   availableShippingMethods: z.array(z.object({
     deliveryEstimate: shippingMethodEntity.fields.deliveryEstimate.schema,
@@ -124,6 +187,8 @@ export const checkoutPreviewSchema = z.object({
     title: shippingMethodEntity.fields.title.schema,
   })),
   discountAmount: money,
+  discountedSubtotal: money,
+  discountResult: discountEvaluationResultSchema,
   finalAmount: money,
   shippingAmount: money,
   subtotal: money,
@@ -141,9 +206,11 @@ export const orderSummarySchema = z.object({
 
 export const orderDetailSchema = orderSummarySchema.extend({
   address: addressProjectionSchema.omit({ id: true, isDefault: true, label: true, }),
+  discountSnapshot: orderEntity.fields.discountSnapshot.schema,
   items: z.array(z.object({
     id: orderItemEntity.idSchema,
     lineTotal: money,
+    pricingSnapshot: pricingSnapshotSchema,
     productSnapshot: orderItemEntity.fields.productSnapshot.schema,
     quantity: orderItemEntity.fields.quantity.schema,
     unitPrice: money,
@@ -161,6 +228,18 @@ export const reviewProjectionSchema = z.object({
     id: userEntity.idSchema,
   }),
   title: reviewEntity.fields.title.schema,
+  verifiedPurchase: reviewEntity.fields.verifiedPurchase.schema,
+});
+
+export const notificationProjectionSchema = z.object({
+  actionUrl: notificationEntity.fields.actionUrl.schema.nullable(),
+  body: notificationEntity.fields.body.schema,
+  createdAt: z.iso.datetime(),
+  id: notificationEntity.idSchema,
+  orderId: orderEntity.idSchema.nullable(),
+  readAt: notificationEntity.fields.readAt.schema.nullable(),
+  title: notificationEntity.fields.title.schema,
+  type: notificationTypeSchema,
 });
 
 export const cmsOperations = defineCMSOperations({
@@ -231,6 +310,14 @@ export const cmsOperations = defineCMSOperations({
       input: z.object({ customerId: userEntity.idSchema, }),
       output: cartProjectionSchema,
     }),
+    quote: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        discountCode: discountEntity.fields.code.schema.optional(),
+      }),
+      output: cartQuoteSchema,
+    }),
     removeItem: operation({
       errors: commerceOperationErrors,
       input: z.object({
@@ -250,6 +337,31 @@ export const cmsOperations = defineCMSOperations({
     }),
   },
   catalog: {
+    createProductQuick: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        categoryIds: z.array(z.number().int()
+          .positive()).min(1)
+          .max(20),
+        mediaIds: z.array(z.number().int()
+          .positive()).max(20)
+          .optional(),
+        sku: productVariantEntity.fields.sku.schema,
+        slug: productEntity.fields.slug.schema.optional(),
+        slugLock: productEntity.fields.slugLock.schema.optional(),
+        stockQuantity: productVariantEntity.fields.stockQuantity.schema,
+        tagIds: z.array(z.number().int()
+          .positive()).max(20)
+          .optional(),
+        price: money,
+        title: productEntity.fields.title.schema,
+      }),
+      output: z.object({
+        productId: productEntity.idSchema,
+        status: z.literal("draft"),
+        variantId: productVariantEntity.idSchema,
+      }),
+    }),
     getProductPage: operation({
       errors: commerceOperationErrors,
       input: z.object({ slug: productEntity.fields.slug.schema, }),
@@ -322,10 +434,16 @@ export const cmsOperations = defineCMSOperations({
     }),
   },
   content: {
+    getArticle: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ slug: articleEntity.fields.slug.schema, }),
+      output: articleDetailProjectionSchema,
+    }),
     getLanding: operation({
       input: z.object({}),
       output: z.object({
         featuredProducts: z.array(productCardSchema),
+        latestArticles: z.array(articleCardProjectionSchema),
         navigation: z.array(z.object({
           label: z.string().min(1),
           newTab: z.boolean(),
@@ -341,6 +459,24 @@ export const cmsOperations = defineCMSOperations({
         content: pageEntity.fields.content.schema,
         slug: pageEntity.fields.slug.schema,
         title: pageEntity.fields.title.schema,
+      }),
+    }),
+    listArticles: operation({
+      input: z.object({
+        categorySlug: articleCategoryEntity.fields.slug.schema.optional(),
+        page,
+        pageSize,
+      }),
+      output: z.object({
+        items: z.array(articleCardProjectionSchema),
+        page: z.number().int()
+          .positive(),
+        pageSize: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
       }),
     }),
   },
@@ -442,6 +578,47 @@ export const cmsOperations = defineCMSOperations({
         ]),
       }),
       output: orderSummarySchema,
+    }),
+  },
+  notifications: {
+    listForCustomer: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, page, pageSize, }),
+      output: z.object({
+        items: z.array(notificationProjectionSchema),
+        page: z.number().int()
+          .positive(),
+        pageSize: z.number().int()
+          .positive(),
+        totalItems: z.number().int()
+          .nonnegative(),
+        totalPages: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    markAllRead: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        updatedCount: z.number().int()
+          .nonnegative(),
+      }),
+    }),
+    markRead: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        customerId: userEntity.idSchema,
+        notificationId: notificationEntity.idSchema,
+      }),
+      output: notificationProjectionSchema,
+    }),
+    unreadCount: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        count: z.number().int()
+          .nonnegative(),
+      }),
     }),
   },
   payments: {
@@ -587,3 +764,62 @@ export const cacheInvalidationEventSchema = z.object({
 });
 
 export type CacheInvalidationEvent = z.infer<typeof cacheInvalidationEventSchema>;
+
+const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
+
+export const notificationOutboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.placed"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.processing"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.shipped"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.delivered"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.cancelled"),
+    }),
+    z.object({
+      payload: orderEventPayloadSchema,
+      type: z.literal("order.expired"),
+    }),
+    z.object({
+      payload: z.object({
+        orderId: orderEntity.idSchema,
+        paymentId: paymentEntity.idSchema,
+        succeeded: z.boolean(),
+      }),
+      type: z.literal("payment.verified"),
+    }),
+    z.object({
+      payload: z.object({
+        orderId: orderEntity.idSchema,
+        paymentId: paymentEntity.idSchema,
+      }),
+      type: z.literal("payment.late-confirmed"),
+    })
+  ]
+);
+
+export const outboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: cacheInvalidationEventSchema,
+      type: z.literal("cache.invalidate"),
+    }),
+    ...notificationOutboxEventSchema.options
+  ]
+);
+
+export type NotificationOutboxEvent = z.infer<typeof notificationOutboxEventSchema>;
+export type OutboxEvent = z.infer<typeof outboxEventSchema>;
