@@ -2,6 +2,9 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
   "globalEnv": [
+    "CMS_SEED_ADMIN_PASSWORD",
+    "CMS_SEED_ALLOW_PRODUCTION",
+    "CMS_SEED_SERVICE_API_KEY",
     "HOSTNAME",
     "LOG_LEVEL",
     "NODE_ENV",

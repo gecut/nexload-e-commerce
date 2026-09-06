@@ -22,6 +22,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   catalog: {
     createProductQuick: staffOperationAccess,
     getProductPage: publicOperationAccess,
+    listStorefrontFacets: publicOperationAccess,
     listStorefrontProducts: publicOperationAccess,
   },
   content: {

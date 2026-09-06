@@ -103,6 +103,7 @@ export interface Config {
     articles: Article;
     pages: Page;
     faqs: Faq;
+    inquiries: Inquiry;
     'outbox-events': OutboxEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -180,6 +181,7 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -1276,6 +1278,27 @@ export interface Faq {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  kind: 'contact' | 'supplier';
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  subject?: string | null;
+  message: string;
+  businessName?: string | null;
+  city?: string | null;
+  productCategories?: string | null;
+  monthlyCapacity?: string | null;
+  website?: string | null;
+  status: 'new' | 'in-review' | 'resolved' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1584,6 +1607,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faqs';
         value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
       } | null)
     | ({
         relationTo: 'outbox-events';
@@ -2255,6 +2282,26 @@ export interface FaqsSelect<T extends boolean = true> {
   answer?: T;
   sortOrder?: T;
   published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  kind?: T;
+  fullName?: T;
+  phone?: T;
+  email?: T;
+  subject?: T;
+  message?: T;
+  businessName?: T;
+  city?: T;
+  productCategories?: T;
+  monthlyCapacity?: T;
+  website?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

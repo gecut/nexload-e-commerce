@@ -30,6 +30,14 @@ type VerificationPayload = {
   userId: number;
 };
 
+function customerDisplayName(customer: {
+  firstName?: string | null;
+  lastName?: string | null;
+}): string | null {
+  const displayName = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
+  return displayName || null;
+}
+
 function digest(value: string): string {
   return createHmac("sha256", cmsEnv.payloadSecret)
     .update(value)
@@ -132,7 +140,11 @@ export const authHandlers: AuthHandlers = {
       overrideAccess: true,
       req,
     });
-    return { phone: customer.phone, userId: customer.id };
+    return {
+      displayName: customerDisplayName(customer),
+      phone: customer.phone,
+      userId: customer.id,
+    };
   },
 
   async requestOtp({ errors, input, req }) {
@@ -309,6 +321,7 @@ export const authHandlers: AuthHandlers = {
 
       if (started) await commitTransaction(req);
       return {
+        displayName: customerDisplayName(customer),
         isNewCustomer: !existing,
         phone,
         userId: customer.id,

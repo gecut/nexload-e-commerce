@@ -63,7 +63,7 @@ Use the following skills as first-class guidance when planning and implementing 
 
 3. Keep module encapsulation:
 
-- Public module API only through `src/modules/<feature>/index.ts`.
+- Public module UI API goes through `src/modules/<feature>/index.ts`; server-only APIs use `src/modules/<feature>/server.ts`.
 - Never import another module internals directly.
 - Files prefixed with `_` are private and must not be imported outside their module folder.
 
@@ -87,7 +87,7 @@ Allowed:
 - `app -> modules`
 - `app -> shared`
 - `modules -> shared`
-- `modules/A -> modules/B` only via `@/modules/B`
+- `modules/A -> modules/B` only via `@/modules/B` or its explicit server entrypoint
 
 Forbidden:
 

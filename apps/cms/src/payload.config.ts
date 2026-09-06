@@ -42,6 +42,7 @@ import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
 import { StoreSettings } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
+import { Inquiries } from "./modules/inquiries/inquiry.collection";
 import { OutboxEvents } from "./modules/integration/outbox-event.collection";
 import { NotificationDeliveries } from "./modules/notifications/notification-delivery.collection";
 import { Notifications } from "./modules/notifications/notification.collection";
@@ -95,6 +96,7 @@ export const commerceCollections = [
   Articles,
   Pages,
   Faqs,
+  Inquiries,
   OutboxEvents,
 ].map(localizeCollection);
 

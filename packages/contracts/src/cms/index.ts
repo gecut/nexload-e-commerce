@@ -5,10 +5,12 @@ import {
   customerEntity as userEntity,
   cartItemEntity,
   categoryEntity,
+  contactInquiryInputSchema,
   createAddressInput,
   discountEvaluationResultSchema,
   discountEntity,
   mediaEntity,
+  inquiryEntity,
   notificationEntity,
   notificationTypeSchema,
   orderEntity,
@@ -20,6 +22,8 @@ import {
   pricingSnapshotFields,
   productEntity,
   productVariantEntity,
+  supplierInquiryInputSchema,
+  tagEntity,
   variantPricingTierFields,
   reviewEntity,
   shippingMethodEntity,
@@ -29,6 +33,7 @@ import {
 import { staffEntity } from "@repo/schema/auth/staff";
 import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
+import { faqEntity } from "@repo/schema/content/faq";
 import { z } from "zod";
 
 const page = z.number().int()
@@ -45,6 +50,11 @@ const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
 export const variantPricingTierProjectionSchema = z.object({
   discountBasisPoints: variantPricingTierFields.discountBasisPoints.schema,
   minimumQuantity: variantPricingTierFields.minimumQuantity.schema,
+});
+
+export const productPricingTierProjectionSchema = variantPricingTierProjectionSchema.extend({
+  unitPrice: z.number().int()
+    .nonnegative(),
 });
 
 export const pricingSnapshotSchema = z.object({
@@ -115,12 +125,26 @@ export const productCardSchema = z.object({
   title: productEntity.fields.title.schema,
 });
 
+export const categoryProjectionSchema = z.object({
+  description: categoryEntity.fields.description.schema,
+  id: categoryEntity.idSchema,
+  image: mediaProjectionSchema.nullable(),
+  slug: categoryEntity.fields.slug.schema,
+  title: categoryEntity.fields.title.schema,
+});
+
+export const tagProjectionSchema = z.object({
+  id: tagEntity.idSchema,
+  slug: tagEntity.fields.slug.schema,
+  title: tagEntity.fields.title.schema,
+});
+
 export const productVariantProjectionSchema = z.object({
   active: productVariantEntity.fields.active.schema,
   compareAtPrice: productVariantEntity.fields.compareAtPrice.schema.optional(),
   id: productVariantEntity.idSchema,
   price: money,
-  pricingTiers: z.array(variantPricingTierProjectionSchema),
+  pricingTiers: z.array(productPricingTierProjectionSchema),
   sku: productVariantEntity.fields.sku.schema,
   stockQuantity: productVariantEntity.fields.stockQuantity.schema,
   title: productVariantEntity.fields.title.schema,
@@ -253,6 +277,9 @@ export const cmsOperations = defineCMSOperations({
           .min(1),
       }),
       output: z.object({
+        displayName: z.string().trim()
+          .min(1)
+          .nullable(),
         phone: canonicalPhone,
         userId: userEntity.idSchema,
       }),
@@ -292,6 +319,9 @@ export const cmsOperations = defineCMSOperations({
           .min(1),
       }),
       output: z.object({
+        displayName: z.string().trim()
+          .min(1)
+          .nullable(),
         isNewCustomer: z.boolean(),
         phone: canonicalPhone,
         userId: userEntity.idSchema,
@@ -366,9 +396,18 @@ export const cmsOperations = defineCMSOperations({
       errors: commerceOperationErrors,
       input: z.object({ slug: productEntity.fields.slug.schema, }),
       output: productCardSchema.extend({
+        categories: z.array(categoryProjectionSchema),
         description: productEntity.fields.description.schema,
         gallery: z.array(mediaProjectionSchema),
+        tags: z.array(tagProjectionSchema),
         variants: z.array(productVariantProjectionSchema),
+      }),
+    }),
+    listStorefrontFacets: operation({
+      input: z.object({}),
+      output: z.object({
+        categories: z.array(categoryProjectionSchema),
+        tags: z.array(tagProjectionSchema),
       }),
     }),
     listStorefrontProducts: operation({
@@ -442,6 +481,12 @@ export const cmsOperations = defineCMSOperations({
     getLanding: operation({
       input: z.object({}),
       output: z.object({
+        categories: z.array(categoryProjectionSchema),
+        faqs: z.array(z.object({
+          answer: faqEntity.fields.answer.schema,
+          id: faqEntity.idSchema,
+          question: faqEntity.fields.question.schema,
+        })),
         featuredProducts: z.array(productCardSchema),
         latestArticles: z.array(articleCardProjectionSchema),
         navigation: z.array(z.object({
@@ -450,6 +495,8 @@ export const cmsOperations = defineCMSOperations({
           url: z.string().min(1),
         })),
         storeName: z.string().min(1),
+        supportEmail: z.string().nullable(),
+        supportPhone: z.string().nullable(),
       }),
     }),
     getPage: operation({
@@ -532,6 +579,24 @@ export const cmsOperations = defineCMSOperations({
         data: updateAddressInput,
       }),
       output: addressProjectionSchema,
+    }),
+  },
+  inquiries: {
+    submitContact: operation({
+      errors: commerceOperationErrors,
+      input: contactInquiryInputSchema,
+      output: z.object({
+        inquiryId: inquiryEntity.idSchema,
+        received: z.literal(true),
+      }),
+    }),
+    submitSupplierApplication: operation({
+      errors: commerceOperationErrors,
+      input: supplierInquiryInputSchema,
+      output: z.object({
+        inquiryId: inquiryEntity.idSchema,
+        received: z.literal(true),
+      }),
     }),
   },
   orders: {

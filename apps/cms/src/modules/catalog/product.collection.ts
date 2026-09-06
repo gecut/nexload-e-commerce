@@ -53,9 +53,27 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   return data;
 };
 
-const productFields = productEntity.payload;
+const availableProductFields = new Map(productEntity.payload.all().map((field) => {
+  if (!("name" in field)) {
+    throw new Error("Product entity compiled an unnamed field.");
+  }
+  return [field.name, field] as const;
+}));
 
-const statusField = productFields.field("status") as SelectField;
+function takeProductFields(names: readonly string[]): Field[] {
+  return names.map((name) => {
+    const field = availableProductFields.get(name);
+    if (!field) throw new Error(`Product field "${name}" is missing or already mapped.`);
+    availableProductFields.delete(name);
+    return field;
+  });
+}
+
+const [statusFieldCandidate] = takeProductFields(["status"]);
+if (!statusFieldCandidate || statusFieldCandidate.type !== "select") {
+  throw new Error("Product status must compile to a select field.");
+}
+const statusField: SelectField = statusFieldCandidate;
 statusField.admin = { ...statusField.admin, position: "sidebar" };
 
 const productFormFields: Field[] = [
@@ -65,7 +83,7 @@ const productFormFields: Field[] = [
     tabs: [
       {
         label: "اطلاعات اصلی",
-        fields: productFields.pick([
+        fields: takeProductFields([
           "title",
           "slug",
           "slugLock",
@@ -74,23 +92,27 @@ const productFormFields: Field[] = [
       },
       {
         label: "دسته‌بندی و برچسب",
-        fields: productFields.pick(["categories", "tags"]),
+        fields: takeProductFields(["categories", "tags"]),
       },
       {
         label: "تنوع و قیمت‌گذاری",
-        fields: productFields.pick(["variants"]),
+        fields: takeProductFields(["variants"]),
       },
       {
         label: "رسانه",
-        fields: productFields.pick(["media"]),
+        fields: takeProductFields(["media"]),
       },
       {
         label: "سئو",
-        fields: productFields.pick(["seoTitle", "seoDescription"]),
+        fields: takeProductFields(["seoTitle", "seoDescription"]),
       },
     ],
   },
 ];
+
+if (availableProductFields.size > 0) {
+  throw new Error(`Unmapped product fields: ${[...availableProductFields.keys()].join(", ")}`);
+}
 
 export const Products: CollectionConfig = {
   slug: "products",

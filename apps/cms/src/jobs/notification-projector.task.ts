@@ -4,6 +4,10 @@ import { sql } from "@payloadcms/db-postgres";
 import { notificationOutboxEventSchema } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import {
+  logCmsJobItemError,
+  withCmsJob,
+} from "../lib/job-logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
 import {
   classifyNotificationEvent,
@@ -244,8 +248,14 @@ export async function projectClaimedNotificationEvent(
     }
     if (started) await commitTransaction(req);
     return "delivered";
-  } catch {
+  } catch (error) {
     if (started) await killTransaction(req);
+    logCmsJobItemError(
+      "projectNotifications",
+      eventId,
+      error,
+      "CMS notification projection item failed",
+    );
     return await markProjectionFailure(
       req,
       eventId,
@@ -258,18 +268,22 @@ export async function projectClaimedNotificationEvent(
 export const notificationProjectorTask: TaskConfig<NotificationProjectorTaskContract> = {
   slug: "projectNotifications",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications", }],
-  handler: async ({ req, }) => {
-    const workerId = randomUUID();
-    const ids = await claimNotificationEvents(req, workerId);
-    let delivered = 0;
-    let failed = 0;
-    for (const id of ids) {
-      const result = await projectClaimedNotificationEvent(req, id, workerId);
-      if (result === "delivered") delivered += 1;
-      if (result === "failed") failed += 1;
-    }
-    return { output: { delivered, failed, scanned: ids.length, }, };
-  },
+  handler: async ({ req, }) => withCmsJob(
+    req,
+    "projectNotifications",
+    async () => {
+      const workerId = randomUUID();
+      const ids = await claimNotificationEvents(req, workerId);
+      let delivered = 0;
+      let failed = 0;
+      for (const id of ids) {
+        const result = await projectClaimedNotificationEvent(req, id, workerId);
+        if (result === "delivered") delivered += 1;
+        if (result === "failed") failed += 1;
+      }
+      return { output: { delivered, failed, scanned: ids.length, }, };
+    },
+  ),
   inputSchema: [],
   outputSchema: [
     { name: "delivered", type: "number", required: true, },

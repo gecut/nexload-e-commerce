@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+import { ProductCard } from "@/shared/ui/product-card";
 
 import type { AwaitedCatalog } from "./types";
 
@@ -9,33 +8,18 @@ type ProductGridProps = {
 
 export function ProductGrid({ products }: ProductGridProps) {
   if (products.length === 0) {
-    return <p className="rounded-2xl border p-8 text-center">محصولی پیدا نشد.</p>;
+    return (
+      <div className="rounded-3xl border border-dashed border-foreground/15 bg-background px-6 py-16 text-center">
+        <h2 className="text-xl font-black">محصولی پیدا نشد</h2>
+        <p className="mt-2 text-sm leading-7 text-foreground/60">فیلترها را تغییر دهید یا عبارت دیگری جست‌وجو کنید.</p>
+      </div>
+    );
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
-        <li key={String(product.id)} className="overflow-hidden rounded-2xl border bg-white shadow-sm">
-          <Link href={`/shop/${product.slug}`}>
-            <div className="relative aspect-square bg-zinc-100">
-              {product.image ? (
-                <Image
-                  alt={product.image.alt}
-                  className="object-cover"
-                  fill
-                  sizes="(max-width: 640px) 100vw, 25vw"
-                  src={product.image.url}
-                />
-              ) : null}
-            </div>
-            <div className="space-y-2 p-4">
-              <h2 className="font-semibold">{product.title}</h2>
-              <p className="text-sm text-zinc-600">
-                از {product.minimumPrice.toLocaleString("fa-IR")} ریال
-              </p>
-            </div>
-          </Link>
-        </li>
+        <li key={String(product.id)}><ProductCard product={product} /></li>
       ))}
     </ul>
   );

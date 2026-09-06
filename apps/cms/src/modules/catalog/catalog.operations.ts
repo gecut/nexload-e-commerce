@@ -1,11 +1,17 @@
 import { formatSlug } from "@nexload-sdk/payload-fields";
 import { cmsOperations } from "@repo/contracts/cms";
-import { minimumVariantTierPrice } from "@repo/schema";
+import { minimumVariantTierPrice, quoteVariantPricing } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { isStaff } from "../access";
 
-import type { Media, Product, ProductVariant } from "../../generated/payload-types";
+import type {
+  Category,
+  Media,
+  Product,
+  ProductVariant,
+  Tag,
+} from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 import type { Where } from "payload";
 
@@ -15,21 +21,57 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-function toMedia(media: Media | number | null | undefined) {
+function toMedia(media: Media | number | null | undefined, requestURL?: string) {
   if (!media || typeof media === "number" || !media.url) return null;
+  if (!requestURL) throw new TypeError("CMS operation request URL is unavailable.");
   return {
     alt: media.alt,
     height: media.height ?? null,
     id: media.id,
-    url: media.url,
+    url: new URL(media.url, requestURL).toString(),
     width: media.width ?? null,
   };
+}
+
+function toCategory(category: Category, requestURL?: string) {
+  return {
+    description: category.description ?? null,
+    id: category.id,
+    image: toMedia(category.image, requestURL),
+    slug: category.slug,
+    title: category.title,
+  };
+}
+
+function toTag(tag: Tag) {
+  return { id: tag.id, slug: tag.slug, title: tag.title, };
+}
+
+function populatedRelation<T extends { id: number }>(value: number | T): T | null {
+  return typeof value === "number" ? null : value;
+}
+
+function productPricingTiers(variant: ProductVariant) {
+  const pricingTiers = variant.pricingTiers ?? [];
+  return pricingTiers.map((tier) => {
+    const quote = quoteVariantPricing([{
+      baseUnitPrice: variant.price ?? 0,
+      pricingTiers,
+      quantity: tier.minimumQuantity,
+      variantId: variant.id,
+    }]);
+    return {
+      ...tier,
+      unitPrice: quote.lineQuotes[0]?.effectiveUnitPrice ?? variant.price ?? 0,
+    };
+  });
 }
 
 function toProductCard(
   product: Product,
   variants: ProductVariant[],
   image: Media | number | null | undefined,
+  requestURL?: string,
 ) {
   const activeVariants = variants.filter((variant) => (
     variant.active !== false && typeof variant.price === "number"
@@ -46,7 +88,7 @@ function toProductCard(
   return {
     hasTierPricing: activeVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
     id: product.id,
-    image: toMedia(image),
+    image: toMedia(image, requestURL),
     maximumPrice: prices.length > 0 ? Math.max(...prices) : 0,
     minimumPrice: prices.length > 0 ? Math.min(...prices) : 0,
     minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
@@ -136,7 +178,7 @@ export const catalogHandlers: CatalogHandlers = {
     const product = products.docs[0];
     if (!product) throw errors.NOT_FOUND();
 
-    const [variantsResult, mediaResult] = await Promise.all([
+    const [variantsResult, mediaResult, categoryLinks, tagLinks] = await Promise.all([
       req.payload.find({
         collection: "product-variants",
         depth: 0,
@@ -160,30 +202,81 @@ export const catalogHandlers: CatalogHandlers = {
         sort: "sortOrder",
         where: { product: { equals: product.id, }, },
       }),
+      req.payload.find({
+        collection: "product-categories",
+        depth: 1,
+        limit: 100,
+        overrideAccess: false,
+        req,
+        where: { product: { equals: product.id, }, },
+      }),
+      req.payload.find({
+        collection: "product-tags",
+        depth: 1,
+        limit: 100,
+        overrideAccess: false,
+        req,
+        where: { product: { equals: product.id, }, },
+      }),
     ]);
     const gallery = mediaResult.docs
-      .map((item) => toMedia(item.media))
+      .map((item) => toMedia(item.media, req.url))
       .filter((item): item is NonNullable<typeof item> => item !== null);
     const card = toProductCard(
       product,
       variantsResult.docs,
       mediaResult.docs.find((item) => item.isPrimary === true)?.media,
+      req.url,
     );
 
     return {
       ...card,
+      categories: categoryLinks.docs.flatMap((link) => {
+        const category = populatedRelation(link.category);
+        return category ? [toCategory(category, req.url)] : [];
+      }),
       description: product.description ?? null,
       gallery,
+      tags: tagLinks.docs.flatMap((link) => {
+        const tag = populatedRelation(link.tag);
+        return tag ? [toTag(tag)] : [];
+      }),
       variants: variantsResult.docs.map((variant) => ({
         active: variant.active ?? true,
         compareAtPrice: variant.compareAtPrice ?? null,
         id: variant.id,
         price: variant.price ?? 0,
-        pricingTiers: variant.pricingTiers ?? [],
+        pricingTiers: productPricingTiers(variant),
         sku: variant.sku,
         stockQuantity: variant.stockQuantity ?? 0,
         title: variant.title,
       })),
+    };
+  },
+
+  async listStorefrontFacets({ req, }) {
+    const [categories, tags] = await Promise.all([
+      req.payload.find({
+        collection: "categories",
+        depth: 1,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        sort: "title",
+        where: { active: { equals: true, }, },
+      }),
+      req.payload.find({
+        collection: "tags",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        sort: "title",
+      }),
+    ]);
+    return {
+      categories: categories.docs.map((category) => toCategory(category, req.url)),
+      tags: tags.docs.map(toTag),
     };
   },
 
@@ -210,8 +303,8 @@ export const catalogHandlers: CatalogHandlers = {
       const links = await req.payload.find({
         collection: "product-categories",
         depth: 0,
-        limit: 1_000,
         overrideAccess: false,
+        pagination: false,
         req,
         where: { category: { equals: category.id, }, },
       });
@@ -219,22 +312,23 @@ export const catalogHandlers: CatalogHandlers = {
     }
 
     if (input.tags.length > 0) {
+      const requestedTags = [...new Set(input.tags)];
       const tags = await req.payload.find({
         collection: "tags",
         depth: 0,
-        limit: input.tags.length,
+        limit: requestedTags.length,
         overrideAccess: false,
         req,
-        where: { slug: { in: input.tags, }, },
+        where: { slug: { in: requestedTags, }, },
       });
-      if (tags.docs.length !== input.tags.length) {
+      if (tags.docs.length !== requestedTags.length) {
         return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
       }
       const tagLinks = await req.payload.find({
         collection: "product-tags",
         depth: 0,
-        limit: 1_000,
         overrideAccess: false,
+        pagination: false,
         req,
         where: { tag: { in: tags.docs.map((tag) => tag.id), }, },
       });
@@ -265,8 +359,8 @@ export const catalogHandlers: CatalogHandlers = {
       const matchingVariants = await req.payload.find({
         collection: "product-variants",
         depth: 0,
-        limit: 1_000,
         overrideAccess: false,
+        pagination: false,
         req,
         where: { and: priceFilters, },
       });
@@ -295,9 +389,10 @@ export const catalogHandlers: CatalogHandlers = {
     const result = await req.payload.find({
       collection: "products",
       depth: 0,
-      limit: priceSort ? 1_000 : input.pageSize,
       overrideAccess: false,
-      page: priceSort ? 1 : input.page,
+      ...(priceSort
+        ? { pagination: false as const }
+        : { limit: input.pageSize, page: input.page }),
       req,
       sort: "-createdAt",
       where: { and: filters, },
@@ -338,8 +433,8 @@ export const catalogHandlers: CatalogHandlers = {
         req.payload.find({
           collection: "product-media",
           depth: 1,
-          limit: 1_000,
           overrideAccess: false,
+          pagination: false,
           req,
           sort: "sortOrder",
           where: { product: { in: productIds, }, },
@@ -353,6 +448,7 @@ export const catalogHandlers: CatalogHandlers = {
         mediaResult.docs.find((item) => (
           relationId(item.product) === product.id && item.isPrimary === true
         ))?.media,
+        req.url,
       )),
       page: input.page,
       pageSize: input.pageSize,

@@ -1,184 +1,172 @@
+@import "@fontsource-variable/vazirmatn";
 @import "tailwindcss";
 @import "@heroui/styles";
 
 @layer base {
   :root {
-    --accent: oklch(0.4886 0.0906 77.08);
-    --accent-foreground: oklch(0.9485 0.0429 77.08);
-
-    --background: oklch(0.99 0.0015 77.08);
-    --foreground: oklch(0.1228 0.0122 77.08);
-
-    --surface: oklch(0.99 0.001 77.08);
-    --surface-foreground: oklch(0.1228 0.0122 77.08);
-
-    --overlay: oklch(0.98 0.003 77.08);
-    --overlay-foreground: oklch(0.1228 0.0122 77.08);
-
-    --success: oklch(0.6 0.1762 150.81);
+    --white: oklch(99.6% 0.002 270);
+    --black: oklch(16.5% 0.004 275);
+    --background: oklch(98.5% 0.004 270);
+    --foreground: oklch(16.5% 0.004 275);
+    --surface: var(--white);
+    --surface-foreground: var(--foreground);
+    --surface-secondary: oklch(96.2% 0.007 270);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: oklch(93.5% 0.012 270);
+    --surface-tertiary-foreground: var(--foreground);
+    --overlay: var(--white);
+    --overlay-foreground: oklch(42% 0.01 273);
+    --muted: oklch(48% 0.015 271);
+    --accent: oklch(55% 0.22 264);
+    --accent-foreground: var(--white);
+    --accent-on-brand: oklch(81% 0.105 240);
+    --category-1: oklch(59% 0.145 272);
+    --category-2: oklch(48% 0.17 271);
+    --category-3: oklch(64% 0.115 275);
+    --category-4: oklch(39% 0.155 269);
+    --category-5: oklch(70% 0.095 277);
+    --brand-ink: oklch(26.499% 0.09882 273.598);
+    --brand-ink-foreground: oklch(96.312% 0.01744 264.536);
+    --border: oklch(92.5% 0.008 273);
+    --danger: oklch(55% 0.21 27);
+    --success: oklch(55% 0.15 150);
+    --success-on-brand: oklch(82% 0.12 155);
+    --focus: var(--accent);
+    --field-background: var(--white);
+    --field-border: var(--border);
+    --field-radius: 0.875rem;
+    --radius: 0.75rem;
+    --editorial-canvas: oklch(98.3% 0.008 91);
+    --editorial-surface: oklch(100% 0 0);
+    --editorial-muted: oklch(95.8% 0.018 91);
+    --editorial-border: oklch(90.5% 0.018 271);
+    --editorial-secondary: oklch(48% 0.015 271);
+    --editorial-reading-width: 44rem;
   }
-}
 
-@theme {
-  --animate-filter-color: filter-color 5s linear infinite;
+  * { border-color: var(--border); }
 
-  @keyframes filter-color {
-    0% {
-      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
-    }
-
-    25% {
-      filter: saturate(120%) contrast(105%) hue-rotate(5deg);
-    }
-
-    50% {
-      filter: saturate(110%) contrast(95%) hue-rotate(-5deg);
-    }
-
-    75% {
-      filter: saturate(125%) contrast(102%) hue-rotate(5deg);
-    }
-
-    100% {
-      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
-    }
+  html {
+    background: var(--brand-ink);
+    scroll-behavior: smooth;
   }
-}
 
-@theme {
-  --animate-testimonials: testimonials 5s linear infinite;
-
-  @keyframes testimonials {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(100%);
-    }
+  body {
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: "Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif;
+    text-rendering: optimizeLegibility;
   }
-}
 
-@theme {
-  --animate-fade-in: fade-in 500ms ease both;
-  --animate-fade-in-up: fade-in-up 500ms ease both;
-  --animate-fade-in-down: fade-in-down 750ms ease both;
-  --animate-fade-in-start: fade-in-start 1000ms ease both;
+  button,
+  input,
+  select,
+  textarea { font: inherit; }
 
-  @keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: inherit;
-    }
+  button,
+  a { -webkit-tap-highlight-color: transparent; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
   }
-  @keyframes fade-in-up {
-    0% {
-      opacity: 0;
-      transform: translateY(15%);
-    }
 
-    10% {
-      opacity: 0;
-    }
-
-    100% {
-      transform: translateY(0);
-    }
-  }
-  @keyframes fade-in-down {
-    0% {
-      opacity: 0;
-      transform: translateY(-15%);
-    }
-
-    10% {
-      opacity: 0;
-    }
-
-    50% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: translateY(0);
-    }
-  }
-  @keyframes fade-in-start {
-    0% {
-      opacity: 0;
-      transform: translateX(15%);
-    }
-
-    10% {
-      opacity: 0;
-    }
-
-    50% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: translateX(0);
-    }
-  }
-}
-
-@theme {
-  --animate-rotate: rotate 30s linear both infinite;
-  --animate-rotate-reverse: rotate 30s reverse linear both infinite;
-
-  @keyframes rotate {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 24%, transparent);
   }
 }
 
 @theme inline {
-  --animate-marquee: marquee var(--duration) linear infinite;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ink-foreground: var(--brand-ink-foreground);
+  --color-accent-on-brand: var(--accent-on-brand);
+  --color-category-1: var(--category-1);
+  --color-category-2: var(--category-2);
+  --color-category-3: var(--category-3);
+  --color-category-4: var(--category-4);
+  --color-category-5: var(--category-5);
+  --color-success-on-brand: var(--success-on-brand);
+  --shadow-action: 0 0.75rem 1.75rem color-mix(in oklch, var(--accent) 30%, transparent);
+}
 
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(calc(-100% - var(--gap)));
-    }
+@utility site-container {
+  margin-inline: auto;
+  width: min(100% - 2.5rem, 80rem);
+}
+
+@utility hide-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility text-balance { text-wrap: balance; }
+
+@keyframes brand-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 0.75rem)); }
+}
+
+.brand-marquee { animation: brand-marquee 28s linear infinite; }
+.brand-marquee:hover { animation-play-state: paused; }
+
+.field {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--background);
+  padding: 0.8rem 1rem;
+  color: var(--foreground);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field:focus {
+  border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 10%, transparent);
+  outline: none;
+}
+
+.field::placeholder {
+  color: color-mix(in oklch, var(--foreground) 60%, transparent);
+}
+
+.rich-text {
+  color: color-mix(in oklch, var(--foreground) 72%, transparent);
+  line-height: 2;
+}
+
+.rich-text :where(h1, h2, h3, h4) {
+  color: var(--foreground);
+  font-weight: 900;
+  line-height: 1.7;
+  margin-block: 1.8em 0.65em;
+}
+
+.rich-text h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+.rich-text h3 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.rich-text p { margin-block: 1em; }
+.rich-text ul { list-style: disc; padding-inline-start: 1.5rem; }
+.rich-text ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.rich-text a { color: var(--accent); text-decoration: underline; }
+.rich-text blockquote {
+  border-inline-start: 4px solid var(--accent);
+  margin-block: 1.5rem;
+  padding-inline-start: 1rem;
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .site-container { width: min(100% - 2rem, 80rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
-
-  @keyframes marquee-vertical {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(calc(-100% - var(--gap)));
-    }
-  }
-}
-
-html,
-body,
-main {
-  scroll-behavior: smooth;
-}
-
-.button {
-  @apply rounded-xl;
-}
-
-.listbox {
-  @apply [direction:rtl];
-}
-
-.select .select__trigger .select__indicator {
-  @apply end-4 right-[unset];
-}
-.select .select__trigger .select__value {
-  @apply text-start text-sm md:text-base;
 }

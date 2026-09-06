@@ -14,6 +14,7 @@
     "./content/*": "./src/content/*.entity.ts",
     "./customers/*": "./src/customers/*.entity.ts",
     "./integration/*": "./src/integration/*.entity.ts",
+    "./inquiries/*": "./src/inquiries/*.entity.ts",
     "./notifications/*": "./src/notifications/*.entity.ts",
     "./notifications/notification-delivery-retry": "./src/notifications/notification-delivery-retry.ts",
     "./orders/*": "./src/orders/*.entity.ts",

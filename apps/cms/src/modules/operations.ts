@@ -6,6 +6,8 @@ import { catalogHandlers } from "./catalog/catalog.operations";
 import { checkoutHandlers } from "./checkout/checkout.operations";
 import { contentHandlers } from "./content/content.operations";
 import { customerHandlers } from "./customers/customer.operations";
+import { inquiryHandlers } from "./inquiries/inquiry.operations";
+import { instrumentCmsOperationHandlers } from "../lib/operation-logging";
 import { notificationHandlers } from "./notifications/notification.operations";
 import { orderHandlers } from "./orders/order.operations";
 import { paymentHandlers } from "./payments/payment.operations";
@@ -14,7 +16,7 @@ import { wishlistHandlers } from "./wishlist/wishlist.operations";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-export const cmsOperationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
+const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   auth: {
     ...authHandlers,
   },
@@ -33,6 +35,9 @@ export const cmsOperationHandlers: CMSOperationHandlers<typeof cmsOperations> = 
   customers: {
     ...customerHandlers,
   },
+  inquiries: {
+    ...inquiryHandlers,
+  },
   notifications: {
     ...notificationHandlers,
   },
@@ -49,3 +54,7 @@ export const cmsOperationHandlers: CMSOperationHandlers<typeof cmsOperations> = 
     ...wishlistHandlers,
   },
 };
+
+export const cmsOperationHandlers = instrumentCmsOperationHandlers(
+  operationHandlers,
+);

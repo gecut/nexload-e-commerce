@@ -1,0 +1,1528 @@
+{
+  "products": [
+    {
+      "id": "product-001",
+      "sku": "KLT-2866",
+      "slug": "promotional-cotton-cap",
+      "title": "کلاه کتان کج‌راه تبلیغاتی ساده",
+      "shortDescription": "کلاه کپ ساده و اقتصادی مناسب چاپ یا گلدوزی لوگوی سازمان، نمایشگاه و کمپین تبلیغاتی.",
+      "description": [
+        "کلاه کپ ساده و اقتصادی مناسب چاپ یا گلدوزی لوگوی سازمان، نمایشگاه و کمپین تبلیغاتی.",
+        "این محصول از کتان کج‌راه تولید شده و برای بزرگسال، سازمانی، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه تبلیغاتی و سازمانی",
+      "subcategory": "کپ تبلیغاتی",
+      "audience": [
+        "بزرگسال",
+        "سازمانی",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "بهار",
+        "تابستان",
+        "پاییز"
+      ],
+      "materials": [
+        "کتان کج‌راه"
+      ],
+      "colors": [
+        "مشکی",
+        "سفید",
+        "سرمه‌ای",
+        "قرمز",
+        "طوسی",
+        "کرم"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "اقتصادی",
+        "چاپ‌پذیر",
+        "گلدوزی‌پذیر",
+        "عمده"
+      ],
+      "badges": [
+        "پرفروش",
+        "مناسب سفارش اختصاصی"
+      ],
+      "basePrice": 119000,
+      "compareAtPrice": 135000,
+      "minimumOrderQuantity": 12,
+      "stock": 840,
+      "rating": 4.7,
+      "reviewCount": 86,
+      "customizable": true,
+      "customizationMethods": [
+        "چاپ DTF",
+        "چاپ سیلک",
+        "گلدوزی تخت"
+      ],
+      "productionLeadTimeDays": [
+        5,
+        9
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 12,
+          "unitPrice": 109000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 99000
+        },
+        {
+          "minQuantity": 50,
+          "unitPrice": 89000
+        },
+        {
+          "minQuantity": 100,
+          "unitPrice": 79000
+        }
+      ],
+      "disabledOptions": [
+        "کرم"
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/promotional-cotton-cap/cover.webp",
+          "alt": "کلاه کتان کج‌راه تبلیغاتی ساده"
+        },
+        {
+          "src": "/images/products/promotional-cotton-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه کتان کج‌راه تبلیغاتی ساده"
+        },
+        {
+          "src": "/images/products/promotional-cotton-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه کتان کج‌راه تبلیغاتی ساده"
+        },
+        {
+          "src": "/images/products/promotional-cotton-cap/gallery-03.webp",
+          "alt": "نمای 4 از کلاه کتان کج‌راه تبلیغاتی ساده"
+        }
+      ]
+    },
+    {
+      "id": "product-002",
+      "sku": "KLT-3357",
+      "slug": "black-twill-baseball-cap",
+      "title": "کلاه نقاب‌دار مشکی کتان کج‌راه",
+      "shortDescription": "کپ مشکی مینیمال با فرم کلاسیک، مناسب استفاده روزمره و اجرای لوگوی تک‌رنگ.",
+      "description": [
+        "کپ مشکی مینیمال با فرم کلاسیک، مناسب استفاده روزمره و اجرای لوگوی تک‌رنگ.",
+        "این محصول از کتان کج‌راه تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه کپ و بیسبالی",
+      "subcategory": "کپ ساده",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "کتان کج‌راه"
+      ],
+      "colors": [
+        "مشکی"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "مینیمال",
+        "روزمره",
+        "قابل تنظیم"
+      ],
+      "badges": [
+        "انتخاب اقتصادی"
+      ],
+      "basePrice": 178000,
+      "compareAtPrice": 199000,
+      "minimumOrderQuantity": 6,
+      "stock": 214,
+      "rating": 4.6,
+      "reviewCount": 41,
+      "customizable": true,
+      "customizationMethods": [
+        "گلدوزی تخت",
+        "گلدوزی سه‌بعدی"
+      ],
+      "productionLeadTimeDays": [
+        5,
+        8
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 169000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 151000
+        },
+        {
+          "minQuantity": 50,
+          "unitPrice": 139000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/black-twill-baseball-cap/cover.webp",
+          "alt": "کلاه نقاب‌دار مشکی کتان کج‌راه"
+        },
+        {
+          "src": "/images/products/black-twill-baseball-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه نقاب‌دار مشکی کتان کج‌راه"
+        },
+        {
+          "src": "/images/products/black-twill-baseball-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه نقاب‌دار مشکی کتان کج‌راه"
+        }
+      ]
+    },
+    {
+      "id": "product-003",
+      "sku": "KLT-O248",
+      "slug": "reversible-cotton-bucket-hat",
+      "title": "کلاه باکت نخی دو رو",
+      "shortDescription": "باکت هت سبک و دو رو برای استایل روزمره، سفر و کمپین‌های برندینگ جوان‌پسند.",
+      "description": [
+        "باکت هت سبک و دو رو برای استایل روزمره، سفر و کمپین‌های برندینگ جوان‌پسند.",
+        "این محصول از پارچه نخی تولید شده و برای بزرگسال، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه باکت و تابستانی",
+      "subcategory": "باکت هت",
+      "audience": [
+        "بزرگسال",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "بهار",
+        "تابستان"
+      ],
+      "materials": [
+        "پارچه نخی"
+      ],
+      "colors": [
+        "مشکی-کرم",
+        "سبز-کرم",
+        "سرمه‌ای-سفید"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "دو رو",
+        "سبک",
+        "جوان‌پسند"
+      ],
+      "badges": [
+        "جدید"
+      ],
+      "basePrice": 249000,
+      "minimumOrderQuantity": 6,
+      "stock": 132,
+      "rating": 4.8,
+      "reviewCount": 29,
+      "customizable": true,
+      "customizationMethods": [
+        "گلدوزی تخت",
+        "لیبل پارچه‌ای"
+      ],
+      "productionLeadTimeDays": [
+        7,
+        12
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 239000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 218000
+        },
+        {
+          "minQuantity": 50,
+          "unitPrice": 199000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/reversible-cotton-bucket-hat/cover.webp",
+          "alt": "کلاه باکت نخی دو رو"
+        },
+        {
+          "src": "/images/products/reversible-cotton-bucket-hat/gallery-01.webp",
+          "alt": "نمای 2 از کلاه باکت نخی دو رو"
+        },
+        {
+          "src": "/images/products/reversible-cotton-bucket-hat/gallery-02.webp",
+          "alt": "نمای 3 از کلاه باکت نخی دو رو"
+        }
+      ]
+    },
+    {
+      "id": "product-004",
+      "sku": "KLT-3312",
+      "slug": "corduroy-captain-hat",
+      "title": "کلاه کاپیتانی مخمل کبریتی",
+      "shortDescription": "مدل کاپیتانی با بافت مخمل کبریتی، مناسب استایل شهری و مجموعه‌های مد.",
+      "description": [
+        "مدل کاپیتانی با بافت مخمل کبریتی، مناسب استایل شهری و مجموعه‌های مد.",
+        "این محصول از مخمل کبریتی و آستر نخی تولید شده و برای بزرگسال، زنانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه مجلسی و کلاسیک",
+      "subcategory": "کاپیتانی",
+      "audience": [
+        "بزرگسال",
+        "زنانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "پاییز",
+        "زمستان"
+      ],
+      "materials": [
+        "مخمل کبریتی",
+        "آستر نخی"
+      ],
+      "colors": [
+        "مشکی",
+        "کرم",
+        "زرشکی",
+        "قهوه‌ای"
+      ],
+      "sizes": [
+        56,
+        57,
+        58
+      ],
+      "tags": [
+        "کاپیتانی",
+        "مخمل",
+        "شهری"
+      ],
+      "badges": [
+        "محبوب"
+      ],
+      "basePrice": 329000,
+      "compareAtPrice": 359000,
+      "minimumOrderQuantity": 3,
+      "stock": 64,
+      "rating": 4.7,
+      "reviewCount": 18,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 319000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 289000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/corduroy-captain-hat/cover.webp",
+          "alt": "کلاه کاپیتانی مخمل کبریتی"
+        },
+        {
+          "src": "/images/products/corduroy-captain-hat/gallery-01.webp",
+          "alt": "نمای 2 از کلاه کاپیتانی مخمل کبریتی"
+        },
+        {
+          "src": "/images/products/corduroy-captain-hat/gallery-02.webp",
+          "alt": "نمای 3 از کلاه کاپیتانی مخمل کبریتی"
+        },
+        {
+          "src": "/images/products/corduroy-captain-hat/gallery-03.webp",
+          "alt": "نمای 4 از کلاه کاپیتانی مخمل کبریتی"
+        }
+      ]
+    },
+    {
+      "id": "product-005",
+      "sku": "KLT-T3268",
+      "slug": "printed-cotton-baseball-cap",
+      "title": "کلاه بیسبالی طرح‌دار کتان اصلی",
+      "shortDescription": "کپ تمام‌چاپ وارداتی با فرم بیسبالی و پارچه کتان، مناسب فروش تکی و استایل خیابانی.",
+      "description": [
+        "کپ تمام‌چاپ وارداتی با فرم بیسبالی و پارچه کتان، مناسب فروش تکی و استایل خیابانی.",
+        "این محصول از کتان تولید شده و برای بزرگسال، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه کپ و بیسبالی",
+      "subcategory": "بیسبالی طرح‌دار",
+      "audience": [
+        "بزرگسال",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "کتان"
+      ],
+      "colors": [
+        "طرح میکس"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "تمام چاپ",
+        "وارداتی",
+        "استریت‌ور"
+      ],
+      "badges": [
+        "پیشنهاد ویژه"
+      ],
+      "basePrice": 398000,
+      "minimumOrderQuantity": 3,
+      "stock": 77,
+      "rating": 4.5,
+      "reviewCount": 22,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 389000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 359000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/printed-cotton-baseball-cap/cover.webp",
+          "alt": "کلاه بیسبالی طرح‌دار کتان اصلی"
+        },
+        {
+          "src": "/images/products/printed-cotton-baseball-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه بیسبالی طرح‌دار کتان اصلی"
+        },
+        {
+          "src": "/images/products/printed-cotton-baseball-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه بیسبالی طرح‌دار کتان اصلی"
+        },
+        {
+          "src": "/images/products/printed-cotton-baseball-cap/gallery-03.webp",
+          "alt": "نمای 4 از کلاه بیسبالی طرح‌دار کتان اصلی"
+        }
+      ]
+    },
+    {
+      "id": "product-006",
+      "sku": "KLT-O39",
+      "slug": "embroidered-sport-cotton-cap",
+      "title": "کلاه نقاب‌دار کتان گلدوزی اسپرت",
+      "shortDescription": "کپ کتان قابل تنظیم با گلدوزی اسپرت؛ مناسب ویترین فروشگاهی و سفارش‌های تیمی.",
+      "description": [
+        "کپ کتان قابل تنظیم با گلدوزی اسپرت؛ مناسب ویترین فروشگاهی و سفارش‌های تیمی.",
+        "این محصول از کتان تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه کپ و بیسبالی",
+      "subcategory": "کپ گلدوزی",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "کتان"
+      ],
+      "colors": [
+        "مشکی",
+        "سفید",
+        "قرمز",
+        "سرمه‌ای"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "گلدوزی",
+        "قابل تنظیم",
+        "اسپرت"
+      ],
+      "badges": [
+        "موجود"
+      ],
+      "basePrice": 219000,
+      "minimumOrderQuantity": 6,
+      "stock": 156,
+      "rating": 4.6,
+      "reviewCount": 33,
+      "customizable": true,
+      "customizationMethods": [
+        "گلدوزی تخت"
+      ],
+      "productionLeadTimeDays": [
+        5,
+        8
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 209000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 189000
+        },
+        {
+          "minQuantity": 50,
+          "unitPrice": 174000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/embroidered-sport-cotton-cap/cover.webp",
+          "alt": "کلاه نقاب‌دار کتان گلدوزی اسپرت"
+        },
+        {
+          "src": "/images/products/embroidered-sport-cotton-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه نقاب‌دار کتان گلدوزی اسپرت"
+        },
+        {
+          "src": "/images/products/embroidered-sport-cotton-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه نقاب‌دار کتان گلدوزی اسپرت"
+        }
+      ]
+    },
+    {
+      "id": "product-007",
+      "sku": "KLT-T276",
+      "slug": "camouflage-cotton-cowboy-hat",
+      "title": "کلاه کابویی کتان چریکی",
+      "shortDescription": "کلاه لبه‌دار مقاوم برای طبیعت‌گردی، کمپ و فعالیت فضای باز با طرح چریکی.",
+      "description": [
+        "کلاه لبه‌دار مقاوم برای طبیعت‌گردی، کمپ و فعالیت فضای باز با طرح چریکی.",
+        "این محصول از کتان لمینت تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه کوهنوردی و فضای باز",
+      "subcategory": "کابویی",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "بهار",
+        "تابستان",
+        "پاییز"
+      ],
+      "materials": [
+        "کتان لمینت"
+      ],
+      "colors": [
+        "چریکی سبز",
+        "چریکی خاکی"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "کمپینگ",
+        "طبیعت‌گردی",
+        "لبه‌دار"
+      ],
+      "badges": [
+        "مقاوم"
+      ],
+      "basePrice": 289000,
+      "minimumOrderQuantity": 3,
+      "stock": 58,
+      "rating": 4.5,
+      "reviewCount": 17,
+      "customizable": true,
+      "customizationMethods": [
+        "پچ پارچه‌ای",
+        "گلدوزی"
+      ],
+      "productionLeadTimeDays": [
+        7,
+        11
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 279000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 259000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/camouflage-cotton-cowboy-hat/cover.webp",
+          "alt": "کلاه کابویی کتان چریکی"
+        },
+        {
+          "src": "/images/products/camouflage-cotton-cowboy-hat/gallery-01.webp",
+          "alt": "نمای 2 از کلاه کابویی کتان چریکی"
+        },
+        {
+          "src": "/images/products/camouflage-cotton-cowboy-hat/gallery-02.webp",
+          "alt": "نمای 3 از کلاه کابویی کتان چریکی"
+        },
+        {
+          "src": "/images/products/camouflage-cotton-cowboy-hat/gallery-03.webp",
+          "alt": "نمای 4 از کلاه کابویی کتان چریکی"
+        }
+      ]
+    },
+    {
+      "id": "product-008",
+      "sku": "KLT-3119",
+      "slug": "classic-imported-fedora",
+      "title": "کلاه شاپو وارداتی بزرگسال",
+      "shortDescription": "شاپوی کلاسیک با فرم رسمی برای مراسم، استایل شهری و فروشگاه‌های پوشاک مجلسی.",
+      "description": [
+        "شاپوی کلاسیک با فرم رسمی برای مراسم، استایل شهری و فروشگاه‌های پوشاک مجلسی.",
+        "این محصول از نمد مصنوعی تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه مجلسی و کلاسیک",
+      "subcategory": "شاپو",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "نمد مصنوعی"
+      ],
+      "colors": [
+        "مشکی",
+        "کرم",
+        "طوسی"
+      ],
+      "sizes": [
+        56,
+        57,
+        58
+      ],
+      "tags": [
+        "کلاسیک",
+        "رسمی",
+        "وارداتی"
+      ],
+      "badges": [
+        "کلاسیک"
+      ],
+      "basePrice": 349000,
+      "minimumOrderQuantity": 3,
+      "stock": 46,
+      "rating": 4.7,
+      "reviewCount": 14,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 339000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 309000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/classic-imported-fedora/cover.webp",
+          "alt": "کلاه شاپو وارداتی بزرگسال"
+        },
+        {
+          "src": "/images/products/classic-imported-fedora/gallery-01.webp",
+          "alt": "نمای 2 از کلاه شاپو وارداتی بزرگسال"
+        },
+        {
+          "src": "/images/products/classic-imported-fedora/gallery-02.webp",
+          "alt": "نمای 3 از کلاه شاپو وارداتی بزرگسال"
+        },
+        {
+          "src": "/images/products/classic-imported-fedora/gallery-03.webp",
+          "alt": "نمای 4 از کلاه شاپو وارداتی بزرگسال"
+        }
+      ]
+    },
+    {
+      "id": "product-009",
+      "sku": "KLT-O217",
+      "slug": "black-formal-fedora",
+      "title": "کلاه شاپو مشکی مجلسی",
+      "shortDescription": "شاپوی مشکی چهار فصل با ظاهر رسمی و ساختار مناسب مراسم و اجراهای نمایشی.",
+      "description": [
+        "شاپوی مشکی چهار فصل با ظاهر رسمی و ساختار مناسب مراسم و اجراهای نمایشی.",
+        "این محصول از نمد فشرده تولید شده و برای بزرگسال، مردانه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه مجلسی و کلاسیک",
+      "subcategory": "شاپو",
+      "audience": [
+        "بزرگسال",
+        "مردانه"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "نمد فشرده"
+      ],
+      "colors": [
+        "مشکی"
+      ],
+      "sizes": [
+        54,
+        56,
+        57
+      ],
+      "tags": [
+        "مجلسی",
+        "رسمی",
+        "مشکی"
+      ],
+      "badges": [
+        "پیشنهاد مراسم"
+      ],
+      "basePrice": 379000,
+      "minimumOrderQuantity": 3,
+      "stock": 33,
+      "rating": 4.8,
+      "reviewCount": 11,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 369000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 339000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/black-formal-fedora/cover.webp",
+          "alt": "کلاه شاپو مشکی مجلسی"
+        },
+        {
+          "src": "/images/products/black-formal-fedora/gallery-01.webp",
+          "alt": "نمای 2 از کلاه شاپو مشکی مجلسی"
+        },
+        {
+          "src": "/images/products/black-formal-fedora/gallery-02.webp",
+          "alt": "نمای 3 از کلاه شاپو مشکی مجلسی"
+        },
+        {
+          "src": "/images/products/black-formal-fedora/gallery-03.webp",
+          "alt": "نمای 4 از کلاه شاپو مشکی مجلسی"
+        }
+      ]
+    },
+    {
+      "id": "product-010",
+      "sku": "KLT-O106",
+      "slug": "classic-english-flat-cap",
+      "title": "کلاه فلت کپ انگلیسی",
+      "shortDescription": "فلت کپ کلاسیک با فرم انگلیسی، مناسب استایل نیمه‌رسمی پاییز و زمستان.",
+      "description": [
+        "فلت کپ کلاسیک با فرم انگلیسی، مناسب استایل نیمه‌رسمی پاییز و زمستان.",
+        "این محصول از پشم ترکیبی و آستر پلی‌استر تولید شده و برای بزرگسال، مردانه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه مجلسی و کلاسیک",
+      "subcategory": "فلت کپ",
+      "audience": [
+        "بزرگسال",
+        "مردانه"
+      ],
+      "seasons": [
+        "پاییز",
+        "زمستان"
+      ],
+      "materials": [
+        "پشم ترکیبی",
+        "آستر پلی‌استر"
+      ],
+      "colors": [
+        "طوسی",
+        "ذغالی",
+        "قهوه‌ای"
+      ],
+      "sizes": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "tags": [
+        "انگلیسی",
+        "کلاسیک",
+        "نیمه‌رسمی"
+      ],
+      "badges": [
+        "پریمیوم"
+      ],
+      "basePrice": 549000,
+      "minimumOrderQuantity": 3,
+      "stock": 27,
+      "rating": 4.9,
+      "reviewCount": 24,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 529000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 489000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/classic-english-flat-cap/cover.webp",
+          "alt": "کلاه فلت کپ انگلیسی"
+        }
+      ]
+    },
+    {
+      "id": "product-011",
+      "sku": "KLT-O229",
+      "slug": "turkish-leather-baseball-cap",
+      "title": "کلاه بیسبالی چرم ترک",
+      "shortDescription": "کپ چرمی با فرم بیسبالی و ظاهر پریمیوم، مناسب فصل سرد و استایل رسمی-اسپرت.",
+      "description": [
+        "کپ چرمی با فرم بیسبالی و ظاهر پریمیوم، مناسب فصل سرد و استایل رسمی-اسپرت.",
+        "این محصول از چرم ترک و آستر پارچه‌ای تولید شده و برای بزرگسال، مردانه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "محصولات چرمی",
+      "subcategory": "کپ چرمی",
+      "audience": [
+        "بزرگسال",
+        "مردانه"
+      ],
+      "seasons": [
+        "پاییز",
+        "زمستان"
+      ],
+      "materials": [
+        "چرم ترک",
+        "آستر پارچه‌ای"
+      ],
+      "colors": [
+        "مشکی",
+        "قهوه‌ای تیره"
+      ],
+      "sizes": [
+        56,
+        57,
+        58
+      ],
+      "tags": [
+        "چرمی",
+        "پریمیوم",
+        "وارداتی"
+      ],
+      "badges": [
+        "پریمیوم"
+      ],
+      "basePrice": 899000,
+      "compareAtPrice": 980000,
+      "minimumOrderQuantity": 2,
+      "stock": 19,
+      "rating": 4.8,
+      "reviewCount": 9,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 2,
+          "unitPrice": 879000
+        },
+        {
+          "minQuantity": 6,
+          "unitPrice": 829000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/turkish-leather-baseball-cap/cover.webp",
+          "alt": "کلاه بیسبالی چرم ترک"
+        },
+        {
+          "src": "/images/products/turkish-leather-baseball-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه بیسبالی چرم ترک"
+        },
+        {
+          "src": "/images/products/turkish-leather-baseball-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه بیسبالی چرم ترک"
+        },
+        {
+          "src": "/images/products/turkish-leather-baseball-cap/gallery-03.webp",
+          "alt": "نمای 4 از کلاه بیسبالی چرم ترک"
+        }
+      ]
+    },
+    {
+      "id": "product-012",
+      "sku": "KLHT-1263",
+      "slug": "floral-straw-beach-hat",
+      "title": "کلاه ساحلی زنانه کنفی گل‌دار",
+      "shortDescription": "کلاه لبه‌پهن کنفی با جزئیات گل‌دار برای ساحل، سفر و استایل تابستانی.",
+      "description": [
+        "کلاه لبه‌پهن کنفی با جزئیات گل‌دار برای ساحل، سفر و استایل تابستانی.",
+        "این محصول از الیاف کنفی تولید شده و برای بزرگسال، زنانه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه زنانه و ساحلی",
+      "subcategory": "ساحلی کنفی",
+      "audience": [
+        "بزرگسال",
+        "زنانه"
+      ],
+      "seasons": [
+        "بهار",
+        "تابستان"
+      ],
+      "materials": [
+        "الیاف کنفی"
+      ],
+      "colors": [
+        "کرم",
+        "نخودی",
+        "قهوه‌ای روشن"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "ساحلی",
+        "لبه‌پهن",
+        "تابستانی"
+      ],
+      "badges": [
+        "تابستانه"
+      ],
+      "basePrice": 429000,
+      "minimumOrderQuantity": 3,
+      "stock": 51,
+      "rating": 4.7,
+      "reviewCount": 20,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 419000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 389000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/floral-straw-beach-hat/cover.webp",
+          "alt": "کلاه ساحلی زنانه کنفی گل‌دار"
+        },
+        {
+          "src": "/images/products/floral-straw-beach-hat/gallery-01.webp",
+          "alt": "نمای 2 از کلاه ساحلی زنانه کنفی گل‌دار"
+        },
+        {
+          "src": "/images/products/floral-straw-beach-hat/gallery-02.webp",
+          "alt": "نمای 3 از کلاه ساحلی زنانه کنفی گل‌دار"
+        },
+        {
+          "src": "/images/products/floral-straw-beach-hat/gallery-03.webp",
+          "alt": "نمای 4 از کلاه ساحلی زنانه کنفی گل‌دار"
+        }
+      ]
+    },
+    {
+      "id": "product-013",
+      "sku": "KLT-T2837",
+      "slug": "womens-sequin-mesh-cap",
+      "title": "کلاه بیسبالی توری زنانه پولکی",
+      "shortDescription": "کپ سبک زنانه با پشت توری و تزئین پولکی، مناسب استایل تابستانی و فروش تکی.",
+      "description": [
+        "کپ سبک زنانه با پشت توری و تزئین پولکی، مناسب استایل تابستانی و فروش تکی.",
+        "این محصول از کتان و توری تولید شده و برای بزرگسال، زنانه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه زنانه و ساحلی",
+      "subcategory": "بیسبالی زنانه",
+      "audience": [
+        "بزرگسال",
+        "زنانه"
+      ],
+      "seasons": [
+        "بهار",
+        "تابستان"
+      ],
+      "materials": [
+        "کتان",
+        "توری"
+      ],
+      "colors": [
+        "مشکی",
+        "سفید",
+        "صورتی",
+        "کرم"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "توری",
+        "پولکی",
+        "سبک"
+      ],
+      "badges": [
+        "خاص"
+      ],
+      "basePrice": 279000,
+      "minimumOrderQuantity": 3,
+      "stock": 68,
+      "rating": 4.4,
+      "reviewCount": 13,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 269000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 249000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/womens-sequin-mesh-cap/cover.webp",
+          "alt": "کلاه بیسبالی توری زنانه پولکی"
+        },
+        {
+          "src": "/images/products/womens-sequin-mesh-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه بیسبالی توری زنانه پولکی"
+        },
+        {
+          "src": "/images/products/womens-sequin-mesh-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه بیسبالی توری زنانه پولکی"
+        },
+        {
+          "src": "/images/products/womens-sequin-mesh-cap/gallery-03.webp",
+          "alt": "نمای 4 از کلاه بیسبالی توری زنانه پولکی"
+        }
+      ]
+    },
+    {
+      "id": "product-014",
+      "sku": "KLT-W180",
+      "slug": "simple-color-knit-beanie",
+      "title": "کلاه بافت مردانه ساده رنگی",
+      "shortDescription": "کلاه بافت ساده و گرم با رنگ‌بندی متنوع برای استفاده روزمره و سفارش‌های تیمی زمستانی.",
+      "description": [
+        "کلاه بافت ساده و گرم با رنگ‌بندی متنوع برای استفاده روزمره و سفارش‌های تیمی زمستانی.",
+        "این محصول از نخ اکریلیک تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه زمستانی و بافت",
+      "subcategory": "بافت مردانه",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "پاییز",
+        "زمستان"
+      ],
+      "materials": [
+        "نخ اکریلیک"
+      ],
+      "colors": [
+        "مشکی",
+        "طوسی",
+        "زرشکی",
+        "خردلی",
+        "سبز",
+        "سرمه‌ای"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "گرم",
+        "ساده",
+        "رنگی"
+      ],
+      "badges": [
+        "اقتصادی"
+      ],
+      "basePrice": 169000,
+      "minimumOrderQuantity": 6,
+      "stock": 245,
+      "rating": 4.5,
+      "reviewCount": 37,
+      "customizable": true,
+      "customizationMethods": [
+        "لیبل چرمی",
+        "پچ پارچه‌ای"
+      ],
+      "productionLeadTimeDays": [
+        7,
+        12
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 159000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 145000
+        },
+        {
+          "minQuantity": 50,
+          "unitPrice": 132000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/simple-color-knit-beanie/cover.webp",
+          "alt": "کلاه بافت مردانه ساده رنگی"
+        },
+        {
+          "src": "/images/products/simple-color-knit-beanie/gallery-01.webp",
+          "alt": "نمای 2 از کلاه بافت مردانه ساده رنگی"
+        },
+        {
+          "src": "/images/products/simple-color-knit-beanie/gallery-02.webp",
+          "alt": "نمای 3 از کلاه بافت مردانه ساده رنگی"
+        },
+        {
+          "src": "/images/products/simple-color-knit-beanie/gallery-03.webp",
+          "alt": "نمای 4 از کلاه بافت مردانه ساده رنگی"
+        }
+      ]
+    },
+    {
+      "id": "product-015",
+      "sku": "KLT-T2694",
+      "slug": "adult-tricot-beanie",
+      "title": "کلاه تریکو بزرگسال",
+      "shortDescription": "کلاه نرم و کشسان تریکو برای استفاده روزمره، مناسب پاییز و روزهای معتدل زمستان.",
+      "description": [
+        "کلاه نرم و کشسان تریکو برای استفاده روزمره، مناسب پاییز و روزهای معتدل زمستان.",
+        "این محصول از تریکو پنبه‌ای تولید شده و برای بزرگسال، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "کلاه زمستانی و بافت",
+      "subcategory": "تریکو",
+      "audience": [
+        "بزرگسال",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "پاییز",
+        "زمستان"
+      ],
+      "materials": [
+        "تریکو پنبه‌ای"
+      ],
+      "colors": [
+        "مشکی",
+        "طوسی",
+        "سرمه‌ای",
+        "کرم"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "نرم",
+        "کشسان",
+        "سبک"
+      ],
+      "badges": [
+        "روزمره"
+      ],
+      "basePrice": 189000,
+      "minimumOrderQuantity": 6,
+      "stock": 119,
+      "rating": 4.5,
+      "reviewCount": 16,
+      "customizable": true,
+      "customizationMethods": [
+        "لیبل بافت",
+        "چاپ ترنسفر"
+      ],
+      "productionLeadTimeDays": [
+        6,
+        10
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 179000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 164000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/adult-tricot-beanie/cover.webp",
+          "alt": "کلاه تریکو بزرگسال"
+        },
+        {
+          "src": "/images/products/adult-tricot-beanie/gallery-01.webp",
+          "alt": "نمای 2 از کلاه تریکو بزرگسال"
+        },
+        {
+          "src": "/images/products/adult-tricot-beanie/gallery-02.webp",
+          "alt": "نمای 3 از کلاه تریکو بزرگسال"
+        },
+        {
+          "src": "/images/products/adult-tricot-beanie/gallery-03.webp",
+          "alt": "نمای 4 از کلاه تریکو بزرگسال"
+        }
+      ]
+    },
+    {
+      "id": "product-016",
+      "sku": "KLT-T130",
+      "slug": "fur-russian-earflap-hat",
+      "title": "کلاه روسی پوست با گوش‌گیر",
+      "shortDescription": "کلاه زمستانی گرم با گوش‌گیر بازشونده، مناسب مناطق سرد و استفاده فضای باز.",
+      "description": [
+        "کلاه زمستانی گرم با گوش‌گیر بازشونده، مناسب مناطق سرد و استفاده فضای باز.",
+        "این محصول از پوست مصنوعی و خز تولید شده و برای بزرگسال، مردانه، یونی‌سکس انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه زمستانی و بافت",
+      "subcategory": "روسی و شکاری",
+      "audience": [
+        "بزرگسال",
+        "مردانه",
+        "یونی‌سکس"
+      ],
+      "seasons": [
+        "زمستان"
+      ],
+      "materials": [
+        "پوست مصنوعی",
+        "خز"
+      ],
+      "colors": [
+        "قهوه‌ای روشن"
+      ],
+      "sizes": [
+        57,
+        58,
+        59
+      ],
+      "tags": [
+        "خیلی گرم",
+        "گوش‌گیر",
+        "زمستانی"
+      ],
+      "badges": [
+        "مناسب سرمای شدید"
+      ],
+      "basePrice": 749000,
+      "compareAtPrice": 820000,
+      "minimumOrderQuantity": 2,
+      "stock": 21,
+      "rating": 4.8,
+      "reviewCount": 12,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 2,
+          "unitPrice": 729000
+        },
+        {
+          "minQuantity": 6,
+          "unitPrice": 689000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/fur-russian-earflap-hat/cover.webp",
+          "alt": "کلاه روسی پوست با گوش‌گیر"
+        },
+        {
+          "src": "/images/products/fur-russian-earflap-hat/gallery-01.webp",
+          "alt": "نمای 2 از کلاه روسی پوست با گوش‌گیر"
+        },
+        {
+          "src": "/images/products/fur-russian-earflap-hat/gallery-02.webp",
+          "alt": "نمای 3 از کلاه روسی پوست با گوش‌گیر"
+        },
+        {
+          "src": "/images/products/fur-russian-earflap-hat/gallery-03.webp",
+          "alt": "نمای 4 از کلاه روسی پوست با گوش‌گیر"
+        }
+      ]
+    },
+    {
+      "id": "product-017",
+      "sku": "KLT-T3386",
+      "slug": "bear-fantasy-baseball-cap",
+      "title": "کلاه بیسبالی فانتزی طرح خرس",
+      "shortDescription": "کپ فانتزی با طرح خرس و رنگ‌بندی خنثی، مناسب استایل جوان و ویترین محصولات خاص.",
+      "description": [
+        "کپ فانتزی با طرح خرس و رنگ‌بندی خنثی، مناسب استایل جوان و ویترین محصولات خاص.",
+        "این محصول از کتان تولید شده و برای نوجوان، بزرگسال انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای حفظ فرم و کیفیت محصول، راهنمای انتخاب و نگهداری درج‌شده در همین صفحه را پیش از ثبت سفارش بررسی کنید."
+      ],
+      "category": "کلاه بچگانه",
+      "subcategory": "فانتزی",
+      "audience": [
+        "نوجوان",
+        "بزرگسال"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "کتان"
+      ],
+      "colors": [
+        "کرمی",
+        "مشکی"
+      ],
+      "sizes": [
+        "Free Size"
+      ],
+      "tags": [
+        "فانتزی",
+        "خرسی",
+        "خاص"
+      ],
+      "badges": [
+        "ترند"
+      ],
+      "basePrice": 329000,
+      "minimumOrderQuantity": 3,
+      "stock": 72,
+      "rating": 4.6,
+      "reviewCount": 19,
+      "customizable": false,
+      "customizationMethods": [
+
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 3,
+          "unitPrice": 319000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 294000
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/bear-fantasy-baseball-cap/cover.webp",
+          "alt": "کلاه بیسبالی فانتزی طرح خرس"
+        },
+        {
+          "src": "/images/products/bear-fantasy-baseball-cap/gallery-01.webp",
+          "alt": "نمای 2 از کلاه بیسبالی فانتزی طرح خرس"
+        },
+        {
+          "src": "/images/products/bear-fantasy-baseball-cap/gallery-02.webp",
+          "alt": "نمای 3 از کلاه بیسبالی فانتزی طرح خرس"
+        },
+        {
+          "src": "/images/products/bear-fantasy-baseball-cap/gallery-03.webp",
+          "alt": "نمای 4 از کلاه بیسبالی فانتزی طرح خرس"
+        }
+      ]
+    },
+    {
+      "id": "product-018",
+      "sku": "KLT-O238",
+      "slug": "cap-size-adjustment-strap",
+      "title": "ریل تنظیم سایز کلاه نقاب‌دار",
+      "shortDescription": "ریل پلاستیکی تنظیم سایز برای تولید کلاه کپ، مناسب کارگاه‌ها و سفارش‌های تیراژ بالا.",
+      "description": [
+        "ریل پلاستیکی تنظیم سایز برای تولید کلاه کپ، مناسب کارگاه‌ها و سفارش‌های تیراژ بالا.",
+        "این محصول از پلاستیک تولید شده و برای تولیدکننده، کارگاه انتخابی کاربردی است. جزئیات فرم و رنگ‌بندی آن برای استفاده واقعی و سفارش‌های چندتایی در نظر گرفته شده است.",
+        "برای سفارش‌های سازمانی می‌توانید اجرای لوگو یا طرح اختصاصی را از میان روش‌های موجود درخواست کنید. زمان آماده‌سازی پس از تأیید نهایی طرح محاسبه می‌شود."
+      ],
+      "category": "ملزومات تولید و اکسسوری",
+      "subcategory": "ابزار تولید کلاه",
+      "audience": [
+        "تولیدکننده",
+        "کارگاه"
+      ],
+      "seasons": [
+        "چهار فصل"
+      ],
+      "materials": [
+        "پلاستیک"
+      ],
+      "colors": [
+        "مشکی",
+        "سفید",
+        "سرمه‌ای",
+        "قرمز"
+      ],
+      "sizes": [
+        "استاندارد"
+      ],
+      "tags": [
+        "قطعه تولید",
+        "تیراژ بالا",
+        "عمده"
+      ],
+      "badges": [
+        "ویژه تولیدکنندگان"
+      ],
+      "basePrice": 9000,
+      "minimumOrderQuantity": 300,
+      "stock": 18000,
+      "rating": 4.7,
+      "reviewCount": 8,
+      "customizable": true,
+      "customizationMethods": [
+        "تولید رنگ اختصاصی"
+      ],
+      "productionLeadTimeDays": [
+        10,
+        18
+      ],
+      "wholesaleTiers": [
+        {
+          "minQuantity": 300,
+          "unitPrice": 8500
+        },
+        {
+          "minQuantity": 1000,
+          "unitPrice": 7600
+        },
+        {
+          "minQuantity": 3000,
+          "unitPrice": 6800
+        }
+      ],
+      "disabledOptions": [
+
+      ],
+      "gallery": [
+        {
+          "src": "/images/products/cap-size-adjustment-strap/cover.webp",
+          "alt": "ریل تنظیم سایز کلاه نقاب‌دار"
+        },
+        {
+          "src": "/images/products/cap-size-adjustment-strap/gallery-01.webp",
+          "alt": "نمای 2 از ریل تنظیم سایز کلاه نقاب‌دار"
+        },
+        {
+          "src": "/images/products/cap-size-adjustment-strap/gallery-02.webp",
+          "alt": "نمای 3 از ریل تنظیم سایز کلاه نقاب‌دار"
+        }
+      ]
+    }
+  ]
+}

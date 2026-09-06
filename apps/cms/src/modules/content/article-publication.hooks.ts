@@ -92,10 +92,12 @@ const stampPublication: CollectionBeforeChangeHook = ({
 });
 
 const enqueuePublicInvalidation: CollectionAfterChangeHook = async ({
+  context,
   doc,
   previousDoc,
   req,
 }) => {
+  if (context.seed === true) return doc;
   const event = resolveArticleInvalidation({ doc, previousDoc, });
   if (!event) return doc;
 

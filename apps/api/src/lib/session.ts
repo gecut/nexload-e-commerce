@@ -25,7 +25,11 @@ export function signSession (session: Session): string {
 
 export function verifySession (token: string): Session | null {
   try {
-    return sessionJwt.verify(token);
+    const session = sessionJwt.verify(token);
+    return {
+      ...session,
+      displayName: typeof session.displayName === "string" ? session.displayName : null,
+    };
   } catch {
     return null;
   }

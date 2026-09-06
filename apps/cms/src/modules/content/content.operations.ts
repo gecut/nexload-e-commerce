@@ -28,22 +28,26 @@ function articleCategoryProjection(category: ArticleCategory) {
   };
 }
 
-function articleMediaProjection(media: Media | number | null | undefined) {
+function articleMediaProjection(
+  media: Media | number | null | undefined,
+  requestURL?: string,
+) {
   if (!media || typeof media === "number" || !media.url) return null;
+  if (!requestURL) throw new TypeError("CMS operation request URL is unavailable.");
   return {
     alt: media.alt,
     height: media.height ?? null,
     id: media.id,
-    url: media.url,
+    url: new URL(media.url, requestURL).toString(),
     width: media.width ?? null,
   };
 }
 
-function articleCardProjection(article: Article) {
+function articleCardProjection(article: Article, requestURL?: string) {
   return {
     category: articleCategoryProjection(populatedCategory(article.category)),
     excerpt: article.excerpt,
-    featuredImage: articleMediaProjection(article.featuredImage),
+    featuredImage: articleMediaProjection(article.featuredImage, requestURL),
     id: article.id,
     publishedAt: article.publishedAt ?? null,
     slug: article.slug,
@@ -51,10 +55,10 @@ function articleCardProjection(article: Article) {
   };
 }
 
-function articleDetailProjection(article: Article) {
+function articleDetailProjection(article: Article, requestURL?: string) {
   const author = article.author;
   return {
-    ...articleCardProjection(article),
+    ...articleCardProjection(article, requestURL),
     author: !author || typeof author === "number"
       ? null
       : {
@@ -89,7 +93,7 @@ async function listPublishedArticles(
     where: { and: filters, },
   });
   return {
-    items: result.docs.map(articleCardProjection),
+    items: result.docs.map((article) => articleCardProjection(article, req.url)),
     page: result.page ?? input.page,
     pageSize: input.pageSize,
     totalItems: result.totalDocs,
@@ -115,11 +119,11 @@ export const contentHandlers: ContentHandlers = {
     });
     const article = result.docs[0];
     if (!article) throw errors.NOT_FOUND();
-    return articleDetailProjection(article);
+    return articleDetailProjection(article, req.url);
   },
 
   async getLanding({ req, }) {
-    const [navigation, settings, featuredProducts, latestArticles] = await Promise.all([
+    const [navigation, settings, featuredProducts, latestArticles, facets, faqs] = await Promise.all([
       req.payload.findGlobal({
         depth: 0,
         overrideAccess: false,
@@ -147,10 +151,35 @@ export const contentHandlers: ContentHandlers = {
         },
         req,
       }),
-      listPublishedArticles(req, { page: 1, pageSize: 6, })
+      listPublishedArticles(req, { page: 1, pageSize: 6, }),
+      catalogHandlers.listStorefrontFacets({
+        errors: {},
+        input: {},
+        operation: {
+          definition: cmsOperations.catalog.listStorefrontFacets,
+          name: "catalog.listStorefrontFacets",
+          path: "/commerce/catalog/listStorefrontFacets",
+        },
+        req,
+      }),
+      req.payload.find({
+        collection: "faqs",
+        depth: 0,
+        limit: 20,
+        overrideAccess: false,
+        req,
+        sort: "sortOrder",
+        where: { published: { equals: true, }, },
+      }),
     ]);
 
     return {
+      categories: facets.categories,
+      faqs: faqs.docs.map((faq) => ({
+        answer: faq.answer,
+        id: faq.id,
+        question: faq.question,
+      })),
       featuredProducts: featuredProducts.items,
       latestArticles: latestArticles.items,
       navigation: (navigation.items ?? []).map((item) => ({
@@ -159,6 +188,8 @@ export const contentHandlers: ContentHandlers = {
         url: item.url,
       })),
       storeName: settings.storeName,
+      supportEmail: settings.supportEmail ?? null,
+      supportPhone: settings.supportPhone ?? null,
     };
   },
 

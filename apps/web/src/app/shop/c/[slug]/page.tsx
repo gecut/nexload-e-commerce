@@ -1,27 +1,19 @@
-import { connection } from "next/server";
-import { Suspense } from "react";
+import { ShopPage } from "@/modules/shop";
+import { categoryPageMetadata } from "@/modules/shop/server";
 
-import { getCatalog } from "@/modules/shop/catalog.server";
-import { ProductGrid } from "@/modules/shop/product-grid";
+import type { Metadata } from "next";
 
-type CategoryPageProps = { params: Promise<{ slug: string }> };
+type CategoryPageProps = {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+};
 
-async function CategoryContent({ params }: CategoryPageProps) {
-  await connection();
-  const { slug } = await params;
-  const catalog = await getCatalog({ category: slug });
-  return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-black">دسته‌بندی {slug}</h1>
-      <ProductGrid products={catalog.items} />
-    </section>
-  );
+export async function generateMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  return categoryPageMetadata(slug, query);
 }
 
-export default function CategoryPage(props: CategoryPageProps) {
-  return (
-    <Suspense fallback={<p>در حال بارگذاری دسته‌بندی…</p>}>
-      <CategoryContent {...props} />
-    </Suspense>
-  );
+export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+  const { slug } = await params;
+  return <ShopPage categorySlug={slug} pathname={`/shop/c/${slug}`} searchParams={searchParams} />;
 }

@@ -37,3 +37,10 @@ export async function getProduct(slug: string) {
   cacheTag("catalog", "products", `product:${slug}`);
   return cms.operations.catalog.getProductPage({ slug });
 }
+
+export async function getCatalogFacets() {
+  "use cache";
+  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
+  cacheTag("catalog", "categories");
+  return cms.operations.catalog.listStorefrontFacets({});
+}

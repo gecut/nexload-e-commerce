@@ -1,11 +1,19 @@
-import { CheckoutPanel } from "@/modules/checkout/checkout-panel";
+import { CheckoutPanel } from "@/modules/checkout";
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  robots: { follow: false, index: false, },
+  title: "تسویه حساب",
+};
 
 export default function CheckoutPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4 rounded-2xl border bg-white p-6">
-      <h1 className="text-2xl font-bold">تسویه حساب</h1>
-      <p>موجودی، قیمت و تخفیف هنگام ثبت سفارش دوباره در CMS محاسبه می‌شود.</p>
-      <CheckoutPanel />
-    </section>
+    <div className="bg-background-secondary pb-20 pt-28 md:pt-32">
+      <div className="site-container">
+        <header className="mb-8"><span className="text-sm font-black text-accent">ثبت سفارش امن</span><h1 className="mt-2 text-3xl font-black md:text-5xl">تسویه حساب</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-foreground/60">نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید.</p></header>
+        <CheckoutPanel />
+      </div>
+    </div>
   );
 }

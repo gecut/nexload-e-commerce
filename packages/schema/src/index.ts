@@ -27,6 +27,7 @@ export * from "./content/page.entity";
 export * from "./content/store-settings.entity";
 export * from "./customers/address.entity";
 export * from "./integration/outbox-event.entity";
+export * from "./inquiries/inquiry.entity";
 export * from "./notifications/notification-delivery-retry";
 export * from "./notifications/notification-delivery.entity";
 export * from "./notifications/notification.entity";

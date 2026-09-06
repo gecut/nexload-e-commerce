@@ -4,6 +4,12 @@ import { cacheInvalidationEventSchema } from "@repo/contracts/cms";
 import { revalidateTag } from "next/cache";
 
 import { webEnv } from "@/shared/lib/env.server";
+import {
+  logWebError,
+  logWebTrace,
+  safePath,
+  webTraceId,
+} from "@/shared/lib/logging";
 
 const replayCache = new Map<string, number>();
 const MAX_AGE_SECONDS = 60;
@@ -16,6 +22,8 @@ function matches(actual: string, expected: string) {
 }
 
 export async function POST(request: Request) {
+  const startedAt = Date.now();
+  const traceId = webTraceId(request.headers);
   const body = await request.text();
   const timestamp = request.headers.get("x-invalidation-timestamp");
   const nonce = request.headers.get("x-invalidation-nonce");
@@ -58,7 +66,37 @@ export async function POST(request: Request) {
   if (event.entity === "product") tags.add("products");
   if (event.slug) tags.add(`${event.entity}:${event.slug}`);
   for (const parent of event.affectedParents) tags.add(parent);
-  for (const tag of tags) revalidateTag(tag, "max");
+  try {
+    for (const tag of tags) revalidateTag(tag, "max");
+  } catch (error) {
+    logWebError(
+      {
+        component: "revalidate",
+        durationMs: Math.max(0, Date.now() - startedAt),
+        event: "web.revalidate",
+        method: request.method,
+        path: safePath(new URL(request.url).pathname),
+        traceId,
+      },
+      error,
+      "Web cache revalidation failed",
+    );
+    throw error;
+  }
+
+  logWebTrace(
+    {
+      component: "revalidate",
+      durationMs: Math.max(0, Date.now() - startedAt),
+      event: "web.revalidate",
+      method: request.method,
+      path: safePath(new URL(request.url).pathname),
+      status: 200,
+      tagCount: tags.size,
+      traceId,
+    },
+    "Web cache revalidation completed",
+  );
 
   return Response.json({ revalidated: [...tags] });
 }

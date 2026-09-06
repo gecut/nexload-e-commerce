@@ -39,7 +39,7 @@ Do not add new code to legacy-style folders (`components`, `libs`, `providers`).
 - `hooks/`
 - `index.ts`
 
-3. Export public API from `index.ts` only.
+3. Export public UI API from `index.ts`; use `server.ts` for an explicit server-only public API.
 4. Keep internals private (`_` prefix).
 5. Add thin re-export route files in `src/app`.
 
@@ -48,6 +48,7 @@ Do not add new code to legacy-style folders (`components`, `libs`, `providers`).
 Allowed:
 
 - `@/modules/<feature>`
+- `@/modules/<feature>/server` from server code only
 - `@/shared/...`
 
 Forbidden:

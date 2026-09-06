@@ -11,6 +11,7 @@ import { apiContract } from "@repo/contracts/api";
 
 import { cms } from "./lib/cms";
 import { apiEnv } from "./lib/env";
+import { logApiError } from "./lib/logging";
 import {
   customerAssertionHeaders,
   signSession,
@@ -22,10 +23,8 @@ import {
   requestIdentity
 } from "./middleware/rate-limit";
 import { deliverOtp } from "./modules/auth/otp-delivery";
-import {
-  createZibalPayment,
-  verifyZibalPayment
-} from "./modules/payments/providers/zibal";
+import { verifyZibalCallback } from "./modules/payments/payment-verification";
+import { createZibalPayment } from "./modules/payments/providers/zibal";
 
 import type {
   RequestHeadersPluginContext,
@@ -36,6 +35,26 @@ type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext;
 type AuthContext = BaseContext & { session: Session };
 
 const base = implement(apiContract).$context<BaseContext>();
+const requestLogging = base.middleware(async ({ next, path, }) => {
+  const startedAt = Date.now();
+  try {
+    return await next();
+  } catch (error) {
+    logApiError(
+      {
+        component: "rpc",
+        durationMs: Math.max(
+          0, Date.now() - startedAt
+        ),
+        event: "api.procedure",
+        operation: path.join(".").slice(
+          0, 256
+        ),
+      }, error, "API procedure failed"
+    );
+    throw error;
+  }
+});
 const authenticated = base.middleware(async ({ context, errors, next, }) => {
   const token = getCookie(
     context.reqHeaders, "nexload_session"
@@ -45,8 +64,8 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
   return next({ context: { ...context, session, } satisfies AuthContext, });
 });
 
-const publicProcedures = base;
-const protectedProcedures = base.use(authenticated);
+const publicProcedures = base.use(requestLogging);
+const protectedProcedures = base.use(requestLogging).use(authenticated);
 
 function customerHeaders (context: AuthContext) {
   return { headers: customerAssertionHeaders(context.session), };
@@ -79,12 +98,15 @@ const router = base.router({
       const result = await cms.operations.auth.authenticatePassword(input);
       setCustomerSession(
         context, {
-          displayName: null,
+          displayName: result.displayName,
           phone: result.phone,
           userId: result.userId,
         }
       );
-      return { userId: result.userId, };
+      return {
+        requiresProfileCompletion: result.displayName === null,
+        userId: result.userId,
+      };
     }),
     me: protectedProcedures.auth.me.handler(async ({ context, }) => ({
       displayName: context.session.displayName,
@@ -141,12 +163,15 @@ const router = base.router({
       });
       setCustomerSession(
         context, {
-          displayName: null,
+          displayName: verified.displayName,
           phone: verified.phone,
           userId: result.userId,
         }
       );
-      return { userId: result.userId, };
+      return {
+        requiresProfileCompletion: verified.displayName === null,
+        userId: result.userId,
+      };
     }),
     signOut: protectedProcedures.auth.signOut.handler(async ({ context, }) => {
       deleteCookie(
@@ -164,12 +189,16 @@ const router = base.router({
       const result = await cms.operations.auth.verifyOtp(input);
       setCustomerSession(
         context, {
-          displayName: null,
+          displayName: result.displayName,
           phone: result.phone,
           userId: result.userId,
         }
       );
-      return { isNewCustomer: result.isNewCustomer, userId: result.userId, };
+      return {
+        isNewCustomer: result.isNewCustomer,
+        requiresProfileCompletion: result.displayName === null,
+        userId: result.userId,
+      };
     }),
   },
   cart: {
@@ -209,6 +238,15 @@ const router = base.router({
     listArticles: publicProcedures.content.listArticles.handler(({ input, }) => cms.operations.content.listArticles(input)),
   },
   customers: {
+    completeProfile: protectedProcedures.customers.completeProfile.handler(async ({ context, input, }) => {
+      const result = await cms.operations.customers.completeProfile(
+        { customerId: context.session.userId, ...input, }, customerHeaders(context)
+      );
+      setCustomerSession(
+        context, { ...context.session, displayName: result.fullName, }
+      );
+      return result;
+    }),
     createAddress: protectedProcedures.customers.createAddress.handler(({ context, input, }) => cms.operations.customers.createAddress(
       { customer: context.session.userId, ...input, }, customerHeaders(context)
     )),
@@ -226,6 +264,26 @@ const router = base.router({
       return cms.operations.customers.updateAddress(
         { addressId, customerId: context.session.userId, data, }, customerHeaders(context)
       );
+    }),
+  },
+  inquiries: {
+    submitContact: publicProcedures.inquiries.submitContact.handler(({ context, errors, input, }) => {
+      const identity = requestIdentity(context.reqHeaders);
+      if (!consumeRateLimit(
+        `contact-inquiry:${identity}:${input.phone}`, 5, 60 * 60_000
+      )) {
+        throw errors.RATE_LIMITED();
+      }
+      return cms.operations.inquiries.submitContact(input);
+    }),
+    submitSupplierApplication: publicProcedures.inquiries.submitSupplierApplication.handler(({ context, errors, input, }) => {
+      const identity = requestIdentity(context.reqHeaders);
+      if (!consumeRateLimit(
+        `supplier-inquiry:${identity}:${input.phone}`, 3, 24 * 60 * 60_000
+      )) {
+        throw errors.RATE_LIMITED();
+      }
+      return cms.operations.inquiries.submitSupplierApplication(input);
     }),
   },
   notifications: {
@@ -290,16 +348,7 @@ const router = base.router({
         throw errors.RATE_LIMITED();
       }
       if (input.provider !== "zibal") throw new Error("Unsupported payment provider.");
-      const verification = await verifyZibalPayment(input.providerReference);
-      return cms.operations.payments.recordVerification({
-        provider: "zibal",
-        providerData: {
-          ...verification.providerData,
-          success: verification.succeeded,
-        },
-        providerReference: input.providerReference,
-        verifiedAmount: verification.amount,
-      }).then((result) => ({ orderId: result.orderId, status: result.status, }));
+      return verifyZibalCallback(input.providerReference);
     }),
   },
   reviews: {
@@ -331,6 +380,10 @@ export const rpcHandler = new OpenAPIHandler(
       new RequestHeadersPlugin(),
       new ResponseHeadersPlugin(),
       new CORSPlugin({
+        allowHeaders: [
+          "content-type",
+          "x-trace-id"
+        ],
         allowMethods: [
           "GET",
           "HEAD",
@@ -340,6 +393,7 @@ export const rpcHandler = new OpenAPIHandler(
           "DELETE"
         ],
         credentials: true,
+        exposeHeaders: ["x-trace-id"],
         origin: (origin) => (apiEnv.allowedOrigins.includes(origin) ? origin : null),
       })
     ],
