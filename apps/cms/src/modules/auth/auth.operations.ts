@@ -17,6 +17,7 @@ import {
   passwordAttemptState,
   verifyCustomerPassword,
 } from "./customer-credentials";
+import { isCustomerProfileComplete } from "./customer-profile";
 import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 
@@ -143,6 +144,7 @@ export const authHandlers: AuthHandlers = {
     return {
       displayName: customerDisplayName(customer),
       phone: customer.phone,
+      profileComplete: isCustomerProfileComplete(customer),
       userId: customer.id,
     };
   },
@@ -324,6 +326,7 @@ export const authHandlers: AuthHandlers = {
         displayName: customerDisplayName(customer),
         isNewCustomer: !existing,
         phone,
+        profileComplete: isCustomerProfileComplete(customer),
         userId: customer.id,
         verificationToken: signVerificationToken({
           expiresAt: Date.now() + 10 * 60_000,
