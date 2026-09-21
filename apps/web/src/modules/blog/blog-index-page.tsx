@@ -27,10 +27,10 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
   return (
     <div className="pb-20">
-      <header className="relative flex min-h-[54dvh] items-center overflow-hidden bg-brand-ink pb-20 pt-28 text-background md:min-h-[64dvh]">
+      <header className="relative flex min-h-[54dvh] items-center overflow-hidden bg-surface pb-20 pt-28 text-surface-foreground md:min-h-[64dvh]">
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
         <div className="site-container relative grid items-center gap-8 md:grid-cols-[1fr_20rem]">
-          <div><span className="text-sm font-black text-accent-on-brand">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl text-3xl font-black leading-[1.55] text-balance md:text-5xl">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl text-sm leading-8 text-background/65 md:text-base">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
+          <div><span className="text-sm font-black text-accent">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl text-3xl font-black leading-[1.55] text-balance md:text-5xl">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl text-sm leading-8 text-muted md:text-base">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
           <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill src={siteAssets.blogHero} /></div>
         </div>
       </header>
@@ -40,7 +40,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
           <article className="group overflow-hidden rounded-3xl border bg-background p-4 shadow-[0_22px_65px_rgb(20_28_105_/_0.15)]">
             <Link className="grid gap-6 md:grid-cols-[minmax(18rem,.9fr)_1.1fr] md:items-center" href={`/blogs/${featured.slug}`}>
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-overlay">{featured.featuredImage ? <Image alt={featured.featuredImage.alt} className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" fill priority sizes="(max-width: 767px) 100vw, 45vw" src={featured.featuredImage.url} /> : null}</div>
-              <div className="px-2 pb-3 md:pe-8"><div className="flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-brand-ink px-3 py-1.5 text-background">پیشنهاد سردبیر</span><span className="rounded-full bg-accent/8 px-3 py-1.5 text-accent">{featured.category.title}</span></div><h2 className="mt-5 text-2xl font-black leading-[1.65] md:text-4xl">{featured.title}</h2><p className="mt-3 line-clamp-3 text-sm leading-8 text-foreground/60 md:text-base">{featured.excerpt}</p><span className="mt-6 inline-flex items-center gap-2 font-black text-accent">مطالعه مقاله<ArrowLeftIcon className="size-5" /></span></div>
+              <div className="px-2 pb-3 md:pe-8"><div className="flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-surface px-3 py-1.5 text-surface-foreground">پیشنهاد سردبیر</span><span className="rounded-full bg-accent/8 px-3 py-1.5 text-accent">{featured.category.title}</span></div><h2 className="mt-5 text-2xl font-black leading-[1.65] md:text-4xl">{featured.title}</h2><p className="mt-3 line-clamp-3 text-sm leading-8 text-foreground/60 md:text-base">{featured.excerpt}</p><span className="mt-6 inline-flex items-center gap-2 font-black text-accent">مطالعه مقاله<ArrowLeftIcon className="size-5" /></span></div>
             </Link>
           </article>
         ) : (
@@ -57,5 +57,5 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 }
 
 export function BlogIndexPage(props: BlogIndexProps) {
-  return <Suspense fallback={<div className="min-h-[70dvh] bg-brand-ink" />}><BlogIndexContent {...props} /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[70dvh] bg-surface" />}><BlogIndexContent {...props} /></Suspense>;
 }

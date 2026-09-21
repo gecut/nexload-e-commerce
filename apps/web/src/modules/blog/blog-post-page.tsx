@@ -21,7 +21,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
   if (!article) notFound();
 
   return (
-    <article className="bg-editorial-canvas pb-20 pt-28 md:pt-32">
+    <article className="bg-background pb-20 pt-28 md:pt-32">
       <div className="site-container">
         <Link className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-background px-4 text-sm font-black text-accent" href="/blogs">بازگشت به مجله<ArrowLeftIcon className="size-4 rotate-180" /></Link>
         <header className="grid gap-8 py-9 md:grid-cols-[1.15fr_.75fr] md:items-center md:gap-12">
@@ -34,7 +34,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-overlay shadow-[0_20px_60px_rgb(20_28_105_/_0.12)]">{article.featuredImage ? <Image alt={article.featuredImage.alt} className="object-cover" fill priority sizes="(max-width: 767px) 100vw, 38vw" src={article.featuredImage.url} /> : null}</div>
         </header>
 
-        <div className="border-t py-10 md:py-16"><div className="rich-text mx-auto max-w-[var(--editorial-reading-width)] text-base md:text-[1.0625rem]"><CmsRichText data={article.content} /></div></div>
+        <div className="border-t py-10 md:py-16"><div className="rich-text mx-auto max-w-[44rem] text-base md:text-[1.0625rem]"><CmsRichText data={article.content} /></div></div>
 
         {products.length > 0 ? (
           <section className="mt-10 border-t pt-12"><div className="mb-8 flex items-end justify-between"><div><span className="text-sm font-black text-accent">از فروشگاه</span><h2 className="mt-1 text-2xl font-black md:text-4xl">محصولات تازه</h2></div><Link className="font-black text-accent" href="/shop">همه محصولات</Link></div><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="w-[78vw] max-w-[20rem] shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
