@@ -100,11 +100,12 @@ const router = base.router({
         context, {
           displayName: result.displayName,
           phone: result.phone,
+          profileComplete: result.profileComplete,
           userId: result.userId,
         }
       );
       return {
-        requiresProfileCompletion: result.displayName === null,
+        requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
       };
     }),
@@ -112,6 +113,7 @@ const router = base.router({
       displayName: context.session.displayName,
       id: context.session.userId,
       phone: context.session.phone,
+      requiresProfileCompletion: !context.session.profileComplete,
     })),
     requestOtp: publicProcedures.auth.requestOtp.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
@@ -165,11 +167,12 @@ const router = base.router({
         context, {
           displayName: verified.displayName,
           phone: verified.phone,
+          profileComplete: verified.profileComplete,
           userId: result.userId,
         }
       );
       return {
-        requiresProfileCompletion: verified.displayName === null,
+        requiresProfileCompletion: !verified.profileComplete,
         userId: result.userId,
       };
     }),
@@ -191,12 +194,13 @@ const router = base.router({
         context, {
           displayName: result.displayName,
           phone: result.phone,
+          profileComplete: result.profileComplete,
           userId: result.userId,
         }
       );
       return {
         isNewCustomer: result.isNewCustomer,
-        requiresProfileCompletion: result.displayName === null,
+        requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
       };
     }),
@@ -243,7 +247,11 @@ const router = base.router({
         { customerId: context.session.userId, ...input, }, customerHeaders(context)
       );
       setCustomerSession(
-        context, { ...context.session, displayName: result.fullName, }
+        context, {
+          ...context.session,
+          displayName: result.fullName,
+          profileComplete: true,
+        }
       );
       return result;
     }),
