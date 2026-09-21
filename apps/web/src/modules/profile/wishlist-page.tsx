@@ -1,38 +1,39 @@
 "use client";
 
+import { Alert, Button } from "@heroui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+
+import { AccountAsyncState, AccountEmptyState, AccountPageHeader, ConfirmActionDialog } from "./_account-ui";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { AccountAccessState } from "@/shared/ui/account-access-state";
 import { ProductCard } from "@/shared/ui/product-card";
+
 
 type Product = Awaited<ReturnType<typeof api.wishlist.list>>[number];
 
 export function WishlistPage() {
   const [products, setProducts] = useState<Product[] | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   const refresh = useCallback(async () => {
-    try { setProducts(await api.wishlist.list({})); }
+    try { setProducts(await api.wishlist.list({})); setMessage(null); }
     catch (error) { setMessage(readableApiError(error)); }
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    void api.wishlist.list({}).then((nextProducts) => {
-      if (active) setProducts(nextProducts);
-    }).catch((error) => {
-      if (active) setMessage(readableApiError(error));
-    });
-    return () => { active = false; };
-  }, []);
+  useEffect(() => { let active = true; void api.wishlist.list({}).then((next) => { if (active) setProducts(next); }).catch((error) => { if (active) setMessage(readableApiError(error)); }); return () => { active = false; }; }, []);
 
-  async function remove(productId: Product["id"]) {
-    try { await api.wishlist.toggle({ productId }); await refresh(); }
+  async function removeProduct() {
+    if (!deletingProduct) return;
+    setPending(true); setMessage(null);
+    try { await api.wishlist.toggle({ productId: deletingProduct.id }); setDeletingProduct(null); await refresh(); }
     catch (error) { setMessage(readableApiError(error)); }
+    finally { setPending(false); }
   }
 
-  if (!products) return <AccountAccessState message={message} />;
-  return <div><header><span className="text-sm font-black text-accent">مدل‌های ذخیره‌شده</span><h1 className="mt-2 text-3xl font-black md:text-5xl">علاقه‌مندی‌ها</h1></header>{products.length > 0 ? <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{products.map((product) => <li key={String(product.id)} className="relative"><ProductCard product={product} /><button className="absolute end-3 top-3 z-20 rounded-full bg-background/95 px-3 py-2 text-xs font-black text-danger shadow-md" onClick={() => void remove(product.id)} type="button">حذف</button></li>)}</ul> : <div className="mt-8 rounded-3xl border border-dashed p-12 text-center"><h2 className="text-xl font-black">فهرست شما خالی است</h2><p className="mt-2 text-sm text-foreground/60">در صفحه محصول، نشان قلب را انتخاب کنید.</p><Link className="mt-5 inline-flex rounded-xl bg-accent px-5 py-3 font-black text-background" href="/shop">مشاهده محصولات</Link></div>}{message ? <p aria-live="polite" className="mt-5 rounded-xl bg-overlay p-3 text-sm">{message}</p> : null}</div>;
+  if (!products) return <AccountAsyncState message={message} />;
+  return <div className="grid gap-6"><AccountPageHeader eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />{message ? <Alert status="danger"><Alert.Content><Alert.Description>{message}</Alert.Description></Alert.Content></Alert> : null}{products.length > 0 ? <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{products.map((product) => <li key={String(product.id)} className="grid gap-2"><ProductCard product={product} /><Button isDisabled={pending} onPress={() => setDeletingProduct(product)} size="sm" variant="danger">حذف از علاقه‌مندی‌ها</Button></li>)}</ul> : <AccountEmptyState action={<Link href="/shop"><Button variant="primary">مشاهده محصولات</Button></Link>} description="در صفحهٔ محصول، نشان قلب را انتخاب کنید تا بعداً آن را پیدا کنید." title="فهرست شما خالی است" />}<ConfirmActionDialog actionLabel="حذف از فهرست" description="این محصول از علاقه‌مندی‌های شما حذف می‌شود." isOpen={deletingProduct !== null} isPending={pending} onConfirm={removeProduct} onOpenChange={(open) => { if (!open) setDeletingProduct(null); }} title="حذف این محصول؟" /></div>;
 }

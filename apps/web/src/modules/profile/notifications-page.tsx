@@ -1,43 +1,47 @@
 "use client";
 
+import { Alert, Button, Card } from "@heroui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+
+import { AccountAsyncState, AccountEmptyState, AccountPageHeader, AccountSurface, ProfilePagination } from "./_account-ui";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate } from "@/shared/lib/format";
-import { AccountAccessState } from "@/shared/ui/account-access-state";
 
-type Notification = Awaited<ReturnType<typeof api.notifications.list>>["items"][number];
+
+type Result = Awaited<ReturnType<typeof api.notifications.list>>;
+type Notification = Result["items"][number];
 
 export function NotificationsPage() {
-  const [items, setItems] = useState<Notification[] | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [page, setPage] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const refresh = useCallback(async () => {
-    try { setItems((await api.notifications.list({ page: 1, pageSize: 50 })).items); }
+  const refresh = useCallback(async (nextPage = page) => {
+    try { setResult(await api.notifications.list({ page: nextPage, pageSize: 20 })); setMessage(null); }
     catch (error) { setMessage(readableApiError(error)); }
-  }, []);
+  }, [page]);
 
-  useEffect(() => {
-    let active = true;
-    void api.notifications.list({ page: 1, pageSize: 50 }).then((result) => {
-      if (active) setItems(result.items);
-    }).catch((error) => {
-      if (active) setMessage(readableApiError(error));
-    });
-    return () => { active = false; };
-  }, []);
+  useEffect(() => { let active = true; void api.notifications.list({ page, pageSize: 20 }).then((next) => { if (active) setResult(next); }).catch((error) => { if (active) setMessage(readableApiError(error)); }); return () => { active = false; }; }, [page]);
 
   async function markRead(notificationId: Notification["id"]) {
+    setPending(true);
     try { await api.notifications.markRead({ notificationId }); await refresh(); }
     catch (error) { setMessage(readableApiError(error)); }
+    finally { setPending(false); }
   }
 
   async function markAllRead() {
+    setPending(true);
     try { await api.notifications.markAllRead({}); await refresh(); }
     catch (error) { setMessage(readableApiError(error)); }
+    finally { setPending(false); }
   }
 
-  if (!items) return <AccountAccessState message={message} />;
-  return <div><header className="flex flex-wrap items-end justify-between gap-4"><div><span className="text-sm font-black text-accent">رویدادهای حساب</span><h1 className="mt-2 text-3xl font-black md:text-5xl">اعلان‌ها</h1></div>{items.some((item) => !item.readAt) ? <button className="rounded-xl border px-4 py-3 text-sm font-black text-accent" onClick={() => void markAllRead()} type="button">خواندن همه</button> : null}</header>{items.length > 0 ? <ul className="mt-8 grid gap-3">{items.map((item) => { const safeUrl = item.actionUrl?.startsWith("/") ? item.actionUrl : null; return <li key={String(item.id)} className={`rounded-2xl border bg-background p-5 ${item.readAt ? "opacity-70" : "border-accent/30 shadow-[0_10px_35px_rgb(20_28_105_/_0.05)]"}`}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-black">{item.title}</h2><time className="mt-1 block text-xs text-foreground/60">{formatDate(item.createdAt)}</time></div>{!item.readAt ? <span className="size-2 rounded-full bg-accent"><span className="sr-only">خوانده‌نشده</span></span> : null}</div><p className="mt-3 text-sm leading-7 text-foreground/58">{item.body}</p><div className="mt-4 flex gap-3 text-xs font-black">{safeUrl ? <Link className="text-accent" href={safeUrl}>مشاهده جزئیات</Link> : null}{!item.readAt ? <button className="text-foreground/60" onClick={() => void markRead(item.id)} type="button">علامت‌گذاری خوانده‌شده</button> : null}</div></li>; })}</ul> : <div className="mt-8 rounded-3xl border border-dashed p-12 text-center text-sm text-foreground/60">اعلانی برای نمایش وجود ندارد.</div>}{message ? <p aria-live="polite" className="mt-5 rounded-xl bg-overlay p-3 text-sm">{message}</p> : null}</div>;
+  if (!result) return <AccountAsyncState message={message} />;
+  const hasUnread = result.items.some((item) => !item.readAt);
+  return <div className="grid gap-6"><AccountPageHeader action={hasUnread ? <Button isDisabled={pending} onPress={() => void markAllRead()} variant="secondary">خواندن همه</Button> : null} eyebrow="رویدادهای حساب" title="اعلان‌ها" />{message ? <Alert status="danger"><Alert.Content><Alert.Description>{message}</Alert.Description></Alert.Content></Alert> : null}{result.items.length > 0 ? <ul className="grid gap-3">{result.items.map((item) => { const safeUrl = item.actionUrl?.startsWith("/") ? item.actionUrl : null; return <li key={String(item.id)}><AccountSurface className={!item.readAt ? "border-accent/30 bg-accent/5" : "opacity-80"}><Card.Header><Card.Title className="break-words">{item.title}</Card.Title><Card.Description className="mt-1">{formatDate(item.createdAt)}</Card.Description></Card.Header><Card.Content className="pt-0"><p className="break-words text-sm leading-7 text-muted">{item.body}</p></Card.Content><Card.Footer className="flex flex-wrap gap-4">{safeUrl ? <Link className="text-sm font-bold text-accent" href={safeUrl}>مشاهده جزئیات</Link> : null}{!item.readAt ? <Button isDisabled={pending} onPress={() => void markRead(item.id)} size="sm" variant="ghost">علامت‌گذاری خوانده‌شده</Button> : null}</Card.Footer></AccountSurface></li>; })}</ul> : <AccountEmptyState description="در حال حاضر رویداد جدیدی برای حساب شما ثبت نشده است." title="اعلانی برای نمایش وجود ندارد" />}<ProfilePagination currentPage={page} onPageChange={(nextPage) => { setResult(null); setPage(nextPage); }} totalPages={result.totalPages} /></div>;
 }

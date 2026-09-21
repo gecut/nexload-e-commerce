@@ -1,109 +1,98 @@
 "use client";
 
+import { Alert, Button, Card, Form, Input, Label, Modal, TextArea, TextField } from "@heroui/react";
 import { useCallback, useEffect, useState } from "react";
 
+
+import {
+  AccountAsyncState,
+  AccountEmptyState,
+  AccountPageHeader,
+  AccountSurface,
+  ConfirmActionDialog,
+  StatusChip,
+} from "./_account-ui";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { AccountAccessState } from "@/shared/ui/account-access-state";
 import { CheckIcon } from "@/shared/ui/icons";
 
+export type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
 
-type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
-
-const emptyForm = {
-  city: "",
-  fullAddress: "",
-  label: "",
-  phone: "",
-  postalCode: "",
-  province: "",
-  receiverName: "",
+export type AddressFormValues = {
+  city: string;
+  fullAddress: string;
+  label: string;
+  phone: string;
+  plaque?: string;
+  postalCode: string;
+  province: string;
+  receiverName: string;
+  unit?: string;
 };
+
+export type AddressFormModalProps = {
+  address?: Address | null;
+  error?: string | null;
+  isOpen: boolean;
+  isPending: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (values: AddressFormValues) => Promise<void>;
+};
+
+const emptyForm: AddressFormValues = { city: "", fullAddress: "", label: "", phone: "", postalCode: "", province: "", receiverName: "" };
 
 export function AddressesPage() {
   const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState<Address["id"] | null>(null);
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null);
+  const [deletingAddress, setDeletingAddress] = useState<Address | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pendingAddressId, setPendingAddressId] = useState<Address["id"] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    try {
-      setAddresses(await api.customers.listAddresses({}));
-      setMessage(null);
-    } catch (error) {
-      setMessage(readableApiError(error));
-    }
+    try { setAddresses(await api.customers.listAddresses({})); setMessage(null); }
+    catch (error) { setMessage(readableApiError(error)); }
   }, []);
 
   useEffect(() => {
     let active = true;
-    void api.customers.listAddresses({}).then((nextAddresses) => {
-      if (!active) return;
-      setAddresses(nextAddresses);
-      setMessage(null);
-    }).catch((error) => {
-      if (active) setMessage(readableApiError(error));
-    });
+    void api.customers.listAddresses({}).then((next) => { if (active) setAddresses(next); }).catch((error) => { if (active) setMessage(readableApiError(error)); });
     return () => { active = false; };
   }, []);
 
-  function edit(address: Address) {
-    setEditingId(address.id);
-    setForm({
-      city: address.city,
-      fullAddress: address.fullAddress,
-      label: address.label ?? "",
-      phone: address.phone ?? "",
-      postalCode: address.postalCode ?? "",
-      province: address.province,
-      receiverName: address.receiverName,
-    });
-    window.scrollTo({ behavior: "smooth", top: 0, });
-  }
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setMessage(null);
+  async function saveAddress(values: AddressFormValues) {
+    setPending(true); setMessage(null);
     try {
-      if (editingId !== null) await api.customers.updateAddress({ addressId: editingId, ...form, });
-      else await api.customers.createAddress(form);
-      setForm(emptyForm);
-      setEditingId(null);
-      await refresh();
-      setMessage("نشانی با موفقیت ذخیره شد.");
-    } catch (error) {
-      setMessage(readableApiError(error));
-    } finally {
-      setPending(false);
-    }
+      if (editingAddress) await api.customers.updateAddress({ addressId: editingAddress.id, ...values });
+      else await api.customers.createAddress(values);
+      setModalOpen(false); setEditingAddress(null); await refresh(); setMessage("نشانی با موفقیت ذخیره شد.");
+    } catch (error) { setMessage(readableApiError(error)); }
+    finally { setPending(false); }
   }
 
-  async function remove(addressId: Address["id"]) {
-    setPending(true);
-    try {
-      await api.customers.removeAddress({ addressId });
-      await refresh();
-    } catch (error) {
-      setMessage(readableApiError(error));
-    } finally {
-      setPending(false);
-    }
+  async function removeAddress() {
+    if (!deletingAddress) return;
+    setPendingAddressId(deletingAddress.id); setMessage(null);
+    try { await api.customers.removeAddress({ addressId: deletingAddress.id }); setDeletingAddress(null); await refresh(); setMessage("نشانی حذف شد."); }
+    catch (error) { setMessage(readableApiError(error)); }
+    finally { setPendingAddressId(null); }
   }
 
-  if (addresses === null) return <AccountAccessState message={message} />;
-  return (
-    <div>
-      <header><span className="text-sm font-black text-accent">تحویل سفارش</span><h1 className="mt-2 text-3xl font-black md:text-5xl">نشانی‌های من</h1><p className="mt-3 text-sm leading-7 text-foreground/60">نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود.</p></header>
-      <div className="mt-8 grid gap-7 xl:grid-cols-[1fr_.9fr]">
-        <section><h2 className="text-xl font-black">نشانی‌های ذخیره‌شده</h2>{addresses.length > 0 ? <ul className="mt-4 grid gap-4">{addresses.map((address) => <li key={String(address.id)} className="rounded-3xl border bg-background p-5 shadow-[0_10px_35px_rgb(20_28_105_/_0.04)]"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-black">{address.label || address.receiverName}</h3>{address.isDefault ? <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-3 py-1.5 text-xs font-black text-success"><CheckIcon className="size-4" />پیش‌فرض</span> : null}</div><p className="mt-3 text-sm leading-7 text-foreground/58">{address.province}، {address.city}، {address.fullAddress}</p><p className="mt-2 text-xs text-foreground/60" dir="ltr">{address.phone} · {address.postalCode}</p><div className="mt-5 flex flex-wrap gap-2 text-xs font-black">{!address.isDefault ? <button className="rounded-lg bg-accent/8 px-3 py-2 text-accent" disabled={pending} onClick={() => void api.customers.setDefaultAddress({ addressId: address.id }).then(refresh).catch((error) => setMessage(readableApiError(error)))} type="button">انتخاب پیش‌فرض</button> : null}<button className="rounded-lg border px-3 py-2" onClick={() => edit(address)} type="button">ویرایش</button><button className="rounded-lg border px-3 py-2 text-danger" disabled={pending} onClick={() => void remove(address.id)} type="button">حذف</button></div></li>)}</ul> : <div className="mt-4 rounded-3xl border border-dashed p-8 text-center text-sm text-foreground/60">هنوز نشانی ثبت نشده است.</div>}</section>
+  async function setDefault(addressId: Address["id"]) {
+    setPendingAddressId(addressId); setMessage(null);
+    try { await api.customers.setDefaultAddress({ addressId }); await refresh(); setMessage("نشانی پیش‌فرض تغییر کرد."); }
+    catch (error) { setMessage(readableApiError(error)); }
+    finally { setPendingAddressId(null); }
+  }
 
-        <section className="rounded-3xl border bg-background p-5 shadow-[0_16px_50px_rgb(20_28_105_/_0.06)] xl:sticky xl:top-28"><h2 className="text-xl font-black">{editingId !== null ? "ویرایش نشانی" : "افزودن نشانی"}</h2><form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={(event) => void submit(event)}><Field label="عنوان نشانی"><input className="field" maxLength={100} onChange={(event) => setForm((current) => ({ ...current, label: event.target.value, }))} placeholder="خانه یا محل کار" value={form.label} /></Field><Field label="نام گیرنده"><input autoComplete="name" className="field" onChange={(event) => setForm((current) => ({ ...current, receiverName: event.target.value, }))} required value={form.receiverName} /></Field><Field label="شماره تماس"><input autoComplete="tel" className="field" dir="ltr" inputMode="tel" onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value, }))} required value={form.phone} /></Field><Field label="کد پستی"><input autoComplete="postal-code" className="field" dir="ltr" inputMode="numeric" onChange={(event) => setForm((current) => ({ ...current, postalCode: event.target.value, }))} pattern="[0-9]{10}" required value={form.postalCode} /></Field><Field label="استان"><input className="field" onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, }))} required value={form.province} /></Field><Field label="شهر"><input className="field" onChange={(event) => setForm((current) => ({ ...current, city: event.target.value, }))} required value={form.city} /></Field><Field className="sm:col-span-2" label="نشانی کامل"><textarea className="field min-h-28" onChange={(event) => setForm((current) => ({ ...current, fullAddress: event.target.value, }))} required value={form.fullAddress} /></Field><button className="min-h-13 rounded-xl bg-accent px-5 font-black text-background disabled:opacity-50 sm:col-span-2" disabled={pending} type="submit">{pending ? "در حال ذخیره…" : editingId !== null ? "ذخیره تغییرات" : "افزودن نشانی"}</button>{editingId !== null ? <button className="text-sm font-black text-foreground/60 sm:col-span-2" onClick={() => { setEditingId(null); setForm(emptyForm); }} type="button">انصراف از ویرایش</button> : null}</form>{message ? <p aria-live="polite" className="mt-4 rounded-xl bg-overlay px-4 py-3 text-sm leading-7">{message}</p> : null}</section>
-      </div>
-    </div>
-  );
+  if (!addresses) return <AccountAsyncState message={message} />;
+
+  return <div className="grid gap-6"><AccountPageHeader action={<Button onPress={() => { setEditingAddress(null); setModalOpen(true); setMessage(null); }} variant="primary">افزودن نشانی</Button>} description="نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود." eyebrow="تحویل سفارش" title="نشانی‌های من" />{message ? <Alert status="default"><Alert.Content><Alert.Description>{message}</Alert.Description></Alert.Content></Alert> : null}<section><h2 className="text-lg font-black">نشانی‌های ذخیره‌شده</h2>{addresses.length > 0 ? <ul className="mt-4 grid gap-3">{addresses.map((address) => <li key={String(address.id)}><AccountSurface><Card.Header className="flex-row items-start justify-between gap-3"><div className="min-w-0"><Card.Title>{address.label || address.receiverName}</Card.Title><Card.Description className="mt-2 break-words leading-7">{address.province}، {address.city}، {address.fullAddress}</Card.Description></div>{address.isDefault ? <StatusChip status="success"><CheckIcon className="me-1 inline size-3" />پیش‌فرض</StatusChip> : null}</Card.Header><Card.Content className="pt-0"><p className="text-xs text-muted" dir="ltr">{address.phone} · {address.postalCode}</p></Card.Content><Card.Footer className="flex flex-wrap gap-2">{!address.isDefault ? <Button isDisabled={pendingAddressId !== null} onPress={() => void setDefault(address.id)} size="sm" variant="secondary">انتخاب پیش‌فرض</Button> : null}<Button onPress={() => { setEditingAddress(address); setModalOpen(true); setMessage(null); }} size="sm" variant="outline">ویرایش</Button><Button isDisabled={pendingAddressId !== null} onPress={() => setDeletingAddress(address)} size="sm" variant="danger">حذف</Button></Card.Footer></AccountSurface></li>)}</ul> : <div className="mt-4"><AccountEmptyState action={<Button onPress={() => { setEditingAddress(null); setModalOpen(true); }} variant="primary">افزودن نشانی</Button>} description="برای تسویهٔ سریع‌تر، اولین نشانی خود را ثبت کنید." title="هنوز نشانی ثبت نشده است" /></div>}</section><AddressFormModal key={`${modalOpen}-${editingAddress?.id ?? "new"}`} address={editingAddress} error={message} isOpen={modalOpen} isPending={pending} onOpenChange={setModalOpen} onSubmit={saveAddress} /><ConfirmActionDialog actionLabel="حذف نشانی" description="این نشانی برای همیشه حذف می‌شود و قابل بازگردانی نیست." isOpen={deletingAddress !== null} isPending={pendingAddressId !== null} onConfirm={removeAddress} onOpenChange={(open) => { if (!open) setDeletingAddress(null); }} title="حذف این نشانی؟" /></div>;
 }
 
-function Field({ children, className = "", label }: { children: React.ReactNode; className?: string; label: string }) {
-  return <label className={`grid gap-2 text-sm font-black ${className}`}>{label}{children}</label>;
+function AddressFormModal({ address, error, isOpen, isPending, onOpenChange, onSubmit }: AddressFormModalProps) {
+  const [form, setForm] = useState<AddressFormValues>(() => address ? { city: address.city, fullAddress: address.fullAddress, label: address.label ?? "", phone: address.phone ?? "", postalCode: address.postalCode ?? "", province: address.province, receiverName: address.receiverName } : emptyForm);
+  function update(field: keyof AddressFormValues, value: string) { setForm((current) => ({ ...current, [field]: value })); }
+  return <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur"><Modal.Container placement="auto" scroll="inside" size="lg"><Modal.Dialog><Modal.CloseTrigger /><Modal.Header><Modal.Heading>{address ? "ویرایش نشانی" : "افزودن نشانی"}</Modal.Heading><p className="text-sm leading-7 text-muted">اطلاعات تحویل را دقیق وارد کنید تا سفارش بدون تأخیر ارسال شود.</p></Modal.Header><Form onSubmit={(event) => { event.preventDefault(); void onSubmit(form); }}><Modal.Body className="grid gap-4 sm:grid-cols-2"><TextField className="sm:col-span-2" name="label"><Label>عنوان نشانی</Label><Input maxLength={100} onChange={(event) => update("label", event.target.value)} placeholder="خانه یا محل کار" value={form.label} /></TextField><TextField isRequired name="receiverName"><Label>نام گیرنده</Label><Input autoComplete="name" onChange={(event) => update("receiverName", event.target.value)} value={form.receiverName} /></TextField><TextField isRequired name="phone" type="tel"><Label>شماره تماس</Label><Input autoComplete="tel" dir="ltr" inputMode="tel" onChange={(event) => update("phone", event.target.value)} value={form.phone} /></TextField><TextField isRequired name="province"><Label>استان</Label><Input onChange={(event) => update("province", event.target.value)} value={form.province} /></TextField><TextField isRequired name="city"><Label>شهر</Label><Input onChange={(event) => update("city", event.target.value)} value={form.city} /></TextField><TextField isRequired name="postalCode"><Label>کد پستی</Label><Input autoComplete="postal-code" dir="ltr" inputMode="numeric" onChange={(event) => update("postalCode", event.target.value)} pattern="[0-9]{10}" value={form.postalCode} /></TextField><TextField className="sm:col-span-2" isRequired name="fullAddress"><Label>نشانی کامل</Label><TextArea className="min-h-28" onChange={(event) => update("fullAddress", event.target.value)} value={form.fullAddress} /></TextField>{error ? <Alert className="sm:col-span-2" status="danger"><Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content></Alert> : null}</Modal.Body><Modal.Footer><Button slot="close" variant="tertiary">انصراف</Button><Button isDisabled={isPending} type="submit" variant="primary">{isPending ? "در حال ذخیره…" : "ذخیره نشانی"}</Button></Modal.Footer></Form></Modal.Dialog></Modal.Container></Modal.Backdrop>;
 }
