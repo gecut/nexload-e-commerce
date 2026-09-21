@@ -281,6 +281,7 @@ export const cmsOperations = defineCMSOperations({
           .min(1)
           .nullable(),
         phone: canonicalPhone,
+        profileComplete: z.boolean(),
         userId: userEntity.idSchema,
       }),
     }),
@@ -324,6 +325,7 @@ export const cmsOperations = defineCMSOperations({
           .nullable(),
         isNewCustomer: z.boolean(),
         phone: canonicalPhone,
+        profileComplete: z.boolean(),
         userId: userEntity.idSchema,
         verificationToken: z.string().min(1),
       }),
@@ -407,6 +409,10 @@ export const cmsOperations = defineCMSOperations({
       input: z.object({}),
       output: z.object({
         categories: z.array(categoryProjectionSchema),
+        priceRange: z.object({
+          maximumPrice: money,
+          minimumPrice: money,
+        }).nullable(),
         tags: z.array(tagProjectionSchema),
       }),
     }),
