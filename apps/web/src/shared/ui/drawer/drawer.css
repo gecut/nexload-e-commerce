@@ -1,0 +1,40 @@
+@layer components {
+  .nexload-drawer-backdrop {
+    background-color: color-mix(in oklab, var(--color-black) 18%, transparent);
+    backdrop-filter: blur(var(--blur-xs));
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-black) 8%, transparent);
+    opacity: 1;
+    transition: opacity 450ms var(--ease-out), backdrop-filter 450ms var(--ease-out), background-color 450ms var(--ease-out), box-shadow 450ms var(--ease-out);
+  }
+  .nexload-drawer-backdrop[data-expanded] {
+    background-color: color-mix(in oklab, var(--color-black) 42%, transparent);
+    backdrop-filter: blur(var(--blur-md));
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-black) 18%, transparent);
+  }
+  .nexload-drawer-backdrop[data-starting-style],
+  .nexload-drawer-backdrop[data-ending-style] { opacity: 0; backdrop-filter: blur(0); }
+  .nexload-drawer-popup {
+    --drawer-top-margin: max(0.75rem, env(safe-area-inset-top, 0px));
+    box-sizing: border-box;
+    height: min(80dvh, calc(100dvh - var(--drawer-top-margin)));
+    max-height: min(80dvh, calc(100dvh - var(--drawer-top-margin)));
+    padding-bottom: max(0px, calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
+    transform: translate3d(0, calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)), 0);
+    transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .nexload-drawer-popup[data-starting-style],
+  .nexload-drawer-popup[data-ending-style],
+  .nexload-drawer-popup[data-closed] {
+    transform: translate3d(0, calc(100% + 2px), 0);
+    padding-bottom: 0;
+  }
+  .nexload-drawer-popup[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
+  }
+  .nexload-drawer-popup[data-swiping],
+  .nexload-drawer-backdrop[data-swiping] { transition-duration: 0ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .nexload-drawer-popup,
+    .nexload-drawer-backdrop { transition-duration: 0ms; }
+  }
+}
