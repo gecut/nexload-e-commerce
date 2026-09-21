@@ -1,53 +1,117 @@
 @import "@fontsource-variable/vazirmatn";
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "../shared/ui/drawer/drawer.css";
 
-@layer base {
-  :root {
-    --white: oklch(99.6% 0.002 270);
-    --black: oklch(16.5% 0.004 275);
-    --background: oklch(98.5% 0.004 270);
-    --foreground: oklch(16.5% 0.004 275);
-    --surface: var(--white);
-    --surface-foreground: var(--foreground);
-    --surface-secondary: oklch(96.2% 0.007 270);
-    --surface-secondary-foreground: var(--foreground);
-    --surface-tertiary: oklch(93.5% 0.012 270);
-    --surface-tertiary-foreground: var(--foreground);
-    --overlay: var(--white);
-    --overlay-foreground: oklch(42% 0.01 273);
-    --muted: oklch(48% 0.015 271);
-    --accent: oklch(55% 0.22 264);
-    --accent-foreground: var(--white);
-    --accent-on-brand: oklch(81% 0.105 240);
-    --category-1: oklch(59% 0.145 272);
-    --category-2: oklch(48% 0.17 271);
-    --category-3: oklch(64% 0.115 275);
-    --category-4: oklch(39% 0.155 269);
-    --category-5: oklch(70% 0.095 277);
-    --brand-ink: oklch(26.499% 0.09882 273.598);
-    --brand-ink-foreground: oklch(96.312% 0.01744 264.536);
-    --border: oklch(92.5% 0.008 273);
-    --danger: oklch(55% 0.21 27);
-    --success: oklch(55% 0.15 150);
-    --success-on-brand: oklch(82% 0.12 155);
-    --focus: var(--accent);
-    --field-background: var(--white);
-    --field-border: var(--border);
-    --field-radius: 0.875rem;
-    --radius: 0.75rem;
-    --editorial-canvas: oklch(98.3% 0.008 91);
-    --editorial-surface: oklch(100% 0 0);
-    --editorial-muted: oklch(95.8% 0.018 91);
-    --editorial-border: oklch(90.5% 0.018 271);
-    --editorial-secondary: oklch(48% 0.015 271);
-    --editorial-reading-width: 44rem;
+@layer theme {
+  /*
+  * HeroUI Theme Customization
+  * Add this to your global.css after importing @heroui/styles
+  * Only includes variables users need to customize
+  * @see https://heroui.com/docs/react/getting-started/theming
+  */
+
+  :root,
+  .light,
+  .default,
+  [data-theme="light"],
+  [data-theme="default"] {
+    /* Theme Colors (Light Mode) */
+    --accent: oklch(55.00% 0.2200 264.00);
+    --accent-foreground: oklch(99.11% 0 0);
+    --background: oklch(0.995 0.002 264);
+    --border: oklch(90.00% 0.0032 264.00);
+    --danger: oklch(65.32% 0.2343 26.96);
+    --danger-foreground: oklch(99.11% 0 0);
+    --default: oklch(94.00% 0.0032 264.00);
+    --default-foreground: oklch(21.03% 0.0059 264.00);
+    --field-background: oklch(100.00% 0.0016 264.00);
+    --field-border: transparent;
+    --field-foreground: oklch(21.03% 0.0032 264.00);
+    --field-placeholder: oklch(55.17% 0.0064 264.00);
+    --focus: oklch(55.00% 0.2200 264.00);
+    --foreground: oklch(21.03% 0.0032 264.00);
+    --muted: oklch(55.17% 0.0064 264.00);
+    --overlay: oklch(100.00% 0.0010 264.00);
+    --overlay-foreground: oklch(21.03% 0.0032 264.00);
+    --scrollbar: oklch(87.10% 0.0032 264.00);
+    --segment: oklch(100.00% 0.0032 264.00);
+    --segment-foreground: oklch(21.03% 0.0032 264.00);
+    --separator: oklch(92.00% 0.0032 264.00);
+    --success: oklch(73.29% 0.1947 152.03);
+    --success-foreground: oklch(21.03% 0.0059 152.03);
+    --surface: oklch(100.00% 0.0016 264.00);
+    --surface-foreground: oklch(21.03% 0.0032 264.00);
+    --surface-secondary: oklch(95.24% 0.0026 264.00);
+    --surface-secondary-foreground: oklch(21.03% 0.0032 264.00);
+    --surface-tertiary: oklch(93.73% 0.0026 264.00);
+    --surface-tertiary-foreground: oklch(21.03% 0.0032 264.00);
+    --warning: oklch(78.19% 0.1595 73.55);
+    --warning-foreground: oklch(21.03% 0.0059 73.55);
+
+    /* Border Radius */
+    --radius: 0.25rem;
+    --field-radius: 0.5rem;
+
+    /* Font Family */
+    --font-sans: "Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif;
+
+    /* Account semantic aliases */
+    --account-canvas: var(--background);
+    --account-surface: var(--surface);
+    --account-border: var(--border);
+    --account-primary: var(--accent);
+    --account-muted: var(--muted);
+    --account-danger: var(--danger);
+    --account-success: var(--success);
   }
 
-  * { border-color: var(--border); }
+  .dark,
+  [data-theme="dark"] {
+    --accent: oklch(70% 0.16 264);
+    --accent-foreground: oklch(18% 0.01 264);
+    --background: oklch(18% 0.012 264);
+    --border: oklch(31% 0.015 264);
+    --danger: oklch(70% 0.18 27);
+    --danger-foreground: oklch(18% 0.01 27);
+    --default: oklch(27% 0.012 264);
+    --default-foreground: oklch(94% 0.004 264);
+    --field-background: oklch(23% 0.012 264);
+    --field-border: oklch(35% 0.015 264);
+    --field-foreground: oklch(94% 0.004 264);
+    --field-placeholder: oklch(70% 0.01 264);
+    --focus: var(--accent);
+    --foreground: oklch(94% 0.004 264);
+    --muted: oklch(73% 0.01 264);
+    --overlay: oklch(23% 0.012 264);
+    --overlay-foreground: var(--foreground);
+    --success: oklch(75% 0.15 152);
+    --success-foreground: oklch(18% 0.01 152);
+    --surface: oklch(23% 0.012 264);
+    --surface-foreground: var(--foreground);
+    --surface-secondary: oklch(27% 0.014 264);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: oklch(31% 0.015 264);
+    --surface-tertiary-foreground: var(--foreground);
+    --warning: oklch(80% 0.14 74);
+    --warning-foreground: oklch(18% 0.01 74);
+    --account-canvas: var(--background);
+    --account-surface: var(--surface);
+    --account-border: var(--border);
+    --account-primary: var(--accent);
+    --account-muted: var(--muted);
+    --account-danger: var(--danger);
+    --account-success: var(--success);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 
   html {
-    background: var(--brand-ink);
+    background: var(--background);
     scroll-behavior: smooth;
   }
 
@@ -62,10 +126,14 @@
   button,
   input,
   select,
-  textarea { font: inherit; }
+  textarea {
+    font: inherit;
+  }
 
   button,
-  a { -webkit-tap-highlight-color: transparent; }
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -77,19 +145,6 @@
   }
 }
 
-@theme inline {
-  --color-brand-ink: var(--brand-ink);
-  --color-brand-ink-foreground: var(--brand-ink-foreground);
-  --color-accent-on-brand: var(--accent-on-brand);
-  --color-category-1: var(--category-1);
-  --color-category-2: var(--category-2);
-  --color-category-3: var(--category-3);
-  --color-category-4: var(--category-4);
-  --color-category-5: var(--category-5);
-  --color-success-on-brand: var(--success-on-brand);
-  --shadow-action: 0 0.75rem 1.75rem color-mix(in oklch, var(--accent) 30%, transparent);
-}
-
 @utility site-container {
   margin-inline: auto;
   width: min(100% - 2.5rem, 80rem);
@@ -98,27 +153,41 @@
 @utility hide-scrollbar {
   scrollbar-width: none;
 
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-@utility text-balance { text-wrap: balance; }
+@utility text-balance {
+  text-wrap: balance;
+}
 
 @keyframes brand-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-50% - 0.75rem)); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 0.75rem));
+  }
 }
 
-.brand-marquee { animation: brand-marquee 28s linear infinite; }
-.brand-marquee:hover { animation-play-state: paused; }
+.brand-marquee {
+  animation: brand-marquee 28s linear infinite;
+}
+.brand-marquee:hover {
+  animation-play-state: paused;
+}
 
 .field {
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 0.9rem;
-  background: var(--background);
+  background: var(--field-background);
   padding: 0.8rem 1rem;
-  color: var(--foreground);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  color: var(--field-foreground);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .field:focus {
@@ -128,7 +197,7 @@
 }
 
 .field::placeholder {
-  color: color-mix(in oklch, var(--foreground) 60%, transparent);
+  color: var(--field-placeholder);
 }
 
 .rich-text {
@@ -143,12 +212,27 @@
   margin-block: 1.8em 0.65em;
 }
 
-.rich-text h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
-.rich-text h3 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.rich-text p { margin-block: 1em; }
-.rich-text ul { list-style: disc; padding-inline-start: 1.5rem; }
-.rich-text ol { list-style: decimal; padding-inline-start: 1.5rem; }
-.rich-text a { color: var(--accent); text-decoration: underline; }
+.rich-text h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+.rich-text h3 {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+.rich-text p {
+  margin-block: 1em;
+}
+.rich-text ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+.rich-text ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.rich-text a {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .rich-text blockquote {
   border-inline-start: 4px solid var(--accent);
   margin-block: 1.5rem;
@@ -157,13 +241,19 @@
 }
 
 @media (max-width: 639px) {
-  .site-container { width: min(100% - 2rem, 80rem); }
+  .site-container {
+    width: min(100% - 2rem, 80rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
