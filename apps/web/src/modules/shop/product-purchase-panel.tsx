@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  Button,
+  Card,
+  Label,
+  ListBox,
+  NumberField,
+  Select,
+} from "@heroui/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -12,33 +20,49 @@ import { BagIcon, HeartIcon, MinusIcon, PlusIcon } from "@/shared/ui/icons";
 import type { AwaitedProduct } from "./types";
 
 type ProductPurchasePanelProps = {
-  product: AwaitedProduct
+  product: AwaitedProduct;
 };
 
 export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
-  const available = product.variants.filter((variant) => variant.active && variant.stockQuantity > 0);
+  const available = product.variants.filter(
+    (variant) => variant.active && variant.stockQuantity > 0,
+  );
   const [variantId, setVariantId] = useState(String(available[0]?.id ?? ""));
-  const selected = available.find((variant) => String(variant.id) === variantId) ?? available[0];
+  const selected =
+    available.find((variant) => String(variant.id) === variantId) ??
+    available[0];
   const [quantity, setQuantity] = useState(1);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [wishPending, setWishPending] = useState(false);
+  const [wishMessage, setWishMessage] = useState<string | null>(null);
+  const [messageKind, setMessageKind] = useState<"success" | "error">(
+    "success",
+  );
+  const [wishFailed, setWishFailed] = useState(false);
   const [wished, setWished] = useState<boolean | null>(null);
 
   useEffect(() => {
     let active = true;
-    void api.wishlist.list({}).then((items) => {
-      if (active) setWished(items.some((item) => item.id === product.id));
-    }).catch(() => undefined);
-    return () => { active = false; };
+    void api.wishlist
+      .list({})
+      .then((items) => {
+        if (active) setWished(items.some((item) => item.id === product.id));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [product.id]);
 
   const pricing = (() => {
-    if (!selected) return { lineTotal: 0, unitPrice: 0, };
-    const tier = selected.pricingTiers
+    if (!selected) return { lineTotal: 0, unitPrice: 0 };
+    const tier = [...selected.pricingTiers]
+      .sort((left, right) => left.minimumQuantity - right.minimumQuantity)
       .filter((item) => item.minimumQuantity <= quantity)
       .at(-1);
     const unitPrice = tier?.unitPrice ?? selected.price;
-    return { lineTotal: unitPrice * quantity, unitPrice, };
+    return { lineTotal: unitPrice * quantity, unitPrice };
   })();
 
   function updateQuantity(next: number) {
@@ -53,8 +77,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     try {
       await api.cart.setItem({ quantity, variantId: selected.id });
       announceCartUpdated();
+      setMessageKind("success");
       setMessage("محصول با تعداد انتخاب‌شده به سبد خرید اضافه شد.");
     } catch (error) {
+      setMessageKind("error");
       setMessage(readableApiError(error));
     } finally {
       setPending(false);
@@ -62,105 +88,197 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   }
 
   async function toggleWishlist() {
+    setWishPending(true);
+    setWishMessage(null);
+    setWishFailed(false);
     try {
       const result = await api.wishlist.toggle({ productId: product.id });
       setWished(result.wished);
-      setMessage(result.wished ? "محصول به علاقه‌مندی‌ها اضافه شد." : "محصول از علاقه‌مندی‌ها حذف شد.");
+      setWishMessage(
+        result.wished
+          ? "محصول به علاقه‌مندی‌ها اضافه شد."
+          : "محصول از علاقه‌مندی‌ها حذف شد.",
+      );
     } catch (error) {
-      setMessage(readableApiError(error));
+      setWishFailed(true);
+      setWishMessage(readableApiError(error));
+    } finally {
+      setWishPending(false);
     }
   }
 
   return (
-    <div className="min-w-0">
-      <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-accent">
-        {product.categories.map((category) => (
-          <Link key={String(category.id)} className="rounded-full bg-accent/8 px-3 py-1.5" href={`/shop/c/${category.slug}`}>{category.title}</Link>
-        ))}
-      </div>
-      <h1 className="mt-4 text-3xl font-black leading-[1.45] text-balance md:text-5xl">{product.title}</h1>
-      <p className="mt-3 text-sm text-foreground/60">شناسه محصول: <span dir="ltr">{product.slug}</span></p>
-
+    <section aria-label="انتخاب مدل و خرید" className="min-w-0">
       {available.length > 0 && selected ? (
-        <div className="mt-8 rounded-3xl border bg-background p-5 shadow-[0_18px_55px_rgb(20_28_105_/_0.07)] md:p-7">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
-            <div>
-              <span className="text-xs text-foreground/60">قیمت هر واحد</span>
-              <p className="mt-1 text-2xl font-black text-brand-ink">{formatMoney(pricing.unitPrice)}</p>
-              {pricing.unitPrice < selected.price ? <del className="text-xs text-foreground/60">{formatMoney(selected.price)}</del> : null}
-            </div>
-            <span className="rounded-full bg-success/10 px-3 py-1.5 text-xs font-black text-success">{formatNumber(selected.stockQuantity)} عدد موجود</span>
-          </div>
-
-          <label className="mt-5 grid gap-2 text-sm font-black">
-            انتخاب مدل
-            <select
-              className="field"
-              onChange={(event) => {
-                setVariantId(event.target.value);
+        <Card className="bg-surface rounded-2xl border" variant="secondary">
+          <Card.Content className="grid gap-6 p-4 sm:p-6">
+            <Select
+              fullWidth
+              onChange={(value) => {
+                if (value === null) return;
+                setVariantId(String(value));
                 setQuantity(1);
               }}
               value={variantId}
+              variant="secondary"
             >
-              {available.map((variant) => <option key={String(variant.id)} value={String(variant.id)}>{variant.title} - {formatMoney(variant.price)}</option>)}
-            </select>
-          </label>
-
-          {selected.pricingTiers.length > 0 ? (
-            <div className="mt-5">
-              <p className="text-sm font-black">قیمت تعدادی</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {selected.pricingTiers.map((tier) => (
-                  <button
-                    key={tier.minimumQuantity}
-                    className="flex items-center justify-between rounded-xl border px-3 py-3 text-start text-xs transition-colors hover:border-accent hover:bg-accent/5"
-                    onClick={() => updateQuantity(tier.minimumQuantity)}
-                    type="button"
-                  >
-                    <strong>از {formatNumber(tier.minimumQuantity)} عدد</strong>
-                    <span className="text-accent">{formatMoney(tier.unitPrice)}</span>
-                  </button>
-                ))}
+              <Label>انتخاب مدل</Label>
+              <Select.Trigger className="min-h-12">
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover className="z-70" dir="rtl">
+                <ListBox>
+                  {available.map((variant) => (
+                    <ListBox.Item
+                      key={String(variant.id)}
+                      id={String(variant.id)}
+                      textValue={`${variant.title} - ${formatMoney(variant.price)}`}
+                    >
+                      <Label className="min-w-0 wrap-anywhere">
+                        {variant.title}
+                      </Label>
+                      <span className="text-muted text-xs">
+                        {formatMoney(variant.price)}
+                      </span>
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+            <div className="flex flex-wrap items-end justify-between gap-3 border-y py-5">
+              <div className="grid gap-1">
+                <span className="text-muted text-xs">قیمت هر واحد</span>
+                <p className="text-2xl font-black tabular-nums">
+                  {formatMoney(pricing.unitPrice)}
+                </p>
+                {pricing.unitPrice < selected.price ? (
+                  <del className="text-muted text-xs">
+                    {formatMoney(selected.price)}
+                  </del>
+                ) : null}
+              </div>
+              <span className="rounded-field bg-success/10 px-3 py-2 text-xs font-bold">
+                {formatNumber(selected.stockQuantity)} عدد موجود
+              </span>
+            </div>
+            {selected.pricingTiers.length > 0 ? (
+              <div className="grid gap-3">
+                <h2 className="text-sm font-bold">قیمت تعدادی</h2>
+                <p className="text-muted text-xs leading-6">
+                  برای انتخاب تعداد، روی قیمت موردنظر بزنید.
+                </p>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {selected.pricingTiers.map((tier) => (
+                    <li key={tier.minimumQuantity} className="min-w-0">
+                      <Button
+                        className="min-h-12 w-full justify-between gap-3 px-3 py-3 text-xs whitespace-normal"
+                        onPress={() => updateQuantity(tier.minimumQuantity)}
+                        variant="secondary"
+                      >
+                        <strong>
+                          از {formatNumber(tier.minimumQuantity)} عدد
+                        </strong>
+                        <span>{formatMoney(tier.unitPrice)}</span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="grid gap-2">
+                <label
+                  className="text-muted text-xs"
+                  htmlFor="product-quantity"
+                >
+                  تعداد
+                </label>
+                <NumberField
+                  aria-label="تعداد"
+                  className="w-40"
+                  maxValue={selected.stockQuantity}
+                  minValue={1}
+                  onChange={(value) => updateQuantity(value)}
+                  step={1}
+                  value={quantity}
+                  variant="secondary"
+                >
+                  <NumberField.Group className="rounded-field min-h-12 border p-1">
+                    <NumberField.DecrementButton aria-label="کم کردن تعداد">
+                      <MinusIcon className="size-4" />
+                    </NumberField.DecrementButton>
+                    <NumberField.Input className="min-w-0 text-center font-bold tabular-nums" />
+                    <NumberField.IncrementButton aria-label="زیاد کردن تعداد">
+                      <PlusIcon className="size-4" />
+                    </NumberField.IncrementButton>
+                  </NumberField.Group>
+                </NumberField>
+              </div>
+              <div className="grid gap-2 pb-2 text-end">
+                <span className="text-muted text-xs">مبلغ کل</span>
+                <p className="text-lg font-black tabular-nums">
+                  {formatMoney(pricing.lineTotal)}
+                </p>
               </div>
             </div>
-          ) : null}
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="flex h-13 items-center rounded-xl border bg-overlay/50">
-              <button aria-label="کم کردن تعداد" className="grid size-12 place-items-center disabled:opacity-30" disabled={quantity <= 1} onClick={() => updateQuantity(quantity - 1)} type="button"><MinusIcon className="size-4" /></button>
-              <input
-                aria-label="تعداد"
-                className="w-14 bg-transparent text-center font-black outline-none"
-                inputMode="numeric"
-                max={selected.stockQuantity}
-                min="1"
-                onChange={(event) => updateQuantity(Number(event.target.value) || 1)}
-                type="number"
-                value={quantity}
-              />
-              <button aria-label="زیاد کردن تعداد" className="grid size-12 place-items-center disabled:opacity-30" disabled={quantity >= selected.stockQuantity} onClick={() => updateQuantity(quantity + 1)} type="button"><PlusIcon className="size-4" /></button>
+            <div className="grid gap-3 border-t pt-5">
+              <SubmitButton
+                className="w-full px-3 text-sm"
+                isPending={pending}
+                onPress={() => void addToCart()}
+                pendingLabel="در حال افزودن…"
+                type="button"
+              >
+                <BagIcon className="size-5 shrink-0" />
+                افزودن به سبد خرید
+              </SubmitButton>
+              {message ? (
+                <p
+                  className={`rounded-field px-3 py-2 text-sm leading-7 ${messageKind === "error" ? "bg-danger/10" : "bg-success/10"}`}
+                  role={messageKind === "error" ? "alert" : "status"}
+                >
+                  {message}
+                </p>
+              ) : null}
+              <Button
+                aria-pressed={wished ?? false}
+                className="min-h-11 w-full text-sm"
+                isPending={wishPending}
+                onPress={() => void toggleWishlist()}
+                variant="ghost"
+              >
+                <HeartIcon
+                  className={`size-5 ${wished ? "fill-current" : ""}`}
+                />
+                {wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+              </Button>
+              {wishMessage ? (
+                <p
+                  className="rounded-field bg-surface-secondary px-3 py-2 text-sm leading-7"
+                  role={wishFailed ? "alert" : "status"}
+                >
+                  {wishMessage}
+                </p>
+              ) : null}
             </div>
-            <div className="ms-auto text-end">
-              <span className="text-[11px] text-foreground/60">مبلغ این ردیف</span>
-              <p className="font-black">{formatMoney(pricing.lineTotal)}</p>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
-            <SubmitButton isPending={pending} onPress={() => void addToCart()} pendingLabel="در حال افزودن…" type="button">
-              <BagIcon className="size-5" />افزودن به سبد خرید
-            </SubmitButton>
-            <button aria-label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"} aria-pressed={wished ?? false} className="grid size-14 place-items-center rounded-xl border text-accent transition-colors hover:bg-accent/8" onClick={() => void toggleWishlist()} type="button"><HeartIcon className={`size-6 ${wished ? "fill-current" : ""}`} /></button>
-          </div>
-          {message ? <p aria-live="polite" className="mt-4 rounded-xl bg-overlay px-4 py-3 text-sm leading-7">{message}</p> : null}
-        </div>
+          </Card.Content>
+        </Card>
       ) : (
-        <div className="mt-8 rounded-3xl border border-dashed p-7 text-center">
-          <h2 className="font-black">این محصول فعلاً موجود نیست</h2>
-          <p className="mt-2 text-sm text-foreground/60">برای دیدن مدل‌های موجود به فروشگاه برگردید.</p>
-          <Link className="mt-5 inline-flex rounded-xl bg-brand-ink px-5 py-3 text-sm font-black text-background" href="/shop">مشاهده محصولات</Link>
+        <div className="bg-surface grid justify-items-start gap-4 rounded-2xl border border-dashed p-6">
+          <h2 className="text-lg font-bold">این محصول فعلاً موجود نیست</h2>
+          <p className="text-muted text-sm leading-7">
+            برای دیدن مدل‌های موجود به فروشگاه برگردید.
+          </p>
+          <Link
+            className="rounded-field bg-accent text-accent-foreground inline-flex min-h-12 items-center px-5 text-sm font-bold"
+            href="/shop"
+          >
+            مشاهده محصولات
+          </Link>
         </div>
       )}
-    </div>
+    </section>
   );
 }
