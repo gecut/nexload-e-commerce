@@ -255,7 +255,7 @@ export const catalogHandlers: CatalogHandlers = {
   },
 
   async listStorefrontFacets({ req, }) {
-    const [categories, tags] = await Promise.all([
+    const [categories, tags, publishedProducts] = await Promise.all([
       req.payload.find({
         collection: "categories",
         depth: 1,
@@ -273,9 +273,43 @@ export const catalogHandlers: CatalogHandlers = {
         req,
         sort: "title",
       }),
+      req.payload.find({
+        collection: "products",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: { status: { equals: "published", }, },
+      }),
     ]);
+    const productIds = publishedProducts.docs.map((product) => product.id);
+    const activeVariants = productIds.length > 0
+      ? await req.payload.find({
+        collection: "product-variants",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: {
+          and: [
+            { active: { equals: true, }, },
+            { product: { in: productIds, }, },
+          ],
+        },
+      })
+      : undefined;
+    const prices = activeVariants?.docs.flatMap((variant) => (
+      typeof variant.price === "number" ? [variant.price] : []
+    )) ?? [];
+
     return {
       categories: categories.docs.map((category) => toCategory(category, req.url)),
+      priceRange: prices.length > 0
+        ? {
+          maximumPrice: Math.max(...prices),
+          minimumPrice: Math.min(...prices),
+        }
+        : null,
       tags: tags.docs.map(toTag),
     };
   },
