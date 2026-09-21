@@ -1,5 +1,9 @@
-import { AuthPage } from "@/modules/auth";
+import { AuthShell, PasswordResetForm } from "@/modules/auth";
 
 export default function ResetPasswordPage() {
-  return <AuthPage mode="reset-password" />;
+  return (
+    <AuthShell description="پس از تأیید شماره موبایل، رمز جدید ذخیره می‌شود." title="تنظیم رمز عبور">
+      <PasswordResetForm />
+    </AuthShell>
+  );
 }
