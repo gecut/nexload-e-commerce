@@ -237,24 +237,24 @@ export function CheckoutPanel() {
         </section>
       </div>
 
-      <aside className="rounded-3xl bg-brand-ink p-5 text-background shadow-[0_20px_60px_rgb(20_28_105_/_0.16)] lg:sticky lg:top-28 md:p-7">
+      <aside className="rounded-3xl bg-surface p-5 text-surface-foreground shadow-[0_20px_60px_rgb(20_28_105_/_0.16)] lg:sticky lg:top-28 md:p-7">
         <h2 className="text-xl font-black">خلاصه پرداخت</h2>
         <dl aria-busy={previewPending} className={`mt-6 grid gap-3 text-sm transition-opacity ${previewPending ? "opacity-45" : ""}`}>
-          <div className="flex justify-between"><dt className="text-background/60">جمع کالاها</dt><dd className="font-black">{formatMoney(preview.subtotal)}</dd></div>
-          {preview.discountAmount > 0 ? <div className="flex justify-between text-success-on-brand"><dt>تخفیف</dt><dd className="font-black">− {formatMoney(preview.discountAmount)}</dd></div> : null}
-          <div className="flex justify-between"><dt className="text-background/60">هزینه ارسال</dt><dd className="font-black">{preview.shippingAmount === 0 ? "رایگان" : formatMoney(preview.shippingAmount)}</dd></div>
-          <div className="mt-2 flex justify-between border-t border-background/12 pt-4 text-base"><dt className="font-black">مبلغ قابل پرداخت</dt><dd className="font-black">{formatMoney(preview.finalAmount)}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="font-black">{formatMoney(preview.subtotal)}</dd></div>
+          {preview.discountAmount > 0 ? <div className="flex justify-between text-success"><dt>تخفیف</dt><dd className="font-black">− {formatMoney(preview.discountAmount)}</dd></div> : null}
+          <div className="flex justify-between"><dt className="text-muted">هزینه ارسال</dt><dd className="font-black">{preview.shippingAmount === 0 ? "رایگان" : formatMoney(preview.shippingAmount)}</dd></div>
+          <div className="mt-2 flex justify-between border-t border-border pt-4 text-base"><dt className="font-black">مبلغ قابل پرداخت</dt><dd className="font-black">{formatMoney(preview.finalAmount)}</dd></div>
         </dl>
-        <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="text-xs font-bold text-background/65" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-xl border border-background/15 bg-background/8 px-3 py-3 text-sm text-background placeholder:text-background/55" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-xl bg-background px-4 text-sm font-black text-brand-ink disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
-        {message ? <p aria-live="polite" className="mt-4 rounded-xl bg-background/8 px-3 py-3 text-xs leading-6">{message}</p> : null}
+        <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="text-xs font-bold text-muted" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-xl border border-field-border bg-field px-3 py-3 text-sm text-field-foreground placeholder:text-field-placeholder" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-xl bg-background px-4 text-sm font-black text-foreground disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
+        {message ? <p aria-live="polite" className="mt-4 rounded-xl bg-surface-secondary px-3 py-3 text-xs leading-6">{message}</p> : null}
         <SubmitButton className="mt-6 w-full" isDisabled={previewPending} isPending={pending} onPress={() => void pay()} pendingLabel="در حال انتقال به درگاه…" type="button">پرداخت {formatMoney(preview.finalAmount)}</SubmitButton>
-        <p className="mt-3 text-center text-[11px] leading-5 text-background/55">موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.</p>
+        <p className="mt-3 text-center text-[11px] leading-5 text-muted">موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.</p>
       </aside>
     </div>
   );
 }
 
 function CheckoutState({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
-  const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-6 font-black text-background";
+  const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-6 font-black text-accent-foreground";
   return <div className="grid min-h-[28rem] place-items-center rounded-3xl border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 text-2xl font-black">{title}</h2>{message ? <p className="mt-3 text-sm leading-7 text-foreground/60">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
 }
