@@ -7,6 +7,7 @@ import { apiEnv } from "./env";
 export type Session = {
   displayName: string | null
   phone: string
+  profileComplete: boolean
   userId: string | number
 };
 
@@ -29,6 +30,7 @@ export function verifySession (token: string): Session | null {
     return {
       ...session,
       displayName: typeof session.displayName === "string" ? session.displayName : null,
+      profileComplete: session.profileComplete === true,
     };
   } catch {
     return null;
