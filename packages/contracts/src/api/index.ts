@@ -67,6 +67,7 @@ const auth = {
       id: userEntity.idSchema,
       phone: z.string().trim()
         .min(1),
+      requiresProfileCompletion: z.boolean(),
     })),
   requestOtp: oc.route({ method: "POST", path: "/auth/otp/request", })
     .input(z.object({
