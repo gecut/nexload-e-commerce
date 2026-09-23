@@ -1,6 +1,9 @@
+import {
+  CheckCircle as CheckIcon,
+  CloseCircle as CloseIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
-import { CheckIcon, CloseIcon } from "@/shared/ui/icons";
 
 import type { Metadata } from "next";
 
