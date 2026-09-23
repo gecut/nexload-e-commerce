@@ -1,8 +1,8 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Image from "next/image";
 import Link from "next/link";
 
 import { portfolioImages } from "@/shared/config/site";
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 export function PortfolioPage() {
   return (
