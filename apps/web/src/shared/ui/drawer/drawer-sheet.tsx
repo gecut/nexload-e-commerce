@@ -1,11 +1,9 @@
 "use client";
 
+import { CloseButton } from "@heroui/react";
 import { useEffect, useState } from "react";
 
 import { Drawer } from "./drawer";
-
-import { CloseIcon } from "@/shared/ui/icons";
-
 
 import type { DrawerPopupProps, DrawerRootProps } from "@base-ui/react/drawer";
 import type { ReactNode } from "react";
@@ -41,7 +39,7 @@ export function DrawerSheet({ title, description, icon, children, footer, finalF
                 <div className="mt-3 flex items-start gap-3">
                   {icon ? <span aria-hidden="true" className="bg-accent/12 text-accent grid size-10 shrink-0 place-items-center rounded-xl">{icon}</span> : null}
                   <div className="min-w-0 flex-1"><Drawer.Title className="text-lg font-semibold leading-normal">{title}</Drawer.Title>{description ? <Drawer.Description className="text-muted mt-1 text-sm leading-relaxed">{description}</Drawer.Description> : null}</div>
-                  <Drawer.Close aria-label="بستن" className="hover:bg-surface-secondary focus-visible:outline-focus -me-2 inline-flex size-11 shrink-0 items-center justify-center rounded-field focus-visible:outline-2" data-base-ui-swipe-ignore><CloseIcon aria-hidden="true" className="size-5" /></Drawer.Close>
+                  <Drawer.Close data-base-ui-swipe-ignore nativeButton render={<CloseButton aria-label="بستن" className="size-11 shrink-0" />} />
                 </div>
               </header>
               <Drawer.Content>{children}</Drawer.Content>
