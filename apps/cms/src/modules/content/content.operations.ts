@@ -177,6 +177,7 @@ export const contentHandlers: ContentHandlers = {
       categories: facets.categories,
       faqs: faqs.docs.map((faq) => ({
         answer: faq.answer,
+        category: faq.category,
         id: faq.id,
         question: faq.question,
       })),
