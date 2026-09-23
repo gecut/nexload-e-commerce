@@ -1,25 +1,25 @@
-# Graph Report - nexload-e-commerce  (2026-09-21)
+# Graph Report - nexload-e-commerce  (2026-09-23)
 
 ## Corpus Check
-- 383 files · ~1,208,596 words
+- 420 files · ~1,250,219 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2159 nodes · 4062 edges · 200 communities (110 shown, 90 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 91 edges (avg confidence: 0.67)
+- 2363 nodes · 4295 edges · 218 communities (134 shown, 84 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 85 edges (avg confidence: 0.69)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `11afa134`
+- Built from commit: `b30683c7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- landing/page.tsx
+- format.ts
 - commerce.ts
 - [[...segments]]/not-found.tsx
 - dependencies
-- rpc.ts
+- custom-order-demo.tsx
 - checkout.operations.ts
 - cms/index.ts
 - contracts/package.json
@@ -30,16 +30,16 @@
 - Complete base icon catalog
 - compilerOptions
 - scripts
-- payload.config.ts
+- api/src/lib/health-routes.ts
 - compilerOptions
-- payment.operations.ts
-- CheckIcon
+- observability/src/index.ts
+- site.ts
 - components.json
 - auth/index.ts
-- icons.tsx
-- staffOnly
+- مشخصات محصول: استودیو سفارش اختصاصی کلاه
+- product.collection.ts
 - cn
-- product-page.tsx
+- _header-client.tsx
 - devDependencies
 - compilerOptions
 - operations.ts
@@ -47,195 +47,210 @@
 - health/route.ts
 - @nexload-sdk/payload-operations
 - Contributing to `apps/web`
-- browserslist
-- checkout-panel.tsx
+- web/package.json
+- discount-evaluation.ts
 - admin-localization.ts
 - AGENTS Guide (`apps/web`)
 - dependencies
-- cms/src/lib/health-routes.ts
-- semantic-fields.ts
-- shop-page.tsx
-- product-purchase-panel.tsx
-- observability/src/index.ts
-- cms/src/lib/logging.ts
-- dependencies
+- api/src/index.ts
+- sms-delivery.task.ts
+- order.operations.ts
+- order-detail-page.tsx
+- isService
+- 2. Component Specifications
+- babel-plugin-react-compiler
 - scripts
 - @nexload-sdk/healthcheck
-- .next/**
-- schema/src/index.ts
-- 20260830_104106_commerce_baseline.ts
+- rpc.ts
+- notification-delivery-retry.ts
+- migrations/index.ts
 - product-pricing.ts
 - order-policy.ts
-- catalog.operations.ts
+- job-logging.ts
 - common.ts
-- discount-evaluation.ts
-- content.server.ts
-- error.ts
+- product-page.tsx
+- catalog.operations.ts
+- shop-page.tsx
 - (frontend)/layout.tsx
 - images.d.ts
-- AGENTS.md
-- media-chrome
+- AGENTS Guide
+- .next/**
 - api/README.md
 - next.config.js
-- sms-delivery.task.ts
-- isService
-- lucide-react
-- [...slug]/route.ts
-- @nexload-sdk/healthcheck
-- @nexload-sdk/healthcheck-next
+- product-card.tsx
+- access.ts
+- content.operations.ts
+- Catalog Filters Redesign & Usability Implementation Plan
+- landing/page.tsx
+- content.server.ts
 - @nexload-sdk/healthcheck-node
-- @nexload-sdk/healthcheck-payload
-- class-variance-authority
+- @nexload-sdk/healthcheck-next
+- devDependencies
 - @nexload-sdk/payload-editor
 - @nexload-sdk/payload-fields
-- @nexload-sdk/payload-hooks
+- staff.collection.ts
 - @next/env
-- cart.operations.ts
+- schema/src/index.ts
 - next
-- payload
-- @nexload-sdk/payload-schema
+- profile/layout.tsx
+- _catalog-filters.tsx
 - @payloadcms/drizzle
-- @payloadcms/next
+- error.ts
 - @payloadcms/richtext-lexical
-- @payloadcms/translations
-- @payloadcms/ui
-- pg
+- outbox-event.collection.ts
+- drawer.tsx
+- overrides
 - observability/package.json
-- react
-- @repo/contracts
+- staffOnly
+- cms/src/lib/health-routes.ts
 - @repo/schema
-- api/src/lib/health-routes.ts
-- tw-animate-css
-- @types/pg
+- notification.operations.ts
+- package.json
+- notification-projector.task.ts
 - Nexload Commerce CMS
 - @nexload-sdk/env
 - payload-next-css.d.ts
 - exports
-- client-only
-- embla-carousel
-- publicRead
+- product.entity.ts
+- cms/src/app/api/health/livez/route.ts
+- payload.config.ts
 - shared/lib/logging.ts
-- order.entity.ts
-- @nexload-sdk/healthcheck-node
+- class-variance-authority
+- lucide-react
 - _catalog-hidden-fields.tsx
 - @nexload-sdk/payload-operations
-- next
+- _catalog-mobile-filter-summary.ts
 - nuqs
-- @orpc/client
+- dependencies
 - health-routes.server.ts
 - @orpc/openapi-client
 - @payloadcms/sdk
 - react
 - react-dom
-- @repo/contracts
-- @nexload-sdk/env
+- cms/src/lib/logging.ts
+- _catalog-context.ts
 - @rpldy/uploady
 - server-only
 - @solar-icons/react-perf
-- @uidotdev/usehooks
-- staff.collection.ts
+- @nexload-sdk/healthcheck
+- semantic-fields.ts
 - blog-post-page.tsx
-- product.entity.ts
+- @nexload-sdk/healthcheck-payload
 - eslint
-- site.ts
-- _catalog-mobile-filter-summary.ts
+- @nexload-sdk/payload-hooks
+- @payloadcms/next
 - @nexload-sdk/typescript-config
-- notification-projector.ts
-- cms/src/app/api/health/livez/route.ts
-- postcss
+- Custom Hat Studio Demo Implementation Plan
+- clsx
+- outbox-delivery.task.ts
 - tailwindcss
-- readableApiError
-- @tanstack/react-query
-- @types/canvas-confetti
+- profile/index.ts
+- @payloadcms/translations
+- @nexload-sdk/healthcheck-next
 - auth.operations.ts
-- order.operations.ts
-- @base-ui/react
-- notification-delivery-retry.ts
+- @radix-ui/react-label
+- _catalog-mobile-filters.tsx
+- react-dom
 - web/README.md
 - PAYLOAD-SCHEMA-EXCEPTIONS.md
-- SERVICE-BOUNDARIES.md
+- cart-item.entity.ts
 - REFERENCE-KIT-CUTOVER.md
-- Health and invalidation
-- drawer.tsx
+- Project knowledge base
+- Currency and Pricing Architecture
 - article-publication.hooks.ts
 - devDependencies
-- embla-carousel-react
+- payload
 - observability/tsconfig.json
-- outbox-event.collection.ts
-- @fontsource-variable/vazirmatn
+- @repo/observability
+- tw-animate-css
 - dependencies
 - zod
-- product-reviews.tsx
+- readableApiError
 - product-variant.collection.ts
 - Service Logging Design
-- web/package.json
-- catalog.server.ts
-- clsx
+- @payloadcms/ui
+- @types/pg
+- pg
 - schema/package.json
 - scripts
-- _hat-scroll-sequence.tsx
+- _hat-scroll-sequence-runtime.ts
 - @rpldy/upload-drop-zone
 - Service Logging Implementation Plan
-- @types/react-dom
-- address.entity.ts
+- cart.operations.ts
+- auth-challenge.entity.ts
 - @orpc/tanstack-query
 - @orpc/contract
-- @payloadcms/richtext-lexical
-- inquiry.entity.ts
+- @heroui/styles
+- @repo/contracts
 - monaco-editor
-- product-media.collection.ts
+- @reactuses/core
 - typescript
-- cms/src/app/api/health/diagnostics/route.ts
-- cms/src/app/api/health/readyz/route.ts
-- access.ts
-- @radix-ui/react-label
-- react-dom
+- @nexload-sdk/healthcheck-node
+- media-chrome
+- @nexload-sdk/eslint-config
+- @nexload-sdk/env
+- @payloadcms/richtext-lexical
+- postgres-transaction.ts
 - @repo/observability
-- @repo/observability
-- customer-profile.ts
+- @tailwindcss/postcss
 - embla-carousel-fade
-- product-category.collection.ts
-- wishlist-item.collection.ts
-- order-event.collection.ts
+- vaul
+- _otp-session.ts
+- order.entity.ts
 - @payloadcms/db-postgres
-- canvas-confetti
-- cart-item.entity.ts
+- _brands.tsx
+- _catalog-price-field.tsx
+- cms/src/app/api/health/diagnostics/route.ts
 - @heroui/react
+- cms/src/app/api/health/readyz/route.ts
 - embla-carousel-autoplay
-- profile/layout.tsx
+- customer-profile.ts
+- _catalog-filter-draft-provider.tsx
+- canonicalJalaliDate
+- wishlist-item.collection.ts
+- product-media.collection.ts
+- result/page.tsx
+- cmsOperations
+- @faceless-ui/modal
+- client-only
+- react
+- embla-carousel-react
+- @types/canvas-confetti
+- next
+- baseline-browser-mapping
 
 ## God Nodes (most connected - your core abstractions)
-1. `readableApiError()` - 35 edges
-2. `.next/**` - 26 edges
-3. `scripts` - 24 edges
+1. `readableApiError()` - 33 edges
+2. `scripts` - 32 edges
+3. `.next/**` - 26 edges
 4. `upsert()` - 23 edges
 5. `postgresTransaction` - 22 edges
 6. `staffOnly()` - 22 edges
 7. `resolveTraceId()` - 22 edges
 8. `isStaff()` - 21 edges
 9. `useCatalogStatus()` - 21 edges
-10. `isService()` - 20 edges
+10. `مشخصات محصول: استودیو سفارش اختصاصی کلاه` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `productPricingTiers()` --calls--> `quoteVariantPricing()`  [EXTRACTED]
   apps/cms/src/modules/catalog/catalog.operations.ts → packages/schema/src/catalog/product-pricing.ts
-- `withApiRequestLogging()` --calls--> `safePath()`  [EXTRACTED]
-  apps/api/src/lib/logging.ts → packages/observability/src/trace.ts
+- `withApiRequestLogging()` --calls--> `writeError()`  [EXTRACTED]
+  apps/api/src/lib/logging.ts → packages/observability/src/index.ts
+- `withApiRequestLogging()` --calls--> `writeTrace()`  [EXTRACTED]
+  apps/api/src/lib/logging.ts → packages/observability/src/index.ts
 - `logApiTrace()` --calls--> `writeTrace()`  [EXTRACTED]
   apps/api/src/lib/logging.ts → packages/observability/src/index.ts
 - `logApiError()` --calls--> `writeError()`  [EXTRACTED]
   apps/api/src/lib/logging.ts → packages/observability/src/index.ts
-- `logApiError()` --calls--> `resolveTraceId()`  [EXTRACTED]
-  apps/api/src/lib/logging.ts → packages/observability/src/trace.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (200 total, 90 thin omitted)
+## Communities (218 total, 84 thin omitted)
 
-### Community 0 - "landing/page.tsx"
+### Community 0 - "format.ts"
 Cohesion: 0.12
-Nodes (17): metadata, AboutSection(), LatestArticlesSection(), LatestArticlesSectionProps, CategoriesSection(), CategoriesSectionProps, categoryColors, FaqSection() (+9 more)
+Nodes (21): metadata, CartDrawer(), CartPage(), Quote, AddItemInput, CartContext, CartContextValue, CartData (+13 more)
 
 ### Community 1 - "commerce.ts"
 Cohesion: 0.06
@@ -247,39 +262,39 @@ Nodes (9): importMap, Args, Args, Args, fontSans, displayPercentage(), normalize
 
 ### Community 3 - "dependencies"
 Cohesion: 0.04
-Nodes (45): dependencies, @nexload-sdk/env, @nexload-sdk/healthcheck, @nexload-sdk/healthcheck-bun, @nexload-sdk/jwt, @nexload-sdk/payload-operations, @orpc/openapi, @orpc/server (+37 more)
+Nodes (46): dependencies, @nexload-sdk/env, @nexload-sdk/healthcheck, @nexload-sdk/healthcheck-bun, @nexload-sdk/jwt, @nexload-sdk/payload-operations, @orpc/openapi, @orpc/server (+38 more)
 
-### Community 4 - "rpc.ts"
-Cohesion: 0.08
-Nodes (47): handleZibalCallback(), healthRoutes, lifecycleLogger, paymentResultResponse(), server, shutdown(), baseURL, cms (+39 more)
+### Community 4 - "custom-order-demo.tsx"
+Cohesion: 0.10
+Nodes (30): metadata, colors, demoOptions, LogoPlacement, materials, models, placements, StudioStage (+22 more)
 
 ### Community 5 - "checkout.operations.ts"
-Cohesion: 0.14
-Nodes (17): lockDiscountForUpdate(), lockProductsForPricing(), CheckoutHandlers, nextOrderNumber(), relationId(), reserveStock(), resolveCheckout(), ResolvedCheckout (+9 more)
+Cohesion: 0.15
+Nodes (17): lockDiscountForUpdate(), lockProductsForPricing(), quotePricingItems(), nextOrderNumber(), relationId(), reserveStock(), resolveCheckout(), ResolvedCheckout (+9 more)
 
 ### Community 6 - "cms/index.ts"
 Cohesion: 0.05
-Nodes (49): browserApiContract, ApiContract, auth, cart, catalog, checkout, content, customers (+41 more)
+Nodes (53): browserApiContract, ApiContract, auth, cart, catalog, checkout, content, customers (+45 more)
 
 ### Community 7 - "contracts/package.json"
 Cohesion: 0.05
 Nodes (42): default, import, types, default, import, types, default, import (+34 more)
 
 ### Community 8 - "discount-scope.hooks.ts"
-Cohesion: 0.16
-Nodes (15): serviceOrStaff(), DiscountCategories, Discounts, DiscountProducts, countTargets(), effectiveValue(), preventActiveDiscountTargetDelete(), relationId() (+7 more)
+Cohesion: 0.17
+Nodes (13): DiscountCategories, Discounts, DiscountProducts, countTargets(), effectiveValue(), preventActiveDiscountTargetDelete(), relationId(), targetCollection() (+5 more)
 
 ### Community 9 - "devDependencies"
 Cohesion: 0.05
-Nodes (38): devDependencies, eslint, @nexload-sdk/eslint-config, @nexload-sdk/typescript-config, postcss, tailwindcss, @tailwindcss/postcss, @types/node (+30 more)
+Nodes (39): devDependencies, eslint, @nexload-sdk/eslint-config, @nexload-sdk/typescript-config, postcss, tailwindcss, @tailwindcss/postcss, @types/node (+31 more)
 
 ### Community 10 - "compilerOptions"
 Cohesion: 0.09
 Nodes (22): compilerOptions, baseUrl, declaration, declarationMap, ignoreDeprecations, incremental, lib, paths (+14 more)
 
 ### Community 11 - "globalEnv"
-Cohesion: 0.06
-Nodes (31): ^build, ^check-types, CMS_SEED_ADMIN_PASSWORD, CMS_SEED_ALLOW_PRODUCTION, CMS_SEED_SERVICE_API_KEY, .env*, HOSTNAME, ^lint (+23 more)
+Cohesion: 0.05
+Nodes (39): ^build, ^check-types, CMS_SEED_ADMIN_PASSWORD, CMS_SEED_ALLOW_PRODUCTION, CMS_SEED_SERVICE_API_KEY, .env*, HOSTNAME, ^lint (+31 more)
 
 ### Community 12 - "Complete base icon catalog"
 Cohesion: 0.07
@@ -290,60 +305,60 @@ Cohesion: 0.08
 Nodes (24): compilerOptions, allowImportingTsExtensions, baseUrl, declaration, declarationMap, ignoreDeprecations, lib, module (+16 more)
 
 ### Community 14 - "scripts"
-Cohesion: 0.04
-Nodes (48): devDependencies, prettier, prettier-plugin-tailwindcss, turbo, typescript, engines, node, turbo (+40 more)
+Cohesion: 0.06
+Nodes (32): scripts, build, build:ci, build:deps, check-boundaries, check-cycles, check-nexload-adoption, check-payload-schema-coverage (+24 more)
 
-### Community 15 - "payload.config.ts"
-Cohesion: 0.10
-Nodes (19): adminOnly(), AuthChallenges, Customers, ServiceAccounts, Carts, CartItems, DiscountRedemptions, StoreSettings (+11 more)
+### Community 15 - "api/src/lib/health-routes.ts"
+Cohesion: 0.23
+Nodes (15): ApiHealthRoute, ApiHealthRouteHandler, ApiHealthRouteOptions, constantTimeEquals(), createApiHealthRouteHandlers(), extractBearerToken(), HealthResponseOptions, healthRoute() (+7 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, baseUrl, ignoreDeprecations, incremental, lib, paths, plugins, exclude (+12 more)
 
-### Community 17 - "payment.operations.ts"
-Cohesion: 0.25
-Nodes (4): LockedOrder, PaymentHandlers, classifySuccessfulVerification(), SuccessfulVerificationDecision
+### Community 17 - "observability/src/index.ts"
+Cohesion: 0.13
+Nodes (26): baseURL, cms, ApiErrorFields, ApiTraceFields, currentTraceId(), durationSince(), requestStorage, rootLogger (+18 more)
 
-### Community 18 - "CheckIcon"
-Cohesion: 0.17
-Nodes (10): metadata, metadata, getLandingData(), ContactPage(), CooperationPage(), initialForm, SupplierForm(), CheckIcon() (+2 more)
+### Community 18 - "site.ts"
+Cohesion: 0.10
+Nodes (20): metadata, vazirmatn, viewport, allowedNavigationPaths, StorefrontLayout(), AuthShellProps, AboutSection(), HeroArtwork() (+12 more)
 
 ### Community 19 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
 ### Community 20 - "auth/index.ts"
-Cohesion: 0.09
-Nodes (23): AuthChoice(), AuthChoiceProps, choices, AuthField(), AuthFieldProps, AuthShell(), AuthStatus(), AuthStatusProps (+15 more)
+Cohesion: 0.16
+Nodes (16): AuthField(), AuthFieldProps, getSafeReturnUrl(), AuthShell(), AuthStatus(), AuthStatusProps, AuthSubmitButton(), AuthSubmitButtonProps (+8 more)
 
-### Community 21 - "icons.tsx"
+### Community 21 - "مشخصات محصول: استودیو سفارش اختصاصی کلاه"
 Cohesion: 0.09
-Nodes (26): first(), metadata, PaymentResultPage(), PaymentResultPageProps, ProductGrid(), ProductGridProps, fetchAccountSnapshot(), getCartLabel() (+18 more)
+Nodes (21): اصلاحات، snapshot و هم‌زمانی, الزامات داشبورد مشتری, الزامات موتور شخصی‌سازی, الزامات پنل کارکنان, امنیت، دسترسی و کارایی, اولویت تصمیم‌های مشتری, تصمیم‌های باز, تصمیم‌های تأییدشده و محدودهٔ MVP (+13 more)
 
-### Community 22 - "staffOnly"
-Cohesion: 0.10
-Nodes (20): publishedOrStaff(), staffOnly(), Categories, availableProductFields, productFormFields, Products, [statusFieldCandidate], ShippingMethods (+12 more)
+### Community 22 - "product.collection.ts"
+Cohesion: 0.08
+Nodes (23): publishedOrStaff(), Categories, availableProductFields, productFormFields, Products, [statusFieldCandidate], ShippingMethods, articleFields (+15 more)
 
 ### Community 23 - "cn"
 Cohesion: 0.23
 Nodes (12): Button(), buttonVariants, Card(), CardAction(), CardContent(), CardDescription(), CardFooter(), CardHeader() (+4 more)
 
-### Community 24 - "product-page.tsx"
-Cohesion: 0.13
-Nodes (19): generateMetadata(), ProductRouteProps, getCatalog(), getProduct(), ProductDetails(), ProductDetailsProps, Gallery, ProductGallery() (+11 more)
+### Community 24 - "_header-client.tsx"
+Cohesion: 0.17
+Nodes (15): CartProvider(), fetchAccountSnapshot(), getCartLabel(), HeaderClient(), HeaderClientProps, isDesktopNavigationItemCurrent(), StorefrontProviders(), StorefrontProvidersProps (+7 more)
 
 ### Community 25 - "devDependencies"
-Cohesion: 0.15
-Nodes (13): devDependencies, baseline-browser-mapping, @nexload-sdk/eslint-config, @tailwindcss/postcss, @types/node, @types/react, vaul, @nexload-sdk/eslint-config (+5 more)
+Cohesion: 0.13
+Nodes (15): devDependencies, canvas-confetti, embla-carousel, postcss, @tanstack/react-query, @types/node, @types/react, @types/react-dom (+7 more)
 
 ### Community 26 - "compilerOptions"
 Cohesion: 0.13
 Nodes (14): compilerOptions, declaration, declarationMap, noEmit, outDir, paths, exclude, extends (+6 more)
 
 ### Community 27 - "operations.ts"
-Cohesion: 0.14
-Nodes (15): constantTimeEqual(), hasValidCustomerAssertion(), addressData(), CustomerHandlers, recipientNames(), InquiryHandlers, NotificationHandlers, relationId() (+7 more)
+Cohesion: 0.15
+Nodes (13): AuthHandlers, CheckoutHandlers, constantTimeEqual(), hasValidCartOwnerAssertion(), hasValidCustomerAssertion(), addressData(), CustomerHandlers, recipientNames() (+5 more)
 
 ### Community 28 - "schema/tsconfig.json"
 Cohesion: 0.17
@@ -357,181 +372,257 @@ Nodes (10): dynamic, fetchCache, GET(), HEAD(), invalidTypeResponse(), liveness,
 Cohesion: 0.18
 Nodes (10): Adding a New Feature Module, Contributing to `apps/web`, Import Rules, Local Development, Naming Rules, Prerequisites, Project Structure Contract, Pull Request Checklist (+2 more)
 
-### Community 32 - "browserslist"
-Cohesion: 0.33
-Nodes (6): browserslist, chrome >= 100, edge >= 100, firefox >= 100, ios >= 15.4, safari >= 15.4
+### Community 32 - "web/package.json"
+Cohesion: 0.18
+Nodes (10): browserslist, name, private, type, version, chrome >= 100, edge >= 100, firefox >= 100 (+2 more)
 
-### Community 33 - "checkout-panel.tsx"
-Cohesion: 0.24
-Nodes (7): metadata, Address, Cart, CheckoutPanel(), CheckoutState, fetchCheckoutState(), Preview
+### Community 33 - "discount-evaluation.ts"
+Cohesion: 0.12
+Nodes (18): DiscountScope, dateTimeSchema, discountDefinitionSchema, discountEvaluationAmounts, DiscountEvaluationInput, discountEvaluationInputSchema, discountEvaluationItemSchema, discountEvaluationResultSchema (+10 more)
 
 ### Community 34 - "admin-localization.ts"
 Cohesion: 0.27
 Nodes (9): entityDescriptions, fieldDescriptions, fieldLabels, globalDescriptions, hasPersianLabel(), localizeCollection(), localizeField(), localizeGlobal() (+1 more)
 
 ### Community 35 - "AGENTS Guide (`apps/web`)"
-Cohesion: 0.20
-Nodes (9): AGENTS Guide (`apps/web`), Change Checklist (Required), Import Boundary Rules, Non-Negotiable Architecture Rules, Route Contract, Scope, Skill Selection Policy, Skills Registry (`.agents/skills`) (+1 more)
+Cohesion: 0.09
+Nodes (21): Active Routes, AGENTS Guide (`apps/web`), Allowed dependency directions, Architecture, Default Decision Rules, Enforced invariants (ESLint), Forbidden patterns, HeroUI (+13 more)
 
 ### Community 36 - "dependencies"
 Cohesion: 0.22
-Nodes (9): dependencies, @faceless-ui/modal, @radix-ui/react-slot, sharp, tailwind-merge, @faceless-ui/modal, @radix-ui/react-slot, sharp (+1 more)
+Nodes (9): dependencies, @nexload-sdk/payload-schema, @radix-ui/react-slot, sharp, tailwind-merge, @nexload-sdk/payload-schema, @radix-ui/react-slot, sharp (+1 more)
 
-### Community 37 - "cms/src/lib/health-routes.ts"
-Cohesion: 0.27
-Nodes (8): cmsEnv, manager, createProtectedCmsHealthRoute(), missingTokenResponse(), protectedRouteHeaders, sanitizedHealthCheck, healthCheck, payloadClient
+### Community 37 - "api/src/index.ts"
+Cohesion: 0.14
+Nodes (20): handleZibalCallback(), healthRoutes, lifecycleLogger, paymentResultResponse(), server, shutdown(), apiEnv, manager (+12 more)
 
-### Community 38 - "semantic-fields.ts"
-Cohesion: 0.11
-Nodes (20): authChallengeEntity, requestAuthChallengeSchema, verifyAuthChallengeSchema, serviceAccountEntity, pageEntity, { slug, slugLock, }, NotificationDeliveryStatus, notificationDeliveryStatusSchema (+12 more)
+### Community 38 - "sms-delivery.task.ts"
+Cohesion: 0.23
+Nodes (15): BacklogRow, CommerceQueueBacklog, commerceQueueBacklogLog(), readCommerceQueueBacklog(), claimSmsDeliveries(), deliveryNotification(), logQueueBacklog(), markSmsDeliverySent() (+7 more)
 
-### Community 39 - "shop-page.tsx"
-Cohesion: 0.06
-Nodes (70): CatalogActionLink(), CatalogActionLinkProps, CatalogActiveFilters(), FilterChip, CatalogCategoryField(), CatalogCategoryFieldProps, CatalogCommands, CatalogCommandsContext (+62 more)
-
-### Community 40 - "product-purchase-panel.tsx"
-Cohesion: 0.09
-Nodes (22): metadata, Cart, CartPage(), Quote, Order, OrderDetailPage(), statusColor(), OrderStatus (+14 more)
-
-### Community 41 - "observability/src/index.ts"
-Cohesion: 0.15
-Nodes (24): ApiErrorFields, ApiTraceFields, durationSince(), requestStorage, rootLogger, traceIdFromHeaders(), withApiRequestLogging(), CMSLoggingTransport (+16 more)
-
-### Community 42 - "cms/src/lib/logging.ts"
-Cohesion: 0.12
-Nodes (26): claimOutboxDeliveryEvents(), OutboxTaskContract, sendSmsDelivery(), SmsDeliveryInput, SmsDeliveryResult, smsDeliveryUrl(), jobSummary(), jobTraceId() (+18 more)
-
-### Community 43 - "dependencies"
+### Community 39 - "order.operations.ts"
 Cohesion: 0.22
-Nodes (9): dependencies, babel-plugin-react-compiler, @heroui/styles, @nexload-sdk/healthcheck-next, @rpldy/upload-button, @nexload-sdk/healthcheck-next, babel-plugin-react-compiler, @heroui/styles (+1 more)
+Nodes (7): findCustomerOrder(), OrderHandlers, relationId(), orderEntity, orderItemEntity, pricingSnapshotFields, productSnapshotFields
+
+### Community 40 - "order-detail-page.tsx"
+Cohesion: 0.18
+Nodes (7): Order, OrderDetailPage(), statusColor(), OrderStatus, orderStatusLabels, OrdersPage(), statusColor()
+
+### Community 41 - "isService"
+Cohesion: 0.14
+Nodes (17): isAdmin(), isService(), fields, Notifications, notificationStorageAccess(), readOwnNotification(), NotificationDeliveries, notificationDeliveryAccess() (+9 more)
+
+### Community 42 - "2. Component Specifications"
+Cohesion: 0.22
+Nodes (8): 1. Objectives & Overview, 2.1 Header & Brand Outer Shell (`_auth-shell.tsx`), 2.2 Phone Field (`_phone-field.tsx`), 2.3 Password Field (`_auth-field.tsx`), 2.4 Unified Auth Card (`unified-auth-card.tsx`), 2. Component Specifications, 3. Verification & Safety, Auth Visual Design Spec: Typography, Icons & Alignment
 
 ### Community 44 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, check-types, dev, lint, lint:fix, start
+Cohesion: 0.25
+Nodes (8): scripts, build, check-types, dev, lint, lint:fix, preview, start
 
-### Community 46 - ".next/**"
-Cohesion: 0.13
-Nodes (11): nextConfig, metadata, collectPages(), publicRoutes, sitemap(), SitemapPage, BlogIndexContent(), getArticles() (+3 more)
-
-### Community 47 - "schema/src/index.ts"
+### Community 46 - "rpc.ts"
 Cohesion: 0.12
-Nodes (13): productVariantEntity, productVariantMutationSchema, variantPricingTierFields, discountRedemptionEntity, shippingMethodEntity, faqEntity, pricingSnapshotFields, productSnapshotFields (+5 more)
+Nodes (32): logApiError(), anonymousAssertionHeaders(), CartOwner, cartOwnerAssertionHeaders(), customerAssertionHeaders(), Session, sessionJwt, signSession() (+24 more)
+
+### Community 47 - "notification-delivery-retry.ts"
+Cohesion: 0.20
+Nodes (10): DEFAULT_NOTIFICATION_DELIVERY_RETRY_POLICY, durationSchema, NotificationDeliveryRetryDecision, notificationDeliveryRetryDecisionSchema, NotificationDeliveryRetryInput, notificationDeliveryRetryInputSchema, NotificationDeliveryRetryPolicy, notificationDeliveryRetryPolicySchema (+2 more)
 
 ### Community 49 - "product-pricing.ts"
 Cohesion: 0.18
 Nodes (16): assertMoney(), assertQuantity(), discountedUnitPrice(), findNextTier(), findSelectedTier(), minimumVariantTierPrice(), PricingConfigurationError, PricingConfigurationErrorCode (+8 more)
 
-### Community 51 - "catalog.operations.ts"
-Cohesion: 0.18
-Nodes (12): CatalogHandlers, productPricingTiers(), toCategory(), toMedia(), toProductCard(), articleCardProjection(), articleCategoryProjection(), articleDetailProjection() (+4 more)
+### Community 51 - "job-logging.ts"
+Cohesion: 0.20
+Nodes (16): sendSmsDelivery(), SmsDeliveryInput, SmsDeliveryResult, smsDeliveryUrl(), jobSummary(), jobTraceId(), SUMMARY_KEYS, withCmsJob() (+8 more)
 
 ### Community 52 - "common.ts"
 Cohesion: 0.33
 Nodes (5): CoercedIDSchema, IDSchema, PaginationQuerySchema, PaginationSchema, SlugSchema
 
-### Community 53 - "discount-evaluation.ts"
+### Community 53 - "product-page.tsx"
+Cohesion: 0.07
+Nodes (36): collectPages(), publicRoutes, sitemap(), SitemapPage, CategoryPageProps, generateMetadata(), CategoryPagedProps, generateMetadata() (+28 more)
+
+### Community 54 - "catalog.operations.ts"
+Cohesion: 0.28
+Nodes (5): CatalogHandlers, productPricingTiers(), toCategory(), toMedia(), toProductCard()
+
+### Community 55 - "shop-page.tsx"
+Cohesion: 0.20
+Nodes (12): CatalogActionLink(), CatalogActionLinkProps, CatalogActiveFilters(), FilterChip, useCatalogData(), MobileControls(), CatalogPagination(), CatalogProvider() (+4 more)
+
+### Community 58 - "AGENTS Guide"
+Cohesion: 0.15
+Nodes (12): 1. Source of Truth, 2. Understand the Repository First, 3. Architecture Invariants, 4. Graphify, 5. Change Strategy, 6. Validation, 7. Caveman, 8. Agent Output (+4 more)
+
+### Community 59 - ".next/**"
 Cohesion: 0.13
-Nodes (17): dateTimeSchema, discountDefinitionSchema, discountEvaluationAmounts, DiscountEvaluationInput, discountEvaluationInputSchema, discountEvaluationItemSchema, discountEvaluationResultSchema, DiscountRejectionReason (+9 more)
+Nodes (10): nextConfig, metadata, metadata, metadata, metadata, getLandingData(), ContactPage(), CooperationPage() (+2 more)
 
-### Community 54 - "content.server.ts"
-Cohesion: 0.18
-Nodes (10): metadata, metadata, AboutPage(), getContentPage(), PortfolioPage(), CmsRichText(), isSerializedEditorState(), !.next/cache/** (+2 more)
+### Community 62 - "product-card.tsx"
+Cohesion: 0.24
+Nodes (8): ProductGrid(), ProductGridProps, RelatedProducts(), RelatedProductsProps, AwaitedCatalog, ProductCard(), ProductCardProduct, ProductCardProps
 
-### Community 55 - "error.ts"
+### Community 63 - "access.ts"
+Cohesion: 0.23
+Nodes (12): authenticated(), CommercePrincipal, isCustomer(), isStaff(), ownCustomerRecord(), ownerOrPrivileged(), ownerThroughOrPrivileged(), principal() (+4 more)
+
+### Community 64 - "content.operations.ts"
+Cohesion: 0.43
+Nodes (7): articleCardProjection(), articleCategoryProjection(), articleDetailProjection(), articleMediaProjection(), ContentHandlers, listPublishedArticles(), populatedCategory()
+
+### Community 65 - "Catalog Filters Redesign & Usability Implementation Plan"
+Cohesion: 0.20
+Nodes (9): Catalog Filters Redesign & Usability Implementation Plan, Task 1: Fix Category 404 Routing & Slug Normalization, Task 2: Price Dynamic Step, Exact Bounds Calculation & Separated Numeric Inputs, Task 3: Compact & Aligned Attribute Tag Chips, Task 4: Compact Category List Spacing & Ergonomics, Task 5: Desktop Collapsible Multi-Expandable Accordions with Active Badges, Task 6: Desktop Real-time Debounced Auto-Filtering & Header Reset Button, Task 7: Sticky Desktop Sidebar & Zero Layout-Shift Loading (+1 more)
+
+### Community 66 - "landing/page.tsx"
+Cohesion: 0.07
+Nodes (31): ArticlesCarouselProps, LazyArticlesCarousel, ArticlesCarouselSkeleton(), LatestArticlesSection(), LatestArticlesSectionProps, BleedCarousel(), BleedCarouselProps, CategoriesSection() (+23 more)
+
+### Community 67 - "content.server.ts"
+Cohesion: 0.15
+Nodes (12): metadata, metadata, AboutPage(), getContentPage(), PortfolioPage(), portfolioImages, cms, CmsRichText() (+4 more)
+
+### Community 70 - "devDependencies"
+Cohesion: 0.22
+Nodes (9): devDependencies, prettier, prettier-plugin-tailwindcss, turbo, typescript, turbo, typescript, prettier (+1 more)
+
+### Community 73 - "staff.collection.ts"
+Cohesion: 0.38
+Nodes (6): adminOrFirstStaff(), normalizePhoneLogin(), normalizeStaffLoginData(), Staff, syncPhoneIdentity(), syncStaffPhoneIdentity()
+
+### Community 75 - "schema/src/index.ts"
+Cohesion: 0.12
+Nodes (13): serviceAccountEntity, cartEntity, { slug, slugLock, }, productVariantEntity, productVariantMutationSchema, variantPricingTierFields, shippingMethodEntity, paymentAttemptEntity (+5 more)
+
+### Community 77 - "profile/layout.tsx"
+Cohesion: 0.33
+Nodes (3): metadata, links, ProfileShell()
+
+### Community 78 - "_catalog-filters.tsx"
+Cohesion: 0.28
+Nodes (5): CatalogCategoryField(), CatalogCategoryFieldProps, FilterAccordionItemProps, CatalogTagFields(), CatalogTagFieldsProps
+
+### Community 80 - "error.ts"
 Cohesion: 0.36
 Nodes (8): recordValue(), redactText(), SENSITIVE_VALUE_KEYS, SENSITIVE_VALUE_PATTERN, serialize(), SerializedLogError, serializeLogError(), text()
 
-### Community 62 - "sms-delivery.task.ts"
-Cohesion: 0.10
-Nodes (35): BacklogRow, CommerceQueueBacklog, commerceQueueBacklogLog(), readCommerceQueueBacklog(), jobs, claimNotificationEvents(), markProjectionDelivered(), markProjectionFailure() (+27 more)
+### Community 82 - "outbox-event.collection.ts"
+Cohesion: 0.33
+Nodes (4): OutboxEventInput, OutboxEvents, outboxEventSchema, outboxEventEntity
 
-### Community 63 - "isService"
-Cohesion: 0.17
-Nodes (14): isAdmin(), isService(), notificationStorageAccess(), NotificationDeliveries, notificationDeliveryAccess(), cmsOperationAccess, commerceOperationAccess(), paymentVerificationOperationAccess() (+6 more)
+### Community 83 - "drawer.tsx"
+Cohesion: 0.31
+Nodes (3): Drawer, DrawerSheet(), DrawerSheetProps
 
-### Community 65 - "[...slug]/route.ts"
-Cohesion: 0.20
-Nodes (9): DELETE, GET, instrumentRoute(), OPTIONS, PATCH, POST, PUT, RouteArgs (+1 more)
-
-### Community 75 - "cart.operations.ts"
-Cohesion: 0.36
-Nodes (6): CartHandlers, findActiveCart(), renderCart(), requireCart(), resolveCartPricing(), quotePricingItems()
+### Community 84 - "overrides"
+Cohesion: 0.22
+Nodes (9): fast-uri@<=3.1.3, immutable@<4.3.9, immutable@>=5.0.0-beta.1 <5.1.8, js-yaml@>=4.0.0 <4.3.0, next@>=16.0.0 <16.2.11, postcss@<=8.5.17, sharp@<0.35.0, undici@>=7.0.0 <7.28.0 (+1 more)
 
 ### Community 85 - "observability/package.json"
 Cohesion: 0.09
 Nodes (22): @nexload-sdk/logger, dependencies, @nexload-sdk/logger, devDependencies, eslint, @nexload-sdk/eslint-config, @nexload-sdk/typescript-config, typescript (+14 more)
 
-### Community 89 - "api/src/lib/health-routes.ts"
-Cohesion: 0.23
-Nodes (15): ApiHealthRoute, ApiHealthRouteHandler, ApiHealthRouteOptions, constantTimeEquals(), createApiHealthRouteHandlers(), extractBearerToken(), HealthResponseOptions, healthRoute() (+7 more)
+### Community 86 - "staffOnly"
+Cohesion: 0.11
+Nodes (14): publicRead(), staffOnly(), Media, ProductCategories, ProductTags, Tags, ArticleCategories, Navigation (+6 more)
+
+### Community 87 - "cms/src/lib/health-routes.ts"
+Cohesion: 0.27
+Nodes (8): cmsEnv, manager, createProtectedCmsHealthRoute(), missingTokenResponse(), protectedRouteHeaders, sanitizedHealthCheck, healthCheck, payloadClient
+
+### Community 89 - "notification.operations.ts"
+Cohesion: 0.33
+Nodes (5): NotificationHandlers, relationId(), toNotificationProjection(), notificationEntity, notificationTypeSchema
+
+### Community 90 - "package.json"
+Cohesion: 0.29
+Nodes (6): engines, node, name, packageManager, pnpm, private
+
+### Community 91 - "notification-projector.task.ts"
+Cohesion: 0.17
+Nodes (16): claimNotificationEvents(), markProjectionDelivered(), markProjectionFailure(), NOTIFICATION_EVENT_TYPES, NotificationProjectorTaskContract, projectClaimedNotificationEvent(), relationId(), logCmsJobItemError() (+8 more)
 
 ### Community 95 - "exports"
 Cohesion: 0.11
 Nodes (18): exports, ./auth/*, ./carts/*, ./catalog/*, ./catalog/product-pricing, ./checkout/*, ./checkout/discount-evaluation, ./content/* (+10 more)
 
-### Community 98 - "publicRead"
-Cohesion: 0.12
-Nodes (12): publicRead(), Media, ProductTags, Tags, Navigation, mediaEntity, productTagEntity, publicTagSchema (+4 more)
-
-### Community 99 - "shared/lib/logging.ts"
-Cohesion: 0.16
-Nodes (20): matches(), POST(), replayCache, ErrorPage(), OnRequestError, ShopError(), ShopErrorProps, link (+12 more)
-
-### Community 100 - "order.entity.ts"
-Cohesion: 0.15
-Nodes (11): discountEntity, discountPreviewSchema, discountScopeSchema, notificationEntity, customerSnapshotFields, discountSnapshotFields, orderEntity, shippingMethodSnapshotFields (+3 more)
-
-### Community 107 - "health-routes.server.ts"
-Cohesion: 0.20
-Nodes (9): { GET, HEAD }, { GET, HEAD }, { GET, HEAD }, createProtectedWebHealthRoute(), createWebHealthRoute(), missingTokenResponse(), protectedRouteHeaders, sanitizedHealthCheck (+1 more)
-
-### Community 118 - "staff.collection.ts"
-Cohesion: 0.27
-Nodes (9): adminOrFirstStaff(), normalizePhoneLogin(), normalizeStaffLoginData(), Staff, syncPhoneIdentity(), syncStaffPhoneIdentity(), staffEntity, normalizeIranianMobile() (+1 more)
-
-### Community 119 - "blog-post-page.tsx"
-Cohesion: 0.18
-Nodes (12): BlogRouteProps, BlogRouteProps, generateMetadata(), ArticleCard, BlogCard(), BlogIndexPage(), BlogIndexProps, BlogPostContent() (+4 more)
-
-### Community 120 - "product.entity.ts"
-Cohesion: 0.12
-Nodes (13): customerEntity, customerProfileSchema, publicCustomerSchema, cartEntity, categoryEntity, { slug, slugLock, }, createProductInput, lexicalDocumentSchema (+5 more)
-
-### Community 122 - "site.ts"
-Cohesion: 0.10
-Nodes (20): metadata, viewport, allowedNavigationPaths, StorefrontLayout(), AuthShellProps, BrandsSection(), HeroArtwork(), PortfolioSection() (+12 more)
-
-### Community 123 - "_catalog-mobile-filter-summary.ts"
+### Community 96 - "product.entity.ts"
 Cohesion: 0.29
-Nodes (8): allMobileCatalogCategoriesValue, clearMobileCatalogFiltersHref(), MobileCatalogFilterSelection, mobileCatalogFilterSelectionCount(), mobileCatalogFormHref(), mobileFilterKeys, ShopContent(), value()
+Nodes (6): createProductInput, lexicalDocumentSchema, productEntity, publicProductSchema, { slug, slugLock, }, updateProductInput
 
-### Community 125 - "notification-projector.ts"
-Cohesion: 0.29
-Nodes (7): classifyNotificationEvent(), MESSAGE_COPY, NotificationClassification, NotificationMessage, numericOrderId(), ORDER_EVENT_TYPES, NotificationType
-
-### Community 126 - "cms/src/app/api/health/livez/route.ts"
+### Community 97 - "cms/src/app/api/health/livez/route.ts"
 Cohesion: 0.29
 Nodes (6): dynamic, fetchCache, { GET, HEAD }, revalidate, runtime, createCmsHealthRoute()
 
-### Community 129 - "readableApiError"
+### Community 98 - "payload.config.ts"
+Cohesion: 0.09
+Nodes (20): adminOnly(), Customers, ServiceAccounts, Carts, CartItems, DiscountRedemptions, StoreSettings, Addresses (+12 more)
+
+### Community 99 - "shared/lib/logging.ts"
+Cohesion: 0.15
+Nodes (21): matches(), POST(), replayCache, ErrorPage(), ShopError(), ShopErrorProps, link, logBrowserError() (+13 more)
+
+### Community 104 - "_catalog-mobile-filter-summary.ts"
+Cohesion: 0.33
+Nodes (7): allMobileCatalogCategoriesValue, clearMobileCatalogFiltersHref(), MobileCatalogFilterSelection, mobileCatalogFilterSelectionCount(), mobileCatalogFormHref(), mobileFilterKeys, value()
+
+### Community 106 - "dependencies"
+Cohesion: 0.22
+Nodes (9): dependencies, @base-ui/react, @orpc/client, @repo/contracts, @rpldy/upload-button, @repo/contracts, @base-ui/react, @orpc/client (+1 more)
+
+### Community 107 - "health-routes.server.ts"
+Cohesion: 0.16
+Nodes (11): { GET, HEAD }, { GET, HEAD }, { GET, HEAD }, manager, webEnv, createProtectedWebHealthRoute(), createWebHealthRoute(), missingTokenResponse() (+3 more)
+
+### Community 112 - "cms/src/lib/logging.ts"
+Cohesion: 0.13
+Nodes (16): DELETE, GET, instrumentRoute(), OPTIONS, PATCH, POST, PUT, RouteArgs (+8 more)
+
+### Community 113 - "_catalog-context.ts"
+Cohesion: 0.21
+Nodes (17): CatalogCommands, CatalogCommandsContext, CatalogData, CatalogDataContext, CatalogStatus, CatalogStatusContext, CatalogProviderProps, CatalogStore() (+9 more)
+
+### Community 118 - "semantic-fields.ts"
+Cohesion: 0.15
+Nodes (16): customerEntity, customerProfileSchema, publicCustomerSchema, staffEntity, NotificationDeliveryStatus, notificationDeliveryStatusSchema, iranianMobileField(), JalaliOptions (+8 more)
+
+### Community 119 - "blog-post-page.tsx"
+Cohesion: 0.13
+Nodes (17): BlogRouteProps, BlogRouteProps, generateMetadata(), ArticleCard, BlogCard(), BlogIndexContent(), BlogIndexPage(), BlogIndexProps (+9 more)
+
+### Community 125 - "Custom Hat Studio Demo Implementation Plan"
+Cohesion: 0.50
+Nodes (3): Custom Hat Studio Demo Implementation Plan, Tasks, Verification notes
+
+### Community 127 - "outbox-delivery.task.ts"
+Cohesion: 0.15
+Nodes (11): jobs, notificationProjectorTask, expireOrder(), orderExpiryTask, OrderExpiryTaskContract, relationId(), claimOutboxDeliveryEvents(), outboxDeliveryTask (+3 more)
+
+### Community 129 - "profile/index.ts"
 Cohesion: 0.12
-Nodes (24): Result, AccountAsyncState(), AccountEmptyState(), AccountPageHeader(), AccountSurface(), ConfirmActionDialog(), ConfirmActionDialogProps, ProfilePagination() (+16 more)
+Nodes (22): Result, AccountAsyncState(), AccountEmptyState(), AccountPageHeader(), AccountSurface(), ConfirmActionDialog(), ConfirmActionDialogProps, ProfilePagination() (+14 more)
 
 ### Community 132 - "auth.operations.ts"
-Cohesion: 0.21
-Nodes (10): AuthHandlers, digest(), matchesDigest(), readVerificationToken(), signVerificationToken(), VerificationPayload, hashCustomerPassword(), passwordAttemptState() (+2 more)
+Cohesion: 0.26
+Nodes (9): digest(), matchesDigest(), readVerificationToken(), signVerificationToken(), VerificationPayload, hashCustomerPassword(), passwordAttemptState(), scrypt (+1 more)
 
-### Community 133 - "order.operations.ts"
-Cohesion: 0.33
-Nodes (4): findCustomerOrder(), OrderHandlers, relationId(), orderItemEntity
+### Community 134 - "_catalog-mobile-filters.tsx"
+Cohesion: 0.15
+Nodes (19): useCatalogCommands(), useCatalogStatus(), CatalogFilterDraftProvider(), useCatalogDraft(), CatalogFilters(), CatalogMobileFilters(), DrawerLifecycle, FilterDrawer() (+11 more)
 
-### Community 135 - "notification-delivery-retry.ts"
-Cohesion: 0.20
-Nodes (10): DEFAULT_NOTIFICATION_DELIVERY_RETRY_POLICY, durationSchema, NotificationDeliveryRetryDecision, notificationDeliveryRetryDecisionSchema, NotificationDeliveryRetryInput, notificationDeliveryRetryInputSchema, NotificationDeliveryRetryPolicy, notificationDeliveryRetryPolicySchema (+2 more)
+### Community 138 - "cart-item.entity.ts"
+Cohesion: 0.67
+Nodes (3): cartItemEntity, cartItemMutationSchema, productId()
 
-### Community 146 - "drawer.tsx"
-Cohesion: 0.31
-Nodes (3): Drawer, DrawerSheet(), DrawerSheetProps
+### Community 140 - "Project knowledge base"
+Cohesion: 0.10
+Nodes (18): Authentication and customer access, Cart, checkout and order, Catalog and pricing, Custom Order boundary, Domain model, Frontend routes and content, Implemented flows, Payment (+10 more)
+
+### Community 146 - "Currency and Pricing Architecture"
+Cohesion: 0.40
+Nodes (4): Core Contract, Currency and Pricing Architecture, Quantity-based pricing, System Rules
 
 ### Community 151 - "article-publication.hooks.ts"
 Cohesion: 0.27
@@ -545,17 +636,13 @@ Nodes (13): devDependencies, eslint, @nexload-sdk/eslint-config, @nexload-sdk/ty
 Cohesion: 0.15
 Nodes (12): compilerOptions, declaration, declarationMap, noEmit, outDir, exclude, extends, include (+4 more)
 
-### Community 155 - "outbox-event.collection.ts"
-Cohesion: 0.33
-Nodes (4): OutboxEventInput, OutboxEvents, outboxEventSchema, outboxEventEntity
-
 ### Community 157 - "dependencies"
 Cohesion: 0.22
 Nodes (9): dependencies, @nexload-sdk/payload-fields, @nexload-sdk/payload-schema, payload, zod, @nexload-sdk/payload-fields, @nexload-sdk/payload-schema, payload (+1 more)
 
-### Community 159 - "product-reviews.tsx"
-Cohesion: 0.20
-Nodes (12): ContactForm(), initialForm, ProductReviews(), Review, FormField(), FormFieldProps, FormInput(), FormInputProps (+4 more)
+### Community 159 - "readableApiError"
+Cohesion: 0.13
+Nodes (15): metadata, Address, Cart, CheckoutPanel(), CheckoutState, fetchCheckoutState(), Preview, initialForm (+7 more)
 
 ### Community 160 - "product-variant.collection.ts"
 Cohesion: 0.43
@@ -565,14 +652,6 @@ Nodes (6): hasOwn(), isPricingTierInput(), PricingTierInput, pricingValue(), Pro
 Cohesion: 0.17
 Nodes (11): API, CMS, Compatibility and safety, Goal, Instrumentation owners, Noise and level policy, Scope, Service Logging Design (+3 more)
 
-### Community 162 - "web/package.json"
-Cohesion: 0.40
-Nodes (4): name, private, type, version
-
-### Community 163 - "catalog.server.ts"
-Cohesion: 0.14
-Nodes (13): CategoryPageProps, generateMetadata(), CategoryPagedProps, generateMetadata(), ShopRouteProps, categoryPageMetadata(), hasCatalogFilters(), requestedPage() (+5 more)
-
 ### Community 165 - "schema/package.json"
 Cohesion: 0.40
 Nodes (4): name, private, type, version
@@ -581,68 +660,88 @@ Nodes (4): name, private, type, version
 Cohesion: 0.40
 Nodes (5): scripts, build, check-types, lint, lint:fix
 
-### Community 167 - "_hat-scroll-sequence.tsx"
-Cohesion: 0.28
-Nodes (10): HatScrollSequence(), readReducedMotion(), readReducedMotionServerSnapshot(), clamp(), clampFrame(), createHatScrollSequence(), frameSource(), PendingFrame (+2 more)
+### Community 167 - "_hat-scroll-sequence-runtime.ts"
+Cohesion: 0.23
+Nodes (10): HatScrollSequence(), clamp(), clampFrame(), createHatScrollSequence(), frameSource(), PendingFrame, QUALITY_SPECS, QualityAccordion() (+2 more)
 
 ### Community 169 - "Service Logging Implementation Plan"
 Cohesion: 0.29
 Nodes (6): Service Logging Implementation Plan, Task 1: Add the shared observability policy, Task 2: Instrument API request, procedure, and provider boundaries, Task 3: Instrument CMS operations and jobs, Task 4: Instrument Web server and browser boundaries, Task 5: Cross-service verification and graph refresh
 
-### Community 171 - "address.entity.ts"
-Cohesion: 0.29
-Nodes (6): addressEntity, addressSnapshotFields, addressSnapshotSchema, createAddressInput, legacyAddressProjectionFields, updateAddressInput
+### Community 170 - "cart.operations.ts"
+Cohesion: 0.32
+Nodes (6): CartHandlers, findActiveCart(), renderCart(), requireCart(), resolveCartPricing(), CartOwner
 
-### Community 175 - "inquiry.entity.ts"
-Cohesion: 0.29
-Nodes (6): commonInquiryInputSchema, contactInquiryInputSchema, inquiryEntity, iranianPhoneSchema, optionalEmailSchema, supplierInquiryInputSchema
+### Community 171 - "auth-challenge.entity.ts"
+Cohesion: 0.40
+Nodes (4): AuthChallenges, authChallengeEntity, requestAuthChallengeSchema, verifyAuthChallengeSchema
 
-### Community 177 - "product-media.collection.ts"
-Cohesion: 0.47
-Nodes (4): ProductMedia, relationId(), synchronizePrimaryProductMedia(), productMediaEntity
+### Community 186 - "postgres-transaction.ts"
+Cohesion: 0.21
+Nodes (7): LockedOrder, lockOrderForUpdate(), QueryResult, TransactionSession, PaymentHandlers, classifySuccessfulVerification(), SuccessfulVerificationDecision
 
-### Community 179 - "cms/src/app/api/health/diagnostics/route.ts"
+### Community 192 - "_otp-session.ts"
+Cohesion: 0.50
+Nodes (3): OtpSession, otpSessionStorageKey, parseOtpSession()
+
+### Community 193 - "order.entity.ts"
+Cohesion: 0.15
+Nodes (12): discountEntity, discountPreviewSchema, discountScopeSchema, addressEntity, addressSnapshotFields, addressSnapshotSchema, createAddressInput, legacyAddressProjectionFields (+4 more)
+
+### Community 195 - "_brands.tsx"
+Cohesion: 0.33
+Nodes (4): BrandsSection(), brandLogos, Marquee(), MarqueeProps
+
+### Community 196 - "_catalog-price-field.tsx"
+Cohesion: 0.31
+Nodes (11): CatalogPriceField(), CatalogPriceFieldProps, formatToman(), PRICE_SLIDER_STEP_TOMAN, priceSliderMaximumToman(), priceSliderMinimumToman(), priceSliderStepToman(), priceSliderValues() (+3 more)
+
+### Community 197 - "cms/src/app/api/health/diagnostics/route.ts"
 Cohesion: 0.33
 Nodes (5): dynamic, fetchCache, { GET, HEAD }, revalidate, runtime
 
-### Community 182 - "cms/src/app/api/health/readyz/route.ts"
+### Community 199 - "cms/src/app/api/health/readyz/route.ts"
 Cohesion: 0.33
 Nodes (5): dynamic, fetchCache, { GET, HEAD }, revalidate, runtime
 
-### Community 183 - "access.ts"
-Cohesion: 0.26
-Nodes (11): authenticated(), CommercePrincipal, isCustomer(), isStaff(), ownCustomerRecord(), ownerOrPrivileged(), ownerThroughOrPrivileged(), principal() (+3 more)
+### Community 202 - "_catalog-filter-draft-provider.tsx"
+Cohesion: 0.33
+Nodes (9): CatalogDraftScope, draftPatch(), emptyDraft(), filterDraft(), CatalogDraftContext, CatalogDraftContextValue, CatalogFilterDraftProviderProps, DraftSession() (+1 more)
 
-### Community 192 - "wishlist-item.collection.ts"
+### Community 203 - "canonicalJalaliDate"
+Cohesion: 0.16
+Nodes (10): publicTagSchema, { slug, slugLock, }, articleEntity, { slug, slugLock, }, { slug, slugLock, }, reviewEntity, submitReviewInput, canonicalJalaliDate() (+2 more)
+
+### Community 204 - "wishlist-item.collection.ts"
 Cohesion: 0.50
 Nodes (3): WishlistItems, wishlistItemEntity, wishlistToggleSchema
 
-### Community 196 - "cart-item.entity.ts"
-Cohesion: 0.67
-Nodes (3): cartItemEntity, cartItemMutationSchema, productId()
+### Community 205 - "product-media.collection.ts"
+Cohesion: 0.47
+Nodes (4): ProductMedia, relationId(), synchronizePrimaryProductMedia(), productMediaEntity
 
-### Community 201 - "profile/layout.tsx"
-Cohesion: 0.33
-Nodes (3): metadata, links, ProfileShell()
+### Community 206 - "result/page.tsx"
+Cohesion: 0.50
+Nodes (4): first(), metadata, PaymentResultPage(), PaymentResultPageProps
 
 ## Knowledge Gaps
-- **794 isolated node(s):** `name`, `type`, `dev`, `build`, `lint` (+789 more)
+- **911 isolated node(s):** `name`, `type`, `dev`, `build`, `start` (+906 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **90 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **84 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `.next/**` connect `.next/**` to `landing/page.tsx`, `checkout-panel.tsx`, `[[...segments]]/not-found.tsx`, `catalog.server.ts`, `shared/lib/logging.ts`, `product-purchase-panel.tsx`, `profile/layout.tsx`, `CheckIcon`, `icons.tsx`, `content.server.ts`, `blog-post-page.tsx`, `product-page.tsx`, `site.ts`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `.next/**` connect `.next/**` to `format.ts`, `[[...segments]]/not-found.tsx`, `content.server.ts`, `health-routes.server.ts`, `profile/layout.tsx`, `result/page.tsx`, `observability/src/index.ts`, `site.ts`, `product-page.tsx`, `blog-post-page.tsx`, `readableApiError`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `cmsOperations` connect `cmsOperations` to `content.operations.ts`, `payload.config.ts`, `content.server.ts`, `auth.operations.ts`, `checkout.operations.ts`, `cms/index.ts`, `order.operations.ts`, `isService`, `cart.operations.ts`, `observability/src/index.ts`, `catalog.operations.ts`, `notification.operations.ts`, `postgres-transaction.ts`, `operations.ts`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Why does `outputs` connect `content.server.ts` to `globalEnv`, `.next/**`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Why does `build` connect `globalEnv` to `content.server.ts`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **What connects `name`, `type`, `dev` to the rest of the system?**
-  _794 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `landing/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.12169312169312169 - nodes in this community are weakly interconnected._
+  _911 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `format.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12258064516129032 - nodes in this community are weakly interconnected._
 - **Should `commerce.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05671466353217749 - nodes in this community are weakly interconnected._
 - **Should `[[...segments]]/not-found.tsx` be split into smaller, more focused modules?**
