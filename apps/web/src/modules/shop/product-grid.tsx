@@ -1,7 +1,7 @@
 import { cn } from "@heroui/react";
+import { Magnifer as SearchIcon } from "@solar-icons/react-perf/category/search/Linear";
 import Link from "next/link";
 
-import { SearchIcon } from "@/shared/ui/icons";
 import { ProductCard } from "@/shared/ui/product-card";
 
 import type { AwaitedCatalog } from "./types";
