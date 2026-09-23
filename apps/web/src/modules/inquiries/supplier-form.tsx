@@ -1,9 +1,9 @@
 "use client";
 
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { CheckIcon } from "@/shared/ui/icons";
 
 const initialForm = {
   businessName: "",
