@@ -5,10 +5,14 @@ import { inverseJoinField } from "../semantic-fields";
 export const cartEntity = defineEntity({
   name: "Cart",
   fields: {
+    anonymousSessionId: field.text({
+      payload: { index: true, },
+      required: false,
+    }),
     customer: field.relationship({
       payload: { index: true, },
       relationTo: "customers",
-      required: true,
+      required: false,
     }),
     status: field.select({
       defaultValue: "active",
