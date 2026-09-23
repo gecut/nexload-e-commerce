@@ -16,10 +16,6 @@ import { ShopPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getCatalogFacets } from "./catalog.server";
 import { ProductGrid } from "./product-grid";
 
-
-
-
-
 type SearchParams = Record<string, string | string[] | undefined>;
 
 type ShopPageProps = {
@@ -33,23 +29,31 @@ function value(params: SearchParams, key: string): string | undefined {
   return typeof current === "string" ? current : undefined;
 }
 
-async function ShopContent({
-  categorySlug,
-  searchParams,
-}: ShopPageProps) {
+async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
   await connection();
   const params = await searchParams;
   const raw = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) raw.append(key, item);
+    for (const item of Array.isArray(value)
+      ? value
+      : value === undefined
+        ? []
+        : [value])
+      raw.append(key, item);
   }
   const applied = readCatalogState(raw);
   const { page, q: query, min, max, sort, tag: tags } = applied;
   const minimumPrice = min ?? undefined;
   const maximumPrice = max ?? undefined;
+
+  const rawCategoryParam = categorySlug ?? value(params, "category");
+  const normalizedCategorySlug = rawCategoryParam
+    ? decodeURIComponent(rawCategoryParam)
+    : undefined;
+
   const [catalog, facets] = await Promise.all([
     getCatalog({
-      category: categorySlug ?? value(params, "category"),
+      category: normalizedCategorySlug,
       maximumPrice,
       minimumPrice,
       page,
@@ -60,76 +64,85 @@ async function ShopContent({
     }),
     getCatalogFacets(),
   ]);
-  const selectedCategory = categorySlug
-    ? facets.categories.find((category) => category.slug === categorySlug)
+
+  const selectedCategory = normalizedCategorySlug
+    ? facets.categories.find(
+        (category) =>
+          category.slug === normalizedCategorySlug ||
+          decodeURIComponent(category.slug) === normalizedCategorySlug,
+      )
     : undefined;
-  if (categorySlug && !selectedCategory) notFound();
+
+  if (normalizedCategorySlug && !selectedCategory) notFound();
+
   return (
     <CatalogProvider
       applied={applied}
-      categorySlug={categorySlug}
+      categorySlug={selectedCategory?.slug ?? normalizedCategorySlug}
       facets={facets}
       resultPage={catalog.page}
       totalItems={catalog.totalItems}
       totalPages={catalog.totalPages}
     >
-    <div
-      className="pt-24 pb-16 md:pt-28 md:pb-24"
-    >
-      <section className="site-container">
-        <ShopBreadcrumbs
-          items={
-            selectedCategory
-              ? [
-                  { label: "فروشگاه", href: "/shop" },
-                  { label: selectedCategory.title },
-                ]
-              : [{ label: "فروشگاه" }]
-          }
-        />
+      <div className="pt-24 pb-16 md:pt-28 md:pb-24">
+        <section className="site-container">
+          <ShopBreadcrumbs
+            items={
+              selectedCategory
+                ? [
+                    { label: "فروشگاه", href: "/shop" },
+                    { label: selectedCategory.title },
+                  ]
+                : [{ label: "فروشگاه" }]
+            }
+          />
 
-        <header className="grid items-end gap-5 pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 lg:pb-10">
-          <div className="min-w-0">
-            <h1 className="text-2xl leading-relaxed font-black wrap-anywhere sm:text-3xl">
-              {selectedCategory?.title ?? "فروشگاه کلاه"}
-            </h1>
-            <p className="text-muted mt-2 max-w-2xl text-sm leading-7">
-              {selectedCategory?.description ??
-                "کلاه دلخواهتان را پیدا کنید؛ برای خرید تکی یا تعدادی."}
-            </p>
-          </div>
+          <header className="grid items-end gap-5 pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 lg:pb-10">
+            <div className="min-w-0">
+              <h1 className="text-2xl leading-relaxed font-black wrap-anywhere sm:text-3xl">
+                {selectedCategory?.title ?? "فروشگاه کلاه"}
+              </h1>
+              <p className="text-muted mt-2 max-w-2xl text-sm leading-7">
+                {selectedCategory?.description ??
+                  "کلاه دلخواهتان را پیدا کنید؛ برای خرید تکی یا تعدادی."}
+              </p>
+            </div>
 
-          <CatalogSearch />
-        </header>
+            <CatalogSearch />
+          </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
-          <aside
-            aria-labelledby="shop-filters-title"
-            className="bg-surface hidden rounded-2xl border p-5 lg:block"
-          >
-            <h2
-              className="mb-6 border-b pb-4 text-base font-bold"
-              id="shop-filters-title"
+          <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
+            <aside
+              aria-label="فیلتر محصولات"
+              className="bg-surface hidden rounded-2xl border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
             >
-              فیلتر محصولات
-            </h2>
-            <CatalogFilters />
-          </aside>
+              <CatalogFilters />
+            </aside>
 
-          <section aria-label="نتایج محصولات" className="min-w-0">
-            <CatalogToolbar />
+            <section aria-label="نتایج محصولات" className="min-w-0">
+              <CatalogToolbar />
 
-            <CatalogActiveFilters />
-            <CatalogResults>
-              <div className="@container pt-6">
-                <ProductGrid products={catalog.items} resetControl={<CatalogActionLink action={{ type: "reset" }} className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 text-sm font-bold">مشاهده همه محصولات</CatalogActionLink>} />
-              </div>
-              <CatalogPagination />
-            </CatalogResults>
-          </section>
-        </div>
-      </section>
-    </div>
+              <CatalogActiveFilters />
+              <CatalogResults>
+                <div className="@container min-h-[32rem] pt-6">
+                  <ProductGrid
+                    products={catalog.items}
+                    resetControl={
+                      <CatalogActionLink
+                        action={{ type: "reset" }}
+                        className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 text-sm font-bold"
+                      >
+                        مشاهده همه محصولات
+                      </CatalogActionLink>
+                    }
+                  />
+                </div>
+                <CatalogPagination />
+              </CatalogResults>
+            </section>
+          </div>
+        </section>
+      </div>
     </CatalogProvider>
   );
 }
