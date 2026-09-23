@@ -1,7 +1,7 @@
+import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import Image from "next/image";
 import Link from "next/link";
 
-import { StarIcon } from "@/shared/ui/icons";
 
 import type { LandingData } from "./_types";
 
@@ -13,7 +13,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
   if (categories.length === 0) return null;
 
   return (
-    <section className="site-container mb-28">
+    <section className="site-container">
       <h2 className="text-3xl font-black md:text-5xl">انتخاب بر اساس سبک</h2>
       <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {categories.slice(0, 10).map((category, index) => (

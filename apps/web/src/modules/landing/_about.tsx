@@ -1,11 +1,11 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { siteAssets } from "@/shared/config/site";
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 export function AboutSection() {
   return (
-    <section className="mb-28 flex flex-col-reverse items-center gap-10 lg:flex-row lg:gap-14">
+    <section className="site-container flex flex-col-reverse items-center gap-10 py-12 md:py-16 lg:flex-row lg:gap-14 lg:py-20">
       <div className="flex-1">
         <h2 className="text-2xl leading-relaxed font-black text-balance md:text-4xl">
           جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا

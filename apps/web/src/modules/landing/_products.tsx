@@ -1,7 +1,7 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { ArrowLeftIcon } from "@/shared/ui/icons";
-import { ProductCard } from "@/shared/ui/product-card";
+import { LazyProductsCarousel } from "./_products-carousel-loader";
 
 import type { LandingData } from "./_types";
 
@@ -16,30 +16,39 @@ export function FeaturedProductsSection({
 
   return (
     <section
-      className="bg-accent text-accent-foreground mb-28 py-20"
+      aria-labelledby="featured-products-heading"
+      className="bg-accent text-accent-foreground py-16 sm:py-20 md:py-24"
       id="products"
     >
+      {/* Centered Minimal Header */}
       <div className="site-container">
-        <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="text-3xl font-black md:text-5xl">محصولات منتخب</h2>
+        <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10 md:mb-12">
+          <h2
+            className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl"
+            id="featured-products-heading"
+          >
+            محصولات منتخب
+          </h2>
+          <p className="text-accent-foreground/75 mt-2.5 text-xs font-normal leading-relaxed sm:text-sm md:text-base">
+            مجموعه‌ای از محبوب‌ترین کلاه‌ها با کیفیت دوخت بالا و طراحی استاندارد،
+            مناسب استایل روزمره و سفارش تکی یا تعدادی.
+          </p>
+        </div>
+      </div>
+
+      {/* Full-width Carousel with Edge Progressive Blur */}
+      <LazyProductsCarousel products={products} />
+
+      {/* Smooth and Inviting CTA to Shop */}
+      <div className="site-container">
+        <div className="mt-10 flex justify-center sm:mt-12 md:mt-16">
           <Link
-            className="inline-flex items-center gap-2 font-black"
+            className="group bg-accent-foreground text-accent shadow-black/10 inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold shadow-md transition-all duration-300 hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-lg active:scale-[0.98] sm:text-base"
             href="/shop"
           >
-            مشاهده فروشگاه
-            <ArrowLeftIcon className="size-5" />
+            <span>مشاهده همه محصولات فروشگاه</span>
+            <ArrowLeftIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:-translate-x-1.5" />
           </Link>
-        </div>
-
-        <div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-5 md:mx-0 md:grid md:grid-cols-2 md:px-0 xl:grid-cols-4">
-          {products.map((product) => (
-            <div
-              key={String(product.id)}
-              className="text-foreground w-[80vw] shrink-0 snap-start md:w-auto md:max-w-none"
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
         </div>
       </div>
     </section>

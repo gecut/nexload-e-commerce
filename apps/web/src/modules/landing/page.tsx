@@ -18,13 +18,9 @@ export async function LandingPage() {
   return (
     <div className="flex flex-col">
       <HeroSection />
-      <div className="site-container">
-        <AboutSection />
-      </div>
+      <AboutSection />
       <QualitySection />
-      <div className="site-container">
-        <BrandsSection />
-      </div>
+      <BrandsSection />
       {discoveryEnabled && (
         <>
           <CategoriesSection categories={landing.categories} />
@@ -33,7 +29,11 @@ export async function LandingPage() {
       )}
       <FeaturedProductsSection products={landing.featuredProducts} />
       <LatestArticlesSection articles={landing.latestArticles} />
-      <FaqSection faqs={landing.faqs} />
+      <FaqSection
+        faqs={landing.faqs}
+        supportEmail={landing.supportEmail}
+        supportPhone={landing.supportPhone}
+      />
     </div>
   );
 }

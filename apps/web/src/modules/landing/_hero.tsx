@@ -3,7 +3,7 @@ import { HeroContent } from "./_hero-content";
 
 export function HeroSection() {
   return (
-    <section className="bg-surface text-surface-foreground relative isolate mb-24 min-h-dvh overflow-hidden rounded-b-[2rem] md:min-h-184">
+    <section className="bg-surface text-surface-foreground relative isolate min-h-dvh overflow-hidden rounded-b-[2rem] md:min-h-184">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 text-accent bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[4rem_4rem] opacity-5"

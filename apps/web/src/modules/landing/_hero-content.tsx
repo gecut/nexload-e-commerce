@@ -1,7 +1,7 @@
 import { buttonVariants } from "@heroui/styles";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 export function HeroContent() {
   return (

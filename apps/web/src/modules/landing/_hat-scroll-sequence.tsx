@@ -1,32 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useReducedMotion } from "@reactuses/core/useReducedMotion";
+import { useEffect, useRef } from "react";
+
 
 import { createHatScrollSequence } from "./_hat-scroll-sequence-runtime";
 
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-
-function subscribeToReducedMotion(onStoreChange: () => void) {
-  const media = window.matchMedia(reducedMotionQuery);
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
-}
-
-function readReducedMotion() {
-  return window.matchMedia(reducedMotionQuery).matches;
-}
-
-function readReducedMotionServerSnapshot() {
-  return false;
-}
-
 export function HatScrollSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    readReducedMotion,
-    readReducedMotionServerSnapshot,
-  );
+  const reducedMotion = useReducedMotion(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
