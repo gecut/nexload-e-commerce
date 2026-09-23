@@ -1,8 +1,9 @@
+import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
+import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import Image from "next/image";
 import Link from "next/link";
 
 import { siteAssets, storeDescription } from "@/shared/config/site";
-import { MailIcon, PhoneIcon } from "@/shared/ui/icons";
 
 type FooterProps = {
   storeName: string;
@@ -42,11 +43,12 @@ const columns = [
 
 export function Footer({ storeName, supportEmail, supportPhone }: FooterProps) {
   return (
-    <footer className="bg-surface text-surface-foreground relative mt-28 overflow-hidden px-5">
+    <footer className="bg-surface text-surface-foreground relative overflow-hidden px-5">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[2rem_2rem] opacity-[0.045]"
       />
+
       <div className="site-container relative py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div>
@@ -84,9 +86,7 @@ export function Footer({ storeName, supportEmail, supportPhone }: FooterProps) {
           <div className="grid gap-10 sm:grid-cols-3">
             {columns.map((column) => (
               <div key={column.heading}>
-                <h2 className="text-muted font-black">
-                  /{column.heading}
-                </h2>
+                <h2 className="text-muted font-black">/{column.heading}</h2>
                 <ul className="mt-5 grid gap-3 text-sm">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
