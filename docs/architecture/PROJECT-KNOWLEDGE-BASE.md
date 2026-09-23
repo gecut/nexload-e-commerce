@@ -1,0 +1,82 @@
+# Project knowledge base
+
+This document is the compact cross-domain map for an LLM. Field-level truth remains in `packages/schema`; transport truth remains in `packages/contracts`; runtime behavior remains in the owning app.
+
+## Status vocabulary
+
+- **Implemented:** evidenced by the current source and usable in the current product.
+- **Prototype / Demo:** UI or local behavior that intentionally does not create production state.
+- **Planned:** confirmed product requirement that is not implemented.
+- **TBD:** an unresolved technical or business detail; do not infer an enum, formula, schema, or API.
+- **Legacy:** retained source or documentation that is not the current path; verify before reuse.
+
+## Product and repository
+
+Kolahatbox is a Persian/RTL hat commerce product with two business domains: catalog commerce (implemented) and custom hat ordering (confirmed product domain, planned production implementation). The repository is a pnpm/Turborepo workspace with three apps and shared packages:
+
+| Area | Responsibility | Source of truth |
+| --- | --- | --- |
+| `apps/web` | Next.js storefront, routes, rendering, URL state, browser interaction | route files and `src/modules` |
+| `apps/api` | Bun/oRPC BFF, sessions, browser commands, OTP/payment providers | `src/rpc.ts`, `src/modules` |
+| `apps/cms` | Payload/PostgreSQL, authorization, persistence, transactions, jobs, admin | `src/payload.config.ts`, `src/modules` |
+| `packages/schema` | framework-independent entity fields and domain helpers | `src/*/*.entity.ts` |
+| `packages/contracts` | CMS/API input-output contracts and projections | `src/api/index.ts`, `src/cms/index.ts` |
+| `packages/observability` | shared logging/tracing/error primitives | `src` |
+
+Allowed runtime graph: `Browser → API → CMS → PostgreSQL`; public server reads may use `Web → CMS`. Only CMS may initialize Payload or access PostgreSQL. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md).
+
+## Domain model
+
+Canonical entities are defined under `packages/schema/src` and materialized by Payload collections in `apps/cms/src/modules`.
+
+- **Identity:** `Customer`, `AuthChallenge`, `Staff`, `ServiceAccount`. Customer identity is a normalized Iranian mobile number. OTP challenges are hashed, expiring, attempt-limited records. Password login/reset is also implemented; OTP remains the primary phone flow.
+- **Catalog:** `Product` (`draft | published | retired`), `ProductVariant` (SKU, base price, compare-at price, stock, active flag, quantity tiers), `Category`, `Tag`, `Media`, and join entities for product relations.
+- **Cart/checkout:** `Cart`, `CartItem`, `ShippingMethod`, `Discount`, product/category discount scopes, and `DiscountRedemption`. CMS revalidates publication, active variant, stock, quantity, price tiers, discount eligibility, address and shipping at quote/place-order time.
+- **Orders:** `Order`, `OrderItem`, and `OrderEvent`. Orders snapshot customer, address, shipping, discount, product, quantity, unit price, and pricing tier data. Current statuses are `pending-payment`, `paid`, `processing`, `shipped`, `delivered`, `cancelled`, `expired`.
+- **Payments:** one `Payment` belongs to one order and tracks amount, paid/refunded amounts and status. `PaymentAttempt`, `PaymentVerification`, and `PaymentRefund` provide provider attempts, verification evidence and refunds. The current flow is full-order payment; custom-order deposit payment is not implemented.
+- **Customer features:** `Address`, `WishlistItem`, `Review`, `Notification` and delivery records. Reviews submitted by authenticated customers require moderation; public reads expose approved reviews only.
+- **Content/inquiries:** `Article`, `ArticleCategory`, `Page`, `FAQ`, `Navigation`, `StoreSettings`, and `Inquiry` (`contact | supplier`). The supplier/cooperation flow is implemented as an inquiry, not a custom-order persistence model.
+- **Integration:** `OutboxEvent` drives cache invalidation and delivery jobs. Notification and SMS projection/delivery are asynchronous CMS jobs.
+
+## Implemented flows
+
+### Catalog and pricing
+
+`GET /catalog/products` supports page/pageSize, query, category, tags, min/max price and `newest | price-asc | price-desc`. `GET /catalog/products/{slug}` returns a published product detail with categories, tags, gallery and variants. A variant's quantity tiers use strictly increasing minimum quantities and discount basis points; the highest tier whose minimum is met determines the unit price. Prices are non-negative safe integers in IRT/Toman. The storefront displays Toman; only the API payment-provider boundary converts Toman to Zibal Rials and converts verified Rials back.
+
+### Cart, checkout and order
+
+The browser calls API cart commands; CMS owns the cart and computes tier pricing. Checkout first previews shipping/discount/final amount, then `POST /checkout/orders` uses an idempotency key and creates a `pending-payment` order with snapshots and a payment deadline. Cart/checkout reject unpublished products, inactive variants and insufficient/current stock. Payment expiry releases stock through the CMS expiry job. Customer order commands are `list`, `detail`, and `cancel`; staff transitions the paid order sequentially through processing, shipped and delivered.
+
+### Payment
+
+`POST /payments/attempts` creates an idempotent provider attempt for an order and returns the redirect URL. The API calls the provider; CMS owns the attempt/payment transaction and verifies the callback evidence. Successful verification changes the attempt to `verified`, payment to `paid`, and order to `paid`; failed/expired attempts do not claim success. Refunds are represented separately and cannot exceed the paid amount.
+
+### Authentication and customer access
+
+API routes include OTP request/verify, password login/reset, session introspection and sign-out. OTP uses a challenge token and six-digit code; customer phone is normalized to `+989XXXXXXXXX`. Profile completion collects first and last name. Personalized reads and mutations require the API session; CMS re-checks customer ownership through customer assertions. Profile routes expose account overview, addresses, orders, notifications and wishlist.
+
+### Reviews and notifications
+
+An authenticated customer may submit a review only for a qualifying paid/processing/shipped/delivered order item. The review starts pending moderation; CMS staff can approve, reject or hide it. Public review listing returns approved records. Order transitions project in-site notifications; SMS delivery is an asynchronous job and is not a synchronous guarantee of order-state change.
+
+## Frontend routes and content
+
+Storefront routes are under `apps/web/src/app/(storefront)`: landing `/`, shop listing/category/pagination, product `/shop/[slug]`, cart, checkout, payment result, auth, profile, blogs, portfolio, about, contact, cooperation and the custom-order demo. Shop filter state is URL-backed and supports desktop sidebar filters plus compact mobile controls. `apps/web/src/modules` owns feature UI; `src/shared` owns layout, API client, formatting and reusable UI. The site is Persian/RTL and uses HeroUI 3 with Solar Icons and Peyda assets.
+
+CMS content is exposed through server-side CMS operations and cached storefront reads. Payload Admin is staff-authenticated and localized to Persian; collection access is separate from public read access.
+
+## SEO, caching and invalidation
+
+`apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and product/article SEO fields. The custom-order demo is explicitly `noindex`.
+
+CMS emits semantic invalidation events without Next.js tags. The Web revalidation endpoint validates timestamp, nonce, HMAC and the complete body before invalidating cache. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
+
+## Custom Order boundary
+
+- **Confirmed / Planned domain:** organizations can request custom hats with configurable model/material/color, quantity, logo and production review; the target business payment requirement is deposit followed by final payment.
+- **Prototype / Demo implemented:** `/custom-order/demo` uses local fixtures and local React state, accepts PNG/JPEG/WebP logo files up to 5 MB for preview, validates quantity/contact fields, preserves data while moving through start → customize → details → review, and ends in a clearly non-persistent submitted state.
+- **Not implemented:** persistence, upload storage, API/CMS contracts, quotation, revision history, staff workflow, real submission, order conversion, deposit, final payment, fulfillment linkage and custom-order notifications.
+- **TBD:** exact entities, state machine, production constraints, pricing/quotation formula, deposit amount/timing, approval semantics, file retention, roles, SLA and notification policy.
+
+Do not describe the prototype as a production order or derive custom-order schemas from ordinary `Order`/`Payment` entities until the target design is approved and implemented. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md) and the product spec under `docs/superpowers/specs/`.
