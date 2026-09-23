@@ -15,5 +15,6 @@ export async function generateMetadata({ params, searchParams }: CategoryPagePro
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const { slug } = await params;
-  return <ShopPage categorySlug={slug} pathname={`/shop/c/${slug}`} searchParams={searchParams} />;
+  const decodedSlug = decodeURIComponent(slug);
+  return <ShopPage categorySlug={decodedSlug} pathname={`/shop/c/${slug}`} searchParams={searchParams} />;
 }
