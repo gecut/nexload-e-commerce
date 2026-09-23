@@ -14,7 +14,7 @@ export function RelatedProducts({ category, products }: RelatedProductsProps) {
   return (
     <section
       aria-labelledby="related-products-title"
-      className="grid gap-6 border-t pt-10 md:pt-14"
+      className="mt-12 grid gap-6 border-t border-border/80 pt-10 md:mt-16 md:pt-14"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2
