@@ -9,7 +9,11 @@ const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
 });
 
 export function formatMoney(value: number): string {
-  return `${numberFormatter.format(value)} ریال`;
+  return `${numberFormatter.format(value)} تومان`;
+}
+
+export function formatToman(value: number): string {
+  return `${numberFormatter.format(value)} تومان`;
 }
 
 export function formatNumber(value: number): string {
