@@ -1,24 +1,74 @@
 "use client";
 
-import { Input, Label, TextField } from "@heroui/react";
+import { Button, Description, Input, InputGroup, Label, TextField } from "@heroui/react";
+import {
+  Eye as EyeIcon,
+  EyeClosed as EyeClosedIcon,
+} from "@solar-icons/react-perf/category/security/Linear";
+import { useState } from "react";
 
 import type { InputProps, TextFieldProps } from "@heroui/react";
 
-type AuthFieldProps = Omit<TextFieldProps, "children" | "className"> & {
-  inputProps?: InputProps
-  label: string
+type AuthFieldProps = Omit<TextFieldProps, "children"> & {
+  description?: string;
+  inputProps?: InputProps;
+  label: string;
+  prefixIcon?: React.ReactNode;
+  variant?: "primary" | "secondary";
 };
 
-export function AuthField({ inputProps, label, ...props }: AuthFieldProps) {
-  const { className = "", ...resolvedInputProps } = inputProps ?? {};
+export function AuthField({
+  description,
+  inputProps,
+  label,
+  prefixIcon,
+  variant = "secondary",
+  ...props
+}: AuthFieldProps) {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const isPassword = inputProps?.type === "password";
+
+  const resolvedType = isPassword
+    ? isPasswordVisible
+      ? "text"
+      : "password"
+    : inputProps?.type;
+
+  const hasGroup = Boolean(prefixIcon || isPassword);
 
   return (
-    <TextField className="grid gap-2" {...props}>
-      <Label className="text-sm font-bold text-foreground">{label}</Label>
-      <Input
-        className={`min-h-12 w-full rounded-field border border-border bg-field px-4 text-foreground shadow-none ${className}`}
-        {...resolvedInputProps}
-      />
+    <TextField {...props}>
+      <Label>{label}</Label>
+      {hasGroup ? (
+        <InputGroup variant={variant}>
+          {prefixIcon ? (
+            <InputGroup.Prefix className="text-muted">{prefixIcon}</InputGroup.Prefix>
+          ) : null}
+          <InputGroup.Input {...inputProps} type={resolvedType} />
+          {isPassword ? (
+            <InputGroup.Suffix className="pe-1">
+              <Button
+                aria-label={isPasswordVisible ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"}
+                className="size-8 min-w-8 text-muted hover:text-foreground"
+                isIconOnly
+                onPress={() => setIsPasswordVisible((prev) => !prev)}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                {isPasswordVisible ? (
+                  <EyeClosedIcon className="size-4" />
+                ) : (
+                  <EyeIcon className="size-4" />
+                )}
+              </Button>
+            </InputGroup.Suffix>
+          ) : null}
+        </InputGroup>
+      ) : (
+        <Input variant={variant} {...inputProps} />
+      )}
+      {description ? <Description>{description}</Description> : null}
     </TextField>
   );
 }
