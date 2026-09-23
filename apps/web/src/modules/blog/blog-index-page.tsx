@@ -1,3 +1,4 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -7,7 +8,6 @@ import { BlogCard } from "./blog-card";
 
 import { getArticles } from "@/modules/content/server";
 import { siteAssets } from "@/shared/config/site";
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 import { Pagination } from "@/shared/ui/pagination";
 
 

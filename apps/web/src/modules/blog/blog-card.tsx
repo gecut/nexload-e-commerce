@@ -1,8 +1,8 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Image from "next/image";
 import Link from "next/link";
 
 import { formatDate } from "@/shared/lib/format";
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 type ArticleCard = {
   category: { title: string }

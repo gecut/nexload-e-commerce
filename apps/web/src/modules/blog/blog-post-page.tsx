@@ -1,3 +1,5 @@
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +9,6 @@ import { getArticle } from "@/modules/content/server";
 import { getCatalog } from "@/modules/shop/server";
 import { formatDate } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
-import { ArrowLeftIcon, UserIcon } from "@/shared/ui/icons";
 import { ProductCard } from "@/shared/ui/product-card";
 
 type BlogPostProps = { params: Promise<{ slug: string }> };
