@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { catalogNavigation, readCatalogState, serializeCatalogState } from "./_catalog-state";
 
-test("round trips repeated tags and explicit zero rial prices", () => {
+test("round trips repeated tags and explicit zero toman prices", () => {
   const state = readCatalogState(new URLSearchParams("tag=red&tag=summer&min=0&max=900000&sort=price-asc&q=hat"));
   const encoded = serializeCatalogState(state);
   assert.deepEqual(new URLSearchParams(encoded).getAll("tag"), ["red", "summer"]);
@@ -38,11 +38,11 @@ test("commits a price scope without overwriting query, sort, tags or unrelated p
   assert.equal(query.get("min"), "0");
 });
 
-test("category changes use routes and preserve other filters", () => {
+test("category changes navigate to /shop with category query and preserve other filters", () => {
   const result = catalogNavigation("/shop/c/old", "category=wrong&q=hat&tag=red&min=0&page=3", { type: "filters", patch: { category: "new" } });
-  assert.equal(result.pathname, "/shop/c/new");
+  assert.equal(result.pathname, "/shop");
   const query = new URLSearchParams(result.search);
-  assert.equal(query.get("category"), null);
+  assert.equal(query.get("category"), "new");
   assert.equal(query.get("page"), null);
   assert.equal(query.get("q"), "hat");
   assert.equal(query.get("min"), "0");
@@ -55,9 +55,9 @@ test("legacy category pagination normalizes on first action", () => {
   assert.equal(new URLSearchParams(result.search).get("page"), null);
 });
 
-test("reset preserves route category but clears all owned query state", () => {
+test("reset clears all filters and navigates back to /shop", () => {
   const result = catalogNavigation("/shop/c/hats", "category=wrong&q=x&min=0&tag=a&sort=price-asc&page=2&utm_source=test", { type: "reset" });
-  assert.equal(result.pathname, "/shop/c/hats");
+  assert.equal(result.pathname, "/shop");
   assert.equal(result.search, "?utm_source=test");
 });
 
@@ -65,4 +65,15 @@ test("pagination preserves filters and writes only a valid page", () => {
   const result = catalogNavigation("/shop", "category=hats&tag=a&q=x", { type: "page", page: 3 });
   assert.equal(new URLSearchParams(result.search).get("page"), "3");
   assert.equal(new URLSearchParams(result.search).get("category"), "hats");
+});
+
+test("navigating with Persian category slug matches decoded and encoded paths", () => {
+  const persianSlug = "کلاه-کپ-و-بیسبالی";
+  const encodedSlug = encodeURIComponent(persianSlug);
+  const result = catalogNavigation("/shop", "", { type: "filters", patch: { category: persianSlug } });
+  assert.equal(result.pathname, "/shop");
+  assert.equal(new URLSearchParams(result.search).get("category"), persianSlug);
+
+  const fromEncoded = catalogNavigation(`/shop/c/${encodedSlug}`, "", { type: "filters", patch: { min: 1000 } });
+  assert.equal(decodeURIComponent(fromEncoded.pathname), `/shop/c/${persianSlug}`);
 });

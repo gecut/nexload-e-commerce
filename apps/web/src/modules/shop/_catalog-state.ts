@@ -58,15 +58,21 @@ export function catalogNavigation(pathname: string, search: string, action: Cata
     case "filters": {
       state = { ...state, ...action.patch, page: 1 };
       if (action.patch.category !== undefined) {
-        nextPathname = action.patch.category ? `/shop/c/${encodeURIComponent(action.patch.category)}` : "/shop";
-        state.category = null;
+        nextPathname = "/shop";
+        state.category = action.patch.category
+          ? decodeURIComponent(action.patch.category)
+          : null;
       }
       break;
     }
     case "search": state = { ...state, q: action.query.trim(), page: 1 }; break;
     case "sort": state = { ...state, sort: action.sort, page: 1 }; break;
     case "page": state = { ...state, page: Number.isSafeInteger(action.page) ? Math.max(1, action.page) : 1 }; break;
-    case "reset": state = readCatalogState(new URLSearchParams()); break;
+    case "reset": {
+      nextPathname = "/shop";
+      state = readCatalogState(new URLSearchParams());
+      break;
+    }
   }
   state = normalizeCatalogState(state);
   const nextSearch = serializeCatalogState(new URLSearchParams(search), state);
