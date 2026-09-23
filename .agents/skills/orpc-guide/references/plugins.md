@@ -13,24 +13,23 @@ All plugins support RPCHandler, OpenAPIHandler, RPCLink, and OpenAPILink where a
 Enable Cross-Origin Resource Sharing for your API.
 
 ```ts
-import { CORSPlugin } from "@orpc/server/plugins";
+import { CORSPlugin } from '@orpc/server/plugins'
 
 const handler = new RPCHandler(router, {
   plugins: [
     new CORSPlugin({
       origin: (origin, options) => origin,
-      allowMethods: ["GET", "HEAD", "PUT", "POST", "DELETE", "PATCH"],
-      allowHeaders: ["Content-Type", "Authorization"],
-      exposeHeaders: ["Content-Length"],
+      allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH'],
+      allowHeaders: ['Content-Type', 'Authorization'],
+      exposeHeaders: ['Content-Length'],
       credentials: true,
       maxAge: 86400,
     }),
   ],
-});
+})
 ```
 
 **Configuration Options**:
-
 - `origin`: Function or string to determine allowed origins
 - `allowMethods`: HTTP methods to allow (default: GET, HEAD, PUT, POST, DELETE, PATCH)
 - `allowHeaders`: Headers that can be used in actual request
@@ -39,18 +38,14 @@ const handler = new RPCHandler(router, {
 - `maxAge`: How long preflight results can be cached (seconds)
 
 **Example with dynamic origin**:
-
 ```ts
 new CORSPlugin({
   origin: (origin, options) => {
-    const allowedOrigins = [
-      "https://app.example.com",
-      "https://admin.example.com",
-    ];
-    return allowedOrigins.includes(origin) ? origin : false;
+    const allowedOrigins = ['https://app.example.com', 'https://admin.example.com']
+    return allowedOrigins.includes(origin) ? origin : false
   },
   credentials: true,
-});
+})
 ```
 
 ### Body Limit Plugin
@@ -60,27 +55,25 @@ new CORSPlugin({
 Limit the maximum size of request bodies to prevent abuse.
 
 ```ts
-import { BodyLimitPlugin } from "@orpc/server/fetch"; // or '@orpc/server/node'
+import { BodyLimitPlugin } from '@orpc/server/fetch' // or '@orpc/server/node'
 
 const handler = new RPCHandler(router, {
   plugins: [
     new BodyLimitPlugin({ maxBodySize: 1024 * 1024 }), // 1MB
   ],
-});
+})
 ```
 
 **Configuration Options**:
-
 - `maxBodySize`: Maximum body size in bytes
 
 **Examples**:
-
 ```ts
 // 10MB limit for file uploads
-new BodyLimitPlugin({ maxBodySize: 10 * 1024 * 1024 });
+new BodyLimitPlugin({ maxBodySize: 10 * 1024 * 1024 })
 
 // 100KB limit for JSON APIs
-new BodyLimitPlugin({ maxBodySize: 100 * 1024 });
+new BodyLimitPlugin({ maxBodySize: 100 * 1024 })
 ```
 
 ### Compression Plugin
@@ -90,11 +83,11 @@ new BodyLimitPlugin({ maxBodySize: 100 * 1024 });
 Compress responses to reduce bandwidth usage.
 
 ```ts
-import { CompressionPlugin } from "@orpc/server/node"; // or '@orpc/server/fetch'
+import { CompressionPlugin } from '@orpc/server/node' // or '@orpc/server/fetch'
 
 const handler = new RPCHandler(router, {
   plugins: [new CompressionPlugin()],
-});
+})
 ```
 
 Supports gzip and deflate encoding based on `Accept-Encoding` header.
@@ -108,23 +101,22 @@ Supports gzip and deflate encoding based on `Accept-Encoding` header.
 Only procedures explicitly marked with `method: 'GET'` can be invoked via GET requests. All other procedures require POST.
 
 ```ts
-import { StrictGetMethodPlugin } from "@orpc/server/plugins";
+import { StrictGetMethodPlugin } from '@orpc/server/plugins'
 
 // Define GET procedure
-const ping = os.route({ method: "GET" }).handler(() => "pong");
+const ping = os.route({ method: 'GET' }).handler(() => 'pong')
 
 // Configure handler
 const handler = new RPCHandler(router, {
   plugins: [new StrictGetMethodPlugin()],
-});
+})
 ```
 
 **Disable if needed**:
-
 ```ts
 const handler = new RPCHandler(router, {
   strictGetMethodPluginEnabled: false,
-});
+})
 ```
 
 **When to use**: Beneficial if your application stores sensitive data in Cookie storage using `SameSite=Lax` (default) or `SameSite=None`. You may switch to Simple CSRF Protection Plugin if preferred.
@@ -136,29 +128,26 @@ const handler = new RPCHandler(router, {
 Protect against Cross-Site Request Forgery attacks. Requires configuration on BOTH server and client sides.
 
 **Server Configuration**:
-
 ```ts
-import { SimpleCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
+import { SimpleCsrfProtectionHandlerPlugin } from '@orpc/server/plugins'
 
 const handler = new RPCHandler(router, {
   strictGetMethodPluginEnabled: false, // Replace Strict Get Method Plugin
   plugins: [new SimpleCsrfProtectionHandlerPlugin()],
-});
+})
 ```
 
 **Client Configuration**:
-
 ```ts
-import { SimpleCsrfProtectionLinkPlugin } from "@orpc/client/plugins";
+import { SimpleCsrfProtectionLinkPlugin } from '@orpc/client/plugins'
 
 const link = new RPCLink({
-  url: "https://api.example.com/rpc",
+  url: 'https://api.example.com/rpc',
   plugins: [new SimpleCsrfProtectionLinkPlugin()],
-});
+})
 ```
 
 **When to use**: Beneficial if your app stores sensitive data in Cookie storage using `SameSite=Lax` (default) or `SameSite=None`. Not needed if:
-
 - Using `SameSite=Strict` cookies
 - Using Bearer tokens for authentication
 - API and client on same domain
@@ -170,63 +159,59 @@ const link = new RPCLink({
 Injects `reqHeaders` (Headers object) into procedure context for reading request headers.
 
 ```ts
-import {
-  RequestHeadersPlugin,
-  RequestHeadersPluginContext,
-} from "@orpc/server/plugins";
-import { getCookie } from "@orpc/server/helpers";
+import { RequestHeadersPlugin, RequestHeadersPluginContext } from '@orpc/server/plugins'
+import { getCookie } from '@orpc/server/helpers'
 
 interface ORPCContext extends RequestHeadersPluginContext {}
 
-const base = os.$context<ORPCContext>();
+const base = os.$context<ORPCContext>()
 
 // Access headers in middleware
 const authenticated = base.use(({ context, next }) => {
-  const authorization = context.reqHeaders?.get("authorization");
+  const authorization = context.reqHeaders?.get('authorization')
   if (!authorization) {
-    throw new ORPCError("UNAUTHORIZED");
+    throw new ORPCError('UNAUTHORIZED')
   }
-  return next({ user: verifyToken(authorization) });
-});
+  return next({ user: verifyToken(authorization) })
+})
 
 // Access cookies
 const withSession = base.use(({ context, next }) => {
-  const sessionId = getCookie(context.reqHeaders, "session_id");
+  const sessionId = getCookie(context.reqHeaders, 'session_id')
   if (!sessionId) {
-    throw new ORPCError("UNAUTHORIZED");
+    throw new ORPCError('UNAUTHORIZED')
   }
-  return next({ sessionId });
-});
+  return next({ sessionId })
+})
 
 // Access in handler
 const getUserAgent = base.handler(({ context }) => {
-  const userAgent = context.reqHeaders?.get("user-agent");
-  return { userAgent };
-});
+  const userAgent = context.reqHeaders?.get('user-agent')
+  return { userAgent }
+})
 
 // Configure handler
 const handler = new RPCHandler(router, {
   plugins: [new RequestHeadersPlugin()],
-});
+})
 ```
 
 **Note**: `reqHeaders` can be `undefined` for direct calls without the plugin.
 
 **Common use cases**:
-
 ```ts
 // Read authorization header
-const token = context.reqHeaders?.get("authorization");
+const token = context.reqHeaders?.get('authorization')
 
 // Read custom headers
-const apiKey = context.reqHeaders?.get("x-api-key");
+const apiKey = context.reqHeaders?.get('x-api-key')
 
 // Read accept-language
-const language = context.reqHeaders?.get("accept-language");
+const language = context.reqHeaders?.get('accept-language')
 
 // Read cookies
-import { getCookie } from "@orpc/server/helpers";
-const sessionId = getCookie(context.reqHeaders, "session_id");
+import { getCookie } from '@orpc/server/helpers'
+const sessionId = getCookie(context.reqHeaders, 'session_id')
 ```
 
 ### Response Headers Plugin
@@ -236,73 +221,65 @@ const sessionId = getCookie(context.reqHeaders, "session_id");
 Injects `resHeaders` (Headers object) into procedure context for setting response headers.
 
 ```ts
-import {
-  ResponseHeadersPlugin,
-  ResponseHeadersPluginContext,
-} from "@orpc/server/plugins";
-import { setCookie } from "@orpc/server/helpers";
+import { ResponseHeadersPlugin, ResponseHeadersPluginContext } from '@orpc/server/plugins'
+import { setCookie } from '@orpc/server/helpers'
 
 interface ORPCContext extends ResponseHeadersPluginContext {}
 
-const base = os.$context<ORPCContext>();
+const base = os.$context<ORPCContext>()
 
 // Set custom headers in middleware
 const withCustomHeaders = base.use(({ context, next }) => {
-  context.resHeaders?.set("x-custom-header", "value");
-  context.resHeaders?.set("x-request-id", crypto.randomUUID());
-  return next();
-});
+  context.resHeaders?.set('x-custom-header', 'value')
+  context.resHeaders?.set('x-request-id', crypto.randomUUID())
+  return next()
+})
 
 // Set cookies in handler
-const login = base
-  .input(
-    z.object({
-      email: z.string().email(),
-      password: z.string(),
-    }),
-  )
-  .handler(({ input, context }) => {
-    const user = authenticateUser(input.email, input.password);
+const login = base.input(z.object({
+  email: z.string().email(),
+  password: z.string(),
+})).handler(({ input, context }) => {
+  const user = authenticateUser(input.email, input.password)
 
-    setCookie(context.resHeaders, "session_id", user.sessionId, {
-      secure: true,
-      httpOnly: true,
-      maxAge: 3600,
-      sameSite: "lax",
-    });
+  setCookie(context.resHeaders, 'session_id', user.sessionId, {
+    secure: true,
+    httpOnly: true,
+    maxAge: 3600,
+    sameSite: 'lax',
+  })
 
-    return { user };
-  });
+  return { user }
+})
 
 // Configure handler
 const handler = new RPCHandler(router, {
   plugins: [new ResponseHeadersPlugin()],
-});
+})
 ```
 
 **Common use cases**:
-
 ```ts
 // Set cache headers
-context.resHeaders?.set("cache-control", "public, max-age=3600");
+context.resHeaders?.set('cache-control', 'public, max-age=3600')
 
 // Set CORS headers (if not using CORS plugin)
-context.resHeaders?.set("access-control-allow-origin", "*");
+context.resHeaders?.set('access-control-allow-origin', '*')
 
 // Set content type
-context.resHeaders?.set("content-type", "application/json");
+context.resHeaders?.set('content-type', 'application/json')
 
 // Set cookies with helpers
-import { setCookie } from "@orpc/server/helpers";
+import { setCookie } from '@orpc/server/helpers'
 
-setCookie(context.resHeaders, "token", "abc123", {
+setCookie(context.resHeaders, 'token', 'abc123', {
   secure: true,
   httpOnly: true,
   maxAge: 86400,
-  sameSite: "strict",
-  path: "/",
-  domain: ".example.com",
-});
+  sameSite: 'strict',
+  path: '/',
+  domain: '.example.com',
+})
 ```
 
 ### Rethrow Handler Plugin (Experimental)
@@ -312,7 +289,7 @@ setCookie(context.resHeaders, "token", "abc123", {
 Catch and rethrow specific errors during request handling, allowing framework-level error handling to take over.
 
 ```ts
-import { experimental_RethrowHandlerPlugin as RethrowHandlerPlugin } from "@orpc/server/plugins";
+import { experimental_RethrowHandlerPlugin as RethrowHandlerPlugin } from '@orpc/server/plugins'
 
 const handler = new RPCHandler(router, {
   plugins: [
@@ -320,29 +297,27 @@ const handler = new RPCHandler(router, {
       filter: (error) => !(error instanceof ORPCError),
     }),
   ],
-});
+})
 ```
 
 **Use case**: When your framework has its own error handling system (NestJS, Express, etc.).
 
 **Example with NestJS**:
-
 ```ts
 // Rethrow non-ORPC errors to let NestJS handle them
 new RethrowHandlerPlugin({
   filter: (error) => {
     // Let NestJS handle HTTP exceptions
-    if (error instanceof HttpException) return true;
+    if (error instanceof HttpException) return true
     // Handle ORPC errors normally
-    if (error instanceof ORPCError) return false;
+    if (error instanceof ORPCError) return false
     // Rethrow unknown errors
-    return true;
+    return true
   },
-});
+})
 ```
 
 **Example with custom errors**:
-
 ```ts
 class DatabaseError extends Error {}
 class ValidationError extends Error {}
@@ -350,11 +325,11 @@ class ValidationError extends Error {}
 new RethrowHandlerPlugin({
   filter: (error) => {
     // Rethrow database errors for centralized logging
-    if (error instanceof DatabaseError) return true;
+    if (error instanceof DatabaseError) return true
     // Handle validation errors in ORPC
-    return false;
+    return false
   },
-});
+})
 ```
 
 ### Hibernation Plugin
@@ -367,16 +342,15 @@ Enable Cloudflare WebSocket Hibernation API support for efficient long-lived Web
 import {
   HibernationPlugin,
   HibernationEventIterator,
-  encodeHibernationRPCEvent,
-} from "@orpc/server/hibernation";
+  encodeHibernationRPCEvent
+} from '@orpc/server/hibernation'
 
 const handler = new RPCHandler(router, {
   plugins: [new HibernationPlugin()],
-});
+})
 ```
 
 **Handler returning HibernationEventIterator**:
-
 ```ts
 const onMessage = os
   .input(z.object({ roomId: z.string() }))
@@ -386,140 +360,115 @@ const onMessage = os
       context.ws.serializeAttachment({
         id,
         roomId: input.roomId,
-      });
-    });
-  });
+      })
+    })
+  })
 ```
 
 **Sending events**:
-
 ```ts
 const sendMessage = os
-  .input(
-    z.object({
-      roomId: z.string(),
-      message: z.string(),
-    }),
-  )
+  .input(z.object({
+    roomId: z.string(),
+    message: z.string(),
+  }))
   .handler(async ({ input, context }) => {
-    const websockets = context.getWebSockets();
+    const websockets = context.getWebSockets()
 
     for (const ws of websockets) {
-      const attachment = ws.deserializeAttachment();
+      const attachment = ws.deserializeAttachment()
 
       // Only send to matching room
       if (attachment.roomId === input.roomId) {
         // Send regular event
-        ws.send(
-          encodeHibernationRPCEvent(attachment.id, {
-            message: input.message,
-          }),
-        );
+        ws.send(encodeHibernationRPCEvent(attachment.id, {
+          message: input.message
+        }))
       }
     }
-  });
+  })
 ```
 
 **Complete example with event types**:
-
 ```ts
 // Return and stop iterator
-ws.send(encodeHibernationRPCEvent(id, data, { event: "done" }));
+ws.send(encodeHibernationRPCEvent(id, data, { event: 'done' }))
 
 // Send error and stop
-ws.send(
-  encodeHibernationRPCEvent(id, new ORPCError("INTERNAL_SERVER_ERROR"), {
-    event: "error",
-  }),
-);
+ws.send(encodeHibernationRPCEvent(id, new ORPCError('INTERNAL_SERVER_ERROR'), { event: 'error' }))
 
 // Send regular data event (continues iterator)
-ws.send(encodeHibernationRPCEvent(id, { message: "Hello" }));
+ws.send(encodeHibernationRPCEvent(id, { message: 'Hello' }))
 ```
 
 **Custom serializers**: Pass custom JSON serializers to `encodeHibernationRPCEvent`:
 
 ```ts
-ws.send(
-  encodeHibernationRPCEvent(
-    id,
-    { message: "Hello" },
-    {
-      customJsonSerializers: [
-        /* custom serializers */
-      ],
-    },
-  ),
-);
+ws.send(encodeHibernationRPCEvent(id, { message: 'Hello' }, {
+  customJsonSerializers: [/* custom serializers */],
+}))
 ```
 
 **Imports**: Use `RPCHandler` from `@orpc/server/websocket` and `RPCLink` from `@orpc/client/websocket` for Hibernation setups.
 
 **Full chat room example**:
-
 ```ts
 interface Attachment {
-  id: string;
-  userId: string;
-  roomId: string;
+  id: string
+  userId: string
+  roomId: string
 }
 
 const joinRoom = os
   .input(z.object({ roomId: z.string() }))
   .handler(async ({ input, context }) => {
-    const userId = context.user.id;
+    const userId = context.user.id
 
     return new HibernationEventIterator<{
-      type: "message" | "join" | "leave";
-      userId: string;
-      text?: string;
+      type: 'message' | 'join' | 'leave'
+      userId: string
+      text?: string
     }>((id) => {
       context.ws.serializeAttachment<Attachment>({
         id,
         userId,
         roomId: input.roomId,
-      });
+      })
 
       // Notify others user joined
-      const websockets = context.getWebSockets();
+      const websockets = context.getWebSockets()
       for (const ws of websockets) {
-        const att = ws.deserializeAttachment<Attachment>();
+        const att = ws.deserializeAttachment<Attachment>()
         if (att.roomId === input.roomId && att.userId !== userId) {
-          ws.send(
-            encodeHibernationRPCEvent(att.id, {
-              type: "join",
-              userId,
-            }),
-          );
+          ws.send(encodeHibernationRPCEvent(att.id, {
+            type: 'join',
+            userId,
+          }))
         }
       }
-    });
-  });
+    })
+  })
 
 const sendMessage = os
-  .input(
-    z.object({
-      roomId: z.string(),
-      text: z.string(),
-    }),
-  )
+  .input(z.object({
+    roomId: z.string(),
+    text: z.string(),
+  }))
   .handler(async ({ input, context }) => {
-    const userId = context.user.id;
-    const websockets = context.getWebSockets();
+    const userId = context.user.id
+    const websockets = context.getWebSockets()
 
     for (const ws of websockets) {
-      const att = ws.deserializeAttachment<Attachment>();
+      const att = ws.deserializeAttachment<Attachment>()
       if (att.roomId === input.roomId) {
-        ws.send(
-          encodeHibernationRPCEvent(att.id, {
-            type: "message",
-            userId,
-            text: input.text,
-          }),
-        );
+        ws.send(encodeHibernationRPCEvent(att.id, {
+          type: 'message',
+          userId,
+          text: input.text,
+        }))
       }
     }
-  });
+  })
 ```
 
 ## Client Plugins
@@ -531,71 +480,68 @@ const sendMessage = os
 Batch multiple procedure calls into a single HTTP request for better performance.
 
 **Server Configuration**:
-
 ```ts
-import { BatchHandlerPlugin } from "@orpc/server/plugins";
+import { BatchHandlerPlugin } from '@orpc/server/plugins'
 
 const handler = new RPCHandler(router, {
   plugins: [new BatchHandlerPlugin()],
-});
+})
 ```
 
 **Server response headers**:
-
 ```ts
 new BatchHandlerPlugin({
   headers: (responses) => ({
-    "x-batch-id": crypto.randomUUID(),
+    'x-batch-id': crypto.randomUUID(),
   }),
-});
+})
 ```
 
 **Default**: oRPC uses the headers that appear in all requests in the batch.
 
 **Client Configuration**:
-
 ```ts
-import { BatchLinkPlugin } from "@orpc/client/plugins";
+import { BatchLinkPlugin } from '@orpc/client/plugins'
 
 const link = new RPCLink({
-  url: "https://api.example.com/rpc",
+  url: 'https://api.example.com/rpc',
   plugins: [
     new BatchLinkPlugin({
-      groups: [{ condition: (options) => true, context: {} }],
+      groups: [{ condition: options => true, context: {} }],
     }),
   ],
-});
+})
 ```
 
 **Advanced Configuration**:
-
 ```ts
 new BatchLinkPlugin({
   // Mode: 'streaming' (default) or 'buffered'
-  mode: typeof window === "undefined" ? "buffered" : "streaming",
+  mode: typeof window === 'undefined' ? 'buffered' : 'streaming',
 
   // Batching groups
-  groups: [{ condition: () => true, context: {} }],
+  groups: [
+    { condition: () => true, context: {} }
+  ],
 
   // Exclude specific procedures
   exclude: ({ path }) => {
-    const fullPath = path.join("/");
+    const fullPath = path.join('/')
     // Don't batch Event Iterator procedures
-    if (fullPath === "chat/messages") return true;
+    if (fullPath === 'chat/messages') return true
     // Don't batch file uploads
-    if (fullPath === "files/upload") return true;
-    return false;
+    if (fullPath === 'files/upload') return true
+    return false
   },
 
   // Custom headers for batch requests
   headers: () => ({
     authorization: `Bearer ${getToken()}`,
   }),
-});
+})
 ```
 
 **Configuration Options**:
-
 - `mode`:
   - `'streaming'` (default): Use streaming responses (better for browser)
   - `'buffered'`: Buffer entire response (needed for some environments)
@@ -604,14 +550,13 @@ new BatchLinkPlugin({
 - `headers`: Custom headers for batch request
 
 **Example with multiple groups**:
-
 ```ts
 new BatchLinkPlugin({
   groups: [
     // High-priority batch group
     {
-      condition: ({ priority }) => priority === "high",
-      context: { priority: "high" },
+      condition: ({ priority }) => priority === 'high',
+      context: { priority: 'high' },
     },
     // Default batch group
     {
@@ -619,11 +564,10 @@ new BatchLinkPlugin({
       context: {},
     },
   ],
-});
+})
 ```
 
 **Limitations**:
-
 - Does not support AsyncIteratorObject in responses
 - Does not support File or Blob in responses
 - Event Iterator procedures should be excluded
@@ -637,43 +581,39 @@ new BatchLinkPlugin({
 Automatically retry failed requests with configurable strategies.
 
 ```ts
-import {
-  ClientRetryPlugin,
-  ClientRetryPluginContext,
-} from "@orpc/client/plugins";
+import { ClientRetryPlugin, ClientRetryPluginContext } from '@orpc/client/plugins'
 
 interface ORPCClientContext extends ClientRetryPluginContext {}
 
 const link = new RPCLink<ORPCClientContext>({
-  url: "http://localhost:3000/rpc",
+  url: 'http://localhost:3000/rpc',
   plugins: [
     new ClientRetryPlugin({
       default: {
         retry: ({ path }) => {
-          const fullPath = path.join(".");
+          const fullPath = path.join('.')
           // Retry read operations
-          if (fullPath === "planet.list") return 2;
-          if (fullPath === "planet.get") return 2;
+          if (fullPath === 'planet.list') return 2
+          if (fullPath === 'planet.get') return 2
           // Don't retry mutations
-          return 0;
+          return 0
         },
         retryDelay: 1000,
         shouldRetry: ({ error }) => {
           // Retry network errors
-          if (error.code === "NETWORK_ERROR") return true;
+          if (error.code === 'NETWORK_ERROR') return true
           // Retry timeouts
-          if (error.code === "TIMEOUT") return true;
+          if (error.code === 'TIMEOUT') return true
           // Don't retry client errors
-          return false;
+          return false
         },
       },
     }),
   ],
-});
+})
 ```
 
 **Per-call configuration**:
-
 ```ts
 const planets = await client.planet.list(
   { limit: 10 },
@@ -682,48 +622,45 @@ const planets = await client.planet.list(
       retry: 3,
       retryDelay: 2000,
       shouldRetry: ({ error, attempt, path }) => {
-        console.log(`Retry attempt ${attempt} for ${path.join(".")}`);
-        return error.code === "NETWORK_ERROR";
+        console.log(`Retry attempt ${attempt} for ${path.join('.')}`)
+        return error.code === 'NETWORK_ERROR'
       },
       onRetry: ({ error, attempt }) => {
-        console.log(`Retrying after error: ${error.message}`);
+        console.log(`Retrying after error: ${error.message}`)
         return (isSuccess) => {
           if (isSuccess) {
-            console.log(`Retry ${attempt} succeeded`);
+            console.log(`Retry ${attempt} succeeded`)
           } else {
-            console.log(`Retry ${attempt} failed`);
+            console.log(`Retry ${attempt} failed`)
           }
-        };
+        }
       },
     },
-  },
-);
+  }
+)
 ```
 
 **Event Iterator (SSE) retry**:
-
 ```ts
-const streaming = await client.streaming("input", {
+const streaming = await client.streaming('input', {
   context: {
     retry: Number.POSITIVE_INFINITY, // Retry indefinitely
     retryDelay: 5000,
   },
-});
+})
 
 for await (const message of streaming) {
-  console.log(message);
+  console.log(message)
 }
 ```
 
 **Configuration Options**:
-
 - `retry`: Number of retry attempts or function (default: `0`)
 - `retryDelay`: Delay between retries (default: `(o) => o.lastEventRetry ?? 2000`). For SSE/Event Iterators, respects the server's `retry` field via `lastEventRetry`.
 - `shouldRetry`: Function to determine if error should trigger retry (default: `true`)
 - `onRetry`: Callback before retry (can return callback for after retry)
 
 **Advanced retry strategies**:
-
 ```ts
 // Exponential backoff
 new ClientRetryPlugin({
@@ -731,37 +668,33 @@ new ClientRetryPlugin({
     retry: 3,
     retryDelay: ({ attempt }) => Math.pow(2, attempt) * 1000,
   },
-});
+})
 
 // Conditional retry by error type
 new ClientRetryPlugin({
   default: {
     retry: 3,
     shouldRetry: ({ error }) => {
-      const retryableCodes = [
-        "NETWORK_ERROR",
-        "TIMEOUT",
-        "SERVICE_UNAVAILABLE",
-      ];
-      return retryableCodes.includes(error.code);
+      const retryableCodes = ['NETWORK_ERROR', 'TIMEOUT', 'SERVICE_UNAVAILABLE']
+      return retryableCodes.includes(error.code)
     },
   },
-});
+})
 
 // Retry with logging
 new ClientRetryPlugin({
   default: {
     retry: 2,
     onRetry: ({ error, attempt, path }) => {
-      logger.warn(`Retrying ${path.join(".")} (attempt ${attempt})`, { error });
+      logger.warn(`Retrying ${path.join('.')} (attempt ${attempt})`, { error })
       return (isSuccess) => {
         if (isSuccess) {
-          logger.info(`Retry succeeded for ${path.join(".")}`);
+          logger.info(`Retry succeeded for ${path.join('.')}`)
         }
-      };
+      }
     },
   },
-});
+})
 ```
 
 ### Dedupe Requests Plugin
@@ -771,62 +704,59 @@ new ClientRetryPlugin({
 Deduplicate identical in-flight requests to prevent redundant network calls.
 
 ```ts
-import { DedupeRequestsPlugin } from "@orpc/client/plugins";
+import { DedupeRequestsPlugin } from '@orpc/client/plugins'
 
 const link = new RPCLink({
-  url: "https://api.example.com/rpc",
+  url: 'https://api.example.com/rpc',
   plugins: [
     new DedupeRequestsPlugin({
       // Only dedupe GET requests by default
-      filter: ({ request }) => request.method === "GET",
+      filter: ({ request }) => request.method === 'GET',
       groups: [{ condition: () => true, context: {} }],
     }),
   ],
-});
+})
 ```
 
 **Advanced Configuration**:
-
 ```ts
 new DedupeRequestsPlugin({
   // Custom deduplication logic
   filter: ({ request, path }) => {
     // Dedupe all read operations
-    if (request.method === "GET") return true;
+    if (request.method === 'GET') return true
     // Dedupe specific procedures
-    const fullPath = path.join(".");
-    if (fullPath === "user.getProfile") return true;
-    return false;
+    const fullPath = path.join('.')
+    if (fullPath === 'user.getProfile') return true
+    return false
   },
 
   // Multiple deduplication groups
   groups: [
     {
-      condition: ({ cache }) => cache === "user",
-      context: { cache: "user" },
+      condition: ({ cache }) => cache === 'user',
+      context: { cache: 'user' },
     },
     {
       condition: () => true,
       context: {},
     },
   ],
-});
+})
 ```
 
 **Example usage**:
-
 ```ts
 // These concurrent calls will be deduped into one request
 const [user1, user2, user3] = await Promise.all([
-  client.user.get({ id: "123" }),
-  client.user.get({ id: "123" }),
-  client.user.get({ id: "123" }),
-]);
+  client.user.get({ id: '123' }),
+  client.user.get({ id: '123' }),
+  client.user.get({ id: '123' }),
+])
 // Only one network request is made
 ```
 
 **When to use**:
-
 - Prevent duplicate requests when components mount simultaneously
 - Optimize React Suspense scenarios
 - Reduce load on servers during burst traffic
@@ -839,7 +769,7 @@ const [user1, user2, user3] = await Promise.all([
 new DedupeRequestsPlugin({
   filter: () => true, // Dedupe all requests
   groups: [{ condition: () => true, context: {} }],
-});
+})
 ```
 
 ### Retry After Plugin
@@ -849,24 +779,23 @@ new DedupeRequestsPlugin({
 Automatically respect `Retry-After` headers for rate limiting and service unavailability.
 
 ```ts
-import { RetryAfterPlugin } from "@orpc/client/plugins";
+import { RetryAfterPlugin } from '@orpc/client/plugins'
 
 const link = new RPCLink({
-  url: "http://localhost:3000/rpc",
+  url: 'http://localhost:3000/rpc',
   plugins: [
     new RetryAfterPlugin({
       condition: (response) =>
         response.status === 429 || // Rate limited
-        response.status === 503, // Service unavailable
-      maxAttempts: 5, // default: 3
+        response.status === 503,   // Service unavailable
+      maxAttempts: 5,       // default: 3
       timeout: 5 * 60 * 1000, // default: 5 minutes
     }),
   ],
-});
+})
 ```
 
 **Configuration Options**:
-
 - `condition`: Function to determine if retry should happen
 - `maxAttempts`: Maximum number of retry attempts (default: 3)
 - `timeout`: Maximum total time to retry in milliseconds (default: 5 minutes)
@@ -874,44 +803,41 @@ const link = new RPCLink({
 **Defaults**: Retries on `429` (Too Many Requests) and `503` (Service Unavailable) status codes.
 
 **How it works**:
-
 1. Server responds with 429 or 503 status
 2. Plugin reads `Retry-After` header (seconds or HTTP date)
 3. Waits specified duration before retrying
 4. Respects `maxAttempts` and `timeout` limits
 
 **Example with logging**:
-
 ```ts
 new RetryAfterPlugin({
   condition: (response) => {
     if (response.status === 429) {
-      console.log("Rate limited, will retry after delay");
-      return true;
+      console.log('Rate limited, will retry after delay')
+      return true
     }
     if (response.status === 503) {
-      console.log("Service unavailable, will retry after delay");
-      return true;
+      console.log('Service unavailable, will retry after delay')
+      return true
     }
-    return false;
+    return false
   },
   maxAttempts: 10,
   timeout: 10 * 60 * 1000, // 10 minutes
-});
+})
 ```
 
 **Server-side example**:
-
 ```ts
 const rateLimited = os.handler(({ context }) => {
   if (isRateLimited(context.user)) {
-    context.resHeaders?.set("Retry-After", "60"); // 60 seconds
-    throw new ORPCError("TOO_MANY_REQUESTS", {
-      message: "Rate limit exceeded",
-    });
+    context.resHeaders?.set('Retry-After', '60') // 60 seconds
+    throw new ORPCError('TOO_MANY_REQUESTS', {
+      message: 'Rate limit exceeded',
+    })
   }
-  return { success: true };
-});
+  return { success: true }
+})
 ```
 
 ## Contract Plugins
@@ -923,33 +849,31 @@ const rateLimited = os.handler(({ context }) => {
 Validate requests against contract schema on the client-side, blocking invalid requests before they reach the server.
 
 ```ts
-import { RequestValidationPlugin } from "@orpc/contract/plugins";
-import { contract } from "./contract";
+import { RequestValidationPlugin } from '@orpc/contract/plugins'
+import { contract } from './contract'
 
 const link = new RPCLink({
-  url: "http://localhost:3000/rpc",
+  url: 'http://localhost:3000/rpc',
   plugins: [new RequestValidationPlugin(contract)],
-});
+})
 ```
 
 **Benefits**:
-
 - Catch validation errors immediately on client
 - Reduce unnecessary network requests
 - Faster feedback during development
 - Type-safe validation matching server
 
 **Example with error handling**:
-
 ```ts
 try {
   await client.user.create({
-    email: "invalid-email", // Validation error caught immediately
-    name: "John",
-  });
+    email: 'invalid-email', // Validation error caught immediately
+    name: 'John',
+  })
 } catch (error) {
-  if (error instanceof ORPCError && error.code === "VALIDATION_ERROR") {
-    console.log("Client-side validation failed:", error.message);
+  if (error instanceof ORPCError && error.code === 'VALIDATION_ERROR') {
+    console.log('Client-side validation failed:', error.message)
     // No network request was made
   }
 }
@@ -964,27 +888,25 @@ try {
 Use with form data for field-level error display:
 
 ```tsx
-import { getIssueMessage, parseFormData } from "@orpc/openapi-client/helpers";
+import { getIssueMessage, parseFormData } from '@orpc/openapi-client/helpers'
 
 function ContactForm() {
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null)
 
   return (
-    <form
-      action={(form) => {
-        const [err] = await someAction(parseFormData(form));
-        if (err) setError(err);
-      }}
-    >
+    <form action={(form) => {
+      const [err] = await someAction(parseFormData(form))
+      if (err) setError(err)
+    }}>
       <input name="user[name]" type="text" />
-      <span>{getIssueMessage(error, "user[name]")}</span>
+      <span>{getIssueMessage(error, 'user[name]')}</span>
 
       <input name="user[email]" type="email" />
-      <span>{getIssueMessage(error, "user[email]")}</span>
+      <span>{getIssueMessage(error, 'user[email]')}</span>
 
       <button type="submit">Submit</button>
     </form>
-  );
+  )
 }
 ```
 
@@ -995,32 +917,30 @@ function ContactForm() {
 Validate server responses against contract schema on the client-side, ensuring type safety at runtime.
 
 ```ts
-import { ResponseValidationPlugin } from "@orpc/contract/plugins";
-import { contract } from "./contract";
+import { ResponseValidationPlugin } from '@orpc/contract/plugins'
+import { contract } from './contract'
 
 const link = new RPCLink({
-  url: "http://localhost:3000/rpc",
+  url: 'http://localhost:3000/rpc',
   plugins: [new ResponseValidationPlugin(contract)],
-});
+})
 ```
 
 **Benefits**:
-
 - Catch server contract violations immediately
 - Ensure type safety at runtime
 - Detect API version mismatches
 - Safer integration with untrusted servers
 
 **Example with error handling**:
-
 ```ts
 try {
-  const user = await client.user.get({ id: "123" });
+  const user = await client.user.get({ id: '123' })
   // Response validated against contract
-  console.log(user.email); // Type-safe
+  console.log(user.email) // Type-safe
 } catch (error) {
-  if (error instanceof ORPCError && error.code === "VALIDATION_ERROR") {
-    console.log("Server response does not match contract:", error.message);
+  if (error instanceof ORPCError && error.code === 'VALIDATION_ERROR') {
+    console.log('Server response does not match contract:', error.message)
     // Server returned unexpected data
   }
 }
@@ -1029,10 +949,9 @@ try {
 **Limitation**: Schemas that transform data into different types are NOT supported.
 
 **Example of unsupported schema**:
-
 ```ts
 // This will NOT work with ResponseValidationPlugin:
-const unsupported = z.number().transform((value) => value.toString());
+const unsupported = z.number().transform(value => value.toString())
 
 // Server returns: 123 (number)
 // After transform: "123" (string)
@@ -1048,15 +967,15 @@ const unsupported = z.number().transform((value) => value.toString());
 ### Multiple Plugins Example
 
 ```ts
-import { RPCHandler } from "@orpc/server/fetch";
+import { RPCHandler } from '@orpc/server/fetch'
 import {
   CORSPlugin,
   BatchHandlerPlugin,
   SimpleCsrfProtectionHandlerPlugin,
   RequestHeadersPlugin,
   ResponseHeadersPlugin,
-} from "@orpc/server/plugins";
-import { BodyLimitPlugin, CompressionPlugin } from "@orpc/server/fetch";
+} from '@orpc/server/plugins'
+import { BodyLimitPlugin, CompressionPlugin } from '@orpc/server/fetch'
 
 const handler = new RPCHandler(router, {
   strictGetMethodPluginEnabled: false,
@@ -1072,27 +991,24 @@ const handler = new RPCHandler(router, {
     new RequestHeadersPlugin(),
     new ResponseHeadersPlugin(),
   ],
-});
+})
 ```
 
 ### Client Plugins Composition
 
 ```ts
-import { RPCLink } from "@orpc/client/fetch";
+import { RPCLink } from '@orpc/client/fetch'
 import {
   BatchLinkPlugin,
   ClientRetryPlugin,
   DedupeRequestsPlugin,
   RetryAfterPlugin,
   SimpleCsrfProtectionLinkPlugin,
-} from "@orpc/client/plugins";
-import {
-  RequestValidationPlugin,
-  ResponseValidationPlugin,
-} from "@orpc/contract/plugins";
+} from '@orpc/client/plugins'
+import { RequestValidationPlugin, ResponseValidationPlugin } from '@orpc/contract/plugins'
 
 const link = new RPCLink({
-  url: "http://localhost:3000/rpc",
+  url: 'http://localhost:3000/rpc',
   plugins: [
     new SimpleCsrfProtectionLinkPlugin(),
     new DedupeRequestsPlugin(),
@@ -1104,12 +1020,12 @@ const link = new RPCLink({
       },
     }),
     new BatchLinkPlugin({
-      exclude: ({ path }) => path.join(".").startsWith("stream"),
+      exclude: ({ path }) => path.join('.').startsWith('stream'),
     }),
     new RequestValidationPlugin(contract),
     new ResponseValidationPlugin(contract),
   ],
-});
+})
 ```
 
 ## Plugin Order
@@ -1117,7 +1033,6 @@ const link = new RPCLink({
 Plugin execution order matters. Plugins execute in the order they are added:
 
 **Server plugins execute in this order**:
-
 1. CORS (should be first to handle preflight)
 2. Body Limit (validate size early)
 3. Compression (compress final response)
@@ -1127,7 +1042,6 @@ Plugin execution order matters. Plugins execute in the order they are added:
 7. Batch Handler (handle batch requests)
 
 **Client plugins execute in this order**:
-
 1. Request Validation (validate before sending)
 2. Dedupe (avoid duplicate requests)
 3. Retry After (handle rate limiting)
@@ -1141,48 +1055,46 @@ Plugin execution order matters. Plugins execute in the order they are added:
 oRPC allows creating custom plugins for both handlers and links.
 
 **Server Plugin Structure**:
-
 ```ts
-import type { Plugin } from "@orpc/server";
+import type { Plugin } from '@orpc/server'
 
 class CustomServerPlugin implements Plugin {
   async execute(input: unknown, options: unknown, next: Function) {
     // Before request
-    console.log("Request:", input);
+    console.log('Request:', input)
 
     try {
-      const result = await next(input, options);
+      const result = await next(input, options)
       // After successful response
-      console.log("Response:", result);
-      return result;
+      console.log('Response:', result)
+      return result
     } catch (error) {
       // After error
-      console.error("Error:", error);
-      throw error;
+      console.error('Error:', error)
+      throw error
     }
   }
 }
 ```
 
 **Client Plugin Structure**:
-
 ```ts
-import type { Plugin } from "@orpc/client";
+import type { Plugin } from '@orpc/client'
 
 class CustomClientPlugin implements Plugin {
   async execute(input: unknown, options: unknown, next: Function) {
     // Before request
-    const startTime = Date.now();
+    const startTime = Date.now()
 
     try {
-      const result = await next(input, options);
+      const result = await next(input, options)
       // After response
-      const duration = Date.now() - startTime;
-      console.log(`Request took ${duration}ms`);
-      return result;
+      const duration = Date.now() - startTime
+      console.log(`Request took ${duration}ms`)
+      return result
     } catch (error) {
       // Handle error
-      throw error;
+      throw error
     }
   }
 }
@@ -1193,19 +1105,19 @@ class CustomClientPlugin implements Plugin {
 Use unique symbols to share data between `rootInterceptors` and `clientInterceptors`:
 
 ```ts
-const MY_PLUGIN_DATA = Symbol("MY_PLUGIN_DATA");
+const MY_PLUGIN_DATA = Symbol('MY_PLUGIN_DATA')
 
 options.rootInterceptors.push(async (opts) => {
   return opts.next({
     ...opts,
     context: { ...opts.context, [MY_PLUGIN_DATA]: { startTime: Date.now() } },
-  });
-});
+  })
+})
 
 options.clientInterceptors.push(async (opts) => {
-  const data = opts.context[MY_PLUGIN_DATA];
+  const data = opts.context[MY_PLUGIN_DATA]
   // Access shared data from root interceptor
-});
+})
 ```
 
 **Note**: The `order` property controls plugin loading order, not interceptor execution order. To ensure your interceptor runs earlier, set a higher order value and use `.unshift` instead of `.push`.
