@@ -1,31 +1,41 @@
 "use client";
 
-import { Button } from "@heroui/react";
+import { Button, Spinner } from "@heroui/react";
 
 import type { ButtonProps } from "@heroui/react";
 
-type AuthSubmitButtonProps = Omit<ButtonProps, "children" | "className" | "isPending" | "type"> & {
-  children: React.ReactNode
-  className?: string
-  isPending?: boolean
-  pendingLabel: string
+type AuthSubmitButtonProps = Omit<ButtonProps, "children"> & {
+  children: React.ReactNode;
+  isPending?: boolean;
+  pendingLabel?: string;
 };
 
 export function AuthSubmitButton({
   children,
   className = "",
+  isDisabled,
   isPending = false,
   pendingLabel,
+  variant = "primary",
   ...props
 }: AuthSubmitButtonProps) {
   return (
     <Button
-      className={`min-h-12 w-full rounded-field px-5 font-black ${className}`}
+      className={`w-full ${className}`.trim()}
+      isDisabled={isDisabled || isPending}
       isPending={isPending}
       type="submit"
+      variant={variant}
       {...props}
     >
-      {isPending ? pendingLabel : children}
+      {isPending ? (
+        <span className="inline-flex items-center justify-center gap-2">
+          <Spinner size="sm" />
+          <span>{pendingLabel ?? children}</span>
+        </span>
+      ) : (
+        children
+      )}
     </Button>
   );
 }
