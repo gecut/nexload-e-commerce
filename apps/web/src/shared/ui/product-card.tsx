@@ -1,14 +1,17 @@
+import { cn } from "@heroui/styles";
+import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatMoney } from "@/shared/lib/format";
-import { BagIcon } from "@/shared/ui/icons";
+import { formatNumber } from "@/shared/lib/format";
+import { TomanIcon } from "@/shared/ui/toman-icon";
 
 export type ProductCardProduct = {
   hasTierPricing: boolean;
   image: null | { alt: string; url: string };
+  maximumPrice?: number;
   minimumPrice: number;
-  minimumTierPrice: null | number;
+  minimumTierPrice?: null | number;
   slug: string;
   title: string;
 };
@@ -22,17 +25,20 @@ export function ProductCard({
   product,
   titleAs: Title = "h2",
 }: ProductCardProps) {
-  const price = product.minimumTierPrice ?? product.minimumPrice;
+  const price =
+    product.maximumPrice !== undefined && product.maximumPrice > 0
+      ? product.maximumPrice
+      : product.minimumPrice;
 
   return (
     <Link
       className="group focus-visible:outline-accent block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4"
       href={`/shop/${product.slug}`}
     >
-      <article className="border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-3xl border p-4 transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none sm:p-6">
+      <article className="border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-3xl border p-4 transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none">
         <div className="bg-surface-secondary relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl p-6">
           {product.hasTierPricing ? (
-            <span className="bg-accent text-accent-foreground absolute inset-s-4 top-3 z-10 rounded-full px-3 py-1.5 text-[11px] font-black">
+            <span className="bg-accent text-accent-foreground absolute inset-s-2 top-2 z-10 rounded-xl px-3 py-1.5 text-[11px] font-black">
               قیمت تعدادی
             </span>
           ) : null}
@@ -59,20 +65,23 @@ export function ProductCard({
         </Title>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-          <div>
-            <span className="text-muted text-[11px]">
-              {product.minimumTierPrice !== null
-                ? "کمترین قیمت هر واحد"
-                : "شروع قیمت"}
-            </span>
-            <p className="mt-1 text-sm font-black sm:text-base">
-              {formatMoney(price)}
+          <div className="flex flex-col">
+            <span className="text-muted text-[11px]">قیمت</span>
+
+            <p className="mt-1 inline-flex items-center gap-1 text-sm font-black sm:text-base">
+              <span>{formatNumber(price)}</span>
+              <span className="sr-only">تومان</span>
+              <TomanIcon className="text-muted-foreground size-3.5 sm:size-4" />
             </p>
           </div>
 
           <span
             aria-hidden="true"
-            className="bg-accent text-accent-foreground inline-flex size-12 shrink-0 items-center justify-center rounded-full shadow-sm sm:size-14"
+            className={cn(
+              "inline-flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-none sm:size-14",
+              "bg-default text-accent group-hover:bg-accent group-hover:text-accent-foreground group-hover:shadow-sm",
+              "transition-colors duration-500",
+            )}
           >
             <BagIcon className="size-5 sm:size-6" />
           </span>
