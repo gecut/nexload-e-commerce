@@ -1,13 +1,19 @@
 "use client";
 
 import { buttonVariants, cn } from "@heroui/styles";
+import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import {
+  CloseCircle as CloseIcon,
+  HamburgerMenu as MenuIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
+import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useCart } from "@/modules/cart";
 import { api } from "@/shared/lib/api.client";
-import { cartUpdatedEvent } from "@/shared/lib/cart-events";
-import { BagIcon, CloseIcon, MenuIcon, UserIcon } from "@/shared/ui/icons";
+import { useOverlay } from "@/shared/ui/overlay";
 
 import type { NavigationItem } from "./header";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -22,9 +28,8 @@ const menuFocusableSelector =
   "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 async function fetchAccountSnapshot() {
-  const [user, cart] = await Promise.all([api.auth.me({}), api.cart.get({})]);
+  const user = await api.auth.me({});
   return {
-    cartCount: cart.items.reduce((total, item) => total + item.quantity, 0),
     userName: user.displayName ?? "حساب من",
   };
 }
@@ -43,37 +48,27 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [openForPath, setOpenForPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [userName, setUserName] = useState<string | null>(null);
-  const [cartCount, setCartCount] = useState(0);
+
+  const { itemCount: cartCount, openCart } = useCart();
+  const { closeOverlay, isOpen: isOverlayOpen, openOverlay } = useOverlay();
+  const open = isOverlayOpen("mobile-menu");
   const isHomePath = pathname === "/";
-  const open = openForPath === pathname;
+
+  const refreshAccount = useCallback(() => {
+    void fetchAccountSnapshot()
+      .then((snapshot) => {
+        setUserName(snapshot.userName);
+      })
+      .catch(() => {
+        setUserName(null);
+      });
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    const refreshAccount = () => {
-      void fetchAccountSnapshot()
-        .then((snapshot) => {
-          if (!active) return;
-          setCartCount(snapshot.cartCount);
-          setUserName(snapshot.userName);
-        })
-        .catch(() => {
-          if (!active) return;
-          setCartCount(0);
-          setUserName(null);
-        });
-    };
     refreshAccount();
-
-    window.addEventListener(cartUpdatedEvent, refreshAccount);
-
-    return () => {
-      active = false;
-      window.removeEventListener(cartUpdatedEvent, refreshAccount);
-    };
-  }, []);
+  }, [refreshAccount]);
 
   useEffect(() => {
     if (!isHomePath) return;
@@ -104,14 +99,9 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
         ?.querySelector<HTMLElement>(initialMenuFocusableSelector)
         ?.focus();
     });
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenForPath(null);
-    };
-    window.addEventListener("keydown", closeOnEscape);
     return () => {
       cancelAnimationFrame(animationFrame);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
       menuButton?.focus();
     };
   }, [open]);
@@ -158,11 +148,7 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
           className="border-border hover:bg-surface-secondary inline-flex size-11 items-center justify-center rounded-xl border transition-colors md:hidden"
-          onClick={() =>
-            setOpenForPath((current) =>
-              current === pathname ? null : pathname,
-            )
-          }
+          onClick={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
         >
           {open ? (
@@ -211,7 +197,7 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
               {userName ?? "ورود"}
             </span>
           </Link>
-          <Link
+          <button
             aria-label={cartLabel}
             className={cn(
               buttonVariants({
@@ -219,8 +205,10 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
                 isIconOnly: true,
                 size: "lg",
               }),
+              "relative",
             )}
-            href="/cart"
+            onClick={() => openCart()}
+            type="button"
           >
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
@@ -228,7 +216,7 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
                 {cartCount.toLocaleString("fa-IR")}
               </span>
             ) : null}
-          </Link>
+          </button>
         </div>
       </nav>
 
@@ -237,7 +225,7 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
           <button
             aria-label="بستن منو"
             className="bg-foreground/45 fixed inset-0 top-20 -z-10 backdrop-blur-sm md:hidden"
-            onClick={() => setOpenForPath(null)}
+            onClick={() => closeOverlay()}
             type="button"
           />
           <div
@@ -263,7 +251,7 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
                           "aria-[current=page]:bg-accent/8 aria-[current=page]:text-accent",
                       )}
                       href={item.url}
-                      onClick={() => setOpenForPath(null)}
+                      onClick={() => closeOverlay()}
                       rel={item.newTab ? "noreferrer" : undefined}
                       target={item.newTab ? "_blank" : undefined}
                     >
@@ -277,17 +265,20 @@ export function HeaderClient({ children, navigation }: HeaderClientProps) {
               <Link
                 className="bg-accent text-accent-foreground rounded-xl px-3 py-3 text-center text-sm font-bold"
                 href={userName ? "/profile" : "/auth"}
-                onClick={() => setOpenForPath(null)}
+                onClick={() => closeOverlay()}
               >
                 حساب کاربری
               </Link>
-              <Link
+              <button
                 className="bg-accent text-accent-foreground rounded-xl px-3 py-3 text-center text-sm font-bold"
-                href="/cart"
-                onClick={() => setOpenForPath(null)}
+                onClick={() => {
+                  closeOverlay();
+                  openCart();
+                }}
+                type="button"
               >
                 سبد خرید
-              </Link>
+              </button>
             </div>
           </div>
         </>
