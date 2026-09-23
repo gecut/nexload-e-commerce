@@ -13,9 +13,12 @@ import { cms } from "./lib/cms";
 import { apiEnv } from "./lib/env";
 import { logApiError } from "./lib/logging";
 import {
+  anonymousAssertionHeaders,
+  cartOwnerAssertionHeaders,
   customerAssertionHeaders,
   signSession,
   verifySession,
+  type CartOwner,
   type Session
 } from "./lib/session";
 import {
@@ -33,6 +36,10 @@ import type {
 
 type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext;
 type AuthContext = BaseContext & { session: Session };
+type CartContext = BaseContext & {
+  cartOwner: CartOwner
+  session: Session | null
+};
 
 const base = implement(apiContract).$context<BaseContext>();
 const requestLogging = base.middleware(async ({ next, path, }) => {
@@ -64,11 +71,87 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
   return next({ context: { ...context, session, } satisfies AuthContext, });
 });
 
+const cartSession = base.middleware(async ({ context, next, }) => {
+  const token = getCookie(
+    context.reqHeaders, "nexload_session"
+  );
+  const session = token ? verifySession(token) : null;
+  let cartOwner: CartOwner;
+  if (session) {
+    cartOwner = { customerId: session.userId, };
+  } else {
+    let anonymousSessionId = getCookie(
+      context.reqHeaders, "nexload_guest_session"
+    );
+    if (!anonymousSessionId) {
+      anonymousSessionId = crypto.randomUUID();
+      setCookie(
+        context.resHeaders, "nexload_guest_session", anonymousSessionId, {
+          httpOnly: true,
+          maxAge: 60 * 60 * 24 * 30,
+          path: "/",
+          sameSite: "lax",
+          secure: apiEnv.nodeEnv === "production",
+        }
+      );
+    }
+    cartOwner = { anonymousSessionId, };
+  }
+
+  return next({
+    context: {
+      ...context,
+      cartOwner,
+      session,
+    },
+  });
+});
+
 const publicProcedures = base.use(requestLogging);
 const protectedProcedures = base.use(requestLogging).use(authenticated);
+const cartProcedures = base.use(requestLogging).use(cartSession);
 
 function customerHeaders (context: AuthContext) {
   return { headers: customerAssertionHeaders(context.session), };
+}
+
+function cartHeaders (context: CartContext) {
+  return { headers: cartOwnerAssertionHeaders(context.cartOwner), };
+}
+
+async function syncGuestCartOnLogin (
+  context: BaseContext,
+  customerId: string | number
+) {
+  const anonymousSessionId = getCookie(
+    context.reqHeaders, "nexload_guest_session"
+  );
+  if (!anonymousSessionId) return;
+
+  try {
+    const headers = {
+      ...customerAssertionHeaders({ userId: customerId, } as Session),
+      ...anonymousAssertionHeaders(anonymousSessionId),
+    };
+    await cms.operations.carts.merge(
+      {
+        anonymousSessionId,
+        customerId,
+      }, { headers, }
+    );
+    deleteCookie(
+      context.resHeaders, "nexload_guest_session"
+    );
+  } catch (error) {
+    logApiError(
+      {
+        component: "rpc",
+        durationMs: 0,
+        event: "cart.merge",
+        operation: "auth.mergeGuestCart",
+      }, error, "Failed to merge guest cart on login"
+    );
+  }
 }
 
 function setCustomerSession (
@@ -103,6 +186,9 @@ const router = base.router({
           profileComplete: result.profileComplete,
           userId: result.userId,
         }
+      );
+      await syncGuestCartOnLogin(
+        context, result.userId
       );
       return {
         requiresProfileCompletion: !result.profileComplete,
@@ -171,6 +257,9 @@ const router = base.router({
           userId: result.userId,
         }
       );
+      await syncGuestCartOnLogin(
+        context, result.userId
+      );
       return {
         requiresProfileCompletion: !verified.profileComplete,
         userId: result.userId,
@@ -198,6 +287,9 @@ const router = base.router({
           userId: result.userId,
         }
       );
+      await syncGuestCartOnLogin(
+        context, result.userId
+      );
       return {
         isNewCustomer: result.isNewCustomer,
         requiresProfileCompletion: !result.profileComplete,
@@ -206,23 +298,27 @@ const router = base.router({
     }),
   },
   cart: {
-    clear: protectedProcedures.cart.clear.handler(({ context, }) => cms.operations.carts.clear(
-      { customerId: context.session.userId, }, customerHeaders(context)
+    clear: cartProcedures.cart.clear.handler(({ context, }) => cms.operations.carts.clear(
+      context.cartOwner, cartHeaders(context)
     )),
-    get: protectedProcedures.cart.get.handler(({ context, }) => cms.operations.carts.get(
-      { customerId: context.session.userId, }, customerHeaders(context)
+    get: cartProcedures.cart.get.handler(({ context, }) => cms.operations.carts.get(
+      context.cartOwner, cartHeaders(context)
     )),
-    quote: protectedProcedures.cart.quote.handler(({ context, input, }) => cms.operations.carts.quote(
+    quote: cartProcedures.cart.quote.handler(({ context, input, }) => cms.operations.carts.quote(
       {
-        customerId: context.session.userId,
+        ...context.cartOwner,
         discountCode: input.discountCode,
-      }, customerHeaders(context)
+      }, cartHeaders(context)
     )),
-    removeItem: protectedProcedures.cart.removeItem.handler(({ context, input, }) => cms.operations.carts.removeItem(
-      { customerId: context.session.userId, itemId: input.itemId, }, customerHeaders(context)
+    removeItem: cartProcedures.cart.removeItem.handler(({ context, input, }) => cms.operations.carts.removeItem(
+      { ...context.cartOwner, itemId: input.itemId, }, cartHeaders(context)
     )),
-    setItem: protectedProcedures.cart.setItem.handler(({ context, input, }) => cms.operations.carts.setItem(
-      { customerId: context.session.userId, ...input, }, customerHeaders(context)
+    setItem: cartProcedures.cart.setItem.handler(({ context, input, }) => cms.operations.carts.setItem(
+      {
+        ...context.cartOwner,
+        quantity: input.quantity,
+        variantId: input.variantId,
+      }, cartHeaders(context)
     )),
   },
   catalog: {
@@ -331,8 +427,9 @@ const router = base.router({
           redirectUrl: `https://gateway.zibal.ir/start/${attempt.gatewayToken}`,
         };
       }
+      const amountInRials = attempt.amount * 10;
       const gateway = await createZibalPayment({
-        amount: attempt.amount,
+        amount: amountInRials,
         orderId: input.orderId,
       });
       await cms.operations.payments.attachGatewayToken(
