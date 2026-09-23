@@ -1,6 +1,9 @@
+import {
+  AltArrowLeft as ChevronLeftIcon,
+  AltArrowRight as ChevronRightIcon,
+} from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { ChevronLeftIcon, ChevronRightIcon } from "@/shared/ui/icons";
 
 type PaginationProps = {
   currentPage: number;
