@@ -1,9 +1,5 @@
-import { AuthShell, LoginPasswordForm } from "@/modules/auth";
+import { redirect } from "next/navigation";
 
 export default function LoginPasswordPage() {
-  return (
-    <AuthShell description="شماره موبایل و رمز عبور حساب خود را وارد کنید." title="ورود با رمز عبور">
-      <LoginPasswordForm />
-    </AuthShell>
-  );
+  redirect("/auth?tab=password");
 }
