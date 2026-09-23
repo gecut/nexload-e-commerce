@@ -1,14 +1,18 @@
+import { Alert } from "@heroui/react";
+
 type AuthStatusProps = {
-  tone?: "error" | "info"
-  children: React.ReactNode
+  children: React.ReactNode;
+  tone?: "error" | "info";
 };
 
 export function AuthStatus({ children, tone = "error" }: AuthStatusProps) {
-  const color = tone === "error" ? "text-danger" : "text-foreground/70";
+  const status = tone === "error" ? "danger" : "default";
 
   return (
-    <p aria-live="polite" className={`rounded-field bg-overlay px-4 py-3 text-sm leading-7 ${color}`}>
-      {children}
-    </p>
+    <Alert aria-live="polite" status={status}>
+      <Alert.Content>
+        <Alert.Description>{children}</Alert.Description>
+      </Alert.Content>
+    </Alert>
   );
 }
