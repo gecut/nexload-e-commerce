@@ -334,18 +334,36 @@ export const cmsOperations = defineCMSOperations({
   carts: {
     clear: operation({
       errors: commerceOperationErrors,
-      input: z.object({ customerId: userEntity.idSchema, }),
+      input: z.object({
+        anonymousSessionId: z.string().min(1)
+          .optional(),
+        customerId: userEntity.idSchema.optional(),
+      }),
       output: cartProjectionSchema,
     }),
     get: operation({
       errors: commerceOperationErrors,
-      input: z.object({ customerId: userEntity.idSchema, }),
+      input: z.object({
+        anonymousSessionId: z.string().min(1)
+          .optional(),
+        customerId: userEntity.idSchema.optional(),
+      }),
+      output: cartProjectionSchema,
+    }),
+    merge: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        anonymousSessionId: z.string().min(1),
+        customerId: userEntity.idSchema,
+      }),
       output: cartProjectionSchema,
     }),
     quote: operation({
       errors: commerceOperationErrors,
       input: z.object({
-        customerId: userEntity.idSchema,
+        anonymousSessionId: z.string().min(1)
+          .optional(),
+        customerId: userEntity.idSchema.optional(),
         discountCode: discountEntity.fields.code.schema.optional(),
       }),
       output: cartQuoteSchema,
@@ -353,7 +371,9 @@ export const cmsOperations = defineCMSOperations({
     removeItem: operation({
       errors: commerceOperationErrors,
       input: z.object({
-        customerId: userEntity.idSchema,
+        anonymousSessionId: z.string().min(1)
+          .optional(),
+        customerId: userEntity.idSchema.optional(),
         itemId: cartItemEntity.idSchema,
       }),
       output: cartProjectionSchema,
@@ -361,7 +381,9 @@ export const cmsOperations = defineCMSOperations({
     setItem: operation({
       errors: commerceOperationErrors,
       input: z.object({
-        customerId: userEntity.idSchema,
+        anonymousSessionId: z.string().min(1)
+          .optional(),
+        customerId: userEntity.idSchema.optional(),
         quantity: cartItemEntity.fields.quantity.schema,
         variantId: productVariantEntity.idSchema,
       }),
@@ -490,6 +512,7 @@ export const cmsOperations = defineCMSOperations({
         categories: z.array(categoryProjectionSchema),
         faqs: z.array(z.object({
           answer: faqEntity.fields.answer.schema,
+          category: faqEntity.fields.category.schema,
           id: faqEntity.idSchema,
           question: faqEntity.fields.question.schema,
         })),
