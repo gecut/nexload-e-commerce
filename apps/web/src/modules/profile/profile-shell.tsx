@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,15 +14,48 @@ const links = [
 
 export function ProfileShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
   return (
-    <div className="bg-background-secondary pb-20 pt-24 md:pt-28">
-      <div className="site-container grid items-start gap-6 lg:grid-cols-[15rem_1fr]">
-        <aside className="rounded-2xl bg-surface p-3 text-surface-foreground shadow-none">
-          <h2 className="px-3 py-2 text-base font-black">حساب کاربری</h2>
-          <nav aria-label="بخش‌های حساب" className="hide-scrollbar mt-2 flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
-            {links.map(([label, href]) => <Link key={href} aria-current={pathname === href || (href !== "/profile" && pathname.startsWith(`${href}/`)) ? "page" : undefined} className="shrink-0 rounded-lg px-3 py-2.5 text-sm font-bold text-muted transition-colors hover:bg-surface-secondary hover:text-surface-foreground aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent" href={href}>{label}</Link>)}
-          </nav>
-          <Link className="mt-3 block rounded-lg border border-border px-3 py-2.5 text-center text-sm font-bold" href="/shop">بازگشت به فروشگاه</Link>
+    <div className="bg-background-secondary/40 pb-20 pt-24 md:pt-28">
+      <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
+        <aside>
+          <Card className="p-3">
+            <Card.Header className="px-3 pb-2 pt-1">
+              <Card.Title className="text-base font-black">حساب کاربری</Card.Title>
+            </Card.Header>
+            <Card.Content className="space-y-3 p-0">
+              <nav aria-label="بخش‌های حساب" className="hide-scrollbar flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
+                {links.map(([label, href]) => {
+                  const isActive =
+                    pathname === href || (href !== "/profile" && pathname.startsWith(`${href}/`));
+
+                  return (
+                    <Link
+                      key={href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`shrink-0 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${
+                        isActive
+                          ? "bg-accent/10 text-accent"
+                          : "text-muted hover:bg-surface-secondary hover:text-foreground"
+                      }`}
+                      href={href}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="pt-2">
+                <Link
+                  className="block rounded-lg border border-border px-3 py-2.5 text-center text-sm font-bold text-muted transition-colors hover:border-foreground hover:text-foreground"
+                  href="/shop"
+                >
+                  بازگشت به فروشگاه
+                </Link>
+              </div>
+            </Card.Content>
+          </Card>
         </aside>
         <main className="min-w-0">{children}</main>
       </div>
