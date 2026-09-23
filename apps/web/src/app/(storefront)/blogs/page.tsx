@@ -20,4 +20,4 @@ export async function generateMetadata({ searchParams }: BlogRouteProps): Promis
   };
 }
 
-export { BlogIndexPage as default } from "@/modules/blog";
+export { BlogIndexPage as default } from "@/modules/blog/server";
