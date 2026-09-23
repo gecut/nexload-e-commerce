@@ -1,16 +1,52 @@
-@import "@fontsource-variable/vazirmatn";
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "../shared/ui/drawer/drawer.css";
 
-@layer theme {
-  /*
-  * HeroUI Theme Customization
-  * Add this to your global.css after importing @heroui/styles
-  * Only includes variables users need to customize
-  * @see https://heroui.com/docs/react/getting-started/theming
-  */
+/* -------------------------------------------------------------------------- */
+/* Tailwind CSS v4 Theme Tokens & Animations                                 */
+/* -------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
 
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-catalog-sweep: catalog-sweep 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes catalog-sweep {
+    0% {
+      transform: translateX(120%);
+    }
+    50% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-120%);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* HeroUI v3 & Application Theme Customization                               */
+/* -------------------------------------------------------------------------- */
+@layer theme {
   :root,
   .light,
   .default,
@@ -54,20 +90,12 @@
     --field-radius: 0.5rem;
 
     /* Font Family */
-    --font-sans: "Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif;
-
-    /* Account semantic aliases */
-    --account-canvas: var(--background);
-    --account-surface: var(--surface);
-    --account-border: var(--border);
-    --account-primary: var(--accent);
-    --account-muted: var(--muted);
-    --account-danger: var(--danger);
-    --account-success: var(--success);
+    --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   }
 
   .dark,
   [data-theme="dark"] {
+    /* Theme Colors (Dark Mode) */
     --accent: oklch(70% 0.16 264);
     --accent-foreground: oklch(18% 0.01 264);
     --background: oklch(18% 0.012 264);
@@ -95,16 +123,12 @@
     --surface-tertiary-foreground: var(--foreground);
     --warning: oklch(80% 0.14 74);
     --warning-foreground: oklch(18% 0.01 74);
-    --account-canvas: var(--background);
-    --account-surface: var(--surface);
-    --account-border: var(--border);
-    --account-primary: var(--accent);
-    --account-muted: var(--muted);
-    --account-danger: var(--danger);
-    --account-success: var(--success);
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Base Resets & Document Defaults                                            */
+/* -------------------------------------------------------------------------- */
 @layer base {
   * {
     border-color: var(--border);
@@ -119,7 +143,7 @@
     min-width: 320px;
     background: var(--background);
     color: var(--foreground);
-    font-family: "Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif;
+    font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
   }
 
@@ -143,11 +167,154 @@
   ::selection {
     background: color-mix(in oklch, var(--accent) 24%, transparent);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Component Layer Styles                                                     */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  /* Form Field Component */
+  .field {
+    width: 100%;
+    border: 1px solid var(--field-border);
+    border-radius: 0.9rem;
+    background: var(--field-background);
+    padding: 0.8rem 1rem;
+    color: var(--field-foreground);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    &:focus {
+      border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 10%, transparent);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--field-placeholder);
+    }
+  }
+
+  /* Catalog Price Slider Polish & RTL Support */
+  .catalog-price-slider {
+    & .slider__track {
+      height: 0.375rem !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      background-color: color-mix(in oklch, var(--muted) 80%, transparent) !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+
+    & .slider__thumb {
+      width: 1.25rem !important;
+      height: 1.25rem !important;
+      border-radius: 9999px !important;
+      border: 2.5px solid var(--accent) !important;
+      background-color: var(--surface) !important;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2), 0 1px 2px -1px rgba(0, 0, 0, 0.1) !important;
+      cursor: grab !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease !important;
+
+      &:hover {
+        transform: translate(-50%, -50%) scale(1.15) !important;
+        border-color: var(--accent) !important;
+      }
+
+      &[data-dragging="true"],
+      &:active {
+        cursor: grabbing !important;
+        transform: translate(-50%, -50%) scale(1.08) !important;
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 25%, transparent) !important;
+      }
+
+      &::after {
+        display: none !important;
+      }
+    }
+
+    & .slider__output {
+      grid-column: 1 / -1;
+      text-align: start;
+    }
+  }
+
+  /* CMS Rich Text Content Typography (Lexical) */
+  .rich-text {
+    color: color-mix(in oklch, var(--foreground) 72%, transparent);
+    line-height: 2;
+
+    & :where(h1, h2, h3, h4) {
+      color: var(--foreground);
+      font-weight: 900;
+      line-height: 1.7;
+      margin-block: 1.8em 0.65em;
+    }
+
+    & h2 {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    & h3 {
+      font-size: clamp(1.2rem, 2vw, 1.55rem);
+    }
+
+    & p {
+      margin-block: 1em;
+    }
+
+    & ul {
+      list-style: disc;
+      padding-inline-start: 1.5rem;
+    }
+
+    & ol {
+      list-style: decimal;
+      padding-inline-start: 1.5rem;
+    }
+
+    & a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    & blockquote {
+      border-inline-start: 4px solid var(--accent);
+      margin-block: 1.5rem;
+      padding-inline-start: 1rem;
+      font-weight: 700;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tailwind Utilities Layer                                                   */
+/* -------------------------------------------------------------------------- */
 @utility site-container {
   margin-inline: auto;
-  width: min(100% - 2.5rem, 80rem);
+  width: min(100% - 2rem, 80rem);
+
+  @media (width >= 40rem) {
+    width: min(100% - 2.5rem, 80rem);
+  }
 }
 
 @utility hide-scrollbar {
@@ -158,105 +325,6 @@
   }
 }
 
-@utility text-balance {
-  text-wrap: balance;
-}
-
-@keyframes brand-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-50% - 0.75rem));
-  }
-}
-
-.brand-marquee {
-  animation: brand-marquee 28s linear infinite;
-}
-.brand-marquee:hover {
-  animation-play-state: paused;
-}
-
-.field {
-  width: 100%;
-  border: 1px solid var(--field-border);
-  border-radius: 0.9rem;
-  background: var(--field-background);
-  padding: 0.8rem 1rem;
-  color: var(--field-foreground);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.field:focus {
-  border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
-  box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 10%, transparent);
-  outline: none;
-}
-
-.field::placeholder {
-  color: var(--field-placeholder);
-}
-
-.rich-text {
-  color: color-mix(in oklch, var(--foreground) 72%, transparent);
-  line-height: 2;
-}
-
-.rich-text :where(h1, h2, h3, h4) {
-  color: var(--foreground);
-  font-weight: 900;
-  line-height: 1.7;
-  margin-block: 1.8em 0.65em;
-}
-
-.rich-text h2 {
-  font-size: clamp(1.45rem, 3vw, 2rem);
-}
-.rich-text h3 {
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-}
-.rich-text p {
-  margin-block: 1em;
-}
-.rich-text ul {
-  list-style: disc;
-  padding-inline-start: 1.5rem;
-}
-.rich-text ol {
-  list-style: decimal;
-  padding-inline-start: 1.5rem;
-}
-.rich-text a {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.rich-text blockquote {
-  border-inline-start: 4px solid var(--accent);
-  margin-block: 1.5rem;
-  padding-inline-start: 1rem;
-  font-weight: 700;
-}
-
-@media (max-width: 639px) {
-  .site-container {
-    width: min(100% - 2rem, 80rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+@utility catalog-progress-sweep {
+  animation: var(--animate-catalog-sweep);
 }
