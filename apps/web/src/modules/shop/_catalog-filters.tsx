@@ -1,26 +1,182 @@
 "use client";
 
-import { Button } from "@heroui/react";
+import { useDebounceFn } from "@reactuses/core/useDebounceFn";
+import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { useState, type ReactNode } from "react";
 
 import { CatalogCategoryField } from "./_catalog-category-field";
-import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_catalog-context";
-import { CatalogFilterDraftProvider, useCatalogDraft } from "./_catalog-filter-draft-provider";
+import {
+  useCatalogCommands,
+  useCatalogData,
+  useCatalogStatus,
+} from "./_catalog-context";
 import { CatalogPriceField } from "./_catalog-price-field";
 import { CatalogTagFields } from "./_catalog-tag-fields";
 
-function FilterForm() {
-  const { facets } = useCatalogData();
-  const { pending } = useCatalogStatus();
-  const { commit } = useCatalogCommands();
-  const { draft, update, apply } = useCatalogDraft();
-  return <form className="grid gap-6" onSubmit={(event) => { event.preventDefault(); apply(); }}>
-    <CatalogCategoryField categories={facets.categories} category={draft.category} disabled={pending} onChange={(category) => update({ category })} />
-    <CatalogPriceField disabled={pending} maximumAvailablePrice={facets.priceRange?.maximumPrice} maximumPrice={draft.max} minimumPrice={draft.min} onChange={update} />
-    <CatalogTagFields disabled={pending} onChange={(tag) => update({ tag })} selectedTags={draft.tag} tags={facets.tags} />
-    <Button isDisabled={pending} type="submit" variant="primary">اعمال فیلترها</Button>
-    <Button isDisabled={pending} onPress={() => commit({ type: "reset" })} variant="tertiary">پاک کردن همه</Button>
-  </form>;
+
+type FilterAccordionItemProps = {
+  badge?: string | number | null;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  title: string;
+};
+
+function FilterAccordionItem({
+  badge,
+  children,
+  defaultOpen = false,
+  title,
+}: FilterAccordionItemProps) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border-border/60 border-b last:border-b-0">
+      <button
+        aria-expanded={open}
+        className="text-foreground hover:text-accent flex w-full cursor-pointer items-center justify-between py-3.5 text-sm font-bold transition-colors select-none"
+        onClick={() => setOpen((prev) => !prev)}
+        type="button"
+      >
+        <div className="flex items-center gap-2">
+          <span>{title}</span>
+          {badge ? (
+            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums">
+              {badge}
+            </span>
+          ) : null}
+        </div>
+        <ChevronDownIcon
+          className={`text-muted-foreground size-4 transition-transform duration-200 ${
+            open ? "rotate-180" : "rotate-0"
+          }`}
+        />
+      </button>
+
+      <div
+        className={`grid transition-all duration-200 ease-in-out ${
+          open
+            ? "grid-rows-[1fr] pb-4 opacity-100"
+            : "grid-rows-[0fr] overflow-hidden opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">{children}</div>
+      </div>
+    </div>
+  );
 }
+
 export function CatalogFilters() {
-  return <CatalogFilterDraftProvider scope="all"><FilterForm /></CatalogFilterDraftProvider>;
+  const { facets } = useCatalogData();
+  const { filters, pending } = useCatalogStatus();
+  const { commit } = useCatalogCommands();
+
+  const [prevPrice, setPrevPrice] = useState<{
+    max: number | null;
+    min: number | null;
+  }>({
+    max: filters.max,
+    min: filters.min,
+  });
+  const [localPrice, setLocalPrice] = useState<{
+    max: number | null;
+    min: number | null;
+  }>({
+    max: filters.max,
+    min: filters.min,
+  });
+
+  if (prevPrice.min !== filters.min || prevPrice.max !== filters.max) {
+    setPrevPrice({ max: filters.max, min: filters.min });
+    setLocalPrice({ max: filters.max, min: filters.min });
+  }
+
+  const debouncedCommit = useDebounceFn(
+    (range: { max: number | null; min: number | null }) => {
+      commit({ patch: range, type: "filters" });
+    },
+    400,
+  );
+
+  const handlePriceChange = (range: {
+    max: number | null;
+    min: number | null;
+  }) => {
+    setLocalPrice(range);
+    debouncedCommit.run(range);
+  };
+
+  const handleReset = () => {
+    debouncedCommit.cancel();
+    setLocalPrice({ max: null, min: null });
+    setPrevPrice({ max: null, min: null });
+    commit({ type: "reset" });
+  };
+
+  const hasActiveFilters = Boolean(
+    filters.category ||
+    filters.tag.length > 0 ||
+    filters.min !== null ||
+    filters.max !== null ||
+    filters.q,
+  );
+
+  const categoryBadge = filters.category ? "۱" : null;
+  const priceBadge =
+    filters.min !== null || filters.max !== null ? "فعال" : null;
+  const tagBadge =
+    filters.tag.length > 0 ? filters.tag.length.toLocaleString("fa-IR") : null;
+
+  return (
+    <div className="flex flex-col">
+      <div className="border-border/60 flex items-center justify-between border-b pb-3.5">
+        <h2 className="text-foreground text-base font-bold">فیلترها</h2>
+        {hasActiveFilters ? (
+          <button
+            className="text-accent cursor-pointer text-xs font-semibold transition-colors hover:underline"
+            disabled={pending}
+            onClick={handleReset}
+            type="button"
+          >
+            پاک کردن همه
+          </button>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col">
+        <FilterAccordionItem badge={categoryBadge} title="دسته‌بندی‌ها">
+          <CatalogCategoryField
+            categories={facets.categories}
+            category={filters.category}
+            disabled={pending}
+            hideHeader
+            onChange={(category) =>
+              commit({ patch: { category }, type: "filters" })
+            }
+          />
+        </FilterAccordionItem>
+
+        <FilterAccordionItem badge={priceBadge} title="بازه قیمت">
+          <CatalogPriceField
+            disabled={pending}
+            hideHeader
+            maximumAvailablePrice={facets.priceRange?.maximumPrice}
+            maximumPrice={localPrice.max}
+            minimumAvailablePrice={facets.priceRange?.minimumPrice}
+            minimumPrice={localPrice.min}
+            onChange={handlePriceChange}
+          />
+        </FilterAccordionItem>
+
+        <FilterAccordionItem badge={tagBadge} title="ویژگی‌ها">
+          <CatalogTagFields
+            disabled={pending}
+            hideHeader
+            onChange={(tag) => commit({ patch: { tag }, type: "filters" })}
+            selectedTags={filters.tag}
+            tags={facets.tags}
+          />
+        </FilterAccordionItem>
+      </div>
+    </div>
+  );
 }

@@ -1,22 +1,98 @@
 "use client";
 
-import { Button, SearchField, SearchFieldGroup, SearchFieldInput, SearchFieldSearchIcon } from "@heroui/react";
+import { Kbd, SearchField, Spinner } from "@heroui/react";
 import { useState } from "react";
 
 import { useCatalogCommands, useCatalogStatus } from "./_catalog-context";
 
-function SearchForm() {
+type CatalogSearchProps = {
+  className?: string;
+};
+
+type SearchFormProps = {
+  className?: string;
+};
+
+function SearchForm({ className }: SearchFormProps) {
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
   const [query, setQuery] = useState(filters.q);
-  return <form aria-label="جست‌وجوی محصولات" className="flex gap-2" onSubmit={(event) => { event.preventDefault(); commit({ type: "search", query }); }} role="search">
-    <SearchField aria-label="جست‌وجوی محصول" className="min-w-0 flex-1" isDisabled={pending} onChange={setQuery} value={query}>
-      <SearchFieldGroup><SearchFieldSearchIcon /><SearchFieldInput placeholder="جست‌وجو در محصولات" /></SearchFieldGroup>
-    </SearchField>
-    <Button isDisabled={pending} type="submit" variant="primary">جست‌وجو</Button>
-  </form>;
+
+  const handleSearch = (value: string) => {
+    const trimmed = value.trim();
+    if (trimmed === filters.q) return;
+    commit({ type: "search", query: trimmed });
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    if (filters.q) {
+      commit({ type: "search", query: "" });
+    }
+  };
+
+  return (
+    <form
+      aria-label="جست‌وجوی محصولات"
+      className={`w-full lg:ms-auto lg:max-w-md ${className ?? ""}`.trim()}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSearch(query);
+      }}
+      role="search"
+    >
+      <SearchField
+        aria-label="جست‌وجوی محصول"
+        className="w-full"
+        isDisabled={pending}
+        onChange={setQuery}
+        onClear={handleClear}
+        onSubmit={handleSearch}
+        value={query}
+      >
+        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 border shadow-xs backdrop-blur-xs transition-colors focus-within:ring-2">
+          <button
+            aria-label="جست‌وجو"
+            className="text-muted hover:text-foreground focus-visible:ring-focus ms-2.5 inline-flex size-6 shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-1 focus-visible:outline-none"
+            disabled={pending}
+            type="submit"
+          >
+            <SearchField.SearchIcon className="pointer-events-auto ms-0 size-4" />
+          </button>
+
+          <SearchField.Input
+            className="placeholder:text-muted/70 text-sm"
+            placeholder="جست‌وجو در محصولات..."
+          />
+
+          {pending ? (
+            <Spinner
+              aria-label="در حال جست‌وجو"
+              className="text-muted me-2.5 size-4 shrink-0"
+              size="sm"
+            />
+          ) : (
+            <>
+              <SearchField.ClearButton
+                aria-label="پاک کردن جست‌وجو"
+                className="me-3 size-6 rounded-md sm:me-1"
+              />
+              <Kbd
+                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-md text-[10px] select-none sm:inline-flex"
+                title="کلید اینتر برای جست‌وجو"
+              >
+                <Kbd.Abbr keyValue="enter" />
+              </Kbd>
+            </>
+          )}
+        </SearchField.Group>
+      </SearchField>
+    </form>
+  );
 }
-export function CatalogSearch() {
+
+export function CatalogSearch({ className }: CatalogSearchProps) {
   const { identity } = useCatalogStatus();
-  return <SearchForm key={identity} />;
+
+  return <SearchForm key={identity} className={className} />;
 }
