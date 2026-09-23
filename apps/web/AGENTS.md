@@ -1,136 +1,258 @@
 # AGENTS Guide (`apps/web`)
 
-This file defines the execution contract for AI agents working inside `apps/web`.
+Execution contract for AI agents working under `apps/web`.
 
 ## Scope
 
-- Applies to all changes under `apps/web`.
+- Applies to all changes inside `apps/web`.
 - Primary architecture reference: `apps/web/README.md`.
 
-## Skills Registry (`.agents/skills`)
+## Skills
 
-Use the following skills as first-class guidance when planning and implementing changes.
+Skills live under `.agents/skills`.
 
-| Skill                           | Purpose                                                  | Path                                                    |
-| ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| `accessibility`                 | WCAG 2.2 accessibility audits and fixes                  | `.agents/skills/accessibility/SKILL.md`                 |
-| `api-and-interface-design`      | Stable API and module/interface boundary design          | `.agents/skills/api-and-interface-design/SKILL.md`      |
-| `best-practices`                | Security, compatibility, and code-quality best practices | `.agents/skills/best-practices/SKILL.md`                |
-| `building-components`           | Build accessible, composable UI components               | `.agents/skills/building-components/SKILL.md`           |
-| `code-review-and-quality`       | Multi-axis code review before merge                      | `.agents/skills/code-review-and-quality/SKILL.md`       |
-| `code-simplification`           | Refactor for clarity without behavior changes            | `.agents/skills/code-simplification/SKILL.md`           |
-| `context-engineering`           | Improve context setup and rule quality                   | `.agents/skills/context-engineering/SKILL.md`           |
-| `core-web-vitals`               | Improve LCP/INP/CLS and page experience                  | `.agents/skills/core-web-vitals/SKILL.md`               |
-| `frontend-ui-engineering`       | Production-quality UI engineering                        | `.agents/skills/frontend-ui-engineering/SKILL.md`       |
-| `heroui-migration`              | HeroUI v2 to v3 migration guidance                       | `.agents/skills/heroui-migration/SKILL.md`              |
-| `heroui-react`                  | HeroUI v3 React usage patterns                           | `.agents/skills/heroui-react/SKILL.md`                  |
-| `idea-refine`                   | Divergent/convergent idea refinement                     | `.agents/skills/idea-refine/SKILL.md`                   |
-| `next-best-practices`           | Next.js architecture and runtime best practices          | `.agents/skills/next-best-practices/SKILL.md`           |
-| `next-cache-components`         | Next.js 16 cache components patterns                     | `.agents/skills/next-cache-components/SKILL.md`         |
-| `next-upgrade`                  | Upgrade to latest Next.js safely                         | `.agents/skills/next-upgrade/SKILL.md`                  |
-| `payload`                       | Payload CMS modeling, hooks, and API troubleshooting     | `.agents/skills/payload/SKILL.md`                       |
-| `performance`                   | General web-performance optimization                     | `.agents/skills/performance/SKILL.md`                   |
-| `performance-optimization`      | Profile-driven performance improvements                  | `.agents/skills/performance-optimization/SKILL.md`      |
-| `planning-and-task-breakdown`   | Break work into ordered implementation tasks             | `.agents/skills/planning-and-task-breakdown/SKILL.md`   |
-| `seo`                           | Search optimization and metadata improvements            | `.agents/skills/seo/SKILL.md`                           |
-| `source-driven-development`     | Source-cited implementation using official docs          | `.agents/skills/source-driven-development/SKILL.md`     |
-| `vercel-composition-patterns`   | Scalable React composition patterns                      | `.agents/skills/vercel-composition-patterns/SKILL.md`   |
-| `vercel-react-best-practices`   | Vercel React/Next.js performance patterns                | `.agents/skills/vercel-react-best-practices/SKILL.md`   |
-| `vercel-react-view-transitions` | React View Transition API patterns                       | `.agents/skills/vercel-react-view-transitions/SKILL.md` |
-| `web-design-guidelines`         | UI review against web interface guidelines               | `.agents/skills/web-design-guidelines/SKILL.md`         |
-| `web-quality-audit`             | Full web quality audits (perf/a11y/SEO/best practices)   | `.agents/skills/web-quality-audit/SKILL.md`             |
+Use a skill when:
 
-## Skill Selection Policy
+1. The user explicitly requests it.
+2. The task clearly matches its purpose.
 
-1. If a user explicitly names a skill, that skill must be used for the task.
-2. If a task clearly matches a skill description, use that skill even when not explicitly named.
-3. Use the minimum set of skills that fully covers the task, then state the order in which they are applied.
-4. Open and follow each selected `SKILL.md` before implementation; load only the minimum referenced material required.
-5. If a skill is missing or cannot be loaded, state this briefly and continue with the best fallback approach.
+Use the **minimum sufficient set**, state the application order, and read each selected `SKILL.md` before implementation. Load only required referenced material.
 
-## Non-Negotiable Architecture Rules
+If a skill is unavailable, state it briefly and continue with the best fallback.
 
-1. Keep the 3-layer architecture:
+### Registry
 
-- `src/app` = routing only
-- `src/modules` = domain logic and feature UI
-- `src/shared` = infrastructure and reusable primitives
+| Skill                           | Purpose                               |
+| ------------------------------- | ------------------------------------- |
+| `accessibility`                 | WCAG 2.2 audits/fixes                 |
+| `api-and-interface-design`      | API/module boundary design            |
+| `best-practices`                | Security, compatibility, code quality |
+| `building-components`           | Accessible composable UI              |
+| `code-review-and-quality`       | Pre-merge code review                 |
+| `code-simplification`           | Behavior-preserving simplification    |
+| `context-engineering`           | Context/rule quality                  |
+| `core-web-vitals`               | LCP/INP/CLS optimization              |
+| `frontend-ui-engineering`       | Production UI engineering             |
+| `heroui-migration`              | HeroUI v2 → v3 migration              |
+| `heroui-react`                  | HeroUI v3 patterns                    |
+| `idea-refine`                   | Idea refinement                       |
+| `next-best-practices`           | Next.js architecture/runtime          |
+| `next-cache-components`         | Next.js 16 cache patterns             |
+| `next-upgrade`                  | Next.js upgrades                      |
+| `payload`                       | Payload CMS                           |
+| `performance`                   | General web performance               |
+| `performance-optimization`      | Profile-driven optimization           |
+| `planning-and-task-breakdown`   | Implementation planning               |
+| `seo`                           | SEO and metadata                      |
+| `source-driven-development`     | Official-doc-driven implementation    |
+| `vercel-composition-patterns`   | React composition patterns            |
+| `vercel-react-best-practices`   | React/Next performance                |
+| `vercel-react-view-transitions` | View Transition API                   |
+| `web-design-guidelines`         | UI guideline review                   |
+| `web-quality-audit`             | Perf/a11y/SEO/best-practice audit     |
 
-2. Keep `src/app` thin:
+Skill path:
 
-- Route files should re-export module pages/layouts.
-- No business logic in route files.
+```text
+.agents/skills/<skill>/SKILL.md
+```
 
-3. Keep module encapsulation:
+## Architecture
 
-- Public module UI API goes through `src/modules/<feature>/index.ts`; server-only APIs use `src/modules/<feature>/server.ts`.
-- Never import another module internals directly.
-- Files prefixed with `_` are private and must not be imported outside their module folder.
+Maintain the 3-layer structure:
 
-4. Keep runtime boundaries:
+```text
+src/app      → routing only
+src/modules  → domain logic + feature UI
+src/shared   → reusable primitives + infrastructure
+```
 
-- `src/shared/lib/client.ts` is client-only.
-- `src/shared/lib/env.ts` and `src/shared/lib/payload.ts` are server-only.
-- Do not expose server-only imports through barrels consumed by client components.
+### `src/app`
 
-5. Keep naming conventions:
+Keep routes thin:
+
+- Route files should delegate/re-export module pages/layouts.
+- No business logic.
+
+### Modules
+
+- Public UI API: `src/modules/<feature>/index.ts`
+- Server API: `src/modules/<feature>/server.ts`
+- Never import another module's internals.
+- `_`-prefixed files are private to their owning module.
+
+### Shared
+
+Reusable cross-feature logic belongs in `src/shared`.
+
+Runtime boundaries:
+
+- `src/shared/lib/client.ts` → client-only
+- `src/shared/lib/env.ts` → server-only
+- `src/shared/lib/payload.ts` → server-only
+
+Never expose server-only code through client-consumed barrels.
+
+## Import Boundaries
+
+### Allowed dependency directions
+
+```text
+app       → modules (public entry point)
+app       → shared
+modules   → shared
+modules/A → modules/B (public entry point only)
+```
+
+### Import style rules
+
+| Scope | Style | Example |
+|---|---|---|
+| Local (same directory) | Relative | `import { ProductPrice } from "./product-price"` |
+| Within same module | Relative | `import { calculatePrice } from "../model/calculate-price"` |
+| Another module | `@/modules/<name>` | `import { useCart } from "@/modules/cart"` |
+| Another module (server) | `@/modules/<name>/server` | `import { getSession } from "@/modules/auth/server"` |
+| Shared primitives | `@/shared/<area>/...` | `import { Button } from "@/shared/ui/button"` |
+| Workspace package | package name via `exports` | `import { productSchema } from "@repo/contracts/api"` |
+| Private intra-package path | `#...` via `package.json#imports` | `import { normalize } from "#internal/normalize"` |
+
+### Enforced invariants (ESLint)
+
+The ESLint rule `no-restricted-imports` in `eslint.config.js` will error on:
+
+```ts
+// ❌ bypasses module's public API — reaches into internal file
+import { X } from "@/modules/auth/unified-auth-card";
+
+// ❌ imports another module's private (_-prefixed) file
+import { sanitizePhoneNumber } from "@/modules/auth/_phone-field";
+
+// ✅ correct — public entry point
+import { sanitizePhoneNumber } from "@/modules/auth";
+```
+
+### Module public entry points
+
+Each module exposes at most three public entry points:
+
+- `index.ts` — default export surface (RSC-safe or mixed)
+- `server.ts` — server-only exports (never import on the client)
+- `client.ts` — client-only exports (never import in RSC)
+
+`_`-prefixed files are always private to their owning module.
+
+### Forbidden patterns
+
+```ts
+import { x } from "@/modules/auth/_phone-field";  // private file of another module
+import { x } from "@/modules/blog/blog-card";       // internal file — use @/modules/blog
+import { x } from "@/components/...";               // legacy alias — does not exist
+import { x } from "@/libs/...";                     // legacy alias — does not exist
+import { x } from "@/providers/...";                // legacy alias — does not exist
+import { x } from "@repo/contracts/src/...";        // direct src import — use package exports
+```
+
+## Naming
 
 - Files: `kebab-case`
 - Components: `PascalCase`
-- Semantic page names in module pages (`*.page.tsx`)
-- Auth naming: `signIn` / `sendOtp` / `verifyOtp` / `completeProfile`
+- Module pages: semantic `*.page.tsx`
+- Auth actions:
+  - `signIn`
+  - `sendOtp`
+  - `verifyOtp`
+  - `completeProfile`
 
-## Import Boundary Rules
+## UI & Hooks
 
-Allowed:
+### HeroUI
 
-- `app -> modules`
-- `app -> shared`
-- `modules -> shared`
-- `modules/A -> modules/B` only via `@/modules/B` or its explicit server entrypoint
+HeroUI v3 is the project's UI component library.
 
-Forbidden:
+Do not introduce another general-purpose component system without explicit justification.
 
-- `modules/A -> modules/B/<internal-file>`
-- importing `_private` files from outside owning module
-- using legacy aliases (`@/components`, `@/libs`, `@/providers`)
+### ReactUse Hooks
 
-## Route Contract
+`@reactuses/core` is the canonical general-purpose hooks library.
 
-Active routes:
+For generic React/browser behavior, prefer:
 
-- `/`
-- `/shop`
-- `/shop/c/[slug]`
-- `/shop/c/[slug]/page/[page]`
-- `/shop/[slug]`
-- `/auth`
-- `/auth/login-password`
-- `/auth/login-otp`
-- `/auth/verify`
-- `/auth/complete-profile`
-- `/profile`
-- `/profile/orders`
-- `/profile/orders/[id]`
-- `/profile/wish-list`
+```text
+React built-ins
+→ existing project abstraction
+→ @reactuses/core
+→ custom generic hook
+```
 
-## Change Checklist (Required)
+Before creating a reusable generic hook, check whether `@reactuses/core` already provides a suitable solution and verify its current API/SSR behavior.
 
-Before finalizing any change, run:
+This especially applies to:
+
+- disclosure/open state (`useDisclosure`)
+- debounce/throttle (`useDebounce`, `useDebounceFn`, `useThrottle`, `useThrottleFn`)
+- media queries (`useMediaQuery`)
+- storage (`useLocalStorage`, `useSessionStorage`)
+- viewport/scroll (`useScroll`, `useWindowSize`, `useScreenSafeArea`)
+- DOM measurement (`useElementSize`)
+- resize/intersection observers (`useResizeObserver`, `useIntersectionObserver`, `useMutationObserver`)
+- clipboard (`useClipboard`)
+- click-outside (`useClickOutside`)
+- hotkeys/events (`useEventListener`, `useKeyPress`)
+- timers/lifecycle (`useTimeout`, `useInterval`, `useMount`, `useUnmount`)
+- other generic browser utilities
+
+Rules:
+
+- Prefer ReactUse when it cleanly solves the problem.
+- Prefer direct subpath imports:
+  ```ts
+  import { useDebounce } from "@reactuses/core/useDebounce";
+  ```
+- Do not wrap a ReactUse hook merely to rename it.
+- Custom hooks should primarily represent domain-specific behavior.
+- Do not add another general-purpose hooks library without explicit justification.
+- HeroUI remains the UI layer.
+- In Next.js, keep `"use client"` at the smallest necessary boundary; never convert a Server Component merely for convenience.
+
+## Active Routes
+
+```text
+/
+/shop
+/shop/c/[slug]
+/shop/c/[slug]/page/[page]
+/shop/[slug]
+/auth
+/auth/login-password
+/auth/login-otp
+/auth/verify
+/auth/complete-profile
+/profile
+/profile/orders
+/profile/orders/[id]
+/profile/wish-list
+```
+
+## Required Validation
+
+Before finalizing changes:
 
 ```bash
 pnpm --filter web check-types
 pnpm --filter web lint
 ```
 
-And ensure:
+Also verify:
 
-- No import from `@/components`, `@/libs`, `@/providers`
-- No cross-module import from `_` private files
-- No server-only leakage to client graph
+- no legacy alias imports
+- no cross-module private imports
+- no server-only leakage into the client graph
 
-## When in doubt
+## Default Decision Rules
 
-- Prefer strict boundaries over convenience.
-- If reusable across features, move to `src/shared`.
-- If feature-specific, keep in owning module.
+When uncertain:
+
+- Prefer architectural boundaries over convenience.
+- Cross-feature reusable logic → `src/shared`
+- Feature-specific logic → owning `src/modules/<feature>`
+- Generic React/browser behavior → check `@reactuses/core` before creating new abstractions
