@@ -1,5 +1,7 @@
 "use client";
 
+import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { SubmitButton } from "@/shared/ui/form-controls";
-import { BagIcon, CheckIcon } from "@/shared/ui/icons";
 
 type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
 type Cart = Awaited<ReturnType<typeof api.cart.get>>;
