@@ -292,7 +292,7 @@ export const catalogHandlers: CatalogHandlers = {
         req,
         where: {
           and: [
-            { active: { equals: true, }, },
+            { active: { not_equals: false, }, },
             { product: { in: productIds, }, },
           ],
         },
