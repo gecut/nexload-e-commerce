@@ -4,10 +4,11 @@
   "scripts": {
     "dev": "lsof -ti tcp:3002 | xargs kill -9 || true && bun run --watch src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun --format esm --splitting --minify",
+    "start": "bun --env-file=.env dist/index.js",
+    "preview": "pnpm build && pnpm start",
     "lint": "eslint src --max-warnings 0",
     "lint:fix": "pnpm lint --fix",
-    "check-types": "tsc --noEmit",
-    "start": "bun dist/index.js"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@nexload-sdk/env": "3.1.0",
