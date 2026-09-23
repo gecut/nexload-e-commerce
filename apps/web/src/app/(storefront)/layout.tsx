@@ -6,6 +6,7 @@ import { getLandingData } from "@/modules/content/server";
 import { fallbackNavigation, siteAssets } from "@/shared/config/site";
 import { Footer } from "@/shared/layout/footer";
 import { Header } from "@/shared/layout/header";
+import { StorefrontProviders } from "@/shared/layout/storefront-providers";
 
 const allowedNavigationPaths = new Set<string>([
   ...fallbackNavigation.map((item) => item.url),
@@ -18,7 +19,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
   const resolvedNavigation = navigation.length > 0 ? navigation : [...fallbackNavigation];
 
   return (
-    <>
+    <StorefrontProviders>
       <Link
         className="fixed start-4 top-3 z-[100] -translate-y-24 rounded-lg bg-background px-4 py-2 font-bold text-foreground shadow-lg transition-transform focus:translate-y-0"
         href="#main-content"
@@ -34,7 +35,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
         supportEmail={landing.supportEmail}
         supportPhone={landing.supportPhone}
       />
-    </>
+    </StorefrontProviders>
   );
 }
 
