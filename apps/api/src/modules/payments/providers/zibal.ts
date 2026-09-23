@@ -60,6 +60,11 @@ function integerField (
   return value;
 }
 
+/**
+ * Initiates a payment request with Zibal gateway.
+ * @param input.amount The order amount in Iranian Rials (IRR)
+ * @param input.orderId The order identifier
+ */
 export async function createZibalPayment (input: {
   amount: number
   orderId: string | number
