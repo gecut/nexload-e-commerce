@@ -3,7 +3,7 @@ export type OtpSession = {
   phone: string
 };
 
-export const otpSessionStorageKey = "kolahatbox:otp-login";
+export const otpSessionStorageKey = "nexload:otp-login";
 
 export function parseOtpSession(value: string | null): OtpSession | null {
   if (!value) return null;
