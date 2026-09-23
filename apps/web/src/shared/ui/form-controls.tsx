@@ -10,41 +10,41 @@ import type {
 } from "@heroui/react";
 
 type FormFieldProps = Omit<TextFieldProps, "children" | "className"> & {
-  children: React.ReactNode
-  className?: string
-  label: string
+  children: React.ReactNode;
+  className?: string;
+  label: string;
 };
 
-type FormInputProps = Omit<InputProps, "className"> & {
-  className?: string
-};
-
-type FormTextAreaProps = Omit<TextAreaProps, "className"> & {
-  className?: string
-};
+type FormInputProps = InputProps;
+type FormTextAreaProps = TextAreaProps;
 
 type SubmitButtonProps = Omit<ButtonProps, "className" | "isPending" | "type"> & {
-  className?: string
-  isPending?: boolean
-  pendingLabel: string
-  type?: "button" | "submit"
+  className?: string;
+  isPending?: boolean;
+  pendingLabel: string;
+  type?: "button" | "submit";
+  children: React.ReactNode;
 };
 
 export function FormField({ children, className = "", label, ...props }: FormFieldProps) {
   return (
-    <TextField className={`grid gap-2 ${className}`} {...props}>
-      <Label className="text-sm font-bold text-foreground">{label}</Label>
+    <TextField className={className} {...props}>
+      <Label>{label}</Label>
       {children}
     </TextField>
   );
 }
 
-export function FormInput({ className = "", ...props }: FormInputProps) {
-  return <Input className={`min-h-12 w-full rounded-field border border-field-border bg-field px-4 text-foreground shadow-none ${className}`} {...props} />;
+export function FormInput({ className = "", variant = "secondary", ...props }: FormInputProps) {
+  return <Input className={className} variant={variant} {...props} />;
 }
 
-export function FormTextArea({ className = "", ...props }: FormTextAreaProps) {
-  return <TextArea className={`min-h-36 w-full resize-y rounded-field border border-field-border bg-field px-4 py-3 text-foreground shadow-none ${className}`} {...props} />;
+export function FormTextArea({
+  className = "",
+  variant = "secondary",
+  ...props
+}: FormTextAreaProps) {
+  return <TextArea className={`min-h-32 ${className}`.trim()} variant={variant} {...props} />;
 }
 
 export function SubmitButton({
@@ -53,13 +53,16 @@ export function SubmitButton({
   isPending = false,
   pendingLabel,
   type = "submit",
+  variant = "primary",
   ...props
 }: SubmitButtonProps) {
   return (
     <Button
-      className={`min-h-13 rounded-xl px-6 font-black ${className}`}
+      className={`w-full font-black ${className}`.trim()}
+      isDisabled={isPending}
       isPending={isPending}
       type={type}
+      variant={variant}
       {...props}
     >
       {isPending ? pendingLabel : children}
