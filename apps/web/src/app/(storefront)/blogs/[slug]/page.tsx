@@ -1,4 +1,4 @@
-import { BlogPostPage } from "@/modules/blog";
+import { BlogPostPage } from "@/modules/blog/server";
 import { getArticle } from "@/modules/content/server";
 
 import type { Metadata } from "next";
