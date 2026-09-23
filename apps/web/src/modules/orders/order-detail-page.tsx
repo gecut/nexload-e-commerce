@@ -1,6 +1,8 @@
 "use client";
 
 import { Alert, AlertDialog, Button, Card, Label, TextArea, TextField } from "@heroui/react";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -10,7 +12,6 @@ import { orderStatusLabels } from "./order-status";
 import { AccountAsyncState, AccountSurface, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
-import { ArrowLeftIcon, CheckIcon } from "@/shared/ui/icons";
 
 
 type Order = Awaited<ReturnType<typeof api.orders.detail>>;

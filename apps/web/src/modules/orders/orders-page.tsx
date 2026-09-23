@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Card } from "@heroui/react";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -10,7 +11,6 @@ import { orderStatusLabels } from "./order-status";
 import { AccountAsyncState, AccountEmptyState, AccountPageHeader, AccountSurface, ProfilePagination, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney } from "@/shared/lib/format";
-import { ArrowLeftIcon } from "@/shared/ui/icons";
 
 
 
