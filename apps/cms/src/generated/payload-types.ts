@@ -391,7 +391,8 @@ export interface Address {
  */
 export interface Cart {
   id: number;
-  customer: number | Customer;
+  anonymousSessionId?: string | null;
+  customer?: (number | null) | Customer;
   status?: ('active' | 'converted' | 'abandoned') | null;
   items?: {
     docs?: (number | CartItem)[];
@@ -1272,6 +1273,7 @@ export interface Faq {
     };
     [k: string]: unknown;
   } | null;
+  category: 'general' | 'shipping' | 'orders' | 'pricing';
   sortOrder?: number | null;
   published?: boolean | null;
   updatedAt: string;
@@ -1912,6 +1914,7 @@ export interface AddressesSelect<T extends boolean = true> {
  * via the `definition` "carts_select".
  */
 export interface CartsSelect<T extends boolean = true> {
+  anonymousSessionId?: T;
   customer?: T;
   status?: T;
   items?: T;
@@ -2280,6 +2283,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
+  category?: T;
   sortOrder?: T;
   published?: T;
   updatedAt?: T;
