@@ -76,10 +76,19 @@ export const commerceOperationErrors = {
 
 export const mediaProjectionSchema = z.object({
   alt: mediaEntity.fields.alt.schema,
+  cardUrl: z.url()
+    .nullable()
+    .optional(),
   height: z.number().int()
     .positive()
     .nullable(),
   id: mediaEntity.idSchema,
+  largeUrl: z.url()
+    .nullable()
+    .optional(),
+  thumbnailUrl: z.url()
+    .nullable()
+    .optional(),
   url: z.url(),
   width: z.number().int()
     .positive()

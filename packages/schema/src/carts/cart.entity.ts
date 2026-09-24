@@ -6,10 +6,12 @@ export const cartEntity = defineEntity({
   name: "Cart",
   fields: {
     anonymousSessionId: field.text({
+      nullable: true,
       payload: { index: true, },
       required: false,
     }),
     customer: field.relationship({
+      nullable: true,
       payload: { index: true, },
       relationTo: "customers",
       required: false,
