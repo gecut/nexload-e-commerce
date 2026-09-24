@@ -61,9 +61,10 @@ export function PhoneField({
   return (
     <TextField isDisabled={disabled} isRequired={isRequired} name={name}>
       <Label>{label}</Label>
+
       <InputGroup variant={variant}>
         <InputGroup.Prefix>
-          <PhoneIcon className="size-4 text-muted" />
+          <PhoneIcon className="text-muted size-4" />
         </InputGroup.Prefix>
         <InputGroup.Input
           autoComplete="tel"

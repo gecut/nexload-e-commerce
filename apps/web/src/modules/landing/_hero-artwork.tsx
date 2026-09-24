@@ -8,32 +8,36 @@ export function HeroArtwork() {
       <div className="bg-accent shadow-accent/50 absolute inset-8 z-10 rotate-6 overflow-hidden rounded-4xl shadow-2xl">
         <Image
           alt="مدل کلاه کلاهت‌باکس"
-          className="object-cover object-top overflow-visible -rotate-6"
+          className="-rotate-6 overflow-visible object-cover object-top"
           fill
-          priority
+          preload
           src={siteAssets.heroPerson}
         />
       </div>
 
-      <Image
-        alt="کلاه طوسی"
-        className="absolute inset-s-2 top-4 z-20 w-24 -rotate-16 drop-shadow-2xl sm:w-28 md:inset-s-[-4%] md:top-8 md:w-48"
-        height={540}
-        priority
-        sizes="(min-width: 768px) 192px, (min-width: 640px) 112px, 96px"
-        src={siteAssets.grayHat}
-        width={540}
-      />
+      <div className="absolute inset-s-2 top-4 z-20 w-24 -rotate-16 drop-shadow-2xl sm:w-28 md:inset-s-[-4%] md:top-8 md:w-48">
+        <Image
+          alt="کلاه طوسی"
+          className="size-full object-contain"
+          height={540}
+          preload
+          sizes="(min-width: 768px) 192px, (min-width: 640px) 112px, 96px"
+          src={siteAssets.grayHat}
+          width={540}
+        />
+      </div>
 
-      <Image
-        alt="کلاه نارنجی"
-        className="absolute inset-e-2 bottom-4 z-20 w-28 rotate-12 drop-shadow-2xl sm:w-32 md:inset-e-[-4%] md:bottom-12 md:w-56"
-        height={500}
-        priority
-        sizes="(min-width: 768px) 224px, (min-width: 640px) 128px, 112px"
-        src={siteAssets.orangeHat}
-        width={500}
-      />
+      <div className="absolute inset-e-2 bottom-4 z-20 w-28 rotate-12 drop-shadow-2xl sm:w-32 md:inset-e-[-4%] md:bottom-12 md:w-56">
+        <Image
+          alt="کلاه نارنجی"
+          className="size-full object-contain"
+          height={500}
+          preload
+          sizes="(min-width: 768px) 224px, (min-width: 640px) 128px, 112px"
+          src={siteAssets.orangeHat}
+          width={500}
+        />
+      </div>
     </div>
   );
 }

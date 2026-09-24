@@ -120,7 +120,7 @@ export function UnifiedAuthCard() {
             ? returnUrl
               ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
               : "/auth/complete-profile"
-            : returnUrl ?? "/profile";
+            : (returnUrl ?? "/profile");
 
         router.push(destination);
         router.refresh();
@@ -180,7 +180,7 @@ export function UnifiedAuthCard() {
         ? returnUrl
           ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
           : "/auth/complete-profile"
-        : returnUrl ?? "/profile";
+        : (returnUrl ?? "/profile");
 
       router.push(destination);
       router.refresh();
@@ -204,20 +204,20 @@ export function UnifiedAuthCard() {
         <Tabs.ListContainer className="w-full">
           <Tabs.List
             className={cn(
-              "grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-border/50 bg-surface-secondary/50 p-1.5",
+              "border-border/50 bg-surface-secondary/50 grid w-full grid-cols-2 gap-1 rounded-2xl border p-1.5",
               "**:data-[slot=tabs-tab]:h-10",
               "**:data-[slot=tabs-tab]:w-full",
               "**:data-[slot=tabs-tab]:rounded-xl",
               "**:data-[slot=tabs-tab]:text-xs sm:**:data-[slot=tabs-tab]:text-sm",
               "**:data-[slot=tabs-tab]:font-bold",
-              "**:data-[slot=tabs-tab]:transition-all duration-200",
+              "duration-200 **:data-[slot=tabs-tab]:transition-all",
               "**:data-[slot=tabs-tab]:text-muted",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:text-foreground",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:bg-surface/60",
               "**:data-[slot=tabs-tab]:data-[pressed=true]:scale-[0.98]",
               "**:data-[slot=tabs-tab]:data-[selected=true]:bg-accent",
               "**:data-[slot=tabs-tab]:data-[selected=true]:text-accent-foreground",
-              "**:data-[slot=tabs-tab]:data-[selected=true]:shadow-sm shadow-accent/20",
+              "shadow-accent/20 **:data-[slot=tabs-tab]:data-[selected=true]:shadow-sm",
               "**:data-[slot=tabs-tab]:data-[focus-visible=true]:ring-2",
               "**:data-[slot=tabs-tab]:data-[focus-visible=true]:ring-focus",
             )}
@@ -357,7 +357,7 @@ export function UnifiedAuthCard() {
 
         <Tabs.Panel className="pt-4" id="password">
           <form
-            className="space-y-5"
+            className="space-y-4"
             onSubmit={(e) => void handlePasswordLogin(e)}
           >
             <PhoneField
@@ -370,6 +370,7 @@ export function UnifiedAuthCard() {
             <AuthField
               inputProps={{
                 autoComplete: "current-password",
+                dir: "ltr",
                 minLength: 8,
                 onChange: (e) => setPassword(e.target.value),
                 type: "password",

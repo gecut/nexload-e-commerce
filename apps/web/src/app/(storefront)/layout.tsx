@@ -48,7 +48,7 @@ function HeaderFallback({ navigation, storeName }: {
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
         <span aria-hidden className="grid size-11 place-items-center rounded-xl border border-border md:hidden">☰</span>
         <Link className="flex shrink-0 items-center gap-2" href="/">
-          <Image alt="" height={34} priority src={siteAssets.logo} width={34} />
+          <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
           <span className="text-lg font-black lg:text-xl">{storeName}</span>
         </Link>
         <div className="hidden flex-1 items-center gap-1 md:flex">

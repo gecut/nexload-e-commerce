@@ -1,7 +1,7 @@
 import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
-import Image from "next/image";
 import Link from "next/link";
 
+import { CdnImage } from "@/shared/ui/cdn-image";
 
 import type { LandingData } from "./_types";
 
@@ -23,12 +23,14 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
             href={`/shop/c/${category.slug}`}
           >
             {category.image ? (
-              <Image
+              <CdnImage
                 alt={category.image.alt}
                 className="object-contain p-7 transition-transform duration-300 motion-safe:group-hover:scale-110"
+                fallbackType="generic"
                 fill
+                media={category.image}
                 sizes="(max-width: 767px) 50vw, 20vw"
-                src={category.image.url}
+                variant="card"
               />
             ) : (
               <StarIcon className="text-surface-foreground/25 absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2" />

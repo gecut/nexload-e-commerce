@@ -1,6 +1,5 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -8,6 +7,7 @@ import { Suspense } from "react";
 import { getArticle } from "@/modules/content/server";
 import { getCatalog } from "@/modules/shop/server";
 import { formatDate } from "@/shared/lib/format";
+import { CdnImage } from "@/shared/ui/cdn-image";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { ProductCard } from "@/shared/ui/product-card";
 
@@ -32,7 +32,18 @@ async function BlogPostContent({ params }: BlogPostProps) {
             <p className="mt-5 max-w-3xl text-base leading-9 text-foreground/58 md:text-lg">{article.excerpt}</p>
             {article.author ? <div className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-foreground/60"><UserIcon className="size-5 text-accent" /><span>نویسنده:</span><strong className="text-foreground">{article.author.displayName}</strong></div> : null}
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-overlay shadow-[0_20px_60px_rgb(20_28_105_/_0.12)]">{article.featuredImage ? <Image alt={article.featuredImage.alt} className="object-cover" fill priority sizes="(max-width: 767px) 100vw, 38vw" src={article.featuredImage.url} /> : null}</div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-overlay shadow-[0_20px_60px_rgb(20_28_105_/_0.12)]">
+            <CdnImage
+              alt={article.featuredImage?.alt ?? article.title}
+              className="object-cover"
+              fallbackType="article"
+              fill
+              media={article.featuredImage}
+              preload
+              sizes="(max-width: 767px) 100vw, 38vw"
+              variant="large"
+            />
+          </div>
         </header>
 
         <div className="border-t py-10 md:py-16"><div className="rich-text mx-auto max-w-[44rem] text-base md:text-[1.0625rem]"><CmsRichText data={article.content} /></div></div>

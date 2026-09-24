@@ -2,12 +2,13 @@
 
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { CdnImage } from "@/shared/ui/cdn-image";
 import { SubmitButton } from "@/shared/ui/form-controls";
 
 type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
@@ -233,7 +234,26 @@ export function CheckoutPanel() {
         <section className="rounded-3xl border bg-background p-5 shadow-[0_12px_40px_rgb(20_28_105_/_0.045)] md:p-7">
           <div className="flex items-center justify-between"><div><span className="text-xs font-black text-accent">مرحله ۳</span><h2 className="mt-1 text-xl font-black">مرور اقلام</h2></div><Link className="text-xs font-black text-accent" href="/cart">ویرایش سبد</Link></div>
           <ul className="mt-5 divide-y">
-            {cart.items.map((item) => <li key={String(item.id)} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"><div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-overlay">{item.product.image ? <Image alt={item.product.image.alt} className="object-contain p-1" fill sizes="64px" src={item.product.image.url} /> : <BagIcon className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-foreground/25" />}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black">{item.product.title}</p><p className="mt-1 text-xs text-foreground/60">{item.variant.title} · {formatNumber(item.quantity)} عدد</p></div><strong className="shrink-0 text-sm">{formatMoney(item.lineTotal)}</strong></li>)}
+            {cart.items.map((item) => (
+              <li key={String(item.id)} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-overlay">
+                  <CdnImage
+                    alt={item.product.image?.alt ?? item.product.title}
+                    className="object-contain p-1"
+                    fallbackType="product"
+                    fill
+                    media={item.product.image}
+                    sizes="64px"
+                    variant="thumbnail"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-black">{item.product.title}</p>
+                  <p className="mt-1 text-xs text-foreground/60">{item.variant.title} · {formatNumber(item.quantity)} عدد</p>
+                </div>
+                <strong className="shrink-0 text-sm">{formatMoney(item.lineTotal)}</strong>
+              </li>
+            ))}
           </ul>
         </section>
       </div>

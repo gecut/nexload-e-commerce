@@ -5,17 +5,25 @@ import type { Metadata } from "next";
 
 type ProductRouteProps = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: ProductRouteProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ProductRouteProps): Promise<Metadata> {
   const { slug } = await params;
+
   const product = await getProduct(slug).catch(() => null);
+
   if (!product) return {};
+
   const description = `${product.title} در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+
   return {
-    alternates: { canonical: `/shop/${product.slug}`, },
+    alternates: { canonical: `/shop/${product.slug}` },
     description,
     openGraph: {
       description,
-      images: product.image ? [{ alt: product.image.alt, url: product.image.url, }] : undefined,
+      images: product.image
+        ? [{ alt: product.image.alt, url: product.image.url }]
+        : undefined,
       title: product.title,
       type: "website",
       url: `/shop/${product.slug}`,

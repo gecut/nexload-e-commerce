@@ -3,7 +3,8 @@
 import { Label, Radio, RadioGroup, cn } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import Image from "next/image";
+
+import { CdnImage } from "@/shared/ui/cdn-image";
 
 import type { AwaitedCatalogFacets } from "./types";
 
@@ -103,20 +104,15 @@ export function CatalogCategoryField({
               {({ isSelected }) => (
                 <>
                   <div className="bg-muted/10 relative size-8 shrink-0 overflow-hidden rounded-md">
-                    {item.image ? (
-                      <Image
-                        alt={item.image.alt}
-                        className="object-contain mix-blend-darken transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
-                        fill
-                        sizes="32px"
-                        src={item.image.url}
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="text-muted grid h-full w-full place-items-center">
-                        <BagIcon className="size-4" />
-                      </div>
-                    )}
+                    <CdnImage
+                      alt={item.image?.alt ?? item.title}
+                      className="object-contain mix-blend-darken transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                      fallbackType="generic"
+                      fill
+                      media={item.image}
+                      sizes="32px"
+                      variant="thumbnail"
+                    />
                   </div>
 
                   <span

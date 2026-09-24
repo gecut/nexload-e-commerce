@@ -41,12 +41,15 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
           </Link>
         </header>
 
-        <Card>
+        <Card className="p-6">
           {title || description ? (
-            <Card.Header className="space-y-1 pb-2">
+            <Card.Header className="space-y-2 pb-2">
               {title ? (
-                <Card.Title className="text-2xl font-black">{title}</Card.Title>
+                <Card.Title className="text-xl font-black opacity-80">
+                  {title}
+                </Card.Title>
               ) : null}
+
               {description ? (
                 <Card.Description>{description}</Card.Description>
               ) : null}

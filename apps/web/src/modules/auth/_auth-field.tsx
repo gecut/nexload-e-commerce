@@ -1,6 +1,13 @@
 "use client";
 
-import { Button, Description, Input, InputGroup, Label, TextField } from "@heroui/react";
+import {
+  Button,
+  Description,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+} from "@heroui/react";
 import {
   Eye as EyeIcon,
   EyeClosed as EyeClosedIcon,
@@ -42,14 +49,18 @@ export function AuthField({
       {hasGroup ? (
         <InputGroup variant={variant}>
           {prefixIcon ? (
-            <InputGroup.Prefix className="text-muted">{prefixIcon}</InputGroup.Prefix>
+            <InputGroup.Prefix className="text-muted">
+              {prefixIcon}
+            </InputGroup.Prefix>
           ) : null}
           <InputGroup.Input {...inputProps} type={resolvedType} />
           {isPassword ? (
-            <InputGroup.Suffix className="pe-1">
+            <InputGroup.Suffix className="ps-0 pe-2">
               <Button
-                aria-label={isPasswordVisible ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"}
-                className="size-8 min-w-8 text-muted hover:text-foreground"
+                aria-label={
+                  isPasswordVisible ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"
+                }
+                className="text-muted hover:text-foreground size-8 min-w-8"
                 isIconOnly
                 onPress={() => setIsPasswordVisible((prev) => !prev)}
                 size="sm"

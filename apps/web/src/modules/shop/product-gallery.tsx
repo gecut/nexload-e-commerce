@@ -9,8 +9,9 @@ import { Magnifer as ZoomIcon } from "@solar-icons/react-perf/category/search/Li
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Fade from "embla-carousel-fade";
 import useEmblaCarousel from "embla-carousel-react";
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+
+import { CdnImage } from "@/shared/ui/cdn-image";
 
 import type { AwaitedProduct } from "./types";
 
@@ -31,9 +32,6 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
   );
   const [selected, setSelected] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const [failedImages, setFailedImages] = useState<Set<string>>(
-    () => new Set(),
-  );
 
   const sync = useCallback(
     () => setSelected(api?.selectedScrollSnap() ?? 0),
@@ -82,28 +80,16 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                 className="relative size-full min-w-0 flex-[0_0_100%] cursor-zoom-in overflow-hidden"
                 onClick={() => setIsZoomOpen(true)}
               >
-                {failedImages.has(String(image.id)) ? (
-                  <div className="text-muted grid h-full place-items-center p-6 text-center text-sm">
-                    تصویر در دسترس نیست.
-                  </div>
-                ) : (
-                  <Image
-                    alt={image.alt || `${title ?? "محصول"} - تصویر ${index + 1}`}
-                    className="size-full object-contain transition-transform duration-500 group-hover:scale-105"
-                    fill
-                    onError={() =>
-                      setFailedImages((current) => {
-                        const next = new Set(current);
-                        next.add(String(image.id));
-                        return next;
-                      })
-                    }
-                    priority={index === 0}
-                    sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw"
-                    src={image.url}
-                    unoptimized
-                  />
-                )}
+                <CdnImage
+                  alt={image.alt || `${title ?? "محصول"} - تصویر ${index + 1}`}
+                  className="size-full object-contain transition-transform duration-500 group-hover:scale-105"
+                  fallbackType="product"
+                  fill
+                  media={image}
+                  preload={index === 0}
+                  sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw"
+                  variant="large"
+                />
               </div>
             ))}
           </div>
@@ -173,25 +159,15 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                 onClick={() => api?.scrollTo(index)}
                 type="button"
               >
-                {failedImages.has(String(image.id)) ? (
-                  <BagIcon className="text-muted mx-auto size-5 opacity-40" />
-                ) : (
-                  <Image
-                    alt={image.alt || `پیش‌نمایش تصویر ${index + 1}`}
-                    className="size-full object-cover"
-                    fill
-                    onError={() =>
-                      setFailedImages((current) => {
-                        const next = new Set(current);
-                        next.add(String(image.id));
-                        return next;
-                      })
-                    }
-                    sizes="80px"
-                    src={image.url}
-                    unoptimized
-                  />
-                )}
+                <CdnImage
+                  alt={image.alt || `پیش‌نمایش تصویر ${index + 1}`}
+                  className="size-full object-cover"
+                  fallbackType="product"
+                  fill
+                  media={image}
+                  sizes="80px"
+                  variant="thumbnail"
+                />
               </button>
             );
           })}
@@ -215,13 +191,14 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             <Modal.Body className="p-4 sm:p-6">
               <div className="relative aspect-4/3 sm:aspect-16/10 w-full overflow-hidden rounded-2xl bg-surface">
                 {currentImage ? (
-                  <Image
+                  <CdnImage
                     alt={currentImage.alt || title || "تصویر محصول"}
                     className="size-full object-contain"
+                    fallbackType="product"
                     fill
+                    media={currentImage}
                     sizes="90vw"
-                    src={currentImage.url}
-                    unoptimized
+                    variant="large"
                   />
                 ) : null}
               </div>
@@ -242,13 +219,14 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                         }}
                         type="button"
                       >
-                        <Image
+                        <CdnImage
                           alt=""
                           className="size-full object-cover"
+                          fallbackType="product"
                           fill
+                          media={img}
                           sizes="48px"
-                          src={img.url}
-                          unoptimized
+                          variant="thumbnail"
                         />
                       </button>
                     ))}

@@ -162,6 +162,12 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       await addItem({
         variantId: selected.id,
         quantity,
+        product: {
+          id: product.id,
+          image: product.image ?? null,
+          slug: product.slug,
+          title: product.title,
+        },
         productTitle: product.title,
         variantTitle: selected.title,
         unitPrice: pricing.unitPrice,
