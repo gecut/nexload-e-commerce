@@ -1,14 +1,14 @@
 import { cn } from "@heroui/styles";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import Image from "next/image";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib/format";
+import { CdnImage, type MediaLike } from "@/shared/ui/cdn-image";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 export type ProductCardProduct = {
   hasTierPricing: boolean;
-  image: null | { alt: string; url: string };
+  image: null | MediaLike;
   maximumPrice?: number;
   minimumPrice: number;
   minimumTierPrice?: null | number;
@@ -43,21 +43,15 @@ export function ProductCard({
             </span>
           ) : null}
 
-          {product.image ? (
-            <Image
-              alt={product.image.alt}
-              className="object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
-              fill
-              sizes="(max-width: 639px) 80vw, (max-width: 1023px) 45vw, 22vw"
-              src={product.image.url}
-              unoptimized
-            />
-          ) : (
-            <div className="text-muted grid place-items-center gap-2 text-center">
-              <BagIcon className="size-10" />
-              <span className="text-xs font-bold">بدون تصویر</span>
-            </div>
-          )}
+          <CdnImage
+            alt={product.image?.alt ?? product.title}
+            className="object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+            fallbackType="product"
+            fill
+            media={product.image}
+            sizes="(max-width: 639px) 80vw, (max-width: 1023px) 45vw, 22vw"
+            variant="card"
+          />
         </div>
 
         <Title className="mt-5 line-clamp-2 min-h-14 text-base leading-7 font-black sm:text-lg">
