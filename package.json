@@ -15,6 +15,7 @@
     "start:web": "pnpm --filter web start",
     "start:cms": "pnpm --filter cms start",
     "start:api": "pnpm --filter api start",
+    "migrate:cms": "pnpm --filter cms migrate",
     "lint": "turbo run lint --cache= --ui stream",
     "lint:fix": "turbo run lint:fix --cache= --ui stream",
     "format": "pnpm run format:prettier && turbo run lint:fix",

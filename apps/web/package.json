@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_OPTIONS='--max-old-space-size=2048' next dev",
+    "clean": "rm -rf .next",
     "build": "next build",
     "start": "NODE_ENV=production node --env-file-if-exists=.env ./node_modules/next/dist/bin/next start",
     "preview": "pnpm build && pnpm start",
