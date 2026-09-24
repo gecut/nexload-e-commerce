@@ -2,6 +2,7 @@ import { oc } from "@orpc/contract";
 import {
   addressEntity,
   cartItemEntity,
+  contactInquiryInputSchema,
   discountEntity,
   notificationEntity,
   orderEntity,
@@ -9,6 +10,7 @@ import {
   productVariantEntity,
   reviewEntity,
   shippingMethodEntity,
+  supplierInquiryInputSchema,
   customerEntity as userEntity
 } from "@repo/schema";
 import { articleEntity } from "@repo/schema/content/article";
@@ -22,12 +24,14 @@ import {
   cartProjectionSchema,
   cartQuoteSchema,
   checkoutPreviewSchema,
+  categoryProjectionSchema,
   notificationProjectionSchema,
   orderDetailSchema,
   orderSummarySchema,
   productCardSchema,
   productVariantProjectionSchema,
-  reviewProjectionSchema
+  reviewProjectionSchema,
+  tagProjectionSchema
 } from "../cms";
 
 const pageInput = z.object({
@@ -50,7 +54,10 @@ const auth = {
       phone: z.string().trim()
         .min(1),
     }))
-    .output(z.object({ userId: userEntity.idSchema, })),
+    .output(z.object({
+      requiresProfileCompletion: z.boolean(),
+      userId: userEntity.idSchema,
+    })),
   me: oc.route({ method: "GET", path: "/auth/me", })
     .input(emptyInput)
     .output(z.object({
@@ -60,6 +67,7 @@ const auth = {
       id: userEntity.idSchema,
       phone: z.string().trim()
         .min(1),
+      requiresProfileCompletion: z.boolean(),
     })),
   requestOtp: oc.route({ method: "POST", path: "/auth/otp/request", })
     .input(z.object({
@@ -88,7 +96,10 @@ const auth = {
       phone: z.string().trim()
         .min(1),
     }))
-    .output(z.object({ userId: userEntity.idSchema, })),
+    .output(z.object({
+      requiresProfileCompletion: z.boolean(),
+      userId: userEntity.idSchema,
+    })),
   signOut: oc.route({ method: "POST", path: "/auth/sign-out", })
     .input(emptyInput)
     .output(z.object({ success: z.literal(true), })),
@@ -101,6 +112,7 @@ const auth = {
     }))
     .output(z.object({
       isNewCustomer: z.boolean(),
+      requiresProfileCompletion: z.boolean(),
       userId: userEntity.idSchema,
     })),
 };
@@ -109,6 +121,7 @@ const catalog = {
   detail: oc.route({ method: "GET", path: "/catalog/products/{slug}", })
     .input(z.object({ slug: productEntity.fields.slug.schema, }))
     .output(productCardSchema.extend({
+      categories: z.array(categoryProjectionSchema),
       description: productEntity.fields.description.schema,
       gallery: z.array(z.object({
         alt: z.string(),
@@ -120,6 +133,7 @@ const catalog = {
         url: z.url(),
         width: z.number().nullable(),
       })),
+      tags: z.array(tagProjectionSchema),
       variants: z.array(productVariantProjectionSchema),
     })),
   listing: oc.route({ method: "GET", path: "/catalog/products", })
@@ -175,6 +189,20 @@ const content = {
 };
 
 const customers = {
+  completeProfile: oc.route({ method: "POST", path: "/customers/profile", })
+    .input(z.object({
+      firstName: z.string().trim()
+        .min(1)
+        .max(100),
+      lastName: z.string().trim()
+        .min(1)
+        .max(100),
+    }))
+    .output(z.object({
+      customerId: userEntity.idSchema,
+      fullName: z.string().trim()
+        .min(1),
+    })),
   createAddress: oc.route({ method: "POST", path: "/customers/addresses", })
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }))
     .output(addressProjectionSchema),
@@ -194,6 +222,27 @@ const customers = {
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }).partial()
       .extend({ addressId: addressEntity.idSchema, }))
     .output(addressProjectionSchema),
+};
+
+const inquiries = {
+  submitContact: oc.route({ method: "POST", path: "/inquiries/contact", })
+    .input(contactInquiryInputSchema)
+    .output(z.object({
+      inquiryId: z.union([
+        z.string(),
+        z.number()
+      ]),
+      received: z.literal(true),
+    })),
+  submitSupplierApplication: oc.route({ method: "POST", path: "/inquiries/supplier", })
+    .input(supplierInquiryInputSchema)
+    .output(z.object({
+      inquiryId: z.union([
+        z.string(),
+        z.number()
+      ]),
+      received: z.literal(true),
+    })),
 };
 
 const cart = {
@@ -369,6 +418,7 @@ export const apiContract = oc
     checkout,
     content,
     customers,
+    inquiries,
     notifications,
     orders,
     payments,

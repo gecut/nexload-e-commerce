@@ -13,7 +13,7 @@ export const cartItemEntity = defineEntity({
       relationTo: "product-variants",
       required: true,
     }),
-    quantity: field.number({ integer: true, maximum: 100, minimum: 1, required: true, }),
+    quantity: field.number({ integer: true, minimum: 1, required: true, }),
   },
 });
 

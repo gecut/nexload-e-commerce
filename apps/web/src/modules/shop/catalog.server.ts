@@ -31,9 +31,25 @@ export async function getCatalog(query: CatalogQuery = {}) {
   });
 }
 
+function safeDecodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug).trim();
+  } catch {
+    return slug.trim();
+  }
+}
+
 export async function getProduct(slug: string) {
   "use cache";
   cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
-  cacheTag("catalog", "products", `product:${slug}`);
-  return cms.operations.catalog.getProductPage({ slug });
+  const cleanSlug = safeDecodeSlug(slug);
+  cacheTag("catalog", "products", `product:${cleanSlug}`);
+  return cms.operations.catalog.getProductPage({ slug: cleanSlug });
+}
+
+export async function getCatalogFacets() {
+  "use cache";
+  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
+  cacheTag("catalog", "categories");
+  return cms.operations.catalog.listStorefrontFacets({});
 }

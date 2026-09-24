@@ -32,7 +32,8 @@ export function cacheInvalidationHooks(entity: CacheEntity): {
 } {
   return {
     afterChange: [
-      async ({ doc, operation, req, }) => {
+      async ({ context, doc, operation, req, }) => {
+        if (context.seed === true) return doc;
         await enqueue({
           action: operation === "create" ? "created" : "updated",
           affectedParents: [],
@@ -44,7 +45,8 @@ export function cacheInvalidationHooks(entity: CacheEntity): {
       }
     ],
     afterDelete: [
-      async ({ doc, req, }) => {
+      async ({ context, doc, req, }) => {
+        if (context.seed === true) return doc;
         await enqueue({
           action: "deleted",
           affectedParents: [],

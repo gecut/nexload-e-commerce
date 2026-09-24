@@ -17,6 +17,7 @@ import {
   passwordAttemptState,
   verifyCustomerPassword,
 } from "./customer-credentials";
+import { isCustomerProfileComplete } from "./customer-profile";
 import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 
@@ -29,6 +30,14 @@ type VerificationPayload = {
   purpose: "login" | "set-password";
   userId: number;
 };
+
+function customerDisplayName(customer: {
+  firstName?: string | null;
+  lastName?: string | null;
+}): string | null {
+  const displayName = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
+  return displayName || null;
+}
 
 function digest(value: string): string {
   return createHmac("sha256", cmsEnv.payloadSecret)
@@ -132,7 +141,12 @@ export const authHandlers: AuthHandlers = {
       overrideAccess: true,
       req,
     });
-    return { phone: customer.phone, userId: customer.id };
+    return {
+      displayName: customerDisplayName(customer),
+      phone: customer.phone,
+      profileComplete: isCustomerProfileComplete(customer),
+      userId: customer.id,
+    };
   },
 
   async requestOtp({ errors, input, req }) {
@@ -309,8 +323,10 @@ export const authHandlers: AuthHandlers = {
 
       if (started) await commitTransaction(req);
       return {
+        displayName: customerDisplayName(customer),
         isNewCustomer: !existing,
         phone,
+        profileComplete: isCustomerProfileComplete(customer),
         userId: customer.id,
         verificationToken: signVerificationToken({
           expiresAt: Date.now() + 10 * 60_000,

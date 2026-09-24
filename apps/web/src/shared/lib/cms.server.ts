@@ -1,13 +1,21 @@
 import { createCMSClient } from "@nexload-sdk/payload-operations";
 import { timeoutPlugin } from "@nexload-sdk/payload-operations/plugins/timeout";
 import { cmsOperations } from "@repo/contracts/cms";
+import { createCMSLoggingPlugin } from "@repo/observability";
 import "server-only";
 
 import { webEnv } from "./env.server";
+import { webLogger } from "./logging";
 
 export const cms = createCMSClient({
   basePath: "/commerce",
   operations: cmsOperations,
   payload: { baseURL: new URL("/api", webEnv.cmsUrl).toString() },
-  plugins: [timeoutPlugin({ timeout: 5_000 })],
+  plugins: [
+    createCMSLoggingPlugin({
+      logger: webLogger("cms-transport"),
+      name: "web",
+    }),
+    timeoutPlugin({ timeout: 5_000 }),
+  ],
 });

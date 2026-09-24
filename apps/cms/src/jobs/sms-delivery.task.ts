@@ -15,6 +15,11 @@ import {
 } from "./commerce-queue-backlog";
 import { sendSmsDelivery } from "./sms-delivery";
 import { cmsEnv } from "../lib/env";
+import {
+  logCmsJobItemError,
+  withCmsJob,
+} from "../lib/job-logging";
+import { writeCmsTrace } from "../lib/logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
 import { notificationMessageFor } from "../modules/notifications/notification-projector";
 
@@ -207,6 +212,22 @@ function deliveryNotification(
   return typeof notification === "number" ? notification : notification.id;
 }
 
+function logQueueBacklog (
+  stage: "after-sms-delivery" | "before-sms-delivery" | "sms-disabled",
+  backlog: Awaited<ReturnType<typeof readCommerceQueueBacklog>>,
+): void {
+  const { msg, ...fields } = commerceQueueBacklogLog(stage, backlog);
+  writeCmsTrace(
+    {
+      ...fields,
+      component: "queue",
+      durationMs: 0,
+      event: "cms.queue.backlog",
+    },
+    msg,
+  );
+}
+
 export async function processClaimedSmsDelivery(
   req: PayloadRequest,
   deliveryId: number,
@@ -252,6 +273,12 @@ export async function processClaimedSmsDelivery(
       result.providerReference,
     ) ? "sent" : "skipped";
   } catch (error) {
+    logCmsJobItemError(
+      "deliverNotificationsSms",
+      deliveryId,
+      error,
+      "CMS SMS delivery item failed",
+    );
     const safeError = error instanceof Error
       && /^SMS_(?:DELIVERY|NOTIFICATION)_[A-Z0-9_]+$/u.test(error.message)
       ? error.message.slice(0, 2_000)
@@ -269,34 +296,38 @@ export async function processClaimedSmsDelivery(
 export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
   slug: "deliverNotificationsSms",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications-sms", }],
-  handler: async ({ req, }) => {
-    const backlogBeforeDelivery = await readCommerceQueueBacklog(req);
-    if (!cmsEnv.commerceSmsEnabled) {
-      req.payload.logger.info(commerceQueueBacklogLog(
-        "sms-disabled",
+  handler: async ({ req, }) => withCmsJob(
+    req,
+    "deliverNotificationsSms",
+    async () => {
+      const backlogBeforeDelivery = await readCommerceQueueBacklog(req);
+      if (!cmsEnv.commerceSmsEnabled) {
+        logQueueBacklog(
+          "sms-disabled",
+          backlogBeforeDelivery,
+        );
+        return { output: { failed: 0, scanned: 0, sent: 0, }, };
+      }
+      logQueueBacklog(
+        "before-sms-delivery",
         backlogBeforeDelivery,
-      ));
-      return { output: { failed: 0, scanned: 0, sent: 0, }, };
-    }
-    req.payload.logger.info(commerceQueueBacklogLog(
-      "before-sms-delivery",
-      backlogBeforeDelivery,
-    ));
-    const workerId = randomUUID();
-    const ids = await claimSmsDeliveries(req, workerId);
-    let sent = 0;
-    let failed = 0;
-    for (const id of ids) {
-      const result = await processClaimedSmsDelivery(req, id, workerId);
-      if (result === "sent") sent += 1;
-      if (result === "failed") failed += 1;
-    }
-    req.payload.logger.info(commerceQueueBacklogLog(
-      "after-sms-delivery",
-      await readCommerceQueueBacklog(req),
-    ));
-    return { output: { failed, scanned: ids.length, sent, }, };
-  },
+      );
+      const workerId = randomUUID();
+      const ids = await claimSmsDeliveries(req, workerId);
+      let sent = 0;
+      let failed = 0;
+      for (const id of ids) {
+        const result = await processClaimedSmsDelivery(req, id, workerId);
+        if (result === "sent") sent += 1;
+        if (result === "failed") failed += 1;
+      }
+      logQueueBacklog(
+        "after-sms-delivery",
+        await readCommerceQueueBacklog(req),
+      );
+      return { output: { failed, scanned: ids.length, sent, }, };
+    },
+  ),
   inputSchema: [],
   outputSchema: [
     { name: "failed", type: "number", required: true, },

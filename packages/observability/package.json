@@ -1,0 +1,28 @@
+{
+  "name": "@repo/observability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "pnpm lint --fix"
+  },
+  "dependencies": {
+    "@nexload-sdk/logger": "4.1.0"
+  },
+  "devDependencies": {
+    "@nexload-sdk/eslint-config": "^4.0.0",
+    "@nexload-sdk/typescript-config": "^4.0.0",
+    "eslint": "^9.39.2",
+    "typescript": "6.0.3"
+  }
+}

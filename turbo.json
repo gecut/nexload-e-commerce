@@ -2,6 +2,10 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
   "globalEnv": [
+    "CMS_SEED_ADMIN_PASSWORD",
+    "CMS_SEED_ALLOW_PRODUCTION",
+    "CMS_SEED_SERVICE_API_KEY",
+    "CMS_URL",
     "HOSTNAME",
     "LOG_LEVEL",
     "NODE_ENV",
@@ -17,6 +21,16 @@
       "dependsOn": ["^check-types"]
     },
     "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "preview": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

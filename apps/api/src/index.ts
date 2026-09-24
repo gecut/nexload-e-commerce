@@ -1,12 +1,23 @@
-import logger from "@nexload-sdk/logger";
+import {
+  createServiceLogger,
+  writeSuccess,
+  writeWarn
+} from "@repo/observability";
 
 import { apiEnv } from "./lib/env";
 import { createApiHealthRouteHandlers } from "./lib/health-routes";
 import healthCheck, { registerApiServerHealthMetrics } from "./lib/healthcheck";
+import { withApiRequestLogging } from "./lib/logging";
+import { logApiError, logApiTrace } from "./lib/logging";
+import { consumeRateLimit, requestIdentity } from "./middleware/rate-limit";
+import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { rpcHandler } from "./rpc";
 
 const DEFAULT_PORT = 3002;
 const DEFAULT_HOSTNAME = "0.0.0.0";
+const lifecycleLogger = createServiceLogger(
+  "api", "lifecycle"
+);
 
 function resolvePort (port: number | string | undefined): number {
   if (!port) return DEFAULT_PORT;
@@ -23,24 +34,96 @@ const healthRoutes = createApiHealthRouteHandlers({
   token: apiEnv.healthcheckToken,
 });
 
-const server = Bun.serve({
-  fetch: async (request) => {
-    const { matched, response, } = await rpcHandler.handle(
-      request, {
-        context: {},
-        prefix: "/rpc",
-      }
+function paymentResultResponse (
+  outcome: string, orderId?: string | number
+): Response {
+  const location = new URL(
+    "/payment/result", apiEnv.publicWebUrl
+  );
+  location.searchParams.set(
+    "outcome", outcome
+  );
+  if (orderId !== undefined) location.searchParams.set(
+    "orderId", String(orderId)
+  );
+  return new Response(
+    null, {
+      headers: {
+        "cache-control": "no-store",
+        location: location.toString(),
+      },
+      status: 303,
+    }
+  );
+}
+
+async function handleZibalCallback (request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const trackId = url.searchParams.get("trackId");
+  if (!trackId) {
+    logApiTrace(
+      {
+        component: "payments-callback",
+        durationMs: 0,
+        event: "api.payment-callback",
+        operation: "payments.callback.zibal",
+        outcome: "error",
+      }, "Zibal callback missing reference"
     );
-    return matched
-      ? response
-      : new Response(
-        "Not found", { status: 404, }
+    return paymentResultResponse("invalid");
+  }
+  if (url.searchParams.get("success") !== "1" || url.searchParams.get("status") !== "2") {
+    return paymentResultResponse("cancelled");
+  }
+  if (!consumeRateLimit(
+    `payment-callback:${requestIdentity(request.headers)}`, 60, 60_000
+  )) {
+    return paymentResultResponse("error");
+  }
+  try {
+    const result = await verifyZibalCallback(trackId);
+    return paymentResultResponse(
+      result.status, result.orderId
+    );
+  } catch (error) {
+    logApiError(
+      {
+        component: "payments-callback",
+        durationMs: 0,
+        event: "api.payment-callback",
+        operation: "payments.callback.zibal",
+      }, error, "Zibal callback verification failed"
+    );
+    return paymentResultResponse("error");
+  }
+}
+
+const server = Bun.serve({
+  fetch: (request) => withApiRequestLogging(
+    request, async () => {
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.pathname === "/rpc/payments/callback/zibal") {
+        return handleZibalCallback(request);
+      }
+      const { matched, response, } = await rpcHandler.handle(
+        request, {
+          context: {},
+          prefix: "/rpc",
+        }
       );
-  },
+      return matched
+        ? response
+        : new Response(
+          "Not found", { status: 404, }
+        );
+    }
+  ),
   hostname: apiEnv.hostname ?? DEFAULT_HOSTNAME,
   port: resolvePort(apiEnv.port),
   routes: {
-    "/": () => new Response("Nexload Commerce API"),
+    "/": (request) => withApiRequestLogging(
+      request, async () => new Response("Nexload Commerce API")
+    ),
     ...healthRoutes,
   },
 });
@@ -48,16 +131,38 @@ const server = Bun.serve({
 registerApiServerHealthMetrics(server);
 
 async function shutdown (signal: string) {
+  const startedAt = Date.now();
   healthCheck.setShutdownState(
     true, signal
   );
-  logger.warn(
-    { signal, }, "Starting graceful shutdown"
+  writeWarn(
+    lifecycleLogger, { event: "api.lifecycle", signal, }, "Starting graceful shutdown"
   );
-  await server.stop();
-  logger.success(
-    { signal, }, "API stopped"
-  );
+  try {
+    await server.stop();
+    writeSuccess(
+      lifecycleLogger, {
+        durationMs: Math.max(
+          0, Date.now() - startedAt
+        ),
+        event: "api.lifecycle",
+        signal,
+      }, "API stopped"
+    );
+  } catch (error) {
+    logApiError(
+      {
+        component: "lifecycle",
+        durationMs: Math.max(
+          0, Date.now() - startedAt
+        ),
+        event: "api.lifecycle",
+        operation: "api.shutdown",
+        signal,
+      }, error, "API graceful shutdown failed"
+    );
+    throw error;
+  }
 }
 
 process.on(
@@ -67,6 +172,10 @@ process.on(
   "SIGTERM", () => void shutdown("SIGTERM")
 );
 
-logger.success(
-  { hostname: server.hostname, port: server.port, }, "Nexload Commerce API started"
+writeSuccess(
+  lifecycleLogger, {
+    event: "api.lifecycle",
+    hostname: server.hostname,
+    port: server.port,
+  }, "Nexload Commerce API started"
 );

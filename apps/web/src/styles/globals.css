@@ -1,147 +1,17 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "../shared/ui/drawer/drawer.css";
 
-@layer base {
-  :root {
-    --accent: oklch(0.4886 0.0906 77.08);
-    --accent-foreground: oklch(0.9485 0.0429 77.08);
-
-    --background: oklch(0.99 0.0015 77.08);
-    --foreground: oklch(0.1228 0.0122 77.08);
-
-    --surface: oklch(0.99 0.001 77.08);
-    --surface-foreground: oklch(0.1228 0.0122 77.08);
-
-    --overlay: oklch(0.98 0.003 77.08);
-    --overlay-foreground: oklch(0.1228 0.0122 77.08);
-
-    --success: oklch(0.6 0.1762 150.81);
-  }
-}
-
-@theme {
-  --animate-filter-color: filter-color 5s linear infinite;
-
-  @keyframes filter-color {
-    0% {
-      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
-    }
-
-    25% {
-      filter: saturate(120%) contrast(105%) hue-rotate(5deg);
-    }
-
-    50% {
-      filter: saturate(110%) contrast(95%) hue-rotate(-5deg);
-    }
-
-    75% {
-      filter: saturate(125%) contrast(102%) hue-rotate(5deg);
-    }
-
-    100% {
-      filter: saturate(100%) contrast(100%) hue-rotate(0deg);
-    }
-  }
-}
-
-@theme {
-  --animate-testimonials: testimonials 5s linear infinite;
-
-  @keyframes testimonials {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(100%);
-    }
-  }
-}
-
-@theme {
-  --animate-fade-in: fade-in 500ms ease both;
-  --animate-fade-in-up: fade-in-up 500ms ease both;
-  --animate-fade-in-down: fade-in-down 750ms ease both;
-  --animate-fade-in-start: fade-in-start 1000ms ease both;
-
-  @keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: inherit;
-    }
-  }
-  @keyframes fade-in-up {
-    0% {
-      opacity: 0;
-      transform: translateY(15%);
-    }
-
-    10% {
-      opacity: 0;
-    }
-
-    100% {
-      transform: translateY(0);
-    }
-  }
-  @keyframes fade-in-down {
-    0% {
-      opacity: 0;
-      transform: translateY(-15%);
-    }
-
-    10% {
-      opacity: 0;
-    }
-
-    50% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: translateY(0);
-    }
-  }
-  @keyframes fade-in-start {
-    0% {
-      opacity: 0;
-      transform: translateX(15%);
-    }
-
-    10% {
-      opacity: 0;
-    }
-
-    50% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: translateX(0);
-    }
-  }
-}
-
-@theme {
-  --animate-rotate: rotate 30s linear both infinite;
-  --animate-rotate-reverse: rotate 30s reverse linear both infinite;
-
-  @keyframes rotate {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-}
-
+/* -------------------------------------------------------------------------- */
+/* Tailwind CSS v4 Theme Tokens & Animations                                 */
+/* -------------------------------------------------------------------------- */
 @theme inline {
-  --animate-marquee: marquee var(--duration) linear infinite;
+  --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
+
+  --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-catalog-sweep: catalog-sweep 1.4s cubic-bezier(0.45, 0, 0.55, 1)
+    infinite;
 
   @keyframes marquee {
     from {
@@ -160,25 +30,320 @@
       transform: translateY(calc(-100% - var(--gap)));
     }
   }
+
+  @keyframes catalog-sweep {
+    0% {
+      transform: translateX(120%);
+    }
+    50% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-120%);
+    }
+  }
 }
 
-html,
-body,
-main {
-  scroll-behavior: smooth;
+/* -------------------------------------------------------------------------- */
+/* HeroUI v3 & Application Theme Customization                               */
+/* -------------------------------------------------------------------------- */
+@layer theme {
+  :root,
+  .light,
+  .default,
+  [data-theme="light"],
+  [data-theme="default"] {
+    /* Theme Colors (Light Mode) */
+    --accent: oklch(55% 0.22 264);
+    --accent-foreground: oklch(99.11% 0 0);
+    --background: oklch(0.995 0.002 264);
+    --border: oklch(90% 0.0032 264);
+    --danger: oklch(65.32% 0.2343 26.96);
+    --danger-foreground: oklch(99.11% 0 0);
+    --default: oklch(94% 0.0032 264);
+    --default-foreground: oklch(21.03% 0.0059 264);
+    --field-background: oklch(100% 0.0016 264);
+    --field-border: transparent;
+    --field-foreground: oklch(21.03% 0.0032 264);
+    --field-placeholder: oklch(55.17% 0.0064 264);
+    --focus: oklch(55% 0.22 264);
+    --foreground: oklch(21.03% 0.0032 264);
+    --muted: oklch(55.17% 0.0064 264);
+    --overlay: oklch(100% 0.001 264);
+    --overlay-foreground: oklch(21.03% 0.0032 264);
+    --scrollbar: oklch(87.1% 0.0032 264);
+    --segment: oklch(100% 0.0032 264);
+    --segment-foreground: oklch(21.03% 0.0032 264);
+    --separator: oklch(92% 0.0032 264);
+    --success: oklch(73.29% 0.1947 152.03);
+    --success-foreground: oklch(21.03% 0.0059 152.03);
+    --surface: oklch(100% 0.0016 264);
+    --surface-foreground: oklch(21.03% 0.0032 264);
+    --surface-secondary: oklch(95.24% 0.0026 264);
+    --surface-secondary-foreground: oklch(21.03% 0.0032 264);
+    --surface-tertiary: oklch(93.73% 0.0026 264);
+    --surface-tertiary-foreground: oklch(21.03% 0.0032 264);
+    --warning: oklch(78.19% 0.1595 73.55);
+    --warning-foreground: oklch(21.03% 0.0059 73.55);
+
+    /* Border Radius */
+    --radius: 0.25rem;
+    --field-radius: 0.5rem;
+
+    /* Font Family */
+    --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    /* Theme Colors (Dark Mode) */
+    --accent: oklch(70% 0.16 264);
+    --accent-foreground: oklch(18% 0.01 264);
+    --background: oklch(18% 0.012 264);
+    --border: oklch(31% 0.015 264);
+    --danger: oklch(70% 0.18 27);
+    --danger-foreground: oklch(18% 0.01 27);
+    --default: oklch(27% 0.012 264);
+    --default-foreground: oklch(94% 0.004 264);
+    --field-background: oklch(23% 0.012 264);
+    --field-border: oklch(35% 0.015 264);
+    --field-foreground: oklch(94% 0.004 264);
+    --field-placeholder: oklch(70% 0.01 264);
+    --focus: var(--accent);
+    --foreground: oklch(94% 0.004 264);
+    --muted: oklch(73% 0.01 264);
+    --overlay: oklch(23% 0.012 264);
+    --overlay-foreground: var(--foreground);
+    --success: oklch(75% 0.15 152);
+    --success-foreground: oklch(18% 0.01 152);
+    --surface: oklch(23% 0.012 264);
+    --surface-foreground: var(--foreground);
+    --surface-secondary: oklch(27% 0.014 264);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: oklch(31% 0.015 264);
+    --surface-tertiary-foreground: var(--foreground);
+    --warning: oklch(80% 0.14 74);
+    --warning-foreground: oklch(18% 0.01 74);
+  }
 }
 
-.button {
-  @apply rounded-xl;
+/* -------------------------------------------------------------------------- */
+/* Base Resets & Document Defaults                                            */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background: var(--background);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 24%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-.listbox {
-  @apply [direction:rtl];
+/* -------------------------------------------------------------------------- */
+/* Component Layer Styles                                                     */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  /* Form Field Component */
+  .field {
+    width: 100%;
+    border: 1px solid var(--field-border);
+    border-radius: 0.9rem;
+    background: var(--field-background);
+    padding: 0.8rem 1rem;
+    color: var(--field-foreground);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    &:focus {
+      border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 10%, transparent);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--field-placeholder);
+    }
+  }
+
+  /* Catalog Price Slider Polish & RTL Support */
+  .catalog-price-slider {
+    & .slider__track {
+      height: 0.375rem !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      background-color: color-mix(
+        in oklch,
+        var(--muted) 80%,
+        transparent
+      ) !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+
+    & .slider__thumb {
+      width: 1.25rem !important;
+      height: 1.25rem !important;
+      border-radius: 9999px !important;
+      border: 2.5px solid var(--accent) !important;
+      background-color: var(--surface) !important;
+      box-shadow:
+        0 1px 3px 0 rgba(0, 0, 0, 0.2),
+        0 1px 2px -1px rgba(0, 0, 0, 0.1) !important;
+      cursor: grab !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      transition:
+        transform 150ms ease,
+        box-shadow 150ms ease,
+        border-color 150ms ease !important;
+
+      &:hover {
+        transform: translate(-50%, -50%) scale(1.15) !important;
+        border-color: var(--accent) !important;
+      }
+
+      &[data-dragging="true"],
+      &:active {
+        cursor: grabbing !important;
+        transform: translate(-50%, -50%) scale(1.08) !important;
+        box-shadow: 0 0 0 4px
+          color-mix(in oklch, var(--accent) 25%, transparent) !important;
+      }
+
+      &::after {
+        display: none !important;
+      }
+    }
+
+    & .slider__output {
+      grid-column: 1 / -1;
+      text-align: start;
+    }
+  }
+
+  /* CMS Rich Text Content Typography (Lexical) */
+  .rich-text {
+    color: color-mix(in oklch, var(--foreground) 72%, transparent);
+    line-height: 2;
+
+    & :where(h1, h2, h3, h4) {
+      color: var(--foreground);
+      font-weight: 900;
+      line-height: 1.7;
+      margin-block: 1.8em 0.65em;
+    }
+
+    & h2 {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    & h3 {
+      font-size: clamp(1.2rem, 2vw, 1.55rem);
+    }
+
+    & p {
+      margin-block: 1em;
+    }
+
+    & ul {
+      list-style: disc;
+      padding-inline-start: 1.5rem;
+    }
+
+    & ol {
+      list-style: decimal;
+      padding-inline-start: 1.5rem;
+    }
+
+    & a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    & blockquote {
+      border-inline-start: 4px solid var(--accent);
+      margin-block: 1.5rem;
+      padding-inline-start: 1rem;
+      font-weight: 700;
+    }
+  }
+
+  .input-group:has([data-slot="input-group-prefix"]) .input-group__input {
+    padding-left: calc(var(--spacing) * 2);
+
+    padding-inline-start: calc(var(--spacing) * 4);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
 }
 
-.select .select__trigger .select__indicator {
-  @apply end-4 right-[unset];
+/* -------------------------------------------------------------------------- */
+/* Tailwind Utilities Layer                                                   */
+/* -------------------------------------------------------------------------- */
+@utility site-container {
+  margin-inline: auto;
+  width: min(100% - 2rem, 80rem);
+
+  @media (width >= 40rem) {
+    width: min(100% - 2.5rem, 80rem);
+  }
 }
-.select .select__trigger .select__value {
-  @apply text-start text-sm md:text-base;
+
+@utility hide-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility catalog-progress-sweep {
+  animation: var(--animate-catalog-sweep);
 }

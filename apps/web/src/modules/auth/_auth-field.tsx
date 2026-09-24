@@ -1,0 +1,85 @@
+"use client";
+
+import {
+  Button,
+  Description,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+} from "@heroui/react";
+import {
+  Eye as EyeIcon,
+  EyeClosed as EyeClosedIcon,
+} from "@solar-icons/react-perf/category/security/Linear";
+import { useState } from "react";
+
+import type { InputProps, TextFieldProps } from "@heroui/react";
+
+type AuthFieldProps = Omit<TextFieldProps, "children"> & {
+  description?: string;
+  inputProps?: InputProps;
+  label: string;
+  prefixIcon?: React.ReactNode;
+  variant?: "primary" | "secondary";
+};
+
+export function AuthField({
+  description,
+  inputProps,
+  label,
+  prefixIcon,
+  variant = "secondary",
+  ...props
+}: AuthFieldProps) {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const isPassword = inputProps?.type === "password";
+
+  const resolvedType = isPassword
+    ? isPasswordVisible
+      ? "text"
+      : "password"
+    : inputProps?.type;
+
+  const hasGroup = Boolean(prefixIcon || isPassword);
+
+  return (
+    <TextField {...props}>
+      <Label>{label}</Label>
+      {hasGroup ? (
+        <InputGroup variant={variant}>
+          {prefixIcon ? (
+            <InputGroup.Prefix className="text-muted">
+              {prefixIcon}
+            </InputGroup.Prefix>
+          ) : null}
+          <InputGroup.Input {...inputProps} type={resolvedType} />
+          {isPassword ? (
+            <InputGroup.Suffix className="ps-0 pe-2">
+              <Button
+                aria-label={
+                  isPasswordVisible ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"
+                }
+                className="text-muted hover:text-foreground size-8 min-w-8"
+                isIconOnly
+                onPress={() => setIsPasswordVisible((prev) => !prev)}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                {isPasswordVisible ? (
+                  <EyeClosedIcon className="size-4" />
+                ) : (
+                  <EyeIcon className="size-4" />
+                )}
+              </Button>
+            </InputGroup.Suffix>
+          ) : null}
+        </InputGroup>
+      ) : (
+        <Input variant={variant} {...inputProps} />
+      )}
+      {description ? <Description>{description}</Description> : null}
+    </TextField>
+  );
+}

@@ -8,12 +8,23 @@ import {
   REST_PUT,
 } from "@payloadcms/next/routes";
 
+import { withCmsRequestLogging } from "@/lib/logging";
 import config from "@/payload.config";
 
-export const GET = REST_GET(config);
-export const POST = REST_POST(config);
-export const DELETE = REST_DELETE(config);
-export const PATCH = REST_PATCH(config);
+type RouteArgs = { params: Promise<{ slug?: string[] }> };
+type RouteHandler = (request: Request, args: RouteArgs) => Promise<Response>;
 
-export const PUT = REST_PUT(config);
-export const OPTIONS = REST_OPTIONS(config);
+function instrumentRoute (handler: RouteHandler): RouteHandler {
+  return (request, args) => withCmsRequestLogging(
+    request,
+    () => handler(request, args),
+  );
+}
+
+export const GET = instrumentRoute(REST_GET(config));
+export const POST = instrumentRoute(REST_POST(config));
+export const DELETE = instrumentRoute(REST_DELETE(config));
+export const PATCH = instrumentRoute(REST_PATCH(config));
+
+export const PUT = instrumentRoute(REST_PUT(config));
+export const OPTIONS = instrumentRoute(REST_OPTIONS(config));

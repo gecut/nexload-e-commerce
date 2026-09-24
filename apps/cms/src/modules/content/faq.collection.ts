@@ -16,7 +16,7 @@ export const Faqs: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["question", "published", "sortOrder", "updatedAt"],
+    defaultColumns: ["question", "category", "published", "sortOrder", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["question"],
     useAsTitle: "question",

@@ -16,12 +16,12 @@ npm install @orpc/nest
 ## Setup
 
 ```ts
-import { Module } from "@nestjs/common";
-import { ORPCModule } from "@orpc/nest";
-import { REQUEST } from "@nestjs/core";
-import { onError } from "@orpc/server";
-import { ORPCError } from "@orpc/server";
-import { RethrowHandlerPlugin } from "@orpc/nest";
+import { Module } from '@nestjs/common'
+import { ORPCModule } from '@orpc/nest'
+import { REQUEST } from '@nestjs/core'
+import { onError } from '@orpc/server'
+import { ORPCError } from '@orpc/server'
+import { RethrowHandlerPlugin } from '@orpc/nest'
 
 @Module({
   imports: [
@@ -46,22 +46,22 @@ export class AppModule {}
 Important: Disable NestJS body parser:
 
 ```ts
-import { NestFactory } from "@nestjs/core";
+import { NestFactory } from '@nestjs/core'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bodyParser: false, // Required!
-  });
-  await app.listen(3000);
+  })
+  await app.listen(3000)
 }
 ```
 
 ## Controller Implementation
 
 ```ts
-import { Controller } from "@nestjs/common";
-import { Implement, implement } from "@orpc/nest";
-import { contract } from "./contract";
+import { Controller } from '@nestjs/common'
+import { Implement, implement } from '@orpc/nest'
+import { contract } from './contract'
 
 @Controller()
 export class PlanetController {
@@ -69,8 +69,8 @@ export class PlanetController {
   @Implement(contract.planet.list)
   list() {
     return implement(contract.planet.list).handler(({ input }) => {
-      return [];
-    });
+      return []
+    })
   }
 
   // Router implementation
@@ -79,12 +79,12 @@ export class PlanetController {
     return {
       list: implement(contract.planet.list).handler(({ input }) => []),
       find: implement(contract.planet.find).handler(({ input }) => {
-        return { id: 1, name: "Earth" };
+        return { id: 1, name: 'Earth' }
       }),
       create: implement(contract.planet.create).handler(({ input }) => {
-        return { id: 1, ...input };
+        return { id: 1, ...input }
       }),
-    };
+    }
   }
 }
 ```
@@ -92,18 +92,18 @@ export class PlanetController {
 ## Dependency Injection
 
 ```ts
-import { Injectable } from "@nestjs/common";
-import { Controller } from "@nestjs/common";
-import { Implement, implement } from "@orpc/nest";
+import { Injectable } from '@nestjs/common'
+import { Controller } from '@nestjs/common'
+import { Implement, implement } from '@orpc/nest'
 
 @Injectable()
 export class PlanetService {
   findAll() {
-    return [];
+    return []
   }
 
   findOne(id: number) {
-    return { id, name: "Earth" };
+    return { id, name: 'Earth' }
   }
 }
 
@@ -114,15 +114,15 @@ export class PlanetController {
   @Implement(contract.planet.list)
   list() {
     return implement(contract.planet.list).handler(({ input }) => {
-      return this.planetService.findAll();
-    });
+      return this.planetService.findAll()
+    })
   }
 
   @Implement(contract.planet.find)
   find() {
     return implement(contract.planet.find).handler(({ input }) => {
-      return this.planetService.findOne(input.id);
-    });
+      return this.planetService.findOne(input.id)
+    })
   }
 }
 ```
@@ -136,18 +136,14 @@ Each NestJS contract **must** define a `path` in its `.route()`. Omitting it wil
 Auto-populate missing paths using router keys:
 
 ```ts
-import { oc, populateContractRouterPaths } from "@orpc/contract";
+import { oc, populateContractRouterPaths } from '@orpc/contract'
 
 export const contract = populateContractRouterPaths({
   planet: {
-    list: oc
-      .route({ method: "GET", path: "/planets" })
-      .output(z.array(PlanetSchema)),
-    find: oc
-      .route({ method: "GET", path: "/planets/{id}" })
-      .output(PlanetSchema),
+    list: oc.route({ method: 'GET', path: '/planets' }).output(z.array(PlanetSchema)),
+    find: oc.route({ method: 'GET', path: '/planets/{id}' }).output(PlanetSchema),
   },
-});
+})
 ```
 
 ## Global Context Type
@@ -155,9 +151,9 @@ export const contract = populateContractRouterPaths({
 Declare global context type for NestJS:
 
 ```ts
-declare module "@orpc/nest" {
+declare module '@orpc/nest' {
   interface ORPCGlobalContext {
-    request: Request;
+    request: Request
   }
 }
 ```
@@ -171,15 +167,15 @@ ORPCModule.forRootAsync({
   useFactory: () => ({
     sendResponseInterceptors: [
       async (options) => {
-        const result = await options.next(options);
+        const result = await options.next(options)
         if (result.response.status >= 400) {
-          console.error("Error response:", result.response.status);
+          console.error('Error response:', result.response.status)
         }
-        return result;
+        return result
       },
     ],
   }),
-});
+})
 ```
 
 ## Limitations
@@ -194,8 +190,8 @@ ORPCModule.forRootAsync({
 Use the `RethrowHandlerPlugin` to integrate with NestJS exception handling:
 
 ```ts
-import { RethrowHandlerPlugin } from "@orpc/nest";
-import { ORPCError } from "@orpc/server";
+import { RethrowHandlerPlugin } from '@orpc/nest'
+import { ORPCError } from '@orpc/server'
 
 ORPCModule.forRootAsync({
   useFactory: () => ({
@@ -206,7 +202,7 @@ ORPCModule.forRootAsync({
       }),
     ],
   }),
-});
+})
 ```
 
 ## See Also

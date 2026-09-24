@@ -1,11 +1,16 @@
-import { AuthForm } from "@/modules/auth/auth-form";
+import { Suspense } from "react";
 
-export default function AuthPage() {
+import { AuthShell, UnifiedAuthCard } from "@/modules/auth";
+
+export default function AuthenticationPage() {
   return (
-    <section className="mx-auto max-w-md space-y-5 rounded-2xl border bg-white p-6">
-      <h1 className="text-2xl font-bold">ورود با شماره موبایل</h1>
-      <p className="text-sm text-zinc-600">کد یک‌بارمصرف از مسیر امن API ارسال می‌شود.</p>
-      <AuthForm />
-    </section>
+    <AuthShell
+      description="برای دسترسی به حساب کاربری و سفارش‌ها، وارد شوید یا ثبت‌نام کنید."
+      title="ورود یا ثبت‌نام"
+    >
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-secondary/40" />}>
+        <UnifiedAuthCard />
+      </Suspense>
+    </AuthShell>
   );
 }

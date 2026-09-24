@@ -50,7 +50,7 @@ export const productVariantEntity = defineEntity({
     active: field.boolean({ defaultValue: true, payload: { index: true, }, }),
     pricingTiers: field.array({
       fields: variantPricingTierFields,
-      label: "سطح‌های قیمت تعدادی",
+      payload: { label: "سطح‌های قیمت تعدادی", },
     }),
   },
 });

@@ -1,0 +1,43 @@
+# Currency and Pricing Architecture
+
+## Core Contract
+
+Throughout the entire Nexload Commerce project, the primary and canonical currency contract is the **Iranian Toman (IRT / تومان)**.
+
+```text
+Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]──>  API Service (oRPC)  ──[ Toman ]──>  Web Storefront / UI
+                                                                             │
+                                                                             ├──[ Toman * 10 = Rial ]──> Payment Gateway (Zibal)
+                                                                             │
+                                                                             └──[ Rial / 10 = Toman ]<── Gateway Verification
+```
+
+## System Rules
+
+1. **Storage & Database Boundary**:
+   - All price and financial amount fields (`product-variants.price`, `orders.subtotal`, `orders.finalAmount`, `discounts`, `shipping-methods`, `payments.amount`, etc.) are stored in **Tomans** as non-negative safe integers.
+   - Minor units for `IRT` have `fractionDigits: 0`, so 1 stored unit equals 1 Toman.
+
+2. **Payload CMS & Admin Panel**:
+   - Admin fields configure `currency: "IRT"` with the Persian label `تومان`.
+   - Admin input parses and displays integers in Tomans with Persian grouping and digits.
+   - Operations, hooks, and validations execute exclusively in Tomans.
+
+3. **Web Storefront & Customer Experience**:
+   - Every price displayed in the storefront (product cards, product detail, cart, checkout, profile, orders) is in **Tomans**.
+   - The formatter `formatMoney(value)` formats integers in Tomans with the `تومان` suffix.
+   - Catalog price filters (`min`, `max`) and price sliders operate directly on integer Toman values without any conversion factors.
+
+4. **Payment Gateway Boundary (Isolation Rule)**:
+   - The **ONLY** component permitted to perform currency conversion to **Iranian Rials (IRR / ریال)** is the payment gateway client boundary in `apps/api`.
+   - When initiating a payment request with an Iranian payment gateway (e.g. Zibal), the Toman amount is converted to Rials:
+     $$\text{amount}_{\text{Rials}} = \text{amount}_{\text{Tomans}} \times 10$$
+   - When the payment gateway returns a verified amount upon callback verification, the amount is converted back to Tomans:
+     $$\text{amount}_{\text{Tomans}} = \frac{\text{amount}_{\text{Rials}}}{10}$$
+   - Any fractional Rials from an external provider (not divisible by 10) are rejected as invalid before reaching CMS verification.
+
+## Quantity-based pricing
+
+`ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/catalog/product-pricing.ts` and recalculated by CMS operations.
+
+Custom-order pricing is separate: catalog quantity tiers must not be reused as a custom quotation or deposit formula. Custom-order pricing and deposit rules are **Planned**, while their exact architecture and formulas remain **TBD**.

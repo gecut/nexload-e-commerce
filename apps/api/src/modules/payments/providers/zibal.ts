@@ -1,4 +1,5 @@
 import { apiEnv } from "../../../lib/env";
+import { logApiError, logApiTrace } from "../../../lib/logging";
 
 const REQUEST_URL = "https://gateway.zibal.ir/v1/request";
 const VERIFY_URL = "https://gateway.zibal.ir/v1/verify";
@@ -12,8 +13,9 @@ function requiredMerchant (): string {
 }
 
 async function postZibal (
-  url: string, payload: Record<string, unknown>
+  url: string, payload: Record<string, unknown>, operation: string
 ): Promise<ZibalResponse> {
+  const startedAt = Date.now();
   const response = await fetch(
     url, {
       body: JSON.stringify(payload),
@@ -23,12 +25,28 @@ async function postZibal (
     }
   );
   if (!response.ok) {
-    throw new Error(`Zibal request failed with status ${response.status}.`);
+    const httpError = new Error(`Zibal request failed with status ${response.status}.`);
+    Object.assign(
+      httpError, { status: response.status, }
+    );
+    throw httpError;
   }
   const data: unknown = await response.json();
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("Zibal returned an invalid response.");
   }
+  logApiTrace(
+    {
+      component: "zibal",
+      durationMs: Math.max(
+        0, Date.now() - startedAt
+      ),
+      event: "api.provider",
+      operation,
+      provider: "zibal",
+      status: response.status,
+    }, "Zibal request completed"
+  );
   return data as ZibalResponse;
 }
 
@@ -42,29 +60,50 @@ function integerField (
   return value;
 }
 
+/**
+ * Initiates a payment request with Zibal gateway.
+ * @param input.amount The order amount in Iranian Rials (IRR)
+ * @param input.orderId The order identifier
+ */
 export async function createZibalPayment (input: {
   amount: number
   orderId: string | number
 }): Promise<{ redirectUrl: string, trackId: string }> {
-  const data = await postZibal(
-    REQUEST_URL, {
-      amount: input.amount,
-      callbackUrl: apiEnv.paymentCallbackUrl,
-      merchant: requiredMerchant(),
-      orderId: String(input.orderId),
-    }
-  );
-  const result = integerField(
-    data, "result"
-  );
-  const trackId = integerField(
-    data, "trackId"
-  );
-  if (result !== 100) throw new Error(`Zibal rejected payment creation (${result}).`);
-  return {
-    redirectUrl: `https://gateway.zibal.ir/start/${trackId}`,
-    trackId: String(trackId),
-  };
+  const startedAt = Date.now();
+  try {
+    const data = await postZibal(
+      REQUEST_URL, {
+        amount: input.amount,
+        callbackUrl: apiEnv.paymentCallbackUrl,
+        merchant: requiredMerchant(),
+        orderId: String(input.orderId),
+      }, "payments.request"
+    );
+    const result = integerField(
+      data, "result"
+    );
+    const trackId = integerField(
+      data, "trackId"
+    );
+    if (result !== 100) throw new Error(`Zibal rejected payment creation (${result}).`);
+    return {
+      redirectUrl: `https://gateway.zibal.ir/start/${trackId}`,
+      trackId: String(trackId),
+    };
+  } catch (error) {
+    logApiError(
+      {
+        component: "zibal",
+        durationMs: Math.max(
+          0, Date.now() - startedAt
+        ),
+        event: "api.provider",
+        operation: "payments.request",
+        provider: "zibal",
+      }, error, "Zibal payment creation failed"
+    );
+    throw error;
+  }
 }
 
 export async function verifyZibalPayment (trackId: string): Promise<{
@@ -72,21 +111,37 @@ export async function verifyZibalPayment (trackId: string): Promise<{
   providerData: ZibalResponse
   succeeded: boolean
 }> {
-  const numericTrackId = Number(trackId);
-  if (!Number.isSafeInteger(numericTrackId) || numericTrackId < 1) {
-    throw new Error("Invalid Zibal track ID.");
-  }
-  const data = await postZibal(
-    VERIFY_URL, {
-      merchant: requiredMerchant(),
-      trackId: numericTrackId,
+  const startedAt = Date.now();
+  try {
+    const numericTrackId = Number(trackId);
+    if (!Number.isSafeInteger(numericTrackId) || numericTrackId < 1) {
+      throw new Error("Invalid Zibal track ID.");
     }
-  );
-  const result = integerField(
-    data, "result"
-  );
-  const amount = integerField(
-    data, "amount"
-  );
-  return { amount, providerData: data, succeeded: result === 100, };
+    const data = await postZibal(
+      VERIFY_URL, {
+        merchant: requiredMerchant(),
+        trackId: numericTrackId,
+      }, "payments.verify"
+    );
+    const result = integerField(
+      data, "result"
+    );
+    const amount = integerField(
+      data, "amount"
+    );
+    return { amount, providerData: data, succeeded: result === 100, };
+  } catch (error) {
+    logApiError(
+      {
+        component: "zibal",
+        durationMs: Math.max(
+          0, Date.now() - startedAt
+        ),
+        event: "api.provider",
+        operation: "payments.verify",
+        provider: "zibal",
+      }, error, "Zibal payment verification failed"
+    );
+    throw error;
+  }
 }

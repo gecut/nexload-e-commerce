@@ -5,6 +5,8 @@ import {
   toHealthJson
 } from "@nexload-sdk/healthcheck";
 
+import { withApiRequestLogging } from "./logging";
+
 import type {
   HealthHttpStatusPolicy,
   HealthManager,
@@ -147,6 +149,17 @@ function healthRoute (
   };
 }
 
+function instrumentHealthRoute (route: ApiHealthRoute): ApiHealthRoute {
+  return {
+    GET: (request) => withApiRequestLogging(
+      request, async () => route.GET(request), { logSuccess: false, }
+    ),
+    HEAD: (request) => withApiRequestLogging(
+      request, async () => route.HEAD(request), { logSuccess: false, }
+    ),
+  };
+}
+
 function protectedHealthRoute (
   manager: Pick<HealthManager, "run">,
   token: string
@@ -177,19 +190,19 @@ function protectedHealthRoute (
 }
 
 export function createApiHealthRouteHandlers (options: ApiHealthRouteOptions): Record<string, ApiHealthRoute> {
-  const liveness = healthRoute(
+  const liveness = instrumentHealthRoute(healthRoute(
     options.manager, "liveness"
-  );
-  const readiness = healthRoute(
+  ));
+  const readiness = instrumentHealthRoute(healthRoute(
     options.manager, "readiness", { httpStatus: STRICT_READINESS_HTTP_STATUS_POLICY, }
-  );
+  ));
 
   return {
     "/health": liveness,
     "/health/liveness": liveness,
     "/health/readiness": readiness,
-    "/health/diagnostics": protectedHealthRoute(
+    "/health/diagnostics": instrumentHealthRoute(protectedHealthRoute(
       options.manager, options.token
-    ),
+    )),
   } satisfies Record<string, ApiHealthRoute>;
 }

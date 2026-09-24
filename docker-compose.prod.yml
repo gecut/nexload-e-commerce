@@ -1,0 +1,122 @@
+services:
+  # ----------------------------------------------------------------------------
+  # Database Migration (One-shot)
+  # Uses the exact same CMS release image to apply database schema migrations.
+  # Dependent services will not start until this service completes successfully.
+  # ----------------------------------------------------------------------------
+  cms-migration:
+    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/cms:${RELEASE_TAG:-latest}
+    restart: "no"
+    command: ["pnpm", "--filter", "cms", "payload", "migrate"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+    networks:
+      - dokploy-network
+
+  # ----------------------------------------------------------------------------
+  # Payload CMS Service
+  # Owns durable state, database operations, admin UI, and internal CMS RPC.
+  # ----------------------------------------------------------------------------
+  cms:
+    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/cms:${RELEASE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "3001"
+    depends_on:
+      cms-migration:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET}
+      CMS_HEALTHCHECK_TOKEN: ${CMS_HEALTHCHECK_TOKEN:-}
+      WEB_INVALIDATION_URL: ${WEB_INVALIDATION_URL:-http://web:3000/api/revalidate}
+      WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET}
+      COMMERCE_SMS_ENABLED: ${COMMERCE_SMS_ENABLED:-false}
+      COMMERCE_SMS_DELIVERY_URL: ${COMMERCE_SMS_DELIVERY_URL:-}
+      COMMERCE_SMS_DELIVERY_AUTHORIZATION: ${COMMERCE_SMS_DELIVERY_AUTHORIZATION:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3001') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - dokploy-network
+
+  # ----------------------------------------------------------------------------
+  # API BFF Service (Bun + oRPC)
+  # Owns sessions, customer mutations, OTP verification, and payment callbacks.
+  # ----------------------------------------------------------------------------
+  api:
+    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/api:${RELEASE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "3002"
+    depends_on:
+      cms:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      HOSTNAME: 0.0.0.0
+      CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
+      CMS_SERVICE_AUTHORIZATION: ${CMS_SERVICE_AUTHORIZATION}
+      CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET}
+      API_SESSION_SECRET: ${API_SESSION_SECRET}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-https://choobino.art}
+      PUBLIC_WEB_URL: ${SITE_URL:-https://choobino.art}
+      PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
+      ZIBAL_MERCHANT_ID: ${ZIBAL_MERCHANT_ID}
+      OTP_DELIVERY_URL: ${OTP_DELIVERY_URL:-}
+      OTP_DELIVERY_AUTHORIZATION: ${OTP_DELIVERY_AUTHORIZATION:-}
+      API_HEALTHCHECK_TOKEN: ${API_HEALTHCHECK_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3002') + '/health/liveness').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - dokploy-network
+
+  # ----------------------------------------------------------------------------
+  # Storefront Service (Next.js)
+  # Presentation, server rendering, ISR caching, and localized UI.
+  # ----------------------------------------------------------------------------
+  web:
+    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/web:${RELEASE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+      cms:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
+      SITE_URL: ${SITE_URL:-https://choobino.art}
+      WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET}
+      WEB_HEALTHCHECK_TOKEN: ${WEB_HEALTHCHECK_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3000') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    name: dokploy-network
+    external: true

@@ -1,0 +1,64 @@
+"use client";
+
+import { Card } from "@heroui/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  ["نمای کلی", "/profile"],
+  ["سفارش‌ها", "/profile/orders"],
+  ["نشانی‌ها", "/profile/addresses"],
+  ["علاقه‌مندی‌ها", "/profile/wish-list"],
+  ["اعلان‌ها", "/profile/notifications"],
+] as const;
+
+export function ProfileShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="bg-background-secondary/40 pb-20 pt-24 md:pt-28">
+      <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
+        <aside>
+          <Card className="p-3">
+            <Card.Header className="px-3 pb-2 pt-1">
+              <Card.Title className="text-base font-black">حساب کاربری</Card.Title>
+            </Card.Header>
+            <Card.Content className="space-y-3 p-0">
+              <nav aria-label="بخش‌های حساب" className="hide-scrollbar flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
+                {links.map(([label, href]) => {
+                  const isActive =
+                    pathname === href || (href !== "/profile" && pathname.startsWith(`${href}/`));
+
+                  return (
+                    <Link
+                      key={href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`shrink-0 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${
+                        isActive
+                          ? "bg-accent/10 text-accent"
+                          : "text-muted hover:bg-surface-secondary hover:text-foreground"
+                      }`}
+                      href={href}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="pt-2">
+                <Link
+                  className="block rounded-lg border border-border px-3 py-2.5 text-center text-sm font-bold text-muted transition-colors hover:border-foreground hover:text-foreground"
+                  href="/shop"
+                >
+                  بازگشت به فروشگاه
+                </Link>
+              </div>
+            </Card.Content>
+          </Card>
+        </aside>
+        <main className="min-w-0">{children}</main>
+      </div>
+    </div>
+  );
+}

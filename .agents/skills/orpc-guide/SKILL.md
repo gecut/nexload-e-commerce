@@ -61,93 +61,91 @@ npm install @orpc/openapi@latest
 ### Define Procedures and Router
 
 ```ts
-import { ORPCError, os } from "@orpc/server";
-import * as z from "zod";
+import { ORPCError, os } from '@orpc/server'
+import * as z from 'zod'
 
 const PlanetSchema = z.object({
   id: z.number().int().min(1),
   name: z.string(),
   description: z.string().optional(),
-});
+})
 
 export const listPlanet = os
-  .input(
-    z.object({
-      limit: z.number().int().min(1).max(100).optional(),
-      cursor: z.number().int().min(0).default(0),
-    }),
-  )
+  .input(z.object({
+    limit: z.number().int().min(1).max(100).optional(),
+    cursor: z.number().int().min(0).default(0),
+  }))
   .handler(async ({ input }) => {
-    return [{ id: 1, name: "Earth" }];
-  });
+    return [{ id: 1, name: 'Earth' }]
+  })
 
 export const findPlanet = os
   .input(PlanetSchema.pick({ id: true }))
   .handler(async ({ input }) => {
-    return { id: 1, name: "Earth" };
-  });
+    return { id: 1, name: 'Earth' }
+  })
 
 export const createPlanet = os
   .$context<{ headers: Headers }>()
   .use(({ context, next }) => {
-    const user = parseJWT(context.headers.get("authorization")?.split(" ")[1]);
-    if (user) return next({ context: { user } });
-    throw new ORPCError("UNAUTHORIZED");
+    const user = parseJWT(context.headers.get('authorization')?.split(' ')[1])
+    if (user) return next({ context: { user } })
+    throw new ORPCError('UNAUTHORIZED')
   })
   .input(PlanetSchema.omit({ id: true }))
   .handler(async ({ input, context }) => {
-    return { id: 1, name: input.name };
-  });
+    return { id: 1, name: input.name }
+  })
 
 export const router = {
   planet: { list: listPlanet, find: findPlanet, create: createPlanet },
-};
+}
 ```
 
 ### Create Server (Node.js)
 
 ```ts
-import { createServer } from "node:http";
-import { RPCHandler } from "@orpc/server/node";
-import { CORSPlugin } from "@orpc/server/plugins";
-import { onError } from "@orpc/server";
+import { createServer } from 'node:http'
+import { RPCHandler } from '@orpc/server/node'
+import { CORSPlugin } from '@orpc/server/plugins'
+import { onError } from '@orpc/server'
 
 const handler = new RPCHandler(router, {
   plugins: [new CORSPlugin()],
   interceptors: [onError((error) => console.error(error))],
-});
+})
 
 const server = createServer(async (req, res) => {
   const { matched } = await handler.handle(req, res, {
-    prefix: "/rpc",
+    prefix: '/rpc',
     context: { headers: new Headers(req.headers as Record<string, string>) },
-  });
+  })
   if (!matched) {
-    res.statusCode = 404;
-    res.end("Not found");
+    res.statusCode = 404
+    res.end('Not found')
   }
-});
+})
 
-server.listen(3000);
+server.listen(3000)
 ```
 
 ### Create Client
 
 ```ts
-import type { RouterClient } from "@orpc/server";
-import { createORPCClient } from "@orpc/client";
-import { RPCLink } from "@orpc/client/fetch";
+import type { RouterClient } from '@orpc/server'
+import { createORPCClient } from '@orpc/client'
+import { RPCLink } from '@orpc/client/fetch'
 
 const link = new RPCLink({
-  url: "http://127.0.0.1:3000/rpc",
-  headers: { Authorization: "Bearer token" },
-});
+  url: 'http://127.0.0.1:3000/rpc',
+  headers: { Authorization: 'Bearer token' },
+})
 
-const client: RouterClient<typeof router> = createORPCClient(link);
+const client: RouterClient<typeof router> = createORPCClient(link)
 
 // Fully typed calls
-const planets = await client.planet.list({ limit: 10 });
-const planet = await client.planet.find({ id: 1 });
+const planets = await client.planet.list({ limit: 10 })
+const planet = await client.planet.find({ id: 1 })
 ```
 
 ### Server-Side Client (No HTTP)
@@ -155,16 +153,16 @@ const planet = await client.planet.find({ id: 1 });
 Call procedures directly without HTTP overhead — essential for SSR in Next.js, Nuxt, SvelteKit, etc.
 
 ```ts
-import { call, createRouterClient } from "@orpc/server";
+import { call, createRouterClient } from '@orpc/server'
 
 // Single procedure call
-const result = await call(router.planet.find, { id: 1 }, { context: {} });
+const result = await call(router.planet.find, { id: 1 }, { context: {} })
 
 // Router client (multiple procedures)
 const serverClient = createRouterClient(router, {
   context: async () => ({ headers: await headers() }),
-});
-const planets = await serverClient.planet.list({ limit: 10 });
+})
+const planets = await serverClient.planet.list({ limit: 10 })
 ```
 
 Use `.callable()` for individual procedures:
@@ -173,9 +171,9 @@ Use `.callable()` for individual procedures:
 const getPlanet = os
   .input(z.object({ id: z.string() }))
   .handler(async ({ input }) => ({ id: input.id }))
-  .callable({ context: {} });
+  .callable({ context: {} })
 
-const result = await getPlanet({ id: "123" });
+const result = await getPlanet({ id: '123' })
 ```
 
 See `references/api-reference.md` for full server-side calling patterns.
@@ -202,15 +200,15 @@ Routers are plain objects of procedures. They can be nested and support lazy loa
 
 ```ts
 const router = {
-  ping: os.handler(async () => "pong"),
-  planet: os.lazy(() => import("./planet")), // Code splitting
-};
+  ping: os.handler(async () => 'pong'),
+  planet: os.lazy(() => import('./planet')),  // Code splitting
+}
 ```
 
 Apply middleware to all procedures in a router:
 
 ```ts
-const router = os.use(authMiddleware).router({ ping, pong });
+const router = os.use(authMiddleware).router({ ping, pong })
 ```
 
 ### Middleware
@@ -219,10 +217,10 @@ const router = os.use(authMiddleware).router({ ping, pong });
 const authMiddleware = os
   .$context<{ headers: Headers }>()
   .middleware(async ({ context, next }) => {
-    const user = await getUser(context.headers);
-    if (!user) throw new ORPCError("UNAUTHORIZED");
-    return next({ context: { user } });
-  });
+    const user = await getUser(context.headers)
+    if (!user) throw new ORPCError('UNAUTHORIZED')
+    return next({ context: { user } })
+  })
 ```
 
 Built-in lifecycle middlewares: `onStart`, `onSuccess`, `onError`, `onFinish`.
@@ -235,13 +233,13 @@ Two types: **Initial Context** (provided at handler creation) and **Execution Co
 
 ```ts
 // Normal approach
-throw new ORPCError("NOT_FOUND", { message: "Planet not found" });
+throw new ORPCError('NOT_FOUND', { message: 'Planet not found' })
 
 // Type-safe approach
 const base = os.errors({
-  NOT_FOUND: { message: "Not found" },
+  NOT_FOUND: { message: 'Not found' },
   RATE_LIMITED: { data: z.object({ retryAfter: z.number() }) },
-});
+})
 ```
 
 **Warning**: `ORPCError.data` is sent to the client. Never include sensitive information.
@@ -253,19 +251,21 @@ const streaming = os
   .output(eventIterator(z.object({ message: z.string() })))
   .handler(async function* ({ input, lastEventId }) {
     while (true) {
-      yield { message: "Hello!" };
-      await new Promise((r) => setTimeout(r, 1000));
+      yield { message: 'Hello!' }
+      await new Promise(r => setTimeout(r, 1000))
     }
-  });
+  })
 ```
 
 ### File Upload/Download
 
 ```ts
-const upload = os.input(z.file()).handler(async ({ input }) => {
-  console.log(input.name); // File name
-  return { success: true };
-});
+const upload = os
+  .input(z.file())
+  .handler(async ({ input }) => {
+    console.log(input.name)  // File name
+    return { success: true }
+  })
 ```
 
 For uploads >100MB, use a dedicated upload solution or extend the body parser.
@@ -300,39 +300,39 @@ See `references/helpers.md` for full API and examples.
 All adapters follow this pattern:
 
 ```ts
-import { RPCHandler } from "@orpc/server/fetch"; // or /node, /fastify, etc.
+import { RPCHandler } from '@orpc/server/fetch' // or /node, /fastify, etc.
 
 const handler = new RPCHandler(router, {
   plugins: [new CORSPlugin()],
   interceptors: [onError((error) => console.error(error))],
-});
+})
 
 // Handle request with prefix and context
 const { matched, response } = await handler.handle(request, {
-  prefix: "/rpc",
+  prefix: '/rpc',
   context: {},
-});
+})
 ```
 
 ## Client Setup Pattern
 
 ```ts
-import { RPCLink } from "@orpc/client/fetch"; // HTTP
-import { RPCLink } from "@orpc/client/websocket"; // WebSocket
-import { RPCLink } from "@orpc/client/message-port"; // Message Port
+import { RPCLink } from '@orpc/client/fetch'        // HTTP
+import { RPCLink } from '@orpc/client/websocket'     // WebSocket
+import { RPCLink } from '@orpc/client/message-port'  // Message Port
 ```
 
 ## Common Errors
 
-| Error Code              | HTTP Status | When                     |
-| ----------------------- | ----------- | ------------------------ |
-| `BAD_REQUEST`           | 400         | Input validation failure |
-| `UNAUTHORIZED`          | 401         | Missing/invalid auth     |
-| `FORBIDDEN`             | 403         | Insufficient permissions |
-| `NOT_FOUND`             | 404         | Resource not found       |
-| `TIMEOUT`               | 408         | Request timeout          |
-| `TOO_MANY_REQUESTS`     | 429         | Rate limited             |
-| `INTERNAL_SERVER_ERROR` | 500         | Unhandled errors         |
+| Error Code | HTTP Status | When |
+|-----------|------------|------|
+| `BAD_REQUEST` | 400 | Input validation failure |
+| `UNAUTHORIZED` | 401 | Missing/invalid auth |
+| `FORBIDDEN` | 403 | Insufficient permissions |
+| `NOT_FOUND` | 404 | Resource not found |
+| `TIMEOUT` | 408 | Request timeout |
+| `TOO_MANY_REQUESTS` | 429 | Rate limited |
+| `INTERNAL_SERVER_ERROR` | 500 | Unhandled errors |
 
 Non-ORPCError exceptions are automatically converted to `INTERNAL_SERVER_ERROR`.
 

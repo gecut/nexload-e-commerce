@@ -83,6 +83,9 @@ export const browserApiContract = {
     ),
   },
   customers: {
+    completeProfile: procedure(
+      "POST", "/customers/profile"
+    ),
     createAddress: procedure(
       "POST", "/customers/addresses"
     ),
@@ -97,6 +100,14 @@ export const browserApiContract = {
     ),
     updateAddress: procedure(
       "PATCH", "/customers/addresses/{addressId}"
+    ),
+  },
+  inquiries: {
+    submitContact: procedure(
+      "POST", "/inquiries/contact"
+    ),
+    submitSupplierApplication: procedure(
+      "POST", "/inquiries/supplier"
     ),
   },
   notifications: {

@@ -1,0 +1,159 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { formatSlug } from "@nexload-sdk/payload-fields";
+
+import type { Media, Staff } from "../generated/payload-types";
+import type {
+  CollectionSlug,
+  DataFromCollectionSlug,
+  Payload,
+  RequiredDataFromCollectionSlug,
+  Where,
+} from "payload";
+
+export type SeedAction = "created" | "updated";
+
+export type SeedSummary = Record<string, { created: number; updated: number }>;
+
+export type SeedRuntime = {
+  admin: Staff
+  payload: Payload
+  summary: SeedSummary
+};
+
+type SeedUpdate = <TSlug extends CollectionSlug>(options: {
+  collection: TSlug
+  context: { seed: true }
+  data: RequiredDataFromCollectionSlug<TSlug>
+  id: DataFromCollectionSlug<TSlug>["id"]
+  overrideAccess: true
+  user: Staff
+}) => Promise<DataFromCollectionSlug<TSlug>>;
+
+export function seedSlug(value: string): string {
+  return formatSlug(value);
+}
+
+export function recordSeedAction(
+  summary: SeedSummary,
+  collection: string,
+  action: SeedAction,
+): void {
+  const current = summary[collection] ?? { created: 0, updated: 0, };
+  current[action] += 1;
+  summary[collection] = current;
+}
+
+export async function upsert<TSlug extends CollectionSlug>(
+  runtime: SeedRuntime,
+  collection: TSlug,
+  where: Where,
+  data: RequiredDataFromCollectionSlug<TSlug>,
+): Promise<DataFromCollectionSlug<TSlug>> {
+  const existing = await runtime.payload.find({
+    collection,
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where,
+  });
+  const document = existing.docs[0];
+  if (document) {
+    // Payload's generic update overload cannot infer a single-document result
+    // while the collection slug itself is generic, so narrow it for this helper.
+    const updateDocument = runtime.payload.update.bind(runtime.payload) as unknown as SeedUpdate;
+    const updated = await updateDocument({
+      collection,
+      context: { seed: true, },
+      data,
+      id: document.id,
+      overrideAccess: true,
+      user: runtime.admin,
+    });
+    recordSeedAction(runtime.summary, collection, "updated");
+    return updated;
+  }
+
+  const created = await runtime.payload.create({
+    collection,
+    context: { seed: true, },
+    data,
+    overrideAccess: true,
+    user: runtime.admin,
+  });
+  recordSeedAction(runtime.summary, collection, "created");
+  return created;
+}
+
+export async function upsertMedia(
+  runtime: SeedRuntime,
+  input: {
+    alt: string
+    caption?: string
+    filePath: string
+    filename: string
+  },
+): Promise<Media> {
+  const existing = await runtime.payload.find({
+    collection: "media",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: { filename: { equals: input.filename, }, },
+  });
+  const document = existing.docs[0];
+  if (document) {
+    const updated = await runtime.payload.update({
+      collection: "media",
+      context: { seed: true, },
+      data: { alt: input.alt, caption: input.caption ?? null, },
+      id: document.id,
+      overrideAccess: true,
+      user: runtime.admin,
+    });
+    recordSeedAction(runtime.summary, "media", "updated");
+    return updated;
+  }
+
+  const data = await readFile(input.filePath);
+  const created = await runtime.payload.create({
+    collection: "media",
+    context: { seed: true, },
+    data: { alt: input.alt, caption: input.caption ?? null, },
+    file: {
+      data,
+      mimetype: mimeType(input.filePath),
+      name: input.filename,
+      size: data.byteLength,
+    },
+    overrideAccess: true,
+    user: runtime.admin,
+  });
+  recordSeedAction(runtime.summary, "media", "created");
+  return created;
+}
+
+function mimeType(filePath: string): string {
+  const extension = path.extname(filePath).toLowerCase();
+  if (extension === ".jpg" || extension === ".jpeg") return "image/jpeg";
+  if (extension === ".png") return "image/png";
+  if (extension === ".webp") return "image/webp";
+  if (extension === ".svg") return "image/svg+xml";
+  throw new Error(`Unsupported seed asset type: ${extension}`);
+}
+
+export function idOf(value: number | { id: number }): number {
+  return typeof value === "number" ? value : value.id;
+}
+
+export function basisPointsForUnitPrice(
+  basePrice: number,
+  unitPrice: number,
+): number {
+  if (basePrice <= 0 || unitPrice >= basePrice) return 1;
+  return Math.max(
+    1,
+    Math.min(10_000, Math.round(((basePrice - unitPrice) / basePrice) * 10_000)),
+  );
+}

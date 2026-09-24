@@ -2,6 +2,10 @@ import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import {
+  logCmsJobItemError,
+  withCmsJob,
+} from "../lib/job-logging";
+import {
   lockOrderForUpdate,
   postgresTransaction,
 } from "../lib/postgres-transaction";
@@ -97,34 +101,40 @@ async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
 export const orderExpiryTask: TaskConfig<OrderExpiryTaskContract> = {
   slug: "expirePendingOrders",
   schedule: [{ cron: "* * * * *", queue: "commerce-orders", }],
-  handler: async ({ req, }) => {
-    const candidates = await req.payload.find({
-      collection: "orders",
-      depth: 0,
-      limit: 50,
-      overrideAccess: true,
-      req,
-      sort: "paymentDeadline",
-      where: {
-        and: [
-          { status: { equals: "pending-payment", }, },
-          { paymentDeadline: { less_than_equal: new Date().toISOString(), }, }
-        ],
-      },
-    });
-    let expired = 0;
-    for (const candidate of candidates.docs) {
-      try {
-        if (await expireOrder(req, candidate.id)) expired += 1;
-      } catch (error) {
-        req.payload.logger.error({
-          err: error,
-          msg: `Failed to expire order ${candidate.id}.`,
-        });
+  handler: async ({ req, }) => withCmsJob(
+    req,
+    "expirePendingOrders",
+    async () => {
+      const candidates = await req.payload.find({
+        collection: "orders",
+        depth: 0,
+        limit: 50,
+        overrideAccess: true,
+        req,
+        sort: "paymentDeadline",
+        where: {
+          and: [
+            { status: { equals: "pending-payment", }, },
+            { paymentDeadline: { less_than_equal: new Date().toISOString(), }, }
+          ],
+        },
+      });
+      let expired = 0;
+      for (const candidate of candidates.docs) {
+        try {
+          if (await expireOrder(req, candidate.id)) expired += 1;
+        } catch (error) {
+          logCmsJobItemError(
+            "expirePendingOrders",
+            candidate.id,
+            error,
+            "CMS order expiry item failed",
+          );
+        }
       }
-    }
-    return { output: { expired, }, };
-  },
+      return { output: { expired, }, };
+    },
+  ),
   inputSchema: [],
   outputSchema: [{ name: "expired", type: "number", required: true, }],
 };

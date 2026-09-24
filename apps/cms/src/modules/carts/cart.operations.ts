@@ -1,12 +1,17 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
+import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { hasValidCartOwnerAssertion, type CartOwner } from "../customer-assertion";
 
-import type { Cart, Product, ProductVariant } from "../../generated/payload-types";
+import type {
+  Cart,
+  Product,
+  ProductVariant,
+} from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PayloadRequest } from "payload";
+import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 
@@ -14,33 +19,51 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-async function findActiveCart(req: PayloadRequest, customerId: string | number) {
+async function findActiveCart(
+  req: PayloadRequest,
+  owner: CartOwner,
+) {
+  const where: Where = owner.customerId !== undefined
+    ? {
+        and: [
+          { customer: { equals: owner.customerId } },
+          { status: { equals: "active" } },
+        ],
+      }
+    : owner.anonymousSessionId !== undefined
+      ? {
+          and: [
+            { anonymousSessionId: { equals: owner.anonymousSessionId } },
+            { status: { equals: "active" } },
+          ],
+        }
+      : { id: { equals: -1 } };
+
   const carts = await req.payload.find({
     collection: "carts",
     depth: 0,
     limit: 1,
     overrideAccess: false,
     req,
-    where: {
-      and: [
-        { customer: { equals: customerId, }, },
-        { status: { equals: "active", }, }
-      ],
-    },
+    where,
   });
   return carts.docs[0] ?? null;
 }
 
 async function requireCart(
   req: PayloadRequest,
-  customerId: string | number,
+  owner: CartOwner,
 ): Promise<Cart> {
-  const existing = await findActiveCart(req, customerId);
+  const existing = await findActiveCart(req, owner);
   if (existing) return existing;
+
+  const data: RequiredDataFromCollectionSlug<"carts"> = owner.customerId !== undefined
+    ? { customer: Number(owner.customerId), status: "active" }
+    : { anonymousSessionId: String(owner.anonymousSessionId), status: "active" };
 
   return req.payload.create({
     collection: "carts",
-    data: { customer: Number(customerId), status: "active", },
+    data,
     overrideAccess: false,
     req,
     user: req.user,
@@ -54,42 +77,75 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
     overrideAccess: false,
     pagination: false,
     req,
-    where: { cart: { equals: cart.id, }, },
+    where: { cart: { equals: cart.id } },
   });
+
+  const productIds = Array.from(
+    new Set(
+      result.docs.flatMap((item) => {
+        if (typeof item.variant === "number") return [];
+        const variant: ProductVariant = item.variant;
+        if (typeof variant.product === "number") return [];
+        return [variant.product.id];
+      }),
+    ),
+  );
+
+  const mediaResult =
+    productIds.length > 0
+      ? await req.payload.find({
+          collection: "product-media",
+          depth: 1,
+          overrideAccess: false,
+          pagination: false,
+          req,
+          sort: "sortOrder",
+          where: { product: { in: productIds } },
+        })
+      : { docs: [] };
 
   const resolvedItems = result.docs.flatMap((item) => {
     if (typeof item.variant === "number") return [];
     const variant: ProductVariant = item.variant;
     if (typeof variant.product === "number") return [];
     const product: Product = variant.product;
-    return [{
-      item,
-      product: {
-        id: product.id,
-        image: null,
-        slug: product.slug,
-        title: product.title,
+    const primaryMediaDoc =
+      mediaResult.docs.find(
+        (m) => relationId(m.product) === product.id && m.isPrimary === true,
+      ) ??
+      mediaResult.docs.find((m) => relationId(m.product) === product.id);
+
+    return [
+      {
+        item,
+        product: {
+          id: product.id,
+          image: toMedia(primaryMediaDoc?.media, req.url),
+          slug: product.slug,
+          title: product.title,
+        },
+        variant,
       },
-      variant,
-    }];
+    ];
   });
   const quote = quotePricingItems(
-    resolvedItems.map(({ item, variant, }) => ({
+    resolvedItems.map(({ item, variant }) => ({
       baseUnitPrice: variant.price ?? 0,
       pricingTiers: variant.pricingTiers ?? [],
       quantity: item.quantity,
       variantId: variant.id,
     })),
   );
-  const items = resolvedItems.map(({ item, product, variant, }, index) => {
+  const items = resolvedItems.map(({ item, product, variant }, index) => {
     const line = quote.lineQuotes[index];
     if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
-    const tierReference = (tier: typeof line.appliedTier) => tier
-      ? {
-        discountBasisPoints: tier.discountBasisPoints,
-        minimumQuantity: tier.minimumQuantity,
-      }
-      : null;
+    const tierReference = (tier: typeof line.appliedTier) =>
+      tier
+        ? {
+            discountBasisPoints: tier.discountBasisPoints,
+            minimumQuantity: tier.minimumQuantity,
+          }
+        : null;
     return {
       appliedTier: tierReference(line.appliedTier),
       baseUnitPrice: line.baseUnitPrice,
@@ -110,7 +166,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
   });
 
   return {
-    discountItems: resolvedItems.map(({ product, }, index) => ({
+    discountItems: resolvedItems.map(({ product }, index) => ({
       lineTotal: quote.lineQuotes[index]?.lineTotal ?? 0,
       productId: product.id,
     })),
@@ -127,31 +183,114 @@ async function renderCart(req: PayloadRequest, cart: Cart) {
 }
 
 export const cartHandlers: CartHandlers = {
-  async clear({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const cart = await requireCart(req, input.customerId);
+  async clear({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, input))
+      throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input);
     await req.payload.delete({
       collection: "cart-items",
       overrideAccess: false,
       req,
       user: req.user,
-      where: { cart: { equals: cart.id, }, },
+      where: { cart: { equals: cart.id } },
     });
     return renderCart(req, cart);
   },
 
-  async get({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const cart = await requireCart(req, input.customerId);
+  async get({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, input))
+      throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input);
     return renderCart(req, cart);
   },
 
-  async quote({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const cart = await requireCart(req, input.customerId);
+  async merge({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, { customerId: input.customerId }))
+      throw errors.FORBIDDEN();
+    if (!hasValidCartOwnerAssertion(req, { anonymousSessionId: input.anonymousSessionId }))
+      throw errors.FORBIDDEN();
+
+    const guestCart = await findActiveCart(req, { anonymousSessionId: input.anonymousSessionId });
+    const customerCart = await requireCart(req, { customerId: input.customerId });
+
+    if (guestCart && guestCart.id !== customerCart.id) {
+      const guestItems = await req.payload.find({
+        collection: "cart-items",
+        depth: 1,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: { cart: { equals: guestCart.id } },
+      });
+
+      for (const item of guestItems.docs) {
+        const variantId = typeof item.variant === "number" ? item.variant : item.variant.id;
+        const variantStock = typeof item.variant === "number" ? 999 : (item.variant.stockQuantity ?? 999);
+
+        const existingCustomerItem = await req.payload.find({
+          collection: "cart-items",
+          depth: 0,
+          limit: 1,
+          overrideAccess: false,
+          req,
+          where: {
+            and: [
+              { cart: { equals: customerCart.id } },
+              { variant: { equals: variantId } },
+            ],
+          },
+        });
+
+        const target = existingCustomerItem.docs[0];
+        if (target) {
+          const combinedQuantity = Math.min(variantStock, target.quantity + item.quantity);
+          await req.payload.update({
+            collection: "cart-items",
+            data: { quantity: combinedQuantity },
+            id: target.id,
+            overrideAccess: false,
+            req,
+            user: req.user,
+          });
+          await req.payload.delete({
+            collection: "cart-items",
+            id: item.id,
+            overrideAccess: false,
+            req,
+            user: req.user,
+          });
+        } else {
+          await req.payload.update({
+            collection: "cart-items",
+            data: { cart: customerCart.id },
+            id: item.id,
+            overrideAccess: false,
+            req,
+            user: req.user,
+          });
+        }
+      }
+
+      await req.payload.update({
+        collection: "carts",
+        data: { status: "converted" },
+        id: guestCart.id,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+    }
+
+    return renderCart(req, customerCart);
+  },
+
+  async quote({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, input))
+      throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input);
     const pricedCart = await resolveCartPricing(req, cart);
     const discount = await resolveDiscountEvaluation({
-      customerId: input.customerId,
+      customerId: input.customerId ?? 0,
       discountCode: input.discountCode,
       items: pricedCart.discountItems,
       req,
@@ -167,9 +306,10 @@ export const cartHandlers: CartHandlers = {
     };
   },
 
-  async removeItem({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const cart = await requireCart(req, input.customerId);
+  async removeItem({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, input))
+      throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input);
     const item = await req.payload.findByID({
       collection: "cart-items",
       depth: 0,
@@ -189,17 +329,28 @@ export const cartHandlers: CartHandlers = {
     return renderCart(req, cart);
   },
 
-  async setItem({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const cart = await requireCart(req, input.customerId);
+  async setItem({ errors, input, req }) {
+    if (!hasValidCartOwnerAssertion(req, input))
+      throw errors.FORBIDDEN();
+    const cart = await requireCart(req, input);
     const variant = await req.payload.findByID({
       collection: "product-variants",
-      depth: 0,
+      depth: 1,
       id: input.variantId,
       overrideAccess: false,
       req,
     });
-    if (variant.active === false) throw errors.CONFLICT();
+    const product =
+      typeof variant.product === "number" ? null : variant.product;
+    if (
+      variant.active === false ||
+      (variant.stockQuantity ?? 0) < input.quantity ||
+      (variant.stockQuantity ?? 0) <= 0 ||
+      !product ||
+      product.status !== "published"
+    ) {
+      throw errors.CONFLICT();
+    }
 
     const existing = await req.payload.find({
       collection: "cart-items",
@@ -209,8 +360,8 @@ export const cartHandlers: CartHandlers = {
       req,
       where: {
         and: [
-          { cart: { equals: cart.id, }, },
-          { variant: { equals: variant.id, }, }
+          { cart: { equals: cart.id } },
+          { variant: { equals: variant.id } },
         ],
       },
     });
@@ -218,7 +369,7 @@ export const cartHandlers: CartHandlers = {
     if (item) {
       await req.payload.update({
         collection: "cart-items",
-        data: { quantity: input.quantity, },
+        data: { quantity: input.quantity },
         id: item.id,
         overrideAccess: false,
         req,
@@ -227,7 +378,7 @@ export const cartHandlers: CartHandlers = {
     } else {
       await req.payload.create({
         collection: "cart-items",
-        data: { cart: cart.id, quantity: input.quantity, variant: variant.id, },
+        data: { cart: cart.id, quantity: input.quantity, variant: variant.id },
         overrideAccess: false,
         req,
         user: req.user,

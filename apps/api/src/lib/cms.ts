@@ -1,8 +1,10 @@
 import { createCMSClient } from "@nexload-sdk/payload-operations";
 import { timeoutPlugin } from "@nexload-sdk/payload-operations/plugins/timeout";
 import { cmsOperations } from "@repo/contracts/cms";
+import { createCMSLoggingPlugin } from "@repo/observability";
 
 import { apiEnv } from "./env";
+import { currentLogger, currentTraceId } from "./logging";
 
 const baseURL = new URL(
   "/api", apiEnv.cmsUrl
@@ -20,5 +22,12 @@ export const cms = createCMSClient({
     },
     baseURL,
   },
-  plugins: [timeoutPlugin({ timeout: 5_000, })],
+  plugins: [
+    createCMSLoggingPlugin({
+      getTraceId: currentTraceId,
+      logger: currentLogger("cms-transport"),
+      name: "api",
+    }),
+    timeoutPlugin({ timeout: 5_000, })
+  ],
 });

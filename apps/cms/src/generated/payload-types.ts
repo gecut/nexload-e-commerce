@@ -103,6 +103,7 @@ export interface Config {
     articles: Article;
     pages: Page;
     faqs: Faq;
+    inquiries: Inquiry;
     'outbox-events': OutboxEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -180,6 +181,7 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -389,7 +391,8 @@ export interface Address {
  */
 export interface Cart {
   id: number;
-  customer: number | Customer;
+  anonymousSessionId?: string | null;
+  customer?: (number | null) | Customer;
   status?: ('active' | 'converted' | 'abandoned') | null;
   items?: {
     docs?: (number | CartItem)[];
@@ -592,7 +595,23 @@ export interface Media {
   focalX?: number | null;
   focalY?: number | null;
   sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
     card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -1270,8 +1289,30 @@ export interface Faq {
     };
     [k: string]: unknown;
   } | null;
+  category: 'general' | 'shipping' | 'orders' | 'pricing';
   sortOrder?: number | null;
   published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  kind: 'contact' | 'supplier';
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  subject?: string | null;
+  message: string;
+  businessName?: string | null;
+  city?: string | null;
+  productCategories?: string | null;
+  monthlyCapacity?: string | null;
+  website?: string | null;
+  status: 'new' | 'in-review' | 'resolved' | 'rejected';
   updatedAt: string;
   createdAt: string;
 }
@@ -1586,6 +1627,10 @@ export interface PayloadLockedDocument {
         value: number | Faq;
       } | null)
     | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
+      } | null)
+    | ({
         relationTo: 'outbox-events';
         value: number | OutboxEvent;
       } | null);
@@ -1744,7 +1789,27 @@ export interface MediaSelect<T extends boolean = true> {
   sizes?:
     | T
     | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
         card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
           | T
           | {
               url?: T;
@@ -1885,6 +1950,7 @@ export interface AddressesSelect<T extends boolean = true> {
  * via the `definition` "carts_select".
  */
 export interface CartsSelect<T extends boolean = true> {
+  anonymousSessionId?: T;
   customer?: T;
   status?: T;
   items?: T;
@@ -2253,8 +2319,29 @@ export interface PagesSelect<T extends boolean = true> {
 export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
+  category?: T;
   sortOrder?: T;
   published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  kind?: T;
+  fullName?: T;
+  phone?: T;
+  email?: T;
+  subject?: T;
+  message?: T;
+  businessName?: T;
+  city?: T;
+  productCategories?: T;
+  monthlyCapacity?: T;
+  website?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

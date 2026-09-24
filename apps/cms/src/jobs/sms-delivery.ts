@@ -1,3 +1,5 @@
+import { writeCmsError, writeCmsTrace } from "../lib/logging";
+
 type SmsDeliveryInput = {
   authorization: string
   idempotencyKey: string
@@ -26,10 +28,10 @@ export async function sendSmsDelivery(
   input: SmsDeliveryInput,
   fetchImplementation: typeof fetch = fetch,
 ): Promise<SmsDeliveryResult> {
-  const url = smsDeliveryUrl(input.url);
-  let response: Response;
+  const startedAt = Date.now();
   try {
-    response = await fetchImplementation(url, {
+    const url = smsDeliveryUrl(input.url);
+    const response = await fetchImplementation(url, {
       body: JSON.stringify({
         idempotencyKey: input.idempotencyKey,
         phone: input.phone,
@@ -45,17 +47,46 @@ export async function sendSmsDelivery(
       method: "POST",
       signal: AbortSignal.timeout(10_000),
     });
+    if (!response.ok) {
+      const httpError = new Error(`SMS_DELIVERY_HTTP_${response.status}`);
+      Object.assign(httpError, { status: response.status, });
+      throw httpError;
+    }
+    writeCmsTrace(
+      {
+        component: "provider",
+        durationMs: Math.max(0, Date.now() - startedAt),
+        event: "cms.provider",
+        operation: "notifications.sms",
+        status: response.status,
+      },
+      "SMS delivery completed",
+    );
+    const providerReference = response.headers.get("x-provider-reference");
+    return {
+      providerReference: providerReference
+        ? providerReference.slice(0, 500)
+        : null,
+    };
   } catch (error) {
+    writeCmsError(
+      {
+        component: "provider",
+        durationMs: Math.max(0, Date.now() - startedAt),
+        event: "cms.provider",
+        operation: "notifications.sms",
+      },
+      error,
+      "SMS delivery failed",
+    );
     if (error instanceof Error && error.message === "SMS_DELIVERY_URL_INVALID") {
       throw error;
     }
-    throw new Error("SMS_DELIVERY_NETWORK_ERROR");
+    if (error instanceof Error && /^SMS_DELIVERY_HTTP_\d+$/u.test(error.message)) {
+      throw error;
+    }
+    throw new Error(
+      "SMS_DELIVERY_NETWORK_ERROR", { cause: error, }
+    );
   }
-  if (!response.ok) throw new Error(`SMS_DELIVERY_HTTP_${response.status}`);
-  const providerReference = response.headers.get("x-provider-reference");
-  return {
-    providerReference: providerReference
-      ? providerReference.slice(0, 500)
-      : null,
-  };
 }

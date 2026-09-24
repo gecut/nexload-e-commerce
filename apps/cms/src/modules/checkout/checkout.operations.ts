@@ -29,30 +29,30 @@ type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
 type ResolvedItem = {
   appliedTier: {
-    discountBasisPoints: number
-    minimumQuantity: number
-  } | null
-  baseUnitPrice: number
-  item: CartItem
-  lineTotal: number
-  product: Product
-  pricingSource: "base" | "tier"
-  quantity: number
-  unitPrice: number
-  variant: ProductVariant
+    discountBasisPoints: number;
+    minimumQuantity: number;
+  } | null;
+  baseUnitPrice: number;
+  item: CartItem;
+  lineTotal: number;
+  product: Product;
+  pricingSource: "base" | "tier";
+  quantity: number;
+  unitPrice: number;
+  variant: ProductVariant;
 };
 
 type ResolvedCheckout = {
-  address: Address
-  cart: Cart
-  customer: Customer
-  discount: Discount | null
-  discountResult: DiscountEvaluationResult
-  finalAmount: number
-  items: ResolvedItem[]
-  shipping: ShippingMethod
-  shippingAmount: number
-  subtotal: number
+  address: Address;
+  cart: Cart;
+  customer: Customer;
+  discount: Discount | null;
+  discountResult: DiscountEvaluationResult;
+  finalAmount: number;
+  items: ResolvedItem[];
+  shipping: ShippingMethod;
+  shippingAmount: number;
+  subtotal: number;
 };
 
 function relationId(value: number | { id: number }): number {
@@ -82,7 +82,9 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
     req,
     slug: "store-settings",
   });
-  const sequence = await postgresTransaction(req).execute<{ value: string }>(sql`
+  const sequence = await postgresTransaction(req).execute<{
+    value: string;
+  }>(sql`
     SELECT nextval('commerce_order_number_seq')::text AS value
   `);
   const value = sequence.rows[0]?.value;
@@ -119,8 +121,8 @@ async function resolveCheckout(
     req,
     where: {
       and: [
-        { customer: { equals: customerId, }, },
-        { status: { equals: "active", }, }
+        { customer: { equals: customerId } },
+        { status: { equals: "active" } },
       ],
     },
   });
@@ -132,22 +134,24 @@ async function resolveCheckout(
     req,
   });
   const shipping = await (shippingMethodId === undefined
-    ? req.payload.find({
-      collection: "shipping-methods",
-      depth: 0,
-      limit: 1,
-      overrideAccess: false,
-      req,
-      sort: "sortOrder",
-      where: { active: { equals: true, }, },
-    }).then((result) => result.docs[0] ?? null)
+    ? req.payload
+        .find({
+          collection: "shipping-methods",
+          depth: 0,
+          limit: 1,
+          overrideAccess: false,
+          req,
+          sort: "sortOrder",
+          where: { active: { equals: true } },
+        })
+        .then((result) => result.docs[0] ?? null)
     : req.payload.findByID({
-      collection: "shipping-methods",
-      depth: 0,
-      id: shippingMethodId,
-      overrideAccess: false,
-      req,
-    }));
+        collection: "shipping-methods",
+        depth: 0,
+        id: shippingMethodId,
+        overrideAccess: false,
+        req,
+      }));
   const customer = await req.payload.findByID({
     collection: "customers",
     depth: 0,
@@ -160,7 +164,8 @@ async function resolveCheckout(
   if (relationId(address.customer) !== Number(customerId)) {
     throw new Error("ADDRESS_OWNER_MISMATCH");
   }
-  if (!shipping || shipping.active === false) throw new Error("SHIPPING_METHOD_INACTIVE");
+  if (!shipping || shipping.active === false)
+    throw new Error("SHIPPING_METHOD_INACTIVE");
   if (!customer.firstName?.trim() || !customer.lastName?.trim()) {
     throw new Error("CUSTOMER_PROFILE_INCOMPLETE");
   }
@@ -171,16 +176,24 @@ async function resolveCheckout(
     overrideAccess: false,
     pagination: false,
     req,
-    where: { cart: { equals: cart.id, }, },
+    where: { cart: { equals: cart.id } },
   });
   let baseItems = cartItems.docs.map((item) => {
-    if (typeof item.variant === "number" || typeof item.variant.product === "number") {
+    if (
+      typeof item.variant === "number" ||
+      typeof item.variant.product === "number"
+    ) {
       throw new Error("CART_VARIANT_NOT_POPULATED");
     }
     const variant = item.variant;
     const product = variant.product;
-    if (typeof product === "number") throw new Error("CART_VARIANT_NOT_POPULATED");
-    if (variant.active === false || (variant.stockQuantity ?? 0) < item.quantity) {
+    if (typeof product === "number")
+      throw new Error("CART_VARIANT_NOT_POPULATED");
+    if (
+      variant.active === false ||
+      product.status !== "published" ||
+      (variant.stockQuantity ?? 0) < item.quantity
+    ) {
       throw new Error("INSUFFICIENT_STOCK");
     }
     return {
@@ -194,7 +207,7 @@ async function resolveCheckout(
   if (lockPricing) {
     await lockProductsForPricing(
       req,
-      baseItems.map(({ product, }) => product.id),
+      baseItems.map(({ product }) => product.id),
     );
     const refreshedVariants = await req.payload.find({
       collection: "product-variants",
@@ -202,22 +215,28 @@ async function resolveCheckout(
       overrideAccess: false,
       pagination: false,
       req,
-      where: { id: { in: baseItems.map(({ variant, }) => variant.id), }, },
+      where: { id: { in: baseItems.map(({ variant }) => variant.id) } },
     });
-    const variantsById = new Map(refreshedVariants.docs.map((variant) => [variant.id, variant]));
+    const variantsById = new Map(
+      refreshedVariants.docs.map((variant) => [variant.id, variant]),
+    );
     baseItems = baseItems.map((item) => {
       const variant = variantsById.get(item.variant.id);
       if (!variant || typeof variant.product === "number") {
         throw new Error("CART_VARIANT_NOT_POPULATED");
       }
-      if (variant.active === false || (variant.stockQuantity ?? 0) < item.quantity) {
+      if (
+        variant.active === false ||
+        variant.product.status !== "published" ||
+        (variant.stockQuantity ?? 0) < item.quantity
+      ) {
         throw new Error("INSUFFICIENT_STOCK");
       }
-      return { ...item, product: variant.product, variant, };
+      return { ...item, product: variant.product, variant };
     });
   }
   const pricing = quotePricingItems(
-    baseItems.map(({ quantity, variant, }) => ({
+    baseItems.map(({ quantity, variant }) => ({
       baseUnitPrice: variant.price ?? 0,
       pricingTiers: variant.pricingTiers ?? [],
       quantity,
@@ -240,17 +259,18 @@ async function resolveCheckout(
   const discount = await resolveDiscountEvaluation({
     customerId,
     discountCode,
-    items: items.map(({ lineTotal, product, }) => ({
+    items: items.map(({ lineTotal, product }) => ({
       lineTotal,
       productId: product.id,
     })),
     lockDiscount: lockPricing,
     req,
   });
-  const shippingAmount = shipping.freeAbove
-    && discount.result.discountedSubtotal >= shipping.freeAbove
-    ? 0
-    : shipping.price ?? 0;
+  const shippingAmount =
+    shipping.freeAbove &&
+    discount.result.discountedSubtotal >= shipping.freeAbove
+      ? 0
+      : (shipping.price ?? 0);
   return {
     address,
     cart,
@@ -266,8 +286,9 @@ async function resolveCheckout(
 }
 
 export const checkoutHandlers: CheckoutHandlers = {
-  async placeOrder({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+  async placeOrder({ errors, input, req }) {
+    if (!hasValidCustomerAssertion(req, input.customerId))
+      throw errors.FORBIDDEN();
     const existing = await req.payload.find({
       collection: "orders",
       depth: 0,
@@ -276,15 +297,15 @@ export const checkoutHandlers: CheckoutHandlers = {
       req,
       where: {
         and: [
-          { customer: { equals: input.customerId, }, },
-          { idempotencyKey: { equals: input.idempotencyKey, }, }
+          { customer: { equals: input.customerId } },
+          { idempotencyKey: { equals: input.idempotencyKey } },
         ],
       },
     });
     if (existing.docs[0]) {
       const summary = toOrderSummary(existing.docs[0]);
       if (summary.status !== "pending-payment") throw errors.CONFLICT();
-      return { ...summary, status: "pending-payment", };
+      return { ...summary, status: "pending-payment" };
     }
 
     const started = await initTransaction(req);
@@ -297,9 +318,11 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.discountCode,
         true,
       );
-      if (input.discountCode !== undefined && (
-        checkout.discount === null || checkout.discountResult.status !== "applied"
-      )) {
+      if (
+        input.discountCode !== undefined &&
+        (checkout.discount === null ||
+          checkout.discountResult.status !== "applied")
+      ) {
         throw new Error("DISCOUNT_REJECTED");
       }
       const number = await nextOrderNumber(req);
@@ -313,54 +336,56 @@ export const checkoutHandlers: CheckoutHandlers = {
       if (selectedDiscount && !selectedDiscount.kind) {
         throw errors.CONFLICT();
       }
-      const discountSnapshot = selectedDiscount && selectedDiscount.kind
-        ? {
-          amount: checkout.discountResult.discountAmount,
-          code: selectedDiscount.code,
-          eligibleSubtotal: checkout.discountResult.eligibleSubtotal,
-          kind: selectedDiscount.kind,
-          scope: checkout.discountResult.scope,
-          value: selectedDiscount.kind === "percentage"
-            ? selectedDiscount.basisPoints ?? 0
-            : selectedDiscount.fixedAmount ?? 0,
-        }
-        : undefined;
+      const discountSnapshot =
+        selectedDiscount && selectedDiscount.kind
+          ? {
+              amount: checkout.discountResult.discountAmount,
+              code: selectedDiscount.code,
+              eligibleSubtotal: checkout.discountResult.eligibleSubtotal,
+              kind: selectedDiscount.kind,
+              scope: checkout.discountResult.scope,
+              value:
+                selectedDiscount.kind === "percentage"
+                  ? (selectedDiscount.basisPoints ?? 0)
+                  : (selectedDiscount.fixedAmount ?? 0),
+            }
+          : undefined;
       const orderData = {
-          customer: Number(input.customerId),
-          customerSnapshot: {
-            firstName: checkout.customer.firstName ?? "",
-            lastName: checkout.customer.lastName ?? "",
-            phone: checkout.customer.phone,
-          },
-          discountAmount: checkout.discountResult.discountAmount,
-          discountSnapshot,
-          finalAmount: checkout.finalAmount,
-          idempotencyKey: input.idempotencyKey,
-          number,
-          paymentDeadline: new Date(
-            Date.now() + (settings.paymentTimeoutMinutes ?? 15) * 60_000,
-          ).toISOString(),
-          shippingAddressSnapshot: {
-            addressLine: checkout.address.addressLine,
-            city: checkout.address.city,
-            plaque: checkout.address.plaque,
-            postalCode: checkout.address.postalCode,
-            province: checkout.address.province,
-            recipientFirstName: checkout.address.recipientFirstName,
-            recipientLastName: checkout.address.recipientLastName,
-            recipientPhone: checkout.address.recipientPhone,
-            unit: checkout.address.unit ?? null,
-          },
-          shippingAmount: checkout.shippingAmount,
-          shippingMethodSnapshot: {
-            code: checkout.shipping.code,
-            deliveryEstimate: checkout.shipping.deliveryEstimate,
-            freeAbove: checkout.shipping.freeAbove ?? null,
-            price: checkout.shippingAmount,
-            title: checkout.shipping.title,
-          },
-          status: "pending-payment",
-          subtotal: checkout.subtotal,
+        customer: Number(input.customerId),
+        customerSnapshot: {
+          firstName: checkout.customer.firstName ?? "",
+          lastName: checkout.customer.lastName ?? "",
+          phone: checkout.customer.phone,
+        },
+        discountAmount: checkout.discountResult.discountAmount,
+        discountSnapshot,
+        finalAmount: checkout.finalAmount,
+        idempotencyKey: input.idempotencyKey,
+        number,
+        paymentDeadline: new Date(
+          Date.now() + (settings.paymentTimeoutMinutes ?? 15) * 60_000,
+        ).toISOString(),
+        shippingAddressSnapshot: {
+          addressLine: checkout.address.addressLine,
+          city: checkout.address.city,
+          plaque: checkout.address.plaque,
+          postalCode: checkout.address.postalCode,
+          province: checkout.address.province,
+          recipientFirstName: checkout.address.recipientFirstName,
+          recipientLastName: checkout.address.recipientLastName,
+          recipientPhone: checkout.address.recipientPhone,
+          unit: checkout.address.unit ?? null,
+        },
+        shippingAmount: checkout.shippingAmount,
+        shippingMethodSnapshot: {
+          code: checkout.shipping.code,
+          deliveryEstimate: checkout.shipping.deliveryEstimate,
+          freeAbove: checkout.shipping.freeAbove ?? null,
+          price: checkout.shippingAmount,
+          title: checkout.shipping.title,
+        },
+        status: "pending-payment",
+        subtotal: checkout.subtotal,
       } satisfies RequiredDataFromCollectionSlug<"orders">;
       const order = await req.payload.create({
         collection: "orders",
@@ -388,7 +413,8 @@ export const checkoutHandlers: CheckoutHandlers = {
             quantity: resolved.quantity,
             pricingSnapshot: {
               baseUnitPrice: resolved.baseUnitPrice,
-              discountBasisPoints: resolved.appliedTier?.discountBasisPoints ?? null,
+              discountBasisPoints:
+                resolved.appliedTier?.discountBasisPoints ?? null,
               effectiveUnitPrice: resolved.unitPrice,
               minimumQuantity: resolved.appliedTier?.minimumQuantity ?? null,
               source: resolved.pricingSource,
@@ -421,7 +447,8 @@ export const checkoutHandlers: CheckoutHandlers = {
         collection: "order-events",
         data: {
           actorId: String(input.customerId),
-          actorName: `${checkout.customer.firstName} ${checkout.customer.lastName}`.trim(),
+          actorName:
+            `${checkout.customer.firstName} ${checkout.customer.lastName}`.trim(),
           actorType: "customer",
           metadata: {},
           order: order.id,
@@ -433,7 +460,7 @@ export const checkoutHandlers: CheckoutHandlers = {
       });
       await req.payload.update({
         collection: "carts",
-        data: { status: "converted", },
+        data: { status: "converted" },
         id: checkout.cart.id,
         overrideAccess: false,
         req,
@@ -445,7 +472,7 @@ export const checkoutHandlers: CheckoutHandlers = {
           aggregate: "order",
           aggregateId: String(order.id),
           nextAttemptAt: new Date().toISOString(),
-          payload: { orderId: order.id, },
+          payload: { orderId: order.id },
           status: "pending",
           type: "order.placed",
         },
@@ -455,30 +482,37 @@ export const checkoutHandlers: CheckoutHandlers = {
       });
 
       if (started) await commitTransaction(req);
-      return { ...toOrderSummary(order), status: "pending-payment", };
+      return { ...toOrderSummary(order), status: "pending-payment" };
     } catch (error) {
       if (started) await killTransaction(req);
-      if (error instanceof Error && [
-        "ACTIVE_CART_NOT_FOUND",
-        "EMPTY_CART",
-        "INSUFFICIENT_STOCK",
-        "SHIPPING_METHOD_INACTIVE",
-        "CUSTOMER_PROFILE_INCOMPLETE",
-        "DISCOUNT_USAGE_LIMIT",
-        "DISCOUNT_CUSTOMER_LIMIT",
-        "DISCOUNT_REJECTED",
-      ].includes(error.message)) {
-        throw errors.CONFLICT({ cause: error, });
+      if (
+        error instanceof Error &&
+        [
+          "ACTIVE_CART_NOT_FOUND",
+          "EMPTY_CART",
+          "INSUFFICIENT_STOCK",
+          "SHIPPING_METHOD_INACTIVE",
+          "CUSTOMER_PROFILE_INCOMPLETE",
+          "DISCOUNT_USAGE_LIMIT",
+          "DISCOUNT_CUSTOMER_LIMIT",
+          "DISCOUNT_REJECTED",
+        ].includes(error.message)
+      ) {
+        throw errors.CONFLICT({ cause: error });
       }
-      if (error instanceof Error && error.message === "ADDRESS_OWNER_MISMATCH") {
-        throw errors.FORBIDDEN({ cause: error, });
+      if (
+        error instanceof Error &&
+        error.message === "ADDRESS_OWNER_MISMATCH"
+      ) {
+        throw errors.FORBIDDEN({ cause: error });
       }
       throw error;
     }
   },
 
-  async preview({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+  async preview({ errors, input, req }) {
+    if (!hasValidCustomerAssertion(req, input.customerId))
+      throw errors.FORBIDDEN();
     try {
       const checkout = await resolveCheckout(
         req,
@@ -497,16 +531,17 @@ export const checkoutHandlers: CheckoutHandlers = {
         overrideAccess: false,
         req,
         sort: "sortOrder",
-        where: { active: { equals: true, }, },
+        where: { active: { equals: true } },
       });
       return {
         availableShippingMethods: shippingMethods.docs.map((method) => ({
           deliveryEstimate: method.deliveryEstimate ?? "",
           id: method.id,
-          price: method.freeAbove
-            && checkout.discountResult.discountedSubtotal >= method.freeAbove
-            ? 0
-            : method.price ?? 0,
+          price:
+            method.freeAbove &&
+            checkout.discountResult.discountedSubtotal >= method.freeAbove
+              ? 0
+              : (method.price ?? 0),
           title: method.title,
         })),
         discountAmount: checkout.discountResult.discountAmount,
@@ -517,7 +552,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         subtotal: checkout.subtotal,
       };
     } catch (error) {
-      throw errors.CONFLICT({ cause: error, });
+      throw errors.CONFLICT({ cause: error });
     }
   },
 };
