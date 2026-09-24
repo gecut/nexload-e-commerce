@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -33,6 +34,7 @@ type CartContextValue = {
   clearCart: () => Promise<void>;
   closeCart: (options?: { isNavigating?: boolean }) => void;
   error: string | null;
+  flushPendingUpdates: () => Promise<void>;
   isEmpty: boolean;
   isLoading: boolean;
   isOpen: boolean;
@@ -60,6 +62,21 @@ export function CartProvider({ children }: CartProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [pendingItemIds, setPendingItemIds] = useState<Set<VariantId | CartItemId | "all">>(new Set());
   const [error, setError] = useState<string | null>(null);
+
+  const debounceTimersRef = useRef<Map<VariantId, ReturnType<typeof setTimeout>>>(new Map());
+  const pendingQuantitiesRef = useRef<Map<VariantId, { itemId?: CartItemId; quantity: number }>>(new Map());
+  const requestSeqRef = useRef<Map<VariantId, number>>(new Map());
+
+  // Cleanup pending debounce timers on unmount
+  useEffect(() => {
+    const timers = debounceTimersRef.current;
+    const pending = pendingQuantitiesRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      pending.clear();
+    };
+  }, []);
 
   const { openOverlay, closeOverlay, isOpen: isOverlayOpen } = useOverlay();
   const isOpen = isOverlayOpen("cart-drawer");
@@ -217,80 +234,46 @@ export function CartProvider({ children }: CartProviderProps) {
     [openCart, serverCart, setItemPending],
   );
 
-  // Optimistic Update Quantity
-  const updateQuantity = useCallback(
-    async (
-      variantId: VariantId,
-      nextQuantity: number,
-      itemId?: CartItemId,
-    ) => {
-      setError(null);
-      const pendingKey = itemId ?? variantId;
-      setItemPending(pendingKey, true);
+  // Flush any pending debounced updates (e.g. before navigating to checkout)
+  const flushPendingUpdates = useCallback(async () => {
+    const entries = Array.from(pendingQuantitiesRef.current.entries());
+    if (entries.length === 0) return;
 
-      // Optimistic update
-      setOptimisticCart((current) => {
-        if (!current) return current;
-        if (nextQuantity <= 0) {
-          const newItems = current.items.filter(
-            (item) => item.variant.id !== variantId,
-          );
-          const newSubtotal = newItems.reduce(
-            (acc, item) => acc + item.lineTotal,
-            0,
-          );
-          return { ...current, items: newItems, subtotal: newSubtotal };
-        }
+    debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
+    debounceTimersRef.current.clear();
+    pendingQuantitiesRef.current.clear();
 
-        const newItems = current.items.map((item) => {
-          if (item.variant.id !== variantId) return item;
-          return {
-            ...item,
-            lineTotal: item.unitPrice * nextQuantity,
-            quantity: nextQuantity,
-          };
+    try {
+      let latestCart: CartData = serverCart ?? { id: "", items: [], subtotal: 0 };
+      for (const [variantId, { quantity }] of entries) {
+        latestCart = await api.cart.setItem({
+          quantity,
+          variantId,
         });
-        const newSubtotal = newItems.reduce(
-          (acc, item) => acc + item.lineTotal,
-          0,
-        );
-        return { ...current, items: newItems, subtotal: newSubtotal };
-      });
-
-      try {
-        let result: CartData;
-        if (nextQuantity <= 0) {
-          const resolvedItemId =
-            itemId ??
-            serverCart?.items.find((item) => item.variant.id === variantId)?.id;
-          if (resolvedItemId !== undefined) {
-            result = await api.cart.removeItem({ itemId: resolvedItemId });
-          } else {
-            result = await api.cart.get({});
-          }
-        } else {
-          result = await api.cart.setItem({
-            quantity: nextQuantity,
-            variantId,
-          });
-        }
-        setServerCart(result);
-        setOptimisticCart(result);
-      } catch (err) {
-        setOptimisticCart(serverCart);
-        setError(readableApiError(err));
-      } finally {
-        setItemPending(pendingKey, false);
       }
-    },
-    [serverCart, setItemPending],
-  );
+      setServerCart(latestCart);
+      setOptimisticCart(latestCart);
+    } catch (err) {
+      setOptimisticCart(serverCart);
+      setError(readableApiError(err));
+    }
+  }, [serverCart]);
 
   // Optimistic Remove Item
   const removeItem = useCallback(
     async (itemId: CartItemId, variantId?: VariantId) => {
       setError(null);
       setItemPending(itemId, true);
+
+      // Cancel any debounced updates for this variant or item
+      if (variantId !== undefined) {
+        const timer = debounceTimersRef.current.get(variantId);
+        if (timer) {
+          clearTimeout(timer);
+          debounceTimersRef.current.delete(variantId);
+        }
+        pendingQuantitiesRef.current.delete(variantId);
+      }
 
       // Optimistic update
       setOptimisticCart((current) => {
@@ -321,10 +304,134 @@ export function CartProvider({ children }: CartProviderProps) {
     [serverCart, setItemPending],
   );
 
+  // Optimistic & Debounced Update Quantity
+  const updateQuantity = useCallback(
+    async (
+      variantId: VariantId,
+      nextQuantity: number,
+      itemId?: CartItemId,
+    ) => {
+      setError(null);
+
+      // If quantity drops to 0 or below, execute immediate removal
+      if (nextQuantity <= 0) {
+        const existingTimer = debounceTimersRef.current.get(variantId);
+        if (existingTimer) {
+          clearTimeout(existingTimer);
+          debounceTimersRef.current.delete(variantId);
+        }
+        pendingQuantitiesRef.current.delete(variantId);
+
+        const resolvedItemId =
+          itemId ??
+          (optimisticCart ?? serverCart)?.items.find(
+            (item) => item.variant.id === variantId,
+          )?.id;
+
+        if (resolvedItemId !== undefined) {
+          await removeItem(resolvedItemId, variantId);
+        }
+        return;
+      }
+
+      // Step 1: Immediate optimistic update in state (0ms latency, zero flicker/lock)
+      setOptimisticCart((current) => {
+        if (!current) return current;
+
+        const newItems = current.items.map((item) => {
+          if (item.variant.id !== variantId) return item;
+          return {
+            ...item,
+            lineTotal: item.unitPrice * nextQuantity,
+            quantity: nextQuantity,
+          };
+        });
+        const newSubtotal = newItems.reduce(
+          (acc, item) => acc + item.lineTotal,
+          0,
+        );
+        return { ...current, items: newItems, subtotal: newSubtotal };
+      });
+
+      // Step 2: Record pending target quantity
+      pendingQuantitiesRef.current.set(variantId, { itemId, quantity: nextQuantity });
+
+      // Step 3: Clear any existing timer for this variant
+      const existingTimer = debounceTimersRef.current.get(variantId);
+      if (existingTimer) {
+        clearTimeout(existingTimer);
+      }
+
+      // Step 4: Schedule debounced sync to backend (350ms)
+      const timer = setTimeout(async () => {
+        debounceTimersRef.current.delete(variantId);
+        const pending = pendingQuantitiesRef.current.get(variantId);
+        if (!pending) return;
+        pendingQuantitiesRef.current.delete(variantId);
+
+        const seq = (requestSeqRef.current.get(variantId) ?? 0) + 1;
+        requestSeqRef.current.set(variantId, seq);
+
+        try {
+          const result = await api.cart.setItem({
+            quantity: pending.quantity,
+            variantId,
+          });
+
+          // Discard response if a newer request for this variant was initiated
+          if (requestSeqRef.current.get(variantId) !== seq) {
+            return;
+          }
+
+          setServerCart(result);
+
+          // Update optimisticCart with authoritative server calculation,
+          // preserving any other active in-flight optimistic modifications
+          setOptimisticCart((current) => {
+            if (!current) return result;
+            if (pendingQuantitiesRef.current.size > 0) {
+              const mergedItems = result.items.map((srvItem) => {
+                const otherPending = pendingQuantitiesRef.current.get(srvItem.variant.id);
+                if (otherPending !== undefined) {
+                  return {
+                    ...srvItem,
+                    lineTotal: srvItem.unitPrice * otherPending.quantity,
+                    quantity: otherPending.quantity,
+                  };
+                }
+                return srvItem;
+              });
+              const mergedSubtotal = mergedItems.reduce(
+                (acc, it) => acc + it.lineTotal,
+                0,
+              );
+              return { ...result, items: mergedItems, subtotal: mergedSubtotal };
+            }
+            return result;
+          });
+        } catch (err) {
+          if (requestSeqRef.current.get(variantId) === seq) {
+            setOptimisticCart(serverCart);
+            setError(readableApiError(err));
+          }
+        }
+      }, 350);
+
+      debounceTimersRef.current.set(variantId, timer);
+    },
+    [optimisticCart, removeItem, serverCart],
+  );
+
   // Optimistic Clear Cart
   const clearCart = useCallback(async () => {
     setError(null);
     setItemPending("all", true);
+
+    // Cancel all pending debounces
+    debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
+    debounceTimersRef.current.clear();
+    pendingQuantitiesRef.current.clear();
+
     setOptimisticCart((current) =>
       current ? { ...current, items: [], subtotal: 0 } : null,
     );
@@ -348,6 +455,7 @@ export function CartProvider({ children }: CartProviderProps) {
       clearCart,
       closeCart,
       error,
+      flushPendingUpdates,
       isEmpty,
       isLoading,
       isOpen,
@@ -364,6 +472,7 @@ export function CartProvider({ children }: CartProviderProps) {
       clearCart,
       closeCart,
       error,
+      flushPendingUpdates,
       isEmpty,
       isLoading,
       isOpen,

@@ -1,25 +1,31 @@
 "use client";
 
 import { Button } from "@heroui/react";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   AddCircle as PlusIcon,
+  CheckCircle as CheckIcon,
   MinusCircle as MinusIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import Image from "next/image";
+import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { useCart } from "./cart-provider";
 
+import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { CdnImage } from "@/shared/ui/cdn-image";
 import { DrawerSheet } from "@/shared/ui/drawer";
 
 export function CartDrawer() {
   const {
     cart,
     closeCart,
+    flushPendingUpdates,
     isEmpty,
     isLoading,
     isOpen,
@@ -30,40 +36,77 @@ export function CartDrawer() {
   } = useCart();
 
   const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
-  function handleProceedToCheckout() {
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    api.auth
+      .me({})
+      .then(() => {
+        if (active) setIsAuthenticated(true);
+      })
+      .catch(() => {
+        if (active) setIsAuthenticated(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  async function handleProceedToCheckout() {
+    await flushPendingUpdates();
     closeCart({ isNavigating: true });
-    router.push("/checkout");
+    let authed = isAuthenticated;
+    if (authed === null) {
+      try {
+        await api.auth.me({});
+        authed = true;
+      } catch {
+        authed = false;
+      }
+    }
+    const target = authed ? "/checkout" : "/auth?return=/checkout";
+    router.push(target);
   }
-
 
   const title = "سبد خرید";
   const description =
     itemCount > 0 ? `${formatNumber(itemCount)} کالا در سبد شما` : undefined;
 
   const footer = isEmpty ? null : (
-    <div className="grid gap-3">
+    <div className="grid gap-3.5">
       <div className="flex items-center justify-between text-sm">
         <span className="text-foreground/70 font-bold">مبلغ کل کالاها:</span>
         <span className="text-foreground text-base font-black">
           {formatMoney(cart?.subtotal ?? 0)}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-2 pt-1">
-        <Link
-          className="border-border/80 hover:bg-overlay text-foreground flex min-h-12 items-center justify-center rounded-xl border px-3 text-center text-sm font-bold transition-colors select-none"
-          href="/cart"
-          onClick={() => closeCart({ isNavigating: true })}
-        >
-          مشاهده کامل سبد
-        </Link>
+      <div className="flex flex-col gap-2 pt-1">
         <Button
-          className="min-h-12 text-sm font-black cursor-pointer"
+          className="w-full min-h-12 text-sm font-black cursor-pointer shadow-sm flex items-center justify-center gap-2"
           onPress={handleProceedToCheckout}
           variant="primary"
         >
-          تکمیل خرید
+          {isAuthenticated === false ? (
+            <UserIcon className="size-4 shrink-0" />
+          ) : (
+            <CheckIcon className="size-4 shrink-0" />
+          )}
+          <span>
+            {isAuthenticated === false ? "ورود و تکمیل خرید" : "تکمیل خرید"}
+          </span>
+          <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
         </Button>
+        <Link
+          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-center text-sm font-bold transition-colors select-none"
+          href="/cart"
+          onClick={() => closeCart({ isNavigating: true })}
+        >
+          <BagIcon className="size-4 shrink-0 text-foreground/70" />
+          <span>مشاهده کامل سبد</span>
+          <ArrowLeftIcon className="size-4 shrink-0 ms-auto text-foreground/40" />
+        </Link>
       </div>
     </div>
   );
@@ -94,11 +137,12 @@ export function CartDrawer() {
               محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید.
             </p>
             <Link
-              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold"
+              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
               href="/shop"
               onClick={() => closeCart({ isNavigating: true })}
             >
-              رفتن به فروشگاه
+              <span>رفتن به فروشگاه</span>
+              <ArrowLeftIcon className="size-4 shrink-0" />
             </Link>
           </div>
         ) : (
@@ -116,21 +160,19 @@ export function CartDrawer() {
                   }`}
                 >
                   <Link
-                    className="bg-overlay relative aspect-square overflow-hidden rounded-xl"
+                    className="bg-overlay/60 border-border/40 relative aspect-square size-18 shrink-0 overflow-hidden rounded-xl border block group"
                     href={`/shop/${item.product.slug}`}
                     onClick={() => closeCart({ isNavigating: true })}
                   >
-                    {item.product.image ? (
-                      <Image
-                        alt={item.product.image.alt ?? item.product.title}
-                        className="object-contain p-1"
-                        fill
-                        sizes="72px"
-                        src={item.product.image.url}
-                      />
-                    ) : (
-                      <BagIcon className="text-foreground/20 absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2" />
-                    )}
+                    <CdnImage
+                      alt={item.product.image?.alt ?? item.product.title}
+                      className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                      fallbackType="product"
+                      fill
+                      media={item.product.image}
+                      sizes="72px"
+                      variant="thumbnail"
+                    />
                   </Link>
 
                   <div className="min-w-0">

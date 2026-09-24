@@ -1,0 +1,204 @@
+"use client";
+
+import { Alert, Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
+import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
+import { CartLarge as CartIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import {
+  Box as ReturnIcon,
+  Delivery as DeliveryIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
+import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import Link from "next/link";
+
+import { formatMoney, formatNumber } from "@/shared/lib/format";
+
+import type { api } from "@/shared/lib/api.client";
+import type { FormEvent } from "react";
+
+
+type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
+
+export type CartOrderSummaryProps = {
+  applyDiscount: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  checkoutHref: string;
+  discountCode: string;
+  discountPending: boolean;
+  finalSubtotal: number;
+  flushPendingUpdates?: () => Promise<void>;
+  message: string | null;
+  quote: Quote | null;
+  setDiscountCode: (value: string) => void;
+  subtotal: number;
+  totalQuantity: number;
+};
+
+export function CartOrderSummary({
+  applyDiscount,
+  checkoutHref,
+  discountCode,
+  discountPending,
+  finalSubtotal,
+  flushPendingUpdates,
+  message,
+  quote,
+  setDiscountCode,
+  subtotal,
+  totalQuantity,
+}: CartOrderSummaryProps) {
+  const discountAmount = Math.max(0, subtotal - finalSubtotal);
+  const isDiscountApplied =
+    quote?.discountResult?.status === "applied" && discountAmount > 0;
+
+  return (
+    <div className="sticky top-28 flex flex-col gap-4">
+      <Card
+        className="p-5 sm:p-6 border border-border/60 shadow-sm bg-surface"
+        variant="secondary"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-border/50">
+          <div className="flex items-center gap-2">
+            <CartIcon className="size-5 text-accent" />
+            <h2 className="text-base font-black text-foreground">خلاصه سفارش</h2>
+          </div>
+          <span className="text-xs font-bold text-muted bg-overlay/60 px-2 py-0.5 rounded-lg">
+            {formatNumber(totalQuantity)} کالا
+          </span>
+        </div>
+
+        {/* Cost Breakdown */}
+        <div className="flex flex-col gap-3 py-4 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-muted">قیمت کالاها</span>
+            <span className="font-bold text-foreground tabular-nums">
+              {formatMoney(subtotal)}
+            </span>
+          </div>
+
+          {isDiscountApplied ? (
+            <div className="flex items-center justify-between text-success">
+              <span className="flex items-center gap-1.5 font-bold">
+                <span>تخفیف اعمال‌شده</span>
+                {discountCode.trim() ? (
+                  <span className="text-[11px] bg-success/10 px-1.5 py-0.5 rounded font-mono">
+                    {discountCode.trim()}
+                  </span>
+                ) : null}
+              </span>
+              <span className="font-black tabular-nums">
+                - {formatMoney(discountAmount)}
+              </span>
+            </div>
+          ) : null}
+
+          <Separator className="my-1 border-border/40" />
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-sm sm:text-base font-black text-foreground">
+              مبلغ قابل پرداخت
+            </span>
+            <div className="text-end">
+              <span className="text-lg sm:text-xl font-black text-foreground tabular-nums">
+                {formatMoney(finalSubtotal)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Discount Code Form */}
+        <form className="mt-2 pt-4 border-t border-border/50" onSubmit={applyDiscount}>
+          <p className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+            <TagPriceIcon className="size-3.5 text-muted" />
+            <span>کد تخفیف دارید؟</span>
+          </p>
+          <div className="flex gap-2 items-center">
+            <TextField className="flex-1" name="discountCode">
+              <InputGroup className="bg-background-secondary border border-border/80 rounded-xl">
+                <InputGroup.Prefix className="ps-3 text-muted">
+                  <TagPriceIcon className="size-4" />
+                </InputGroup.Prefix>
+                <InputGroup.Input
+                  className="text-xs py-2 pe-3"
+                  dir="ltr"
+                  onChange={(e) => setDiscountCode(e.target.value)}
+                  placeholder="مثلاً: OFF20"
+                  value={discountCode}
+                />
+              </InputGroup>
+            </TextField>
+            <Button
+              className="min-w-20 text-xs font-bold shrink-0 cursor-pointer h-10 rounded-xl"
+              isDisabled={discountPending || !discountCode.trim()}
+              type="submit"
+              variant="secondary"
+            >
+              {discountPending ? "..." : "اعمال"}
+            </Button>
+          </div>
+
+          {message ? (
+            <Alert
+              className="mt-3 text-xs"
+              status={
+                quote?.discountResult?.status === "applied" ? "success" : "danger"
+              }
+            >
+              <Alert.Content>
+                <Alert.Description>{message}</Alert.Description>
+              </Alert.Content>
+            </Alert>
+          ) : null}
+        </form>
+
+        {/* Main Checkout CTA */}
+        <div className="mt-6">
+          <Link
+            className="block w-full"
+            href={checkoutHref}
+            onClick={async () => {
+              if (flushPendingUpdates) {
+                await flushPendingUpdates();
+              }
+            }}
+          >
+            <Button
+              className="w-full min-h-12 text-sm font-black shadow-lg shadow-accent/20 gap-2 cursor-pointer rounded-2xl flex items-center justify-center"
+              variant="primary"
+            >
+              {checkoutHref.startsWith("/auth") ? (
+                <UserIcon className="size-4 shrink-0" />
+              ) : null}
+              <span>
+                {checkoutHref.startsWith("/auth")
+                  ? "ورود و ثبت سفارش"
+                  : "تکمیل و انتخاب آدرس ارسال"}
+              </span>
+              <ArrowLeftIcon className="size-4 shrink-0" />
+            </Button>
+          </Link>
+          <p className="mt-2.5 text-[11px] text-center text-muted leading-5">
+            هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
+          </p>
+        </div>
+
+        {/* Trust Badges */}
+        <div className="mt-6 pt-5 border-t border-border/50 grid grid-cols-1 gap-2.5">
+          <div className="flex items-center gap-2.5 text-xs text-muted">
+            <ShieldIcon className="size-4 text-accent shrink-0" />
+            <span>پرداخت امن و تضمین اصالت سفارش</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-xs text-muted">
+            <DeliveryIcon className="size-4 text-accent shrink-0" />
+            <span>ارسال سریع با بسته‌بندی ایمن</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-xs text-muted">
+            <ReturnIcon className="size-4 text-accent shrink-0" />
+            <span>۷ روز ضمانت بازگشت و تعویض کالا</span>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

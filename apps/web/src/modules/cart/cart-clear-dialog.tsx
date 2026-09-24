@@ -1,0 +1,57 @@
+"use client";
+
+import { AlertDialog, Button } from "@heroui/react";
+import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
+
+export type CartClearDialogProps = {
+  isOpen: boolean;
+  isPending: boolean;
+  onConfirm: () => void | Promise<void>;
+  onOpenChange: (isOpen: boolean) => void;
+};
+
+export function CartClearDialog({
+  isOpen,
+  isPending,
+  onConfirm,
+  onOpenChange,
+}: CartClearDialogProps) {
+  return (
+    <AlertDialog.Backdrop
+      isDismissable={!isPending}
+      isKeyboardDismissDisabled={isPending}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-md">
+          <AlertDialog.Header>
+            <AlertDialog.Icon status="danger" />
+            <AlertDialog.Heading>خالی کردن سبد خرید؟</AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p className="text-muted text-sm leading-7">
+              آیا از حذف تمام اقلام موجود در سبد خرید خود اطمینان دارید؟ با تأیید
+              این عملیات، کلیه کالاهای انتخابی شما از سبد خرید پاک خواهند شد.
+            </p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer>
+            <Button isDisabled={isPending} slot="close" variant="tertiary">
+              انصراف
+            </Button>
+            <Button
+              className="gap-2 cursor-pointer font-bold"
+              isDisabled={isPending}
+              onPress={() => void onConfirm()}
+              variant="danger"
+            >
+              <TrashIcon className="size-4" />
+              <span>{isPending ? "در حال حذف..." : "بله، خالی شود"}</span>
+            </Button>
+          </AlertDialog.Footer>
+          <AlertDialog.CloseTrigger />
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
+  );
+}
