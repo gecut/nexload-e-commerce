@@ -14,11 +14,11 @@ import {
   UsersGroupTwoRounded as AboutIcon,
 } from "@solar-icons/react-perf/category/users/Linear";
 import { Gallery as PortfolioIcon } from "@solar-icons/react-perf/category/video/Linear";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { Drawer, DrawerSide } from "@/shared/ui/drawer";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import type { NavigationItem } from "./header";
 import type { ComponentType, MouseEvent } from "react";

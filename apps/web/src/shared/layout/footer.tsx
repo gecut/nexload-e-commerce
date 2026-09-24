@@ -1,9 +1,9 @@
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
-import Image from "next/image";
 import Link from "next/link";
 
 import { siteAssets, storeDescription } from "@/shared/config/site";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 type FooterProps = {
   storeName: string;

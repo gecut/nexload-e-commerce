@@ -92,8 +92,25 @@ export async function withApiRequestLogging (
             }, "API request completed"
           );
         }
+        const headers = new Headers(response.headers);
+        const cookies = response.headers.getSetCookie();
+        if (cookies.length > 0) {
+          headers.delete("set-cookie");
+          for (const cookie of cookies) headers.append(
+            "set-cookie", cookie
+          );
+        }
+        headers.set(
+          "Cache-Control", "private, no-store"
+        );
         return attachTraceHeader(
-          response, traceId
+          new Response(
+            response.body, {
+              headers,
+              status: response.status,
+              statusText: response.statusText,
+            }
+          ), traceId
         );
       } catch (error) {
         writeError(
@@ -107,7 +124,14 @@ export async function withApiRequestLogging (
             traceId,
           }, error, "API request failed"
         );
-        throw error;
+        return attachTraceHeader(
+          new Response(
+            "خطای داخلی سرور", {
+              headers: { "Cache-Control": "private, no-store", },
+              status: 500,
+            }
+          ), traceId
+        );
       }
     }
   );

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -7,6 +6,7 @@ import { fallbackNavigation, siteAssets } from "@/shared/config/site";
 import { Footer } from "@/shared/layout/footer";
 import { Header } from "@/shared/layout/header";
 import { StorefrontProviders } from "@/shared/layout/storefront-providers";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 const allowedNavigationPaths = new Set<string>([
   ...fallbackNavigation.map((item) => item.url),

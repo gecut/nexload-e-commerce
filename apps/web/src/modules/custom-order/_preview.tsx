@@ -1,5 +1,7 @@
 "use client";
-import Image from "next/image";
+import { siteAssets } from "@/shared/config/site";
+import { StaticImage as Image } from "@/shared/ui/static-image";
+
 
 import type { FormState } from "./_types";
 export function Preview({
@@ -142,7 +144,7 @@ export function Preview({
           alt="عکس مرجع سایت؛ مستقل از طراحی شما"
           className="mx-auto h-32 w-32 object-contain"
           height={128}
-          src="/kolahatbox/gray-hat.png"
+          src={siteAssets.grayHat}
           width={128}
         />
         <p>این عکس دارای نشان قبلی است و نمایندهٔ طرح انتخابی شما نیست.</p>

@@ -1,8 +1,8 @@
-import Image from "next/image";
 
 import { brandLogos } from "@/shared/config/site";
 import { Marquee } from "@/shared/ui/marquee";
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 function BrandCard({ src }: { src: string }) {
   return (

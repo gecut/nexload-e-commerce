@@ -21,6 +21,7 @@ RUN turbo prune web --docker
 FROM base AS builder
 
 ARG NEXT_PUBLIC_API_URL=http://localhost:3002/rpc
+ARG BUILD_REV
 
 COPY --from=prepare /app/out/json/ .
 COPY --from=prepare /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
@@ -32,6 +33,7 @@ COPY --from=prepare /app/out/full/ .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV BUILD_REV=$BUILD_REV
 
 RUN pnpm exec turbo run build --filter web --cache= --ui stream
 

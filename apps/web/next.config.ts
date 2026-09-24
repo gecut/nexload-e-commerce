@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
+  ...(process.env.BUILD_REV ? { deploymentId: process.env.BUILD_REV } : {}),
   // Only produce standalone distribution and file tracing during production builds
   ...(isProd
     ? {
@@ -34,12 +35,27 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { hostname: "localhost", pathname: "/**", protocol: "http" },
       { hostname: "127.0.0.1", pathname: "/**", protocol: "http" },
-      { hostname: "cdn.nexload.ir", pathname: "/**", protocol: "https" },
+      { hostname: "cdn.kolahatbox.ir", pathname: "/media/**", protocol: "https" },
     ],
   },
   experimental: {
     // Avoid multi-gigabyte disk cache accumulation in dev; use fast in-memory compilation
     turbopackFileSystemCacheForDev: false,
+  },
+  async headers() {
+    const immutable = "public, max-age=31536000, immutable";
+    const stable = "public, max-age=300, s-maxage=3600";
+    return [
+      { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
+      ...[
+        "/favicon.ico", "/favicon-16x16.png", "/apple-touch-icon.png",
+        "/icon-192.png", "/icon-192-maskable.png", "/icon-512.png",
+        "/icon-512-maskable.png", "/manifest.webmanifest", "/og-image.png",
+        "/images/:path*", "/fonts/:path*", "/about-us-intro.mp4",
+        "/background-idea-section.png", "/gecut-typography.webp",
+        "/logo.webp", "/peson.png",
+      ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: stable }] })),
+    ];
   },
   async redirects() {
     return [

@@ -1,5 +1,4 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,6 +9,7 @@ import { getArticles } from "@/modules/content/server";
 import { siteAssets } from "@/shared/config/site";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { Pagination } from "@/shared/ui/pagination";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 
 type BlogIndexProps = {

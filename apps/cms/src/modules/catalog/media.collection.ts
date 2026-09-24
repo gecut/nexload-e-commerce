@@ -1,33 +1,43 @@
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { mediaEntity } from "@repo/schema/catalog/media";
+import { APIError } from "payload";
 
 import { publicRead, staffOnly } from "../access";
 
 import type { CollectionConfig } from "payload";
 
+const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
+
+export const protectMediaBytes: NonNullable<NonNullable<CollectionConfig["hooks"]>["beforeOperation"]>[number] = async ({ args, operation, req }) => {
+  if (operation === "delete" || operation === "deleteByID") {
+    throw new APIError("حذف رسانه در این مرحله مجاز نیست.", 403);
+  }
+  if (operation !== "update" && operation !== "updateByID") return;
+  const data = args.data as Record<string, unknown>;
+  const uploadEdits = req.query?.uploadEdits as Record<string, unknown> | undefined;
+  if (req.file || (uploadEdits && Object.keys(uploadEdits).some((key) => key !== "focalPoint"))) {
+    throw new APIError("برای تغییر تصویر، رسانهٔ تازه‌ای بارگذاری کنید.", 400);
+  }
+  const fields = immutableFields.filter((field) => Object.hasOwn(data, field));
+  if (fields.length === 0 && !uploadEdits?.focalPoint) return;
+  if (operation !== "updateByID") throw new APIError("ویرایش گروهی فایل رسانه مجاز نیست.", 400);
+  const original = await req.payload.findByID({ collection: "media", id: args.id, overrideAccess: true, req });
+  const focalPoint = uploadEdits?.focalPoint as { x?: unknown; y?: unknown } | undefined;
+  if (
+    fields.some((field) => !isDeepStrictEqual(data[field], original[field as keyof typeof original])) ||
+    (focalPoint && (focalPoint.x !== original.focalX || focalPoint.y !== original.focalY))
+  ) {
+    throw new APIError("برای تغییر تصویر، رسانهٔ تازه‌ای بارگذاری کنید.", 400);
+  }
+};
+
 export const Media: CollectionConfig = {
   slug: "media",
   access: {
     create: staffOnly,
-    delete: async ({ id, req, }) => {
-      if (!id || !staffOnly({ id, req, })) return false;
-      const [productReferences, categoryReferences] = await Promise.all([
-        req.payload.count({
-          collection: "product-media",
-          overrideAccess: true,
-          req,
-          where: { media: { equals: id, }, },
-        }),
-        req.payload.count({
-          collection: "categories",
-          overrideAccess: true,
-          req,
-          where: { image: { equals: id, }, },
-        })
-      ]);
-      return productReferences.totalDocs === 0 && categoryReferences.totalDocs === 0;
-    },
+    delete: () => false,
     read: publicRead,
     update: staffOnly,
   },
@@ -39,7 +49,10 @@ export const Media: CollectionConfig = {
   },
   labels: { plural: "رسانه‌ها", singular: "رسانه", },
   fields: mediaEntity.payload.all(),
+  hooks: { beforeOperation: [protectMediaBytes] },
   upload: {
+    crop: false,
+    focalPoint: false,
     staticDir: path.resolve(process.cwd(), "media"),
     formatOptions: {
       format: "webp",

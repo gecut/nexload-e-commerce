@@ -1,3 +1,5 @@
+import { assetUrl } from "./static-assets";
+
 export const fallbackNavigation = [
   { label: "خانه", newTab: false, url: "/", },
   { label: "فروشگاه", newTab: false, url: "/shop", },
@@ -8,15 +10,15 @@ export const fallbackNavigation = [
 ] as const;
 
 export const siteAssets = {
-  aboutPoster: "/kolahatbox/about-poster.jpg",
-  blogHero: "/kolahatbox/blog-hero.webp",
-  grayHat: "/kolahatbox/gray-hat.png",
-  heroBackground: "/kolahatbox/hero-bg.png",
-  heroPerson: "/kolahatbox/hero-person.png",
-  logo: "/kolahatbox/logo.png",
-  orangeHat: "/kolahatbox/orange-hat.png",
-  outlineWave: "/kolahatbox/outline-wave.svg",
-  star: "/kolahatbox/star.png",
+  aboutPoster: assetUrl("/kolahatbox/about-poster.jpg"),
+  blogHero: assetUrl("/kolahatbox/blog-hero.webp"),
+  grayHat: assetUrl("/kolahatbox/gray-hat.png"),
+  heroBackground: assetUrl("/kolahatbox/hero-bg.png"),
+  heroPerson: assetUrl("/kolahatbox/hero-person.png"),
+  logo: assetUrl("/kolahatbox/logo.png"),
+  orangeHat: assetUrl("/kolahatbox/orange-hat.png"),
+  outlineWave: assetUrl("/kolahatbox/outline-wave.svg"),
+  star: assetUrl("/kolahatbox/star.png"),
 } as const;
 
 export const brandLogos = [
@@ -25,7 +27,7 @@ export const brandLogos = [
   "88b3c87c55ef5753d9a78e45aef4d219c86a8843.png",
   "91be6524233631974c49e17393a43726e9680864.png",
   "afc7cbd15be18beb1d44d0845b09bf3cff953c7b.png",
-].map((name) => `/kolahatbox/brands/${name}`);
+].map((name) => assetUrl(`/kolahatbox/brands/${name}`));
 
 export const portfolioImages = [
   "b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5.png",
@@ -39,7 +41,7 @@ export const portfolioImages = [
   "c2b3450a855228169b169dcd1225e69ad7b2bd47.png",
   "1ab7ebf8bfecc8e277232580aefac9098ee00096.png",
   "d984b3fb45a22cb639aacbccaa72be85d57dc553.png",
-].map((name) => `/kolahatbox/brand-story/${name}`);
+].map((name) => assetUrl(`/kolahatbox/brand-story/${name}`));
 
 export const defaultStoreName = "کلاهت‌باکس";
 

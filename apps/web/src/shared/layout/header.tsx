@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { HeaderClient } from "./_header-client";
 
 import { siteAssets } from "@/shared/config/site";
+import { StaticImage as Image } from "@/shared/ui/static-image";
 
 export type NavigationItem = {
   label: string;

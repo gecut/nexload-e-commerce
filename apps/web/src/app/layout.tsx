@@ -2,7 +2,6 @@ import { Vazirmatn } from "next/font/google";
 
 import {
   defaultStoreName,
-  siteAssets,
   storeDescription,
 } from "@/shared/config/site";
 import { webEnv } from "@/shared/lib/env.server";
@@ -18,7 +17,7 @@ const vazirmatn = Vazirmatn({
 
 export const metadata: Metadata = {
   description: storeDescription,
-  icons: { icon: siteAssets.logo },
+  icons: { icon: "/favicon.ico" },
   metadataBase: new URL(webEnv.siteUrl),
   openGraph: {
     description: storeDescription,

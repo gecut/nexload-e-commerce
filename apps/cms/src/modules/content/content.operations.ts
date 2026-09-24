@@ -1,12 +1,11 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
-import { cmsEnv } from "../../lib/env";
 import { catalogHandlers } from "../catalog/catalog.operations";
+import { toMedia } from "../catalog/media-projection";
 
 import type {
   Article,
   ArticleCategory,
-  Media,
 } from "../../generated/payload-types";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 import type { PayloadRequest, Where } from "payload";
@@ -29,30 +28,11 @@ function articleCategoryProjection(category: ArticleCategory) {
   };
 }
 
-function articleMediaProjection(
-  media: Media | number | null | undefined,
-  requestURL?: string,
-) {
-  if (!media || typeof media === "number" || !media.url) return null;
-  const baseUrl = cmsEnv.cdnUrl || requestURL;
-  if (!baseUrl) throw new TypeError("CMS operation request URL or CDN_URL is unavailable.");
-  return {
-    alt: media.alt,
-    cardUrl: media.sizes?.card?.url ? new URL(media.sizes.card.url, baseUrl).toString() : null,
-    height: media.height ?? null,
-    id: media.id,
-    largeUrl: media.sizes?.large?.url ? new URL(media.sizes.large.url, baseUrl).toString() : null,
-    thumbnailUrl: media.sizes?.thumbnail?.url ? new URL(media.sizes.thumbnail.url, baseUrl).toString() : null,
-    url: new URL(media.url, baseUrl).toString(),
-    width: media.width ?? null,
-  };
-}
-
 function articleCardProjection(article: Article, requestURL?: string) {
   return {
     category: articleCategoryProjection(populatedCategory(article.category)),
     excerpt: article.excerpt,
-    featuredImage: articleMediaProjection(article.featuredImage, requestURL),
+    featuredImage: toMedia(article.featuredImage, requestURL),
     id: article.id,
     publishedAt: article.publishedAt ?? null,
     slug: article.slug,

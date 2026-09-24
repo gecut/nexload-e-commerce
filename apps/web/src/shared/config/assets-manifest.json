@@ -1,0 +1,966 @@
+{
+  "/kolahatbox/about-poster.jpg": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/about-poster-320-76764c0716c21a70.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/about-poster-640-27c5520038fd563f.webp"
+    },
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/about-poster-960-de7cf8b86663b660.webp"
+    },
+    {
+      "width": 1280,
+      "url": "/_assets/kolahatbox/about-poster-1280-276c2c5a3dc69b4a.webp"
+    },
+    {
+      "width": 1374,
+      "url": "/_assets/kolahatbox/about-poster-1374-569eb9d2383792bc.webp"
+    }
+  ],
+  "/kolahatbox/blog-hero.webp": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/blog-hero-320-e69255cb0991b032.webp"
+    },
+    {
+      "width": 627,
+      "url": "/_assets/kolahatbox/blog-hero-627-96920b228da48c2b.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/0e637a06e204e4302a772801d867e5ae229a5cd6.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/0e637a06e204e4302a772801d867e5ae229a5cd6-320-844b7cdcd7f1f093.webp"
+    },
+    {
+      "width": 530,
+      "url": "/_assets/kolahatbox/brand-story/0e637a06e204e4302a772801d867e5ae229a5cd6-530-48574a182a5f2c51.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/1ab7ebf8bfecc8e277232580aefac9098ee00096.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/1ab7ebf8bfecc8e277232580aefac9098ee00096-320-33ce7f1b2e6eced9.webp"
+    },
+    {
+      "width": 395,
+      "url": "/_assets/kolahatbox/brand-story/1ab7ebf8bfecc8e277232580aefac9098ee00096-395-75fd470702dba19a.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/2f6de647cd6bb6c92ceb9af7cbfb1824558489ae.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/2f6de647cd6bb6c92ceb9af7cbfb1824558489ae-320-510a95ae2103ee6a.webp"
+    },
+    {
+      "width": 400,
+      "url": "/_assets/kolahatbox/brand-story/2f6de647cd6bb6c92ceb9af7cbfb1824558489ae-400-a60ca92a4b8622b7.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/8e6e296bb9e7125578404459a758cbbf2e4517fb.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/8e6e296bb9e7125578404459a758cbbf2e4517fb-320-f8f252652f7519a8.webp"
+    },
+    {
+      "width": 600,
+      "url": "/_assets/kolahatbox/brand-story/8e6e296bb9e7125578404459a758cbbf2e4517fb-600-e7a5f2bc4667bbd9.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/9c003407313408e36896461d7ba6bf9d272215bc.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/9c003407313408e36896461d7ba6bf9d272215bc-320-b1529913ad7499d8.webp"
+    },
+    {
+      "width": 426,
+      "url": "/_assets/kolahatbox/brand-story/9c003407313408e36896461d7ba6bf9d272215bc-426-d0222646768946c1.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/b35d7d6f19fe3c443b49e9d1f3d485ecee90700c.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/b35d7d6f19fe3c443b49e9d1f3d485ecee90700c-320-e467900699ebb661.webp"
+    },
+    {
+      "width": 600,
+      "url": "/_assets/kolahatbox/brand-story/b35d7d6f19fe3c443b49e9d1f3d485ecee90700c-600-d3e9e56a8e8b69a1.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5-320-3ec14e41d2bbc993.webp"
+    },
+    {
+      "width": 557,
+      "url": "/_assets/kolahatbox/brand-story/b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5-557-ee9221ecaae8ea03.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/be70c767e2b8219267b67e2c9b7692699023601e.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/be70c767e2b8219267b67e2c9b7692699023601e-320-186f9da324dcc0b9.webp"
+    },
+    {
+      "width": 570,
+      "url": "/_assets/kolahatbox/brand-story/be70c767e2b8219267b67e2c9b7692699023601e-570-340e54337b1dfde8.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/c2b3450a855228169b169dcd1225e69ad7b2bd47.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/c2b3450a855228169b169dcd1225e69ad7b2bd47-320-623080e2f087dae3.webp"
+    },
+    {
+      "width": 532,
+      "url": "/_assets/kolahatbox/brand-story/c2b3450a855228169b169dcd1225e69ad7b2bd47-532-4a80b732b36943be.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/d984b3fb45a22cb639aacbccaa72be85d57dc553.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/d984b3fb45a22cb639aacbccaa72be85d57dc553-320-9ea16ee3a944478e.webp"
+    },
+    {
+      "width": 428,
+      "url": "/_assets/kolahatbox/brand-story/d984b3fb45a22cb639aacbccaa72be85d57dc553-428-ed6a71bdbec0fc6c.webp"
+    }
+  ],
+  "/kolahatbox/brand-story/dd859fb93c1f34fa215efd72411f8cf521b61926.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brand-story/dd859fb93c1f34fa215efd72411f8cf521b61926-320-3ca68b39889d8e06.webp"
+    },
+    {
+      "width": 522,
+      "url": "/_assets/kolahatbox/brand-story/dd859fb93c1f34fa215efd72411f8cf521b61926-522-96d9da37615805fb.webp"
+    }
+  ],
+  "/kolahatbox/brands/1f1acb614ef91eb3832b69eb918f0208aa7480ca.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/1f1acb614ef91eb3832b69eb918f0208aa7480ca-160-49e4b57f2b8ed2bd.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/1f1acb614ef91eb3832b69eb918f0208aa7480ca-320-13190321dfc8dcf7.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/brands/1f1acb614ef91eb3832b69eb918f0208aa7480ca-640-960b57fee739682d.webp"
+    },
+    {
+      "width": 771,
+      "url": "/_assets/kolahatbox/brands/1f1acb614ef91eb3832b69eb918f0208aa7480ca-771-404b45f171c1a676.webp"
+    }
+  ],
+  "/kolahatbox/brands/290c29b78f613ee1f9efc09d08393c964757f0bb.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/290c29b78f613ee1f9efc09d08393c964757f0bb-160-bae856f45da13a10.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/290c29b78f613ee1f9efc09d08393c964757f0bb-320-12a49fd4edb86b4a.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/brands/290c29b78f613ee1f9efc09d08393c964757f0bb-640-a2601d260228efea.webp"
+    },
+    {
+      "width": 700,
+      "url": "/_assets/kolahatbox/brands/290c29b78f613ee1f9efc09d08393c964757f0bb-700-90f1376aad1702b6.webp"
+    }
+  ],
+  "/kolahatbox/brands/88b3c87c55ef5753d9a78e45aef4d219c86a8843.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/88b3c87c55ef5753d9a78e45aef4d219c86a8843-160-99afa62f8fa36f39.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/88b3c87c55ef5753d9a78e45aef4d219c86a8843-320-3d5c2a2ebbb46365.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/brands/88b3c87c55ef5753d9a78e45aef4d219c86a8843-640-0ace6826cf8b18e1.webp"
+    },
+    {
+      "width": 1054,
+      "url": "/_assets/kolahatbox/brands/88b3c87c55ef5753d9a78e45aef4d219c86a8843-1054-fddfee36951e4be2.webp"
+    }
+  ],
+  "/kolahatbox/brands/91be6524233631974c49e17393a43726e9680864.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/91be6524233631974c49e17393a43726e9680864-160-21e99d158bbd79d1.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/91be6524233631974c49e17393a43726e9680864-320-9c307ce41c25687a.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/brands/91be6524233631974c49e17393a43726e9680864-640-2e725277f893f675.webp"
+    },
+    {
+      "width": 2560,
+      "url": "/_assets/kolahatbox/brands/91be6524233631974c49e17393a43726e9680864-2560-3cc86dfe5f4febdd.webp"
+    }
+  ],
+  "/kolahatbox/brands/afc7cbd15be18beb1d44d0845b09bf3cff953c7b.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/afc7cbd15be18beb1d44d0845b09bf3cff953c7b-160-a89bb42e5d643bd7.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/afc7cbd15be18beb1d44d0845b09bf3cff953c7b-320-59eb4085ecd88c14.webp"
+    },
+    {
+      "width": 400,
+      "url": "/_assets/kolahatbox/brands/afc7cbd15be18beb1d44d0845b09bf3cff953c7b-400-b54447abbf64e031.webp"
+    }
+  ],
+  "/kolahatbox/brands/f622eab5-f29b-43f4-8bbd-e04c2a97cf0c-cover.png": [
+    {
+      "width": 160,
+      "url": "/_assets/kolahatbox/brands/f622eab5-f29b-43f4-8bbd-e04c2a97cf0c-cover-160-1cfc265b1d533dbc.webp"
+    },
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/brands/f622eab5-f29b-43f4-8bbd-e04c2a97cf0c-cover-320-be82c7f0287ffd10.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/brands/f622eab5-f29b-43f4-8bbd-e04c2a97cf0c-cover-640-a98903fe54e03ca5.webp"
+    },
+    {
+      "width": 1536,
+      "url": "/_assets/kolahatbox/brands/f622eab5-f29b-43f4-8bbd-e04c2a97cf0c-cover-1536-5e80f3a7d126358b.webp"
+    }
+  ],
+  "/kolahatbox/gray-hat.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/gray-hat-320-7130a284467c7bde.webp"
+    },
+    {
+      "width": 540,
+      "url": "/_assets/kolahatbox/gray-hat-540-435d0de48ef71037.webp"
+    }
+  ],
+  "/kolahatbox/hero-bg.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/hero-bg-320-15c98a5ce82918ed.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/hero-bg-640-958f471fd79bccf6.webp"
+    },
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/hero-bg-960-ce52ab9ec3139d23.webp"
+    },
+    {
+      "width": 1280,
+      "url": "/_assets/kolahatbox/hero-bg-1280-2ab558017aebb50b.webp"
+    },
+    {
+      "width": 1600,
+      "url": "/_assets/kolahatbox/hero-bg-1600-247adcd7b38c9fe8.webp"
+    }
+  ],
+  "/kolahatbox/hero-person.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/hero-person-320-c3d33d15fa53b63c.webp"
+    },
+    {
+      "width": 462,
+      "url": "/_assets/kolahatbox/hero-person-462-f231eb100982f642.webp"
+    }
+  ],
+  "/kolahatbox/logo.png": [
+    {
+      "width": 32,
+      "url": "/_assets/kolahatbox/logo-32-57c06af03ba67f86.webp"
+    }
+  ],
+  "/kolahatbox/orange-hat.png": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/orange-hat-320-95eee6822d9a6a45.webp"
+    },
+    {
+      "width": 500,
+      "url": "/_assets/kolahatbox/orange-hat-500-f670a861d686a7bf.webp"
+    }
+  ],
+  "/kolahatbox/outline-wave.svg": [
+    {
+      "width": 0,
+      "url": "/_assets/kolahatbox/outline-wave-0-35b3f1027c6ef572.svg"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-000.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-000-960-165f82104e9add61.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-001.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-001-960-71a995299d61bc82.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-002.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-002-960-b2a557d099290231.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-003.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-003-960-5746a6335aaf9f05.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-004.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-004-960-59f3c9d834d96a2d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-005.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-005-960-3f20914ac3ca9191.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-006.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-006-960-d1b1df9a478f2b02.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-007.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-007-960-d8992c11228e2187.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-008.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-008-960-8c7d49cac3241b89.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-009.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-009-960-cd2ed08a9fb47a87.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-010.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-010-960-b7dd9ec5ec816691.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-011.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-011-960-e1ea00851eca3bff.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-012.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-012-960-a60e7d30a7c2bd32.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-013.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-013-960-af78398c89d88f6e.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-014.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-014-960-8756505d18e9354d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-015.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-015-960-7179b818cc01e386.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-016.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-016-960-f56afad80724137e.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-017.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-017-960-14f316981c61f943.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-018.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-018-960-94d1515def3cc0b5.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-019.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-019-960-f158f1e7396f75a1.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-020.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-020-960-56651c492f1ffeae.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-021.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-021-960-60a402c39db74f9a.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-022.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-022-960-3495d4e264421b8e.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-023.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-023-960-50dc73d13921debb.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-024.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-024-960-54347bd0ece04496.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-025.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-025-960-3b673695406f4f7d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-026.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-026-960-603d82337c1416c0.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-027.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-027-960-0f24f977914e6661.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-028.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-028-960-9e5998115e3fd25a.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-029.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-029-960-01f19fd361035b67.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-030.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-030-960-7f7119ec12a38434.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-031.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-031-960-109297dc8e7e6af4.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-032.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-032-960-8fdaf2df64a1d26c.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-033.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-033-960-108c3595c99c9b34.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-034.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-034-960-de014a272d24d28b.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-035.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-035-960-7b3ee1cea56c0c7c.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-036.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-036-960-2b1bb038ec6b92ad.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-037.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-037-960-cb097f7d0b2ef3ab.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-038.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-038-960-d1390cb6483d4b82.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-039.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-039-960-1753e664243a11c5.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-040.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-040-960-505411fde9bca5e5.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-041.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-041-960-6e365757f35407d6.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-042.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-042-960-ac6e536d15053c8b.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-043.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-043-960-b5f1d1fb8308a5f6.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-044.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-044-960-29665b1e0be37913.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-045.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-045-960-cb12a8444961d62e.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-046.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-046-960-726c0aa40d9417bd.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-047.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-047-960-41e38d9e07bad38d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-048.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-048-960-76d5c3602ca5fc0a.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-049.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-049-960-f1da4a3b36471e9a.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-050.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-050-960-0b50c30632553e12.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-051.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-051-960-b6727ce1933cae6d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-052.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-052-960-05dcf00d792bd471.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-053.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-053-960-32a1909154d98661.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-054.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-054-960-b81bd7949952953f.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-055.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-055-960-9dd3616c30572965.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-056.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-056-960-91db8e5d8438a0e0.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-057.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-057-960-519963c8675cec13.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-058.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-058-960-1d9d8cfbe0a075a6.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-059.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-059-960-f1049425d00b4d0d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-060.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-060-960-ea50479bbb4a4c2e.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-061.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-061-960-817c6c0d30a0de7b.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-062.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-062-960-6da33cb837ee22e2.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-063.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-063-960-32d08179f4b50e68.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-064.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-064-960-32136266164e5f10.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-065.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-065-960-4f7f8ef7eee5058a.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-066.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-066-960-0f1482d349523961.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-067.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-067-960-9b82d3c4f20c64a4.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-068.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-068-960-89c78fc4bd670893.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-069.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-069-960-0d9bb1d8071cfbe8.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-070.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-070-960-0cf59c88763c2293.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-071.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-071-960-126f4ebe07d166d1.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-072.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-072-960-8f6c3972e1932ef5.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-073.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-073-960-4768c47069afd7bf.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-074.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-074-960-d3ebb546cb681e0c.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-075.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-075-960-0df5af1a07d099cd.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-076.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-076-960-8b3cd4eabe470bd2.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-077.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-077-960-af38acb5ca4fd040.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-078.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-078-960-5af8a05611581043.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-079.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-079-960-e5a864d7252e79de.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-080.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-080-960-9f63832d02633e52.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-081.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-081-960-dd8c11216fd2e75f.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-082.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-082-960-159c1b0dc2d0631d.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-083.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-083-960-d47d4441993e5da4.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-084.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-084-960-647360375de979ef.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-085.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-085-960-865fb2c35c1eca08.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-086.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-086-960-b0fbc4339b4305d3.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-087.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-087-960-4b81c7b556fc02c9.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-088.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-088-960-f043e83230808a37.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-089.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-089-960-9347575acff670a8.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-090.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-090-960-22aed8ce91d368e2.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-091.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-091-960-0e3263b0d9f70983.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-092.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-092-960-67d6e9007da31176.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-093.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-093-960-425ae4594d8071c3.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-094.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-094-960-51a0ccd5178f3762.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-095.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-095-960-f198124ca0fd4dca.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-096.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-096-960-6d95d7dac0d91c29.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-097.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-097-960-55cfa0c44586694c.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-098.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-098-960-c30f3d9012f75299.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-099.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-099-960-3cf954fc19f72ca7.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-100.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-100-960-3a301e0568938dee.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-101.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-101-960-601e3a8802e90701.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-102.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-102-960-306fb78bf9b787d2.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-103.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-103-960-32a08cb3ec55d708.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-104.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-104-960-8fd90480b231a4e7.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-105.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-105-960-8b4bf52c558279eb.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-106.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-106-960-acf90b8193b3c185.webp"
+    }
+  ],
+  "/kolahatbox/quality-frames/frame-107.webp": [
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/quality-frames/frame-107-960-4da60c1f441db8e1.webp"
+    }
+  ],
+  "/kolahatbox/star.png": [
+    {
+      "width": 38,
+      "url": "/_assets/kolahatbox/star-38-59769e30de68e353.webp"
+    }
+  ]
+}

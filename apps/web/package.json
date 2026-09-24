@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "NODE_OPTIONS='--max-old-space-size=2048' next dev",
     "clean": "rm -rf .next",
-    "build": "next build",
+    "build": "pnpm assets:check && next build",
+    "assets:build": "node scripts/assets.mjs",
+    "assets:check": "node scripts/assets.mjs --check",
     "start": "NODE_ENV=production node --env-file-if-exists=.env ./node_modules/next/dist/bin/next start",
     "preview": "pnpm build && pnpm start",
     "lint": "eslint --ignore-pattern .next --ignore-pattern out --max-warnings 0 .",
@@ -63,6 +65,7 @@
     "eslint": "^9.39.2",
     "monaco-editor": "0.54.0",
     "postcss": "^8.5.15",
+    "sharp": "0.35.3",
     "tailwindcss": "^4.3.0",
     "typescript": "6.0.3",
     "vaul": "^1.1.2",

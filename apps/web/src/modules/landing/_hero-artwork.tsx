@@ -1,6 +1,6 @@
-import Image from "next/image";
-
 import { siteAssets } from "@/shared/config/site";
+import { StaticImage as Image } from "@/shared/ui/static-image";
+
 
 export function HeroArtwork() {
   return (

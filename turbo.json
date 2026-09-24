@@ -6,6 +6,7 @@
     "CMS_SEED_ALLOW_PRODUCTION",
     "CMS_SEED_SERVICE_API_KEY",
     "CMS_URL",
+    "BUILD_REV",
     "HOSTNAME",
     "LOG_LEVEL",
     "NODE_ENV",

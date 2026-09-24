@@ -189,7 +189,7 @@ services:
       NGINX_CDN_CACHE_IMAGE: "public, max-age=31536000, immutable"
       NGINX_CDN_IMAGE_S_MAXAGE: "31536000"
     volumes:
-      - cms_media:/data/media:ro
+      - cms_media:/data/media
     networks:
       - dokploy-network
     healthcheck:

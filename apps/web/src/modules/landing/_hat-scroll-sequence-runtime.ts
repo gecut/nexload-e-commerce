@@ -1,3 +1,5 @@
+import { assetUrl } from "@/shared/config/static-assets";
+
 const FRAME_COUNT = 108;
 const LAST_FRAME = FRAME_COUNT - 1;
 
@@ -13,7 +15,7 @@ const MAX_CACHED_FRAMES = 10;
 const MAX_PENDING_FRAMES = 6;
 
 const frameSource = (index: number) =>
-  `/kolahatbox/quality-frames/frame-${String(index).padStart(3, "0")}.webp`;
+  assetUrl(`/kolahatbox/quality-frames/frame-${String(index).padStart(3, "0")}.webp`);
 
 type PendingFrame = {
   controller: AbortController;
