@@ -36,8 +36,11 @@ function articleMediaProjection(
   if (!requestURL) throw new TypeError("CMS operation request URL is unavailable.");
   return {
     alt: media.alt,
+    cardUrl: media.sizes?.card?.url ? new URL(media.sizes.card.url, requestURL).toString() : null,
     height: media.height ?? null,
     id: media.id,
+    largeUrl: media.sizes?.large?.url ? new URL(media.sizes.large.url, requestURL).toString() : null,
+    thumbnailUrl: media.sizes?.thumbnail?.url ? new URL(media.sizes.thumbnail.url, requestURL).toString() : null,
     url: new URL(media.url, requestURL).toString(),
     width: media.width ?? null,
   };

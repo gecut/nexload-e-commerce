@@ -21,13 +21,16 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-function toMedia(media: Media | number | null | undefined, requestURL?: string) {
+export function toMedia(media: Media | number | null | undefined, requestURL?: string) {
   if (!media || typeof media === "number" || !media.url) return null;
   if (!requestURL) throw new TypeError("CMS operation request URL is unavailable.");
   return {
     alt: media.alt,
+    cardUrl: media.sizes?.card?.url ? new URL(media.sizes.card.url, requestURL).toString() : null,
     height: media.height ?? null,
     id: media.id,
+    largeUrl: media.sizes?.large?.url ? new URL(media.sizes.large.url, requestURL).toString() : null,
+    thumbnailUrl: media.sizes?.thumbnail?.url ? new URL(media.sizes.thumbnail.url, requestURL).toString() : null,
     url: new URL(media.url, requestURL).toString(),
     width: media.width ?? null,
   };

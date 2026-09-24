@@ -27,6 +27,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__articles_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__pages_v_version_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum_faqs_category" AS ENUM('general', 'shipping', 'orders', 'pricing');
+  CREATE TYPE "public"."enum_inquiries_kind" AS ENUM('contact', 'supplier');
+  CREATE TYPE "public"."enum_inquiries_status" AS ENUM('new', 'in-review', 'resolved', 'rejected');
   CREATE TYPE "public"."enum_outbox_events_status" AS ENUM('pending', 'processing', 'delivered', 'failed');
   CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'expirePendingOrders', 'deliverOutbox', 'projectNotifications', 'deliverNotificationsSms', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
@@ -120,12 +123,24 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"height" numeric,
   	"focal_x" numeric,
   	"focal_y" numeric,
+  	"sizes_thumbnail_url" varchar,
+  	"sizes_thumbnail_width" numeric,
+  	"sizes_thumbnail_height" numeric,
+  	"sizes_thumbnail_mime_type" varchar,
+  	"sizes_thumbnail_filesize" numeric,
+  	"sizes_thumbnail_filename" varchar,
   	"sizes_card_url" varchar,
   	"sizes_card_width" numeric,
   	"sizes_card_height" numeric,
   	"sizes_card_mime_type" varchar,
   	"sizes_card_filesize" numeric,
-  	"sizes_card_filename" varchar
+  	"sizes_card_filename" varchar,
+  	"sizes_large_url" varchar,
+  	"sizes_large_width" numeric,
+  	"sizes_large_height" numeric,
+  	"sizes_large_mime_type" varchar,
+  	"sizes_large_filesize" numeric,
+  	"sizes_large_filename" varchar
   );
   
   CREATE TABLE "categories" (
@@ -233,7 +248,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "carts" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"customer_id" integer NOT NULL,
+  	"anonymous_session_id" varchar,
+  	"customer_id" integer,
   	"status" "enum_carts_status" DEFAULT 'active',
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -574,8 +590,27 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"question" varchar NOT NULL,
   	"answer" jsonb,
+  	"category" "enum_faqs_category" DEFAULT 'general' NOT NULL,
   	"sort_order" numeric DEFAULT 0,
   	"published" boolean DEFAULT false,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "inquiries" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"kind" "enum_inquiries_kind" NOT NULL,
+  	"full_name" varchar NOT NULL,
+  	"phone" varchar NOT NULL,
+  	"email" varchar,
+  	"subject" varchar,
+  	"message" varchar NOT NULL,
+  	"business_name" varchar,
+  	"city" varchar,
+  	"product_categories" varchar,
+  	"monthly_capacity" varchar,
+  	"website" varchar,
+  	"status" "enum_inquiries_status" DEFAULT 'new' NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -680,6 +715,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"articles_id" integer,
   	"pages_id" integer,
   	"faqs_id" integer,
+  	"inquiries_id" integer,
   	"outbox_events_id" integer
   );
   
@@ -834,6 +870,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_articles_fk" FOREIGN KEY ("articles_id") REFERENCES "public"."articles"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_faqs_fk" FOREIGN KEY ("faqs_id") REFERENCES "public"."faqs"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_inquiries_fk" FOREIGN KEY ("inquiries_id") REFERENCES "public"."inquiries"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_outbox_events_fk" FOREIGN KEY ("outbox_events_id") REFERENCES "public"."outbox_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_staff_fk" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE cascade ON UPDATE no action;
@@ -865,7 +902,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
   CREATE INDEX "media_created_at_idx" ON "media" USING btree ("created_at");
   CREATE UNIQUE INDEX "media_filename_idx" ON "media" USING btree ("filename");
+  CREATE INDEX "media_sizes_thumbnail_sizes_thumbnail_filename_idx" ON "media" USING btree ("sizes_thumbnail_filename");
   CREATE INDEX "media_sizes_card_sizes_card_filename_idx" ON "media" USING btree ("sizes_card_filename");
+  CREATE INDEX "media_sizes_large_sizes_large_filename_idx" ON "media" USING btree ("sizes_large_filename");
   CREATE UNIQUE INDEX "categories_slug_idx" ON "categories" USING btree ("slug");
   CREATE INDEX "categories_image_idx" ON "categories" USING btree ("image_id");
   CREATE INDEX "categories_parent_idx" ON "categories" USING btree ("parent_id");
@@ -908,6 +947,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "addresses_updated_at_idx" ON "addresses" USING btree ("updated_at");
   CREATE INDEX "addresses_created_at_idx" ON "addresses" USING btree ("created_at");
   CREATE INDEX "customer_isDefault_idx" ON "addresses" USING btree ("customer_id","is_default");
+  CREATE INDEX "carts_anonymous_session_id_idx" ON "carts" USING btree ("anonymous_session_id");
   CREATE INDEX "carts_customer_idx" ON "carts" USING btree ("customer_id");
   CREATE INDEX "carts_status_idx" ON "carts" USING btree ("status");
   CREATE INDEX "carts_updated_at_idx" ON "carts" USING btree ("updated_at");
@@ -1061,10 +1101,15 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_created_at_idx" ON "_pages_v" USING btree ("created_at");
   CREATE INDEX "_pages_v_updated_at_idx" ON "_pages_v" USING btree ("updated_at");
   CREATE INDEX "_pages_v_latest_idx" ON "_pages_v" USING btree ("latest");
+  CREATE INDEX "faqs_category_idx" ON "faqs" USING btree ("category");
   CREATE INDEX "faqs_sort_order_idx" ON "faqs" USING btree ("sort_order");
   CREATE INDEX "faqs_published_idx" ON "faqs" USING btree ("published");
   CREATE INDEX "faqs_updated_at_idx" ON "faqs" USING btree ("updated_at");
   CREATE INDEX "faqs_created_at_idx" ON "faqs" USING btree ("created_at");
+  CREATE INDEX "inquiries_kind_idx" ON "inquiries" USING btree ("kind");
+  CREATE INDEX "inquiries_status_idx" ON "inquiries" USING btree ("status");
+  CREATE INDEX "inquiries_updated_at_idx" ON "inquiries" USING btree ("updated_at");
+  CREATE INDEX "inquiries_created_at_idx" ON "inquiries" USING btree ("created_at");
   CREATE INDEX "outbox_events_type_idx" ON "outbox_events" USING btree ("type");
   CREATE INDEX "outbox_events_aggregate_idx" ON "outbox_events" USING btree ("aggregate");
   CREATE INDEX "outbox_events_aggregate_id_idx" ON "outbox_events" USING btree ("aggregate_id");
@@ -1125,6 +1170,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_articles_id_idx" ON "payload_locked_documents_rels" USING btree ("articles_id");
   CREATE INDEX "payload_locked_documents_rels_pages_id_idx" ON "payload_locked_documents_rels" USING btree ("pages_id");
   CREATE INDEX "payload_locked_documents_rels_faqs_id_idx" ON "payload_locked_documents_rels" USING btree ("faqs_id");
+  CREATE INDEX "payload_locked_documents_rels_inquiries_id_idx" ON "payload_locked_documents_rels" USING btree ("inquiries_id");
   CREATE INDEX "payload_locked_documents_rels_outbox_events_id_idx" ON "payload_locked_documents_rels" USING btree ("outbox_events_id");
   CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
   CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
@@ -1138,97 +1184,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
   CREATE INDEX "navigation_items_order_idx" ON "navigation_items" USING btree ("_order");
   CREATE INDEX "navigation_items_parent_id_idx" ON "navigation_items" USING btree ("_parent_id");`)
-  await db.execute(sql`
-    CREATE SEQUENCE "commerce_order_number_seq" START WITH 1 INCREMENT BY 1;
-    CREATE UNIQUE INDEX "addresses_one_default_per_customer_idx"
-      ON "addresses" ("customer_id") WHERE "is_default" = true;
-    CREATE UNIQUE INDEX "carts_one_active_per_customer_idx"
-      ON "carts" ("customer_id") WHERE "status" = 'active';
-    CREATE UNIQUE INDEX "product_media_one_primary_per_product_idx"
-      ON "product_media" ("product_id") WHERE "is_primary" = true;
-    CREATE INDEX "orders_customer_created_at_idx"
-      ON "orders" ("customer_id", "created_at" DESC);
-    CREATE INDEX "product_variants_product_active_price_idx"
-      ON "product_variants" ("product_id", "price") WHERE "active" = true;
-    CREATE INDEX "discounts_active_window_idx"
-      ON "discounts" ("starts_at", "ends_at") WHERE "active" = true;
-    CREATE INDEX "orders_pending_deadline_idx"
-      ON "orders" ("payment_deadline") WHERE "status" = 'pending-payment';
-    CREATE INDEX "outbox_events_processable_idx"
-      ON "outbox_events" ("next_attempt_at", "created_at")
-      WHERE "status" IN ('pending', 'failed', 'processing');
-    CREATE INDEX "notification_deliveries_claimable_idx"
-      ON "notification_deliveries" ("next_attempt_at", "created_at")
-      WHERE "status" IN ('pending', 'processing');
-
-    ALTER TABLE "staff" ADD CONSTRAINT "staff_username_e164_check"
-      CHECK ("username" ~ '^[+]989[0-9]{9}$');
-    ALTER TABLE "customers" ADD CONSTRAINT "customers_phone_e164_check"
-      CHECK ("phone" ~ '^[+]989[0-9]{9}$');
-    ALTER TABLE "addresses" ADD CONSTRAINT "addresses_phone_e164_check"
-      CHECK ("recipient_phone" ~ '^[+]989[0-9]{9}$');
-    ALTER TABLE "addresses" ADD CONSTRAINT "addresses_postal_code_check"
-      CHECK ("postal_code" ~ '^[0-9]{10}$');
-    ALTER TABLE "cart_items" ADD CONSTRAINT "cart_items_quantity_check"
-      CHECK ("quantity" > 0 AND "quantity" = trunc("quantity"));
-    ALTER TABLE "reviews" ADD CONSTRAINT "reviews_rating_check"
-      CHECK ("rating" BETWEEN 1 AND 5 AND "rating" = trunc("rating"));
-    ALTER TABLE "product_variants" ADD CONSTRAINT "product_variants_values_check"
-      CHECK (
-        "price" >= 0 AND "price" = trunc("price")
-        AND "stock_quantity" >= 0 AND "stock_quantity" = trunc("stock_quantity")
-        AND ("compare_at_price" IS NULL OR ("compare_at_price" > "price" AND "compare_at_price" = trunc("compare_at_price")))
-      );
-
-    CREATE FUNCTION lock_discount_scope(target_discount_id integer)
-    RETURNS void LANGUAGE plpgsql AS $$
-    BEGIN
-      PERFORM id FROM discounts WHERE id = target_discount_id FOR UPDATE;
-      PERFORM pg_advisory_xact_lock(70202, target_discount_id);
-    END;
-    $$;
-    CREATE FUNCTION enforce_discount_scope_target()
-    RETURNS trigger LANGUAGE plpgsql AS $$
-    DECLARE
-      current_scope enum_discounts_scope;
-      current_active boolean;
-      target_discount_id integer;
-      remaining_targets integer;
-    BEGIN
-      target_discount_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.discount_id ELSE NEW.discount_id END;
-      IF TG_OP = 'UPDATE' AND NEW.discount_id <> OLD.discount_id THEN RAISE EXCEPTION 'discount target relationships are immutable' USING ERRCODE = '23514'; END IF;
-      PERFORM lock_discount_scope(target_discount_id);
-      SELECT scope, active INTO current_scope, current_active FROM discounts WHERE id = target_discount_id;
-      IF TG_TABLE_NAME = 'discount_products' AND current_scope <> 'products' THEN RAISE EXCEPTION 'discount product target requires products scope' USING ERRCODE = '23514'; END IF;
-      IF TG_TABLE_NAME = 'discount_categories' AND current_scope <> 'categories' THEN RAISE EXCEPTION 'discount category target requires categories scope' USING ERRCODE = '23514'; END IF;
-      IF TG_OP = 'DELETE' AND current_active THEN
-        IF TG_TABLE_NAME = 'discount_products' THEN SELECT count(*) INTO remaining_targets FROM discount_products WHERE discount_id = target_discount_id AND id <> OLD.id;
-        ELSE SELECT count(*) INTO remaining_targets FROM discount_categories WHERE discount_id = target_discount_id AND id <> OLD.id; END IF;
-        IF remaining_targets = 0 THEN RAISE EXCEPTION 'active scoped discount requires at least one target' USING ERRCODE = '23514'; END IF;
-      END IF;
-      RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
-    END;
-    $$;
-    CREATE TRIGGER discount_products_scope_target_check BEFORE INSERT OR UPDATE OR DELETE ON discount_products
-      FOR EACH ROW EXECUTE FUNCTION enforce_discount_scope_target();
-    CREATE TRIGGER discount_categories_scope_target_check BEFORE INSERT OR UPDATE OR DELETE ON discount_categories
-      FOR EACH ROW EXECUTE FUNCTION enforce_discount_scope_target();
-    CREATE FUNCTION enforce_discount_scope()
-    RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN
-      PERFORM pg_advisory_xact_lock(70202, NEW.id);
-      IF NEW.scope = 'all' AND (EXISTS (SELECT 1 FROM discount_products WHERE discount_id = NEW.id) OR EXISTS (SELECT 1 FROM discount_categories WHERE discount_id = NEW.id)) THEN RAISE EXCEPTION 'all-scope discount cannot retain scoped targets' USING ERRCODE = '23514'; END IF;
-      IF NEW.scope = 'products' AND EXISTS (SELECT 1 FROM discount_categories WHERE discount_id = NEW.id) THEN RAISE EXCEPTION 'products-scope discount cannot retain category targets' USING ERRCODE = '23514'; END IF;
-      IF NEW.scope = 'categories' AND EXISTS (SELECT 1 FROM discount_products WHERE discount_id = NEW.id) THEN RAISE EXCEPTION 'categories-scope discount cannot retain product targets' USING ERRCODE = '23514'; END IF;
-      IF NEW.active AND NEW.scope = 'products' AND NOT EXISTS (SELECT 1 FROM discount_products WHERE discount_id = NEW.id) THEN RAISE EXCEPTION 'active products discount requires a target' USING ERRCODE = '23514'; END IF;
-      IF NEW.active AND NEW.scope = 'categories' AND NOT EXISTS (SELECT 1 FROM discount_categories WHERE discount_id = NEW.id) THEN RAISE EXCEPTION 'active categories discount requires a target' USING ERRCODE = '23514'; END IF;
-      RETURN NEW;
-    END;
-    $$;
-    CREATE CONSTRAINT TRIGGER discount_scope_target_check
-      AFTER INSERT OR UPDATE OF scope, active ON discounts DEFERRABLE INITIALLY IMMEDIATE
-      FOR EACH ROW EXECUTE FUNCTION enforce_discount_scope();
-  `)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
@@ -1273,6 +1228,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "pages" CASCADE;
   DROP TABLE "_pages_v" CASCADE;
   DROP TABLE "faqs" CASCADE;
+  DROP TABLE "inquiries" CASCADE;
   DROP TABLE "outbox_events" CASCADE;
   DROP TABLE "payload_kv" CASCADE;
   DROP TABLE "payload_jobs_log" CASCADE;
@@ -1286,10 +1242,6 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "navigation" CASCADE;
   DROP TABLE "store_settings" CASCADE;
   DROP TABLE "payload_jobs_stats" CASCADE;
-  DROP FUNCTION IF EXISTS enforce_discount_scope();
-  DROP FUNCTION IF EXISTS enforce_discount_scope_target();
-  DROP FUNCTION IF EXISTS lock_discount_scope(integer);
-  DROP SEQUENCE IF EXISTS "commerce_order_number_seq";
   DROP TYPE "public"."enum_staff_role";
   DROP TYPE "public"."enum_staff_status";
   DROP TYPE "public"."enum_customers_status";
@@ -1315,6 +1267,9 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum__articles_v_version_status";
   DROP TYPE "public"."enum_pages_status";
   DROP TYPE "public"."enum__pages_v_version_status";
+  DROP TYPE "public"."enum_faqs_category";
+  DROP TYPE "public"."enum_inquiries_kind";
+  DROP TYPE "public"."enum_inquiries_status";
   DROP TYPE "public"."enum_outbox_events_status";
   DROP TYPE "public"."enum_payload_jobs_log_task_slug";
   DROP TYPE "public"."enum_payload_jobs_log_state";

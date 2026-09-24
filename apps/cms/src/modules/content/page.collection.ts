@@ -20,6 +20,7 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug"],
+    preview: (doc) => (doc?.slug ? `http://localhost:3000/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

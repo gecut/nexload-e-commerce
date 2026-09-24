@@ -36,6 +36,7 @@ export const Articles: CollectionConfig = {
     defaultColumns: ["title", "category", "_status", "publishedAt", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug", "excerpt"],
+    preview: (doc) => (doc?.slug ? `http://localhost:3000/blogs/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

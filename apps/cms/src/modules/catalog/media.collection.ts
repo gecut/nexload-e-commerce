@@ -37,5 +37,42 @@ export const Media: CollectionConfig = {
   },
   labels: { plural: "رسانه‌ها", singular: "رسانه", },
   fields: mediaEntity.payload.all(),
-  upload: { imageSizes: [{ height: 640, name: "card", width: 640 }] },
+  upload: {
+    formatOptions: {
+      format: "webp",
+      options: { quality: 82 },
+    },
+    imageSizes: [
+      {
+        fit: "cover",
+        formatOptions: { format: "webp", options: { quality: 80 } },
+        height: 160,
+        name: "thumbnail",
+        width: 160,
+      },
+      {
+        fit: "inside",
+        formatOptions: { format: "webp", options: { quality: 80 } },
+        height: 640,
+        name: "card",
+        width: 640,
+        withoutEnlargement: true,
+      },
+      {
+        fit: "inside",
+        formatOptions: { format: "webp", options: { quality: 82 } },
+        height: 1280,
+        name: "large",
+        width: 1280,
+        withoutEnlargement: true,
+      },
+    ],
+    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
+    resizeOptions: {
+      fit: "inside",
+      height: 1920,
+      width: 1920,
+      withoutEnlargement: true,
+    },
+  },
 };

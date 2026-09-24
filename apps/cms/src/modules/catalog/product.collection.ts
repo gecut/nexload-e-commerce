@@ -128,6 +128,7 @@ export const Products: CollectionConfig = {
     defaultColumns: ["title", "status", "slug", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
+    preview: (doc) => (doc?.slug ? `http://localhost:3000/shop/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

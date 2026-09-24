@@ -1,5 +1,6 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
+import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
 import { hasValidCartOwnerAssertion, type CartOwner } from "../customer-assertion";
@@ -79,17 +80,47 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
     where: { cart: { equals: cart.id } },
   });
 
+  const productIds = Array.from(
+    new Set(
+      result.docs.flatMap((item) => {
+        if (typeof item.variant === "number") return [];
+        const variant: ProductVariant = item.variant;
+        if (typeof variant.product === "number") return [];
+        return [variant.product.id];
+      }),
+    ),
+  );
+
+  const mediaResult =
+    productIds.length > 0
+      ? await req.payload.find({
+          collection: "product-media",
+          depth: 1,
+          overrideAccess: false,
+          pagination: false,
+          req,
+          sort: "sortOrder",
+          where: { product: { in: productIds } },
+        })
+      : { docs: [] };
+
   const resolvedItems = result.docs.flatMap((item) => {
     if (typeof item.variant === "number") return [];
     const variant: ProductVariant = item.variant;
     if (typeof variant.product === "number") return [];
     const product: Product = variant.product;
+    const primaryMediaDoc =
+      mediaResult.docs.find(
+        (m) => relationId(m.product) === product.id && m.isPrimary === true,
+      ) ??
+      mediaResult.docs.find((m) => relationId(m.product) === product.id);
+
     return [
       {
         item,
         product: {
           id: product.id,
-          image: null,
+          image: toMedia(primaryMediaDoc?.media, req.url),
           slug: product.slug,
           title: product.title,
         },
