@@ -18,11 +18,12 @@ type HeaderProps = {
 
 export function Header({ navigation, storeName }: HeaderProps) {
   return (
-    <HeaderClient navigation={navigation}>
+    <HeaderClient navigation={navigation} storeName={storeName}>
       <Link className="flex shrink-0 items-center gap-2" href="/">
-        <Image alt="" height={34} priority src={siteAssets.logo} width={34} />
+        <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
         <span className="text-lg font-black lg:text-xl">{storeName}</span>
       </Link>
     </HeaderClient>
   );
 }
+

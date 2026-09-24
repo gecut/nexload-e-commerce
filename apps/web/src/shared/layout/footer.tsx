@@ -53,7 +53,7 @@ export function Footer({ storeName, supportEmail, supportPhone }: FooterProps) {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           <div>
             <Link className="inline-flex items-center gap-3" href="/">
-              <Image alt="" height={38} src={siteAssets.logo} width={38} />
+              <Image alt={storeName} height={38} src={siteAssets.logo} width={38} />
               <span className="text-2xl font-black">{storeName}</span>
             </Link>
             <p className="text-muted mt-5 max-w-md text-sm leading-8 md:text-base">
