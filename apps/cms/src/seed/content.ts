@@ -107,8 +107,13 @@ export async function seedContent(
   });
   recordSeedAction(runtime.summary, "global:store-settings", "updated");
 
+  const articleCategorySlugMap: Record<string, string> = {
+    "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide",
+  };
+
   const articleCategories = new Map<string, number>();
   for (const title of [...new Set(posts.map((post) => post.category))]) {
+
     const category = await upsert(
       runtime,
       "article-categories",
@@ -116,7 +121,7 @@ export async function seedContent(
       {
         active: true,
         description: `مقاله‌ها و راهنماهای کلاهت‌باکس در موضوع ${title}.`,
-        slug: seedSlug(title),
+        slug: articleCategorySlugMap[title] ?? seedSlug(title),
         slugLock: false,
         title,
       },

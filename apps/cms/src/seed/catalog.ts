@@ -121,7 +121,11 @@ export async function seedCatalog(
     await runtime.payload.update({
       collection: "products",
       context: { seed: true, },
-      data: { status: "published", },
+      data: {
+        slug: source.slug,
+        slugLock: false,
+        status: "published",
+      },
       id: product.id,
       overrideAccess: true,
       user: runtime.admin,
@@ -154,6 +158,57 @@ async function seedMedia(
   return mediaByPath;
 }
 
+const categorySlugMap: Record<string, string> = {
+  "شال و دستکش": "scarves-and-gloves",
+  "کلاه": "hats",
+  "پوشاک و اکسسوری": "apparel-and-accessories",
+  "ست شال و کلاه": "scarf-and-hat-sets",
+  "بافت و زمستانی": "knit-and-winter",
+  "کپ و بیسبالی": "caps-and-baseball",
+  "اکسسوری و ملزومات": "accessories-and-essentials",
+  "فرانسوی و هنری": "beret-and-artistic",
+  "سایر": "other",
+  "شاپو و فدورا": "fedora-and-trilby",
+  "کلاه سطلی (باکت)": "bucket-hats",
+  "دستکش زمستانی": "winter-gloves",
+  "ساق دست": "arm-warmers",
+  "شال گردن": "scarves",
+};
+
+const tagSlugMap: Record<string, string> = {
+  "اکسسوری و ملزومات": "accessories-and-essentials",
+  "الیاف مقاوم": "durable-fibers",
+  "بافت اکریلیک": "acrylic-knit",
+  "بافت تریپو": "tripo-knit",
+  "بافت و زمستانی": "knit-winter",
+  "بزرگسال": "adult",
+  "بهار": "spring",
+  "پاییز": "autumn",
+  "پرفروش": "bestsellers",
+  "پشم طبیعی": "natural-wool",
+  "پشم نرم": "soft-wool",
+  "پلی‌استر ضدآب": "waterproof-polyester",
+  "تابستان": "summer",
+  "تخفیف ویژه": "special-discount",
+  "چاپ لوگو": "logo-print",
+  "چهارفصل": "four-seasons",
+  "زمستان": "winter",
+  "ست شال و کلاه": "scarf-and-hat-sets",
+  "عمومی": "general",
+  "فرانسوی و هنری": "beret-artistic",
+  "فوتر کوبیده": "milled-felt",
+  "کپ و بیسبالی": "caps-baseball",
+  "کتان کج‌راه": "twill-cotton",
+  "کیف های ارزان": "affordable-bags",
+  "کیف های پرفروش": "bestselling-bags",
+  "کیف های کاربردی": "practical-bags",
+  "کیف های مناسب اربعین": "pilgrimage-bags",
+  "گلدوزی اختصاصی": "custom-embroidery",
+  "نخ پنبه": "cotton-yarn",
+  "نخ پنبه توکرک": "fleece-lined-cotton",
+  "یونی‌سکس": "unisex",
+};
+
 async function seedCategories(
   runtime: SeedRuntime,
   products: SourceProduct[],
@@ -166,6 +221,7 @@ async function seedCategories(
     const source = products.find((product) => product.category === title);
     if (!source) throw new Error(`Category source not found: ${title}`);
     const image = requiredMapValue(mediaByPath, source.gallery[0]!.src);
+    const slug = categorySlugMap[title] ?? seedSlug(title);
     const category = await upsert(
       runtime,
       "categories",
@@ -177,7 +233,7 @@ async function seedCategories(
         parent: null,
         seoDescription: `خرید و بررسی مدل‌های ${title} در فروشگاه کلاهت‌باکس.`,
         seoTitle: title.slice(0, 70),
-        slug: seedSlug(title),
+        slug,
         slugLock: false,
         title,
       },
@@ -191,7 +247,9 @@ async function seedCategories(
   }
   for (const [key, source] of children) {
     const parent = requiredMapValue(categories, source.category);
-    const slug = seedSlug(`${source.category}-${source.subcategory}`);
+    const parentSlug = categorySlugMap[source.category] ?? "cat";
+    const subSlug = categorySlugMap[source.subcategory] ?? seedSlug(source.subcategory);
+    const slug = `${parentSlug}-${subSlug}`;
     const image = requiredMapValue(mediaByPath, source.gallery[0]!.src);
     const category = await upsert(
       runtime,
@@ -227,7 +285,7 @@ async function seedTags(
   const titles = [...new Set(products.flatMap(productTagTitles))].sort((a, b) =>
     a.localeCompare(b, "fa"));
   for (const title of titles) {
-    const slug = seedSlug(title);
+    const slug = tagSlugMap[title] ?? seedSlug(title);
     const tag = await upsert(
       runtime,
       "tags",

@@ -70,41 +70,43 @@ type OrderScenario = {
   status: "cancelled" | "delivered" | "pending-payment" | "processing"
 };
 
-const orderScenarios: readonly OrderScenario[] = [
-  {
-    discountCode: "welcome10",
-    number: "KBX-SEED-1001",
-    phone: "+989130000001",
-    productSlug: "black-twill-baseball-cap",
-    quantity: 6,
-    shippingCode: "post",
-    status: "delivered" as const,
-  },
-  {
-    number: "KBX-SEED-1002",
-    phone: "+989120000011",
-    productSlug: "reversible-cotton-bucket-hat",
-    quantity: 6,
-    shippingCode: "tipax",
-    status: "processing" as const,
-  },
-  {
-    number: "KBX-SEED-1003",
-    phone: "+989350000021",
-    productSlug: "promotional-cotton-cap",
-    quantity: 12,
-    shippingCode: "post",
-    status: "pending-payment" as const,
-  },
-  {
-    number: "KBX-SEED-1004",
-    phone: "+989150000031",
-    productSlug: "classic-imported-fedora",
-    quantity: 3,
-    shippingCode: "courier",
-    status: "cancelled" as const,
-  },
-] as const;
+function getOrderScenarios(productSlugs: string[]): readonly OrderScenario[] {
+  return [
+    {
+      discountCode: "welcome10",
+      number: "KBX-SEED-1001",
+      phone: "+989130000001",
+      productSlug: productSlugs[0]!,
+      quantity: 6,
+      shippingCode: "post",
+      status: "delivered" as const,
+    },
+    {
+      number: "KBX-SEED-1002",
+      phone: "+989120000011",
+      productSlug: productSlugs[1] ?? productSlugs[0]!,
+      quantity: 6,
+      shippingCode: "tipax",
+      status: "processing" as const,
+    },
+    {
+      number: "KBX-SEED-1003",
+      phone: "+989350000021",
+      productSlug: productSlugs[2] ?? productSlugs[0]!,
+      quantity: 12,
+      shippingCode: "post",
+      status: "pending-payment" as const,
+    },
+    {
+      number: "KBX-SEED-1004",
+      phone: "+989150000031",
+      productSlug: productSlugs[3] ?? productSlugs[0]!,
+      quantity: 3,
+      shippingCode: "courier",
+      status: "cancelled" as const,
+    },
+  ];
+}
 
 export async function seedCommerce(
   runtime: SeedRuntime,
@@ -123,7 +125,9 @@ export async function seedCommerce(
     payment: Payment
     product: Product
   }[] = [];
-  for (const scenario of orderScenarios) {
+  const productSlugs = [...catalog.productsBySlug.keys()];
+  const scenarios = getOrderScenarios(productSlugs);
+  for (const scenario of scenarios) {
     const customer = required(principals.customersByPhone, scenario.phone);
     const address = required(addressByPhone, scenario.phone);
     const product = required(catalog.productsBySlug, scenario.productSlug);
@@ -298,8 +302,9 @@ async function seedDiscounts(
     discounts.set(row.code, discount);
   }
 
+  const productSlugs = [...catalog.productsBySlug.keys()];
   const productDiscount = required(discounts, "blackcap200");
-  const product = required(catalog.productsBySlug, "black-twill-baseball-cap");
+  const product = required(catalog.productsBySlug, productSlugs[0]!);
   await upsert(
     runtime,
     "discount-products",
@@ -314,17 +319,17 @@ async function seedDiscounts(
   await activateDiscount(runtime, productDiscount);
 
   const categoryDiscount = required(discounts, "summer15");
-  const category = required(catalog.categoriesByTitle, "کلاه باکت و تابستانی");
+  const firstCategory = [...catalog.categoriesByTitle.values()][0]!;
   await upsert(
     runtime,
     "discount-categories",
     {
       and: [
         { discount: { equals: categoryDiscount.id, }, },
-        { category: { equals: category.id, }, },
+        { category: { equals: firstCategory.id, }, },
       ],
     },
-    { category: category.id, discount: categoryDiscount.id, },
+    { category: firstCategory.id, discount: categoryDiscount.id, },
   );
   await activateDiscount(runtime, categoryDiscount);
   return discounts;
@@ -349,10 +354,11 @@ async function seedCartsAndWishlist(
   customers: Map<string, Customer>,
   catalog: SeedCatalog,
 ): Promise<void> {
+  const productSlugs = [...catalog.productsBySlug.keys()];
   const rows = [
-    { phone: "+989130000001", productSlug: "womens-sequin-mesh-cap", quantity: 2, status: "active" as const, },
-    { phone: "+989120000011", productSlug: "adult-tricot-beanie", quantity: 3, status: "abandoned" as const, },
-    { phone: "+989350000021", productSlug: "promotional-cotton-cap", quantity: 12, status: "converted" as const, },
+    { phone: "+989130000001", productSlug: productSlugs[0]!, quantity: 2, status: "active" as const, },
+    { phone: "+989120000011", productSlug: productSlugs[1] ?? productSlugs[0]!, quantity: 3, status: "abandoned" as const, },
+    { phone: "+989350000021", productSlug: productSlugs[2] ?? productSlugs[0]!, quantity: 12, status: "converted" as const, },
   ];
   for (const row of rows) {
     const customer = required(customers, row.phone);
