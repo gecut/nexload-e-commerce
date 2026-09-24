@@ -46,6 +46,7 @@ ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+RUN mkdir -p /app/media && chown -R nextjs:nodejs /app/media
 
 # Next.js standalone distribution
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/.next/standalone ./
@@ -56,12 +57,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/public /app/public
 # Supporting payload migration CLI execution from the same image
 COPY --from=builder --chown=nextjs:nodejs /app/package.json /app/pnpm-workspace.yaml /app/pnpm-lock.yaml ./
 COPY --from=builder --chown=nextjs:nodejs /app/packages ./packages
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/package.json ./apps/cms/package.json
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src/payload.config.ts ./apps/cms/src/payload.config.ts
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src/migrations ./apps/cms/src/migrations
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src/modules ./apps/cms/src/modules
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src/lib ./apps/cms/src/lib
-COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src/jobs ./apps/cms/src/jobs
+COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/package.json /app/apps/cms/tsconfig.json ./apps/cms/
+COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src ./apps/cms/src
+COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/node_modules ./apps/cms/node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
 
 USER nextjs

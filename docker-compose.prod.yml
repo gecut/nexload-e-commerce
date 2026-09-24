@@ -12,18 +12,32 @@ services:
       NODE_ENV: production
       DATABASE_URL: ${DATABASE_URL}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+    volumes:
+      - cms_media:/app/media
     networks:
       - dokploy-network
+      - nexload-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.20"
+          memory: 256M
 
   # ----------------------------------------------------------------------------
   # Payload CMS Service
   # Owns durable state, database operations, admin UI, and internal CMS RPC.
+  # Dokploy domain: cms.kolahatbox.ir (port 3001)
   # ----------------------------------------------------------------------------
   cms:
     image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/cms:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "3001"
+    labels:
+      - "traefik.docker.network=dokploy-network"
     depends_on:
       cms-migration:
         condition: service_completed_successfully
@@ -35,6 +49,7 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET}
       CMS_HEALTHCHECK_TOKEN: ${CMS_HEALTHCHECK_TOKEN:-}
+      CDN_URL: ${CDN_URL:-https://cdn.kolahatbox.ir}
       WEB_INVALIDATION_URL: ${WEB_INVALIDATION_URL:-http://web:3000/api/revalidate}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET}
       COMMERCE_SMS_ENABLED: ${COMMERCE_SMS_ENABLED:-false}
@@ -46,18 +61,32 @@ services:
       timeout: 5s
       start_period: 20s
       retries: 3
+    volumes:
+      - cms_media:/app/media
     networks:
       - dokploy-network
+      - nexload-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
 
   # ----------------------------------------------------------------------------
   # API BFF Service (Bun + oRPC)
   # Owns sessions, customer mutations, OTP verification, and payment callbacks.
+  # Dokploy domain: api.kolahatbox.ir (port 3002)
   # ----------------------------------------------------------------------------
   api:
     image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/api:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "3002"
+    labels:
+      - "traefik.docker.network=dokploy-network"
     depends_on:
       cms:
         condition: service_healthy
@@ -69,8 +98,8 @@ services:
       CMS_SERVICE_AUTHORIZATION: ${CMS_SERVICE_AUTHORIZATION}
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET}
       API_SESSION_SECRET: ${API_SESSION_SECRET}
-      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-https://choobino.art}
-      PUBLIC_WEB_URL: ${SITE_URL:-https://choobino.art}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-https://kolahatbox.ir}
+      PUBLIC_WEB_URL: ${SITE_URL:-https://kolahatbox.ir}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
       ZIBAL_MERCHANT_ID: ${ZIBAL_MERCHANT_ID}
       OTP_DELIVERY_URL: ${OTP_DELIVERY_URL:-}
@@ -84,16 +113,28 @@ services:
       retries: 3
     networks:
       - dokploy-network
+      - nexload-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.10"
+          memory: 128M
 
   # ----------------------------------------------------------------------------
   # Storefront Service (Next.js)
   # Presentation, server rendering, ISR caching, and localized UI.
+  # Dokploy domain: kolahatbox.ir (port 3000)
   # ----------------------------------------------------------------------------
   web:
     image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/web:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "3000"
+    labels:
+      - "traefik.docker.network=dokploy-network"
     depends_on:
       api:
         condition: service_healthy
@@ -104,7 +145,7 @@ services:
       PORT: 3000
       HOSTNAME: 0.0.0.0
       CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
-      SITE_URL: ${SITE_URL:-https://choobino.art}
+      SITE_URL: ${SITE_URL:-https://kolahatbox.ir}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET}
       WEB_HEALTHCHECK_TOKEN: ${WEB_HEALTHCHECK_TOKEN:-}
     healthcheck:
@@ -115,8 +156,65 @@ services:
       retries: 3
     networks:
       - dokploy-network
+      - nexload-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  # ----------------------------------------------------------------------------
+  # Static Media CDN (Gecut NGINX CDN)
+  # High-performance static origin with edge-cache headers and immutable media.
+  # Dokploy domain: cdn.kolahatbox.ir (port 80)
+  # ----------------------------------------------------------------------------
+  cdn:
+    image: ghcr.io/gecut/nginx/cdn:2.0.0
+    restart: unless-stopped
+    expose:
+      - "80"
+    labels:
+      - "traefik.docker.network=dokploy-network"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NGINX_DOCUMENT_ROOT: /data
+      NGINX_FORCE_DOMAIN: ""
+      NGINX_AUTO_WEBP: "off"
+      NGINX_CORS_ENABLE: "on"
+      NGINX_CORS_ORIGIN: "*"
+      NGINX_CDN_CACHE_IMAGE: "public, max-age=31536000, immutable"
+      NGINX_CDN_IMAGE_S_MAXAGE: "31536000"
+    volumes:
+      - cms_media:/data/media:ro
+    networks:
+      - dokploy-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/server-info >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+
+volumes:
+  cms_media:
+    name: nexload_cms_media
 
 networks:
   dokploy-network:
     name: dokploy-network
     external: true
+  nexload-internal:
+    name: nexload-internal
+    driver: bridge

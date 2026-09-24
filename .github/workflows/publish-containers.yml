@@ -85,7 +85,7 @@ jobs:
           build-args: |
             BUILD_DATE=${{ github.event.repository.updated_at }}
             BUILD_REV=${{ github.sha }}
-            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || vars.NEXT_PUBLIC_CHOOBINOO_WEB_API_URL || 'https://api.choobino.art/rpc' }}
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://api.kolahatbox.ir/rpc' }}
 
       - name: Report build status
         if: always()
