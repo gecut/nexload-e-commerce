@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { mediaEntity } from "@repo/schema/catalog/media";
 
 import { publicRead, staffOnly } from "../access";
@@ -38,6 +40,7 @@ export const Media: CollectionConfig = {
   labels: { plural: "رسانه‌ها", singular: "رسانه", },
   fields: mediaEntity.payload.all(),
   upload: {
+    staticDir: path.resolve(process.cwd(), "media"),
     formatOptions: {
       format: "webp",
       options: { quality: 82 },

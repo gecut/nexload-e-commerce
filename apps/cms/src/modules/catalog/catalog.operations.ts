@@ -3,6 +3,7 @@ import { cmsOperations } from "@repo/contracts/cms";
 import { minimumVariantTierPrice, quoteVariantPricing } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import { cmsEnv } from "../../lib/env";
 import { isStaff } from "../access";
 
 import type {
@@ -23,15 +24,16 @@ function relationId(value: number | { id: number }): number {
 
 export function toMedia(media: Media | number | null | undefined, requestURL?: string) {
   if (!media || typeof media === "number" || !media.url) return null;
-  if (!requestURL) throw new TypeError("CMS operation request URL is unavailable.");
+  const baseUrl = cmsEnv.cdnUrl || requestURL;
+  if (!baseUrl) throw new TypeError("CMS operation request URL or CDN_URL is unavailable.");
   return {
     alt: media.alt,
-    cardUrl: media.sizes?.card?.url ? new URL(media.sizes.card.url, requestURL).toString() : null,
+    cardUrl: media.sizes?.card?.url ? new URL(media.sizes.card.url, baseUrl).toString() : null,
     height: media.height ?? null,
     id: media.id,
-    largeUrl: media.sizes?.large?.url ? new URL(media.sizes.large.url, requestURL).toString() : null,
-    thumbnailUrl: media.sizes?.thumbnail?.url ? new URL(media.sizes.thumbnail.url, requestURL).toString() : null,
-    url: new URL(media.url, requestURL).toString(),
+    largeUrl: media.sizes?.large?.url ? new URL(media.sizes.large.url, baseUrl).toString() : null,
+    thumbnailUrl: media.sizes?.thumbnail?.url ? new URL(media.sizes.thumbnail.url, baseUrl).toString() : null,
+    url: new URL(media.url, baseUrl).toString(),
     width: media.width ?? null,
   };
 }
