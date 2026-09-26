@@ -46,7 +46,7 @@ function FilterAccordionItem({
           ) : null}
         </div>
         <ChevronDownIcon
-          className={`text-muted-foreground size-4 transition-transform duration-200 ${
+          className={`text-muted size-4 transition-transform duration-200 ${
             open ? "rotate-180" : "rotate-0"
           }`}
         />

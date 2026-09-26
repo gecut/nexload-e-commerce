@@ -68,7 +68,7 @@ export function ProfileOverview() {
     <div className="space-y-6">
       <AccountPageHeader
         action={
-          <Button onPress={() => void signOut()} size="sm" variant="danger">
+          <Button onPress={() => void signOut()} size="sm" variant="secondary">
             خروج از حساب
           </Button>
         }

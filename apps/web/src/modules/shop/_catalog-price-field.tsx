@@ -113,11 +113,11 @@ export function CatalogPriceField({
           <Label className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
             <span>بازه قیمت</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3.5 text-muted-foreground" />
+            <TomanIcon className="size-3.5 text-muted" />
           </Label>
           {isCustomPrice ? (
             <button
-              className="cursor-pointer text-xs text-muted-foreground transition-colors hover:text-accent"
+              className="cursor-pointer text-xs text-muted transition-colors hover:text-accent"
               onClick={() => onChange({ max: null, min: null })}
               type="button"
             >
@@ -129,10 +129,10 @@ export function CatalogPriceField({
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted">
             <span>از</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3 text-muted-foreground" />
+            <TomanIcon className="size-3 text-muted" />
           </span>
           <input
             className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 text-xs font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
@@ -146,10 +146,10 @@ export function CatalogPriceField({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted">
             <span>تا</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3 text-muted-foreground" />
+            <TomanIcon className="size-3 text-muted" />
           </span>
           <input
             className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 text-xs font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
@@ -218,16 +218,16 @@ export function CatalogPriceField({
         </I18nProvider>
       </div>
 
-      <div className="flex items-center justify-between px-0.5 text-[11px] text-muted-foreground tabular-nums">
+      <div className="flex items-center justify-between px-0.5 text-[11px] text-muted tabular-nums">
         <span className="inline-flex items-center gap-1">
           <span>{sliderMinimum.toLocaleString("fa-IR")}</span>
           <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3 text-muted-foreground" />
+          <TomanIcon className="size-3 text-muted" />
         </span>
         <span className="inline-flex items-center gap-1">
           <span>{sliderMaximum.toLocaleString("fa-IR")}</span>
           <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3 text-muted-foreground" />
+          <TomanIcon className="size-3 text-muted" />
         </span>
       </div>
 

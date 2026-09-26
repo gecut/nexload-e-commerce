@@ -42,7 +42,7 @@ export function CatalogCategoryField({
             </Label>
             {current ? (
               <button
-                className="text-muted-foreground hover:text-accent cursor-pointer text-xs transition-colors"
+                className="text-muted hover:text-accent cursor-pointer text-xs transition-colors"
                 onClick={() => onChange(null)}
                 type="button"
               >
@@ -65,7 +65,7 @@ export function CatalogCategoryField({
           >
             {({ isSelected }) => (
               <>
-                <div className="bg-muted/15 text-muted-foreground group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors">
+                <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors">
                   <BagIcon className="size-4" />
                 </div>
 

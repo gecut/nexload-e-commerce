@@ -166,13 +166,13 @@ export function ProductReviews({ productId }: { productId: number | string }) {
             </span>
             <span className="text-muted text-sm font-bold">از ۵</span>
           </div>
-          <div className="flex items-center gap-1 mt-2 text-warning">
+          <div className="flex items-center gap-1 mt-2 text-warning-soft-foreground">
             {[1, 2, 3, 4, 5].map((star) => (
               <StarIcon
                 key={star}
                 className={`size-5 ${
                   star <= Math.round(Number(averageRating))
-                    ? "fill-warning text-warning"
+                    ? "fill-warning text-warning-soft-foreground"
                     : "text-border fill-border"
                 }`}
               />
@@ -185,7 +185,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
 
         <div className="sm:col-span-8 flex flex-col justify-center gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-            <CheckIcon className="size-4 text-success shrink-0" />
+            <CheckIcon className="size-4 text-success-soft-foreground shrink-0" />
             <span>ضمانت اصالت و تطابق محصول ارسالی با تصاویر و مشخصات</span>
           </div>
           <p className="text-muted text-xs leading-6">
@@ -240,13 +240,13 @@ export function ProductReviews({ productId }: { productId: number | string }) {
                   </div>
 
                   {/* Stars */}
-                  <div className="flex items-center gap-1 text-warning">
+                  <div className="flex items-center gap-1 text-warning-soft-foreground">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <StarIcon
                         key={star}
                         className={`size-3.5 sm:size-4 ${
                           star <= review.rating
-                            ? "fill-warning text-warning"
+                            ? "fill-warning text-warning-soft-foreground"
                             : "text-border fill-border"
                         }`}
                       />
@@ -354,7 +354,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
                         <button
                           key={star}
                           aria-label={`${star} ستاره`}
-                          className="p-1 transition-transform hover:scale-125 active:scale-95 cursor-pointer text-warning"
+                          className="p-1 transition-transform hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
                           onClick={() => setRating(star)}
                           onMouseEnter={() => setHoveredRating(star)}
                           onMouseLeave={() => setHoveredRating(null)}
@@ -363,7 +363,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
                           <StarIcon
                             className={`size-7 transition-colors ${
                               star <= activeStarCount
-                                ? "fill-warning text-warning"
+                                ? "fill-warning text-warning-soft-foreground"
                                 : "text-border fill-transparent"
                             }`}
                           />
@@ -411,7 +411,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
                     className={`rounded-xl px-3 py-2 text-xs leading-6 ${
                       submitFailed
                         ? "bg-danger/10 text-danger border border-danger/20"
-                        : "bg-success/10 text-success border border-success/20"
+                        : "bg-success/10 text-success-soft-foreground border border-success/20"
                     }`}
                     role={submitFailed ? "alert" : "status"}
                   >

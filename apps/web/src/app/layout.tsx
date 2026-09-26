@@ -38,13 +38,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
+  colorScheme: "light",
   themeColor: "#191f67",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={vazirmatn.variable} dir="rtl" lang="fa-IR">
+    <html className={`${vazirmatn.variable} light`} data-theme="light" dir="rtl" lang="fa-IR">
       <body className="min-h-dvh overflow-x-clip bg-background font-sans text-foreground">{children}</body>
     </html>
   );

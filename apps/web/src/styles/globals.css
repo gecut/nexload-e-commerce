@@ -47,84 +47,57 @@
 /* -------------------------------------------------------------------------- */
 /* HeroUI v3 & Application Theme Customization                               */
 /* -------------------------------------------------------------------------- */
-@layer theme {
+@layer base {
   :root,
   .light,
-  .default,
-  [data-theme="light"],
-  [data-theme="default"] {
-    /* Theme Colors (Light Mode) */
+  [data-theme="light"] {
+    color-scheme: light;
+
+    /* Storefront light theme */
     --accent: oklch(55% 0.22 264);
     --accent-foreground: oklch(99.11% 0 0);
-    --background: oklch(0.995 0.002 264);
-    --border: oklch(90% 0.0032 264);
-    --danger: oklch(65.32% 0.2343 26.96);
+    --background: #f7f9fc;
+    --border: #dce3ec;
+    --danger: #c8292e;
     --danger-foreground: oklch(99.11% 0 0);
-    --default: oklch(94% 0.0032 264);
-    --default-foreground: oklch(21.03% 0.0059 264);
-    --field-background: oklch(100% 0.0016 264);
-    --field-border: transparent;
-    --field-foreground: oklch(21.03% 0.0032 264);
-    --field-placeholder: oklch(55.17% 0.0064 264);
+    --default: #e9edf4;
+    --default-foreground: #202638;
+    --field-background: #ffffff;
+    --field-border: #7e8999;
+    --field-border-width: 1px;
+    --field-foreground: #202638;
+    --field-placeholder: #596477;
     --focus: oklch(55% 0.22 264);
-    --foreground: oklch(21.03% 0.0032 264);
-    --muted: oklch(55.17% 0.0064 264);
-    --overlay: oklch(100% 0.001 264);
-    --overlay-foreground: oklch(21.03% 0.0032 264);
-    --scrollbar: oklch(87.1% 0.0032 264);
-    --segment: oklch(100% 0.0032 264);
-    --segment-foreground: oklch(21.03% 0.0032 264);
-    --separator: oklch(92% 0.0032 264);
+    --foreground: #202638;
+    --muted: #596477;
+    --overlay: #ffffff;
+    --overlay-foreground: #202638;
+    --scrollbar-thumb: #dce3ec;
+    --scrollbar: var(--scrollbar-thumb);
+    --segment: #ffffff;
+    --segment-foreground: #202638;
+    --separator: #e7ecf2;
     --success: oklch(73.29% 0.1947 152.03);
     --success-foreground: oklch(21.03% 0.0059 152.03);
-    --surface: oklch(100% 0.0016 264);
-    --surface-foreground: oklch(21.03% 0.0032 264);
-    --surface-secondary: oklch(95.24% 0.0026 264);
-    --surface-secondary-foreground: oklch(21.03% 0.0032 264);
-    --surface-tertiary: oklch(93.73% 0.0026 264);
-    --surface-tertiary-foreground: oklch(21.03% 0.0032 264);
+    --success-soft-foreground: #246f4c;
+    --surface: #ffffff;
+    --surface-foreground: #202638;
+    --surface-secondary: #f0f3f8;
+    --surface-secondary-foreground: #202638;
+    --surface-tertiary: #e9edf4;
+    --surface-tertiary-foreground: #202638;
     --warning: oklch(78.19% 0.1595 73.55);
     --warning-foreground: oklch(21.03% 0.0059 73.55);
+    --warning-soft-foreground: #795525;
 
     /* Border Radius */
     --radius: 0.25rem;
-    --field-radius: 0.5rem;
+    --field-radius: 0.75rem;
 
     /* Font Family */
     --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   }
 
-  .dark,
-  [data-theme="dark"] {
-    /* Theme Colors (Dark Mode) */
-    --accent: oklch(70% 0.16 264);
-    --accent-foreground: oklch(18% 0.01 264);
-    --background: oklch(18% 0.012 264);
-    --border: oklch(31% 0.015 264);
-    --danger: oklch(70% 0.18 27);
-    --danger-foreground: oklch(18% 0.01 27);
-    --default: oklch(27% 0.012 264);
-    --default-foreground: oklch(94% 0.004 264);
-    --field-background: oklch(23% 0.012 264);
-    --field-border: oklch(35% 0.015 264);
-    --field-foreground: oklch(94% 0.004 264);
-    --field-placeholder: oklch(70% 0.01 264);
-    --focus: var(--accent);
-    --foreground: oklch(94% 0.004 264);
-    --muted: oklch(73% 0.01 264);
-    --overlay: oklch(23% 0.012 264);
-    --overlay-foreground: var(--foreground);
-    --success: oklch(75% 0.15 152);
-    --success-foreground: oklch(18% 0.01 152);
-    --surface: oklch(23% 0.012 264);
-    --surface-foreground: var(--foreground);
-    --surface-secondary: oklch(27% 0.014 264);
-    --surface-secondary-foreground: var(--foreground);
-    --surface-tertiary: oklch(31% 0.015 264);
-    --surface-tertiary-foreground: var(--foreground);
-    --warning: oklch(80% 0.14 74);
-    --warning-foreground: oklch(18% 0.01 74);
-  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -189,11 +162,15 @@
 /* Component Layer Styles                                                     */
 /* -------------------------------------------------------------------------- */
 @layer components {
+  .button--outline {
+    border-color: var(--field-border);
+  }
+
   /* Form Field Component */
   .field {
     width: 100%;
     border: 1px solid var(--field-border);
-    border-radius: 0.9rem;
+    border-radius: var(--field-radius);
     background: var(--field-background);
     padding: 0.8rem 1rem;
     color: var(--field-foreground);

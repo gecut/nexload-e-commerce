@@ -115,7 +115,7 @@ export function CatalogActiveFilters() {
         <CatalogActionLink
           action={{ type: "reset" }}
           className={buttonVariants({
-            className: "min-h-8 text-xs text-muted-foreground hover:text-foreground active:scale-95 aria-disabled:opacity-50",
+            className: "min-h-8 text-xs text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
             size: "sm",
             variant: "tertiary",
           })}

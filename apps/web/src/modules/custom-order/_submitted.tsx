@@ -3,10 +3,10 @@
 export function Submitted({ onBack }: { onBack: () => void }) {
   return (
     <section className="border-success/30 bg-surface mx-auto max-w-2xl rounded-3xl border p-8 text-center shadow-sm md:p-14">
-      <div className="bg-success/15 text-success mx-auto grid size-16 place-items-center rounded-full text-3xl">
+      <div className="bg-success/15 text-success-soft-foreground mx-auto grid size-16 place-items-center rounded-full text-3xl">
         ✓
       </div>
-      <p className="text-success mt-6 text-sm font-black">
+      <p className="text-success-soft-foreground mt-6 text-sm font-black">
         درخواست نمایشی ثبت شد
       </p>
       <h2 className="mt-2 text-3xl font-black">قدم بعدی با تیم تولید است</h2>

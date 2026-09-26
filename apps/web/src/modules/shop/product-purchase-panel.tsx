@@ -287,7 +287,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             <span
                               className={`text-[10px] ${
                                 variant.stockQuantity <= 3
-                                  ? "text-warning font-bold"
+                                  ? "text-warning-soft-foreground font-bold"
                                   : "text-muted"
                               }`}
                             >
@@ -365,7 +365,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   <div className="flex items-baseline gap-2">
                     <p className="text-2xl sm:text-3xl font-black tracking-tight text-foreground inline-flex items-center gap-1.5">
                       <span>{formatNumber(pricing.unitPrice)}</span>
-                      <TomanIcon className="size-4.5 text-muted-foreground" />
+                      <TomanIcon className="size-4.5 text-muted" />
                     </p>
                     {pricing.unitPrice < selected.price ? (
                       <del className="text-muted text-xs">
@@ -460,7 +460,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           <div className="text-end shrink-0">
                             <div className="inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-foreground">
                               <span>{formatNumber(tier.unitPrice)}</span>
-                              <TomanIcon className="size-3 text-muted-foreground" />
+                              <TomanIcon className="size-3 text-muted" />
                             </div>
                             <span className="text-muted text-[10px] block">
                               قیمت هر عدد
@@ -597,7 +597,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   </span>
                   <p className="text-xl sm:text-2xl font-black text-foreground inline-flex items-center justify-end gap-1.5">
                     <span>{formatNumber(pricing.lineTotal)}</span>
-                    <TomanIcon className="size-4.5 text-muted-foreground" />
+                    <TomanIcon className="size-4.5 text-muted" />
                   </p>
                 </div>
               </div>
@@ -620,7 +620,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           وجود دارد.
                         </p>
                       ) : (
-                        <p className="text-warning font-bold text-[11px]">
+                        <p className="text-warning-soft-foreground font-bold text-[11px]">
                           حداکثر سقف موجودی انبار در سبد قرار گرفته است.
                         </p>
                       )}
@@ -705,14 +705,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     }
                     className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
                       copied
-                        ? "bg-success/15 border-success/30 text-success shadow-xs"
+                        ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
                         : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
                     }`}
                     onPress={handleShare}
                     variant="secondary"
                   >
                     {copied ? (
-                      <CheckIcon className="size-5 sm:size-5.5 text-success" />
+                      <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
                     ) : (
                       <ShareIcon className="size-5 sm:size-5.5" />
                     )}
@@ -725,7 +725,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-xs sm:text-sm leading-6 transition-all ${
                       messageKind === "error"
                         ? "bg-danger/10 text-danger border border-danger/20"
-                        : "bg-success/10 text-success border border-success/20"
+                        : "bg-success/10 text-success-soft-foreground border border-success/20"
                     }`}
                     role={messageKind === "error" ? "alert" : "status"}
                   >
@@ -767,7 +767,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               </span>
               <div className="inline-flex items-center gap-1 font-black text-base text-foreground">
                 <span>{formatNumber(pricing.lineTotal)}</span>
-                <TomanIcon className="size-3.5 text-muted-foreground" />
+                <TomanIcon className="size-3.5 text-muted" />
               </div>
             </div>
             {isInCart ? (

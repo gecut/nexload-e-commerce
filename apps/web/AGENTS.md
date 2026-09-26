@@ -171,6 +171,9 @@ HeroUI v3 is the project's UI component library.
 
 Do not introduce another general-purpose component system without explicit justification.
 
+For storefront color tokens, light-theme behavior, and Button/Chip variant choices,
+follow [HeroUI Color and Variant Guidelines](../../docs/design/HEROUI-COLOR-GUIDELINES.md).
+
 ### ReactUse Hooks
 
 `@reactuses/core` is the canonical general-purpose hooks library.

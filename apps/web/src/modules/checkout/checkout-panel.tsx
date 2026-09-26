@@ -262,7 +262,7 @@ export function CheckoutPanel() {
         <h2 className="text-xl font-black">خلاصه پرداخت</h2>
         <dl aria-busy={previewPending} className={`mt-6 grid gap-3 text-sm transition-opacity ${previewPending ? "opacity-45" : ""}`}>
           <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="font-black">{formatMoney(preview.subtotal)}</dd></div>
-          {preview.discountAmount > 0 ? <div className="flex justify-between text-success"><dt>تخفیف</dt><dd className="font-black">− {formatMoney(preview.discountAmount)}</dd></div> : null}
+          {preview.discountAmount > 0 ? <div className="flex justify-between text-success-soft-foreground"><dt>تخفیف</dt><dd className="font-black">− {formatMoney(preview.discountAmount)}</dd></div> : null}
           <div className="flex justify-between"><dt className="text-muted">هزینه ارسال</dt><dd className="font-black">{preview.shippingAmount === 0 ? "رایگان" : formatMoney(preview.shippingAmount)}</dd></div>
           <div className="mt-2 flex justify-between border-t border-border pt-4 text-base"><dt className="font-black">مبلغ قابل پرداخت</dt><dd className="font-black">{formatMoney(preview.finalAmount)}</dd></div>
         </dl>

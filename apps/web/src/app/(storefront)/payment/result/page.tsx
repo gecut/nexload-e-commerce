@@ -42,7 +42,7 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
   return (
     <div className="site-container grid min-h-[72dvh] place-items-center pb-20 pt-32">
       <section className="w-full max-w-2xl rounded-3xl border bg-background p-7 text-center shadow-[0_22px_70px_rgb(20_28_105_/_0.1)] md:p-12">
-        <span className={`mx-auto grid size-20 place-items-center rounded-full ${succeeded ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>{succeeded ? <CheckIcon className="size-10" /> : <CloseIcon className="size-9" />}</span>
+        <span className={`mx-auto grid size-20 place-items-center rounded-full ${succeeded ? "bg-success/10 text-success-soft-foreground" : "bg-danger/10 text-danger"}`}>{succeeded ? <CheckIcon className="size-10" /> : <CloseIcon className="size-9" />}</span>
         <h1 className="mt-7 text-3xl font-black md:text-5xl">{title}</h1>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-foreground/58 md:text-base">{description}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -65,7 +65,7 @@ export function ProductCard({
             <p className="mt-1 inline-flex items-center gap-1 text-sm font-black sm:text-base">
               <span>{formatNumber(price)}</span>
               <span className="sr-only">تومان</span>
-              <TomanIcon className="text-muted-foreground size-3.5 sm:size-4" />
+              <TomanIcon className="text-muted size-3.5 sm:size-4" />
             </p>
           </div>
 

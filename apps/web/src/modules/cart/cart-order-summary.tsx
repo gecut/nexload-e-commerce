@@ -78,7 +78,7 @@ export function CartOrderSummary({
           </div>
 
           {isDiscountApplied ? (
-            <div className="flex items-center justify-between text-success">
+            <div className="flex items-center justify-between text-success-soft-foreground">
               <span className="flex items-center gap-1.5 font-bold">
                 <span>تخفیف اعمال‌شده</span>
                 {discountCode.trim() ? (

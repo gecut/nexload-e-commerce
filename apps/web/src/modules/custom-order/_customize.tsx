@@ -66,7 +66,7 @@ export function Customize({
           type="file"
         />
         {form.logoName ? (
-          <span className="text-success mt-2 block text-xs">
+          <span className="text-success-soft-foreground mt-2 block text-xs">
             {form.logoName}
           </span>
         ) : null}
