@@ -639,84 +639,142 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
               {/* Primary Actions: Unified Command Dock */}
               <div className="grid gap-3 border-t border-border/70 pt-4">
-                <div className="flex items-stretch gap-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
                   {isInCart ? (
                     <>
-                      {/* Direct Checkout CTA */}
+                      {/* Direct Checkout CTA (Full-width on mobile line 1, flex-1 on desktop) */}
                       <Link
-                        className="flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
                         href="/checkout"
                       >
                         <BagIcon className="size-5 shrink-0" />
                         <span>تکمیل خرید و تسویه حساب</span>
                       </Link>
 
-                      {/* View Drawer Secondary CTA */}
-                      <Button
-                        className="min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-2xl text-xs sm:text-sm font-bold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                        onPress={openCart}
-                        variant="secondary"
-                      >
-                        <span>مشاهده سبد</span>
-                      </Button>
+                      {/* Secondary Actions on mobile line 2, unified inline on desktop */}
+                      <div className="flex items-stretch gap-2.5 sm:contents">
+                        {/* View Drawer Secondary CTA */}
+                        <Button
+                          className="flex-1 sm:flex-initial min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-2xl text-xs sm:text-sm font-bold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          onPress={openCart}
+                          variant="secondary"
+                        >
+                          <span>مشاهده سبد</span>
+                        </Button>
+
+                        {/* Wishlist Toggle Button */}
+                        <Button
+                          aria-label={
+                            wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
+                          }
+                          aria-pressed={wished ?? false}
+                          className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
+                            wished
+                              ? "bg-danger/10 border-danger/30 text-danger shadow-xs hover:bg-danger/20"
+                              : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
+                          }`}
+                          isPending={wishPending}
+                          onPress={() => void toggleWishlist()}
+                          variant="secondary"
+                        >
+                          <HeartIcon
+                            className={`size-5 sm:size-5.5 transition-all duration-300 ${
+                              wished
+                                ? "fill-danger text-danger scale-110"
+                                : "scale-100"
+                            }`}
+                          />
+                        </Button>
+
+                        {/* Share Product Button */}
+                        <Button
+                          aria-label={
+                            copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"
+                          }
+                          className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
+                            copied
+                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
+                              : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
+                          }`}
+                          onPress={handleShare}
+                          variant="secondary"
+                        >
+                          {copied ? (
+                            <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
+                          ) : (
+                            <ShareIcon className="size-5 sm:size-5.5" />
+                          )}
+                        </Button>
+                      </div>
                     </>
                   ) : (
-                    /* Primary CTA: Add to Cart */
-                    <SubmitButton
-                      className="flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-                      isPending={pending}
-                      onPress={() => void addToCart()}
-                      pendingLabel="در حال افزودن به سبد…"
-                      type="button"
-                    >
-                      <BagIcon className="size-5 shrink-0" />
-                      <span>افزودن به سبد خرید</span>
-                    </SubmitButton>
+                    <>
+                      {/* Primary CTA: Add to Cart (Full-width on mobile line 1, flex-1 on desktop) */}
+                      <SubmitButton
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                        isPending={pending}
+                        onPress={() => void addToCart()}
+                        pendingLabel="در حال افزودن به سبد…"
+                        type="button"
+                      >
+                        <BagIcon className="size-5 shrink-0" />
+                        <span>افزودن به سبد خرید</span>
+                      </SubmitButton>
+
+                      {/* Secondary Actions on mobile line 2, unified inline on desktop */}
+                      <div className="flex items-stretch gap-2.5 sm:contents">
+                        {/* Wishlist Toggle Button */}
+                        <Button
+                          aria-label={
+                            wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
+                          }
+                          aria-pressed={wished ?? false}
+                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
+                            wished
+                              ? "bg-danger/10 border-danger/30 text-danger shadow-xs hover:bg-danger/20"
+                              : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
+                          }`}
+                          isPending={wishPending}
+                          onPress={() => void toggleWishlist()}
+                          variant="secondary"
+                        >
+                          <HeartIcon
+                            className={`size-5 sm:size-5.5 transition-all duration-300 ${
+                              wished
+                                ? "fill-danger text-danger scale-110"
+                                : "scale-100"
+                            }`}
+                          />
+                          <span className="sm:hidden text-xs font-bold">
+                            علاقه‌مندی
+                          </span>
+                        </Button>
+
+                        {/* Share Product Button */}
+                        <Button
+                          aria-label={
+                            copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"
+                          }
+                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
+                            copied
+                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
+                              : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
+                          }`}
+                          onPress={handleShare}
+                          variant="secondary"
+                        >
+                          {copied ? (
+                            <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
+                          ) : (
+                            <ShareIcon className="size-5 sm:size-5.5" />
+                          )}
+                          <span className="sm:hidden text-xs font-bold">
+                            {copied ? "کپی شد" : "اشتراک‌گذاری"}
+                          </span>
+                        </Button>
+                      </div>
+                    </>
                   )}
-
-                  {/* Wishlist Toggle Button */}
-                  <Button
-                    aria-label={
-                      wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
-                    }
-                    aria-pressed={wished ?? false}
-                    className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
-                      wished
-                        ? "bg-danger/10 border-danger/30 text-danger shadow-xs hover:bg-danger/20"
-                        : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
-                    }`}
-                    isPending={wishPending}
-                    onPress={() => void toggleWishlist()}
-                    variant="secondary"
-                  >
-                    <HeartIcon
-                      className={`size-5 sm:size-5.5 transition-all duration-300 ${
-                        wished
-                          ? "fill-danger text-danger scale-110"
-                          : "scale-100"
-                      }`}
-                    />
-                  </Button>
-
-                  {/* Share Product Button */}
-                  <Button
-                    aria-label={
-                      copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"
-                    }
-                    className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
-                      copied
-                        ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
-                        : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
-                    }`}
-                    onPress={handleShare}
-                    variant="secondary"
-                  >
-                    {copied ? (
-                      <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
-                    ) : (
-                      <ShareIcon className="size-5 sm:size-5.5" />
-                    )}
-                  </Button>
                 </div>
 
                 {/* Status Messages with Semantic Banners */}
