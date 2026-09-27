@@ -23,7 +23,7 @@ export function ShopError({ error, reset }: ShopErrorProps) {
   }, [error]);
 
   return (
-    <section className="site-container grid min-h-[65dvh] content-center justify-items-center gap-4 pt-28 pb-16 text-center">
+    <section className="site-container grid min-h-[65svh] content-center justify-items-center gap-4 pt-28 pb-16 text-center">
       <span className="text-danger text-sm font-bold">خطای موقت</span>
       <h1 className="text-2xl font-black">فروشگاه بارگذاری نشد</h1>
       <p className="text-muted max-w-md text-sm leading-7">

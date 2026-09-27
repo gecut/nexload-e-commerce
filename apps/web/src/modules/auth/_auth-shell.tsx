@@ -14,7 +14,7 @@ type AuthShellProps = {
 export function AuthShell({ children, description, title }: AuthShellProps) {
   return (
     <main
-      className="bg-surface-tertiary grid min-h-dvh place-items-center px-4 py-8"
+      className="bg-surface-tertiary grid min-h-svh place-items-center px-4 py-8"
       id="main-content"
     >
       <div className="w-full max-w-md space-y-6">

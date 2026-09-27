@@ -49,7 +49,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
         <div className="border-t py-10 md:py-16"><div className="rich-text mx-auto max-w-[44rem] text-base md:text-[1.0625rem]"><CmsRichText data={article.content} /></div></div>
 
         {products.length > 0 ? (
-          <section className="mt-10 border-t pt-12"><div className="mb-8 flex items-end justify-between"><div><span className="text-sm font-black text-accent">از فروشگاه</span><h2 className="mt-1 text-2xl font-black md:text-4xl">محصولات تازه</h2></div><Link className="font-black text-accent" href="/shop">همه محصولات</Link></div><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="w-[78vw] max-w-[20rem] shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
+          <section className="mt-10 border-t pt-12"><div className="mb-8 flex items-end justify-between"><div><span className="text-sm font-black text-accent">از فروشگاه</span><h2 className="mt-1 text-2xl font-black md:text-4xl">محصولات تازه</h2></div><Link className="font-black text-accent" href="/shop">همه محصولات</Link></div><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="relative w-[78vw] max-w-[20rem] shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
         ) : null}
       </div>
     </article>
@@ -57,5 +57,5 @@ async function BlogPostContent({ params }: BlogPostProps) {
 }
 
 export function BlogPostPage(props: BlogPostProps) {
-  return <Suspense fallback={<div className="site-container min-h-[70dvh] pt-32"><div className="h-96 animate-pulse rounded-3xl bg-overlay" /></div>}><BlogPostContent {...props} /></Suspense>;
+  return <Suspense fallback={<div className="site-container min-h-[70svh] pt-32"><div className="h-96 animate-pulse rounded-3xl bg-overlay" /></div>}><BlogPostContent {...props} /></Suspense>;
 }

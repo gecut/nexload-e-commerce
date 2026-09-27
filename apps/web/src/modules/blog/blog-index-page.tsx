@@ -28,7 +28,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
   return (
     <div className="pb-20">
-      <header className="relative flex min-h-[54dvh] items-center overflow-hidden bg-surface pb-20 pt-28 text-surface-foreground md:min-h-[64dvh]">
+      <header className="relative flex min-h-[54svh] items-center overflow-hidden bg-surface pb-20 pt-28 text-surface-foreground md:min-h-[64svh]">
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
         <div className="site-container relative grid items-center gap-8 md:grid-cols-[1fr_20rem]">
           <div><span className="text-sm font-black text-accent">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl text-3xl font-black leading-[1.55] text-balance md:text-5xl">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl text-sm leading-8 text-muted md:text-base">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
@@ -69,5 +69,5 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 }
 
 export function BlogIndexPage(props: BlogIndexProps) {
-  return <Suspense fallback={<div className="min-h-[70dvh] bg-surface" />}><BlogIndexContent {...props} /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[70svh] bg-surface" />}><BlogIndexContent {...props} /></Suspense>;
 }

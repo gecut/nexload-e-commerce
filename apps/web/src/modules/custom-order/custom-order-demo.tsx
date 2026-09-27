@@ -179,7 +179,7 @@ export function CustomOrderDemo() {
   }
 
   return (
-    <div className="bg-background min-h-dvh pt-48 pb-20">
+    <div className="bg-background min-h-svh pt-48 pb-20">
       <div className="site-container">
         <header className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>

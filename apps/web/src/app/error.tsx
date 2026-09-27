@@ -26,7 +26,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="site-container grid min-h-[72dvh] place-items-center pt-24">
+    <div className="site-container grid min-h-[72svh] place-items-center pt-24">
       <section className="max-w-xl rounded-3xl border bg-background p-8 text-center shadow-[0_18px_55px_rgb(20_28_105_/_0.08)]">
         <span className="text-sm font-black text-danger">خطای موقت</span>
         <h1 className="mt-3 text-3xl font-black">این صفحه درست بارگذاری نشد</h1>

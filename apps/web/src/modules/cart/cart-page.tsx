@@ -85,7 +85,7 @@ export function CartPage() {
 
   if (isLoading) {
     return (
-      <div className="site-container min-h-[65dvh] pt-28 pb-20 md:pt-32">
+      <div className="site-container min-h-[65svh] pt-28 pb-20 md:pt-32">
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-8 flex flex-col gap-4">
             <Skeleton className="h-32 rounded-3xl" />
@@ -108,7 +108,7 @@ export function CartPage() {
   const checkoutHref = isAuthenticated ? "/checkout" : "/auth?return=/checkout";
 
   return (
-    <div className="bg-background-secondary min-h-[70dvh] pt-24 pb-20 md:pt-28">
+    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-28">
       <div className="site-container">
         {/* Navigation Breadcrumbs */}
         <Breadcrumbs className="mb-6">
