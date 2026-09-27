@@ -1,7 +1,7 @@
 import { assetUrl } from "@/shared/config/static-assets";
 
-const FRAME_COUNT = 108;
-const LAST_FRAME = FRAME_COUNT - 1;
+export const FRAME_COUNT = 108;
+export const LAST_FRAME = FRAME_COUNT - 1;
 
 const VIEWPORT_START = 0.75;
 const VIEWPORT_END = 0.25;
@@ -11,11 +11,104 @@ const MAX_DEVICE_PIXEL_RATIO = 2;
 const PRELOAD_FORWARD = 4;
 const PRELOAD_BACKWARD = 2;
 
-const MAX_CACHED_FRAMES = 10;
+const MAX_CACHED_FRAMES = 32;
 const MAX_PENDING_FRAMES = 6;
 
 const frameSource = (index: number) =>
   assetUrl(`/kolahatbox/quality-frames/frame-${String(index).padStart(3, "0")}.webp`);
+
+const globalBlobCache = new Map<number, Blob>();
+let preloadTask: Promise<void> | null = null;
+export type PreloadProgressCallback = (loaded: number, total: number) => void;
+const progressListeners = new Set<PreloadProgressCallback>();
+
+export function preloadAllFrames(
+  onProgress?: PreloadProgressCallback,
+): Promise<void> {
+  if (onProgress) {
+    progressListeners.add(onProgress);
+    onProgress(globalBlobCache.size, FRAME_COUNT);
+  }
+
+  if (globalBlobCache.size === FRAME_COUNT) {
+    onProgress?.(FRAME_COUNT, FRAME_COUNT);
+    return Promise.resolve();
+  }
+
+  if (preloadTask) {
+    return preloadTask;
+  }
+
+  preloadTask = (async () => {
+    const concurrency = 6;
+    let completedCount = globalBlobCache.size;
+
+    const notify = () => {
+      for (const listener of progressListeners) {
+        listener(completedCount, FRAME_COUNT);
+      }
+    };
+
+    notify();
+
+    const queue: number[] = [];
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      if (!globalBlobCache.has(i)) {
+        queue.push(i);
+      }
+    }
+
+    let cursor = 0;
+
+    async function processNext(): Promise<void> {
+      while (cursor < queue.length) {
+        const index = queue[cursor++];
+        if (index === undefined) break;
+
+        if (globalBlobCache.has(index)) {
+          completedCount++;
+          notify();
+          continue;
+        }
+
+        const url = frameSource(index);
+        let attempts = 0;
+        let blob: Blob | null = null;
+
+        while (attempts < 3) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            blob = await response.blob();
+            break;
+          } catch {
+            attempts++;
+            if (attempts < 3) {
+              await new Promise((resolve) => setTimeout(resolve, 150 * attempts));
+            }
+          }
+        }
+
+        if (blob) {
+          globalBlobCache.set(index, blob);
+        }
+
+        completedCount++;
+        notify();
+      }
+    }
+
+    const workers = Array.from(
+      { length: Math.min(concurrency, queue.length) },
+      () => processNext(),
+    );
+
+    await Promise.all(workers);
+    notify();
+  })();
+
+  return preloadTask;
+}
 
 type PendingFrame = {
   controller: AbortController;
@@ -224,15 +317,20 @@ export function createHatScrollSequence(
 
     const promise = (async (): Promise<ImageBitmap | null> => {
       try {
-        const response = await fetch(frameSource(normalized), {
-          signal: controller.signal,
-        });
+        let blob = globalBlobCache.get(normalized);
 
-        if (!response.ok) {
-          return null;
+        if (!blob) {
+          const response = await fetch(frameSource(normalized), {
+            signal: controller.signal,
+          });
+
+          if (!response.ok) {
+            return null;
+          }
+
+          blob = await response.blob();
+          globalBlobCache.set(normalized, blob);
         }
-
-        const blob = await response.blob();
 
         if (controller.signal.aborted) {
           return null;
@@ -334,7 +432,8 @@ export function createHatScrollSequence(
      * of the viewport.
      */
 
-    const viewportHeight = window.innerHeight;
+    const viewportHeight =
+      document.documentElement.clientHeight || window.innerHeight;
 
     const elementCenter = rect.top + rect.height / 2;
 
@@ -437,14 +536,25 @@ export function createHatScrollSequence(
 
   intersectionObserver?.observe(canvas);
 
+  let lastWindowWidth = typeof window !== "undefined" ? window.innerWidth : 0;
+  let lastDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1;
+
   function handleResize() {
     /*
-     * برای تغییر devicePixelRatio،
-     * orientation و viewport height.
+     * برای تغییر devicePixelRatio، orientation و width اندازه بافر کانواس به روز می‌شود.
+     * در مرورگرهای موبایل، با اسکرول کاربر تنها ارتفاع پنجره بر اثر نوار آدرس تغییر می‌کند؛
+     * برای جلوگیری از لگ شدید در حین اسکرول، بافر گرافیکی کانواس را تنها در صورت تغییر عرض یا dpr بازسازی می‌کنیم.
      */
-    resizeCanvas(cssWidth, cssHeight);
+    const currentWidth = window.innerWidth;
+    const currentDpr = window.devicePixelRatio || 1;
 
-    scheduleDraw();
+    if (currentWidth !== lastWindowWidth || currentDpr !== lastDpr) {
+      lastWindowWidth = currentWidth;
+      lastDpr = currentDpr;
+      resizeCanvas(cssWidth, cssHeight);
+      scheduleDraw();
+    }
+
     scheduleUpdate();
   }
 

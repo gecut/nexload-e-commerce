@@ -759,7 +759,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           <ProductTrustFeatures />
 
           {/* Mobile Floating Bottom Bar */}
-          <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-background/95 border-t border-border/80 px-4 py-3 backdrop-blur-md shadow-2xl flex items-center justify-between gap-3">
+          <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-background/95 border-t border-border/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-2xl flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-muted text-[11px] block line-clamp-1">
                 {product.title}{" "}

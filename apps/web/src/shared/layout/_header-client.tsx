@@ -99,10 +99,10 @@ export function HeaderClient({
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 flex h-20 items-center px-4 sm:px-6 shadow-foreground/5 backdrop-blur-md",
+        "fixed inset-x-0 top-0 z-50 flex h-20 items-center px-4 sm:px-6 shadow-foreground/5 will-change-transform",
         "transition-[background-color,box-shadow,translate] duration-300 motion-reduce:transition-none",
         elevated
-          ? "translate-y-0 bg-surface/90 shadow-2xl"
+          ? "translate-y-0 bg-surface/90 shadow-2xl backdrop-blur-md"
           : "translate-y-5 bg-transparent shadow-none",
       )}
     >
