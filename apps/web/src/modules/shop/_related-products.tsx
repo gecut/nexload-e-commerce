@@ -34,7 +34,7 @@ export function RelatedProducts({ category, products }: RelatedProductsProps) {
         {products.map((product) => (
           <li
             key={String(product.id)}
-            className="w-[82vw] max-w-80 min-w-0 shrink-0 snap-start sm:w-auto sm:max-w-none"
+            className="relative w-[82vw] max-w-80 min-w-0 shrink-0 snap-start sm:w-auto sm:max-w-none"
           >
             <ProductCard product={product} titleAs="h3" />
           </li>

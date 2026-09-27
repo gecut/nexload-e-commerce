@@ -35,8 +35,8 @@ export function ProductCard({
       className="group focus-visible:outline-accent block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4"
       href={`/shop/${product.slug}`}
     >
-      <article className="border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-3xl border p-4 transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none">
-        <div className="bg-surface-secondary relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl p-6">
+      <article className="relative border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-3xl border p-4 transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none">
+        <div className="bg-surface-secondary relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl">
           {product.hasTierPricing ? (
             <span className="bg-accent text-accent-foreground absolute inset-s-2 top-2 z-10 rounded-xl px-3 py-1.5 text-[11px] font-black">
               قیمت تعدادی
@@ -62,7 +62,7 @@ export function ProductCard({
           <div className="flex flex-col">
             <span className="text-muted text-[11px]">قیمت</span>
 
-            <p className="mt-1 inline-flex items-center gap-1 text-sm font-black sm:text-base">
+            <p className="relative mt-1 inline-flex items-center gap-1 text-sm font-black sm:text-base">
               <span>{formatNumber(price)}</span>
               <span className="sr-only">تومان</span>
               <TomanIcon className="text-muted size-3.5 sm:size-4" />
