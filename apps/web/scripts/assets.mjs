@@ -28,7 +28,7 @@ function widthsFor(relativePath) {
   return [320, 640, 960, 1280, 1920];
 }
 
-async function main() {
+async function build() {
   const manifest = {};
   for (const absolute of await files(sourceRoot)) {
     const relative = path.relative(sourceRoot, absolute).split(path.sep).join("/");
@@ -41,13 +41,8 @@ async function main() {
       const name = `${path.basename(relative, extension)}-${width}-${hash}.${format}`;
       const outputRelative = path.posix.join(path.posix.dirname(relative), name);
       const output = path.join(outputRoot, outputRelative);
-      if (check) {
-        const actual = await readFile(output).catch(() => null);
-        if (!actual?.equals(bytes)) throw new Error(`Asset missing or changed: ${outputRelative}`);
-      } else {
-        await mkdir(path.dirname(output), { recursive: true });
-        await writeFile(output, bytes);
-      }
+      await mkdir(path.dirname(output), { recursive: true });
+      await writeFile(output, bytes);
       variants.push({ width, url: `/_assets/${outputRelative}` });
     };
 
@@ -69,11 +64,85 @@ async function main() {
     manifest[logical] = variants;
   }
   const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
-  if (check) {
-    if ((await readFile(manifestPath, "utf8")) !== serialized) throw new Error("Asset manifest is stale.");
-  } else {
-    await writeFile(manifestPath, serialized);
+  await writeFile(manifestPath, serialized);
+}
+
+async function checkAssets() {
+  const manifestContent = await readFile(manifestPath, "utf8").catch(() => null);
+  if (!manifestContent) throw new Error("Asset manifest is missing.");
+  let manifest;
+  try {
+    manifest = JSON.parse(manifestContent);
+  } catch {
+    throw new Error("Asset manifest is not valid JSON.");
+  }
+
+  const sourceFiles = await files(sourceRoot);
+  const sourceLogicals = new Set();
+
+  for (const absolute of sourceFiles) {
+    const relative = path.relative(sourceRoot, absolute).split(path.sep).join("/");
+    const logical = `/${relative}`;
+    sourceLogicals.add(logical);
+
+    const variants = manifest[logical];
+    if (!variants || !Array.isArray(variants) || variants.length === 0) {
+      throw new Error(`Asset missing from manifest: ${logical}`);
+    }
+
+    const source = await readFile(absolute);
+    const extension = path.extname(relative).toLowerCase();
+
+    let expectedWidths;
+    let metadata;
+    if (extension === ".svg") {
+      expectedWidths = [0];
+    } else {
+      metadata = await sharp(source, { animated: true }).metadata();
+      if (!metadata.width) throw new Error(`Missing image width: ${relative}`);
+      if (relative.includes("quality-frames/") || (metadata.pages ?? 1) > 1) {
+        expectedWidths = [metadata.width];
+      } else {
+        expectedWidths = [...new Set([...widthsFor(relative).filter((width) => width < metadata.width), metadata.width])];
+      }
+    }
+
+    const manifestWidths = variants.map((v) => v.width);
+    if (
+      manifestWidths.length !== expectedWidths.length ||
+      !manifestWidths.every((width, index) => width === expectedWidths[index])
+    ) {
+      throw new Error(`Asset manifest widths mismatch for ${logical}. Run pnpm --filter web assets:build.`);
+    }
+
+    for (const variant of variants) {
+      if (!variant.url || !variant.url.startsWith("/_assets/")) {
+        throw new Error(`Invalid asset url for ${logical}: ${variant.url}`);
+      }
+      const outputRelative = variant.url.slice("/_assets/".length);
+      const output = path.join(outputRoot, outputRelative);
+      const actual = await readFile(output).catch(() => null);
+      if (!actual || actual.length === 0) {
+        throw new Error(`Asset missing: ${outputRelative}`);
+      }
+      if (extension === ".svg") {
+        if (!actual.equals(source)) throw new Error(`Asset changed: ${outputRelative}`);
+      } else if (relative.includes("quality-frames/") || (metadata.pages ?? 1) > 1) {
+        if (!actual.equals(source)) throw new Error(`Asset changed: ${outputRelative}`);
+      }
+    }
+  }
+
+  for (const logical of Object.keys(manifest)) {
+    if (!sourceLogicals.has(logical)) {
+      throw new Error(`Asset manifest contains stale entry: ${logical}`);
+    }
   }
 }
 
-await main();
+if (check) {
+  await checkAssets();
+} else {
+  await build();
+}
+
