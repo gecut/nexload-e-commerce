@@ -130,8 +130,8 @@ async function syncGuestCartOnLogin (
 
   try {
     const headers = {
-      ...customerAssertionHeaders({ userId: customerId, } as Session),
       ...anonymousAssertionHeaders(anonymousSessionId),
+      ...customerAssertionHeaders({ userId: customerId, } as Session),
     };
     await cms.operations.carts.merge(
       {

@@ -51,7 +51,8 @@ export function hasValidCartOwnerAssertion(
   if (owner.anonymousSessionId !== undefined) {
     const anonymousId = req.headers.get("x-anonymous-session-id");
     const issuedAt = req.headers.get("x-customer-issued-at");
-    const signature = req.headers.get("x-customer-signature");
+    const signature = req.headers.get("x-anonymous-signature")
+      ?? req.headers.get("x-customer-signature");
     if (!anonymousId || !issuedAt || !signature) return false;
     if (anonymousId !== String(owner.anonymousSessionId)) return false;
 

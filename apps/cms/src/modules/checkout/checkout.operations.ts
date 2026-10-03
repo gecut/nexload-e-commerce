@@ -82,6 +82,9 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
     req,
     slug: "store-settings",
   });
+  await postgresTransaction(req).execute(sql`
+    CREATE SEQUENCE IF NOT EXISTS commerce_order_number_seq START WITH 1001;
+  `);
   const sequence = await postgresTransaction(req).execute<{
     value: string;
   }>(sql`

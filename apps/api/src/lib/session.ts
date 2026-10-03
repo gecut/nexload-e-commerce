@@ -21,16 +21,23 @@ const sessionJwt = createJwt<Session>({
 });
 
 export function signSession (session: Session): string {
-  return sessionJwt.sign(session);
+  const payload: Session = {
+    displayName: session.displayName ?? null,
+    phone: session.phone,
+    profileComplete: Boolean(session.profileComplete),
+    userId: session.userId,
+  };
+  return sessionJwt.sign(payload);
 }
 
 export function verifySession (token: string): Session | null {
   try {
     const session = sessionJwt.verify(token);
     return {
-      ...session,
       displayName: typeof session.displayName === "string" ? session.displayName : null,
+      phone: session.phone,
       profileComplete: session.profileComplete === true,
+      userId: session.userId,
     };
   } catch {
     return null;
@@ -69,6 +76,7 @@ export function anonymousAssertionHeaders (anonymousSessionId: string): Record<s
 
   return {
     "x-anonymous-session-id": anonymousSessionId,
+    "x-anonymous-signature": signature,
     "x-customer-issued-at": issuedAt,
     "x-customer-signature": signature,
   };
