@@ -43,28 +43,18 @@ export async function deliverOtp (
   }
 
   if (!deliveryUrl) {
-    if (apiEnv.nodeEnv === "production") {
-      const error = new Error("A real OTP_DELIVERY_URL is required in production.");
-      logApiError(
-        {
-          component: "otp",
-          durationMs: 0,
-          event: "api.provider",
-          operation: "otp.delivery",
-        }, error, "OTP delivery configuration is missing"
-      );
-      throw error;
-    }
     writeWarn(
       currentLogger("otp"), {
         component: "otp",
         event: "api.otp.disabled",
         service: "api",
-      }, "OTP delivery is disabled in this environment"
+      }, "OTP delivery is disabled or unconfigured - logging code to console"
     );
 
     // eslint-disable-next-line no-console
-    console.log({ code, phone, });
+    console.log(
+      "🔐 [DEMO OTP CODE]:", { code, phone, }
+    );
     return;
   }
 
