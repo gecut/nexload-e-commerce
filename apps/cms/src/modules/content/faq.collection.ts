@@ -5,6 +5,8 @@ import { faqEntity } from "@repo/schema/content/faq";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
+import { faqTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Faqs: CollectionConfig = {
@@ -26,4 +28,8 @@ export const Faqs: CollectionConfig = {
   fields: configureRichTextEditor(
     payloadFields(faqEntity).all(), "answer", "standard"
   ),
+  hooks: revalidator.hooks("faqs", {
+    isPublic: (doc,) => doc.published === true,
+    tags: () => faqTags(),
+  },),
 };

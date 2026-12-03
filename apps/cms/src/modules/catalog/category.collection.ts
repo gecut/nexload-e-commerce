@@ -6,7 +6,8 @@ import { APIError } from "payload";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
-import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
+import { categoryTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 const preventCategoryCycle: CollectionBeforeChangeHook = async ({
   data,
@@ -58,7 +59,10 @@ export const Categories: CollectionConfig = {
   },
   fields: payloadFields(categoryEntity).all(),
   hooks: {
-    ...cacheInvalidationHooks("category"),
+    ...revalidator.hooks("categories", {
+      isPublic: (doc,) => doc.active !== false,
+      tags: ({ doc, previousDoc, },) => categoryTags(doc, previousDoc,),
+    },),
     beforeChange: [preventCategoryCycle],
   },
 };

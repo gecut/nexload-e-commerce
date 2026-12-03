@@ -6,6 +6,8 @@ import { APIError } from "payload";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
+import { productVariantTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 type PricingTierInput = {
   minimumQuantity: number
@@ -100,5 +102,11 @@ export const ProductVariants: CollectionConfig = {
     useAsTitle: "sku",
   },
   fields: payloadFields(productVariantEntity).all(),
-  hooks: { beforeChange: [validateVariantPricing], },
+  hooks: {
+    ...revalidator.hooks("product-variants", {
+      isPublic: (doc,) => doc.active !== false,
+      tags: ({ doc, },) => productVariantTags(doc,),
+    },),
+    beforeChange: [validateVariantPricing],
+  },
 };

@@ -5,6 +5,8 @@ import { articleEntity } from "@repo/schema/content/article";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { isService, isStaff, staffOnly } from "../access";
+import { articleTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 import { articlePublicationHooks } from "./article-publication.hooks";
 import { configureRichTextEditor } from "./rich-text-editor";
 
@@ -48,7 +50,12 @@ export const Articles: CollectionConfig = {
     "content",
     "article",
   ),
-  hooks: articlePublicationHooks,
+  hooks: {
+    ...articlePublicationHooks,
+    ...revalidator.hooks("articles", {
+      tags: ({ doc, previousDoc, },) => articleTags(doc, previousDoc,),
+    },),
+  },
   versions: {
     drafts: {
       autosave: true,

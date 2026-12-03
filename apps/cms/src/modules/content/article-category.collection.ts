@@ -5,6 +5,8 @@ import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
+import { articleCategoryTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 export const ArticleCategories: CollectionConfig = {
   slug: "article-categories",
@@ -23,4 +25,8 @@ export const ArticleCategories: CollectionConfig = {
     useAsTitle: "title",
   },
   fields: payloadFields(articleCategoryEntity).all(),
+  hooks: revalidator.hooks("article-categories", {
+    isPublic: () => true,
+    tags: () => articleCategoryTags(),
+  },),
 };

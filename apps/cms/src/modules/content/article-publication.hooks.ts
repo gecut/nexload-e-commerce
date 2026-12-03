@@ -1,8 +1,4 @@
-import type { CacheInvalidationEvent } from "@repo/contracts/cms";
-import type {
-  CollectionAfterChangeHook,
-  CollectionBeforeChangeHook,
-} from "payload";
+import type { CollectionBeforeChangeHook } from "payload";
 
 type Status = "draft" | "published";
 type PublicationDocument = {
@@ -60,31 +56,6 @@ export function prepareArticlePublication({
   return next;
 }
 
-export function resolveArticleInvalidation({
-  doc,
-  previousDoc,
-}: {
-  doc: PublicationDocument
-  previousDoc?: PublicationDocument
-}): CacheInvalidationEvent | null {
-  const wasPublished = previousDoc?._status === "published";
-  const isPublished = doc._status === "published";
-
-  if (!wasPublished && !isPublished) return null;
-
-  const action = isPublished
-    ? (wasPublished ? "updated" : "created")
-    : "deleted";
-
-  return {
-    action,
-    affectedParents: [],
-    entity: "content",
-    ...(doc.id != null ? { id: String(doc.id), } : {}),
-    ...(typeof doc.slug === "string" ? { slug: doc.slug, } : {}),
-  };
-}
-
 const stampPublication: CollectionBeforeChangeHook = ({
   data,
   originalDoc,
@@ -96,35 +67,6 @@ const stampPublication: CollectionBeforeChangeHook = ({
   originalDoc,
 });
 
-const enqueuePublicInvalidation: CollectionAfterChangeHook = async ({
-  context,
-  doc,
-  previousDoc,
-  req,
-}) => {
-  if (context.seed === true) return doc;
-  const event = resolveArticleInvalidation({ doc, previousDoc, });
-
-  if (!event) return doc;
-
-  await req.payload.create({
-    collection: "outbox-events",
-    data: {
-      aggregate: event.entity,
-      aggregateId: event.id,
-      nextAttemptAt: new Date().toISOString(),
-      payload: event,
-      status: "pending",
-      type: "cache.invalidate",
-    },
-    overrideAccess: true,
-    req,
-  });
-
-  return doc;
-};
-
 export const articlePublicationHooks = {
-  afterChange: [enqueuePublicInvalidation],
   beforeChange: [stampPublication],
 } satisfies NonNullable<import("payload").CollectionConfig["hooks"]>;

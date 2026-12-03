@@ -5,6 +5,8 @@ import { tagEntity } from "@repo/schema/catalog/tag";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publicRead, staffOnly } from "../access";
+import { tagTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 export const Tags: CollectionConfig = {
   slug: "tags",
@@ -17,4 +19,8 @@ export const Tags: CollectionConfig = {
     useAsTitle: "title",
   },
   fields: payloadFields(tagEntity).all(),
+  hooks: revalidator.hooks("tags", {
+    isPublic: () => true,
+    tags: () => tagTags(),
+  },),
 };

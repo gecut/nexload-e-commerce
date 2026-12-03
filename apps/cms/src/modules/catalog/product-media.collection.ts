@@ -6,6 +6,8 @@ import { APIError } from "payload";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publicRead, staffOnly } from "../access";
+import { productLinkTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 const primarySyncContext = "product-media-primary-sync";
 
@@ -75,6 +77,12 @@ export const ProductMedia: CollectionConfig = {
   access: { create: staffOnly, delete: staffOnly, read: publicRead, update: staffOnly },
   admin: { hidden: true },
   fields: payloadFields(productMediaEntity).all(),
-  hooks: { beforeChange: [synchronizePrimaryProductMedia], },
+  hooks: {
+    ...revalidator.hooks("product-media", {
+      isPublic: () => true,
+      tags: ({ doc, },) => productLinkTags(doc,),
+    },),
+    beforeChange: [synchronizePrimaryProductMedia],
+  },
   indexes: [{ fields: ["product", "media"], unique: true }],
 };

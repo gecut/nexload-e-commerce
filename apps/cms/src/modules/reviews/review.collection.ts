@@ -5,6 +5,8 @@ import { reviewEntity } from "@repo/schema/reviews/review";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { isAdmin, isService, isStaff, publishedOrStaff, staffOnly } from "../access";
+import { reviewTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 const createVerifiedReview: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
@@ -49,5 +51,9 @@ export const Reviews: CollectionConfig = {
     useAsTitle: "title",
   },
   fields,
+  hooks: revalidator.hooks("reviews", {
+    isPublic: (doc,) => doc.status === "approved",
+    tags: ({ doc, },) => reviewTags(doc,),
+  },),
   indexes: [{ fields: ["customer", "product"], unique: true }],
 };

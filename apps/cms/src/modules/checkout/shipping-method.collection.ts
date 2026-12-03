@@ -5,6 +5,8 @@ import { shippingMethodEntity } from "@repo/schema/checkout/shipping-method";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
+import { shippingMethodTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 
 export const ShippingMethods: CollectionConfig = {
   slug: "shipping-methods",
@@ -23,4 +25,8 @@ export const ShippingMethods: CollectionConfig = {
     useAsTitle: "title",
   },
   fields: payloadFields(shippingMethodEntity).all(),
+  hooks: revalidator.hooks("shipping-methods", {
+    isPublic: (doc,) => doc.active !== false,
+    tags: () => shippingMethodTags(),
+  },),
 };

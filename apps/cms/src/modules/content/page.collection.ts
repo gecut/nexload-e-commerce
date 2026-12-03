@@ -5,7 +5,8 @@ import { pageEntity } from "@repo/schema/content/page";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
-import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
+import { pageTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
 import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Pages: CollectionConfig = {
@@ -28,6 +29,8 @@ export const Pages: CollectionConfig = {
   fields: configureRichTextEditor(
     payloadFields(pageEntity).all(), "content", "article"
   ),
-  hooks: cacheInvalidationHooks("content"),
+  hooks: revalidator.hooks("pages", {
+    tags: ({ doc, previousDoc, },) => pageTags(doc, previousDoc,),
+  },),
   versions: { drafts: true, },
 };
