@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { PayloadSDK } from "@payloadcms/sdk";
+import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "../seed/rich-text";
 import { basisPointsForUnitPrice, seedSlug } from "../seed/seed-helpers";
@@ -15,12 +16,41 @@ import {
   type SourceProduct,
 } from "../seed/source-data";
 
+configureServiceLogger("cms-cli");
+const logger = createServiceLogger("cms-cli", "seed-production");
+
+if (!process.env.CMS_BASE_URL) {
+  logger.warn(
+    { event: "cms.seed.config.fallback-used", setting: "CMS_BASE_URL" },
+    "Config fallback used"
+  );
+}
+if (!process.env.CMS_ADMIN_PHONE) {
+  logger.warn(
+    { event: "cms.seed.config.fallback-used", setting: "CMS_ADMIN_PHONE" },
+    "Config fallback used"
+  );
+}
+if (!process.env.CMS_ADMIN_PASSWORD) {
+  logger.warn(
+    { event: "cms.seed.config.fallback-used", setting: "CMS_ADMIN_PASSWORD" },
+    "Config fallback used"
+  );
+}
+
+const startedAt = Date.now();
 const CMS_BASE_URL = process.env.CMS_BASE_URL || "https://cms.kolahatbox.ir/api";
 const ADMIN_USERNAME = process.env.CMS_ADMIN_PHONE || "09155595499";
 const ADMIN_PASSWORD = process.env.CMS_ADMIN_PASSWORD || "gpt";
 
-console.log(`Connecting to CMS: ${CMS_BASE_URL}`);
-console.log(`Authenticating as: ${ADMIN_USERNAME}`);
+logger.info(
+  { event: "cms.seed.connection-started", origin: safeUrlOrigin(CMS_BASE_URL) },
+  "Connecting to CMS"
+);
+logger.info(
+  { event: "cms.seed.auth.started" },
+  "Authenticating staff user"
+);
 
 const sdk = new PayloadSDK({
   baseURL: CMS_BASE_URL,
@@ -48,7 +78,10 @@ async function login(): Promise<string> {
     },
   };
 
-  console.log(`✓ Authenticated successfully! Staff ID: ${result.user?.id} (${result.user?.firstName || ""} ${result.user?.lastName || ""})`);
+  logger.info(
+    { event: "cms.seed.auth.succeeded", staffId: result.user?.id },
+    "Authenticated staff user"
+  );
   return token;
 }
 
@@ -148,13 +181,23 @@ async function fetchAllExisting<T extends { id: number }>(collection: string): P
 async function main() {
   await login();
 
-  console.log("\n[1/6] Loading local seed data...");
+  logger.info({ event: "cms.seed.source.load-started", step: "1/6" }, "Loading local seed data");
   const source = await loadSourceData();
-  console.log(`Loaded ${source.products.length} products and ${source.posts.length} blog posts from source JSON.`);
+  logger.info(
+    {
+      event: "cms.seed.source.loaded",
+      postCount: source.posts.length,
+      productCount: source.products.length,
+    },
+    "Loaded local seed data"
+  );
 
-  console.log("\n[2/6] Syncing media assets to production...");
+  logger.info({ event: "cms.seed.media.sync-started", step: "2/6" }, "Syncing media assets to production");
   const existingMedia = await fetchAllExisting<{ id: number; filename?: string; alt?: string }>("media");
-  console.log(`Found ${existingMedia.length} existing media items in production.`);
+  logger.info(
+    { event: "cms.seed.media.existing-loaded", mediaCount: existingMedia.length },
+    "Loaded existing media items"
+  );
 
   const mediaByNameOrAlt = new Map<string, number>();
   for (const m of existingMedia) {
@@ -169,7 +212,10 @@ async function main() {
   }
 
   const assetPaths = sourceAssetPaths(source.products, source.posts);
-  console.log(`Total unique media assets to check: ${assetPaths.size}`);
+  logger.info(
+    { assetCount: assetPaths.size, event: "cms.seed.media.assets-counted" },
+    "Counted unique media assets to sync"
+  );
 
   const mediaByPublicPath = new Map<string, number>();
   let uploadedCount = 0;
@@ -215,20 +261,24 @@ async function main() {
       uploadedCount += 1;
       process.stdout.write(`\r  Uploading media [${index}/${assetPaths.size}] uploaded: ${uploadedCount}, reused: ${reusedCount}   `);
     } catch (err: any) {
-      console.error(`\nFailed to upload ${publicPath} (${filename}):`, err.message || err);
       throw err;
     }
   }
 
-  console.log(`\n✓ Media sync complete: ${uploadedCount} newly uploaded, ${reusedCount} reused.`);
+  process.stdout.write("\n");
+  logger.info(
+    { event: "cms.seed.media.sync-completed", reusedCount, uploadedCount },
+    "Media sync completed"
+  );
 
-  console.log("\n[3/6] Syncing categories and tags...");
+  logger.info({ event: "cms.seed.taxonomy.sync-started", step: "3/6" }, "Syncing categories and tags");
   const existingCategories = await fetchAllExisting<{ id: number; title: string; slug: string; parent?: number | null }>("categories");
   const categoriesByTitle = new Map<string, { id: number; title: string; slug: string }>();
   for (const c of existingCategories) {
     categoriesByTitle.set(c.title, c);
   }
 
+  let createdCategoryCount = 0;
   const parentTitles = [...new Set(source.products.map((p) => p.category))];
   for (const title of parentTitles) {
     let cat = categoriesByTitle.get(title);
@@ -253,7 +303,7 @@ async function main() {
       });
       cat = { id: created.id as number, title, slug };
       categoriesByTitle.set(title, cat);
-      console.log(`  + Created parent category: ${title}`);
+      createdCategoryCount += 1;
     } else {
       categoriesByTitle.set(title, cat);
     }
@@ -296,7 +346,7 @@ async function main() {
         });
         childCat = { id: created.id as number, title: sourceProd.subcategory, slug };
         categoriesByTitle.set(key, childCat);
-        console.log(`  + Created subcategory: ${sourceProd.subcategory} (${sourceProd.category})`);
+        createdCategoryCount += 1;
       }
     }
   }
@@ -322,9 +372,20 @@ async function main() {
       tagsByTitle.set(title, { id: created.id as number, title, slug });
     }
   }
-  console.log(`✓ Categories & Tags ready: ${categoriesByTitle.size} categories, ${tagsByTitle.size} tags.`);
+  logger.info(
+    {
+      categoryCount: categoriesByTitle.size,
+      createdCount: createdCategoryCount,
+      event: "cms.seed.taxonomy.sync-completed",
+      tagCount: tagsByTitle.size,
+    },
+    "Categories and tags synced"
+  );
 
-  console.log("\n[4/6] Syncing products, variants, and connections...");
+  logger.info(
+    { event: "cms.seed.products.sync-started", step: "4/6" },
+    "Syncing products, variants, and connections"
+  );
   const existingProducts = await fetchAllExisting<{ id: number; slug: string; title: string; status: string }>("products");
   const productsBySlug = new Map<string, { id: number; slug: string; title: string; status: string }>();
   for (const p of existingProducts) {
@@ -498,9 +559,16 @@ async function main() {
 
     process.stdout.write(`\r  Seeding products [${prodIndex}/${source.products.length}] ${sourceProd.title.slice(0, 30)}...   `);
   }
-  console.log(`\n✓ All ${source.products.length} products & variants published successfully.`);
+  process.stdout.write("\n");
+  logger.info(
+    { event: "cms.seed.products.sync-completed", productCount: source.products.length },
+    "Products and variants synced and published"
+  );
 
-  console.log("\n[5/6] Syncing articles, pages, faqs and globals...");
+  logger.info(
+    { event: "cms.seed.content.sync-started", step: "5/6" },
+    "Syncing articles, pages, and globals"
+  );
   // Article categories
   const existingArtCats = await fetchAllExisting<{ id: number; title: string; slug: string }>("article-categories");
   const artCatsByTitle = new Map<string, number>();
@@ -508,6 +576,7 @@ async function main() {
     artCatsByTitle.set(ac.title, ac.id);
   }
 
+  let createdArticleCategoryCount = 0;
   const postCategories = [...new Set(source.posts.map((p) => p.category))];
   for (const catTitle of postCategories) {
     if (!artCatsByTitle.has(catTitle)) {
@@ -522,7 +591,7 @@ async function main() {
         },
       });
       artCatsByTitle.set(catTitle, created.id as number);
-      console.log(`  + Created article category: ${catTitle}`);
+      createdArticleCategoryCount += 1;
     }
   }
 
@@ -576,7 +645,15 @@ async function main() {
     }
     process.stdout.write(`\r  Seeding articles [${postIndex}/${source.posts.length}] ${post.title.slice(0, 30)}...   `);
   }
-  console.log(`\n✓ All ${source.posts.length} blog articles synced and published.`);
+  process.stdout.write("\n");
+  logger.info(
+    {
+      articleCount: source.posts.length,
+      createdCount: createdArticleCategoryCount,
+      event: "cms.seed.articles.sync-completed",
+    },
+    "Blog articles synced and published"
+  );
 
   // Pages
   const existingPages = await fetchAllExisting<{ id: number; slug: string; title: string }>("pages");
@@ -631,7 +708,14 @@ async function main() {
       await sdk.update({ collection: "pages", id: existingPageId, data: pageData });
     }
   }
-  console.log(`✓ Pages (about-us, contact, cooperation) synced.`);
+  logger.info(
+    {
+      event: "cms.seed.pages.sync-completed",
+      pageCount: pages.length,
+      slugs: pages.map((p) => p.slug),
+    },
+    "Pages synced"
+  );
 
   // Globals
   try {
@@ -648,9 +732,9 @@ async function main() {
         ],
       },
     });
-    console.log(`✓ Global: navigation updated.`);
+    logger.info({ event: "cms.seed.globals.updated", slug: "navigation" }, "Updated navigation global");
   } catch (err: any) {
-    console.warn(`  ! Note updating navigation global:`, err.message);
+    logger.warn({ err, event: "cms.seed.globals.update-failed", slug: "navigation" }, "Failed to update navigation global");
   }
 
   try {
@@ -664,12 +748,15 @@ async function main() {
         storeName: "کلاهت‌باکس",
       },
     });
-    console.log(`✓ Global: store-settings updated.`);
+    logger.info({ event: "cms.seed.globals.updated", slug: "store-settings" }, "Updated store-settings global");
   } catch (err: any) {
-    console.warn(`  ! Note updating store-settings global:`, err.message);
+    logger.warn({ err, event: "cms.seed.globals.update-failed", slug: "store-settings" }, "Failed to update store-settings global");
   }
 
-  console.log("\n[6/6] Syncing shipping methods & discount codes...");
+  logger.info(
+    { event: "cms.seed.commerce.sync-started", step: "6/6" },
+    "Syncing shipping methods and discount codes"
+  );
   const shippingRows = [
     {
       code: "courier",
@@ -753,22 +840,42 @@ async function main() {
       await sdk.update({ collection: "discounts", id: existingId, data: d });
     }
   }
-  console.log(`✓ Shipping methods & discounts synced.`);
+  logger.info(
+    {
+      discountCount: discountRows.length,
+      event: "cms.seed.commerce.sync-completed",
+      shippingMethodCount: shippingRows.length,
+    },
+    "Shipping methods and discounts synced"
+  );
 
-  console.log("\n========================================================");
-  console.log("🎉 PRODUCTION SEED COMPLETED SUCCESSFULLY!");
-  console.log(`Total Media synced: ${mediaByPublicPath.size}`);
-  console.log(`Total Categories: ${categoriesByTitle.size}`);
-  console.log(`Total Tags: ${tagsByTitle.size}`);
-  console.log(`Total Products: ${productsBySlug.size}`);
-  console.log(`Total Articles: ${articlesBySlug.size}`);
-  console.log(`Total Pages: ${pages.length}`);
-  console.log(`Total Shipping Methods: ${shippingRows.length}`);
-  console.log(`Total Discounts: ${discountRows.length}`);
-  console.log("========================================================");
+  logger.info(
+    {
+      articleCount: articlesBySlug.size,
+      categoryCount: categoriesByTitle.size,
+      discountCount: discountRows.length,
+      durationMs: Math.max(0, Date.now() - startedAt),
+      event: "cms.seed.completed",
+      mediaCount: mediaByPublicPath.size,
+      outcome: "success",
+      pageCount: pages.length,
+      productCount: productsBySlug.size,
+      shippingMethodCount: shippingRows.length,
+      tagCount: tagsByTitle.size,
+    },
+    "Production seed completed successfully"
+  );
 }
 
 main().catch((err) => {
-  console.error("\n❌ Fatal Error during seed execution:", err);
+  logger.fatal(
+    {
+      durationMs: Math.max(0, Date.now() - startedAt),
+      err,
+      event: "cms.seed.failed",
+      outcome: "failure",
+    },
+    "Fatal error during seed execution"
+  );
   process.exit(1);
 });

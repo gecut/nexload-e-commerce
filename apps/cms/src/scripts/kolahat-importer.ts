@@ -5,6 +5,10 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 import { formatSlug } from "@nexload-sdk/payload-fields";
+import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
+
+configureServiceLogger("cms-cli");
+const logger = createServiceLogger("cms-cli", "kolahat-importer");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cmsRoot = path.resolve(__dirname, "..");
@@ -63,7 +67,10 @@ async function downloadAndOptimize(url: string, destPath: string, width = 1200):
     if (existsSync(destPath)) return true;
     const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
     if (!res.ok) {
-      console.warn(`Failed to download ${url}: ${res.status}`);
+      logger.warn(
+        { event: "cms.import.image.download-failed", origin: safeUrlOrigin(url), status: res.status },
+        "Failed to download image"
+      );
       return false;
     }
     const arrayBuffer = await res.arrayBuffer();
@@ -74,7 +81,10 @@ async function downloadAndOptimize(url: string, destPath: string, width = 1200):
       .toFile(destPath);
     return true;
   } catch (err) {
-    console.warn(`Error processing image ${url}:`, err);
+    logger.warn(
+      { err, event: "cms.import.image.processing-failed", origin: safeUrlOrigin(url) },
+      "Failed to process image"
+    );
     return false;
   }
 }
@@ -132,10 +142,16 @@ function categorizeProduct(name: string, rawCategories: Array<{ name: string }>)
 }
 
 async function run() {
-  console.log("Starting Kolahat ETL extraction...");
+  logger.info({ event: "cms.import.etl.started" }, "Starting Kolahat ETL extraction");
 
   // 1. Fetch products from WooCommerce Store API
-  console.log("Fetching products from https://kolahat.com/wp-json/wc/store/v1/products...");
+  logger.info(
+    {
+      event: "cms.import.products.fetch-started",
+      origin: safeUrlOrigin("https://kolahat.com/wp-json/wc/store/v1/products"),
+    },
+    "Fetching products from WooCommerce Store API"
+  );
   const rawProducts: any[] = [];
   for (let page = 1; page <= 6; page++) {
     const url = `https://kolahat.com/wp-json/wc/store/v1/products?per_page=15&page=${page}`;
@@ -146,7 +162,10 @@ async function run() {
     rawProducts.push(...pageData);
   }
 
-  console.log(`Fetched ${rawProducts.length} raw products. Normalizing and downloading images...`);
+  logger.info(
+    { event: "cms.import.products.fetched", productCount: rawProducts.length },
+    "Fetched raw products"
+  );
 
   const normalizedProducts: any[] = [];
   let productIdx = 1;
@@ -256,16 +275,28 @@ async function run() {
     if (normalizedProducts.length >= 60) break;
   }
 
-  console.log(`Normalized ${normalizedProducts.length} products.`);
+  logger.info(
+    { event: "cms.import.products.normalized", productCount: normalizedProducts.length },
+    "Normalized products"
+  );
 
   // 2. Fetch Blog Posts from WordPress REST API
-  console.log("Fetching blog posts from https://kolahat.com/wp-json/wp/v2/posts...");
+  logger.info(
+    {
+      event: "cms.import.posts.fetch-started",
+      origin: safeUrlOrigin("https://kolahat.com/wp-json/wp/v2/posts"),
+    },
+    "Fetching blog posts from WordPress REST API"
+  );
   const postsRes = await fetch("https://kolahat.com/wp-json/wp/v2/posts?per_page=50", {
     headers: { "User-Agent": "Mozilla/5.0" },
   });
 
   const rawPosts: any[] = postsRes.ok ? await postsRes.json() : [];
-  console.log(`Fetched ${rawPosts.length} blog posts. Normalizing...`);
+  logger.info(
+    { event: "cms.import.posts.fetched", postCount: rawPosts.length },
+    "Fetched blog posts"
+  );
 
   const normalizedPosts: any[] = [];
 
@@ -327,24 +358,48 @@ async function run() {
     });
   }
 
-  console.log(`Normalized ${normalizedPosts.length} blog posts.`);
+  logger.info(
+    { event: "cms.import.posts.normalized", postCount: normalizedPosts.length },
+    "Normalized blog posts"
+  );
 
   // Write files
+  const productsPath = path.resolve(dataDir, "products.json");
+  const blogPostsPath = path.resolve(dataDir, "blog.json");
   await writeFile(
-    path.resolve(dataDir, "products.json"),
+    productsPath,
     JSON.stringify({ products: normalizedProducts }, null, 2),
     "utf8"
   );
   await writeFile(
-    path.resolve(dataDir, "blog.json"),
+    blogPostsPath,
     JSON.stringify({ posts: normalizedPosts }, null, 2),
     "utf8"
   );
 
-  console.log("Successfully wrote products.json and blog.json!");
+  logger.info(
+    {
+      blogPostsPath,
+      durationMs: Math.max(0, Date.now() - startedAt),
+      event: "cms.import.files.written",
+      outcome: "success",
+      productsPath,
+    },
+    "Wrote normalized products and blog data files"
+  );
 }
 
+const startedAt = Date.now();
+
 run().catch((err) => {
-  console.error("Importer failed:", err);
+  logger.fatal(
+    {
+      durationMs: Math.max(0, Date.now() - startedAt),
+      err,
+      event: "cms.import.etl.failed",
+      outcome: "failure",
+    },
+    "Importer failed"
+  );
   process.exit(1);
 });

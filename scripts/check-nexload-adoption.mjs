@@ -25,9 +25,6 @@ const rules = [
     reason: "console.* in source; use @nexload-sdk/logger through @repo/observability",
     pending: new Set([
       "apps/api/src/modules/auth/otp-delivery.ts",
-      "apps/cms/src/scripts/kolahat-importer.ts",
-      "apps/cms/src/scripts/reset-db.ts",
-      "apps/cms/src/scripts/seed-production.ts",
     ]),
   },
   {
