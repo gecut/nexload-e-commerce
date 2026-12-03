@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { cartEntity } from "@repo/schema/carts/cart";
 
-import { ownerOrPrivileged, serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerOrPrivileged, serviceOrAdmin } from "../access";
 
 export const Carts: CollectionConfig = {
   slug: "carts",
@@ -14,5 +16,5 @@ export const Carts: CollectionConfig = {
     update: ownerOrPrivileged("customer"),
   },
   admin: { hidden: true, },
-  fields: cartEntity.payload.all(),
+  fields: payloadFields(cartEntity).all(),
 };

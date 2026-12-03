@@ -1,13 +1,13 @@
+import type { Metadata, Viewport } from "next";
+
 import { Vazirmatn } from "next/font/google";
 
 import {
   defaultStoreName,
   storeDescription,
 } from "@/shared/config/site";
-import { webEnv } from "@/shared/lib/env.server";
 import "@/styles/globals.css";
-
-import type { Metadata, Viewport } from "next";
+import { webEnv } from "@/shared/lib/env.server";
 
 const vazirmatn = Vazirmatn({
   display: "swap",

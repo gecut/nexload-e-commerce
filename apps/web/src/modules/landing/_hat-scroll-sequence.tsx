@@ -3,12 +3,12 @@
 import { useReducedMotion } from "@reactuses/core/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import {
   createHatScrollSequence,
   preloadAllFrames,
 } from "./_hat-scroll-sequence-runtime";
-
-import { formatNumber } from "@/shared/lib/format";
 
 export function HatScrollSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -44,7 +44,9 @@ export function HatScrollSequence() {
   useEffect(() => {
     if (!isLoaded) return;
     const canvas = canvasRef.current;
+
     if (!canvas) return;
+
     return createHatScrollSequence(canvas, reducedMotion);
   }, [isLoaded, reducedMotion]);
 

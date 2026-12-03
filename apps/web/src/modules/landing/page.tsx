@@ -1,3 +1,5 @@
+import { getLandingData } from "@/modules/content/server";
+
 import { AboutSection } from "./_about";
 import { LatestArticlesSection } from "./_articles";
 import { BrandsSection } from "./_brands";
@@ -8,9 +10,7 @@ import { PortfolioSection } from "./_portfolio";
 import { FeaturedProductsSection } from "./_products";
 import { QualitySection } from "./_quality";
 
-import { getLandingData } from "@/modules/content/server";
-
-const discoveryEnabled = false;
+const discoveryEnabled: boolean = false;
 
 export async function LandingPage() {
   const landing = await getLandingData();

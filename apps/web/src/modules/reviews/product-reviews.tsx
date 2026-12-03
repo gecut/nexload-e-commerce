@@ -63,6 +63,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -71,6 +72,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
   const averageRating = useMemo(() => {
     if (reviews.length === 0) return 5;
     const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+
     return (sum / reviews.length).toFixed(1);
   }, [reviews]);
 
@@ -104,6 +106,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
     if (body.trim().length < 3) {
       setSubmitFailed(true);
       setMessage("لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ۳ نویسه).");
+
       return;
     }
     setPending(true);

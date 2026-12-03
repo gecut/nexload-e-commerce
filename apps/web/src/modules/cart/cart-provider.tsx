@@ -2,13 +2,13 @@
 
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
@@ -71,6 +71,7 @@ export function CartProvider({ children }: CartProviderProps) {
   useEffect(() => {
     const timers = debounceTimersRef.current;
     const pending = pendingQuantitiesRef.current;
+
     return () => {
       timers.forEach((timer) => clearTimeout(timer));
       timers.clear();
@@ -132,6 +133,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const itemCount = useMemo(() => {
     if (!cart?.items) return 0;
+
     return cart.items.reduce((total, item) => total + item.quantity, 0);
   }, [cart]);
 
@@ -140,8 +142,10 @@ export function CartProvider({ children }: CartProviderProps) {
   const setItemPending = useCallback((id: VariantId | CartItemId | "all", isPending: boolean) => {
     setPendingItemIds((prev) => {
       const next = new Set(prev);
+
       if (isPending) next.add(id);
       else next.delete(id);
+
       return next;
     });
   }, []);
@@ -161,8 +165,10 @@ export function CartProvider({ children }: CartProviderProps) {
         );
 
         let newItems: CartItemData[];
+
         if (existingIndex >= 0) {
           const existing = base.items[existingIndex];
+
           if (!existing) return base;
           const updated: CartItemData = {
             ...existing,
@@ -237,6 +243,7 @@ export function CartProvider({ children }: CartProviderProps) {
   // Flush any pending debounced updates (e.g. before navigating to checkout)
   const flushPendingUpdates = useCallback(async () => {
     const entries = Array.from(pendingQuantitiesRef.current.entries());
+
     if (entries.length === 0) return;
 
     debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
@@ -245,6 +252,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
     try {
       let latestCart: CartData = serverCart ?? { id: "", items: [], subtotal: 0 };
+
       for (const [variantId, { quantity }] of entries) {
         latestCart = await api.cart.setItem({
           quantity,
@@ -268,6 +276,7 @@ export function CartProvider({ children }: CartProviderProps) {
       // Cancel any debounced updates for this variant or item
       if (variantId !== undefined) {
         const timer = debounceTimersRef.current.get(variantId);
+
         if (timer) {
           clearTimeout(timer);
           debounceTimersRef.current.delete(variantId);
@@ -287,6 +296,7 @@ export function CartProvider({ children }: CartProviderProps) {
           (acc, item) => acc + item.lineTotal,
           0,
         );
+
         return { ...current, items: newItems, subtotal: newSubtotal };
       });
 
@@ -316,6 +326,7 @@ export function CartProvider({ children }: CartProviderProps) {
       // If quantity drops to 0 or below, execute immediate removal
       if (nextQuantity <= 0) {
         const existingTimer = debounceTimersRef.current.get(variantId);
+
         if (existingTimer) {
           clearTimeout(existingTimer);
           debounceTimersRef.current.delete(variantId);
@@ -331,6 +342,7 @@ export function CartProvider({ children }: CartProviderProps) {
         if (resolvedItemId !== undefined) {
           await removeItem(resolvedItemId, variantId);
         }
+
         return;
       }
 
@@ -340,6 +352,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
         const newItems = current.items.map((item) => {
           if (item.variant.id !== variantId) return item;
+
           return {
             ...item,
             lineTotal: item.unitPrice * nextQuantity,
@@ -350,6 +363,7 @@ export function CartProvider({ children }: CartProviderProps) {
           (acc, item) => acc + item.lineTotal,
           0,
         );
+
         return { ...current, items: newItems, subtotal: newSubtotal };
       });
 
@@ -358,14 +372,16 @@ export function CartProvider({ children }: CartProviderProps) {
 
       // Step 3: Clear any existing timer for this variant
       const existingTimer = debounceTimersRef.current.get(variantId);
+
       if (existingTimer) {
         clearTimeout(existingTimer);
       }
 
       // Step 4: Schedule debounced sync to backend (350ms)
-      const timer = setTimeout(async () => {
+      const syncQuantity = async (): Promise<void> => {
         debounceTimersRef.current.delete(variantId);
         const pending = pendingQuantitiesRef.current.get(variantId);
+
         if (!pending) return;
         pendingQuantitiesRef.current.delete(variantId);
 
@@ -392,6 +408,7 @@ export function CartProvider({ children }: CartProviderProps) {
             if (pendingQuantitiesRef.current.size > 0) {
               const mergedItems = result.items.map((srvItem) => {
                 const otherPending = pendingQuantitiesRef.current.get(srvItem.variant.id);
+
                 if (otherPending !== undefined) {
                   return {
                     ...srvItem,
@@ -399,14 +416,17 @@ export function CartProvider({ children }: CartProviderProps) {
                     quantity: otherPending.quantity,
                   };
                 }
+
                 return srvItem;
               });
               const mergedSubtotal = mergedItems.reduce(
                 (acc, it) => acc + it.lineTotal,
                 0,
               );
+
               return { ...result, items: mergedItems, subtotal: mergedSubtotal };
             }
+
             return result;
           });
         } catch (err) {
@@ -415,6 +435,10 @@ export function CartProvider({ children }: CartProviderProps) {
             setError(readableApiError(err));
           }
         }
+      };
+      // syncQuantity handles its own failures, so the timer does not await it.
+      const timer = setTimeout(() => {
+        void syncQuantity();
       }, 350);
 
       debounceTimersRef.current.set(variantId, timer);
@@ -490,8 +514,10 @@ export function CartProvider({ children }: CartProviderProps) {
 
 export function useCart(): CartContextValue {
   const context = useContext(CartContext);
+
   if (!context) {
     throw new Error("useCart must be used within a CartProvider");
   }
+
   return context;
 }

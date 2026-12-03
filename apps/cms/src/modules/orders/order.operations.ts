@@ -1,8 +1,12 @@
 import { sql } from "@payloadcms/db-postgres";
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations, pricingSnapshotSchema } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import type { Order, OrderItem } from "../../generated/payload-types";
 
 import {
   lockOrderForUpdate,
@@ -10,9 +14,6 @@ import {
 } from "../../lib/postgres-transaction";
 import { isStaff } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
-
-import type { Order, OrderItem } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 
@@ -23,11 +24,12 @@ function relationId(value: number | { id: number }): number {
 function toOrderSummary(order: Order) {
   const status = order.status ?? "pending-payment";
   const availableActions: Array<"cancel" | "pay"> = [];
+
   if (status === "pending-payment") availableActions.push("pay", "cancel");
 
   return {
     availableActions,
-    finalAmount: order.finalAmount ?? 0,
+    finalAmount: order.finalAmount,
     id: order.id,
     status,
   };
@@ -36,10 +38,9 @@ function toOrderSummary(order: Order) {
 export function projectOrderItem(
   item: OrderItem,
 ) {
-  const pricingSnapshot = orderItemEntity.fields.pricingSnapshot.schema.parse(
-    item.pricingSnapshot,
-  );
+  const pricingSnapshot = pricingSnapshotSchema.parse(item.pricingSnapshot);
   const productSnapshot = orderItemEntity.fields.productSnapshot.schema.parse(item.productSnapshot);
+
   return {
     id: item.id,
     lineTotal: item.lineTotal,
@@ -62,6 +63,7 @@ async function findCustomerOrder(
     overrideAccess: false,
     req,
   });
+
   return relationId(order.customer) === Number(customerId) ? order : null;
 }
 
@@ -69,10 +71,13 @@ export const orderHandlers: OrderHandlers = {
   async cancel({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
+
     try {
       const order = await findCustomerOrder(input.customerId, input.orderId, req);
+
       if (!order) throw errors.FORBIDDEN();
       const locked = await lockOrderForUpdate(req, order.id);
+
       if (
         locked?.status !== "pending-payment"
         || locked.stockReleasedAt !== null
@@ -86,6 +91,7 @@ export const orderHandlers: OrderHandlers = {
         req,
         where: { order: { equals: order.id, }, },
       });
+
       for (const item of items.docs) {
         if (!item.variant) continue;
         const variantId = typeof item.variant === "number"
@@ -113,9 +119,7 @@ export const orderHandlers: OrderHandlers = {
         collection: "order-events",
         data: {
           actorId: String(input.customerId),
-          actorName: order.customerSnapshot
-            ? `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim()
-            : "مشتری",
+          actorName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
           actorType: "customer",
           metadata: { reason: input.reason, },
           order: order.id,
@@ -141,6 +145,7 @@ export const orderHandlers: OrderHandlers = {
       });
 
       if (started) await commitTransaction(req);
+
       return toOrderSummary(cancelled);
     } catch (error) {
       if (started) await killTransaction(req);
@@ -151,6 +156,7 @@ export const orderHandlers: OrderHandlers = {
   async getForCustomer({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
     const order = await findCustomerOrder(input.customerId, input.orderId, req);
+
     if (!order) throw errors.NOT_FOUND();
     const items = await req.payload.find({
       collection: "order-items",
@@ -197,6 +203,7 @@ export const orderHandlers: OrderHandlers = {
       sort: "-createdAt",
       where: { customer: { equals: input.customerId, }, },
     });
+
     return {
       items: result.docs.map(toOrderSummary),
       page: result.page ?? input.page,
@@ -206,13 +213,16 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async transition({ errors, input, req, }) {
-    if (!isStaff(req.user)) throw errors.FORBIDDEN();
+    const staff = req.user;
+
+    if (!staff || !isStaff(staff)) throw errors.FORBIDDEN();
     const allowedPrevious = {
       delivered: "shipped",
       processing: "paid",
       shipped: "processing",
     } as const;
     const started = await initTransaction(req);
+
     try {
       const order = await req.payload.findByID({
         collection: "orders",
@@ -222,6 +232,7 @@ export const orderHandlers: OrderHandlers = {
         req,
       });
       const locked = await lockOrderForUpdate(req, order.id);
+
       if (locked?.status !== allowedPrevious[input.status]) {
         throw errors.CONFLICT();
       }
@@ -236,7 +247,7 @@ export const orderHandlers: OrderHandlers = {
       await req.payload.create({
         collection: "order-events",
         data: {
-          actorId: String(req.user!.id),
+          actorId: String(staff.id),
           actorName: req.user && "firstName" in req.user
             ? [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") || "کارمند"
             : "کارمند",
@@ -264,6 +275,7 @@ export const orderHandlers: OrderHandlers = {
         user: req.user,
       });
       if (started) await commitTransaction(req);
+
       return toOrderSummary(updated);
     } catch (error) {
       if (started) await killTransaction(req);

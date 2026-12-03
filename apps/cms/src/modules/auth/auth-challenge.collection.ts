@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { authChallengeEntity } from "@repo/schema/auth/auth-challenge";
 
-import { serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { serviceOrAdmin } from "../access";
 
 export const AuthChallenges: CollectionConfig = {
   slug: "auth-challenges",
@@ -14,5 +16,5 @@ export const AuthChallenges: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: { hidden: true, useAsTitle: "phone", },
-  fields: authChallengeEntity.payload.all(),
+  fields: payloadFields(authChallengeEntity).all(),
 };

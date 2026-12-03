@@ -11,11 +11,13 @@ export type CommercePrincipal = {
 
 function principal(reqUser: unknown): CommercePrincipal | null {
   if (!reqUser || typeof reqUser !== "object" || !("id" in reqUser)) return null;
+
   return reqUser as CommercePrincipal;
 }
 
 export function isAdmin(user: unknown): boolean {
   const value = principal(user);
+
   return value?.collection === "staff"
     && value.role === "admin"
     && value.status !== "disabled";
@@ -23,6 +25,7 @@ export function isAdmin(user: unknown): boolean {
 
 export function isStaff(user: unknown): boolean {
   const value = principal(user);
+
   return value?.collection === "staff"
     && (value.role === "admin" || value.role === "employee")
     && value.status !== "disabled";
@@ -30,13 +33,16 @@ export function isStaff(user: unknown): boolean {
 
 export function isCustomer(user: unknown): boolean {
   const value = principal(user);
+
   return value?.collection === "customers"
     && value.status === "active";
 }
 
 export function isService(user: unknown, scope?: string): boolean {
   const value = principal(user);
+
   if (value?.collection !== "service-accounts" || value.active !== true) return false;
+
   return scope ? Boolean(value.scopes?.includes(scope)) : true;
 }
 
@@ -51,22 +57,28 @@ export const serviceOrStaff: Access = ({ req }) =>
 
 export const ownCustomerRecord: Access = ({ req }) => {
   const user = principal(req.user);
+
   if (!user) return false;
   if (isStaff(user) || isService(user)) return true;
+
   return isCustomer(user) ? { id: { equals: user.id, }, } : false;
 };
 
 export const ownerOrPrivileged = (ownerField: string): Access => ({ req }) => {
   const user = principal(req.user);
+
   if (!user) return false;
   if (isStaff(user) || isService(user)) return true;
+
   return isCustomer(user) ? { [ownerField]: { equals: user.id, }, } : false;
 };
 
 export const ownerThroughOrPrivileged = (ownerPath: string): Access => ({ req }) => {
   const user = principal(req.user);
+
   if (!user) return false;
   if (isStaff(user) || isService(user)) return true;
+
   return isCustomer(user) ? { [ownerPath]: { equals: user.id, }, } : false;
 };
 
@@ -77,6 +89,7 @@ export function publishedOrStaff(
 ): Access {
   return ({ req }) => {
     if (isStaff(req.user) || isService(req.user, serviceScope)) return true;
+
     return {
       [fieldName]: { equals: publishedValue, },
     } satisfies Where;

@@ -19,6 +19,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
     getArticle(slug).catch(() => null),
     getCatalog({ page: 1, pageSize: 4 }).then((result) => result.items).catch(() => []),
   ]);
+
   if (!article) notFound();
 
   return (

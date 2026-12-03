@@ -1,9 +1,9 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { minimumVariantTierPrice } from "@repo/schema";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
-
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { hasValidCustomerAssertion } from "../customer-assertion";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
 
@@ -21,6 +21,7 @@ export const wishlistHandlers: WishlistHandlers = {
 
     const products = links.docs.flatMap((link) => {
       if (typeof link.product === "number" || link.product.status !== "published") return [];
+
       return [link.product];
     });
     const productIds = products.map((product) => product.id);
@@ -50,8 +51,10 @@ export const wishlistHandlers: WishlistHandlers = {
           variant.price,
           variant.pricingTiers ?? [],
         );
+
         return price === null ? [] : [price];
       });
+
       return {
         hasTierPricing: productVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
         id: product.id,
@@ -81,6 +84,7 @@ export const wishlistHandlers: WishlistHandlers = {
       },
     });
     const link = existing.docs[0];
+
     if (link) {
       await req.payload.delete({
         collection: "wishlist-items",
@@ -89,6 +93,7 @@ export const wishlistHandlers: WishlistHandlers = {
         req,
         user: req.user,
       });
+
       return { wished: false, };
     }
 
@@ -102,6 +107,7 @@ export const wishlistHandlers: WishlistHandlers = {
       req,
       user: req.user,
     });
+
     return { wished: true, };
   },
 };

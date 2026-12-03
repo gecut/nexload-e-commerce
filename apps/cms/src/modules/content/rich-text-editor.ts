@@ -1,7 +1,8 @@
-import { createEditor } from "@nexload-sdk/payload-editor";
+import type { Field, RichTextField } from "payload";
 
 import type { EditorPresetName } from "@nexload-sdk/payload-editor";
-import type { Field, RichTextField } from "payload";
+
+import { createEditor } from "@nexload-sdk/payload-editor";
 
 export function configureRichTextEditor (
   fields: Field[],

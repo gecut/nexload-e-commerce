@@ -1,4 +1,8 @@
+import type { CollectionSlug, GlobalSlug } from "payload";
+
 import { getPayload } from "payload";
+
+import type { SeedSummary } from "./seed-helpers";
 
 import config, { commerceCollections, commerceGlobals } from "../payload.config";
 import { seedCatalog } from "./catalog";
@@ -6,9 +10,6 @@ import { seedCommerce } from "./commerce";
 import { seedContent } from "./content";
 import { seedPrincipals } from "./principals";
 import { loadSourceData } from "./source-data";
-
-import type { SeedSummary } from "./seed-helpers";
-import type { CollectionSlug, GlobalSlug } from "payload";
 
 if (
   process.env.NODE_ENV === "production"
@@ -50,11 +51,13 @@ try {
 
 async function verifySeedCoverage(): Promise<void> {
   const emptyCollections: string[] = [];
+
   for (const collection of commerceCollections) {
     const count = await payload.count({
       collection: collection.slug as CollectionSlug,
       overrideAccess: true,
     });
+
     if (count.totalDocs === 0) emptyCollections.push(collection.slug);
   }
   for (const global of commerceGlobals) {

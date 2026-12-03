@@ -41,6 +41,7 @@ export function cacheInvalidationHooks(entity: CacheEntity): {
           id: String(doc.id),
           ...(typeof doc.slug === "string" ? { slug: doc.slug, } : {}),
         }, req);
+
         return doc;
       }
     ],
@@ -54,6 +55,7 @@ export function cacheInvalidationHooks(entity: CacheEntity): {
           id: String(doc.id),
           ...(typeof doc.slug === "string" ? { slug: doc.slug, } : {}),
         }, req);
+
         return doc;
       }
     ],

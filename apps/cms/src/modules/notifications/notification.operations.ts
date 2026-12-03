@@ -1,15 +1,17 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { notificationTypeSchema } from "@repo/schema";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type { Notification } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { hasValidCustomerAssertion } from "../customer-assertion";
 
 type NotificationHandlers = CMSOperationHandlers<typeof cmsOperations>["notifications"];
 
 function relationId(value: number | { id: number } | null | undefined): number | null {
   if (value === null || value === undefined) return null;
+
   return typeof value === "number" ? value : value.id;
 }
 
@@ -40,6 +42,7 @@ export const notificationHandlers: NotificationHandlers = {
       user: req.user,
       where: { customer: { equals: input.customerId, }, },
     });
+
     return {
       items: result.docs.map(toNotificationProjection),
       page: result.page ?? input.page,
@@ -65,6 +68,7 @@ export const notificationHandlers: NotificationHandlers = {
         ],
       },
     });
+
     return { updatedCount: result.docs.length, };
   },
 
@@ -78,6 +82,7 @@ export const notificationHandlers: NotificationHandlers = {
       req,
       user: req.user,
     });
+
     if (relationId(notification.customer) !== Number(input.customerId)) {
       throw errors.FORBIDDEN();
     }
@@ -91,6 +96,7 @@ export const notificationHandlers: NotificationHandlers = {
       req,
       user: req.user,
     });
+
     return toNotificationProjection(updated);
   },
 
@@ -108,6 +114,7 @@ export const notificationHandlers: NotificationHandlers = {
         ],
       },
     });
+
     return { count: result.totalDocs, };
   },
 };

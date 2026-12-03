@@ -1,8 +1,10 @@
+import type { Access, CollectionConfig } from "payload";
+
 import { notificationEntity } from "@repo/schema/notifications/notification";
 
-import { isAdmin, isCustomer, isService, isStaff } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { Access, CollectionConfig } from "payload";
+import { isAdmin, isCustomer, isService, isStaff } from "../access";
 
 const notificationStorageAccess: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
@@ -10,10 +12,12 @@ const notificationStorageAccess: Access = ({ req, }) =>
 const readOwnNotification: Access = ({ req, }) => {
   if (isStaff(req.user) || isService(req.user, "commerce:write")) return true;
   if (!isCustomer(req.user)) return false;
+
   return { customer: { equals: req.user?.id, }, };
 };
 
-const fields = notificationEntity.payload.all();
+const fields = payloadFields(notificationEntity).all();
+
 for (const field of fields) {
   if (
     "access" in field

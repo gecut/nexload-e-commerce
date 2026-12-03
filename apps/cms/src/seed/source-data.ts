@@ -122,6 +122,7 @@ export async function loadSourceData() {
     readJson(new URL("./data/products.json", import.meta.url)),
     readJson(new URL("./data/blog.json", import.meta.url)),
   ]);
+
   return {
     posts: blogSourceSchema.parse(blog).posts,
     products: productSourceSchema.parse(products).products,
@@ -130,9 +131,11 @@ export async function loadSourceData() {
 
 export function seedAssetPath(publicPath: string): string {
   const relativePath = publicPath.replace(/^\/+/, "");
+
   if (relativePath.includes("..")) {
     throw new Error(`Unsafe seed asset path: ${publicPath}`);
   }
+
   return fileURLToPath(new URL(`./assets/${relativePath}`, import.meta.url));
 }
 
@@ -145,6 +148,7 @@ export function sourceAssetPaths(
   posts: SourceBlogPost[],
 ): Map<string, string> {
   const assets = new Map<string, string>();
+
   for (const product of products) {
     for (const image of product.gallery) assets.set(image.src, image.alt);
   }
@@ -154,5 +158,6 @@ export function sourceAssetPaths(
       if (block.type === "image") assets.set(block.src, block.alt);
     }
   }
+
   return assets;
 }

@@ -14,6 +14,7 @@ test(
         headers.append(
           "Set-Cookie", "two=2; HttpOnly"
         );
+
         return new Response(
           "ok", { headers, }
         );

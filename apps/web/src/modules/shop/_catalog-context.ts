@@ -28,16 +28,22 @@ export const CatalogCommandsContext = createContext<CatalogCommands | null>(null
 
 export function useCatalogData() {
   const value = useContext(CatalogDataContext);
+
   if (!value) throw new Error("CatalogProvider is required");
+
   return value;
 }
 export function useCatalogStatus() {
   const value = useContext(CatalogStatusContext);
+
   if (!value) throw new Error("CatalogProvider is required");
+
   return value;
 }
 export function useCatalogCommands() {
   const value = useContext(CatalogCommandsContext);
+
   if (!value) throw new Error("CatalogProvider is required");
+
   return value;
 }

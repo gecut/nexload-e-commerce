@@ -1,3 +1,6 @@
+import type { NotificationOutboxEvent } from "@repo/contracts/cms";
+import type { PayloadRequest, TaskConfig } from "payload";
+
 import { randomUUID } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -13,9 +16,6 @@ import {
   classifyNotificationEvent,
   notificationMessageFor,
 } from "../modules/notifications/notification-projector";
-
-import type { NotificationOutboxEvent } from "@repo/contracts/cms";
-import type { PayloadRequest, TaskConfig } from "payload";
 
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;
@@ -43,6 +43,7 @@ export async function claimNotificationEvents(
   workerId: string,
 ): Promise<number[]> {
   const started = await initTransaction(req);
+
   try {
     const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH candidates AS (
@@ -78,7 +79,9 @@ export async function claimNotificationEvents(
       WHERE events.id = candidates.id
       RETURNING events.id
     `);
+
     if (started) await commitTransaction(req);
+
     return claimed.rows.map((row) => row.id);
   } catch (error) {
     if (started) await killTransaction(req);
@@ -94,6 +97,7 @@ async function markProjectionFailure(
 ): Promise<boolean> {
   const terminal = attempts >= MAX_PROJECTION_ATTEMPTS;
   const started = await initTransaction(req);
+
   try {
     const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
       UPDATE outbox_events
@@ -112,7 +116,9 @@ async function markProjectionFailure(
         AND claimed_by = ${expectedOwner}
       RETURNING id
     `);
+
     if (started) await commitTransaction(req);
+
     return updated.rows.length === 1;
   } catch (error) {
     if (started) await killTransaction(req);
@@ -139,6 +145,7 @@ async function markProjectionDelivered(
       AND claimed_by = ${expectedOwner}
     RETURNING id
   `);
+
   return updated.rows.length === 1;
 }
 
@@ -149,6 +156,7 @@ export async function projectClaimedNotificationEvent(
 ): Promise<"delivered" | "failed" | "skipped"> {
   const started = await initTransaction(req);
   let attempts = 1;
+
   try {
     const event = await req.payload.findByID({
       collection: "outbox-events",
@@ -160,9 +168,11 @@ export async function projectClaimedNotificationEvent(
     attempts = event.attempts ?? 1;
     if (event.status !== "processing" || event.claimedBy !== workerId) {
       if (started) await commitTransaction(req);
+
       return "skipped";
     }
     const classification = classifyNotificationEvent(event.type, event.payload);
+
     if (classification.kind === "invalid") {
       throw new Error("NOTIFICATION_EVENT_INVALID");
     }
@@ -223,6 +233,7 @@ export async function projectClaimedNotificationEvent(
         req,
         where: { idempotencyKey: { equals: idempotencyKey, }, },
       });
+
       if (!existingDeliveries.docs[0]) {
         await req.payload.create({
           collection: "notification-deliveries",
@@ -242,11 +253,14 @@ export async function projectClaimedNotificationEvent(
       }
     }
     const finalized = await markProjectionDelivered(req, event.id, workerId);
+
     if (!finalized) {
       if (started) await killTransaction(req);
+
       return "skipped";
     }
     if (started) await commitTransaction(req);
+
     return "delivered";
   } catch (error) {
     if (started) await killTransaction(req);
@@ -256,6 +270,7 @@ export async function projectClaimedNotificationEvent(
       error,
       "CMS notification projection item failed",
     );
+
     return await markProjectionFailure(
       req,
       eventId,
@@ -276,11 +291,14 @@ export const notificationProjectorTask: TaskConfig<NotificationProjectorTaskCont
       const ids = await claimNotificationEvents(req, workerId);
       let delivered = 0;
       let failed = 0;
+
       for (const id of ids) {
         const result = await projectClaimedNotificationEvent(req, id, workerId);
+
         if (result === "delivered") delivered += 1;
         if (result === "failed") failed += 1;
       }
+
       return { output: { delivered, failed, scanned: ids.length, }, };
     },
   ),

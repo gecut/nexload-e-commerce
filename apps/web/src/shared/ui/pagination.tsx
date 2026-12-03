@@ -18,9 +18,11 @@ function pageHref(
   page: number,
 ): string {
   const next = new URLSearchParams(query);
+
   if (page <= 1) next.delete("page");
   else next.set("page", String(page));
   const search = next.toString();
+
   return search ? `${pathname}?${search}` : pathname;
 }
 
@@ -61,6 +63,7 @@ export function Pagination({
       )}
       {pages.map((page, index) => {
         const previous = pages[index - 1];
+
         return (
           <span key={page} className="contents">
             {previous && page - previous > 1 ? (

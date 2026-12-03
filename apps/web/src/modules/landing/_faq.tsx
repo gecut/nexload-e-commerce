@@ -1,6 +1,6 @@
-import { FaqHub } from "./_faq-hub";
-
 import type { LandingData } from "./_types";
+
+import { FaqHub } from "./_faq-hub";
 
 export type FaqSectionProps = {
   faqs: LandingData["faqs"];

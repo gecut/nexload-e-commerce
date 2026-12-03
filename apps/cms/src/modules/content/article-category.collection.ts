@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 
-import { publishedOrStaff, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publishedOrStaff, staffOnly } from "../access";
 
 export const ArticleCategories: CollectionConfig = {
   slug: "article-categories",
@@ -20,5 +22,5 @@ export const ArticleCategories: CollectionConfig = {
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },
-  fields: articleCategoryEntity.payload.all(),
+  fields: payloadFields(articleCategoryEntity).all(),
 };

@@ -20,6 +20,7 @@ function SearchForm({ className }: SearchFormProps) {
 
   const handleSearch = (value: string) => {
     const trimmed = value.trim();
+
     if (trimmed === filters.q) return;
     commit({ type: "search", query: trimmed });
   };

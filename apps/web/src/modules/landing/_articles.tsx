@@ -1,9 +1,9 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { LazyArticlesCarousel } from "./_articles-carousel-loader";
-
 import type { LandingData } from "./_types";
+
+import { LazyArticlesCarousel } from "./_articles-carousel-loader";
 
 type LatestArticlesSectionProps = {
   articles: LandingData["latestArticles"];

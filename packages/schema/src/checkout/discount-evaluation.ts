@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { discountScopeSchema, type DiscountScope } from "./discount.entity";
+import { type DiscountScope, discountScopeSchema } from "./discount.entity";
 
 const identifierSchema = z.number().int()
   .min(1)
@@ -111,12 +111,14 @@ export type DiscountEvaluationResult = z.infer<typeof discountEvaluationResultSc
 
 function sumMoney (values: number[]): number {
   let total = 0;
+
   for (const value of values) {
     total += value;
     if (!Number.isSafeInteger(total)) {
       throw new RangeError("Discount subtotal exceeds the safe integer range.");
     }
   }
+
   return total;
 }
 
@@ -128,6 +130,7 @@ function isEligible (
   if (discount.scope === "products") return discount.productIds.includes(item.productId);
 
   const targetCategories = new Set(discount.categoryIds);
+
   return item.categoryIds.some((categoryId) => targetCategories.has(categoryId));
 }
 
@@ -150,6 +153,7 @@ function rejected (
 export function evaluateDiscount (unparsedInput: DiscountEvaluationInput): DiscountEvaluationResult {
   const input = discountEvaluationInputSchema.parse(unparsedInput);
   const cartSubtotal = sumMoney(input.items.map((item) => item.lineTotal));
+
   if (input.discount === null) {
     return {
       status: "not-applied",
@@ -161,11 +165,13 @@ export function evaluateDiscount (unparsedInput: DiscountEvaluationInput): Disco
   }
 
   const discount = input.discount;
+
   if (!discount.active) return rejected(
     "inactive", discount.scope, 0, cartSubtotal
   );
 
   const now = Date.parse(input.now);
+
   if (now < Date.parse(discount.startsAt)) return rejected(
     "not-started", discount.scope, 0, cartSubtotal
   );
@@ -188,6 +194,7 @@ export function evaluateDiscount (unparsedInput: DiscountEvaluationInput): Disco
       item, discount
     ))
     .map((item) => item.lineTotal));
+
   if (eligibleSubtotal === 0) return rejected(
     "not-eligible", discount.scope, eligibleSubtotal, cartSubtotal
   );

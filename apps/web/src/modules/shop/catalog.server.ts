@@ -16,6 +16,7 @@ export type CatalogQuery = {
 
 export async function getCatalog(query: CatalogQuery = {}) {
   "use cache";
+
   cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
   cacheTag("catalog", "products");
 
@@ -41,15 +42,19 @@ function safeDecodeSlug(slug: string): string {
 
 export async function getProduct(slug: string) {
   "use cache";
+
   cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag("catalog", "products", `product:${cleanSlug}`);
+
   return cms.operations.catalog.getProductPage({ slug: cleanSlug });
 }
 
 export async function getCatalogFacets() {
   "use cache";
+
   cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
   cacheTag("catalog", "categories");
+
   return cms.operations.catalog.listStorefrontFacets({});
 }

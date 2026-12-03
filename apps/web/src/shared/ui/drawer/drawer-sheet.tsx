@@ -1,12 +1,12 @@
 "use client";
 
+import type { DrawerPopupProps, DrawerRootProps } from "@base-ui/react/drawer";
+import type { ReactNode } from "react";
+
 import { CloseButton } from "@heroui/react";
 import { useEffect, useState } from "react";
 
 import { Drawer } from "./drawer";
-
-import type { DrawerPopupProps, DrawerRootProps } from "@base-ui/react/drawer";
-import type { ReactNode } from "react";
 
 export type DrawerSheetProps = Omit<DrawerRootProps, "children" | "defaultOpen" | "open"> & {
   open: boolean;
@@ -25,8 +25,10 @@ export function DrawerSheet({ title, description, icon, children, footer, finalF
   // Start closed so Base UI can establish its entering transition and snap point.
   useEffect(() => {
     const frame = requestAnimationFrame(() => setMounted(true));
+
     return () => cancelAnimationFrame(frame);
   }, []);
+
   return (
     <Drawer.Root defaultSnapPoint={defaultSnapPoint ?? (snapPoints ? undefined : 0.5)} onSnapPointChange={(point, details) => { setCurrentSnapPoint(point ?? undefined); onSnapPointChange?.(point, details); }} snapPoint={activeSnapPoint} snapPoints={points} snapToSequentialPoints swipeDirection="down" {...props} open={mounted && props.open}>
       <Drawer.VirtualKeyboardProvider>

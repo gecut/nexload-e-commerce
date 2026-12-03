@@ -1,14 +1,3 @@
-import {
-  jalaliDateField,
-  moneyField,
-  slugField,
-  type JalaliDateFieldOptions,
-  type MoneyFieldOptions,
-  type SlugFieldOptions
-} from "@nexload-sdk/payload-fields";
-import { field } from "@nexload-sdk/payload-schema";
-import { z } from "zod";
-
 import type {
   CheckboxField,
   DateField,
@@ -16,6 +5,25 @@ import type {
   NumberField,
   TextField
 } from "payload";
+
+import { z } from "zod";
+
+import {
+  jalaliDateField,
+  type JalaliDateFieldOptions,
+  moneyField,
+  type MoneyFieldOptions,
+  slugField,
+  type SlugFieldOptions
+} from "@nexload-sdk/payload-fields";
+import { field } from "@nexload-sdk/payload-schema";
+
+// Text and number fields are unions of a single-value and a `hasMany` variant.
+// Every semantic field here stores one value, so the `hasMany` variant is excluded.
+type NativePayload<TField> = Omit<
+  Exclude<TField, { hasMany: true }>,
+  "defaultValue" | "name"
+>;
 
 type MoneyOptions = Omit<MoneyFieldOptions, "currency" | "name"> & {
   nullable?: boolean
@@ -44,8 +52,10 @@ function latinDigits (value: string): string {
   return [...value]
     .map((character) => {
       const persianIndex = PERSIAN_DIGITS.indexOf(character);
+
       if (persianIndex >= 0) return String(persianIndex);
       const arabicIndex = ARABIC_DIGITS.indexOf(character);
+
       return arabicIndex >= 0 ? String(arabicIndex) : character;
     })
     .join("");
@@ -66,6 +76,7 @@ export function normalizeIranianMobile (input: string): string {
   if (!(/^\+989\d{9}$/u).test(international)) {
     throw new Error("شماره همراه معتبر نیست.");
   }
+
   return international;
 }
 
@@ -73,9 +84,11 @@ export function normalizePostalCode (input: string): string {
   const normalized = latinDigits(input).replace(
     /[\s-]/gu, ""
   );
+
   if (!(/^\d{10}$/u).test(normalized) || (/^(\d)\1{9}$/u).test(normalized)) {
     throw new Error("کدپستی باید ۱۰ رقم معتبر باشد.");
   }
+
   return normalized;
 }
 
@@ -98,7 +111,7 @@ function semanticTextField (
         readOnly: options.readOnly,
         ...(options.description ? { description: options.description, } : {}),
       },
-    } satisfies Omit<TextField, "defaultValue" | "name">,
+    } satisfies NativePayload<TextField>,
     schema,
   });
 }
@@ -111,6 +124,7 @@ function withoutReserved<
 } {
   const { defaultValue, name, ...payload } = config;
   void name;
+
   return { defaultValue, payload, };
 }
 
@@ -139,9 +153,10 @@ export function canonicalMoney (
   const schema = z.number().int()
     .safe()
     .nonnegative();
+
   return field.native({
     ...(typeof defaultValue === "number" ? { defaultValue, } : {}),
-    payload: payload as Omit<NumberField, "defaultValue" | "name">,
+    payload: payload as NativePayload<NumberField>,
     schema: nullable ? schema.nullable() : schema,
   });
 }
@@ -160,9 +175,10 @@ export function canonicalJalaliDate (
   }));
 
   const schema = z.iso.datetime();
+
   return field.native({
     ...(typeof defaultValue === "string" ? { defaultValue, } : {}),
-    payload: payload as Omit<DateField, "defaultValue" | "name">,
+    payload: payload as NativePayload<DateField>,
     schema: nullable ? schema.nullable() : schema,
   });
 }
@@ -180,7 +196,7 @@ export function canonicalSlug (options: SlugFieldOptions = {}) {
       ...(typeof slug.defaultValue === "string"
         ? { defaultValue: slug.defaultValue, }
         : {}),
-      payload: slug.payload as Omit<TextField, "defaultValue" | "name">,
+      payload: slug.payload as NativePayload<TextField>,
       schema: z.string().trim()
         .min(1),
     }),
@@ -188,7 +204,7 @@ export function canonicalSlug (options: SlugFieldOptions = {}) {
       ...(typeof lock.defaultValue === "boolean"
         ? { defaultValue: lock.defaultValue, }
         : {}),
-      payload: lock.payload as Omit<CheckboxField, "defaultValue" | "name">,
+      payload: lock.payload as NativePayload<CheckboxField>,
       schema: z.boolean(),
     }),
   } as const;
@@ -197,6 +213,7 @@ export function canonicalSlug (options: SlugFieldOptions = {}) {
 export function iranianMobileField (options: SemanticTextOptions = {}) {
   const baseSchema = z.string().trim()
     .transform(normalizeIranianMobile);
+
   return semanticTextField(
     options.nullable
       ? z.union([
@@ -216,6 +233,7 @@ export function iranianMobileField (options: SemanticTextOptions = {}) {
 export function postalCodeField (options: SemanticTextOptions = {}) {
   const baseSchema = z.string().trim()
     .transform(normalizePostalCode);
+
   return semanticTextField(
     options.nullable
       ? z.union([
@@ -241,6 +259,7 @@ export function ltrTextField (options: SemanticTextOptions & {
     .trim()
     .min(options.minLength ?? 1)
     .max(options.maxLength ?? 500);
+
   return field.native({
     payload: {
       type: "text",
@@ -258,7 +277,7 @@ export function ltrTextField (options: SemanticTextOptions & {
         hidden: options.hidden,
         readOnly: options.readOnly,
       },
-    } as Omit<TextField, "defaultValue" | "name">,
+    } as NativePayload<TextField>,
     schema: options.nullable ? baseSchema.nullable() : baseSchema,
   });
 }
@@ -291,7 +310,7 @@ export function virtualFullNameField () {
           }
         ],
       },
-    } satisfies Omit<TextField, "defaultValue" | "name">,
+    } satisfies NativePayload<TextField>,
     schema: z.string(),
   });
 }

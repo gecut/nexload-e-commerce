@@ -13,6 +13,7 @@ type SmsDeliveryResult = { providerReference: string | null };
 
 function smsDeliveryUrl(rawUrl: string): URL {
   let url: URL;
+
   try {
     url = new URL(rawUrl);
   } catch {
@@ -21,6 +22,7 @@ function smsDeliveryUrl(rawUrl: string): URL {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error("SMS_DELIVERY_URL_INVALID");
   }
+
   return url;
 }
 
@@ -29,6 +31,7 @@ export async function sendSmsDelivery(
   fetchImplementation: typeof fetch = fetch,
 ): Promise<SmsDeliveryResult> {
   const startedAt = Date.now();
+
   try {
     const url = smsDeliveryUrl(input.url);
     const response = await fetchImplementation(url, {
@@ -47,6 +50,7 @@ export async function sendSmsDelivery(
       method: "POST",
       signal: AbortSignal.timeout(10_000),
     });
+
     if (!response.ok) {
       const httpError = new Error(`SMS_DELIVERY_HTTP_${response.status}`);
       Object.assign(httpError, { status: response.status, });
@@ -63,6 +67,7 @@ export async function sendSmsDelivery(
       "SMS delivery completed",
     );
     const providerReference = response.headers.get("x-provider-reference");
+
     return {
       providerReference: providerReference
         ? providerReference.slice(0, 500)

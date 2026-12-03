@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { addressEntity } from "@repo/schema/customers/address";
 
-import { ownerOrPrivileged } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerOrPrivileged } from "../access";
 
 export const Addresses: CollectionConfig = {
   slug: "addresses",
@@ -14,6 +16,6 @@ export const Addresses: CollectionConfig = {
     update: ownerOrPrivileged("customer"),
   },
   admin: { hidden: true, useAsTitle: "label", },
-  fields: addressEntity.payload.all(),
+  fields: payloadFields(addressEntity).all(),
   indexes: [{ fields: ["customer", "isDefault"] }],
 };

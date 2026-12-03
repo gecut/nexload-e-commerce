@@ -4,13 +4,13 @@ import { useEventListener } from "@reactuses/core/useEventListener";
 import { usePathname } from "next/navigation";
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 
 export type OverlayId = "mobile-menu" | "cart-drawer" | "filter-sheet" | "sort-sheet" | (string & {});
@@ -54,6 +54,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
       if (!current) return null;
       if (options?.isNavigating) {
         historyPushedRef.current = false;
+
         return null;
       }
       if (historyPushedRef.current && typeof window !== "undefined") {
@@ -62,6 +63,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
           window.history.back();
         }
       }
+
       return null;
     });
   }, []);
@@ -73,6 +75,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
         window.history.pushState({ overlayActive: true, overlayId: id }, "");
         historyPushedRef.current = true;
       }
+
       return id;
     });
   }, []);
@@ -123,8 +126,10 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
 
 export function useOverlay(): OverlayContextValue {
   const context = useContext(OverlayContext);
+
   if (!context) {
     throw new Error("useOverlay must be used within an OverlayProvider");
   }
+
   return context;
 }

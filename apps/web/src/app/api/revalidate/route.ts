@@ -17,6 +17,7 @@ const MAX_AGE_SECONDS = 60;
 function matches(actual: string, expected: string) {
   const actualBuffer = Buffer.from(actual);
   const expectedBuffer = Buffer.from(expected);
+
   return actualBuffer.length === expectedBuffer.length
     && timingSafeEqual(actualBuffer, expectedBuffer);
 }
@@ -28,11 +29,13 @@ export async function POST(request: Request) {
   const timestamp = request.headers.get("x-invalidation-timestamp");
   const nonce = request.headers.get("x-invalidation-nonce");
   const signature = request.headers.get("x-invalidation-signature");
+
   if (!timestamp || !nonce || !signature) {
     return Response.json({ error: "امضای درخواست ناقص است." }, { status: 401 });
   }
   const now = Math.floor(Date.now() / 1_000);
   const issuedAt = Number(timestamp);
+
   if (!Number.isInteger(issuedAt) || Math.abs(now - issuedAt) > MAX_AGE_SECONDS) {
     return Response.json({ error: "درخواست منقضی شده است." }, { status: 401 });
   }
@@ -42,17 +45,20 @@ export async function POST(request: Request) {
   const expected = createHmac("sha256", webEnv.revalidationSecret)
     .update(`${timestamp}.${nonce}.${body}`)
     .digest("base64url");
+
   if (!matches(signature, expected)) {
     return Response.json({ error: "امضای درخواست معتبر نیست." }, { status: 401 });
   }
 
   let decoded: unknown;
+
   try {
     decoded = JSON.parse(body);
   } catch {
     return Response.json({ error: "بدنه درخواست JSON معتبر نیست." }, { status: 400 });
   }
   const parsed = cacheInvalidationEventSchema.safeParse(decoded);
+
   if (!parsed.success) {
     return Response.json({ error: "ساختار رویداد معتبر نیست." }, { status: 400 });
   }
@@ -63,6 +69,7 @@ export async function POST(request: Request) {
   }
   const event = parsed.data;
   const tags = new Set(["catalog"]);
+
   if (event.entity === "product") tags.add("products");
   if (event.slug) tags.add(`${event.entity}:${event.slug}`);
   for (const parent of event.affectedParents) tags.add(parent);

@@ -10,6 +10,7 @@ export function CatalogToolbar() {
   const { totalItems } = useCatalogData();
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
+
   return <div className="bg-background sticky top-20 z-30 border-y py-3 lg:static">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-sm">{totalItems.toLocaleString("fa-IR")} محصول</h2>

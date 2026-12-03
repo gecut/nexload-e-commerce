@@ -1,16 +1,17 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryStates } from "nuqs";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useRef, useState, useTransition } from "react";
 
-import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_catalog-context";
-import { catalogNavigation, catalogParsers, normalizeCatalogState, serializeCatalogState } from "./_catalog-state";
-
 import type { CatalogData } from "./_catalog-context";
 import type { CatalogAction, CatalogState } from "./_catalog-state";
-import type { ReactNode } from "react";
+
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_catalog-context";
+import { catalogNavigation, catalogParsers, normalizeCatalogState, serializeCatalogState } from "./_catalog-state";
 
 type CatalogProviderProps = CatalogData & {
   categorySlug?: string;
@@ -41,6 +42,7 @@ function CatalogStore({ children, categorySlug, applied, ...data }: CatalogProvi
   const commit = (action: CatalogAction) => {
     if (pending || locked.current) return false;
     const destination = catalogNavigation(pathname, search, action);
+
     if (destination.href === `${pathname}${search}`) return true;
     locked.current = true;
     setError(null);
@@ -57,8 +59,10 @@ function CatalogStore({ children, categorySlug, applied, ...data }: CatalogProvi
         locked.current = false;
       }
     });
+
     return true;
   };
+
   return (
     <CatalogDataContext value={data}>
       <CatalogStatusContext value={{ filters, routeCategory: categorySlug ?? null, identity, pending, error }}>

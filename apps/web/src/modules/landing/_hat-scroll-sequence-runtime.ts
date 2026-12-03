@@ -32,6 +32,7 @@ export function preloadAllFrames(
 
   if (globalBlobCache.size === FRAME_COUNT) {
     onProgress?.(FRAME_COUNT, FRAME_COUNT);
+
     return Promise.resolve();
   }
 
@@ -52,6 +53,7 @@ export function preloadAllFrames(
     notify();
 
     const queue: number[] = [];
+
     for (let i = 0; i < FRAME_COUNT; i++) {
       if (!globalBlobCache.has(i)) {
         queue.push(i);
@@ -63,6 +65,7 @@ export function preloadAllFrames(
     async function processNext(): Promise<void> {
       while (cursor < queue.length) {
         const index = queue[cursor++];
+
         if (index === undefined) break;
 
         if (globalBlobCache.has(index)) {
@@ -78,6 +81,7 @@ export function preloadAllFrames(
         while (attempts < 3) {
           try {
             const response = await fetch(url);
+
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             blob = await response.blob();
             break;
@@ -314,6 +318,8 @@ export function createHatScrollSequence(
     }
 
     const controller = new AbortController();
+    // Read through a function: the signal can abort while a fetch is awaited.
+    const isAborted = () => controller.signal.aborted;
 
     const promise = (async (): Promise<ImageBitmap | null> => {
       try {
@@ -332,14 +338,15 @@ export function createHatScrollSequence(
           globalBlobCache.set(normalized, blob);
         }
 
-        if (controller.signal.aborted) {
+        if (isAborted()) {
           return null;
         }
 
         const bitmap = await createImageBitmap(blob);
 
-        if (stopped || controller.signal.aborted) {
+        if (stopped || isAborted()) {
           bitmap.close();
+
           return null;
         }
 

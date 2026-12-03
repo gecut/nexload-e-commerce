@@ -3,8 +3,8 @@
 import { Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import {
-  AddCircle as PlusIcon,
   MinusCircle as MinusIcon,
+  AddCircle as PlusIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -35,14 +35,15 @@ export function CartItemRow({
   onRemoveItem,
   onUpdateQuantity,
 }: CartItemRowProps) {
+  const nextTier = item.nextTier;
   const hasNextTier = Boolean(
-    item.nextTier && item.nextTier.minimumQuantity > item.quantity,
+    nextTier && nextTier.minimumQuantity > item.quantity,
   );
-  const neededForNextTier = item.nextTier
-    ? item.nextTier.minimumQuantity - item.quantity
+  const neededForNextTier = nextTier
+    ? nextTier.minimumQuantity - item.quantity
     : 0;
-  const nextTierDiscount = item.nextTier
-    ? Math.round(item.nextTier.discountBasisPoints / 100)
+  const nextTierDiscount = nextTier
+    ? Math.round(nextTier.discountBasisPoints / 100)
     : 0;
 
   return (
@@ -201,7 +202,7 @@ export function CartItemRow({
       </div>
 
       {/* Motivational Next Tier Discount Callout */}
-      {hasNextTier && item.nextTier ? (
+      {hasNextTier && nextTier ? (
         <div className="mt-4 rounded-xl bg-accent/5 border border-accent/15 p-3 sm:p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p className="text-xs font-bold text-foreground">
@@ -221,20 +222,20 @@ export function CartItemRow({
               onClick={() =>
                 onUpdateQuantity(
                   item.variant.id,
-                  item.nextTier!.minimumQuantity,
+                  nextTier.minimumQuantity,
                   item.id,
                 )
               }
               type="button"
             >
-              افزودن به حد نصاب ({formatNumber(item.nextTier.minimumQuantity)} عدد) ←
+              افزودن به حد نصاب ({formatNumber(nextTier.minimumQuantity)} عدد) ←
             </button>
           </div>
           <ProgressBar
             aria-label="پیشرفت تخفیف پلکانی"
             className="w-full"
             color="accent"
-            maxValue={item.nextTier.minimumQuantity}
+            maxValue={nextTier.minimumQuantity}
             size="sm"
             value={item.quantity}
           >

@@ -1,13 +1,15 @@
+import type { GlobalConfig } from "payload";
+
 import { navigationEntity } from "@repo/schema/content/navigation";
 
-import { publicRead, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { GlobalConfig } from "payload";
+import { publicRead, staffOnly } from "../access";
 
 export const Navigation: GlobalConfig = {
   slug: "navigation",
   label: "منو",
   access: { read: publicRead, update: staffOnly },
   admin: { group: "محتوا", },
-  fields: navigationEntity.payload.all(),
+  fields: payloadFields(navigationEntity).all(),
 };

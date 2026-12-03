@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AccountAsyncState, AccountPageHeader, AccountSurface } from "./_account-ui";
-
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney } from "@/shared/lib/format";
+
+import { AccountAsyncState, AccountPageHeader, AccountSurface } from "./_account-ui";
 
 type Overview = {
   addressCount: number;
@@ -37,6 +37,7 @@ export function ProfileOverview() {
         if (!active) return;
         if (user.requiresProfileCompletion) {
           router.replace("/auth/complete-profile");
+
           return;
         }
         setData({

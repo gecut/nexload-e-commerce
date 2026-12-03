@@ -1,13 +1,14 @@
 "use client";
+
+import type { FieldSetter, FormState } from "./_types";
+
 import { SectionTitle } from "./_section-title";
 import {
   colors,
+  demoOptions,
   materials,
   placements,
-  demoOptions,
 } from "./custom-order-data";
-
-import type { FormState, FieldSetter } from "./_types";
 export function Customize({
   form,
   set,

@@ -1,6 +1,6 @@
-import { ProfileShell } from "@/modules/profile";
-
 import type { Metadata } from "next";
+
+import { ProfileShell } from "@/modules/profile";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

@@ -1,9 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
-import { formatSlug } from "@nexload-sdk/payload-fields";
-
-import type { Media, Staff } from "../generated/payload-types";
 import type {
   CollectionSlug,
   DataFromCollectionSlug,
@@ -11,6 +5,13 @@ import type {
   RequiredDataFromCollectionSlug,
   Where,
 } from "payload";
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { formatSlug } from "@nexload-sdk/payload-fields";
+
+import type { Media, Staff } from "../generated/payload-types";
 
 export type SeedAction = "created" | "updated";
 
@@ -59,6 +60,7 @@ export async function upsert<TSlug extends CollectionSlug>(
     where,
   });
   const document = existing.docs[0];
+
   if (document) {
     // Payload's generic update overload cannot infer a single-document result
     // while the collection slug itself is generic, so narrow it for this helper.
@@ -72,6 +74,7 @@ export async function upsert<TSlug extends CollectionSlug>(
       user: runtime.admin,
     });
     recordSeedAction(runtime.summary, collection, "updated");
+
     return updated;
   }
 
@@ -83,6 +86,7 @@ export async function upsert<TSlug extends CollectionSlug>(
     user: runtime.admin,
   });
   recordSeedAction(runtime.summary, collection, "created");
+
   return created;
 }
 
@@ -103,6 +107,7 @@ export async function upsertMedia(
     where: { filename: { equals: input.filename, }, },
   });
   const document = existing.docs[0];
+
   if (document) {
     const updated = await runtime.payload.update({
       collection: "media",
@@ -113,6 +118,7 @@ export async function upsertMedia(
       user: runtime.admin,
     });
     recordSeedAction(runtime.summary, "media", "updated");
+
     return updated;
   }
 
@@ -131,16 +137,24 @@ export async function upsertMedia(
     user: runtime.admin,
   });
   recordSeedAction(runtime.summary, "media", "created");
+
   return created;
 }
 
 function mimeType(filePath: string): string {
   const extension = path.extname(filePath).toLowerCase();
+
   if (extension === ".jpg" || extension === ".jpeg") return "image/jpeg";
   if (extension === ".png") return "image/png";
   if (extension === ".webp") return "image/webp";
   if (extension === ".svg") return "image/svg+xml";
   throw new Error(`Unsupported seed asset type: ${extension}`);
+}
+
+export function requiredSeedValue<T>(value: T | undefined, label: string): T {
+  if (value === undefined) throw new Error(`Seed data is missing ${label}.`);
+
+  return value;
 }
 
 export function idOf(value: number | { id: number }): number {
@@ -152,6 +166,7 @@ export function basisPointsForUnitPrice(
   unitPrice: number,
 ): number {
   if (basePrice <= 0 || unitPrice >= basePrice) return 1;
+
   return Math.max(
     1,
     Math.min(10_000, Math.round(((basePrice - unitPrice) / basePrice) * 10_000)),

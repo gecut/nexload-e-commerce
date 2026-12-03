@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { paymentEntity } from "@repo/schema/payments/payment";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const Payments: CollectionConfig = {
   slug: "payments",
@@ -14,5 +16,5 @@ export const Payments: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: { hidden: true, },
-  fields: paymentEntity.payload.all(),
+  fields: payloadFields(paymentEntity).all(),
 };

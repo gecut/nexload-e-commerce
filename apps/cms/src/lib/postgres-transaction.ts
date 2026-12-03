@@ -1,6 +1,6 @@
-import { sql } from "@payloadcms/db-postgres";
-
 import type { PayloadRequest } from "payload";
+
+import { sql } from "@payloadcms/db-postgres";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -28,6 +28,7 @@ export function postgresTransaction(req: PayloadRequest): PostgresTransaction {
     : undefined;
   const database = session?.db;
   const execute = database?.execute;
+
   if (typeof execute !== "function") {
     throw new Error("PAYLOAD_TRANSACTION_UNAVAILABLE");
   }
@@ -35,9 +36,11 @@ export function postgresTransaction(req: PayloadRequest): PostgresTransaction {
   return {
     async execute<Row extends Record<string, unknown>>(query: unknown) {
       const result = await execute.call(database, query);
+
       if (!result || typeof result !== "object" || !("rows" in result)) {
         throw new Error("POSTGRES_QUERY_RESULT_INVALID");
       }
+
       return result as QueryResult<Row>;
     },
   };
@@ -59,7 +62,9 @@ export async function lockOrderForUpdate(
     FOR UPDATE
   `);
   const row = result.rows[0];
+
   if (!row) return null;
+
   return {
     id: row.id,
     paymentDeadline: row.payment_deadline === null
@@ -77,6 +82,7 @@ export async function lockProductsForPricing(
   productIds: number[],
 ): Promise<void> {
   const sortedProductIds = [...new Set(productIds)].sort((left, right) => left - right);
+
   if (sortedProductIds.length === 0) return;
   await postgresTransaction(req).execute(sql`
     SELECT id

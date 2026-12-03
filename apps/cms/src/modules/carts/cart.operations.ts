@@ -1,17 +1,19 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
 
-import { toMedia } from "../catalog/catalog.operations";
-import { quotePricingItems } from "../catalog/pricing-resolver";
-import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
-import { hasValidCartOwnerAssertion, type CartOwner } from "../customer-assertion";
+import { type cmsOperations } from "@repo/contracts/cms";
+
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type {
   Cart,
   Product,
   ProductVariant,
 } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
+
+import { toMedia } from "../catalog/catalog.operations";
+import { quotePricingItems } from "../catalog/pricing-resolver";
+import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
+import { type CartOwner, hasValidCartOwnerAssertion } from "../customer-assertion";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 
@@ -47,6 +49,7 @@ async function findActiveCart(
     req,
     where,
   });
+
   return carts.docs[0] ?? null;
 }
 
@@ -55,6 +58,7 @@ async function requireCart(
   owner: CartOwner,
 ): Promise<Cart> {
   const existing = await findActiveCart(req, owner);
+
   if (existing) return existing;
 
   const data: RequiredDataFromCollectionSlug<"carts"> = owner.customerId !== undefined
@@ -85,7 +89,9 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
       result.docs.flatMap((item) => {
         if (typeof item.variant === "number") return [];
         const variant: ProductVariant = item.variant;
+
         if (typeof variant.product === "number") return [];
+
         return [variant.product.id];
       }),
     ),
@@ -107,6 +113,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
   const resolvedItems = result.docs.flatMap((item) => {
     if (typeof item.variant === "number") return [];
     const variant: ProductVariant = item.variant;
+
     if (typeof variant.product === "number") return [];
     const product: Product = variant.product;
     const primaryMediaDoc =
@@ -130,7 +137,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
   });
   const quote = quotePricingItems(
     resolvedItems.map(({ item, variant }) => ({
-      baseUnitPrice: variant.price ?? 0,
+      baseUnitPrice: variant.price,
       pricingTiers: variant.pricingTiers ?? [],
       quantity: item.quantity,
       variantId: variant.id,
@@ -138,6 +145,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
   );
   const items = resolvedItems.map(({ item, product, variant }, index) => {
     const line = quote.lineQuotes[index];
+
     if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
     const tierReference = (tier: typeof line.appliedTier) =>
       tier
@@ -146,6 +154,7 @@ async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
             minimumQuantity: tier.minimumQuantity,
           }
         : null;
+
     return {
       appliedTier: tierReference(line.appliedTier),
       baseUnitPrice: line.baseUnitPrice,
@@ -194,6 +203,7 @@ export const cartHandlers: CartHandlers = {
       user: req.user,
       where: { cart: { equals: cart.id } },
     });
+
     return renderCart(req, cart);
   },
 
@@ -201,6 +211,7 @@ export const cartHandlers: CartHandlers = {
     if (!hasValidCartOwnerAssertion(req, input))
       throw errors.FORBIDDEN();
     const cart = await requireCart(req, input);
+
     return renderCart(req, cart);
   },
 
@@ -242,6 +253,7 @@ export const cartHandlers: CartHandlers = {
         });
 
         const target = existingCustomerItem.docs[0];
+
         if (target) {
           const combinedQuantity = Math.min(variantStock, target.quantity + item.quantity);
           await req.payload.update({
@@ -295,9 +307,11 @@ export const cartHandlers: CartHandlers = {
       items: pricedCart.discountItems,
       req,
     });
+
     if (input.discountCode !== undefined && discount.discount === null) {
       throw errors.NOT_FOUND();
     }
+
     return {
       ...pricedCart.projection,
       discountedSubtotal: discount.result.discountedSubtotal,
@@ -317,6 +331,7 @@ export const cartHandlers: CartHandlers = {
       overrideAccess: false,
       req,
     });
+
     if (relationId(item.cart) !== cart.id) throw errors.FORBIDDEN();
 
     await req.payload.delete({
@@ -326,6 +341,7 @@ export const cartHandlers: CartHandlers = {
       req,
       user: req.user,
     });
+
     return renderCart(req, cart);
   },
 
@@ -342,6 +358,7 @@ export const cartHandlers: CartHandlers = {
     });
     const product =
       typeof variant.product === "number" ? null : variant.product;
+
     if (
       variant.active === false ||
       (variant.stockQuantity ?? 0) < input.quantity ||
@@ -366,6 +383,7 @@ export const cartHandlers: CartHandlers = {
       },
     });
     const item = existing.docs[0];
+
     if (item) {
       await req.payload.update({
         collection: "cart-items",
@@ -384,6 +402,7 @@ export const cartHandlers: CartHandlers = {
         user: req.user,
       });
     }
+
     return renderCart(req, cart);
   },
 };

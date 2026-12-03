@@ -1,12 +1,15 @@
+import type { Access, CollectionConfig, Where } from "payload";
+
 import { articleEntity } from "@repo/schema/content/article";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { isService, isStaff, staffOnly } from "../access";
 import { articlePublicationHooks } from "./article-publication.hooks";
 import { configureRichTextEditor } from "./rich-text-editor";
 
-import type { Access, CollectionConfig, Where } from "payload";
+const articleFields = payloadFields(articleEntity).all();
 
-const articleFields = articleEntity.payload.all();
 for (const field of articleFields) {
   if ("name" in field && field.name === "publishedAt" && field.type === "date") {
     field.index = true;
@@ -19,6 +22,7 @@ const publishedWithActiveCategoryOrStaff: Access = ({ req, }) => {
     { _status: { equals: "published", }, },
     { "category.active": { equals: true, }, }
   ];
+
   return { and: filters, };
 };
 
@@ -36,7 +40,7 @@ export const Articles: CollectionConfig = {
     defaultColumns: ["title", "category", "_status", "publishedAt", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug", "excerpt"],
-    preview: (doc) => (doc?.slug ? `http://localhost:3000/blogs/${doc.slug}` : null),
+    preview: (doc) => (doc.slug ? `http://localhost:3000/blogs/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

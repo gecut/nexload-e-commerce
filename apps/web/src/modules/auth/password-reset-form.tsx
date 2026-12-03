@@ -7,13 +7,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+
 import { AuthField } from "./_auth-field";
 import { getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
 
 export function PasswordResetForm() {
   const router = useRouter();
@@ -37,6 +37,7 @@ export function PasswordResetForm() {
         if (!phone || phone.length < 11) {
           setMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
           setPending(false);
+
           return;
         }
 
@@ -44,6 +45,7 @@ export function PasswordResetForm() {
         setChallengeToken(result.challengeToken);
         setMessage("کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.");
         setPending(false);
+
         return;
       }
 

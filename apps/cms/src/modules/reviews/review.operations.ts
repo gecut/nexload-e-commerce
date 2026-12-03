@@ -1,10 +1,10 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { ValidationError } from "payload";
+
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { isStaff } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
-
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 type ReviewHandlers = CMSOperationHandlers<typeof cmsOperations>["reviews"];
 
@@ -18,11 +18,13 @@ function isUniqueViolation(error: unknown): boolean {
   ) return true;
   const visited = new Set<unknown>();
   let current: unknown = error;
+
   while (current && typeof current === "object" && !visited.has(current)) {
     visited.add(current);
     if ("code" in current && current.code === "23505") return true;
     current = "cause" in current ? current.cause : undefined;
   }
+
   return false;
 }
 
@@ -31,6 +33,7 @@ function customerName(customer: {
   lastName?: string | null
 }): string | null {
   const value = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
+
   return value || null;
 }
 
@@ -55,6 +58,7 @@ export const reviewHandlers: ReviewHandlers = {
     return {
       items: result.docs.flatMap((review) => {
         if (typeof review.customer === "number") return [];
+
         return [{
           body: review.body,
           id: review.id,
@@ -74,12 +78,14 @@ export const reviewHandlers: ReviewHandlers = {
   },
 
   async moderate({ errors, input, req, }) {
-    if (!isStaff(req.user)) throw errors.FORBIDDEN();
+    const staff = req.user;
+
+    if (!staff || !isStaff(staff)) throw errors.FORBIDDEN();
     const review = await req.payload.update({
       collection: "reviews",
       data: {
         moderatedAt: new Date().toISOString(),
-        moderatedBy: req.user!.id,
+        moderatedBy: staff.id,
         status: input.status,
       },
       id: input.reviewId,
@@ -87,6 +93,7 @@ export const reviewHandlers: ReviewHandlers = {
       req,
       user: req.user,
     });
+
     return { reviewId: review.id, status: input.status, };
   },
 
@@ -108,9 +115,11 @@ export const reviewHandlers: ReviewHandlers = {
       },
     });
     const verifiedItem = orderItems.docs[0];
+
     if (!verifiedItem) throw errors.FORBIDDEN();
 
     let review;
+
     try {
       review = await req.payload.create({
         collection: "reviews",

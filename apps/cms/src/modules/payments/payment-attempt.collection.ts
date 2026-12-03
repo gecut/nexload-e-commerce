@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { paymentAttemptEntity } from "@repo/schema/payments/payment-attempt";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const PaymentAttempts: CollectionConfig = {
   slug: "payment-attempts",
@@ -14,6 +16,6 @@ export const PaymentAttempts: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: { hidden: true, },
-  fields: paymentAttemptEntity.payload.all(),
+  fields: payloadFields(paymentAttemptEntity).all(),
   indexes: [{ fields: ["payment", "idempotencyKey"], unique: true }],
 };

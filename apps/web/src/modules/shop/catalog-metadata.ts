@@ -1,14 +1,15 @@
 import "server-only";
 
-import { getCatalogFacets } from "./catalog.server";
-
 import type { Metadata } from "next";
+
+import { getCatalogFacets } from "./catalog.server";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 function requestedPage(params: SearchParams, pageOverride?: string): number {
   const raw = pageOverride ?? (typeof params.page === "string" ? params.page : undefined);
   const page = Number(raw ?? 1);
+
   return Number.isSafeInteger(page) && page > 1 ? page : 1;
 }
 

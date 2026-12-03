@@ -1,9 +1,9 @@
 "use client";
 
+import type { NumberFieldClientProps } from "payload";
+
 import { FieldDescription, FieldLabel, useField } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
-
-import type { NumberFieldClientProps } from "payload";
 
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -12,8 +12,10 @@ function normalizeDigits(value: string): string {
   return [...value]
     .map((character) => {
       const persianIndex = PERSIAN_DIGITS.indexOf(character);
+
       if (persianIndex >= 0) return String(persianIndex);
       const arabicIndex = ARABIC_DIGITS.indexOf(character);
+
       return arabicIndex >= 0 ? String(arabicIndex) : character;
     })
     .join("")
@@ -30,9 +32,11 @@ function displayPercentage(value: number): string {
 
 function toBasisPoints(value: string): number | null {
   const normalized = normalizeDigits(value.trim());
+
   if (!/^\d+(?:\.\d{1,2})?$/u.test(normalized)) return null;
 
   const percentage = Number(normalized);
+
   if (!Number.isFinite(percentage) || percentage < 0.01 || percentage > 100) {
     return null;
   }
@@ -60,6 +64,7 @@ export const PercentageDiscountField = ({
     setInput(next);
     if (!next.trim()) {
       setValue(null);
+
       return;
     }
 

@@ -1,9 +1,11 @@
+import type { CollectionConfig } from "payload";
+
 import { outboxEventSchema } from "@repo/contracts/cms";
 import { outboxEventEntity } from "@repo/schema/integration/outbox-event";
 
-import { serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { serviceOrAdmin } from "../access";
 
 type OutboxEventInput = {
   payload?: unknown
@@ -18,11 +20,13 @@ export function assertOutboxEventContract(
   const changesContract = Boolean(
     data && ("payload" in data || "type" in data)
   );
+
   if (operation === "update" && !changesContract) return;
   const parsed = outboxEventSchema.safeParse({
     payload: data && "payload" in data ? data.payload : originalDoc?.payload,
     type: data && "type" in data ? data.type : originalDoc?.type,
   });
+
   if (!parsed.success) throw new Error("OUTBOX_EVENT_INVALID");
 }
 
@@ -36,10 +40,11 @@ export const OutboxEvents: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: { hidden: true, },
-  fields: outboxEventEntity.payload.all(),
+  fields: payloadFields(outboxEventEntity).all(),
   hooks: {
     beforeValidate: [({ data, operation, originalDoc, }) => {
       assertOutboxEventContract(data, originalDoc, operation);
+
       return data;
     }],
   },

@@ -309,11 +309,13 @@ const hasPersianLabel = (label: unknown) => (
 
 function localizeField(field: Field): Field {
   const localized = { ...field } as Field;
+
   if ("name" in localized && typeof localized.name === "string") {
     if (!hasPersianLabel(localized.label)) {
       localized.label = fieldLabels[localized.name] ?? `فیلد ${localized.name}`;
     }
     const description = fieldDescriptions[localized.name];
+
     if (description && localized.type !== "ui" && "admin" in localized) {
       localized.admin = { ...localized.admin, description };
     }
@@ -321,6 +323,7 @@ function localizeField(field: Field): Field {
   if (localized.type === "select") {
     localized.options = localized.options.map((option) => {
       const value = typeof option === "string" ? option : String(option.value);
+
       return typeof option === "string"
         ? { label: optionLabels[value] ?? value, value: option }
         : {
@@ -339,6 +342,7 @@ function localizeField(field: Field): Field {
       "fields" in tab ? { ...tab, fields: tab.fields.map(localizeField) } : tab
     ));
   }
+
   return localized;
 }
 

@@ -1,10 +1,10 @@
 "use client";
 
-import { BleedCarousel } from "./_bleed-carousel";
-
 import { BlogCard } from "@/modules/blog";
 
 import type { LandingData } from "./_types";
+
+import { BleedCarousel } from "./_bleed-carousel";
 
 type ArticlesCarouselProps = {
   articles: LandingData["latestArticles"];

@@ -2,8 +2,8 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import {
   canonicalJalaliDate,
-  iranianMobileField,
   inverseJoinField,
+  iranianMobileField,
   virtualFullNameField
 } from "../semantic-fields";
 

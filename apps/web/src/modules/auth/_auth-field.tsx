@@ -1,5 +1,7 @@
 "use client";
 
+import type { InputProps, TextFieldProps } from "@heroui/react";
+
 import {
   Button,
   Description,
@@ -9,12 +11,10 @@ import {
   TextField,
 } from "@heroui/react";
 import {
-  Eye as EyeIcon,
   EyeClosed as EyeClosedIcon,
+  Eye as EyeIcon,
 } from "@solar-icons/react-perf/category/security/Linear";
 import { useState } from "react";
-
-import type { InputProps, TextFieldProps } from "@heroui/react";
 
 type AuthFieldProps = Omit<TextFieldProps, "children"> & {
   description?: string;

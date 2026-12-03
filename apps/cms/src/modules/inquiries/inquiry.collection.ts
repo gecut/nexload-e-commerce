@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { inquiryEntity } from "@repo/schema/inquiries/inquiry";
 
-import { serviceOrStaff, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { serviceOrStaff, staffOnly } from "../access";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",
@@ -20,5 +22,5 @@ export const Inquiries: CollectionConfig = {
     listSearchableFields: ["fullName", "phone", "email", "businessName"],
     useAsTitle: "fullName",
   },
-  fields: inquiryEntity.payload.all(),
+  fields: payloadFields(inquiryEntity).all(),
 };

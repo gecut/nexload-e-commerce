@@ -6,9 +6,13 @@ import {
 } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { cmsEnv } from "../../lib/env";
+import { postgresTransaction } from "../../lib/postgres-transaction";
 import {
   normalizeIranianPhone,
 } from "./auth-policy";
@@ -18,10 +22,6 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials";
 import { isCustomerProfileComplete } from "./customer-profile";
-import { cmsEnv } from "../../lib/env";
-import { postgresTransaction } from "../../lib/postgres-transaction";
-
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
 
@@ -36,6 +36,7 @@ function customerDisplayName(customer: {
   lastName?: string | null;
 }): string | null {
   const displayName = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
+
   return displayName || null;
 }
 
@@ -48,6 +49,7 @@ function digest(value: string): string {
 function matchesDigest(value: string, expected: string): boolean {
   const actualBuffer = Buffer.from(digest(value));
   const expectedBuffer = Buffer.from(expected);
+
   return (
     actualBuffer.length === expectedBuffer.length &&
     timingSafeEqual(actualBuffer, expectedBuffer)
@@ -56,16 +58,19 @@ function matchesDigest(value: string, expected: string): boolean {
 
 function signVerificationToken(payload: VerificationPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
+
   return `${encoded}.${digest(encoded)}`;
 }
 
 function readVerificationToken(token: string): VerificationPayload | null {
   const [encoded, signature] = token.split(".");
+
   if (!encoded || !signature || !matchesDigest(encoded, signature)) return null;
   try {
     const value = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8"),
     ) as Partial<VerificationPayload>;
+
     if (
       typeof value.expiresAt !== "number" ||
       typeof value.userId !== "number" ||
@@ -73,6 +78,7 @@ function readVerificationToken(token: string): VerificationPayload | null {
       value.expiresAt <= Date.now()
     )
       return null;
+
     return value as VerificationPayload;
   } catch {
     return null;
@@ -88,6 +94,7 @@ function challengePurpose(purpose: "login" | "set-password") {
 export const authHandlers: AuthHandlers = {
   async authenticatePassword({ errors, input, req }) {
     let phone: string;
+
     try {
       phone = normalizeIranianPhone(input.phone);
     } catch (error) {
@@ -102,6 +109,7 @@ export const authHandlers: AuthHandlers = {
       where: { phone: { equals: phone } },
     });
     const customer = customers.docs[0];
+
     if (
       !customer
       || !customer.passwordHash
@@ -116,6 +124,7 @@ export const authHandlers: AuthHandlers = {
     const matches = await verifyCustomerPassword(
       input.password, customer.passwordHash
     );
+
     if (!matches) {
       await req.payload.update({
         collection: "customers",
@@ -141,6 +150,7 @@ export const authHandlers: AuthHandlers = {
       overrideAccess: true,
       req,
     });
+
     return {
       displayName: customerDisplayName(customer),
       phone: customer.phone,
@@ -151,6 +161,7 @@ export const authHandlers: AuthHandlers = {
 
   async requestOtp({ errors, input, req }) {
     let phone: string;
+
     try {
       phone = normalizeIranianPhone(input.phone);
     } catch (error) {
@@ -173,6 +184,7 @@ export const authHandlers: AuthHandlers = {
         ],
       },
     });
+
     if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
 
     const challengeToken = randomUUID();
@@ -192,11 +204,13 @@ export const authHandlers: AuthHandlers = {
       req,
       user: req.user,
     });
+
     return { challengeToken, deliveryCode, expiresAt, phone };
   },
 
   async setPassword({ errors, input, req }) {
     const verification = readVerificationToken(input.verificationToken);
+
     if (!verification || verification.purpose !== "set-password") {
       throw errors.UNAUTHORIZED();
     }
@@ -214,11 +228,13 @@ export const authHandlers: AuthHandlers = {
       req,
       user: req.user,
     });
+
     return { userId: verification.userId };
   },
 
   async verifyOtp({ errors, input, req }) {
     let phone: string;
+
     try {
       phone = normalizeIranianPhone(input.phone);
     } catch (error) {
@@ -239,6 +255,7 @@ export const authHandlers: AuthHandlers = {
       },
     });
     const challenge = challenges.docs[0];
+
     if (!challenge || Date.parse(challenge.expiresAt) <= Date.now()) {
       throw errors.UNAUTHORIZED();
     }
@@ -262,6 +279,7 @@ export const authHandlers: AuthHandlers = {
     }
 
     const started = await initTransaction(req);
+
     try {
       const consumed = await postgresTransaction(req).execute<{ id: number }>(sql`
         UPDATE auth_challenges
@@ -271,6 +289,7 @@ export const authHandlers: AuthHandlers = {
           AND expires_at > now()
         RETURNING id
       `);
+
       if (consumed.rows.length !== 1) throw errors.UNAUTHORIZED();
 
       const customers = await req.payload.find({
@@ -282,6 +301,7 @@ export const authHandlers: AuthHandlers = {
         where: { phone: { equals: phone } },
       });
       const existing = customers.docs[0];
+
       if (existing && existing.status !== "active") {
         throw errors.UNAUTHORIZED();
       }
@@ -322,6 +342,7 @@ export const authHandlers: AuthHandlers = {
       });
 
       if (started) await commitTransaction(req);
+
       return {
         displayName: customerDisplayName(customer),
         isNewCustomer: !existing,

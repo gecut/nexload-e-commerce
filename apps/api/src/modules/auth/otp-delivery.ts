@@ -5,9 +5,11 @@ import { currentLogger, logApiError, logApiTrace } from "../../lib/logging";
 
 function resolveDeliveryUrl (rawUrl: string): URL | null {
   const value = rawUrl.trim();
+
   if (!value) return null;
 
   let url: URL;
+
   try {
     url = new URL(value);
   } catch {
@@ -21,6 +23,7 @@ function resolveDeliveryUrl (rawUrl: string): URL | null {
   if (url.hostname === "invalid" || url.hostname.endsWith(".invalid")) {
     return null;
   }
+
   return url;
 }
 
@@ -28,6 +31,7 @@ export async function deliverOtp (
   phone: string, code: string
 ): Promise<void> {
   let deliveryUrl: URL | null;
+
   try {
     deliveryUrl = resolveDeliveryUrl(apiEnv.otpDeliveryUrl);
   } catch (error) {
@@ -55,10 +59,12 @@ export async function deliverOtp (
     console.log(
       "🔐 [DEMO OTP CODE]:", { code, phone, }
     );
+
     return;
   }
 
   const startedAt = Date.now();
+
   try {
     const response = await fetch(
       deliveryUrl, {
@@ -73,6 +79,7 @@ export async function deliverOtp (
         signal: AbortSignal.timeout(5_000),
       }
     );
+
     if (!response.ok) {
       const httpError = new Error(`OTP delivery failed with status ${response.status}.`);
       Object.assign(

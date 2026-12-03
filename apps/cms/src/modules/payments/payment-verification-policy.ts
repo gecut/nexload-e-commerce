@@ -14,5 +14,6 @@ export function classifySuccessfulVerification(
   if (order.paymentDeadline === null || Date.parse(order.paymentDeadline) <= now) {
     return "late-confirmation";
   }
+
   return "fulfill";
 }

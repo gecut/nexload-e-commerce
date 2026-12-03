@@ -1,9 +1,9 @@
+import type { PayloadRequest } from "payload";
+
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { postgresTransaction } from "../lib/postgres-transaction";
-
-import type { PayloadRequest } from "payload";
 
 export type CommerceQueueBacklog = {
   notificationDeliveryFailed: number
@@ -23,6 +23,7 @@ export async function readCommerceQueueBacklog(
   req: PayloadRequest,
 ): Promise<CommerceQueueBacklog> {
   const started = await initTransaction(req);
+
   try {
     const result = await postgresTransaction(req).execute<BacklogRow>(sql`
       SELECT
@@ -42,8 +43,10 @@ export async function readCommerceQueueBacklog(
         ) AS notification_delivery_failed
     `);
     const row = result.rows[0];
+
     if (!row) throw new Error("COMMERCE_QUEUE_BACKLOG_UNAVAILABLE");
     if (started) await commitTransaction(req);
+
     return {
       notificationDeliveryFailed: row.notification_delivery_failed,
       notificationDeliveryPending: row.notification_delivery_pending,

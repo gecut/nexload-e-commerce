@@ -1,21 +1,22 @@
 "use client";
 
+import type { FormEvent } from "react";
+
 import { Alert, Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
 import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
 import { CartLarge as CartIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  Box as ReturnIcon,
   Delivery as DeliveryIcon,
+  Box as ReturnIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 
-import { formatMoney, formatNumber } from "@/shared/lib/format";
-
 import type { api } from "@/shared/lib/api.client";
-import type { FormEvent } from "react";
+
+import { formatMoney, formatNumber } from "@/shared/lib/format";
 
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
@@ -49,7 +50,7 @@ export function CartOrderSummary({
 }: CartOrderSummaryProps) {
   const discountAmount = Math.max(0, subtotal - finalSubtotal);
   const isDiscountApplied =
-    quote?.discountResult?.status === "applied" && discountAmount > 0;
+    quote?.discountResult.status === "applied" && discountAmount > 0;
 
   return (
     <div className="sticky top-28 flex flex-col gap-4">
@@ -142,7 +143,7 @@ export function CartOrderSummary({
             <Alert
               className="mt-3 text-xs"
               status={
-                quote?.discountResult?.status === "applied" ? "success" : "danger"
+                quote?.discountResult.status === "applied" ? "success" : "danger"
               }
             >
               <Alert.Content>

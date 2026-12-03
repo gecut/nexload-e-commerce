@@ -1,8 +1,8 @@
-import logger, { type NexloadLogger } from "@nexload-sdk/logger";
+import logger, { configureLogger, type Logger } from "@nexload-sdk/logger";
 
-import { serializeLogError, type SerializedLogError } from "./error";
+import { type SerializedLogError, serializeLogError } from "./error";
 import {
-  attachTraceHeader, safePath, safeUrlOrigin, traceHeaders, resolveTraceId, TRACE_HEADER, type TraceFields, type TraceOutcome
+  attachTraceHeader, resolveTraceId, safePath, safeUrlOrigin, TRACE_HEADER, type TraceFields, traceHeaders, type TraceOutcome
 } from "./trace";
 
 export type CMSLoggingTransportRequest = {
@@ -84,6 +84,7 @@ function sanitizeValue (
   }
   if (typeof value !== "object") return undefined;
   const output: { [key: string]: SafeLogValue } = {};
+
   for (const [
     key,
     nested
@@ -96,14 +97,24 @@ function sanitizeValue (
     const sanitized = sanitizeValue(
       nested, depth + 1
     );
+
     if (sanitized !== undefined) output[key] = sanitized;
   }
+
   return output;
+}
+
+/**
+ * Configures the shared logger for one service. Call it once per runtime, from
+ * the service entry point, before the service accepts traffic.
+ */
+export function configureServiceLogger (service: string): void {
+  configureLogger({ service, });
 }
 
 export function createServiceLogger (
   service: string, component: string
-): NexloadLogger {
+): Logger {
   return logger.child({ component, service, });
 }
 
@@ -111,13 +122,14 @@ export function safeLogFields (fields: Record<string, unknown>): Record<string, 
   const sanitized = sanitizeValue(
     fields, 0
   );
+
   return sanitized && typeof sanitized === "object" && !Array.isArray(sanitized)
     ? sanitized
     : {};
 }
 
 export function writeTrace (
-  serviceLogger: NexloadLogger,
+  serviceLogger: Logger,
   fields: TraceFields & Record<string, unknown>,
   message: string
 ): void {
@@ -131,7 +143,7 @@ export function writeTrace (
 }
 
 export function writeError (
-  serviceLogger: NexloadLogger,
+  serviceLogger: Logger,
   fields: Omit<TraceFields, "outcome"> & Record<string, unknown>,
   error: unknown,
   message: string
@@ -149,7 +161,7 @@ export function writeError (
 }
 
 export function writeWarn (
-  serviceLogger: NexloadLogger,
+  serviceLogger: Logger,
   fields: Record<string, unknown>,
   message: string
 ): void {
@@ -163,7 +175,7 @@ export function writeWarn (
 }
 
 export function writeSuccess (
-  serviceLogger: NexloadLogger,
+  serviceLogger: Logger,
   fields: Record<string, unknown>,
   message: string
 ): void {
@@ -178,7 +190,7 @@ export function writeSuccess (
 
 export function createCMSLoggingPlugin (options: {
   getTraceId?: () => string | undefined
-  logger: NexloadLogger
+  logger: Logger
   name: string
 }): {
   name: string
@@ -205,6 +217,7 @@ export function createCMSLoggingPlugin (options: {
         source: request.source,
         traceId,
       };
+
       try {
         const response = await next({
           ...request,
@@ -221,6 +234,7 @@ export function createCMSLoggingPlugin (options: {
           status: response.status,
         };
         const requestLogger = options.logger.child({ traceId, });
+
         if (response.status >= 500) {
           const responseError = new Error(`CMS request returned HTTP ${response.status}.`);
           Object.assign(
@@ -237,6 +251,7 @@ export function createCMSLoggingPlugin (options: {
             }, "CMS request completed"
           );
         }
+
         return response;
       } catch (error) {
         writeError(
@@ -253,13 +268,13 @@ export function createCMSLoggingPlugin (options: {
   };
 }
 
-export type { NexloadLogger, SerializedLogError, TraceFields, TraceOutcome };
+export type { Logger, SerializedLogError, TraceFields, TraceOutcome };
 export {
   attachTraceHeader,
-  TRACE_HEADER,
   resolveTraceId,
   safePath,
   safeUrlOrigin,
   serializeLogError,
+  TRACE_HEADER,
   traceHeaders
 };

@@ -1,19 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { Chip } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { CloseCircle as CloseIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-
-import { CatalogActionLink } from "./_catalog-action-link";
-import { useCatalogData, useCatalogStatus } from "./_catalog-context";
-
 import { formatNumber } from "@/shared/lib/format";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
-
 import type { CatalogAction } from "./_catalog-state";
-import type { ReactNode } from "react";
+
+import { CatalogActionLink } from "./_catalog-action-link";
+import { useCatalogData, useCatalogStatus } from "./_catalog-context";
 
 type FilterChip = {
   action: CatalogAction;
@@ -37,6 +36,7 @@ export function CatalogActiveFilters() {
     });
   }
   const activeCategory = filters.category ?? routeCategory;
+
   if (activeCategory) {
     const catLabel = facets.categories.find((item) => item.slug === activeCategory)?.title ?? activeCategory;
     chips.push({

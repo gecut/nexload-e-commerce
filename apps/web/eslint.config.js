@@ -6,6 +6,11 @@ export default [
   },
   ...nextJsConfig,
   {
+    // node:test registers tests through un-awaited top-level `test()` calls.
+    files: ["**/*.test.ts"],
+    rules: { "@typescript-eslint/no-floating-promises": "off" },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

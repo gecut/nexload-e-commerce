@@ -1,6 +1,16 @@
+import type { PayloadRequest } from "payload";
+
 import { sql } from "@payloadcms/db-postgres";
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
+import { paymentRefundProjectionSchema } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import type {
+  Payment,
+  PaymentAttempt,
+} from "../../generated/payload-types";
 
 import {
   lockOrderForUpdate,
@@ -9,13 +19,6 @@ import {
 import { isAdmin } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { classifySuccessfulVerification } from "./payment-verification-policy";
-
-import type {
-  Payment,
-  PaymentAttempt,
-} from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PayloadRequest } from "payload";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 
@@ -56,6 +59,7 @@ export const paymentHandlers: PaymentHandlers = {
       overrideAccess: false,
       req,
     });
+
     if (
       typeof attempt.payment === "number"
       || typeof attempt.payment.order === "number"
@@ -79,6 +83,7 @@ export const paymentHandlers: PaymentHandlers = {
         req,
         user: req.user,
       });
+
     return {
       ...attemptProjection(updated),
       gatewayToken: updated.authority ?? input.gatewayToken,
@@ -88,6 +93,7 @@ export const paymentHandlers: PaymentHandlers = {
   async createAttempt({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
+
     try {
       const order = await req.payload.findByID({
         collection: "orders",
@@ -96,6 +102,7 @@ export const paymentHandlers: PaymentHandlers = {
         overrideAccess: false,
         req,
       });
+
       if (relationId(order.customer) !== Number(input.customerId)) throw errors.FORBIDDEN();
 
       const locked = await postgresTransaction(req).execute<{
@@ -108,6 +115,7 @@ export const paymentHandlers: PaymentHandlers = {
         FOR UPDATE
       `);
       const row = locked.rows[0];
+
       if (
         row?.status !== "pending-payment"
         || (row.payment_deadline && Date.parse(String(row.payment_deadline)) <= Date.now())
@@ -129,8 +137,10 @@ export const paymentHandlers: PaymentHandlers = {
         },
       });
       const existingAttempt = existingAttempts.docs[0];
+
       if (existingAttempt) {
         if (started) await commitTransaction(req);
+
         return attemptProjection(existingAttempt);
       }
 
@@ -173,9 +183,7 @@ export const paymentHandlers: PaymentHandlers = {
         collection: "order-events",
         data: {
           actorId: String(input.customerId),
-          actorName: order.customerSnapshot
-            ? `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim()
-            : "مشتری",
+          actorName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
           actorType: "customer",
           metadata: { attemptId: attempt.id, provider: input.provider, },
           order: order.id,
@@ -187,6 +195,7 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       if (started) await commitTransaction(req);
+
       return attemptProjection(attempt);
     } catch (error) {
       if (started) await killTransaction(req);
@@ -196,6 +205,7 @@ export const paymentHandlers: PaymentHandlers = {
 
   async recordVerification({ errors, input, req, }) {
     const started = await initTransaction(req);
+
     try {
       const duplicate = await req.payload.find({
         collection: "payment-verifications",
@@ -211,10 +221,13 @@ export const paymentHandlers: PaymentHandlers = {
         },
       });
       const previous = duplicate.docs[0];
+
       if (previous && typeof previous.attempt !== "number") {
         const previousPayment = previous.attempt.payment;
+
         if (typeof previousPayment !== "number") {
           if (started) await commitTransaction(req);
+
           return {
             orderId: relationId(previousPayment.order),
             paymentId: previousPayment.id,
@@ -237,15 +250,18 @@ export const paymentHandlers: PaymentHandlers = {
         },
       });
       const attempt = attempts.docs[0];
+
       if (!attempt || typeof attempt.payment === "number") throw errors.NOT_FOUND();
 
       const payment = attempt.payment;
       const orderId = relationId(payment.order);
       const order = await lockOrderForUpdate(req, orderId);
+
       if (!order) throw errors.NOT_FOUND();
       const locked = await postgresTransaction(req).execute<{ status: string }>(sql`
         SELECT status FROM payment_attempts WHERE id = ${attempt.id} FOR UPDATE
       `);
+
       if (locked.rows[0]?.status === "verified") throw errors.CONFLICT();
       if (input.verifiedAmount !== attempt.amount) throw errors.CONFLICT();
 
@@ -335,6 +351,7 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       if (started) await commitTransaction(req);
+
       return {
         orderId,
         paymentId: payment.id,
@@ -347,8 +364,11 @@ export const paymentHandlers: PaymentHandlers = {
   },
 
   async recordRefund({ errors, input, req, }) {
-    if (!isAdmin(req.user)) throw errors.FORBIDDEN();
+    const admin = req.user;
+
+    if (!admin || !isAdmin(admin)) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
+
     try {
       const refundAmount = input.amount;
       const payment = await req.payload.findByID({
@@ -360,6 +380,7 @@ export const paymentHandlers: PaymentHandlers = {
       });
       const orderId = relationId(payment.order);
       const lockedOrder = await lockOrderForUpdate(req, orderId);
+
       if (!lockedOrder) throw errors.NOT_FOUND();
       const locked = await postgresTransaction(req).execute<{
         paid_amount: number
@@ -374,6 +395,7 @@ export const paymentHandlers: PaymentHandlers = {
       const row = locked.rows[0];
       const paidAmount = Number(row?.paid_amount ?? payment.paidAmount);
       const refundedAmount = Number(row?.refunded_amount ?? payment.refundedAmount);
+
       if (
         !["paid", "partially-refunded"].includes(String(row?.status))
         || refundedAmount + refundAmount > paidAmount
@@ -389,6 +411,7 @@ export const paymentHandlers: PaymentHandlers = {
         req,
         where: { providerReference: { equals: input.providerReference, }, },
       });
+
       if (duplicate.totalDocs > 0) throw errors.CONFLICT();
 
       if (input.restock) {
@@ -405,6 +428,7 @@ export const paymentHandlers: PaymentHandlers = {
             ],
           },
         });
+
         if (priorRestock.totalDocs > 0) throw errors.CONFLICT();
         const order = await paymentOrder(payment, req);
         const items = await req.payload.find({
@@ -415,6 +439,7 @@ export const paymentHandlers: PaymentHandlers = {
           req,
           where: { order: { equals: order.id, }, },
         });
+
         for (const item of items.docs) {
           if (!item.variant) continue;
           await postgresTransaction(req).execute(sql`
@@ -440,7 +465,7 @@ export const paymentHandlers: PaymentHandlers = {
           providerReference: input.providerReference,
           reason: input.reason,
           recordedAt: now,
-          recordedBy: req.user!.id,
+          recordedBy: admin.id,
           restock: input.restock,
         },
         overrideAccess: false,
@@ -463,7 +488,7 @@ export const paymentHandlers: PaymentHandlers = {
       await req.payload.create({
         collection: "order-events",
         data: {
-          actorId: String(req.user!.id),
+          actorId: String(admin.id),
           actorName: req.user && "firstName" in req.user
             ? [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") || "مدیر"
             : "مدیر",
@@ -482,14 +507,15 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       if (started) await commitTransaction(req);
-      return {
+
+      return paymentRefundProjectionSchema.parse({
         amount: refund.amount,
         id: refund.id,
         outcome: refund.outcome,
         providerReference: refund.providerReference,
         recordedAt: refund.recordedAt,
         restock: refund.restock,
-      };
+      });
     } catch (error) {
       if (started) await killTransaction(req);
       throw error;

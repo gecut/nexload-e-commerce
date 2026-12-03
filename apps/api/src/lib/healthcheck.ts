@@ -7,8 +7,8 @@ import {
 import {
   bunRuntimeAdapter,
   bunRuntimeInfoCheck,
-  bunServerMetricsCheck,
-  type BunServerLike
+  type BunServerLike,
+  bunServerMetricsCheck
 } from "@nexload-sdk/healthcheck-bun";
 
 import { apiEnv } from "./env";

@@ -4,15 +4,15 @@ import { Alert, Button } from "@heroui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { ProductCard } from "@/shared/ui/product-card";
+
 import {
   AccountAsyncState,
   AccountEmptyState,
   AccountPageHeader,
   ConfirmActionDialog,
 } from "./_account-ui";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { ProductCard } from "@/shared/ui/product-card";
 
 type Product = Awaited<ReturnType<typeof api.wishlist.list>>[number];
 
@@ -41,6 +41,7 @@ export function WishlistPage() {
       .catch((error) => {
         if (active) setMessage(readableApiError(error));
       });
+
     return () => {
       active = false;
     };

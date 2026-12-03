@@ -1,14 +1,15 @@
+import type { HealthManager, HealthScope } from "@nexload-sdk/healthcheck";
+
 import {
   STRICT_READINESS_HTTP_STATUS_POLICY,
   toHealthJson,
 } from "@nexload-sdk/healthcheck";
-import { createNextHealthRoute } from "@nexload-sdk/healthcheck-next";
 import "server-only";
+
+import { createNextHealthRoute } from "@nexload-sdk/healthcheck-next";
 
 import { webEnv } from "./env.server";
 import healthCheck from "./healthcheck.server";
-
-import type { HealthManager, HealthScope } from "@nexload-sdk/healthcheck";
 
 const protectedRouteHeaders = {
   "cache-control": "no-store, max-age=0",

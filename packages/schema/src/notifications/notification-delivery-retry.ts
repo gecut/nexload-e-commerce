@@ -80,6 +80,7 @@ function retryDelay (
   const exponent = Math.min(
     attempts - 1, maxUsefulExponent
   );
+
   return Math.min(
     policy.initialDelayMs * (2 ** exponent), policy.maxDelayMs
   );
@@ -92,6 +93,7 @@ export function planNotificationDeliveryRetry (rawInput: NotificationDeliveryRet
 
   if (input.failure === "stale-claim" && input.claimedAt !== null) {
     const staleAt = Date.parse(input.claimedAt) + policy.staleClaimAfterMs;
+
     if (nowMs < staleAt) return { disposition: "unchanged", };
   }
 

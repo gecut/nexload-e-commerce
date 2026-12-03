@@ -1,9 +1,9 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { LazyProductsCarousel } from "./_products-carousel-loader";
-
 import type { LandingData } from "./_types";
+
+import { LazyProductsCarousel } from "./_products-carousel-loader";
 
 type FeaturedProductsSectionProps = {
   products: LandingData["featuredProducts"];

@@ -1,14 +1,14 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createEditor } from "@nexload-sdk/payload-editor";
-import { createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { fa } from "@payloadcms/translations/languages/fa";
 import { cmsOperations } from "@repo/contracts/cms";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
+import { createEditor } from "@nexload-sdk/payload-editor";
+import { createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
 
 import { jobs } from "./jobs";
 import { cmsEnv } from "./lib/env";

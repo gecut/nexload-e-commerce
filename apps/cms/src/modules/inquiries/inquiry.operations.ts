@@ -1,4 +1,4 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
@@ -6,6 +6,7 @@ type InquiryHandlers = CMSOperationHandlers<typeof cmsOperations>["inquiries"];
 
 function optionalValue(value: string | undefined): string | null {
   const normalized = value?.trim();
+
   return normalized ? normalized : null;
 }
 
@@ -26,6 +27,7 @@ export const inquiryHandlers: InquiryHandlers = {
       req,
       user: req.user,
     });
+
     return { inquiryId: inquiry.id, received: true, };
   },
 
@@ -49,6 +51,7 @@ export const inquiryHandlers: InquiryHandlers = {
       req,
       user: req.user,
     });
+
     return { inquiryId: inquiry.id, received: true, };
   },
 };

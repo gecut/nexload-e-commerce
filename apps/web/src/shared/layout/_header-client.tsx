@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { buttonVariants, cn } from "@heroui/styles";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
@@ -11,16 +13,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { MobileNavigationDrawer } from "./_mobile-navigation-drawer";
-
 import { useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
 import { api } from "@/shared/lib/api.client";
 import { useOverlay } from "@/shared/ui/overlay";
 
-
 import type { NavigationItem } from "./header";
-import type { ReactNode } from "react";
+
+import { MobileNavigationDrawer } from "./_mobile-navigation-drawer";
 
 type HeaderClientProps = {
   children: ReactNode;
@@ -30,6 +30,7 @@ type HeaderClientProps = {
 
 async function fetchAccountSnapshot() {
   const user = await api.auth.me({});
+
   return {
     userName: user.displayName ?? "حساب من",
   };
@@ -86,6 +87,7 @@ export function HeaderClient({
       setScrolled(!(entry?.isIntersecting ?? true)),
     );
     observer.observe(sentinel);
+
     return () => {
       observer.disconnect();
       sentinel.remove();

@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { orderItemEntity } from "@repo/schema/orders/order-item";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const OrderItems: CollectionConfig = {
   slug: "order-items",
@@ -14,5 +16,5 @@ export const OrderItems: CollectionConfig = {
     update: () => false,
   },
   admin: { hidden: true, },
-  fields: orderItemEntity.payload.all(),
+  fields: payloadFields(orderItemEntity).all(),
 };

@@ -42,6 +42,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
     if (!api) return;
     api.on("select", sync);
     api.on("reInit", sync);
+
     return () => {
       api.off("select", sync);
       api.off("reInit", sync);
@@ -146,6 +147,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
         <div className="hide-scrollbar -mx-1 flex gap-2.5 overflow-x-auto px-1 py-1">
           {gallery.map((image, index) => {
             const isSelected = selected === index;
+
             return (
               <button
                 key={String(image.id)}

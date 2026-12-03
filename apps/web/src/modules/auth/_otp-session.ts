@@ -10,6 +10,7 @@ export function parseOtpSession(value: string | null): OtpSession | null {
 
   try {
     const parsed: unknown = JSON.parse(value);
+
     if (
       typeof parsed === "object"
       && parsed !== null

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { BlogCard } from "./blog-card";
-
 import { getArticles } from "@/modules/content/server";
 import { siteAssets } from "@/shared/config/site";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { Pagination } from "@/shared/ui/pagination";
 import { StaticImage as Image } from "@/shared/ui/static-image";
+
+import { BlogCard } from "./blog-card";
 
 
 type BlogIndexProps = {
@@ -24,6 +24,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
   const result = await getArticles(page, 13, category);
   const [featured, ...articles] = result.items;
   const query = new URLSearchParams();
+
   if (category) query.set("category", category);
 
   return (

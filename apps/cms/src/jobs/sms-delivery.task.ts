@@ -1,3 +1,5 @@
+import type { PayloadRequest, TaskConfig } from "payload";
+
 import { randomUUID } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -9,11 +11,8 @@ import {
 } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import {
-  commerceQueueBacklogLog,
-  readCommerceQueueBacklog,
-} from "./commerce-queue-backlog";
-import { sendSmsDelivery } from "./sms-delivery";
+import type { Notification, NotificationDelivery } from "../generated/payload-types";
+
 import { cmsEnv } from "../lib/env";
 import {
   logCmsJobItemError,
@@ -22,9 +21,11 @@ import {
 import { writeCmsTrace } from "../lib/logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
 import { notificationMessageFor } from "../modules/notifications/notification-projector";
-
-import type { Notification, NotificationDelivery } from "../generated/payload-types";
-import type { PayloadRequest, TaskConfig } from "payload";
+import {
+  commerceQueueBacklogLog,
+  readCommerceQueueBacklog,
+} from "./commerce-queue-backlog";
+import { sendSmsDelivery } from "./sms-delivery";
 
 const CLAIM_LIMIT = 50;
 
@@ -50,7 +51,7 @@ async function updateDeliveryRetry(
   now = new Date().toISOString(),
 ): Promise<boolean> {
   const attempts = notificationDeliveryEntity.fields.attempts.schema.parse(
-    delivery.attempts ?? 0
+    delivery.attempts
   );
   const decision = planNotificationDeliveryRetry({
     attempts,
@@ -58,8 +59,10 @@ async function updateDeliveryRetry(
     failure,
     now,
   });
+
   if (decision.disposition === "unchanged") return true;
   const started = await initTransaction(req);
+
   try {
     const updated = decision.disposition === "retry"
       ? await postgresTransaction(req).execute<{ id: number }>(sql`
@@ -91,7 +94,9 @@ async function updateDeliveryRetry(
           AND claimed_by = ${expectedOwner}
         RETURNING id
       `);
+
     if (started) await commitTransaction(req);
+
     return updated.rows.length === 1;
   } catch (error) {
     if (started) await killTransaction(req);
@@ -106,6 +111,7 @@ async function markSmsDeliverySent(
   providerReference: string | null,
 ): Promise<boolean> {
   const started = await initTransaction(req);
+
   try {
     const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
       UPDATE notification_deliveries
@@ -123,7 +129,9 @@ async function markSmsDeliverySent(
         AND claimed_by = ${expectedOwner}
       RETURNING id
     `);
+
     if (started) await commitTransaction(req);
+
     return updated.rows.length === 1;
   } catch (error) {
     if (started) await killTransaction(req);
@@ -136,6 +144,7 @@ export async function recoverStaleSmsDeliveries(
   now = new Date(),
 ): Promise<number> {
   const started = await initTransaction(req);
+
   try {
     const staleBefore = new Date(
       now.getTime() - DEFAULT_NOTIFICATION_DELIVERY_RETRY_POLICY.staleClaimAfterMs
@@ -154,6 +163,7 @@ export async function recoverStaleSmsDeliveries(
       FOR UPDATE SKIP LOCKED
       LIMIT ${CLAIM_LIMIT}
     `);
+
     for (const delivery of stale.rows) {
       await updateDeliveryRetry(req, {
         attempts: delivery.attempts,
@@ -162,6 +172,7 @@ export async function recoverStaleSmsDeliveries(
       }, delivery.claimed_by, "stale-claim", "SMS_DELIVERY_STALE_CLAIM", now.toISOString());
     }
     if (started) await commitTransaction(req);
+
     return stale.rows.length;
   } catch (error) {
     if (started) await killTransaction(req);
@@ -175,6 +186,7 @@ export async function claimSmsDeliveries(
 ): Promise<number[]> {
   await recoverStaleSmsDeliveries(req);
   const started = await initTransaction(req);
+
   try {
     const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH candidates AS (
@@ -198,7 +210,9 @@ export async function claimSmsDeliveries(
       WHERE deliveries.id = candidates.id
       RETURNING deliveries.id
     `);
+
     if (started) await commitTransaction(req);
+
     return claimed.rows.map((row) => row.id);
   } catch (error) {
     if (started) await killTransaction(req);
@@ -241,6 +255,7 @@ export async function processClaimedSmsDelivery(
     overrideAccess: true,
     req,
   });
+
   if (delivery.status !== "processing" || delivery.claimedBy !== workerId) {
     return "skipped";
   }
@@ -252,6 +267,7 @@ export async function processClaimedSmsDelivery(
       overrideAccess: true,
       req,
     });
+
     if (!notification.order) throw new Error("SMS_NOTIFICATION_ORDER_MISSING");
     const orderId = relationId(notification.order);
     const message = notificationMessageFor(
@@ -266,6 +282,7 @@ export async function processClaimedSmsDelivery(
       url: cmsEnv.commerceSmsDeliveryUrl,
       variables: message.smsVariables,
     }, fetchImplementation);
+
     return await markSmsDeliverySent(
       req,
       delivery.id,
@@ -283,6 +300,7 @@ export async function processClaimedSmsDelivery(
       && /^SMS_(?:DELIVERY|NOTIFICATION)_[A-Z0-9_]+$/u.test(error.message)
       ? error.message.slice(0, 2_000)
       : "SMS_DELIVERY_FAILED";
+
     return await updateDeliveryRetry(
       req,
       delivery,
@@ -301,11 +319,13 @@ export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
     "deliverNotificationsSms",
     async () => {
       const backlogBeforeDelivery = await readCommerceQueueBacklog(req);
+
       if (!cmsEnv.commerceSmsEnabled) {
         logQueueBacklog(
           "sms-disabled",
           backlogBeforeDelivery,
         );
+
         return { output: { failed: 0, scanned: 0, sent: 0, }, };
       }
       logQueueBacklog(
@@ -316,8 +336,10 @@ export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
       const ids = await claimSmsDeliveries(req, workerId);
       let sent = 0;
       let failed = 0;
+
       for (const id of ids) {
         const result = await processClaimedSmsDelivery(req, id, workerId);
+
         if (result === "sent") sent += 1;
         if (result === "failed") failed += 1;
       }
@@ -325,6 +347,7 @@ export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
         "after-sms-delivery",
         await readCommerceQueueBacklog(req),
       );
+
       return { output: { failed, scanned: ids.length, sent, }, };
     },
   ),

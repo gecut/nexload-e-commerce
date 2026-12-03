@@ -65,6 +65,7 @@ function assertQuantity (value: number): void {
 export function validateVariantPricingTiers (tiers: VariantPricingTier[]): void {
   const seenMinimumQuantities = new Set<number>();
   let previousMinimumQuantity = 0;
+
   for (const tier of tiers) {
     if (!Number.isSafeInteger(tier.minimumQuantity) || tier.minimumQuantity < 1) {
       throw new PricingConfigurationError(
@@ -104,8 +105,7 @@ function findSelectedTier (
   quantity: number
 ): VariantPricingTier | null {
   return sortTiers(tiers)
-    .filter((tier) => tier.minimumQuantity <= quantity)
-    .at(-1) ?? null;
+    .findLast((tier) => tier.minimumQuantity <= quantity) ?? null;
 }
 
 function findNextTier (
@@ -119,11 +119,13 @@ function discountedUnitPrice (
   baseUnitPrice: number, tier: VariantPricingTier
 ): number {
   const discounted = BigInt(baseUnitPrice) * BigInt(10_000 - tier.discountBasisPoints) / 10_000n;
+
   if (discounted > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new PricingConfigurationError(
       "INVALID_MONEY", "Discounted unit price exceeds the safe integer range."
     );
   }
+
   return Number(discounted);
 }
 
@@ -142,6 +144,7 @@ export function minimumVariantTierPrice (
       best === null || tier.discountBasisPoints > best.discountBasisPoints ? tier : best
     ), null
   );
+
   return bestTier === null
     ? null
     : discountedUnitPrice(

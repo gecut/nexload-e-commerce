@@ -1,3 +1,5 @@
+import type { PayloadRequest, TaskConfig } from "payload";
+
 import { createHmac, randomUUID } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -17,17 +19,17 @@ import {
 } from "../lib/logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
 
-import type { PayloadRequest, TaskConfig } from "payload";
-
 const MAX_ATTEMPTS = 10;
 const CLAIM_TIMEOUT_MS = 10 * 60_000;
 
 export function classifyOutboxDelivery(type: unknown, payload: unknown) {
   const parsed = outboxEventSchema.safeParse({ payload, type, });
+
   if (!parsed.success) return { kind: "invalid" as const, };
   if (parsed.data.type !== "cache.invalidate") {
     return { kind: "internal" as const, };
   }
+
   return { kind: "cache-invalidation" as const, payload: parsed.data.payload, };
 }
 
@@ -48,6 +50,7 @@ export function createInvalidationHeaders(
   const signature = createHmac("sha256", cmsEnv.webRevalidationSecret)
     .update(`${timestamp}.${nonce}.${body}`)
     .digest("base64url");
+
   return {
     "content-type": "application/json",
     "x-invalidation-nonce": nonce,
@@ -61,6 +64,7 @@ export async function claimOutboxDeliveryEvents(
   workerId: string,
 ) {
   const started = await initTransaction(req);
+
   try {
     const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH candidates AS (
@@ -90,7 +94,9 @@ export async function claimOutboxDeliveryEvents(
       WHERE events.id = candidates.id
       RETURNING events.id
     `);
+
     if (started) await commitTransaction(req);
+
     return claimed.rows.map((row) => row.id);
   } catch (error) {
     if (started) await killTransaction(req);
@@ -107,6 +113,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
     async () => {
       const workerId = randomUUID();
       const ids = await claimOutboxDeliveryEvents(req, workerId);
+
       if (ids.length === 0) {
         return { output: { delivered: 0, failed: 0, scanned: 0, }, };
       }
@@ -124,6 +131,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
 
       for (const event of events.docs) {
         const delivery = classifyOutboxDelivery(event.type, event.payload);
+
         if (delivery.kind === "internal") {
           await req.payload.update({
             collection: "outbox-events",
@@ -162,6 +170,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
         const body = JSON.stringify(delivery.payload);
         const startedAt = Date.now();
         const traceId = currentCmsTraceId();
+
         try {
           const response = await fetch(cmsEnv.webInvalidationUrl, {
             body,
@@ -172,6 +181,7 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
             method: "POST",
             signal: AbortSignal.timeout(5_000),
           });
+
           if (!response.ok) {
             const httpError = new Error(`Web invalidation returned ${response.status}.`);
             Object.assign(httpError, { status: response.status, });

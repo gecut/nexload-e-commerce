@@ -1,4 +1,7 @@
+import type { Instrumentation } from "next";
+
 import {
+  configureServiceLogger,
   resolveTraceId,
   TRACE_HEADER,
 } from "@repo/observability";
@@ -8,9 +11,11 @@ import {
   safePath,
 } from "@/shared/lib/logging";
 
-import type { Instrumentation } from "next";
-
 type OnRequestError = Instrumentation.onRequestError;
+
+export function register (): void {
+  configureServiceLogger("web");
+}
 
 export const onRequestError: OnRequestError = async (
   error,

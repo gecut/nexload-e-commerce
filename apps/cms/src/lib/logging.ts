@@ -1,3 +1,5 @@
+import type { Logger } from "@repo/observability";
+
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
@@ -10,11 +12,9 @@ import {
   writeTrace,
 } from "@repo/observability";
 
-import type { NexloadLogger } from "@repo/observability";
-
 const rootLogger = createServiceLogger("cms", "runtime");
 const traceStorage = new AsyncLocalStorage<{
-  logger: NexloadLogger
+  logger: Logger
   traceId: string
 }>();
 
@@ -41,8 +41,9 @@ export function currentCmsTraceId (): string | undefined {
   return traceStorage.getStore()?.traceId;
 }
 
-export function currentCmsLogger (component = "runtime"): NexloadLogger {
+export function currentCmsLogger (component = "runtime"): Logger {
   const state = traceStorage.getStore();
+
   return (state?.logger ?? rootLogger).child({ component, });
 }
 
@@ -62,6 +63,7 @@ export async function withCmsRequestLogging (
   options: { logSuccess?: boolean } = {},
 ): Promise<Response> {
   const traceId = cmsTraceId(request.headers);
+
   return withCmsTrace(traceId, async () => {
     const startedAt = Date.now();
     const fields = {
@@ -71,6 +73,7 @@ export async function withCmsRequestLogging (
       method: request.method,
       path: safeCmsPath(new URL(request.url).pathname),
     };
+
     try {
       const response = await handler();
       const responseFields = {
@@ -78,6 +81,7 @@ export async function withCmsRequestLogging (
         durationMs: Math.max(0, Date.now() - startedAt),
         status: response.status,
       };
+
       if (response.status >= 500) {
         const responseError = new Error(
           `CMS HTTP request returned HTTP ${response.status}.`
@@ -97,6 +101,7 @@ export async function withCmsRequestLogging (
           "CMS HTTP request completed",
         );
       }
+
       return attachTraceHeader(response, traceId);
     } catch (error) {
       writeCmsError(
@@ -117,6 +122,7 @@ export function writeCmsTrace (
   message: string,
 ): void {
   const state = traceStorage.getStore();
+
   if (!state) return;
   const { component, outcome, ...rest } = fields;
   writeTrace(

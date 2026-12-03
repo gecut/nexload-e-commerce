@@ -61,6 +61,7 @@ function resolveVariantUrl(
   if (variant === "thumbnail" && media.thumbnailUrl) return media.thumbnailUrl;
   if (variant === "card" && media.cardUrl) return media.cardUrl;
   if (variant === "large" && media.largeUrl) return media.largeUrl;
+
   return media.url || null;
 }
 
@@ -119,6 +120,7 @@ export function CdnImage({
       if (fallbackSrc && !fallbackTriedRef.current) {
         fallbackTriedRef.current = true;
         setOverrideSrc(fallbackSrc);
+
         return;
       }
       setFailedKeys((prev) => new Set(prev).add(currentKey));

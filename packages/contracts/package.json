@@ -32,16 +32,16 @@
     "lint:fix": "pnpm lint --fix"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^4.0.0",
-    "@nexload-sdk/typescript-config": "^4.0.0",
-    "@types/node": "^25.9.2",
-    "eslint": "^9.39.2",
+    "@nexload-sdk/eslint-config": "^9.39.3",
+    "@nexload-sdk/typescript-config": "^5.9.3",
+    "@types/node": "^25.9.12",
+    "eslint": "^9.39.5",
     "typescript": "6.0.3"
   },
   "dependencies": {
-    "@nexload-sdk/payload-operations": "1.0.0",
-    "@orpc/contract": "^1.14.5",
+    "@nexload-sdk/payload-operations": "2.0.1",
+    "@orpc/contract": "^1.17.3",
     "@repo/schema": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   }
 }

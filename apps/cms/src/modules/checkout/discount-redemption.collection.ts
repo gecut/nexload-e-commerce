@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { discountRedemptionEntity } from "@repo/schema/checkout/discount-redemption";
 
-import { serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { serviceOrAdmin } from "../access";
 
 export const DiscountRedemptions: CollectionConfig = {
   slug: "discount-redemptions",
@@ -14,6 +16,6 @@ export const DiscountRedemptions: CollectionConfig = {
   },
   admin: { hidden: true, },
   labels: { plural: "مصرف‌های تخفیف", singular: "مصرف تخفیف", },
-  fields: discountRedemptionEntity.payload.all(),
+  fields: payloadFields(discountRedemptionEntity).all(),
   indexes: [{ fields: ["discount", "order"], unique: true }],
 };

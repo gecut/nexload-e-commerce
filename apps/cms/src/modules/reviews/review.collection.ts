@@ -1,18 +1,22 @@
+import type { Access, CollectionConfig, FieldAccess } from "payload";
+
 import { reviewEntity } from "@repo/schema/reviews/review";
 
-import { isAdmin, isService, isStaff, publishedOrStaff, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { Access, CollectionConfig, FieldAccess } from "payload";
+import { isAdmin, isService, isStaff, publishedOrStaff, staffOnly } from "../access";
 
 const createVerifiedReview: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
 const immutableServerField: FieldAccess = () => false;
 const staffField: FieldAccess = ({ req, }) => isStaff(req.user);
 
-const fields = reviewEntity.payload.all();
+const fields = payloadFields(reviewEntity).all();
+
 for (const field of fields) {
   if (!("name" in field)) continue;
   const access = "access" in field ? field.access : undefined;
+
   if (field.name === "verifiedPurchase") {
     Object.assign(field, { access: {
       ...access,

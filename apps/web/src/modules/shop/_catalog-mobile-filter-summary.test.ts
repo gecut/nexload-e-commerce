@@ -4,8 +4,8 @@ import test from "node:test";
 import {
   allMobileCatalogCategoriesValue,
   clearMobileCatalogFiltersHref,
-  mobileCatalogFormHref,
   mobileCatalogFilterSelectionCount,
+  mobileCatalogFormHref,
 } from "./_catalog-mobile-filter-summary";
 
 test("counts active mobile filter sections and non-default sorting", () => {

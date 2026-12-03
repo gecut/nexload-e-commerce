@@ -3,12 +3,12 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+
 import { AuthField } from "./_auth-field";
 import { getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
 
 export function CompleteProfileForm() {
   const router = useRouter();

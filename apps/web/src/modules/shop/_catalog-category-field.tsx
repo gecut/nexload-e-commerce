@@ -1,6 +1,6 @@
 "use client";
 
-import { Label, Radio, RadioGroup, cn } from "@heroui/react";
+import { cn, Label, Radio, RadioGroup } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 

@@ -1,3 +1,10 @@
+import type {
+  HealthHttpStatusPolicy,
+  HealthManager,
+  HealthReport,
+  HealthScope
+} from "@nexload-sdk/healthcheck";
+
 import {
   DEFAULT_HTTP_STATUS_POLICY,
   statusToHttpStatus,
@@ -6,13 +13,6 @@ import {
 } from "@nexload-sdk/healthcheck";
 
 import { withApiRequestLogging } from "./logging";
-
-import type {
-  HealthHttpStatusPolicy,
-  HealthManager,
-  HealthReport,
-  HealthScope
-} from "@nexload-sdk/healthcheck";
 
 type ApiHealthRouteHandler = (request: Request) => Promise<Response> | Response;
 

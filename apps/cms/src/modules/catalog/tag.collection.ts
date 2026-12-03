@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { tagEntity } from "@repo/schema/catalog/tag";
 
-import { publicRead, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publicRead, staffOnly } from "../access";
 
 export const Tags: CollectionConfig = {
   slug: "tags",
@@ -14,5 +16,5 @@ export const Tags: CollectionConfig = {
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },
-  fields: tagEntity.payload.all(),
+  fields: payloadFields(tagEntity).all(),
 };

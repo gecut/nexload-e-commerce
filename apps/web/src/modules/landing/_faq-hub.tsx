@@ -106,6 +106,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
   const availableCategories = useMemo(() => {
     return FAQ_CATEGORIES.filter((cat) => {
       if (cat.id === "all") return true;
+
       return faqs.some((faq) => faq.category === cat.id);
     });
   }, [faqs]);
@@ -113,6 +114,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
   const filteredFaqs = useMemo(() => {
     if (selectedCategory === "all") return faqs;
     const matches = faqs.filter((faq) => faq.category === selectedCategory);
+
     return matches.length > 0 ? matches : faqs;
   }, [faqs, selectedCategory]);
 
@@ -141,6 +143,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
           >
             {availableCategories.map((cat) => {
               const isSelected = selectedCategory === cat.id;
+
               return (
                 <button
                   key={cat.id}

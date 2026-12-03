@@ -1,12 +1,14 @@
+import type { CollectionConfig } from "payload";
+
 import { discountProductEntity } from "@repo/schema/checkout/discount-product";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { serviceOrStaff, staffOnly } from "../access";
 import {
   preventActiveDiscountTargetDelete,
   validateDiscountTargetChange,
 } from "./discount-scope.hooks";
-
-import type { CollectionConfig } from "payload";
 
 export const DiscountProducts: CollectionConfig = {
   slug: "discount-products",
@@ -18,7 +20,7 @@ export const DiscountProducts: CollectionConfig = {
   },
   admin: { hidden: true, },
   labels: { plural: "محصول‌های تخفیف", singular: "محصول تخفیف", },
-  fields: discountProductEntity.payload.all(),
+  fields: payloadFields(discountProductEntity).all(),
   hooks: {
     beforeChange: [validateDiscountTargetChange("products")],
     beforeDelete: [preventActiveDiscountTargetDelete("products")],

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProductReviews } from "@/modules/reviews";
+
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getProduct } from "./catalog.server";
@@ -11,8 +13,6 @@ import { ProductDetails } from "./product-details";
 import { ProductGallery } from "./product-gallery";
 import { ProductPurchasePanel } from "./product-purchase-panel";
 
-import { ProductReviews } from "@/modules/reviews";
-
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -20,6 +20,7 @@ type ProductPageProps = {
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getProduct(slug).catch(() => null);
+
   if (!product) notFound();
   const category = product.categories[0];
   const related = category

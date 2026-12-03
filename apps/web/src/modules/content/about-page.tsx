@@ -2,11 +2,11 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
-import { getContentPage } from "./content.server";
-
 import { siteAssets } from "@/shared/config/site";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { StaticImage as Image } from "@/shared/ui/static-image";
+
+import { getContentPage } from "./content.server";
 
 export async function AboutPage() {
   const cmsPage = await getContentPage("about-us");

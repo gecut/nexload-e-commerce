@@ -1,7 +1,7 @@
+import type { Metadata } from "next";
+
 import { ProductPage } from "@/modules/shop";
 import { getProduct } from "@/modules/shop/server";
-
-import type { Metadata } from "next";
 
 type ProductRouteProps = { params: Promise<{ slug: string }> };
 

@@ -26,6 +26,7 @@ type ShopPageProps = {
 
 function value(params: SearchParams, key: string): string | undefined {
   const current = params[key];
+
   return typeof current === "string" ? current : undefined;
 }
 
@@ -33,6 +34,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
   await connection();
   const params = await searchParams;
   const raw = new URLSearchParams();
+
   for (const [key, value] of Object.entries(params)) {
     for (const item of Array.isArray(value)
       ? value

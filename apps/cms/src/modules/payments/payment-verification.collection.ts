@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { paymentVerificationEntity } from "@repo/schema/payments/payment-verification";
 
-import { serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { serviceOrAdmin } from "../access";
 
 export const PaymentVerifications: CollectionConfig = {
   slug: "payment-verifications",
@@ -14,6 +16,6 @@ export const PaymentVerifications: CollectionConfig = {
     update: () => false,
   },
   admin: { hidden: true, },
-  fields: paymentVerificationEntity.payload.all(),
+  fields: payloadFields(paymentVerificationEntity).all(),
   indexes: [{ fields: ["provider", "providerReference"], unique: true }],
 };

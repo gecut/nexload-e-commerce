@@ -1,14 +1,16 @@
+import type { PayloadRequest, Where } from "payload";
+
 import { cmsOperations } from "@repo/contracts/cms";
 
-import { catalogHandlers } from "../catalog/catalog.operations";
-import { toMedia } from "../catalog/media-projection";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type {
   Article,
   ArticleCategory,
 } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { PayloadRequest, Where } from "payload";
+
+import { catalogHandlers } from "../catalog/catalog.operations";
+import { toMedia } from "../catalog/media-projection";
 
 type ContentHandlers = CMSOperationHandlers<typeof cmsOperations>["content"];
 
@@ -16,6 +18,7 @@ function populatedCategory(value: Article["category"]): ArticleCategory {
   if (typeof value === "number") {
     throw new TypeError("Article category was not populated.");
   }
+
   return value;
 }
 
@@ -42,6 +45,7 @@ function articleCardProjection(article: Article, requestURL?: string) {
 
 function articleDetailProjection(article: Article, requestURL?: string) {
   const author = article.author;
+
   return {
     ...articleCardProjection(article, requestURL),
     author: !author || typeof author === "number"
@@ -77,6 +81,7 @@ async function listPublishedArticles(
     sort: ["-publishedAt", "-id"],
     where: { and: filters, },
   });
+
   return {
     items: result.docs.map((article) => articleCardProjection(article, req.url)),
     page: result.page ?? input.page,
@@ -103,7 +108,9 @@ export const contentHandlers: ContentHandlers = {
       },
     });
     const article = result.docs[0];
+
     if (!article) throw errors.NOT_FOUND();
+
     return articleDetailProjection(article, req.url);
   },
 
@@ -194,6 +201,7 @@ export const contentHandlers: ContentHandlers = {
       },
     });
     const page = result.docs[0];
+
     if (!page) throw errors.NOT_FOUND();
 
     return {

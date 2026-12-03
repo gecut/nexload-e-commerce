@@ -5,17 +5,17 @@ import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { useRef, useState } from "react";
 
+import { DrawerSheet } from "@/shared/ui/drawer";
+import { useOverlay } from "@/shared/ui/overlay";
+
+import type { CatalogDraftScope } from "./_catalog-draft";
+
 import { CatalogCategoryField } from "./_catalog-category-field";
 import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_catalog-context";
 import { CatalogFilterDraftProvider, useCatalogDraft } from "./_catalog-filter-draft-provider";
 import { CatalogPriceField } from "./_catalog-price-field";
 import { catalogSortOptions } from "./_catalog-query";
 import { CatalogTagFields } from "./_catalog-tag-fields";
-
-import { DrawerSheet } from "@/shared/ui/drawer";
-import { useOverlay } from "@/shared/ui/overlay";
-
-import type { CatalogDraftScope } from "./_catalog-draft";
 
 type Kind = "category" | "price" | "tags" | "sort";
 type DrawerLifecycle = { open: boolean; close: () => void; finish: (open: boolean) => void };
@@ -33,6 +33,7 @@ function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
     }
     finish(nextOpen);
   };
+
   return <DrawerSheet footer={<div className="flex gap-2"><Button className="flex-1" isDisabled={pending} onPress={() => { applyAfterClose.current = true; close(); }} variant="primary">اعمال</Button><Button isDisabled={pending} onPress={clear} variant="tertiary">پاک کردن</Button></div>} onOpenChange={(open) => { if (!open) close(); }} onOpenChangeComplete={complete} open={open} title={titles[kind]}>
     {kind === "category" ? <CatalogCategoryField categories={facets.categories} category={draft.category} disabled={pending} onChange={(category) => update({ category })} /> : null}
     {kind === "price" ? <CatalogPriceField disabled={pending} maximumAvailablePrice={facets.priceRange?.maximumPrice} maximumPrice={draft.max} minimumAvailablePrice={facets.priceRange?.minimumPrice} minimumPrice={draft.min} onChange={update} /> : null}
@@ -51,9 +52,11 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
     }
     finish(nextOpen);
   };
+
   return <DrawerSheet onOpenChange={(open) => { if (!open) close(); }} onOpenChangeComplete={complete} open={open} title={titles.sort}>
     <RadioGroup aria-label="مرتب‌سازی" data-base-ui-swipe-ignore isDisabled={pending} onChange={(value) => {
       const option = catalogSortOptions.find((item) => item.value === value);
+
       if (option) { selected.current = option.value; close(); }
     }} value={filters.sort}>{catalogSortOptions.map((option) => <Radio key={option.value} value={option.value}><Radio.Control><Radio.Indicator /></Radio.Control><Label>{option.label}</Label></Radio>)}</RadioGroup>
   </DrawerSheet>;

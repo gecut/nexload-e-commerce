@@ -1,8 +1,8 @@
 import { VerifiedCheck as PaymentIcon } from "@solar-icons/react-perf/category/money/Linear";
 import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
 import {
-  Box as ReturnIcon,
   Delivery as DeliveryIcon,
+  Box as ReturnIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 
 const TRUST_ITEMS = [
@@ -40,6 +40,7 @@ export function ProductTrustFeatures({ className = "" }: { className?: string })
     >
       {TRUST_ITEMS.map((item) => {
         const Icon = item.icon;
+
         return (
           <div
             key={item.id}

@@ -1,15 +1,15 @@
+import type { PayloadRequest } from "payload";
+
 import {
   resolveTraceId,
   TRACE_HEADER,
 } from "@repo/observability";
 
 import {
+  withCmsTrace,
   writeCmsError,
   writeCmsTrace,
-  withCmsTrace,
 } from "./logging";
-
-import type { PayloadRequest } from "payload";
 
 const SUMMARY_KEYS = new Set([
   "delivered",
@@ -23,15 +23,18 @@ const SUMMARY_KEYS = new Set([
 function jobSummary (result: unknown): Record<string, number> {
   if (!result || typeof result !== "object") return {};
   const output = (result as { output?: unknown }).output;
+
   if (!output || typeof output !== "object" || Array.isArray(output)) return {};
 
   const summary: Record<string, number> = {};
+
   for (const [key, value] of Object.entries(output)) {
     if (!SUMMARY_KEYS.has(key) || typeof value !== "number" || !Number.isFinite(value)) {
       continue;
     }
     summary[key] = value;
   }
+
   return summary;
 }
 
@@ -46,6 +49,7 @@ export async function withCmsJob<T> (
 ): Promise<T> {
   return withCmsTrace(jobTraceId(req), async () => {
     const startedAt = Date.now();
+
     try {
       const result = await handler();
       writeCmsTrace(
@@ -58,6 +62,7 @@ export async function withCmsJob<T> (
         },
         "CMS job completed",
       );
+
       return result;
     } catch (error) {
       writeCmsError(

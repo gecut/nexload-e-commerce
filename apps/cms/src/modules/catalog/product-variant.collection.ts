@@ -1,9 +1,11 @@
+import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+
 import { productVariantEntity } from "@repo/schema/catalog/product-variant";
 import { APIError } from "payload";
 
-import { publishedOrStaff, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+import { publishedOrStaff, staffOnly } from "../access";
 
 type PricingTierInput = {
   minimumQuantity: number
@@ -59,6 +61,7 @@ const validateVariantPricing: CollectionBeforeChangeHook = ({
     if (!isPricingTierInput(tier)) continue;
 
     const firstIndex = firstTierIndexByMinimumQuantity.get(tier.minimumQuantity);
+
     if (firstIndex !== undefined) {
       throw new APIError(
         `حداقل تعداد «${tier.minimumQuantity}» در پله ${index + 1} تکراری است؛ این مقدار پیش‌تر در پله ${firstIndex + 1} ثبت شده است.`,
@@ -96,6 +99,6 @@ export const ProductVariants: CollectionConfig = {
     listSearchableFields: ["sku", "title"],
     useAsTitle: "sku",
   },
-  fields: productVariantEntity.payload.all(),
+  fields: payloadFields(productVariantEntity).all(),
   hooks: { beforeChange: [validateVariantPricing], },
 };

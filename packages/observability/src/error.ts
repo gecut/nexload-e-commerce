@@ -60,6 +60,7 @@ function redactText (value: string): string {
 
 function text (value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
+
   return redactText(value);
 }
 
@@ -67,6 +68,7 @@ function recordValue (
   value: unknown, key: string
 ): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+
   return key in value ? (value as Record<string, unknown>)[key] : undefined;
 }
 
@@ -123,6 +125,7 @@ function serialize (
       0, 256
     ),
   };
+
   if (stack) result.stack = redactText(stack);
   if (typeof codeValue === "string" && (/^[A-Z][A-Z0-9_ -]{0,127}$/u).test(codeValue)) {
     result.code = codeValue;
@@ -133,6 +136,7 @@ function serialize (
   if (causeValue !== undefined) result.cause = serialize(
     causeValue, depth + 1, seen
   );
+
   return result;
 }
 

@@ -1,13 +1,16 @@
+import type { CollectionBeforeValidateHook, CollectionConfig } from "payload";
+
 import { discountEntity } from "@repo/schema/checkout/discount";
 import { APIError } from "payload";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { serviceOrStaff, staffOnly } from "../access";
 import { validateDiscountScopeChange } from "./discount-scope.hooks";
 
-import type { CollectionBeforeValidateHook, CollectionConfig } from "payload";
-
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {
   const value = { ...originalDoc, ...data, };
+
   if (value.kind === "fixed") {
     if (!Number.isSafeInteger(value.fixedAmount) || value.fixedAmount <= 0) {
       throw new APIError("مبلغ تخفیف ثابت باید بیشتر از صفر باشد.", 400);
@@ -25,6 +28,7 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
   if (new Date(value.endsAt).getTime() <= new Date(value.startsAt).getTime()) {
     throw new APIError("زمان پایان تخفیف باید بعد از زمان شروع باشد.", 400);
   }
+
   return value;
 };
 
@@ -44,7 +48,7 @@ export const Discounts: CollectionConfig = {
     listSearchableFields: ["code"],
     useAsTitle: "code",
   },
-  fields: discountEntity.payload.all(),
+  fields: payloadFields(discountEntity).all(),
   hooks: {
     beforeChange: [validateDiscountScopeChange],
     beforeValidate: [validateDiscount],

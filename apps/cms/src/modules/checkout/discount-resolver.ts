@@ -1,14 +1,15 @@
+import type { DiscountEvaluationResult } from "@repo/schema";
+import type { PayloadRequest } from "payload";
+
 import {
   discountScopeSchema,
   evaluateDiscount,
   normalizedDiscountCodeSchema,
 } from "@repo/schema";
 
-import { lockDiscountForUpdate } from "../../lib/postgres-transaction";
-
 import type { Discount } from "../../generated/payload-types";
-import type { DiscountEvaluationResult } from "@repo/schema";
-import type { PayloadRequest } from "payload";
+
+import { lockDiscountForUpdate } from "../../lib/postgres-transaction";
 
 type DiscountLine = {
   lineTotal: number
@@ -47,6 +48,7 @@ async function findDiscount(
     where: { code: { equals: code, }, },
   });
   const initial = found.docs[0];
+
   if (!initial) return null;
   if (!lockDiscount) {
     return { ...initial, scope: discountScopeSchema.parse(initial.scope), };
@@ -60,6 +62,7 @@ async function findDiscount(
     req,
     user: req.user,
   });
+
   return { ...locked, scope: discountScopeSchema.parse(locked.scope), };
 }
 
@@ -78,6 +81,7 @@ export async function resolveDiscountEvaluation({
     ? null
     : normalizedDiscountCodeSchema.parse(discountCode);
   const discount = code === null ? null : await findDiscount(req, code, lockDiscount);
+
   if (discount === null) {
     return {
       discount: null,
@@ -136,6 +140,7 @@ export async function resolveDiscountEvaluation({
     },
   });
   const categoriesByProduct = new Map<number, number[]>();
+
   for (const link of categoryLinks.docs) {
     const productId = relationId(link.product);
     const categoryId = relationId(link.category);
@@ -149,6 +154,7 @@ export async function resolveDiscountEvaluation({
   const targetCategoryIds = discount.scope === "categories"
     ? targetLinks.docs.map((link) => relationId((link as { category: number | { id: number } }).category))
     : [];
+
   if (discount.kind !== "fixed" && discount.kind !== "percentage") {
     throw new Error("DISCOUNT_CONFIGURATION_INVALID");
   }
@@ -162,7 +168,7 @@ export async function resolveDiscountEvaluation({
       fixedAmount: discount.fixedAmount ?? null,
       kind: discount.kind,
       maxDiscount: discount.maxDiscount ?? null,
-      minSubtotal: discount.minSubtotal ?? 0,
+      minSubtotal: discount.minSubtotal,
       perCustomerLimit: discount.perCustomerLimit ?? null,
       productIds: targetProductIds,
       scope: discount.scope,
@@ -176,5 +182,6 @@ export async function resolveDiscountEvaluation({
     })),
     now,
   });
+
   return { discount, result, };
 }

@@ -5,7 +5,6 @@ import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useMemo, useState } from "react";
 
-
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
 
 export type BleedCarouselProps<T> = {
@@ -39,6 +38,7 @@ export function BleedCarousel<T>({
 
   const autoplayPlugin = useMemo(() => {
     if (prefersReducedMotion) return null;
+
     return Autoplay({
       delay: autoplayDelay,
       stopOnFocusIn: true,

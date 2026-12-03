@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { orderEntity } from "@repo/schema/orders/order";
 
-import { ownerOrPrivileged, serviceOrAdmin } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerOrPrivileged, serviceOrAdmin } from "../access";
 
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -20,6 +22,6 @@ export const Orders: CollectionConfig = {
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },
-  fields: orderEntity.payload.all(),
+  fields: payloadFields(orderEntity).all(),
   indexes: [{ fields: ["customer", "idempotencyKey"], unique: true }],
 };

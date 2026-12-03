@@ -1,3 +1,5 @@
+import type { Logger } from "@repo/observability";
+
 import {
   createServiceLogger,
   resolveTraceId,
@@ -7,8 +9,6 @@ import {
   writeError,
   writeTrace,
 } from "@repo/observability";
-
-import type { NexloadLogger } from "@repo/observability";
 
 const rootLogger = createServiceLogger("web", "runtime");
 
@@ -31,12 +31,13 @@ type WebErrorFields = {
 
 function validBrowserToken (value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
+
   return /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/u.test(value)
     ? value
     : undefined;
 }
 
-export function webLogger (component = "runtime"): NexloadLogger {
+export function webLogger (component = "runtime"): Logger {
   return rootLogger.child({ component, });
 }
 

@@ -3,14 +3,14 @@
 import { I18nProvider, Label, Slider } from "@heroui/react";
 import { useState } from "react";
 
+import { TomanIcon } from "@/shared/ui/toman-icon";
+
 import {
   priceSliderMaximumToman,
   priceSliderMinimumToman,
   priceSliderStepToman,
   priceSliderValues,
 } from "./_catalog-price";
-
-import { TomanIcon } from "@/shared/ui/toman-icon";
 
 type CatalogPriceFieldProps = {
   minimumAvailablePrice?: number;
@@ -83,9 +83,11 @@ export function CatalogPriceField({
   const handleMinBlur = () => {
     if (!inputMin) {
       onChange({ max: maximumPrice ?? null, min: null });
+
       return;
     }
     const val = Number(inputMin);
+
     if (!Number.isFinite(val) || val <= sliderMinimum) {
       onChange({ max: maximumPrice ?? null, min: null });
     } else {
@@ -96,9 +98,11 @@ export function CatalogPriceField({
   const handleMaxBlur = () => {
     if (!inputMax) {
       onChange({ max: null, min: minimumPrice ?? null });
+
       return;
     }
     const val = Number(inputMax);
+
     if (!Number.isFinite(val) || val >= sliderMaximum) {
       onChange({ max: null, min: minimumPrice ?? null });
     } else {
@@ -176,6 +180,7 @@ export function CatalogPriceField({
           onChange={(value) => {
             if (!Array.isArray(value)) return;
             const [min, max] = value;
+
             if (min === undefined || max === undefined) return;
             onChange({
               max: max === sliderMaximum ? null : max,

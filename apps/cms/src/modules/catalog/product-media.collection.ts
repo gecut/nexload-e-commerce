@@ -1,9 +1,11 @@
+import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+
 import { productMediaEntity } from "@repo/schema/catalog/product-media";
 import { APIError } from "payload";
 
-import { publicRead, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+import { publicRead, staffOnly } from "../access";
 
 const primarySyncContext = "product-media-primary-sync";
 
@@ -13,9 +15,11 @@ function relationId(value: unknown): number {
     : value && typeof value === "object" && "id" in value
       ? (value as { id?: unknown }).id
       : undefined;
+
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
     throw new APIError("رسانه محصول معتبر نیست.", 400);
   }
+
   return id;
 }
 
@@ -38,6 +42,7 @@ export const synchronizePrimaryProductMedia: CollectionBeforeChangeHook = async 
       req,
       where: { product: { equals: productId, }, },
     });
+
     if (existing.totalDocs === 0) return { ...data, isPrimary: true, };
   }
 
@@ -60,6 +65,7 @@ export const synchronizePrimaryProductMedia: CollectionBeforeChangeHook = async 
       ],
     },
   });
+
   return data;
 };
 
@@ -68,7 +74,7 @@ export const ProductMedia: CollectionConfig = {
   labels: { plural: "رسانه‌های محصول", singular: "رسانه محصول", },
   access: { create: staffOnly, delete: staffOnly, read: publicRead, update: staffOnly },
   admin: { hidden: true },
-  fields: productMediaEntity.payload.all(),
+  fields: payloadFields(productMediaEntity).all(),
   hooks: { beforeChange: [synchronizePrimaryProductMedia], },
   indexes: [{ fields: ["product", "media"], unique: true }],
 };

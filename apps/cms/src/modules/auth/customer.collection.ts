@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { customerEntity } from "@repo/schema/auth/customer";
 
-import { isStaff, ownCustomerRecord, serviceOrStaff } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { isStaff, ownCustomerRecord, serviceOrStaff } from "../access";
 
 export const Customers: CollectionConfig = {
   slug: "customers",
@@ -28,5 +30,5 @@ export const Customers: CollectionConfig = {
     listSearchableFields: ["firstName", "lastName", "phone"],
     useAsTitle: "phone",
   },
-  fields: customerEntity.payload.all(),
+  fields: payloadFields(customerEntity).all(),
 };

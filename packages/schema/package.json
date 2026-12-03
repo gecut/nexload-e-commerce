@@ -30,17 +30,17 @@
     "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
-    "@nexload-sdk/payload-fields": "3.1.0",
-    "@nexload-sdk/payload-schema": "1.1.0",
-    "payload": "3.86.0",
-    "zod": "^4.4.3"
+    "@nexload-sdk/payload-fields": "4.1.0",
+    "@nexload-sdk/payload-schema": "3.0.0",
+    "payload": "3.94.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^4.0.0",
-    "@nexload-sdk/typescript-config": "^4.0.0",
-    "@types/node": "^25.9.2",
-    "@types/react": "19.2.17",
-    "eslint": "^9.39.2",
+    "@nexload-sdk/eslint-config": "^9.39.3",
+    "@nexload-sdk/typescript-config": "^5.9.3",
+    "@types/node": "^25.9.12",
+    "@types/react": "19.3.3",
+    "eslint": "^9.39.5",
     "typescript": "6.0.3"
   }
 }

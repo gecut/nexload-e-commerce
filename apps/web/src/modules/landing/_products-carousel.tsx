@@ -1,10 +1,10 @@
 "use client";
 
-import { BleedCarousel } from "./_bleed-carousel";
-
 import { ProductCard } from "@/shared/ui/product-card";
 
 import type { LandingData } from "./_types";
+
+import { BleedCarousel } from "./_bleed-carousel";
 
 type ProductsCarouselProps = {
   products: LandingData["featuredProducts"];

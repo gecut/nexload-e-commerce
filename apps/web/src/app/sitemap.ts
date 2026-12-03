@@ -1,8 +1,8 @@
+import type { MetadataRoute } from "next";
+
 import { getArticles } from "@/modules/content/server";
 import { getCatalog, getCatalogFacets } from "@/modules/shop/server";
 import { webEnv } from "@/shared/lib/env.server";
-
-import type { MetadataRoute } from "next";
 
 const publicRoutes = [
   "/",
@@ -23,6 +23,7 @@ async function collectPages<T>(loadPage: (page: number) => Promise<SitemapPage<T
   const first = await loadPage(1);
   const items = [...first.items];
   const batchSize = 10;
+
   for (let start = 2; start <= first.totalPages; start += batchSize) {
     const pages = await Promise.all(
       Array.from(
@@ -32,6 +33,7 @@ async function collectPages<T>(loadPage: (page: number) => Promise<SitemapPage<T
     );
     items.push(...pages.flatMap((page) => page.items));
   }
+
   return items;
 }
 
@@ -39,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = publicRoutes.map((path) => ({
     url: new URL(path, webEnv.siteUrl).toString(),
   }));
+
   try {
     const [products, articles, facets] = await Promise.all([
       collectPages((page) => getCatalog({ page, pageSize: 100 })),
@@ -59,5 +62,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {
     // Static routes remain available when CMS is temporarily unavailable.
   }
+
   return entries;
 }

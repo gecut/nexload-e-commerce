@@ -1,14 +1,11 @@
+import type { DiscountEvaluationResult } from "@repo/schema";
+import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
+
 import { sql } from "@payloadcms/db-postgres";
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { resolveDiscountEvaluation } from "./discount-resolver";
-import {
-  lockProductsForPricing,
-  postgresTransaction,
-} from "../../lib/postgres-transaction";
-import { quotePricingItems } from "../catalog/pricing-resolver";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type {
   Address,
@@ -21,9 +18,14 @@ import type {
   ProductVariant,
   ShippingMethod,
 } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { DiscountEvaluationResult } from "@repo/schema";
-import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
+
+import {
+  lockProductsForPricing,
+  postgresTransaction,
+} from "../../lib/postgres-transaction";
+import { quotePricingItems } from "../catalog/pricing-resolver";
+import { hasValidCustomerAssertion } from "../customer-assertion";
+import { resolveDiscountEvaluation } from "./discount-resolver";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
@@ -72,6 +74,7 @@ async function reserveStock(
       AND stock_quantity >= ${quantity}
     RETURNING id
   `);
+
   if (result.rows.length !== 1) throw new Error("INSUFFICIENT_STOCK");
 }
 
@@ -91,18 +94,21 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
     SELECT nextval('commerce_order_number_seq')::text AS value
   `);
   const value = sequence.rows[0]?.value;
+
   if (typeof value !== "string") throw new Error("ORDER_SEQUENCE_UNAVAILABLE");
+
   return `${settings.orderNumberPrefix}-${value.padStart(8, "0")}`;
 }
 
 function toOrderSummary(order: Order) {
   const status = order.status ?? "pending-payment";
   const availableActions: Array<"cancel" | "pay"> = [];
+
   if (status === "pending-payment") availableActions.push("pay", "cancel");
 
   return {
     availableActions,
-    finalAmount: order.finalAmount ?? 0,
+    finalAmount: order.finalAmount,
     id: order.id,
     status,
   };
@@ -163,6 +169,7 @@ async function resolveCheckout(
     req,
   });
   const cart = carts.docs[0];
+
   if (!cart) throw new Error("ACTIVE_CART_NOT_FOUND");
   if (relationId(address.customer) !== Number(customerId)) {
     throw new Error("ADDRESS_OWNER_MISMATCH");
@@ -190,6 +197,7 @@ async function resolveCheckout(
     }
     const variant = item.variant;
     const product = variant.product;
+
     if (typeof product === "number")
       throw new Error("CART_VARIANT_NOT_POPULATED");
     if (
@@ -199,6 +207,7 @@ async function resolveCheckout(
     ) {
       throw new Error("INSUFFICIENT_STOCK");
     }
+
     return {
       item,
       product,
@@ -206,6 +215,7 @@ async function resolveCheckout(
       variant,
     };
   });
+
   if (baseItems.length === 0) throw new Error("EMPTY_CART");
   if (lockPricing) {
     await lockProductsForPricing(
@@ -225,6 +235,7 @@ async function resolveCheckout(
     );
     baseItems = baseItems.map((item) => {
       const variant = variantsById.get(item.variant.id);
+
       if (!variant || typeof variant.product === "number") {
         throw new Error("CART_VARIANT_NOT_POPULATED");
       }
@@ -235,12 +246,13 @@ async function resolveCheckout(
       ) {
         throw new Error("INSUFFICIENT_STOCK");
       }
+
       return { ...item, product: variant.product, variant };
     });
   }
   const pricing = quotePricingItems(
     baseItems.map(({ quantity, variant }) => ({
-      baseUnitPrice: variant.price ?? 0,
+      baseUnitPrice: variant.price,
       pricingTiers: variant.pricingTiers ?? [],
       quantity,
       variantId: variant.id,
@@ -248,7 +260,9 @@ async function resolveCheckout(
   );
   const items: ResolvedItem[] = baseItems.map((item, index) => {
     const line = pricing.lineQuotes[index];
+
     if (!line) throw new Error("PRICING_QUOTE_INCOMPLETE");
+
     return {
       ...item,
       appliedTier: line.appliedTier,
@@ -273,7 +287,8 @@ async function resolveCheckout(
     shipping.freeAbove &&
     discount.result.discountedSubtotal >= shipping.freeAbove
       ? 0
-      : (shipping.price ?? 0);
+      : shipping.price;
+
   return {
     address,
     cart,
@@ -305,13 +320,17 @@ export const checkoutHandlers: CheckoutHandlers = {
         ],
       },
     });
+
     if (existing.docs[0]) {
       const summary = toOrderSummary(existing.docs[0]);
+
       if (summary.status !== "pending-payment") throw errors.CONFLICT();
+
       return { ...summary, status: "pending-payment" };
     }
 
     const started = await initTransaction(req);
+
     try {
       const checkout = await resolveCheckout(
         req,
@@ -321,6 +340,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.discountCode,
         true,
       );
+
       if (
         input.discountCode !== undefined &&
         (checkout.discount === null ||
@@ -336,6 +356,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         slug: "store-settings",
       });
       const selectedDiscount = checkout.discount;
+
       if (selectedDiscount && !selectedDiscount.kind) {
         throw errors.CONFLICT();
       }
@@ -485,6 +506,7 @@ export const checkoutHandlers: CheckoutHandlers = {
       });
 
       if (started) await commitTransaction(req);
+
       return { ...toOrderSummary(order), status: "pending-payment" };
     } catch (error) {
       if (started) await killTransaction(req);
@@ -524,6 +546,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.shippingMethodId,
         input.discountCode,
       );
+
       if (input.discountCode !== undefined && checkout.discount === null) {
         throw new Error("DISCOUNT_NOT_FOUND");
       }
@@ -536,15 +559,16 @@ export const checkoutHandlers: CheckoutHandlers = {
         sort: "sortOrder",
         where: { active: { equals: true } },
       });
+
       return {
         availableShippingMethods: shippingMethods.docs.map((method) => ({
-          deliveryEstimate: method.deliveryEstimate ?? "",
+          deliveryEstimate: method.deliveryEstimate,
           id: method.id,
           price:
             method.freeAbove &&
             checkout.discountResult.discountedSubtotal >= method.freeAbove
               ? 0
-              : (method.price ?? 0),
+              : method.price,
           title: method.title,
         })),
         discountAmount: checkout.discountResult.discountAmount,

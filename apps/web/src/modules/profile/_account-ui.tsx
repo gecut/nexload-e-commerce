@@ -94,6 +94,7 @@ export function StatusChip({
   status: "danger" | "default" | "success" | "warning";
 }) {
   const color = status === "default" ? "default" : status;
+
   return (
     <Chip color={color} size="sm" variant="soft">
       <Chip.Label>{children}</Chip.Label>
@@ -189,6 +190,7 @@ export function ProfilePagination({
       </Button>
       {pages.map((page, index) => {
         const previous = pages[index - 1];
+
         return (
           <span key={page} className="contents">
             {previous !== undefined && page - previous > 1 ? (

@@ -3,18 +3,18 @@ import {
   TRACE_HEADER,
 } from "@repo/observability";
 
-import {
-  writeCmsError,
-  writeCmsTrace,
-  withCmsTrace,
-} from "./logging";
-
 import type { CMSOperationContract, CMSOperationsTree } from "@nexload-sdk/payload-operations";
 import type {
   CMSOperationHandler,
   CMSOperationHandlerContext,
   CMSOperationHandlers,
 } from "@nexload-sdk/payload-operations/server";
+
+import {
+  withCmsTrace,
+  writeCmsError,
+  writeCmsTrace,
+} from "./logging";
 
 type HandlerTree<T extends CMSOperationsTree> = {
   [TKey in keyof T]: T[TKey] extends CMSOperationContract
@@ -35,6 +35,7 @@ function wrapOperation<T extends CMSOperationContract> (
 ): CMSOperationHandler<T> {
   return async (context) => {
     const traceId = operationTraceId(context);
+
     return withCmsTrace(traceId, async () => {
       const startedAt = Date.now();
       const fields = {
@@ -44,6 +45,7 @@ function wrapOperation<T extends CMSOperationContract> (
         operation: context.operation.name,
         path: context.operation.path,
       };
+
       try {
         const result = await handler(context);
         writeCmsTrace(
@@ -53,6 +55,7 @@ function wrapOperation<T extends CMSOperationContract> (
           },
           "CMS operation completed",
         );
+
         return result;
       } catch (error) {
         writeCmsError(
@@ -73,6 +76,7 @@ function wrapTree<T extends CMSOperationsTree> (
   tree: HandlerTree<T>,
 ): HandlerTree<T> {
   const result: Partial<HandlerTree<T>> = {};
+
   for (const [key, value] of Object.entries(tree)) {
     if (typeof value === "function") {
       result[key as keyof T] = wrapOperation(
@@ -84,6 +88,7 @@ function wrapTree<T extends CMSOperationsTree> (
       ) as unknown as HandlerTree<T>[keyof T];
     }
   }
+
   return result as HandlerTree<T>;
 }
 

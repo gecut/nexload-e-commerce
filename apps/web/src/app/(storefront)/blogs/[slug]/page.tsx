@@ -1,16 +1,18 @@
+import type { Metadata } from "next";
+
 import { BlogPostPage } from "@/modules/blog/server";
 import { getArticle } from "@/modules/content/server";
-
-import type { Metadata } from "next";
 
 type BlogRouteProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: BlogRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug).catch(() => null);
+
   if (!article) return {};
   const description = article.seoDescription || article.excerpt;
   const title = article.seoTitle || article.title;
+
   return {
     alternates: { canonical: `/blogs/${article.slug}`, },
     description,

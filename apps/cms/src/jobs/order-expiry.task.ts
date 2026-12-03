@@ -1,3 +1,5 @@
+import type { PayloadRequest, TaskConfig } from "payload";
+
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
@@ -10,8 +12,6 @@ import {
   postgresTransaction,
 } from "../lib/postgres-transaction";
 
-import type { PayloadRequest, TaskConfig } from "payload";
-
 type OrderExpiryTaskContract = {
   input: Record<string, never>
   output: { expired: number }
@@ -23,8 +23,10 @@ function relationId(value: number | { id: number }): number {
 
 async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
   const started = await initTransaction(req);
+
   try {
     const order = await lockOrderForUpdate(req, id);
+
     if (
       !order
       || order.status !== "pending-payment"
@@ -33,6 +35,7 @@ async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
       || Date.parse(order.paymentDeadline) > Date.now()
     ) {
       if (started) await commitTransaction(req);
+
       return false;
     }
 
@@ -44,6 +47,7 @@ async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
       req,
       where: { order: { equals: id, }, },
     });
+
     for (const item of items.docs) {
       if (!item.variant) continue;
       await postgresTransaction(req).execute(sql`
@@ -91,6 +95,7 @@ async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
     });
 
     if (started) await commitTransaction(req);
+
     return true;
   } catch (error) {
     if (started) await killTransaction(req);
@@ -120,6 +125,7 @@ export const orderExpiryTask: TaskConfig<OrderExpiryTaskContract> = {
         },
       });
       let expired = 0;
+
       for (const candidate of candidates.docs) {
         try {
           if (await expireOrder(req, candidate.id)) expired += 1;
@@ -132,6 +138,7 @@ export const orderExpiryTask: TaskConfig<OrderExpiryTaskContract> = {
           );
         }
       }
+
       return { output: { expired, }, };
     },
   ),

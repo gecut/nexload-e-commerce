@@ -1,10 +1,11 @@
+import type { Payload } from "payload";
+
 import { createHash } from "node:crypto";
 
-import { recordSeedAction, upsert } from "./seed-helpers";
-import { hashCustomerPassword } from "../modules/auth/customer-credentials";
-
 import type { Customer, Staff } from "../generated/payload-types";
-import type { Payload } from "payload";
+
+import { hashCustomerPassword } from "../modules/auth/customer-credentials";
+import { recordSeedAction, upsert } from "./seed-helpers";
 
 export type SeedPrincipals = {
   admin: Staff
@@ -55,11 +56,13 @@ export async function seedPrincipals(
   summary: Record<string, { created: number; updated: number }>,
 ): Promise<SeedPrincipals> {
   const password = process.env.CMS_SEED_ADMIN_PASSWORD?.trim() || "NexloadSeed!1405";
+
   if (password.length < 8) {
     throw new Error("CMS_SEED_ADMIN_PASSWORD must contain at least 8 characters.");
   }
 
   const staffByDisplayName = new Map<string, Staff>();
+
   for (const row of staffRows) {
     const existing = await payload.find({
       collection: "staff",
@@ -100,6 +103,7 @@ export async function seedPrincipals(
   }
 
   const admin = staffByDisplayName.get("مدیر فروشگاه");
+
   if (!admin) throw new Error("Seed admin was not created.");
   const runtime = { admin, payload, summary, };
 
@@ -125,6 +129,7 @@ export async function seedPrincipals(
       "health:diagnostics" as const,
     ],
   };
+
   if (existingServiceAccount) {
     await payload.update({
       collection: "service-accounts",
@@ -148,6 +153,7 @@ export async function seedPrincipals(
   recordSeedAction(summary, "service-accounts", existingServiceAccount ? "updated" : "created");
 
   const customersByPhone = new Map<string, Customer>();
+
   for (const row of customerRows) {
     const existing = await payload.find({
       collection: "customers",
@@ -192,6 +198,7 @@ export async function seedPrincipals(
   }
 
   const firstCustomer = customersByPhone.get(customerRows[0].phone);
+
   if (!firstCustomer) throw new Error("Seed customer was not created.");
   const codeHash = createHash("sha256").update("000000").digest("hex");
   await upsert(

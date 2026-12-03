@@ -14,17 +14,15 @@ import { Heart as HeartIcon } from "@solar-icons/react-perf/category/like/Linear
 import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  AddCircle as PlusIcon,
   CheckCircle as CheckIcon,
   CloseCircle as CloseCircleIcon,
   MinusCircle as MinusIcon,
+  AddCircle as PlusIcon,
   ShareCircle as ShareIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
-import { ProductTrustFeatures } from "./product-trust-features";
 
 import { useCart } from "@/modules/cart";
 import { api, readableApiError } from "@/shared/lib/api.client";
@@ -33,6 +31,8 @@ import { SubmitButton } from "@/shared/ui/form-controls";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { AwaitedProduct } from "./types";
+
+import { ProductTrustFeatures } from "./product-trust-features";
 
 type ProductPurchasePanelProps = {
   product: AwaitedProduct;
@@ -86,6 +86,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         if (active) setWished(items.some((item) => item.id === product.id));
       })
       .catch(() => undefined);
+
     return () => {
       active = false;
     };
@@ -98,8 +99,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     : [];
 
   const activeTier = sortedTiers
-    .filter((tier) => currentQuantity >= tier.minimumQuantity)
-    .at(-1);
+    .findLast((tier) => currentQuantity >= tier.minimumQuantity);
 
   const pricing = (() => {
     if (!selected) return { lineTotal: 0, unitPrice: 0 };
@@ -108,12 +108,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       isInCart && inCartItem
         ? inCartItem.lineTotal
         : unitPrice * currentQuantity;
+
     return { lineTotal, unitPrice };
   })();
 
   async function handleQuantityChange(next: number) {
     if (!selected) return;
     const clamped = Math.max(1, Math.min(selected.stockQuantity, next));
+
     if (isInCart && inCartItem) {
       try {
         await updateQuantity(selected.id, clamped, inCartItem.id);
@@ -142,6 +144,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   async function handleTierClick(minQty: number) {
     if (!selected) return;
     const targetQty = Math.min(selected.stockQuantity, minQty);
+
     if (isInCart && inCartItem) {
       try {
         await updateQuantity(selected.id, targetQty, inCartItem.id);
@@ -205,7 +208,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   async function handleShare() {
     if (typeof window === "undefined") return;
     try {
-      if (navigator.share) {
+      if ("share" in navigator) {
         await navigator.share({
           title: product.title,
           url: window.location.href,
@@ -533,6 +536,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         min={1}
                         onChange={(e) => {
                           const val = Number.parseInt(e.target.value, 10);
+
                           if (!Number.isNaN(val)) {
                             void handleQuantityChange(val);
                           }

@@ -1,6 +1,6 @@
-import path from "node:path";
-
 import type { NextConfig } from "next";
+
+import path from "node:path";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -45,6 +45,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const immutable = "public, max-age=31536000, immutable";
     const stable = "public, max-age=300, s-maxage=3600";
+
     return [
       { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
       ...[
@@ -98,6 +99,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const cmsUrl = process.env.CMS_URL || "http://localhost:3001";
+
     return [
       {
         source: "/media/:path*",

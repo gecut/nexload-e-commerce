@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@heroui/react";
 import { Magnifer as SearchIcon } from "@solar-icons/react-perf/category/search/Linear";
 import Link from "next/link";
@@ -5,7 +7,6 @@ import Link from "next/link";
 import { ProductCard } from "@/shared/ui/product-card";
 
 import type { AwaitedCatalog } from "./types";
-import type { ReactNode } from "react";
 
 
 type ProductGridProps = {

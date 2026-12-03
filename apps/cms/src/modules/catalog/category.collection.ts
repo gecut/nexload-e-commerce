@@ -1,10 +1,12 @@
+import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
+
 import { categoryEntity } from "@repo/schema/catalog/category";
 import { APIError } from "payload";
 
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+
 import { publishedOrStaff, staffOnly } from "../access";
 import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
-
-import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 
 const preventCategoryCycle: CollectionBeforeChangeHook = async ({
   data,
@@ -17,6 +19,7 @@ const preventCategoryCycle: CollectionBeforeChangeHook = async ({
 
   while (parent) {
     const parentId = typeof parent === "object" ? parent.id : parent;
+
     if (parentId === categoryId || visited.has(parentId)) {
       throw new APIError("انتخاب این والد باعث ایجاد چرخه در دسته‌بندی می‌شود.", 400);
     }
@@ -33,6 +36,7 @@ const preventCategoryCycle: CollectionBeforeChangeHook = async ({
     });
     parent = parentCategory.parent;
   }
+
   return data;
 };
 
@@ -52,7 +56,7 @@ export const Categories: CollectionConfig = {
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },
-  fields: categoryEntity.payload.all(),
+  fields: payloadFields(categoryEntity).all(),
   hooks: {
     ...cacheInvalidationHooks("category"),
     beforeChange: [preventCategoryCycle],

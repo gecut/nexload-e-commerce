@@ -1,4 +1,4 @@
-import type { colors, materials, LogoPlacement } from "./custom-order-data";
+import type { colors, LogoPlacement, materials } from "./custom-order-data";
 export type FormState = {
   model: string;
   template: string | null;

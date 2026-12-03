@@ -1,7 +1,7 @@
 "use client";
+
 import { siteAssets } from "@/shared/config/site";
 import { StaticImage as Image } from "@/shared/ui/static-image";
-
 
 import type { FormState } from "./_types";
 export function Preview({
@@ -23,6 +23,7 @@ export function Preview({
     h = r.h * form.logoScale;
   const x = r.x + ((r.w - w) * (form.logoOffset + 1)) / 2,
     y = r.y + ((r.h - h) * (form.logoY + 1)) / 2;
+
   return (
     <aside className="lg:sticky lg:top-48">
       <div className="border-border bg-surface overflow-hidden rounded-3xl border">

@@ -15,9 +15,11 @@ export function calculateOrderAmounts(input: OrderAmountInput) {
     0,
   );
   const beforeDiscount = subtotal + input.shippingAmount;
+
   if (input.discountAmount > beforeDiscount) {
     throw new RangeError("Discount cannot exceed the payable amount.");
   }
+
   return {
     discountAmount: input.discountAmount,
     finalAmount: beforeDiscount - input.discountAmount,

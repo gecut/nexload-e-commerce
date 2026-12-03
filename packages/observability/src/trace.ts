@@ -20,8 +20,10 @@ export function resolveTraceId (raw: string | null | undefined): string {
     return raw;
   }
 
-  const runtimeCrypto = globalThis.crypto;
-  if (runtimeCrypto?.randomUUID) return runtimeCrypto.randomUUID();
+  // Feature-detect: some runtimes expose no Web Crypto global.
+  if ("crypto" in globalThis && "randomUUID" in globalThis.crypto) {
+    return globalThis.crypto.randomUUID();
+  }
 
   return `${Date.now().toString(36)}-${Math.random().toString(36)
     .slice(
@@ -37,16 +39,18 @@ export function attachTraceHeader (
   response: Response, traceId: string
 ): Response {
   const resolvedTraceId = resolveTraceId(traceId);
+
   try {
     response.headers.set(
       TRACE_HEADER, resolvedTraceId
     );
+
     return response;
   } catch {
     try {
       const headers = new Headers(response.headers);
-      const getSetCookie = (response.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie;
-      const setCookies = getSetCookie?.call(response.headers) ?? [];
+      const setCookies = response.headers.getSetCookie();
+
       if (setCookies.length > 0) {
         headers.delete("set-cookie");
         for (const cookie of setCookies) headers.append(
@@ -56,6 +60,7 @@ export function attachTraceHeader (
       headers.set(
         TRACE_HEADER, resolvedTraceId
       );
+
       return new Response(
         response.body, {
           headers,
@@ -73,6 +78,7 @@ export function safePath (raw: string): string {
   const withoutQuery = raw.split(
     /[?#]/u, 1
   )[0] ?? "/";
+
   return withoutQuery.slice(
     0, 512
   ) || "/";

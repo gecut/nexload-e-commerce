@@ -33,6 +33,7 @@ export function clearMobileCatalogFiltersHref(
   for (const key of mobileFilterKeys) next.delete(key);
 
   const search = next.toString();
+
   return search ? `${pathname}?${search}` : pathname;
 }
 
@@ -49,5 +50,6 @@ export function mobileCatalogFormHref(
     next.delete("category");
 
   const search = next.toString();
+
   return search ? `${pathname}?${search}` : pathname;
 }

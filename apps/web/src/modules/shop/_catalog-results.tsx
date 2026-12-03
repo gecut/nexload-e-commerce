@@ -1,10 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { Spinner } from "@heroui/react";
 
 import { useCatalogStatus } from "./_catalog-context";
-
-import type { ReactNode } from "react";
 
 export function CatalogResults({ children }: { children: ReactNode }) {
   const { pending, error } = useCatalogStatus();

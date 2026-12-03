@@ -1,16 +1,18 @@
-import { productEntity } from "@repo/schema/catalog/product";
-import { APIError } from "payload";
-
-import { publishedOrStaff, staffOnly } from "../access";
-import { configureRichTextEditor } from "../content/rich-text-editor";
-import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
-
 import type {
   CollectionBeforeChangeHook,
   CollectionConfig,
   Field,
   SelectField,
 } from "payload";
+
+import { productEntity } from "@repo/schema/catalog/product";
+import { APIError } from "payload";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+
+import { publishedOrStaff, staffOnly } from "../access";
+import { configureRichTextEditor } from "../content/rich-text-editor";
+import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
 
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   data,
@@ -19,6 +21,7 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   req,
 }) => {
   const status = data.status ?? originalDoc?.status ?? "draft";
+
   if (status !== "published") return data;
 
   if (operation === "create") {
@@ -36,6 +39,7 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
       ],
     },
   });
+
   if (variants.totalDocs === 0) {
     throw new APIError("انتشار محصول بدون تنوع فعال مجاز نیست.", 400);
   }
@@ -46,6 +50,7 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
     req,
     where: { product: { equals: originalDoc.id } },
   });
+
   if (categories.totalDocs === 0) {
     throw new APIError("انتشار محصول بدون دسته‌بندی مجاز نیست.", 400);
   }
@@ -53,23 +58,27 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   return data;
 };
 
-const availableProductFields = new Map(productEntity.payload.all().map((field) => {
+const availableProductFields = new Map(payloadFields(productEntity).all().map((field) => {
   if (!("name" in field)) {
     throw new Error("Product entity compiled an unnamed field.");
   }
+
   return [field.name, field] as const;
 }));
 
 function takeProductFields(names: readonly string[]): Field[] {
   return names.map((name) => {
     const field = availableProductFields.get(name);
+
     if (!field) throw new Error(`Product field "${name}" is missing or already mapped.`);
     availableProductFields.delete(name);
+
     return field;
   });
 }
 
 const [statusFieldCandidate] = takeProductFields(["status"]);
+
 if (!statusFieldCandidate || statusFieldCandidate.type !== "select") {
   throw new Error("Product status must compile to a select field.");
 }
@@ -128,7 +137,7 @@ export const Products: CollectionConfig = {
     defaultColumns: ["title", "status", "slug", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
-    preview: (doc) => (doc?.slug ? `http://localhost:3000/shop/${doc.slug}` : null),
+    preview: (doc) => (doc.slug ? `http://localhost:3000/shop/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

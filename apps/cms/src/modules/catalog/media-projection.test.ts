@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { toMedia } from "./media-projection";
-
 import type { Media } from "../../generated/payload-types";
+
+import { toMedia } from "./media-projection";
 
 test("projects original and each generated file under the static media origin", () => {
   const media = {
@@ -26,7 +26,7 @@ test("projects original and each generated file under the static media origin", 
     id: 7,
     largeUrl: "https://cdn.kolahatbox.ir/media/large.webp",
     thumbnailUrl: "https://cdn.kolahatbox.ir/media/thumb.webp",
-    url: `https://cdn.kolahatbox.ir/media/${encodeURIComponent(media.filename!)}`,
+    url: `https://cdn.kolahatbox.ir/media/${encodeURIComponent(String(media.filename))}`,
     width: 900,
   });
 });
@@ -34,7 +34,7 @@ test("projects original and each generated file under the static media origin", 
 test("missing generated variants stay nullable", () => {
   const projected = toMedia({ alt: "تصویر", filename: "one.webp", id: 1 } as Media, "https://cdn.kolahatbox.ir");
   assert.equal(projected?.cardUrl, null);
-  assert.equal(projected?.largeUrl, null);
-  assert.equal(projected?.thumbnailUrl, null);
+  assert.equal(projected.largeUrl, null);
+  assert.equal(projected.thumbnailUrl, null);
   assert.equal(toMedia(null), null);
 });

@@ -1,12 +1,14 @@
+import type { CollectionConfig } from "payload";
+
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import { mediaEntity } from "@repo/schema/catalog/media";
 import { APIError } from "payload";
 
-import { publicRead, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publicRead, staffOnly } from "../access";
 
 const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
 
@@ -16,15 +18,18 @@ export const protectMediaBytes: NonNullable<NonNullable<CollectionConfig["hooks"
   }
   if (operation !== "update" && operation !== "updateByID") return;
   const data = args.data as Record<string, unknown>;
-  const uploadEdits = req.query?.uploadEdits as Record<string, unknown> | undefined;
+  const uploadEdits = req.query.uploadEdits as Record<string, unknown> | undefined;
+
   if (req.file || (uploadEdits && Object.keys(uploadEdits).some((key) => key !== "focalPoint"))) {
     throw new APIError("برای تغییر تصویر، رسانهٔ تازه‌ای بارگذاری کنید.", 400);
   }
   const fields = immutableFields.filter((field) => Object.hasOwn(data, field));
+
   if (fields.length === 0 && !uploadEdits?.focalPoint) return;
   if (operation !== "updateByID") throw new APIError("ویرایش گروهی فایل رسانه مجاز نیست.", 400);
   const original = await req.payload.findByID({ collection: "media", id: args.id, overrideAccess: true, req });
   const focalPoint = uploadEdits?.focalPoint as { x?: unknown; y?: unknown } | undefined;
+
   if (
     fields.some((field) => !isDeepStrictEqual(data[field], original[field as keyof typeof original])) ||
     (focalPoint && (focalPoint.x !== original.focalX || focalPoint.y !== original.focalY))
@@ -48,7 +53,7 @@ export const Media: CollectionConfig = {
     useAsTitle: "filename",
   },
   labels: { plural: "رسانه‌ها", singular: "رسانه", },
-  fields: mediaEntity.payload.all(),
+  fields: payloadFields(mediaEntity).all(),
   hooks: { beforeOperation: [protectMediaBytes] },
   upload: {
     crop: false,

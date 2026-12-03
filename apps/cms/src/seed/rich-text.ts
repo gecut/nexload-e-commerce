@@ -1,5 +1,5 @@
-import type { SourceBlogBlock } from "./source-data";
 import type { Article, Product } from "../generated/payload-types";
+import type { SourceBlogBlock } from "./source-data";
 
 type RichTextDocument = NonNullable<Product["description"]>;
 type RichTextNode = RichTextDocument["root"]["children"][number];
@@ -60,6 +60,7 @@ export function richTextFromBlogBlocks(
   blocks: SourceBlogBlock[],
 ): Article["content"] {
   const children: RichTextNode[] = [];
+
   for (const block of blocks) {
     if (block.type === "paragraph") children.push(paragraph(block.text));
     if (block.type === "heading") children.push(heading(block.text, block.level));
@@ -79,6 +80,7 @@ export function richTextFromBlogBlocks(
       children.push(quote(`${block.text}${attribution}`));
     }
   }
+
   return richTextDocument(children);
 }
 

@@ -1,8 +1,5 @@
 "use client";
 
-import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
-import { cn } from "@heroui/styles";
-
 import type {
   DrawerBackdropProps,
   DrawerContentProps,
@@ -10,6 +7,9 @@ import type {
   DrawerSwipeAreaProps,
   DrawerViewportProps,
 } from "@base-ui/react/drawer";
+
+import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
+import { cn } from "@heroui/styles";
 
 function Backdrop({ className, ...props }: DrawerBackdropProps) {
   return (

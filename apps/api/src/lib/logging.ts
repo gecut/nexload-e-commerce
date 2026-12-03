@@ -1,3 +1,5 @@
+import type { Logger } from "@repo/observability";
+
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
@@ -10,13 +12,11 @@ import {
   writeTrace
 } from "@repo/observability";
 
-import type { NexloadLogger } from "@repo/observability";
-
 const rootLogger = createServiceLogger(
   "api", "runtime"
 );
 const requestStorage = new AsyncLocalStorage<{
-  logger: NexloadLogger
+  logger: Logger
   traceId: string
 }>();
 
@@ -45,8 +45,9 @@ export function currentTraceId (): string | undefined {
   return requestStorage.getStore()?.traceId;
 }
 
-export function currentLogger (component = "runtime"): NexloadLogger {
+export function currentLogger (component = "runtime"): Logger {
   const state = requestStorage.getStore();
+
   return (state?.logger ?? rootLogger).child({ component, });
 }
 
@@ -62,6 +63,7 @@ export async function withApiRequestLogging (
   const traceId = traceIdFromHeaders(request.headers);
   const requestLogger = rootLogger.child({ traceId, });
   const startedAt = Date.now();
+
   return requestStorage.run(
     { logger: requestLogger, traceId, }, async () => {
       try {
@@ -76,6 +78,7 @@ export async function withApiRequestLogging (
           status: response.status,
           traceId,
         };
+
         if (response.status >= 500) {
           const responseError = new Error(`API request returned HTTP ${response.status}.`);
           Object.assign(
@@ -94,6 +97,7 @@ export async function withApiRequestLogging (
         }
         const headers = new Headers(response.headers);
         const cookies = response.headers.getSetCookie();
+
         if (cookies.length > 0) {
           headers.delete("set-cookie");
           for (const cookie of cookies) headers.append(
@@ -103,6 +107,7 @@ export async function withApiRequestLogging (
         headers.set(
           "Cache-Control", "private, no-store"
         );
+
         return attachTraceHeader(
           new Response(
             response.body, {
@@ -124,6 +129,7 @@ export async function withApiRequestLogging (
             traceId,
           }, error, "API request failed"
         );
+
         return attachTraceHeader(
           new Response(
             "خطای داخلی سرور", {
@@ -142,6 +148,7 @@ export function logApiTrace (
   message: string
 ): void {
   const state = requestStorage.getStore();
+
   if (!state) return;
   const { component, outcome, ...rest } = fields;
   writeTrace(

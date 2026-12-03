@@ -1,6 +1,6 @@
-import { cn } from "@heroui/styles";
-
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+
+import { cn } from "@heroui/styles";
 
 export type MarqueeProps = ComponentPropsWithoutRef<"div"> & {
   children: ReactNode;

@@ -1,11 +1,12 @@
-import { createLoader, createSerializer, createParser, parseAsNativeArrayOf, parseAsString, parseAsStringLiteral } from "nuqs/server";
-
 import type { inferParserType } from "nuqs/server";
+
+import { createLoader, createParser, createSerializer, parseAsNativeArrayOf, parseAsString, parseAsStringLiteral } from "nuqs/server";
 
 const nonnegativeInteger = createParser({
   parse(value) {
     if (!/^\d+$/.test(value)) return null;
     const number = Number(value);
+
     return Number.isSafeInteger(number) ? number : null;
   },
   serialize: String,
@@ -35,6 +36,7 @@ export const serializeCatalogState = createSerializer(catalogParsers);
 
 export function normalizeCatalogState(state: CatalogState): CatalogState {
   const inverted = state.min !== null && state.max !== null && state.min > state.max;
+
   return {
     ...state,
     category: state.category || null,
@@ -53,6 +55,7 @@ export function catalogNavigation(pathname: string, search: string, action: Cata
   const route = /^\/shop\/c\/([^/]+)(?:\/page\/[^/]+)?\/?$/.exec(pathname);
   let nextPathname = route ? `/shop/c/${route[1]}` : "/shop";
   let state = readCatalogState(new URLSearchParams(search));
+
   if (route) state.category = null;
   switch (action.type) {
     case "filters": {
@@ -76,5 +79,6 @@ export function catalogNavigation(pathname: string, search: string, action: Cata
   }
   state = normalizeCatalogState(state);
   const nextSearch = serializeCatalogState(new URLSearchParams(search), state);
+
   return { pathname: nextPathname, search: nextSearch, href: `${nextPathname}${nextSearch}`, state };
 }

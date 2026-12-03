@@ -1,10 +1,11 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type { Address } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { hasValidCustomerAssertion } from "../customer-assertion";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
 
@@ -15,6 +16,7 @@ function toAddress(address: Address) {
     `پلاک ${address.plaque}`,
     address.unit ? `واحد ${address.unit}` : null
   ].filter(Boolean).join("، ");
+
   return {
     addressLine: address.addressLine,
     city: address.city,
@@ -41,6 +43,7 @@ function recipientNames(
 ) {
   if (firstName && lastName) return { firstName, lastName, };
   const [legacyFirstName, ...legacyLastName] = receiverName.trim().split(/\s+/u);
+
   return {
     firstName: firstName ?? legacyFirstName ?? "نامشخص",
     lastName: lastName ?? (legacyLastName.join(" ") || "نامشخص"),
@@ -68,6 +71,7 @@ function addressData(input: {
     input.recipientFirstName,
     input.recipientLastName,
   );
+
   return {
     ...(input.addressLine || input.fullAddress
       ? { addressLine: input.addressLine ?? input.fullAddress, }
@@ -96,6 +100,7 @@ export const customerHandlers: CustomerHandlers = {
       req,
       user: req.user,
     });
+
     return {
       customerId: customer.id,
       fullName: `${input.firstName} ${input.lastName}`.trim(),
@@ -105,6 +110,7 @@ export const customerHandlers: CustomerHandlers = {
   async createAddress({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customer)) throw errors.FORBIDDEN();
     const mapped = addressData(input);
+
     if (
       !mapped.addressLine
       || !mapped.plaque
@@ -134,6 +140,7 @@ export const customerHandlers: CustomerHandlers = {
       req,
       user: req.user,
     });
+
     return toAddress(address);
   },
 
@@ -148,6 +155,7 @@ export const customerHandlers: CustomerHandlers = {
       sort: "-isDefault",
       where: { customer: { equals: input.customerId, }, },
     });
+
     return result.docs.map(toAddress);
   },
 
@@ -163,6 +171,7 @@ export const customerHandlers: CustomerHandlers = {
     const customerId = typeof address.customer === "number"
       ? address.customer
       : address.customer.id;
+
     if (String(customerId) !== String(input.customerId)) throw errors.FORBIDDEN();
 
     await req.payload.delete({
@@ -172,12 +181,14 @@ export const customerHandlers: CustomerHandlers = {
       req,
       user: req.user,
     });
+
     return { removed: true, };
   },
 
   async setDefaultAddress({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
+
     try {
       const target = await req.payload.findByID({
         collection: "addresses",
@@ -189,6 +200,7 @@ export const customerHandlers: CustomerHandlers = {
       const customerId = typeof target.customer === "number"
         ? target.customer
         : target.customer.id;
+
       if (String(customerId) !== String(input.customerId)) throw errors.FORBIDDEN();
 
       await req.payload.update({
@@ -213,6 +225,7 @@ export const customerHandlers: CustomerHandlers = {
         user: req.user,
       });
       if (started) await commitTransaction(req);
+
       return { addressId: input.addressId, };
     } catch (error) {
       if (started) await killTransaction(req);
@@ -232,6 +245,7 @@ export const customerHandlers: CustomerHandlers = {
     const customerId = typeof existing.customer === "number"
       ? existing.customer
       : existing.customer.id;
+
     if (String(customerId) !== String(input.customerId)) throw errors.FORBIDDEN();
 
     const updated = await req.payload.update({
@@ -248,6 +262,7 @@ export const customerHandlers: CustomerHandlers = {
       req,
       user: req.user,
     });
+
     return toAddress(updated);
   },
 };

@@ -1,10 +1,5 @@
 import { quoteVariantPricing } from "@repo/schema";
 
-import { upsert } from "./seed-helpers";
-
-import type { SeedCatalog } from "./catalog";
-import type { SeedPrincipals } from "./principals";
-import type { SeedRuntime } from "./seed-helpers";
 import type {
   Address,
   Customer,
@@ -16,6 +11,11 @@ import type {
   ProductVariant,
   ShippingMethod,
 } from "../generated/payload-types";
+import type { SeedCatalog } from "./catalog";
+import type { SeedPrincipals } from "./principals";
+import type { SeedRuntime } from "./seed-helpers";
+
+import { requiredSeedValue, upsert } from "./seed-helpers";
 
 const addresses = [
   {
@@ -76,7 +76,7 @@ function getOrderScenarios(productSlugs: string[]): readonly OrderScenario[] {
       discountCode: "welcome10",
       number: "KBX-SEED-1001",
       phone: "+989130000001",
-      productSlug: productSlugs[0]!,
+      productSlug: requiredSeedValue(productSlugs[0], "a seeded product"),
       quantity: 6,
       shippingCode: "post",
       status: "delivered" as const,
@@ -84,7 +84,7 @@ function getOrderScenarios(productSlugs: string[]): readonly OrderScenario[] {
     {
       number: "KBX-SEED-1002",
       phone: "+989120000011",
-      productSlug: productSlugs[1] ?? productSlugs[0]!,
+      productSlug: productSlugs[1] ?? requiredSeedValue(productSlugs[0], "a seeded product"),
       quantity: 6,
       shippingCode: "tipax",
       status: "processing" as const,
@@ -92,7 +92,7 @@ function getOrderScenarios(productSlugs: string[]): readonly OrderScenario[] {
     {
       number: "KBX-SEED-1003",
       phone: "+989350000021",
-      productSlug: productSlugs[2] ?? productSlugs[0]!,
+      productSlug: productSlugs[2] ?? requiredSeedValue(productSlugs[0], "a seeded product"),
       quantity: 12,
       shippingCode: "post",
       status: "pending-payment" as const,
@@ -100,7 +100,7 @@ function getOrderScenarios(productSlugs: string[]): readonly OrderScenario[] {
     {
       number: "KBX-SEED-1004",
       phone: "+989150000031",
-      productSlug: productSlugs[3] ?? productSlugs[0]!,
+      productSlug: productSlugs[3] ?? requiredSeedValue(productSlugs[0], "a seeded product"),
       quantity: 3,
       shippingCode: "courier",
       status: "cancelled" as const,
@@ -127,12 +127,14 @@ export async function seedCommerce(
   }[] = [];
   const productSlugs = [...catalog.productsBySlug.keys()];
   const scenarios = getOrderScenarios(productSlugs);
+
   for (const scenario of scenarios) {
     const customer = required(principals.customersByPhone, scenario.phone);
     const address = required(addressByPhone, scenario.phone);
     const product = required(catalog.productsBySlug, scenario.productSlug);
     const variant = required(catalog.variantsByProductSlug, scenario.productSlug)[0];
     const shipping = required(shippingByCode, scenario.shippingCode);
+
     if (!variant) throw new Error(`Product variant not found: ${scenario.productSlug}`);
     const discount = scenario.discountCode
       ? required(discountsByCode, scenario.discountCode)
@@ -145,6 +147,7 @@ export async function seedCommerce(
 
   const delivered = orderResults[0];
   const processing = orderResults[1];
+
   if (!delivered || !processing) throw new Error("Seed order scenarios are incomplete.");
   await seedRefund(runtime, delivered.payment);
   await seedReviews(runtime, delivered, processing);
@@ -156,6 +159,7 @@ async function seedAddresses(
   customers: Map<string, Customer>,
 ): Promise<Map<string, Address>> {
   const result = new Map<string, Address>();
+
   for (const row of addresses) {
     const customer = required(customers, row.phone);
     const address = await upsert(
@@ -184,6 +188,7 @@ async function seedAddresses(
     );
     result.set(row.phone, address);
   }
+
   return result;
 }
 
@@ -217,6 +222,7 @@ async function seedShipping(
     },
   ] as const;
   const result = new Map<string, ShippingMethod>();
+
   for (const row of rows) {
     const shipping = await upsert(
       runtime,
@@ -226,6 +232,7 @@ async function seedShipping(
     );
     result.set(row.code, shipping);
   }
+
   return result;
 }
 
@@ -292,6 +299,7 @@ async function seedDiscounts(
     },
   ] as const;
   const discounts = new Map<string, Discount>();
+
   for (const row of rows) {
     const discount = await upsert(
       runtime,
@@ -304,7 +312,7 @@ async function seedDiscounts(
 
   const productSlugs = [...catalog.productsBySlug.keys()];
   const productDiscount = required(discounts, "blackcap200");
-  const product = required(catalog.productsBySlug, productSlugs[0]!);
+  const product = required(catalog.productsBySlug, requiredSeedValue(productSlugs[0], "a seeded product"));
   await upsert(
     runtime,
     "discount-products",
@@ -319,7 +327,7 @@ async function seedDiscounts(
   await activateDiscount(runtime, productDiscount);
 
   const categoryDiscount = required(discounts, "summer15");
-  const firstCategory = [...catalog.categoriesByTitle.values()][0]!;
+  const firstCategory = requiredSeedValue([...catalog.categoriesByTitle.values()][0], "a seeded category");
   await upsert(
     runtime,
     "discount-categories",
@@ -332,6 +340,7 @@ async function seedDiscounts(
     { category: firstCategory.id, discount: categoryDiscount.id, },
   );
   await activateDiscount(runtime, categoryDiscount);
+
   return discounts;
 }
 
@@ -356,10 +365,11 @@ async function seedCartsAndWishlist(
 ): Promise<void> {
   const productSlugs = [...catalog.productsBySlug.keys()];
   const rows = [
-    { phone: "+989130000001", productSlug: productSlugs[0]!, quantity: 2, status: "active" as const, },
-    { phone: "+989120000011", productSlug: productSlugs[1] ?? productSlugs[0]!, quantity: 3, status: "abandoned" as const, },
-    { phone: "+989350000021", productSlug: productSlugs[2] ?? productSlugs[0]!, quantity: 12, status: "converted" as const, },
+    { phone: "+989130000001", productSlug: requiredSeedValue(productSlugs[0], "a seeded product"), quantity: 2, status: "active" as const, },
+    { phone: "+989120000011", productSlug: productSlugs[1] ?? requiredSeedValue(productSlugs[0], "a seeded product"), quantity: 3, status: "abandoned" as const, },
+    { phone: "+989350000021", productSlug: productSlugs[2] ?? requiredSeedValue(productSlugs[0], "a seeded product"), quantity: 12, status: "converted" as const, },
   ];
+
   for (const row of rows) {
     const customer = required(customers, row.phone);
     const cart = await upsert(
@@ -374,6 +384,7 @@ async function seedCartsAndWishlist(
       { customer: customer.id, status: row.status, },
     );
     const variant = required(catalog.variantsByProductSlug, row.productSlug)[0];
+
     if (!variant) throw new Error(`Cart variant not found: ${row.productSlug}`);
     await upsert(
       runtime,
@@ -390,6 +401,7 @@ async function seedCartsAndWishlist(
 
   for (const [index, customer] of [...customers.values()].entries()) {
     const product = [...catalog.productsBySlug.values()][index + 4];
+
     if (!product) throw new Error("Wishlist seed product was not found.");
     await upsert(
       runtime,
@@ -426,6 +438,7 @@ async function seedOrderScenario(
     quantity: input.quantity,
     variantId: input.variant.id,
   }]).lineQuotes[0];
+
   if (!quote) throw new Error(`Price quote failed: ${input.number}`);
   const discountAmount = input.discount?.code === "welcome10"
     ? Math.floor(quote.lineTotal * 1_000 / 10_000)
@@ -566,15 +579,18 @@ async function seedOrderScenario(
   const payment = await seedPayment(runtime, order, input.status, finalAmount);
   await seedNotification(runtime, input.customer, order, input.status);
   await seedOutbox(runtime, order, payment, input.status);
+
   return { customer: input.customer, item, order, payment, product: input.product, };
 }
 
 function orderEvents(status: OrderScenario["status"]) {
   const events: ("cancelled" | "delivered" | "paid" | "placed" | "processing" | "shipped")[] = ["placed"];
+
   if (status === "pending-payment") return events;
   if (status === "cancelled") return [...events, "cancelled" as const];
   events.push("paid", "processing");
   if (status === "delivered") events.push("shipped", "delivered");
+
   return events;
 }
 
@@ -618,6 +634,7 @@ async function seedPayment(
       status: succeeded ? "verified" : failed ? "failed" : "redirected",
     },
   );
+
   if (succeeded || failed) {
     await upsert(
       runtime,
@@ -642,6 +659,7 @@ async function seedPayment(
       },
     );
   }
+
   return payment;
 }
 
@@ -891,6 +909,7 @@ async function seedInquiries(runtime: SeedRuntime): Promise<void> {
       website: null,
     },
   ];
+
   for (const row of rows) {
     await upsert(
       runtime,
@@ -909,6 +928,8 @@ async function seedInquiries(runtime: SeedRuntime): Promise<void> {
 
 function required<Key, Value>(map: Map<Key, Value>, key: Key): Value {
   const value = map.get(key);
+
   if (!value) throw new Error(`Seed dependency was not found: ${String(key)}`);
+
   return value;
 }

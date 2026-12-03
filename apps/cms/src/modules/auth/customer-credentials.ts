@@ -11,6 +11,7 @@ export async function hashCustomerPassword(password: string): Promise<string> {
   const derived = await scrypt(
     password, salt, KEY_LENGTH
   ) as Buffer;
+
   return `scrypt-v1$${salt.toString("base64url")}$${derived.toString("base64url")}`;
 }
 
@@ -23,17 +24,20 @@ export async function verifyCustomerPassword(
     encodedSalt,
     encodedHash
   ] = credential.split("$");
+
   if (version !== "scrypt-v1" || !encodedSalt || !encodedHash) return false;
 
   const expected = Buffer.from(
     encodedHash, "base64url"
   );
+
   if (expected.length !== KEY_LENGTH) return false;
   const actual = await scrypt(
     password,
     Buffer.from(encodedSalt, "base64url"),
     KEY_LENGTH
   ) as Buffer;
+
   return timingSafeEqual(
     actual, expected
   );
@@ -52,6 +56,7 @@ export function passwordAttemptState(
   }
 
   const passwordFailedAttempts = currentAttempts + 1;
+
   return {
     passwordFailedAttempts,
     passwordLockUntil: passwordFailedAttempts >= MAX_PASSWORD_ATTEMPTS

@@ -1,10 +1,12 @@
-import { formatSlug } from "@nexload-sdk/payload-fields";
-import { cmsOperations } from "@repo/contracts/cms";
+import type { Where } from "payload";
+
+import { type cmsOperations } from "@repo/contracts/cms";
 import { minimumVariantTierPrice, quoteVariantPricing } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { isStaff } from "../access";
-import { toMedia } from "./media-projection";
+import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { formatSlug } from "@nexload-sdk/payload-fields";
 
 import type {
   Category,
@@ -13,8 +15,9 @@ import type {
   ProductVariant,
   Tag,
 } from "../../generated/payload-types";
-import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
-import type { Where } from "payload";
+
+import { isStaff } from "../access";
+import { toMedia } from "./media-projection";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
 
@@ -44,16 +47,18 @@ function populatedRelation<T extends { id: number }>(value: number | T): T | nul
 
 function productPricingTiers(variant: ProductVariant) {
   const pricingTiers = variant.pricingTiers ?? [];
+
   return pricingTiers.map((tier) => {
     const quote = quoteVariantPricing([{
-      baseUnitPrice: variant.price ?? 0,
+      baseUnitPrice: variant.price,
       pricingTiers,
       quantity: tier.minimumQuantity,
       variantId: variant.id,
     }]);
+
     return {
       ...tier,
-      unitPrice: quote.lineQuotes[0]?.effectiveUnitPrice ?? variant.price ?? 0,
+      unitPrice: quote.lineQuotes[0]?.effectiveUnitPrice ?? variant.price,
     };
   });
 }
@@ -73,6 +78,7 @@ function toProductCard(
       variant.price as number,
       variant.pricingTiers ?? [],
     );
+
     return price === null ? [] : [price];
   });
 
@@ -91,6 +97,7 @@ function toProductCard(
 export const catalogHandlers: CatalogHandlers = {
   async createProductQuick({ errors, input, req, }) {
     const ownsTransaction = await initTransaction(req);
+
     try {
       const product = await req.payload.create({
         collection: "products",
@@ -145,6 +152,7 @@ export const catalogHandlers: CatalogHandlers = {
       }
 
       if (ownsTransaction) await commitTransaction(req);
+
       return { productId: product.id, status: "draft", variantId: variant.id, };
     } catch (error) {
       if (ownsTransaction) await killTransaction(req);
@@ -167,6 +175,7 @@ export const catalogHandlers: CatalogHandlers = {
       },
     });
     const product = products.docs[0];
+
     if (!product) throw errors.NOT_FOUND();
 
     const [variantsResult, mediaResult, categoryLinks, tagLinks] = await Promise.all([
@@ -224,19 +233,21 @@ export const catalogHandlers: CatalogHandlers = {
       ...card,
       categories: categoryLinks.docs.flatMap((link) => {
         const category = populatedRelation(link.category);
+
         return category ? [toCategory(category, req.url)] : [];
       }),
       description: product.description ?? null,
       gallery,
       tags: tagLinks.docs.flatMap((link) => {
         const tag = populatedRelation(link.tag);
+
         return tag ? [toTag(tag)] : [];
       }),
       variants: variantsResult.docs.map((variant) => ({
         active: variant.active ?? true,
         compareAtPrice: variant.compareAtPrice ?? null,
         id: variant.id,
-        price: variant.price ?? 0,
+        price: variant.price,
         pricingTiers: productPricingTiers(variant),
         sku: variant.sku,
         stockQuantity: variant.stockQuantity ?? 0,
@@ -312,6 +323,7 @@ export const catalogHandlers: CatalogHandlers = {
 
     if (input.query) filters.push({ title: { contains: input.query, }, });
     const constrainedProductIds: number[][] = [];
+
     if (input.category) {
       const categories = await req.payload.find({
         collection: "categories",
@@ -322,6 +334,7 @@ export const catalogHandlers: CatalogHandlers = {
         where: { slug: { equals: input.category, }, },
       });
       const category = categories.docs[0];
+
       if (!category) {
         return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
       }
@@ -346,6 +359,7 @@ export const catalogHandlers: CatalogHandlers = {
         req,
         where: { slug: { in: requestedTags, }, },
       });
+
       if (tags.docs.length !== requestedTags.length) {
         return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
       }
@@ -358,6 +372,7 @@ export const catalogHandlers: CatalogHandlers = {
         where: { tag: { in: tags.docs.map((tag) => tag.id), }, },
       });
       const occurrences = new Map<number, number>();
+
       for (const link of tagLinks.docs) {
         const productId = relationId(link.product);
         occurrences.set(productId, (occurrences.get(productId) ?? 0) + 1);
@@ -373,8 +388,10 @@ export const catalogHandlers: CatalogHandlers = {
       || input.maximumPrice != null
       || input.sort !== "newest";
     let pricesByProduct = new Map<number, number[]>();
+
     if (needsVariantQuery) {
       const priceFilters: Where[] = [{ active: { equals: true, }, }];
+
       if (input.minimumPrice != null) {
         priceFilters.push({ price: { greater_than_equal: input.minimumPrice, }, });
       }
@@ -394,6 +411,7 @@ export const catalogHandlers: CatalogHandlers = {
         const values = result.get(productId) ?? [];
         values.push(variant.price);
         result.set(productId, values);
+
         return result;
       }, new Map<number, number[]>());
       constrainedProductIds.push([...pricesByProduct.keys()]);
@@ -402,8 +420,10 @@ export const catalogHandlers: CatalogHandlers = {
     if (constrainedProductIds.length > 0) {
       const intersection = constrainedProductIds.reduce((current, ids) => {
         const allowed = new Set(ids);
+
         return current.filter((id) => allowed.has(id));
       });
+
       if (intersection.length === 0) {
         return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
       }
@@ -426,6 +446,7 @@ export const catalogHandlers: CatalogHandlers = {
       ? [...result.docs].sort((left, right) => {
         const leftPrice = Math.min(...(pricesByProduct.get(left.id) ?? [0]));
         const rightPrice = Math.min(...(pricesByProduct.get(right.id) ?? [0]));
+
         return input.sort === "price-asc"
           ? leftPrice - rightPrice
           : rightPrice - leftPrice;
@@ -499,6 +520,7 @@ export const catalogHandlers: CatalogHandlers = {
       },
     });
     const variant = variants.docs[0];
+
     if (!variant || variant.price < 0 || (variant.stockQuantity ?? -1) < 0) {
       throw errors.CONFLICT();
     }
@@ -512,6 +534,7 @@ export const catalogHandlers: CatalogHandlers = {
       req,
       user: req.user,
     });
+
     return { productId: product.id, status: "published", };
   },
 };

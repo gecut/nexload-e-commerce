@@ -102,6 +102,7 @@ export function ProgressiveBlur({
 }: ProgressiveBlurProps) {
   if (position === "sides") {
     const horizontalWidth = width ?? size ?? "12%";
+
     return (
       <>
         <div
@@ -124,6 +125,7 @@ export function ProgressiveBlur({
 
   if (position === "both") {
     const verticalHeight = height ?? size ?? "25%";
+
     return (
       <>
         <div

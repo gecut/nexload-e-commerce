@@ -1,13 +1,14 @@
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 
-import { ContactForm } from "./contact-form";
-
 import { getLandingData } from "@/modules/content/server";
+
+import { ContactForm } from "./contact-form";
 
 
 export async function ContactPage() {
   const shell = await getLandingData();
+
   return (
     <div className="bg-background-secondary pb-20 pt-28 md:pt-32">
       <div className="site-container grid items-start gap-8 lg:grid-cols-[.75fr_1.25fr]">

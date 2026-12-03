@@ -1,11 +1,12 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 import Link from "next/link";
 
-import { useCatalogCommands, useCatalogStatus } from "./_catalog-context";
-
 import type { CatalogAction } from "./_catalog-state";
-import type { ComponentProps } from "react";
+
+import { useCatalogCommands, useCatalogStatus } from "./_catalog-context";
 
 type CatalogActionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onClick"> & {
   action: CatalogAction;
@@ -14,8 +15,11 @@ type CatalogActionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onClic
 export function CatalogActionLink({ action, children, ...props }: CatalogActionLinkProps) {
   const { commit, href } = useCatalogCommands();
   const { pending } = useCatalogStatus();
+
   return <Link {...props} aria-disabled={pending || undefined} href={href(action)} onClick={(event) => {
-    if (pending) { event.preventDefault(); return; }
+    if (pending) { event.preventDefault();
+
+ return; }
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     commit(action);

@@ -1,9 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { CartDrawer, CartProvider } from "@/modules/cart";
 import { OverlayProvider } from "@/shared/ui/overlay";
-
-import type { ReactNode } from "react";
 
 export type StorefrontProvidersProps = {
   children: ReactNode;

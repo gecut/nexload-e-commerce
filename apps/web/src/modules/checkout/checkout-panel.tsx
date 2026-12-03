@@ -5,7 +5,6 @@ import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Li
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
@@ -28,6 +27,7 @@ async function fetchCheckoutState(): Promise<CheckoutState> {
     api.customers.listAddresses({}),
   ]);
   const selectedAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
+
   if (!selectedAddress || cart.items.length === 0) {
     return { addressId: "", addresses, cart, preview: null, shippingMethodId: "", };
   }
@@ -40,6 +40,7 @@ async function fetchCheckoutState(): Promise<CheckoutState> {
       shippingMethodId: initialShipping.id,
     })
     : initial;
+
   return {
     addressId: String(selectedAddress.id),
     addresses,
@@ -101,6 +102,7 @@ export function CheckoutPanel() {
     }).finally(() => {
       if (active) setLoading(false);
     });
+
     return () => { active = false; };
   }, [applyCheckoutState]);
 
@@ -110,6 +112,7 @@ export function CheckoutPanel() {
     nextDiscountCode = appliedDiscountCode,
   ): Promise<Preview | null> {
     const selectedAddress = addresses.find((item) => String(item.id) === nextAddressId);
+
     if (!selectedAddress) return null;
     const requestId = ++previewRequest.current;
     setPreviewPending(true);
@@ -127,6 +130,7 @@ export function CheckoutPanel() {
       const selectedShipping = nextPreview.availableShippingMethods.find(
         (item) => String(item.id) === nextShippingId,
       ) ?? nextPreview.availableShippingMethods[0];
+
       if (selectedShipping && String(selectedShipping.id) !== nextShippingId) {
         resolvedShippingId = String(selectedShipping.id);
         nextPreview = await api.checkout.preview({
@@ -138,9 +142,11 @@ export function CheckoutPanel() {
       if (requestId !== previewRequest.current) return null;
       setPreview(nextPreview);
       setShippingMethodId(resolvedShippingId);
+
       return nextPreview;
     } catch (error) {
       if (requestId === previewRequest.current) setMessage(readableApiError(error));
+
       return null;
     } finally {
       if (requestId === previewRequest.current) setPreviewPending(false);
@@ -155,10 +161,12 @@ export function CheckoutPanel() {
     );
     const code = removingAppliedCode ? undefined : normalizedInput || undefined;
     const nextPreview = await updatePreview(addressId, shippingMethodId, code);
+
     if (!nextPreview) return;
     if (code && nextPreview.discountResult.status !== "applied") {
       await updatePreview(addressId, shippingMethodId, appliedDiscountCode);
       setMessage("این کد برای سبد فعلی قابل استفاده نیست.");
+
       return;
     }
     resetCheckoutIntent();
@@ -172,8 +180,10 @@ export function CheckoutPanel() {
     const selectedShipping = preview?.availableShippingMethods.find(
       (item) => String(item.id) === shippingMethodId,
     );
+
     if (!selectedAddress || !selectedShipping) {
       setMessage("نشانی و روش ارسال را انتخاب کنید.");
+
       return;
     }
     setPending(true);
@@ -216,6 +226,7 @@ export function CheckoutPanel() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {addresses.map((address) => {
               const selected = String(address.id) === addressId;
+
               return <label key={String(address.id)} className={`relative cursor-pointer rounded-2xl border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="address" onChange={() => { const nextId = String(address.id); setAddressId(nextId); resetCheckoutIntent(); void updatePreview(nextId, shippingMethodId); }} type="radio" /><span className="flex items-center justify-between gap-3"><strong>{address.label || address.receiverName}</strong>{selected ? <CheckIcon className="size-5 text-accent" /> : null}</span><span className="mt-2 block text-xs leading-6 text-foreground/60">{address.province}، {address.city}، {address.fullAddress}</span></label>;
             })}
           </div>
@@ -226,6 +237,7 @@ export function CheckoutPanel() {
           <div className="mt-5 grid gap-3">
             {preview.availableShippingMethods.map((method) => {
               const selected = String(method.id) === shippingMethodId;
+
               return <label key={String(method.id)} className={`relative flex cursor-pointer items-center justify-between gap-5 rounded-2xl border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="shipping" onChange={() => { const nextId = String(method.id); setShippingMethodId(nextId); resetCheckoutIntent(); void updatePreview(addressId, nextId); }} type="radio" /><span><strong className="block">{method.title}</strong><span className="mt-1 block text-xs text-foreground/60">{method.deliveryEstimate}</span></span><span className="shrink-0 text-sm font-black text-accent">{method.price === 0 ? "رایگان" : formatMoney(method.price)}</span></label>;
             })}
           </div>
@@ -277,5 +289,6 @@ export function CheckoutPanel() {
 
 function CheckoutState({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
   const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-6 font-black text-accent-foreground";
+
   return <div className="grid min-h-[28rem] place-items-center rounded-3xl border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 text-2xl font-black">{title}</h2>{message ? <p className="mt-3 text-sm leading-7 text-foreground/60">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
 }

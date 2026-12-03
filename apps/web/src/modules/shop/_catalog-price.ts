@@ -18,6 +18,7 @@ export function formatToman(value: number): string {
 export function priceSliderStepToman(highestPriceToman: number): number {
   if (highestPriceToman <= 100_000) return 1_000;
   if (highestPriceToman <= 1_000_000) return 10_000;
+
   return 50_000;
 }
 
@@ -27,6 +28,7 @@ export function priceSliderMaximumToman(
 ): number {
   const highestPrice = Math.max(maximumAvailablePrice, selectedMaximumPrice, 0);
   const step = priceSliderStepToman(highestPrice);
+
   return Math.max(
     step,
     Math.ceil(highestPrice / step) * step,
@@ -39,6 +41,7 @@ export function priceSliderMinimumToman(
 ): number {
   if (minimumAvailablePrice <= 0) return 0;
   const step = priceSliderStepToman(Math.max(highestPriceToman, minimumAvailablePrice));
+
   return Math.floor(minimumAvailablePrice / step) * step;
 }
 

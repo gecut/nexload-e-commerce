@@ -6,14 +6,14 @@ import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { formatNumber } from "@/shared/lib/format";
+
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState } from "./cart-empty-state";
 import { CartItemRow } from "./cart-item-row";
 import { CartOrderSummary } from "./cart-order-summary";
 import { useCart } from "./cart-provider";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatNumber } from "@/shared/lib/format";
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
@@ -47,6 +47,7 @@ export function CartPage() {
       .catch(() => {
         if (active) setIsAuthenticated(false);
       });
+
     return () => {
       active = false;
     };

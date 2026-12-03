@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { shippingMethodEntity } from "@repo/schema/checkout/shipping-method";
 
-import { publishedOrStaff, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publishedOrStaff, staffOnly } from "../access";
 
 export const ShippingMethods: CollectionConfig = {
   slug: "shipping-methods",
@@ -20,5 +22,5 @@ export const ShippingMethods: CollectionConfig = {
     listSearchableFields: ["title", "code"],
     useAsTitle: "title",
   },
-  fields: shippingMethodEntity.payload.all(),
+  fields: payloadFields(shippingMethodEntity).all(),
 };

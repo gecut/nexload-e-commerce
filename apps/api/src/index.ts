@@ -1,4 +1,5 @@
 import {
+  configureServiceLogger,
   createServiceLogger,
   writeSuccess,
   writeWarn
@@ -13,8 +14,9 @@ import { consumeRateLimit, requestIdentity } from "./middleware/rate-limit";
 import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { rpcHandler } from "./rpc";
 
+configureServiceLogger("api");
+
 const DEFAULT_PORT = 3002;
-const DEFAULT_HOSTNAME = "0.0.0.0";
 const lifecycleLogger = createServiceLogger(
   "api", "lifecycle"
 );
@@ -25,7 +27,9 @@ function resolvePort (port: number | string | undefined): number {
   const parsed = Number.parseInt(
     port, 10
   );
+
   if (!Number.isInteger(parsed) || parsed < 1) throw new Error("PORT must be positive.");
+
   return parsed;
 }
 
@@ -46,6 +50,7 @@ function paymentResultResponse (
   if (orderId !== undefined) location.searchParams.set(
     "orderId", String(orderId)
   );
+
   return new Response(
     null, {
       headers: {
@@ -60,6 +65,7 @@ function paymentResultResponse (
 async function handleZibalCallback (request: Request): Promise<Response> {
   const url = new URL(request.url);
   const trackId = url.searchParams.get("trackId");
+
   if (!trackId) {
     logApiTrace(
       {
@@ -70,6 +76,7 @@ async function handleZibalCallback (request: Request): Promise<Response> {
         outcome: "error",
       }, "Zibal callback missing reference"
     );
+
     return paymentResultResponse("invalid");
   }
   if (url.searchParams.get("success") !== "1" || url.searchParams.get("status") !== "2") {
@@ -82,6 +89,7 @@ async function handleZibalCallback (request: Request): Promise<Response> {
   }
   try {
     const result = await verifyZibalCallback(trackId);
+
     return paymentResultResponse(
       result.status, result.orderId
     );
@@ -94,6 +102,7 @@ async function handleZibalCallback (request: Request): Promise<Response> {
         operation: "payments.callback.zibal",
       }, error, "Zibal callback verification failed"
     );
+
     return paymentResultResponse("error");
   }
 }
@@ -102,6 +111,7 @@ const server = Bun.serve({
   fetch: (request) => withApiRequestLogging(
     request, async () => {
       const url = new URL(request.url);
+
       if (request.method === "GET" && url.pathname === "/rpc/payments/callback/zibal") {
         return handleZibalCallback(request);
       }
@@ -111,6 +121,7 @@ const server = Bun.serve({
           prefix: "/rpc",
         }
       );
+
       return matched
         ? response
         : new Response(
@@ -118,7 +129,7 @@ const server = Bun.serve({
         );
     }
   ),
-  hostname: apiEnv.hostname ?? DEFAULT_HOSTNAME,
+  hostname: apiEnv.hostname,
   port: resolvePort(apiEnv.port),
   routes: {
     "/": (request) => withApiRequestLogging(

@@ -1,3 +1,8 @@
+import type {
+  RequestHeadersPluginContext,
+  ResponseHeadersPluginContext
+} from "@orpc/server/plugins";
+
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { implement } from "@orpc/server";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
@@ -14,12 +19,12 @@ import { apiEnv } from "./lib/env";
 import { logApiError } from "./lib/logging";
 import {
   anonymousAssertionHeaders,
+  type CartOwner,
   cartOwnerAssertionHeaders,
   customerAssertionHeaders,
+  type Session,
   signSession,
-  verifySession,
-  type CartOwner,
-  type Session
+  verifySession
 } from "./lib/session";
 import {
   consumeRateLimit,
@@ -28,11 +33,6 @@ import {
 import { deliverOtp } from "./modules/auth/otp-delivery";
 import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { createZibalPayment } from "./modules/payments/providers/zibal";
-
-import type {
-  RequestHeadersPluginContext,
-  ResponseHeadersPluginContext
-} from "@orpc/server/plugins";
 
 type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext;
 type AuthContext = BaseContext & { session: Session };
@@ -44,6 +44,7 @@ type CartContext = BaseContext & {
 const base = implement(apiContract).$context<BaseContext>();
 const requestLogging = base.middleware(async ({ next, path, }) => {
   const startedAt = Date.now();
+
   try {
     return await next();
   } catch (error) {
@@ -67,7 +68,9 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
     context.reqHeaders, "nexload_session"
   );
   const session = token ? verifySession(token) : null;
+
   if (!session) throw errors.UNAUTHORIZED();
+
   return next({ context: { ...context, session, } satisfies AuthContext, });
 });
 
@@ -77,12 +80,14 @@ const cartSession = base.middleware(async ({ context, next, }) => {
   );
   const session = token ? verifySession(token) : null;
   let cartOwner: CartOwner;
+
   if (session) {
     cartOwner = { customerId: session.userId, };
   } else {
     let anonymousSessionId = getCookie(
       context.reqHeaders, "nexload_guest_session"
     );
+
     if (!anonymousSessionId) {
       anonymousSessionId = crypto.randomUUID();
       setCookie(
@@ -126,6 +131,7 @@ async function syncGuestCartOnLogin (
   const anonymousSessionId = getCookie(
     context.reqHeaders, "nexload_guest_session"
   );
+
   if (!anonymousSessionId) return;
 
   try {
@@ -173,6 +179,7 @@ const router = base.router({
   auth: {
     loginWithPassword: publicProcedures.auth.loginWithPassword.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `password-login:${identity}:${input.phone}`, 10, 15 * 60_000
       )) {
@@ -190,6 +197,7 @@ const router = base.router({
       await syncGuestCartOnLogin(
         context, result.userId
       );
+
       return {
         requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
@@ -203,6 +211,7 @@ const router = base.router({
     })),
     requestOtp: publicProcedures.auth.requestOtp.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `otp:${identity}:${input.phone}`, 5, 10 * 60_000
       )) {
@@ -215,6 +224,7 @@ const router = base.router({
       await deliverOtp(
         result.phone, result.deliveryCode
       );
+
       return {
         challengeToken: result.challengeToken,
         expiresAt: result.expiresAt,
@@ -222,6 +232,7 @@ const router = base.router({
     }),
     requestPasswordReset: publicProcedures.auth.requestPasswordReset.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `password-reset:${identity}:${input.phone}`, 5, 10 * 60_000
       )) {
@@ -234,6 +245,7 @@ const router = base.router({
       await deliverOtp(
         result.phone, result.deliveryCode
       );
+
       return {
         challengeToken: result.challengeToken,
         expiresAt: result.expiresAt,
@@ -260,6 +272,7 @@ const router = base.router({
       await syncGuestCartOnLogin(
         context, result.userId
       );
+
       return {
         requiresProfileCompletion: !verified.profileComplete,
         userId: result.userId,
@@ -269,10 +282,12 @@ const router = base.router({
       deleteCookie(
         context.resHeaders, "nexload_session"
       );
+
       return { success: true, };
     }),
     verifyOtp: publicProcedures.auth.verifyOtp.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `otp-verify:${identity}`, 20, 10 * 60_000
       )) {
@@ -290,6 +305,7 @@ const router = base.router({
       await syncGuestCartOnLogin(
         context, result.userId
       );
+
       return {
         isNewCustomer: result.isNewCustomer,
         requiresProfileCompletion: !result.profileComplete,
@@ -349,6 +365,7 @@ const router = base.router({
           profileComplete: true,
         }
       );
+
       return result;
     }),
     createAddress: protectedProcedures.customers.createAddress.handler(({ context, input, }) => cms.operations.customers.createAddress(
@@ -365,6 +382,7 @@ const router = base.router({
     )),
     updateAddress: protectedProcedures.customers.updateAddress.handler(({ context, input, }) => {
       const { addressId, ...data } = input;
+
       return cms.operations.customers.updateAddress(
         { addressId, customerId: context.session.userId, data, }, customerHeaders(context)
       );
@@ -373,20 +391,24 @@ const router = base.router({
   inquiries: {
     submitContact: publicProcedures.inquiries.submitContact.handler(({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `contact-inquiry:${identity}:${input.phone}`, 5, 60 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
+
       return cms.operations.inquiries.submitContact(input);
     }),
     submitSupplierApplication: publicProcedures.inquiries.submitSupplierApplication.handler(({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `supplier-inquiry:${identity}:${input.phone}`, 3, 24 * 60 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
+
       return cms.operations.inquiries.submitSupplierApplication(input);
     }),
   },
@@ -420,6 +442,7 @@ const router = base.router({
       const attempt = await cms.operations.payments.createAttempt(
         { customerId: context.session.userId, provider: "zibal", ...input, }, customerHeaders(context)
       );
+
       if (attempt.gatewayToken) {
         return {
           amount: attempt.amount,
@@ -439,6 +462,7 @@ const router = base.router({
           gatewayToken: gateway.trackId,
         }, customerHeaders(context)
       );
+
       return {
         amount: attempt.amount,
         attemptId: attempt.attemptId,
@@ -447,12 +471,14 @@ const router = base.router({
     }),
     verify: publicProcedures.payments.verify.handler(async ({ context, errors, input, }) => {
       const identity = requestIdentity(context.reqHeaders);
+
       if (!consumeRateLimit(
         `payment-callback:${identity}`, 60, 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
       if (input.provider !== "zibal") throw new Error("Unsupported payment provider.");
+
       return verifyZibalCallback(input.providerReference);
     }),
   },

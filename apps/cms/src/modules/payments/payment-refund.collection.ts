@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { paymentRefundEntity } from "@repo/schema/payments/payment-refund";
 
-import { adminOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { adminOnly } from "../access";
 
 export const PaymentRefunds: CollectionConfig = {
   slug: "payment-refunds",
@@ -14,5 +16,5 @@ export const PaymentRefunds: CollectionConfig = {
     update: () => false,
   },
   admin: { hidden: true, },
-  fields: paymentRefundEntity.payload.all(),
+  fields: payloadFields(paymentRefundEntity).all(),
 };

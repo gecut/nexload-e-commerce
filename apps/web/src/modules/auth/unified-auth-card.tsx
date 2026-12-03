@@ -10,13 +10,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+
 import { AuthField } from "./_auth-field";
 import { getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
 
 const OTP_COUNTDOWN_SECONDS = 120;
 const OTP_STORAGE_KEY = "nexload:otp-session";
@@ -24,6 +24,7 @@ const OTP_STORAGE_KEY = "nexload:otp-session";
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
+
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
@@ -76,6 +77,7 @@ export function UnifiedAuthCard() {
       setOtpMessage(
         "لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با ۰۹) وارد کنید.",
       );
+
       return;
     }
 
@@ -159,11 +161,13 @@ export function UnifiedAuthCard() {
 
     if (!passwordPhone || passwordPhone.length < 11) {
       setPasswordMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
+
       return;
     }
 
     if (!password || password.length < 8) {
       setPasswordMessage("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+
       return;
     }
 

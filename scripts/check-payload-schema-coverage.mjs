@@ -36,7 +36,7 @@ for (const path of mappings) {
   }
   const [, entityName, entityPath] = imports[0];
   importedEntityPaths.add(entityPath);
-  if (!source.includes(`${entityName}.payload.all()`)) {
+  if (!source.includes(`payloadFields(${entityName}).all()`)) {
     violations.push(`${relative(root, path)}: does not consume canonical entity fields`);
   }
 }

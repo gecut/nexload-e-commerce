@@ -1,11 +1,11 @@
-import { APIError } from "payload";
-
 import type { DiscountScope } from "@repo/schema";
 import type {
   CollectionBeforeChangeHook,
   CollectionBeforeDeleteHook,
   PayloadRequest,
 } from "payload";
+
+import { APIError } from "payload";
 
 type TargetKind = Exclude<DiscountScope, "all">;
 
@@ -15,9 +15,11 @@ function relationId(value: unknown): number {
     : value && typeof value === "object" && "id" in value
       ? (value as { id?: unknown }).id
       : undefined;
+
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
     throw new APIError("رابطه تخفیف معتبر نیست.", 400);
   }
+
   return id;
 }
 
@@ -45,6 +47,7 @@ async function countTargets(
     user: req.user,
     where: { discount: { equals: discountId, }, },
   });
+
   return result.totalDocs;
 }
 
@@ -57,6 +60,7 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
   const previous = originalDoc as Record<string, unknown> | undefined;
   const scope = effectiveValue(data, previous, "scope") as DiscountScope | undefined;
   const active = effectiveValue(data, previous, "active") === true;
+
   if (!scope || !["all", "products", "categories"].includes(scope)) {
     throw new APIError("محدوده تخفیف معتبر نیست.", 400);
   }
@@ -64,6 +68,7 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
     if (active && scope !== "all") {
       throw new APIError("تخفیف محدود را ابتدا غیرفعال ذخیره و هدف‌های آن را تعیین کنید.", 400);
     }
+
     return data;
   }
 
@@ -77,6 +82,7 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
     : scope === "products"
       ? categoryTargets > 0
       : productTargets > 0;
+
   if (incompatible) {
     throw new APIError("پیش از تغییر محدوده، رابطه‌های قبلی تخفیف را حذف کنید.", 400);
   }
@@ -86,6 +92,7 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
   if (active && scope === "categories" && categoryTargets === 0) {
     throw new APIError("برای فعال‌سازی این تخفیف حداقل یک دسته انتخاب کنید.", 400);
   }
+
   return data;
 };
 
@@ -93,8 +100,10 @@ export function validateDiscountTargetChange(kind: TargetKind): CollectionBefore
   return async ({ data, operation, originalDoc, req, }) => {
     const previous = originalDoc as Record<string, unknown> | undefined;
     const discountId = relationId(effectiveValue(data, previous, "discount"));
+
     if (operation === "update" && previous) {
       const targetField = kind === "products" ? "product" : "category";
+
       if (
         discountId !== relationId(previous.discount)
         || relationId(effectiveValue(data, previous, targetField)) !== relationId(previous[targetField])
@@ -110,9 +119,11 @@ export function validateDiscountTargetChange(kind: TargetKind): CollectionBefore
       req,
       user: req.user,
     });
+
     if (discount.scope !== kind) {
       throw new APIError("نوع هدف با محدوده تخفیف سازگار نیست.", 400);
     }
+
     return data;
   };
 }
@@ -127,11 +138,13 @@ export function preventActiveDiscountTargetDelete(kind: TargetKind): CollectionB
       req,
       user: req.user,
     });
+
     if (typeof target.discount === "number") {
       throw new APIError("رابطه تخفیف به‌درستی بارگذاری نشد.", 409);
     }
     if (target.discount.active !== true) return;
     const count = await countTargets(req, targetCollection(kind), target.discount.id);
+
     if (count <= 1) {
       throw new APIError("حذف آخرین هدف تخفیف فعال مجاز نیست؛ ابتدا تخفیف را غیرفعال کنید.", 400);
     }

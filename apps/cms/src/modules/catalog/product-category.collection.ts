@@ -1,14 +1,16 @@
+import type { CollectionConfig } from "payload";
+
 import { productCategoryEntity } from "@repo/schema/catalog/product-category";
 
-import { publicRead, staffOnly } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publicRead, staffOnly } from "../access";
 
 export const ProductCategories: CollectionConfig = {
   slug: "product-categories",
   labels: { plural: "اتصال محصول و دسته", singular: "اتصال محصول و دسته", },
   access: { create: staffOnly, delete: staffOnly, read: publicRead, update: staffOnly },
   admin: { hidden: true },
-  fields: productCategoryEntity.payload.all(),
+  fields: payloadFields(productCategoryEntity).all(),
   indexes: [{ fields: ["product", "category"], unique: true }],
 };

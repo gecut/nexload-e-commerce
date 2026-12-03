@@ -14,6 +14,9 @@ import {
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useEffect, useState } from "react";
 
+import { sanitizePhoneNumber } from "@/modules/auth";
+import { api, readableApiError } from "@/shared/lib/api.client";
+
 import {
   AccountAsyncState,
   AccountEmptyState,
@@ -22,9 +25,6 @@ import {
   ConfirmActionDialog,
   StatusChip,
 } from "./_account-ui";
-
-import { sanitizePhoneNumber } from "@/modules/auth";
-import { api, readableApiError } from "@/shared/lib/api.client";
 
 export type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
 
@@ -87,6 +87,7 @@ export function AddressesPage() {
       .catch((error) => {
         if (active) setMessage(readableApiError(error));
       });
+
     return () => {
       active = false;
     };

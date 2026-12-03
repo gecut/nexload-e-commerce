@@ -1,5 +1,6 @@
-import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import { z } from "zod";
+
+import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { discountScopeSchema } from "../checkout/discount.entity";
 import { addressSnapshotFields } from "../customers/address.entity";

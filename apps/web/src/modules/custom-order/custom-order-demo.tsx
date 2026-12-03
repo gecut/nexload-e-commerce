@@ -2,7 +2,10 @@
 
 import { Button } from "@heroui/react";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import type { FieldSetter, FormState } from "./_types";
+import type { StudioStage } from "./custom-order-data";
 
 import { Customize } from "./_customize";
 import { Details } from "./_details";
@@ -12,14 +15,11 @@ import { Start } from "./_start";
 import { Submitted } from "./_submitted";
 import {
   colors,
+  demoOptions,
   materials,
   models,
   placements,
-  demoOptions,
 } from "./custom-order-data";
-
-import type { FormState, FieldSetter } from "./_types";
-import type { StudioStage } from "./custom-order-data";
 
 const stages: Array<{ id: StudioStage; title: string }> = [
   { id: "start", title: "شروع" },
@@ -67,7 +67,7 @@ export function CustomOrderDemo() {
   const model = models.find((item) => item.id === form.model) ?? models[0];
   const color = colors.find((item) => item.id === form.color) ?? colors[0];
   const placement =
-    placements.find((item) => item.id === form.placement) ?? placements[0]!;
+    placements.find((item) => item.id === form.placement) ?? placements[0];
   const canContinue =
     stage === "start"
       ? Boolean(form.model)
@@ -78,8 +78,10 @@ export function CustomOrderDemo() {
     setError("");
     setForm((current) => {
       const next = { ...current, [key]: value };
+
       if (key === "model") {
         const options = demoOptions[next.model];
+
         if (options) {
           next.material =
             materials.find((m) => options.materials.includes(m)) ??
@@ -92,6 +94,7 @@ export function CustomOrderDemo() {
           next.logoY = 0;
         }
       }
+
       return next;
     });
   };
@@ -104,6 +107,7 @@ export function CustomOrderDemo() {
       (!Number.isSafeInteger(form.quantity) || form.quantity < 1)
     ) {
       setError("تعداد باید حداقل یک عدد باشد.");
+
       return;
     }
     if (
@@ -114,13 +118,16 @@ export function CustomOrderDemo() {
         ))
     ) {
       setError("نام و شماره موبایل معتبر را وارد کنید.");
+
       return;
     }
     if (stage === "review") {
       setStage("submitted");
+
       return;
     }
     const nextStage = stages[Math.min(stageIndex + 1, stages.length - 1)];
+
     if (nextStage) setStage(nextStage.id);
   }
 
@@ -128,9 +135,11 @@ export function CustomOrderDemo() {
     setError("");
     if (stage === "submitted") {
       setStage("review");
+
       return;
     }
     const previousStage = stages[Math.max(stageIndex - 1, 0)];
+
     if (previousStage) setStage(previousStage.id);
   }
 
@@ -144,24 +153,26 @@ export function CustomOrderDemo() {
   async function uploadLogo(file: File | undefined) {
     if (!file) return;
     const revision = ++uploadRevision.current;
-    if (
-      !file ||
-      !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-    ) {
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
       setError("یک فایل تصویری معتبر انتخاب کنید.");
+
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setError("برای دمو تصویری کوچک‌تر از ۵ مگابایت انتخاب کنید.");
+
       return;
     }
     const url = URL.createObjectURL(file);
+
     try {
       const image = new window.Image();
       image.src = url;
       await image.decode();
       if (revision !== uploadRevision.current) {
         URL.revokeObjectURL(url);
+
         return;
       }
       setError("");
@@ -224,7 +235,7 @@ export function CustomOrderDemo() {
                 color={color.value}
                 form={form}
                 model={model.title}
-                placement={placement.title}
+                placement={placement?.title ?? ""}
               />
               <section className="border-border bg-surface rounded-3xl border p-5 shadow-sm md:p-7">
                 {stage === "start" ? <Start form={form} set={set} /> : null}
@@ -244,7 +255,7 @@ export function CustomOrderDemo() {
                     form={form}
                     material={form.material}
                     model={model.title}
-                    placement={placement.title}
+                    placement={placement?.title ?? ""}
                   />
                 ) : null}
                 {error ? (

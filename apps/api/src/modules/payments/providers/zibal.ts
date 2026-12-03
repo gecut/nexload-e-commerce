@@ -24,6 +24,7 @@ async function postZibal (
       signal: AbortSignal.timeout(8_000),
     }
   );
+
   if (!response.ok) {
     const httpError = new Error(`Zibal request failed with status ${response.status}.`);
     Object.assign(
@@ -32,6 +33,7 @@ async function postZibal (
     throw httpError;
   }
   const data: unknown = await response.json();
+
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("Zibal returned an invalid response.");
   }
@@ -47,6 +49,7 @@ async function postZibal (
       status: response.status,
     }, "Zibal request completed"
   );
+
   return data as ZibalResponse;
 }
 
@@ -54,9 +57,11 @@ function integerField (
   data: ZibalResponse, key: string
 ): number {
   const value = data[key];
+
   if (typeof value !== "number" || !Number.isSafeInteger(value)) {
     throw new Error(`Zibal response is missing ${key}.`);
   }
+
   return value;
 }
 
@@ -70,6 +75,7 @@ export async function createZibalPayment (input: {
   orderId: string | number
 }): Promise<{ redirectUrl: string, trackId: string }> {
   const startedAt = Date.now();
+
   try {
     const data = await postZibal(
       REQUEST_URL, {
@@ -85,7 +91,9 @@ export async function createZibalPayment (input: {
     const trackId = integerField(
       data, "trackId"
     );
+
     if (result !== 100) throw new Error(`Zibal rejected payment creation (${result}).`);
+
     return {
       redirectUrl: `https://gateway.zibal.ir/start/${trackId}`,
       trackId: String(trackId),
@@ -112,8 +120,10 @@ export async function verifyZibalPayment (trackId: string): Promise<{
   succeeded: boolean
 }> {
   const startedAt = Date.now();
+
   try {
     const numericTrackId = Number(trackId);
+
     if (!Number.isSafeInteger(numericTrackId) || numericTrackId < 1) {
       throw new Error("Invalid Zibal track ID.");
     }
@@ -129,6 +139,7 @@ export async function verifyZibalPayment (trackId: string): Promise<{
     const amount = integerField(
       data, "amount"
     );
+
     return { amount, providerData: data, succeeded: result === 100, };
   } catch (error) {
     logApiError(

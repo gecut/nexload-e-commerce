@@ -1,5 +1,7 @@
 "use client";
 
+import type { ComponentType, MouseEvent } from "react";
+
 import { cn } from "@heroui/styles";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { House as HomeIcon } from "@solar-icons/react-perf/category/building/Linear";
@@ -10,8 +12,8 @@ import { Magnifer as SearchIcon } from "@solar-icons/react-perf/category/search/
 import { Bag as ShopIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CloseCircle as CloseIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import {
-  UserCircle as UserIcon,
   UsersGroupTwoRounded as AboutIcon,
+  UserCircle as UserIcon,
 } from "@solar-icons/react-perf/category/users/Linear";
 import { Gallery as PortfolioIcon } from "@solar-icons/react-perf/category/video/Linear";
 import Link from "next/link";
@@ -21,7 +23,6 @@ import { Drawer, DrawerSide } from "@/shared/ui/drawer";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import type { NavigationItem } from "./header";
-import type { ComponentType, MouseEvent } from "react";
 
 type MobileNavigationDrawerProps = {
   logo: string;
@@ -40,6 +41,7 @@ function getNavigationIcon(url: string): ComponentType<{ className?: string }> {
   if (url.startsWith("/about-us")) return AboutIcon;
   if (url.startsWith("/contact")) return PhoneIcon;
   if (url.startsWith("/cooperation")) return HandshakeIcon;
+
   return BlogIcon;
 }
 
@@ -61,10 +63,12 @@ export function MobileNavigationDrawer({
   ) {
     if (isExternal) {
       onClose();
+
       return;
     }
     if (url === pathname) {
       onClose();
+
       return;
     }
     event?.preventDefault();

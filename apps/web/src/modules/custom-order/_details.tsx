@@ -1,9 +1,10 @@
 "use client";
-import { SectionTitle } from "./_section-title";
 
 import { FormField, FormInput, FormTextArea } from "@/shared/ui/form-controls";
 
-import type { FormState, FieldSetter } from "./_types";
+import type { FieldSetter, FormState } from "./_types";
+
+import { SectionTitle } from "./_section-title";
 export function Details({ form, set }: { form: FormState; set: FieldSetter }) {
   return (
     <div>

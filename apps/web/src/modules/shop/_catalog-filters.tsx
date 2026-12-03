@@ -2,7 +2,7 @@
 
 import { useDebounceFn } from "@reactuses/core/useDebounceFn";
 import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { CatalogCategoryField } from "./_catalog-category-field";
 import {

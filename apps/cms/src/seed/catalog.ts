@@ -1,6 +1,17 @@
+import type {
+  Category,
+  Media,
+  Product,
+  ProductVariant,
+  Tag,
+} from "../generated/payload-types";
+import type { SeedRuntime } from "./seed-helpers";
+import type { SourceBlogPost, SourceProduct } from "./source-data";
+
 import { richTextFromParagraphs } from "./rich-text";
 import {
   basisPointsForUnitPrice,
+  requiredSeedValue,
   seedSlug,
   upsert,
   upsertMedia,
@@ -10,16 +21,6 @@ import {
   seedAssetPath,
   sourceAssetPaths,
 } from "./source-data";
-
-import type { SeedRuntime } from "./seed-helpers";
-import type { SourceBlogPost, SourceProduct } from "./source-data";
-import type {
-  Category,
-  Media,
-  Product,
-  ProductVariant,
-  Tag,
-} from "../generated/payload-types";
 
 export type SeedCatalog = {
   categoriesByTitle: Map<string, Category>
@@ -69,6 +70,7 @@ export async function seedCatalog(
       categoriesByTitle,
       categoryMapKey(source.category, source.subcategory),
     );
+
     for (const [sortOrder, category] of [parent, child].entries()) {
       await upsert(
         runtime,
@@ -146,6 +148,7 @@ async function seedMedia(
   posts: SourceBlogPost[],
 ): Promise<Map<string, Media>> {
   const mediaByPath = new Map<string, Media>();
+
   for (const [publicPath, alt] of sourceAssetPaths(products, posts)) {
     const media = await upsertMedia(runtime, {
       alt,
@@ -155,6 +158,7 @@ async function seedMedia(
     });
     mediaByPath.set(publicPath, media);
   }
+
   return mediaByPath;
 }
 
@@ -219,8 +223,9 @@ async function seedCategories(
 
   for (const title of parentTitles) {
     const source = products.find((product) => product.category === title);
+
     if (!source) throw new Error(`Category source not found: ${title}`);
-    const image = requiredMapValue(mediaByPath, source.gallery[0]!.src);
+    const image = requiredMapValue(mediaByPath, requiredSeedValue(source.gallery[0], "a category gallery image").src);
     const slug = categorySlugMap[title] ?? seedSlug(title);
     const category = await upsert(
       runtime,
@@ -242,6 +247,7 @@ async function seedCategories(
   }
 
   const children = new Map<string, SourceProduct>();
+
   for (const product of products) {
     children.set(categoryMapKey(product.category, product.subcategory), product);
   }
@@ -250,7 +256,7 @@ async function seedCategories(
     const parentSlug = categorySlugMap[source.category] ?? "cat";
     const subSlug = categorySlugMap[source.subcategory] ?? seedSlug(source.subcategory);
     const slug = `${parentSlug}-${subSlug}`;
-    const image = requiredMapValue(mediaByPath, source.gallery[0]!.src);
+    const image = requiredMapValue(mediaByPath, requiredSeedValue(source.gallery[0], "a category gallery image").src);
     const category = await upsert(
       runtime,
       "categories",
@@ -274,6 +280,7 @@ async function seedCategories(
     );
     categories.set(key, category);
   }
+
   return categories;
 }
 
@@ -284,6 +291,7 @@ async function seedTags(
   const tags = new Map<string, Tag>();
   const titles = [...new Set(products.flatMap(productTagTitles))].sort((a, b) =>
     a.localeCompare(b, "fa"));
+
   for (const title of titles) {
     const slug = tagSlugMap[title] ?? seedSlug(title);
     const tag = await upsert(
@@ -294,6 +302,7 @@ async function seedTags(
     );
     tags.set(title, tag);
   }
+
   return tags;
 }
 
@@ -310,7 +319,7 @@ async function seedProductVariants(
   }));
 
   for (let index = 0; index < count; index += 1) {
-    const color = source.colors[index % source.colors.length]!;
+    const color = requiredSeedValue(source.colors[index % source.colors.length], "a variant color");
     const size = source.sizes[index % Math.max(source.sizes.length, 1)];
     const sku = index === 0
       ? source.sku
@@ -335,6 +344,7 @@ async function seedProductVariants(
     );
     variants.push(variant);
   }
+
   return variants;
 }
 
@@ -355,6 +365,8 @@ function categoryMapKey(parent: string, child: string): string {
 
 function requiredMapValue<Key, Value>(map: Map<Key, Value>, key: Key): Value {
   const value = map.get(key);
+
   if (!value) throw new Error(`Seed dependency was not found: ${String(key)}`);
+
   return value;
 }

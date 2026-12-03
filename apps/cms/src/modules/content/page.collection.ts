@@ -1,10 +1,12 @@
+import type { CollectionConfig } from "payload";
+
 import { pageEntity } from "@repo/schema/content/page";
 
-import { publishedOrStaff, staffOnly } from "../access";
-import { configureRichTextEditor } from "./rich-text-editor";
-import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { publishedOrStaff, staffOnly } from "../access";
+import { cacheInvalidationHooks } from "../integration/cache-invalidation.hooks";
+import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Pages: CollectionConfig = {
   slug: "pages",
@@ -20,11 +22,11 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug"],
-    preview: (doc) => (doc?.slug ? `http://localhost:3000/${doc.slug}` : null),
+    preview: (doc) => (doc.slug ? `http://localhost:3000/${doc.slug}` : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
-    pageEntity.payload.all(), "content", "article"
+    payloadFields(pageEntity).all(), "content", "article"
   ),
   hooks: cacheInvalidationHooks("content"),
   versions: { drafts: true, },

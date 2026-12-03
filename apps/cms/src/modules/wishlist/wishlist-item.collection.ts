@@ -1,8 +1,10 @@
+import type { CollectionConfig } from "payload";
+
 import { wishlistItemEntity } from "@repo/schema/wishlist/wishlist-item";
 
-import { ownerOrPrivileged } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { CollectionConfig } from "payload";
+import { ownerOrPrivileged } from "../access";
 
 export const WishlistItems: CollectionConfig = {
   slug: "wishlist-items",
@@ -14,6 +16,6 @@ export const WishlistItems: CollectionConfig = {
     update: () => false,
   },
   admin: { hidden: true, },
-  fields: wishlistItemEntity.payload.all(),
+  fields: payloadFields(wishlistItemEntity).all(),
   indexes: [{ fields: ["customer", "product"], unique: true }],
 };

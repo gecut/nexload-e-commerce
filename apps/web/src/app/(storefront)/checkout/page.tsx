@@ -1,6 +1,6 @@
-import { CheckoutPanel } from "@/modules/checkout";
-
 import type { Metadata } from "next";
+
+import { CheckoutPanel } from "@/modules/checkout";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

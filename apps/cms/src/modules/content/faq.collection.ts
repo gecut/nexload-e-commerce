@@ -1,9 +1,11 @@
+import type { CollectionConfig } from "payload";
+
 import { faqEntity } from "@repo/schema/content/faq";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
 import { configureRichTextEditor } from "./rich-text-editor";
-
-import type { CollectionConfig } from "payload";
 
 export const Faqs: CollectionConfig = {
   slug: "faqs",
@@ -22,6 +24,6 @@ export const Faqs: CollectionConfig = {
     useAsTitle: "question",
   },
   fields: configureRichTextEditor(
-    faqEntity.payload.all(), "answer", "standard"
+    payloadFields(faqEntity).all(), "answer", "standard"
   ),
 };

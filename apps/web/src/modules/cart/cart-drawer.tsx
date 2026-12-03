@@ -4,9 +4,9 @@ import { Button } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  AddCircle as PlusIcon,
   CheckCircle as CheckIcon,
   MinusCircle as MinusIcon,
+  AddCircle as PlusIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
@@ -14,12 +14,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { useCart } from "./cart-provider";
-
 import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { DrawerSheet } from "@/shared/ui/drawer";
+
+import { useCart } from "./cart-provider";
 
 export function CartDrawer() {
   const {
@@ -49,6 +49,7 @@ export function CartDrawer() {
       .catch(() => {
         if (active) setIsAuthenticated(false);
       });
+
     return () => {
       active = false;
     };
@@ -58,6 +59,7 @@ export function CartDrawer() {
     await flushPendingUpdates();
     closeCart({ isNavigating: true });
     let authed = isAuthenticated;
+
     if (authed === null) {
       try {
         await api.auth.me({});

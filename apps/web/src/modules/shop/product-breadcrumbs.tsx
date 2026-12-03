@@ -29,6 +29,7 @@ export function ProductBreadcrumbs({
         </Breadcrumbs.Item>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
+
           return (
             <Breadcrumbs.Item
               key={`${item.label}-${index}`}

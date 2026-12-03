@@ -21,6 +21,7 @@ function relationId(
   value: PublicationDocument["publishedBy"],
 ): null | number | string | undefined {
   if (value == null || typeof value !== "object") return value;
+
   return value.id;
 }
 
@@ -47,6 +48,7 @@ export function prepareArticlePublication({
     } else {
       delete next.publishedBy;
     }
+
     return next;
   }
 
@@ -54,6 +56,7 @@ export function prepareArticlePublication({
   if ("publishedBy" in next) {
     next.publishedBy = relationId(originalDoc?.publishedBy) ?? null;
   }
+
   return next;
 }
 
@@ -66,11 +69,13 @@ export function resolveArticleInvalidation({
 }): CacheInvalidationEvent | null {
   const wasPublished = previousDoc?._status === "published";
   const isPublished = doc._status === "published";
+
   if (!wasPublished && !isPublished) return null;
 
   const action = isPublished
     ? (wasPublished ? "updated" : "created")
     : "deleted";
+
   return {
     action,
     affectedParents: [],
@@ -99,6 +104,7 @@ const enqueuePublicInvalidation: CollectionAfterChangeHook = async ({
 }) => {
   if (context.seed === true) return doc;
   const event = resolveArticleInvalidation({ doc, previousDoc, });
+
   if (!event) return doc;
 
   await req.payload.create({
@@ -114,6 +120,7 @@ const enqueuePublicInvalidation: CollectionAfterChangeHook = async ({
     overrideAccess: true,
     req,
   });
+
   return doc;
 };
 

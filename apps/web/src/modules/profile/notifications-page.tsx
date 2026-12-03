@@ -4,6 +4,9 @@ import { Alert, Button, Card } from "@heroui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { formatDate } from "@/shared/lib/format";
+
 import {
   AccountAsyncState,
   AccountEmptyState,
@@ -11,9 +14,6 @@ import {
   AccountSurface,
   ProfilePagination,
 } from "./_account-ui";
-
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatDate } from "@/shared/lib/format";
 
 type Result = Awaited<ReturnType<typeof api.notifications.list>>;
 type Notification = Result["items"][number];
@@ -46,6 +46,7 @@ export function NotificationsPage() {
       .catch((error) => {
         if (active) setMessage(readableApiError(error));
       });
+
     return () => {
       active = false;
     };
@@ -104,6 +105,7 @@ export function NotificationsPage() {
         <ul className="grid gap-3">
           {result.items.map((item) => {
             const safeUrl = item.actionUrl?.startsWith("/") ? item.actionUrl : null;
+
             return (
               <li key={String(item.id)}>
                 <AccountSurface className={!item.readAt ? "border-accent/40" : "opacity-75"}>

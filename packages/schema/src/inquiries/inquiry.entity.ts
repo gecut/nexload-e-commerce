@@ -1,5 +1,6 @@
-import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import { z } from "zod";
+
+import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 const iranianPhoneSchema = z.string().trim()
   .regex(/^(?:\+98|0)?9\d{9}$/u);

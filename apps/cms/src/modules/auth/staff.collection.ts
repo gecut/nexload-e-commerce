@@ -1,8 +1,3 @@
-import { staffEntity } from "@repo/schema/auth/staff";
-import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
-
-import { isAdmin, isStaff, staffOnly } from "../access";
-
 import type {
   Access,
   CollectionBeforeOperationHook,
@@ -10,16 +5,26 @@ import type {
   CollectionConfig,
 } from "payload";
 
+import { staffEntity } from "@repo/schema/auth/staff";
+import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
+
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+
+import { isAdmin, isStaff, staffOnly } from "../access";
+
 export function syncStaffPhoneIdentity({
   data,
 }: {
   data?: Record<string, unknown> | null;
 }) {
   const submittedPhone = data?.username;
+
   if (typeof submittedPhone === "string") {
     const normalized = normalizeIranianMobile(submittedPhone);
+
     return { ...data, username: normalized };
   }
+
   return data;
 }
 
@@ -56,6 +61,7 @@ const adminOrFirstStaff: Access = async ({ req }) => {
     overrideAccess: true,
     req,
   });
+
   return existing.totalDocs === 0;
 };
 
@@ -79,6 +85,7 @@ export const Staff: CollectionConfig = {
     read: staffOnly,
     update: ({ req }) => {
       if (isAdmin(req.user)) return true;
+
       return isStaff(req.user) ? { id: { equals: req.user?.id } } : false;
     },
   },
@@ -88,7 +95,7 @@ export const Staff: CollectionConfig = {
     listSearchableFields: ["firstName", "lastName", "username"],
     useAsTitle: "fullName",
   },
-  fields: staffEntity.payload.all(),
+  fields: payloadFields(staffEntity).all(),
   hooks: {
     beforeOperation: [normalizePhoneLogin],
     beforeValidate: [syncPhoneIdentity],

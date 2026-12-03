@@ -1,18 +1,22 @@
-import { EnvManager, merge } from "@nexload-sdk/env";
-import { $NodePreset, $WebServicePreset } from "@nexload-sdk/env/presets";
+import { createEnv } from "@t3-oss/env-nextjs";
 import "server-only";
+import { z } from "zod";
 
-const manager = new EnvManager(merge($NodePreset, $WebServicePreset, {
-  CMS_URL: { type: "string", default: "http://localhost:3001" },
-  SITE_URL: { type: "string", default: "http://localhost:3000" },
-  WEB_HEALTHCHECK_TOKEN: { type: "string", default: "" },
-  WEB_REVALIDATION_SECRET: { type: "string", default: "development-only-change-me" },
-}));
+const env = createEnv({
+  experimental__runtimeEnv: {},
+  server: {
+    CMS_URL: z.string().default("http://localhost:3001"),
+    NODE_ENV: z.string().default("development"),
+    SITE_URL: z.string().default("http://localhost:3000"),
+    WEB_HEALTHCHECK_TOKEN: z.string().default(""),
+    WEB_REVALIDATION_SECRET: z.string().default("development-only-change-me"),
+  },
+});
 
 export const webEnv = {
-  cmsUrl: manager.$("CMS_URL"),
-  healthcheckToken: manager.$("WEB_HEALTHCHECK_TOKEN"),
-  nodeEnv: manager.$("NODE_ENV"),
-  revalidationSecret: manager.$("WEB_REVALIDATION_SECRET"),
-  siteUrl: manager.$("SITE_URL"),
+  cmsUrl: env.CMS_URL,
+  healthcheckToken: env.WEB_HEALTHCHECK_TOKEN,
+  nodeEnv: env.NODE_ENV,
+  revalidationSecret: env.WEB_REVALIDATION_SECRET,
+  siteUrl: env.SITE_URL,
 };

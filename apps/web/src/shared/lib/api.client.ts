@@ -1,5 +1,8 @@
 "use client";
 
+import type { ContractRouterClient } from "@orpc/contract";
+import type { ApiContract } from "@repo/contracts/api";
+
 import { createORPCClient, ORPCError } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { browserApiContract } from "@repo/contracts/api/client";
@@ -10,9 +13,6 @@ import {
   safePath,
   webTraceId,
 } from "@/shared/lib/logging";
-
-import type { ContractRouterClient } from "@orpc/contract";
-import type { ApiContract } from "@repo/contracts/api";
 
 const link = new OpenAPILink(browserApiContract, {
   fetch: async (request, init, _options, path) => {
@@ -38,6 +38,7 @@ const link = new OpenAPILink(browserApiContract, {
         status: response.status,
         traceId,
       };
+
       if (response.status >= 500) {
         logBrowserError(
           fields,
@@ -53,6 +54,7 @@ const link = new OpenAPILink(browserApiContract, {
           "Browser API request completed",
         );
       }
+
       return response;
     } catch (error) {
       logBrowserError(
@@ -78,5 +80,6 @@ export const api = createORPCClient<ContractRouterClient<ApiContract>>(link);
 
 export function readableApiError(error: unknown): string {
   if (error instanceof ORPCError && error.defined) return error.message;
+
   return "ارتباط با سرویس فروشگاه برقرار نشد.";
 }

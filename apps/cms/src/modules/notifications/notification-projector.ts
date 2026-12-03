@@ -1,6 +1,6 @@
-import { outboxEventSchema } from "@repo/contracts/cms";
-
 import type { NotificationType } from "@repo/schema";
+
+import { outboxEventSchema } from "@repo/contracts/cms";
 
 type NotificationClassification =
   | { kind: "ignored" }
@@ -21,9 +21,11 @@ type NotificationMessage = {
 
 function numericOrderId(value: string | number): number {
   const orderId = typeof value === "number" ? value : Number(value);
+
   if (!Number.isSafeInteger(orderId) || orderId <= 0) {
     throw new Error("NOTIFICATION_ORDER_ID_INVALID");
   }
+
   return orderId;
 }
 
@@ -41,6 +43,7 @@ export function classifyNotificationEvent(
   payload: unknown,
 ): NotificationClassification {
   const event = outboxEventSchema.safeParse({ payload, type, });
+
   if (!event.success) return { kind: "invalid", };
   if (event.data.type === "cache.invalidate") return { kind: "ignored", };
   if (event.data.type === "payment.verified") {
@@ -59,14 +62,13 @@ export function classifyNotificationEvent(
       type: "payment-late-confirmed",
     };
   }
-  const notificationType = ORDER_EVENT_TYPES[event.data.type];
-  return notificationType
-    ? {
-      kind: "notification",
-      orderId: numericOrderId(event.data.payload.orderId),
-      type: notificationType,
-    }
-    : { kind: "ignored", };
+
+  // Every remaining outbox event type is an order event with a notification.
+  return {
+    kind: "notification",
+    orderId: numericOrderId(event.data.payload.orderId),
+    type: ORDER_EVENT_TYPES[event.data.type],
+  };
 }
 
 const MESSAGE_COPY: Record<NotificationType, { body: string; title: string }> = {
@@ -112,6 +114,7 @@ export function notificationMessageFor(
   const localizedOrderId = new Intl.NumberFormat("fa-IR", {
     useGrouping: false,
   }).format(orderId);
+
   return {
     actionUrl: `/account/orders/${orderId}`,
     body: `${copy.body} شماره سفارش: ${localizedOrderId}`,

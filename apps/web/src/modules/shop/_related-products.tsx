@@ -11,6 +11,7 @@ type RelatedProductsProps = {
 
 export function RelatedProducts({ category, products }: RelatedProductsProps) {
   if (products.length === 0) return null;
+
   return (
     <section
       aria-labelledby="related-products-title"

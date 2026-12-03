@@ -1,8 +1,10 @@
+import type { Access, CollectionConfig } from "payload";
+
 import { notificationDeliveryEntity } from "@repo/schema/notifications/notification-delivery";
 
-import { isAdmin, isService } from "../access";
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import type { Access, CollectionConfig } from "payload";
+import { isAdmin, isService } from "../access";
 
 const notificationDeliveryAccess: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
@@ -29,5 +31,5 @@ export const NotificationDeliveries: CollectionConfig = {
     group: "فروش و سفارش",
     hidden: true,
   },
-  fields: notificationDeliveryEntity.payload.all(),
+  fields: payloadFields(notificationDeliveryEntity).all(),
 };

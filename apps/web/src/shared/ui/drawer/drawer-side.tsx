@@ -1,12 +1,12 @@
 "use client";
 
+import type { DrawerPopupProps, DrawerRootProps } from "@base-ui/react/drawer";
+import type { ReactNode } from "react";
+
 import { CloseButton } from "@heroui/react";
 import { useEffect, useState } from "react";
 
 import { Drawer } from "./drawer";
-
-import type { DrawerPopupProps, DrawerRootProps } from "@base-ui/react/drawer";
-import type { ReactNode } from "react";
 
 export type DrawerSideProps = Omit<DrawerRootProps, "children" | "defaultOpen" | "open"> & {
   open: boolean;
@@ -43,6 +43,7 @@ export function DrawerSide({
   // Start closed on first mount to let Base UI establish transitions cleanly
   useEffect(() => {
     const frame = requestAnimationFrame(() => setMounted(true));
+
     return () => cancelAnimationFrame(frame);
   }, []);
 

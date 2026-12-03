@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 
-import { ProductsCarouselSkeleton } from "./_products-carousel-skeleton";
-
 import type { LandingData } from "./_types";
+
+import { ProductsCarouselSkeleton } from "./_products-carousel-skeleton";
 
 const ProductsCarousel = dynamic(
   () => import("./_products-carousel").then((mod) => mod.ProductsCarousel),

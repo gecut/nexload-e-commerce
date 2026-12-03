@@ -1,6 +1,6 @@
-import { webEnv } from "@/shared/lib/env.server";
-
 import type { MetadataRoute } from "next";
+
+import { webEnv } from "@/shared/lib/env.server";
 
 export default function robots(): MetadataRoute.Robots {
   return {

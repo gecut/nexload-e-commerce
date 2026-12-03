@@ -1,11 +1,10 @@
+import type { Metadata } from "next";
+
 import {
   CheckCircle as CheckIcon,
   CloseCircle as CloseIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-
-
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

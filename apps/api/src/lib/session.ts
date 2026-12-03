@@ -27,12 +27,14 @@ export function signSession (session: Session): string {
     profileComplete: Boolean(session.profileComplete),
     userId: session.userId,
   };
+
   return sessionJwt.sign(payload);
 }
 
 export function verifySession (token: string): Session | null {
   try {
     const session = sessionJwt.verify(token);
+
     return {
       displayName: typeof session.displayName === "string" ? session.displayName : null,
       phone: session.phone,
@@ -89,5 +91,6 @@ export function cartOwnerAssertionHeaders (owner: CartOwner): Record<string, str
   if (owner.anonymousSessionId !== undefined) {
     return anonymousAssertionHeaders(owner.anonymousSessionId);
   }
+
   return {};
 }

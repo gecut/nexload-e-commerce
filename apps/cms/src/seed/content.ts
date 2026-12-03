@@ -1,10 +1,10 @@
-import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
-import { recordSeedAction, seedSlug, upsert } from "./seed-helpers";
-
+import type { Staff } from "../generated/payload-types";
 import type { SeedCatalog } from "./catalog";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
-import type { Staff } from "../generated/payload-types";
+
+import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
+import { recordSeedAction, seedSlug, upsert } from "./seed-helpers";
 
 const faqItems = [
   [
@@ -112,7 +112,8 @@ export async function seedContent(
   };
 
   const articleCategories = new Map<string, number>();
-  for (const title of [...new Set(posts.map((post) => post.category))]) {
+
+  for (const title of new Set(posts.map((post) => post.category))) {
 
     const category = await upsert(
       runtime,
@@ -133,6 +134,7 @@ export async function seedContent(
     const category = articleCategories.get(post.category);
     const author = staffByDisplayName.get(post.author) ?? runtime.admin;
     const featuredImage = catalog.mediaByPath.get(post.cover.src);
+
     if (!category || !featuredImage) {
       throw new Error(`Article dependencies not found: ${post.slug}`);
     }

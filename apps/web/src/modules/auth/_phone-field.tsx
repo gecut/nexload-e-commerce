@@ -8,13 +8,16 @@ const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 export function sanitizePhoneNumber(input: string): string {
   let digits = "";
+
   for (const char of input) {
     const pIndex = PERSIAN_DIGITS.indexOf(char);
+
     if (pIndex !== -1) {
       digits += String(pIndex);
       continue;
     }
     const aIndex = ARABIC_DIGITS.indexOf(char);
+
     if (aIndex !== -1) {
       digits += String(aIndex);
       continue;
