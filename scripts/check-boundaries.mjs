@@ -36,7 +36,7 @@ async function inspect(path) {
   if (app !== "cms" && /generated\/payload-types/.test(source)) {
     violations.push(`${file}: CMS generated types outside CMS`);
   }
-  if (app !== "cms" && /getPayload|payload\.config/.test(source)) {
+  if (app !== "cms" && /\bgetPayload\b|payload\.config/.test(source)) {
     violations.push(`${file}: Payload Local API outside CMS`);
   }
   for (const legacy of legacyPackages) {
