@@ -56,16 +56,52 @@ test(
 );
 
 test(
-  "only the trusted header is read, and the first forwarded entry is used", () => {
+  "only the trusted header is read", () => {
     const headers = new Headers({ "cf-connecting-ip": "1.1.1.1", "x-forwarded-for": "2.2.2.2, 3.3.3.3", });
-    assert.equal(
-      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "x-forwarded-for", }), "2.2.2.2"
-    );
     assert.equal(
       clientIdentity({ headers: new Headers(), remoteAddress: "10.0.0.5", trustedHeader: "cf-connecting-ip", }), "10.0.0.5"
     );
     assert.equal(
+      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "cf-connecting-ip", }), "1.1.1.1"
+    );
+    assert.equal(
       clientIdentity({ headers: undefined, remoteAddress: undefined, trustedHeader: "", }), "unknown"
+    );
+  }
+);
+
+test(
+  "x-forwarded-for uses the last entry the proxy appended", () => {
+    const headers = new Headers({ "x-forwarded-for": "2.2.2.2, 3.3.3.3", });
+    assert.equal(
+      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "x-forwarded-for", }), "3.3.3.3"
+    );
+  }
+);
+
+test(
+  "x-forwarded-for skips a trailing empty entry", () => {
+    const headers = new Headers({ "x-forwarded-for": "2.2.2.2, 3.3.3.3, ", });
+    assert.equal(
+      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "x-forwarded-for", }), "3.3.3.3"
+    );
+  }
+);
+
+test(
+  "x-real-ip is read as a single value", () => {
+    const headers = new Headers({ "x-real-ip": "4.4.4.4", });
+    assert.equal(
+      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "x-real-ip", }), "4.4.4.4"
+    );
+  }
+);
+
+test(
+  "a blank trusted header falls back to the remote address", () => {
+    const headers = new Headers({ "cf-connecting-ip": "  ", });
+    assert.equal(
+      clientIdentity({ headers, remoteAddress: "10.0.0.5", trustedHeader: "cf-connecting-ip", }), "10.0.0.5"
     );
   }
 );

@@ -40,7 +40,7 @@ Planned flow — see `docs/superpowers/plans/2026-12-03-nexload-ecosystem-bigban
 
 ## Rate limits
 
-API rate-limit counters live in process memory, so one API replica is assumed; the client address comes from the socket unless `API_TRUSTED_PROXY_HEADER` names the header that the edge proxy sets.
+API rate-limit counters live in process memory, so one API replica is assumed; the client address comes from the socket unless `API_TRUSTED_PROXY_HEADER` names the header that the edge proxy sets. The trusted header is read on every request, so the API must be reachable only through the edge proxy that sets it. With `x-forwarded-for` the API uses the last entry, which the proxy appended.
 
 ## Service logging
 

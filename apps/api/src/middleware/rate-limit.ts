@@ -64,7 +64,10 @@ function trustedHeaderAddress (
       "cf-connecting-ip", "x-real-ip", (name) => headers.get(name)?.trim()
     )
     .with(
-      "x-forwarded-for", (name) => headers.get(name)?.split(",")[0]?.trim()
+      // The proxy appends the peer address, so earlier entries are client-controlled.
+      "x-forwarded-for", (name) => headers.get(name)?.split(",")
+        .map((entry) => entry.trim())
+        .findLast((entry) => entry !== "")
     )
     .exhaustive() || undefined;
 }
