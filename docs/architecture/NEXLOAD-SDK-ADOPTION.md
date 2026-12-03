@@ -42,7 +42,7 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 | `healthcheck-bun` (^3.0.1) | `apps/api` | Adopted | `apps/api/src/lib/healthcheck.ts` | Healthcheck suite |
 | `healthcheck-otel`, `healthcheck-prometheus` (not installed) | all apps | Planned (decision open) | — | Healthcheck suite |
 | `jwt` (1.1.0) | `apps/api` | Adopted (decision record open) | `apps/api/src/lib/session.ts` | Core primitives |
-| `eslint-config` (^9.39.3), `typescript-config` (^5.9.3) | all workspaces | Adopted | each `eslint.config.js`, `tsconfig.json` | Shared tools |
+| `eslint-config` (^9.39.3), `typescript-config` (^5.9.3) | all workspaces | Adopted | each `eslint.config.js` or `eslint.config.mjs`, and `tsconfig.json` | Shared tools |
 | `env` | all workspaces | Not applicable (deprecated; replaced by `@t3-oss/env-core` and `@t3-oss/env-nextjs`) | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` | — |
 
 Where each package is allowed is defined in [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md).
