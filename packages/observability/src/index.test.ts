@@ -1,26 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import logger, { configureLogger } from "@nexload-sdk/logger";
+import logger from "@nexload-sdk/logger";
 
 import { configureServiceLogger, createServiceLogger } from "./index";
-
-function captureLogLines (service: string): string[] {
-  const lines: string[] = [];
-
-  configureLogger({
-    service,
-    level: "info",
-    force: true,
-    destination: {
-      write: (line: string) => {
-        lines.push(line);
-      },
-    },
-  });
-
-  return lines;
-}
+import { captureLogs } from "./testing";
 
 function serviceKeyCount (line: string): number {
   return line.split('"service":').length - 1;
@@ -41,7 +25,7 @@ function onlyLine (lines: string[]): { component?: unknown; service?: unknown } 
 
 test("configure, then create, then log: service is emitted once", () => {
   configureServiceLogger("web");
-  const lines = captureLogLines("web");
+  const lines = captureLogs("web").lines;
   const serviceLogger = createServiceLogger("web", "cms-client");
 
   serviceLogger.info({ event: "cms.request.started" }, "CMS request started");
@@ -54,12 +38,12 @@ test("configure, then create, then log: service is emitted once", () => {
 });
 
 test("create, then configure, then log: service is emitted once", () => {
-  captureLogLines("unknown");
+  captureLogs("unknown");
   const serviceLogger = createServiceLogger("api", "runtime");
   const childLogger = serviceLogger.child({ traceId: "trace-0001" });
 
   configureServiceLogger("api");
-  const lines = captureLogLines("api");
+  const lines = captureLogs("api").lines;
 
   serviceLogger.info({ event: "api.lifecycle.started" }, "API started");
   childLogger.info({ event: "api.request.completed" }, "API request completed");
@@ -77,7 +61,7 @@ test("create, then configure, then log: service is emitted once", () => {
 });
 
 test("root configured without configureServiceLogger: real service is emitted once", () => {
-  const lines = captureLogLines("cms");
+  const lines = captureLogs("cms").lines;
   const serviceLogger = createServiceLogger("cms", "runtime");
 
   serviceLogger.info({ event: "cms.lifecycle.started" }, "CMS started");
@@ -91,7 +75,7 @@ test("root configured without configureServiceLogger: real service is emitted on
 
 test("a service that differs from the root one stays on the record", () => {
   configureServiceLogger("web");
-  const lines = captureLogLines("web");
+  const lines = captureLogs("web").lines;
   const serviceLogger = createServiceLogger("api", "worker");
 
   serviceLogger.info({ event: "worker.job.started" }, "Worker job started");
@@ -104,7 +88,7 @@ test("a service that differs from the root one stays on the record", () => {
 
 test("consecutive logs with an unchanged root build no new child", () => {
   configureServiceLogger("web");
-  const lines = captureLogLines("web");
+  const lines = captureLogs("web").lines;
   const serviceLogger = createServiceLogger("web", "runtime");
   const originalChild = logger.child;
   let childCalls = 0;
