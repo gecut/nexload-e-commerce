@@ -12,6 +12,10 @@
     "NODE_ENV",
     "PORT"
   ],
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "TEST_DATABASE_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

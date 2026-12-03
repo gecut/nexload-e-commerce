@@ -266,7 +266,18 @@ const router = base.router({
         expiresAt: result.expiresAt,
       };
     }),
-    resetPassword: publicProcedures.auth.resetPassword.handler(async ({ context, input, }) => {
+    resetPassword: publicProcedures.auth.resetPassword.handler(async ({ context, errors, input, }) => {
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
+
+      if (!consumeRateLimit(
+        `password-reset-verify:${identity}:${input.phone}`, 10, 15 * 60_000
+      )) {
+        throw errors.RATE_LIMITED();
+      }
       const verified = await cms.operations.auth.verifyOtp({
         challengeToken: input.challengeToken,
         code: input.code,

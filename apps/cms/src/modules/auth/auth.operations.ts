@@ -7,7 +7,12 @@ import {
 
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
+import {
+  commitTransaction,
+  initTransaction,
+  killTransaction,
+  type PayloadRequest,
+} from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
@@ -22,6 +27,8 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials";
 import { isCustomerProfileComplete } from "./customer-profile";
+
+const MAX_CHALLENGE_ATTEMPTS = 5;
 
 type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
 
@@ -89,6 +96,25 @@ function challengePurpose(purpose: "login" | "set-password") {
   return purpose === "set-password"
     ? ("reset-password" as const)
     : ("login" as const);
+}
+
+/**
+ * Counts one code attempt in a single statement, so parallel requests
+ * cannot pass the limit. Returns `false` when the limit is already reached.
+ * Exported for the integration test; not part of the module surface.
+ */
+export async function consumeChallengeAttempt(
+  req: PayloadRequest,
+  challengeId: number,
+): Promise<boolean> {
+  const counted = await postgresTransaction(req).execute<{ id: number }>(sql`
+    UPDATE auth_challenges
+    SET attempts = attempts + 1, updated_at = now()
+    WHERE id = ${challengeId} AND attempts < ${MAX_CHALLENGE_ATTEMPTS}
+    RETURNING id
+  `);
+
+  return counted.rows.length === 1;
 }
 
 export const authHandlers: AuthHandlers = {
@@ -259,28 +285,26 @@ export const authHandlers: AuthHandlers = {
     if (!challenge || Date.parse(challenge.expiresAt) <= Date.now()) {
       throw errors.UNAUTHORIZED();
     }
-    if ((challenge.attempts ?? 0) >= 5) throw errors.RATE_LIMITED();
-    if (
-      !challenge.codeHash ||
-      !matchesDigest(
-        `${input.challengeToken}:${input.code}`,
-        challenge.codeHash,
-      )
-    ) {
-      await req.payload.update({
-        collection: "auth-challenges",
-        data: { attempts: (challenge.attempts ?? 0) + 1 },
-        id: challenge.id,
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      throw errors.UNAUTHORIZED();
-    }
 
     const started = await initTransaction(req);
 
     try {
+      if (!(await consumeChallengeAttempt(req, challenge.id))) {
+        throw errors.RATE_LIMITED();
+      }
+      if (
+        !challenge.codeHash ||
+        !matchesDigest(
+          `${input.challengeToken}:${input.code}`,
+          challenge.codeHash,
+        )
+      ) {
+        // Commit first so the failed attempt stays counted; the catch
+        // below then has no open transaction to roll back.
+        if (started) await commitTransaction(req);
+        throw errors.UNAUTHORIZED();
+      }
+
       const consumed = await postgresTransaction(req).execute<{ id: number }>(sql`
         UPDATE auth_challenges
         SET consumed_at = now(), updated_at = now()
