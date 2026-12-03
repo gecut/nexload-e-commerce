@@ -1,13 +1,11 @@
 import { cms } from "../../lib/cms";
 import { verifyZibalPayment } from "./providers/zibal";
+import { rialToToman } from "./rial";
 
 export async function verifyZibalCallback (providerReference: string) {
   const verification = await verifyZibalPayment(providerReference);
 
-  if (verification.amount % 10 !== 0) {
-    throw new Error("Invalid payment amount returned by gateway: not divisible by 10 Rials.");
-  }
-  const verifiedAmountInToman = Math.floor(verification.amount / 10);
+  const verifiedAmountInToman = rialToToman(verification.amount);
 
   return cms.operations.payments.recordVerification({
     provider: "zibal",

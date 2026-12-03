@@ -33,6 +33,7 @@ import {
 import { deliverOtp } from "./modules/auth/otp-delivery";
 import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { createZibalPayment } from "./modules/payments/providers/zibal";
+import { tomanToRial } from "./modules/payments/rial";
 
 type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext;
 type AuthContext = BaseContext & { session: Session };
@@ -450,7 +451,7 @@ const router = base.router({
           redirectUrl: `https://gateway.zibal.ir/start/${attempt.gatewayToken}`,
         };
       }
-      const amountInRials = attempt.amount * 10;
+      const amountInRials = tomanToRial(attempt.amount);
       const gateway = await createZibalPayment({
         amount: amountInRials,
         orderId: input.orderId,
