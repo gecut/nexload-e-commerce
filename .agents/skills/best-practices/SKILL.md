@@ -4,158 +4,35 @@ description: Apply modern web development best practices for security, compatibi
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "1.0"
+  version: "2.0"
 ---
 
 # Best practices
 
 Modern web development standards based on Lighthouse best practices audits. Covers security, browser compatibility, and code quality patterns.
 
+## Evidence-led audit workflow
+
+When a rendered page is available:
+
+1. Run a live Lighthouse Best Practices audit when that capability is available; with Chrome DevTools MCP, use `lighthouse_audit`. Use navigation mode for a normal page load or snapshot mode when the current state must be preserved.
+2. Inspect the listed console and network failures and fetch individual details only when they support a finding.
+3. Supplement runtime evidence with dependency, header, configuration, and source inspection; Lighthouse is not a complete security assessment.
+4. Fix the implicated code, re-run the same audit, and keep security findings separate from style preferences.
+
+If live tools are unavailable, use the Lighthouse CLI plus focused dependency and header checks. Never report a high Lighthouse score as proof that the application is secure.
+
 ## Security
 
-### HTTPS everywhere
+Read [the security reference](references/SECURITY.md) when security is in scope or a live audit surfaces a related failure. It covers HTTPS/HSTS, CSP and Trusted Types, Subresource Integrity, headers, dependencies, sanitization, and cookies.
 
-**Enforce HTTPS:**
+At minimum:
 
-```html
-<!-- ❌ Mixed content -->
-<img src="http://example.com/image.jpg" />
-<script src="http://cdn.example.com/script.js"></script>
-
-<!-- ✅ HTTPS only -->
-<img src="https://example.com/image.jpg" />
-<script src="https://cdn.example.com/script.js"></script>
-
-<!-- ✅ Protocol-relative (will use page's protocol) -->
-<img src="//example.com/image.jpg" />
-```
-
-**HSTS Header:**
-
-```
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-```
-
-### Content Security Policy (CSP)
-
-```html
-<!-- Basic CSP via meta tag -->
-<meta
-  http-equiv="Content-Security-Policy"
-  content="default-src 'self'; 
-               script-src 'self' https://trusted-cdn.com; 
-               style-src 'self' 'unsafe-inline';
-               img-src 'self' data: https:;
-               connect-src 'self' https://api.example.com;"
-/>
-
-<!-- Better: HTTP header -->
-```
-
-**CSP Header (recommended):**
-
-```
-Content-Security-Policy:
-  default-src 'self';
-  script-src 'self' 'nonce-abc123' https://trusted.com;
-  style-src 'self' 'nonce-abc123';
-  img-src 'self' data: https:;
-  connect-src 'self' https://api.example.com;
-  frame-ancestors 'self';
-  base-uri 'self';
-  form-action 'self';
-```
-
-**Using nonces for inline scripts:**
-
-```html
-<script nonce="abc123">
-  // This inline script is allowed
-</script>
-```
-
-### Security headers
-
-```
-# Prevent clickjacking
-X-Frame-Options: DENY
-
-# Prevent MIME type sniffing
-X-Content-Type-Options: nosniff
-
-# Enable XSS filter (legacy browsers)
-X-XSS-Protection: 1; mode=block
-
-# Control referrer information
-Referrer-Policy: strict-origin-when-cross-origin
-
-# Permissions policy (formerly Feature-Policy)
-Permissions-Policy: geolocation=(), microphone=(), camera=()
-```
-
-### No vulnerable libraries
-
-```bash
-# Check for vulnerabilities
-npm audit
-yarn audit
-
-# Auto-fix when possible
-npm audit fix
-
-# Check specific package
-npm ls lodash
-```
-
-**Keep dependencies updated:**
-
-```json
-// package.json
-{
-  "scripts": {
-    "audit": "npm audit --audit-level=moderate",
-    "update": "npm update && npm audit fix"
-  }
-}
-```
-
-**Known vulnerable patterns to avoid:**
-
-```javascript
-// ❌ Prototype pollution vulnerable patterns
-Object.assign(target, userInput);
-_.merge(target, userInput);
-
-// ✅ Safer alternatives
-const safeData = JSON.parse(JSON.stringify(userInput));
-```
-
-### Input sanitization
-
-```javascript
-// ❌ XSS vulnerable
-element.innerHTML = userInput;
-document.write(userInput);
-
-// ✅ Safe text content
-element.textContent = userInput;
-
-// ✅ If HTML needed, sanitize
-import DOMPurify from "dompurify";
-element.innerHTML = DOMPurify.sanitize(userInput);
-```
-
-### Secure cookies
-
-```javascript
-// ❌ Insecure cookie
-document.cookie = "session=abc123";
-
-// ✅ Secure cookie (server-side)
-Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
-```
-
----
+* **Use HTTPS without mixed content.** Add HSTS only after confirming every relevant subdomain supports HTTPS.
+* **Treat a strict CSP as defense in depth.** Prefer nonces or hashes and test with report-only before enforcement.
+* **Sanitize untrusted HTML and protect DOM XSS sinks.** Prefer text APIs when markup is not required.
+* **Pin and review third-party code.** Use SRI where the delivery model supports it and keep dependencies patched.
+* **Verify response headers at runtime.** Source configuration alone does not prove what the deployed page sends.
 
 ## Browser compatibility
 
@@ -163,13 +40,12 @@ Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 
 ```html
 <!-- ❌ Missing or invalid doctype -->
-<html>
-  <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<HTML>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
 
-  <!-- ✅ HTML5 doctype -->
-  <!DOCTYPE html>
-  <html lang="en"></html>
-</html>
+<!-- ✅ HTML5 doctype -->
+<!DOCTYPE html>
+<html lang="en">
 ```
 
 ### Character encoding
@@ -177,19 +53,17 @@ Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 ```html
 <!-- ❌ Missing or late charset -->
 <html>
-  <head>
-    <title>Page</title>
-    <meta charset="UTF-8" />
-  </head>
+<head>
+  <title>Page</title>
+  <meta charset="UTF-8">
+</head>
 
-  <!-- ✅ Charset as first element in head -->
-  <html>
-    <head>
-      <meta charset="UTF-8" />
-      <title>Page</title>
-    </head>
-  </html>
-</html>
+<!-- ✅ Charset as first element in head -->
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Page</title>
+</head>
 ```
 
 ### Viewport meta tag
@@ -202,8 +76,8 @@ Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 
 <!-- ✅ Responsive viewport -->
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page</title>
 </head>
 ```
@@ -239,17 +113,22 @@ if ('IntersectionObserver' in window) {
 
 ### Polyfills (when needed)
 
+Prefer **bundling polyfills at build time** (Babel/SWC + `core-js`, or `@vitejs/plugin-legacy`) targeted by your supported-browsers list. This eliminates the runtime check entirely and avoids shipping polyfill bytes to modern browsers.
+
+If you must load a polyfill at runtime, append a script element — never use `document.write` (it blocks the parser and is broken in async/deferred contexts):
+
 ```html
-<!-- Load polyfills conditionally -->
 <script>
-  if (!("fetch" in window)) {
-    document.write('<script src="/polyfills/fetch.js"><\/script>');
+  if (!('fetch' in window)) {
+    const s = document.createElement('script');
+    s.src = '/polyfills/fetch.js';
+    s.defer = true;
+    document.head.appendChild(s);
   }
 </script>
-
-<!-- Or use polyfill.io -->
-<script src="https://polyfill.io/v3/polyfill.min.js?features=fetch,IntersectionObserver"></script>
 ```
+
+**Never load polyfills from a third-party CDN you don't control.** The `polyfill.io` service was [compromised in mid-2024](https://sansec.io/research/polyfill-supply-chain-attack) in a supply-chain attack and used to serve malware to ~100k sites. Self-host, or use a vetted mirror (e.g. [Cloudflare's `cdnjs` polyfill build](https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/)) — and pin the version with [Subresource Integrity](#subresource-integrity-sri-for-third-party-scripts).
 
 ---
 
@@ -286,15 +165,15 @@ if ('serviceWorker' in navigator) {
 
 ```javascript
 // ❌ Non-passive touch/wheel (may block scrolling)
-element.addEventListener("touchstart", handler);
-element.addEventListener("wheel", handler);
+element.addEventListener('touchstart', handler);
+element.addEventListener('wheel', handler);
 
 // ✅ Passive listeners (allows smooth scrolling)
-element.addEventListener("touchstart", handler, { passive: true });
-element.addEventListener("wheel", handler, { passive: true });
+element.addEventListener('touchstart', handler, { passive: true });
+element.addEventListener('wheel', handler, { passive: true });
 
 // ✅ If you need preventDefault, be explicit
-element.addEventListener("touchstart", handler, { passive: false });
+element.addEventListener('touchstart', handler, { passive: false });
 ```
 
 ---
@@ -305,8 +184,8 @@ element.addEventListener("touchstart", handler, { passive: false });
 
 ```javascript
 // ❌ Errors in production
-console.log("Debug info"); // Remove in production
-throw new Error("Unhandled"); // Catch all errors
+console.log('Debug info'); // Remove in production
+throw new Error('Unhandled'); // Catch all errors
 
 // ✅ Proper error handling
 try {
@@ -315,7 +194,7 @@ try {
   // Log to error tracking service
   errorTracker.captureException(error);
   // Show user-friendly message
-  showErrorMessage("Something went wrong. Please try again.");
+  showErrorMessage('Something went wrong. Please try again.');
 }
 ```
 
@@ -324,15 +203,15 @@ try {
 ```jsx
 class ErrorBoundary extends React.Component {
   state = { hasError: false };
-
+  
   static getDerivedStateFromError(error) {
     return { hasError: true };
   }
-
+  
   componentDidCatch(error, info) {
     errorTracker.captureException(error, { extra: info });
   }
-
+  
   render() {
     if (this.state.hasError) {
       return <FallbackUI />;
@@ -344,19 +223,19 @@ class ErrorBoundary extends React.Component {
 // Usage
 <ErrorBoundary>
   <App />
-</ErrorBoundary>;
+</ErrorBoundary>
 ```
 
 ### Global error handler
 
 ```javascript
 // Catch unhandled errors
-window.addEventListener("error", (event) => {
+window.addEventListener('error', (event) => {
   errorTracker.captureException(event.error);
 });
 
 // Catch unhandled promise rejections
-window.addEventListener("unhandledrejection", (event) => {
+window.addEventListener('unhandledrejection', (event) => {
   errorTracker.captureException(event.reason);
 });
 ```
@@ -371,19 +250,23 @@ window.addEventListener("unhandledrejection", (event) => {
 // ❌ Source maps exposed in production
 // webpack.config.js
 module.exports = {
-  devtool: "source-map", // Exposes source code
+  devtool: 'source-map', // Exposes source code
 };
 
 // ✅ Hidden source maps (uploaded to error tracker)
 module.exports = {
-  devtool: "hidden-source-map",
+  devtool: 'hidden-source-map',
 };
 
 // ✅ Or no source maps in production
 module.exports = {
-  devtool: process.env.NODE_ENV === "production" ? false : "source-map",
+  devtool: process.env.NODE_ENV === 'production' ? false : 'source-map',
 };
 ```
+
+**Strip `sourcesContent` from production maps** when uploading to your error tracker. By default, bundlers embed the full original source inside the `.map` file — anyone who obtains the map (including via a misconfigured upload step) gets your unminified code. Configure your bundler to omit `sourcesContent`, or use a Sentry/Bugsnag CLI flag that does so when uploading.
+
+For Vite, prefer `sourcemap: 'hidden'` over `'true'` so the `//# sourceMappingURL=` comment isn't emitted into the bundle.
 
 ---
 
@@ -410,13 +293,13 @@ module.exports = {
 
 ```javascript
 // ❌ Handler on every element
-items.forEach((item) => {
-  item.addEventListener("click", handleClick);
+items.forEach(item => {
+  item.addEventListener('click', handleClick);
 });
 
 // ✅ Event delegation
-container.addEventListener("click", (e) => {
-  if (e.target.matches(".item")) {
+container.addEventListener('click', (e) => {
+  if (e.target.matches('.item')) {
     handleClick(e);
   }
 });
@@ -426,23 +309,19 @@ container.addEventListener("click", (e) => {
 
 ```javascript
 // ❌ Memory leak (never removed)
-const handler = () => {
-  /* ... */
-};
-window.addEventListener("resize", handler);
+const handler = () => { /* ... */ };
+window.addEventListener('resize', handler);
 
 // ✅ Cleanup when done
-const handler = () => {
-  /* ... */
-};
-window.addEventListener("resize", handler);
+const handler = () => { /* ... */ };
+window.addEventListener('resize', handler);
 
 // Later, when component unmounts:
-window.removeEventListener("resize", handler);
+window.removeEventListener('resize', handler);
 
 // ✅ Using AbortController
 const controller = new AbortController();
-window.addEventListener("resize", handler, { signal: controller.signal });
+window.addEventListener('resize', handler, { signal: controller.signal });
 
 // Cleanup:
 controller.abort();
@@ -457,27 +336,23 @@ controller.abort();
 ```html
 <!-- ❌ Invalid HTML -->
 <div id="header">
-  <div id="header">
-    <!-- Duplicate ID -->
+<div id="header"> <!-- Duplicate ID -->
 
-    <ul>
-      <div>Item</div>
-      <!-- Invalid child -->
-    </ul>
+<ul>
+  <div>Item</div> <!-- Invalid child -->
+</ul>
 
-    <a href="/"><button>Click</button></a>
-    <!-- Invalid nesting -->
+<a href="/"><button>Click</button></a> <!-- Invalid nesting -->
 
-    <!-- ✅ Valid HTML -->
-    <header id="site-header"></header>
+<!-- ✅ Valid HTML -->
+<header id="site-header">
+</header>
 
-    <ul>
-      <li>Item</li>
-    </ul>
+<ul>
+  <li>Item</li>
+</ul>
 
-    <a href="/" class="button">Click</a>
-  </div>
-</div>
+<a href="/" class="button">Click</a>
 ```
 
 ### Semantic HTML
@@ -512,15 +387,15 @@ controller.abort();
 
 ```html
 <!-- ❌ Distorted images -->
-<img src="photo.jpg" width="300" height="100" />
+<img src="photo.jpg" width="300" height="100">
 <!-- If actual ratio is 4:3, this squishes the image -->
 
 <!-- ✅ Preserve aspect ratio -->
-<img src="photo.jpg" width="300" height="225" />
+<img src="photo.jpg" width="300" height="225">
 <!-- Actual 4:3 dimensions -->
 
 <!-- ✅ CSS object-fit for flexibility -->
-<img src="photo.jpg" style="width: 300px; height: 200px; object-fit: cover;" />
+<img src="photo.jpg" style="width: 300px; height: 200px; object-fit: cover;">
 ```
 
 ---
@@ -534,7 +409,7 @@ controller.abort();
 navigator.geolocation.getCurrentPosition(success, error);
 
 // ✅ Request in context, after user action
-findNearbyButton.addEventListener("click", async () => {
+findNearbyButton.addEventListener('click', async () => {
   // Explain why you need it
   if (await showPermissionExplanation()) {
     navigator.geolocation.getCurrentPosition(success, error);
@@ -546,16 +421,12 @@ findNearbyButton.addEventListener("click", async () => {
 
 ```html
 <!-- Restrict powerful features -->
-<meta
-  http-equiv="Permissions-Policy"
-  content="geolocation=(), camera=(), microphone=()"
-/>
+<meta http-equiv="Permissions-Policy" 
+      content="geolocation=(), camera=(), microphone=()">
 
 <!-- Or allow for specific origins -->
-<meta
-  http-equiv="Permissions-Policy"
-  content="geolocation=(self 'https://maps.example.com')"
-/>
+<meta http-equiv="Permissions-Policy" 
+      content="geolocation=(self 'https://maps.example.com')">
 ```
 
 ---
@@ -563,15 +434,15 @@ findNearbyButton.addEventListener("click", async () => {
 ## Audit checklist
 
 ### Security (critical)
-
 - [ ] HTTPS enabled, no mixed content
 - [ ] No vulnerable dependencies (`npm audit`)
-- [ ] CSP headers configured
-- [ ] Security headers present
-- [ ] No exposed source maps
+- [ ] CSP headers configured (with `frame-ancestors`, `base-uri`, `form-action`)
+- [ ] `require-trusted-types-for 'script'` enforced (or report-only during rollout)
+- [ ] Third-party `<script>`/`<link rel="stylesheet">` pinned with SRI hashes
+- [ ] Security headers present (HSTS, X-Content-Type-Options, Referrer-Policy)
+- [ ] No exposed source maps (and `sourcesContent` stripped from uploaded ones)
 
 ### Compatibility
-
 - [ ] Valid HTML5 doctype
 - [ ] Charset declared first in head
 - [ ] Viewport meta tag present
@@ -579,7 +450,6 @@ findNearbyButton.addEventListener("click", async () => {
 - [ ] Passive event listeners for scroll/touch
 
 ### Code quality
-
 - [ ] No console errors
 - [ ] Valid HTML (no duplicate IDs)
 - [ ] Semantic HTML elements used
@@ -587,7 +457,6 @@ findNearbyButton.addEventListener("click", async () => {
 - [ ] Memory cleanup in components
 
 ### UX
-
 - [ ] No intrusive interstitials
 - [ ] Permission requests in context
 - [ ] Clear error messages
@@ -595,13 +464,14 @@ findNearbyButton.addEventListener("click", async () => {
 
 ## Tools
 
-| Tool                                               | Purpose                    |
-| -------------------------------------------------- | -------------------------- |
-| `npm audit`                                        | Dependency vulnerabilities |
-| [SecurityHeaders.com](https://securityheaders.com) | Header analysis            |
-| [W3C Validator](https://validator.w3.org)          | HTML validation            |
-| Lighthouse                                         | Best practices audit       |
-| [Observatory](https://observatory.mozilla.org)     | Security scan              |
+| Tool | Purpose |
+|------|---------|
+| `npm audit` | Dependency vulnerabilities |
+| [SecurityHeaders.com](https://securityheaders.com) | Header analysis |
+| [W3C Validator](https://validator.w3.org) | HTML validation |
+| Live Lighthouse audit (Chrome DevTools MCP: `lighthouse_audit`) | Rendered Best Practices checks for agents |
+| Lighthouse CLI | Best Practices audit fallback |
+| [Observatory](https://observatory.mozilla.org) | Security scan |
 
 ## References
 

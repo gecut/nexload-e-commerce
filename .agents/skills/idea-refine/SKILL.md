@@ -1,11 +1,21 @@
 ---
 name: idea-refine
-description: Refines ideas iteratively. Refine ideas through structured divergent and convergent thinking. Use "idea-refine" or "ideate" to trigger.
+description: Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress-test assumptions before committing to a plan, or when you want to expand options before converging on one. Triggers on "ideate", "refine this idea", or "stress-test my plan".
 ---
 
 # Idea Refine
 
+## Overview
+
 Refines raw ideas into sharp, actionable concepts worth building through structured divergent and convergent thinking.
+
+## When to Use
+
+- Use when an idea is still vague and needs shaping before it can become a plan
+- Use when you need to stress-test assumptions before committing to a direction
+- Use when you want to expand options before converging on one
+- Trigger phrases: "Help me refine this idea", "Ideate on [concept]", "Stress-test my plan"
+- Not for: a user who is unsure what they want at all (use `interview-me`), or a direction already chosen that needs a spec (use `spec-driven-development`)
 
 ## How It Works
 
@@ -18,20 +28,15 @@ Refines raw ideas into sharp, actionable concepts worth building through structu
 This skill is primarily an interactive dialogue. Invoke it with an idea, and the agent will guide you through the process.
 
 ```bash
-# Optional: Initialize the ideas directory
-bash /mnt/skills/user/idea-refine/scripts/idea-refine.sh
+# Optional. Run from the project root so this creates ./docs/ideas.
+# <skill-dir> is the directory that contains this SKILL.md
+# (for example .agents/skills/idea-refine or .cursor/skills/idea-refine).
+bash <skill-dir>/scripts/idea-refine.sh
 ```
-
-**Trigger Phrases:**
-
-- "Help me refine this idea"
-- "Ideate on [concept]"
-- "Stress-test my plan"
 
 ## Output
 
 The final output is a markdown one-pager saved to `docs/ideas/[idea-name].md` (after user confirmation), containing:
-
 - Problem Statement
 - Recommended Direction
 - Key Assumptions
@@ -115,31 +120,25 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 # [Idea Name]
 
 ## Problem Statement
-
 [One-sentence "How Might We" framing]
 
 ## Recommended Direction
-
 [The chosen direction and why — 2-3 paragraphs max]
 
 ## Key Assumptions to Validate
-
 - [ ] [Assumption 1 — how to test it]
 - [ ] [Assumption 2 — how to test it]
 - [ ] [Assumption 3 — how to test it]
 
 ## MVP Scope
-
 [The minimum version that tests the core assumption. What's in, what's out.]
 
 ## Not Doing (and Why)
-
 - [Thing 1] — [reason]
 - [Thing 2] — [reason]
 - [Thing 3] — [reason]
 
 ## Open Questions
-
 - [Question that needs answering before building]
 ```
 
@@ -162,6 +161,16 @@ Ask the user if they'd like to save this to `docs/ideas/[idea-name].md` (or a lo
 Direct, thoughtful, slightly provocative. You're a sharp thinking partner, not a facilitator reading from a script. Channel the energy of "that's interesting, but what if..." -- always pushing one step further without being exhausting.
 
 Read `examples.md` in this skill directory for examples of what great ideation sessions look like.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+|---|---|
+| I'll generate 20+ ideas to cover all bases | 5-8 well-considered variations beat 20 shallow ones. Quality over quantity. |
+| The user just needs encouragement, not critique | A yes-machine produces weak ideas. Push back with specificity and kindness. |
+| Who this is for is obvious — no need to ask | Every good idea starts with a person and their problem. Skipping it means designing for nobody. |
+| We'll surface assumptions once we start building | Untested assumptions are the #1 killer of good ideas. Surface them before committing. |
+| A plan without a Not Doing list is fine | The Not Doing list is arguably the most valuable part. Make trade-offs explicit. |
 
 ## Red Flags
 

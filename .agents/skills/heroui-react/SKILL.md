@@ -24,13 +24,13 @@ curl -fsSL https://heroui.com/install | bash -s heroui-react
 
 **This guide is for HeroUI v3 ONLY.** Do NOT apply v2 patterns — the provider, styling, and component API all changed:
 
-| Feature       | v2 (DO NOT USE)                   | v3 (USE THIS)                     |
-| ------------- | --------------------------------- | --------------------------------- |
-| Provider      | `<HeroUIProvider>` required       | **No Provider needed**            |
-| Animations    | `framer-motion` package           | CSS-based, no extra deps          |
-| Component API | Flat props: `<Card title="x">`    | Compound: `<Card><Card.Header>`   |
-| Styling       | Tailwind v3 + `@heroui/theme`     | Tailwind v4 + `@heroui/styles`    |
-| Packages      | `@heroui/system`, `@heroui/theme` | `@heroui/react`, `@heroui/styles` |
+| Feature       | v2 (DO NOT USE)                   | v3 (USE THIS)                               |
+| ------------- | --------------------------------- | ------------------------------------------- |
+| Provider      | `<HeroUIProvider>` required       | **No Provider needed**                      |
+| Animations    | `framer-motion` package           | CSS-based, no extra deps                    |
+| Component API | Flat props: `<Card title="x">`    | Compound: `<Card><Card.Header>`             |
+| Styling       | Tailwind v3 + `@heroui/theme`     | Tailwind v4 + `@heroui/styles`         	  |
+| Packages      | `@heroui/system`, `@heroui/theme` | `@heroui/react`, `@heroui/styles` 		  |
 
 ```tsx
 // DO NOT DO THIS - v2 pattern
@@ -38,7 +38,7 @@ import { HeroUIProvider } from "@heroui/react";
 import { motion } from "framer-motion";
 
 <HeroUIProvider>
-  <Card title="Product" description="A great product" />
+	<Card title="Product" description="A great product" />
 </HeroUIProvider>;
 ```
 
@@ -49,10 +49,10 @@ import { motion } from "framer-motion";
 import { Card } from "@heroui/react";
 
 <Card>
-  <Card.Header>
-    <Card.Title>Product</Card.Title>
-    <Card.Description>A great product</Card.Description>
-  </Card.Header>
+	<Card.Header>
+		<Card.Title>Product</Card.Title>
+		<Card.Description>A great product</Card.Description>
+	</Card.Header>
 </Card>;
 ```
 
@@ -72,6 +72,31 @@ import { Card } from "@heroui/react";
 ## Accessing Documentation & Component Information
 
 **For component details, examples, props, and implementation patterns, always fetch documentation:**
+
+### Installed Docs First
+
+`@heroui/react` ships its docs inside the package. When the project has it installed, they match the installed version, so read them before anything else:
+
+- `node_modules/@heroui/react/docs/llms.txt` — index: which page to read for a task, plus every component and guide
+- `node_modules/@heroui/react/docs/components/<name>.md` — one component (kebab-case, e.g. `date-picker.md`)
+- `node_modules/@heroui/react/docs/guides/<name>.md` — guides (`theming.md`, `styling.md`…)
+
+The scripts below do this for you: `get_component_docs.mjs` and `get_docs.mjs` read the installed docs when they exist and fall back to the network (latest version) when they don't. Run them from inside the project.
+
+### With the HeroUI MCP Server
+
+When the HeroUI React MCP server is connected, use its tools instead of the scripts. This skill is also served by that server, and the served copy has no `scripts/` folder.
+
+| Instead of                       | Call the tool                                                        |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `list_components.mjs`            | `list_components`                                                    |
+| `get_component_docs.mjs Button`  | `get_component_docs` with `{ "components": ["Button"] }`             |
+| `get_source.mjs Button`          | `get_component_source_code` with `{ "components": ["Button"] }`      |
+| `get_styles.mjs Button`          | `get_component_source_styles` with `{ "components": ["Button"] }`    |
+| `get_theme.mjs`                  | `get_theme_variables`                                                |
+| `get_docs.mjs <path>`            | `get_docs` with `{ "path": "/docs/react/getting-started/theming" }`  |
+
+Installed docs still come first: read them when the project has `@heroui/react` installed.
 
 ### Using Scripts
 
@@ -98,7 +123,7 @@ node scripts/get_docs.mjs /docs/react/getting-started/theming
 
 ### Direct MDX URLs
 
-Component docs: `https://heroui.com/docs/react/components/{component-name}.mdx`
+Component docs: fetch `.mdx` with a concrete kebab-case slug. Run `node scripts/list_components.mjs` (or the `list_components` tool) when the slug is unknown, and never fetch a URL that still contains a placeholder.
 
 Examples:
 
@@ -106,7 +131,7 @@ Examples:
 - Modal: `https://heroui.com/docs/react/components/modal.mdx`
 - Form: `https://heroui.com/docs/react/components/form.mdx`
 
-Getting started guides: `https://heroui.com/docs/react/getting-started/{topic}.mdx`
+Getting started guides: use a concrete topic URL such as `https://heroui.com/docs/react/getting-started/quick-start.mdx`.
 
 **Important:** Always fetch component docs before implementing. The MDX docs include complete examples, props, anatomy, and API references.
 
@@ -144,18 +169,18 @@ npm i @heroui/styles @heroui/react tailwind-variants tailwindcss @tailwindcss/po
 import "./globals.css";
 
 export default function RootLayout({
-  children,
+	children,
 }: {
-  children: React.ReactNode;
+	children: React.ReactNode;
 }) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body>
-        {/* No Provider needed in HeroUI v3! */}
-        {children}
-      </body>
-    </html>
-  );
+	return (
+		<html lang="en" suppressHydrationWarning>
+			<body>
+				{/* No Provider needed in HeroUI v3! */}
+				{children}
+			</body>
+		</html>
+	);
 }
 ```
 
@@ -163,9 +188,9 @@ export default function RootLayout({
 
 ```js
 export default {
-  plugins: {
-    "@tailwindcss/postcss": {},
-  },
+	plugins: {
+		"@tailwindcss/postcss": {},
+	},
 };
 ```
 
@@ -207,10 +232,10 @@ HeroUI v3 uses CSS variables with `oklch` color space:
 
 ```css
 :root {
-  --accent: oklch(0.6204 0.195 253.83);
-  --accent-foreground: var(--snow);
-  --background: oklch(0.9702 0 0);
-  --foreground: var(--eclipse);
+	--accent: oklch(0.6204 0.195 253.83);
+	--accent-foreground: var(--snow);
+	--background: oklch(0.9702 0 0);
+	--foreground: var(--eclipse);
 }
 ```
 
@@ -232,3 +257,9 @@ node scripts/get_theme.mjs
 ```
 
 For detailed theming, fetch: `https://heroui.com/docs/react/getting-started/theming.mdx`
+
+**Global customization and custom themes:** to restyle components app-wide (tokens, BEM class overrides, new variants) or author a complete named light/dark theme, use the `heroui-theming` skill. If it is not installed:
+
+```bash
+curl -fsSL https://heroui.com/install | bash -s heroui-theming
+```
