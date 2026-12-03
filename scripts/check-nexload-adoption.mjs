@@ -30,7 +30,7 @@ const rules = [
   },
   {
     pattern: /\brevalidate(?:Path|Tag)\b/u,
-    reason: "direct Next cache revalidation in CMS; CMS emits invalidation events only",
+    reason: "direct Next cache revalidation in CMS; CMS sends cache tags through @nexload-sdk/payload-revalidate",
     only: "apps/cms/",
   },
 ];
@@ -75,14 +75,13 @@ const required = [
   ["apps/web/src/shared/lib/format.ts", "@nexload-sdk/persian"],
   ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
   ["apps/web/src/app/robots.ts", "@nexload-sdk/seo"],
+  ["apps/cms/src/modules/integration/revalidator.ts", "@nexload-sdk/payload-revalidate"],
+  ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
 ];
 
 // Planned SDK entry points. A missing needle is a warning until the ecosystem
 // big-bang plan lands; then the entry moves to `required`.
-const planned = [
-  ["apps/cms/src/modules/integration/cache-invalidation.hooks.ts", "@nexload-sdk/payload-revalidate"],
-  ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
-];
+const planned = [];
 
 for (const [file, needle] of required) {
   const source = await readFile(join(root, file), "utf8");

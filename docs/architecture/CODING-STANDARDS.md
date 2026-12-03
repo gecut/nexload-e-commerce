@@ -48,5 +48,6 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 
 ## Cache invalidation
 
-- `apps/cms` never calls `revalidatePath` or `revalidateTag` (**checked**). It emits semantic invalidation events through the outbox.
-- `apps/web/src/app/api/revalidate/route.ts` is the only place that maps events to cache tags.
+- `apps/cms` never calls `revalidatePath` or `revalidateTag` (**checked**). It sends cache tags through the revalidator in `apps/cms/src/modules/integration/revalidator.ts` (`@nexload-sdk/payload-revalidate`).
+- Build every cache tag from `CACHE_TAGS` in `packages/contracts/src/cache-tags.ts`, in the CMS rules and in the Web `cacheTag()` calls.
+- `apps/web/src/app/api/revalidate/route.ts` is the only receiver. It uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`.

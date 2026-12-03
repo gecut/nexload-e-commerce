@@ -212,7 +212,6 @@ export interface Config {
   jobs: {
     tasks: {
       expirePendingOrders: TaskExpirePendingOrders;
-      deliverOutbox: TaskDeliverOutbox;
       projectNotifications: TaskProjectNotifications;
       deliverNotificationsSms: TaskDeliverNotificationsSms;
       schedulePublish: TaskSchedulePublish;
@@ -1419,12 +1418,7 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          | 'inline'
-          | 'expirePendingOrders'
-          | 'deliverOutbox'
-          | 'projectNotifications'
-          | 'deliverNotificationsSms'
-          | 'schedulePublish';
+          'inline' | 'expirePendingOrders' | 'projectNotifications' | 'deliverNotificationsSms' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1458,15 +1452,7 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | (
-        | 'inline'
-        | 'expirePendingOrders'
-        | 'deliverOutbox'
-        | 'projectNotifications'
-        | 'deliverNotificationsSms'
-        | 'schedulePublish'
-      )
-    | null;
+    ('inline' | 'expirePendingOrders' | 'projectNotifications' | 'deliverNotificationsSms' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2562,18 +2548,6 @@ export interface TaskExpirePendingOrders {
   input?: unknown;
   output: {
     expired: number;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskDeliverOutbox".
- */
-export interface TaskDeliverOutbox {
-  input?: unknown;
-  output: {
-    delivered: number;
-    failed: number;
-    scanned: number;
   };
 }
 /**

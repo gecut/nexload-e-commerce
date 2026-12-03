@@ -851,24 +851,6 @@ export const cmsOperations = defineCMSOperations({
   },
 });
 
-export const cacheInvalidationEventSchema = z.object({
-  action: z.enum([
-    "created",
-    "updated",
-    "deleted"
-  ]),
-  affectedParents: z.array(z.string()).default([]),
-  entity: z.enum([
-    "category",
-    "content",
-    "product"
-  ]),
-  id: z.string().optional(),
-  slug: z.string().optional(),
-});
-
-export type CacheInvalidationEvent = z.infer<typeof cacheInvalidationEventSchema>;
-
 const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
 
 export const notificationOutboxEventSchema = z.discriminatedUnion(
@@ -915,15 +897,7 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
   ]
 );
 
-export const outboxEventSchema = z.discriminatedUnion(
-  "type", [
-    z.object({
-      payload: cacheInvalidationEventSchema,
-      type: z.literal("cache.invalidate"),
-    }),
-    ...notificationOutboxEventSchema.options
-  ]
-);
+export const outboxEventSchema = notificationOutboxEventSchema;
 
 export type NotificationOutboxEvent = z.infer<typeof notificationOutboxEventSchema>;
 export type OutboxEvent = z.infer<typeof outboxEventSchema>;

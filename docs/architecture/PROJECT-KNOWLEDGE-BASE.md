@@ -42,7 +42,7 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 | Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
 | Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
 | Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/semantic-fields.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
-| Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Planned | outbox in `apps/cms/src/modules/integration/` and `apps/cms/src/jobs/outbox-delivery.task.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts` |
+| Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidator.ts`, `apps/cms/src/modules/integration/revalidation-rules.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/cache-tags.ts` |
 | Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx` |
 | CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |
 | Payload config baseline | `payload-preset` | `apps/cms` | Adopted | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
@@ -59,7 +59,7 @@ Canonical entities are defined under `packages/schema/src` and materialized by P
 - **Payments:** one `Payment` belongs to one order and tracks amount, paid/refunded amounts and status. `PaymentAttempt`, `PaymentVerification`, and `PaymentRefund` provide provider attempts, verification evidence and refunds. The current flow is full-order payment; custom-order deposit payment is not implemented.
 - **Customer features:** `Address`, `WishlistItem`, `Review`, `Notification` and delivery records. Reviews submitted by authenticated customers require moderation; public reads expose approved reviews only.
 - **Content/inquiries:** `Article`, `ArticleCategory`, `Page`, `FAQ`, `Navigation`, `StoreSettings`, and `Inquiry` (`contact | supplier`). The supplier/cooperation flow is implemented as an inquiry, not a custom-order persistence model.
-- **Integration:** `OutboxEvent` drives cache invalidation and delivery jobs. Notification and SMS projection/delivery are asynchronous CMS jobs.
+- **Integration:** `OutboxEvent` drives the notification delivery jobs. Notification and SMS projection/delivery are asynchronous CMS jobs. Cache invalidation does not use the outbox.
 
 ## Implemented flows
 
@@ -93,7 +93,7 @@ CMS content is exposed through server-side CMS operations and cached storefront 
 
 `apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and product/article SEO fields. The custom-order demo is explicitly `noindex`.
 
-CMS emits semantic invalidation events without Next.js tags. The Web revalidation endpoint validates timestamp, nonce, HMAC and the complete body before invalidating cache. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
+CMS hooks send cache tags from the shared map `packages/contracts/src/cache-tags.ts` in one signed batch after each transaction commits. The Web revalidation endpoint validates the HMAC signature and the timestamp before it calls `revalidateTag`. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
 
 ## Custom Order boundary
 

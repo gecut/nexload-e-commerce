@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { notificationMessageFor } from "./notification-projector";
+import { classifyNotificationEvent, notificationMessageFor } from "./notification-projector";
 
 test("order notification pins the exact Persian body for order 1250000", () => {
   assert.deepEqual(notificationMessageFor("order-placed", 1_250_000), {
@@ -27,4 +27,14 @@ test("order number keeps Persian digits without grouping", () => {
       `پرداخت سفارش شما تأیید شد. شماره سفارش: ${digits}`,
     );
   }
+});
+
+test("removed cache invalidation outbox type is classified as invalid", () => {
+  // The removed type is composed at runtime so the literal does not reappear in live code paths.
+  const removedType = ["cache", "invalidate"].join(".");
+
+  assert.deepEqual(
+    classifyNotificationEvent(removedType, { tags: ["products"], }),
+    { kind: "invalid", },
+  );
 });

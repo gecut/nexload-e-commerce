@@ -47,7 +47,6 @@ export function classifyNotificationEvent(
   const event = outboxEventSchema.safeParse({ payload, type, });
 
   if (!event.success) return { kind: "invalid", };
-  if (event.data.type === "cache.invalidate") return { kind: "ignored", };
   if (event.data.type === "payment.verified") {
     return event.data.payload.succeeded
       ? {

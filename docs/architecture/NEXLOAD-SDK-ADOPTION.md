@@ -28,8 +28,8 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 | `payload-editor` (2.0.0) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts`, `apps/cms/src/modules/content/rich-text-editor.ts` | Payload suite |
 | `payload-hooks` (3.1.0, installed) | `apps/cms` | Adopted (via `@nexload-sdk/payload-preset`) | `apps/cms/src/payload.config.ts` | Payload suite |
 | `payload-preset` (1.1.0) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts` | Payload suite |
-| `payload-revalidate` (not installed) | `apps/cms` | Planned | `apps/cms/src/modules/integration/cache-invalidation.hooks.ts` | Payload suite |
-| `payload-revalidate/next` (not installed) | `apps/web` | Planned | `apps/web/src/app/api/revalidate/route.ts` | Payload suite |
+| `payload-revalidate` | `apps/cms` | Adopted (1.0.0) | `apps/cms/src/modules/integration/revalidator.ts` | Payload suite |
+| `payload-revalidate/next` | `apps/web` | Adopted (1.0.0) | `apps/web/src/app/api/revalidate/route.ts` | Payload suite |
 | `seo`, `seo/next` (1.0.0) | `apps/web` | Adopted (stage 1) | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx`, product and article detail pages | SEO |
 | `seo/payload` (not installed) | `apps/cms` | Planned | `apps/cms/src/payload.config.ts` | SEO |
 | `persian` (1.1.0) | `packages/schema` | Adopted | `packages/schema/src/semantic-fields.ts` | Core primitives |
