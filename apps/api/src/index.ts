@@ -62,6 +62,14 @@ function paymentResultResponse (
   );
 }
 
+function callbackIdentity (request: Request, clientAddress: string | undefined): string {
+  return clientIdentity({
+    headers: request.headers,
+    remoteAddress: clientAddress,
+    trustedHeader: apiEnv.trustedProxyHeader,
+  });
+}
+
 async function handleZibalCallback (
   request: Request, clientAddress: string | undefined
 ): Promise<Response> {
@@ -85,11 +93,7 @@ async function handleZibalCallback (
     return paymentResultResponse("cancelled");
   }
   if (!consumeRateLimit(
-    `payment-callback:${clientIdentity({
-      headers: request.headers,
-      remoteAddress: clientAddress,
-      trustedHeader: apiEnv.trustedProxyHeader,
-    })}`, 60, 60_000
+    `payment-callback:${callbackIdentity(request, clientAddress)}`, 60, 60_000
   )) {
     return paymentResultResponse("error");
   }

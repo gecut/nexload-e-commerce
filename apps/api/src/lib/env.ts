@@ -1,6 +1,7 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
+import { TRUSTED_PROXY_HEADERS } from "../middleware/rate-limit";
 import { enforceSecrets, secretSchema } from "./env-secret";
 
 const enforce = enforceSecrets(process.env);
@@ -11,12 +12,7 @@ const env = createEnv({
     API_ALLOWED_ORIGINS: z.string().default("http://localhost:3000"),
     API_HEALTHCHECK_TOKEN: z.string().default(""),
     API_SESSION_SECRET: secretSchema(enforce),
-    API_TRUSTED_PROXY_HEADER: z.enum([
-      "",
-      "cf-connecting-ip",
-      "x-real-ip",
-      "x-forwarded-for",
-    ]).default(""),
+    API_TRUSTED_PROXY_HEADER: z.enum(TRUSTED_PROXY_HEADERS).default(""),
     CMS_SERVICE_AUTHORIZATION: z.string().default(""),
     CMS_URL: z.string().default("http://localhost:3001"),
     CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),

@@ -2,7 +2,14 @@ import { match } from "ts-pattern";
 
 type Bucket = { count: number, resetAt: number };
 
-export type TrustedProxyHeader = "" | "cf-connecting-ip" | "x-real-ip" | "x-forwarded-for";
+export const TRUSTED_PROXY_HEADERS = [
+  "",
+  "cf-connecting-ip",
+  "x-real-ip",
+  "x-forwarded-for",
+] as const;
+
+export type TrustedProxyHeader = (typeof TRUSTED_PROXY_HEADERS)[number];
 
 const SWEEP_INTERVAL_MS = 60_000;
 
