@@ -18,7 +18,7 @@ const forbidden = [
 
 // Pattern rules. A file listed in `pending` is not migrated yet: it produces a
 // warning instead of an error. The ecosystem big-bang plan removes each pending
-// entry; when a list is empty the rule is a hard error everywhere.
+// entry; a rule without `pending` is a hard error everywhere.
 const rules = [
   {
     pattern: /\bconsole\.(?:debug|error|info|log|trace|warn)\b/u,
@@ -30,13 +30,11 @@ const rules = [
   {
     pattern: /۰۱۲۳۴۵۶۷۸۹|٠١٢٣٤٥٦٧٨٩/u,
     reason: "hand-rolled Persian/Arabic digit table; use @nexload-sdk/persian",
-    pending: new Set(),
   },
   {
     pattern: /\brevalidate(?:Path|Tag)\b/u,
     reason: "direct Next cache revalidation in CMS; CMS emits invalidation events only",
     only: "apps/cms/",
-    pending: new Set(),
   },
 ];
 
@@ -54,7 +52,7 @@ async function walk(directory) {
       for (const rule of rules) {
         if (rule.only && !file.startsWith(rule.only)) continue;
         if (!rule.pattern.test(source)) continue;
-        const target = rule.pending.has(file) ? warnings : violations;
+        const target = rule.pending?.has(file) ? warnings : violations;
         target.push(`${file}: ${rule.reason}`);
       }
     }
