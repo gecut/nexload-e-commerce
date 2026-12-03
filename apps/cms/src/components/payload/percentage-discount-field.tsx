@@ -5,29 +5,14 @@ import type { NumberFieldClientProps } from "payload";
 import { FieldDescription, FieldLabel, useField } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 
-const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+import { formatNumber, toEnglishDigits } from "@nexload-sdk/persian/digits";
 
 function normalizeDigits(value: string): string {
-  return [...value]
-    .map((character) => {
-      const persianIndex = PERSIAN_DIGITS.indexOf(character);
-
-      if (persianIndex >= 0) return String(persianIndex);
-      const arabicIndex = ARABIC_DIGITS.indexOf(character);
-
-      return arabicIndex >= 0 ? String(arabicIndex) : character;
-    })
-    .join("")
-    .replace("٫", ".");
+  return toEnglishDigits(value).replace("٫", ".");
 }
 
 function displayPercentage(value: number): string {
-  return new Intl.NumberFormat("fa-IR", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-    useGrouping: false,
-  }).format(value / 100);
+  return formatNumber(value / 100, { grouping: false, });
 }
 
 function toBasisPoints(value: string): number | null {

@@ -40,6 +40,7 @@ import { Articles } from "./modules/content/article.collection";
 import { Faqs } from "./modules/content/faq.collection";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
+import { editorFeatures } from "./modules/content/rich-text-editor";
 import { StoreSettings } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
 import { Inquiries } from "./modules/inquiries/inquiry.collection";
@@ -124,22 +125,7 @@ export default buildConfig({
     handlers: cmsOperationHandlers,
     operations: cmsOperations,
   }),
-  editor: createEditor({
-    preset: "standard",
-    features: {
-      relationship: {
-        allowedCollections: [
-          "products",
-          "categories",
-          "pages",
-          "articles",
-          "article-categories",
-        ],
-        maxDepth: 1,
-      },
-      upload: { allowedCollections: ["media"], maxDepth: 1, },
-    },
-  }),
+  editor: createEditor({ preset: "standard", features: editorFeatures, }),
   globals: commerceGlobals,
   i18n: {
     fallbackLanguage: "fa",

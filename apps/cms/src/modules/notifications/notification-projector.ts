@@ -2,6 +2,8 @@ import type { NotificationType } from "@repo/schema";
 
 import { outboxEventSchema } from "@repo/contracts/cms";
 
+import { formatNumber } from "@nexload-sdk/persian/digits";
+
 type NotificationClassification =
   | { kind: "ignored" }
   | { kind: "invalid" }
@@ -111,9 +113,7 @@ export function notificationMessageFor(
   orderId: number,
 ): NotificationMessage {
   const copy = MESSAGE_COPY[type];
-  const localizedOrderId = new Intl.NumberFormat("fa-IR", {
-    useGrouping: false,
-  }).format(orderId);
+  const localizedOrderId = formatNumber(orderId, { grouping: false, });
 
   return {
     actionUrl: `/account/orders/${orderId}`,

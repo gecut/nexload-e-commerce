@@ -117,6 +117,9 @@ importers:
       '@nexload-sdk/payload-schema':
         specifier: 3.0.0
         version: 3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+      '@nexload-sdk/persian':
+        specifier: 1.1.0
+        version: 1.1.0(zod@4.6.7)
       '@payloadcms/db-postgres':
         specifier: 3.94.2
         version: 3.94.2(bun-types@1.4.5)(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))

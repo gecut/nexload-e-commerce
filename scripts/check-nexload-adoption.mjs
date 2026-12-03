@@ -31,7 +31,6 @@ const rules = [
     pattern: /۰۱۲۳۴۵۶۷۸۹|٠١٢٣٤٥٦٧٨٩/u,
     reason: "hand-rolled Persian/Arabic digit table; use @nexload-sdk/persian",
     pending: new Set([
-      "apps/cms/src/components/payload/percentage-discount-field.tsx",
       "apps/web/src/modules/auth/_phone-field.tsx",
       "apps/web/src/modules/custom-order/custom-order-demo.tsx",
     ]),

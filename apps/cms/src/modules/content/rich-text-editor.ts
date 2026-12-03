@@ -1,8 +1,26 @@
 import type { Field, RichTextField } from "payload";
 
-import type { EditorPresetName } from "@nexload-sdk/payload-editor";
+import type {
+  EditorFeatureConfig,
+  EditorPresetName,
+} from "@nexload-sdk/payload-editor";
 
 import { createEditor } from "@nexload-sdk/payload-editor";
+
+/** Relationship and upload policy shared by the root editor and every field editor. */
+export const editorFeatures = {
+  relationship: {
+    allowedCollections: [
+      "products",
+      "categories",
+      "pages",
+      "articles",
+      "article-categories",
+    ],
+    maxDepth: 1,
+  },
+  upload: { allowedCollections: ["media"], maxDepth: 1, },
+} as const satisfies EditorFeatureConfig;
 
 export function configureRichTextEditor (
   fields: Field[],
@@ -50,21 +68,6 @@ function configureFieldEditor(
 
   return {
     ...field,
-    editor: createEditor({
-      preset,
-      features: {
-        relationship: {
-          allowedCollections: [
-            "products",
-            "categories",
-            "pages",
-            "articles",
-            "article-categories",
-          ],
-          maxDepth: 1,
-        },
-        upload: { allowedCollections: ["media"], maxDepth: 1, },
-      },
-    }),
+    editor: createEditor({ preset, features: editorFeatures, }),
   } satisfies RichTextField;
 }
