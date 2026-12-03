@@ -19,8 +19,8 @@ const env = createEnv({
     DATABASE_URL: z.string().default("postgres://postgres:postgres@localhost:5432/nexload_commerce"),
     NODE_ENV: z.string().default("development"),
     PAYLOAD_SECRET: secretSchema(enforce),
-    WEB_INVALIDATION_URL: z.string().default("http://localhost:3000/api/revalidate"),
     WEB_REVALIDATION_SECRET: secretSchema(enforce),
+    WEB_URL: z.string().default("http://localhost:3000"),
   },
 });
 
@@ -34,6 +34,6 @@ export const cmsEnv = {
   healthcheckToken: env.CMS_HEALTHCHECK_TOKEN,
   nodeEnv: env.NODE_ENV,
   payloadSecret: env.PAYLOAD_SECRET,
-  webInvalidationUrl: env.WEB_INVALIDATION_URL,
   webRevalidationSecret: env.WEB_REVALIDATION_SECRET,
+  webUrl: env.WEB_URL,
 };

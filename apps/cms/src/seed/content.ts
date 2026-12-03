@@ -73,7 +73,7 @@ export async function seedContent(
   staffByDisplayName: Map<string, Staff>,
 ): Promise<void> {
   await runtime.payload.updateGlobal({
-    context: { seed: true, },
+    context: { seed: true, skipRevalidate: true, },
     data: {
       items: [
         { label: "خانه", newTab: false, sortOrder: 0, url: "/", },
@@ -91,7 +91,7 @@ export async function seedContent(
   recordSeedAction(runtime.summary, "global:navigation", "updated");
 
   await runtime.payload.updateGlobal({
-    context: { seed: true, },
+    context: { seed: true, skipRevalidate: true, },
     data: {
       defaultSeoDescription: "فروشگاه تخصصی کلاه با موجودی واقعی، قیمت تعدادی و ارسال سراسری.",
       defaultSeoTitle: "کلاهت‌باکس | فروشگاه تخصصی کلاه",

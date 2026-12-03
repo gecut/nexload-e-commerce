@@ -123,7 +123,7 @@ async function deliverCacheInvalidation(
   const traceId = currentCmsTraceId();
 
   try {
-    const response = await fetch(cmsEnv.webInvalidationUrl, {
+    const response = await fetch(new URL("/api/revalidate", cmsEnv.webUrl), {
       body,
       headers: {
         ...createInvalidationHeaders(body),

@@ -122,7 +122,7 @@ export async function seedCatalog(
 
     await runtime.payload.update({
       collection: "products",
-      context: { seed: true, },
+      context: { seed: true, skipRevalidate: true, },
       data: {
         slug: source.slug,
         slugLock: false,
