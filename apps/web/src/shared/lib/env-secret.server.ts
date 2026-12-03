@@ -1,3 +1,5 @@
+// Intentional copy: keep identical to apps/api/src/lib/env-secret.ts and apps/cms/src/lib/env-secret.ts.
+// Tests for all three live in apps/api/src/lib/env-secret.test.ts.
 import { z } from "zod";
 
 export const DEVELOPMENT_SECRET = "development-only-change-me";
