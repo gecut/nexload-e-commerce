@@ -35,7 +35,7 @@ import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { faqEntity } from "@repo/schema/content/faq";
 import { z } from "zod";
 
-import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations";
+import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
 
 const page = z.number().int()
   .positive()
