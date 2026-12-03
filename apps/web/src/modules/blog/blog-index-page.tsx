@@ -1,6 +1,5 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { getArticles } from "@/modules/content/server";
@@ -18,7 +17,6 @@ type BlogIndexProps = {
 };
 
 async function BlogIndexContent({ searchParams }: BlogIndexProps) {
-  await connection();
   const params = await searchParams;
   const page = Math.max(1, Number(typeof params.page === "string" ? params.page : 1) || 1);
   const category = typeof params.category === "string" ? params.category : undefined;

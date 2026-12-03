@@ -25,6 +25,7 @@
     "@nexload-sdk/healthcheck-next": "^3.1.0",
     "@nexload-sdk/healthcheck-node": "^3.0.1",
     "@nexload-sdk/payload-operations": "2.0.1",
+    "@nexload-sdk/payload-revalidate": "1.0.0",
     "@nexload-sdk/persian": "1.1.0",
     "@nexload-sdk/seo": "1.0.0",
     "@orpc/client": "^1.17.3",

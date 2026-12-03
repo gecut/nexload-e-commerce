@@ -1,5 +1,6 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 
 import { cms } from "@/shared/lib/cms.server";
 
@@ -17,8 +18,8 @@ export type CatalogQuery = {
 export async function getCatalog(query: CatalogQuery = {}) {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
-  cacheTag("catalog", "products");
+  cacheLife("catalog");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products);
 
   return cms.operations.catalog.listStorefrontProducts({
     page: query.page ?? 1,
@@ -43,18 +44,22 @@ function safeDecodeSlug(slug: string): string {
 export async function getProduct(slug: string) {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
+  cacheLife("catalog");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag("catalog", "products", `product:${cleanSlug}`);
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.product(cleanSlug));
 
-  return cms.operations.catalog.getProductPage({ slug: cleanSlug });
+  const product = await cms.operations.catalog.getProductPage({ slug: cleanSlug });
+
+  cacheTag(CACHE_TAGS.productById(product.id));
+
+  return product;
 }
 
 export async function getCatalogFacets() {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
-  cacheTag("catalog", "categories");
+  cacheLife("catalog");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.categories);
 
   return cms.operations.catalog.listStorefrontFacets({});
 }

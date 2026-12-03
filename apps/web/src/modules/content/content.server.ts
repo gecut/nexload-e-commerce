@@ -1,5 +1,6 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 
 import {
   defaultStoreName,
@@ -10,8 +11,8 @@ import { cms } from "@/shared/lib/cms.server";
 export async function getLandingData() {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
-  cacheTag("content", "catalog", "products", "categories");
+  cacheLife("catalog");
+  cacheTag(CACHE_TAGS.content, CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.categories);
 
   try {
     return await cms.operations.content.getLanding({});
@@ -40,9 +41,9 @@ function safeDecodeSlug(slug: string): string {
 export async function getContentPage(slug: string) {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
+  cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag("content", `page:${cleanSlug}`);
+  cacheTag(CACHE_TAGS.content, CACHE_TAGS.page(cleanSlug));
   try {
     return await cms.operations.content.getPage({ slug: cleanSlug });
   } catch {
@@ -53,9 +54,9 @@ export async function getContentPage(slug: string) {
 export async function getArticle(slug: string) {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
+  cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag("content", `article:${cleanSlug}`);
+  cacheTag(CACHE_TAGS.content, CACHE_TAGS.article(cleanSlug));
 
   return cms.operations.content.getArticle({ slug: cleanSlug });
 }
@@ -63,8 +64,8 @@ export async function getArticle(slug: string) {
 export async function getArticles(page = 1, pageSize = 12, categorySlug?: string) {
   "use cache";
 
-  cacheLife({ expire: 3_600, revalidate: 300, stale: 60 });
-  cacheTag("content", "articles");
+  cacheLife("content");
+  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
   const cleanCategorySlug = categorySlug ? safeDecodeSlug(categorySlug) : undefined;
 
   return cms.operations.content.listArticles({
