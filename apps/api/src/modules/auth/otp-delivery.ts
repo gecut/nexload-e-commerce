@@ -1,5 +1,3 @@
-import { writeWarn } from "@repo/observability";
-
 import { apiEnv } from "../../lib/env";
 import { currentLogger, logApiError, logApiTrace } from "../../lib/logging";
 
@@ -47,17 +45,11 @@ export async function deliverOtp (
   }
 
   if (!deliveryUrl) {
-    writeWarn(
-      currentLogger("otp"), {
-        component: "otp",
-        event: "api.otp.disabled",
-        service: "api",
-      }, "OTP delivery is disabled or unconfigured - logging code to console"
-    );
-
-    // eslint-disable-next-line no-console
-    console.log(
-      "🔐 [DEMO OTP CODE]:", { code, phone, }
+    currentLogger("otp").info(
+      {
+        event: "api.otp.delivery.skipped",
+        reason: "sms-disabled",
+      }, "OTP delivery skipped"
     );
 
     return;

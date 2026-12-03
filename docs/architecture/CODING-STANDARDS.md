@@ -26,7 +26,7 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 ## Logging
 
 - Load the `logger` skill before you add, change or review a log call, a `catch` block, a job or an outbound call.
-- Never use `console.*` in app or package source (**checked**; `apps/api/src/modules/auth/otp-delivery.ts` is the one pending entry). ESLint forbids `console.*` in all six workspaces.
+- Never use `console.*` in app or package source (**checked**; hard error). ESLint forbids `console.*` in all six workspaces.
 - Apps do not import `@nexload-sdk/logger`. They use `@repo/observability`:
   - `configureServiceLogger(service)` runs once per runtime: `apps/api/src/index.ts`, and the `register` function in `apps/cms/src/instrumentation.ts` and `apps/web/src/instrumentation.ts`.
   - `createServiceLogger(service, component)` returns a child logger. Each app wraps it in its `logging.ts` module.

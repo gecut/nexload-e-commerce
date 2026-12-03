@@ -23,9 +23,6 @@ const rules = [
   {
     pattern: /\bconsole\.(?:debug|error|info|log|trace|warn)\b/u,
     reason: "console.* in source; use @nexload-sdk/logger through @repo/observability",
-    pending: new Set([
-      "apps/api/src/modules/auth/otp-delivery.ts",
-    ]),
   },
   {
     pattern: /۰۱۲۳۴۵۶۷۸۹|٠١٢٣٤٥٦٧٨٩/u,
