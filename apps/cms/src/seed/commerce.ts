@@ -1,4 +1,5 @@
 import { quoteVariantPricing } from "@repo/schema";
+import { match, P } from "ts-pattern";
 
 import type {
   Address,
@@ -583,15 +584,15 @@ async function seedOrderScenario(
   return { customer: input.customer, item, order, payment, product: input.product, };
 }
 
-function orderEvents(status: OrderScenario["status"]) {
-  const events: ("cancelled" | "delivered" | "paid" | "placed" | "processing" | "shipped")[] = ["placed"];
+type SeedOrderEvent = "cancelled" | "delivered" | "paid" | "placed" | "processing" | "shipped";
 
-  if (status === "pending-payment") return events;
-  if (status === "cancelled") return [...events, "cancelled" as const];
-  events.push("paid", "processing");
-  if (status === "delivered") events.push("shipped", "delivered");
-
-  return events;
+function orderEvents(status: OrderScenario["status"]): SeedOrderEvent[] {
+  return match<OrderScenario["status"], SeedOrderEvent[]>(status)
+    .with("pending-payment", () => ["placed"])
+    .with("cancelled", () => ["placed", "cancelled"])
+    .with("processing", () => ["placed", "paid", "processing"])
+    .with("delivered", () => ["placed", "paid", "processing", "shipped", "delivered"])
+    .exhaustive();
 }
 
 async function seedPayment(
@@ -600,8 +601,18 @@ async function seedPayment(
   status: OrderScenario["status"],
   amount: number,
 ): Promise<Payment> {
-  const succeeded = status === "delivered" || status === "processing";
-  const failed = status === "cancelled";
+  const paymentStatus = match(status)
+    .with(P.union("delivered", "processing"), () => "paid" as const)
+    .with("cancelled", () => "failed" as const)
+    .with("pending-payment", () => "pending" as const)
+    .exhaustive();
+  const attemptStatus = match(status)
+    .with(P.union("delivered", "processing"), () => "verified" as const)
+    .with("cancelled", () => "failed" as const)
+    .with("pending-payment", () => "redirected" as const)
+    .exhaustive();
+  const succeeded = paymentStatus === "paid";
+  const failed = paymentStatus === "failed";
   const payment = await upsert(
     runtime,
     "payments",
@@ -612,7 +623,7 @@ async function seedPayment(
       paidAmount: succeeded ? amount : 0,
       paidAt: succeeded ? "2026-08-26T10:05:00.000Z" : null,
       refundedAmount: 0,
-      status: succeeded ? "paid" : failed ? "failed" : "pending",
+      status: paymentStatus,
     },
   );
   const attempt = await upsert(
@@ -631,7 +642,7 @@ async function seedPayment(
       idempotencyKey: `seed:payment:${order.number}`,
       payment: payment.id,
       provider: "zibal",
-      status: succeeded ? "verified" : failed ? "failed" : "redirected",
+      status: attemptStatus,
     },
   );
 
@@ -747,20 +758,24 @@ async function seedNotification(
   order: Order,
   status: OrderScenario["status"],
 ): Promise<void> {
-  const type = status === "delivered"
-    ? "order-delivered"
-    : status === "processing"
-      ? "order-processing"
-      : status === "cancelled"
-        ? "order-cancelled"
-        : "order-placed";
-  const title = status === "delivered"
-    ? "سفارش تحویل شد"
-    : status === "processing"
-      ? "سفارش در حال آماده‌سازی است"
-      : status === "cancelled"
-        ? "سفارش لغو شد"
-        : "سفارش با موفقیت ثبت شد";
+  const { title, type } = match(status)
+    .with("delivered", () => ({
+      title: "سفارش تحویل شد",
+      type: "order-delivered" as const,
+    }))
+    .with("processing", () => ({
+      title: "سفارش در حال آماده‌سازی است",
+      type: "order-processing" as const,
+    }))
+    .with("cancelled", () => ({
+      title: "سفارش لغو شد",
+      type: "order-cancelled" as const,
+    }))
+    .with("pending-payment", () => ({
+      title: "سفارش با موفقیت ثبت شد",
+      type: "order-placed" as const,
+    }))
+    .exhaustive();
   const notification = await upsert(
     runtime,
     "notifications",
@@ -807,13 +822,12 @@ async function seedOutbox(
   payment: Payment,
   status: OrderScenario["status"],
 ): Promise<void> {
-  const type = status === "delivered"
-    ? "order.delivered"
-    : status === "processing"
-      ? "order.processing"
-      : status === "cancelled"
-        ? "order.cancelled"
-        : "order.placed";
+  const type = match(status)
+    .with("delivered", () => "order.delivered" as const)
+    .with("processing", () => "order.processing" as const)
+    .with("cancelled", () => "order.cancelled" as const)
+    .with("pending-payment", () => "order.placed" as const)
+    .exhaustive();
   await upsert(
     runtime,
     "outbox-events",

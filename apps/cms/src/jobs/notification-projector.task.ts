@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "@payloadcms/db-postgres";
 import { notificationOutboxEventSchema } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match } from "ts-pattern";
 
 import {
   logCmsJobItemError,
@@ -149,6 +150,93 @@ async function markProjectionDelivered(
   return updated.rows.length === 1;
 }
 
+type ClassifiedNotificationItem = Extract<
+  ReturnType<typeof classifyNotificationEvent>,
+  { kind: "notification" }
+>;
+
+async function projectNotification(
+  req: PayloadRequest,
+  eventId: number,
+  eventType: string,
+  item: ClassifiedNotificationItem,
+): Promise<void> {
+  const order = await req.payload.findByID({
+    collection: "orders",
+    depth: 0,
+    id: item.orderId,
+    overrideAccess: true,
+    req,
+  });
+  const customerId = relationId(order.customer);
+  const customer = await req.payload.findByID({
+    collection: "customers",
+    depth: 0,
+    id: customerId,
+    overrideAccess: true,
+    req,
+  });
+  const eventKey = `outbox:${eventId}`;
+  const existingNotifications = await req.payload.find({
+    collection: "notifications",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: { eventKey: { equals: eventKey, }, },
+  });
+  const message = notificationMessageFor(
+    item.type,
+    item.orderId,
+  );
+  const notification = existingNotifications.docs[0] ?? await req.payload.create({
+    collection: "notifications",
+    data: {
+      actionUrl: message.actionUrl,
+      body: message.body,
+      customer: customerId,
+      eventKey,
+      metadata: {
+        outboxEventId: eventId,
+        outboxEventType: eventType,
+      },
+      order: item.orderId,
+      readAt: null,
+      title: message.title,
+      type: item.type,
+    },
+    overrideAccess: true,
+    req,
+  });
+  const idempotencyKey = `outbox:${eventId}:sms`;
+  const existingDeliveries = await req.payload.find({
+    collection: "notification-deliveries",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: { idempotencyKey: { equals: idempotencyKey, }, },
+  });
+
+  if (!existingDeliveries.docs[0]) {
+    await req.payload.create({
+      collection: "notification-deliveries",
+      data: {
+        attempts: 0,
+        channel: "sms",
+        idempotencyKey,
+        nextAttemptAt: new Date().toISOString(),
+        notification: notification.id,
+        provider: "commerce-http",
+        recipient: customer.phone,
+        status: "pending",
+      },
+      overrideAccess: true,
+      req,
+    });
+  }
+}
+
 export async function projectClaimedNotificationEvent(
   req: PayloadRequest,
   eventId: number,
@@ -173,85 +261,14 @@ export async function projectClaimedNotificationEvent(
     }
     const classification = classifyNotificationEvent(event.type, event.payload);
 
-    if (classification.kind === "invalid") {
-      throw new Error("NOTIFICATION_EVENT_INVALID");
-    }
-    if (classification.kind === "notification") {
-      const order = await req.payload.findByID({
-        collection: "orders",
-        depth: 0,
-        id: classification.orderId,
-        overrideAccess: true,
-        req,
-      });
-      const customerId = relationId(order.customer);
-      const customer = await req.payload.findByID({
-        collection: "customers",
-        depth: 0,
-        id: customerId,
-        overrideAccess: true,
-        req,
-      });
-      const eventKey = `outbox:${event.id}`;
-      const existingNotifications = await req.payload.find({
-        collection: "notifications",
-        depth: 0,
-        limit: 1,
-        overrideAccess: true,
-        req,
-        where: { eventKey: { equals: eventKey, }, },
-      });
-      const message = notificationMessageFor(
-        classification.type,
-        classification.orderId,
-      );
-      const notification = existingNotifications.docs[0] ?? await req.payload.create({
-        collection: "notifications",
-        data: {
-          actionUrl: message.actionUrl,
-          body: message.body,
-          customer: customerId,
-          eventKey,
-          metadata: {
-            outboxEventId: event.id,
-            outboxEventType: event.type,
-          },
-          order: classification.orderId,
-          readAt: null,
-          title: message.title,
-          type: classification.type,
-        },
-        overrideAccess: true,
-        req,
-      });
-      const idempotencyKey = `outbox:${event.id}:sms`;
-      const existingDeliveries = await req.payload.find({
-        collection: "notification-deliveries",
-        depth: 0,
-        limit: 1,
-        overrideAccess: true,
-        req,
-        where: { idempotencyKey: { equals: idempotencyKey, }, },
-      });
-
-      if (!existingDeliveries.docs[0]) {
-        await req.payload.create({
-          collection: "notification-deliveries",
-          data: {
-            attempts: 0,
-            channel: "sms",
-            idempotencyKey,
-            nextAttemptAt: new Date().toISOString(),
-            notification: notification.id,
-            provider: "commerce-http",
-            recipient: customer.phone,
-            status: "pending",
-          },
-          overrideAccess: true,
-          req,
-        });
-      }
-    }
+    await match(classification)
+      .with({ kind: "invalid", }, async () => {
+        throw new Error("NOTIFICATION_EVENT_INVALID");
+      })
+      .with({ kind: "ignored", }, async () => undefined)
+      .with({ kind: "notification", }, async (item) =>
+        projectNotification(req, event.id, event.type, item))
+      .exhaustive();
     const finalized = await markProjectionDelivered(req, event.id, workerId);
 
     if (!finalized) {

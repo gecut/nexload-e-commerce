@@ -2,6 +2,7 @@ import type { CollectionBeforeValidateHook, CollectionConfig } from "payload";
 
 import { discountEntity } from "@repo/schema/checkout/discount";
 import { APIError } from "payload";
+import { match } from "ts-pattern";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
@@ -11,20 +12,27 @@ import { validateDiscountScopeChange } from "./discount-scope.hooks";
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {
   const value = { ...originalDoc, ...data, };
 
-  if (value.kind === "fixed") {
-    if (!Number.isSafeInteger(value.fixedAmount) || value.fixedAmount <= 0) {
-      throw new APIError("مبلغ تخفیف ثابت باید بیشتر از صفر باشد.", 400);
-    }
-    value.basisPoints = null;
-    value.maxDiscount = null;
-  } else if (value.kind === "percentage") {
-    if (!Number.isInteger(value.basisPoints)
-      || value.basisPoints < 1
-      || value.basisPoints > 10_000) {
-      throw new APIError("درصد تخفیف معتبر نیست.", 400);
-    }
-    value.fixedAmount = null;
-  }
+  const patch = match(value.kind)
+    .with("fixed", () => {
+      if (!Number.isSafeInteger(value.fixedAmount) || value.fixedAmount <= 0) {
+        throw new APIError("مبلغ تخفیف ثابت باید بیشتر از صفر باشد.", 400);
+      }
+
+      return { basisPoints: null, maxDiscount: null, };
+    })
+    .with("percentage", () => {
+      if (!Number.isInteger(value.basisPoints)
+        || value.basisPoints < 1
+        || value.basisPoints > 10_000) {
+        throw new APIError("درصد تخفیف معتبر نیست.", 400);
+      }
+
+      return { fixedAmount: null, };
+    })
+    // CollectionBeforeValidateHook receives untyped input before field validation runs.
+    .otherwise(() => ({}));
+
+  Object.assign(value, patch);
   if (new Date(value.endsAt).getTime() <= new Date(value.startsAt).getTime()) {
     throw new APIError("زمان پایان تخفیف باید بعد از زمان شروع باشد.", 400);
   }

@@ -6,6 +6,7 @@ import { sql } from "@payloadcms/db-postgres";
 import { outboxEventSchema } from "@repo/contracts/cms";
 import { TRACE_HEADER } from "@repo/observability";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match } from "ts-pattern";
 
 import { cmsEnv } from "../lib/env";
 import {
@@ -104,6 +105,94 @@ export async function claimOutboxDeliveryEvents(
   }
 }
 
+type DeliveryOutcome = "delivered" | "failed" | "requeued";
+
+type OutboxInvalidationPayload = Extract<
+  ReturnType<typeof classifyOutboxDelivery>,
+  { kind: "cache-invalidation" }
+>["payload"];
+
+async function deliverCacheInvalidation(
+  req: PayloadRequest,
+  eventId: number,
+  currentAttempts: number | null | undefined,
+  payload: OutboxInvalidationPayload,
+): Promise<DeliveryOutcome> {
+  const body = JSON.stringify(payload);
+  const startedAt = Date.now();
+  const traceId = currentCmsTraceId();
+
+  try {
+    const response = await fetch(cmsEnv.webInvalidationUrl, {
+      body,
+      headers: {
+        ...createInvalidationHeaders(body),
+        ...(traceId ? { [TRACE_HEADER]: traceId, } : {}),
+      },
+      method: "POST",
+      signal: AbortSignal.timeout(5_000),
+    });
+
+    if (!response.ok) {
+      const httpError = new Error(`Web invalidation returned ${response.status}.`);
+      Object.assign(httpError, { status: response.status, });
+      throw httpError;
+    }
+    writeCmsTrace(
+      {
+        component: "provider",
+        durationMs: Math.max(0, Date.now() - startedAt),
+        event: "cms.provider",
+        operation: "outbox.cache-invalidation",
+        status: response.status,
+      },
+      "Web cache invalidation completed",
+    );
+    await req.payload.update({
+      collection: "outbox-events",
+      data: {
+        attempts: (currentAttempts ?? 0) + 1,
+        deliveredAt: new Date().toISOString(),
+        lastError: null,
+        status: "delivered",
+      },
+      id: eventId,
+      overrideAccess: true,
+      req,
+    });
+
+    return "delivered";
+  } catch (error) {
+    writeCmsError(
+      {
+        component: "provider",
+        durationMs: Math.max(0, Date.now() - startedAt),
+        event: "cms.provider",
+        operation: "outbox.cache-invalidation",
+      },
+      error,
+      "Web cache invalidation failed",
+    );
+    const attempts = (currentAttempts ?? 0) + 1;
+    await req.payload.update({
+      collection: "outbox-events",
+      data: {
+        attempts,
+        nextAttemptAt: new Date(
+          Date.now() + Math.min(3_600_000, 2 ** attempts * 1_000),
+        ).toISOString(),
+        lastError: error instanceof Error ? error.message.slice(0, 2_000) : "Unknown delivery error.",
+        status: "failed",
+      },
+      id: eventId,
+      overrideAccess: true,
+      req,
+    });
+
+    return "failed";
+  }
+}
+
 export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
   slug: "deliverOutbox",
   schedule: [{ cron: "* * * * *", queue: "commerce-outbox", }],
@@ -131,113 +220,49 @@ export const outboxDeliveryTask: TaskConfig<OutboxTaskContract> = {
 
       for (const event of events.docs) {
         const delivery = classifyOutboxDelivery(event.type, event.payload);
+        const outcome = await match(delivery)
+          .with({ kind: "internal", }, async () => {
+            await req.payload.update({
+              collection: "outbox-events",
+              data: {
+                claimedAt: null,
+                claimedBy: null,
+                status: "pending",
+              },
+              id: event.id,
+              overrideAccess: true,
+              req,
+            });
 
-        if (delivery.kind === "internal") {
-          await req.payload.update({
-            collection: "outbox-events",
-            data: {
-              claimedAt: null,
-              claimedBy: null,
-              status: "pending",
-            },
-            id: event.id,
-            overrideAccess: true,
-            req,
-          });
-          continue;
-        }
-        if (delivery.kind === "invalid") {
-          logCmsJobItemError(
-            "deliverOutbox",
-            event.id,
-            new Error("OUTBOX_EVENT_INVALID"),
-            "CMS outbox event payload is invalid",
-          );
-          await req.payload.update({
-            collection: "outbox-events",
-            data: {
-              attempts: MAX_ATTEMPTS,
-              lastError: "Invalid cache invalidation payload.",
-              status: "failed",
-            },
-            id: event.id,
-            overrideAccess: true,
-            req,
-          });
-          failed += 1;
-          continue;
-        }
-        const body = JSON.stringify(delivery.payload);
-        const startedAt = Date.now();
-        const traceId = currentCmsTraceId();
+            return "requeued" satisfies DeliveryOutcome;
+          })
+          .with({ kind: "invalid", }, async () => {
+            logCmsJobItemError(
+              "deliverOutbox",
+              event.id,
+              new Error("OUTBOX_EVENT_INVALID"),
+              "CMS outbox event payload is invalid",
+            );
+            await req.payload.update({
+              collection: "outbox-events",
+              data: {
+                attempts: MAX_ATTEMPTS,
+                lastError: "Invalid cache invalidation payload.",
+                status: "failed",
+              },
+              id: event.id,
+              overrideAccess: true,
+              req,
+            });
 
-        try {
-          const response = await fetch(cmsEnv.webInvalidationUrl, {
-            body,
-            headers: {
-              ...createInvalidationHeaders(body),
-              ...(traceId ? { [TRACE_HEADER]: traceId, } : {}),
-            },
-            method: "POST",
-            signal: AbortSignal.timeout(5_000),
-          });
+            return "failed" satisfies DeliveryOutcome;
+          })
+          .with({ kind: "cache-invalidation", }, async ({ payload, }) =>
+            deliverCacheInvalidation(req, event.id, event.attempts, payload))
+          .exhaustive();
 
-          if (!response.ok) {
-            const httpError = new Error(`Web invalidation returned ${response.status}.`);
-            Object.assign(httpError, { status: response.status, });
-            throw httpError;
-          }
-          writeCmsTrace(
-            {
-              component: "provider",
-              durationMs: Math.max(0, Date.now() - startedAt),
-              event: "cms.provider",
-              operation: "outbox.cache-invalidation",
-              status: response.status,
-            },
-            "Web cache invalidation completed",
-          );
-          await req.payload.update({
-            collection: "outbox-events",
-            data: {
-              attempts: (event.attempts ?? 0) + 1,
-              deliveredAt: new Date().toISOString(),
-              lastError: null,
-              status: "delivered",
-            },
-            id: event.id,
-            overrideAccess: true,
-            req,
-          });
-          delivered += 1;
-        } catch (error) {
-          writeCmsError(
-            {
-              component: "provider",
-              durationMs: Math.max(0, Date.now() - startedAt),
-              event: "cms.provider",
-              operation: "outbox.cache-invalidation",
-            },
-            error,
-            "Web cache invalidation failed",
-          );
-          const attempts = (event.attempts ?? 0) + 1;
-          await req.payload.update({
-            collection: "outbox-events",
-            data: {
-              attempts,
-              nextAttemptAt: new Date(
-                Date.now() + Math.min(3_600_000, 2 ** attempts * 1_000),
-              ).toISOString(),
-              lastError: error instanceof Error ? error.message.slice(0, 2_000) : "Unknown delivery error.",
-              status: "failed",
-            },
-            id: event.id,
-            overrideAccess: true,
-            req,
-          });
-          failed += 1;
-        }
+        if (outcome === "delivered") delivered += 1;
+        if (outcome === "failed") failed += 1;
       }
 
       return { output: { delivered, failed, scanned: events.docs.length, }, };
