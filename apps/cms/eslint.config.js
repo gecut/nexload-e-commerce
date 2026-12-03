@@ -16,4 +16,18 @@ export default [
     files: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-floating-promises": "off" },
   },
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-console": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "SwitchStatement",
+          message:
+            "Use ts-pattern match().exhaustive(). See docs/architecture/CODING-STANDARDS.md.",
+        },
+      ],
+    },
+  },
 ];

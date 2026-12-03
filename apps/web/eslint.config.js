@@ -13,6 +13,7 @@ export default [
   {
     files: ["**/*.{ts,tsx}"],
     rules: {
+      "no-console": "error",
       "no-restricted-imports": [
         "error",
         {
@@ -55,13 +56,25 @@ export default [
           selector: "CallExpression[callee.property.name=/^toLocale(String|DateString|TimeString)$/]",
           message: "Use @/shared/lib/format.",
         },
+        {
+          selector: "SwitchStatement",
+          message:
+            "Use ts-pattern match().exhaustive(). See docs/architecture/CODING-STANDARDS.md.",
+        },
       ],
     },
   },
   {
     files: ["src/shared/lib/format.ts"],
     rules: {
-      "no-restricted-syntax": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "SwitchStatement",
+          message:
+            "Use ts-pattern match().exhaustive(). See docs/architecture/CODING-STANDARDS.md.",
+        },
+      ],
     },
   },
 ];
