@@ -120,10 +120,28 @@ function withoutReserved<
   return { defaultValue, payload, };
 }
 
+// Payload `required` follows the top-level option, defaulting to `!nullable`;
+// it replaces any `overrides.required` the caller passed.
+function resolvePresence<
+  TOptions extends {
+    nullable?: boolean
+    overrides?: object
+    required?: boolean
+  }
+> (options: TOptions) {
+  const { nullable = false, required = !nullable, ...factoryOptions } = options;
+
+  return {
+    factoryOptions,
+    nullable,
+    overrides: { ...factoryOptions.overrides, required, },
+  };
+}
+
 export function canonicalMoney (
   name: string, options: MoneyOptions = {}
 ) {
-  const { nullable = false, required = !nullable, ...factoryOptions } = options;
+  const { factoryOptions, nullable, overrides, } = resolvePresence(options);
   const { defaultValue, payload, } = withoutReserved(moneyField({
     ...factoryOptions,
     currency: "IRT",
@@ -136,10 +154,7 @@ export function canonicalMoney (
     },
     minMinorUnits: factoryOptions.minMinorUnits ?? 0,
     name,
-    overrides: {
-      ...factoryOptions.overrides,
-      required,
-    },
+    overrides,
   }));
 
   const schema = z.number().int()
@@ -156,14 +171,11 @@ export function canonicalMoney (
 export function canonicalJalaliDate (
   name: string, options: JalaliOptions = {}
 ) {
-  const { nullable = false, required = !nullable, ...factoryOptions } = options;
+  const { factoryOptions, nullable, overrides, } = resolvePresence(options);
   const { defaultValue, payload, } = withoutReserved(jalaliDateField({
     ...factoryOptions,
     name,
-    overrides: {
-      ...factoryOptions.overrides,
-      required,
-    },
+    overrides,
   }));
 
   const schema = z.iso.datetime();
