@@ -7,12 +7,12 @@ export function filterDraft(state: CatalogFilterValues): CatalogFilterValues {
   return { category: state.category, min: state.min, max: state.max, tag: [...state.tag] };
 }
 export function emptyDraft(scope: CatalogDraftScope, state: CatalogFilterValues): CatalogFilterValues {
-  return {
-    category: scope === "category" || scope === "all" ? null : state.category,
-    min: scope === "price" || scope === "all" ? null : state.min,
-    max: scope === "price" || scope === "all" ? null : state.max,
-    tag: scope === "tags" || scope === "all" ? [] : state.tag,
-  };
+  return match(scope)
+    .with("category", () => ({ category: null, min: state.min, max: state.max, tag: state.tag }))
+    .with("price", () => ({ category: state.category, min: null, max: null, tag: state.tag }))
+    .with("tags", () => ({ category: state.category, min: state.min, max: state.max, tag: [] }))
+    .with("all", () => ({ category: null, min: null, max: null, tag: [] }))
+    .exhaustive();
 }
 export function draftPatch(scope: CatalogDraftScope, draft: CatalogFilterValues, initial: CatalogFilterValues): Partial<CatalogState> {
   return match(scope)

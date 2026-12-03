@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { match } from "ts-pattern";
 
 export type ImageVariant = "thumbnail" | "card" | "large" | "original";
 export type ImageFallbackType = "product" | "article" | "brand" | "generic";
@@ -155,19 +156,12 @@ export function CdnImage({
   const renderFallback = () => {
     if (fallback) return fallback;
 
-    let Icon = GalleryIcon;
-    let label = "تصویر در دسترس نیست";
-
-    if (fallbackType === "product") {
-      Icon = BagIcon;
-      label = "بدون تصویر محصول";
-    } else if (fallbackType === "article") {
-      Icon = DocumentIcon;
-      label = "بدون تصویر مقاله";
-    } else if (fallbackType === "brand") {
-      Icon = GalleryIcon;
-      label = "نشان تجاری";
-    }
+    const { Icon, label } = match(fallbackType)
+      .with("product", () => ({ Icon: BagIcon, label: "بدون تصویر محصول" }))
+      .with("article", () => ({ Icon: DocumentIcon, label: "بدون تصویر مقاله" }))
+      .with("brand", () => ({ Icon: GalleryIcon, label: "نشان تجاری" }))
+      .with("generic", () => ({ Icon: GalleryIcon, label: "تصویر در دسترس نیست" }))
+      .exhaustive();
 
     return (
       <div
