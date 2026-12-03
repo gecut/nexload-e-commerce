@@ -1,28 +1,34 @@
+import { formatJalali } from "@nexload-sdk/persian/date";
+import { formatMoney as formatPersianMoney, money } from "@nexload-sdk/persian/money";
+import { formatRelativeTime } from "@nexload-sdk/persian/relative";
+
 const numberFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
 });
 
-const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
 export function formatMoney(value: number): string {
-  return `${numberFormatter.format(value)} تومان`;
-}
+  // `money` throws for anything but a safe integer. A render must not throw, so other values keep the Intl output.
+  if (!Number.isSafeInteger(value) || value < 0) return `${numberFormatter.format(value)} تومان`;
 
-export function formatToman(value: number): string {
-  return `${numberFormatter.format(value)} تومان`;
+  return formatPersianMoney(money(value, "IRT")) ?? "";
 }
 
 export function formatNumber(value: number): string {
+  // Kept Intl: @nexload-sdk/persian formatNumber(-5, { fractionDigits: 0 }) renders '-۵' instead of U+200E U+2212 '۵'.
   return numberFormatter.format(value);
 }
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "";
-  const date = new Date(value);
 
-  return Number.isNaN(date.getTime()) ? "" : dateFormatter.format(date);
+  return formatJalali(value, { format: "medium" }) ?? "";
+}
+
+export function formatRelative(
+  value: string | null | undefined,
+  now?: string | Date | number,
+): string {
+  if (!value) return "";
+
+  return formatRelativeTime(value, now === undefined ? undefined : { now }) ?? "";
 }

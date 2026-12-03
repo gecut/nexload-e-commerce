@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  formatToman,
+  formatMoney,
   priceSliderMaximumToman,
   priceSliderMinimumToman,
   priceSliderStepToman,
@@ -10,7 +10,7 @@ import {
 } from "./_catalog-price";
 
 test("formats native toman values and derives exact bounds", () => {
-  assert.equal(formatToman(89_900), "۸۹٬۹۰۰ تومان");
+  assert.equal(formatMoney(89_900), "۸۹٬۹۰۰ تومان");
   assert.equal(priceSliderMaximumToman(89_900), 90_000);
   assert.equal(priceSliderMinimumToman(12_500), 12_000);
 });

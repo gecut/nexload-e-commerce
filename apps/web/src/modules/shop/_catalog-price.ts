@@ -1,8 +1,6 @@
-export const PRICE_SLIDER_STEP_TOMAN = 5_000;
+export { formatMoney } from "../../shared/lib/format";
 
-const tomanFormatter = new Intl.NumberFormat("fa-IR", {
-  maximumFractionDigits: 0,
-});
+export const PRICE_SLIDER_STEP_TOMAN = 5_000;
 
 type PriceSliderValuesInput = {
   minimumAvailablePrice: number;
@@ -10,10 +8,6 @@ type PriceSliderValuesInput = {
   maximumPrice?: number;
   minimumPrice?: number;
 };
-
-export function formatToman(value: number): string {
-  return `${tomanFormatter.format(value)} تومان`;
-}
 
 export function priceSliderStepToman(highestPriceToman: number): number {
   if (highestPriceToman <= 100_000) return 1_000;
