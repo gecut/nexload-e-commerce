@@ -17,6 +17,10 @@ import {
   type SlugFieldOptions
 } from "@nexload-sdk/payload-fields";
 import { field } from "@nexload-sdk/payload-schema";
+import { toEnglishDigits } from "@nexload-sdk/persian/digits";
+import { normalizePostalCode as normalizeSdkPostalCode } from "@nexload-sdk/persian/identity";
+import { toE164Mobile } from "@nexload-sdk/persian/mobile";
+import { stripInvisible } from "@nexload-sdk/persian/text";
 
 // Text and number fields are unions of a single-value and a `hasMany` variant.
 // Every semantic field here stores one value, so the `hasMany` variant is excluded.
@@ -45,48 +49,36 @@ type SemanticTextOptions = {
   unique?: boolean
 };
 
-const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const INVALID_MOBILE_MESSAGE = "شماره همراه معتبر نیست.";
+const INVALID_POSTAL_CODE_MESSAGE = "کدپستی باید ۱۰ رقم معتبر باشد.";
 
-function latinDigits (value: string): string {
-  return [...value]
-    .map((character) => {
-      const persianIndex = PERSIAN_DIGITS.indexOf(character);
-
-      if (persianIndex >= 0) return String(persianIndex);
-      const arabicIndex = ARABIC_DIGITS.indexOf(character);
-
-      return arabicIndex >= 0 ? String(arabicIndex) : character;
-    })
-    .join("");
+// Cleans the input the same way `@nexload-sdk/persian` does before it matches a prefix.
+function compactMobile (input: string): string {
+  return toEnglishDigits(stripInvisible(input)).replace(
+    /[\s().-]/gu, ""
+  );
 }
 
 export function normalizeIranianMobile (input: string): string {
-  const compact = latinDigits(input).replace(
-    /[\s()-]/gu, ""
-  );
-  const international = compact.startsWith("0098")
-    ? `+98${compact.slice(4)}`
-    : compact.startsWith("98")
-      ? `+${compact}`
-      : compact.startsWith("0")
-        ? `+98${compact.slice(1)}`
-        : compact;
-
-  if (!(/^\+989\d{9}$/u).test(international)) {
-    throw new Error("شماره همراه معتبر نیست.");
+  // A bare national number without the leading zero or a country code was never accepted here.
+  if ((/^9\d{9}$/u).test(compactMobile(input))) {
+    throw new Error(INVALID_MOBILE_MESSAGE);
   }
 
-  return international;
+  const normalized = toE164Mobile(input);
+
+  if (!normalized) {
+    throw new Error(INVALID_MOBILE_MESSAGE);
+  }
+
+  return normalized;
 }
 
 export function normalizePostalCode (input: string): string {
-  const normalized = latinDigits(input).replace(
-    /[\s-]/gu, ""
-  );
+  const normalized = normalizeSdkPostalCode(input);
 
-  if (!(/^\d{10}$/u).test(normalized) || (/^(\d)\1{9}$/u).test(normalized)) {
-    throw new Error("کدپستی باید ۱۰ رقم معتبر باشد.");
+  if (!normalized) {
+    throw new Error(INVALID_POSTAL_CODE_MESSAGE);
   }
 
   return normalized;

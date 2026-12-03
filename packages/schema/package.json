@@ -32,6 +32,7 @@
   "dependencies": {
     "@nexload-sdk/payload-fields": "4.1.0",
     "@nexload-sdk/payload-schema": "3.0.0",
+    "@nexload-sdk/persian": "1.1.0",
     "payload": "3.94.2",
     "ts-pattern": "5.9.2",
     "zod": "^4.6.7"
