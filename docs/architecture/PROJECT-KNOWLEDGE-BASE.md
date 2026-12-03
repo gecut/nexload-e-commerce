@@ -25,6 +25,28 @@ Kolahatbox is a Persian/RTL hat commerce product with two business domains: cata
 
 Allowed runtime graph: `Browser → API → CMS → PostgreSQL`; public server reads may use `Web → CMS`. Only CMS may initialize Payload or access PostgreSQL. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md).
 
+## SDK concern ownership
+
+The repository builds on `@nexload-sdk/*` packages. The table lists the owner of each cross-cutting concern and the workspace that hosts it. **Adopted** means the owner is imported in source today; **Planned** means the local implementation named in the last column is still the running code. The full matrix is in [NEXLOAD-SDK-ADOPTION.md](./NEXLOAD-SDK-ADOPTION.md).
+
+| Concern | Owner package | Workspace | Status | Running implementation |
+| --- | --- | --- | --- | --- |
+| Logging | `logger` through `@repo/observability` | `packages/observability`, all apps | Adopted | `packages/observability/src/index.ts` |
+| Entity definitions | `payload-schema` | `packages/schema` | Adopted | `packages/schema/src/*/*.entity.ts` |
+| Payload field compilation | `payload-schema/payload` | `apps/cms` | Adopted | `payloadFields(entity).all()` in each collection and global |
+| Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/semantic-fields.ts` |
+| CMS operations | `payload-operations` | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` | Adopted | `packages/contracts/src/cms/index.ts`, `apps/cms/src/payload.config.ts` |
+| Rich text | `payload-editor` | `apps/cms` | Adopted | `apps/cms/src/modules/content/rich-text-editor.ts` |
+| Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` |
+| Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/lib/session.ts` |
+| Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
+| Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted (two files) | `apps/web/src/modules/shop/_catalog-state.ts`, `_catalog-draft.ts` |
+| Persian digits, mobile, postal code | `persian` | `packages/schema`, `apps/web` | Planned | `packages/schema/src/semantic-fields.ts`, `apps/web/src/shared/lib/format.ts` |
+| Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Planned | outbox in `apps/cms/src/modules/integration/` and `apps/cms/src/jobs/outbox-delivery.task.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts` |
+| Metadata, sitemap, robots | `seo` | `apps/web`, `apps/cms` | Planned | `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, route `generateMetadata` functions |
+| Payload config baseline | `payload-preset` | `apps/cms` | Planned | hand-written `buildConfig` in `apps/cms/src/payload.config.ts` |
+| Side effects after commit | `payload-hooks` | `apps/cms` | Planned | outbox events written inside the transaction |
+
 ## Domain model
 
 Canonical entities are defined under `packages/schema/src` and materialized by Payload collections in `apps/cms/src/modules`.

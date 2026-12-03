@@ -1,67 +1,86 @@
 # AGENTS Guide
 
-This file defines the execution contract for AI agents working in this repository.
+Execution contract for AI agents in this repository. `CLAUDE.md` imports this file.
 
-## 1. Source of Truth
+## 1. Source of truth
 
 Use this priority order:
 
-1. Explicit task/user requirements
-2. Relevant `.agents/skills/nexload-*` skills for engineering rules
-3. Relevant project documentation under `docs/`
-4. Current source code and configuration for actual implementation/runtime behavior
-5. `graphify-out/` for discovery and dependency/navigation assistance
+1. Explicit task or user requirements.
+2. The matching skill in `.claude/skills/` (Claude Code) or `.agents/skills/` (other agents). Both directories hold the same set; `skills-lock.json` records the sources.
+3. Project documentation under `docs/`.
+4. Current source code and configuration, for actual runtime behavior.
+5. enola (`.enola/`) and Graphify (`graphify-out/`), for discovery and dependency navigation only.
 
-Never treat Graphify, generated context, assumptions, or previous implementations as authoritative over the relevant skill, project documentation, or inspected source.
+Never treat a graph, generated context, an assumption or a previous implementation as authoritative over the matching skill, the project documentation or the inspected source. Do not infer the rules of a skill from its name: read its `SKILL.md`.
 
-### Nexload Skills
+## 2. Skill routing
 
-Before meaningful implementation or review:
+Load the skill before the work starts. Load only the skills whose scope matches the task.
 
-- Discover the installed `.agents/skills/nexload-*` skills.
-- Inspect each relevant `SKILL.md` individually.
-- Apply only skills whose scope matches the task.
-- Do not infer a skill's rules from its name.
+| Task domain | Skills |
+| --- | --- |
+| Logs, `catch` blocks, jobs, outbound calls | `logger` |
+| Persian digits, text, mobile, national code, bank, money, Jalali dates | `persian` |
+| Metadata, JSON-LD, sitemap, robots | `seo` |
+| Payload config, plugins, admin language | `payload-preset` |
+| Side effects after a transaction commits, audit | `payload-hooks` |
+| Cache invalidation from Payload to Next.js | `payload-revalidate` |
+| Collection and relationship design | `payload-collection-design`, `payload` |
+| Payload field factories | `payload-fields-core`, `payload-fields-slug`, `payload-fields-money`, `payload-fields-jalali-date`, `payload-fields-iranian-fields` |
+| Entities in `packages/schema` | `payload-schema-use` |
+| CMS operations and their clients | `payload-operations-core`, `payload-operations-server`, `payload-operations-client` |
+| Rich text | `payload-editor-core`, `payload-editor-presets`, `payload-editor-extensions` |
+| Health endpoints and checks | `healthcheck-core`, `healthcheck-payload`, `healthcheck-nextjs-routes`, `healthcheck-custom-checks`, `healthcheck-container-resources`, `healthcheck-monitoring-exporters`, `healthcheck-diagnostics-security` |
+| TypeScript, modules, trust boundaries | `nexload-code` |
+| Package boundaries, exports, dependencies | `nexload-package` |
+| React components, hooks, Server/Client boundaries | `nexload-react` |
+| Visual system, tokens, layout, RTL, CSS | `nexload-design`; `nexload-design-context` before a new surface |
+| Explicit architecture or code review | `nexload-cto-review` (review only, no implementation) |
+| Complex, ambiguous or high-stakes reasoning | `nexload-reasoning`, then the specialist it selects: `nexload-reasoning-discovery`, `nexload-reasoning-investigation`, `nexload-reasoning-ideation`, `nexload-reasoning-design`, `nexload-reasoning-evaluation`, `nexload-reasoning-execution` |
+| Branching over unions, statuses, variants | `ts-pattern` |
+| Validation schemas | `zod` |
+| New behavior or a bug fix | `tdd` |
+| Multi-step work before code | `writing-plans` |
+| A bug, a test failure, unexpected behavior | `systematic-debugging` |
+| Before any claim that work is complete | `verification-before-completion` |
 
-Current baseline routing:
+There is no Nexload skill for Next.js, oRPC, security, performance, accessibility or CI/CD. For these domains use the installed third-party skill if one matches, plus `docs/` and the source.
 
-| Skill                | Primary responsibility                                                                             |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| `nexload-code`       | TypeScript, module design, abstractions, dependencies, trust boundaries, general code architecture |
-| `nexload-package`    | Package boundaries, public APIs, exports, dependencies, build/publish artifacts                    |
-| `nexload-react`      | React architecture, components, hooks, state, render purity, Server/Client boundaries              |
-| `nexload-design`     | UI system, tokens, layout, responsive behavior, RTL, CSS, visual consistency                       |
-| `nexload-cto-review` | Explicit architecture/code review and prioritized findings; not an implementation workflow         |
+## 3. Mandatory rules
 
-A Nexload skill is the primary engineering authority **inside its own scope**. Project-specific architecture and behavior still come from `docs/` and the inspected source.
+### Logging — MANDATORY
 
-Do not assume a Nexload skill exists for Next.js, Payload, security, performance, accessibility, CI/CD, or another domain unless it is actually present and inspected.
+Before adding, changing or reviewing any log call, console call, catch block, job/worker or outbound call, load the installed `logger` skill and follow its Decision flow. Use `@nexload-sdk/logger` for application and package logging. Never use `console.*` in package or app source.
 
----
+In this repository, apps reach `@nexload-sdk/logger` through `@repo/observability` (`configureServiceLogger`, `createServiceLogger`).
 
-## 2. Understand the Repository First
+### Branching: ts-pattern
 
-Before changing meaningful behavior:
+- Use `match(value).with(...).exhaustive()` for discriminated unions, enum-like string unions, order/payment/cart status values and Payload `blockType` values.
+- `.exhaustive()` is the default. Use `.otherwise()` only with a comment that says why the input is open.
+- Use `P.union`, `P.string` and `P.select()` instead of nested `if` statements.
+- Use `isMatching(pattern)` at a trust boundary only after a Zod parse. ts-pattern does not replace Zod.
+- Do not use `match` for a single boolean `if`.
 
-1. Inspect the repository structure and relevant workspace `package.json` files.
-2. Inspect `docs/` and read all documentation relevant to the affected domain.
-3. Read architectural documents first when boundaries or ownership are involved, especially:
-   - `docs/architecture/SERVICE-BOUNDARIES.md`
-   - relevant migration/cutover documents such as `REFERENCE-KIT-CUTOVER.md`
+### SDK ownership
 
-4. Load the relevant `nexload-*` skills.
-5. Use Graphify for targeted discovery.
-6. Inspect the affected source directly before making conclusions or changes.
+Each concern below has one owner package. The current adoption status of each package is in `docs/architecture/NEXLOAD-SDK-ADOPTION.md`. Do not add new hand-written code for a concern that has an owner; when the package is not adopted yet, follow the adoption plan instead of extending the local implementation.
 
-Do not implement from Graphify, documentation, or generated context alone.
+| Concern | Owner |
+| --- | --- |
+| Persian digits, text, mobile, identity, bank, money, Jalali dates | `@nexload-sdk/persian` |
+| Cache invalidation from Payload to Next.js | `@nexload-sdk/payload-revalidate` |
+| Metadata, JSON-LD, sitemap, robots | `@nexload-sdk/seo` |
+| Side effects after a transaction commits | `@nexload-sdk/payload-hooks` |
+| Payload config baseline | `@nexload-sdk/payload-preset` |
+| Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs`. `@nexload-sdk/env` is forbidden. |
 
----
+More rules: `docs/architecture/CODING-STANDARDS.md`.
 
-## 3. Architecture Invariants
+## 4. Architecture invariants
 
-This repository is a pnpm/Turborepo modular commerce kit.
-
-Primary runtime flow:
+pnpm/Turborepo modular commerce kit.
 
 ```text
 Browser / apps/web
@@ -74,156 +93,51 @@ Browser / apps/web
         ▲
         │ public server-side reads
      apps/web
-```
 
-Shared domain flow:
-
-```text
 apps/* → packages/contracts → packages/schema
 ```
 
-### Ownership
+- `apps/cms` owns Payload CMS, PostgreSQL, transactions, durable state and data integrity. Only this app initializes Payload or accesses PostgreSQL.
+- `apps/api` is the Bun + oRPC BFF. It owns sessions, public mutation APIs, OTP, abuse protection and external integrations. It does not access the database.
+- `apps/web` is the Next.js storefront. It owns presentation, RTL/localization, Server/Client boundaries and storefront caching. Public reads may use CMS service endpoints. Customer mutations go through `apps/api`.
+- `packages/schema` owns canonical framework-independent entity definitions and schemas.
+- `packages/contracts` owns network/service contracts and end-to-end type boundaries.
+- `packages/observability` owns shared logging, metrics and tracing.
 
-- `apps/cms`
-  - Owns Payload CMS, PostgreSQL, transactions, durable state and data integrity.
-  - Only this app may initialize Payload or access PostgreSQL directly.
+Hard boundaries:
 
-- `apps/api`
-  - Bun + oRPC BFF.
-  - Owns sessions, public mutation APIs, OTP, abuse protection and external integrations.
-  - Must not access the database directly.
+- No `apps/* → apps/*` source imports. Cross-app communication uses HTTP/RPC and shared contracts.
+- No PostgreSQL or Payload runtime outside `apps/cms`.
+- Store canonical dates and data formats internally; localization belongs at presentation boundaries.
+- Preserve the Persian/RTL and currency rules in `docs/architecture/CURRENCY-AND-PRICING.md`.
+- Never edit generated output: `dist/`, `.next/`, `apps/cms/src/generated/`, `graphify-out/`, and Payload migrations you did not create.
 
-- `apps/web`
-  - Next.js storefront.
-  - Owns presentation, RTL/localization, Server/Client boundaries and storefront caching.
-  - Public reads may use CMS service endpoints.
-  - Customer mutations go through `apps/api`.
+Read `docs/architecture/SERVICE-BOUNDARIES.md` before any change that touches a boundary or ownership.
 
-- `packages/schema`
-  - Canonical framework-independent entity definitions and schemas.
+## 5. Discovery: enola and Graphify
 
-- `packages/contracts`
-  - Network/service contracts and end-to-end type boundaries.
+Both are navigation aids, not sources of runtime truth. Inspect the affected source before you conclude or change anything.
 
-- `packages/observability`
-  - Shared logging, metrics and tracing concerns.
+- **enola** (`.enola/`): structure map served over MCP. Use `impact_analysis`, `traverse`, `find_path`, `endpoint_impact` and `diff_snapshot` for dependents, call paths and change impact. Run `enola doctor` to check the local installation.
+- **Graphify** (`graphify-out/`): the earlier knowledge graph. The scripts `pnpm graphify:build`, `pnpm graphify:query` and `pnpm graphify:check` remain. Do not delete `graphify-out/` or these scripts; the removal is a planned step that needs user approval.
 
-### Hard Boundaries
+If a tool is unavailable or stale, use targeted `rg`, file inspection and configuration inspection.
 
-- No `apps/* → apps/*` source imports.
-- Cross-app communication happens through HTTP/RPC and shared contracts.
-- No PostgreSQL/Payload runtime outside `apps/cms`.
-- Preserve the dependency direction defined by project documentation.
-- Store canonical dates/data formats internally; localization belongs at presentation boundaries.
-- Preserve Persian/RTL and currency normalization rules documented by the project.
+## 6. Change strategy
 
----
-
-## 4. Graphify
-
-The shared knowledge graph lives in `graphify-out/`.
-
-For architecture, dependency tracing, impact analysis, and unfamiliar areas, start with a budget-limited:
-
-```bash
-graphify query ...
-graphify path ...
-graphify explain ...
-```
-
-Required sequence:
+Keep changes local and respect ownership.
 
 ```text
-Nexload skills + docs
-        ↓
-Graphify discovery
-        ↓
-Targeted source inspection
-        ↓
-Implementation
-        ↓
-Validation
+packages/schema → packages/contracts → apps/cms / apps/api → apps/web
 ```
 
-Graphify is a navigation/indexing aid, not a source of runtime truth.
+Before a new abstraction, package, utility, component, hook or pattern: search the repository for an equivalent, check the matching skill, check `docs/`, and prefer extending the established pattern.
 
-If it is unavailable, stale, ambiguous, or insufficient, use targeted `rg`, file inspection, and configuration inspection instead.
+Prefer single-responsibility files, small deterministic modules, explicit boundaries, minimal public APIs, one primary export per file where practical, `kebab-case` filenames, and clear React Server/Client separation.
 
-After meaningful changes to symbols, imports, dependencies, files, or module boundaries:
+## 7. Verification
 
-```bash
-pnpm graphify:build
-```
-
-Do not rebuild Graphify for text-only changes.
-
----
-
-## 5. Change Strategy
-
-Keep changes local and respect existing ownership.
-
-For common cross-layer work:
-
-```text
-Entity/data shape
-packages/schema
-    ↓
-packages/contracts
-    ↓
-apps/cms / apps/api
-    ↓
-apps/web
-```
-
-For API changes:
-
-```text
-packages/contracts
-    ↓
-apps/api implementation
-    ↓
-apps/web consumer
-```
-
-Before creating a new abstraction, package, utility, component, hook, or pattern:
-
-1. Search the repository for an existing equivalent.
-2. Check the relevant Nexload skill.
-3. Check `docs/` for an established convention.
-4. Prefer extending the established pattern over introducing a parallel one.
-
-Prefer:
-
-- single-responsibility files;
-- small and deterministic modules;
-- explicit boundaries;
-- minimal public APIs;
-- one primary export per file where practical;
-- `kebab-case` filenames;
-- clear React Server/Client separation.
-
----
-
-## 6. Branching: ts-pattern
-
-Load the `ts-pattern` skill before writing or reviewing branching over unions, statuses, variants or `switch`/`else if` chains.
-
-- Use `match(value).with(...).exhaustive()` for discriminated unions, enum-like string unions, order/payment/cart status values and Payload `blockType` values.
-- `.exhaustive()` is the default. Use `.otherwise()` only with a comment that says why the input is open.
-- Use `P.union`, `P.string` and `P.select()` instead of nested `if` statements.
-- Use `isMatching(pattern)` at a trust boundary only after a Zod parse. ts-pattern does not replace Zod.
-- Do not use `match` for a single boolean `if`.
-
-See `docs/architecture/CODING-STANDARDS.md`.
-
----
-
-## 7. Validation
-
-Validate only what is relevant to the changed scope.
-
-Repository-level checks include:
+Run what is relevant to the changed scope.
 
 ```bash
 pnpm check-types
@@ -231,39 +145,16 @@ pnpm lint
 pnpm check-workspace-boundaries
 pnpm check-cycles
 pnpm check-payload-schema-coverage
+pnpm check-nexload-adoption
 pnpm build:ci
 ```
 
-At minimum, architectural changes must verify type correctness and workspace boundaries.
+Tests use the Bun runner: run `bun test` inside `apps/api`, `apps/cms` or `apps/web`.
 
-Do not claim runtime behavior, compatibility, or successful validation unless the relevant source or command was actually inspected/run.
+Architectural changes must verify at least type correctness and workspace boundaries. Do not claim runtime behavior, compatibility or successful validation unless you ran the command or inspected the source.
 
----
+## 8. Agent output
 
-## 8. Caveman
+Caveman is optional: load it only for `/caveman` or an explicit request.
 
-Caveman is optional.
-
-- Load the full Caveman skill only for `/caveman` or an explicit Caveman level request.
-- Do not make normal workflows dependent on Caveman.
-- If unavailable, continue using Nexload skills, project docs, Graphify, and direct source inspection.
-
----
-
-## 9. Agent Output
-
-Keep normal output concise and decision-oriented.
-
-Remove redundant narration, but preserve exactly when relevant:
-
-- code;
-- commands;
-- paths;
-- identifiers;
-- API names;
-- architecture boundaries;
-- errors;
-- validation failures;
-- security or data-integrity details.
-
-Prefer evidence from inspected repository sources over assumptions.
+Keep output concise and decision-oriented. Preserve exactly: code, commands, paths, identifiers, API names, architecture boundaries, errors, validation failures, and security or data-integrity details. Prefer evidence from inspected sources over assumptions.

@@ -23,6 +23,32 @@ Public server reads may call CMS. Personalized reads and every browser command g
 
 The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. Web must not import Payload, generated CMS types, or PostgreSQL code.
 
+## SDK package boundaries
+
+Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption status per package is in [NEXLOAD-SDK-ADOPTION.md](./NEXLOAD-SDK-ADOPTION.md).
+
+| Package | Allowed in | Reason |
+| --- | --- | --- |
+| `payload-schema` (root) | `packages/schema` | Canonical entity definitions; the root entry is framework-independent. |
+| `payload-schema/payload` | `apps/cms` | Compiles entities to Payload fields. |
+| `payload-fields` | `packages/schema`, `apps/cms` | Payload field factories and Admin components. |
+| `payload-editor`, `payload-hooks`, `payload-preset`, `healthcheck-payload` | `apps/cms` | They need the Payload runtime. |
+| `payload-revalidate` (root) | `apps/cms` | Payload hooks that send invalidation requests. |
+| `payload-revalidate/next` | `apps/web` | Next.js route handler that receives invalidation requests. |
+| `seo`, `seo/next` | `apps/web` | Metadata, JSON-LD, sitemap and robots for the storefront. |
+| `seo/payload` | `apps/cms` | SEO fields in Payload. |
+| `payload-operations` (root, `/contract`, `/errors`) | `packages/contracts` | Operation contracts only. |
+| `payload-operations/server` | `apps/cms` | Operation handlers and Payload endpoints. |
+| `payload-operations/cms`, `/client`, `/plugins/timeout` | `apps/api`, `apps/web` (server only) | Service clients for CMS operations. |
+| `persian` | `packages/schema`, `packages/contracts`, all apps | Pure helpers with no framework dependency. |
+| `healthcheck` | all apps | Runtime-neutral health manager. |
+| `healthcheck-next`, `healthcheck-node` | `apps/cms`, `apps/web` | Next.js route adapters on the Node.js runtime. |
+| `healthcheck-bun` | `apps/api` | Bun runtime adapter. |
+| `logger` | `packages/observability` | Apps log through `@repo/observability`. |
+| `jwt` | `apps/api` | Session tokens are owned by the API. |
+
+Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries and `payload-revalidate/next`, is a boundary violation.
+
 ## Custom Order status boundary
 
 Custom Order is a confirmed product domain, but its production implementation is not present yet.
