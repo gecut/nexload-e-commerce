@@ -5,6 +5,7 @@ import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { useRef, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
 import { DrawerSheet } from "@/shared/ui/drawer";
 import { useOverlay } from "@/shared/ui/overlay";
 
@@ -100,7 +101,7 @@ function MobileControls() {
   const summary = {
     category: facets.categories.find((item) => item.slug === filters.category)?.title,
     price: filters.min !== null || filters.max !== null ? "فعال" : undefined,
-    tags: filters.tag.length ? filters.tag.length.toLocaleString("fa-IR") : undefined,
+    tags: filters.tag.length ? formatNumber(filters.tag.length) : undefined,
     sort: catalogSortOptions.find((item) => item.value === filters.sort)?.label,
   };
 

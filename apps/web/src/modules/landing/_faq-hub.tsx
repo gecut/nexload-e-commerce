@@ -7,6 +7,7 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { formatPaddedNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 
 import type { LandingData } from "./_types";
@@ -180,10 +181,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
           hideSeparator
         >
           {filteredFaqs.map((faq, index) => {
-            const formattedIndex = (index + 1).toLocaleString("fa-IR", {
-              minimumIntegerDigits: 2,
-              useGrouping: false,
-            });
+            const formattedIndex = formatPaddedNumber(index + 1, 2);
 
             return (
               <Accordion.Item

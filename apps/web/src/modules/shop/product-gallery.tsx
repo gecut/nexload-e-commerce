@@ -11,6 +11,7 @@ import Fade from "embla-carousel-fade";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 
 import type { AwaitedProduct } from "./types";
@@ -67,8 +68,8 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
   return (
     <section aria-label="گالری تصاویر محصول" className="relative flex flex-col gap-3.5">
       <p aria-live="polite" className="sr-only">
-        تصویر {(selected + 1).toLocaleString("fa-IR")} از{" "}
-        {gallery.length.toLocaleString("fa-IR")}
+        تصویر {formatNumber(selected + 1)} از{" "}
+        {formatNumber(gallery.length)}
       </p>
 
       {/* Main Showcase Stage - Managed box without outer padding */}
@@ -100,8 +101,8 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
           {gallery.length > 1 ? (
             <span className="bg-surface/90 text-foreground border-border/60 pointer-events-auto rounded-full border px-3 py-1 text-xs font-bold shadow-xs backdrop-blur-md">
-              {(selected + 1).toLocaleString("fa-IR")} /{" "}
-              {gallery.length.toLocaleString("fa-IR")}
+              {formatNumber(selected + 1)} /{" "}
+              {formatNumber(gallery.length)}
             </span>
           ) : <span />}
 
@@ -151,7 +152,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             return (
               <button
                 key={String(image.id)}
-                aria-label={`نمایش تصویر ${(index + 1).toLocaleString("fa-IR")}`}
+                aria-label={`نمایش تصویر ${formatNumber(index + 1)}`}
                 aria-pressed={isSelected}
                 className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 transition-all ${
                   isSelected
@@ -234,7 +235,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                     ))}
                   </div>
                   <span className="text-muted text-xs font-bold">
-                    {(selected + 1).toLocaleString("fa-IR")} از {gallery.length.toLocaleString("fa-IR")}
+                    {formatNumber(selected + 1)} از {formatNumber(gallery.length)}
                   </span>
                 </div>
               ) : null}

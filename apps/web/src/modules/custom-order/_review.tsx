@@ -1,5 +1,7 @@
 "use client";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import type { FormState } from "./_types";
 
 import { SectionTitle } from "./_section-title";
@@ -36,7 +38,7 @@ export function Review({
           ["متریال", material],
           ["رنگ", color],
           ["جای لوگو", placement],
-          ["تعداد", `${form.quantity.toLocaleString("fa-IR")} عدد`],
+          ["تعداد", `${formatNumber(form.quantity)} عدد`],
           ["سازمان", form.business || "وارد نشده"],
         ].map(([term, value]) => (
           <div

@@ -41,6 +41,27 @@ export default [
           ],
         },
       ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.object.name='Intl']",
+          message: "Use @/shared/lib/format.",
+        },
+        {
+          selector: "CallExpression[callee.object.name='Intl']",
+          message: "Use @/shared/lib/format.",
+        },
+        {
+          selector: "CallExpression[callee.property.name=/^toLocale(String|DateString|TimeString)$/]",
+          message: "Use @/shared/lib/format.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/shared/lib/format.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
     },
   },
 ];

@@ -18,6 +18,13 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
+export function formatPaddedNumber(value: number, digits = 2): string {
+  return new Intl.NumberFormat("fa-IR", {
+    minimumIntegerDigits: digits,
+    useGrouping: false,
+  }).format(value);
+}
+
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "";
 

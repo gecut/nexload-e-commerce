@@ -3,6 +3,8 @@
 import { Checkbox, CheckboxGroup, Label } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import type { AwaitedCatalogFacets } from "./types";
 
 type CatalogTagFieldsProps = {
@@ -43,7 +45,7 @@ export function CatalogTagFields({
             </Label>
             {selectedTags.length > 0 ? (
               <span className="text-accent text-xs font-semibold tabular-nums">
-                {selectedTags.length.toLocaleString("fa-IR")} انتخاب‌شده
+                {formatNumber(selectedTags.length)} انتخاب‌شده
               </span>
             ) : null}
           </div>

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { getArticles } from "@/modules/content/server";
 import { siteAssets } from "@/shared/config/site";
+import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { Pagination } from "@/shared/ui/pagination";
 import { StaticImage as Image } from "@/shared/ui/static-image";
@@ -61,7 +62,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
         )}
 
         {articles.length > 0 ? (
-          <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="text-2xl font-black md:text-4xl" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="text-sm text-foreground/60">{result.totalItems.toLocaleString("fa-IR")} مقاله</span></div><div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
+          <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="text-2xl font-black md:text-4xl" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="text-sm text-foreground/60">{formatNumber(result.totalItems)} مقاله</span></div><div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
         ) : null}
         <Pagination currentPage={result.page} pathname="/blogs" query={query} totalPages={result.totalPages} />
       </div>

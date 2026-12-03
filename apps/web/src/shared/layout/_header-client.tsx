@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
 import { api } from "@/shared/lib/api.client";
+import { formatNumber } from "@/shared/lib/format";
 import { useOverlay } from "@/shared/ui/overlay";
 
 import type { NavigationItem } from "./header";
@@ -43,7 +44,7 @@ function isDesktopNavigationItemCurrent(pathname: string, url: string) {
 function getCartLabel(cartCount: number) {
   if (cartCount <= 0) return "سبد خرید";
 
-  return `سبد خرید، ${cartCount.toLocaleString("fa-IR")} کالا`;
+  return `سبد خرید، ${formatNumber(cartCount)} کالا`;
 }
 
 export function HeaderClient({
@@ -182,7 +183,7 @@ export function HeaderClient({
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
               <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[10px] leading-5 font-black">
-                {cartCount.toLocaleString("fa-IR")}
+                {formatNumber(cartCount)}
               </span>
             ) : null}
           </button>

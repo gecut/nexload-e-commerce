@@ -4,6 +4,8 @@ import {
 } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { formatNumber } from "@/shared/lib/format";
+
 
 type PaginationProps = {
   currentPage: number;
@@ -71,11 +73,11 @@ export function Pagination({
             ) : null}
             <Link
               aria-current={page === currentPage ? "page" : undefined}
-              aria-label={`صفحه ${page.toLocaleString("fa-IR")}`}
+              aria-label={`صفحه ${formatNumber(page)}`}
               className="bg-background hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground inline-flex size-11 items-center justify-center rounded-xl border text-sm font-black transition-colors"
               href={pageHref(pathname, query, page)}
             >
-              {page.toLocaleString("fa-IR")}
+              {formatNumber(page)}
             </Link>
           </span>
         );

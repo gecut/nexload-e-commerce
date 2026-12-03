@@ -2,6 +2,7 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 
 import { portfolioImages } from "@/shared/config/site";
+import { formatNumber } from "@/shared/lib/format";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 export function PortfolioSection() {
@@ -26,7 +27,7 @@ export function PortfolioSection() {
             className={`bg-overlay relative overflow-hidden rounded-2xl ${index === 0 || index === 5 ? "row-span-2 aspect-[3/5]" : "aspect-square"}`}
           >
             <Image
-              alt={`نمونه کلاه ${(index + 1).toLocaleString("fa-IR")}`}
+              alt={`نمونه کلاه ${formatNumber(index + 1)}`}
               className="object-cover grayscale transition duration-500 hover:grayscale-0"
               fill
               sizes="(max-width: 767px) 50vw, 25vw"

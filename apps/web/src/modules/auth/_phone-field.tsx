@@ -3,29 +3,10 @@
 import { InputGroup, Label, TextField } from "@heroui/react";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 
-const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
 export function sanitizePhoneNumber(input: string): string {
-  let digits = "";
-
-  for (const char of input) {
-    const pIndex = PERSIAN_DIGITS.indexOf(char);
-
-    if (pIndex !== -1) {
-      digits += String(pIndex);
-      continue;
-    }
-    const aIndex = ARABIC_DIGITS.indexOf(char);
-
-    if (aIndex !== -1) {
-      digits += String(aIndex);
-      continue;
-    }
-    if (char >= "0" && char <= "9") {
-      digits += char;
-    }
-  }
+  let digits = toEnglishDigits(input).replace(/[^0-9]/g, "");
 
   if (digits.startsWith("0098")) {
     digits = `0${digits.slice(4)}`;

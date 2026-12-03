@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { formatNumber } from "@/shared/lib/format";
+
 type ShopRouteProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -32,7 +34,7 @@ export async function generateMetadata({
     robots: filtered ? { follow: true, index: false } : undefined,
     title:
       page > 1
-        ? `فروشگاه کلاه - صفحه ${page.toLocaleString("fa-IR")}`
+        ? `فروشگاه کلاه - صفحه ${formatNumber(page)}`
         : "فروشگاه کلاه",
   };
 }

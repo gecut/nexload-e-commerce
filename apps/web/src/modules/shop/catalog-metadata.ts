@@ -2,6 +2,8 @@ import "server-only";
 
 import type { Metadata } from "next";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import { getCatalogFacets } from "./catalog.server";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -38,6 +40,6 @@ export async function categoryPageMetadata(
     alternates: { canonical: !filtered && page > 1 ? `${path}?page=${page}` : path },
     description,
     robots: filtered ? { follow: true, index: false } : undefined,
-    title: page > 1 ? `${title} - صفحه ${page.toLocaleString("fa-IR")}` : title,
+    title: page > 1 ? `${title} - صفحه ${formatNumber(page)}` : title,
   };
 }

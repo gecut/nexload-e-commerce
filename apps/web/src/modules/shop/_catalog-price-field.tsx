@@ -3,6 +3,7 @@
 import { I18nProvider, Label, Slider } from "@heroui/react";
 import { useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import {
@@ -144,7 +145,7 @@ export function CatalogPriceField({
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMinBlur(); }}
-            placeholder={sliderMinimum.toLocaleString("fa-IR")}
+            placeholder={formatNumber(sliderMinimum)}
             type="number"
             value={inputMin}
           />
@@ -161,7 +162,7 @@ export function CatalogPriceField({
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMaxBlur(); }}
-            placeholder={sliderMaximum.toLocaleString("fa-IR")}
+            placeholder={formatNumber(sliderMaximum)}
             type="number"
             value={inputMax}
           />
@@ -225,12 +226,12 @@ export function CatalogPriceField({
 
       <div className="flex items-center justify-between px-0.5 text-[11px] text-muted tabular-nums">
         <span className="inline-flex items-center gap-1">
-          <span>{sliderMinimum.toLocaleString("fa-IR")}</span>
+          <span>{formatNumber(sliderMinimum)}</span>
           <span className="sr-only">تومان</span>
           <TomanIcon className="size-3 text-muted" />
         </span>
         <span className="inline-flex items-center gap-1">
-          <span>{sliderMaximum.toLocaleString("fa-IR")}</span>
+          <span>{formatNumber(sliderMaximum)}</span>
           <span className="sr-only">تومان</span>
           <TomanIcon className="size-3 text-muted" />
         </span>

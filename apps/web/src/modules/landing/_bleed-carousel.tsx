@@ -5,6 +5,7 @@ import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
 
 export type BleedCarouselProps<T> = {
@@ -118,10 +119,10 @@ export function BleedCarousel<T>({
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-foreground/60"}`}
           >
             <span className="font-bold">
-              {(selectedIndex + 1).toLocaleString("fa-IR")}
+              {formatNumber(selectedIndex + 1)}
             </span>
             <span className="opacity-40">/</span>
-            <span>{snapCount.toLocaleString("fa-IR")}</span>
+            <span>{formatNumber(snapCount)}</span>
           </div>
         </div>
       )}

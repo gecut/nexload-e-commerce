@@ -4,6 +4,7 @@ import { Card, Chip, Tabs } from "@heroui/react";
 import { InfoCircle as InfoIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
+import { formatNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 
 import type { AwaitedProduct } from "./types";
@@ -87,7 +88,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   <div className="border-border/60 flex items-center justify-between border-b py-2 text-xs">
                     <span className="text-muted">تنوع مدل‌ها</span>
                     <span className="text-foreground font-bold">
-                      {product.variants.length.toLocaleString("fa-IR")} مدل
+                      {formatNumber(product.variants.length)} مدل
                     </span>
                   </div>
                   <div className="border-border/60 flex items-center justify-between border-b py-2 text-xs">
@@ -155,7 +156,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                 تعداد طرح‌ها و تنوع
               </span>
               <p className="text-foreground mt-1.5 text-xs sm:text-sm font-bold">
-                {product.variants.length.toLocaleString("fa-IR")} گزینه انتخابی
+                {formatNumber(product.variants.length)} گزینه انتخابی
               </p>
             </div>
 

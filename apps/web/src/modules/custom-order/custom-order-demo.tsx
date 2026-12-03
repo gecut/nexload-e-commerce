@@ -4,6 +4,9 @@ import { Button } from "@heroui/react";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { useEffect, useRef, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
+import { toEnglishDigits } from "@nexload-sdk/persian/digits";
+
 import type { FieldSetter, FormState } from "./_types";
 import type { StudioStage } from "./custom-order-data";
 
@@ -113,9 +116,7 @@ export function CustomOrderDemo() {
     if (
       stage === "details" &&
       (!form.fullName.trim() ||
-        !/^(?:\+98|0)?9\d{9}$/.test(
-          form.phone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))),
-        ))
+        !/^(?:\+98|0)?9\d{9}$/.test(toEnglishDigits(form.phone)))
     ) {
       setError("نام و شماره موبایل معتبر را وارد کنید.");
 
@@ -219,7 +220,7 @@ export function CustomOrderDemo() {
               className={`rounded-xl px-2 py-3 text-center text-xs font-bold ${index <= stageIndex || stage === "submitted" ? "bg-accent text-accent-foreground" : "text-muted"}`}
             >
               <span className="me-1">
-                {(index + 1).toLocaleString("fa-IR")}
+                {formatNumber(index + 1)}
               </span>
               {item.title}
             </div>

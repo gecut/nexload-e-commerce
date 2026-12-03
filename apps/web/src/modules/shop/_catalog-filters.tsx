@@ -4,6 +4,8 @@ import { useDebounceFn } from "@reactuses/core/useDebounceFn";
 import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { type ReactNode, useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import { CatalogCategoryField } from "./_catalog-category-field";
 import {
   useCatalogCommands,
@@ -124,7 +126,7 @@ export function CatalogFilters() {
   const priceBadge =
     filters.min !== null || filters.max !== null ? "فعال" : null;
   const tagBadge =
-    filters.tag.length > 0 ? filters.tag.length.toLocaleString("fa-IR") : null;
+    filters.tag.length > 0 ? formatNumber(filters.tag.length) : null;
 
   return (
     <div className="flex flex-col">

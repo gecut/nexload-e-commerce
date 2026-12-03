@@ -1,6 +1,7 @@
 "use client";
 
 import { siteAssets } from "@/shared/config/site";
+import { formatNumber } from "@/shared/lib/format";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import type { FormState } from "./_types";
@@ -131,7 +132,7 @@ export function Preview({
           </div>
           <div className="flex justify-between">
             <span>تعداد درخواستی</span>
-            <b>{form.quantity.toLocaleString("fa-IR")} عدد</b>
+            <b>{formatNumber(form.quantity)} عدد</b>
           </div>
         </div>
       </div>

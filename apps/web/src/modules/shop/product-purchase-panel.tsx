@@ -242,7 +242,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       </span>
                     </span>
                     <span className="text-muted text-[11px]">
-                      {available.length.toLocaleString("fa-IR")} گزینه موجود
+                      {formatNumber(available.length)} گزینه موجود
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -436,12 +436,12 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                   : "bg-surface-secondary text-muted group-hover:text-foreground"
                               }`}
                             >
-                              {rank.toLocaleString("fa-IR")}
+                              {formatNumber(rank)}
                             </span>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-bold text-foreground">
-                                  پله {rank.toLocaleString("fa-IR")}: از{" "}
+                                  پله {formatNumber(rank)}: از{" "}
                                   {formatNumber(tier.minimumQuantity)} عدد به بالا
                                 </span>
                                 {discountPercent > 0 ? (

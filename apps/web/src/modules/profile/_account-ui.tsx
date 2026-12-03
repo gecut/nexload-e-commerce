@@ -5,6 +5,7 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
+import { formatNumber } from "@/shared/lib/format";
 import { AccountAccessState } from "@/shared/ui/account-access-state";
 
 export function AccountPageHeader({
@@ -203,7 +204,7 @@ export function ProfilePagination({
               size="sm"
               variant={page === currentPage ? "primary" : "outline"}
             >
-              {page.toLocaleString("fa-IR")}
+              {formatNumber(page)}
             </Button>
           </span>
         );

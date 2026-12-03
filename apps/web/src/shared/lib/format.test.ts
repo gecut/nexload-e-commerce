@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatDate, formatMoney, formatNumber, formatRelative } from "./format";
+import {
+  formatDate,
+  formatMoney,
+  formatNumber,
+  formatPaddedNumber,
+  formatRelative,
+} from "./format";
 
 // Expected strings pinned from the output of the earlier Intl("fa-IR") implementation.
 // Any string with U+066C (٬), U+200C, U+200F, or U+00A0 is annotated with explicit escapes.
@@ -17,6 +23,10 @@ const EXPECTED = {
     zero: "۰",
     largeInteger: "۱٬۲۳۴٬۵۶۷", // \u06F1\u066C\u06F2\u06F3\u06F4\u066C\u06F5\u06F6\u06F7 (thousands: U+066C)
     negativeFive: "\u200e\u2212۵", // U+200E + '-' + U+06F5 (exact minus/directional mark depends on ICU version)
+  },
+  paddedNumber: {
+    one: "۰۱",
+    twelve: "۱۲",
   },
   date: {
     nowruz1405: "۱ فروردین ۱۴۰۵", // Assumes UTC or Asia/Tehran local timezone on host
@@ -68,4 +78,9 @@ test("formatMoney never throws for values outside the canonical money range", ()
   assert.equal(formatMoney(0.4), "۰ تومان");
   assert.equal(formatMoney(-5000), "\u200e\u2212۵٬۰۰۰ تومان");
   assert.equal(formatMoney(Number.NaN), "ناعدد تومان");
+});
+
+test("formatPaddedNumber zero-pads fa-IR integers without grouping", () => {
+  assert.equal(formatPaddedNumber(1, 2), EXPECTED.paddedNumber.one);
+  assert.equal(formatPaddedNumber(12, 2), EXPECTED.paddedNumber.twelve);
 });

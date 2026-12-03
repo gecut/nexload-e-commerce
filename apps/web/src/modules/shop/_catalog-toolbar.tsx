@@ -2,6 +2,8 @@
 
 import { Button } from "@heroui/react";
 
+import { formatNumber } from "@/shared/lib/format";
+
 import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_catalog-context";
 import { CatalogMobileFilters } from "./_catalog-mobile-filters";
 import { catalogSortOptions } from "./_catalog-query";
@@ -13,7 +15,7 @@ export function CatalogToolbar() {
 
   return <div className="bg-background sticky top-20 z-30 border-y py-3 lg:static">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-sm">{totalItems.toLocaleString("fa-IR")} محصول</h2>
+      <h2 className="text-sm">{formatNumber(totalItems)} محصول</h2>
       <nav aria-label="مرتب‌سازی محصولات" className="hidden gap-1 lg:flex">{catalogSortOptions.map((option) => <Button key={option.value} aria-pressed={filters.sort === option.value} isDisabled={pending} onPress={() => commit({ type: "sort", sort: option.value })} variant={filters.sort === option.value ? "secondary" : "ghost"}>{option.label}</Button>)}</nav>
     </div>
     <CatalogMobileFilters />

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatNumber } from "@/shared/lib/format";
 
 import { AccountAsyncState, AccountPageHeader, AccountSurface } from "./_account-ui";
 
@@ -95,12 +95,12 @@ export function ProfileOverview() {
         <SummaryCard
           href="/profile/addresses"
           label="نشانی‌های ذخیره‌شده"
-          value={`${data.addressCount.toLocaleString("fa-IR")} نشانی`}
+          value={`${formatNumber(data.addressCount)} نشانی`}
         />
         <SummaryCard
           href="/profile/notifications"
           label="اعلان‌های خوانده‌نشده"
-          value={`${data.unreadCount.toLocaleString("fa-IR")} اعلان`}
+          value={`${formatNumber(data.unreadCount)} اعلان`}
         />
       </section>
 
@@ -138,7 +138,7 @@ export function ProfileOverview() {
           <Card.Content className="space-y-4">
             <p className="text-sm leading-7 text-muted">
               {data.wishlistCount > 0
-                ? `${data.wishlistCount.toLocaleString("fa-IR")} محصول در فهرست شما ذخیره شده است.`
+                ? `${formatNumber(data.wishlistCount)} محصول در فهرست شما ذخیره شده است.`
                 : "هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید."}
             </p>
             <Link
