@@ -40,12 +40,13 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 | Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` |
 | Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/lib/session.ts` |
 | Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
-| Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted (two files) | `apps/web/src/modules/shop/_catalog-state.ts`, `_catalog-draft.ts` |
-| Persian digits, mobile, postal code | `persian` | `packages/schema`, `apps/web` | Planned | `packages/schema/src/semantic-fields.ts`, `apps/web/src/shared/lib/format.ts` |
+| Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
+| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/semantic-fields.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
 | Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Planned | outbox in `apps/cms/src/modules/integration/` and `apps/cms/src/jobs/outbox-delivery.task.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts` |
-| Metadata, sitemap, robots | `seo` | `apps/web`, `apps/cms` | Planned | `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, route `generateMetadata` functions |
-| Payload config baseline | `payload-preset` | `apps/cms` | Planned | hand-written `buildConfig` in `apps/cms/src/payload.config.ts` |
-| Side effects after commit | `payload-hooks` | `apps/cms` | Planned | outbox events written inside the transaction |
+| Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx` |
+| CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |
+| Payload config baseline | `payload-preset` | `apps/cms` | Adopted | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
+| Side effects after commit and audit | `payload-hooks` | `apps/cms` | Adopted (via `payload-preset`) | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
 
 ## Domain model
 

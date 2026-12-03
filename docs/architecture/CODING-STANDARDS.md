@@ -14,7 +14,7 @@ These rules apply to every workspace. The agent contract is [AGENTS.md](../../AG
 - Use `isMatching(pattern)` for a type guard at a trust boundary only after Zod has parsed the input. ts-pattern does not replace Zod.
 - Do not use `match` for a single boolean `if`.
 
-Current state: `apps/web/src/modules/shop/_catalog-state.ts` and `apps/web/src/modules/shop/_catalog-draft.ts` use `match`. Existing `else if` chains are not converted yet.
+Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in all six workspaces.
 
 ## Zod at trust boundaries
 
@@ -26,7 +26,7 @@ Current state: `apps/web/src/modules/shop/_catalog-state.ts` and `apps/web/src/m
 ## Logging
 
 - Load the `logger` skill before you add, change or review a log call, a `catch` block, a job or an outbound call.
-- Never use `console.*` in app or package source (**checked**; four files are pending).
+- Never use `console.*` in app or package source (**checked**; `apps/api/src/modules/auth/otp-delivery.ts` is the one pending entry). ESLint forbids `console.*` in all six workspaces.
 - Apps do not import `@nexload-sdk/logger`. They use `@repo/observability`:
   - `configureServiceLogger(service)` runs once per runtime: `apps/api/src/index.ts`, and the `register` function in `apps/cms/src/instrumentation.ts` and `apps/web/src/instrumentation.ts`.
   - `createServiceLogger(service, component)` returns a child logger. Each app wraps it in its `logging.ts` module.
@@ -34,9 +34,9 @@ Current state: `apps/web/src/modules/shop/_catalog-state.ts` and `apps/web/src/m
 
 ## Persian helpers
 
-- The owner of Persian digit, text, mobile, postal code, national code and bank helpers is `@nexload-sdk/persian`. The package is not adopted yet.
-- Do not add a new Persian or Arabic digit table (**checked**; four files are pending).
-- Until the migration, the existing local helpers stay the only implementation: `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/semantic-fields.ts`, and the `Intl`-based formatters in `apps/web/src/shared/lib/format.ts`. Reuse them; do not copy them.
+- The owner of Persian digit, text, mobile, postal code, national code, money, Jalali date and bank helpers is `@nexload-sdk/persian` (adopted).
+- Do not add a new Persian or Arabic digit table (**checked**; hard error).
+- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/semantic-fields.ts`, and the formatters in `apps/web/src/shared/lib/format.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.ts`.
 - Store canonical values (Latin digits, `+989XXXXXXXXX` mobile numbers, ISO dates). Convert to Persian digits and Jalali dates only at presentation boundaries.
 
 ## Money helpers
@@ -44,7 +44,7 @@ Current state: `apps/web/src/modules/shop/_catalog-state.ts` and `apps/web/src/m
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
 - Define a money field with `canonicalMoney` from `packages/schema/src/semantic-fields.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
 - Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.ts`.
-- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/rpc.ts`, `apps/api/src/modules/payments/payment-verification.ts`).
+- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/rial.ts`, called from `apps/api/src/rpc.ts` and `apps/api/src/modules/payments/payment-verification.ts`).
 
 ## Cache invalidation
 

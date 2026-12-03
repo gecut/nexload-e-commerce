@@ -22,18 +22,20 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 | `payload-fields` (4.1.0) | `apps/cms` | Adopted | `apps/cms/src/modules/catalog/catalog.operations.ts`, `apps/cms/src/seed/seed-helpers.ts`, `apps/cms/src/app/(payload)/admin/importMap.js` (generated) | Payload suite |
 | `payload-fields` Iranian factories, `payloadFieldsPlugin` | `packages/schema`, `apps/cms` | Planned | `packages/schema/src/semantic-fields.ts`, `apps/cms/src/payload.config.ts` | Payload suite |
 | `payload-operations/server` (2.0.1) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts`, `apps/cms/src/modules/*/*.operations.ts` | Payload suite |
-| `payload-operations` (2.0.1) | `packages/contracts` | Adopted | `packages/contracts/src/cms/index.ts` | Payload suite |
+| `payload-operations/contract` (2.0.1) | `packages/contracts` | Adopted | `packages/contracts/src/cms/index.ts` | Payload suite |
 | `payload-operations/cms`, `/plugins/timeout` (2.0.1) | `apps/api` | Adopted | `apps/api/src/lib/cms.ts` | Payload suite |
 | `payload-operations/cms`, `/plugins/timeout` (2.0.1) | `apps/web` | Adopted | `apps/web/src/shared/lib/cms.server.ts` | Payload suite |
 | `payload-editor` (2.0.0) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts`, `apps/cms/src/modules/content/rich-text-editor.ts` | Payload suite |
-| `payload-hooks` (3.1.0, installed) | `apps/cms` | Planned | `apps/cms/src/payload.config.ts` | Payload suite |
-| `payload-preset` (not installed) | `apps/cms` | Planned | `apps/cms/src/payload.config.ts` | Payload suite |
+| `payload-hooks` (3.1.0, installed) | `apps/cms` | Adopted (via `@nexload-sdk/payload-preset`) | `apps/cms/src/payload.config.ts` | Payload suite |
+| `payload-preset` (1.1.0) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts` | Payload suite |
 | `payload-revalidate` (not installed) | `apps/cms` | Planned | `apps/cms/src/modules/integration/cache-invalidation.hooks.ts` | Payload suite |
 | `payload-revalidate/next` (not installed) | `apps/web` | Planned | `apps/web/src/app/api/revalidate/route.ts` | Payload suite |
-| `seo`, `seo/next` (not installed) | `apps/web` | Planned | `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, route `generateMetadata` | SEO |
+| `seo`, `seo/next` (1.0.0) | `apps/web` | Adopted (stage 1) | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx`, product and article detail pages | SEO |
 | `seo/payload` (not installed) | `apps/cms` | Planned | `apps/cms/src/payload.config.ts` | SEO |
-| `persian` (not installed) | `packages/schema` | Planned | `packages/schema/src/semantic-fields.ts` | Core primitives |
-| `persian` (not installed) | `apps/web` | Planned | `apps/web/src/shared/lib/format.ts` | Core primitives |
+| `persian` (1.1.0) | `packages/schema` | Adopted | `packages/schema/src/semantic-fields.ts` | Core primitives |
+| `persian` (1.1.0) | `apps/api` | Adopted | `apps/api/src/modules/payments/rial.ts` | Core primitives |
+| `persian` (1.1.0) | `apps/cms` | Adopted | `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts` | Core primitives |
+| `persian` (1.1.0) | `apps/web` | Adopted | `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` | Core primitives |
 | `healthcheck` (^5.0.0) | `apps/cms` | Adopted | `apps/cms/src/lib/healthcheck.ts`, `apps/cms/src/lib/health-routes.ts` | Healthcheck suite |
 | `healthcheck` (^5.0.0) | `apps/api` | Adopted | `apps/api/src/lib/healthcheck.ts`, `apps/api/src/lib/health-routes.ts` | Healthcheck suite |
 | `healthcheck` (^5.0.0) | `apps/web` | Adopted | `apps/web/src/shared/lib/healthcheck.server.ts`, `apps/web/src/shared/lib/health-routes.server.ts` | Healthcheck suite |
@@ -41,7 +43,7 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 | `healthcheck-payload` (^3.0.1) | `apps/cms` | Adopted | `apps/cms/src/lib/healthcheck.ts` | Healthcheck suite |
 | `healthcheck-bun` (^3.0.1) | `apps/api` | Adopted | `apps/api/src/lib/healthcheck.ts` | Healthcheck suite |
 | `healthcheck-otel`, `healthcheck-prometheus` (not installed) | all apps | Planned (decision open) | — | Healthcheck suite |
-| `jwt` (1.1.0) | `apps/api` | Adopted (decision record open) | `apps/api/src/lib/session.ts` | Core primitives |
+| `jwt` (1.1.0) | `apps/api` | Adopted | `apps/api/src/lib/session.ts` ([ADR](./decisions/2026-12-jwt.md)) | Core primitives |
 | `eslint-config` (^9.39.3), `typescript-config` (^5.9.3) | all workspaces | Adopted | each `eslint.config.js` or `eslint.config.mjs`, and `tsconfig.json` | Shared tools |
 | `env` | all workspaces | Not applicable (deprecated; replaced by `@t3-oss/env-core` and `@t3-oss/env-nextjs`) | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` | — |
 

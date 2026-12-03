@@ -1,5 +1,7 @@
 # Big Bang Cleanup & Kolahat Data Migration Implementation Plan
 
+> **Superseded:** See [2026-12-03-nexload-ecosystem-bigbang.md](./2026-12-03-nexload-ecosystem-bigbang.md) for current task status and follow-up work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Execute a comprehensive "Big Bang" architectural reset: standardize the CMS image pipeline with Sharp WebP conversions and responsive size contracts, flush legacy migrations into a clean single baseline, implement an ETL scraper/importer for `kolahat.com` data, and execute a deterministic, high-quality seed script with real catalog assets.

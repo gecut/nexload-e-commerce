@@ -149,7 +149,7 @@ pnpm check-nexload-adoption
 pnpm build:ci
 ```
 
-Tests use the Bun runner: run `bun test` inside `apps/api`, `apps/cms` or `apps/web`.
+Tests use the Bun runner: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`.
 
 Architectural changes must verify at least type correctness and workspace boundaries. Do not claim runtime behavior, compatibility or successful validation unless you ran the command or inspected the source.
 

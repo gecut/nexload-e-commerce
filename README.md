@@ -38,6 +38,10 @@ No app imports another app or CMS-generated document types.
 | `@nexload-sdk/payload-fields` | 4.1.0 | `packages/schema`, `apps/cms` |
 | `@nexload-sdk/payload-operations` | 2.0.1 | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` |
 | `@nexload-sdk/payload-editor` | 2.0.0 | `apps/cms` |
+| `@nexload-sdk/payload-preset` | 1.1.0 | `apps/cms` |
+| `@nexload-sdk/payload-hooks` | 3.1.0 | `apps/cms` (via `@nexload-sdk/payload-preset`) |
+| `@nexload-sdk/persian` | 1.1.0 | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` |
+| `@nexload-sdk/seo` | 1.0.0 | `apps/web` (stage 1) |
 | `@nexload-sdk/healthcheck` | ^5.0.0 | `apps/cms`, `apps/api`, `apps/web` |
 | `@nexload-sdk/healthcheck-next` | ^3.1.0 | `apps/cms`, `apps/web` |
 | `@nexload-sdk/healthcheck-node` | ^3.0.1 | `apps/cms`, `apps/web` |
@@ -47,7 +51,7 @@ No app imports another app or CMS-generated document types.
 | `@nexload-sdk/eslint-config` | ^9.39.3 | all workspaces |
 | `@nexload-sdk/typescript-config` | ^5.9.3 | all workspaces |
 
-`@nexload-sdk/payload-hooks` 3.1.0 is installed in `apps/cms` but not imported yet. The packages `persian`, `seo`, `payload-preset` and `payload-revalidate` are planned. See the [adoption matrix](docs/architecture/NEXLOAD-SDK-ADOPTION.md).
+`@nexload-sdk/payload-revalidate` and `@nexload-sdk/seo/payload` (stage 2) are planned. See the [adoption matrix](docs/architecture/NEXLOAD-SDK-ADOPTION.md).
 
 ## Quick start
 
@@ -75,7 +79,7 @@ pnpm check-unused
 pnpm build:ci
 ```
 
-Tests: run `bun test` inside `apps/api`, `apps/cms` or `apps/web`.
+Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`.
 
 ## Documentation
 

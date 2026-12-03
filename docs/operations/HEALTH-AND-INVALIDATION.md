@@ -36,7 +36,7 @@ Current flow (implemented):
 
 CMS invalidation events are semantic and contain no Next.js cache tags. The initial one-replica model keeps replay state in process memory.
 
-Planned flow — see `docs/superpowers/plans/2026-12-03-nexload-ecosystem-bigbang.md`: `createRevalidator` with `hooks()` and `globalHooks()` from `@nexload-sdk/payload-revalidate` in CMS, and the receiver from `@nexload-sdk/payload-revalidate/next` in Web. `@nexload-sdk/payload-revalidate` has no durable delivery queue, so the plan must decide what replaces the outbox retry guarantee before the current flow is removed.
+Planned flow — see `docs/superpowers/plans/2026-12-03-nexload-ecosystem-bigbang.md`: `createRevalidator` with `hooks()` and `globalHooks()` from `@nexload-sdk/payload-revalidate` in CMS, and the receiver from `@nexload-sdk/payload-revalidate/next` in Web. `@nexload-sdk/payload-revalidate` has no durable delivery queue, and D4 option A is not approved, so the outbox flow remains in place.
 
 ## Service logging
 
