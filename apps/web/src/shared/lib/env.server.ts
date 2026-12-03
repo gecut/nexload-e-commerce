@@ -2,6 +2,8 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import "server-only";
 import { z } from "zod";
 
+import { enforceSecrets, secretSchema } from "./env-secret.server";
+
 const localHosts = new Set(["127.0.0.1", "[::1]", "localhost"]);
 
 // Same rule as @nexload-sdk/seo `assertSiteUrl`: an https origin (http only on localhost), no credentials, path, query or hash.
@@ -18,6 +20,8 @@ function isSiteOrigin(value: string): boolean {
     && url.hash === "";
 }
 
+const enforce = enforceSecrets(process.env);
+
 const env = createEnv({
   experimental__runtimeEnv: {},
   server: {
@@ -27,7 +31,7 @@ const env = createEnv({
       .refine(isSiteOrigin, "SITE_URL must be an https origin (http only on localhost) without path, query or hash")
       .default("http://localhost:3000"),
     WEB_HEALTHCHECK_TOKEN: z.string().default(""),
-    WEB_REVALIDATION_SECRET: z.string().default("development-only-change-me"),
+    WEB_REVALIDATION_SECRET: secretSchema(enforce),
   },
 });
 

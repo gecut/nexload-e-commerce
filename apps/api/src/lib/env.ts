@@ -1,15 +1,19 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
+import { enforceSecrets, secretSchema } from "./env-secret";
+
+const enforce = enforceSecrets(process.env);
+
 const env = createEnv({
   runtimeEnv: process.env,
   server: {
     API_ALLOWED_ORIGINS: z.string().default("http://localhost:3000"),
     API_HEALTHCHECK_TOKEN: z.string().default(""),
-    API_SESSION_SECRET: z.string().default("development-only-change-me"),
+    API_SESSION_SECRET: secretSchema(enforce),
     CMS_SERVICE_AUTHORIZATION: z.string().default(""),
     CMS_URL: z.string().default("http://localhost:3001"),
-    CUSTOMER_ASSERTION_SECRET: z.string().default("development-only-change-me"),
+    CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
     HOSTNAME: z.string().default("0.0.0.0"),
     NODE_ENV: z.string().default("development"),
     OTP_DELIVERY_AUTHORIZATION: z.string().default(""),

@@ -1,6 +1,10 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
+import { enforceSecrets, secretSchema } from "./env-secret";
+
+const enforce = enforceSecrets(process.env);
+
 const env = createEnv({
   experimental__runtimeEnv: {},
   server: {
@@ -11,12 +15,12 @@ const env = createEnv({
     // Only the literal "true" enables SMS; any other value keeps it off.
     COMMERCE_SMS_ENABLED: z.string().default("false")
       .transform((value) => value === "true"),
-    CUSTOMER_ASSERTION_SECRET: z.string().default("development-only-change-me"),
+    CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
     DATABASE_URL: z.string().default("postgres://postgres:postgres@localhost:5432/nexload_commerce"),
     NODE_ENV: z.string().default("development"),
-    PAYLOAD_SECRET: z.string().default("development-only-change-me"),
+    PAYLOAD_SECRET: secretSchema(enforce),
     WEB_INVALIDATION_URL: z.string().default("http://localhost:3000/api/revalidate"),
-    WEB_REVALIDATION_SECRET: z.string().default("development-only-change-me"),
+    WEB_REVALIDATION_SECRET: secretSchema(enforce),
   },
 });
 
