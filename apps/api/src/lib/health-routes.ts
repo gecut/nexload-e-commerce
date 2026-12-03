@@ -108,9 +108,7 @@ async function runHealthScope (
   scope: HealthScope,
   options: HealthResponseOptions = {}
 ) {
-  const report = await manager.run(
-    scope, { profile: options.includeDetails ? "diagnostics" : "summary", }
-  );
+  const report = await manager.run(scope);
   const body = options.includeDetails
     ? toHealthJson(
       report, {
@@ -160,12 +158,23 @@ function instrumentHealthRoute (route: ApiHealthRoute): ApiHealthRoute {
   };
 }
 
+function tokenMissing (head = false) {
+  return jsonResponse(
+    {
+      code: "HEALTHCHECK_TOKEN_MISSING",
+      message: "Healthcheck token is not configured.",
+    }, 503, undefined, head
+  );
+}
+
 function protectedHealthRoute (
   manager: Pick<HealthManager, "run">,
   token: string
 ): ApiHealthRoute {
   return {
     GET: (request) => {
+      if (token === "") return tokenMissing();
+
       if (!isAuthorized(
         request, token
       )) return unauthorized();
@@ -175,6 +184,8 @@ function protectedHealthRoute (
       );
     },
     HEAD: (request) => {
+      if (token === "") return tokenMissing(true);
+
       if (!isAuthorized(
         request, token
       )) return unauthorized(true);
