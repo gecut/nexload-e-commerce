@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 
+import { Suspense } from "react";
+
 import { BlogPostPage } from "@/modules/blog/server";
 import { getArticle } from "@/modules/content/server";
+import { articleSeo, getSeoSite } from "@/shared/lib/seo.server";
+import { JsonLdScript } from "@/shared/ui/json-ld-script";
 
 type BlogRouteProps = { params: Promise<{ slug: string }> };
 
@@ -10,27 +14,23 @@ export async function generateMetadata({ params }: BlogRouteProps): Promise<Meta
   const article = await getArticle(slug).catch(() => null);
 
   if (!article) return {};
-  const description = article.seoDescription || article.excerpt;
-  const title = article.seoTitle || article.title;
 
-  return {
-    alternates: { canonical: `/blogs/${article.slug}`, },
-    description,
-    openGraph: {
-      description,
-      images: article.featuredImage ? [{ alt: article.featuredImage.alt, url: article.featuredImage.url, }] : undefined,
-      title,
-      type: "article",
-      url: `/blogs/${article.slug}`,
-    },
-    title,
-    twitter: {
-      card: article.featuredImage ? "summary_large_image" : "summary",
-      description,
-      images: article.featuredImage ? [article.featuredImage.url] : undefined,
-      title,
-    },
-  };
+  return articleSeo(article, await getSeoSite()).metadata;
 }
 
-export default BlogPostPage;
+export default function BlogRoute(props: BlogRouteProps) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <JsonLdScript
+          load={async () => {
+            const { slug } = await props.params;
+
+            return articleSeo(await getArticle(slug), await getSeoSite()).jsonLd;
+          }}
+        />
+      </Suspense>
+      <BlogPostPage {...props} />
+    </>
+  );
+}

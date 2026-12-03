@@ -78,6 +78,8 @@ const required = [
   ["apps/web/src/shared/lib/env.server.ts", "@t3-oss/env-nextjs"],
   ["packages/schema/src/semantic-fields.ts", "@nexload-sdk/persian"],
   ["apps/web/src/shared/lib/format.ts", "@nexload-sdk/persian"],
+  ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
+  ["apps/web/src/app/robots.ts", "@nexload-sdk/seo"],
 ];
 
 // Planned SDK entry points. A missing needle is a warning until the ecosystem
@@ -85,8 +87,6 @@ const required = [
 const planned = [
   ["apps/cms/src/modules/integration/cache-invalidation.hooks.ts", "@nexload-sdk/payload-revalidate"],
   ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
-  ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
-  ["apps/web/src/app/robots.ts", "@nexload-sdk/seo"],
 ];
 
 for (const [file, needle] of required) {

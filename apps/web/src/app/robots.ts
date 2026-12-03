@@ -1,21 +1,18 @@
 import type { MetadataRoute } from "next";
 
-import { webEnv } from "@/shared/lib/env.server";
+import { getSeoSite } from "@/shared/lib/seo.server";
+import { createRobots } from "@nexload-sdk/seo/next";
 
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      allow: "/",
-      disallow: [
-        "/api/",
-        "/auth",
-        "/cart",
-        "/checkout",
-        "/payment",
-        "/profile",
-      ],
-      userAgent: "*",
-    },
-    sitemap: new URL("/sitemap.xml", webEnv.siteUrl).toString(),
-  };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  return createRobots({
+    disallow: [
+      "/api/",
+      "/auth",
+      "/cart",
+      "/checkout",
+      "/payment",
+      "/profile",
+    ],
+    site: await getSeoSite(),
+  });
 }

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 
+import { Suspense } from "react";
+
 import { ProductPage } from "@/modules/shop";
 import { getProduct } from "@/modules/shop/server";
+import { getSeoSite, productSeo } from "@/shared/lib/seo.server";
+import { JsonLdScript } from "@/shared/ui/json-ld-script";
 
 type ProductRouteProps = { params: Promise<{ slug: string }> };
 
@@ -14,28 +18,22 @@ export async function generateMetadata({
 
   if (!product) return {};
 
-  const description = `${product.title} در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
-
-  return {
-    alternates: { canonical: `/shop/${product.slug}` },
-    description,
-    openGraph: {
-      description,
-      images: product.image
-        ? [{ alt: product.image.alt, url: product.image.url }]
-        : undefined,
-      title: product.title,
-      type: "website",
-      url: `/shop/${product.slug}`,
-    },
-    title: product.title,
-    twitter: {
-      card: product.image ? "summary_large_image" : "summary",
-      description,
-      images: product.image ? [product.image.url] : undefined,
-      title: product.title,
-    },
-  };
+  return productSeo(product, await getSeoSite()).metadata;
 }
 
-export default ProductPage;
+export default function ProductRoute(props: ProductRouteProps) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <JsonLdScript
+          load={async () => {
+            const { slug } = await props.params;
+
+            return productSeo(await getProduct(slug), await getSeoSite()).jsonLd;
+          }}
+        />
+      </Suspense>
+      <ProductPage {...props} />
+    </>
+  );
+}
