@@ -14,6 +14,11 @@
       "import": "./src/cms/index.ts",
       "default": "./src/cms/index.js"
     },
+    "./cache-tags": {
+      "types": "./src/cache-tags.ts",
+      "import": "./src/cache-tags.ts",
+      "default": "./src/cache-tags.js"
+    },
     "./api": {
       "types": "./src/api/index.ts",
       "import": "./src/api/index.ts",
