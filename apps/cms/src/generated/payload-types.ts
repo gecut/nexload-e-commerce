@@ -59,7 +59,8 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | 'Pacific/Fiji'
+  | 'Asia/Tehran';
 
 export interface Config {
   auth: {
@@ -281,6 +282,7 @@ export interface Staff {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -978,6 +980,7 @@ export interface ServiceAccount {
   enableAPIKey?: boolean | null;
   apiKey?: string | null;
   apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   collection: 'service-accounts';
 }
 /**
@@ -1704,6 +1707,7 @@ export interface StaffSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -1751,6 +1755,7 @@ export interface ServiceAccountsSelect<T extends boolean = true> {
   enableAPIKey?: T;
   apiKey?: T;
   apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2608,7 +2613,15 @@ export interface TaskSchedulePublish {
       value: number | Article;
     } | null;
     global?: string | null;
-    user?: (number | null) | Staff;
+    user?:
+      | ({
+          relationTo: 'staff';
+          value: number | Staff;
+        } | null)
+      | ({
+          relationTo: 'service-accounts';
+          value: number | ServiceAccount;
+        } | null);
   };
   output?: unknown;
 }

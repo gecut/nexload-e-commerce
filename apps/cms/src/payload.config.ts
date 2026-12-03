@@ -9,6 +9,7 @@ import sharp from "sharp";
 
 import { createEditor } from "@nexload-sdk/payload-editor";
 import { createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
+import { nexloadPreset } from "@nexload-sdk/payload-preset";
 
 import { jobs } from "./jobs";
 import { cmsEnv } from "./lib/env";
@@ -152,6 +153,12 @@ export default buildConfig({
     },
   },
   jobs,
+  plugins: nexloadPreset({
+    audit: {
+      // these collections are written by jobs on every event; auditing them only adds log volume
+      exclude: ["outbox-events", "auth-challenges", "notification-deliveries"],
+    },
+  }),
   secret: cmsEnv.payloadSecret,
   sharp,
   typescript: {

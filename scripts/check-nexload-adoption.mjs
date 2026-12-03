@@ -73,6 +73,7 @@ const required = [
   ["apps/cms/src/modules/content/rich-text-editor.ts", "@nexload-sdk/payload-editor"],
   ["apps/cms/src/modules/content/rich-text-editor.ts", "createEditor"],
   ["apps/cms/src/payload.config.ts", "createPayloadEndpoints"],
+  ["apps/cms/src/payload.config.ts", "@nexload-sdk/payload-preset"],
   ["apps/web/next.config.ts", "cacheComponents: true"],
   ["packages/observability/src/index.ts", "@nexload-sdk/logger"],
   ["apps/api/src/lib/env.ts", "@t3-oss/env-core"],
@@ -84,8 +85,6 @@ const required = [
 // Planned SDK entry points. A missing needle is a warning until the ecosystem
 // big-bang plan lands; then the entry moves to `required`.
 const planned = [
-  ["apps/cms/src/payload.config.ts", "@nexload-sdk/payload-preset"],
-  ["apps/cms/src/payload.config.ts", "@nexload-sdk/payload-hooks"],
   ["apps/cms/src/modules/integration/cache-invalidation.hooks.ts", "@nexload-sdk/payload-revalidate"],
   ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
   ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
