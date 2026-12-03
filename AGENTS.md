@@ -205,7 +205,21 @@ Prefer:
 
 ---
 
-## 6. Validation
+## 6. Branching: ts-pattern
+
+Load the `ts-pattern` skill before writing or reviewing branching over unions, statuses, variants or `switch`/`else if` chains.
+
+- Use `match(value).with(...).exhaustive()` for discriminated unions, enum-like string unions, order/payment/cart status values and Payload `blockType` values.
+- `.exhaustive()` is the default. Use `.otherwise()` only with a comment that says why the input is open.
+- Use `P.union`, `P.string` and `P.select()` instead of nested `if` statements.
+- Use `isMatching(pattern)` at a trust boundary only after a Zod parse. ts-pattern does not replace Zod.
+- Do not use `match` for a single boolean `if`.
+
+See `docs/architecture/CODING-STANDARDS.md`.
+
+---
+
+## 7. Validation
 
 Validate only what is relevant to the changed scope.
 
@@ -226,7 +240,7 @@ Do not claim runtime behavior, compatibility, or successful validation unless th
 
 ---
 
-## 7. Caveman
+## 8. Caveman
 
 Caveman is optional.
 
@@ -236,7 +250,7 @@ Caveman is optional.
 
 ---
 
-## 8. Agent Output
+## 9. Agent Output
 
 Keep normal output concise and decision-oriented.
 

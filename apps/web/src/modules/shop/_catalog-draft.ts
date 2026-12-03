@@ -1,3 +1,5 @@
+import { match } from "ts-pattern";
+
 import type { CatalogFilterValues, CatalogState } from "./_catalog-state";
 
 export type CatalogDraftScope = "category" | "price" | "tags" | "all";
@@ -13,13 +15,13 @@ export function emptyDraft(scope: CatalogDraftScope, state: CatalogFilterValues)
   };
 }
 export function draftPatch(scope: CatalogDraftScope, draft: CatalogFilterValues, initial: CatalogFilterValues): Partial<CatalogState> {
-  switch (scope) {
-    case "category": return { category: draft.category };
-    case "price": return { min: draft.min, max: draft.max };
-    case "tags": return { tag: draft.tag };
-    case "all": return {
+  return match(scope)
+    .with("category", () => ({ category: draft.category }))
+    .with("price", () => ({ min: draft.min, max: draft.max }))
+    .with("tags", () => ({ tag: draft.tag }))
+    .with("all", () => ({
       min: draft.min, max: draft.max, tag: draft.tag,
       ...(draft.category === initial.category ? {} : { category: draft.category }),
-    };
-  }
+    }))
+    .exhaustive();
 }

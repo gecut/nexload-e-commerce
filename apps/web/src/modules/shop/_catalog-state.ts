@@ -1,6 +1,7 @@
 import type { inferParserType } from "nuqs/server";
 
 import { createLoader, createParser, createSerializer, parseAsNativeArrayOf, parseAsString, parseAsStringLiteral } from "nuqs/server";
+import { match } from "ts-pattern";
 
 const nonnegativeInteger = createParser({
   parse(value) {
@@ -53,31 +54,42 @@ export function readCatalogState(input: URLSearchParams): CatalogState {
 
 export function catalogNavigation(pathname: string, search: string, action: CatalogAction) {
   const route = /^\/shop\/c\/([^/]+)(?:\/page\/[^/]+)?\/?$/.exec(pathname);
-  let nextPathname = route ? `/shop/c/${route[1]}` : "/shop";
-  let state = readCatalogState(new URLSearchParams(search));
+  const current = readCatalogState(new URLSearchParams(search));
+  const base = route ? { ...current, category: null } : current;
+  const categoryPathname = route ? `/shop/c/${route[1]}` : "/shop";
+  const next = match(action)
+    .with({ type: "filters" }, ({ patch }) => {
+      const patched = { ...base, ...patch, page: 1 };
 
-  if (route) state.category = null;
-  switch (action.type) {
-    case "filters": {
-      state = { ...state, ...action.patch, page: 1 };
-      if (action.patch.category !== undefined) {
-        nextPathname = "/shop";
-        state.category = action.patch.category
-          ? decodeURIComponent(action.patch.category)
-          : null;
-      }
-      break;
-    }
-    case "search": state = { ...state, q: action.query.trim(), page: 1 }; break;
-    case "sort": state = { ...state, sort: action.sort, page: 1 }; break;
-    case "page": state = { ...state, page: Number.isSafeInteger(action.page) ? Math.max(1, action.page) : 1 }; break;
-    case "reset": {
-      nextPathname = "/shop";
-      state = readCatalogState(new URLSearchParams());
-      break;
-    }
-  }
-  state = normalizeCatalogState(state);
+      if (patch.category === undefined) return { pathname: categoryPathname, state: patched };
+
+      return {
+        pathname: "/shop",
+        state: {
+          ...patched,
+          category: patch.category ? decodeURIComponent(patch.category) : null,
+        },
+      };
+    })
+    .with({ type: "search" }, ({ query }) => ({
+      pathname: categoryPathname,
+      state: { ...base, q: query.trim(), page: 1 },
+    }))
+    .with({ type: "sort" }, ({ sort }) => ({
+      pathname: categoryPathname,
+      state: { ...base, sort, page: 1 },
+    }))
+    .with({ type: "page" }, ({ page }) => ({
+      pathname: categoryPathname,
+      state: { ...base, page: Number.isSafeInteger(page) ? Math.max(1, page) : 1 },
+    }))
+    .with({ type: "reset" }, () => ({
+      pathname: "/shop",
+      state: readCatalogState(new URLSearchParams()),
+    }))
+    .exhaustive();
+  const nextPathname = next.pathname;
+  const state = normalizeCatalogState(next.state);
   const nextSearch = serializeCatalogState(new URLSearchParams(search), state);
 
   return { pathname: nextPathname, search: nextSearch, href: `${nextPathname}${nextSearch}`, state };
