@@ -11,6 +11,12 @@ const env = createEnv({
     API_ALLOWED_ORIGINS: z.string().default("http://localhost:3000"),
     API_HEALTHCHECK_TOKEN: z.string().default(""),
     API_SESSION_SECRET: secretSchema(enforce),
+    API_TRUSTED_PROXY_HEADER: z.enum([
+      "",
+      "cf-connecting-ip",
+      "x-real-ip",
+      "x-forwarded-for",
+    ]).default(""),
     CMS_SERVICE_AUTHORIZATION: z.string().default(""),
     CMS_URL: z.string().default("http://localhost:3001"),
     CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
@@ -44,5 +50,6 @@ export const apiEnv = {
   port: env.PORT,
   publicWebUrl: env.PUBLIC_WEB_URL,
   sessionSecret: env.API_SESSION_SECRET,
+  trustedProxyHeader: env.API_TRUSTED_PROXY_HEADER,
   zibalMerchantId: env.ZIBAL_MERCHANT_ID,
 };

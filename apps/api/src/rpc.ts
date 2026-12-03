@@ -27,15 +27,17 @@ import {
   verifySession
 } from "./lib/session";
 import {
-  consumeRateLimit,
-  requestIdentity
+  clientIdentity,
+  consumeRateLimit
 } from "./middleware/rate-limit";
 import { deliverOtp } from "./modules/auth/otp-delivery";
 import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { createZibalPayment } from "./modules/payments/providers/zibal";
 import { tomanToRial } from "./modules/payments/rial";
 
-type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext;
+type BaseContext = RequestHeadersPluginContext & ResponseHeadersPluginContext & {
+  clientAddress: string | undefined
+};
 type AuthContext = BaseContext & { session: Session };
 type CartContext = BaseContext & {
   cartOwner: CartOwner
@@ -179,7 +181,11 @@ function setCustomerSession (
 const router = base.router({
   auth: {
     loginWithPassword: publicProcedures.auth.loginWithPassword.handler(async ({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `password-login:${identity}:${input.phone}`, 10, 15 * 60_000
@@ -211,7 +217,11 @@ const router = base.router({
       requiresProfileCompletion: !context.session.profileComplete,
     })),
     requestOtp: publicProcedures.auth.requestOtp.handler(async ({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `otp:${identity}:${input.phone}`, 5, 10 * 60_000
@@ -232,7 +242,11 @@ const router = base.router({
       };
     }),
     requestPasswordReset: publicProcedures.auth.requestPasswordReset.handler(async ({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `password-reset:${identity}:${input.phone}`, 5, 10 * 60_000
@@ -287,7 +301,11 @@ const router = base.router({
       return { success: true, };
     }),
     verifyOtp: publicProcedures.auth.verifyOtp.handler(async ({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `otp-verify:${identity}`, 20, 10 * 60_000
@@ -391,7 +409,11 @@ const router = base.router({
   },
   inquiries: {
     submitContact: publicProcedures.inquiries.submitContact.handler(({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `contact-inquiry:${identity}:${input.phone}`, 5, 60 * 60_000
@@ -402,7 +424,11 @@ const router = base.router({
       return cms.operations.inquiries.submitContact(input);
     }),
     submitSupplierApplication: publicProcedures.inquiries.submitSupplierApplication.handler(({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `supplier-inquiry:${identity}:${input.phone}`, 3, 24 * 60 * 60_000
@@ -471,7 +497,11 @@ const router = base.router({
       };
     }),
     verify: publicProcedures.payments.verify.handler(async ({ context, errors, input, }) => {
-      const identity = requestIdentity(context.reqHeaders);
+      const identity = clientIdentity({
+        headers: context.reqHeaders,
+        remoteAddress: context.clientAddress,
+        trustedHeader: apiEnv.trustedProxyHeader,
+      });
 
       if (!consumeRateLimit(
         `payment-callback:${identity}`, 60, 60_000

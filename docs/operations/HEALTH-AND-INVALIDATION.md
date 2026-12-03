@@ -38,6 +38,10 @@ CMS invalidation events are semantic and contain no Next.js cache tags. The init
 
 Planned flow — see `docs/superpowers/plans/2026-12-03-nexload-ecosystem-bigbang.md`: `createRevalidator` with `hooks()` and `globalHooks()` from `@nexload-sdk/payload-revalidate` in CMS, and the receiver from `@nexload-sdk/payload-revalidate/next` in Web. `@nexload-sdk/payload-revalidate` has no durable delivery queue, and D4 option A is not approved, so the outbox flow remains in place.
 
+## Rate limits
+
+API rate-limit counters live in process memory, so one API replica is assumed; the client address comes from the socket unless `API_TRUSTED_PROXY_HEADER` names the header that the edge proxy sets.
+
 ## Service logging
 
 Web, API, and CMS use `@nexload-sdk/logger` through the shared `@repo/observability` policy. Production output is structured JSON. Each log carries stable `service`, `component`, and `event` fields.

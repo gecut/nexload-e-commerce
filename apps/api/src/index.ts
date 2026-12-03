@@ -10,7 +10,7 @@ import { createApiHealthRouteHandlers } from "./lib/health-routes";
 import healthCheck, { registerApiServerHealthMetrics } from "./lib/healthcheck";
 import { withApiRequestLogging } from "./lib/logging";
 import { logApiError, logApiTrace } from "./lib/logging";
-import { consumeRateLimit, requestIdentity } from "./middleware/rate-limit";
+import { clientIdentity, consumeRateLimit } from "./middleware/rate-limit";
 import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { rpcHandler } from "./rpc";
 
@@ -62,7 +62,9 @@ function paymentResultResponse (
   );
 }
 
-async function handleZibalCallback (request: Request): Promise<Response> {
+async function handleZibalCallback (
+  request: Request, clientAddress: string | undefined
+): Promise<Response> {
   const url = new URL(request.url);
   const trackId = url.searchParams.get("trackId");
 
@@ -83,7 +85,11 @@ async function handleZibalCallback (request: Request): Promise<Response> {
     return paymentResultResponse("cancelled");
   }
   if (!consumeRateLimit(
-    `payment-callback:${requestIdentity(request.headers)}`, 60, 60_000
+    `payment-callback:${clientIdentity({
+      headers: request.headers,
+      remoteAddress: clientAddress,
+      trustedHeader: apiEnv.trustedProxyHeader,
+    })}`, 60, 60_000
   )) {
     return paymentResultResponse("error");
   }
@@ -108,16 +114,19 @@ async function handleZibalCallback (request: Request): Promise<Response> {
 }
 
 const server = Bun.serve({
-  fetch: (request) => withApiRequestLogging(
+  fetch: (request, server) => withApiRequestLogging(
     request, async () => {
       const url = new URL(request.url);
+      const clientAddress = server.requestIP(request)?.address;
 
       if (request.method === "GET" && url.pathname === "/rpc/payments/callback/zibal") {
-        return handleZibalCallback(request);
+        return handleZibalCallback(
+          request, clientAddress
+        );
       }
       const { matched, response, } = await rpcHandler.handle(
         request, {
-          context: {},
+          context: { clientAddress, },
           prefix: "/rpc",
         }
       );

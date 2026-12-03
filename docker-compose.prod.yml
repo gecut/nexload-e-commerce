@@ -101,6 +101,8 @@ services:
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
       API_SESSION_SECRET: ${API_SESSION_SECRET:?API_SESSION_SECRET is required}
       API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-https://kolahatbox.ir}
+      # Set to the header that the edge proxy sets. Empty means: use the socket address.
+      API_TRUSTED_PROXY_HEADER: ${API_TRUSTED_PROXY_HEADER:-cf-connecting-ip}
       PUBLIC_WEB_URL: ${SITE_URL:-https://kolahatbox.ir}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
       ZIBAL_MERCHANT_ID: ${ZIBAL_MERCHANT_ID}
