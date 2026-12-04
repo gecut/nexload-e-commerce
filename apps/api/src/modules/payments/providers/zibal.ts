@@ -114,10 +114,36 @@ export async function createZibalPayment (input: {
   }
 }
 
+// Zibal verify result codes (docs/operations/PAYMENTS.md): 100 verified now, 201 already verified.
+const ZIBAL_VERIFIED = 100;
+const ZIBAL_ALREADY_VERIFIED = 201;
+
+/**
+ * Reads a Zibal verify response as a state. An uncaptured answer (for example 202) is a
+ * state, not an error; a captured answer without a safe-integer amount cannot be trusted.
+ */
+export function interpretZibalVerify (data: ZibalResponse): {
+  amountInRial: number | null
+  captured: boolean
+} {
+  const result = integerField(
+    data, "result"
+  );
+  const captured = result === ZIBAL_VERIFIED || result === ZIBAL_ALREADY_VERIFIED;
+  const rawAmount = data.amount;
+  const amountInRial = typeof rawAmount === "number" && Number.isSafeInteger(rawAmount)
+    ? rawAmount
+    : null;
+
+  if (captured && amountInRial === null) throw new Error("ZIBAL_CAPTURED_WITHOUT_AMOUNT");
+
+  return { amountInRial, captured, };
+}
+
 export async function verifyZibalPayment (trackId: string): Promise<{
-  amount: number
+  amountInRial: number | null
+  captured: boolean
   providerData: ZibalResponse
-  succeeded: boolean
 }> {
   const startedAt = Date.now();
 
@@ -133,14 +159,8 @@ export async function verifyZibalPayment (trackId: string): Promise<{
         trackId: numericTrackId,
       }, "payments.verify"
     );
-    const result = integerField(
-      data, "result"
-    );
-    const amount = integerField(
-      data, "amount"
-    );
 
-    return { amount, providerData: data, succeeded: result === 100, };
+    return { ...interpretZibalVerify(data), providerData: data, };
   } catch (error) {
     logApiError(
       {
