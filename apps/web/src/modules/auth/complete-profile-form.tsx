@@ -5,10 +5,10 @@ import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 
-import { AuthField } from "./_auth-field";
 import { getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
+import { NameFields } from "./_name-fields";
 
 export function CompleteProfileForm() {
   const router = useRouter();
@@ -39,32 +39,13 @@ export function CompleteProfileForm() {
 
   return (
     <form className="space-y-5" onSubmit={(event) => void submit(event)}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AuthField
-          inputProps={{
-            autoComplete: "given-name",
-            maxLength: 100,
-            onChange: (event) => setFirstName(event.target.value),
-            placeholder: "مثال: علی",
-            value: firstName,
-          }}
-          isDisabled={pending}
-          isRequired
-          label="نام"
-        />
-        <AuthField
-          inputProps={{
-            autoComplete: "family-name",
-            maxLength: 100,
-            onChange: (event) => setLastName(event.target.value),
-            placeholder: "مثال: محمدی",
-            value: lastName,
-          }}
-          isDisabled={pending}
-          isRequired
-          label="نام خانوادگی"
-        />
-      </div>
+      <NameFields
+        firstName={firstName}
+        isDisabled={pending}
+        lastName={lastName}
+        onFirstNameChange={setFirstName}
+        onLastNameChange={setLastName}
+      />
 
       <AuthSubmitButton
         isDisabled={!canSubmit}
