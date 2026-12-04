@@ -3,17 +3,13 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
-import { refundProjectionSchema } from "@repo/schema";
 import { orderEntity } from "@repo/schema/orders/order";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type {
-  PaymentAttempt,
-  PaymentRefund,
-} from "../../generated/payload-types";
+import type { PaymentAttempt } from "../../generated/payload-types";
 import type { OrderStatus } from "../orders/order-lifecycle";
 
 import { writeCmsError, writeCmsEvent } from "../../lib/logging";
@@ -34,7 +30,7 @@ import {
   decidePrepare,
   VERIFYING_LEASE_MS,
 } from "./payment-verification-policy";
-import { logRefundMilestone, paymentStatusAfterRefund } from "./refunds";
+import { logRefundMilestone, paymentStatusAfterRefund, refundProjection } from "./refunds";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
@@ -157,18 +153,6 @@ function staffActorName(user: unknown): string {
   const { firstName, lastName } = user as { firstName?: string | null; lastName?: string | null };
 
   return [firstName, lastName].filter(Boolean).join(" ") || "مدیر";
-}
-
-function refundProjection(refund: PaymentRefund) {
-  return refundProjectionSchema.parse({
-    amount: refund.amount,
-    cause: refund.cause,
-    hasDestination: Boolean(refund.destination?.sheba ?? refund.destination?.cardNumber),
-    id: refund.id,
-    status: refund.status,
-    transferReference: refund.providerReference ?? null,
-    transferredAt: refund.transferredAt ?? null,
-  });
 }
 
 /**

@@ -7,8 +7,10 @@ import {
   notificationEntity,
   orderBounds,
   orderEntity,
+  paymentRefundEntity,
   productEntity,
   productVariantEntity,
+  refundProjectionSchema,
   reviewEntity,
   shippingMethodEntity,
   supplierInquiryInputSchema,
@@ -35,6 +37,7 @@ import {
   skippedCartItemSchema,
   tagProjectionSchema
 } from "../cms";
+import { refundDestinationInputSchema } from "../refund-destination";
 
 const pageInput = z.object({
   page: z.coerce.number().int()
@@ -331,6 +334,12 @@ const orders = {
       totalPages: z.number().int()
         .nonnegative(),
     })),
+  submitRefundDestination: oc.route({ method: "POST", path: "/orders/{orderId}/refunds/{refundId}/destination", })
+    .input(refundDestinationInputSchema.extend({
+      orderId: orderEntity.idSchema,
+      refundId: paymentRefundEntity.idSchema,
+    }))
+    .output(refundProjectionSchema),
 };
 
 const notifications = {

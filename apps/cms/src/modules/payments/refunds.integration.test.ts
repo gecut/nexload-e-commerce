@@ -14,7 +14,9 @@ import {
   createFixtureOrder,
   createFixturePaidPayment,
   createFixtureVariant,
+  customerAssertionHeaders,
   fixtureOperationErrors,
+  fixtureServiceUser,
   fixtureStaffUser,
 } from "../../test/commerce-fixtures";
 import { integrationPayload } from "../../test/integration";
@@ -45,6 +47,20 @@ async function paidPayment(database: Payload): Promise<Payment> {
   });
 
   return createFixturePaidPayment(database, { order, paidAmount: PAID_AMOUNT, });
+}
+
+async function customerReq(database: Payload, customerId: number): Promise<PayloadRequest> {
+  const req = await localReq(database, fixtureServiceUser());
+
+  req.headers = await customerAssertionHeaders(customerId);
+
+  return req;
+}
+
+async function customerIdOf(database: Payload, payment: Payment): Promise<number> {
+  const order = await database.findByID({ collection: "orders", depth: 0, id: orderIdOf(payment), overrideAccess: true, });
+
+  return typeof order.customer === "number" ? order.customer : order.customer.id;
 }
 
 function orderIdOf(payment: Payment): number {
@@ -232,5 +248,87 @@ if (!payload) {
     assert.deepEqual(refund.destination, { cardNumber: null, holderName: null, sheba: null, });
     assert.equal(stored.status, "paid");
     assert.equal(stored.refundedAmount, 0);
+  });
+
+  test("a customer gives a refund destination: it is stored in canonical form", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+
+    const result = await orderHandlers.submitRefundDestination({
+      errors: fixtureOperationErrors,
+      input: { customerId, holderName: "مریم رضایی", orderId: orderIdOf(payment), refundId, sheba: SHEBA, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+    const refund = await storedRefund(payload, refundId);
+
+    assert.equal(result.hasDestination, true);
+    assert.equal(result.status, "pending");
+    assert.deepEqual(refund.destination, { cardNumber: null, holderName: "مریم رضایی", sheba: SHEBA, });
+  });
+
+  test("a customer cannot give a destination for another customer's refund", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const other = await createFixtureCustomer(payload);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+
+    await assert.rejects(
+      orderHandlers.submitRefundDestination({
+        errors: fixtureOperationErrors,
+        input: { customerId: other.id, holderName: "مریم رضایی", orderId: orderIdOf(payment), refundId, sheba: SHEBA, },
+        operation,
+        req: await customerReq(payload, other.id),
+      }),
+      hasStatus(403),
+    );
+    assert.deepEqual((await storedRefund(payload, refundId)).destination, { cardNumber: null, holderName: null, sheba: null, });
+  });
+
+  test("a customer cannot give a destination for a refund of another order", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await payload.findByID({ collection: "customers", depth: 0, id: customerId, overrideAccess: true, });
+    const otherOrder = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], status: "paid", });
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+
+    await assert.rejects(
+      orderHandlers.submitRefundDestination({
+        errors: fixtureOperationErrors,
+        input: { customerId, holderName: "مریم رضایی", orderId: otherOrder.id, refundId, sheba: SHEBA, },
+        operation,
+        req: await customerReq(payload, customerId),
+      }),
+      hasStatus(403),
+    );
+  });
+
+  test("a settled refund takes no destination", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const { paymentHandlers } = await import("./payment.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    await paymentHandlers.settleRefund({
+      errors: fixtureOperationErrors,
+      input: { refundId, transferReference: `transfer-${randomUUID()}`, transferredAt: new Date().toISOString(), },
+      operation,
+      req: await localReq(payload, fixtureStaffUser("admin")),
+    });
+
+    await assert.rejects(
+      orderHandlers.submitRefundDestination({
+        errors: fixtureOperationErrors,
+        input: { cardNumber: "6037997500000006", customerId, holderName: "مریم رضایی", orderId: orderIdOf(payment), refundId, },
+        operation,
+        req: await customerReq(payload, customerId),
+      }),
+      hasStatus(409),
+    );
+    assert.deepEqual((await storedRefund(payload, refundId)).destination, { cardNumber: null, holderName: null, sheba: null, });
   });
 }

@@ -41,6 +41,8 @@ import { z } from "zod";
 
 import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
 
+import { refundDestinationInputSchema } from "../refund-destination";
+
 export { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/schema";
 
 /**
@@ -775,6 +777,15 @@ export const cmsOperations = defineCMSOperations({
         totalPages: z.number().int()
           .nonnegative(),
       }),
+    }),
+    submitRefundDestination: operation({
+      errors: commerceOperationErrors,
+      input: refundDestinationInputSchema.extend({
+        customerId: userEntity.idSchema,
+        orderId: orderEntity.idSchema,
+        refundId: paymentRefundEntity.idSchema,
+      }),
+      output: refundProjectionSchema,
     }),
     transition: operation({
       errors: commerceOperationErrors,

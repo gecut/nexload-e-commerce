@@ -549,6 +549,19 @@ const router = base.router({
     list: protectedProcedures.orders.list.handler(({ context, input, }) => cms.operations.orders.listForCustomer(
       { customerId: context.session.userId, ...input, }, customerHeaders(context)
     )),
+    submitRefundDestination: protectedProcedures.orders.submitRefundDestination.handler(({ context, errors, input, }) => {
+      const identity = identityOf(context);
+
+      if (!consumeRateLimit(
+        `refund-destination:${identity}:${context.session.userId}`, 10, 60 * 60_000
+      )) {
+        throw errors.RATE_LIMITED();
+      }
+
+      return cms.operations.orders.submitRefundDestination(
+        { customerId: context.session.userId, ...input, }, customerHeaders(context)
+      );
+    }),
   },
   payments: {
     createAttempt: protectedProcedures.payments.createAttempt.handler(async ({ context, input, }) => {

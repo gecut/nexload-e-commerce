@@ -137,6 +137,9 @@ export const browserApiContract = {
     list: procedure(
       "GET", "/orders"
     ),
+    submitRefundDestination: procedure(
+      "POST", "/orders/{orderId}/refunds/{refundId}/destination"
+    ),
   },
   payments: {
     createAttempt: procedure(

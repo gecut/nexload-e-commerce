@@ -1,6 +1,9 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
+import { refundProjectionSchema } from "@repo/schema";
+
+import type { PaymentRefund } from "../../generated/payload-types";
 
 import { writeCmsEvent } from "../../lib/logging";
 import { postgresTransaction } from "../../lib/postgres-transaction";
@@ -127,4 +130,17 @@ export function logRefundMilestone(
   ids: { orderId: number; paymentId: number; refundId: number },
 ): void {
   writeCmsEvent("success", { event: `payment.refund.${stage}`, ...ids, }, MILESTONE_MESSAGES[stage]);
+}
+
+/** The refund as the customer and the admin API see it; the destination itself never leaves the CMS. */
+export function refundProjection(refund: PaymentRefund) {
+  return refundProjectionSchema.parse({
+    amount: refund.amount,
+    cause: refund.cause,
+    hasDestination: Boolean(refund.destination?.sheba ?? refund.destination?.cardNumber),
+    id: refund.id,
+    status: refund.status,
+    transferReference: refund.providerReference ?? null,
+    transferredAt: refund.transferredAt ?? null,
+  });
 }

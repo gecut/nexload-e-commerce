@@ -28,6 +28,11 @@
       "types": "./src/api/client.ts",
       "import": "./src/api/client.ts",
       "default": "./src/api/client.js"
+    },
+    "./refund-destination": {
+      "types": "./src/refund-destination.ts",
+      "import": "./src/refund-destination.ts",
+      "default": "./src/refund-destination.js"
     }
   },
   "scripts": {
@@ -45,6 +50,7 @@
   },
   "dependencies": {
     "@nexload-sdk/payload-operations": "2.0.1",
+    "@nexload-sdk/persian": "1.1.0",
     "@orpc/contract": "^1.17.3",
     "@repo/schema": "workspace:*",
     "ts-pattern": "5.9.2",
