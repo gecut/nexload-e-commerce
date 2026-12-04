@@ -210,16 +210,48 @@ function toMergeVariant(variant: ProductVariant): MergeVariant {
   };
 }
 
-/** Moves the guest lines into the customer cart inside the caller's transaction and converts the guest cart. */
+const MERGE_LOCK_ATTEMPTS = 3;
+
+/**
+ * Locks an active customer cart and the guest cart. A concurrent placeOrder can convert the
+ * customer cart while this transaction waits for the lock; the next attempt then finds or
+ * creates the fresh active cart and locks that one.
+ */
+async function lockMergeCarts(
+  req: PayloadRequest,
+  carts: { customerId: NonNullable<CartOwner["customerId"]>; guestCartId: number },
+): Promise<{ customerCart: Cart; guestActive: boolean }> {
+  for (let attempt = 0; attempt < MERGE_LOCK_ATTEMPTS; attempt += 1) {
+    const customerCart = await requireCart(req, { customerId: carts.customerId });
+    const locked = await lockCartsForUpdate(req, [customerCart.id, carts.guestCartId]);
+    const statusOf = (cartId: number) => locked.find((cart) => cart.id === cartId)?.status;
+
+    if (statusOf(customerCart.id) === "active") {
+      return { customerCart, guestActive: statusOf(carts.guestCartId) === "active" };
+    }
+  }
+
+  throw new Error("CART_MERGE_CUSTOMER_CART_UNSTABLE");
+}
+
+/** Bulk Local API writes report a per-document failure in `errors` instead of throwing. */
+function assertBulkWriteSucceeded(result: { errors: unknown[] }): void {
+  if (result.errors.length > 0) throw new Error("CART_MERGE_WRITE_FAILED");
+}
+
+/**
+ * Moves the guest lines into an active customer cart inside the caller's transaction and
+ * converts the guest cart. Returns the customer cart the lines went into.
+ */
 async function mergeGuestCart(
   req: PayloadRequest,
-  carts: { customerCartId: number; guestCartId: number },
-): Promise<SkippedCartItem[]> {
-  const locked = await lockCartsForUpdate(req, [carts.customerCartId, carts.guestCartId]);
-  const guestStatus = locked.find((cart) => cart.id === carts.guestCartId)?.status;
+  owners: { customerId: NonNullable<CartOwner["customerId"]>; guestCartId: number },
+): Promise<{ customerCart: Cart; skipped: SkippedCartItem[] }> {
+  const { customerCart, guestActive } = await lockMergeCarts(req, owners);
+  const carts = { customerCartId: customerCart.id, guestCartId: owners.guestCartId };
 
-  // A parallel merge converted the guest cart while this one waited for the lock.
-  if (guestStatus !== "active") return [];
+  // The guest cart is the customer cart, or a parallel merge converted it while this one waited for the lock.
+  if (carts.guestCartId === carts.customerCartId || !guestActive) return { customerCart, skipped: [] };
 
   const items = await req.payload.find({
     collection: "cart-items",
@@ -250,23 +282,23 @@ async function mergeGuestCart(
 
   // Folded guest lines go first: a moved line must not meet a guest line of the same variant.
   if (plan.deleteItemIds.length > 0) {
-    await req.payload.delete({
+    assertBulkWriteSucceeded(await req.payload.delete({
       collection: "cart-items",
       overrideAccess: false,
       req,
       user: req.user,
       where: { id: { in: plan.deleteItemIds } },
-    });
+    }));
   }
   if (plan.moveItemIds.length > 0) {
-    await req.payload.update({
+    assertBulkWriteSucceeded(await req.payload.update({
       collection: "cart-items",
       data: { cart: carts.customerCartId },
       overrideAccess: false,
       req,
       user: req.user,
       where: { id: { in: plan.moveItemIds } },
-    });
+    }));
   }
   for (const line of plan.setQuantities) {
     await req.payload.update({
@@ -287,7 +319,7 @@ async function mergeGuestCart(
     user: req.user,
   });
 
-  return plan.skipped;
+  return { customerCart, skipped: plan.skipped };
 }
 
 export const cartHandlers: CartHandlers = {
@@ -323,12 +355,12 @@ export const cartHandlers: CartHandlers = {
     const started = await initTransaction(req);
 
     try {
-      const customerCart = await requireCart(req, { customerId: input.customerId });
       const guestCart = await findActiveCart(req, { anonymousSessionId: input.anonymousSessionId });
-      const skippedItems = guestCart && guestCart.id !== customerCart.id
-        ? await mergeGuestCart(req, { customerCartId: customerCart.id, guestCartId: guestCart.id })
-        : [];
-      const cart = await renderCart(req, customerCart);
+      const merged = guestCart
+        ? await mergeGuestCart(req, { customerId: input.customerId, guestCartId: guestCart.id })
+        : { customerCart: await requireCart(req, { customerId: input.customerId }), skipped: [] };
+      const cart = await renderCart(req, merged.customerCart);
+      const skippedItems = merged.skipped;
 
       if (started) await commitTransaction(req);
 

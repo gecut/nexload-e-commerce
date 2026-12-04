@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { createLocalReq } from "payload";
+import { sql } from "@payloadcms/db-postgres";
+import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
 
 import type { Customer } from "../../generated/payload-types";
 
+import { lockNewestCartForCustomer, postgresTransaction } from "../../lib/postgres-transaction";
 import {
   cartMergeAssertionHeaders,
   createFixtureCart,
@@ -35,6 +37,23 @@ async function mergeCarts(database: Payload, customer: Customer, anonymousSessio
     operation,
     req,
   });
+}
+
+async function rawQuery<Row extends Record<string, unknown>>(database: Payload, query: unknown): Promise<Row[]> {
+  const drizzle = (database.db as unknown as { drizzle: { execute(query: unknown): Promise<{ rows: Row[] }> } }).drizzle;
+
+  return (await drizzle.execute(query)).rows;
+}
+
+/** Resolves once some session waits on a row lock. */
+async function waitForBlockedLock(database: Payload): Promise<void> {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const rows = await rawQuery<{ waiting: number }>(database, sql`SELECT count(*)::int AS waiting FROM pg_locks WHERE NOT granted`);
+
+    if ((rows[0]?.waiting ?? 0) > 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error("MERGE_NEVER_BLOCKED");
 }
 
 if (!payload) {
@@ -101,5 +120,70 @@ if (!payload) {
       second.items.map((item) => ({ quantity: item.quantity, variantId: item.variant.id, })),
       [{ quantity: 2, variantId: variant.id, }],
     );
+  });
+
+  test("a merge whose customer cart is converted while it waits moves the guest lines into a fresh active cart", async () => {
+    const owned = await createFixtureVariant(payload, { published: true, stockQuantity: 10, });
+    const guestVariant = await createFixtureVariant(payload, { published: true, stockQuantity: 10, });
+    const customer = await createFixtureCustomer(payload);
+    const anonymousSessionId = randomUUID();
+    const customerCart = await createFixtureCart(payload, { customer, items: [{ quantity: 1, variant: owned, }], });
+
+    await createFixtureCart(payload, { anonymousSessionId, items: [{ quantity: 2, variant: guestVariant, }], });
+
+    // A concurrent placeOrder holds the customer cart lock and converts the cart.
+    const checkoutReq = await createLocalReq({ context: { skipRevalidate: true, }, }, payload);
+
+    await initTransaction(checkoutReq);
+    let merging: ReturnType<typeof mergeCarts> | undefined;
+
+    try {
+      await lockNewestCartForCustomer(checkoutReq, customer.id);
+      merging = mergeCarts(payload, customer, anonymousSessionId);
+      merging.catch(() => {});
+      await waitForBlockedLock(payload);
+      await postgresTransaction(checkoutReq).execute(sql`UPDATE carts SET status = 'converted' WHERE id = ${customerCart.id}`);
+      await commitTransaction(checkoutReq);
+    } catch (error) {
+      await killTransaction(checkoutReq);
+      throw error;
+    }
+
+    const merged = await merging;
+    const sourceItems = await payload.find({
+      collection: "cart-items",
+      depth: 0,
+      overrideAccess: true,
+      where: { cart: { equals: customerCart.id, }, },
+    });
+
+    assert.notEqual(merged.id, String(customerCart.id));
+    assert.deepEqual(
+      merged.items.map((item) => ({ quantity: item.quantity, variantId: item.variant.id, })),
+      [{ quantity: 2, variantId: guestVariant.id, }],
+    );
+    assert.deepEqual(sourceItems.docs.map((item) => item.variant), [owned.id]);
+  });
+
+  test("a merge rolls back when one moved guest line fails to save", async () => {
+    const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 10, });
+    const customer = await createFixtureCustomer(payload);
+    const anonymousSessionId = randomUUID();
+    const guestCart = await createFixtureCart(payload, { anonymousSessionId, items: [{ quantity: 2, variant, }], });
+
+    // A stored fraction fails the integer validation when the move saves the line.
+    await rawQuery(payload, sql`UPDATE cart_items SET quantity = 1.5 WHERE cart_id = ${guestCart.id}`);
+
+    await assert.rejects(mergeCarts(payload, customer, anonymousSessionId));
+    const storedCart = await payload.findByID({ collection: "carts", depth: 0, id: guestCart.id, overrideAccess: true, });
+    const guestItems = await payload.find({
+      collection: "cart-items",
+      depth: 0,
+      overrideAccess: true,
+      where: { cart: { equals: guestCart.id, }, },
+    });
+
+    assert.equal(storedCart.status, "active");
+    assert.equal(guestItems.totalDocs, 1);
   });
 }
