@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
-import { api } from "@/shared/lib/api.client";
+import { api, signedOutEvent } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { useOverlay } from "@/shared/ui/overlay";
 
@@ -75,6 +75,13 @@ export function HeaderClient({
   useEffect(() => {
     refreshAccount();
   }, [refreshAccount]);
+
+  useEffect(() => {
+    const clearAccount = () => setUserName(null);
+    window.addEventListener(signedOutEvent, clearAccount);
+
+    return () => window.removeEventListener(signedOutEvent, clearAccount);
+  }, []);
 
   useEffect(() => {
     if (!isHomePath) return;

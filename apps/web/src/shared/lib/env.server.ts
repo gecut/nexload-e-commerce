@@ -25,6 +25,7 @@ const enforce = enforceSecrets(process.env);
 const env = createEnv({
   experimental__runtimeEnv: {},
   server: {
+    API_INTERNAL_URL: z.url().default("http://localhost:3002/rpc"),
     CMS_URL: z.string().default("http://localhost:3001"),
     NODE_ENV: z.string().default("development"),
     SITE_URL: z.string()
@@ -36,6 +37,7 @@ const env = createEnv({
 });
 
 export const webEnv = {
+  apiInternalUrl: env.API_INTERNAL_URL,
   cmsUrl: env.CMS_URL,
   healthcheckToken: env.WEB_HEALTHCHECK_TOKEN,
   nodeEnv: env.NODE_ENV,

@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 
+import { Suspense } from "react";
+
 import { CheckoutPanel } from "@/modules/checkout";
 import { getSiteChrome } from "@/modules/content/server";
+import { requireSession } from "@/shared/lib/session.server";
+import { RouteLoading } from "@/shared/ui/route-loading";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },
   title: "تسویه حساب",
 };
 
-export default async function CheckoutPage() {
+async function SignedInCheckout() {
+  await requireSession("/checkout");
   const { legalLinks } = await getSiteChrome();
 
   return (
@@ -18,5 +23,13 @@ export default async function CheckoutPage() {
         <CheckoutPanel legalLinks={legalLinks} />
       </div>
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<RouteLoading />}>
+      <SignedInCheckout />
+    </Suspense>
   );
 }

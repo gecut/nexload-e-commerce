@@ -10,7 +10,7 @@ import { useState } from "react";
 import { api, readableApiError } from "@/shared/lib/api.client";
 
 import { AuthField } from "./_auth-field";
-import { getSafeReturnUrl } from "./_auth-return-url";
+import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
@@ -18,7 +18,7 @@ import { PhoneField } from "./_phone-field";
 export function PasswordResetForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get("return"));
+  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
 
   const [phone, setPhone] = useState("");
   const [challengeToken, setChallengeToken] = useState<string | null>(null);

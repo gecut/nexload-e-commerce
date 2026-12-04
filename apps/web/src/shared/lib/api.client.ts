@@ -15,6 +15,9 @@ import {
   safePath,
 } from "@/shared/lib/logging.browser";
 
+/** Window event fired when an API call answers 401 because the session ended. */
+export const signedOutEvent = "nexload:signed-out";
+
 const link = new OpenAPILink(browserApiContract, {
   fetch: async (request, init, _options, path) => {
     const traceId = browserTraceId(request.headers);
@@ -60,6 +63,11 @@ const link = new OpenAPILink(browserApiContract, {
           },
           "Browser API request completed",
         );
+      }
+
+      // `auth.me` answers 401 for every signed-out visitor; any other 401 means the session ended (for example in another tab).
+      if (response.status === 401 && operation !== "auth.me") {
+        window.dispatchEvent(new Event(signedOutEvent));
       }
 
       return response;

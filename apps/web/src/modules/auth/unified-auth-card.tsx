@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, readableApiError } from "@/shared/lib/api.client";
 
 import { AuthField } from "./_auth-field";
-import { getSafeReturnUrl } from "./_auth-return-url";
+import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
@@ -35,7 +35,7 @@ export function UnifiedAuthCard() {
     searchParams.get("tab") === "password" ? "password" : "otp";
 
   const [activeTab, setActiveTab] = useState<string | number>(initialTab);
-  const returnUrl = getSafeReturnUrl(searchParams.get("return"));
+  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
 
   // OTP Flow States
   const [otpStep, setOtpStep] = useState<"phone" | "verify">("phone");

@@ -150,6 +150,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
+      API_INTERNAL_URL: ${INTERNAL_API_URL:-http://api:3002/rpc}
       CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
       SITE_URL: ${SITE_URL:-https://kolahatbox.ir}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}

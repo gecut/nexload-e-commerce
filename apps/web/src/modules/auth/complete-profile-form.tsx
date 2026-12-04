@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 
-import { getSafeReturnUrl } from "./_auth-return-url";
+import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { NameFields } from "./_name-fields";
@@ -13,7 +13,7 @@ import { NameFields } from "./_name-fields";
 export function CompleteProfileForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get("return"));
+  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");

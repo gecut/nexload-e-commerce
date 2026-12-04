@@ -1,5 +1,8 @@
 import { ProfileOverview } from "@/modules/profile";
+import { requireSession } from "@/shared/lib/session.server";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  await requireSession("/profile");
+
   return <ProfileOverview />;
 }
