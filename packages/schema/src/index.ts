@@ -40,4 +40,5 @@ export * from "./payments/payment-verification.entity";
 export * from "./payments/payment.entity";
 export * from "./reviews/review.entity";
 export * from "./semantic-fields";
+export * from "./settings/commerce-policy.entity";
 export * from "./wishlist/wishlist-item.entity";

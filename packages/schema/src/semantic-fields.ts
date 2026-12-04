@@ -51,6 +51,7 @@ type SemanticTextOptions = {
 
 const INVALID_MOBILE_MESSAGE = "شماره همراه معتبر نیست.";
 const INVALID_POSTAL_CODE_MESSAGE = "کدپستی باید ۱۰ رقم معتبر باشد.";
+const INVALID_PATTERN_MESSAGE = "فقط حروف و ارقام لاتین مجاز است.";
 
 // Cleans the input the same way `@nexload-sdk/persian` does before it matches a prefix.
 function compactMobile (input: string): string {
@@ -256,13 +257,18 @@ export function ltrTextField (options: SemanticTextOptions & {
   index?: boolean
   maxLength?: number
   minLength?: number
+  pattern?: RegExp
+  patternMessage?: string
   unique?: boolean
 } = {}) {
-  const baseSchema = z
+  const lengthSchema = z
     .string()
     .trim()
     .min(options.minLength ?? 1)
     .max(options.maxLength ?? 500);
+  const baseSchema = options.pattern
+    ? lengthSchema.regex(options.pattern, options.patternMessage ?? INVALID_PATTERN_MESSAGE)
+    : lengthSchema;
 
   return field.native({
     payload: {

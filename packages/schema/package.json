@@ -20,6 +20,7 @@
     "./orders/*": "./src/orders/*.entity.ts",
     "./payments/*": "./src/payments/*.entity.ts",
     "./reviews/*": "./src/reviews/*.entity.ts",
+    "./settings/*": "./src/settings/*.entity.ts",
     "./wishlist/*": "./src/wishlist/*.entity.ts",
     "./semantic-fields": "./src/semantic-fields.ts"
   },
