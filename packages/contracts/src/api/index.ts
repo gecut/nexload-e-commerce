@@ -21,6 +21,7 @@ import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { z } from "zod";
 
 import {
+  addressOutputSchema,
   addressProjectionSchema,
   articleCardProjectionSchema,
   articleDetailProjectionSchema,
@@ -220,10 +221,10 @@ const customers = {
     .output(profileNameOutputSchema),
   createAddress: oc.route({ method: "POST", path: "/customers/addresses", })
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }))
-    .output(addressProjectionSchema),
+    .output(addressOutputSchema),
   listAddresses: oc.route({ method: "GET", path: "/customers/addresses", })
     .input(emptyInput)
-    .output(z.array(addressProjectionSchema)),
+    .output(z.array(addressOutputSchema)),
   removeAddress: oc.route({ method: "DELETE", path: "/customers/addresses/{addressId}", })
     .input(z.object({ addressId: addressEntity.idSchema, }))
     .output(z.object({ removed: z.literal(true), })),
@@ -236,7 +237,7 @@ const customers = {
   updateAddress: oc.route({ method: "PATCH", path: "/customers/addresses/{addressId}", })
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }).partial()
       .extend({ addressId: addressEntity.idSchema, }))
-    .output(addressProjectionSchema),
+    .output(addressOutputSchema),
   updateProfile: oc.route({ method: "PATCH", path: "/customers/profile", })
     .input(profileNameInputSchema)
     .output(profileNameOutputSchema),

@@ -71,6 +71,8 @@ const verificationReferenceInput = z.object({
   providerReference: z.string().min(1),
 });
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
+/** A stored postal code: ten ASCII digits, as the address field normalizes it. */
+const canonicalPostalCode = z.string().regex(/^\d{10}$/u);
 
 export const variantPricingTierProjectionSchema = z.object({
   discountBasisPoints: variantPricingTierFields.discountBasisPoints.schema,
@@ -217,6 +219,17 @@ export const addressProjectionSchema = z.object({
   label: addressEntity.fields.label.schema,
 });
 
+/**
+ * A stored address as an operation returns it. The input schema normalizes the
+ * phone and postal code with one-way transforms, which `z.encodeAsync` cannot
+ * run, so the output checks the canonical stored form instead.
+ */
+export const addressOutputSchema = addressProjectionSchema.extend({
+  recipientPhone: canonicalPhone.optional(),
+  phone: canonicalPhone,
+  postalCode: canonicalPostalCode,
+});
+
 export const cartProjectionSchema = z.object({
   id: z.string().min(1),
   items: z.array(z.object({
@@ -286,7 +299,7 @@ export const orderSummarySchema = z.object({
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
-  address: addressProjectionSchema.omit({ id: true, isDefault: true, label: true, }),
+  address: addressOutputSchema.omit({ id: true, isDefault: true, label: true, }),
   discountSnapshot: orderEntity.fields.discountSnapshot.schema,
   items: z.array(z.object({
     id: orderItemEntity.idSchema,
@@ -674,7 +687,7 @@ export const cmsOperations = defineCMSOperations({
     createAddress: operation({
       errors: commerceOperationErrors,
       input: createAddressInput,
-      output: addressProjectionSchema,
+      output: addressOutputSchema,
     }),
     getSessionProfile: operation({
       errors: commerceOperationErrors,
@@ -691,7 +704,7 @@ export const cmsOperations = defineCMSOperations({
     listAddresses: operation({
       errors: commerceOperationErrors,
       input: z.object({ customerId: userEntity.idSchema, }),
-      output: z.array(addressProjectionSchema),
+      output: z.array(addressOutputSchema),
     }),
     removeAddress: operation({
       errors: commerceOperationErrors,
@@ -716,7 +729,7 @@ export const cmsOperations = defineCMSOperations({
         customerId: userEntity.idSchema,
         data: updateAddressInput,
       }),
-      output: addressProjectionSchema,
+      output: addressOutputSchema,
     }),
   },
   inquiries: {

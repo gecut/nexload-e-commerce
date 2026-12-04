@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
+import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
+import { z } from "zod";
 
 import type { Payment } from "../../generated/payload-types";
 import type { RefundCause } from "./refunds";
@@ -346,6 +348,9 @@ if (!payload) {
     });
 
     assert.ok(before.availableActions.includes("submit-refund-destination"));
+    // The operation endpoint encodes the result: a one-way transform in the output schema fails here.
+    const encoded = await z.encodeAsync(cmsOperations.orders.getForCustomer.output, before);
+    assert.equal(encoded.address.phone, before.address.phone);
     assert.deepEqual(before.refunds, [{
       amount: PAID_AMOUNT,
       cause: "order-cancelled",
