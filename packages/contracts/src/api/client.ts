@@ -101,6 +101,9 @@ export const browserApiContract = {
     updateAddress: procedure(
       "PATCH", "/customers/addresses/{addressId}"
     ),
+    updateProfile: procedure(
+      "PATCH", "/customers/profile"
+    ),
   },
   inquiries: {
     submitContact: procedure(

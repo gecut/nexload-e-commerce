@@ -280,6 +280,25 @@ function setCustomerSession (
   );
 }
 
+async function saveProfileName (
+  context: AuthContext,
+  input: { firstName: string; lastName: string }
+) {
+  const result = await cms.operations.customers.completeProfile(
+    { customerId: context.session.userId, ...input, }, customerHeaders(context)
+  );
+  // The spread keeps sessionVersion: renaming must not end the customer's sessions.
+  setCustomerSession(
+    context, {
+      ...context.session,
+      displayName: result.fullName,
+      profileComplete: true,
+    }
+  );
+
+  return result;
+}
+
 const router = base.router({
   auth: {
     loginWithPassword: publicProcedures.auth.loginWithPassword.handler(async ({ context, errors, input, }) => {
@@ -497,20 +516,9 @@ const router = base.router({
     listArticles: publicProcedures.content.listArticles.handler(({ input, }) => cms.operations.content.listArticles(input)),
   },
   customers: {
-    completeProfile: protectedProcedures.customers.completeProfile.handler(async ({ context, input, }) => {
-      const result = await cms.operations.customers.completeProfile(
-        { customerId: context.session.userId, ...input, }, customerHeaders(context)
-      );
-      setCustomerSession(
-        context, {
-          ...context.session,
-          displayName: result.fullName,
-          profileComplete: true,
-        }
-      );
-
-      return result;
-    }),
+    completeProfile: protectedProcedures.customers.completeProfile.handler(({ context, input, }) => saveProfileName(
+      context, input
+    )),
     createAddress: protectedProcedures.customers.createAddress.handler(({ context, input, }) => cms.operations.customers.createAddress(
       { customer: context.session.userId, ...input, }, customerHeaders(context)
     )),
@@ -530,6 +538,9 @@ const router = base.router({
         { addressId, customerId: context.session.userId, data, }, customerHeaders(context)
       );
     }),
+    updateProfile: protectedProcedures.customers.updateProfile.handler(({ context, input, }) => saveProfileName(
+      context, input
+    )),
   },
   inquiries: {
     submitContact: publicProcedures.inquiries.submitContact.handler(({ context, errors, input, }) => {

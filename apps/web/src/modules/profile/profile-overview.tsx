@@ -9,6 +9,7 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 
 import { AccountAsyncState, AccountPageHeader, AccountSurface } from "./_account-ui";
+import { ProfileNameForm } from "./_profile-name-form";
 
 type Overview = {
   addressCount: number;
@@ -128,6 +129,22 @@ export function ProfileOverview() {
             >
               رفتن به تسویه حساب
             </Link>
+          </Card.Content>
+        </AccountSurface>
+
+        <AccountSurface className="md:col-span-2">
+          <Card.Header>
+            <Card.Title>ویرایش نام</Card.Title>
+          </Card.Header>
+          <Card.Content>
+            <ProfileNameForm
+              currentName={data.user.displayName ?? null}
+              onUpdated={(fullName) =>
+                setData((previous) =>
+                  previous ? { ...previous, user: { ...previous.user, displayName: fullName } } : previous,
+                )
+              }
+            />
           </Card.Content>
         </AccountSurface>
 

@@ -196,21 +196,25 @@ const content = {
     })),
 };
 
+const profileNameInputSchema = z.object({
+  firstName: z.string().trim()
+    .min(1)
+    .max(100),
+  lastName: z.string().trim()
+    .min(1)
+    .max(100),
+});
+
+const profileNameOutputSchema = z.object({
+  customerId: userEntity.idSchema,
+  fullName: z.string().trim()
+    .min(1),
+});
+
 const customers = {
   completeProfile: oc.route({ method: "POST", path: "/customers/profile", })
-    .input(z.object({
-      firstName: z.string().trim()
-        .min(1)
-        .max(100),
-      lastName: z.string().trim()
-        .min(1)
-        .max(100),
-    }))
-    .output(z.object({
-      customerId: userEntity.idSchema,
-      fullName: z.string().trim()
-        .min(1),
-    })),
+    .input(profileNameInputSchema)
+    .output(profileNameOutputSchema),
   createAddress: oc.route({ method: "POST", path: "/customers/addresses", })
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }))
     .output(addressProjectionSchema),
@@ -230,6 +234,9 @@ const customers = {
     .input(addressProjectionSchema.omit({ id: true, isDefault: true, }).partial()
       .extend({ addressId: addressEntity.idSchema, }))
     .output(addressProjectionSchema),
+  updateProfile: oc.route({ method: "PATCH", path: "/customers/profile", })
+    .input(profileNameInputSchema)
+    .output(profileNameOutputSchema),
 };
 
 const inquiries = {
