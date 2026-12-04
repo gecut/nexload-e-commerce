@@ -645,6 +645,16 @@ export const cmsOperations = defineCMSOperations({
         customerId: userEntity.idSchema,
         orderId: orderEntity.idSchema,
         reason: z.string().trim()
+          .max(500)
+          .optional(),
+      }),
+      output: orderSummarySchema,
+    }),
+    cancelByStaff: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        orderId: orderEntity.idSchema,
+        reason: z.string().trim()
           .min(1)
           .max(500),
       }),

@@ -7,14 +7,14 @@ import {
   withCmsJob,
 } from "../lib/job-logging";
 import { lockOrderForUpdate } from "../lib/postgres-transaction";
-import { releaseOrderStock } from "../modules/catalog/stock";
+import { applyOrderTransition } from "../modules/orders/order-transitions";
 
 type OrderExpiryTaskContract = {
   input: Record<string, never>
   output: { expired: number }
 };
 
-async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
+export async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
   const started = await initTransaction(req);
 
   try {
@@ -32,48 +32,19 @@ async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
       return false;
     }
 
-    await releaseOrderStock(req, {
-      actor: { id: null, type: "system", },
+    const result = await applyOrderTransition(req, {
+      actor: { kind: "system", },
+      actorId: null,
+      actorName: "سامانه",
       orderId: id,
-      reason: "order-expired",
-    });
-    const now = new Date().toISOString();
-    await req.payload.update({
-      collection: "orders",
-      data: { status: "expired", },
-      id,
-      overrideAccess: true,
-      req,
-    });
-    await req.payload.create({
-      collection: "order-events",
-      data: {
-        actorName: "سامانه",
-        actorType: "system",
-        metadata: { reason: "payment-deadline", },
-        order: id,
-        type: "expired",
-      },
-      overrideAccess: true,
-      req,
-    });
-    await req.payload.create({
-      collection: "outbox-events",
-      data: {
-        aggregate: "order",
-        aggregateId: String(id),
-        nextAttemptAt: now,
-        payload: { orderId: id, },
-        status: "pending",
-        type: "order.expired",
-      },
-      overrideAccess: true,
-      req,
+      reason: "payment-deadline",
+      to: "expired",
     });
 
     if (started) await commitTransaction(req);
 
-    return true;
+    // A refusal (the lifecycle changed its rules for this order) is not an item error.
+    return !("refused" in result);
   } catch (error) {
     if (started) await killTransaction(req);
     throw error;

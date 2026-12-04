@@ -1,16 +1,23 @@
 import { type cmsOperations, pricingSnapshotSchema } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
+import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { Order, OrderItem } from "../../generated/payload-types";
+import type { OrderItem } from "../../generated/payload-types";
+import type { TransitionRefusal } from "./order-lifecycle";
 
-import { lockOrderForUpdate } from "../../lib/postgres-transaction";
-import { isStaff } from "../access";
-import { releaseOrderStock } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
+import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
+import { toOrderSummary } from "./order-projection";
+import {
+  applyOrderTransition,
+  orderSummaryContext,
+  staffActor,
+  type TransitionRequest,
+} from "./order-transitions";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 
@@ -18,18 +25,39 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-function toOrderSummary(order: Order) {
-  const status = order.status ?? "pending-payment";
-  const availableActions: Array<"cancel" | "pay"> = [];
+type TransitionErrors = { CONFLICT: (options?: { cause?: unknown }) => Error; FORBIDDEN: () => Error };
 
-  if (status === "pending-payment") availableActions.push("pay", "cancel");
+function refusalError(errors: TransitionErrors, refusal: TransitionRefusal): Error {
+  return match(refusal)
+    .with("forbidden", () => errors.FORBIDDEN())
+    .with(P.union("invalid-transition", "payment-in-progress", "policy", "tracking-required"), () => errors.CONFLICT())
+    .exhaustive();
+}
 
-  return {
-    availableActions,
-    finalAmount: order.finalAmount,
-    id: order.id,
-    status,
-  };
+/** Applies one transition in its own transaction and returns the customer summary of the result. */
+async function runTransition(
+  req: PayloadRequest,
+  errors: TransitionErrors,
+  policy: CommercePolicy,
+  request: TransitionRequest,
+) {
+  const started = await initTransaction(req);
+
+  try {
+    const result = await applyOrderTransition(req, request);
+
+    if ("refused" in result) throw refusalError(errors, result.refused);
+    if (started) await commitTransaction(req);
+
+    return toOrderSummary(result.order, orderSummaryContext(policy));
+  } catch (error) {
+    if (started) await killTransaction(req);
+
+    if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
+      throw errors.CONFLICT({ cause: error, });
+    }
+    throw error;
+  }
 }
 
 export function projectOrderItem(
@@ -51,7 +79,7 @@ export function projectOrderItem(
 async function findCustomerOrder(
   customerId: string | number,
   orderId: string | number,
-  req: Parameters<OrderHandlers["getForCustomer"]>[0]["req"],
+  req: PayloadRequest,
 ) {
   const order = await req.payload.findByID({
     collection: "orders",
@@ -67,72 +95,41 @@ async function findCustomerOrder(
 export const orderHandlers: OrderHandlers = {
   async cancel({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const started = await initTransaction(req);
+    const policy = await readCommercePolicy(req);
 
-    try {
-      const order = await findCustomerOrder(input.customerId, input.orderId, req);
+    if (policy.cancellation.reasonRequired && !input.reason) throw errors.BAD_REQUEST();
+    const order = await findCustomerOrder(input.customerId, input.orderId, req);
 
-      if (!order) throw errors.FORBIDDEN();
-      const locked = await lockOrderForUpdate(req, order.id);
+    if (!order) throw errors.FORBIDDEN();
 
-      if (
-        locked?.status !== "pending-payment"
-        || locked.stockReleasedAt !== null
-      ) throw errors.CONFLICT();
+    return runTransition(req, errors, policy, {
+      actor: { kind: "customer", },
+      actorId: String(input.customerId),
+      actorName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
+      orderId: order.id,
+      reason: input.reason,
+      to: "cancelled",
+    });
+  },
 
-      await releaseOrderStock(req, {
-        actor: { id: String(input.customerId), type: "customer", },
-        orderId: order.id,
-        reason: "order-cancelled",
-      });
-      const cancelled = await req.payload.update({
-        collection: "orders",
-        data: { status: "cancelled", },
-        id: order.id,
-        overrideAccess: true,
-        req,
-        user: req.user,
-      });
-      await req.payload.create({
-        collection: "order-events",
-        data: {
-          actorId: String(input.customerId),
-          actorName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
-          actorType: "customer",
-          metadata: { reason: input.reason, },
-          order: order.id,
-          type: "cancelled",
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      await req.payload.create({
-        collection: "outbox-events",
-        data: {
-          aggregate: "order",
-          aggregateId: String(order.id),
-          nextAttemptAt: new Date().toISOString(),
-          payload: { orderId: order.id, },
-          status: "pending",
-          type: "order.cancelled",
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
+  async cancelByStaff({ errors, input, req, }) {
+    const staff = staffActor(req.user);
 
-      if (started) await commitTransaction(req);
+    if (!staff) throw errors.FORBIDDEN();
+    const order = await req.payload.findByID({
+      collection: "orders",
+      depth: 0,
+      id: input.orderId,
+      overrideAccess: false,
+      req,
+    });
 
-      return toOrderSummary(cancelled);
-    } catch (error) {
-      if (started) await killTransaction(req);
-
-      if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
-        throw errors.CONFLICT({ cause: error, });
-      }
-      throw error;
-    }
+    return runTransition(req, errors, await readCommercePolicy(req), {
+      ...staff,
+      orderId: order.id,
+      reason: input.reason,
+      to: "cancelled",
+    });
   },
 
   async getForCustomer({ errors, input, req, }) {
@@ -140,6 +137,7 @@ export const orderHandlers: OrderHandlers = {
     const order = await findCustomerOrder(input.customerId, input.orderId, req);
 
     if (!order) throw errors.NOT_FOUND();
+    const policy = await readCommercePolicy(req);
     const items = await req.payload.find({
       collection: "order-items",
       depth: 0,
@@ -150,7 +148,7 @@ export const orderHandlers: OrderHandlers = {
     });
 
     return {
-      ...toOrderSummary(order),
+      ...toOrderSummary(order, orderSummaryContext(policy)),
       address: {
         ...order.shippingAddressSnapshot,
         fullAddress: [
@@ -175,6 +173,7 @@ export const orderHandlers: OrderHandlers = {
 
   async listForCustomer({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    const context = orderSummaryContext(await readCommercePolicy(req));
     const result = await req.payload.find({
       collection: "orders",
       depth: 0,
@@ -187,7 +186,7 @@ export const orderHandlers: OrderHandlers = {
     });
 
     return {
-      items: result.docs.map(toOrderSummary),
+      items: result.docs.map((order) => toOrderSummary(order, context)),
       page: result.page ?? input.page,
       totalItems: result.totalDocs,
       totalPages: result.totalPages,
@@ -195,73 +194,21 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async transition({ errors, input, req, }) {
-    const staff = req.user;
+    const staff = staffActor(req.user);
 
-    if (!staff || !isStaff(staff)) throw errors.FORBIDDEN();
-    const allowedPrevious = {
-      delivered: "shipped",
-      processing: "paid",
-      shipped: "processing",
-    } as const;
-    const started = await initTransaction(req);
+    if (!staff) throw errors.FORBIDDEN();
+    const order = await req.payload.findByID({
+      collection: "orders",
+      depth: 0,
+      id: input.orderId,
+      overrideAccess: false,
+      req,
+    });
 
-    try {
-      const order = await req.payload.findByID({
-        collection: "orders",
-        depth: 0,
-        id: input.orderId,
-        overrideAccess: false,
-        req,
-      });
-      const locked = await lockOrderForUpdate(req, order.id);
-
-      if (locked?.status !== allowedPrevious[input.status]) {
-        throw errors.CONFLICT();
-      }
-      const updated = await req.payload.update({
-        collection: "orders",
-        data: { status: input.status, },
-        id: order.id,
-        overrideAccess: true,
-        req,
-        user: req.user,
-      });
-      await req.payload.create({
-        collection: "order-events",
-        data: {
-          actorId: String(staff.id),
-          actorName: req.user && "firstName" in req.user
-            ? [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") || "کارمند"
-            : "کارمند",
-          actorType: "staff",
-          metadata: {},
-          order: order.id,
-          type: input.status,
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      await req.payload.create({
-        collection: "outbox-events",
-        data: {
-          aggregate: "order",
-          aggregateId: String(order.id),
-          nextAttemptAt: new Date().toISOString(),
-          payload: { orderId: order.id, },
-          status: "pending",
-          type: `order.${input.status}`,
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      if (started) await commitTransaction(req);
-
-      return toOrderSummary(updated);
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
-    }
+    return runTransition(req, errors, await readCommercePolicy(req), {
+      ...staff,
+      orderId: order.id,
+      to: input.status,
+    });
   },
 };

@@ -1,8 +1,12 @@
 import type { Payload } from "payload";
 
-import { randomInt, randomUUID } from "node:crypto";
+import { createHmac, randomInt, randomUUID } from "node:crypto";
 
-import type { Customer, Order, ProductVariant } from "../generated/payload-types";
+import { commerceOperationErrors } from "@repo/contracts/cms";
+
+import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
+
+import type { Customer, Order, PaymentAttempt, ProductVariant } from "../generated/payload-types";
 
 /**
  * Test-only commerce fixtures for `*.integration.test.ts` files that share one
@@ -20,7 +24,7 @@ export async function createFixtureVariant(
   const product = await payload.create({
     collection: "products",
     context: FIXTURE_CONTEXT,
-    data: { slug: `fixture-${suffix}`, status: "draft", title: "محصول آزمایشی", },
+    data: { slug: `fixture-${suffix}`, slugLock: false, status: "draft", title: "محصول آزمایشی", },
     overrideAccess: true,
   });
 
@@ -54,7 +58,12 @@ export async function createFixtureCustomer(payload: Payload): Promise<Customer>
 
 export async function createFixtureOrder(
   payload: Payload,
-  input: { customer: Customer; items: Array<{ quantity: number; variant: ProductVariant }> },
+  input: {
+    customer: Customer;
+    items: Array<{ quantity: number; variant: ProductVariant }>;
+    paymentDeadline?: string;
+    status?: "pending-payment" | "paid";
+  },
 ): Promise<Order> {
   const suffix = randomUUID();
   const order = await payload.create({
@@ -67,7 +76,7 @@ export async function createFixtureOrder(
       finalAmount: 0,
       idempotencyKey: suffix,
       number: `FIX-${suffix}`,
-      paymentDeadline: new Date(Date.now() + 15 * 60_000).toISOString(),
+      paymentDeadline: input.paymentDeadline ?? new Date(Date.now() + 15 * 60_000).toISOString(),
       shippingAddressSnapshot: {
         addressLine: "خیابان آزمایش",
         city: "تهران",
@@ -80,7 +89,7 @@ export async function createFixtureOrder(
       },
       shippingAmount: 0,
       shippingMethodSnapshot: { code: "post", deliveryEstimate: "۳ روز", price: 0, title: "پست", },
-      status: "pending-payment",
+      status: input.status ?? "pending-payment",
       subtotal: 0,
     },
     overrideAccess: true,
@@ -120,3 +129,82 @@ export async function createFixtureOrder(
 
   return order;
 }
+
+export async function createFixturePaymentAttempt(
+  payload: Payload,
+  input: { order: Order; status: "created" | "redirected" },
+): Promise<PaymentAttempt> {
+  const payment = await payload.create({
+    collection: "payments",
+    context: FIXTURE_CONTEXT,
+    data: { amount: 0, order: input.order.id, paidAmount: 0, refundedAmount: 0, status: "pending", },
+    overrideAccess: true,
+  });
+
+  return payload.create({
+    collection: "payment-attempts",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: 0,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      idempotencyKey: randomUUID(),
+      payment: payment.id,
+      provider: "fixture",
+      status: input.status,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A staff principal as Payload authentication places it on `req.user`. */
+export function fixtureStaffUser(role: "admin" | "employee") {
+  return {
+    collection: "staff",
+    firstName: "کارمند",
+    id: randomInt(1, 1_000_000),
+    lastName: "آزمایشی",
+    role,
+    status: "active",
+  } as const;
+}
+
+/** The `apps/api` service principal as Payload authentication places it on `req.user`. */
+export function fixtureServiceUser() {
+  return {
+    active: true,
+    collection: "service-accounts",
+    id: randomInt(1, 1_000_000),
+    scopes: ["commerce:write"],
+  } as const;
+}
+
+/** Signed customer assertion headers, as `apps/api` sends them. */
+export async function customerAssertionHeaders(customerId: number): Promise<Headers> {
+  const { cmsEnv } = await import("../lib/env");
+  const issuedAt = String(Math.floor(Date.now() / 1_000));
+  const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
+    .update(`${customerId}:${issuedAt}`)
+    .digest("base64url");
+
+  return new Headers({
+    "x-customer-id": String(customerId),
+    "x-customer-issued-at": issuedAt,
+    "x-customer-signature": signature,
+  });
+}
+
+type CommerceErrorCode = keyof typeof commerceOperationErrors;
+
+/** The defined-error factories a handler receives for an operation that declares `commerceOperationErrors`. */
+export const fixtureOperationErrors = Object.fromEntries(
+  Object.entries(commerceOperationErrors).map(([code, definition]) => [
+    code,
+    (options?: { cause?: unknown }) => new CMSOperationError({
+      cause: options?.cause,
+      code,
+      defined: true,
+      message: definition.message,
+      status: definition.status,
+    }),
+  ]),
+) as { [TCode in CommerceErrorCode]: (options?: { cause?: unknown }) => CMSOperationError<TCode, undefined, true> };

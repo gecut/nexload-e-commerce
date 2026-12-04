@@ -13,7 +13,6 @@ import type {
   CartItem,
   Customer,
   Discount,
-  Order,
   Product,
   ProductVariant,
   ShippingMethod,
@@ -26,6 +25,9 @@ import {
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { adjustStock } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
+import { toOrderSummary } from "../orders/order-projection";
+import { orderSummaryContext } from "../orders/order-transitions";
+import { readCommercePolicy } from "../settings/commerce-policy";
 import { readStoreSettings } from "../settings/store-settings";
 import { resolveDiscountEvaluation } from "./discount-resolver";
 
@@ -77,20 +79,6 @@ async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<str
   if (typeof value !== "string") throw new Error("ORDER_SEQUENCE_UNAVAILABLE");
 
   return `${prefix}-${value.padStart(8, "0")}`;
-}
-
-function toOrderSummary(order: Order) {
-  const status = order.status ?? "pending-payment";
-  const availableActions: Array<"cancel" | "pay"> = [];
-
-  if (status === "pending-payment") availableActions.push("pay", "cancel");
-
-  return {
-    availableActions,
-    finalAmount: order.finalAmount,
-    id: order.id,
-    status,
-  };
 }
 
 async function resolveCheckout(
@@ -301,7 +289,10 @@ export const checkoutHandlers: CheckoutHandlers = {
     });
 
     if (existing.docs[0]) {
-      const summary = toOrderSummary(existing.docs[0]);
+      const summary = toOrderSummary(
+        existing.docs[0],
+        orderSummaryContext(await readCommercePolicy(req)),
+      );
 
       if (summary.status !== "pending-payment") throw errors.CONFLICT();
 
@@ -487,7 +478,10 @@ export const checkoutHandlers: CheckoutHandlers = {
 
       if (started) await commitTransaction(req);
 
-      return { ...toOrderSummary(order), status: "pending-payment" };
+      return {
+        ...toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req))),
+        status: "pending-payment",
+      };
     } catch (error) {
       if (started) await killTransaction(req);
       if (

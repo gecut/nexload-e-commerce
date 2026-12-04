@@ -32,6 +32,10 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     getPage: publicOperationAccess,
     listArticles: publicOperationAccess,
   },
+  orders: {
+    cancelByStaff: staffOperationAccess,
+    transition: staffOperationAccess,
+  },
   payments: {
     recordVerification: paymentVerificationOperationAccess,
   },
