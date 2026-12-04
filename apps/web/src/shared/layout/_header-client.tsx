@@ -19,7 +19,7 @@ import { api, signedOutEvent } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { useOverlay } from "@/shared/ui/overlay";
 
-import type { NavigationItem } from "./header";
+import type { NavigationItem } from "./_navigation-types";
 
 import { MobileNavigationDrawer } from "./_mobile-navigation-drawer";
 

@@ -22,7 +22,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Drawer, DrawerSide } from "@/shared/ui/drawer";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
-import type { NavigationItem } from "./header";
+import type { NavigationItem } from "./_navigation-types";
 
 type MobileNavigationDrawerProps = {
   logo: string;

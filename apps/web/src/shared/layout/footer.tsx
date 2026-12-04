@@ -6,10 +6,11 @@ import type { SiteChrome } from "@/modules/content/server";
 
 import { TrustBadges } from "@/modules/content";
 import { legalPagePath } from "@/modules/content/client";
-import { siteAssets, storeDescription } from "@/shared/config/site";
+import { getSiteChrome } from "@/modules/content/server";
+import { defaultStoreName, fallbackNavigation, siteAssets, storeDescription } from "@/shared/config/site";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
-type FooterProps = {
+type FooterViewProps = {
   chrome: SiteChrome
 };
 
@@ -48,7 +49,26 @@ const columns = [
   },
 ] as const satisfies ReadonlyArray<FooterColumn>;
 
-export function Footer({ chrome }: FooterProps) {
+const fallbackChrome: SiteChrome = {
+  legalLinks: [],
+  navigation: [...fallbackNavigation],
+  storeName: defaultStoreName,
+  supportEmail: null,
+  supportPhone: null,
+  trust: { enamad: null, samandehi: null },
+};
+
+/** Reads the cached site chrome itself, so the layout never waits for content. */
+export async function Footer() {
+  return <FooterView chrome={await getSiteChrome()} />;
+}
+
+/** Static footer shown while the site chrome loads: no legal links, contacts or badges. */
+export function FooterFallback() {
+  return <FooterView chrome={fallbackChrome} />;
+}
+
+function FooterView({ chrome }: FooterViewProps) {
   const { legalLinks, storeName, supportEmail, supportPhone, trust } = chrome;
   const legalColumn: FooterColumn[] = legalLinks.length > 0
     ? [{ heading: "قوانین", links: legalLinks.map((link) => [link.title, legalPagePath(link.key)] as const) }]
