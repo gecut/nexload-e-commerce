@@ -141,6 +141,13 @@ test("safeLogFields keeps order event keys and drops PII keys", () => {
   });
 });
 
+test("safeLogFields keeps a provider reference", () => {
+  assert.deepEqual(
+    safeLogFields({ event: "payment.reconciler.attempt_failed", providerReference: "4242" }),
+    { event: "payment.reconciler.attempt_failed", providerReference: "4242" },
+  );
+});
+
 test("safeLogFields keeps payment ids and job completion counts", () => {
   assert.deepEqual(
     safeLogFields({ attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 }),

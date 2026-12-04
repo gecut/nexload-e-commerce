@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
+
 import { createGatewayPaymentCompleter, type GatewayPaymentDeps } from "./complete-gateway-payment";
 
 type Prepared = Awaited<ReturnType<GatewayPaymentDeps["prepare"]>>;
@@ -67,6 +69,7 @@ test("an uncaptured payment is recorded as failed", async () => {
 });
 
 test("a failure after capture reports pending and does not throw", async () => {
+  const capture = captureLogs("api");
   const complete = createGatewayPaymentCompleter({
     prepare: async () => verifyDecision,
     record: async () => { throw new Error("CMS unavailable"); },
@@ -74,6 +77,46 @@ test("a failure after capture reports pending and does not throw", async () => {
   });
 
   assert.deepEqual(await complete("123"), { orderId: 7, outcome: "pending", reason: null, });
+  assert.equal(capture.records().length, 1);
+});
+
+test("a gateway failure reports pending, records nothing and logs once", async () => {
+  const capture = captureLogs("api");
+  const calls: string[] = [];
+  const complete = createGatewayPaymentCompleter({
+    prepare: async () => verifyDecision,
+    record: async () => {
+      calls.push("record");
+
+      return { orderId: 7, status: "succeeded", };
+    },
+    verifyAtGateway: async () => { throw new Error("Zibal unreachable"); },
+  });
+
+  assert.deepEqual(await complete("123"), { orderId: 7, outcome: "pending", reason: null, });
+  assert.deepEqual(calls, []);
+  const records = capture.records();
+
+  assert.equal(records.length, 1);
+  assert.equal(records[0]?.event, "payment.verification.record_failed");
+});
+
+test("a captured amount that is not whole Toman reports pending and records nothing", async () => {
+  const capture = captureLogs("api");
+  const calls: string[] = [];
+  const complete = createGatewayPaymentCompleter({
+    prepare: async () => verifyDecision,
+    record: async () => {
+      calls.push("record");
+
+      return { orderId: 7, status: "succeeded", };
+    },
+    verifyAtGateway: async () => ({ amountInRial: 5_000_005, captured: true, providerData: {}, }),
+  });
+
+  assert.deepEqual(await complete("123"), { orderId: 7, outcome: "pending", reason: null, });
+  assert.deepEqual(calls, []);
+  assert.equal(capture.records().length, 1);
 });
 
 test("a callback during another verification reports pending", async () => {

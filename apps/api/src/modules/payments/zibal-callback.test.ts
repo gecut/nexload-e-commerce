@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { captureLogs } from "@repo/observability/testing";
+
+import { createZibalCallbackHandler, type ZibalCallbackDeps } from "./zibal-callback";
+
+const BASE = "https://shop.test";
+
+function setup (overrides: Partial<ZibalCallbackDeps> = {}) {
+  const calls: string[] = [];
+  const deps: ZibalCallbackDeps = {
+    allow: () => true,
+    complete: async (trackId) => {
+      calls.push(`complete:${trackId}`);
+
+      return { orderId: 7, outcome: "succeeded", reason: null, };
+    },
+    recordGatewayFailure: async (input) => {
+      calls.push(`failure:${input.providerReference}`);
+    },
+    resultBaseUrl: BASE,
+    ...overrides,
+  };
+
+  return { calls, handle: createZibalCallbackHandler(deps), };
+}
+
+function callback (query: string): Request {
+  return new Request(`https://api.test/rpc/payments/callback/zibal${query}`);
+}
+
+function location (response: Response): URL {
+  assert.equal(response.status, 303);
+
+  return new URL(response.headers.get("location") ?? "");
+}
+
+test("a callback without a trackId redirects as invalid and calls nothing", async () => {
+  captureLogs("api");
+  const { calls, handle, } = setup();
+  const target = location(await handle(callback("?success=1"), undefined));
+
+  assert.equal(target.searchParams.get("outcome"), "invalid");
+  assert.deepEqual(calls, []);
+});
+
+test("a rate-limited callback redirects as error without any CMS call", async () => {
+  const { calls, handle, } = setup({ allow: () => false, });
+  const failing = location(await handle(callback("?trackId=55&success=0"), undefined));
+  const completing = location(await handle(callback("?trackId=55&success=1"), undefined));
+
+  assert.equal(failing.searchParams.get("outcome"), "error");
+  assert.equal(completing.searchParams.get("outcome"), "error");
+  assert.deepEqual(calls, []);
+});
+
+test("a callback without success=1 records the failure and redirects as cancelled", async () => {
+  const { calls, handle, } = setup();
+  const target = location(await handle(callback("?trackId=55&success=0&status=3"), undefined));
+
+  assert.equal(target.searchParams.get("outcome"), "cancelled");
+  assert.deepEqual(calls, ["failure:55"]);
+});
+
+test("a failure that cannot be recorded still shows cancelled and is logged once", async () => {
+  const capture = captureLogs("api");
+  const { handle, } = setup({
+    recordGatewayFailure: async () => { throw new Error("CMS unavailable"); },
+  });
+  const target = location(await handle(callback("?trackId=55&success=0"), undefined));
+
+  assert.equal(target.searchParams.get("outcome"), "cancelled");
+  assert.equal(capture.records().length, 1);
+  assert.equal(capture.records()[0]?.event, "payment.gateway_failure.record_failed");
+});
+
+test("success=1 goes to the completer whatever the status", async () => {
+  for (const status of ["1", "2", undefined]) {
+    const { calls, handle, } = setup();
+    const query = status === undefined ? "?trackId=55&success=1" : `?trackId=55&success=1&status=${status}`;
+    const target = location(await handle(callback(query), undefined));
+
+    assert.equal(target.searchParams.get("outcome"), "succeeded");
+    assert.equal(target.searchParams.get("orderId"), "7");
+    assert.deepEqual(calls, ["complete:55"]);
+  }
+});
+
+test("a refused payment carries its reason to the result page", async () => {
+  const { handle, } = setup({
+    complete: async () => ({ orderId: 7, outcome: "rejected", reason: "order-expired", }),
+  });
+  const target = location(await handle(callback("?trackId=55&success=1"), undefined));
+
+  assert.equal(target.searchParams.get("outcome"), "rejected");
+  assert.equal(target.searchParams.get("reason"), "order-expired");
+});
+
+test("a completer that throws redirects as error and is logged once", async () => {
+  const capture = captureLogs("api");
+  const { handle, } = setup({ complete: async () => { throw new Error("CMS unavailable"); }, });
+  const target = location(await handle(callback("?trackId=55&success=1"), undefined));
+
+  assert.equal(target.searchParams.get("outcome"), "error");
+  assert.equal(capture.records().length, 1);
+  assert.equal(capture.records()[0]?.event, "api.payment-callback");
+});

@@ -49,6 +49,7 @@ const SAFE_KEY_SET = new Set([
   "paymentId",
   "port",
   "provider",
+  "providerReference",
   "quantityReduced",
   "reason",
   "recovered",

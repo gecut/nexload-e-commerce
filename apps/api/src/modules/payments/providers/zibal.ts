@@ -145,34 +145,18 @@ export async function verifyZibalPayment (trackId: string): Promise<{
   captured: boolean
   providerData: ZibalResponse
 }> {
-  const startedAt = Date.now();
+  // No log here: the caller decides what a failed verification means and logs it once.
+  const numericTrackId = Number(trackId);
 
-  try {
-    const numericTrackId = Number(trackId);
-
-    if (!Number.isSafeInteger(numericTrackId) || numericTrackId < 1) {
-      throw new Error("Invalid Zibal track ID.");
-    }
-    const data = await postZibal(
-      VERIFY_URL, {
-        merchant: requiredMerchant(),
-        trackId: numericTrackId,
-      }, "zibal.verify"
-    );
-
-    return { ...interpretZibalVerify(data), providerData: data, };
-  } catch (error) {
-    logApiError(
-      {
-        component: "zibal",
-        durationMs: Math.max(
-          0, Date.now() - startedAt
-        ),
-        event: "api.provider",
-        operation: "zibal.verify",
-        provider: "zibal",
-      }, error, "Zibal payment verification failed"
-    );
-    throw error;
+  if (!Number.isSafeInteger(numericTrackId) || numericTrackId < 1) {
+    throw new Error("Invalid Zibal track ID.");
   }
+  const data = await postZibal(
+    VERIFY_URL, {
+      merchant: requiredMerchant(),
+      trackId: numericTrackId,
+    }, "zibal.verify"
+  );
+
+  return { ...interpretZibalVerify(data), providerData: data, };
 }

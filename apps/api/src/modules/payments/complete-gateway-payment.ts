@@ -73,6 +73,7 @@ async function verifyAndRecord (
 
     return { orderId: recorded.orderId, outcome: recorded.status, reason: null, };
   } catch (error) {
+    // The one error log for a failed attempt: the gateway call logs nothing itself.
     // The attempt stays `verifying`; the reconciler finishes it once its lease ends.
     logApiError(
       {
@@ -81,6 +82,7 @@ async function verifyAndRecord (
           0, Date.now() - startedAt
         ),
         event: "payment.verification.record_failed",
+        operation: "payments.verify-and-record",
         orderId,
       }, error, "Payment verification could not be recorded"
     );
