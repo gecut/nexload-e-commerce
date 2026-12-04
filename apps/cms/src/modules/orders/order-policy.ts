@@ -27,7 +27,3 @@ export function calculateOrderAmounts(input: OrderAmountInput) {
     subtotal,
   };
 }
-
-export function canCancelOrder(status: string): boolean {
-  return status === "pending-payment" || status === "paid";
-}

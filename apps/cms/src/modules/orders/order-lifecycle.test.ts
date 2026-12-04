@@ -1,0 +1,280 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { customerActions, decideTransition, type TransitionTarget } from "./order-lifecycle";
+
+const base = {
+  customerCancelUntil: "paid",
+  hasVerifyingAttempt: false,
+  shippingProvider: null,
+  trackingCode: null,
+} as const;
+
+const customer = { kind: "customer" } as const;
+const system = { kind: "system" } as const;
+const admin = { kind: "staff", role: "admin" } as const;
+const employee = { kind: "staff", role: "employee" } as const;
+
+const noEffects = { allowed: true, closesAttempts: false, opensRefund: false, releasesStock: false };
+
+test("the system moves a pending-payment order to paid", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: system, from: "pending-payment", to: "paid" }), noEffects);
+});
+
+test("a customer cannot mark an order as paid", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "pending-payment", to: "paid" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("a customer cancels a pending-payment order, closing attempts and releasing stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "pending-payment", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: true,
+    opensRefund: false,
+    releasesStock: true,
+  });
+});
+
+test("an employee cancels a pending-payment order, closing attempts and releasing stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "pending-payment", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: true,
+    opensRefund: false,
+    releasesStock: true,
+  });
+});
+
+test("an admin cancels a pending-payment order, closing attempts and releasing stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "pending-payment", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: true,
+    opensRefund: false,
+    releasesStock: true,
+  });
+});
+
+test("the system expires a pending-payment order, closing attempts and releasing stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: system, from: "pending-payment", to: "expired" }), {
+    allowed: true,
+    closesAttempts: true,
+    opensRefund: false,
+    releasesStock: true,
+  });
+});
+
+test("a customer cannot expire an order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "pending-payment", to: "expired" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("an employee moves a paid order to processing", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "paid", to: "processing" }), noEffects);
+});
+
+test("an admin moves a paid order to processing", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "paid", to: "processing" }), noEffects);
+});
+
+test("a customer cannot move a paid order to processing", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "paid", to: "processing" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("a customer cancels a paid order when the policy allows it", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "paid", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: false,
+    opensRefund: true,
+    releasesStock: true,
+  });
+});
+
+test("a customer cannot cancel a paid order when the policy stops at pending-payment", () => {
+  assert.deepEqual(
+    decideTransition({
+      ...base,
+      customerCancelUntil: "pending-payment",
+      actor: customer,
+      from: "paid",
+      to: "cancelled",
+    }),
+    { allowed: false, reason: "policy" },
+  );
+});
+
+test("an employee cannot cancel a paid order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "paid", to: "cancelled" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("an admin cancel of a paid order opens a refund and releases stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "paid", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: false,
+    opensRefund: true,
+    releasesStock: true,
+  });
+});
+
+test("an employee ships a processing order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "processing", to: "shipped" }), noEffects);
+});
+
+test("an admin ships a processing order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "processing", to: "shipped" }), noEffects);
+});
+
+test("a customer cannot ship an order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "processing", to: "shipped" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("shipping by post needs a tracking code, pickup does not", () => {
+  const ship = { ...base, actor: employee, from: "processing", to: "shipped" } as const;
+  assert.deepEqual(decideTransition({ ...ship, shippingProvider: "post" }), {
+    allowed: false,
+    reason: "tracking-required",
+  });
+  assert.equal(decideTransition({ ...ship, shippingProvider: "post", trackingCode: "123" }).allowed, true);
+  assert.equal(decideTransition({ ...ship, shippingProvider: "pickup" }).allowed, true);
+  assert.equal(decideTransition({ ...ship, shippingProvider: null }).allowed, true);
+});
+
+test("shipping by courier does not need a tracking code", () => {
+  assert.equal(
+    decideTransition({ ...base, actor: employee, from: "processing", to: "shipped", shippingProvider: "courier" })
+      .allowed,
+    true,
+  );
+});
+
+test("a blank tracking code counts as empty", () => {
+  assert.deepEqual(
+    decideTransition({
+      ...base,
+      actor: employee,
+      from: "processing",
+      to: "shipped",
+      shippingProvider: "post",
+      trackingCode: "  ",
+    }),
+    { allowed: false, reason: "tracking-required" },
+  );
+});
+
+test("an admin cancels a processing order, opening a refund and releasing stock", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "processing", to: "cancelled" }), {
+    allowed: true,
+    closesAttempts: false,
+    opensRefund: true,
+    releasesStock: true,
+  });
+});
+
+test("an employee cannot cancel a processing order", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "processing", to: "cancelled" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("a customer cannot cancel after preparation started", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "processing", to: "cancelled" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("an employee marks a shipped order as delivered", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: employee, from: "shipped", to: "delivered" }), noEffects);
+});
+
+test("an admin marks a shipped order as delivered", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "shipped", to: "delivered" }), noEffects);
+});
+
+test("a customer cannot mark an order as delivered", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: customer, from: "shipped", to: "delivered" }), {
+    allowed: false,
+    reason: "forbidden",
+  });
+});
+
+test("an order under verification cannot be cancelled or expired", () => {
+  for (const [actor, to] of [
+    [{ kind: "customer" }, "cancelled"],
+    [{ kind: "system" }, "expired"],
+  ] as const) {
+    assert.deepEqual(decideTransition({ ...base, hasVerifyingAttempt: true, actor, from: "pending-payment", to }), {
+      allowed: false,
+      reason: "payment-in-progress",
+    });
+  }
+});
+
+test("an order under verification can still become paid", () => {
+  assert.deepEqual(
+    decideTransition({ ...base, hasVerifyingAttempt: true, actor: system, from: "pending-payment", to: "paid" }),
+    noEffects,
+  );
+});
+
+test("an actor outside the table gets forbidden before payment-in-progress", () => {
+  assert.deepEqual(
+    decideTransition({ ...base, hasVerifyingAttempt: true, actor: employee, from: "paid", to: "cancelled" }),
+    { allowed: false, reason: "forbidden" },
+  );
+});
+
+test("delivered, cancelled and expired orders accept no transition", () => {
+  const targets: TransitionTarget[] = ["paid", "processing", "shipped", "delivered", "cancelled", "expired"];
+
+  for (const from of ["delivered", "cancelled", "expired"] as const) {
+    for (const to of targets) {
+      assert.deepEqual(decideTransition({ ...base, actor: admin, from, to }), {
+        allowed: false,
+        reason: "invalid-transition",
+      });
+    }
+  }
+});
+
+test("a pair outside the table is an invalid transition", () => {
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "pending-payment", to: "shipped" }), {
+    allowed: false,
+    reason: "invalid-transition",
+  });
+  assert.deepEqual(decideTransition({ ...base, actor: admin, from: "shipped", to: "cancelled" }), {
+    allowed: false,
+    reason: "invalid-transition",
+  });
+});
+
+test("customer actions follow the policy", () => {
+  assert.deepEqual(
+    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: false }),
+    ["pay", "cancel"],
+  );
+  assert.deepEqual(
+    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: true }),
+    [],
+  );
+  assert.deepEqual(customerActions({ status: "paid", customerCancelUntil: "paid", hasVerifyingAttempt: false }), [
+    "cancel",
+  ]);
+  assert.deepEqual(
+    customerActions({ status: "paid", customerCancelUntil: "pending-payment", hasVerifyingAttempt: false }),
+    [],
+  );
+  assert.deepEqual(customerActions({ status: "processing", customerCancelUntil: "paid", hasVerifyingAttempt: false }), []);
+});
