@@ -1,7 +1,9 @@
 import type { PayloadRequest } from "payload";
+import type { z } from "zod";
 
 import { sql } from "@payloadcms/db-postgres";
 import { cartEntity, type cartStatuses } from "@repo/schema/carts/cart";
+import { paymentAttemptEntity, paymentRejectionReasonSchema } from "@repo/schema/payments/payment-attempt";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -75,6 +77,44 @@ export async function lockOrderForUpdate(
     stockReleasedAt: row.stock_released_at === null
       ? null
       : new Date(row.stock_released_at).toISOString(),
+  };
+}
+
+export type LockedPaymentAttempt = {
+  amount: number
+  expiresAt: string
+  rejectionReason: z.output<typeof paymentRejectionReasonSchema> | null
+  status: z.output<typeof paymentAttemptEntity.fields.status.schema>
+  verifyingUntil: string | null
+};
+
+/** Locks one payment attempt for the rest of the transaction; null when it does not exist. */
+export async function lockPaymentAttemptForUpdate(
+  req: PayloadRequest,
+  attemptId: number,
+): Promise<LockedPaymentAttempt | null> {
+  const result = await postgresTransaction(req).execute<{
+    amount: number | string
+    expires_at: string | Date
+    rejection_reason: unknown
+    status: unknown
+    verifying_until: string | Date | null
+  }>(sql`
+    SELECT amount, expires_at, rejection_reason, status, verifying_until
+    FROM payment_attempts
+    WHERE id = ${attemptId}
+    FOR UPDATE
+  `);
+  const row = result.rows[0];
+
+  if (!row) return null;
+
+  return {
+    amount: Number(row.amount),
+    expiresAt: new Date(row.expires_at).toISOString(),
+    rejectionReason: paymentRejectionReasonSchema.nullable().parse(row.rejection_reason),
+    status: paymentAttemptEntity.fields.status.schema.parse(row.status),
+    verifyingUntil: row.verifying_until === null ? null : new Date(row.verifying_until).toISOString(),
   };
 }
 

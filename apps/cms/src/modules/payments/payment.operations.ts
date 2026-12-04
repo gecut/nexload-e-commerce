@@ -3,7 +3,9 @@ import type { PayloadRequest } from "payload";
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
 import { paymentRefundProjectionSchema } from "@repo/schema";
+import { orderEntity } from "@repo/schema/orders/order";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
@@ -11,16 +13,29 @@ import type {
   Payment,
   PaymentAttempt,
 } from "../../generated/payload-types";
+import type { OrderStatus } from "../orders/order-lifecycle";
 
+import { writeCmsError, writeCmsEvent } from "../../lib/logging";
 import {
   lockOrderForUpdate,
+  lockPaymentAttemptForUpdate,
   postgresTransaction,
 } from "../../lib/postgres-transaction";
 import { isAdmin } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
 import { stockOperationError } from "../catalog/stock-errors";
 import { hasValidCustomerAssertion } from "../customer-assertion";
-import { classifySuccessfulVerification } from "./payment-verification-policy";
+import {
+  applyOrderTransition,
+  hasVerifyingAttempt,
+  logOrderTransitioned,
+  type TransitionRequest,
+} from "../orders/order-transitions";
+import {
+  type AttemptStatus,
+  decidePrepare,
+  VERIFYING_LEASE_MS,
+} from "./payment-verification-policy";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 
@@ -49,6 +64,75 @@ async function paymentOrder(
       req,
     })
     : payment.order;
+}
+
+type VerificationReference = { provider: string; providerReference: string };
+
+/** The attempt a gateway reference names, with its payment and order ids; null when none does. */
+async function findAttemptByReference(req: PayloadRequest, reference: VerificationReference) {
+  const attempts = await req.payload.find({
+    collection: "payment-attempts",
+    depth: 1,
+    limit: 1,
+    overrideAccess: false,
+    req,
+    where: {
+      and: [
+        { authority: { equals: reference.providerReference, }, },
+        { provider: { equals: reference.provider, }, }
+      ],
+    },
+  });
+  const attempt = attempts.docs[0];
+
+  if (!attempt || typeof attempt.payment === "number") return null;
+
+  return { attemptId: attempt.id, orderId: relationId(attempt.payment.order), paymentId: attempt.payment.id, };
+}
+
+async function otherAttemptStatuses(req: PayloadRequest, paymentId: number, attemptId: number): Promise<AttemptStatus[]> {
+  const attempts = await req.payload.find({
+    collection: "payment-attempts",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    where: {
+      and: [
+        { payment: { equals: paymentId, }, },
+        { id: { not_equals: attemptId, }, }
+      ],
+    },
+  });
+
+  return attempts.docs.flatMap((attempt) => (attempt.status ? [attempt.status] : []));
+}
+
+/** The stored result of an earlier verification with the same provider reference; null when there is none. */
+async function storedVerificationResult(req: PayloadRequest, reference: VerificationReference) {
+  const duplicate = await req.payload.find({
+    collection: "payment-verifications",
+    depth: 2,
+    limit: 1,
+    overrideAccess: false,
+    req,
+    where: {
+      and: [
+        { provider: { equals: reference.provider, }, },
+        { providerReference: { equals: reference.providerReference, }, }
+      ],
+    },
+  });
+  const previous = duplicate.docs[0];
+
+  if (!previous || typeof previous.attempt === "number" || typeof previous.attempt.payment === "number") return null;
+  const previousPayment = previous.attempt.payment;
+
+  return {
+    orderId: relationId(previousPayment.order),
+    paymentId: previousPayment.id,
+    status: previous.outcome === "succeeded" ? "succeeded" as const : "failed" as const,
+  };
 }
 
 export const paymentHandlers: PaymentHandlers = {
@@ -125,6 +209,9 @@ export const paymentHandlers: PaymentHandlers = {
         throw errors.CONFLICT();
       }
 
+      // PAY-3: a running verification owns the order; a new attempt could be paid twice.
+      if (await hasVerifyingAttempt(req, order.id)) throw errors.CONFLICT();
+
       const existingAttempts = await req.payload.find({
         collection: "payment-attempts",
         depth: 0,
@@ -141,6 +228,8 @@ export const paymentHandlers: PaymentHandlers = {
       const existingAttempt = existingAttempts.docs[0];
 
       if (existingAttempt) {
+        // A replay may only resume an open attempt; a closed one points at a dead gateway session.
+        if (existingAttempt.status !== "created" && existingAttempt.status !== "redirected") throw errors.CONFLICT();
         if (started) await commitTransaction(req);
 
         return attemptProjection(existingAttempt);
@@ -166,6 +255,19 @@ export const paymentHandlers: PaymentHandlers = {
         overrideAccess: false,
         req,
         user: req.user,
+      });
+      // PAY-3: one open attempt per order.
+      await req.payload.update({
+        collection: "payment-attempts",
+        data: { status: "expired", },
+        overrideAccess: true,
+        req,
+        where: {
+          and: [
+            { payment: { equals: payment.id, }, },
+            { status: { in: ["created", "redirected"], }, }
+          ],
+        },
       });
       const attempt = await req.payload.create({
         collection: "payment-attempts",
@@ -205,79 +307,180 @@ export const paymentHandlers: PaymentHandlers = {
     }
   },
 
-  async recordVerification({ errors, input, req, }) {
+  async listStaleVerifications({ input, req, }) {
+    const attempts = await req.payload.find({
+      collection: "payment-attempts",
+      depth: 0,
+      limit: input.limit,
+      overrideAccess: false,
+      req,
+      sort: "verifyingUntil",
+      where: {
+        and: [
+          { status: { equals: "verifying", }, },
+          { verifyingUntil: { less_than: new Date().toISOString(), }, },
+          { authority: { exists: true, }, }
+        ],
+      },
+    });
+
+    return attempts.docs.flatMap((attempt) => (
+      attempt.authority ? [{ provider: attempt.provider, providerReference: attempt.authority, }] : []
+    ));
+  },
+
+  async prepareVerification({ errors, input, req, }) {
     const started = await initTransaction(req);
 
     try {
-      const duplicate = await req.payload.find({
-        collection: "payment-verifications",
-        depth: 2,
-        limit: 1,
-        overrideAccess: false,
-        req,
-        where: {
-          and: [
-            { provider: { equals: input.provider, }, },
-            { providerReference: { equals: input.providerReference, }, }
-          ],
-        },
+      const found = await findAttemptByReference(req, input);
+
+      if (!found) throw errors.NOT_FOUND();
+      const { attemptId, orderId, paymentId, } = found;
+      const lockedOrder = await lockOrderForUpdate(req, orderId);
+      const attempt = await lockPaymentAttemptForUpdate(req, attemptId);
+
+      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
+      // The lock read carries no amount; the order row is locked, so this read is current.
+      const order = await req.payload.findByID({ collection: "orders", depth: 0, id: orderId, overrideAccess: true, req, });
+      const nowMs = Date.now();
+      const decision = decidePrepare({
+        attempt,
+        now: nowMs,
+        order: { finalAmount: order.finalAmount, status: orderEntity.fields.status.schema.parse(lockedOrder.status), },
+        otherAttemptStatuses: await otherAttemptStatuses(req, paymentId, attemptId),
       });
-      const previous = duplicate.docs[0];
+      const unchanged = { amount: null, orderId, outcome: null, reason: null, };
+      const result = await match(decision)
+        .with({ kind: "verify", }, async () => {
+          await req.payload.update({
+            collection: "payment-attempts",
+            data: { status: "verifying", verifyingUntil: new Date(nowMs + VERIFYING_LEASE_MS).toISOString(), },
+            id: attemptId,
+            overrideAccess: true,
+            req,
+          });
 
-      if (previous && typeof previous.attempt !== "number") {
-        const previousPayment = previous.attempt.payment;
+          return { ...unchanged, amount: attempt.amount, decision: "verify" as const, };
+        })
+        .with({ kind: "in-progress", }, () => ({ ...unchanged, decision: "in-progress" as const, }))
+        .with({ kind: "already-recorded", }, ({ outcome, rejectionReason, }) => ({
+          ...unchanged,
+          decision: "already-recorded" as const,
+          outcome,
+          reason: rejectionReason,
+        }))
+        .with({ kind: "reject", }, async ({ reason, }) => {
+          await req.payload.update({
+            collection: "payment-attempts",
+            data: { rejectionReason: reason, status: "rejected", },
+            id: attemptId,
+            overrideAccess: true,
+            req,
+          });
+          await req.payload.create({
+            collection: "order-events",
+            data: {
+              actorId: input.provider,
+              actorName: input.provider,
+              actorType: "service",
+              metadata: { attemptId, reason, },
+              order: orderId,
+              type: "payment-rejected",
+            },
+            overrideAccess: true,
+            req,
+          });
 
-        if (typeof previousPayment !== "number") {
-          if (started) await commitTransaction(req);
+          return { ...unchanged, decision: "reject" as const, reason, };
+        })
+        .exhaustive();
 
-          return {
-            orderId: relationId(previousPayment.order),
-            paymentId: previousPayment.id,
-            status: previous.outcome === "succeeded" ? "succeeded" : "failed",
-          };
-        }
+      if (started) await commitTransaction(req);
+      if (result.decision === "reject") {
+        writeCmsEvent(
+          "info",
+          { event: "payment.verification.rejected", orderId, reason: result.reason, },
+          "Payment verification rejected before the gateway call",
+        );
       }
 
-      const attempts = await req.payload.find({
-        collection: "payment-attempts",
-        depth: 1,
-        limit: 1,
-        overrideAccess: false,
-        req,
-        where: {
-          and: [
-            { authority: { equals: input.providerReference, }, },
-            { provider: { equals: input.provider, }, }
-          ],
-        },
-      });
-      const attempt = attempts.docs[0];
+      return result;
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
 
-      if (!attempt || typeof attempt.payment === "number") throw errors.NOT_FOUND();
+  async recordGatewayFailure({ errors, input, req, }) {
+    const started = await initTransaction(req);
 
-      const payment = attempt.payment;
-      const orderId = relationId(payment.order);
-      const order = await lockOrderForUpdate(req, orderId);
+    try {
+      const found = await findAttemptByReference(req, input);
 
-      if (!order) throw errors.NOT_FOUND();
-      const locked = await postgresTransaction(req).execute<{ status: string }>(sql`
-        SELECT status FROM payment_attempts WHERE id = ${attempt.id} FOR UPDATE
-      `);
+      if (!found) throw errors.NOT_FOUND();
+      const lockedOrder = await lockOrderForUpdate(req, found.orderId);
+      const attempt = await lockPaymentAttemptForUpdate(req, found.attemptId);
 
-      if (locked.rows[0]?.status === "verified") throw errors.CONFLICT();
+      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
+      // Only an attempt waiting at the gateway can fail there; any other status is already decided.
+      if (attempt.status === "redirected") {
+        await req.payload.update({
+          collection: "payment-attempts",
+          data: { status: "failed", },
+          id: found.attemptId,
+          overrideAccess: true,
+          req,
+        });
+      }
+      if (started) await commitTransaction(req);
+
+      return { orderId: found.orderId, };
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
+
+  async recordVerification({ errors, input, req, }) {
+    const startedAt = Date.now();
+    const started = await initTransaction(req);
+
+    try {
+      const stored = await storedVerificationResult(req, input);
+
+      if (stored) {
+        if (started) await commitTransaction(req);
+
+        return stored;
+      }
+
+      const found = await findAttemptByReference(req, input);
+
+      if (!found) throw errors.NOT_FOUND();
+      const { attemptId, orderId, paymentId, } = found;
+      const lockedOrder = await lockOrderForUpdate(req, orderId);
+      const attempt = await lockPaymentAttemptForUpdate(req, attemptId);
+
+      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
+      if (attempt.status !== "verifying") {
+        // A concurrent call may have recorded this reference while this one waited for the locks.
+        const recorded = await storedVerificationResult(req, input);
+
+        if (!recorded) throw errors.CONFLICT();
+        if (started) await commitTransaction(req);
+
+        return recorded;
+      }
       if (input.verifiedAmount !== attempt.amount) throw errors.CONFLICT();
 
       const succeeded = input.providerData.success === true;
-      const nowMs = Date.now();
-      const now = new Date(nowMs).toISOString();
-      const verificationDecision = succeeded
-        ? classifySuccessfulVerification(order, nowMs)
-        : null;
+      const now = new Date().toISOString();
 
       await req.payload.create({
         collection: "payment-verifications",
         data: {
-          attempt: attempt.id,
+          attempt: attemptId,
           outcome: succeeded ? "succeeded" : "failed",
           provider: input.provider,
           providerData: input.providerData,
@@ -291,61 +494,46 @@ export const paymentHandlers: PaymentHandlers = {
       await req.payload.update({
         collection: "payment-attempts",
         data: { status: succeeded ? "verified" : "failed", },
-        id: attempt.id,
+        id: attemptId,
         overrideAccess: false,
         req,
         user: req.user,
       });
-      await req.payload.update({
-        collection: "payments",
-        data: {
-          ...(succeeded ? { paidAmount: attempt.amount, paidAt: now, } : {}),
-          status: succeeded ? "paid" : "failed",
-        },
-        id: payment.id,
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      if (verificationDecision === "fulfill") {
+
+      const transitionRequest: TransitionRequest = {
+        actor: { kind: "system", },
+        actorId: null,
+        actorName: input.provider,
+        orderId,
+        to: "paid",
+      };
+      let transitionedFrom: OrderStatus | null = null;
+      let incident = false;
+
+      if (succeeded) {
         await req.payload.update({
-          collection: "orders",
-          data: { status: "paid", },
-          id: orderId,
-          overrideAccess: true,
-          req,
-          user: req.user,
-        });
-        await req.payload.create({
-          collection: "order-events",
-          data: {
-            actorId: input.provider,
-            actorName: input.provider,
-            actorType: "service",
-            metadata: { paymentId: payment.id, },
-            order: orderId,
-            type: "paid",
-          },
+          collection: "payments",
+          data: { paidAmount: attempt.amount, paidAt: now, status: "paid", },
+          id: paymentId,
           overrideAccess: false,
           req,
           user: req.user,
         });
+        const transition = await applyOrderTransition(req, transitionRequest);
+
+        if ("refused" in transition) incident = true;
+        else transitionedFrom = transition.from;
       }
       await req.payload.create({
         collection: "outbox-events",
         data: {
           aggregate: "payment",
-          aggregateId: String(payment.id),
+          aggregateId: String(paymentId),
           nextAttemptAt: now,
-          payload: {
-            orderId,
-            paymentId: payment.id,
-            ...(verificationDecision === "late-confirmation" ? {} : { succeeded, }),
-          },
+          // P06-T5 opens a refund for a captured payment the order can no longer take.
+          payload: incident ? { orderId, paymentId, } : { orderId, paymentId, succeeded, },
           status: "pending",
-          type: verificationDecision === "late-confirmation"
-            ? "payment.late-confirmed"
-            : "payment.verified",
+          type: incident ? "payment.late-confirmed" : "payment.verified",
         },
         overrideAccess: false,
         req,
@@ -353,10 +541,23 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       if (started) await commitTransaction(req);
+      if (transitionedFrom) logOrderTransitioned(transitionRequest, transitionedFrom);
+      if (incident) {
+        writeCmsError(
+          {
+            durationMs: Date.now() - startedAt,
+            event: "payment.verification.incident",
+            orderId,
+            paymentId,
+          },
+          new Error("PAYMENT_VERIFICATION_INCIDENT"),
+          "Payment captured for an order that cannot be paid",
+        );
+      }
 
       return {
         orderId,
-        paymentId: payment.id,
+        paymentId,
         status: succeeded ? "succeeded" : "failed",
       };
     } catch (error) {

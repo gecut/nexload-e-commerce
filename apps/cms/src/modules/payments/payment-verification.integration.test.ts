@@ -1,0 +1,447 @@
+import type { Payload, PayloadRequest } from "payload";
+
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import test from "node:test";
+
+import { createLocalReq } from "payload";
+
+import type { Order } from "../../generated/payload-types";
+
+import {
+  createFixtureCustomer,
+  createFixtureOrder,
+  createFixturePaymentAttempt,
+  createFixtureVariant,
+  customerAssertionHeaders,
+  fixtureOperationErrors,
+  fixtureServiceUser,
+} from "../../test/commerce-fixtures";
+import { integrationPayload } from "../../test/integration";
+
+const payload = await integrationPayload();
+
+async function localReq(database: Payload, headers?: Headers): Promise<PayloadRequest> {
+  const req = await createLocalReq({ context: { skipRevalidate: true, }, }, database);
+
+  if (headers) req.headers = headers;
+  req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+
+  return req;
+}
+
+const operation = undefined as never;
+
+async function pendingOrder(database: Payload, paymentDeadline?: string): Promise<Order> {
+  const variant = await createFixtureVariant(database, { stockQuantity: 3, });
+  const customer = await createFixtureCustomer(database);
+
+  return createFixtureOrder(database, { customer, items: [{ quantity: 1, variant, }], paymentDeadline, });
+}
+
+function storedAttempt(database: Payload, id: number) {
+  return database.findByID({ collection: "payment-attempts", depth: 0, id, overrideAccess: true, });
+}
+
+function orderEventTypes(database: Payload, orderId: number) {
+  return database.find({
+    collection: "order-events",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    sort: "id",
+    where: { order: { equals: orderId, }, },
+  }).then((result) => result.docs.map((event) => event.type));
+}
+
+if (!payload) {
+  test.skip("TEST_DATABASE_URL is not set", () => {});
+} else {
+  test("prepare on a redirected attempt of a pending order answers verify and stores verifying", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+
+    const result = await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await storedAttempt(payload, attempt.id);
+
+    assert.deepEqual(result, { amount: 0, decision: "verify", orderId: order.id, outcome: null, reason: null, });
+    assert.equal(stored.status, "verifying");
+    assert.ok(stored.verifyingUntil && Date.parse(stored.verifyingUntil) > Date.now());
+  });
+
+  test("a second prepare within the lease answers in-progress", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    const input = { provider: "fixture", providerReference: authority, };
+
+    await paymentHandlers.prepareVerification({ errors: fixtureOperationErrors, input, operation, req: await localReq(payload), });
+    const second = await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload),
+    });
+
+    assert.deepEqual(second, { amount: null, decision: "in-progress", orderId: order.id, outcome: null, reason: null, });
+  });
+
+  test("prepare on an order the expiry job expired rejects it as expired and writes one payment-rejected event", async () => {
+    const { expireOrder } = await import("../../jobs/order-expiry.task");
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+
+    assert.equal(await expireOrder(await localReq(payload), order.id), true);
+    const result = await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await storedAttempt(payload, attempt.id);
+    const events = await orderEventTypes(payload, order.id);
+
+    assert.deepEqual(result, {
+      amount: null,
+      decision: "reject",
+      orderId: order.id,
+      outcome: null,
+      reason: "order-expired",
+    });
+    assert.equal(stored.status, "rejected");
+    assert.equal(stored.rejectionReason, "order-expired");
+    assert.equal(events.filter((type) => type === "payment-rejected").length, 1);
+  });
+
+  test("prepare for an unknown reference answers 404", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+
+    await assert.rejects(
+      paymentHandlers.prepareVerification({
+        errors: fixtureOperationErrors,
+        input: { provider: "fixture", providerReference: `fixture-${randomUUID()}`, },
+        operation,
+        req: await localReq(payload),
+      }),
+      { status: 404, },
+    );
+  });
+
+  test("the expiry job skips an overdue order with a verifying attempt", async () => {
+    const { expireOrder } = await import("../../jobs/order-expiry.task");
+    const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
+    await createFixturePaymentAttempt(payload, {
+      authority: `fixture-${randomUUID()}`,
+      order,
+      status: "verifying",
+      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    const expired = await expireOrder(await localReq(payload), order.id);
+    const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+
+    assert.equal(expired, false);
+    assert.equal(stored.status, "pending-payment");
+  });
+
+  test("a customer cancel of an order with a verifying attempt answers 409", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    await createFixturePaymentAttempt(payload, {
+      authority: `fixture-${randomUUID()}`,
+      order,
+      status: "verifying",
+      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    await assert.rejects(
+      orderHandlers.cancel({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, orderId: order.id, reason: "منصرف شدم", },
+        operation,
+        req: await localReq(payload, await customerAssertionHeaders(customer.id)),
+      }),
+      { status: 409, },
+    );
+  });
+
+  test("the customer summary of an order with a verifying attempt offers no action", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    await createFixturePaymentAttempt(payload, {
+      authority: `fixture-${randomUUID()}`,
+      order,
+      status: "verifying",
+      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const req = await localReq(payload, await customerAssertionHeaders(customer.id));
+
+    const detail = await orderHandlers.getForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, orderId: order.id, },
+      operation,
+      req,
+    });
+    const list = await orderHandlers.listForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, page: 1, pageSize: 24, },
+      operation,
+      req,
+    });
+
+    assert.deepEqual(detail.availableActions, []);
+    assert.deepEqual(list.items.map((item) => item.availableActions), [[]]);
+  });
+
+  test("recordVerification after prepare marks the order paid and writes the paid event", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+
+    const result = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, },
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+
+    assert.equal(result.status, "succeeded");
+    assert.equal(result.orderId, order.id);
+    assert.equal(stored.status, "paid");
+    assert.deepEqual(await orderEventTypes(payload, order.id), ["paid"]);
+  });
+
+  test("a repeated recordVerification returns the stored result and writes nothing", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    const input = { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, };
+    const first = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload),
+    });
+    const outboxBefore = await payload.count({ collection: "outbox-events", overrideAccess: true, });
+
+    const second = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload),
+    });
+    const outboxAfter = await payload.count({ collection: "outbox-events", overrideAccess: true, });
+
+    assert.deepEqual(second, first);
+    assert.deepEqual(await orderEventTypes(payload, order.id), ["paid"]);
+    assert.equal(outboxAfter.totalDocs, outboxBefore.totalDocs);
+  });
+
+  test("recordVerification of an attempt that is not verifying answers 409", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+
+    await assert.rejects(
+      paymentHandlers.recordVerification({
+        errors: fixtureOperationErrors,
+        input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, },
+        operation,
+        req: await localReq(payload),
+      }),
+      { status: 409, },
+    );
+  });
+
+  test("a failed verification fails the attempt and leaves the payment pending", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+
+    const result = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerData: { success: false, }, providerReference: authority, verifiedAmount: 0, },
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await storedAttempt(payload, attempt.id);
+    const payment = await payload.findByID({
+      collection: "payments",
+      depth: 0,
+      id: typeof attempt.payment === "number" ? attempt.payment : attempt.payment.id,
+      overrideAccess: true,
+    });
+
+    assert.equal(result.status, "failed");
+    assert.equal(stored.status, "failed");
+    assert.equal(payment.status, "pending");
+  });
+
+  test("createAttempt twice with different keys leaves one attempt that is not expired", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    const headers = await customerAssertionHeaders(customer.id);
+
+    for (let index = 0; index < 2; index += 1) {
+      await paymentHandlers.createAttempt({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+        operation,
+        req: await localReq(payload, headers),
+      });
+    }
+    const attempts = await payload.find({
+      collection: "payment-attempts",
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      where: { "payment.order": { equals: order.id, }, },
+    });
+
+    assert.deepEqual(attempts.docs.map((attempt) => attempt.status).sort(), ["created", "expired"]);
+  });
+
+  test("createAttempt while an attempt is verifying answers 409", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    await createFixturePaymentAttempt(payload, {
+      authority: `fixture-${randomUUID()}`,
+      order,
+      status: "verifying",
+      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    await assert.rejects(
+      paymentHandlers.createAttempt({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+        operation,
+        req: await localReq(payload, await customerAssertionHeaders(customer.id)),
+      }),
+      { status: 409, },
+    );
+  });
+
+  test("a createAttempt replay of an expired attempt answers 409", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    const headers = await customerAssertionHeaders(customer.id);
+    const firstKey = randomUUID();
+    const create = async (idempotencyKey: string) => paymentHandlers.createAttempt({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, idempotencyKey, orderId: order.id, provider: "fixture", },
+      operation,
+      req: await localReq(payload, headers),
+    });
+
+    await create(firstKey);
+    await create(randomUUID());
+
+    await assert.rejects(create(firstKey), { status: 409, });
+  });
+
+  test("recordGatewayFailure moves a redirected attempt to failed", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+
+    const result = await paymentHandlers.recordGatewayFailure({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+
+    assert.deepEqual(result, { orderId: order.id, });
+    assert.equal((await storedAttempt(payload, attempt.id)).status, "failed");
+  });
+
+  test("recordGatewayFailure leaves a final attempt unchanged", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "rejected", });
+
+    await paymentHandlers.recordGatewayFailure({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+
+    assert.equal((await storedAttempt(payload, attempt.id)).status, "rejected");
+  });
+
+  test("listStaleVerifications lists a verifying attempt whose lease has passed", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, {
+      authority,
+      order,
+      status: "verifying",
+      verifyingUntil: "1970-01-01T00:00:00.000Z",
+    });
+
+    try {
+      const stale = await paymentHandlers.listStaleVerifications({
+        errors: fixtureOperationErrors,
+        input: { limit: 50, },
+        operation,
+        req: await localReq(payload),
+      });
+
+      assert.deepEqual(
+        stale.filter((item) => item.providerReference === authority),
+        [{ provider: "fixture", providerReference: authority, }],
+      );
+    } finally {
+      // Later runs share the database: a stale row left behind would crowd the oldest-first list.
+      await payload.update({ collection: "payment-attempts", data: { status: "failed", }, id: attempt.id, overrideAccess: true, });
+    }
+  });
+}

@@ -222,14 +222,23 @@ export async function createFixtureOrder(
   return order;
 }
 
+/** A payment of the order's `finalAmount` and one attempt of it; the attempt amount defaults to the payment amount. */
 export async function createFixturePaymentAttempt(
   payload: Payload,
-  input: { order: Order; status: "created" | "redirected" },
+  input: {
+    amount?: number;
+    authority?: string;
+    expiresAt?: string;
+    order: Order;
+    provider?: string;
+    status: NonNullable<PaymentAttempt["status"]>;
+    verifyingUntil?: string;
+  },
 ): Promise<PaymentAttempt> {
   const payment = await payload.create({
     collection: "payments",
     context: FIXTURE_CONTEXT,
-    data: { amount: 0, order: input.order.id, paidAmount: 0, refundedAmount: 0, status: "pending", },
+    data: { amount: input.order.finalAmount, order: input.order.id, paidAmount: 0, refundedAmount: 0, status: "pending", },
     overrideAccess: true,
   });
 
@@ -237,12 +246,14 @@ export async function createFixturePaymentAttempt(
     collection: "payment-attempts",
     context: FIXTURE_CONTEXT,
     data: {
-      amount: 0,
-      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      amount: input.amount ?? payment.amount,
+      authority: input.authority ?? null,
+      expiresAt: input.expiresAt ?? new Date(Date.now() + 15 * 60_000).toISOString(),
       idempotencyKey: randomUUID(),
       payment: payment.id,
-      provider: "fixture",
+      provider: input.provider ?? "fixture",
       status: input.status,
+      verifyingUntil: input.verifyingUntil ?? null,
     },
     overrideAccess: true,
   });

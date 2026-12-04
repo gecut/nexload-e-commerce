@@ -18,6 +18,7 @@ import {
   paymentAttemptEntity,
   paymentEntity,
   paymentRefundProjectionSchema,
+  paymentRejectionReasonSchema,
   pricingSnapshotFields,
   productEntity,
   productVariantEntity,
@@ -38,6 +39,8 @@ import { z } from "zod";
 
 import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
 
+export { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/schema";
+
 const page = z.number().int()
   .positive()
   .default(1);
@@ -47,6 +50,12 @@ const pageSize = z.number().int()
   .default(24);
 const money = z.number().int()
   .nonnegative();
+/** A gateway callback names its attempt by provider and the provider's reference. */
+const verificationReferenceInput = z.object({
+  provider: z.string().trim()
+    .min(1),
+  providerReference: z.string().min(1),
+});
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
 
 export const variantPricingTierProjectionSchema = z.object({
@@ -774,6 +783,44 @@ export const cmsOperations = defineCMSOperations({
         gatewayToken: z.string().min(1)
           .nullable(),
       }),
+    }),
+    listStaleVerifications: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        limit: z.number().int()
+          .min(1)
+          .max(50)
+          .default(20),
+      }),
+      output: z.array(z.object({
+        provider: z.string(),
+        providerReference: z.string(),
+      })),
+    }),
+    prepareVerification: operation({
+      errors: commerceOperationErrors,
+      input: verificationReferenceInput,
+      output: z.object({
+        amount: money.nullable(),
+        decision: z.enum([
+          "verify",
+          "in-progress",
+          "already-recorded",
+          "reject"
+        ]),
+        orderId: orderEntity.idSchema,
+        outcome: z.enum([
+          "succeeded",
+          "failed",
+          "rejected"
+        ]).nullable(),
+        reason: paymentRejectionReasonSchema.nullable(),
+      }),
+    }),
+    recordGatewayFailure: operation({
+      errors: commerceOperationErrors,
+      input: verificationReferenceInput,
+      output: z.object({ orderId: orderEntity.idSchema, }),
     }),
     recordVerification: operation({
       errors: commerceOperationErrors,

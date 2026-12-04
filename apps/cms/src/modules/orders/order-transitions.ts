@@ -43,9 +43,49 @@ export function effectiveCustomerCancelUntil(_policy: CommercePolicy): CustomerC
   return "pending-payment";
 }
 
-/** Until phase 05 no attempt can be `verifying`; P05-T3 replaces the constant with a query. */
-export function orderSummaryContext(policy: CommercePolicy): SummaryContext {
-  return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt: false, };
+export function orderSummaryContext(policy: CommercePolicy, hasVerifyingAttempt: boolean): SummaryContext {
+  return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt, };
+}
+
+/** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */
+export async function hasVerifyingAttempt(req: PayloadRequest, orderId: number): Promise<boolean> {
+  const verifying = await req.payload.count({
+    collection: "payment-attempts",
+    overrideAccess: true,
+    req,
+    where: {
+      and: [
+        { "payment.order": { equals: orderId, }, },
+        { status: { equals: "verifying", }, }
+      ],
+    },
+  });
+
+  return verifying.totalDocs > 0;
+}
+
+/** The orders among `orderIds` that have a verifying attempt, in one query. */
+export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[]): Promise<Set<number>> {
+  if (orderIds.length === 0) return new Set();
+  const attempts = await req.payload.find({
+    collection: "payment-attempts",
+    depth: 1,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    where: {
+      and: [
+        { "payment.order": { in: orderIds, }, },
+        { status: { equals: "verifying", }, }
+      ],
+    },
+  });
+
+  return new Set(attempts.docs.flatMap((attempt) => (
+    typeof attempt.payment === "number"
+      ? []
+      : [typeof attempt.payment.order === "number" ? attempt.payment.order : attempt.payment.order.id]
+  )));
 }
 
 /** An active staff user: `isStaff` checks the collection, the role and the status. */
@@ -137,7 +177,7 @@ export async function applyOrderTransition(
     actor: request.actor,
     customerCancelUntil: effectiveCustomerCancelUntil(policy),
     from,
-    hasVerifyingAttempt: false,
+    hasVerifyingAttempt: await hasVerifyingAttempt(req, request.orderId),
     // Orders carry no shipping provider until P09.
     shippingProvider: null,
     to: request.to,

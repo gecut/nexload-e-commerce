@@ -15,10 +15,12 @@ import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-po
 import { toOrderSummary } from "./order-projection";
 import {
   applyOrderTransition,
+  hasVerifyingAttempt,
   logOrderTransitioned,
   orderSummaryContext,
   staffActor,
   type TransitionRequest,
+  verifyingOrderIds,
 } from "./order-transitions";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
@@ -49,10 +51,12 @@ async function runTransition(
     const result = await applyOrderTransition(req, request);
 
     if ("refused" in result) throw refusalError(errors, result.refused);
+    const verifying = await hasVerifyingAttempt(req, request.orderId);
+
     if (started) await commitTransaction(req);
     logOrderTransitioned(request, result.from);
 
-    return toOrderSummary(result.order, orderSummaryContext(policy));
+    return toOrderSummary(result.order, orderSummaryContext(policy, verifying));
   } catch (error) {
     if (started) await killTransaction(req);
 
@@ -158,7 +162,7 @@ export const orderHandlers: OrderHandlers = {
     });
 
     return {
-      ...toOrderSummary(order, orderSummaryContext(policy)),
+      ...toOrderSummary(order, orderSummaryContext(policy, await hasVerifyingAttempt(req, order.id))),
       address: {
         ...order.shippingAddressSnapshot,
         fullAddress: [
@@ -183,7 +187,7 @@ export const orderHandlers: OrderHandlers = {
 
   async listForCustomer({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const context = orderSummaryContext(await readCommercePolicy(req));
+    const policy = await readCommercePolicy(req);
     const result = await req.payload.find({
       collection: "orders",
       depth: 0,
@@ -195,8 +199,10 @@ export const orderHandlers: OrderHandlers = {
       where: { customer: { equals: input.customerId, }, },
     });
 
+    const verifying = await verifyingOrderIds(req, result.docs.map((order) => order.id));
+
     return {
-      items: result.docs.map((order) => toOrderSummary(order, context)),
+      items: result.docs.map((order) => toOrderSummary(order, orderSummaryContext(policy, verifying.has(order.id)))),
       page: result.page ?? input.page,
       totalItems: result.totalDocs,
       totalPages: result.totalPages,

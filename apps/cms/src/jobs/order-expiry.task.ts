@@ -1,6 +1,9 @@
 import type { PayloadRequest, TaskConfig } from "payload";
 
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match, P } from "ts-pattern";
+
+import type { TransitionRefusal } from "../modules/orders/order-lifecycle";
 
 import {
   logCmsJobItemError,
@@ -14,6 +17,23 @@ type OrderExpiryTaskContract = {
   input: Record<string, never>
   output: { expired: number }
 };
+
+/**
+ * The order stays a candidate, so the job meets a refusal on every run. A running
+ * verification is a normal wait, not a warning: the order expires once it ends.
+ */
+function logExpiryRefusal(orderId: number, refusal: TransitionRefusal): void {
+  match(refusal)
+    .with("payment-in-progress", () => undefined)
+    .with(P.union("invalid-transition", "forbidden", "policy", "tracking-required"), (reason) => {
+      writeCmsEvent(
+        "warn",
+        { event: "order.expiry.refused", orderId, reason, },
+        "Order expiry refused by the lifecycle",
+      );
+    })
+    .exhaustive();
+}
 
 export async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
   const started = await initTransaction(req);
@@ -45,14 +65,9 @@ export async function expireOrder(req: PayloadRequest, id: number): Promise<bool
 
     if (started) await commitTransaction(req);
 
-    // A refusal (the lifecycle changed its rules for this order) is not an item error.
+    // A refusal is not an item error.
     if ("refused" in result) {
-      // The order stays a candidate, so the job meets this refusal on every run.
-      writeCmsEvent(
-        "warn",
-        { event: "order.expiry.refused", orderId: id, reason: result.refused, },
-        "Order expiry refused by the lifecycle",
-      );
+      logExpiryRefusal(id, result.refused);
 
       return false;
     }

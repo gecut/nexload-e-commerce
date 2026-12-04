@@ -37,6 +37,9 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     transition: staffOperationAccess,
   },
   payments: {
+    listStaleVerifications: paymentVerificationOperationAccess,
+    prepareVerification: paymentVerificationOperationAccess,
+    recordGatewayFailure: paymentVerificationOperationAccess,
     recordVerification: paymentVerificationOperationAccess,
   },
   reviews: {

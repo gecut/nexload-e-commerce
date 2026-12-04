@@ -140,3 +140,10 @@ test("safeLogFields keeps order event keys and drops PII keys", () => {
     unpublished: 0,
   });
 });
+
+test("safeLogFields keeps payment ids and job completion counts", () => {
+  assert.deepEqual(
+    safeLogFields({ attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 }),
+    { attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 },
+  );
+});

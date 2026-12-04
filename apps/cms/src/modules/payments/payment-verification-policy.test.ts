@@ -96,6 +96,30 @@ test("a cancelled attempt is refused as cancelled", () => {
   );
 });
 
+test("a cancelled attempt of an expired order is refused as expired", () => {
+  assert.deepEqual(
+    decidePrepare({
+      attempt: { ...attempt, status: "cancelled" },
+      now,
+      order: { ...order, status: "expired" },
+      otherAttemptStatuses: [],
+    }),
+    { kind: "reject", reason: "order-expired" },
+  );
+});
+
+test("a cancelled attempt of a cancelled order is refused as cancelled", () => {
+  assert.deepEqual(
+    decidePrepare({
+      attempt: { ...attempt, status: "cancelled" },
+      now,
+      order: { ...order, status: "cancelled" },
+      otherAttemptStatuses: [],
+    }),
+    { kind: "reject", reason: "order-cancelled" },
+  );
+});
+
 test("an expired attempt is refused as an expired session", () => {
   assert.deepEqual(
     decidePrepare({ attempt: { ...attempt, status: "expired" }, now, order, otherAttemptStatuses: [] }),

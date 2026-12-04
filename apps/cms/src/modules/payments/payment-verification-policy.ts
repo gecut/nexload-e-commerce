@@ -2,7 +2,6 @@ import type { paymentAttemptStatuses, PaymentRejectionReason } from "@repo/schem
 
 import { match, P } from "ts-pattern";
 
-import type { LockedOrder } from "../../lib/postgres-transaction";
 import type { OrderStatus } from "../orders/order-lifecycle";
 
 export type AttemptStatus = (typeof paymentAttemptStatuses)[number];
@@ -60,6 +59,17 @@ function decideRedirected({ attempt, now, order, otherAttemptStatuses }: Prepare
     .exhaustive();
 }
 
+/** The lifecycle cancels open attempts when an order closes, so the order status names the cause. */
+function cancelledAttemptRejection(orderStatus: OrderStatus): PrepareDecision {
+  return match(orderStatus)
+    .with("expired", () => reject("order-expired"))
+    .with(
+      P.union("pending-payment", "paid", "processing", "shipped", "delivered", "cancelled"),
+      () => reject("order-cancelled"),
+    )
+    .exhaustive();
+}
+
 /** Decides, before any gateway call, what a callback for an attempt may do. First matching rule wins. */
 export function decidePrepare(input: PrepareInput): PrepareDecision {
   const { attempt, now } = input;
@@ -78,26 +88,8 @@ export function decidePrepare(input: PrepareInput): PrepareDecision {
         .with(null, () => verify)
         .exhaustive()
     ))
-    .with("cancelled", () => reject("order-cancelled"))
+    .with("cancelled", () => cancelledAttemptRejection(input.order.status))
     .with("expired", "created", () => reject("session-expired"))
     .with("redirected", () => decideRedirected(input))
     .exhaustive();
-}
-
-export type SuccessfulVerificationDecision = "fulfill" | "late-confirmation";
-
-export function classifySuccessfulVerification(
-  order: Omit<Pick<LockedOrder, "paymentDeadline" | "status" | "stockReleasedAt">, "stockReleasedAt"> & {
-    stockReleasedAt?: string | null
-  },
-  now = Date.now(),
-): SuccessfulVerificationDecision {
-  if (order.status !== "pending-payment" || order.stockReleasedAt != null) {
-    return "late-confirmation";
-  }
-  if (order.paymentDeadline === null || Date.parse(order.paymentDeadline) <= now) {
-    return "late-confirmation";
-  }
-
-  return "fulfill";
 }

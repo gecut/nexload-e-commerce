@@ -96,8 +96,9 @@ function findOrderBySourceCart(req: PayloadRequest, customerId: number, sourceCa
   return findCustomerOrderWhere(req, customerId, { sourceCart: { equals: sourceCart, }, });
 }
 
+/** A new order has no payment attempt; a replay answers the summary of the same checkout, so it reports none either. */
 async function orderSummary(req: PayloadRequest, order: Order) {
-  return toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req)));
+  return toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req), false));
 }
 
 async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<string> {

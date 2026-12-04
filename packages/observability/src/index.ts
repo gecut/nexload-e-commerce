@@ -24,6 +24,8 @@ export type CMSLoggingTransport = (
 const SENSITIVE_KEY_PATTERN = /(?:authorization|body|callback|cookie|email|input|merchant|metadata|otp|password|payload|phone|providerdata|query|recipient|secret|token|url)/iu;
 const SAFE_KEY_SET = new Set([
   "actorKind",
+  "attemptId",
+  "completed",
   "component",
   "commerceQueueBacklog",
   "delivered",
@@ -44,6 +46,7 @@ const SAFE_KEY_SET = new Set([
   "outOfStock",
   "outcome",
   "path",
+  "paymentId",
   "port",
   "provider",
   "quantityReduced",
