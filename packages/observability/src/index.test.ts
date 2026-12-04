@@ -3,7 +3,7 @@ import test from "node:test";
 
 import logger from "@nexload-sdk/logger";
 
-import { configureServiceLogger, createServiceLogger } from "./index";
+import { configureServiceLogger, createServiceLogger, safeLogFields } from "./index";
 import { captureLogs } from "./testing";
 
 function serviceKeyCount (line: string): number {
@@ -108,4 +108,35 @@ test("consecutive logs with an unchanged root build no new child", () => {
 
   assert.equal(childCalls, 0);
   assert.equal(lines.length, 2);
+});
+
+test("safeLogFields keeps order event keys and drops PII keys", () => {
+  const fields = safeLogFields({
+    actorKind: "staff",
+    email: "a@example.com",
+    event: "order.lifecycle.transitioned",
+    from: "pending",
+    inactive: 1,
+    orderId: 7,
+    outOfStock: 0,
+    phone: "09120000000",
+    quantityReduced: 2,
+    reason: "not-expirable",
+    title: "Secret product",
+    to: "cancelled",
+    unpublished: 0,
+  });
+
+  assert.deepEqual(fields, {
+    actorKind: "staff",
+    event: "order.lifecycle.transitioned",
+    from: "pending",
+    inactive: 1,
+    orderId: 7,
+    outOfStock: 0,
+    quantityReduced: 2,
+    reason: "not-expirable",
+    to: "cancelled",
+    unpublished: 0,
+  });
 });

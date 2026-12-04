@@ -6,6 +6,7 @@ import {
   attachTraceHeader,
   createServiceLogger,
   resolveTraceId,
+  safeLogFields,
   safePath,
   TRACE_HEADER,
   writeError,
@@ -144,8 +145,9 @@ export type CmsEventFields = {
 };
 
 /**
- * One structured event at a handled point or milestone. Fields are IDs, codes and counts
- * only: no PII, no titles, no free text.
+ * One structured event at a handled point or milestone. Fields go through `safeLogFields`,
+ * so only allowlisted keys (IDs, codes, counts) reach the log; the context fields win over
+ * the caller's.
  */
 export function writeCmsEvent (
   level: "info" | "success" | "warn",
@@ -157,10 +159,10 @@ export function writeCmsEvent (
   try {
     (state?.logger ?? rootLogger)[level](
       {
+        ...safeLogFields(fields),
         component: "runtime",
         service: "cms",
         traceId: state?.traceId ?? resolveTraceId(undefined),
-        ...fields,
       },
       message,
     );
