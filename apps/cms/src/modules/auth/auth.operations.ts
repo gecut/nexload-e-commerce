@@ -18,6 +18,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
+import { requireCustomer } from "../customer-assertion";
 import {
   normalizeIranianPhone,
 } from "./auth-policy";
@@ -26,7 +27,8 @@ import {
   passwordAttemptState,
   verifyCustomerPassword,
 } from "./customer-credentials";
-import { isCustomerProfileComplete } from "./customer-profile";
+import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile";
+import { bumpSessionVersion } from "./session-version";
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
 
@@ -37,15 +39,6 @@ type VerificationPayload = {
   purpose: "login" | "set-password";
   userId: number;
 };
-
-function customerDisplayName(customer: {
-  firstName?: string | null;
-  lastName?: string | null;
-}): string | null {
-  const displayName = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
-
-  return displayName || null;
-}
 
 function digest(value: string): string {
   return createHmac("sha256", cmsEnv.payloadSecret)
@@ -138,6 +131,7 @@ export const authHandlers: AuthHandlers = {
 
     if (
       !customer
+      || customer.status !== "active"
       || !customer.passwordHash
       || (
         customer.passwordLockUntil
@@ -235,6 +229,12 @@ export const authHandlers: AuthHandlers = {
     return { challengeToken, deliveryCode, expiresAt, phone };
   },
 
+  async revokeSessions({ errors, input, req }) {
+    const customer = await requireCustomer(req, errors, input.customerId);
+
+    return { sessionVersion: await bumpSessionVersion(req, customer.id) };
+  },
+
   async setPassword({ errors, input, req }) {
     const verification = readVerificationToken(input.verificationToken);
 
@@ -242,21 +242,33 @@ export const authHandlers: AuthHandlers = {
       throw errors.UNAUTHORIZED();
     }
 
-    await req.payload.update({
-      collection: "customers",
-      data: {
-        passwordChangedAt: new Date().toISOString(),
-        passwordFailedAttempts: 0,
-        passwordHash: await hashCustomerPassword(input.password),
-        passwordLockUntil: null,
-      },
-      id: verification.userId,
-      overrideAccess: true,
-      req,
-      user: req.user,
-    });
+    const passwordHash = await hashCustomerPassword(input.password);
+    // The new password and the end of every old session commit together.
+    const started = await initTransaction(req);
 
-    return { userId: verification.userId };
+    try {
+      await req.payload.update({
+        collection: "customers",
+        data: {
+          passwordChangedAt: new Date().toISOString(),
+          passwordFailedAttempts: 0,
+          passwordHash,
+          passwordLockUntil: null,
+        },
+        id: verification.userId,
+        overrideAccess: true,
+        req,
+        user: req.user,
+      });
+      const sessionVersion = await bumpSessionVersion(req, verification.userId);
+
+      if (started) await commitTransaction(req);
+
+      return { sessionVersion, userId: verification.userId };
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
   },
 
   async verifyOtp({ errors, input, req }) {

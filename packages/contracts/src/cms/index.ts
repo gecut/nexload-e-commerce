@@ -343,6 +343,14 @@ export const cmsOperations = defineCMSOperations({
         phone: canonicalPhone,
       }),
     }),
+    revokeSessions: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        sessionVersion: z.number().int()
+          .positive(),
+      }),
+    }),
     setPassword: operation({
       errors: commerceOperationErrors,
       input: z.object({
@@ -350,7 +358,11 @@ export const cmsOperations = defineCMSOperations({
           .max(128),
         verificationToken: z.string().min(1),
       }),
-      output: z.object({ userId: userEntity.idSchema, }),
+      output: z.object({
+        sessionVersion: z.number().int()
+          .positive(),
+        userId: userEntity.idSchema,
+      }),
     }),
     verifyOtp: operation({
       errors: commerceOperationErrors,
@@ -621,6 +633,18 @@ export const cmsOperations = defineCMSOperations({
       errors: commerceOperationErrors,
       input: createAddressInput,
       output: addressProjectionSchema,
+    }),
+    getSessionProfile: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ customerId: userEntity.idSchema, }),
+      output: z.object({
+        displayName: z.string().trim()
+          .min(1)
+          .nullable(),
+        phone: canonicalPhone,
+        profileComplete: z.boolean(),
+        userId: userEntity.idSchema,
+      }),
     }),
     listAddresses: operation({
       errors: commerceOperationErrors,

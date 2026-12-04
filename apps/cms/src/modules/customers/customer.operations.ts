@@ -5,6 +5,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import type { Address } from "../../generated/payload-types";
 
+import { customerDisplayName, isCustomerProfileComplete } from "../auth/customer-profile";
 import { requireCustomer } from "../customer-assertion";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
@@ -104,6 +105,17 @@ export const customerHandlers: CustomerHandlers = {
     return {
       customerId: customer.id,
       fullName: `${input.firstName} ${input.lastName}`.trim(),
+    };
+  },
+
+  async getSessionProfile({ errors, input, req, }) {
+    const customer = await requireCustomer(req, errors, input.customerId);
+
+    return {
+      displayName: customerDisplayName(customer),
+      phone: customer.phone,
+      profileComplete: isCustomerProfileComplete(customer),
+      userId: customer.id,
     };
   },
 

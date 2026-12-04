@@ -15,6 +15,8 @@ import {
 } from "@orpc/server/plugins";
 import { apiContract } from "@repo/contracts/api";
 
+import { isDefinedError } from "@nexload-sdk/payload-operations";
+
 import { cms } from "./lib/cms";
 import { apiEnv } from "./lib/env";
 import { logApiError } from "./lib/logging";
@@ -74,6 +76,25 @@ const requestLogging = base.middleware(async ({ next, path, }) => {
     throw error;
   }
 });
+/** A CMS 401 means the session was revoked: the cookie is cleared and the caller gets 401. Other errors pass unchanged. */
+async function endRevokedSession<T> (
+  context: BaseContext,
+  unauthorized: () => Error,
+  run: () => T
+): Promise<Awaited<T>> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!isDefinedError(
+      error, "UNAUTHORIZED"
+    )) throw error;
+    deleteCookie(
+      context.resHeaders, "nexload_session"
+    );
+    throw unauthorized();
+  }
+}
+
 const authenticated = base.middleware(async ({ context, errors, next, }) => {
   const token = getCookie(
     context.reqHeaders, "nexload_session"
@@ -82,10 +103,12 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
 
   if (!session) throw errors.UNAUTHORIZED();
 
-  return next({ context: { ...context, session, } satisfies AuthContext, });
+  return endRevokedSession(
+    context, () => errors.UNAUTHORIZED(), () => next({ context: { ...context, session, } satisfies AuthContext, })
+  );
 });
 
-const cartSession = base.middleware(async ({ context, next, }) => {
+const cartSession = base.middleware(async ({ context, errors, next, }) => {
   const token = getCookie(
     context.reqHeaders, "nexload_session"
   );
@@ -114,13 +137,19 @@ const cartSession = base.middleware(async ({ context, next, }) => {
     cartOwner = { anonymousSessionId, };
   }
 
-  return next({
+  const proceed = () => next({
     context: {
       ...context,
       cartOwner,
       session,
     },
   });
+
+  return session
+    ? endRevokedSession(
+      context, () => errors.UNAUTHORIZED(), proceed
+    )
+    : proceed();
 });
 
 const publicProcedures = base.use(requestLogging);
@@ -235,12 +264,18 @@ const router = base.router({
         ...skippedCartItemsOutput(skippedCartItems),
       };
     }),
-    me: protectedProcedures.auth.me.handler(async ({ context, }) => ({
-      displayName: context.session.displayName,
-      id: context.session.userId,
-      phone: context.session.phone,
-      requiresProfileCompletion: !context.session.profileComplete,
-    })),
+    me: protectedProcedures.auth.me.handler(async ({ context, }) => {
+      const profile = await cms.operations.customers.getSessionProfile(
+        { customerId: context.session.userId, }, customerHeaders(context)
+      );
+
+      return {
+        displayName: profile.displayName,
+        id: profile.userId,
+        phone: profile.phone,
+        requiresProfileCompletion: !profile.profileComplete,
+      };
+    }),
     requestOtp: publicProcedures.auth.requestOtp.handler(async ({ context, errors, input, }) => {
       const identity = identityOf(context);
 
@@ -305,12 +340,12 @@ const router = base.router({
           displayName: verified.displayName,
           phone: verified.phone,
           profileComplete: verified.profileComplete,
-          sessionVersion: verified.sessionVersion,
+          sessionVersion: result.sessionVersion,
           userId: result.userId,
         }
       );
       const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId, verified.sessionVersion
+        context, result.userId, result.sessionVersion
       );
 
       return {
@@ -320,6 +355,25 @@ const router = base.router({
       };
     }),
     signOut: protectedProcedures.auth.signOut.handler(async ({ context, }) => {
+      try {
+        await cms.operations.auth.revokeSessions(
+          { customerId: context.session.userId, }, customerHeaders(context)
+        );
+      } catch (error) {
+        // A CMS 401 means the session is already revoked: an expected outcome, not an error.
+        if (!isDefinedError(
+          error, "UNAUTHORIZED"
+        )) {
+          logApiError(
+            {
+              component: "rpc",
+              durationMs: 0,
+              event: "auth.sign_out.revoke",
+              operation: "auth.signOut",
+            }, error, "Failed to revoke sessions on sign-out"
+          );
+        }
+      }
       deleteCookie(
         context.resHeaders, "nexload_session"
       );
