@@ -5,23 +5,36 @@ import {
   type ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { useOverlay } from "@/shared/ui/overlay";
 
-type CartData = Awaited<ReturnType<typeof api.cart.get>>;
-export type CartItemData = CartData["items"][number];
-export type CartItemId = CartItemData["id"];
-export type VariantId = CartItemData["variant"]["id"];
+import { useCartDrawerState } from "./_cart-drawer-state";
+import {
+  type CartAction,
+  type CartData,
+  type CartItemData,
+  type CartItemId,
+  cartReducer,
+  type CartStatus,
+  itemCount as countItems,
+  initialCartState,
+  quantityOf,
+  type VariantId,
+  visibleCart,
+} from "./_cart-state";
+import { createLineQueue, type LineQueue } from "./_cart-sync";
+
+export type { CartData, CartItemData, CartItemId, VariantId } from "./_cart-state";
 
 export type AddItemInput = {
   product?: CartItemData["product"];
   productTitle?: string;
+  /** The number of units to add to the current quantity. */
   quantity: number;
   unitPrice?: number;
   variantId: VariantId;
@@ -43,6 +56,7 @@ type CartContextValue = {
   pendingItemIds: Set<VariantId | CartItemId | "all">;
   refreshCart: () => Promise<void>;
   removeItem: (itemId: CartItemId, variantId?: VariantId) => Promise<void>;
+  status: CartStatus;
   updateQuantity: (
     variantId: VariantId,
     nextQuantity: number,
@@ -51,93 +65,59 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
+const CartSeedContext = createContext<((cart: CartData | null) => void) | null>(null);
+
+const cartLoadFailedMessage = "ارتباط با سرویس فروشگاه برقرار نشد.";
 
 export type CartProviderProps = {
   children: ReactNode;
 };
 
+/** Holds the cart. It does not fetch on mount: `CartSeed` hands it the cart the server loaded. */
 export function CartProvider({ children }: CartProviderProps) {
-  const [serverCart, setServerCart] = useState<CartData | null>(null);
-  const [optimisticCart, setOptimisticCart] = useState<CartData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [state, dispatch] = useReducer(cartReducer, initialCartState);
+  // Mirrors the reducer state synchronously, so two clicks in one frame read each other's quantity.
+  const stateRef = useRef(state);
+  // The newest cart the API returned; `send` reads line ids from it, ahead of the reducer.
+  const serverCartRef = useRef<CartData | null>(null);
+  const sequenceRef = useRef(0);
+  const loadingRef = useRef<Promise<boolean> | null>(null);
   const [pendingItemIds, setPendingItemIds] = useState<Set<VariantId | CartItemId | "all">>(new Set());
-  const [error, setError] = useState<string | null>(null);
+  const { closeCart, isOpen, openCart } = useCartDrawerState();
 
-  const debounceTimersRef = useRef<Map<VariantId, ReturnType<typeof setTimeout>>>(new Map());
-  const pendingQuantitiesRef = useRef<Map<VariantId, { itemId?: CartItemId; quantity: number }>>(new Map());
-  const requestSeqRef = useRef<Map<VariantId, number>>(new Map());
-
-  // Cleanup pending debounce timers on unmount
-  useEffect(() => {
-    const timers = debounceTimersRef.current;
-    const pending = pendingQuantitiesRef.current;
-
-    return () => {
-      timers.forEach((timer) => clearTimeout(timer));
-      timers.clear();
-      pending.clear();
-    };
+  const apply = useCallback((action: CartAction) => {
+    stateRef.current = cartReducer(stateRef.current, action);
+    if (action.type === "hydrated" || action.type === "replaced") serverCartRef.current = action.cart;
+    dispatch(action);
   }, []);
 
-  const { openOverlay, closeOverlay, isOpen: isOverlayOpen } = useOverlay();
-  const isOpen = isOverlayOpen("cart-drawer");
+  const queueRef = useRef<LineQueue | null>(null);
 
-  const openCart = useCallback(() => {
-    openOverlay("cart-drawer");
-  }, [openOverlay]);
+  // `cart.setItem` keeps its absolute-quantity contract; quantity 0 removes the confirmed line.
+  const send = useCallback(async (variantId: VariantId, quantity: number): Promise<CartData> => {
+    const known = serverCartRef.current ?? stateRef.current.cart ?? { id: "", items: [], subtotal: 0 };
+    let result: CartData;
 
-  const closeCart = useCallback((options?: { isNavigating?: boolean }) => {
-    closeOverlay(options);
-  }, [closeOverlay]);
+    if (quantity > 0) {
+      result = await api.cart.setItem({ quantity, variantId });
+    } else {
+      const line = known.items.find((item) => item.variant.id === variantId);
 
-  // Initial cart load
-  const refreshCart = useCallback(async () => {
-    try {
-      const data = await api.cart.get({});
-      setServerCart(data);
-      setOptimisticCart(data);
-      setError(null);
-    } catch (err) {
-      setError(readableApiError(err));
-    } finally {
-      setIsLoading(false);
+      // The line was never confirmed by the server, so there is nothing to remove.
+      if (!line) return known;
+      result = await api.cart.removeItem({ itemId: line.id });
     }
+
+    serverCartRef.current = result;
+
+    return result;
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    void api.cart
-      .get({})
-      .then((data) => {
-        if (!active) return;
-        setServerCart(data);
-        setOptimisticCart(data);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(readableApiError(err));
-      })
-      .finally(() => {
-        if (!active) return;
-        setIsLoading(false);
-      });
+  const lineQueue = useCallback(() => {
+    queueRef.current ??= createLineQueue(send);
 
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Active cart is optimistic if present, otherwise server cart
-  const cart = optimisticCart ?? serverCart;
-
-  const itemCount = useMemo(() => {
-    if (!cart?.items) return 0;
-
-    return cart.items.reduce((total, item) => total + item.quantity, 0);
-  }, [cart]);
-
-  const isEmpty = useMemo(() => !cart?.items || cart.items.length === 0, [cart]);
+    return queueRef.current;
+  }, [send]);
 
   const setItemPending = useCallback((id: VariantId | CartItemId | "all", isPending: boolean) => {
     setPendingItemIds((prev) => {
@@ -150,327 +130,119 @@ export function CartProvider({ children }: CartProviderProps) {
     });
   }, []);
 
-  // Optimistic Add Item
-  const addItem = useCallback(
-    async (input: AddItemInput) => {
-      const { variantId, quantity, product, productTitle, variantTitle, unitPrice } = input;
-      setError(null);
-      setItemPending(variantId, true);
+  const loadCart = useCallback((): Promise<boolean> => {
+    loadingRef.current ??= api.cart
+      .get({})
+      .then((cart) => {
+        apply({ cart, type: "replaced" });
 
-      // Optimistic update
-      setOptimisticCart((current) => {
-        const base = current ?? { id: "temp", items: [], subtotal: 0 };
-        const existingIndex = base.items.findIndex(
-          (item) => item.variant.id === variantId,
-        );
+        return true;
+      })
+      .catch((err: unknown) => {
+        apply({ message: readableApiError(err), type: "load-failed" });
 
-        let newItems: CartItemData[];
-
-        if (existingIndex >= 0) {
-          const existing = base.items[existingIndex];
-
-          if (!existing) return base;
-          const updated: CartItemData = {
-            ...existing,
-            lineTotal: existing.unitPrice * (existing.quantity + quantity),
-            quantity: existing.quantity + quantity,
-          };
-          newItems = [...base.items];
-          newItems[existingIndex] = updated;
-        } else {
-          const newItem: CartItemData = {
-            appliedTier: null,
-            baseUnitPrice: unitPrice ?? 0,
-            id: `temp-${variantId}`,
-            lineTotal: (unitPrice ?? 0) * quantity,
-            nextTier: null,
-            pricingSource: "base",
-            product: product ?? {
-              id: 0,
-              image: null,
-              slug: "",
-              title: productTitle ?? "محصول انتخابی",
-            },
-            quantity,
-            savingsAmount: 0,
-            unitPrice: unitPrice ?? 0,
-            variant: {
-              id: variantId,
-              sku: "",
-              title: variantTitle ?? "",
-            },
-          };
-          newItems = [newItem, ...base.items];
-        }
-
-        const newSubtotal = newItems.reduce(
-          (acc, item) => acc + item.lineTotal,
-          0,
-        );
-
-        return {
-          ...base,
-          items: newItems,
-          subtotal: newSubtotal,
-        };
+        return false;
+      })
+      .finally(() => {
+        loadingRef.current = null;
       });
 
-      // Automatically open cart drawer for fast visual confirmation
-      openCart();
+    return loadingRef.current;
+  }, [apply]);
 
-      try {
-        const currentItem = (serverCart?.items ?? []).find(
-          (item) => item.variant.id === variantId,
-        );
-        const finalQuantity = (currentItem?.quantity ?? 0) + quantity;
-        const result = await api.cart.setItem({
-          quantity: finalQuantity,
-          variantId,
-        });
-        setServerCart(result);
-        setOptimisticCart(result);
-      } catch (err) {
-        // Rollback to server state
-        setOptimisticCart(serverCart);
-        setError(readableApiError(err));
-      } finally {
-        setItemPending(variantId, false);
-      }
-    },
-    [openCart, serverCart, setItemPending],
+  const refreshCart = useCallback(async () => {
+    await loadCart();
+  }, [loadCart]);
+
+  // An absolute quantity computed from an unknown server cart would overwrite its lines, so load it first.
+  const ensureReady = useCallback(
+    async () => stateRef.current.status === "ready" || loadCart(),
+    [loadCart],
   );
 
-  // Flush any pending debounced updates (e.g. before navigating to checkout)
-  const flushPendingUpdates = useCallback(async () => {
-    const entries = Array.from(pendingQuantitiesRef.current.entries());
+  const seed = useCallback(
+    (cart: CartData | null) => {
+      apply(cart ? { cart, type: "hydrated" } : { message: cartLoadFailedMessage, type: "load-failed" });
+    },
+    [apply],
+  );
 
-    if (entries.length === 0) return;
-
-    debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
-    debounceTimersRef.current.clear();
-    pendingQuantitiesRef.current.clear();
-
-    try {
-      let latestCart: CartData = serverCart ?? { id: "", items: [], subtotal: 0 };
-
-      for (const [variantId, { quantity }] of entries) {
-        latestCart = await api.cart.setItem({
-          quantity,
-          variantId,
-        });
-      }
-      setServerCart(latestCart);
-      setOptimisticCart(latestCart);
-    } catch (err) {
-      setOptimisticCart(serverCart);
-      setError(readableApiError(err));
-    }
-  }, [serverCart]);
-
-  // Optimistic Remove Item
-  const removeItem = useCallback(
-    async (itemId: CartItemId, variantId?: VariantId) => {
-      setError(null);
-      setItemPending(itemId, true);
-
-      // Cancel any debounced updates for this variant or item
-      if (variantId !== undefined) {
-        const timer = debounceTimersRef.current.get(variantId);
-
-        if (timer) {
-          clearTimeout(timer);
-          debounceTimersRef.current.delete(variantId);
-        }
-        pendingQuantitiesRef.current.delete(variantId);
-      }
-
-      // Optimistic update
-      setOptimisticCart((current) => {
-        if (!current) return current;
-        const newItems = current.items.filter((item) =>
-          variantId !== undefined
-            ? item.variant.id !== variantId
-            : item.id !== itemId,
-        );
-        const newSubtotal = newItems.reduce(
-          (acc, item) => acc + item.lineTotal,
-          0,
-        );
-
-        return { ...current, items: newItems, subtotal: newSubtotal };
-      });
+  const setLine = useCallback(
+    async (variantId: VariantId, quantity: number) => {
+      sequenceRef.current += 1;
+      const sequence = sequenceRef.current;
+      const target = Math.max(0, quantity);
+      apply({ quantity: target, sequence, type: "quantity-requested", variantId });
 
       try {
-        const result = await api.cart.removeItem({ itemId });
-        setServerCart(result);
-        setOptimisticCart(result);
+        const result = await lineQueue().enqueue(variantId, target, sequence);
+        apply({ cart: result.cart, sequence: result.sequence, type: "server-confirmed", variantId });
       } catch (err) {
-        setOptimisticCart(serverCart);
-        setError(readableApiError(err));
+        apply({ message: readableApiError(err), sequence, type: "request-failed", variantId });
+      }
+    },
+    [apply, lineQueue],
+  );
+
+  const addItem = useCallback(
+    async (input: AddItemInput) => {
+      openCart();
+      setItemPending(input.variantId, true);
+
+      try {
+        if (!(await ensureReady())) return;
+        await setLine(input.variantId, quantityOf(stateRef.current, input.variantId) + input.quantity);
+      } finally {
+        setItemPending(input.variantId, false);
+      }
+    },
+    [ensureReady, openCart, setItemPending, setLine],
+  );
+
+  const updateQuantity = useCallback(
+    async (variantId: VariantId, nextQuantity: number) => {
+      if (!(await ensureReady())) return;
+      await setLine(variantId, nextQuantity);
+    },
+    [ensureReady, setLine],
+  );
+
+  const removeItem = useCallback(
+    async (itemId: CartItemId, variantId?: VariantId) => {
+      const resolvedVariantId =
+        variantId ?? stateRef.current.cart?.items.find((item) => item.id === itemId)?.variant.id;
+
+      if (resolvedVariantId === undefined) return;
+      setItemPending(itemId, true);
+
+      try {
+        await setLine(resolvedVariantId, 0);
       } finally {
         setItemPending(itemId, false);
       }
     },
-    [serverCart, setItemPending],
+    [setItemPending, setLine],
   );
 
-  // Optimistic & Debounced Update Quantity
-  const updateQuantity = useCallback(
-    async (
-      variantId: VariantId,
-      nextQuantity: number,
-      itemId?: CartItemId,
-    ) => {
-      setError(null);
+  const flushPendingUpdates = useCallback(() => lineQueue().drain(), [lineQueue]);
 
-      // If quantity drops to 0 or below, execute immediate removal
-      if (nextQuantity <= 0) {
-        const existingTimer = debounceTimersRef.current.get(variantId);
-
-        if (existingTimer) {
-          clearTimeout(existingTimer);
-          debounceTimersRef.current.delete(variantId);
-        }
-        pendingQuantitiesRef.current.delete(variantId);
-
-        const resolvedItemId =
-          itemId ??
-          (optimisticCart ?? serverCart)?.items.find(
-            (item) => item.variant.id === variantId,
-          )?.id;
-
-        if (resolvedItemId !== undefined) {
-          await removeItem(resolvedItemId, variantId);
-        }
-
-        return;
-      }
-
-      // Step 1: Immediate optimistic update in state (0ms latency, zero flicker/lock)
-      setOptimisticCart((current) => {
-        if (!current) return current;
-
-        const newItems = current.items.map((item) => {
-          if (item.variant.id !== variantId) return item;
-
-          return {
-            ...item,
-            lineTotal: item.unitPrice * nextQuantity,
-            quantity: nextQuantity,
-          };
-        });
-        const newSubtotal = newItems.reduce(
-          (acc, item) => acc + item.lineTotal,
-          0,
-        );
-
-        return { ...current, items: newItems, subtotal: newSubtotal };
-      });
-
-      // Step 2: Record pending target quantity
-      pendingQuantitiesRef.current.set(variantId, { itemId, quantity: nextQuantity });
-
-      // Step 3: Clear any existing timer for this variant
-      const existingTimer = debounceTimersRef.current.get(variantId);
-
-      if (existingTimer) {
-        clearTimeout(existingTimer);
-      }
-
-      // Step 4: Schedule debounced sync to backend (350ms)
-      const syncQuantity = async (): Promise<void> => {
-        debounceTimersRef.current.delete(variantId);
-        const pending = pendingQuantitiesRef.current.get(variantId);
-
-        if (!pending) return;
-        pendingQuantitiesRef.current.delete(variantId);
-
-        const seq = (requestSeqRef.current.get(variantId) ?? 0) + 1;
-        requestSeqRef.current.set(variantId, seq);
-
-        try {
-          const result = await api.cart.setItem({
-            quantity: pending.quantity,
-            variantId,
-          });
-
-          // Discard response if a newer request for this variant was initiated
-          if (requestSeqRef.current.get(variantId) !== seq) {
-            return;
-          }
-
-          setServerCart(result);
-
-          // Update optimisticCart with authoritative server calculation,
-          // preserving any other active in-flight optimistic modifications
-          setOptimisticCart((current) => {
-            if (!current) return result;
-            if (pendingQuantitiesRef.current.size > 0) {
-              const mergedItems = result.items.map((srvItem) => {
-                const otherPending = pendingQuantitiesRef.current.get(srvItem.variant.id);
-
-                if (otherPending !== undefined) {
-                  return {
-                    ...srvItem,
-                    lineTotal: srvItem.unitPrice * otherPending.quantity,
-                    quantity: otherPending.quantity,
-                  };
-                }
-
-                return srvItem;
-              });
-              const mergedSubtotal = mergedItems.reduce(
-                (acc, it) => acc + it.lineTotal,
-                0,
-              );
-
-              return { ...result, items: mergedItems, subtotal: mergedSubtotal };
-            }
-
-            return result;
-          });
-        } catch (err) {
-          if (requestSeqRef.current.get(variantId) === seq) {
-            setOptimisticCart(serverCart);
-            setError(readableApiError(err));
-          }
-        }
-      };
-      // syncQuantity handles its own failures, so the timer does not await it.
-      const timer = setTimeout(() => {
-        void syncQuantity();
-      }, 350);
-
-      debounceTimersRef.current.set(variantId, timer);
-    },
-    [optimisticCart, removeItem, serverCart],
-  );
-
-  // Optimistic Clear Cart
   const clearCart = useCallback(async () => {
-    setError(null);
     setItemPending("all", true);
 
-    // Cancel all pending debounces
-    debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
-    debounceTimersRef.current.clear();
-    pendingQuantitiesRef.current.clear();
-
-    setOptimisticCart((current) =>
-      current ? { ...current, items: [], subtotal: 0 } : null,
-    );
-
     try {
-      const result = await api.cart.clear({});
-      setServerCart(result);
-      setOptimisticCart(result);
+      await lineQueue().drain();
+      const cart = await api.cart.clear({});
+      apply({ cart, type: "replaced" });
     } catch (err) {
-      setOptimisticCart(serverCart);
-      setError(readableApiError(err));
+      // `load-failed` keeps a known cart and only records the error.
+      apply({ message: readableApiError(err), type: "load-failed" });
     } finally {
       setItemPending("all", false);
     }
-  }, [serverCart, setItemPending]);
+  }, [apply, lineQueue, setItemPending]);
+
+  const cart = useMemo(() => visibleCart(state), [state]);
+  const itemCount = useMemo(() => countItems(state), [state]);
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -478,16 +250,17 @@ export function CartProvider({ children }: CartProviderProps) {
       cart,
       clearCart,
       closeCart,
-      error,
+      error: state.error,
       flushPendingUpdates,
-      isEmpty,
-      isLoading,
+      isEmpty: !cart || cart.items.length === 0,
+      isLoading: state.status === "idle",
       isOpen,
       itemCount,
       openCart,
       pendingItemIds,
       refreshCart,
       removeItem,
+      status: state.status,
       updateQuantity,
     }),
     [
@@ -495,21 +268,24 @@ export function CartProvider({ children }: CartProviderProps) {
       cart,
       clearCart,
       closeCart,
-      error,
       flushPendingUpdates,
-      isEmpty,
-      isLoading,
       isOpen,
       itemCount,
       openCart,
       pendingItemIds,
       refreshCart,
       removeItem,
+      state.error,
+      state.status,
       updateQuantity,
     ],
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartSeedContext.Provider value={seed}>
+      <CartContext.Provider value={value}>{children}</CartContext.Provider>
+    </CartSeedContext.Provider>
+  );
 }
 
 export function useCart(): CartContextValue {
@@ -520,4 +296,15 @@ export function useCart(): CartContextValue {
   }
 
   return context;
+}
+
+/** For `CartSeed` only: hands the server-loaded cart to the provider. */
+export function useCartSeed(): (cart: CartData | null) => void {
+  const seed = useContext(CartSeedContext);
+
+  if (!seed) {
+    throw new Error("useCartSeed must be used within a CartProvider");
+  }
+
+  return seed;
 }

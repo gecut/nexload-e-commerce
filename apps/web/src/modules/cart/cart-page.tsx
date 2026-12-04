@@ -21,12 +21,15 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
   const {
     cart,
     clearCart,
+    error,
     flushPendingUpdates,
     isEmpty,
     isLoading,
     itemCount,
     pendingItemIds,
+    refreshCart,
     removeItem,
+    status,
     updateQuantity,
   } = useCart();
 
@@ -79,6 +82,16 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
             <Skeleton className="h-96 rounded-3xl" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // A cart that never loaded is an error, not an empty cart.
+  if (status === "error") {
+    return (
+      <div className="site-container flex min-h-[65svh] flex-col items-center justify-center gap-4 pt-28 pb-20 text-center md:pt-32">
+        <p className="text-sm font-bold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
+        <Button onPress={() => void refreshCart()} variant="secondary">تلاش دوباره</Button>
       </div>
     );
   }

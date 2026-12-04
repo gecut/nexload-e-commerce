@@ -1,23 +1,66 @@
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { type CartData, CartSeed } from "@/modules/cart";
 import { getSiteChrome } from "@/modules/content/server";
 import { defaultStoreName, fallbackNavigation, siteAssets } from "@/shared/config/site";
+import { serverApi } from "@/shared/lib/api.server";
+import { logWebError, webTraceId } from "@/shared/lib/logging";
+import { forwardedCookieHeader } from "@/shared/lib/session-cookies";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import { HeaderClient } from "./_header-client";
 import { headerNavigation } from "./_header-navigation";
+
+const emptyCart: CartData = { id: "", items: [], subtotal: 0 };
+
+/** The visitor's cart, or `null` when the API call failed; the failure is logged here because it degrades to an error state. */
+async function loadSeedCart(traceId: string): Promise<CartData | null> {
+  const startedAt = performance.now();
+
+  try {
+    return await (await serverApi()).cart.get({});
+  } catch (error) {
+    logWebError(
+      { component: "cart", durationMs: performance.now() - startedAt, event: "web.cart.seed_failed", traceId },
+      error,
+      "Cart seed failed; the cart shows an error state",
+    );
+
+    return null;
+  }
+}
+
+/**
+ * Loads the visitor's cart on the server and seeds the cart provider. Without a session or guest cookie it
+ * seeds an empty cart: a cookieless server call would mint a guest id whose `Set-Cookie` never reaches the browser.
+ */
+async function HeaderCart() {
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+
+  if (forwardedCookieHeader(cookieStore.getAll()) === null) return <CartSeed cart={emptyCart} />;
+
+  return <CartSeed cart={await loadSeedCart(webTraceId(requestHeaders))} />;
+}
 
 /** Reads the cached site chrome itself, so the layout never waits for content. */
 export async function Header() {
   const { navigation, storeName } = await getSiteChrome();
 
   return (
-    <HeaderClient navigation={headerNavigation(navigation)} storeName={storeName}>
-      <Link className="flex shrink-0 items-center gap-2" href="/">
-        <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
-        <span className="text-lg font-black lg:text-xl">{storeName}</span>
-      </Link>
-    </HeaderClient>
+    <>
+      <HeaderClient navigation={headerNavigation(navigation)} storeName={storeName}>
+        <Link className="flex shrink-0 items-center gap-2" href="/">
+          <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
+          <span className="text-lg font-black lg:text-xl">{storeName}</span>
+        </Link>
+      </HeaderClient>
+      {/* Its own boundary: only the cart seed is dynamic, the navigation stays in the static shell. */}
+      <Suspense fallback={null}>
+        <HeaderCart />
+      </Suspense>
+    </>
   );
 }
 

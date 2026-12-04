@@ -1,5 +1,7 @@
 "use client";
 
+import type { SkippedCartItem } from "@repo/contracts/cms";
+
 import { InputOTP } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
@@ -14,6 +16,7 @@ import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
+import { SkippedCartNotice } from "./_skipped-cart-notice";
 
 export function PasswordResetForm() {
   const router = useRouter();
@@ -26,6 +29,12 @@ export function PasswordResetForm() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [skippedCart, setSkippedCart] = useState<{ destination: string; items: SkippedCartItem[] } | null>(null);
+
+  function goTo(destination: string) {
+    router.push(destination);
+    router.refresh();
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,8 +71,13 @@ export function PasswordResetForm() {
           : "/auth/complete-profile"
         : returnUrl ?? "/profile";
 
-      router.push(destination);
-      router.refresh();
+      // The storefront reloads the merged cart from the server after navigation; skipped lines wait for «ادامه».
+      if (result.skippedCartItems && result.skippedCartItems.length > 0) {
+        setSkippedCart({ destination, items: result.skippedCartItems });
+
+        return;
+      }
+      goTo(destination);
     } catch (error) {
       setMessage(readableApiError(error));
       setPending(false);
@@ -71,6 +85,10 @@ export function PasswordResetForm() {
   }
 
   const canSubmit = challengeToken ? code.length === 6 && password.length >= 8 : phone.length === 11;
+
+  if (skippedCart) {
+    return <SkippedCartNotice items={skippedCart.items} onContinue={() => goTo(skippedCart.destination)} />;
+  }
 
   return (
     <form className="space-y-5" onSubmit={(event) => void submit(event)}>

@@ -1,5 +1,7 @@
 "use client";
 
+import type { SkippedCartItem } from "@repo/contracts/cms";
+
 import { Button, cn, InputOTP, Tabs } from "@heroui/react";
 import { Restart as RestartIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
@@ -17,6 +19,7 @@ import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
+import { SkippedCartNotice } from "./_skipped-cart-notice";
 
 const OTP_COUNTDOWN_SECONDS = 120;
 const OTP_STORAGE_KEY = "nexload:otp-session";
@@ -52,7 +55,24 @@ export function UnifiedAuthCard() {
   const [isPasswordPending, setIsPasswordPending] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
 
+  const [skippedCart, setSkippedCart] = useState<{ destination: string; items: SkippedCartItem[] } | null>(null);
+
   const countdownTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const goTo = useCallback((destination: string) => {
+    router.push(destination);
+    router.refresh();
+  }, [router]);
+
+  // The storefront reloads the merged cart from the server after navigation; skipped lines wait for «ادامه».
+  const completeSignIn = useCallback((destination: string, skippedCartItems: SkippedCartItem[] | undefined) => {
+    if (skippedCartItems && skippedCartItems.length > 0) {
+      setSkippedCart({ destination, items: skippedCartItems });
+
+      return;
+    }
+    goTo(destination);
+  }, [goTo]);
 
   // Countdown timer effect
   useEffect(() => {
@@ -124,14 +144,13 @@ export function UnifiedAuthCard() {
               : "/auth/complete-profile"
             : (returnUrl ?? "/profile");
 
-        router.push(destination);
-        router.refresh();
+        completeSignIn(destination, result.skippedCartItems);
       } catch (error) {
         setOtpMessage(readableApiError(error));
         setIsOtpPending(false);
       }
     },
-    [challengeToken, phone, isOtpPending, router, returnUrl],
+    [challengeToken, phone, isOtpPending, completeSignIn, returnUrl],
   );
 
   // Auto-submit OTP when 6 digits are typed
@@ -186,12 +205,15 @@ export function UnifiedAuthCard() {
           : "/auth/complete-profile"
         : (returnUrl ?? "/profile");
 
-      router.push(destination);
-      router.refresh();
+      completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
       setPasswordMessage(readableApiError(error));
       setIsPasswordPending(false);
     }
+  }
+
+  if (skippedCart) {
+    return <SkippedCartNotice items={skippedCart.items} onContinue={() => goTo(skippedCart.destination)} />;
   }
 
   return (
