@@ -373,18 +373,6 @@ const payments = {
       ]),
       redirectUrl: z.url(),
     })),
-  verify: oc.route({ method: "POST", path: "/payments/callback/{provider}", })
-    .input(z.object({
-      provider: z.string().min(1),
-      providerReference: z.string().min(1),
-    }))
-    .output(z.object({
-      orderId: orderEntity.idSchema,
-      status: z.enum([
-        "failed",
-        "succeeded"
-      ]),
-    })),
 };
 
 const reviews = {

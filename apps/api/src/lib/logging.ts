@@ -143,6 +143,21 @@ export async function withApiRequestLogging (
   );
 }
 
+/**
+ * Runs a background job inside its own log context, with a fresh trace id, so that
+ * `logApiTrace`, provider traces and the CMS transport trace work outside a request.
+ */
+export function withApiJobLogging<T> (
+  job: string,
+  handler: () => Promise<T>
+): Promise<T> {
+  const traceId = resolveTraceId(undefined);
+
+  return requestStorage.run(
+    { logger: rootLogger.child({ job, traceId, }), traceId, }, handler
+  );
+}
+
 export function logApiTrace (
   fields: ApiTraceFields,
   message: string

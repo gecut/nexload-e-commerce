@@ -32,7 +32,6 @@ import {
   consumeRateLimit
 } from "./middleware/rate-limit";
 import { deliverOtp } from "./modules/auth/otp-delivery";
-import { verifyZibalCallback } from "./modules/payments/payment-verification";
 import { createZibalPayment } from "./modules/payments/providers/zibal";
 import { tomanToRial } from "./modules/payments/rial";
 
@@ -500,18 +499,6 @@ const router = base.router({
         attemptId: attempt.attemptId,
         redirectUrl: gateway.redirectUrl,
       };
-    }),
-    verify: publicProcedures.payments.verify.handler(async ({ context, errors, input, }) => {
-      const identity = identityOf(context);
-
-      if (!consumeRateLimit(
-        `payment-callback:${identity}`, 60, 60_000
-      )) {
-        throw errors.RATE_LIMITED();
-      }
-      if (input.provider !== "zibal") throw new Error("Unsupported payment provider.");
-
-      return verifyZibalCallback(input.providerReference);
     }),
   },
   reviews: {

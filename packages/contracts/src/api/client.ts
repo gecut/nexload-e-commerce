@@ -139,9 +139,6 @@ export const browserApiContract = {
     createAttempt: procedure(
       "POST", "/payments/attempts"
     ),
-    verify: procedure(
-      "POST", "/payments/callback/{provider}"
-    ),
   },
   reviews: {
     list: procedure(

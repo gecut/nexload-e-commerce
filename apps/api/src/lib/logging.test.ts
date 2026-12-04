@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { withApiRequestLogging } from "./logging";
+import { currentTraceId, withApiJobLogging, withApiRequestLogging } from "./logging";
 
 test(
   "outbound API responses forbid caching while preserving CORS and cookies", async () => {
@@ -42,6 +42,21 @@ test(
     );
     assert.equal(
       response.headers.get("Cache-Control"), "private, no-store"
+    );
+  }
+);
+
+test(
+  "a background job runs with its own trace id", async () => {
+    const traceId = await withApiJobLogging(
+      "test-job", async () => currentTraceId()
+    );
+
+    assert.equal(
+      typeof traceId, "string"
+    );
+    assert.equal(
+      currentTraceId(), undefined
     );
   }
 );

@@ -83,7 +83,7 @@ export async function createZibalPayment (input: {
         callbackUrl: apiEnv.paymentCallbackUrl,
         merchant: requiredMerchant(),
         orderId: String(input.orderId),
-      }, "payments.request"
+      }, "zibal.request"
     );
     const result = integerField(
       data, "result"
@@ -106,7 +106,7 @@ export async function createZibalPayment (input: {
           0, Date.now() - startedAt
         ),
         event: "api.provider",
-        operation: "payments.request",
+        operation: "zibal.request",
         provider: "zibal",
       }, error, "Zibal payment creation failed"
     );
@@ -157,7 +157,7 @@ export async function verifyZibalPayment (trackId: string): Promise<{
       VERIFY_URL, {
         merchant: requiredMerchant(),
         trackId: numericTrackId,
-      }, "payments.verify"
+      }, "zibal.verify"
     );
 
     return { ...interpretZibalVerify(data), providerData: data, };
@@ -169,7 +169,7 @@ export async function verifyZibalPayment (trackId: string): Promise<{
           0, Date.now() - startedAt
         ),
         event: "api.provider",
-        operation: "payments.verify",
+        operation: "zibal.verify",
         provider: "zibal",
       }, error, "Zibal payment verification failed"
     );
