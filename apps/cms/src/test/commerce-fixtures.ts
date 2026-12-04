@@ -152,6 +152,7 @@ export async function createFixtureOrder(
   payload: Payload,
   input: {
     customer: Customer;
+    finalAmount?: number;
     items: Array<{ quantity: number; variant: ProductVariant }>;
     paymentDeadline?: string;
     status?: "pending-payment" | "paid";
@@ -165,7 +166,7 @@ export async function createFixtureOrder(
       customer: input.customer.id,
       customerSnapshot: { firstName: "مشتری", lastName: "آزمایشی", phone: input.customer.phone, },
       discountAmount: 0,
-      finalAmount: 0,
+      finalAmount: input.finalAmount ?? 0,
       idempotencyKey: suffix,
       number: `FIX-${suffix}`,
       paymentDeadline: input.paymentDeadline ?? new Date(Date.now() + 15 * 60_000).toISOString(),

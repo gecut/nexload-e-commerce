@@ -19,7 +19,10 @@ import {
 } from "../../test/commerce-fixtures";
 import { integrationPayload } from "../../test/integration";
 
+// This file must run serially: one test mutates the shared `payment-attempts` hooks array and restores it in `finally`.
 const payload = await integrationPayload();
+
+const ORDER_AMOUNT = 250_000;
 
 async function localReq(database: Payload, headers?: Headers): Promise<PayloadRequest> {
   const req = await createLocalReq({ context: { skipRevalidate: true, }, }, database);
@@ -36,11 +39,43 @@ async function pendingOrder(database: Payload, paymentDeadline?: string): Promis
   const variant = await createFixtureVariant(database, { stockQuantity: 3, });
   const customer = await createFixtureCustomer(database);
 
-  return createFixtureOrder(database, { customer, items: [{ quantity: 1, variant, }], paymentDeadline, });
+  return createFixtureOrder(database, {
+    customer,
+    finalAmount: ORDER_AMOUNT,
+    items: [{ quantity: 1, variant, }],
+    paymentDeadline,
+  });
+}
+
+function paymentOf(database: Payload, attempt: { payment: number | { id: number } }) {
+  return database.findByID({
+    collection: "payments",
+    depth: 0,
+    id: typeof attempt.payment === "number" ? attempt.payment : attempt.payment.id,
+    overrideAccess: true,
+  });
+}
+
+function outboxOf(database: Payload, paymentId: number) {
+  return database.find({
+    collection: "outbox-events",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    where: { aggregate: { equals: "payment", }, aggregateId: { equals: String(paymentId), }, },
+  });
 }
 
 function storedAttempt(database: Payload, id: number) {
   return database.findByID({ collection: "payment-attempts", depth: 0, id, overrideAccess: true, });
+}
+
+function verificationRows(database: Payload, attemptId: number) {
+  return database.count({
+    collection: "payment-verifications",
+    overrideAccess: true,
+    where: { attempt: { equals: attemptId, }, },
+  });
 }
 
 function orderEventTypes(database: Payload, orderId: number) {
@@ -71,7 +106,7 @@ if (!payload) {
     });
     const stored = await storedAttempt(payload, attempt.id);
 
-    assert.deepEqual(result, { amount: 0, decision: "verify", orderId: order.id, outcome: null, reason: null, });
+    assert.deepEqual(result, { amount: ORDER_AMOUNT, decision: "verify", orderId: order.id, outcome: null, reason: null, });
     assert.equal(stored.status, "verifying");
     assert.ok(stored.verifyingUntil && Date.parse(stored.verifyingUntil) > Date.now());
   });
@@ -211,7 +246,7 @@ if (!payload) {
     const { paymentHandlers } = await import("./payment.operations");
     const order = await pendingOrder(payload);
     const authority = `fixture-${randomUUID()}`;
-    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
     await paymentHandlers.prepareVerification({
       errors: fixtureOperationErrors,
       input: { provider: "fixture", providerReference: authority, },
@@ -221,30 +256,38 @@ if (!payload) {
 
     const result = await paymentHandlers.recordVerification({
       errors: fixtureOperationErrors,
-      input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, },
+      input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, },
       operation,
       req: await localReq(payload),
     });
     const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+    const payment = await paymentOf(payload, attempt);
+    const outbox = await outboxOf(payload, payment.id);
 
     assert.equal(result.status, "succeeded");
     assert.equal(result.orderId, order.id);
     assert.equal(stored.status, "paid");
     assert.deepEqual(await orderEventTypes(payload, order.id), ["paid"]);
+    assert.equal((await storedAttempt(payload, attempt.id)).status, "verified");
+    assert.equal(payment.status, "paid");
+    assert.equal(payment.paidAmount, ORDER_AMOUNT);
+    assert.ok(payment.paidAt);
+    assert.deepEqual(outbox.docs.map((event) => event.type), ["payment.verified"]);
+    assert.equal((await verificationRows(payload, attempt.id)).totalDocs, 1);
   });
 
   test("a repeated recordVerification returns the stored result and writes nothing", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const order = await pendingOrder(payload);
     const authority = `fixture-${randomUUID()}`;
-    await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
     await paymentHandlers.prepareVerification({
       errors: fixtureOperationErrors,
       input: { provider: "fixture", providerReference: authority, },
       operation,
       req: await localReq(payload),
     });
-    const input = { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, };
+    const input = { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, };
     const first = await paymentHandlers.recordVerification({
       errors: fixtureOperationErrors,
       input,
@@ -262,8 +305,107 @@ if (!payload) {
     const outboxAfter = await payload.count({ collection: "outbox-events", overrideAccess: true, });
 
     assert.deepEqual(second, first);
+    assert.equal((await verificationRows(payload, attempt.id)).totalDocs, 1);
     assert.deepEqual(await orderEventTypes(payload, order.id), ["paid"]);
     assert.equal(outboxAfter.totalDocs, outboxBefore.totalDocs);
+  });
+
+  test("prepare on an attempt whose amount differs from the order total rejects it as amount-mismatch", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, {
+      amount: ORDER_AMOUNT + 1,
+      authority,
+      order,
+      status: "redirected",
+    });
+
+    const result = await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await storedAttempt(payload, attempt.id);
+
+    assert.deepEqual(result, {
+      amount: null,
+      decision: "reject",
+      orderId: order.id,
+      outcome: null,
+      reason: "amount-mismatch",
+    });
+    assert.equal(stored.status, "rejected");
+    assert.equal(stored.rejectionReason, "amount-mismatch");
+  });
+
+  test("recordVerification with a verified amount that differs from the attempt answers 409 and keeps the attempt verifying", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+
+    await assert.rejects(
+      paymentHandlers.recordVerification({
+        errors: fixtureOperationErrors,
+        input: {
+          provider: "fixture",
+          providerData: { success: true, },
+          providerReference: authority,
+          verifiedAmount: ORDER_AMOUNT - 1,
+        },
+        operation,
+        req: await localReq(payload),
+      }),
+      { status: 409, },
+    );
+
+    assert.equal((await storedAttempt(payload, attempt.id)).status, "verifying");
+    assert.equal((await verificationRows(payload, attempt.id)).totalDocs, 0);
+  });
+
+  test("a captured verification for an order that cannot be paid pays the payment and writes the late-confirmed incident", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    // The order closes between prepare and record without closing the verifying attempt: a direct write models it.
+    await payload.update({
+      collection: "orders",
+      context: { skipRevalidate: true, },
+      data: { status: "cancelled", },
+      id: order.id,
+      overrideAccess: true,
+    });
+
+    const result = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, },
+      operation,
+      req: await localReq(payload),
+    });
+    const payment = await paymentOf(payload, attempt);
+    const outbox = await outboxOf(payload, payment.id);
+    const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+
+    assert.equal(result.status, "succeeded");
+    assert.equal(payment.status, "paid");
+    assert.equal(payment.paidAmount, ORDER_AMOUNT);
+    assert.deepEqual(outbox.docs.map((event) => event.type), ["payment.late-confirmed"]);
+    assert.equal(stored.status, "cancelled");
   });
 
   test("recordVerification of an attempt that is not verifying answers 409", async () => {
@@ -275,7 +417,7 @@ if (!payload) {
     await assert.rejects(
       paymentHandlers.recordVerification({
         errors: fixtureOperationErrors,
-        input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: 0, },
+        input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, },
         operation,
         req: await localReq(payload),
       }),
@@ -297,7 +439,7 @@ if (!payload) {
 
     const result = await paymentHandlers.recordVerification({
       errors: fixtureOperationErrors,
-      input: { provider: "fixture", providerData: { success: false, }, providerReference: authority, verifiedAmount: 0, },
+      input: { provider: "fixture", providerData: { success: false, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, },
       operation,
       req: await localReq(payload),
     });
