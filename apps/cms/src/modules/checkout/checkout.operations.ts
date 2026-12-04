@@ -24,6 +24,7 @@ import {
   postgresTransaction,
 } from "../../lib/postgres-transaction";
 import { quotePricingItems } from "../catalog/pricing-resolver";
+import { adjustStock } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { readStoreSettings } from "../settings/store-settings";
 import { resolveDiscountEvaluation } from "./discount-resolver";
@@ -60,23 +61,6 @@ type ResolvedCheckout = {
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
-}
-
-async function reserveStock(
-  req: PayloadRequest,
-  variantId: number,
-  quantity: number,
-): Promise<void> {
-  const result = await postgresTransaction(req).execute<{ id: number }>(sql`
-    UPDATE product_variants
-    SET stock_quantity = stock_quantity - ${quantity}, updated_at = now()
-    WHERE id = ${variantId}
-      AND active = true
-      AND stock_quantity >= ${quantity}
-    RETURNING id
-  `);
-
-  if (result.rows.length !== 1) throw new Error("INSUFFICIENT_STOCK");
 }
 
 async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<string> {
@@ -440,7 +424,13 @@ export const checkoutHandlers: CheckoutHandlers = {
           req,
           user: req.user,
         });
-        await reserveStock(req, resolved.variant.id, resolved.quantity);
+        await adjustStock(req, {
+          actor: { id: String(input.customerId), type: "customer", },
+          delta: -resolved.quantity,
+          orderId: order.id,
+          reason: "order-placed",
+          variantId: resolved.variant.id,
+        });
       }
 
       if (checkout.discount && checkout.discountResult.status === "applied") {

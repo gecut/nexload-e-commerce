@@ -1,4 +1,3 @@
-import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations, pricingSnapshotSchema } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
@@ -8,11 +7,9 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import type { Order, OrderItem } from "../../generated/payload-types";
 
-import {
-  lockOrderForUpdate,
-  postgresTransaction,
-} from "../../lib/postgres-transaction";
+import { lockOrderForUpdate } from "../../lib/postgres-transaction";
 import { isStaff } from "../access";
+import { releaseOrderStock } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
@@ -83,33 +80,14 @@ export const orderHandlers: OrderHandlers = {
         || locked.stockReleasedAt !== null
       ) throw errors.CONFLICT();
 
-      const items = await req.payload.find({
-        collection: "order-items",
-        depth: 1,
-        limit: 100,
-        overrideAccess: false,
-        req,
-        where: { order: { equals: order.id, }, },
+      await releaseOrderStock(req, {
+        actor: { id: String(input.customerId), type: "customer", },
+        orderId: order.id,
+        reason: "order-cancelled",
       });
-
-      for (const item of items.docs) {
-        if (!item.variant) continue;
-        const variantId = typeof item.variant === "number"
-          ? item.variant
-          : item.variant.id;
-        await postgresTransaction(req).execute(sql`
-          UPDATE product_variants
-          SET stock_quantity = stock_quantity + ${item.quantity}, updated_at = now()
-          WHERE id = ${variantId}
-        `);
-      }
-      const cancelledData = {
-        status: "cancelled" as const,
-        stockReleasedAt: new Date().toISOString(),
-      };
       const cancelled = await req.payload.update({
         collection: "orders",
-        data: cancelledData,
+        data: { status: "cancelled", },
         id: order.id,
         overrideAccess: true,
         req,
@@ -149,6 +127,10 @@ export const orderHandlers: OrderHandlers = {
       return toOrderSummary(cancelled);
     } catch (error) {
       if (started) await killTransaction(req);
+
+      if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
+        throw errors.CONFLICT({ cause: error, });
+      }
       throw error;
     }
   },

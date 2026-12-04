@@ -17,6 +17,7 @@ import {
   postgresTransaction,
 } from "../../lib/postgres-transaction";
 import { isAdmin } from "../access";
+import { releaseOrderStock } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { classifySuccessfulVerification } from "./payment-verification-policy";
 
@@ -430,29 +431,11 @@ export const paymentHandlers: PaymentHandlers = {
         });
 
         if (priorRestock.totalDocs > 0) throw errors.CONFLICT();
-        const order = await paymentOrder(payment, req);
-        const items = await req.payload.find({
-          collection: "order-items",
-          depth: 0,
-          limit: 100,
-          overrideAccess: false,
-          req,
-          where: { order: { equals: order.id, }, },
+        await releaseOrderStock(req, {
+          actor: { id: String(admin.id), type: "staff", },
+          orderId,
+          reason: "refund-restock",
         });
-
-        for (const item of items.docs) {
-          if (!item.variant) continue;
-          await postgresTransaction(req).execute(sql`
-            UPDATE product_variants
-            SET stock_quantity = stock_quantity + ${item.quantity}, updated_at = now()
-            WHERE id = ${relationId(item.variant)}
-          `);
-        }
-        await postgresTransaction(req).execute(sql`
-          UPDATE orders
-          SET stock_released_at = now(), updated_at = now()
-          WHERE id = ${orderId}
-        `);
       }
 
       const now = new Date().toISOString();
@@ -518,6 +501,10 @@ export const paymentHandlers: PaymentHandlers = {
       });
     } catch (error) {
       if (started) await killTransaction(req);
+
+      if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
+        throw errors.CONFLICT({ cause: error, });
+      }
       throw error;
     }
   },

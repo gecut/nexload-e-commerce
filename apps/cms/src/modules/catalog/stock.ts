@@ -1,0 +1,103 @@
+import type { PayloadRequest } from "payload";
+
+import { sql } from "@payloadcms/db-postgres";
+
+import { runAfterCommit } from "@nexload-sdk/payload-hooks";
+
+import { postgresTransaction } from "../../lib/postgres-transaction";
+import { productRelationTags } from "../integration/revalidation-rules";
+import { revalidator } from "../integration/revalidator";
+
+/**
+ * The only module that changes `product_variants.stock_quantity`. Every change
+ * runs in the caller's transaction as one conditional statement, so parallel
+ * decrements can never drive stock below zero.
+ */
+
+export type StockReason = "order-placed" | "order-cancelled" | "order-expired" | "refund-restock" | "return" | "manual-count" | "correction";
+
+export type StockActor = { type: "customer" | "staff" | "service" | "system"; id: string | null };
+
+type ReleaseReason = Extract<StockReason, "order-cancelled" | "order-expired" | "refund-restock" | "return">;
+
+/** Cache tags of the storefront pages that show a product's stock. */
+export function stockChangeTags(productId: number): string[] {
+  return productRelationTags({ product: productId, });
+}
+
+function revalidateProductAfterCommit(req: PayloadRequest, productId: number): void {
+  // Same opt-out as the revalidation hooks: seeds and tests write without a storefront.
+  if (req.context.skipRevalidate === true) return;
+  runAfterCommit(
+    req,
+    `stock-tags:${productId}`,
+    () => revalidator.send({ tags: stockChangeTags(productId), }),
+  );
+}
+
+/** Runs in the caller's transaction. Throws Error("INSUFFICIENT_STOCK") when a negative delta cannot be applied. */
+export async function adjustStock(
+  req: PayloadRequest,
+  input: { actor: StockActor; delta: number; orderId?: number; reason: StockReason; variantId: number },
+): Promise<void> {
+  const { delta, variantId, } = input;
+
+  if (delta === 0) throw new RangeError("STOCK_DELTA_ZERO");
+  const result = await postgresTransaction(req).execute<{ id: number; product_id: number }>(delta < 0
+    ? sql`
+      UPDATE product_variants
+      SET stock_quantity = stock_quantity + ${delta}, updated_at = now()
+      WHERE id = ${variantId}
+        AND active = true
+        AND stock_quantity + ${delta} >= 0
+      RETURNING id, product_id
+    `
+    : sql`
+      UPDATE product_variants
+      SET stock_quantity = stock_quantity + ${delta}, updated_at = now()
+      WHERE id = ${variantId}
+      RETURNING id, product_id
+    `);
+  const row = result.rows[0];
+
+  if (!row) {
+    // A restock of a deleted variant has nothing to restore.
+    if (delta > 0) return;
+    throw new Error("INSUFFICIENT_STOCK");
+  }
+  revalidateProductAfterCommit(req, row.product_id);
+}
+
+/** Adds every order item quantity back and sets orders.stock_released_at. Throws Error("STOCK_ALREADY_RELEASED") when it is already set. */
+export async function releaseOrderStock(
+  req: PayloadRequest,
+  input: { actor: StockActor; orderId: number; reason: ReleaseReason },
+): Promise<void> {
+  const database = postgresTransaction(req);
+  const released = await database.execute<{ id: number }>(sql`
+    UPDATE orders
+    SET stock_released_at = now(), updated_at = now()
+    WHERE id = ${input.orderId}
+      AND stock_released_at IS NULL
+    RETURNING id
+  `);
+
+  if (released.rows.length !== 1) throw new Error("STOCK_ALREADY_RELEASED");
+  const items = await database.execute<{ quantity: number | string; variant_id: number }>(sql`
+    SELECT variant_id, quantity
+    FROM order_items
+    WHERE order_id = ${input.orderId}
+      AND variant_id IS NOT NULL
+    ORDER BY variant_id
+  `);
+
+  for (const item of items.rows) {
+    await adjustStock(req, {
+      actor: input.actor,
+      delta: Number(item.quantity),
+      orderId: input.orderId,
+      reason: input.reason,
+      variantId: item.variant_id,
+    });
+  }
+}
