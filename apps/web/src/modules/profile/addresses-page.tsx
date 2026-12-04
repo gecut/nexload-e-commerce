@@ -292,8 +292,8 @@ function AddressFormModal({
           city: address.city,
           fullAddress: address.fullAddress,
           label: address.label ?? "",
-          phone: address.phone ?? "",
-          postalCode: address.postalCode ?? "",
+          phone: address.phone,
+          postalCode: address.postalCode,
           province: address.province,
           receiverName: address.receiverName,
         }
