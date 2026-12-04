@@ -1,32 +1,12 @@
 import { type cmsOperations } from "@repo/contracts/cms";
-import { ValidationError } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { isUniqueViolation } from "../../lib/postgres-errors";
 import { isStaff } from "../access";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 
 type ReviewHandlers = CMSOperationHandlers<typeof cmsOperations>["reviews"];
-
-function isUniqueViolation(error: unknown): boolean {
-  if (
-    error instanceof ValidationError
-    && error.data.collection === "reviews"
-    && error.data.errors.some(({ path, }) => (
-      path.includes("customer") && path.includes("product")
-    ))
-  ) return true;
-  const visited = new Set<unknown>();
-  let current: unknown = error;
-
-  while (current && typeof current === "object" && !visited.has(current)) {
-    visited.add(current);
-    if ("code" in current && current.code === "23505") return true;
-    current = "cause" in current ? current.cause : undefined;
-  }
-
-  return false;
-}
 
 function customerName(customer: {
   firstName?: string | null
@@ -136,7 +116,7 @@ export const reviewHandlers: ReviewHandlers = {
         user: req.user,
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw errors.CONFLICT({ cause: error, });
+      if (isUniqueViolation(error, { collection: "reviews", path: "product", })) throw errors.CONFLICT({ cause: error, });
       throw error;
     }
     const customer = await req.payload.findByID({

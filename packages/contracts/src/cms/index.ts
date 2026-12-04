@@ -497,7 +497,7 @@ export const cmsOperations = defineCMSOperations({
         idempotencyKey: z.uuid(),
         shippingMethodId: shippingMethodEntity.idSchema,
       }),
-      output: orderSummarySchema.extend({ status: z.literal("pending-payment"), }),
+      output: orderSummarySchema,
     }),
     preview: operation({
       errors: commerceOperationErrors,

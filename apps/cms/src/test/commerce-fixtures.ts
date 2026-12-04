@@ -6,7 +6,15 @@ import { commerceOperationErrors } from "@repo/contracts/cms";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import type { Customer, Order, PaymentAttempt, ProductVariant } from "../generated/payload-types";
+import type {
+  Address,
+  Cart,
+  Customer,
+  Order,
+  PaymentAttempt,
+  ProductVariant,
+  ShippingMethod,
+} from "../generated/payload-types";
 
 /**
  * Test-only commerce fixtures for `*.integration.test.ts` files that share one
@@ -16,9 +24,10 @@ import type { Customer, Order, PaymentAttempt, ProductVariant } from "../generat
 
 const FIXTURE_CONTEXT = { skipRevalidate: true, } as const;
 
+/** A variant of a new product; `published` also files the product in a new category and publishes it. */
 export async function createFixtureVariant(
   payload: Payload,
-  input: { active?: boolean; stockQuantity: number },
+  input: { active?: boolean; published?: boolean; stockQuantity: number },
 ): Promise<ProductVariant> {
   const suffix = randomUUID();
   const product = await payload.create({
@@ -27,8 +36,7 @@ export async function createFixtureVariant(
     data: { slug: `fixture-${suffix}`, slugLock: false, status: "draft", title: "محصول آزمایشی", },
     overrideAccess: true,
   });
-
-  return payload.create({
+  const variant = await payload.create({
     collection: "product-variants",
     context: FIXTURE_CONTEXT,
     data: {
@@ -41,6 +49,30 @@ export async function createFixtureVariant(
     },
     overrideAccess: true,
   });
+
+  if (!input.published) return variant;
+  const category = await payload.create({
+    collection: "categories",
+    context: FIXTURE_CONTEXT,
+    data: { slug: `fixture-${suffix}`, slugLock: false, title: "دسته آزمایشی", },
+    overrideAccess: true,
+  });
+
+  await payload.create({
+    collection: "product-categories",
+    context: FIXTURE_CONTEXT,
+    data: { category: category.id, product: product.id, },
+    overrideAccess: true,
+  });
+  await payload.update({
+    collection: "products",
+    context: FIXTURE_CONTEXT,
+    data: { status: "published", },
+    id: product.id,
+    overrideAccess: true,
+  });
+
+  return variant;
 }
 
 export async function createFixtureCustomer(payload: Payload): Promise<Customer> {
@@ -54,6 +86,64 @@ export async function createFixtureCustomer(payload: Payload): Promise<Customer>
     },
     overrideAccess: true,
   });
+}
+
+export async function createFixtureAddress(payload: Payload, customer: Customer): Promise<Address> {
+  return payload.create({
+    collection: "addresses",
+    context: FIXTURE_CONTEXT,
+    data: {
+      addressLine: "خیابان آزمایش",
+      city: "تهران",
+      customer: customer.id,
+      plaque: "1",
+      postalCode: "1234567890",
+      province: "تهران",
+      recipientFirstName: "مشتری",
+      recipientLastName: "آزمایشی",
+      recipientPhone: customer.phone,
+    },
+    overrideAccess: true,
+  });
+}
+
+export async function createFixtureShippingMethod(payload: Payload): Promise<ShippingMethod> {
+  return payload.create({
+    collection: "shipping-methods",
+    context: FIXTURE_CONTEXT,
+    data: {
+      active: true,
+      code: `fixture-${randomUUID()}`,
+      deliveryEstimate: "۳ روز",
+      price: 50_000,
+      title: "پست",
+    },
+    overrideAccess: true,
+  });
+}
+
+/** An active customer cart holding the given lines. */
+export async function createFixtureCart(
+  payload: Payload,
+  input: { customer: Customer; items: Array<{ quantity: number; variant: ProductVariant }> },
+): Promise<Cart> {
+  const cart = await payload.create({
+    collection: "carts",
+    context: FIXTURE_CONTEXT,
+    data: { customer: input.customer.id, status: "active", },
+    overrideAccess: true,
+  });
+
+  for (const item of input.items) {
+    await payload.create({
+      collection: "cart-items",
+      context: FIXTURE_CONTEXT,
+      data: { cart: cart.id, quantity: item.quantity, variant: item.variant.id, },
+      overrideAccess: true,
+    });
+  }
+
+  return cart;
 }
 
 export async function createFixtureOrder(

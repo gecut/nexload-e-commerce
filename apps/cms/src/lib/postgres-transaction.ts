@@ -1,6 +1,7 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
+import { cartEntity } from "@repo/schema/carts/cart";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -75,6 +76,31 @@ export async function lockOrderForUpdate(
       ? null
       : new Date(row.stock_released_at).toISOString(),
   };
+}
+
+export type LockedCart = {
+  id: number
+  status: "active" | "converted" | "abandoned"
+};
+
+/** Locks the newest cart of a customer for the rest of the transaction; null when the customer has none. */
+export async function lockNewestCartForCustomer(
+  req: PayloadRequest,
+  customerId: number,
+): Promise<LockedCart | null> {
+  const result = await postgresTransaction(req).execute<{ id: number; status: unknown }>(sql`
+    SELECT id, status
+    FROM carts
+    WHERE customer_id = ${customerId}
+    ORDER BY id DESC
+    LIMIT 1
+    FOR UPDATE
+  `);
+  const row = result.rows[0];
+
+  if (!row) return null;
+
+  return { id: row.id, status: cartEntity.fields.status.schema.parse(row.status), };
 }
 
 export async function lockProductsForPricing(

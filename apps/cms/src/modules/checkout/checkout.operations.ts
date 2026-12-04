@@ -4,6 +4,7 @@ import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
@@ -13,12 +14,15 @@ import type {
   CartItem,
   Customer,
   Discount,
+  Order,
   Product,
   ProductVariant,
   ShippingMethod,
 } from "../../generated/payload-types";
 
+import { isUniqueViolation } from "../../lib/postgres-errors";
 import {
+  lockNewestCartForCustomer,
   lockProductsForPricing,
   postgresTransaction,
 } from "../../lib/postgres-transaction";
@@ -29,9 +33,12 @@ import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import { readStoreSettings } from "../settings/store-settings";
+import { classifyCheckoutError } from "./checkout-errors";
 import { resolveDiscountEvaluation } from "./discount-resolver";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
+
+type CheckoutErrors = Parameters<CheckoutHandlers["placeOrder"]>[0]["errors"];
 
 type ResolvedItem = {
   appliedTier: {
@@ -65,10 +72,46 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
+/** The operation error for a checkout failure; an unknown error is returned unchanged to be re-thrown. */
+function checkoutOperationError(errors: CheckoutErrors, error: unknown): unknown {
+  return match(classifyCheckoutError(error))
+    .with("conflict", () => errors.CONFLICT({ cause: error, }))
+    .with("forbidden", () => errors.FORBIDDEN({ cause: error, }))
+    .with("not-found", () => errors.NOT_FOUND({ cause: error, }))
+    .with("unknown", () => error)
+    .exhaustive();
+}
+
+async function findCustomerOrder(
+  req: PayloadRequest,
+  customerId: number,
+  where: { idempotencyKey: string } | { sourceCart: number },
+): Promise<Order | null> {
+  const [field, value] = "idempotencyKey" in where
+    ? ["idempotencyKey", where.idempotencyKey] as const
+    : ["sourceCart", where.sourceCart] as const;
+  const result = await req.payload.find({
+    collection: "orders",
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    req,
+    where: {
+      and: [
+        { customer: { equals: customerId, }, },
+        { [field]: { equals: value, }, }
+      ],
+    },
+  });
+
+  return result.docs[0] ?? null;
+}
+
+async function orderSummary(req: PayloadRequest, order: Order) {
+  return toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req)));
+}
+
 async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<string> {
-  await postgresTransaction(req).execute(sql`
-    CREATE SEQUENCE IF NOT EXISTS commerce_order_number_seq START WITH 1001;
-  `);
   const sequence = await postgresTransaction(req).execute<{
     value: string;
   }>(sql`
@@ -88,6 +131,7 @@ async function resolveCheckout(
   shippingMethodId: string | number | undefined,
   discountCode?: string,
   lockPricing = false,
+  cartId?: number,
 ): Promise<ResolvedCheckout> {
   const carts = await req.payload.find({
     collection: "carts",
@@ -99,6 +143,7 @@ async function resolveCheckout(
       and: [
         { customer: { equals: customerId } },
         { status: { equals: "active" } },
+        ...(cartId === undefined ? [] : [{ id: { equals: cartId } }]),
       ],
     },
   });
@@ -274,34 +319,40 @@ export const checkoutHandlers: CheckoutHandlers = {
   async placeOrder({ errors, input, req }) {
     if (!hasValidCustomerAssertion(req, input.customerId))
       throw errors.FORBIDDEN();
-    const existing = await req.payload.find({
-      collection: "orders",
-      depth: 0,
-      limit: 1,
-      overrideAccess: false,
-      req,
-      where: {
-        and: [
-          { customer: { equals: input.customerId } },
-          { idempotencyKey: { equals: input.idempotencyKey } },
-        ],
-      },
-    });
-
-    if (existing.docs[0]) {
-      const summary = toOrderSummary(
-        existing.docs[0],
-        orderSummaryContext(await readCommercePolicy(req)),
-      );
-
-      if (summary.status !== "pending-payment") throw errors.CONFLICT();
-
-      return { ...summary, status: "pending-payment" };
-    }
-
+    const customerId = Number(input.customerId);
+    const idempotencyKey = { idempotencyKey: input.idempotencyKey, };
     const started = await initTransaction(req);
 
     try {
+      // The cart lock serialises every placeOrder of this customer.
+      const cart = await lockNewestCartForCustomer(req, customerId);
+      const existing = await findCustomerOrder(req, customerId, idempotencyKey);
+
+      if (existing) {
+        if (started) await commitTransaction(req);
+
+        return orderSummary(req, existing);
+      }
+      if (!cart) throw new Error("ACTIVE_CART_NOT_FOUND");
+      const converted = await match(cart.status)
+        .with("active", () => null)
+        .with("abandoned", () => {
+          throw new Error("ACTIVE_CART_NOT_FOUND");
+        })
+        .with("converted", async () => {
+          const order = await findCustomerOrder(req, customerId, { sourceCart: cart.id, });
+
+          if (!order) throw errors.CONFLICT();
+
+          return order;
+        })
+        .exhaustive();
+
+      if (converted) {
+        if (started) await commitTransaction(req);
+
+        return orderSummary(req, converted);
+      }
       const checkout = await resolveCheckout(
         req,
         input.customerId,
@@ -309,6 +360,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         input.shippingMethodId,
         input.discountCode,
         true,
+        cart.id,
       );
 
       if (
@@ -373,6 +425,7 @@ export const checkoutHandlers: CheckoutHandlers = {
           price: checkout.shippingAmount,
           title: checkout.shipping.title,
         },
+        sourceCart: checkout.cart.id,
         status: "pending-payment",
         subtotal: checkout.subtotal,
       } satisfies RequiredDataFromCollectionSlug<"orders">;
@@ -478,34 +531,16 @@ export const checkoutHandlers: CheckoutHandlers = {
 
       if (started) await commitTransaction(req);
 
-      return {
-        ...toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req))),
-        status: "pending-payment",
-      };
+      return orderSummary(req, order);
     } catch (error) {
       if (started) await killTransaction(req);
-      if (
-        error instanceof Error &&
-        [
-          "ACTIVE_CART_NOT_FOUND",
-          "EMPTY_CART",
-          "INSUFFICIENT_STOCK",
-          "SHIPPING_METHOD_INACTIVE",
-          "CUSTOMER_PROFILE_INCOMPLETE",
-          "DISCOUNT_USAGE_LIMIT",
-          "DISCOUNT_CUSTOMER_LIMIT",
-          "DISCOUNT_REJECTED",
-        ].includes(error.message)
-      ) {
-        throw errors.CONFLICT({ cause: error });
+      if (isUniqueViolation(error, { collection: "orders", path: "idempotency", })) {
+        // A parallel call with the same key committed first: answer with its order.
+        const order = await findCustomerOrder(req, customerId, idempotencyKey);
+
+        if (order) return orderSummary(req, order);
       }
-      if (
-        error instanceof Error &&
-        error.message === "ADDRESS_OWNER_MISMATCH"
-      ) {
-        throw errors.FORBIDDEN({ cause: error });
-      }
-      throw error;
+      throw checkoutOperationError(errors, error);
     }
   },
 
@@ -553,7 +588,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         subtotal: checkout.subtotal,
       };
     } catch (error) {
-      throw errors.CONFLICT({ cause: error });
+      throw checkoutOperationError(errors, error);
     }
   },
 };
