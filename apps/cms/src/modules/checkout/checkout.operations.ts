@@ -33,12 +33,10 @@ import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import { readStoreSettings } from "../settings/store-settings";
-import { classifyCheckoutError } from "./checkout-errors";
+import { checkoutOperationError, previewOperationError } from "./checkout-errors";
 import { resolveDiscountEvaluation } from "./discount-resolver";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
-
-type CheckoutErrors = Parameters<CheckoutHandlers["placeOrder"]>[0]["errors"];
 
 type ResolvedItem = {
   appliedTier: {
@@ -70,16 +68,6 @@ type ResolvedCheckout = {
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
-}
-
-/** The operation error for a checkout failure; an unknown error is returned unchanged to be re-thrown. */
-function checkoutOperationError(errors: CheckoutErrors, error: unknown): unknown {
-  return match(classifyCheckoutError(error))
-    .with("conflict", () => errors.CONFLICT({ cause: error, }))
-    .with("forbidden", () => errors.FORBIDDEN({ cause: error, }))
-    .with("not-found", () => errors.NOT_FOUND({ cause: error, }))
-    .with("unknown", () => error)
-    .exhaustive();
 }
 
 async function findCustomerOrder(
@@ -547,6 +535,8 @@ export const checkoutHandlers: CheckoutHandlers = {
   async preview({ errors, input, req }) {
     if (!hasValidCustomerAssertion(req, input.customerId))
       throw errors.FORBIDDEN();
+    const startedAt = Date.now();
+
     try {
       const checkout = await resolveCheckout(
         req,
@@ -588,7 +578,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         subtotal: checkout.subtotal,
       };
     } catch (error) {
-      throw checkoutOperationError(errors, error);
+      throw previewOperationError(errors, error, startedAt);
     }
   },
 };
