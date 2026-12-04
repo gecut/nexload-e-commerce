@@ -1,8 +1,8 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
-import { TRUSTED_PROXY_HEADERS } from "../middleware/rate-limit";
 import { enforceSecrets, secretSchema } from "./env-secret";
+import { TRUSTED_PROXY_HEADERS } from "./trusted-proxy-headers";
 
 const enforce = enforceSecrets(process.env);
 
