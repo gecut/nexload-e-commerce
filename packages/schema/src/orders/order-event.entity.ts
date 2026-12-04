@@ -15,6 +15,7 @@ export const orderEventEntity = defineEntity({
       values: [
         "placed",
         "payment-attempted",
+        "payment-rejected",
         "paid",
         "processing",
         "shipped",

@@ -812,6 +812,7 @@ export interface OrderEvent {
     | (
         | 'placed'
         | 'payment-attempted'
+        | 'payment-rejected'
         | 'paid'
         | 'processing'
         | 'shipped'
@@ -879,7 +880,11 @@ export interface PaymentAttempt {
   provider: string;
   amount: number;
   authority?: string | null;
-  status?: ('created' | 'redirected' | 'verified' | 'failed' | 'expired' | 'cancelled') | null;
+  status?:
+    ('created' | 'redirected' | 'verifying' | 'verified' | 'failed' | 'expired' | 'cancelled' | 'rejected') | null;
+  rejectionReason?:
+    ('order-expired' | 'order-cancelled' | 'order-already-paid' | 'amount-mismatch' | 'session-expired') | null;
+  verifyingUntil?: string | null;
   expiresAt: string;
   verifications?: {
     docs?: (number | PaymentVerification)[];
@@ -2169,6 +2174,8 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
   amount?: T;
   authority?: T;
   status?: T;
+  rejectionReason?: T;
+  verifyingUntil?: T;
   expiresAt?: T;
   verifications?: T;
   updatedAt?: T;

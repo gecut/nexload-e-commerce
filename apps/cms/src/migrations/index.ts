@@ -4,6 +4,7 @@ import * as migration_20261203_235700_staff_reset_password_requested_at from './
 import * as migration_20261203_235755_remove_cache_invalidate_events from './20261203_235755_remove_cache_invalidate_events';
 import * as migration_20261204_002651_commerce_policy_and_store_settings from './20261204_002651_commerce_policy_and_store_settings';
 import * as migration_20261204_010044_order_core from './20261204_010044_order_core';
+import * as migration_20261204_095812_payment_verification from './20261204_095812_payment_verification';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261204_010044_order_core.up,
     down: migration_20261204_010044_order_core.down,
-    name: '20261204_010044_order_core'
+    name: '20261204_010044_order_core',
+  },
+  {
+    up: migration_20261204_095812_payment_verification.up,
+    down: migration_20261204_095812_payment_verification.down,
+    name: '20261204_095812_payment_verification'
   },
 ];

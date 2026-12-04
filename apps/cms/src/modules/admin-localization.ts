@@ -161,6 +161,7 @@ const fieldLabels: Record<string, string> = {
   question: "پرسش",
   rating: "امتیاز",
   reason: "دلیل",
+  rejectionReason: "دلیل رد پرداخت",
   receivedAt: "زمان دریافت",
   recipientFirstName: "نام گیرنده",
   recipientLastName: "نام خانوادگی گیرنده",
@@ -206,6 +207,7 @@ const fieldLabels: Record<string, string> = {
   variantTitle: "عنوان تنوع",
   variants: "تنوع‌ها",
   verifications: "راستی‌آزمایی‌ها",
+  verifyingUntil: "پایان مهلت راستی‌آزمایی",
   verifiedPurchase: "خرید تأییدشده",
   wishlist: "علاقه‌مندی‌ها",
 };
@@ -240,9 +242,15 @@ const optionLabels: Record<string, string> = {
   paid: "پرداخت‌شده",
   "partially-refunded": "بازپرداخت جزئی",
   "payment-attempted": "تلاش پرداخت",
+  "payment-rejected": "پرداخت ردشده",
   "payments:verify": "تأیید پرداخت",
   pending: "در انتظار",
   "pending-payment": "در انتظار پرداخت",
+  "order-already-paid": "سفارش پیش‌تر پرداخت شده است",
+  "order-cancelled": "سفارش لغو شده است",
+  "order-expired": "سفارش منقضی شده است",
+  "amount-mismatch": "مبلغ پرداخت با سفارش مطابقت ندارد",
+  "session-expired": "نشست پرداخت منقضی شده است",
   percentage: "درصدی",
   placed: "ثبت‌شده",
   pricing: "قیمت و خرید تعدادی",
@@ -262,6 +270,7 @@ const optionLabels: Record<string, string> = {
   succeeded: "موفق",
   system: "سیستم",
   verified: "راستی‌آزمایی‌شده",
+  verifying: "در حال راستی‌آزمایی",
 };
 
 const fieldDescriptions: Record<string, string> = {
