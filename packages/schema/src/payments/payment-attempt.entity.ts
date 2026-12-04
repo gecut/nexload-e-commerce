@@ -36,7 +36,8 @@ export const paymentAttemptEntity = defineEntity({
         "redirected",
         "verified",
         "failed",
-        "expired"
+        "expired",
+        "cancelled"
       ] as const,
     }),
     expiresAt: canonicalJalaliDate(

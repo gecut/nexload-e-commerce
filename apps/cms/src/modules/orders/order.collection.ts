@@ -1,10 +1,33 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, FieldAccess } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { ownerOrPrivileged, serviceOrAdmin } from "../access";
+
+const immutableServerField: FieldAccess = () => false;
+// Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
+const lockedFieldNames = [
+  "status",
+  "stockReleasedAt",
+  "subtotal",
+  "shippingAmount",
+  "discountAmount",
+  "finalAmount",
+  "cancelledAt",
+  "sourceCart"
+];
+
+const fields = payloadFields(orderEntity).all();
+
+for (const field of fields) {
+  if (!("name" in field)) continue;
+  if (!lockedFieldNames.includes(field.name)) continue;
+  const access = "access" in field ? field.access : undefined;
+
+  Object.assign(field, { access: { ...access, update: immutableServerField, }, });
+}
 
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -22,6 +45,6 @@ export const Orders: CollectionConfig = {
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },
-  fields: payloadFields(orderEntity).all(),
+  fields,
   indexes: [{ fields: ["customer", "idempotencyKey"], unique: true }],
 };

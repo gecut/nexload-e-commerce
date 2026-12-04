@@ -691,6 +691,9 @@ export interface Order {
    */
   paymentDeadline: string;
   stockReleasedAt?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
+  sourceCart?: (number | null) | Cart;
   status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
   subtotal: number;
   shippingAmount: number;
@@ -876,7 +879,7 @@ export interface PaymentAttempt {
   provider: string;
   amount: number;
   authority?: string | null;
-  status?: ('created' | 'redirected' | 'verified' | 'failed' | 'expired') | null;
+  status?: ('created' | 'redirected' | 'verified' | 'failed' | 'expired' | 'cancelled') | null;
   expiresAt: string;
   verifications?: {
     docs?: (number | PaymentVerification)[];
@@ -2048,6 +2051,9 @@ export interface OrdersSelect<T extends boolean = true> {
   idempotencyKey?: T;
   paymentDeadline?: T;
   stockReleasedAt?: T;
+  cancelledAt?: T;
+  cancellationReason?: T;
+  sourceCart?: T;
   status?: T;
   subtotal?: T;
   shippingAmount?: T;

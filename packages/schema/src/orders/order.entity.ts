@@ -67,6 +67,20 @@ export const orderEntity = defineEntity({
     stockReleasedAt: canonicalJalaliDate(
       "stockReleasedAt", { nullable: true, overrides: { index: true, label: "زمان آزادسازی موجودی", }, }
     ),
+    cancelledAt: canonicalJalaliDate(
+      "cancelledAt", { nullable: true, overrides: { label: "زمان لغو", }, }
+    ),
+    cancellationReason: field.textarea({
+      maxLength: 500,
+      nullable: true,
+      payload: { label: "دلیل لغو", },
+      trim: true,
+    }),
+    sourceCart: field.relationship({
+      nullable: true,
+      payload: { index: true, label: "سبد مبدأ", unique: true, },
+      relationTo: "carts",
+    }),
     status: field.select({
       defaultValue: "pending-payment",
       labels: {

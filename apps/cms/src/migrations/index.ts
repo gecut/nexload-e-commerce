@@ -3,6 +3,7 @@ import * as migration_20261003_120000_order_sequence from './20261003_120000_ord
 import * as migration_20261203_235700_staff_reset_password_requested_at from './20261203_235700_staff_reset_password_requested_at';
 import * as migration_20261203_235755_remove_cache_invalidate_events from './20261203_235755_remove_cache_invalidate_events';
 import * as migration_20261204_002651_commerce_policy_and_store_settings from './20261204_002651_commerce_policy_and_store_settings';
+import * as migration_20261204_010044_order_core from './20261204_010044_order_core';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261204_002651_commerce_policy_and_store_settings.up,
     down: migration_20261204_002651_commerce_policy_and_store_settings.down,
-    name: '20261204_002651_commerce_policy_and_store_settings'
+    name: '20261204_002651_commerce_policy_and_store_settings',
+  },
+  {
+    up: migration_20261204_010044_order_core.up,
+    down: migration_20261204_010044_order_core.down,
+    name: '20261204_010044_order_core'
   },
 ];

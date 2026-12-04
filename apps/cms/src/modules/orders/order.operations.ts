@@ -111,7 +111,7 @@ export const orderHandlers: OrderHandlers = {
         collection: "orders",
         data: cancelledData,
         id: order.id,
-        overrideAccess: false,
+        overrideAccess: true,
         req,
         user: req.user,
       });
@@ -240,7 +240,7 @@ export const orderHandlers: OrderHandlers = {
         collection: "orders",
         data: { status: input.status, },
         id: order.id,
-        overrideAccess: false,
+        overrideAccess: true,
         req,
         user: req.user,
       });

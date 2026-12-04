@@ -310,7 +310,7 @@ export const paymentHandlers: PaymentHandlers = {
           collection: "orders",
           data: { status: "paid", },
           id: orderId,
-          overrideAccess: false,
+          overrideAccess: true,
           req,
           user: req.user,
         });
