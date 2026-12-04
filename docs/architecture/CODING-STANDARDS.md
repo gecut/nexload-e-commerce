@@ -44,7 +44,7 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
 - Define a money field with `canonicalMoney` from `packages/schema/src/fields/semantic-fields.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
 - Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.ts`.
-- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/rial.ts`, called from `apps/api/src/rpc.ts` and `apps/api/src/modules/payments/payment-verification.ts`).
+- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/rial.ts`, called from `apps/api/src/rpc.ts` and `apps/api/src/modules/payments/complete-gateway-payment.ts`).
 
 ## Cache invalidation
 

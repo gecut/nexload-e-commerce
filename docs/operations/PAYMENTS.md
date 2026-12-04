@@ -56,7 +56,7 @@ The documentation says that the shop must call `verify` to finish the payment se
 | 18 | Reversed. |
 | 21 | Invalid merchant. |
 
-A callback with `success=1` normally carries `status=2` (paid, not verified). `status=1` means that the transaction is already verified, for example when the payer reloads the callback URL after the shop verified it. It is a paid payment, not a failure (ruling R-17: the callback treats only `success !== "1"` as a gateway failure).
+A callback with `success=1` normally carries `status=2` (paid, not verified). `status=1` means that the transaction is already verified, for example when the payer reloads the callback URL after the shop verified it (an inference: the Zibal documentation does not describe this case). It is a paid payment, not a failure (ruling R-17: the callback treats only `success !== "1"` as a gateway failure).
 
 ### Verify: `POST /v1/verify`
 
