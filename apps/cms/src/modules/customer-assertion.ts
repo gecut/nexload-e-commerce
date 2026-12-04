@@ -71,9 +71,9 @@ function hasValidAnonymousAssertion(headers: Headers, expectedAnonymousSessionId
 }
 
 /** Throws errors.FORBIDDEN() for a missing or wrong assertion, errors.UNAUTHORIZED() for a customer that is not active or whose version differs. */
-export async function requireCustomer<E extends AccessErrors>(
+export async function requireCustomer(
   req: PayloadRequest,
-  errors: E,
+  errors: AccessErrors,
   customerId: number | string,
 ): Promise<Customer> {
   const assertion = readCustomerAssertion({
@@ -113,9 +113,9 @@ export type CartOwner = {
 };
 
 /** A customer owner goes through `requireCustomer`; a guest owner needs a valid anonymous assertion. */
-export async function requireCartOwner<E extends AccessErrors>(
+export async function requireCartOwner(
   req: PayloadRequest,
-  errors: E,
+  errors: AccessErrors,
   owner: CartOwner,
 ): Promise<void> {
   if (owner.customerId !== undefined) {

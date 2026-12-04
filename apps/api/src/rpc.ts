@@ -14,7 +14,7 @@ import {
 } from "@orpc/server/plugins";
 import { apiContract } from "@repo/contracts/api";
 
-import { isDefinedError } from "@nexload-sdk/payload-operations";
+import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import { cms } from "./lib/cms";
 import { apiEnv } from "./lib/env";
@@ -420,6 +420,8 @@ const router = base.router({
       };
     }),
     signOut: protectedProcedures.auth.signOut.handler(async ({ context, }) => {
+      const startedAt = Date.now();
+
       try {
         await cms.operations.auth.revokeSessions(
           { customerId: context.session.userId, }, customerHeaders(context)
@@ -432,7 +434,9 @@ const router = base.router({
           logApiError(
             {
               component: "rpc",
-              durationMs: 0,
+              durationMs: Math.max(
+                0, Date.now() - startedAt
+              ),
               event: "auth.sign_out.revoke",
               operation: "auth.signOut",
             }, error, "Failed to revoke sessions on sign-out"

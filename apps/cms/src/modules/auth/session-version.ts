@@ -14,7 +14,7 @@ import type { Customer } from "../../generated/payload-types";
 
 import { postgresTransaction } from "../../lib/postgres-transaction";
 
-type CustomerStatus = "active" | "disabled" | "locked";
+type CustomerStatus = NonNullable<Customer["status"]>;
 
 /** A customer that leaves `active` loses every session. */
 export function leavesActiveStatus(previous: CustomerStatus, next: CustomerStatus): boolean {
@@ -65,7 +65,10 @@ export const omitSessionVersionOnUpdate: CollectionBeforeChangeHook<Customer> = 
 const validateSessionVersion: NumberFieldSingleValidation = (value, options) =>
   options.operation === "update" && value === undefined ? true : number(value, options);
 
-/** Gives the compiled `sessionVersion` field the update-aware validation. */
+/**
+ * Gives the compiled `sessionVersion` field the update-aware validation. Applied after
+ * `payloadFields(...)`: the entity stays framework-independent and cannot carry a Payload `validate`.
+ */
 export function withSessionVersionValidation(fields: Field[]): Field[] {
   return fields.map((field) =>
     field.type === "number" && field.name === "sessionVersion" && !field.hasMany

@@ -321,8 +321,7 @@ export const cmsOperations = defineCMSOperations({
           .nullable(),
         phone: canonicalPhone,
         profileComplete: z.boolean(),
-        sessionVersion: z.number().int()
-          .positive(),
+        sessionVersion: userEntity.fields.sessionVersion.schema,
         userId: userEntity.idSchema,
       }),
     }),
@@ -347,8 +346,7 @@ export const cmsOperations = defineCMSOperations({
       errors: commerceOperationErrors,
       input: z.object({ customerId: userEntity.idSchema, }),
       output: z.object({
-        sessionVersion: z.number().int()
-          .positive(),
+        sessionVersion: userEntity.fields.sessionVersion.schema,
       }),
     }),
     setPassword: operation({
@@ -359,8 +357,7 @@ export const cmsOperations = defineCMSOperations({
         verificationToken: z.string().min(1),
       }),
       output: z.object({
-        sessionVersion: z.number().int()
-          .positive(),
+        sessionVersion: userEntity.fields.sessionVersion.schema,
         userId: userEntity.idSchema,
       }),
     }),
@@ -379,8 +376,7 @@ export const cmsOperations = defineCMSOperations({
         isNewCustomer: z.boolean(),
         phone: canonicalPhone,
         profileComplete: z.boolean(),
-        sessionVersion: z.number().int()
-          .positive(),
+        sessionVersion: userEntity.fields.sessionVersion.schema,
         userId: userEntity.idSchema,
         verificationToken: z.string().min(1),
       }),
