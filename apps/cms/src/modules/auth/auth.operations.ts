@@ -181,6 +181,7 @@ export const authHandlers: AuthHandlers = {
       displayName: customerDisplayName(customer),
       phone: customer.phone,
       profileComplete: isCustomerProfileComplete(customer),
+      sessionVersion: customer.sessionVersion,
       userId: customer.id,
     };
   },
@@ -366,6 +367,16 @@ export const authHandlers: AuthHandlers = {
         user: req.user,
       });
 
+      // The session version is not readable through access control.
+      const { sessionVersion } = await req.payload.findByID({
+        collection: "customers",
+        depth: 0,
+        id: customer.id,
+        overrideAccess: true,
+        req,
+        select: { sessionVersion: true },
+      });
+
       if (started) await commitTransaction(req);
 
       return {
@@ -373,6 +384,7 @@ export const authHandlers: AuthHandlers = {
         isNewCustomer: !existing,
         phone,
         profileComplete: isCustomerProfileComplete(customer),
+        sessionVersion,
         userId: customer.id,
         verificationToken: signVerificationToken({
           expiresAt: Date.now() + 10 * 60_000,

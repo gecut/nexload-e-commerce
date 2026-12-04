@@ -25,7 +25,7 @@ import {
 import { isAdmin } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
 import { stockOperationError } from "../catalog/stock-errors";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 import {
   applyOrderTransition,
   hasVerifyingAttempt,
@@ -168,7 +168,7 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
 
 export const paymentHandlers: PaymentHandlers = {
   async attachGatewayToken({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const started = await initTransaction(req);
 
     try {
@@ -220,7 +220,7 @@ export const paymentHandlers: PaymentHandlers = {
   },
 
   async createAttempt({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const started = await initTransaction(req);
 
     try {

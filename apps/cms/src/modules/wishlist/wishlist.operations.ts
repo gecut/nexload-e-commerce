@@ -3,13 +3,13 @@ import { minimumVariantTierPrice } from "@repo/schema";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
 
 export const wishlistHandlers: WishlistHandlers = {
   async list({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const links = await req.payload.find({
       collection: "wishlist-items",
       depth: 1,
@@ -69,7 +69,7 @@ export const wishlistHandlers: WishlistHandlers = {
   },
 
   async toggle({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const existing = await req.payload.find({
       collection: "wishlist-items",
       depth: 0,

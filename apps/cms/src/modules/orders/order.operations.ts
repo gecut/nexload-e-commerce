@@ -10,7 +10,7 @@ import type { OrderItem } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
 import { stockOperationError } from "../catalog/stock-errors";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { toOrderSummary } from "./order-projection";
 import {
@@ -124,7 +124,7 @@ async function findCustomerOrder(
 
 export const orderHandlers: OrderHandlers = {
   async cancel({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const policy = await readCommercePolicy(req);
 
     if (policy.cancellation.reasonRequired && !input.reason) throw errors.BAD_REQUEST();
@@ -147,7 +147,7 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async getForCustomer({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const order = await findCustomerOrder(input.customerId, input.orderId, req);
 
     if (!order) throw errors.NOT_FOUND();
@@ -186,7 +186,7 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async listForCustomer({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const policy = await readCommercePolicy(req);
     const result = await req.payload.find({
       collection: "orders",

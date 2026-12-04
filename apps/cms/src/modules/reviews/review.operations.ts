@@ -4,7 +4,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { isUniqueViolation } from "../../lib/postgres-errors";
 import { isStaff } from "../access";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 
 type ReviewHandlers = CMSOperationHandlers<typeof cmsOperations>["reviews"];
 
@@ -78,7 +78,7 @@ export const reviewHandlers: ReviewHandlers = {
   },
 
   async submit({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customer)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customer);
     const orderItems = await req.payload.find({
       collection: "order-items",
       depth: 0,

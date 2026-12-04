@@ -5,7 +5,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import type { Notification } from "../../generated/payload-types";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 
 type NotificationHandlers = CMSOperationHandlers<typeof cmsOperations>["notifications"];
 
@@ -30,7 +30,7 @@ export function toNotificationProjection(notification: Notification) {
 
 export const notificationHandlers: NotificationHandlers = {
   async listForCustomer({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const result = await req.payload.find({
       collection: "notifications",
       depth: 0,
@@ -53,7 +53,7 @@ export const notificationHandlers: NotificationHandlers = {
   },
 
   async markAllRead({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const result = await req.payload.update({
       collection: "notifications",
       data: { readAt: new Date().toISOString(), },
@@ -73,7 +73,7 @@ export const notificationHandlers: NotificationHandlers = {
   },
 
   async markRead({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const notification = await req.payload.findByID({
       collection: "notifications",
       depth: 0,
@@ -101,7 +101,7 @@ export const notificationHandlers: NotificationHandlers = {
   },
 
   async unreadCount({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const result = await req.payload.count({
       collection: "notifications",
       overrideAccess: false,

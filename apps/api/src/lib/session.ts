@@ -8,10 +8,14 @@ export type Session = {
   displayName: string | null
   phone: string
   profileComplete: boolean
+  sessionVersion: number
   userId: string | number
 };
 
-const sessionJwt = createJwt<Session>({
+/** Tokens signed before the session version existed carry no `sessionVersion`. */
+type SessionClaims = Omit<Session, "sessionVersion"> & { sessionVersion?: number };
+
+const sessionJwt = createJwt<SessionClaims>({
   policy: {
     audience: "nexload-commerce-web",
     expiresIn: 60 * 60 * 24 * 7,
@@ -25,6 +29,7 @@ export function signSession (session: Session): string {
     displayName: session.displayName ?? null,
     phone: session.phone,
     profileComplete: Boolean(session.profileComplete),
+    sessionVersion: session.sessionVersion,
     userId: session.userId,
   };
 
@@ -34,11 +39,16 @@ export function signSession (session: Session): string {
 export function verifySession (token: string): Session | null {
   try {
     const session = sessionJwt.verify(token);
+    // A token signed before the session version existed is version 1.
+    const sessionVersion = session.sessionVersion ?? 1;
+
+    if (!Number.isSafeInteger(sessionVersion) || sessionVersion < 1) return null;
 
     return {
       displayName: typeof session.displayName === "string" ? session.displayName : null,
       phone: session.phone,
       profileComplete: session.profileComplete === true,
+      sessionVersion,
       userId: session.userId,
     };
   } catch {
@@ -46,9 +56,9 @@ export function verifySession (token: string): Session | null {
   }
 }
 
-export function customerAssertionHeaders (session: Session): Record<string, string> {
+export function customerAssertionHeaders (session: Pick<Session, "sessionVersion" | "userId">): Record<string, string> {
   const issuedAt = String(Math.floor(Date.now() / 1_000));
-  const value = `${session.userId}:${issuedAt}`;
+  const value = `${session.userId}:${session.sessionVersion}:${issuedAt}`;
   const signature = createHmac(
     "sha256", apiEnv.customerAssertionSecret
   )
@@ -58,6 +68,7 @@ export function customerAssertionHeaders (session: Session): Record<string, stri
   return {
     "x-customer-id": String(session.userId),
     "x-customer-issued-at": issuedAt,
+    "x-customer-session-version": String(session.sessionVersion),
     "x-customer-signature": signature,
   };
 }
@@ -84,9 +95,16 @@ export function anonymousAssertionHeaders (anonymousSessionId: string): Record<s
   };
 }
 
-export function cartOwnerAssertionHeaders (owner: CartOwner): Record<string, string> {
+export function cartOwnerAssertionHeaders (owner: CartOwner & { sessionVersion?: number }): Record<string, string> {
   if (owner.customerId !== undefined) {
-    return customerAssertionHeaders({ userId: owner.customerId, } as Session);
+    if (owner.sessionVersion === undefined) {
+      throw new Error("A customer cart owner needs a session version");
+    }
+
+    return customerAssertionHeaders({
+      sessionVersion: owner.sessionVersion,
+      userId: owner.customerId,
+    });
   }
   if (owner.anonymousSessionId !== undefined) {
     return anonymousAssertionHeaders(owner.anonymousSessionId);

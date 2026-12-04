@@ -29,7 +29,7 @@ import {
 } from "../../lib/postgres-transaction";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { adjustStock, StockError } from "../catalog/stock";
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";
 import { readCommercePolicy } from "../settings/commerce-policy";
@@ -320,8 +320,7 @@ async function resolveCheckout(
 
 export const checkoutHandlers: CheckoutHandlers = {
   async placeOrder({ errors, input, req }) {
-    if (!hasValidCustomerAssertion(req, input.customerId))
-      throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const customerId = Number(input.customerId);
     const started = await initTransaction(req);
 
@@ -554,8 +553,7 @@ export const checkoutHandlers: CheckoutHandlers = {
   },
 
   async preview({ errors, input, req }) {
-    if (!hasValidCustomerAssertion(req, input.customerId))
-      throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const startedAt = Date.now();
 
     try {

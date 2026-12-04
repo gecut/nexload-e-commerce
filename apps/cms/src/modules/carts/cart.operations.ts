@@ -17,7 +17,7 @@ import { lockCartsForUpdate } from "../../lib/postgres-transaction";
 import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
-import { type CartOwner, hasValidCartOwnerAssertion } from "../customer-assertion";
+import { type CartOwner, requireCartOwner } from "../customer-assertion";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./cart-merge";
 
@@ -349,8 +349,7 @@ async function mergeGuestCart(
 
 export const cartHandlers: CartHandlers = {
   async clear({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, input))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
     await req.payload.delete({
       collection: "cart-items",
@@ -364,18 +363,15 @@ export const cartHandlers: CartHandlers = {
   },
 
   async get({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, input))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
 
     return renderCart(req, cart);
   },
 
   async merge({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, { customerId: input.customerId }))
-      throw errors.FORBIDDEN();
-    if (!hasValidCartOwnerAssertion(req, { anonymousSessionId: input.anonymousSessionId }))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, { customerId: input.customerId });
+    await requireCartOwner(req, errors, { anonymousSessionId: input.anonymousSessionId });
 
     const started = await initTransaction(req);
 
@@ -404,8 +400,7 @@ export const cartHandlers: CartHandlers = {
   },
 
   async quote({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, input))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
     const pricedCart = await resolveCartPricing(req, cart);
     const discount = await resolveDiscountEvaluation({
@@ -428,8 +423,7 @@ export const cartHandlers: CartHandlers = {
   },
 
   async removeItem({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, input))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
     const item = await req.payload.findByID({
       collection: "cart-items",
@@ -453,8 +447,7 @@ export const cartHandlers: CartHandlers = {
   },
 
   async setItem({ errors, input, req }) {
-    if (!hasValidCartOwnerAssertion(req, input))
-      throw errors.FORBIDDEN();
+    await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
     const variant = await req.payload.findByID({
       collection: "product-variants",

@@ -5,7 +5,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import type { Address } from "../../generated/payload-types";
 
-import { hasValidCustomerAssertion } from "../customer-assertion";
+import { requireCustomer } from "../customer-assertion";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
 
@@ -88,7 +88,7 @@ function addressData(input: {
 
 export const customerHandlers: CustomerHandlers = {
   async completeProfile({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const customer = await req.payload.update({
       collection: "customers",
       data: {
@@ -108,7 +108,7 @@ export const customerHandlers: CustomerHandlers = {
   },
 
   async createAddress({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customer)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customer);
     const mapped = addressData(input);
 
     if (
@@ -145,7 +145,7 @@ export const customerHandlers: CustomerHandlers = {
   },
 
   async listAddresses({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const result = await req.payload.find({
       collection: "addresses",
       depth: 0,
@@ -160,7 +160,7 @@ export const customerHandlers: CustomerHandlers = {
   },
 
   async removeAddress({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const address = await req.payload.findByID({
       collection: "addresses",
       depth: 0,
@@ -186,7 +186,7 @@ export const customerHandlers: CustomerHandlers = {
   },
 
   async setDefaultAddress({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const started = await initTransaction(req);
 
     try {
@@ -234,7 +234,7 @@ export const customerHandlers: CustomerHandlers = {
   },
 
   async updateAddress({ errors, input, req, }) {
-    if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
+    await requireCustomer(req, errors, input.customerId);
     const existing = await req.payload.findByID({
       collection: "addresses",
       depth: 0,

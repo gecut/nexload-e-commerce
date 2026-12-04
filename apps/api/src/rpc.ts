@@ -132,13 +132,19 @@ function customerHeaders (context: AuthContext) {
 }
 
 function cartHeaders (context: CartContext) {
-  return { headers: cartOwnerAssertionHeaders(context.cartOwner), };
+  return {
+    headers: cartOwnerAssertionHeaders({
+      ...context.cartOwner,
+      sessionVersion: context.session?.sessionVersion,
+    }),
+  };
 }
 
 /** Merges the guest cart into the customer cart; a failure is logged and the login goes on with nothing skipped. */
 async function syncGuestCartOnLogin (
   context: BaseContext,
-  customerId: string | number
+  customerId: string | number,
+  sessionVersion: number
 ): Promise<SkippedCartItem[]> {
   const anonymousSessionId = getCookie(
     context.reqHeaders, "nexload_guest_session"
@@ -149,7 +155,10 @@ async function syncGuestCartOnLogin (
   try {
     const headers = {
       ...anonymousAssertionHeaders(anonymousSessionId),
-      ...customerAssertionHeaders({ userId: customerId, } as Session),
+      ...customerAssertionHeaders({
+        sessionVersion,
+        userId: customerId,
+      }),
     };
     const merged = await cms.operations.carts.merge(
       {
@@ -212,11 +221,12 @@ const router = base.router({
           displayName: result.displayName,
           phone: result.phone,
           profileComplete: result.profileComplete,
+          sessionVersion: result.sessionVersion,
           userId: result.userId,
         }
       );
       const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId
+        context, result.userId, result.sessionVersion
       );
 
       return {
@@ -295,11 +305,12 @@ const router = base.router({
           displayName: verified.displayName,
           phone: verified.phone,
           profileComplete: verified.profileComplete,
+          sessionVersion: verified.sessionVersion,
           userId: result.userId,
         }
       );
       const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId
+        context, result.userId, verified.sessionVersion
       );
 
       return {
@@ -329,11 +340,12 @@ const router = base.router({
           displayName: result.displayName,
           phone: result.phone,
           profileComplete: result.profileComplete,
+          sessionVersion: result.sessionVersion,
           userId: result.userId,
         }
       );
       const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId
+        context, result.userId, result.sessionVersion
       );
 
       return {

@@ -321,6 +321,8 @@ export const cmsOperations = defineCMSOperations({
           .nullable(),
         phone: canonicalPhone,
         profileComplete: z.boolean(),
+        sessionVersion: z.number().int()
+          .positive(),
         userId: userEntity.idSchema,
       }),
     }),
@@ -365,6 +367,8 @@ export const cmsOperations = defineCMSOperations({
         isNewCustomer: z.boolean(),
         phone: canonicalPhone,
         profileComplete: z.boolean(),
+        sessionVersion: z.number().int()
+          .positive(),
         userId: userEntity.idSchema,
         verificationToken: z.string().min(1),
       }),

@@ -283,25 +283,45 @@ export function fixtureServiceUser() {
   } as const;
 }
 
-/** Signed customer assertion headers, as `apps/api` sends them. */
-export async function customerAssertionHeaders(customerId: number): Promise<Headers> {
+/** Signed customer assertion headers for a session version, as `apps/api` sends them. */
+export async function customerAssertionHeaders(customerId: number, sessionVersion = 1): Promise<Headers> {
   const { cmsEnv } = await import("../lib/env");
   const issuedAt = String(Math.floor(Date.now() / 1_000));
   const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
-    .update(`${customerId}:${issuedAt}`)
+    .update(`${customerId}:${sessionVersion}:${issuedAt}`)
     .digest("base64url");
 
   return new Headers({
     "x-customer-id": String(customerId),
     "x-customer-issued-at": issuedAt,
+    "x-customer-session-version": String(sessionVersion),
     "x-customer-signature": signature,
   });
 }
 
-/** Signed customer and anonymous assertion headers together, as `apps/api` sends them for a cart merge. */
-export async function cartMergeAssertionHeaders(customerId: number, anonymousSessionId: string): Promise<Headers> {
+/** Signed anonymous (guest) assertion headers, as `apps/api` sends them. */
+export async function anonymousAssertionHeaders(anonymousSessionId: string): Promise<Headers> {
   const { cmsEnv } = await import("../lib/env");
-  const headers = await customerAssertionHeaders(customerId);
+  const issuedAt = String(Math.floor(Date.now() / 1_000));
+  const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
+    .update(`anon:${anonymousSessionId}:${issuedAt}`)
+    .digest("base64url");
+
+  return new Headers({
+    "x-anonymous-session-id": anonymousSessionId,
+    "x-anonymous-signature": signature,
+    "x-customer-issued-at": issuedAt,
+  });
+}
+
+/** Signed customer and anonymous assertion headers together, as `apps/api` sends them for a cart merge. */
+export async function cartMergeAssertionHeaders(
+  customerId: number,
+  anonymousSessionId: string,
+  sessionVersion = 1,
+): Promise<Headers> {
+  const { cmsEnv } = await import("../lib/env");
+  const headers = await customerAssertionHeaders(customerId, sessionVersion);
   const issuedAt = headers.get("x-customer-issued-at") ?? "";
 
   headers.set("x-anonymous-session-id", anonymousSessionId);
