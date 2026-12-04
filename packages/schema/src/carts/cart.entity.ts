@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { inverseJoinField } from "../semantic-fields";
+import { inverseJoinField } from "../fields/semantic-fields";
 
 export const cartEntity = defineEntity({
   name: "Cart",

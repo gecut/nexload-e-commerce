@@ -6,7 +6,7 @@ import {
   canonicalJalaliDate,
   iranianMobileField,
   ltrTextField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const notificationDeliveryStatusSchema = z.enum([
   "pending",

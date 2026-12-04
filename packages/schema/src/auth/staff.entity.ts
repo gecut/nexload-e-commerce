@@ -3,7 +3,7 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import {
   iranianMobileField,
   virtualFullNameField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const staffEntity = defineEntity({
   name: "Staff",

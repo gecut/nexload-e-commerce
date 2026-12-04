@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalJalaliDate } from "../semantic-fields";
+import { canonicalJalaliDate } from "../fields/semantic-fields";
 
 export const reviewEntity = defineEntity({
   name: "Review",

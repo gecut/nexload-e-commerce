@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalSlug, inverseJoinField } from "../semantic-fields";
+import { canonicalSlug, inverseJoinField } from "../fields/semantic-fields";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",

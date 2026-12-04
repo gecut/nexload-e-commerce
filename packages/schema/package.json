@@ -22,7 +22,7 @@
     "./reviews/*": "./src/reviews/*.entity.ts",
     "./settings/*": "./src/settings/*.entity.ts",
     "./wishlist/*": "./src/wishlist/*.entity.ts",
-    "./semantic-fields": "./src/semantic-fields.ts"
+    "./semantic-fields": "./src/fields/semantic-fields.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

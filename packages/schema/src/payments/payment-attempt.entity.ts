@@ -5,7 +5,7 @@ import {
   canonicalMoney,
   inverseJoinField,
   ltrTextField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const paymentAttemptEntity = defineEntity({
   name: "PaymentAttempt",

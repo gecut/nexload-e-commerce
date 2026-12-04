@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalMoney } from "../semantic-fields";
+import { canonicalMoney } from "../fields/semantic-fields";
 
 export const shippingMethodEntity = defineEntity({
   name: "ShippingMethod",

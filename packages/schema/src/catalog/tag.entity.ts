@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalSlug } from "../semantic-fields";
+import { canonicalSlug } from "../fields/semantic-fields";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",

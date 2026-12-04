@@ -5,7 +5,7 @@ import {
   inverseJoinField,
   iranianMobileField,
   virtualFullNameField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const customerEntity = defineEntity({
   name: "Customer",

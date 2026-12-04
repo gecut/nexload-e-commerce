@@ -4,7 +4,7 @@ import {
   canonicalJalaliDate,
   canonicalMoney,
   inverseJoinField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const paymentEntity = defineEntity({
   name: "Payment",

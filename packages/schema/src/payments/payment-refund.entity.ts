@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalJalaliDate, canonicalMoney, ltrTextField } from "../semantic-fields";
+import { canonicalJalaliDate, canonicalMoney, ltrTextField } from "../fields/semantic-fields";
 
 export const paymentRefundEntity = defineEntity({
   name: "PaymentRefund",

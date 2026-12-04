@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { ltrTextField } from "../semantic-fields";
+import { ltrTextField } from "../fields/semantic-fields";
 
 export const paymentVerificationEntity = defineEntity({
   name: "PaymentVerification",

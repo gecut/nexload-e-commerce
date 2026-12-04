@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalMoney } from "../semantic-fields";
+import { canonicalMoney } from "../fields/semantic-fields";
 
 // The value lists and bounds the fields accept; the CMS reader builds its schema from the same constants.
 export const returnReasons = [

@@ -10,7 +10,7 @@ import {
   inverseJoinField,
   iranianMobileField,
   ltrTextField
-} from "../semantic-fields";
+} from "../fields/semantic-fields";
 
 export const shippingMethodSnapshotFields = {
   code: field.text({ required: true, trim: true, }),

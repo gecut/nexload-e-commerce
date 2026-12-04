@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { iranianMobileField, postalCodeField } from "../semantic-fields";
+import { iranianMobileField, postalCodeField } from "../fields/semantic-fields";
 
 export const addressSnapshotFields = {
   recipientFirstName: field.text({ required: true, trim: true, }),

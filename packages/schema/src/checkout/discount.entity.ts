@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalJalaliDate, canonicalMoney } from "../semantic-fields";
+import { canonicalJalaliDate, canonicalMoney } from "../fields/semantic-fields";
 
 export const discountScopeSchema = z.enum([
   "all",

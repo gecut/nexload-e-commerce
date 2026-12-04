@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { ltrTextField } from "../semantic-fields";
+import { ltrTextField } from "../fields/semantic-fields";
 
 // One source for the defaults: the entity applies them in the admin and the CMS reader falls back to them.
 export const storeSettingsTaxDefaults = {

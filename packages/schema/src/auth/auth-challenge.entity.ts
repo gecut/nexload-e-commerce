@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { iranianMobileField, ltrTextField } from "../semantic-fields";
+import { iranianMobileField, ltrTextField } from "../fields/semantic-fields";
 
 export const authChallengeEntity = defineEntity({
   name: "AuthChallenge",

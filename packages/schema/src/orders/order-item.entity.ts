@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalMoney, ltrTextField } from "../semantic-fields";
+import { canonicalMoney, ltrTextField } from "../fields/semantic-fields";
 
 export const productSnapshotFields = {
   productId: ltrTextField({ label: "شناسه محصول", required: true, }),

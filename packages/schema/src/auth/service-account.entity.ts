@@ -1,6 +1,6 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { ltrTextField } from "../semantic-fields";
+import { ltrTextField } from "../fields/semantic-fields";
 
 export const serviceAccountEntity = defineEntity({
   name: "ServiceAccount",
