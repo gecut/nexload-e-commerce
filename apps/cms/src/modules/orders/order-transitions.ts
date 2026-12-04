@@ -4,13 +4,14 @@ import { orderEntity } from "@repo/schema/orders/order";
 import { match, P } from "ts-pattern";
 
 import type { Order } from "../../generated/payload-types";
-import type { CommercePolicy, CustomerCancelUntil } from "../settings/commerce-policy";
+import type { CommercePolicy } from "../settings/commerce-policy";
 import type { SummaryContext } from "./order-projection";
 
 import { writeCmsEvent } from "../../lib/logging";
 import { lockOrderForUpdate } from "../../lib/postgres-transaction";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
+import { logRefundMilestone, openRefund, remainingRefundable } from "../payments/refunds";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import {
   type ClosingTarget,
@@ -34,21 +35,12 @@ export type TransitionRequest = {
 
 type StaffUser = { firstName?: string | null; id: number | string; lastName?: string | null; role: "admin" | "employee" };
 
-/**
- * Until P06-T5 opens refunds, a paid order is not cancellable by its customer:
- * the refund path refuses every refund-opening cancel, so advertising it would
- * ship a button that always fails. P06-T5 returns `policy.cancellation.customerCancelUntil`.
- */
-export function effectiveCustomerCancelUntil(_policy: CommercePolicy): CustomerCancelUntil {
-  return "pending-payment";
-}
-
 export function orderSummaryContext(
   policy: CommercePolicy,
   hasVerifyingAttempt: boolean,
   needsRefundDestination: boolean,
 ): SummaryContext {
-  return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt, needsRefundDestination, };
+  return { customerCancelUntil: policy.cancellation.customerCancelUntil, hasVerifyingAttempt, needsRefundDestination, };
 }
 
 /** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */
@@ -149,8 +141,48 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
   });
 }
 
-/** The milestone log of a transition. Call it after the caller's transaction commits. */
-export function logOrderTransitioned(request: TransitionRequest, from: OrderStatus): void {
+type OpenedRefund = { paymentId: number; refundId: number };
+
+/**
+ * Opens a refund of what the order's payment still has refundable. The order is locked by the caller;
+ * `remainingRefundable` locks the payment. An order with no payment, or nothing left to refund, opens none.
+ */
+async function openCancellationRefund(req: PayloadRequest, request: TransitionRequest): Promise<OpenedRefund | null> {
+  const payments = await req.payload.find({
+    collection: "payments",
+    depth: 0,
+    // `payments.order` is unique: an order has at most one payment.
+    limit: 1,
+    // The lifecycle decision authorized the cancel; the payment read must see the order's payment for any actor.
+    overrideAccess: true,
+    req,
+    where: { order: { equals: request.orderId, }, },
+  });
+  const payment = payments.docs[0];
+
+  if (!payment) return null;
+  const amount = await remainingRefundable(req, payment.id);
+
+  if (amount <= 0) return null;
+  const { refundId } = await openRefund(req, {
+    amount,
+    cause: "order-cancelled",
+    orderId: request.orderId,
+    paymentId: payment.id,
+    reasonText: request.reason ?? "لغو سفارش",
+    requestedBy: request.actor.kind === "staff" ? Number(request.actorId) : null,
+  });
+
+  return { paymentId: payment.id, refundId, };
+}
+
+/** The milestone logs of a transition. Call it after the caller's transaction commits. */
+export function logOrderTransitioned(
+  request: TransitionRequest,
+  from: OrderStatus,
+  openedRefund: OpenedRefund | null = null,
+): void {
+  if (openedRefund) logRefundMilestone("opened", { orderId: request.orderId, ...openedRefund, });
   writeCmsEvent(
     "success",
     {
@@ -172,7 +204,7 @@ export function logOrderTransitioned(request: TransitionRequest, from: OrderStat
 export async function applyOrderTransition(
   req: PayloadRequest,
   request: TransitionRequest,
-): Promise<{ from: OrderStatus; order: Order } | { refused: TransitionRefusal }> {
+): Promise<{ from: OrderStatus; openedRefund: OpenedRefund | null; order: Order } | { refused: TransitionRefusal }> {
   const locked = await lockOrderForUpdate(req, request.orderId);
 
   if (!locked) throw new Error("ORDER_NOT_FOUND");
@@ -180,7 +212,7 @@ export async function applyOrderTransition(
   const from = orderEntity.fields.status.schema.parse(locked.status);
   const decision = decideTransition({
     actor: request.actor,
-    customerCancelUntil: effectiveCustomerCancelUntil(policy),
+    customerCancelUntil: policy.cancellation.customerCancelUntil,
     from,
     hasVerifyingAttempt: await hasVerifyingAttempt(req, request.orderId),
     // Orders carry no shipping provider until P09.
@@ -190,8 +222,7 @@ export async function applyOrderTransition(
   });
 
   if (!decision.allowed) return { refused: decision.reason, };
-  // P06-T5 replaces this refusal with the call to openRefund.
-  if (decision.opensRefund) return { refused: "policy", };
+  const openedRefund = decision.opensRefund ? await openCancellationRefund(req, request) : null;
 
   const order = await req.payload.update({
     collection: "orders",
@@ -243,5 +274,5 @@ export async function applyOrderTransition(
     });
   }
 
-  return { from, order, };
+  return { from, openedRefund, order, };
 }

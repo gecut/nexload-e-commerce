@@ -8,7 +8,9 @@ import { createLocalReq } from "payload";
 import {
   createFixtureCustomer,
   createFixtureOrder,
+  createFixturePaidPayment,
   createFixturePaymentAttempt,
+  createFixtureStaff,
   createFixtureVariant,
   customerAssertionHeaders,
   fixtureOperationErrors,
@@ -35,6 +37,24 @@ async function localReq(
 }
 
 const operation = undefined as never;
+
+function refundsOf(database: Payload, paymentId: number) {
+  return database.find({
+    collection: "payment-refunds",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    where: { payment: { equals: paymentId, }, },
+  });
+}
+
+function refundsOfOrder(database: Payload, orderId: number) {
+  return database.count({
+    collection: "payment-refunds",
+    overrideAccess: true,
+    where: { "payment.order": { equals: orderId, }, },
+  });
+}
 
 if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
@@ -79,6 +99,121 @@ if (!payload) {
     assert.equal(storedAttempt.status, "cancelled");
     assert.equal(storedVariant.stockQuantity, 5);
     assert.deepEqual(outbox.docs.map((event) => event.type), ["order.cancelled"]);
+    assert.equal((await refundsOfOrder(payload, order.id)).totalDocs, 0);
+  });
+
+  test("a customer cancel of a paid order cancels it, restores stock and opens one pending refund of the paid amount", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, {
+      customer,
+      finalAmount: 200_000,
+      items: [{ quantity: 2, variant, }],
+      status: "paid",
+    });
+    const payment = await createFixturePaidPayment(payload, { order, paidAmount: 200_000, });
+    const req = await localReq(payload, {
+      headers: await customerAssertionHeaders(customer.id),
+      user: fixtureServiceUser(),
+    });
+
+    const summary = await orderHandlers.cancel({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, orderId: order.id, reason: "منصرف شدم", },
+      operation,
+      req,
+    });
+    const storedVariant = await payload.findByID({
+      collection: "product-variants",
+      depth: 0,
+      id: variant.id,
+      overrideAccess: true,
+    });
+    const refunds = await refundsOf(payload, payment.id);
+
+    assert.equal(summary.status, "cancelled");
+    assert.deepEqual(summary.availableActions, ["submit-refund-destination"]);
+    assert.equal(storedVariant.stockQuantity, 5);
+    assert.deepEqual(
+      refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.reason, refund.requestedBy ?? null]),
+      [["pending", 200_000, "order-cancelled", "منصرف شدم", null]],
+    );
+  });
+
+  test("a customer cancel of a paid order answers 409 and opens no refund when the policy stops at pending-payment", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, {
+      customer,
+      finalAmount: 200_000,
+      items: [{ quantity: 1, variant, }],
+      status: "paid",
+    });
+    await createFixturePaidPayment(payload, { order, paidAmount: 200_000, });
+    const previous = await payload.findGlobal({ depth: 0, overrideAccess: true, slug: "commerce-policy", });
+
+    await payload.updateGlobal({
+      context: { skipRevalidate: true, },
+      data: { cancellation: { ...previous.cancellation, customerCancelUntil: "pending-payment", }, },
+      overrideAccess: true,
+      slug: "commerce-policy",
+    });
+    try {
+      await assert.rejects(
+        orderHandlers.cancel({
+          errors: fixtureOperationErrors,
+          input: { customerId: customer.id, orderId: order.id, reason: "منصرف شدم", },
+          operation,
+          req: await localReq(payload, {
+            headers: await customerAssertionHeaders(customer.id),
+            user: fixtureServiceUser(),
+          }),
+        }),
+        { status: 409, },
+      );
+    } finally {
+      await payload.updateGlobal({
+        context: { skipRevalidate: true, },
+        data: { cancellation: previous.cancellation, },
+        overrideAccess: true,
+        slug: "commerce-policy",
+      });
+    }
+    const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+
+    assert.equal(stored.status, "paid");
+    assert.equal((await refundsOfOrder(payload, order.id)).totalDocs, 0);
+  });
+
+  test("an admin cancelByStaff of a processing order opens a refund the admin requested", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, {
+      customer,
+      finalAmount: 150_000,
+      items: [{ quantity: 1, variant, }],
+      status: "processing",
+    });
+    const payment = await createFixturePaidPayment(payload, { order, paidAmount: 150_000, });
+    const admin = await createFixtureStaff(payload, "admin");
+    const req = await localReq(payload, { user: { ...admin, collection: "staff", } as never, });
+
+    const summary = await orderHandlers.cancelByStaff({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, reason: "ناموجودی انبار", },
+      operation,
+      req,
+    });
+    const refunds = await refundsOf(payload, payment.id);
+
+    assert.equal(summary.status, "cancelled");
+    assert.deepEqual(
+      refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.requestedBy]),
+      [["pending", 150_000, "order-cancelled", admin.id]],
+    );
   });
 
   test("an employee moves a paid order to processing", async () => {

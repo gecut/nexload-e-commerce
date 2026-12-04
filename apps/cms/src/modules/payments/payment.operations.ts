@@ -30,7 +30,7 @@ import {
   decidePrepare,
   VERIFYING_LEASE_MS,
 } from "./payment-verification-policy";
-import { logRefundMilestone, paymentStatusAfterRefund, refundProjection } from "./refunds";
+import { logRefundMilestone, openRefund, paymentStatusAfterRefund, refundProjection } from "./refunds";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
@@ -142,8 +142,49 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
   return {
     orderId: relationId(previousPayment.order),
     paymentId: previousPayment.id,
-    status: previous.outcome === "succeeded" ? "succeeded" as const : "failed" as const,
+    // A captured verification whose attempt was rejected (amount mismatch) is an incident, not a success.
+    status: previous.outcome === "succeeded" && previous.attempt.status === "verified"
+      ? "succeeded" as const
+      : "failed" as const,
   };
+}
+
+/** Locks the payment row after the order and the attempt (the one lock order) and reads its captured money. */
+async function lockPaymentForCapture(req: PayloadRequest, errors: PaymentErrors, paymentId: number) {
+  const locked = await postgresTransaction(req).execute<{
+    paid_amount: number | string;
+    paid_at: Date | string | null;
+    refunded_amount: number | string;
+  }>(sql`
+    SELECT paid_amount, paid_at, refunded_amount
+    FROM payments
+    WHERE id = ${paymentId}
+    FOR UPDATE
+  `);
+  const row = locked.rows[0];
+
+  if (!row) throw errors.NOT_FOUND();
+
+  return {
+    paidAmount: Number(row.paid_amount),
+    paidAt: row.paid_at === null ? null : new Date(row.paid_at).toISOString(),
+    refundedAmount: Number(row.refunded_amount),
+  };
+}
+
+function updateCapturedPayment(
+  req: PayloadRequest,
+  paymentId: number,
+  data: { paidAmount: number; paidAt: string; status: "paid" | "partially-refunded" | "refunded" },
+) {
+  return req.payload.update({
+    collection: "payments",
+    data,
+    id: paymentId,
+    overrideAccess: false,
+    req,
+    user: req.user,
+  });
 }
 
 const CLEARED_DESTINATION = { cardNumber: null, holderName: null, sheba: null, } as const;
@@ -546,9 +587,11 @@ export const paymentHandlers: PaymentHandlers = {
 
         return recorded;
       }
-      if (input.verifiedAmount !== attempt.amount) throw errors.CONFLICT();
-
       const succeeded = input.providerData.success === true;
+      // A captured amount that differs from the attempt is an incident; an uncaptured one is a bad request.
+      const amountMismatch = input.verifiedAmount !== attempt.amount;
+
+      if (amountMismatch && !succeeded) throw errors.CONFLICT();
       const now = new Date().toISOString();
 
       await req.payload.create({
@@ -567,7 +610,9 @@ export const paymentHandlers: PaymentHandlers = {
       });
       await req.payload.update({
         collection: "payment-attempts",
-        data: { status: succeeded ? "verified" : "failed", },
+        data: amountMismatch
+          ? { rejectionReason: "amount-mismatch", status: "rejected", }
+          : { status: succeeded ? "verified" : "failed", },
         id: attemptId,
         overrideAccess: false,
         req,
@@ -582,29 +627,43 @@ export const paymentHandlers: PaymentHandlers = {
         to: "paid",
       };
       let transitionedFrom: OrderStatus | null = null;
-      let incident = false;
+      let openedRefundId: number | null = null;
 
       if (succeeded) {
-        await req.payload.update({
-          collection: "payments",
-          data: { paidAmount: attempt.amount, paidAt: now, status: "paid", },
-          id: paymentId,
-          overrideAccess: false,
-          req,
-          user: req.user,
-        });
-        const transition = await applyOrderTransition(req, transitionRequest);
+        const payment = await lockPaymentForCapture(req, errors, paymentId);
+        // Captured money is cumulative: a second capture on the same payment never overwrites the first.
+        const paidAmount = payment.paidAmount + input.verifiedAmount;
+        const paidAt = payment.paidAt ?? now;
+        const transition = amountMismatch ? null : await applyOrderTransition(req, transitionRequest);
 
-        if ("refused" in transition) incident = true;
-        else transitionedFrom = transition.from;
+        if (transition && !("refused" in transition)) {
+          transitionedFrom = transition.from;
+          await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
+        } else {
+          await updateCapturedPayment(req, paymentId, {
+            paidAmount,
+            paidAt,
+            status: paymentStatusAfterRefund(paidAmount, payment.refundedAmount),
+          });
+          ({ refundId: openedRefundId } = await openRefund(req, {
+            amount: input.verifiedAmount,
+            cause: "verification-incident",
+            orderId,
+            paymentId,
+            reasonText: "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.",
+            requestedBy: null,
+          }));
+        }
       }
+      const incident = openedRefundId !== null;
+
       await req.payload.create({
         collection: "outbox-events",
         data: {
           aggregate: "payment",
           aggregateId: String(paymentId),
           nextAttemptAt: now,
-          // P06-T5 opens a refund for a captured payment the order can no longer take.
+          // Phase 08 replaces the late-confirmed notification with the refund.opened projection.
           payload: incident ? { orderId, paymentId, } : { orderId, paymentId, succeeded, },
           status: "pending",
           type: incident ? "payment.late-confirmed" : "payment.verified",
@@ -616,7 +675,7 @@ export const paymentHandlers: PaymentHandlers = {
 
       if (started) await commitTransaction(req);
       if (transitionedFrom) logOrderTransitioned(transitionRequest, transitionedFrom);
-      if (incident) {
+      if (openedRefundId !== null) {
         writeCmsError(
           {
             durationMs: Date.now() - startedAt,
@@ -627,12 +686,13 @@ export const paymentHandlers: PaymentHandlers = {
           new Error("PAYMENT_VERIFICATION_INCIDENT"),
           "Payment captured for an order that cannot be paid",
         );
+        logRefundMilestone("opened", { orderId, paymentId, refundId: openedRefundId, });
       }
 
       return {
         orderId,
         paymentId,
-        status: succeeded ? "succeeded" : "failed",
+        status: succeeded && !amountMismatch ? "succeeded" : "failed",
       };
     } catch (error) {
       if (started) await killTransaction(req);

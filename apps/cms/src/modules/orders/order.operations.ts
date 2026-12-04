@@ -58,7 +58,7 @@ async function runTransition(
     const needsDestination = await needsRefundDestination(req, request.orderId);
 
     if (started) await commitTransaction(req);
-    logOrderTransitioned(request, result.from);
+    logOrderTransitioned(request, result.from, result.openedRefund);
 
     return toOrderSummary(result.order, orderSummaryContext(policy, verifying, needsDestination));
   } catch (error) {

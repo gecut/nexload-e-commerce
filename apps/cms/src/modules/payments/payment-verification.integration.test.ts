@@ -66,6 +66,16 @@ function outboxOf(database: Payload, paymentId: number) {
   });
 }
 
+function refundsOf(database: Payload, paymentId: number) {
+  return database.find({
+    collection: "payment-refunds",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    where: { payment: { equals: paymentId, }, },
+  });
+}
+
 function storedAttempt(database: Payload, id: number) {
   return database.findByID({ collection: "payment-attempts", depth: 0, id, overrideAccess: true, });
 }
@@ -340,7 +350,55 @@ if (!payload) {
     assert.equal(stored.rejectionReason, "amount-mismatch");
   });
 
-  test("recordVerification with a verified amount that differs from the attempt answers 409 and keeps the attempt verifying", async () => {
+  test("a captured verification of an amount that differs from the attempt opens a refund of the captured amount and answers failed", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const attempt = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    const input = {
+      provider: "fixture",
+      providerData: { success: true, },
+      providerReference: authority,
+      verifiedAmount: ORDER_AMOUNT - 1,
+    };
+
+    const result = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload),
+    });
+    const replay = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload),
+    });
+    const stored = await storedAttempt(payload, attempt.id);
+    const payment = await paymentOf(payload, attempt);
+    const refunds = await refundsOf(payload, payment.id);
+    const storedOrder = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
+
+    assert.equal(result.status, "failed");
+    assert.equal(replay.status, "failed");
+    assert.equal(stored.status, "rejected");
+    assert.equal(stored.rejectionReason, "amount-mismatch");
+    assert.equal((await verificationRows(payload, attempt.id)).totalDocs, 1);
+    assert.equal(payment.paidAmount, ORDER_AMOUNT - 1);
+    assert.equal(storedOrder.status, "pending-payment");
+    assert.deepEqual(
+      refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause]),
+      [["pending", ORDER_AMOUNT - 1, "verification-incident"]],
+    );
+  });
+
+  test("a failed verification of an amount that differs from the attempt answers 409 and keeps the attempt verifying", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const order = await pendingOrder(payload);
     const authority = `fixture-${randomUUID()}`;
@@ -357,7 +415,7 @@ if (!payload) {
         errors: fixtureOperationErrors,
         input: {
           provider: "fixture",
-          providerData: { success: true, },
+          providerData: { success: false, },
           providerReference: authority,
           verifiedAmount: ORDER_AMOUNT - 1,
         },
@@ -369,6 +427,64 @@ if (!payload) {
 
     assert.equal((await storedAttempt(payload, attempt.id)).status, "verifying");
     assert.equal((await verificationRows(payload, attempt.id)).totalDocs, 0);
+  });
+
+  test("a second capture on an already-paid order adds to paidAmount and opens a refund of the second capture", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const authority = `fixture-${randomUUID()}`;
+    const first = await createFixturePaymentAttempt(payload, { authority, order, status: "redirected", });
+    await paymentHandlers.prepareVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerReference: authority, },
+      operation,
+      req: await localReq(payload),
+    });
+    await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input: { provider: "fixture", providerData: { success: true, }, providerReference: authority, verifiedAmount: ORDER_AMOUNT, },
+      operation,
+      req: await localReq(payload),
+    });
+    // A second attempt of the same payment that the gateway also captured: a direct write models the race.
+    const secondAuthority = `fixture-${randomUUID()}`;
+    await payload.create({
+      collection: "payment-attempts",
+      context: { skipRevalidate: true, },
+      data: {
+        amount: ORDER_AMOUNT,
+        authority: secondAuthority,
+        expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+        idempotencyKey: randomUUID(),
+        payment: typeof first.payment === "number" ? first.payment : first.payment.id,
+        provider: "fixture",
+        status: "verifying",
+        verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
+      },
+      overrideAccess: true,
+    });
+
+    const result = await paymentHandlers.recordVerification({
+      errors: fixtureOperationErrors,
+      input: {
+        provider: "fixture",
+        providerData: { success: true, },
+        providerReference: secondAuthority,
+        verifiedAmount: ORDER_AMOUNT,
+      },
+      operation,
+      req: await localReq(payload),
+    });
+    const payment = await paymentOf(payload, first);
+    const refunds = await refundsOf(payload, payment.id);
+
+    assert.equal(result.status, "succeeded");
+    assert.equal(payment.status, "paid");
+    assert.equal(payment.paidAmount, 2 * ORDER_AMOUNT);
+    assert.deepEqual(
+      refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause]),
+      [["pending", ORDER_AMOUNT, "verification-incident"]],
+    );
   });
 
   test("a captured verification for an order that cannot be paid pays the payment and writes the late-confirmed incident", async () => {
@@ -406,6 +522,10 @@ if (!payload) {
     assert.equal(payment.paidAmount, ORDER_AMOUNT);
     assert.deepEqual(outbox.docs.map((event) => event.type), ["payment.late-confirmed"]);
     assert.equal(stored.status, "cancelled");
+    assert.deepEqual(
+      (await refundsOf(payload, payment.id)).docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.reason]),
+      [["pending", ORDER_AMOUNT, "verification-incident", "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود."]],
+    );
   });
 
   test("recordVerification of an attempt that is not verifying answers 409", async () => {

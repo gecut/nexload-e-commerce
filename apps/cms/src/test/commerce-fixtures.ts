@@ -15,6 +15,7 @@ import type {
   PaymentAttempt,
   ProductVariant,
   ShippingMethod,
+  Staff,
 } from "../generated/payload-types";
 
 /**
@@ -277,6 +278,23 @@ export async function createFixturePaidPayment(
       paidAt: new Date().toISOString(),
       refundedAmount: 0,
       status: "paid",
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A stored staff row, for writes that reference the acting staff user. */
+export async function createFixtureStaff(payload: Payload, role: "admin" | "employee"): Promise<Staff> {
+  return payload.create({
+    collection: "staff",
+    context: FIXTURE_CONTEXT,
+    data: {
+      firstName: "کارمند",
+      lastName: "آزمایشی",
+      password: randomUUID(),
+      role,
+      status: "active",
+      username: `0912${String(randomInt(0, 10_000_000)).padStart(7, "0")}`,
     },
     overrideAccess: true,
   });

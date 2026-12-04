@@ -119,7 +119,7 @@ One function `completeGatewayPayment` in `apps/api` runs steps 1 to 4. The callb
 3. On `verify`, `apps/api` calls the gateway `verify`. `result` 100 and 201 with a safe-integer `amount` count as captured. If the gateway call or step 4 throws after step 2 answered `verify`, `apps/api` logs `error` with event `payment.verification.record_failed` and reports `pending`; the reconciler finishes the attempt when its lease expires.
 4. `apps/api` calls `payments.recordVerification`. It is idempotent on the gateway reference: the duplicate lookup runs first and runs again after the order and attempt locks, so a concurrent second call gets the stored result (ruling R-13).
    - Success: the attempt becomes `verified`, the payment `paid` (with `paidAmount` and `paidAt`), and the order moves `pending-payment → paid` through `applyOrderTransition` with the `system` actor, which writes the `order-events` row and emits `order.lifecycle.transitioned` after commit. A `payment.verified` outbox row is written. The status is never written directly.
-   - A captured amount that differs from the attempt amount answers `CONFLICT`; the attempt stays `verifying` and the reconciler retries it. This is an incident for a human (ruling R-14).
+   - A captured amount that differs from the attempt amount is an incident (phase 06, ruling R-21): the verification row is stored with `outcome: "succeeded"`, the attempt becomes `rejected` with `rejectionReason: "amount-mismatch"`, the order does not move, the captured amount is added to `paidAmount`, a refund of the captured amount opens with cause `verification-incident`, the incident log is written, and the call answers `failed`. A replay answers `failed` too, because a stored verification counts as `succeeded` only while its attempt is `verified`. An uncaptured result with a different amount still answers `CONFLICT`.
    - Failure (not captured): the attempt becomes `failed`, the payment stays `pending`, and a `payment.verified` outbox row with `succeeded: false` is written.
 5. A callback that reports failure (`success !== "1"`) calls `payments.recordGatewayFailure`, and the attempt becomes `failed` (PAY-6). The rate limiter of the callback runs before this branch and before the completer; a limited request redirects with `outcome=error` and makes no CMS call (ruling R-18).
 
@@ -128,6 +128,43 @@ One function `completeGatewayPayment` in `apps/api` runs steps 1 to 4. The callb
 - An order that has a `verifying` attempt is never expired and never cancelled. The expiry job skips it without a log; cancel answers `CONFLICT`; the customer sees neither `cancel` nor `pay`.
 - `createAttempt` expires the earlier open (`created`, `redirected`) attempts of the order. One order has at most one open attempt. A replayed idempotency key returns its attempt only while it is `created` or `redirected`; an order with a `verifying` attempt answers `CONFLICT` (ruling R-15).
 - A reconciler in `apps/api` runs every 60 seconds. It asks the CMS for attempts that are `verifying` past their lease (`payments.listStaleVerifications`) and runs steps 3 and 4 for each. The gateway `verify` is idempotent (code 201), so a crash between step 3 and step 4 is repaired. The CMS lease keeps two API replicas off the same attempt. The gateway is called only from `apps/api`.
-- Defensive branch in `recordVerification`: if the order is not payable in spite of these invariants, the capture is still recorded, an `error` log with event `payment.verification.incident` (`orderId`, `paymentId`, `durationMs`) is written after commit, and the refund is opened. Until the refund lifecycle of phase 06 exists, the branch writes the `payment.late-confirmed` outbox event instead; phase 06 replaces it with a refund with cause `verification-incident`, and phase 08 removes the event.
+- Defensive branch in `recordVerification`: if the order is not payable in spite of these invariants, the capture is still recorded and the refund is opened. `paidAmount` is cumulative: the payment row is locked and the captured amount is added to it, and `paidAt` is set only when it is empty, so a second capture on an already-paid order never overwrites the first. The order transition runs first; only when it is applied does the payment become `paid`. When it is refused, the payment status is `paymentStatusAfterRefund(paidAmount, refundedAmount)` and a refund of the captured amount opens with cause `verification-incident` and reason «پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.». The branch still writes the `payment.late-confirmed` outbox event so the customer is notified (phase 08 removes it), and an `error` log with event `payment.verification.incident` (`orderId`, `paymentId`, `durationMs`) is written after commit.
 - The public procedure `payments.verify` (`POST /payments/callback/{provider}`) is removed (M-1). The only verification entries are the provider callback route and the reconciler, and no remaining path takes a provider from client input (PAY-8).
 - The result page validates its query parameters with Zod and shows each reason code in plain words (PG-6). Its text names no refund duration (see "Capture and unverified payments").
+
+## 3. Refunds (phase 06)
+
+### Lifecycle
+
+A refund (`payment-refunds`) belongs to one payment and starts `pending`. It ends `paid` (settled) or `rejected`; both are final. The refund money moves outside the gateway, by bank transfer to the destination the customer gives.
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | Opened. Its amount is reserved: `refundableAmount = paidAmount - refundedAmount - sum(pending refunds)`. |
+| `paid` | An admin transferred the money. `providerReference` (the transfer reference) and `transferredAt` are stored, `refundedAmount` of the payment grows by the amount, and the payment status becomes `paymentStatusAfterRefund(paidAmount, refundedAmount)`: `paid`, `partially-refunded` or `refunded`. |
+| `rejected` | An admin closed it without a transfer, with a `rejectionNote`. The amount is no longer reserved. |
+
+A refund opens in the same transaction as its cause:
+
+- Cause `order-cancelled`: a cancel of a `paid` or `processing` order (by the customer, while `commerce-policy.cancellation.customerCancelUntil` allows it, or by an admin through `orders.cancelByStaff`) cancels the order, restores stock and opens one refund of what is still refundable on the order's payment. Its reason is the cancel reason, or «لغو سفارش». An order with no payment, or with nothing left to refund, opens none and the cancel proceeds. With `customerCancelUntil: "pending-payment"` the customer cancel of a paid order answers `CONFLICT` and opens nothing.
+- Cause `verification-incident`: a captured verification the order cannot take (section 2, defensive branch and amount mismatch).
+- There is no manual refund (cause `other`) and no admin refund panel yet; admins settle and reject through the operations only.
+
+Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
+
+Lock order: order, then attempt, then payment, then refund, in every writer.
+
+### Who may do what
+
+| Actor | May |
+| --- | --- |
+| Customer (through `apps/api`) | See the refunds of their own order on the order page, and submit a refund destination (`orders.submitRefundDestination`: Sheba preferred, or card number, with holder name) for a `pending` refund of their own order. A refund of another customer's order answers `FORBIDDEN`; a refund that is no longer pending answers `CONFLICT`. |
+| Admin | Settle (`payments.settleRefund`, with a unique transfer reference and the transfer time) or reject (`payments.rejectRefund`, with a note) a `pending` refund. A settled or rejected refund answers `CONFLICT`. |
+| Employee | Neither: settle and reject answer `FORBIDDEN` (403). An employee also cannot cancel a paid order (`orders.cancelByStaff` answers 403). |
+
+The destination is cleared (Sheba, card number and holder name set to null) when the refund is settled and when it is rejected, so no bank detail outlives the refund.
+
+### Outbox
+
+`refund.opened` and `refund.settled` rows are written `pending` and wait for phase 08, which maps them to customer notifications. Until then the notification projector ignores them and they count in the `outboxPending` backlog.
+
