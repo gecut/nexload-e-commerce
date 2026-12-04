@@ -8,7 +8,7 @@ import { adminOnly, publicRead } from "../access";
 import { storeSettingsTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
-export const StoreSettings: GlobalConfig = {
+export const StoreSettingsGlobal: GlobalConfig = {
   slug: "store-settings",
   label: "تنظیمات فروشگاه",
   access: { read: publicRead, update: adminOnly },

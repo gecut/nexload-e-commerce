@@ -42,7 +42,7 @@ import { Faqs } from "./modules/content/faq.collection";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
 import { editorFeatures } from "./modules/content/rich-text-editor";
-import { StoreSettings } from "./modules/content/store-settings.global";
+import { StoreSettingsGlobal } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
 import { Inquiries } from "./modules/inquiries/inquiry.collection";
 import { OutboxEvents } from "./modules/integration/outbox-event.collection";
@@ -58,7 +58,7 @@ import { PaymentRefunds } from "./modules/payments/payment-refund.collection";
 import { PaymentVerifications } from "./modules/payments/payment-verification.collection";
 import { Payments } from "./modules/payments/payment.collection";
 import { Reviews } from "./modules/reviews/review.collection";
-import { CommercePolicy } from "./modules/settings/commerce-policy.global";
+import { CommercePolicyGlobal } from "./modules/settings/commerce-policy.global";
 import { WishlistItems } from "./modules/wishlist/wishlist-item.collection";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -105,8 +105,8 @@ export const commerceCollections = [
 
 export const commerceGlobals = [
   Navigation,
-  StoreSettings,
-  CommercePolicy,
+  StoreSettingsGlobal,
+  CommercePolicyGlobal,
 ].map(localizeGlobal);
 
 export default buildConfig({

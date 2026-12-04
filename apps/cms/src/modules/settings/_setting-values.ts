@@ -1,3 +1,5 @@
+import type { GlobalSlug, PayloadRequest } from "payload";
+
 import { z } from "zod";
 
 // Field schemas for settings readers: a stored value that is missing or invalid never fails the read,
@@ -75,4 +77,20 @@ export function settingGroup<Shape extends z.ZodRawShape>(shape: Shape,) {
     (value,) => (typeof value === "object" && value !== null && !Array.isArray(value,) ? value : {}),
     z.object(shape,),
   );
+}
+
+// Reads a settings global as the system: depth 0, access overridden, inside the caller's transaction.
+export async function readSettingsGlobal<Value>(
+  req: PayloadRequest,
+  slug: GlobalSlug,
+  parse: (raw: unknown,) => Value,
+): Promise<Value> {
+  const raw = await req.payload.findGlobal({
+    slug,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  },);
+
+  return parse(raw,);
 }

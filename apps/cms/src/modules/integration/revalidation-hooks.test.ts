@@ -17,7 +17,7 @@ import { Articles } from "../content/article.collection";
 import { Faqs } from "../content/faq.collection";
 import { Navigation } from "../content/navigation.global";
 import { Pages } from "../content/page.collection";
-import { StoreSettings } from "../content/store-settings.global";
+import { StoreSettingsGlobal } from "../content/store-settings.global";
 import { Reviews } from "../reviews/review.collection";
 import { revalidator } from "./revalidator";
 
@@ -39,7 +39,7 @@ const collections: Record<string, CollectionConfig> = {
 
 const globals: Record<string, GlobalConfig> = {
   navigation: Navigation,
-  storeSettings: StoreSettings,
+  storeSettings: StoreSettingsGlobal,
 };
 
 for (const [name, config] of Object.entries(collections,)) {
@@ -185,7 +185,7 @@ test("a store settings change sends the store settings tags", async (t,) => {
   stubWebReceiver();
   t.after(() => mock.restoreAll(),);
 
-  await changeGlobal(StoreSettings, { siteName: "shop", },);
+  await changeGlobal(StoreSettingsGlobal, { siteName: "shop", },);
 
   assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "content", "store-settings",],],);
 },);

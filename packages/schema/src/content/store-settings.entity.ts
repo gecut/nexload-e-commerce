@@ -9,6 +9,19 @@ export const storeSettingsTaxDefaults = {
   pricesIncludeTax: true,
 } as const;
 
+// The top-level defaults and bounds; the CMS reader falls back to and clamps by the same constants.
+export const storeSettingsDefaults = {
+  storeName: "کلاهت‌باکس",
+  orderNumberPrefix: "NX",
+  paymentTimeoutMinutes: 15,
+} as const;
+
+export const storeSettingsBounds = {
+  orderNumberPrefix: { maxLength: 12, },
+  paymentTimeoutMinutes: { minimum: 5, maximum: 120, },
+  tax: { rateBasisPoints: { minimum: 0, maximum: 10_000, }, },
+} as const;
+
 const trustCodeOptions = {
   maxLength: 64,
   nullable: true,
@@ -24,8 +37,8 @@ export const storeSettingsEntity = defineEntity({
     defaultSeoTitle: field.text({ maxLength: 70, nullable: true, }),
     defaultSeoDescription: field.textarea({ maxLength: 170, nullable: true, }),
     orderNumberPrefix: field.text({
-      defaultValue: "NX",
-      maxLength: 12,
+      ...storeSettingsBounds.orderNumberPrefix,
+      defaultValue: storeSettingsDefaults.orderNumberPrefix,
       payload: {
         admin: { rtl: false, className: "ltr-field ltr-field--monospace", },
         label: "پیشوند شماره سفارش",
@@ -35,10 +48,9 @@ export const storeSettingsEntity = defineEntity({
       uppercase: true,
     }),
     paymentTimeoutMinutes: field.number({
-      defaultValue: 15,
+      ...storeSettingsBounds.paymentTimeoutMinutes,
+      defaultValue: storeSettingsDefaults.paymentTimeoutMinutes,
       integer: true,
-      maximum: 120,
-      minimum: 5,
       payload: { label: "مهلت پرداخت (دقیقه)", },
     }),
     tax: field.group({
@@ -53,9 +65,8 @@ export const storeSettingsEntity = defineEntity({
         }),
         rateBasisPoints: field.number({
           defaultValue: storeSettingsTaxDefaults.rateBasisPoints,
+          ...storeSettingsBounds.tax.rateBasisPoints,
           integer: true,
-          maximum: 10_000,
-          minimum: 0,
           payload: {
             label: "نرخ مالیات (صدم درصد)",
             admin: { description: "نرخ مالیات بر ارزش افزوده بر پایه صدم درصد؛ مثلاً ۱۰۰۰ یعنی ۱۰ درصد.", },

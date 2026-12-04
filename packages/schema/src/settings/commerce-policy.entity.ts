@@ -2,12 +2,40 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { canonicalMoney } from "../semantic-fields";
 
-const returnReasons = [
+// The value lists and bounds the fields accept; the CMS reader builds its schema from the same constants.
+export const returnReasons = [
   "defect",
   "wrong-item",
   "size",
   "change-of-mind"
 ] as const;
+
+export const returnWindowStarts = [
+  "delivered",
+  "shipped"
+] as const;
+
+export const shippingPayers = [
+  "shop",
+  "customer"
+] as const;
+
+export const customerCancelStages = [
+  "pending-payment",
+  "paid"
+] as const;
+
+export const commercePolicyBounds = {
+  returns: {
+    windowDays: { minimum: 0, maximum: 60, },
+    conditionText: { maxLength: 1000, },
+  },
+  inventory: { lowStockThreshold: { minimum: 0, maximum: 100_000, }, },
+  cart: {
+    maxQuantityPerLine: { minimum: 1, maximum: 10_000, },
+    cartLifetimeDays: { minimum: 1, maximum: 365, },
+  },
+} as const;
 
 // One source for the defaults: the entity applies them in the admin and the CMS reader falls back to them.
 export const commercePolicyDefaults = {
@@ -27,25 +55,9 @@ export const commercePolicyDefaults = {
   reviews: { buyersOnly: true, storeReviewsEnabled: false, approvalRequired: true, },
   inventory: { lowStockThreshold: 5, hideOutOfStock: false, },
   cart: { maxQuantityPerLine: 1000, cartLifetimeDays: 30, },
-} as const satisfies {
-  cancellation: { customerCancelUntil: "paid" | "pending-payment", reasonRequired: boolean }
-  cart: { cartLifetimeDays: number, maxQuantityPerLine: number }
-  inventory: { hideOutOfStock: boolean, lowStockThreshold: number }
-  returns: {
-    acceptedReasons: (typeof returnReasons)[number][]
-    changeOfMindShippingPaidBy: "customer" | "shop"
-    conditionText: string
-    defectShippingPaidBy: "customer" | "shop"
-    enabled: boolean
-    excludeCustomMade: boolean
-    excludedCategories: number[]
-    windowDays: number
-    windowStartsAt: "delivered" | "shipped"
-  }
-  reviews: { approvalRequired: boolean, buyersOnly: boolean, storeReviewsEnabled: boolean }
-  shipping: { freeShippingThreshold: number | null }
-};
+} as const;
 
+const bounds = commercePolicyBounds;
 const defaults = commercePolicyDefaults;
 
 export const commercePolicyEntity = defineEntity({
@@ -63,9 +75,8 @@ export const commercePolicyEntity = defineEntity({
         }),
         windowDays: field.number({
           defaultValue: defaults.returns.windowDays,
+          ...bounds.returns.windowDays,
           integer: true,
-          maximum: 60,
-          minimum: 0,
           payload: {
             label: "مهلت مرجوعی (روز)",
             admin: { description: "تعداد روز مهلت مرجوعی از زمان تحویل یا ارسال", },
@@ -78,14 +89,11 @@ export const commercePolicyEntity = defineEntity({
             label: "شروع مهلت مرجوعی",
             admin: { description: "مهلت مرجوعی از زمان تحویل سفارش یا از زمان ارسال آن شروع می‌شود.", },
           },
-          values: [
-            "delivered",
-            "shipped"
-          ] as const,
+          values: returnWindowStarts,
         }),
         conditionText: field.textarea({
           defaultValue: defaults.returns.conditionText,
-          maxLength: 1000,
+          ...bounds.returns.conditionText,
           payload: {
             label: "شرایط مرجوعی",
             admin: { description: "متنی که قبل از ثبت درخواست به مشتری نشان داده می‌شود؛ حداکثر ۱۰۰۰ نویسه.", },
@@ -113,10 +121,7 @@ export const commercePolicyEntity = defineEntity({
             label: "هزینه ارسال مرجوعی کالای معیوب",
             admin: { description: "پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل عیب کالا", },
           },
-          values: [
-            "shop",
-            "customer"
-          ] as const,
+          values: shippingPayers,
         }),
         changeOfMindShippingPaidBy: field.select({
           defaultValue: defaults.returns.changeOfMindShippingPaidBy,
@@ -125,10 +130,7 @@ export const commercePolicyEntity = defineEntity({
             label: "هزینه ارسال مرجوعی انصراف از خرید",
             admin: { description: "پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل انصراف از خرید", },
           },
-          values: [
-            "shop",
-            "customer"
-          ] as const,
+          values: shippingPayers,
         }),
         acceptedReasons: field.select({
           defaultValue: [...defaults.returns.acceptedReasons],
@@ -157,10 +159,7 @@ export const commercePolicyEntity = defineEntity({
             label: "مهلت لغو توسط مشتری",
             admin: { description: "مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.", },
           },
-          values: [
-            "pending-payment",
-            "paid"
-          ] as const,
+          values: customerCancelStages,
         }),
         reasonRequired: field.boolean({
           defaultValue: defaults.cancellation.reasonRequired,
@@ -202,9 +201,8 @@ export const commercePolicyEntity = defineEntity({
       fields: {
         lowStockThreshold: field.number({
           defaultValue: defaults.inventory.lowStockThreshold,
+          ...bounds.inventory.lowStockThreshold,
           integer: true,
-          maximum: 100_000,
-          minimum: 0,
           payload: { label: "آستانه کمبود موجودی", },
         }),
         hideOutOfStock: field.boolean({
@@ -218,16 +216,14 @@ export const commercePolicyEntity = defineEntity({
       fields: {
         maxQuantityPerLine: field.number({
           defaultValue: defaults.cart.maxQuantityPerLine,
+          ...bounds.cart.maxQuantityPerLine,
           integer: true,
-          maximum: 10_000,
-          minimum: 1,
           payload: { label: "حداکثر تعداد هر ردیف سبد", },
         }),
         cartLifetimeDays: field.number({
           defaultValue: defaults.cart.cartLifetimeDays,
+          ...bounds.cart.cartLifetimeDays,
           integer: true,
-          maximum: 365,
-          minimum: 1,
           payload: { label: "ماندگاری سبد خرید (روز)", },
         }),
       },

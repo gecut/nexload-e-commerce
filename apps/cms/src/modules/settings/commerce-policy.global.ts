@@ -8,7 +8,7 @@ import { adminOnly, staffOnly } from "../access";
 import { globalTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
-export const CommercePolicy: GlobalConfig = {
+export const CommercePolicyGlobal: GlobalConfig = {
   slug: "commerce-policy",
   label: "سیاست‌های فروشگاه",
   access: { read: staffOnly, update: adminOnly },

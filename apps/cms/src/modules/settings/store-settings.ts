@@ -1,8 +1,14 @@
 import type { PayloadRequest } from "payload";
-
-import { storeSettingsTaxDefaults } from "@repo/schema/content/store-settings";
+import type { z } from "zod";
 
 import {
+  storeSettingsBounds,
+  storeSettingsDefaults,
+  storeSettingsTaxDefaults,
+} from "@repo/schema/content/store-settings";
+
+import {
+  readSettingsGlobal,
   settingBoolean,
   settingGroup,
   settingInteger,
@@ -10,31 +16,18 @@ import {
   settingText,
 } from "./_setting-values";
 
-export type StoreSettingsValues = {
-  orderNumberPrefix: string
-  paymentTimeoutMinutes: number
-  storeName: string
-  supportEmail: string | null
-  supportPhone: string | null
-  tax: { enabled: boolean, pricesIncludeTax: boolean, rateBasisPoints: number }
-  trust: {
-    enamadCode: string | null
-    enamadId: string | null
-    samandehiCode: string | null
-    samandehiId: string | null
-  }
-};
+const bounds = storeSettingsBounds;
+const defaults = storeSettingsDefaults;
 
-// Bounds and defaults mirror `storeSettingsEntity` in packages/schema.
 const storeSettingsSchema = settingGroup({
-  storeName: settingText("کلاهت‌باکس",),
+  storeName: settingText(defaults.storeName,),
   supportPhone: settingNullableText(),
   supportEmail: settingNullableText(),
-  orderNumberPrefix: settingText("NX", 12,),
-  paymentTimeoutMinutes: settingInteger({ minimum: 5, maximum: 120, }, 15,),
+  orderNumberPrefix: settingText(defaults.orderNumberPrefix, bounds.orderNumberPrefix.maxLength,),
+  paymentTimeoutMinutes: settingInteger(bounds.paymentTimeoutMinutes, defaults.paymentTimeoutMinutes,),
   tax: settingGroup({
     enabled: settingBoolean(storeSettingsTaxDefaults.enabled,),
-    rateBasisPoints: settingInteger({ minimum: 0, maximum: 10_000, }, storeSettingsTaxDefaults.rateBasisPoints,),
+    rateBasisPoints: settingInteger(bounds.tax.rateBasisPoints, storeSettingsTaxDefaults.rateBasisPoints,),
     pricesIncludeTax: settingBoolean(storeSettingsTaxDefaults.pricesIncludeTax,),
   },),
   trust: settingGroup({
@@ -45,17 +38,12 @@ const storeSettingsSchema = settingGroup({
   },),
 },);
 
-export function parseStoreSettings(raw: unknown,): StoreSettingsValues {
+export type StoreSettings = z.infer<typeof storeSettingsSchema>;
+
+export function parseStoreSettings(raw: unknown,): StoreSettings {
   return storeSettingsSchema.parse(raw,);
 }
 
-export async function readStoreSettings(req: PayloadRequest,): Promise<StoreSettingsValues> {
-  const raw = await req.payload.findGlobal({
-    slug: "store-settings",
-    depth: 0,
-    overrideAccess: true,
-    req,
-  },);
-
-  return parseStoreSettings(raw,);
+export async function readStoreSettings(req: PayloadRequest,): Promise<StoreSettings> {
+  return readSettingsGlobal(req, "store-settings", parseStoreSettings,);
 }
