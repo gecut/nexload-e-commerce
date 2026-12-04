@@ -34,14 +34,14 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 | Logging | `logger` through `@repo/observability` | `packages/observability`, all apps | Adopted | `packages/observability/src/index.ts` |
 | Entity definitions | `payload-schema` | `packages/schema` | Adopted | `packages/schema/src/*/*.entity.ts` |
 | Payload field compilation | `payload-schema/payload` | `apps/cms` | Adopted | `payloadFields(entity).all()` in each collection and global |
-| Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/semantic-fields.ts` |
+| Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/fields/semantic-fields.ts` |
 | CMS operations | `payload-operations` | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` | Adopted | `packages/contracts/src/cms/index.ts`, `apps/cms/src/payload.config.ts` |
 | Rich text | `payload-editor` | `apps/cms` | Adopted | `apps/cms/src/modules/content/rich-text-editor.ts` |
 | Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` |
 | Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/lib/session.ts` |
 | Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
 | Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
-| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/semantic-fields.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
+| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/fields/semantic-fields.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
 | Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidator.ts`, `apps/cms/src/modules/integration/revalidation-rules.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/cache-tags.ts` |
 | Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx` |
 | CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |

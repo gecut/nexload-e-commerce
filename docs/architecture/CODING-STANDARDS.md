@@ -36,13 +36,13 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 
 - The owner of Persian digit, text, mobile, postal code, national code, money, Jalali date and bank helpers is `@nexload-sdk/persian` (adopted).
 - Do not add a new Persian or Arabic digit table (**checked**; hard error).
-- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/semantic-fields.ts`, and the formatters in `apps/web/src/shared/lib/format.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.ts`.
+- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/fields/semantic-fields.ts`, and the formatters in `apps/web/src/shared/lib/format.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.ts`.
 - Store canonical values (Latin digits, `+989XXXXXXXXX` mobile numbers, ISO dates). Convert to Persian digits and Jalali dates only at presentation boundaries.
 
 ## Money helpers
 
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
-- Define a money field with `canonicalMoney` from `packages/schema/src/semantic-fields.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
+- Define a money field with `canonicalMoney` from `packages/schema/src/fields/semantic-fields.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
 - Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.ts`.
 - Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/rial.ts`, called from `apps/api/src/rpc.ts` and `apps/api/src/modules/payments/payment-verification.ts`).
 
