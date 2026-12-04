@@ -1,14 +1,16 @@
-import { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/contracts/cms";
+import {
+  type PaymentRejectionReason,
+  paymentRejectionReasonSchema,
+  type PaymentResultOutcome,
+  paymentResultOutcomeSchema,
+} from "@repo/contracts/cms";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
 type QueryValue = string | string[] | undefined;
 
-const outcomes = ["succeeded", "failed", "cancelled", "rejected", "pending", "error"] as const;
-
-export type PaymentResultOutcome = (typeof outcomes)[number];
-
-export type PaymentResult = {
+/** The parsed `/payment/result` redirect query; the API's `PaymentResult` is a different type. */
+export type PaymentResultQuery = {
   orderId: null | string;
   outcome: PaymentResultOutcome;
   reason: null | PaymentRejectionReason;
@@ -20,9 +22,9 @@ export type PaymentResultCopy = {
   tone: "danger" | "success" | "warning";
 };
 
-const REFUND = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
+const refundNotice = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
-const outcomeSchema = z.enum(outcomes).catch("error");
+const outcomeSchema = paymentResultOutcomeSchema.catch("error");
 const orderIdSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
 
 function first(value: QueryValue): string | undefined {
@@ -30,7 +32,7 @@ function first(value: QueryValue): string | undefined {
 }
 
 /** The redirect query is untrusted input: anything unknown becomes `error` or `null`. */
-export function readPaymentResult(query: Record<string, QueryValue>): PaymentResult {
+export function readPaymentResult(query: Record<string, QueryValue>): PaymentResultQuery {
   const outcome = outcomeSchema.parse(first(query.outcome));
   const orderId = orderIdSchema.parse(first(query.orderId) ?? null);
   const parsedReason = paymentRejectionReasonSchema.safeParse(first(query.reason));
@@ -49,7 +51,7 @@ function rejectionSentence(reason: null | PaymentRejectionReason): string {
     .exhaustive();
 }
 
-export function paymentResultCopy(result: PaymentResult): PaymentResultCopy {
+export function paymentResultCopy(result: PaymentResultQuery): PaymentResultCopy {
   return match<PaymentResultOutcome, PaymentResultCopy>(result.outcome)
     .with("succeeded", () => ({
       description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
@@ -72,12 +74,12 @@ export function paymentResultCopy(result: PaymentResult): PaymentResultCopy {
       tone: "warning",
     }))
     .with("rejected", () => ({
-      description: `${rejectionSentence(result.reason)} ${REFUND}`,
+      description: `${rejectionSentence(result.reason)} ${refundNotice}`,
       title: "پرداخت ثبت نشد",
       tone: "danger",
     }))
     .with("error", () => ({
-      description: `اگر مبلغی از حساب شما کم شده و سفارش پرداخت‌شده نیست، ${REFUND}`,
+      description: `اگر مبلغی از حساب شما کم شده و سفارش پرداخت‌شده نیست، ${refundNotice}`,
       title: "نتیجه پرداخت مشخص نشد",
       tone: "warning",
     }))

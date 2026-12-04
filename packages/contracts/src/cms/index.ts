@@ -41,6 +41,16 @@ import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/
 
 export { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/schema";
 
+/**
+ * The `outcome` query value of the API -> web `/payment/result` redirect: the API writes it, the web reads it.
+ * A callback that cannot be tied to a payment at all is reported as `error`.
+ */
+export const paymentResultOutcomes = ["succeeded", "failed", "cancelled", "rejected", "pending", "error"] as const;
+
+export const paymentResultOutcomeSchema = z.enum(paymentResultOutcomes);
+
+export type PaymentResultOutcome = z.infer<typeof paymentResultOutcomeSchema>;
+
 const page = z.number().int()
   .positive()
   .default(1);

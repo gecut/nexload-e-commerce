@@ -1,4 +1,4 @@
-import type { PaymentRejectionReason } from "@repo/contracts/cms";
+import type { PaymentRejectionReason, PaymentResultOutcome } from "@repo/contracts/cms";
 
 import { match } from "ts-pattern";
 
@@ -12,7 +12,7 @@ type OrderId = number | string;
 
 export type PaymentResult = {
   orderId: OrderId | null
-  outcome: "failed" | "pending" | "rejected" | "succeeded"
+  outcome: Extract<PaymentResultOutcome, "failed" | "pending" | "rejected" | "succeeded">
   reason: PaymentRejectionReason | null
 };
 

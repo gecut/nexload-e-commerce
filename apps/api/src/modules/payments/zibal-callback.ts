@@ -1,3 +1,5 @@
+import type { PaymentResultOutcome } from "@repo/contracts/cms";
+
 import type { PaymentResult } from "./complete-gateway-payment";
 
 import { cms } from "../../lib/cms";
@@ -15,7 +17,7 @@ export type ZibalCallbackDeps = {
 
 function paymentResultResponse (
   baseUrl: string,
-  outcome: string,
+  outcome: PaymentResultOutcome,
   details: { orderId?: number | string | null, reason?: string | null } = {}
 ): Response {
   const location = new URL(
@@ -84,7 +86,7 @@ export function createZibalCallbackHandler (deps: ZibalCallbackDeps): (request: 
       );
 
       return paymentResultResponse(
-        deps.resultBaseUrl, "invalid"
+        deps.resultBaseUrl, "error"
       );
     }
     if (!deps.allow(

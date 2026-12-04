@@ -1,9 +1,9 @@
-import type { PaymentRejectionReason } from "@repo/contracts/cms";
-
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { paymentResultCopy, type PaymentResultOutcome, readPaymentResult } from "./_payment-result";
+import { type PaymentRejectionReason, type PaymentResultOutcome, paymentResultOutcomes } from "@repo/contracts/cms";
+
+import { paymentResultCopy, readPaymentResult } from "./_payment-result";
 
 const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
@@ -18,6 +18,19 @@ test("readPaymentResult keeps a rejected outcome with its reason and order id", 
 test("readPaymentResult reads the first value of a repeated parameter", () => {
   assert.equal(readPaymentResult({ outcome: ["succeeded", "x"] }).outcome, "succeeded");
 });
+
+for (const outcome of paymentResultOutcomes) {
+  test(`readPaymentResult keeps the shared outcome ${outcome}`, () => {
+    assert.equal(readPaymentResult({ outcome }).outcome, outcome);
+  });
+
+  test(`paymentResultCopy covers the shared outcome ${outcome}`, () => {
+    const copy = paymentResultCopy({ orderId: null, outcome, reason: null });
+
+    assert.ok(copy.title.length > 0);
+    assert.ok(copy.description.length > 0);
+  });
+}
 
 for (const outcome of ["<script>", "invalid", "", "SUCCEEDED"]) {
   test(`readPaymentResult turns the unknown outcome ${JSON.stringify(outcome)} into error`, () => {

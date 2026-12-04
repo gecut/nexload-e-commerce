@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { paymentResultOutcomeSchema } from "@repo/contracts/cms";
 import { captureLogs } from "@repo/observability/testing";
 
 import { createZibalCallbackHandler, type ZibalCallbackDeps } from "./zibal-callback";
@@ -36,13 +37,38 @@ function location (response: Response): URL {
   return new URL(response.headers.get("location") ?? "");
 }
 
-test("a callback without a trackId redirects as invalid and calls nothing", async () => {
+test("a callback without a trackId redirects as error and calls nothing", async () => {
   captureLogs("api");
   const { calls, handle, } = setup();
   const target = location(await handle(callback("?success=1"), undefined));
 
-  assert.equal(target.searchParams.get("outcome"), "invalid");
+  assert.equal(target.searchParams.get("outcome"), "error");
   assert.deepEqual(calls, []);
+});
+
+test("every outcome the callback emits is one the web result page reads", async () => {
+  const emitted: (null | string)[] = [];
+
+  for (const [query, overrides] of [
+    ["?success=1", {}],
+    ["?trackId=55&success=1", { allow: () => false, }],
+    ["?trackId=55&success=0", {}],
+    ["?trackId=55&success=1", {}],
+    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "failed" as const, reason: null, }), }],
+    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "pending" as const, reason: null, }), }],
+    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "rejected" as const, reason: "order-expired" as const, }), }],
+    ["?trackId=55&success=1", { complete: async () => { throw new Error("CMS unavailable"); }, }],
+  ] as const) {
+    captureLogs("api");
+    const { handle, } = setup(overrides);
+
+    emitted.push(location(await handle(callback(query), undefined)).searchParams.get("outcome"));
+  }
+
+  for (const outcome of emitted) {
+    assert.equal(paymentResultOutcomeSchema.safeParse(outcome).success, true, `unread outcome ${String(outcome)}`);
+  }
+  assert.deepEqual([...new Set(emitted)].sort(), ["cancelled", "error", "failed", "pending", "rejected", "succeeded"]);
 });
 
 test("a rate-limited callback redirects as error without any CMS call", async () => {
