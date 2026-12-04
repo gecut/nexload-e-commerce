@@ -42,7 +42,11 @@ function settledPending(state: CartState, variantId: VariantId, sequence: number
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   return match(action)
-    .with({ type: "hydrated" }, { type: "replaced" }, ({ cart }) => ({ ...state, cart, error: null, status: "ready" as const }))
+    // The server seed is a snapshot from render time: once a client load or mutation made the cart ready, it is older.
+    .with({ type: "hydrated" }, ({ cart }) =>
+      state.status === "ready" ? state : { ...state, cart, error: null, status: "ready" as const },
+    )
+    .with({ type: "replaced" }, ({ cart }) => ({ ...state, cart, error: null, status: "ready" as const }))
     // A failed refresh keeps a cart that is already known; only a cart that was never loaded is an error state.
     .with({ type: "load-failed" }, ({ message }) => ({
       ...state,

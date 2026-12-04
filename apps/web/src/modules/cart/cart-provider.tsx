@@ -86,8 +86,12 @@ export function CartProvider({ children }: CartProviderProps) {
   const { closeCart, isOpen, openCart } = useCartDrawerState();
 
   const apply = useCallback((action: CartAction) => {
-    stateRef.current = cartReducer(stateRef.current, action);
-    if (action.type === "hydrated" || action.type === "replaced") serverCartRef.current = action.cart;
+    const previous = stateRef.current;
+    stateRef.current = cartReducer(previous, action);
+    // The reducer ignores a late seed; the server-cart reference must ignore it too.
+    if (action.type === "replaced" || (action.type === "hydrated" && stateRef.current !== previous)) {
+      serverCartRef.current = action.cart;
+    }
     dispatch(action);
   }, []);
 
@@ -162,6 +166,8 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const seed = useCallback(
     (cart: CartData | null) => {
+      // A seed that streams in after the cart became ready is stale; its cart or its error would overwrite newer state.
+      if (stateRef.current.status === "ready") return;
       apply(cart ? { cart, type: "hydrated" } : { message: cartLoadFailedMessage, type: "load-failed" });
     },
     [apply],

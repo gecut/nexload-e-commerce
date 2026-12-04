@@ -110,3 +110,21 @@ test("visibleCart overlays pending quantities on existing lines only", () => {
   assert.equal(cart.subtotal, 60);
   assert.equal(visibleCart(initialCartState), null);
 });
+
+test("a server seed that arrives after the cart is ready does not overwrite it", () => {
+  let state = cartReducer(initialCartState, { cart: cartWith({ 7: 1 }), type: "replaced" });
+  state = cartReducer(state, { quantity: 0, sequence: 1, type: "quantity-requested", variantId: 7 });
+  state = cartReducer(state, { cart: cartWith({}), sequence: 1, type: "server-confirmed", variantId: 7 });
+  state = cartReducer(state, { cart: cartWith({ 7: 1 }), type: "hydrated" });
+  assert.equal(quantityOf(state, 7), 0);
+  assert.equal(visibleCart(state)?.items.length, 0);
+  assert.equal(itemCount(state), 0);
+});
+
+test("a server seed fills a cart whose client load failed", () => {
+  let state = cartReducer(initialCartState, { message: "failed", type: "load-failed" });
+  state = cartReducer(state, { cart: cartWith({ 7: 1 }), type: "hydrated" });
+  assert.equal(state.status, "ready");
+  assert.equal(state.error, null);
+  assert.equal(quantityOf(state, 7), 1);
+});
