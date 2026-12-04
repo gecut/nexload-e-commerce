@@ -2,22 +2,21 @@
 
 import { Alert, Button } from "@heroui/react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { ProductCard } from "@/shared/ui/product-card";
 
+import type { WishlistProduct as Product } from "./_profile-types";
+
 import {
-  AccountAsyncState,
   AccountEmptyState,
   AccountPageHeader,
   ConfirmActionDialog,
 } from "./_account-ui";
 
-type Product = Awaited<ReturnType<typeof api.wishlist.list>>[number];
-
-export function WishlistPage() {
-  const [products, setProducts] = useState<Product[] | null>(null);
+export function WishlistPage({ initial }: { initial: Product[] }) {
+  const [products, setProducts] = useState(initial);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -29,22 +28,6 @@ export function WishlistPage() {
     } catch (error) {
       setMessage(readableApiError(error));
     }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void api.wishlist
-      .list({})
-      .then((next) => {
-        if (active) setProducts(next);
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   async function removeProduct() {
@@ -61,8 +44,6 @@ export function WishlistPage() {
       setPending(false);
     }
   }
-
-  if (!products) return <AccountAsyncState message={message} />;
 
   return (
     <div className="space-y-6">

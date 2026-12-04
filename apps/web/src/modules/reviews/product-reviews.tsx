@@ -9,7 +9,7 @@ import {
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
@@ -20,7 +20,7 @@ import {
   SubmitButton,
 } from "@/shared/ui/form-controls";
 
-type Review = Awaited<ReturnType<typeof api.reviews.list>>["items"][number];
+import type { Review, ReviewPage } from "./_review-types";
 
 const RATING_LABELS: Record<number, string> = {
   1: "بسیار ضعیف",
@@ -30,15 +30,21 @@ const RATING_LABELS: Record<number, string> = {
   5: "عالی، کاملاً پیشنهاد می‌کنم",
 };
 
-export function ProductReviews({ productId }: { productId: number | string }) {
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+export function ProductReviews({
+  initial,
+  productId,
+}: {
+  /** The first page, loaded on the server; `null` when the CMS could not answer. */
+  initial: ReviewPage | null
+  productId: number | string
+}) {
+  const [reviews, setReviews] = useState<Review[]>(initial?.items ?? []);
+  const loadFailed = initial === null;
   const [loadMoreMessage, setLoadMoreMessage] = useState<string | null>(null);
   const [submitFailed, setSubmitFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
+  const [page, setPage] = useState(initial?.page ?? 1);
+  const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 0);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [rating, setRating] = useState(5);
@@ -46,28 +52,6 @@ export function ProductReviews({ productId }: { productId: number | string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void api.reviews
-      .list({ page: 1, pageSize: 10, productId })
-      .then((result) => {
-        if (!active) return;
-        setPage(result.page);
-        setReviews(result.items);
-        setTotalPages(result.totalPages);
-      })
-      .catch(() => {
-        if (active) setLoadFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [productId]);
 
   const averageRating = useMemo(() => {
     if (reviews.length === 0) return 5;
@@ -199,18 +183,7 @@ export function ProductReviews({ productId }: { productId: number | string }) {
 
       {/* Reviews List */}
       <div className="grid gap-3.5">
-        {loading ? (
-          <div className="grid gap-3" role="status">
-            <span className="sr-only">در حال دریافت دیدگاه‌ها…</span>
-            {[0, 1].map((item) => (
-              <div
-                key={item}
-                aria-hidden="true"
-                className="bg-surface-secondary/60 h-32 rounded-2xl motion-safe:animate-pulse"
-              />
-            ))}
-          </div>
-        ) : loadFailed ? (
+        {loadFailed ? (
           <div className="rounded-2xl border border-danger/30 bg-danger/5 p-5 text-sm leading-6 text-danger">
             دیدگاه‌ها دریافت نشد. لطفاً اتصال اینترنت خود را بررسی و صفحه را دوباره بارگذاری کنید.
           </div>

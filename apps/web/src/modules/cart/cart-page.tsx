@@ -4,7 +4,7 @@ import { Breadcrumbs, Button, Chip, Skeleton } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
@@ -17,7 +17,7 @@ import { useCart } from "./cart-provider";
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
-export function CartPage() {
+export function CartPage({ initial }: { initial: { isAuthenticated: boolean } }) {
   const {
     cart,
     clearCart,
@@ -34,24 +34,7 @@ export function CartPage() {
   const [discountCode, setDiscountCode] = useState("");
   const [discountPending, setDiscountPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    api.auth
-      .me({})
-      .then(() => {
-        if (active) setIsAuthenticated(true);
-      })
-      .catch(() => {
-        if (active) setIsAuthenticated(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +89,7 @@ export function CartPage() {
 
   const finalSubtotal = quote?.discountedSubtotal ?? cart.subtotal;
   const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = isAuthenticated ? "/checkout" : "/auth?return=/checkout";
+  const checkoutHref = initial.isAuthenticated ? "/checkout" : "/auth?return=/checkout";
 
   return (
     <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-28">

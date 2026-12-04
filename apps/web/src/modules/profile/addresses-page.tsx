@@ -12,13 +12,14 @@ import {
   TextField,
 } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
 
+import type { Address } from "./_profile-types";
+
 import {
-  AccountAsyncState,
   AccountEmptyState,
   AccountPageHeader,
   AccountSurface,
@@ -26,7 +27,7 @@ import {
   StatusChip,
 } from "./_account-ui";
 
-export type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
+export type { Address };
 
 export type AddressFormValues = {
   city: string;
@@ -59,8 +60,8 @@ const emptyForm: AddressFormValues = {
   receiverName: "",
 };
 
-export function AddressesPage() {
-  const [addresses, setAddresses] = useState<Address[] | null>(null);
+export function AddressesPage({ initial }: { initial: Address[] }) {
+  const [addresses, setAddresses] = useState(initial);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [deletingAddress, setDeletingAddress] = useState<Address | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -75,22 +76,6 @@ export function AddressesPage() {
     } catch (error) {
       setMessage(readableApiError(error));
     }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void api.customers
-      .listAddresses({})
-      .then((next) => {
-        if (active) setAddresses(next);
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   async function saveAddress(values: AddressFormValues) {
@@ -142,8 +127,6 @@ export function AddressesPage() {
       setPendingAddressId(null);
     }
   }
-
-  if (!addresses) return <AccountAsyncState message={message} />;
 
   return (
     <div className="space-y-6">

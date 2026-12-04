@@ -2,10 +2,12 @@
 
 import { Alert, Button, Card } from "@heroui/react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate } from "@/shared/lib/format";
+
+import type { NotificationsResult } from "./_profile-types";
 
 import {
   AccountAsyncState,
@@ -15,42 +17,34 @@ import {
   ProfilePagination,
 } from "./_account-ui";
 
-type Result = Awaited<ReturnType<typeof api.notifications.list>>;
-type Notification = Result["items"][number];
+type Notification = NotificationsResult["items"][number];
 
-export function NotificationsPage() {
-  const [result, setResult] = useState<Result | null>(null);
+export function NotificationsPage({ initial }: { initial: NotificationsResult }) {
+  // `null` while a later page loads; page 1 comes from the server.
+  const [result, setResult] = useState<NotificationsResult | null>(initial);
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  // Only the latest request may set the list, so a slow earlier page never replaces a later one.
+  const latestRequest = useRef(0);
+
   const refresh = useCallback(
     async (nextPage = page) => {
+      const request = ++latestRequest.current;
+
       try {
-        setResult(await api.notifications.list({ page: nextPage, pageSize: 20 }));
+        const next = await api.notifications.list({ page: nextPage, pageSize: 20 });
+
+        if (request !== latestRequest.current) return;
+        setResult(next);
         setMessage(null);
       } catch (error) {
-        setMessage(readableApiError(error));
+        if (request === latestRequest.current) setMessage(readableApiError(error));
       }
     },
     [page]
   );
-
-  useEffect(() => {
-    let active = true;
-    void api.notifications
-      .list({ page, pageSize: 20 })
-      .then((next) => {
-        if (active) setResult(next);
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [page]);
 
   async function markRead(notificationId: Notification["id"]) {
     setPending(true);
@@ -152,6 +146,7 @@ export function NotificationsPage() {
         onPageChange={(nextPage) => {
           setResult(null);
           setPage(nextPage);
+          void refresh(nextPage);
         }}
         totalPages={result.totalPages}
       />

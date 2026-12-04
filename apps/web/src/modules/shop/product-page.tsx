@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProductReviews } from "@/modules/reviews";
+import { loadProductReviews } from "@/modules/reviews/server";
 
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
@@ -23,13 +24,16 @@ async function ProductContent({ params }: ProductPageProps) {
 
   if (!product) notFound();
   const category = product.categories[0];
-  const related = category
-    ? await getCatalog({ category: category.slug, page: 1, pageSize: 5 })
-        .then((result) =>
-          result.items.filter((item) => item.id !== product.id).slice(0, 4),
-        )
-        .catch(() => [])
-    : [];
+  const [related, reviews] = await Promise.all([
+    category
+      ? getCatalog({ category: category.slug, page: 1, pageSize: 5 })
+          .then((result) =>
+            result.items.filter((item) => item.id !== product.id).slice(0, 4),
+          )
+          .catch(() => [])
+      : [],
+    loadProductReviews(product.id, 1),
+  ]);
 
   return (
     <article className="pt-24 pb-20 md:pt-28 md:pb-28">
@@ -94,7 +98,7 @@ async function ProductContent({ params }: ProductPageProps) {
 
         {/* User Reviews */}
         <div className="border-t border-border/80 mt-12 py-10 md:mt-16 md:py-14">
-          <ProductReviews key={String(product.id)} productId={product.id} />
+          <ProductReviews key={String(product.id)} initial={reviews} productId={product.id} />
         </div>
 
         {/* Related Products */}

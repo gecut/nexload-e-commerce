@@ -3,7 +3,7 @@
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import type { LegalLink } from "@/modules/content/client";
 
@@ -12,57 +12,34 @@ import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { SubmitButton } from "@/shared/ui/form-controls";
 
+import {
+  type CheckoutAddress,
+  type CheckoutCart,
+  type CheckoutState as CheckoutData,
+  type CheckoutPreview,
+  resolveCheckoutState,
+} from "./_checkout-state";
 import { legalConsentLinks } from "./_legal-consent";
 
-type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
-type Cart = Awaited<ReturnType<typeof api.cart.get>>;
-type Preview = Awaited<ReturnType<typeof api.checkout.preview>>;
-type CheckoutState = {
-  addressId: string
-  addresses: Address[]
-  cart: Cart
-  preview: Preview | null
-  shippingMethodId: string
-};
+type Address = CheckoutAddress;
+type Cart = CheckoutCart;
+type Preview = CheckoutPreview;
 
-async function fetchCheckoutState(): Promise<CheckoutState> {
-  const [cart, addresses] = await Promise.all([
-    api.cart.get({}),
-    api.customers.listAddresses({}),
-  ]);
-  const selectedAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
-
-  if (!selectedAddress || cart.items.length === 0) {
-    return { addressId: "", addresses, cart, preview: null, shippingMethodId: "", };
-  }
-
-  const initial = await api.checkout.preview({ addressId: selectedAddress.id });
-  const initialShipping = initial.availableShippingMethods[0];
-  const preview = initialShipping
-    ? await api.checkout.preview({
-      addressId: selectedAddress.id,
-      shippingMethodId: initialShipping.id,
-    })
-    : initial;
-
-  return {
-    addressId: String(selectedAddress.id),
-    addresses,
-    cart,
-    preview,
-    shippingMethodId: String(initialShipping?.id ?? ""),
-  };
-}
-
-export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [addressId, setAddressId] = useState("");
-  const [shippingMethodId, setShippingMethodId] = useState("");
+export function CheckoutPanel({
+  initial,
+  legalLinks,
+}: {
+  initial: CheckoutData
+  legalLinks: ReadonlyArray<LegalLink>
+}) {
+  const [addresses, setAddresses] = useState<Address[]>(initial.addresses);
+  const [cart, setCart] = useState<Cart>(initial.cart);
+  const [preview, setPreview] = useState<Preview | null>(initial.preview);
+  const [addressId, setAddressId] = useState(initial.addressId);
+  const [shippingMethodId, setShippingMethodId] = useState(initial.shippingMethodId);
   const [discountInput, setDiscountInput] = useState("");
   const [appliedDiscountCode, setAppliedDiscountCode] = useState<string | undefined>();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [previewPending, setPreviewPending] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -77,7 +54,7 @@ export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalL
     placedOrderId.current = null;
   }, []);
 
-  const applyCheckoutState = useCallback((state: CheckoutState) => {
+  const applyCheckoutState = useCallback((state: CheckoutData) => {
     setAddressId(state.addressId);
     setAddresses(state.addresses);
     setCart(state.cart);
@@ -89,25 +66,12 @@ export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalL
     setLoading(true);
     setMessage(null);
     try {
-      applyCheckoutState(await fetchCheckoutState());
+      applyCheckoutState(await resolveCheckoutState(api));
     } catch (error) {
       setMessage(readableApiError(error));
     } finally {
       setLoading(false);
     }
-  }, [applyCheckoutState]);
-
-  useEffect(() => {
-    let active = true;
-    void fetchCheckoutState().then((state) => {
-      if (active) applyCheckoutState(state);
-    }).catch((error) => {
-      if (active) setMessage(readableApiError(error));
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-
-    return () => { active = false; };
   }, [applyCheckoutState]);
 
   async function updatePreview(
@@ -216,7 +180,6 @@ export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalL
   }
 
   if (loading) return <div className="h-96 animate-pulse rounded-3xl bg-overlay" />;
-  if (!cart) return <CheckoutState actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="امکان دریافت اطلاعات تسویه نبود" />;
   if (cart.items.length === 0) return <CheckoutState actionHref="/shop" actionLabel="رفتن به فروشگاه" message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید." title="سبد خرید شما خالی است" />;
   if (addresses.length === 0) return <CheckoutState actionHref="/profile/addresses" actionLabel="افزودن نشانی" message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید." title="نشانی تحویل ثبت نشده است" />;
   if (!preview) return <CheckoutState actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="پیش‌نمایش سفارش آماده نشد" />;

@@ -1,70 +1,27 @@
 "use client";
 
-import { Alert, Button, Card } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
+import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 
-import { AccountAsyncState, AccountPageHeader, AccountSurface } from "./_account-ui";
+import type { Overview } from "./_profile-types";
+
+import { AccountPageHeader, AccountSurface } from "./_account-ui";
 import { ProfileNameForm } from "./_profile-name-form";
 
-type Overview = {
-  addressCount: number;
-  latestOrder: Awaited<ReturnType<typeof api.orders.list>>["items"][number] | null;
-  unreadCount: number;
-  user: Awaited<ReturnType<typeof api.auth.me>>;
-  wishlistCount: number;
-};
-
-export function ProfileOverview() {
+export function ProfileOverview({ initial }: { initial: Overview }) {
   const router = useRouter();
-  const [data, setData] = useState<Overview | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    void Promise.all([
-      api.auth.me({}),
-      api.customers.listAddresses({}),
-      api.orders.list({ page: 1, pageSize: 1 }),
-      api.wishlist.list({}),
-      api.notifications.unreadCount({}),
-    ])
-      .then(([user, addresses, orders, wishlist, unread]) => {
-        if (!active) return;
-        if (user.requiresProfileCompletion) {
-          router.replace("/auth/complete-profile");
-
-          return;
-        }
-        setData({
-          addressCount: addresses.length,
-          latestOrder: orders.items[0] ?? null,
-          unreadCount: unread.count,
-          user,
-          wishlistCount: wishlist.length,
-        });
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
+  const [data, setData] = useState(initial);
 
   async function signOut() {
     await api.auth.signOut({}).catch(() => undefined);
     router.push("/");
     router.refresh();
   }
-
-  if (!data) return <AccountAsyncState message={message} />;
 
   return (
     <div className="space-y-6">
@@ -78,14 +35,6 @@ export function ProfileOverview() {
         eyebrow="خوش آمدید"
         title={data.user.displayName ?? "حساب من"}
       />
-
-      {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
-      ) : null}
 
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
@@ -140,9 +89,7 @@ export function ProfileOverview() {
             <ProfileNameForm
               currentName={data.user.displayName ?? null}
               onUpdated={(fullName) =>
-                setData((previous) =>
-                  previous ? { ...previous, user: { ...previous.user, displayName: fullName } } : previous,
-                )
+                setData((previous) => ({ ...previous, user: { ...previous.user, displayName: fullName } }))
               }
             />
           </Card.Content>
