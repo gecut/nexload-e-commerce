@@ -59,6 +59,9 @@ const commercePolicySchema = settingGroup({
 
 export type CommercePolicy = z.infer<typeof commercePolicySchema>;
 
+/** The last order status at which a customer may still cancel. */
+export type CustomerCancelUntil = CommercePolicy["cancellation"]["customerCancelUntil"];
+
 export function parseCommercePolicy(raw: unknown,): CommercePolicy {
   return commercePolicySchema.parse(raw,);
 }

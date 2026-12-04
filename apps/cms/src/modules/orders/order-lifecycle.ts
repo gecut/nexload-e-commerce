@@ -1,13 +1,10 @@
+import type { orderStatuses } from "@repo/schema/orders/order";
+
 import { match, P } from "ts-pattern";
 
-export type OrderStatus =
-  | "pending-payment"
-  | "paid"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "expired";
+import type { CustomerCancelUntil } from "../settings/commerce-policy";
+
+export type OrderStatus = (typeof orderStatuses)[number];
 
 export type LifecycleActor =
   | { kind: "customer" }
@@ -15,6 +12,9 @@ export type LifecycleActor =
   | { kind: "system" };
 
 export type TransitionTarget = "paid" | "processing" | "shipped" | "delivered" | "cancelled" | "expired";
+
+/** A target that closes the order. */
+export type ClosingTarget = Extract<TransitionTarget, "cancelled" | "expired">;
 
 export type TransitionRefusal =
   | "invalid-transition"
@@ -26,8 +26,6 @@ export type TransitionRefusal =
 export type TransitionDecision =
   | { allowed: true; closesAttempts: boolean; opensRefund: boolean; releasesStock: boolean }
   | { allowed: false; reason: TransitionRefusal };
-
-export type CustomerCancelUntil = "pending-payment" | "paid";
 
 export type TransitionInput = {
   actor: LifecycleActor;
@@ -80,7 +78,8 @@ function ruleFor(from: OrderStatus, to: TransitionTarget): TransitionRule | null
       ...OPENS_REFUND_AND_RELEASES,
     }))
     .with({ from: "shipped", to: "delivered" }, () => ({ actors: ["staff"] as const, ...NO_EFFECTS }))
-    // Every pair that the table does not list is invalid.
+    // The transition table is intentionally sparse: it lists only the allowed pairs. Every
+    // other from/to pair is an invalid transition, so the input is open by design here.
     .otherwise(() => null);
 }
 
@@ -102,6 +101,13 @@ function needsTrackingCode(input: TransitionInput): boolean {
     .otherwise(() => !hasTracking); // The provider code is open: any other provider ships with a tracking code.
 }
 
+export function isClosingTarget(to: TransitionTarget): to is ClosingTarget {
+  return match(to)
+    .with(P.union("cancelled", "expired"), () => true)
+    .with(P.union("paid", "processing", "shipped", "delivered"), () => false)
+    .exhaustive();
+}
+
 export function decideTransition(input: TransitionInput): TransitionDecision {
   const rule = ruleFor(input.from, input.to);
 
@@ -109,9 +115,7 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
 
   if (!rule.actors.some((allowed) => actorMatches(input.actor, allowed))) return refuse("forbidden");
 
-  const closesOrder = input.to === "cancelled" || input.to === "expired";
-
-  if (closesOrder && input.hasVerifyingAttempt) return refuse("payment-in-progress");
+  if (isClosingTarget(input.to) && input.hasVerifyingAttempt) return refuse("payment-in-progress");
 
   if (
     input.actor.kind === "customer" &&

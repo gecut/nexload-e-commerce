@@ -1,9 +1,7 @@
-import type { skippedCartItemSchema } from "@repo/contracts/cms";
-import type { z } from "zod";
+import type { SkippedCartItem } from "@repo/contracts/cms";
 
 export type MergeLine = { itemId: number; quantity: number; variantId: number };
 export type MergeVariant = { active: boolean; productPublished: boolean; stockQuantity: number; title: string; variantId: number };
-export type SkippedCartItem = z.infer<typeof skippedCartItemSchema>;
 export type MergePlan = {
   /** Guest lines that are dropped or folded into a customer line. */
   deleteItemIds: number[];

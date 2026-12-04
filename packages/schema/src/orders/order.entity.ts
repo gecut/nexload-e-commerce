@@ -42,6 +42,19 @@ export const customerSnapshotFields = {
   phone: iranianMobileField({ required: true, }),
 } as const;
 
+// The status values and bounds the fields accept; the CMS lifecycle and the cancel contracts use the same constants.
+export const orderStatuses = [
+  "pending-payment",
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "expired"
+] as const;
+
+export const orderBounds = { cancellationReason: { maxLength: 500, }, } as const;
+
 export const orderEntity = defineEntity({
   name: "Order",
   fields: {
@@ -71,7 +84,7 @@ export const orderEntity = defineEntity({
       "cancelledAt", { nullable: true, overrides: { label: "زمان لغو", }, }
     ),
     cancellationReason: field.textarea({
-      maxLength: 500,
+      maxLength: orderBounds.cancellationReason.maxLength,
       nullable: true,
       payload: { label: "دلیل لغو", },
       trim: true,
@@ -93,15 +106,7 @@ export const orderEntity = defineEntity({
         expired: "منقضی‌شده",
       },
       payload: { index: true, label: "وضعیت", },
-      values: [
-        "pending-payment",
-        "paid",
-        "processing",
-        "shipped",
-        "delivered",
-        "cancelled",
-        "expired"
-      ] as const,
+      values: orderStatuses,
     }),
     subtotal: canonicalMoney("subtotal"),
     shippingAmount: canonicalMoney("shippingAmount"),

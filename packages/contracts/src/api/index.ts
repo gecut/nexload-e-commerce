@@ -5,6 +5,7 @@ import {
   contactInquiryInputSchema,
   discountEntity,
   notificationEntity,
+  orderBounds,
   orderEntity,
   productEntity,
   productVariantEntity,
@@ -47,6 +48,9 @@ const pageInput = z.object({
 
 const emptyInput = z.object({});
 
+/** The login output field that lists the guest cart lines the merge skipped; absent when none was skipped. */
+const loginCartOutput = { skippedCartItems: z.array(skippedCartItemSchema).optional(), };
+
 const auth = {
   loginWithPassword: oc.route({ method: "POST", path: "/auth/password/login", })
     .input(z.object({
@@ -57,7 +61,7 @@ const auth = {
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
-      skippedCartItems: z.array(skippedCartItemSchema).optional(),
+      ...loginCartOutput,
       userId: userEntity.idSchema,
     })),
   me: oc.route({ method: "GET", path: "/auth/me", })
@@ -100,7 +104,7 @@ const auth = {
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
-      skippedCartItems: z.array(skippedCartItemSchema).optional(),
+      ...loginCartOutput,
       userId: userEntity.idSchema,
     })),
   signOut: oc.route({ method: "POST", path: "/auth/sign-out", })
@@ -116,7 +120,7 @@ const auth = {
     .output(z.object({
       isNewCustomer: z.boolean(),
       requiresProfileCompletion: z.boolean(),
-      skippedCartItems: z.array(skippedCartItemSchema).optional(),
+      ...loginCartOutput,
       userId: userEntity.idSchema,
     })),
 };
@@ -303,7 +307,7 @@ const orders = {
       orderId: orderEntity.idSchema,
       reason: z.string().trim()
         .min(1)
-        .max(500),
+        .max(orderBounds.cancellationReason.maxLength),
     }))
     .output(orderSummarySchema),
   detail: oc.route({ method: "GET", path: "/orders/{orderId}", })

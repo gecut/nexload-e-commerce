@@ -8,7 +8,7 @@ import { ownerOrPrivileged, serviceOrAdmin } from "../access";
 
 const immutableServerField: FieldAccess = () => false;
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
-const lockedFieldNames = [
+const lockedFieldNames: (keyof typeof orderEntity.fields)[] = [
   "status",
   "stockReleasedAt",
   "subtotal",
@@ -18,12 +18,13 @@ const lockedFieldNames = [
   "cancelledAt",
   "sourceCart"
 ];
+const lockedFields: ReadonlySet<string> = new Set(lockedFieldNames);
 
 const fields = payloadFields(orderEntity).all();
 
 for (const field of fields) {
   if (!("name" in field)) continue;
-  if (!lockedFieldNames.includes(field.name)) continue;
+  if (!lockedFields.has(field.name)) continue;
   const access = "access" in field ? field.access : undefined;
 
   Object.assign(field, { access: { ...access, update: immutableServerField, }, });

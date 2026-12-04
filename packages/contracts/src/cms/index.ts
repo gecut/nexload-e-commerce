@@ -11,6 +11,7 @@ import {
   mediaEntity,
   notificationEntity,
   notificationTypeSchema,
+  orderBounds,
   orderEntity,
   orderItemEntity,
   pageEntity,
@@ -213,6 +214,8 @@ export const skippedCartItemSchema = z.object({
   title: z.string().min(1),
   variantId: productVariantEntity.idSchema,
 });
+
+export type SkippedCartItem = z.infer<typeof skippedCartItemSchema>;
 
 export const cartQuoteSchema = cartProjectionSchema.extend({
   discountedSubtotal: money,
@@ -652,7 +655,7 @@ export const cmsOperations = defineCMSOperations({
         customerId: userEntity.idSchema,
         orderId: orderEntity.idSchema,
         reason: z.string().trim()
-          .max(500)
+          .max(orderBounds.cancellationReason.maxLength)
           .optional(),
       }),
       output: orderSummarySchema,
@@ -663,7 +666,7 @@ export const cmsOperations = defineCMSOperations({
         orderId: orderEntity.idSchema,
         reason: z.string().trim()
           .min(1)
-          .max(500),
+          .max(orderBounds.cancellationReason.maxLength),
       }),
       output: orderSummarySchema,
     }),

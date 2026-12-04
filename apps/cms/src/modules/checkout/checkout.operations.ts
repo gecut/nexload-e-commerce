@@ -113,14 +113,27 @@ async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<str
   return `${prefix}-${value.padStart(8, "0")}`;
 }
 
+type ResolveCheckoutOptions = {
+  addressId: string | number;
+  /** Restricts the lookup to this active cart. */
+  cartId?: number;
+  customerId: string | number;
+  discountCode?: string;
+  /** Locks the cart's products for pricing until the transaction ends. */
+  lockPricing?: boolean;
+  shippingMethodId?: string | number;
+};
+
 async function resolveCheckout(
   req: PayloadRequest,
-  customerId: string | number,
-  addressId: string | number,
-  shippingMethodId: string | number | undefined,
-  discountCode?: string,
-  lockPricing = false,
-  cartId?: number,
+  {
+    addressId,
+    cartId,
+    customerId,
+    discountCode,
+    lockPricing = false,
+    shippingMethodId,
+  }: ResolveCheckoutOptions,
 ): Promise<ResolvedCheckout> {
   const carts = await req.payload.find({
     collection: "carts",
@@ -341,15 +354,14 @@ export const checkoutHandlers: CheckoutHandlers = {
 
         return orderSummary(req, converted);
       }
-      const checkout = await resolveCheckout(
-        req,
-        input.customerId,
-        input.addressId,
-        input.shippingMethodId,
-        input.discountCode,
-        true,
-        cart.id,
-      );
+      const checkout = await resolveCheckout(req, {
+        addressId: input.addressId,
+        cartId: cart.id,
+        customerId: input.customerId,
+        discountCode: input.discountCode,
+        lockPricing: true,
+        shippingMethodId: input.shippingMethodId,
+      });
 
       if (
         input.discountCode !== undefined &&
@@ -546,13 +558,12 @@ export const checkoutHandlers: CheckoutHandlers = {
     const startedAt = Date.now();
 
     try {
-      const checkout = await resolveCheckout(
-        req,
-        input.customerId,
-        input.addressId,
-        input.shippingMethodId,
-        input.discountCode,
-      );
+      const checkout = await resolveCheckout(req, {
+        addressId: input.addressId,
+        customerId: input.customerId,
+        discountCode: input.discountCode,
+        shippingMethodId: input.shippingMethodId,
+      });
 
       if (input.discountCode !== undefined && checkout.discount === null) {
         throw new Error("DISCOUNT_NOT_FOUND");

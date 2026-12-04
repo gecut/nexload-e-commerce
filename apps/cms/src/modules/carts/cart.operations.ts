@@ -1,6 +1,6 @@
 import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
 
-import { type cmsOperations } from "@repo/contracts/cms";
+import { type cmsOperations, type SkippedCartItem } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
@@ -19,7 +19,7 @@ import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
 import { type CartOwner, hasValidCartOwnerAssertion } from "../customer-assertion";
 import { readCommercePolicy } from "../settings/commerce-policy";
-import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge, type SkippedCartItem } from "./cart-merge";
+import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./cart-merge";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 

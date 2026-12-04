@@ -1,7 +1,7 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { cartEntity } from "@repo/schema/carts/cart";
+import { cartEntity, type cartStatuses } from "@repo/schema/carts/cart";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -78,9 +78,11 @@ export async function lockOrderForUpdate(
   };
 }
 
+type CartStatus = (typeof cartStatuses)[number];
+
 export type LockedCart = {
   id: number
-  status: "active" | "converted" | "abandoned"
+  status: CartStatus
 };
 
 /** Locks the newest cart of a customer for the rest of the transaction; null when the customer has none. */

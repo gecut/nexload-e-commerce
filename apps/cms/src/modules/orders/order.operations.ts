@@ -7,7 +7,7 @@ import { match, P } from "ts-pattern";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type { OrderItem } from "../../generated/payload-types";
-import type { TransitionRefusal } from "./order-lifecycle";
+import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
 import { stockOperationError } from "../catalog/stock-errors";
 import { hasValidCustomerAssertion } from "../customer-assertion";
@@ -27,7 +27,7 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-type TransitionErrors = { CONFLICT: (options?: { cause?: unknown }) => Error; FORBIDDEN: () => Error };
+type TransitionErrors = Parameters<OrderHandlers["transition"]>[0]["errors"];
 
 function refusalError(errors: TransitionErrors, refusal: TransitionRefusal): Error {
   return match(refusal)
@@ -58,6 +58,32 @@ async function runTransition(
 
     throw stockOperationError(errors, error);
   }
+}
+
+/** Applies one transition for the staff user of the request; a non-staff caller is refused. */
+async function runStaffTransition(
+  req: PayloadRequest,
+  orderId: string | number,
+  to: TransitionTarget,
+  input: { errors: TransitionErrors; reason?: string },
+) {
+  const staff = staffActor(req.user);
+
+  if (!staff) throw input.errors.FORBIDDEN();
+  const order = await req.payload.findByID({
+    collection: "orders",
+    depth: 0,
+    id: orderId,
+    overrideAccess: false,
+    req,
+  });
+
+  return runTransition(req, input.errors, await readCommercePolicy(req), {
+    ...staff,
+    orderId: order.id,
+    reason: input.reason,
+    to,
+  });
 }
 
 export function projectOrderItem(
@@ -113,23 +139,7 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async cancelByStaff({ errors, input, req, }) {
-    const staff = staffActor(req.user);
-
-    if (!staff) throw errors.FORBIDDEN();
-    const order = await req.payload.findByID({
-      collection: "orders",
-      depth: 0,
-      id: input.orderId,
-      overrideAccess: false,
-      req,
-    });
-
-    return runTransition(req, errors, await readCommercePolicy(req), {
-      ...staff,
-      orderId: order.id,
-      reason: input.reason,
-      to: "cancelled",
-    });
+    return runStaffTransition(req, input.orderId, "cancelled", { errors, reason: input.reason, });
   },
 
   async getForCustomer({ errors, input, req, }) {
@@ -194,21 +204,6 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async transition({ errors, input, req, }) {
-    const staff = staffActor(req.user);
-
-    if (!staff) throw errors.FORBIDDEN();
-    const order = await req.payload.findByID({
-      collection: "orders",
-      depth: 0,
-      id: input.orderId,
-      overrideAccess: false,
-      req,
-    });
-
-    return runTransition(req, errors, await readCommercePolicy(req), {
-      ...staff,
-      orderId: order.id,
-      to: input.status,
-    });
+    return runStaffTransition(req, input.orderId, input.status, { errors, });
   },
 };

@@ -2,8 +2,7 @@ import type {
   RequestHeadersPluginContext,
   ResponseHeadersPluginContext
 } from "@orpc/server/plugins";
-import type { skippedCartItemSchema } from "@repo/contracts/cms";
-import type { z } from "zod";
+import type { SkippedCartItem } from "@repo/contracts/cms";
 
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { implement } from "@orpc/server";
@@ -136,8 +135,6 @@ function customerHeaders (context: AuthContext) {
 function cartHeaders (context: CartContext) {
   return { headers: cartOwnerAssertionHeaders(context.cartOwner), };
 }
-
-type SkippedCartItem = z.infer<typeof skippedCartItemSchema>;
 
 /** Merges the guest cart into the customer cart; a failure is logged and the login goes on with nothing skipped. */
 async function syncGuestCartOnLogin (

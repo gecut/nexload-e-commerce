@@ -4,8 +4,7 @@ import { orderEntity } from "@repo/schema/orders/order";
 import { match, P } from "ts-pattern";
 
 import type { Order } from "../../generated/payload-types";
-import type { StockActor } from "../catalog/stock";
-import type { CommercePolicy } from "../settings/commerce-policy";
+import type { CommercePolicy, CustomerCancelUntil } from "../settings/commerce-policy";
 import type { SummaryContext } from "./order-projection";
 
 import { writeCmsEvent } from "../../lib/logging";
@@ -14,8 +13,9 @@ import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import {
-  type CustomerCancelUntil,
+  type ClosingTarget,
   decideTransition,
+  isClosingTarget,
   type LifecycleActor,
   type OrderStatus,
   type TransitionRefusal,
@@ -32,7 +32,7 @@ export type TransitionRequest = {
   trackingCode?: string;
 };
 
-type OrderEventActorType = "customer" | "staff" | "system";
+type StaffUser = { firstName?: string | null; id: number | string; lastName?: string | null; role: "admin" | "employee" };
 
 /**
  * Until P06-T5 opens refunds, a paid order is not cancellable by its customer:
@@ -48,41 +48,26 @@ export function orderSummaryContext(policy: CommercePolicy): SummaryContext {
   return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt: false, };
 }
 
+/** An active staff user: `isStaff` checks the collection, the role and the status. */
+function isStaffUser(user: unknown): user is StaffUser {
+  return isStaff(user);
+}
+
 /** The lifecycle actor of an active staff user; null for anyone else. */
 export function staffActor(user: unknown): { actor: LifecycleActor; actorId: string; actorName: string } | null {
-  if (!isStaff(user)) return null;
-  const staff = user as { firstName?: string | null; id: number | string; lastName?: string | null; role: "admin" | "employee" };
+  if (!isStaffUser(user)) return null;
 
   return {
-    actor: { kind: "staff", role: staff.role, },
-    actorId: String(staff.id),
-    actorName: [staff.firstName, staff.lastName].filter(Boolean).join(" ") || "کارمند",
+    actor: { kind: "staff", role: user.role, },
+    actorId: String(user.id),
+    actorName: [user.firstName, user.lastName].filter(Boolean).join(" ") || "کارمند",
   };
 }
 
-function stockActor(actor: LifecycleActor, actorId: string | null): StockActor {
-  return match(actor)
-    .with({ kind: "customer", }, () => ({ id: actorId, type: "customer", }) as const)
-    .with({ kind: "staff", }, () => ({ id: actorId, type: "staff", }) as const)
-    .with({ kind: "system", }, () => ({ id: actorId, type: "system", }) as const)
-    .exhaustive();
-}
-
-function eventActorType(actor: LifecycleActor): OrderEventActorType {
-  return match(actor)
-    .with({ kind: "customer", }, () => "customer" as const)
-    .with({ kind: "staff", }, () => "staff" as const)
-    .with({ kind: "system", }, () => "system" as const)
-    .exhaustive();
-}
-
-function releaseReason(to: TransitionTarget): "order-cancelled" | "order-expired" {
+function releaseReason(to: ClosingTarget): "order-cancelled" | "order-expired" {
   return match(to)
     .with("cancelled", () => "order-cancelled" as const)
     .with("expired", () => "order-expired" as const)
-    .with(P.union("paid", "processing", "shipped", "delivered"), () => {
-      throw new Error("STOCK_RELEASE_TARGET_INVALID");
-    })
     .exhaustive();
 }
 
@@ -175,8 +160,10 @@ export async function applyOrderTransition(
 
   if (decision.closesAttempts) await closeOpenAttempts(req, request.orderId);
   if (decision.releasesStock) {
+    // The lifecycle releases stock only when an order closes.
+    if (!isClosingTarget(request.to)) throw new Error("STOCK_RELEASE_TARGET_INVALID");
     await releaseOrderStock(req, {
-      actor: stockActor(request.actor, request.actorId),
+      actor: { id: request.actorId, type: request.actor.kind, },
       orderId: request.orderId,
       reason: releaseReason(request.to),
     });
@@ -186,7 +173,7 @@ export async function applyOrderTransition(
     data: {
       actorId: request.actorId,
       actorName: request.actorName,
-      actorType: eventActorType(request.actor),
+      actorType: request.actor.kind,
       metadata: { reason: request.reason, },
       order: request.orderId,
       type: request.to,
