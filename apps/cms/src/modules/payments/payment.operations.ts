@@ -3,7 +3,7 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
-import { paymentRefundProjectionSchema } from "@repo/schema";
+import { refundProjectionSchema } from "@repo/schema";
 import { orderEntity } from "@repo/schema/orders/order";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
@@ -11,8 +11,8 @@ import { match } from "ts-pattern";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type {
-  Payment,
   PaymentAttempt,
+  PaymentRefund,
 } from "../../generated/payload-types";
 import type { OrderStatus } from "../orders/order-lifecycle";
 
@@ -23,8 +23,6 @@ import {
   postgresTransaction,
 } from "../../lib/postgres-transaction";
 import { isAdmin } from "../access";
-import { releaseOrderStock } from "../catalog/stock";
-import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
 import {
   applyOrderTransition,
@@ -36,6 +34,7 @@ import {
   decidePrepare,
   VERIFYING_LEASE_MS,
 } from "./payment-verification-policy";
+import { logRefundMilestone, paymentStatusAfterRefund } from "./refunds";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
@@ -50,21 +49,6 @@ function attemptProjection(attempt: PaymentAttempt) {
     attemptId: attempt.id,
     gatewayToken: attempt.authority ?? null,
   };
-}
-
-async function paymentOrder(
-  payment: Payment,
-  req: PayloadRequest,
-) {
-  return typeof payment.order === "number"
-    ? req.payload.findByID({
-      collection: "orders",
-      depth: 0,
-      id: payment.order,
-      overrideAccess: false,
-      req,
-    })
-    : payment.order;
 }
 
 type VerificationReference = { provider: string; providerReference: string };
@@ -163,6 +147,76 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
     orderId: relationId(previousPayment.order),
     paymentId: previousPayment.id,
     status: previous.outcome === "succeeded" ? "succeeded" as const : "failed" as const,
+  };
+}
+
+const CLEARED_DESTINATION = { cardNumber: null, holderName: null, sheba: null, } as const;
+
+function staffActorName(user: unknown): string {
+  if (typeof user !== "object" || user === null || !("firstName" in user)) return "مدیر";
+  const { firstName, lastName } = user as { firstName?: string | null; lastName?: string | null };
+
+  return [firstName, lastName].filter(Boolean).join(" ") || "مدیر";
+}
+
+function refundProjection(refund: PaymentRefund) {
+  return refundProjectionSchema.parse({
+    amount: refund.amount,
+    cause: refund.cause,
+    hasDestination: Boolean(refund.destination?.sheba ?? refund.destination?.cardNumber),
+    id: refund.id,
+    status: refund.status,
+    transferReference: refund.providerReference ?? null,
+    transferredAt: refund.transferredAt ?? null,
+  });
+}
+
+/**
+ * Locks order, then payment, then the refund row (the order -> attempt -> payment order every writer uses)
+ * and requires the refund to still be pending.
+ */
+async function lockPendingRefund(req: PayloadRequest, errors: PaymentErrors, refundId: number | string) {
+  // Deliberate overrideAccess exception: refunds are admin-read only; the caller checked the admin first.
+  const found = await req.payload.findByID({
+    collection: "payment-refunds",
+    depth: 1,
+    disableErrors: true,
+    id: refundId,
+    overrideAccess: true,
+    req,
+  });
+
+  if (!found || typeof found.payment === "number") throw errors.NOT_FOUND();
+  const lockedRefundId = found.id;
+  const paymentId = found.payment.id;
+  const orderId = relationId(found.payment.order);
+
+  if (!await lockOrderForUpdate(req, orderId)) throw errors.NOT_FOUND();
+  const transaction = postgresTransaction(req);
+  const lockedPayment = await transaction.execute<{ paid_amount: number | string; refunded_amount: number | string }>(sql`
+    SELECT paid_amount, refunded_amount
+    FROM payments
+    WHERE id = ${paymentId}
+    FOR UPDATE
+  `);
+  const paymentRow = lockedPayment.rows[0];
+
+  if (!paymentRow) throw errors.NOT_FOUND();
+  const lockedRefund = await transaction.execute<{ amount: number | string; status: string }>(sql`
+    SELECT amount, status
+    FROM payment_refunds
+    WHERE id = ${lockedRefundId}
+    FOR UPDATE
+  `);
+  const refundRow = lockedRefund.rows[0];
+
+  if (refundRow?.status !== "pending") throw errors.CONFLICT();
+
+  return {
+    orderId,
+    payment: { paidAmount: Number(paymentRow.paid_amount), refundedAmount: Number(paymentRow.refunded_amount), },
+    paymentId,
+    refund: { amount: Number(refundRow.amount), id: lockedRefundId, },
   };
 }
 
@@ -602,124 +656,34 @@ export const paymentHandlers: PaymentHandlers = {
     }
   },
 
-  async recordRefund({ errors, input, req, }) {
+  async rejectRefund({ errors, input, req, }) {
     const admin = req.user;
 
     if (!admin || !isAdmin(admin)) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
 
     try {
-      const refundAmount = input.amount;
-      const payment = await req.payload.findByID({
-        collection: "payments",
-        depth: 0,
-        id: input.paymentId,
-        overrideAccess: false,
-        req,
-      });
-      const orderId = relationId(payment.order);
-      const lockedOrder = await lockOrderForUpdate(req, orderId);
-
-      if (!lockedOrder) throw errors.NOT_FOUND();
-      const locked = await postgresTransaction(req).execute<{
-        paid_amount: number
-        refunded_amount: number
-        status: string
-      }>(sql`
-        SELECT paid_amount, refunded_amount, status
-        FROM payments
-        WHERE id = ${payment.id}
-        FOR UPDATE
-      `);
-      const row = locked.rows[0];
-      const paidAmount = Number(row?.paid_amount ?? payment.paidAmount);
-      const refundedAmount = Number(row?.refunded_amount ?? payment.refundedAmount);
-
-      if (
-        !["paid", "partially-refunded"].includes(String(row?.status))
-        || refundedAmount + refundAmount > paidAmount
-      ) {
-        throw errors.CONFLICT();
-      }
-
-      const duplicate = await req.payload.find({
-        collection: "payment-refunds",
-        depth: 0,
-        limit: 1,
-        overrideAccess: false,
-        req,
-        where: { providerReference: { equals: input.providerReference, }, },
-      });
-
-      if (duplicate.totalDocs > 0) throw errors.CONFLICT();
-
-      if (input.restock) {
-        if (lockedOrder.stockReleasedAt !== null) throw errors.CONFLICT();
-        const priorRestock = await req.payload.count({
-          collection: "payment-refunds",
-          overrideAccess: false,
-          req,
-          where: {
-            and: [
-              { payment: { equals: payment.id, }, },
-              { restock: { equals: true, }, },
-              { outcome: { equals: "succeeded", }, }
-            ],
-          },
-        });
-
-        if (priorRestock.totalDocs > 0) throw errors.CONFLICT();
-        await releaseOrderStock(req, {
-          actor: { id: String(admin.id), type: "staff", },
-          orderId,
-          reason: "refund-restock",
-        });
-      }
-
-      const now = new Date().toISOString();
-      const refund = await req.payload.create({
+      const { orderId, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
+      // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
+      const rejected = await req.payload.update({
         collection: "payment-refunds",
         data: {
-          amount: refundAmount,
-          outcome: "succeeded",
-          payment: payment.id,
-          providerReference: input.providerReference,
-          reason: input.reason,
-          recordedAt: now,
-          recordedBy: admin.id,
-          restock: input.restock,
+          destination: CLEARED_DESTINATION,
+          rejectionNote: input.note,
+          status: "rejected",
         },
-        overrideAccess: false,
+        id: refund.id,
+        overrideAccess: true,
         req,
-        user: req.user,
       });
-      const nextRefundedAmount = refundedAmount + refundAmount;
-      await req.payload.update({
-        collection: "payments",
-        data: {
-          refundedAmount: nextRefundedAmount,
-          status: nextRefundedAmount === paidAmount ? "refunded" : "partially-refunded",
-        },
-        id: payment.id,
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-      const order = await paymentOrder(payment, req);
       await req.payload.create({
         collection: "order-events",
         data: {
           actorId: String(admin.id),
-          actorName: req.user && "firstName" in req.user
-            ? [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") || "مدیر"
-            : "مدیر",
+          actorName: staffActorName(admin),
           actorType: "staff",
-          metadata: {
-            amount: refundAmount,
-            providerReference: input.providerReference,
-            restock: input.restock,
-          },
-          order: order.id,
+          metadata: { refundId: refund.id, stage: "rejected", },
+          order: orderId,
           type: "refunded",
         },
         overrideAccess: false,
@@ -728,19 +692,90 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       if (started) await commitTransaction(req);
+      logRefundMilestone("rejected", { orderId, paymentId, refundId: refund.id, });
 
-      return paymentRefundProjectionSchema.parse({
-        amount: refund.amount,
-        id: refund.id,
-        outcome: refund.outcome,
-        providerReference: refund.providerReference,
-        recordedAt: refund.recordedAt,
-        restock: refund.restock,
-      });
+      return refundProjection(rejected);
     } catch (error) {
       if (started) await killTransaction(req);
+      throw error;
+    }
+  },
 
-      throw stockOperationError(errors, error);
+  async settleRefund({ errors, input, req, }) {
+    const admin = req.user;
+
+    if (!admin || !isAdmin(admin)) throw errors.FORBIDDEN();
+    const started = await initTransaction(req);
+
+    try {
+      const { orderId, payment, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
+      // Deliberate overrideAccess exception: refunds are admin-read only; the admin check above guards it.
+      const duplicate = await req.payload.count({
+        collection: "payment-refunds",
+        overrideAccess: true,
+        req,
+        where: { providerReference: { equals: input.transferReference, }, },
+      });
+
+      if (duplicate.totalDocs > 0) throw errors.CONFLICT();
+      // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
+      const settled = await req.payload.update({
+        collection: "payment-refunds",
+        data: {
+          destination: CLEARED_DESTINATION,
+          providerReference: input.transferReference,
+          status: "paid",
+          transferredAt: input.transferredAt,
+        },
+        id: refund.id,
+        overrideAccess: true,
+        req,
+      });
+      const refundedAmount = payment.refundedAmount + refund.amount;
+      await req.payload.update({
+        collection: "payments",
+        data: { refundedAmount, status: paymentStatusAfterRefund(payment.paidAmount, refundedAmount), },
+        id: paymentId,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      await req.payload.create({
+        collection: "order-events",
+        data: {
+          actorId: String(admin.id),
+          actorName: staffActorName(admin),
+          actorType: "staff",
+          metadata: { refundId: refund.id, stage: "settled", },
+          order: orderId,
+          type: "refunded",
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+      await req.payload.create({
+        collection: "outbox-events",
+        data: {
+          aggregate: "refund",
+          aggregateId: String(refund.id),
+          nextAttemptAt: new Date().toISOString(),
+          payload: { amount: refund.amount, orderId, paymentId, refundId: refund.id, },
+          status: "pending",
+          type: "refund.settled",
+        },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      });
+
+      if (started) await commitTransaction(req);
+      logRefundMilestone("settled", { orderId, paymentId, refundId: refund.id, });
+
+      return refundProjection(settled);
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
     }
   },
 };

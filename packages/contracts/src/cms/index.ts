@@ -17,11 +17,12 @@ import {
   pageEntity,
   paymentAttemptEntity,
   paymentEntity,
-  paymentRefundProjectionSchema,
+  paymentRefundEntity,
   paymentRejectionReasonSchema,
   pricingSnapshotFields,
   productEntity,
   productVariantEntity,
+  refundProjectionSchema,
   reviewEntity,
   shippingMethodEntity,
   submitReviewInput,
@@ -917,20 +918,26 @@ export const cmsOperations = defineCMSOperations({
         ]),
       }),
     }),
-    recordRefund: operation({
+    rejectRefund: operation({
       errors: commerceOperationErrors,
       input: z.object({
-        amount: z.number().int()
-          .positive(),
-        paymentId: paymentEntity.idSchema,
-        providerReference: z.string().trim()
-          .min(1),
-        reason: z.string().trim()
+        note: z.string().trim()
           .min(1)
           .max(500),
-        restock: z.boolean(),
+        refundId: paymentRefundEntity.idSchema,
       }),
-      output: paymentRefundProjectionSchema,
+      output: refundProjectionSchema,
+    }),
+    settleRefund: operation({
+      errors: commerceOperationErrors,
+      input: z.object({
+        refundId: paymentRefundEntity.idSchema,
+        transferReference: z.string().trim()
+          .min(1)
+          .max(100),
+        transferredAt: z.iso.datetime(),
+      }),
+      output: refundProjectionSchema,
     }),
   },
   reviews: {
@@ -1039,7 +1046,32 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
   ]
 );
 
-export const outboxEventSchema = notificationOutboxEventSchema;
+const refundOutboxPayloadSchema = z.object({
+  amount: money,
+  orderId: orderEntity.idSchema,
+  paymentId: paymentEntity.idSchema,
+  refundId: paymentRefundEntity.idSchema,
+});
+
+/** Domain outbox events that no notification projector claims (phase 08 decides their consumers). */
+export const domainOutboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: refundOutboxPayloadSchema,
+      type: z.literal("refund.opened"),
+    }),
+    z.object({
+      payload: refundOutboxPayloadSchema,
+      type: z.literal("refund.settled"),
+    })
+  ]
+);
+
+export const outboxEventSchema = z.union([
+  notificationOutboxEventSchema,
+  domainOutboxEventSchema
+]);
 
 export type NotificationOutboxEvent = z.infer<typeof notificationOutboxEventSchema>;
+export type DomainOutboxEvent = z.infer<typeof domainOutboxEventSchema>;
 export type OutboxEvent = z.infer<typeof outboxEventSchema>;

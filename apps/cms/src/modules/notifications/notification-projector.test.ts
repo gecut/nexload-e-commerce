@@ -38,3 +38,10 @@ test("removed cache invalidation outbox type is classified as invalid", () => {
     { kind: "invalid", },
   );
 });
+
+test("a refund outbox event carries no notification", () => {
+  assert.deepEqual(
+    classifyNotificationEvent("refund.opened", { amount: 500_000, orderId: 1, paymentId: 2, refundId: 3, }),
+    { kind: "ignored", },
+  );
+});

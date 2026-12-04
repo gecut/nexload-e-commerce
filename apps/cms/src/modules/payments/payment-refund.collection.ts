@@ -4,17 +4,34 @@ import { paymentRefundEntity } from "@repo/schema/payments/payment-refund";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly } from "../access";
+import { adminOnly, isAdmin } from "../access";
+
+const fields = payloadFields(paymentRefundEntity).all();
+
+// The destination holds a Sheba or card number: only an admin reads or edits it.
+for (const field of fields) {
+  if ("name" in field && field.name === "destination" && field.type === "group") {
+    field.access = {
+      ...field.access,
+      read: ({ req, }) => isAdmin(req.user),
+      update: ({ req, }) => isAdmin(req.user),
+    };
+  }
+}
 
 export const PaymentRefunds: CollectionConfig = {
   slug: "payment-refunds",
   labels: { plural: "بازپرداخت‌ها", singular: "بازپرداخت", },
+  // Rows change only through the refund operations.
   access: {
-    create: adminOnly,
+    create: () => false,
     delete: () => false,
     read: adminOnly,
     update: () => false,
   },
-  admin: { hidden: true, },
-  fields: payloadFields(paymentRefundEntity).all(),
+  admin: {
+    defaultColumns: ["payment", "amount", "status", "cause", "createdAt"],
+    group: "فروش و سفارش",
+  },
+  fields,
 };

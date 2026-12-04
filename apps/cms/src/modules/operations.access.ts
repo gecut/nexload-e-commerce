@@ -13,6 +13,8 @@ export const commerceOperationAccess: CMSOperationAccess = ({ req }) =>
 export const paymentVerificationOperationAccess: CMSOperationAccess = ({ req }) =>
   isAdmin(req.user) || isService(req.user, "payments:verify");
 
+const adminOperationAccess: CMSOperationAccess = ({ req }) => isAdmin(req.user);
+
 export const serviceOperationAccess = commerceOperationAccess;
 
 export const staffOperationAccess: CMSOperationAccess = ({ req }) => isStaff(req.user);
@@ -43,6 +45,8 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     prepareVerification: paymentVerificationOperationAccess,
     recordGatewayFailure: paymentVerificationOperationAccess,
     recordVerification: paymentVerificationOperationAccess,
+    rejectRefund: adminOperationAccess,
+    settleRefund: adminOperationAccess,
   },
   reviews: {
     listForProduct: publicOperationAccess,

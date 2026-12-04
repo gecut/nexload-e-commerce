@@ -18,6 +18,8 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
 import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
 import { PercentageDiscountField as PercentageDiscountField_d8903c4e96346237653fac500f157377 } from '@/components/payload/percentage-discount-field'
+import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
+import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineCodeFeatureClient as InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -47,6 +49,8 @@ export const importMap = {
   "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
   "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
   "@/components/payload/percentage-discount-field#PercentageDiscountField": PercentageDiscountField_d8903c4e96346237653fac500f157377,
+  "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
+  "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineCodeFeatureClient": InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

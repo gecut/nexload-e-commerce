@@ -307,7 +307,7 @@ export interface Staff {
 export interface Customer {
   id: number;
   /**
-   * شماره همراه ایران با قالب 09، 98، 0098 یا ‎+98 پذیرفته می‌شود.
+   * شماره همراه مشتری؛ شناسه اصلی ورود و اطلاع‌رسانی.
    */
   phone: string;
   /**
@@ -709,7 +709,7 @@ export interface Order {
     firstName: string;
     lastName: string;
     /**
-     * شماره همراه ایران با قالب 09، 98، 0098 یا ‎+98 پذیرفته می‌شود.
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
      */
     phone: string;
   };
@@ -926,7 +926,7 @@ export interface PaymentVerification {
   createdAt: string;
 }
 /**
- * سوابق بازپرداخت وجه و مسئول ثبت هر بازپرداخت.
+ * تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-refunds".
@@ -935,12 +935,31 @@ export interface PaymentRefund {
   id: number;
   payment: number | Payment;
   amount: number;
-  providerReference: string;
-  outcome?: ('succeeded' | 'failed') | null;
+  /**
+   * در انتظار یعنی مبلغ هنوز به مشتری برنگشته است؛ پرداخت‌شده و ردشده وضعیت نهایی‌اند.
+   */
+  status?: ('pending' | 'paid' | 'rejected') | null;
+  /**
+   * رویدادی که این بازپرداخت را ایجاد کرده است.
+   */
+  cause?: ('order-cancelled' | 'return' | 'verification-incident' | 'other') | null;
   reason: string;
+  destination?: {
+    sheba?: string | null;
+    cardNumber?: string | null;
+    holderName?: string | null;
+  };
+  providerReference?: string | null;
+  transferredAt?: string | null;
+  /**
+   * خالی یعنی سامانه یا مشتری این بازپرداخت را باز کرده است.
+   */
+  requestedBy?: (number | null) | Staff;
+  rejectionNote?: string | null;
+  outcome?: ('succeeded' | 'failed') | null;
   restock?: boolean | null;
-  recordedBy: number | Staff;
-  recordedAt: string;
+  recordedBy?: (number | null) | Staff;
+  recordedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1009,7 +1028,7 @@ export interface AuthChallenge {
   token: string;
   customer?: (number | null) | Customer;
   /**
-   * شماره همراه ایران با قالب 09، 98، 0098 یا ‎+98 پذیرفته می‌شود.
+   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
    */
   phone: string;
   purpose?: ('login' | 'signup' | 'change-password' | 'reset-password') | null;
@@ -2209,9 +2228,21 @@ export interface PaymentVerificationsSelect<T extends boolean = true> {
 export interface PaymentRefundsSelect<T extends boolean = true> {
   payment?: T;
   amount?: T;
-  providerReference?: T;
-  outcome?: T;
+  status?: T;
+  cause?: T;
   reason?: T;
+  destination?:
+    | T
+    | {
+        sheba?: T;
+        cardNumber?: T;
+        holderName?: T;
+      };
+  providerReference?: T;
+  transferredAt?: T;
+  requestedBy?: T;
+  rejectionNote?: T;
+  outcome?: T;
   restock?: T;
   recordedBy?: T;
   recordedAt?: T;

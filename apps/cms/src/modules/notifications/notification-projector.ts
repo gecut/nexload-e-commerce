@@ -1,6 +1,6 @@
 import type { NotificationType } from "@repo/schema";
 
-import { outboxEventSchema } from "@repo/contracts/cms";
+import { domainOutboxEventSchema, notificationOutboxEventSchema } from "@repo/contracts/cms";
 
 import { formatNumber } from "@nexload-sdk/persian/digits";
 
@@ -44,9 +44,14 @@ export function classifyNotificationEvent(
   type: unknown,
   payload: unknown,
 ): NotificationClassification {
-  const event = outboxEventSchema.safeParse({ payload, type, });
+  const event = notificationOutboxEventSchema.safeParse({ payload, type, });
 
-  if (!event.success) return { kind: "invalid", };
+  if (!event.success) {
+    // Domain events (refund.*) are valid outbox rows that carry no notification.
+    return domainOutboxEventSchema.safeParse({ payload, type, }).success
+      ? { kind: "ignored", }
+      : { kind: "invalid", };
+  }
   if (event.data.type === "payment.verified") {
     return event.data.payload.succeeded
       ? {

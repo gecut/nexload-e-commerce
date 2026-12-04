@@ -53,6 +53,7 @@ const SAFE_KEY_SET = new Set([
   "quantityReduced",
   "reason",
   "recovered",
+  "refundId",
   "revalidateReason",
   "renderSource",
   "routePath",

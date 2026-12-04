@@ -15,7 +15,7 @@ const entityDescriptions: Record<string, string> = {
   "order-items": "اقلام ثبت‌شده هر سفارش؛ مبالغ و تصاویر محصول در زمان خرید ثابت می‌مانند.",
   "outbox-events": "صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.",
   "payment-attempts": "تلاش‌های اتصال هر پرداخت به درگاه و وضعیت نتیجه آن‌ها.",
-  "payment-refunds": "سوابق بازپرداخت وجه و مسئول ثبت هر بازپرداخت.",
+  "payment-refunds": "تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.",
   "payment-verifications": "پاسخ‌های ثبت‌شده از راستی‌آزمایی تراکنش در درگاه.",
   "payments": "وضعیت مالی سفارش، مبالغ پرداخت‌شده و بازپرداخت‌شده.",
   "product-categories": "ارتباط داخلی محصولات و دسته‌بندی‌ها.",
@@ -65,10 +65,12 @@ const fieldLabels: Record<string, string> = {
   basisPoints: "درصد تخفیف",
   body: "متن دیدگاه",
   caption: "توضیح تصویر",
+  cardNumber: "شماره کارت",
   cart: "سبد خرید",
   carts: "سبدهای خرید",
   categories: "دسته‌بندی‌ها",
   category: "دسته‌بندی",
+  cause: "علت",
   children: "زیردسته‌ها",
   city: "شهر",
   claimedAt: "زمان دریافت برای پردازش",
@@ -85,6 +87,7 @@ const fieldLabels: Record<string, string> = {
   deliveredAt: "زمان تحویل",
   deliveryEstimate: "زمان تقریبی تحویل",
   description: "توضیحات",
+  destination: "مقصد بازپرداخت",
   discount: "تخفیف",
   discountAmount: "مبلغ تخفیف",
   discountBasisPoints: "درصد تخفیف",
@@ -100,6 +103,7 @@ const fieldLabels: Record<string, string> = {
   fixedAmount: "مبلغ ثابت تخفیف",
   freeAbove: "ارسال رایگان از مبلغ",
   fullName: "نام کامل",
+  holderName: "نام صاحب حساب",
   idempotencyKey: "کلید تکرارناپذیری",
   identifier: "شناسه سرویس",
   image: "تصویر",
@@ -163,6 +167,7 @@ const fieldLabels: Record<string, string> = {
   question: "پرسش",
   rating: "امتیاز",
   reason: "دلیل",
+  rejectionNote: "یادداشت رد",
   rejectionReason: "دلیل رد پرداخت",
   receivedAt: "زمان دریافت",
   recipientFirstName: "نام گیرنده",
@@ -172,6 +177,7 @@ const fieldLabels: Record<string, string> = {
   recordedBy: "ثبت‌کننده",
   refundedAmount: "مبلغ بازپرداخت‌شده",
   refunds: "بازپرداخت‌ها",
+  requestedBy: "درخواست‌کننده",
   restock: "بازگشت موجودی",
   returns: "رویه بازگرداندن کالا",
   reviews: "دیدگاه‌ها",
@@ -180,6 +186,7 @@ const fieldLabels: Record<string, string> = {
   scopes: "دسترسی‌ها",
   seoDescription: "توضیح سئو",
   seoTitle: "عنوان سئو",
+  sheba: "شماره شبا",
   shippingAddressSnapshot: "تصویر نشانی ارسال",
   shippingAmount: "هزینه ارسال",
   shippingMethodSnapshot: "تصویر روش ارسال",
@@ -199,6 +206,7 @@ const fieldLabels: Record<string, string> = {
   terms: "قوانین و مقررات",
   title: "عنوان",
   token: "توکن",
+  transferredAt: "زمان انتقال",
   type: "نوع",
   unit: "واحد",
   unitPrice: "قیمت واحد",
@@ -332,7 +340,8 @@ function localizeField(field: Field): Field {
     const description = fieldDescriptions[localized.name];
 
     if (description && localized.type !== "ui" && "admin" in localized) {
-      localized.admin = { ...localized.admin, description };
+      // A description the field sets itself wins over the shared one for its name.
+      localized.admin = { ...localized.admin, description: localized.admin?.description ?? description };
     }
   }
   if (localized.type === "select") {

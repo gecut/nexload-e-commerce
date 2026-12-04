@@ -9,10 +9,13 @@ import type {
 import { z } from "zod";
 
 import {
+  bankCardField,
+  type FieldOptions,
   jalaliDateField,
   type JalaliDateFieldOptions,
   moneyField,
   type MoneyFieldOptions,
+  shebaField,
   slugField,
   type SlugFieldOptions
 } from "@nexload-sdk/payload-fields";
@@ -21,6 +24,7 @@ import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 import { normalizePostalCode as normalizeSdkPostalCode } from "@nexload-sdk/persian/identity";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
 import { stripInvisible } from "@nexload-sdk/persian/text";
+import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";
 
 // Text and number fields are unions of a single-value and a `hasMany` variant.
 // Every semantic field here stores one value, so the `hasMany` variant is excluded.
@@ -34,6 +38,10 @@ type MoneyOptions = Omit<MoneyFieldOptions, "currency" | "name"> & {
   required?: boolean
 };
 type JalaliOptions = Omit<JalaliDateFieldOptions, "name"> & {
+  nullable?: boolean
+  required?: boolean
+};
+type BankFieldOptions = Omit<FieldOptions, "name"> & {
   nullable?: boolean
   required?: boolean
 };
@@ -184,6 +192,40 @@ export function canonicalJalaliDate (
   return field.native({
     ...(typeof defaultValue === "string" ? { defaultValue, } : {}),
     payload: payload as NativePayload<DateField>,
+    schema: nullable ? schema.nullable() : schema,
+  });
+}
+
+export function canonicalSheba (
+  name: string, options: BankFieldOptions = {}
+) {
+  const { factoryOptions, nullable, overrides, } = resolvePresence(options);
+  const { payload, } = withoutReserved(shebaField({
+    ...factoryOptions,
+    name,
+    overrides,
+  }));
+  const schema = shebaSchema();
+
+  return field.native({
+    payload: payload as NativePayload<TextField>,
+    schema: nullable ? schema.nullable() : schema,
+  });
+}
+
+export function canonicalCardNumber (
+  name: string, options: BankFieldOptions = {}
+) {
+  const { factoryOptions, nullable, overrides, } = resolvePresence(options);
+  const { payload, } = withoutReserved(bankCardField({
+    ...factoryOptions,
+    name,
+    overrides,
+  }));
+  const schema = cardNumberSchema();
+
+  return field.native({
+    payload: payload as NativePayload<TextField>,
     schema: nullable ? schema.nullable() : schema,
   });
 }

@@ -154,3 +154,10 @@ test("safeLogFields keeps payment ids and job completion counts", () => {
     { attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 },
   );
 });
+
+test("safeLogFields keeps a refund id", () => {
+  assert.deepEqual(
+    safeLogFields({ event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 }),
+    { event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 },
+  );
+});

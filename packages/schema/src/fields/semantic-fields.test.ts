@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ltrTextField, normalizeIranianMobile, normalizePostalCode } from "./semantic-fields";
+import {
+  canonicalCardNumber,
+  canonicalSheba,
+  ltrTextField,
+  normalizeIranianMobile,
+  normalizePostalCode
+} from "./semantic-fields";
 
 const INVALID_MOBILE = { message: "شماره همراه معتبر نیست.", };
 const INVALID_POSTAL_CODE = { message: "کدپستی باید ۱۰ رقم معتبر باشد.", };
@@ -100,4 +106,24 @@ test("ltrTextField non-nullable rejects an empty string", () => {
 
 test("ltrTextField non-nullable rejects whitespace", () => {
   assert.throws(() => ltrTextField().schema.parse("   "));
+});
+
+test("canonicalSheba stores the canonical form of a Persian-digit Sheba", () => {
+  const { schema, } = canonicalSheba("sheba");
+
+  assert.equal(schema.parse("IR۵۸۰۵۴۰۱۰۵۱۸۰۰۲۱۲۷۳۱۱۳۰۰۷"), "IR580540105180021273113007");
+});
+
+test("canonicalSheba nullable keeps null as null", () => {
+  assert.equal(canonicalSheba("sheba", { nullable: true, }).schema.parse(null), null);
+});
+
+test("canonicalCardNumber stores sixteen Latin digits", () => {
+  const { schema, } = canonicalCardNumber("cardNumber");
+
+  assert.equal(schema.parse("٦٠٣٧-٩٩٧٥-٠٠٠٠-٠٠٠٦"), "6037997500000006");
+});
+
+test("canonicalCardNumber nullable keeps null as null", () => {
+  assert.equal(canonicalCardNumber("cardNumber", { nullable: true, }).schema.parse(null), null);
 });

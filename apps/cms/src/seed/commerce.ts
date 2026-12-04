@@ -682,13 +682,12 @@ async function seedRefund(runtime: SeedRuntime, payment: Payment): Promise<void>
     { providerReference: { equals: "SEED-REFUND-1001", }, },
     {
       amount,
-      outcome: "succeeded",
+      cause: "other",
       payment: payment.id,
       providerReference: "SEED-REFUND-1001",
       reason: "بازپرداخت بخشی از هزینه ارسال در سناریوی نمونه",
-      recordedAt: "2026-08-29T11:00:00.000Z",
-      recordedBy: runtime.admin.id,
-      restock: false,
+      status: "paid",
+      transferredAt: "2026-08-29T11:00:00.000Z",
     },
   );
   await runtime.payload.update({

@@ -1,0 +1,236 @@
+import type { Payload, PayloadRequest } from "payload";
+
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import test from "node:test";
+
+import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
+
+import type { Payment } from "../../generated/payload-types";
+import type { RefundCause } from "./refunds";
+
+import {
+  createFixtureCustomer,
+  createFixtureOrder,
+  createFixturePaidPayment,
+  createFixtureVariant,
+  fixtureOperationErrors,
+  fixtureStaffUser,
+} from "../../test/commerce-fixtures";
+import { integrationPayload } from "../../test/integration";
+
+const payload = await integrationPayload();
+
+const PAID_AMOUNT = 500_000;
+const SHEBA = "IR580540105180021273113007";
+
+const operation = undefined as never;
+
+async function localReq(database: Payload, user?: unknown): Promise<PayloadRequest> {
+  const req = await createLocalReq({ context: { skipRevalidate: true, }, }, database);
+
+  req.user = (user ?? null) as PayloadRequest["user"];
+
+  return req;
+}
+
+async function paidPayment(database: Payload): Promise<Payment> {
+  const variant = await createFixtureVariant(database, { stockQuantity: 3, });
+  const customer = await createFixtureCustomer(database);
+  const order = await createFixtureOrder(database, {
+    customer,
+    finalAmount: PAID_AMOUNT,
+    items: [{ quantity: 1, variant, }],
+    status: "paid",
+  });
+
+  return createFixturePaidPayment(database, { order, paidAmount: PAID_AMOUNT, });
+}
+
+function orderIdOf(payment: Payment): number {
+  return typeof payment.order === "number" ? payment.order : payment.order.id;
+}
+
+/** `openRefund` runs in its caller's transaction; this test caller owns one per call. */
+async function openInTransaction(database: Payload, payment: Payment, amount: number, cause: RefundCause = "order-cancelled") {
+  const { openRefund } = await import("./refunds");
+  const req = await localReq(database);
+  const started = await initTransaction(req);
+
+  try {
+    const result = await openRefund(req, {
+      amount,
+      cause,
+      orderId: orderIdOf(payment),
+      paymentId: payment.id,
+      reasonText: "لغو سفارش",
+      requestedBy: null,
+    });
+
+    if (started) await commitTransaction(req);
+
+    return result;
+  } catch (error) {
+    if (started) await killTransaction(req);
+    throw error;
+  }
+}
+
+function storedRefund(database: Payload, id: number) {
+  return database.findByID({ collection: "payment-refunds", depth: 0, id, overrideAccess: true, });
+}
+
+function storedPayment(database: Payload, id: number) {
+  return database.findByID({ collection: "payments", depth: 0, id, overrideAccess: true, });
+}
+
+function hasStatus(status: number) {
+  return (error: unknown) => typeof error === "object" && error !== null && "status" in error && error.status === status;
+}
+
+if (!payload) {
+  test.skip("TEST_DATABASE_URL is not set", () => {});
+} else {
+  test("a refund of the full paid amount leaves nothing to refund", async () => {
+    const payment = await paidPayment(payload);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    const refund = await storedRefund(payload, refundId);
+    const outbox = await payload.find({
+      collection: "outbox-events",
+      depth: 0,
+      overrideAccess: true,
+      where: { type: { equals: "refund.opened", }, aggregateId: { equals: String(refundId), }, },
+    });
+    const events = await payload.find({
+      collection: "order-events",
+      depth: 0,
+      overrideAccess: true,
+      where: { order: { equals: orderIdOf(payment), }, type: { equals: "refunded", }, },
+    });
+
+    assert.equal(refund.status, "pending");
+    assert.equal(refund.cause, "order-cancelled");
+    assert.equal(refund.amount, PAID_AMOUNT);
+    assert.deepEqual(outbox.docs[0]?.payload, { amount: PAID_AMOUNT, orderId: orderIdOf(payment), paymentId: payment.id, refundId, });
+    assert.deepEqual(events.docs[0]?.metadata, { cause: "order-cancelled", refundId, stage: "opened", });
+    await assert.rejects(openInTransaction(payload, payment, 1), /REFUND_EXCEEDS_PAID/u);
+  });
+
+  test("a refund amount that is not a positive integer is invalid", async () => {
+    const payment = await paidPayment(payload);
+
+    await assert.rejects(openInTransaction(payload, payment, 0), /REFUND_AMOUNT_INVALID/u);
+  });
+
+  test("two parallel refunds that together exceed the paid amount: exactly one opens", async () => {
+    const payment = await paidPayment(payload);
+    const results = await Promise.allSettled([
+      openInTransaction(payload, payment, 300_000),
+      openInTransaction(payload, payment, 300_000)
+    ]);
+    const pending = await payload.count({
+      collection: "payment-refunds",
+      overrideAccess: true,
+      where: { payment: { equals: payment.id, }, },
+    });
+
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    const rejected = results.find((result) => result.status === "rejected");
+    assert.match(String(rejected?.reason), /REFUND_EXCEEDS_PAID/u);
+    assert.equal(pending.totalDocs, 1);
+  });
+
+  test("an admin settles a pending refund: the payment is refunded and the destination is cleared", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const payment = await paidPayment(payload);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    await payload.update({
+      collection: "payment-refunds",
+      data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
+      id: refundId,
+      overrideAccess: true,
+    });
+    const transferReference = `transfer-${randomUUID()}`;
+    const transferredAt = new Date().toISOString();
+    const input = { refundId, transferReference, transferredAt, };
+
+    const result = await paymentHandlers.settleRefund({
+      errors: fixtureOperationErrors,
+      input,
+      operation,
+      req: await localReq(payload, fixtureStaffUser("admin")),
+    });
+    const refund = await storedRefund(payload, refundId);
+    const stored = await storedPayment(payload, payment.id);
+
+    assert.deepEqual(result, {
+      amount: PAID_AMOUNT,
+      cause: "order-cancelled",
+      hasDestination: false,
+      id: refundId,
+      status: "paid",
+      transferReference,
+      transferredAt,
+    });
+    assert.equal(refund.providerReference, transferReference);
+    assert.deepEqual(refund.destination, { cardNumber: null, holderName: null, sheba: null, });
+    assert.equal(stored.status, "refunded");
+    assert.equal(stored.refundedAmount, PAID_AMOUNT);
+    await assert.rejects(
+      paymentHandlers.settleRefund({
+        errors: fixtureOperationErrors,
+        input: { ...input, transferReference: `transfer-${randomUUID()}`, },
+        operation,
+        req: await localReq(payload, fixtureStaffUser("admin")),
+      }),
+      hasStatus(409),
+    );
+  });
+
+  test("an employee cannot settle a refund", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const { cmsOperationAccess } = await import("../operations.access");
+    const payment = await paidPayment(payload);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    const req = await localReq(payload, fixtureStaffUser("employee"));
+
+    assert.equal(await cmsOperationAccess.payments?.settleRefund?.({ req, } as never), false);
+    await assert.rejects(
+      paymentHandlers.settleRefund({
+        errors: fixtureOperationErrors,
+        input: { refundId, transferReference: `transfer-${randomUUID()}`, transferredAt: new Date().toISOString(), },
+        operation,
+        req,
+      }),
+      hasStatus(403),
+    );
+    assert.equal((await storedRefund(payload, refundId)).status, "pending");
+  });
+
+  test("an admin rejects a pending refund: the destination is cleared and no total changes", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const payment = await paidPayment(payload);
+    const { refundId } = await openInTransaction(payload, payment, 200_000);
+    await payload.update({
+      collection: "payment-refunds",
+      data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
+      id: refundId,
+      overrideAccess: true,
+    });
+
+    const result = await paymentHandlers.rejectRefund({
+      errors: fixtureOperationErrors,
+      input: { note: "حساب مقصد نامعتبر است.", refundId, },
+      operation,
+      req: await localReq(payload, fixtureStaffUser("admin")),
+    });
+    const refund = await storedRefund(payload, refundId);
+    const stored = await storedPayment(payload, payment.id);
+
+    assert.equal(result.status, "rejected");
+    assert.equal(refund.rejectionNote, "حساب مقصد نامعتبر است.");
+    assert.deepEqual(refund.destination, { cardNumber: null, holderName: null, sheba: null, });
+    assert.equal(stored.status, "paid");
+    assert.equal(stored.refundedAmount, 0);
+  });
+}

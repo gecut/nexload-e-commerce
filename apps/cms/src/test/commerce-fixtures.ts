@@ -11,6 +11,7 @@ import type {
   Cart,
   Customer,
   Order,
+  Payment,
   PaymentAttempt,
   ProductVariant,
   ShippingMethod,
@@ -156,7 +157,7 @@ export async function createFixtureOrder(
     finalAmount?: number;
     items: Array<{ quantity: number; variant: ProductVariant }>;
     paymentDeadline?: string;
-    status?: "pending-payment" | "paid";
+    status?: "pending-payment" | "paid" | "processing";
   },
 ): Promise<Order> {
   const suffix = randomUUID();
@@ -256,6 +257,26 @@ export async function createFixturePaymentAttempt(
       provider: input.provider ?? "fixture",
       status: input.status,
       verifyingUntil: input.verifyingUntil ?? null,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A `paid` payment of the order that captured `paidAmount`. */
+export async function createFixturePaidPayment(
+  payload: Payload,
+  input: { order: Order; paidAmount: number },
+): Promise<Payment> {
+  return payload.create({
+    collection: "payments",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: input.order.finalAmount,
+      order: input.order.id,
+      paidAmount: input.paidAmount,
+      paidAt: new Date().toISOString(),
+      refundedAmount: 0,
+      status: "paid",
     },
     overrideAccess: true,
   });
