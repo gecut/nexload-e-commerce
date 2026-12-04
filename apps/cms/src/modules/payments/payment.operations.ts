@@ -257,7 +257,7 @@ export const paymentHandlers: PaymentHandlers = {
         user: req.user,
       });
       // PAY-3: one open attempt per order.
-      await req.payload.update({
+      const expired = await req.payload.update({
         collection: "payment-attempts",
         data: { status: "expired", },
         overrideAccess: true,
@@ -269,6 +269,10 @@ export const paymentHandlers: PaymentHandlers = {
           ],
         },
       });
+
+      // Bulk update collects per-document failures instead of throwing; an unexpired attempt must roll back.
+      if (expired.errors.length > 0) throw new Error("PAYMENT_ATTEMPT_EXPIRY_FAILED");
+
       const attempt = await req.payload.create({
         collection: "payment-attempts",
         data: {

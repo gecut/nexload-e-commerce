@@ -340,6 +340,44 @@ if (!payload) {
     assert.deepEqual(attempts.docs.map((attempt) => attempt.status).sort(), ["created", "expired"]);
   });
 
+  test("createAttempt rolls back when an earlier attempt cannot be expired", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    const headers = await customerAssertionHeaders(customer.id);
+    const create = async () => paymentHandlers.createAttempt({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+      operation,
+      req: await localReq(payload, headers),
+    });
+
+    await create();
+    const hooks = payload.collections["payment-attempts"].config.hooks;
+    const failExpiry: (typeof hooks.beforeChange)[number] = ({ data, operation: hookOperation, }) => {
+      if (hookOperation === "update" && data.status === "expired") throw new Error("FIXTURE_EXPIRY_FAILED");
+
+      return data;
+    };
+    hooks.beforeChange = [...hooks.beforeChange, failExpiry];
+
+    try {
+      await assert.rejects(create());
+    } finally {
+      hooks.beforeChange = hooks.beforeChange.filter((hook) => hook !== failExpiry);
+    }
+    const attempts = await payload.find({
+      collection: "payment-attempts",
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      where: { "payment.order": { equals: order.id, }, },
+    });
+
+    assert.deepEqual(attempts.docs.map((attempt) => attempt.status), ["created"]);
+  });
+
   test("createAttempt while an attempt is verifying answers 409", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
