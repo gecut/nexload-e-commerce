@@ -96,7 +96,7 @@ export function Footer({ chrome }: FooterProps) {
             <TrustBadges trust={trust} />
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-3">
+          <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
             {footerColumns.map((column) => (
               <div key={column.heading}>
                 <h2 className="text-muted font-black">/{column.heading}</h2>

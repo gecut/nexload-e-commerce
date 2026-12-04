@@ -10,6 +10,8 @@ import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { SubmitButton } from "@/shared/ui/form-controls";
 
+import { legalConsentLinks } from "./_legal-consent";
+
 type Address = Awaited<ReturnType<typeof api.customers.listAddresses>>[number];
 type Cart = Awaited<ReturnType<typeof api.cart.get>>;
 type Preview = Awaited<ReturnType<typeof api.checkout.preview>>;
@@ -291,19 +293,19 @@ export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalL
 }
 
 function LegalConsent({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
-  const terms = legalLinks.find((link) => link.key === "terms");
-  const privacy = legalLinks.find((link) => link.key === "privacy");
-
-  if (!terms) return null;
-
-  const linkClass = "font-black text-accent underline-offset-4 hover:underline";
+  const { privacyHref, termsHref } = legalConsentLinks(legalLinks);
 
   return (
     <p className="mt-6 text-xs leading-6 text-muted">
-      با ثبت سفارش، <Link className={linkClass} href="/terms" target="_blank">قوانین و مقررات</Link>
-      {privacy ? <> و <Link className={linkClass} href="/privacy" target="_blank">حریم خصوصی</Link></> : null} کلاهت‌باکس را می‌پذیرم.
+      با ثبت سفارش، <ConsentLink href={termsHref}>قوانین و مقررات</ConsentLink> و <ConsentLink href={privacyHref}>حریم خصوصی</ConsentLink> کلاهت‌باکس را می‌پذیرم.
     </p>
   );
+}
+
+function ConsentLink({ children, href }: { children: string; href: string | null }) {
+  if (href === null) return children;
+
+  return <Link className="font-black text-accent underline-offset-4 hover:underline" href={href} target="_blank">{children}</Link>;
 }
 
 function CheckoutState({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {

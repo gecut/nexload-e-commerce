@@ -51,13 +51,21 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   cacheLife("content");
   cacheTag(CACHE_TAGS.global("legal-pages"), CACHE_TAGS.navigation, CACHE_TAGS.storeSettings);
 
+  const startedAt = performance.now();
+
   try {
     const chrome = await cms.operations.content.getSiteChrome({});
 
     return { ...chrome, legalLinks: chrome.legalLinks.filter(hasTitle) };
   } catch (error) {
+    // The shortest profile wins, so a transient failure never hides the legal links, badges or consent for the content lifetime.
+    cacheLife("volatile");
     logWebError(
-      { component: "content", durationMs: 0, event: "content.site_chrome.failed" },
+      {
+        component: "content",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "content.site_chrome.failed",
+      },
       error,
       "Site chrome unavailable; using the fallback",
     );
