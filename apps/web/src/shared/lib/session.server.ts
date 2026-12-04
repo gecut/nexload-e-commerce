@@ -7,10 +7,8 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import "server-only";
 
-import { authReturnParam, getSafeReturnUrl } from "@/modules/auth/server";
-
 import { serverApi } from "./api.server";
-import { loginRedirect } from "./login-redirect";
+import { loginRedirect, withAuthReturn } from "./login-redirect";
 import { hasSessionCookie } from "./session-cookies";
 
 export type SessionUser = InferContractRouterOutputs<ApiContract>["auth"]["me"];
@@ -40,7 +38,7 @@ export async function requireSession(returnTo: string): Promise<SessionUser> {
 
   if (user === null) redirect(loginRedirect(returnTo));
   if (user.requiresProfileCompletion) {
-    redirect(`/auth/complete-profile?${authReturnParam}=${encodeURIComponent(getSafeReturnUrl(returnTo) ?? "/")}`);
+    redirect(withAuthReturn("/auth/complete-profile", returnTo));
   }
 
   return user;

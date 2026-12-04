@@ -4,9 +4,11 @@ import {
   createServiceLogger,
   resolveTraceId,
   safePath,
+  serializeLogError,
   TRACE_HEADER,
   writeError,
   writeTrace,
+  writeWarn,
 } from "@repo/observability";
 
 const rootLogger = createServiceLogger("web", "runtime");
@@ -83,6 +85,29 @@ export function logWebError (
       traceId,
     },
     error,
+    message,
+  );
+}
+
+/** A handled failure the page degrades around: logged once at `warn` where it is handled. */
+export function logWebWarn (
+  fields: WebErrorFields,
+  error: unknown,
+  message: string,
+): void {
+  const { component, traceId: rawTraceId, ...rest } = fields;
+  const traceId = resolveTraceId(validBrowserToken(rawTraceId));
+  writeWarn(
+    webLogger(component),
+    {
+      ...rest,
+      component: component ?? "runtime",
+      durationMs: Math.max(0, fields.durationMs),
+      error: serializeLogError(error),
+      event: fields.event,
+      service: "web",
+      traceId,
+    },
     message,
   );
 }

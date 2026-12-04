@@ -18,7 +18,7 @@ export function RouteError({ error, retry, title = "مشکلی پیش آمد" }:
     if (loggedError.current === error) return;
     loggedError.current = error;
     logBrowserError(
-      { component: "route-error", digest: error.digest, event: "web.route.error" },
+      { component: "route-error", digest: error.digest, event: "web.route.failed" },
       error,
       "Route rendering failed",
     );

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { ProductReviews } from "@/modules/reviews";
 import { loadProductReviews } from "@/modules/reviews/server";
+import { logWebWarn } from "@/shared/lib/logging";
 
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
@@ -18,6 +19,30 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** Up to four other products of the category; on failure the page renders without them, so the failure is logged here. */
+async function loadRelatedProducts(categorySlug: string, productId: number | string) {
+  const startedAt = performance.now();
+
+  try {
+    const result = await getCatalog({ category: categorySlug, page: 1, pageSize: 5 });
+
+    return result.items.filter((item) => item.id !== productId).slice(0, 4);
+  } catch (error) {
+    logWebWarn(
+      {
+        component: "shop",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "shop.related_products.failed",
+        productId,
+      },
+      error,
+      "Related products unavailable; rendering without them",
+    );
+
+    return [];
+  }
+}
+
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getProduct(slug).catch(() => null);
@@ -25,13 +50,7 @@ async function ProductContent({ params }: ProductPageProps) {
   if (!product) notFound();
   const category = product.categories[0];
   const [related, reviews] = await Promise.all([
-    category
-      ? getCatalog({ category: category.slug, page: 1, pageSize: 5 })
-          .then((result) =>
-            result.items.filter((item) => item.id !== product.id).slice(0, 4),
-          )
-          .catch(() => [])
-      : [],
+    category ? loadRelatedProducts(category.slug, product.id) : [],
     loadProductReviews(product.id, 1),
   ]);
 

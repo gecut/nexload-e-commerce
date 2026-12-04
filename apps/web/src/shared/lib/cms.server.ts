@@ -7,6 +7,7 @@ import "server-only";
 
 import { webEnv } from "./env.server";
 import { webLogger } from "./logging";
+import { upstreamTimeoutMs } from "./upstream-timeout";
 
 export const cms = createCMSClient({
   basePath: "/commerce",
@@ -17,6 +18,6 @@ export const cms = createCMSClient({
       logger: webLogger("cms-transport"),
       name: "web",
     }),
-    timeoutPlugin({ timeout: 5_000 }),
+    timeoutPlugin({ timeout: upstreamTimeoutMs }),
   ],
 });

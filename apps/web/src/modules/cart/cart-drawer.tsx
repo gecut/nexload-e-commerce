@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { loginRedirect } from "@/shared/lib/login-redirect";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { DrawerSheet } from "@/shared/ui/drawer";
 
@@ -68,7 +69,7 @@ export function CartDrawer() {
         authed = false;
       }
     }
-    const target = authed ? "/checkout" : "/auth?return=/checkout";
+    const target = authed ? "/checkout" : loginRedirect("/checkout");
     router.push(target);
   }
 

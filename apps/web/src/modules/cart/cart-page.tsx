@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { loginRedirect } from "@/shared/lib/login-redirect";
 
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState } from "./cart-empty-state";
@@ -102,7 +103,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
 
   const finalSubtotal = quote?.discountedSubtotal ?? cart.subtotal;
   const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = initial.isAuthenticated ? "/checkout" : "/auth?return=/checkout";
+  const checkoutHref = initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout");
 
   return (
     <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-28">
