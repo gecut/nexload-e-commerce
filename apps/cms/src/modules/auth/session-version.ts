@@ -1,7 +1,14 @@
-import type { CollectionBeforeChangeHook, PayloadRequest } from "payload";
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeChangeHook,
+  Field,
+  NumberFieldSingleValidation,
+  PayloadRequest,
+} from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { number } from "payload/shared";
 
 import type { Customer } from "../../generated/payload-types";
 
@@ -9,14 +16,9 @@ import { postgresTransaction } from "../../lib/postgres-transaction";
 
 type CustomerStatus = "active" | "disabled" | "locked";
 
-/** Returns the next session version: a customer that leaves `active` loses every session. */
-export function sessionVersionAfterChange(
-  previous: { sessionVersion: number; status: CustomerStatus },
-  next: { status: CustomerStatus },
-): number {
-  const leavesActive = previous.status === "active" && next.status !== "active";
-
-  return leavesActive ? previous.sessionVersion + 1 : previous.sessionVersion;
+/** A customer that leaves `active` loses every session. */
+export function leavesActiveStatus(previous: CustomerStatus, next: CustomerStatus): boolean {
+  return previous === "active" && next !== "active";
 }
 
 /** Ends every session of the customer in one statement; returns the new session version. */
@@ -45,19 +47,43 @@ export async function bumpSessionVersion(
   }
 }
 
-export const applySessionVersionOnStatusChange: CollectionBeforeChangeHook<Customer> = ({
+/**
+ * Keeps every Payload update from writing `session_version`. On update Payload copies
+ * missing fields from an unlocked read of the row, so a write of that copy could undo
+ * a bump that committed in between. Only SQL increments change the column.
+ */
+export const omitSessionVersionOnUpdate: CollectionBeforeChangeHook<Customer> = ({
   data,
   operation,
-  originalDoc,
 }) => {
-  if (operation !== "update" || !originalDoc) return data;
-
-  const sessionVersion = sessionVersionAfterChange(
-    { sessionVersion: originalDoc.sessionVersion, status: originalDoc.status ?? "active" },
-    { status: data.status ?? originalDoc.status ?? "active" },
-  );
-
-  if (sessionVersion !== originalDoc.sessionVersion) data.sessionVersion = sessionVersion;
+  if (operation === "update") delete data.sessionVersion;
 
   return data;
+};
+
+/** Accepts the column left out of an update by `omitSessionVersionOnUpdate`. */
+const validateSessionVersion: NumberFieldSingleValidation = (value, options) =>
+  options.operation === "update" && value === undefined ? true : number(value, options);
+
+/** Gives the compiled `sessionVersion` field the update-aware validation. */
+export function withSessionVersionValidation(fields: Field[]): Field[] {
+  return fields.map((field) =>
+    field.type === "number" && field.name === "sessionVersion" && !field.hasMany
+      ? { ...field, validate: validateSessionVersion }
+      : field,
+  );
+}
+
+/** Ends every session in the same transaction when the customer leaves `active`. */
+export const bumpSessionVersionOnLeavingActive: CollectionAfterChangeHook<Customer> = async ({
+  doc,
+  operation,
+  previousDoc,
+  req,
+}) => {
+  if (operation !== "update") return doc;
+
+  if (!leavesActiveStatus(previousDoc.status ?? "active", doc.status ?? "active")) return doc;
+
+  return { ...doc, sessionVersion: await bumpSessionVersion(req, doc.id) };
 };
