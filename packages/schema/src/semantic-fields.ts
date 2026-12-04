@@ -288,7 +288,14 @@ export function ltrTextField (options: SemanticTextOptions & {
         readOnly: options.readOnly,
       },
     } as NativePayload<TextField>,
-    schema: options.nullable ? baseSchema.nullable() : baseSchema,
+    // An admin clears a nullable field by emptying the input, which submits "" or spaces: store that as null.
+    schema: options.nullable
+      ? z.union([
+        z.string().trim().max(0).transform(() => null),
+        baseSchema,
+        z.null()
+      ])
+      : baseSchema,
   });
 }
 

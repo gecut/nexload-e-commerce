@@ -109,3 +109,15 @@ test("store settings trust group rejects a code with a space", () => {
 test("store settings trust group rejects a code above 64 characters", () => {
   assert.throws(() => storeSettingsEntity.fields.trust.schema.parse({ samandehiCode: "a".repeat(65), }));
 });
+
+test("store settings trust group turns an empty code into null", () => {
+  assert.deepEqual(storeSettingsEntity.fields.trust.schema.parse({ enamadId: "", }), { enamadId: null, });
+});
+
+test("store settings trust group turns a whitespace-only code into null", () => {
+  assert.deepEqual(storeSettingsEntity.fields.trust.schema.parse({ samandehiId: "   ", }), { samandehiId: null, });
+});
+
+test("store settings trust group trims a code", () => {
+  assert.deepEqual(storeSettingsEntity.fields.trust.schema.parse({ enamadCode: " abc123 ", }), { enamadCode: "abc123", });
+});
