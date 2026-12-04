@@ -1,0 +1,85 @@
+import { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/contracts/cms";
+import { match } from "ts-pattern";
+import { z } from "zod";
+
+type QueryValue = string | string[] | undefined;
+
+const outcomes = ["succeeded", "failed", "cancelled", "rejected", "pending", "error"] as const;
+
+export type PaymentResultOutcome = (typeof outcomes)[number];
+
+export type PaymentResult = {
+  orderId: null | string;
+  outcome: PaymentResultOutcome;
+  reason: null | PaymentRejectionReason;
+};
+
+export type PaymentResultCopy = {
+  description: string;
+  title: string;
+  tone: "danger" | "success" | "warning";
+};
+
+const REFUND = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
+
+const outcomeSchema = z.enum(outcomes).catch("error");
+const orderIdSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
+
+function first(value: QueryValue): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** The redirect query is untrusted input: anything unknown becomes `error` or `null`. */
+export function readPaymentResult(query: Record<string, QueryValue>): PaymentResult {
+  const outcome = outcomeSchema.parse(first(query.outcome));
+  const orderId = orderIdSchema.parse(first(query.orderId) ?? null);
+  const parsedReason = paymentRejectionReasonSchema.safeParse(first(query.reason));
+  const reason = outcome === "rejected" && parsedReason.success ? parsedReason.data : null;
+
+  return { orderId, outcome, reason };
+}
+
+function rejectionSentence(reason: null | PaymentRejectionReason): string {
+  return match(reason)
+    .with("order-expired", () => "مهلت پرداخت این سفارش تمام شده بود.")
+    .with("order-cancelled", () => "این سفارش لغو شده بود.")
+    .with("order-already-paid", () => "این سفارش قبلاً پرداخت شده است.")
+    .with("amount-mismatch", () => "مبلغ پرداخت با مبلغ سفارش یکسان نبود.")
+    .with("session-expired", null, () => "نشست پرداخت منقضی شده بود.")
+    .exhaustive();
+}
+
+export function paymentResultCopy(result: PaymentResult): PaymentResultCopy {
+  return match<PaymentResultOutcome, PaymentResultCopy>(result.outcome)
+    .with("succeeded", () => ({
+      description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
+      title: "پرداخت با موفقیت تأیید شد",
+      tone: "success",
+    }))
+    .with("cancelled", () => ({
+      description: "پرداخت لغو شد یا در درگاه کامل نشد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+      title: "پرداخت انجام نشد",
+      tone: "danger",
+    }))
+    .with("failed", () => ({
+      description: "درگاه پرداخت این تراکنش را تأیید نکرد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+      title: "پرداخت تأیید نشد",
+      tone: "danger",
+    }))
+    .with("pending", () => ({
+      description: "نتیجه تا چند دقیقه دیگر در صفحه سفارش دیده می‌شود. لطفاً دوباره پرداخت نکنید.",
+      title: "پرداخت در حال بررسی است",
+      tone: "warning",
+    }))
+    .with("rejected", () => ({
+      description: `${rejectionSentence(result.reason)} ${REFUND}`,
+      title: "پرداخت ثبت نشد",
+      tone: "danger",
+    }))
+    .with("error", () => ({
+      description: `اگر مبلغی از حساب شما کم شده و سفارش پرداخت‌شده نیست، ${REFUND}`,
+      title: "نتیجه پرداخت مشخص نشد",
+      tone: "warning",
+    }))
+    .exhaustive();
+}
