@@ -1,5 +1,6 @@
 import type { CollectionBeforeValidateHook } from "payload";
 
+import { legalPageKeys } from "@repo/schema/content/legal-pages";
 import { APIError } from "payload";
 
 // Slugs that static storefront routes own; a CMS page with one of them would be unreachable.
@@ -15,9 +16,7 @@ export const RESERVED_PAGE_SLUGS = [
   "portfolio",
   "profile",
   "auth",
-  "terms",
-  "privacy",
-  "returns",
+  ...legalPageKeys,
   "api",
   "media",
 ] as const;

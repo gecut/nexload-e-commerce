@@ -1,12 +1,16 @@
-type LegalConsentLink = { key: string };
+import type { LegalLink } from "@/modules/content/client";
+
+import { legalPagePath } from "@/modules/content/client";
+
+type LegalConsentLink = Pick<LegalLink, "key">;
 
 export type LegalConsentLinks = {
   privacyHref: string | null
   termsHref: string | null
 };
 
-function hrefFor(legalLinks: ReadonlyArray<LegalConsentLink>, key: string): string | null {
-  return legalLinks.some((link) => link.key === key) ? `/${key}` : null;
+function hrefFor(legalLinks: ReadonlyArray<LegalConsentLink>, key: LegalConsentLink["key"]): string | null {
+  return legalLinks.some((link) => link.key === key) ? legalPagePath(key) : null;
 }
 
 // The consent text always renders; a page the CMS did not publish keeps its words without a dead link.

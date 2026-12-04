@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { trustBadgeLinks } from "./_trust-badges";
+import { trustBadgeLinks } from "./trust-badges";
 
 test("no badge is rendered when neither registry is configured", () => {
   assert.deepEqual(trustBadgeLinks({ enamad: null, samandehi: null }), []);

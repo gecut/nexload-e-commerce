@@ -10,18 +10,9 @@ import { cms } from "@/shared/lib/cms.server";
 import { logWebError } from "@/shared/lib/logging";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
-type LegalPageKey = Parameters<typeof cms.operations.content.getLegalPage>[0]["key"];
+import type { LegalPageKey, SiteChrome } from "./content-types";
 
-type SiteChromeOutput = Awaited<ReturnType<typeof cms.operations.content.getSiteChrome>>;
-
-type LegalLink = { key: LegalPageKey; title: string };
-
-export type SiteChrome = Omit<SiteChromeOutput, "legalLinks"> & { legalLinks: LegalLink[] };
-
-// The contract types a legal title as nullable, while its schema rejects null; a link without a title is dropped.
-function hasTitle<T extends { title: string | null }>(item: T): item is T & { title: string } {
-  return item.title !== null;
-}
+export type { SiteChrome } from "./content-types";
 
 export async function getLandingData() {
   "use cache";
@@ -54,9 +45,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   const startedAt = performance.now();
 
   try {
-    const chrome = await cms.operations.content.getSiteChrome({});
-
-    return { ...chrome, legalLinks: chrome.legalLinks.filter(hasTitle) };
+    return await cms.operations.content.getSiteChrome({});
   } catch (error) {
     // The shortest profile wins, so a transient failure never hides the legal links, badges or consent for the content lifetime.
     cacheLife("volatile");
@@ -89,9 +78,7 @@ export async function getLegalPage(key: LegalPageKey) {
   cacheTag(CACHE_TAGS.global("legal-pages"));
 
   try {
-    const page = await cms.operations.content.getLegalPage({ key });
-
-    return hasTitle(page) ? page : null;
+    return await cms.operations.content.getLegalPage({ key });
   } catch (error) {
     if (isDefinedError(error, "NOT_FOUND")) return null;
     throw error;

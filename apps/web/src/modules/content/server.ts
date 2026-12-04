@@ -9,3 +9,4 @@ export {
   getSiteChrome,
   type SiteChrome,
 } from "./content.server";
+export { createLegalRoute } from "./legal-route.server";

@@ -30,11 +30,16 @@ export const legalPageFields = {
   ...seoFields(),
 } as const;
 
+function legalPageGroup(key: LegalPageKey,) {
+  return field.group({ fields: legalPageFields, payload: { label: legalPageDefaultTitles[key], }, },);
+}
+
+// One group per key; every group has the same type, so the mapped record keeps the exact key union.
+const legalPageGroups = Object.fromEntries(
+  legalPageKeys.map((key,) => [key, legalPageGroup(key,),] as const,),
+) as Record<LegalPageKey, ReturnType<typeof legalPageGroup>>;
+
 export const legalPagesEntity = defineEntity({
   name: "LegalPages",
-  fields: {
-    terms: field.group({ fields: legalPageFields, payload: { label: legalPageDefaultTitles.terms, }, }),
-    privacy: field.group({ fields: legalPageFields, payload: { label: legalPageDefaultTitles.privacy, }, }),
-    returns: field.group({ fields: legalPageFields, payload: { label: legalPageDefaultTitles.returns, }, }),
-  },
+  fields: legalPageGroups,
 });

@@ -4,6 +4,7 @@ import {
   legalPageDefaultTitles,
   legalPageFields,
   type LegalPageKey,
+  legalPageKeys,
 } from "@repo/schema/content/legal-pages";
 import { z } from "zod";
 
@@ -21,11 +22,11 @@ function legalPageSchema(key: LegalPageKey,) {
   );
 }
 
-const legalPagesSchema = z.object({
-  privacy: legalPageSchema("privacy",),
-  returns: legalPageSchema("returns",),
-  terms: legalPageSchema("terms",),
-} satisfies Record<LegalPageKey, z.ZodType>,);
+const legalPagesSchema = z.object(
+  Object.fromEntries(
+    legalPageKeys.map((key,) => [key, legalPageSchema(key,),] as const,),
+  ) as Record<LegalPageKey, ReturnType<typeof legalPageSchema>>,
+);
 
 export type LegalPages = z.infer<typeof legalPagesSchema>;
 

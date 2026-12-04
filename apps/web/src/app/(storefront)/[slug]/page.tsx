@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: ContentRouteProps): Promise<M
 
   if (!page) return {};
 
-  return contentPageSeo({ ...page, id: page.slug, path: `/${page.slug}` }, await getSeoSite()).metadata;
+  return contentPageSeo({ ...page, id: page.slug, path: `/${page.slug}` }, await getSeoSite());
 }
 
 export default async function ContentRoute({ params }: ContentRouteProps) {

@@ -1,8 +1,15 @@
 import { field } from "@nexload-sdk/payload-schema";
 
-type LimitedTextOptions = { label: string; required?: boolean; };
+type LimitedTextOptions<TRequired extends boolean,> = { label: string; required?: TRequired; };
 
-type ImageFieldOptions = { label: string; required?: boolean; };
+type ImageFieldOptions<TRequired extends boolean,> = { label: string; required?: TRequired; };
+
+// A required field is never null; any other field is nullable. The literal `required` carries this into the inferred schema type.
+type NullableUnlessRequired<TRequired extends boolean,> = TRequired extends true ? false : true;
+
+function nullableUnlessRequired<TRequired extends boolean,>(required: TRequired | undefined,) {
+  return (required !== true) as NullableUnlessRequired<TRequired>;
+}
 
 // The two SEO overrides every admin-managed page carries.
 export function seoFields() {
@@ -21,38 +28,44 @@ export function seoFields() {
   };
 }
 
-export function limitedText(maxLength: number, options?: LimitedTextOptions,) {
-  const required = options?.required === true;
+export function limitedText<const TRequired extends boolean = false,>(
+  maxLength: number,
+  options?: LimitedTextOptions<TRequired>,
+) {
+  const required = options?.required;
 
-  return field.text({
+  return field.text<NullableUnlessRequired<TRequired>, TRequired>({
     maxLength,
-    nullable: !required,
+    nullable: nullableUnlessRequired(required,),
     payload: { label: options?.label, },
-    required,
+    required: required ?? (false as TRequired),
     trim: true,
   },);
 }
 
-export function limitedTextarea(maxLength: number, options?: LimitedTextOptions,) {
-  const required = options?.required === true;
+export function limitedTextarea<const TRequired extends boolean = false,>(
+  maxLength: number,
+  options?: LimitedTextOptions<TRequired>,
+) {
+  const required = options?.required;
 
-  return field.textarea({
+  return field.textarea<NullableUnlessRequired<TRequired>, TRequired>({
     maxLength,
-    nullable: !required,
+    nullable: nullableUnlessRequired(required,),
     payload: { label: options?.label, },
-    required,
+    required: required ?? (false as TRequired),
     trim: true,
   },);
 }
 
 // An image from the media collection, which already requires alt text.
-export function imageField(options: ImageFieldOptions,) {
-  const required = options.required === true;
+export function imageField<const TRequired extends boolean = false,>(options: ImageFieldOptions<TRequired>,) {
+  const required = options.required;
 
   return field.upload({
-    nullable: !required,
+    nullable: nullableUnlessRequired(required,),
     payload: { label: options.label, maxDepth: 1, },
     relationTo: "media",
-    required,
+    required: required ?? (false as TRequired),
   },);
 }

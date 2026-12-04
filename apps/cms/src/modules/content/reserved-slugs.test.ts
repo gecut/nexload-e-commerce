@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { legalPageKeys } from "@repo/schema/content/legal-pages";
+
 import { isReservedPageSlug } from "./reserved-slugs";
 
 test("a static route slug is reserved", () => {
   assert.equal(isReservedPageSlug("terms",), true,);
+});
+
+test("every legal page key is reserved", () => {
+  assert.deepEqual(legalPageKeys.map((key,) => isReservedPageSlug(key,),), [true, true, true,],);
 });
 
 test("a reserved slug matches regardless of case", () => {

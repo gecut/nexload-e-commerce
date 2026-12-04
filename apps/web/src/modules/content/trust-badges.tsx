@@ -1,11 +1,6 @@
 import Image from "next/image";
 
-type TrustBadgePair = { code: string; id: string } | null;
-
-export type TrustBadgeInput = {
-  enamad: TrustBadgePair
-  samandehi: TrustBadgePair
-};
+import type { TrustBadgeInput, TrustBadgePair } from "./content-types";
 
 export type TrustBadgeLink = {
   alt: string
@@ -15,7 +10,7 @@ export type TrustBadgeLink = {
 };
 
 // Operator check: compare these forms with the snippet each registry gives the store owner.
-function enamadBadge({ code, id }: NonNullable<TrustBadgePair>): TrustBadgeLink {
+function enamadBadge({ code, id }: TrustBadgePair): TrustBadgeLink {
   const query = `id=${encodeURIComponent(id)}&Code=${encodeURIComponent(code)}`;
 
   return {
@@ -26,7 +21,7 @@ function enamadBadge({ code, id }: NonNullable<TrustBadgePair>): TrustBadgeLink 
   };
 }
 
-function samandehiBadge({ code, id }: NonNullable<TrustBadgePair>): TrustBadgeLink {
+function samandehiBadge({ code, id }: TrustBadgePair): TrustBadgeLink {
   const query = `id=${encodeURIComponent(id)}&p=${encodeURIComponent(code)}`;
 
   return {

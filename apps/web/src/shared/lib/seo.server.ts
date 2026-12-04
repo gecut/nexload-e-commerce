@@ -159,8 +159,8 @@ export type ContentPageSeoInput = {
   title: string
 };
 
-// Legal and CMS pages: no entity, so no JSON-LD beyond the site graph.
-export function contentPageSeo(page: ContentPageSeoInput, site: SeoSite): ResolvedPageSeo {
+// Legal and CMS pages carry no entity, and the site graph is not repeated per page, so only metadata is returned.
+export function contentPageSeo(page: ContentPageSeoInput, site: SeoSite): Metadata {
   const document = toSeoDocument(
     {
       id: page.id,
@@ -169,14 +169,11 @@ export function contentPageSeo(page: ContentPageSeoInput, site: SeoSite): Resolv
     },
     { path: page.path },
   );
-  const { jsonLd, metadata } = resolveSeo(document, site, { logger: seoLogger });
+  const { metadata } = resolveSeo(document, site, { logger: seoLogger });
 
-  return {
-    jsonLd,
-    metadata: legacyMetadataOverrides(metadata, {
-      canonical: page.path,
-      openGraphType: "website",
-      title: page.seoTitle || page.title,
-    }),
-  };
+  return legacyMetadataOverrides(metadata, {
+    canonical: page.path,
+    openGraphType: "website",
+    title: page.seoTitle || page.title,
+  });
 }

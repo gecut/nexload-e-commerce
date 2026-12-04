@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { SiteChrome } from "@/modules/content/server";
 
 import { TrustBadges } from "@/modules/content";
+import { legalPagePath } from "@/modules/content/client";
 import { siteAssets, storeDescription } from "@/shared/config/site";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
@@ -50,7 +51,7 @@ const columns = [
 export function Footer({ chrome }: FooterProps) {
   const { legalLinks, storeName, supportEmail, supportPhone, trust } = chrome;
   const legalColumn: FooterColumn[] = legalLinks.length > 0
-    ? [{ heading: "قوانین", links: legalLinks.map((link) => [link.title, `/${link.key}`] as const) }]
+    ? [{ heading: "قوانین", links: legalLinks.map((link) => [link.title, legalPagePath(link.key)] as const) }]
     : [];
   const footerColumns: FooterColumn[] = [...columns, ...legalColumn];
 

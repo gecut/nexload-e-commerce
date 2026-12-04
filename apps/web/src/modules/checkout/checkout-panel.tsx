@@ -5,6 +5,8 @@ import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Li
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { LegalLink } from "@/modules/content/client";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
@@ -51,8 +53,6 @@ async function fetchCheckoutState(): Promise<CheckoutState> {
     shippingMethodId: String(initialShipping?.id ?? ""),
   };
 }
-
-type LegalLink = { key: string; title: string };
 
 export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
   const [addresses, setAddresses] = useState<Address[]>([]);
