@@ -35,6 +35,8 @@ Current flow (implemented with `@nexload-sdk/payload-revalidate` 1.0.0):
 3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`. The body is signed with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`.
 4. `apps/web/src/app/api/revalidate/route.ts` uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`. It checks the method, content type, body size, signature and the 60-second timestamp window, then calls `revalidateTag(tag, "max")` for each tag.
 
+Verified end to end on 2026-12-04: a committed variant price update reached `next dev` as a signed `POST /api/revalidate` answered `200` with tags `catalog`, `products`, `product-id:<id>`; a committed product update added `product:<slug>` for the new and previous slug.
+
 The tag map shared by the CMS rules and the Web loaders is `packages/contracts/src/cache-tags.ts` (`@repo/contracts/cache-tags`).
 
 Accepted risks:
