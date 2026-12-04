@@ -103,6 +103,25 @@ export async function lockNewestCartForCustomer(
   return { id: row.id, status: cartEntity.fields.status.schema.parse(row.status), };
 }
 
+/** Locks the given carts in id order for the rest of the transaction; returns the carts that exist. */
+export async function lockCartsForUpdate(
+  req: PayloadRequest,
+  cartIds: number[],
+): Promise<LockedCart[]> {
+  const sortedCartIds = [...new Set(cartIds)].sort((left, right) => left - right);
+
+  if (sortedCartIds.length === 0) return [];
+  const result = await postgresTransaction(req).execute<{ id: number; status: unknown }>(sql`
+    SELECT id, status
+    FROM carts
+    WHERE id IN (${sql.join(sortedCartIds.map((id) => sql`${id}`), sql`, `)})
+    ORDER BY id
+    FOR UPDATE
+  `);
+
+  return result.rows.map((row) => ({ id: row.id, status: cartEntity.fields.status.schema.parse(row.status), }));
+}
+
 export async function lockProductsForPricing(
   req: PayloadRequest,
   productIds: number[],

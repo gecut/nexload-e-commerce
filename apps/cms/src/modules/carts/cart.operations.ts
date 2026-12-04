@@ -1,19 +1,24 @@
 import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
 
 import { type cmsOperations } from "@repo/contracts/cms";
+import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import type {
   Cart,
+  CartItem,
   Product,
   ProductVariant,
 } from "../../generated/payload-types";
 
+import { lockCartsForUpdate } from "../../lib/postgres-transaction";
 import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
 import { type CartOwner, hasValidCartOwnerAssertion } from "../customer-assertion";
+import { readCommercePolicy } from "../settings/commerce-policy";
+import { type MergeLine, type MergeVariant, planCartMerge, type SkippedCartItem } from "./cart-merge";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 
@@ -191,6 +196,100 @@ async function renderCart(req: PayloadRequest, cart: Cart) {
   return (await resolveCartPricing(req, cart)).projection;
 }
 
+function toMergeLine(item: CartItem): MergeLine {
+  return { itemId: item.id, quantity: item.quantity, variantId: relationId(item.variant) };
+}
+
+function toMergeVariant(variant: ProductVariant): MergeVariant {
+  return {
+    active: variant.active !== false,
+    productPublished: typeof variant.product !== "number" && variant.product.status === "published",
+    stockQuantity: variant.stockQuantity ?? 0,
+    title: variant.title,
+    variantId: variant.id,
+  };
+}
+
+/** Moves the guest lines into the customer cart inside the caller's transaction and converts the guest cart. */
+async function mergeGuestCart(
+  req: PayloadRequest,
+  carts: { customerCartId: number; guestCartId: number },
+): Promise<SkippedCartItem[]> {
+  const locked = await lockCartsForUpdate(req, [carts.customerCartId, carts.guestCartId]);
+  const guestStatus = locked.find((cart) => cart.id === carts.guestCartId)?.status;
+
+  // A parallel merge converted the guest cart while this one waited for the lock.
+  if (guestStatus !== "active") return [];
+
+  const items = await req.payload.find({
+    collection: "cart-items",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    req,
+    sort: "id",
+    where: { cart: { in: [carts.customerCartId, carts.guestCartId] } },
+  });
+  const guestItems = items.docs.filter((item) => relationId(item.cart) === carts.guestCartId);
+  const variants = guestItems.length > 0
+    ? await req.payload.find({
+        collection: "product-variants",
+        depth: 1,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        where: { id: { in: guestItems.map((item) => relationId(item.variant)) } },
+      })
+    : { docs: [] };
+  const plan = planCartMerge({
+    customerItems: items.docs.filter((item) => relationId(item.cart) === carts.customerCartId).map(toMergeLine),
+    guestItems: guestItems.map(toMergeLine),
+    maxQuantityPerLine: (await readCommercePolicy(req)).cart.maxQuantityPerLine,
+    variants: variants.docs.map(toMergeVariant),
+  });
+
+  // Folded guest lines go first: a moved line must not meet a guest line of the same variant.
+  if (plan.deleteItemIds.length > 0) {
+    await req.payload.delete({
+      collection: "cart-items",
+      overrideAccess: false,
+      req,
+      user: req.user,
+      where: { id: { in: plan.deleteItemIds } },
+    });
+  }
+  if (plan.moveItemIds.length > 0) {
+    await req.payload.update({
+      collection: "cart-items",
+      data: { cart: carts.customerCartId },
+      overrideAccess: false,
+      req,
+      user: req.user,
+      where: { id: { in: plan.moveItemIds } },
+    });
+  }
+  for (const line of plan.setQuantities) {
+    await req.payload.update({
+      collection: "cart-items",
+      data: { quantity: line.quantity },
+      id: line.itemId,
+      overrideAccess: false,
+      req,
+      user: req.user,
+    });
+  }
+  await req.payload.update({
+    collection: "carts",
+    data: { status: "converted" },
+    id: carts.guestCartId,
+    overrideAccess: false,
+    req,
+    user: req.user,
+  });
+
+  return plan.skipped;
+}
+
 export const cartHandlers: CartHandlers = {
   async clear({ errors, input, req }) {
     if (!hasValidCartOwnerAssertion(req, input))
@@ -221,79 +320,23 @@ export const cartHandlers: CartHandlers = {
     if (!hasValidCartOwnerAssertion(req, { anonymousSessionId: input.anonymousSessionId }))
       throw errors.FORBIDDEN();
 
-    const guestCart = await findActiveCart(req, { anonymousSessionId: input.anonymousSessionId });
-    const customerCart = await requireCart(req, { customerId: input.customerId });
+    const started = await initTransaction(req);
 
-    if (guestCart && guestCart.id !== customerCart.id) {
-      const guestItems = await req.payload.find({
-        collection: "cart-items",
-        depth: 1,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: { cart: { equals: guestCart.id } },
-      });
+    try {
+      const customerCart = await requireCart(req, { customerId: input.customerId });
+      const guestCart = await findActiveCart(req, { anonymousSessionId: input.anonymousSessionId });
+      const skippedItems = guestCart && guestCart.id !== customerCart.id
+        ? await mergeGuestCart(req, { customerCartId: customerCart.id, guestCartId: guestCart.id })
+        : [];
+      const cart = await renderCart(req, customerCart);
 
-      for (const item of guestItems.docs) {
-        const variantId = typeof item.variant === "number" ? item.variant : item.variant.id;
-        const variantStock = typeof item.variant === "number" ? 999 : (item.variant.stockQuantity ?? 999);
+      if (started) await commitTransaction(req);
 
-        const existingCustomerItem = await req.payload.find({
-          collection: "cart-items",
-          depth: 0,
-          limit: 1,
-          overrideAccess: false,
-          req,
-          where: {
-            and: [
-              { cart: { equals: customerCart.id } },
-              { variant: { equals: variantId } },
-            ],
-          },
-        });
-
-        const target = existingCustomerItem.docs[0];
-
-        if (target) {
-          const combinedQuantity = Math.min(variantStock, target.quantity + item.quantity);
-          await req.payload.update({
-            collection: "cart-items",
-            data: { quantity: combinedQuantity },
-            id: target.id,
-            overrideAccess: false,
-            req,
-            user: req.user,
-          });
-          await req.payload.delete({
-            collection: "cart-items",
-            id: item.id,
-            overrideAccess: false,
-            req,
-            user: req.user,
-          });
-        } else {
-          await req.payload.update({
-            collection: "cart-items",
-            data: { cart: customerCart.id },
-            id: item.id,
-            overrideAccess: false,
-            req,
-            user: req.user,
-          });
-        }
-      }
-
-      await req.payload.update({
-        collection: "carts",
-        data: { status: "converted" },
-        id: guestCart.id,
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
+      return { ...cart, skippedItems };
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
     }
-
-    return renderCart(req, customerCart);
   },
 
   async quote({ errors, input, req }) {

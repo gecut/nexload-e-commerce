@@ -31,6 +31,7 @@ import {
   productCardSchema,
   productVariantProjectionSchema,
   reviewProjectionSchema,
+  skippedCartItemSchema,
   tagProjectionSchema
 } from "../cms";
 
@@ -56,6 +57,7 @@ const auth = {
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
+      skippedCartItems: z.array(skippedCartItemSchema).optional(),
       userId: userEntity.idSchema,
     })),
   me: oc.route({ method: "GET", path: "/auth/me", })
@@ -98,6 +100,7 @@ const auth = {
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
+      skippedCartItems: z.array(skippedCartItemSchema).optional(),
       userId: userEntity.idSchema,
     })),
   signOut: oc.route({ method: "POST", path: "/auth/sign-out", })
@@ -113,6 +116,7 @@ const auth = {
     .output(z.object({
       isNewCustomer: z.boolean(),
       requiresProfileCompletion: z.boolean(),
+      skippedCartItems: z.array(skippedCartItemSchema).optional(),
       userId: userEntity.idSchema,
     })),
 };

@@ -2,6 +2,8 @@ import type {
   RequestHeadersPluginContext,
   ResponseHeadersPluginContext
 } from "@orpc/server/plugins";
+import type { skippedCartItemSchema } from "@repo/contracts/cms";
+import type { z } from "zod";
 
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { implement } from "@orpc/server";
@@ -135,22 +137,25 @@ function cartHeaders (context: CartContext) {
   return { headers: cartOwnerAssertionHeaders(context.cartOwner), };
 }
 
+type SkippedCartItem = z.infer<typeof skippedCartItemSchema>;
+
+/** Merges the guest cart into the customer cart; a failure is logged and the login goes on with nothing skipped. */
 async function syncGuestCartOnLogin (
   context: BaseContext,
   customerId: string | number
-) {
+): Promise<SkippedCartItem[]> {
   const anonymousSessionId = getCookie(
     context.reqHeaders, "nexload_guest_session"
   );
 
-  if (!anonymousSessionId) return;
+  if (!anonymousSessionId) return [];
 
   try {
     const headers = {
       ...anonymousAssertionHeaders(anonymousSessionId),
       ...customerAssertionHeaders({ userId: customerId, } as Session),
     };
-    await cms.operations.carts.merge(
+    const merged = await cms.operations.carts.merge(
       {
         anonymousSessionId,
         customerId,
@@ -159,6 +164,8 @@ async function syncGuestCartOnLogin (
     deleteCookie(
       context.resHeaders, "nexload_guest_session"
     );
+
+    return merged.skippedItems;
   } catch (error) {
     logApiError(
       {
@@ -168,7 +175,14 @@ async function syncGuestCartOnLogin (
         operation: "auth.mergeGuestCart",
       }, error, "Failed to merge guest cart on login"
     );
+
+    return [];
   }
+}
+
+/** The optional login output field: present only when the merge skipped a line. */
+function skippedCartItemsOutput (skippedCartItems: SkippedCartItem[]) {
+  return skippedCartItems.length > 0 ? { skippedCartItems, } : {};
 }
 
 function setCustomerSession (
@@ -205,13 +219,14 @@ const router = base.router({
           userId: result.userId,
         }
       );
-      await syncGuestCartOnLogin(
+      const skippedCartItems = await syncGuestCartOnLogin(
         context, result.userId
       );
 
       return {
         requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
+        ...skippedCartItemsOutput(skippedCartItems),
       };
     }),
     me: protectedProcedures.auth.me.handler(async ({ context, }) => ({
@@ -287,13 +302,14 @@ const router = base.router({
           userId: result.userId,
         }
       );
-      await syncGuestCartOnLogin(
+      const skippedCartItems = await syncGuestCartOnLogin(
         context, result.userId
       );
 
       return {
         requiresProfileCompletion: !verified.profileComplete,
         userId: result.userId,
+        ...skippedCartItemsOutput(skippedCartItems),
       };
     }),
     signOut: protectedProcedures.auth.signOut.handler(async ({ context, }) => {
@@ -320,7 +336,7 @@ const router = base.router({
           userId: result.userId,
         }
       );
-      await syncGuestCartOnLogin(
+      const skippedCartItems = await syncGuestCartOnLogin(
         context, result.userId
       );
 
@@ -328,6 +344,7 @@ const router = base.router({
         isNewCustomer: result.isNewCustomer,
         requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
+        ...skippedCartItemsOutput(skippedCartItems),
       };
     }),
   },

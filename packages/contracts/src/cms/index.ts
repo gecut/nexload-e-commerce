@@ -207,6 +207,13 @@ export const cartProjectionSchema = z.object({
   subtotal: money,
 });
 
+/** A guest cart line that a merge dropped or reduced; a variant the merge cannot read has an empty title. */
+export const skippedCartItemSchema = z.object({
+  reason: z.enum(["inactive", "out-of-stock", "quantity-reduced", "unpublished"]),
+  title: z.string(),
+  variantId: productVariantEntity.idSchema,
+});
+
 export const cartQuoteSchema = cartProjectionSchema.extend({
   discountedSubtotal: money,
   discountResult: discountEvaluationResultSchema,
@@ -366,7 +373,7 @@ export const cmsOperations = defineCMSOperations({
         anonymousSessionId: z.string().min(1),
         customerId: userEntity.idSchema,
       }),
-      output: cartProjectionSchema,
+      output: cartProjectionSchema.extend({ skippedItems: z.array(skippedCartItemSchema), }),
     }),
     quote: operation({
       errors: commerceOperationErrors,

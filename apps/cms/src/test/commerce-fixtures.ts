@@ -122,15 +122,17 @@ export async function createFixtureShippingMethod(payload: Payload): Promise<Shi
   });
 }
 
-/** An active customer cart holding the given lines. */
+/** An active cart holding the given lines, owned by a customer or by an anonymous session. */
 export async function createFixtureCart(
   payload: Payload,
-  input: { customer: Customer; items: Array<{ quantity: number; variant: ProductVariant }> },
+  input: ({ customer: Customer } | { anonymousSessionId: string }) & { items: Array<{ quantity: number; variant: ProductVariant }> },
 ): Promise<Cart> {
   const cart = await payload.create({
     collection: "carts",
     context: FIXTURE_CONTEXT,
-    data: { customer: input.customer.id, status: "active", },
+    data: "customer" in input
+      ? { customer: input.customer.id, status: "active", }
+      : { anonymousSessionId: input.anonymousSessionId, status: "active", },
     overrideAccess: true,
   });
 
@@ -281,6 +283,22 @@ export async function customerAssertionHeaders(customerId: number): Promise<Head
     "x-customer-issued-at": issuedAt,
     "x-customer-signature": signature,
   });
+}
+
+/** Signed customer and anonymous assertion headers together, as `apps/api` sends them for a cart merge. */
+export async function cartMergeAssertionHeaders(customerId: number, anonymousSessionId: string): Promise<Headers> {
+  const { cmsEnv } = await import("../lib/env");
+  const headers = await customerAssertionHeaders(customerId);
+  const issuedAt = headers.get("x-customer-issued-at") ?? "";
+
+  headers.set("x-anonymous-session-id", anonymousSessionId);
+  headers.set(
+    "x-anonymous-signature",
+    createHmac("sha256", cmsEnv.customerAssertionSecret).update(`anon:${anonymousSessionId}:${issuedAt}`)
+      .digest("base64url"),
+  );
+
+  return headers;
 }
 
 type CommerceErrorCode = keyof typeof commerceOperationErrors;
