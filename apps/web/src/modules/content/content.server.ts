@@ -20,9 +20,23 @@ export async function getLandingData() {
   cacheLife("catalog");
   cacheTag(CACHE_TAGS.content, CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.categories);
 
+  const startedAt = performance.now();
+
   try {
     return await cms.operations.content.getLanding({});
-  } catch {
+  } catch (error) {
+    // The shortest profile wins, so a transient failure never keeps the empty landing for the catalog lifetime.
+    cacheLife("volatile");
+    logWebError(
+      {
+        component: "content",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "content.landing.failed",
+      },
+      error,
+      "Landing data unavailable; using the empty landing",
+    );
+
     return {
       categories: [],
       faqs: [],
@@ -93,6 +107,7 @@ function safeDecodeSlug(slug: string): string {
   }
 }
 
+// Only a missing page becomes `null`; any other failure propagates so the cache never stores it as a 404.
 export async function getContentPage(slug: string) {
   "use cache";
 
@@ -101,8 +116,9 @@ export async function getContentPage(slug: string) {
   cacheTag(CACHE_TAGS.content, CACHE_TAGS.page(cleanSlug));
   try {
     return await cms.operations.content.getPage({ slug: cleanSlug });
-  } catch {
-    return null;
+  } catch (error) {
+    if (isDefinedError(error, "NOT_FOUND")) return null;
+    throw error;
   }
 }
 

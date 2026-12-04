@@ -22,7 +22,6 @@ import { PhoneField } from "./_phone-field";
 import { SkippedCartNotice } from "./_skipped-cart-notice";
 
 const OTP_COUNTDOWN_SECONDS = 120;
-const OTP_STORAGE_KEY = "nexload:otp-session";
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -107,10 +106,6 @@ export function UnifiedAuthCard() {
     try {
       const result = await api.auth.requestOtp({ phone });
       setChallengeToken(result.challengeToken);
-      sessionStorage.setItem(
-        OTP_STORAGE_KEY,
-        JSON.stringify({ challengeToken: result.challengeToken, phone }),
-      );
       setCode("");
       setCountdown(OTP_COUNTDOWN_SECONDS);
       setOtpStep("verify");
@@ -136,7 +131,6 @@ export function UnifiedAuthCard() {
           phone,
         });
 
-        sessionStorage.removeItem(OTP_STORAGE_KEY);
         const destination =
           result.isNewCustomer || result.requiresProfileCompletion
             ? returnUrl

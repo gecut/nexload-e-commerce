@@ -8,6 +8,7 @@ const bunTestSpecifier = "bun:test";
 const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
 
 const cacheLifeCalls: string[] = [];
+let pageFailure: unknown = null;
 const loggedEvents: Array<{ durationMs: number; event: string }> = [];
 
 mock.module("server-only", () => ({}));
@@ -25,6 +26,8 @@ mock.module("@/shared/lib/cms.server", () => ({
   cms: {
     operations: {
       content: {
+        getLanding: () => Promise.reject(new Error("CMS unavailable")),
+        getPage: () => Promise.reject(pageFailure),
         getSiteChrome: () => new Promise((_resolve, reject) => {
           setTimeout(() => reject(new Error("CMS unavailable")), 20);
         }),
@@ -35,7 +38,8 @@ mock.module("@/shared/lib/cms.server", () => ({
 
 // Bun module mocks are process-wide and another test mocks this module, so the real one loads under a distinct specifier.
 const isolatedContentServer = "./content.server.ts?isolated";
-const { getSiteChrome } = await import(isolatedContentServer) as typeof import("./content.server");
+const { getContentPage, getLandingData, getSiteChrome } = await import(isolatedContentServer) as typeof import("./content.server");
+const { CMSOperationError } = await import("@nexload-sdk/payload-operations/errors");
 
 test("a CMS failure returns the fallback chrome under the short cache profile only and logs the measured duration once", async () => {
   const chrome = await getSiteChrome();
@@ -48,4 +52,30 @@ test("a CMS failure returns the fallback chrome under the short cache profile on
   assert.ok(logged);
   assert.equal(logged.event, "content.site_chrome.failed");
   assert.ok(logged.durationMs >= 15);
+});
+
+test("a CMS failure returns the empty landing under the short cache profile only and logs once", async () => {
+  cacheLifeCalls.length = 0;
+  loggedEvents.length = 0;
+
+  const landing = await getLandingData();
+
+  assert.deepEqual(landing.featuredProducts, []);
+  assert.deepEqual(landing.latestArticles, []);
+  assert.equal(cacheLifeCalls.at(-1), "volatile");
+  assert.equal(loggedEvents.length, 1);
+  assert.equal(loggedEvents[0]?.event, "content.landing.failed");
+});
+
+test("a missing CMS page becomes null", async () => {
+  pageFailure = new CMSOperationError({ code: "NOT_FOUND", defined: true, message: "Not found", status: 404 });
+
+  assert.equal(await getContentPage("about"), null);
+});
+
+test("any other CMS page failure propagates so it is never cached as a missing page", async () => {
+  const outage = new Error("CMS unavailable");
+  pageFailure = outage;
+
+  await assert.rejects(getContentPage("about"), outage);
 });

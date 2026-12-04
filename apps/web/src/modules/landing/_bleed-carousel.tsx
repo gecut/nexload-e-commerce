@@ -3,38 +3,31 @@
 import { useReducedMotion } from "@reactuses/core/useReducedMotion";
 import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
 
-export type BleedCarouselProps<T> = {
+// The slides arrive as server-rendered `<li>` elements, so every card is in the HTML before the carousel hydrates.
+export type BleedCarouselProps = {
   ariaLabel: string;
   autoplayDelay?: number;
+  children: ReactNode;
   counterClassName?: string;
-  items: T[];
-  keyExtractor: (item: T, index: number) => string;
   loop?: boolean;
-  renderItem: (item: T, index: number) => React.ReactNode;
   showCounter?: boolean;
-  slideClassName: string;
-  spacingClassName?: string;
   stopOnInteraction?: boolean;
 };
 
-export function BleedCarousel<T>({
+export function BleedCarousel({
   ariaLabel,
   autoplayDelay = 4000,
+  children,
   counterClassName,
-  items,
-  keyExtractor,
   loop = true,
-  renderItem,
   showCounter = false,
-  slideClassName,
-  spacingClassName = "me-4 sm:me-5 md:me-6",
   stopOnInteraction = false,
-}: BleedCarouselProps<T>) {
+}: BleedCarouselProps) {
   const prefersReducedMotion = useReducedMotion(false);
 
   const autoplayPlugin = useMemo(() => {
@@ -100,16 +93,7 @@ export function BleedCarousel<T>({
         aria-label={ariaLabel}
         className="w-full cursor-grab select-none overflow-hidden active:cursor-grabbing"
       >
-        <div className="flex">
-          {items.map((item, index) => (
-            <div
-              key={keyExtractor(item, index)}
-              className={`shrink-0 ${slideClassName} ${spacingClassName}`}
-            >
-              {renderItem(item, index)}
-            </div>
-          ))}
-        </div>
+        <ul className="flex">{children}</ul>
       </div>
 
       {showCounter && snapCount > 1 && (

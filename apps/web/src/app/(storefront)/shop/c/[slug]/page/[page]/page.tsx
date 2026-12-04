@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ShopPage } from "@/modules/shop";
-import { categoryPageMetadata } from "@/modules/shop/server";
+import { categoryPageMetadata, safeDecodeSlug } from "@/modules/shop/server";
 
 type CategoryPagedProps = {
   params: Promise<{ page: string; slug: string }>
@@ -11,7 +11,7 @@ type CategoryPagedProps = {
 export async function generateMetadata({ params, searchParams }: CategoryPagedProps): Promise<Metadata> {
   const [route, query] = await Promise.all([params, searchParams]);
 
-  return categoryPageMetadata(route.slug, query, route.page);
+  return categoryPageMetadata(safeDecodeSlug(route.slug), query, route.page);
 }
 
 export default async function CategoryPaged({ params, searchParams }: CategoryPagedProps) {
@@ -20,7 +20,7 @@ export default async function CategoryPaged({ params, searchParams }: CategoryPa
 
   return (
     <ShopPage
-      categorySlug={route.slug}
+      categorySlug={safeDecodeSlug(route.slug)}
       pathname={`/shop/c/${route.slug}`}
       searchParams={Promise.resolve({ ...incoming, page: route.page, })}
     />

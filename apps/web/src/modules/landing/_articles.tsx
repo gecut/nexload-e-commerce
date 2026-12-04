@@ -1,9 +1,11 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { BlogCard } from "@/modules/blog";
+
 import type { LandingData } from "./_types";
 
-import { LazyArticlesCarousel } from "./_articles-carousel-loader";
+import { ArticlesCarousel } from "./_articles-carousel";
 
 type LatestArticlesSectionProps = {
   articles: LandingData["latestArticles"];
@@ -37,7 +39,16 @@ export function LatestArticlesSection({
       </div>
 
       {/* Full-width Carousel with Edge Progressive Blur */}
-      <LazyArticlesCarousel articles={articles} />
+      <ArticlesCarousel>
+        {articles.map((article) => (
+          <li
+            key={article.id}
+            className="me-5 w-[74vw] max-w-[74vw] shrink-0 sm:me-6 sm:w-86 md:me-7 md:w-94 lg:w-102 xl:w-108"
+          >
+            <BlogCard article={article} />
+          </li>
+        ))}
+      </ArticlesCarousel>
 
       {/* Editorial Understated CTA to Blog */}
       <div className="site-container">

@@ -4,6 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { cms } from "@/shared/lib/cms.server";
 
+import { safeDecodeSlug } from "./_route-slug";
+
 export type CatalogQuery = {
   category?: string
   maximumPrice?: number
@@ -31,14 +33,6 @@ export async function getCatalog(query: CatalogQuery = {}) {
     ...(query.minimumPrice === undefined ? {} : { minimumPrice: query.minimumPrice }),
     ...(query.query ? { query: query.query } : {}),
   });
-}
-
-function safeDecodeSlug(slug: string): string {
-  try {
-    return decodeURIComponent(slug).trim();
-  } catch {
-    return slug.trim();
-  }
 }
 
 export async function getProduct(slug: string) {

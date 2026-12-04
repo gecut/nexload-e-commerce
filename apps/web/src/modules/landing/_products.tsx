@@ -1,9 +1,11 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { ProductCard } from "@/shared/ui/product-card";
+
 import type { LandingData } from "./_types";
 
-import { LazyProductsCarousel } from "./_products-carousel-loader";
+import { ProductsCarousel } from "./_products-carousel";
 
 type FeaturedProductsSectionProps = {
   products: LandingData["featuredProducts"];
@@ -37,7 +39,16 @@ export function FeaturedProductsSection({
       </div>
 
       {/* Full-width Carousel with Edge Progressive Blur */}
-      <LazyProductsCarousel products={products} />
+      <ProductsCarousel>
+        {products.map((product) => (
+          <li
+            key={product.id}
+            className="text-foreground me-4 w-[74vw] max-w-[74vw] shrink-0 sm:me-5 sm:w-[17.5rem] md:me-6 md:w-[19.5rem] lg:w-[21rem] xl:w-[22rem]"
+          >
+            <ProductCard product={product} titleAs="h3" />
+          </li>
+        ))}
+      </ProductsCarousel>
 
       {/* Smooth and Inviting CTA to Shop */}
       <div className="site-container">
