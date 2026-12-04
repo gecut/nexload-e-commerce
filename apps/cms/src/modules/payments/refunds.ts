@@ -144,3 +144,52 @@ export function refundProjection(refund: PaymentRefund) {
     transferredAt: refund.transferredAt ?? null,
   });
 }
+
+/** The refunds of one order, oldest first; call it only after the caller checked the order's owner. */
+export async function orderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+  const refunds = await req.payload.find({
+    collection: "payment-refunds",
+    depth: 0,
+    // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
+    overrideAccess: true,
+    pagination: false,
+    req,
+    sort: "createdAt",
+    where: { "payment.order": { equals: orderId, }, },
+  });
+
+  return refunds.docs;
+}
+
+/** The orders among `orderIds` with a pending refund that has no destination yet, in one query. */
+export async function ordersNeedingRefundDestination(req: PayloadRequest, orderIds: number[]): Promise<Set<number>> {
+  if (orderIds.length === 0) return new Set();
+  const refunds = await req.payload.find({
+    collection: "payment-refunds",
+    depth: 1,
+    // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
+    overrideAccess: true,
+    pagination: false,
+    req,
+    select: { payment: true, },
+    where: {
+      and: [
+        { "payment.order": { in: orderIds, }, },
+        { status: { equals: "pending", }, },
+        { "destination.sheba": { exists: false, }, },
+        { "destination.cardNumber": { exists: false, }, }
+      ],
+    },
+  });
+
+  return new Set(refunds.docs.flatMap((refund) => (
+    typeof refund.payment === "number"
+      ? []
+      : [typeof refund.payment.order === "number" ? refund.payment.order : refund.payment.order.id]
+  )));
+}
+
+/** Whether the order has a pending refund that has no destination yet. */
+export async function needsRefundDestination(req: PayloadRequest, orderId: number): Promise<boolean> {
+  return (await ordersNeedingRefundDestination(req, [orderId])).has(orderId);
+}

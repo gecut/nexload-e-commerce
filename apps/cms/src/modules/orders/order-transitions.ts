@@ -43,8 +43,12 @@ export function effectiveCustomerCancelUntil(_policy: CommercePolicy): CustomerC
   return "pending-payment";
 }
 
-export function orderSummaryContext(policy: CommercePolicy, hasVerifyingAttempt: boolean): SummaryContext {
-  return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt, };
+export function orderSummaryContext(
+  policy: CommercePolicy,
+  hasVerifyingAttempt: boolean,
+  needsRefundDestination: boolean,
+): SummaryContext {
+  return { customerCancelUntil: effectiveCustomerCancelUntil(policy), hasVerifyingAttempt, needsRefundDestination, };
 }
 
 /** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */

@@ -331,4 +331,79 @@ if (!payload) {
     );
     assert.deepEqual((await storedRefund(payload, refundId)).destination, { cardNumber: null, holderName: null, sheba: null, });
   });
+  test("the order detail shows its refunds and asks for a destination until one is given", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const orderId = orderIdOf(payment);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+
+    const before = await orderHandlers.getForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId, orderId, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+
+    assert.ok(before.availableActions.includes("submit-refund-destination"));
+    assert.deepEqual(before.refunds, [{
+      amount: PAID_AMOUNT,
+      cause: "order-cancelled",
+      hasDestination: false,
+      id: refundId,
+      status: "pending",
+      transferReference: null,
+      transferredAt: null,
+    }]);
+
+    await orderHandlers.submitRefundDestination({
+      errors: fixtureOperationErrors,
+      input: { customerId, holderName: "مریم رضایی", orderId, refundId, sheba: SHEBA, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+    const after = await orderHandlers.getForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId, orderId, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+
+    assert.equal(after.availableActions.includes("submit-refund-destination"), false);
+    assert.equal(after.refunds[0]?.hasDestination, true);
+  });
+
+  test("the order list asks for a destination only on the order whose pending refund has none", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const customer = await payload.findByID({ collection: "customers", depth: 0, id: customerId, overrideAccess: true, });
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const otherOrder = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], status: "paid", });
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    const list = async () => {
+      const page = await orderHandlers.listForCustomer({
+        errors: fixtureOperationErrors,
+        input: { customerId, page: 1, pageSize: 10, },
+        operation,
+        req: await customerReq(payload, customerId),
+      });
+
+      return (id: number) => page.items.find((item) => item.id === id)?.availableActions ?? [];
+    };
+    const before = await list();
+
+    assert.ok(before(orderIdOf(payment)).includes("submit-refund-destination"));
+    assert.equal(before(otherOrder.id).includes("submit-refund-destination"), false);
+
+    await orderHandlers.submitRefundDestination({
+      errors: fixtureOperationErrors,
+      input: { cardNumber: "6037997500000006", customerId, holderName: "مریم رضایی", orderId: orderIdOf(payment), refundId, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+    const after = await list();
+
+    assert.equal(after(orderIdOf(payment)).includes("submit-refund-destination"), false);
+  });
 }

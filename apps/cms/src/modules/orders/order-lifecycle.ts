@@ -136,11 +136,14 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
   };
 }
 
+export type CustomerAction = "cancel" | "pay" | "submit-refund-destination";
+
 export function customerActions(input: {
   status: OrderStatus;
   customerCancelUntil: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
-}): Array<"cancel" | "pay"> {
+  needsRefundDestination: boolean;
+}): CustomerAction[] {
   const canCancel = (): boolean =>
     decideTransition({
       actor: { kind: "customer" },
@@ -152,9 +155,18 @@ export function customerActions(input: {
       trackingCode: null,
     }).allowed;
 
-  return match(input.status)
-    .with("pending-payment", () => (input.hasVerifyingAttempt ? [] : (["pay", "cancel"] as Array<"cancel" | "pay">)))
-    .with("paid", () => (canCancel() ? (["cancel"] as Array<"cancel" | "pay">) : []))
+  const lifecycleActions = match(input.status)
+    .with("pending-payment", () => (input.hasVerifyingAttempt ? [] : (["pay", "cancel"] as CustomerAction[])))
+    .with("paid", () => (canCancel() ? (["cancel"] as CustomerAction[]) : []))
     .with(P.union("processing", "shipped", "delivered", "cancelled", "expired"), () => [])
     .exhaustive();
+  // A verification incident can open a refund on an order in any status, so every status takes a destination.
+  const refundActions = match(input.status)
+    .with(
+      P.union("pending-payment", "paid", "processing", "shipped", "delivered", "cancelled", "expired"),
+      () => (input.needsRefundDestination ? (["submit-refund-destination"] as CustomerAction[]) : []),
+    )
+    .exhaustive();
+
+  return [...lifecycleActions, ...refundActions];
 }

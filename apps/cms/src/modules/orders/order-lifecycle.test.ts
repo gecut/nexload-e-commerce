@@ -262,19 +262,34 @@ test("a pair outside the table is an invalid transition", () => {
 
 test("customer actions follow the policy", () => {
   assert.deepEqual(
-    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: false }),
+    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: false, needsRefundDestination: false }),
     ["pay", "cancel"],
   );
   assert.deepEqual(
-    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: true }),
+    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: true, needsRefundDestination: false }),
     [],
   );
-  assert.deepEqual(customerActions({ status: "paid", customerCancelUntil: "paid", hasVerifyingAttempt: false }), [
+  assert.deepEqual(customerActions({ status: "paid", customerCancelUntil: "paid", hasVerifyingAttempt: false, needsRefundDestination: false }), [
     "cancel",
   ]);
   assert.deepEqual(
-    customerActions({ status: "paid", customerCancelUntil: "pending-payment", hasVerifyingAttempt: false }),
+    customerActions({ status: "paid", customerCancelUntil: "pending-payment", hasVerifyingAttempt: false, needsRefundDestination: false }),
     [],
   );
-  assert.deepEqual(customerActions({ status: "processing", customerCancelUntil: "paid", hasVerifyingAttempt: false }), []);
+  assert.deepEqual(customerActions({ status: "processing", customerCancelUntil: "paid", hasVerifyingAttempt: false, needsRefundDestination: false }), []);
+});
+
+test("a pending refund without a destination asks the customer for one, whatever the order status", () => {
+  assert.deepEqual(
+    customerActions({ status: "cancelled", customerCancelUntil: "paid", hasVerifyingAttempt: false, needsRefundDestination: true }),
+    ["submit-refund-destination"],
+  );
+  assert.deepEqual(
+    customerActions({ status: "paid", customerCancelUntil: "paid", hasVerifyingAttempt: false, needsRefundDestination: true }),
+    ["cancel", "submit-refund-destination"],
+  );
+  assert.deepEqual(
+    customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: true, needsRefundDestination: true }),
+    ["submit-refund-destination"],
+  );
 });

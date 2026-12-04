@@ -11,6 +11,7 @@ export type OrderSummary = z.output<typeof orderSummarySchema>;
 export type SummaryContext = {
   customerCancelUntil: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
+  needsRefundDestination: boolean;
 };
 
 /** The customer-facing summary of an order; its actions come from the lifecycle rules. */
@@ -21,6 +22,7 @@ export function toOrderSummary(order: Order, context: SummaryContext): OrderSumm
     availableActions: customerActions({
       customerCancelUntil: context.customerCancelUntil,
       hasVerifyingAttempt: context.hasVerifyingAttempt,
+      needsRefundDestination: context.needsRefundDestination,
       status,
     }),
     finalAmount: order.finalAmount,

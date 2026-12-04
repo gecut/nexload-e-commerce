@@ -277,7 +277,8 @@ export const checkoutPreviewSchema = z.object({
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum([
     "cancel",
-    "pay"
+    "pay",
+    "submit-refund-destination"
   ])),
   finalAmount: money,
   id: orderEntity.idSchema,
@@ -295,6 +296,7 @@ export const orderDetailSchema = orderSummarySchema.extend({
     quantity: orderItemEntity.fields.quantity.schema,
     unitPrice: money,
   })),
+  refunds: z.array(refundProjectionSchema),
 });
 
 export const reviewProjectionSchema = z.object({

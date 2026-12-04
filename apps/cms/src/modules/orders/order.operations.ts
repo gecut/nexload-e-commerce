@@ -13,7 +13,7 @@ import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
-import { refundProjection } from "../payments/refunds";
+import { needsRefundDestination, orderRefunds, ordersNeedingRefundDestination, refundProjection } from "../payments/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { toOrderSummary } from "./order-projection";
 import {
@@ -55,11 +55,12 @@ async function runTransition(
 
     if ("refused" in result) throw refusalError(errors, result.refused);
     const verifying = await hasVerifyingAttempt(req, request.orderId);
+    const needsDestination = await needsRefundDestination(req, request.orderId);
 
     if (started) await commitTransaction(req);
     logOrderTransitioned(request, result.from);
 
-    return toOrderSummary(result.order, orderSummaryContext(policy, verifying));
+    return toOrderSummary(result.order, orderSummaryContext(policy, verifying, needsDestination));
   } catch (error) {
     if (started) await killTransaction(req);
 
@@ -163,9 +164,13 @@ export const orderHandlers: OrderHandlers = {
       req,
       where: { order: { equals: order.id, }, },
     });
+    const refunds = await orderRefunds(req, order.id);
+    const needsDestination = refunds.some((refund) => (
+      refund.status === "pending" && !refund.destination?.sheba && !refund.destination?.cardNumber
+    ));
 
     return {
-      ...toOrderSummary(order, orderSummaryContext(policy, await hasVerifyingAttempt(req, order.id))),
+      ...toOrderSummary(order, orderSummaryContext(policy, await hasVerifyingAttempt(req, order.id), needsDestination)),
       address: {
         ...order.shippingAddressSnapshot,
         fullAddress: [
@@ -185,6 +190,7 @@ export const orderHandlers: OrderHandlers = {
         order.discountSnapshot ?? null,
       ),
       items: items.docs.map(projectOrderItem),
+      refunds: refunds.map(refundProjection),
     };
   },
 
@@ -202,10 +208,15 @@ export const orderHandlers: OrderHandlers = {
       where: { customer: { equals: input.customerId, }, },
     });
 
-    const verifying = await verifyingOrderIds(req, result.docs.map((order) => order.id));
+    const orderIds = result.docs.map((order) => order.id);
+    const verifying = await verifyingOrderIds(req, orderIds);
+    const needingDestination = await ordersNeedingRefundDestination(req, orderIds);
 
     return {
-      items: result.docs.map((order) => toOrderSummary(order, orderSummaryContext(policy, verifying.has(order.id)))),
+      items: result.docs.map((order) => toOrderSummary(
+        order,
+        orderSummaryContext(policy, verifying.has(order.id), needingDestination.has(order.id)),
+      )),
       page: result.page ?? input.page,
       totalItems: result.totalDocs,
       totalPages: result.totalPages,
