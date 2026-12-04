@@ -197,11 +197,13 @@ export interface Config {
   globals: {
     navigation: Navigation;
     'store-settings': StoreSetting;
+    'commerce-policy': CommercePolicy;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
+    'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -2465,6 +2467,113 @@ export interface StoreSetting {
    */
   orderNumberPrefix: string;
   paymentTimeoutMinutes?: number | null;
+  tax?: {
+    /**
+     * اگر روشن باشد، مالیات بر ارزش افزوده در سفارش محاسبه و نمایش داده می‌شود.
+     */
+    enabled?: boolean | null;
+    /**
+     * نرخ مالیات بر ارزش افزوده بر پایه صدم درصد؛ مثلاً ۱۰۰۰ یعنی ۱۰ درصد.
+     */
+    rateBasisPoints?: number | null;
+    /**
+     * اگر روشن باشد، مالیات داخل قیمت کالا حساب شده و به مبلغ سفارش اضافه نمی‌شود.
+     */
+    pricesIncludeTax?: boolean | null;
+  };
+  trust?: {
+    /**
+     * شناسه نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.
+     */
+    enamadId?: string | null;
+    /**
+     * کد نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.
+     */
+    enamadCode?: string | null;
+    /**
+     * شناسه نماد ساماندهی؛ فقط حروف و ارقام لاتین.
+     */
+    samandehiId?: string | null;
+    /**
+     * کد نماد ساماندهی؛ فقط حروف و ارقام لاتین.
+     */
+    samandehiCode?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * قواعد مرجوعی، لغو سفارش، ارسال رایگان، نظرات، موجودی و سبد خرید؛ این قواعد به مشتری نشان داده و در سفارش اعمال می‌شوند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "commerce-policy".
+ */
+export interface CommercePolicy {
+  id: number;
+  returns?: {
+    /**
+     * اگر خاموش باشد، مشتری نمی‌تواند درخواست مرجوعی ثبت کند.
+     */
+    enabled?: boolean | null;
+    /**
+     * تعداد روز مهلت مرجوعی از زمان تحویل یا ارسال
+     */
+    windowDays?: number | null;
+    /**
+     * مهلت مرجوعی از زمان تحویل سفارش یا از زمان ارسال آن شروع می‌شود.
+     */
+    windowStartsAt?: ('delivered' | 'shipped') | null;
+    /**
+     * متنی که قبل از ثبت درخواست به مشتری نشان داده می‌شود؛ حداکثر ۱۰۰۰ نویسه.
+     */
+    conditionText?: string | null;
+    /**
+     * کالاهای این دسته‌ها مشمول مرجوعی نمی‌شوند.
+     */
+    excludedCategories?: (number | Category)[] | null;
+    /**
+     * کالاهایی که بنا به سفارش مشتری ساخته می‌شوند مشمول مرجوعی نیستند.
+     */
+    excludeCustomMade?: boolean | null;
+    /**
+     * پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل عیب کالا
+     */
+    defectShippingPaidBy?: ('shop' | 'customer') | null;
+    /**
+     * پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل انصراف از خرید
+     */
+    changeOfMindShippingPaidBy?: ('shop' | 'customer') | null;
+    /**
+     * مشتری فقط می‌تواند یکی از دلایل انتخاب‌شده را برای مرجوعی ثبت کند.
+     */
+    acceptedReasons?: ('defect' | 'wrong-item' | 'size' | 'change-of-mind')[] | null;
+  };
+  cancellation?: {
+    /**
+     * مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.
+     */
+    customerCancelUntil?: ('pending-payment' | 'paid') | null;
+    reasonRequired?: boolean | null;
+  };
+  shipping?: {
+    /**
+     * اگر خالی باشد، ارسال رایگان فعال نیست.
+     */
+    freeShippingThreshold?: number | null;
+  };
+  reviews?: {
+    buyersOnly?: boolean | null;
+    storeReviewsEnabled?: boolean | null;
+    approvalRequired?: boolean | null;
+  };
+  inventory?: {
+    lowStockThreshold?: number | null;
+    hideOutOfStock?: boolean | null;
+  };
+  cart?: {
+    maxQuantityPerLine?: number | null;
+    cartLifetimeDays?: number | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2516,6 +2625,73 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   defaultSeoDescription?: T;
   orderNumberPrefix?: T;
   paymentTimeoutMinutes?: T;
+  tax?:
+    | T
+    | {
+        enabled?: T;
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  trust?:
+    | T
+    | {
+        enamadId?: T;
+        enamadCode?: T;
+        samandehiId?: T;
+        samandehiCode?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "commerce-policy_select".
+ */
+export interface CommercePolicySelect<T extends boolean = true> {
+  returns?:
+    | T
+    | {
+        enabled?: T;
+        windowDays?: T;
+        windowStartsAt?: T;
+        conditionText?: T;
+        excludedCategories?: T;
+        excludeCustomMade?: T;
+        defectShippingPaidBy?: T;
+        changeOfMindShippingPaidBy?: T;
+        acceptedReasons?: T;
+      };
+  cancellation?:
+    | T
+    | {
+        customerCancelUntil?: T;
+        reasonRequired?: T;
+      };
+  shipping?:
+    | T
+    | {
+        freeShippingThreshold?: T;
+      };
+  reviews?:
+    | T
+    | {
+        buyersOnly?: T;
+        storeReviewsEnabled?: T;
+        approvalRequired?: T;
+      };
+  inventory?:
+    | T
+    | {
+        lowStockThreshold?: T;
+        hideOutOfStock?: T;
+      };
+  cart?:
+    | T
+    | {
+        maxQuantityPerLine?: T;
+        cartLifetimeDays?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

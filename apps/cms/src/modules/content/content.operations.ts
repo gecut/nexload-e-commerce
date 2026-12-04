@@ -11,6 +11,7 @@ import type {
 
 import { catalogHandlers } from "../catalog/catalog.operations";
 import { toMedia } from "../catalog/media-projection";
+import { readStoreSettings } from "../settings/store-settings";
 
 type ContentHandlers = CMSOperationHandlers<typeof cmsOperations>["content"];
 
@@ -122,12 +123,7 @@ export const contentHandlers: ContentHandlers = {
         req,
         slug: "navigation",
       }),
-      req.payload.findGlobal({
-        depth: 0,
-        overrideAccess: false,
-        req,
-        slug: "store-settings",
-      }),
+      readStoreSettings(req),
       catalogHandlers.listStorefrontProducts({
         errors: {},
         input: {
@@ -181,8 +177,8 @@ export const contentHandlers: ContentHandlers = {
         url: item.url,
       })),
       storeName: settings.storeName,
-      supportEmail: settings.supportEmail ?? null,
-      supportPhone: settings.supportPhone ?? null,
+      supportEmail: settings.supportEmail,
+      supportPhone: settings.supportPhone,
     };
   },
 

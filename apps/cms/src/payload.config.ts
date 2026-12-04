@@ -58,6 +58,7 @@ import { PaymentRefunds } from "./modules/payments/payment-refund.collection";
 import { PaymentVerifications } from "./modules/payments/payment-verification.collection";
 import { Payments } from "./modules/payments/payment.collection";
 import { Reviews } from "./modules/reviews/review.collection";
+import { CommercePolicy } from "./modules/settings/commerce-policy.global";
 import { WishlistItems } from "./modules/wishlist/wishlist-item.collection";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -105,6 +106,7 @@ export const commerceCollections = [
 export const commerceGlobals = [
   Navigation,
   StoreSettings,
+  CommercePolicy,
 ].map(localizeGlobal);
 
 export default buildConfig({

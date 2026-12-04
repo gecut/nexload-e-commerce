@@ -40,6 +40,7 @@ const entityDescriptions: Record<string, string> = {
 };
 
 const globalDescriptions: Record<string, string> = {
+  "commerce-policy": "قواعد مرجوعی، لغو سفارش، ارسال رایگان، نظرات، موجودی و سبد خرید؛ این قواعد به مشتری نشان داده و در سفارش اعمال می‌شوند.",
   navigation: "پیوندهای منوی اصلی فروشگاه و ترتیب نمایش آن‌ها.",
   "store-settings": "تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و اطلاعات تماس اثر می‌گذارد.",
 };

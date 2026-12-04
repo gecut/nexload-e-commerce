@@ -25,6 +25,7 @@ import {
 } from "../../lib/postgres-transaction";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { hasValidCustomerAssertion } from "../customer-assertion";
+import { readStoreSettings } from "../settings/store-settings";
 import { resolveDiscountEvaluation } from "./discount-resolver";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
@@ -78,13 +79,7 @@ async function reserveStock(
   if (result.rows.length !== 1) throw new Error("INSUFFICIENT_STOCK");
 }
 
-async function nextOrderNumber(req: PayloadRequest): Promise<string> {
-  const settings = await req.payload.findGlobal({
-    depth: 0,
-    overrideAccess: false,
-    req,
-    slug: "store-settings",
-  });
+async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<string> {
   await postgresTransaction(req).execute(sql`
     CREATE SEQUENCE IF NOT EXISTS commerce_order_number_seq START WITH 1001;
   `);
@@ -97,7 +92,7 @@ async function nextOrderNumber(req: PayloadRequest): Promise<string> {
 
   if (typeof value !== "string") throw new Error("ORDER_SEQUENCE_UNAVAILABLE");
 
-  return `${settings.orderNumberPrefix}-${value.padStart(8, "0")}`;
+  return `${prefix}-${value.padStart(8, "0")}`;
 }
 
 function toOrderSummary(order: Order) {
@@ -348,13 +343,8 @@ export const checkoutHandlers: CheckoutHandlers = {
       ) {
         throw new Error("DISCOUNT_REJECTED");
       }
-      const number = await nextOrderNumber(req);
-      const settings = await req.payload.findGlobal({
-        depth: 0,
-        overrideAccess: false,
-        req,
-        slug: "store-settings",
-      });
+      const settings = await readStoreSettings(req);
+      const number = await nextOrderNumber(req, settings.orderNumberPrefix);
       const selectedDiscount = checkout.discount;
 
       if (selectedDiscount && !selectedDiscount.kind) {
@@ -387,7 +377,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         idempotencyKey: input.idempotencyKey,
         number,
         paymentDeadline: new Date(
-          Date.now() + (settings.paymentTimeoutMinutes ?? 15) * 60_000,
+          Date.now() + settings.paymentTimeoutMinutes * 60_000,
         ).toISOString(),
         shippingAddressSnapshot: {
           addressLine: checkout.address.addressLine,
