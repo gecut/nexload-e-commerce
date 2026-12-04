@@ -187,7 +187,7 @@ if (!payload) {
     assert.equal((await refundsOfOrder(payload, order.id)).totalDocs, 0);
   });
 
-  test("an admin cancelByStaff of a processing order opens a refund the admin requested", async () => {
+  test("an admin cancelByStaff of a processing order opens a refund the admin requested, named in its order event", async () => {
     const { orderHandlers } = await import("./order.operations");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
@@ -213,6 +213,18 @@ if (!payload) {
     assert.deepEqual(
       refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.requestedBy]),
       [["pending", 150_000, "order-cancelled", admin.id]],
+    );
+    const events = await payload.find({
+      collection: "order-events",
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      where: { and: [{ order: { equals: order.id, }, }, { type: { equals: "refunded", }, }], },
+    });
+
+    assert.deepEqual(
+      events.docs.map((event) => [event.actorType, event.actorId, event.actorName]),
+      [["staff", String(admin.id), "کارمند آزمایشی"]],
     );
   });
 

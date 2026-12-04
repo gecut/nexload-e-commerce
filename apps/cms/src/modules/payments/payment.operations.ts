@@ -24,13 +24,23 @@ import {
   applyOrderTransition,
   hasVerifyingAttempt,
   logOrderTransitioned,
+  staffActor,
   type TransitionRequest,
 } from "../orders/order-transitions";
 import {
   decidePrepare,
   VERIFYING_LEASE_MS,
 } from "./payment-verification-policy";
-import { logRefundMilestone, openRefund, paymentStatusAfterRefund, refundProjection } from "./refunds";
+import {
+  CLEARED_DESTINATION,
+  lockPayment,
+  lockPendingRefund,
+  logRefundMilestone,
+  openRefund,
+  paymentStatusAfterRefund,
+  refundProjection,
+  SYSTEM_REFUND_ACTOR,
+} from "./refunds";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
@@ -149,29 +159,6 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
   };
 }
 
-/** Locks the payment row after the order and the attempt (the one lock order) and reads its captured money. */
-async function lockPaymentForCapture(req: PayloadRequest, errors: PaymentErrors, paymentId: number) {
-  const locked = await postgresTransaction(req).execute<{
-    paid_amount: number | string;
-    paid_at: Date | string | null;
-    refunded_amount: number | string;
-  }>(sql`
-    SELECT paid_amount, paid_at, refunded_amount
-    FROM payments
-    WHERE id = ${paymentId}
-    FOR UPDATE
-  `);
-  const row = locked.rows[0];
-
-  if (!row) throw errors.NOT_FOUND();
-
-  return {
-    paidAmount: Number(row.paid_amount),
-    paidAt: row.paid_at === null ? null : new Date(row.paid_at).toISOString(),
-    refundedAmount: Number(row.refunded_amount),
-  };
-}
-
 function updateCapturedPayment(
   req: PayloadRequest,
   paymentId: number,
@@ -185,64 +172,6 @@ function updateCapturedPayment(
     req,
     user: req.user,
   });
-}
-
-const CLEARED_DESTINATION = { cardNumber: null, holderName: null, sheba: null, } as const;
-
-function staffActorName(user: unknown): string {
-  if (typeof user !== "object" || user === null || !("firstName" in user)) return "مدیر";
-  const { firstName, lastName } = user as { firstName?: string | null; lastName?: string | null };
-
-  return [firstName, lastName].filter(Boolean).join(" ") || "مدیر";
-}
-
-/**
- * Locks order, then payment, then the refund row (the order -> attempt -> payment order every writer uses)
- * and requires the refund to still be pending.
- */
-async function lockPendingRefund(req: PayloadRequest, errors: PaymentErrors, refundId: number | string) {
-  // Deliberate overrideAccess exception: refunds are admin-read only; the caller checked the admin first.
-  const found = await req.payload.findByID({
-    collection: "payment-refunds",
-    depth: 1,
-    disableErrors: true,
-    id: refundId,
-    overrideAccess: true,
-    req,
-  });
-
-  if (!found || typeof found.payment === "number") throw errors.NOT_FOUND();
-  const lockedRefundId = found.id;
-  const paymentId = found.payment.id;
-  const orderId = relationId(found.payment.order);
-
-  if (!await lockOrderForUpdate(req, orderId)) throw errors.NOT_FOUND();
-  const transaction = postgresTransaction(req);
-  const lockedPayment = await transaction.execute<{ paid_amount: number | string; refunded_amount: number | string }>(sql`
-    SELECT paid_amount, refunded_amount
-    FROM payments
-    WHERE id = ${paymentId}
-    FOR UPDATE
-  `);
-  const paymentRow = lockedPayment.rows[0];
-
-  if (!paymentRow) throw errors.NOT_FOUND();
-  const lockedRefund = await transaction.execute<{ amount: number | string; status: string }>(sql`
-    SELECT amount, status
-    FROM payment_refunds
-    WHERE id = ${lockedRefundId}
-    FOR UPDATE
-  `);
-  const refundRow = lockedRefund.rows[0];
-
-  if (refundRow?.status !== "pending") throw errors.CONFLICT();
-
-  return {
-    orderId,
-    payment: { paidAmount: Number(paymentRow.paid_amount), refundedAmount: Number(paymentRow.refunded_amount), },
-    paymentId,
-    refund: { amount: Number(refundRow.amount), id: lockedRefundId, },
-  };
 }
 
 export const paymentHandlers: PaymentHandlers = {
@@ -630,7 +559,10 @@ export const paymentHandlers: PaymentHandlers = {
       let openedRefundId: number | null = null;
 
       if (succeeded) {
-        const payment = await lockPaymentForCapture(req, errors, paymentId);
+        // The order and the attempt are locked above: the payment lock comes last (order -> attempt -> payment).
+        const payment = await lockPayment(req, paymentId);
+
+        if (!payment) throw errors.NOT_FOUND();
         // Captured money is cumulative: a second capture on the same payment never overwrites the first.
         const paidAmount = payment.paidAmount + input.verifiedAmount;
         const paidAt = payment.paidAt ?? now;
@@ -651,7 +583,7 @@ export const paymentHandlers: PaymentHandlers = {
             orderId,
             paymentId,
             reasonText: "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.",
-            requestedBy: null,
+            actor: SYSTEM_REFUND_ACTOR,
           }));
         }
       }
@@ -701,9 +633,9 @@ export const paymentHandlers: PaymentHandlers = {
   },
 
   async rejectRefund({ errors, input, req, }) {
-    const admin = req.user;
+    const admin = isAdmin(req.user) ? staffActor(req.user) : null;
 
-    if (!admin || !isAdmin(admin)) throw errors.FORBIDDEN();
+    if (!admin) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
 
     try {
@@ -723,8 +655,8 @@ export const paymentHandlers: PaymentHandlers = {
       await req.payload.create({
         collection: "order-events",
         data: {
-          actorId: String(admin.id),
-          actorName: staffActorName(admin),
+          actorId: admin.actorId,
+          actorName: admin.actorName,
           actorType: "staff",
           metadata: { refundId: refund.id, stage: "rejected", },
           order: orderId,
@@ -746,9 +678,9 @@ export const paymentHandlers: PaymentHandlers = {
   },
 
   async settleRefund({ errors, input, req, }) {
-    const admin = req.user;
+    const admin = isAdmin(req.user) ? staffActor(req.user) : null;
 
-    if (!admin || !isAdmin(admin)) throw errors.FORBIDDEN();
+    if (!admin) throw errors.FORBIDDEN();
     const started = await initTransaction(req);
 
     try {
@@ -787,8 +719,8 @@ export const paymentHandlers: PaymentHandlers = {
       await req.payload.create({
         collection: "order-events",
         data: {
-          actorId: String(admin.id),
-          actorName: staffActorName(admin),
+          actorId: admin.actorId,
+          actorName: admin.actorName,
           actorType: "staff",
           metadata: { refundId: refund.id, stage: "settled", },
           order: orderId,

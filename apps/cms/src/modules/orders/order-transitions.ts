@@ -11,7 +11,7 @@ import { writeCmsEvent } from "../../lib/logging";
 import { lockOrderForUpdate } from "../../lib/postgres-transaction";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
-import { logRefundMilestone, openRefund, remainingRefundable } from "../payments/refunds";
+import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../payments/refunds";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import {
   type ClosingTarget,
@@ -141,6 +141,20 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
   });
 }
 
+/** A staff transition carries its `staffActor`; a customer or system cancel opens the refund as the system. */
+function refundActor(request: TransitionRequest): RefundActor {
+  return match(request)
+    .with({ actor: { kind: "staff", }, actorId: P.string, }, ({ actorId, actorName }) => ({
+      actor: { kind: "staff", } as const,
+      actorId,
+      actorName,
+    }))
+    // `runStaffTransition` always sets the staff actorId; a staff request without one names no staff user.
+    .with({ actor: { kind: "staff", }, actorId: P.nullish, }, () => SYSTEM_REFUND_ACTOR)
+    .with({ actor: { kind: P.union("customer", "system"), }, }, () => SYSTEM_REFUND_ACTOR)
+    .exhaustive();
+}
+
 type OpenedRefund = { paymentId: number; refundId: number };
 
 /**
@@ -165,12 +179,12 @@ async function openCancellationRefund(req: PayloadRequest, request: TransitionRe
 
   if (amount <= 0) return null;
   const { refundId } = await openRefund(req, {
+    actor: refundActor(request),
     amount,
     cause: "order-cancelled",
     orderId: request.orderId,
     paymentId: payment.id,
     reasonText: request.reason ?? "لغو سفارش",
-    requestedBy: request.actor.kind === "staff" ? Number(request.actorId) : null,
   });
 
   return { paymentId: payment.id, refundId, };

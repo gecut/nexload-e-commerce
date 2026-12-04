@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
+import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
 import { z } from "zod";
@@ -71,18 +72,18 @@ function orderIdOf(payment: Payment): number {
 
 /** `openRefund` runs in its caller's transaction; this test caller owns one per call. */
 async function openInTransaction(database: Payload, payment: Payment, amount: number, cause: RefundCause = "order-cancelled") {
-  const { openRefund } = await import("./refunds");
+  const { openRefund, SYSTEM_REFUND_ACTOR } = await import("./refunds");
   const req = await localReq(database);
   const started = await initTransaction(req);
 
   try {
     const result = await openRefund(req, {
+      actor: SYSTEM_REFUND_ACTOR,
       amount,
       cause,
       orderId: orderIdOf(payment),
       paymentId: payment.id,
       reasonText: "لغو سفارش",
-      requestedBy: null,
     });
 
     if (started) await commitTransaction(req);
@@ -100,6 +101,17 @@ function storedRefund(database: Payload, id: number) {
 
 function storedPayment(database: Payload, id: number) {
   return database.findByID({ collection: "payments", depth: 0, id, overrideAccess: true, });
+}
+
+/** Writes a destination column as an admin edit could leave it, bypassing the canonical-form validation. */
+async function storeRawDestination(database: Payload, refundId: number, destination: { cardNumber: string | null; sheba: string }) {
+  const drizzle = (database.db as unknown as { drizzle: { execute(query: unknown): Promise<unknown> } }).drizzle;
+
+  await drizzle.execute(sql`
+    UPDATE payment_refunds
+    SET destination_sheba = ${destination.sheba}, destination_card_number = ${destination.cardNumber}
+    WHERE id = ${refundId}
+  `);
 }
 
 function hasStatus(status: number) {
@@ -410,5 +422,43 @@ if (!payload) {
     const after = await list();
 
     assert.equal(after(orderIdOf(payment)).includes("submit-refund-destination"), false);
+  });
+
+  test("an empty-string Sheba is no destination: the detail and the list both still ask for one", async () => {
+    const { orderHandlers } = await import("../orders/order.operations");
+    const payment = await paidPayment(payload);
+    const customerId = await customerIdOf(payload, payment);
+    const orderId = orderIdOf(payment);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    const detail = async () => orderHandlers.getForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId, orderId, },
+      operation,
+      req: await customerReq(payload, customerId),
+    });
+    const listActions = async () => {
+      const page = await orderHandlers.listForCustomer({
+        errors: fixtureOperationErrors,
+        input: { customerId, page: 1, pageSize: 10, },
+        operation,
+        req: await customerReq(payload, customerId),
+      });
+
+      return page.items.find((item) => item.id === orderId)?.availableActions ?? [];
+    };
+
+    await storeRawDestination(payload, refundId, { cardNumber: null, sheba: "", });
+    const empty = await detail();
+
+    assert.equal(empty.refunds[0]?.hasDestination, false);
+    assert.ok(empty.availableActions.includes("submit-refund-destination"));
+    assert.ok((await listActions()).includes("submit-refund-destination"));
+
+    await storeRawDestination(payload, refundId, { cardNumber: "6037997500000006", sheba: "", });
+    const card = await detail();
+
+    assert.equal(card.refunds[0]?.hasDestination, true);
+    assert.equal(card.availableActions.includes("submit-refund-destination"), false);
+    assert.equal((await listActions()).includes("submit-refund-destination"), false);
   });
 }

@@ -1,4 +1,3 @@
-import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations, pricingSnapshotSchema } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
@@ -10,10 +9,16 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import type { OrderItem } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
 import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
-import { needsRefundDestination, orderRefunds, ordersNeedingRefundDestination, refundProjection } from "../payments/refunds";
+import {
+  hasRefundDestination,
+  lockOrderRefundStatus,
+  needsRefundDestination,
+  orderRefunds,
+  ordersNeedingRefundDestination,
+  refundProjection,
+} from "../payments/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { toOrderSummary } from "./order-projection";
 import {
@@ -165,9 +170,7 @@ export const orderHandlers: OrderHandlers = {
       where: { order: { equals: order.id, }, },
     });
     const refunds = await orderRefunds(req, order.id);
-    const needsDestination = refunds.some((refund) => (
-      refund.status === "pending" && !refund.destination?.sheba && !refund.destination?.cardNumber
-    ));
+    const needsDestination = refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 
     return {
       ...toOrderSummary(order, orderSummaryContext(policy, await hasVerifyingAttempt(req, order.id), needsDestination)),
@@ -231,19 +234,10 @@ export const orderHandlers: OrderHandlers = {
     const started = await initTransaction(req);
 
     try {
-      // Locks the refund row, so a concurrent settle or reject either runs first or sees the destination.
-      const locked = await postgresTransaction(req).execute<{ status: string }>(sql`
-        SELECT payment_refunds.status
-        FROM payment_refunds
-        JOIN payments ON payments.id = payment_refunds.payment_id
-        WHERE payment_refunds.id = ${input.refundId}
-          AND payments.order_id = ${order.id}
-        FOR UPDATE OF payment_refunds
-      `);
-      const row = locked.rows[0];
+      const status = await lockOrderRefundStatus(req, { orderId: order.id, refundId: input.refundId, });
 
-      if (!row) throw errors.FORBIDDEN();
-      if (row.status !== "pending") throw errors.CONFLICT();
+      if (status === null) throw errors.FORBIDDEN();
+      if (status !== "pending") throw errors.CONFLICT();
       // Deliberate overrideAccess exception: refunds have no update access; the customer and ownership checks above guard it.
       const updated = await req.payload.update({
         collection: "payment-refunds",
