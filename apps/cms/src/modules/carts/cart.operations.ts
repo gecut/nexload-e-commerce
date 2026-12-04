@@ -210,6 +210,25 @@ function toMergeVariant(variant: ProductVariant): MergeVariant {
   };
 }
 
+/**
+ * Reads the titles of variants the service principal cannot read (inactive ones), so a dropped
+ * line is reported by name. Selects only `title`, inside the caller's transaction.
+ */
+async function readUnreadableVariantTitles(req: PayloadRequest, variantIds: number[]): Promise<Map<number, string>> {
+  if (variantIds.length === 0) return new Map();
+  const found = await req.payload.find({
+    collection: "product-variants",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    select: { title: true },
+    where: { id: { in: variantIds } },
+  });
+
+  return new Map(found.docs.map((variant) => [variant.id, variant.title]));
+}
+
 const MERGE_LOCK_ATTEMPTS = 3;
 
 /**
@@ -273,10 +292,15 @@ async function mergeGuestCart(
         where: { id: { in: guestItems.map((item) => relationId(item.variant)) } },
       })
     : { docs: [] };
+  const unreadableTitles = await readUnreadableVariantTitles(
+    req,
+    guestItems.map((item) => relationId(item.variant)).filter((id) => !variants.docs.some((variant) => variant.id === id)),
+  );
   const plan = planCartMerge({
     customerItems: items.docs.filter((item) => relationId(item.cart) === carts.customerCartId).map(toMergeLine),
     guestItems: guestItems.map(toMergeLine),
     maxQuantityPerLine: (await readCommercePolicy(req)).cart.maxQuantityPerLine,
+    unreadableTitles,
     variants: variants.docs.map(toMergeVariant),
   });
 

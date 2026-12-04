@@ -13,6 +13,9 @@ export type MergePlan = {
   skipped: SkippedCartItem[];
 };
 
+/** Label for a dropped line whose variant row no longer exists. */
+export const DELETED_PRODUCT_TITLE = "محصول حذف‌شده";
+
 type DropReason = Exclude<SkippedCartItem["reason"], "quantity-reduced">;
 
 function dropReason(variant: MergeVariant | undefined): DropReason | null {
@@ -29,12 +32,16 @@ type TargetLine = { initialQuantity: number; itemId: number; quantity: number };
  * Plans how the guest lines join the customer cart. Every resulting line is capped at
  * `min(stockQuantity, maxQuantityPerLine)`; a line that cannot be bought is dropped and
  * reported, never written with quantity 0. A variant missing from `variants` (the reader
- * cannot see it) counts as inactive. Customer lines without a guest line stay untouched.
+ * cannot see it) counts as inactive and is reported with its title from `unreadableTitles`,
+ * or with `DELETED_PRODUCT_TITLE` when its row is gone. Customer lines without a guest line
+ * stay untouched.
  */
 export function planCartMerge(input: {
   customerItems: MergeLine[];
   guestItems: MergeLine[];
   maxQuantityPerLine: number;
+  /** Titles of guest-line variants that `variants` lacks, by variant id. */
+  unreadableTitles: ReadonlyMap<number, string>;
   variants: MergeVariant[];
 }): MergePlan {
   const variants = new Map(input.variants.map((variant) => [variant.variantId, variant]));
@@ -52,7 +59,9 @@ export function planCartMerge(input: {
 
     if (!variant || reason) {
       plan.deleteItemIds.push(guest.itemId);
-      plan.skipped.push({ reason: reason ?? "inactive", title: variant?.title ?? "", variantId: guest.variantId });
+      const title = variant?.title ?? input.unreadableTitles.get(guest.variantId) ?? DELETED_PRODUCT_TITLE;
+
+      plan.skipped.push({ reason: reason ?? "inactive", title, variantId: guest.variantId });
       continue;
     }
 

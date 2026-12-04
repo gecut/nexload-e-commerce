@@ -207,10 +207,10 @@ export const cartProjectionSchema = z.object({
   subtotal: money,
 });
 
-/** A guest cart line that a merge dropped or reduced; a variant the merge cannot read has an empty title. */
+/** A guest cart line that a merge dropped or reduced. */
 export const skippedCartItemSchema = z.object({
   reason: z.enum(["inactive", "out-of-stock", "quantity-reduced", "unpublished"]),
-  title: z.string(),
+  title: z.string().min(1),
   variantId: productVariantEntity.idSchema,
 });
 

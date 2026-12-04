@@ -88,6 +88,21 @@ if (!payload) {
     ]);
   });
 
+  test("a merge reports a dropped inactive line with its real title", async () => {
+    const inactive = await createFixtureVariant(payload, { published: true, stockQuantity: 10, });
+    const customer = await createFixtureCustomer(payload);
+    const anonymousSessionId = randomUUID();
+
+    await createFixtureCart(payload, { anonymousSessionId, items: [{ quantity: 2, variant: inactive, }], });
+    // A published product cannot start without an active variant, so the variant is deactivated afterwards.
+    await payload.update({ collection: "product-variants", context: { skipRevalidate: true, }, data: { active: false, }, id: inactive.id, overrideAccess: true, });
+
+    const merged = await mergeCarts(payload, customer, anonymousSessionId);
+
+    assert.deepEqual(merged.items, []);
+    assert.deepEqual(merged.skippedItems, [{ reason: "inactive", title: "پیش‌فرض", variantId: inactive.id, }]);
+  });
+
   test("a merge converts the guest cart and leaves no guest line behind", async () => {
     const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 0, });
     const customer = await createFixtureCustomer(payload);
