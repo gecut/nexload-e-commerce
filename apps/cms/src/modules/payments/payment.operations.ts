@@ -1,3 +1,4 @@
+import type { PaymentAttemptStatus } from "@repo/schema/payments/payment-attempt";
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -32,12 +33,12 @@ import {
   type TransitionRequest,
 } from "../orders/order-transitions";
 import {
-  type AttemptStatus,
   decidePrepare,
   VERIFYING_LEASE_MS,
 } from "./payment-verification-policy";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
+type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
@@ -90,11 +91,41 @@ async function findAttemptByReference(req: PayloadRequest, reference: Verificati
   return { attemptId: attempt.id, orderId: relationId(attempt.payment.order), paymentId: attempt.payment.id, };
 }
 
-async function otherAttemptStatuses(req: PayloadRequest, paymentId: number, attemptId: number): Promise<AttemptStatus[]> {
+/**
+ * Locks the order, then the attempt: the one lock order of every payment handler, so two handlers never deadlock.
+ * Throws NOT_FOUND when either row is gone.
+ */
+async function lockOrderThenAttempt(
+  req: PayloadRequest,
+  errors: PaymentErrors,
+  ids: { attemptId: number; orderId: number },
+) {
+  const order = await lockOrderForUpdate(req, ids.orderId);
+  const attempt = await lockPaymentAttemptForUpdate(req, ids.attemptId);
+
+  if (!order || !attempt) throw errors.NOT_FOUND();
+
+  return { attempt, order, };
+}
+
+/** Finds the attempt a gateway reference names and locks its order, then the attempt; NOT_FOUND when none does. */
+async function lockAttemptByReference(req: PayloadRequest, errors: PaymentErrors, reference: VerificationReference) {
+  const found = await findAttemptByReference(req, reference);
+
+  if (!found) throw errors.NOT_FOUND();
+
+  return { ...found, ...await lockOrderThenAttempt(req, errors, found), };
+}
+
+async function otherAttemptStatuses(
+  req: PayloadRequest,
+  paymentId: number,
+  attemptId: number,
+): Promise<PaymentAttemptStatus[]> {
   const attempts = await req.payload.find({
     collection: "payment-attempts",
     depth: 0,
-    overrideAccess: true,
+    overrideAccess: false,
     pagination: false,
     req,
     where: {
@@ -138,42 +169,54 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
 export const paymentHandlers: PaymentHandlers = {
   async attachGatewayToken({ errors, input, req, }) {
     if (!hasValidCustomerAssertion(req, input.customerId)) throw errors.FORBIDDEN();
-    const attempt = await req.payload.findByID({
-      collection: "payment-attempts",
-      depth: 2,
-      id: input.attemptId,
-      overrideAccess: false,
-      req,
-    });
+    const started = await initTransaction(req);
 
-    if (
-      typeof attempt.payment === "number"
-      || typeof attempt.payment.order === "number"
-      || relationId(attempt.payment.order.customer) !== Number(input.customerId)
-    ) {
-      throw errors.FORBIDDEN();
-    }
-    if (attempt.authority && attempt.authority !== input.gatewayToken) {
-      throw errors.CONFLICT();
-    }
-    const updated = attempt.authority
-      ? attempt
-      : await req.payload.update({
+    try {
+      const attempt = await req.payload.findByID({
         collection: "payment-attempts",
-        data: {
-          authority: input.gatewayToken,
-          status: "redirected",
-        },
-        id: attempt.id,
+        depth: 2,
+        id: input.attemptId,
         overrideAccess: false,
         req,
-        user: req.user,
       });
 
-    return {
-      ...attemptProjection(updated),
-      gatewayToken: updated.authority ?? input.gatewayToken,
-    };
+      if (
+        typeof attempt.payment === "number"
+        || typeof attempt.payment.order === "number"
+        || relationId(attempt.payment.order.customer) !== Number(input.customerId)
+      ) {
+        throw errors.FORBIDDEN();
+      }
+      // PAY-3: a concurrent createAttempt may expire this attempt; decide on the locked row.
+      const { attempt: locked, } = await lockOrderThenAttempt(
+        req,
+        errors,
+        { attemptId: attempt.id, orderId: attempt.payment.order.id, },
+      );
+
+      if (locked.authority !== null && locked.authority !== input.gatewayToken) throw errors.CONFLICT();
+      if (locked.authority === null) {
+        // Only an open attempt may go to the gateway; an expired one points at a dead session.
+        if (locked.status !== "created") throw errors.CONFLICT();
+        await req.payload.update({
+          collection: "payment-attempts",
+          data: {
+            authority: input.gatewayToken,
+            status: "redirected",
+          },
+          id: attempt.id,
+          overrideAccess: false,
+          req,
+          user: req.user,
+        });
+      }
+      if (started) await commitTransaction(req);
+
+      return { ...attemptProjection(attempt), gatewayToken: input.gatewayToken, };
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
   },
 
   async createAttempt({ errors, input, req, }) {
@@ -260,8 +303,9 @@ export const paymentHandlers: PaymentHandlers = {
       const expired = await req.payload.update({
         collection: "payment-attempts",
         data: { status: "expired", },
-        overrideAccess: true,
+        overrideAccess: false,
         req,
+        user: req.user,
         where: {
           and: [
             { payment: { equals: payment.id, }, },
@@ -271,7 +315,11 @@ export const paymentHandlers: PaymentHandlers = {
       });
 
       // Bulk update collects per-document failures instead of throwing; an unexpired attempt must roll back.
-      if (expired.errors.length > 0) throw new Error("PAYMENT_ATTEMPT_EXPIRY_FAILED");
+      if (expired.errors.length > 0) {
+        throw new Error("PAYMENT_ATTEMPT_EXPIRY_FAILED", {
+          cause: expired.errors.map(({ id, message, }) => ({ id, message, })),
+        });
+      }
 
       const attempt = await req.payload.create({
         collection: "payment-attempts",
@@ -337,21 +385,12 @@ export const paymentHandlers: PaymentHandlers = {
     const started = await initTransaction(req);
 
     try {
-      const found = await findAttemptByReference(req, input);
-
-      if (!found) throw errors.NOT_FOUND();
-      const { attemptId, orderId, paymentId, } = found;
-      const lockedOrder = await lockOrderForUpdate(req, orderId);
-      const attempt = await lockPaymentAttemptForUpdate(req, attemptId);
-
-      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
-      // The lock read carries no amount; the order row is locked, so this read is current.
-      const order = await req.payload.findByID({ collection: "orders", depth: 0, id: orderId, overrideAccess: true, req, });
+      const { attempt, attemptId, order, orderId, paymentId, } = await lockAttemptByReference(req, errors, input);
       const nowMs = Date.now();
       const decision = decidePrepare({
         attempt,
         now: nowMs,
-        order: { finalAmount: order.finalAmount, status: orderEntity.fields.status.schema.parse(lockedOrder.status), },
+        order: { finalAmount: order.finalAmount, status: orderEntity.fields.status.schema.parse(order.status), },
         otherAttemptStatuses: await otherAttemptStatuses(req, paymentId, attemptId),
       });
       const unchanged = { amount: null, orderId, outcome: null, reason: null, };
@@ -361,8 +400,9 @@ export const paymentHandlers: PaymentHandlers = {
             collection: "payment-attempts",
             data: { status: "verifying", verifyingUntil: new Date(nowMs + VERIFYING_LEASE_MS).toISOString(), },
             id: attemptId,
-            overrideAccess: true,
+            overrideAccess: false,
             req,
+            user: req.user,
           });
 
           return { ...unchanged, amount: attempt.amount, decision: "verify" as const, };
@@ -379,8 +419,9 @@ export const paymentHandlers: PaymentHandlers = {
             collection: "payment-attempts",
             data: { rejectionReason: reason, status: "rejected", },
             id: attemptId,
-            overrideAccess: true,
+            overrideAccess: false,
             req,
+            user: req.user,
           });
           await req.payload.create({
             collection: "order-events",
@@ -392,8 +433,9 @@ export const paymentHandlers: PaymentHandlers = {
               order: orderId,
               type: "payment-rejected",
             },
-            overrideAccess: true,
+            overrideAccess: false,
             req,
+            user: req.user,
           });
 
           return { ...unchanged, decision: "reject" as const, reason, };
@@ -420,26 +462,22 @@ export const paymentHandlers: PaymentHandlers = {
     const started = await initTransaction(req);
 
     try {
-      const found = await findAttemptByReference(req, input);
+      const { attempt, attemptId, orderId, } = await lockAttemptByReference(req, errors, input);
 
-      if (!found) throw errors.NOT_FOUND();
-      const lockedOrder = await lockOrderForUpdate(req, found.orderId);
-      const attempt = await lockPaymentAttemptForUpdate(req, found.attemptId);
-
-      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
       // Only an attempt waiting at the gateway can fail there; any other status is already decided.
       if (attempt.status === "redirected") {
         await req.payload.update({
           collection: "payment-attempts",
           data: { status: "failed", },
-          id: found.attemptId,
-          overrideAccess: true,
+          id: attemptId,
+          overrideAccess: false,
           req,
+          user: req.user,
         });
       }
       if (started) await commitTransaction(req);
 
-      return { orderId: found.orderId, };
+      return { orderId, };
     } catch (error) {
       if (started) await killTransaction(req);
       throw error;
@@ -459,14 +497,8 @@ export const paymentHandlers: PaymentHandlers = {
         return stored;
       }
 
-      const found = await findAttemptByReference(req, input);
+      const { attempt, attemptId, orderId, paymentId, } = await lockAttemptByReference(req, errors, input);
 
-      if (!found) throw errors.NOT_FOUND();
-      const { attemptId, orderId, paymentId, } = found;
-      const lockedOrder = await lockOrderForUpdate(req, orderId);
-      const attempt = await lockPaymentAttemptForUpdate(req, attemptId);
-
-      if (!lockedOrder || !attempt) throw errors.NOT_FOUND();
       if (attempt.status !== "verifying") {
         // A concurrent call may have recorded this reference while this one waited for the locks.
         const recorded = await storedVerificationResult(req, input);

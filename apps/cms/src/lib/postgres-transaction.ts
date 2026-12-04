@@ -1,9 +1,13 @@
 import type { PayloadRequest } from "payload";
-import type { z } from "zod";
 
 import { sql } from "@payloadcms/db-postgres";
 import { cartEntity, type cartStatuses } from "@repo/schema/carts/cart";
-import { paymentAttemptEntity, paymentRejectionReasonSchema } from "@repo/schema/payments/payment-attempt";
+import {
+  paymentAttemptEntity,
+  type PaymentAttemptStatus,
+  type PaymentRejectionReason,
+  paymentRejectionReasonSchema
+} from "@repo/schema/payments/payment-attempt";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -18,6 +22,7 @@ type TransactionSession = {
 };
 
 export type LockedOrder = {
+  finalAmount: number
   id: number
   paymentDeadline: string | null
   status: string
@@ -54,12 +59,13 @@ export async function lockOrderForUpdate(
   orderId: number,
 ): Promise<LockedOrder | null> {
   const result = await postgresTransaction(req).execute<{
+    final_amount: number | string
     id: number
     payment_deadline: string | Date | null
     status: string
     stock_released_at: string | Date | null
   }>(sql`
-    SELECT id, status, payment_deadline, stock_released_at
+    SELECT id, status, final_amount, payment_deadline, stock_released_at
     FROM orders
     WHERE id = ${orderId}
     FOR UPDATE
@@ -69,6 +75,7 @@ export async function lockOrderForUpdate(
   if (!row) return null;
 
   return {
+    finalAmount: Number(row.final_amount),
     id: row.id,
     paymentDeadline: row.payment_deadline === null
       ? null
@@ -82,9 +89,10 @@ export async function lockOrderForUpdate(
 
 export type LockedPaymentAttempt = {
   amount: number
+  authority: string | null
   expiresAt: string
-  rejectionReason: z.output<typeof paymentRejectionReasonSchema> | null
-  status: z.output<typeof paymentAttemptEntity.fields.status.schema>
+  rejectionReason: PaymentRejectionReason | null
+  status: PaymentAttemptStatus
   verifyingUntil: string | null
 };
 
@@ -95,12 +103,13 @@ export async function lockPaymentAttemptForUpdate(
 ): Promise<LockedPaymentAttempt | null> {
   const result = await postgresTransaction(req).execute<{
     amount: number | string
+    authority: string | null
     expires_at: string | Date
     rejection_reason: unknown
     status: unknown
     verifying_until: string | Date | null
   }>(sql`
-    SELECT amount, expires_at, rejection_reason, status, verifying_until
+    SELECT amount, authority, expires_at, rejection_reason, status, verifying_until
     FROM payment_attempts
     WHERE id = ${attemptId}
     FOR UPDATE
@@ -111,6 +120,7 @@ export async function lockPaymentAttemptForUpdate(
 
   return {
     amount: Number(row.amount),
+    authority: row.authority,
     expiresAt: new Date(row.expires_at).toISOString(),
     rejectionReason: paymentRejectionReasonSchema.nullable().parse(row.rejection_reason),
     status: paymentAttemptEntity.fields.status.schema.parse(row.status),

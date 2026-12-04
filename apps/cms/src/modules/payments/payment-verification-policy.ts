@@ -1,10 +1,8 @@
-import type { paymentAttemptStatuses, PaymentRejectionReason } from "@repo/schema/payments/payment-attempt";
+import type { PaymentAttemptStatus, PaymentRejectionReason } from "@repo/schema/payments/payment-attempt";
 
 import { match, P } from "ts-pattern";
 
 import type { OrderStatus } from "../orders/order-lifecycle";
-
-export type AttemptStatus = (typeof paymentAttemptStatuses)[number];
 
 export type PrepareDecision =
   | { kind: "verify" }
@@ -24,12 +22,12 @@ export type PrepareInput = {
     amount: number;
     expiresAt: string;
     rejectionReason: PaymentRejectionReason | null;
-    status: AttemptStatus;
+    status: PaymentAttemptStatus;
     verifyingUntil: string | null;
   };
   now: number;
   order: { finalAmount: number; status: OrderStatus };
-  otherAttemptStatuses: AttemptStatus[];
+  otherAttemptStatuses: PaymentAttemptStatus[];
 };
 
 const verify: PrepareDecision = { kind: "verify" };
@@ -83,10 +81,7 @@ export function decidePrepare(input: PrepareInput): PrepareDecision {
       rejectionReason: attempt.rejectionReason,
     }))
     .with("verifying", (): PrepareDecision => (
-      match(attempt.verifyingUntil)
-        .with(P.string, (until) => (Date.parse(until) > now ? { kind: "in-progress" as const } : verify))
-        .with(null, () => verify)
-        .exhaustive()
+      attempt.verifyingUntil !== null && Date.parse(attempt.verifyingUntil) > now ? { kind: "in-progress" } : verify
     ))
     .with("cancelled", () => cancelledAttemptRejection(input.order.status))
     .with("expired", "created", () => reject("session-expired"))

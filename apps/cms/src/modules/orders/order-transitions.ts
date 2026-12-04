@@ -51,6 +51,7 @@ export function orderSummaryContext(policy: CommercePolicy, hasVerifyingAttempt:
 export async function hasVerifyingAttempt(req: PayloadRequest, orderId: number): Promise<boolean> {
   const verifying = await req.payload.count({
     collection: "payment-attempts",
+    // The lifecycle also runs in the scheduled expiry job, which has no user; the invariant must see every attempt.
     overrideAccess: true,
     req,
     where: {
@@ -70,7 +71,7 @@ export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[])
   const attempts = await req.payload.find({
     collection: "payment-attempts",
     depth: 1,
-    overrideAccess: true,
+    overrideAccess: false,
     pagination: false,
     req,
     where: {

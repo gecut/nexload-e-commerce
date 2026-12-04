@@ -20,6 +20,8 @@ export const paymentAttemptStatuses = [
   "rejected"
 ] as const;
 
+export type PaymentAttemptStatus = (typeof paymentAttemptStatuses)[number];
+
 export const paymentRejectionReasons = [
   "order-expired",
   "order-cancelled",

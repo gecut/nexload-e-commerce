@@ -353,7 +353,7 @@ if (!payload) {
       req: await localReq(payload, headers),
     });
 
-    await create();
+    const first = await create();
     const hooks = payload.collections["payment-attempts"].config.hooks;
     const failExpiry: (typeof hooks.beforeChange)[number] = ({ data, operation: hookOperation, }) => {
       if (hookOperation === "update" && data.status === "expired") throw new Error("FIXTURE_EXPIRY_FAILED");
@@ -363,7 +363,10 @@ if (!payload) {
     hooks.beforeChange = [...hooks.beforeChange, failExpiry];
 
     try {
-      await assert.rejects(create());
+      await assert.rejects(create(), {
+        cause: [{ id: first.attemptId, message: "FIXTURE_EXPIRY_FAILED", }],
+        message: "PAYMENT_ATTEMPT_EXPIRY_FAILED",
+      });
     } finally {
       hooks.beforeChange = hooks.beforeChange.filter((hook) => hook !== failExpiry);
     }
@@ -419,6 +422,35 @@ if (!payload) {
     await create(randomUUID());
 
     await assert.rejects(create(firstKey), { status: 409, });
+  });
+
+  test("attachGatewayToken on an attempt a later createAttempt expired answers 409 and keeps it expired", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
+    const customerId = customer.id;
+    const headers = await customerAssertionHeaders(customerId);
+    const create = async () => paymentHandlers.createAttempt({
+      errors: fixtureOperationErrors,
+      input: { customerId, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+      operation,
+      req: await localReq(payload, headers),
+    });
+    const first = await create();
+
+    await create();
+
+    await assert.rejects(
+      paymentHandlers.attachGatewayToken({
+        errors: fixtureOperationErrors,
+        input: { attemptId: first.attemptId, customerId, gatewayToken: `fixture-${randomUUID()}`, },
+        operation,
+        req: await localReq(payload, headers),
+      }),
+      { status: 409, },
+    );
+    assert.equal((await storedAttempt(payload, Number(first.attemptId))).status, "expired");
   });
 
   test("recordGatewayFailure moves a redirected attempt to failed", async () => {
