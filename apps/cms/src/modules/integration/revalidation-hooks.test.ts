@@ -19,6 +19,7 @@ import { Navigation } from "../content/navigation.global";
 import { Pages } from "../content/page.collection";
 import { StoreSettingsGlobal } from "../content/store-settings.global";
 import { Reviews } from "../reviews/review.collection";
+import { CommercePolicyGlobal } from "../settings/commerce-policy.global";
 import { revalidator } from "./revalidator";
 
 const collections: Record<string, CollectionConfig> = {
@@ -38,6 +39,7 @@ const collections: Record<string, CollectionConfig> = {
 };
 
 const globals: Record<string, GlobalConfig> = {
+  commercePolicy: CommercePolicyGlobal,
   navigation: Navigation,
   storeSettings: StoreSettingsGlobal,
 };
@@ -188,6 +190,15 @@ test("a store settings change sends the store settings tags", async (t,) => {
   await changeGlobal(StoreSettingsGlobal, { siteName: "shop", },);
 
   assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "content", "store-settings",],],);
+},);
+
+test("a commerce policy change sends the commerce policy tags", async (t,) => {
+  stubWebReceiver();
+  t.after(() => mock.restoreAll(),);
+
+  await changeGlobal(CommercePolicyGlobal, { returns: { windowDays: 14, }, },);
+
+  assert.deepEqual(sent.map(({ tags, },) => tags,), [["content", "global:commerce-policy",],],);
 },);
 
 test("articles keep the publication stamp hook", () => {

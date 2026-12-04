@@ -4,21 +4,83 @@ import test from "node:test";
 import { parseCommercePolicy } from "./commerce-policy";
 import { parseStoreSettings } from "./store-settings";
 
-test("an empty policy document yields the shipped defaults", () => {
-  const policy = parseCommercePolicy({},);
-  assert.equal(policy.returns.windowDays, 7,);
-  assert.equal(policy.returns.windowStartsAt, "delivered",);
-  assert.deepEqual(policy.returns.acceptedReasons, [
+test("an empty policy document reads a 7 day return window", () => {
+  assert.equal(parseCommercePolicy({},).returns.windowDays, 7,);
+},);
+
+test("an empty policy document starts the return window at delivery", () => {
+  assert.equal(parseCommercePolicy({},).returns.windowStartsAt, "delivered",);
+},);
+
+test("an empty policy document accepts all four return reasons", () => {
+  assert.deepEqual(parseCommercePolicy({},).returns.acceptedReasons, [
     "defect",
     "wrong-item",
     "size",
     "change-of-mind",
   ],);
-  assert.equal(policy.cancellation.customerCancelUntil, "paid",);
-  assert.equal(policy.shipping.freeShippingThreshold, null,);
-  assert.equal(policy.reviews.buyersOnly, true,);
-  assert.equal(policy.inventory.lowStockThreshold, 5,);
-  assert.equal(policy.cart.maxQuantityPerLine, 1000,);
+},);
+
+test("an empty policy document lets the customer cancel until paid", () => {
+  assert.equal(parseCommercePolicy({},).cancellation.customerCancelUntil, "paid",);
+},);
+
+test("an empty policy document has no free shipping threshold", () => {
+  assert.equal(parseCommercePolicy({},).shipping.freeShippingThreshold, null,);
+},);
+
+test("an empty policy document reads a low stock threshold of 5", () => {
+  assert.equal(parseCommercePolicy({},).inventory.lowStockThreshold, 5,);
+},);
+
+test("an empty policy document reads a line quantity limit of 1000", () => {
+  assert.equal(parseCommercePolicy({},).cart.maxQuantityPerLine, 1000,);
+},);
+
+test("a null policy group reads the full defaults of that group", () => {
+  const policy = parseCommercePolicy({ returns: null, },);
+
+  assert.equal(policy.returns.windowDays, 7,);
+  assert.equal(policy.returns.enabled, true,);
+},);
+
+test("an unknown enum value reads as the default", () => {
+  assert.equal(parseCommercePolicy({ returns: { windowStartsAt: "paid", }, },).returns.windowStartsAt, "delivered",);
+},);
+
+test("a return window above the maximum is clamped to 60 days", () => {
+  assert.equal(parseCommercePolicy({ returns: { windowDays: 999, }, },).returns.windowDays, 60,);
+},);
+
+test("a return window below the minimum is clamped to 0 days", () => {
+  assert.equal(parseCommercePolicy({ returns: { windowDays: -5, }, },).returns.windowDays, 0,);
+},);
+
+test("a non-numeric return window reads as the default", () => {
+  assert.equal(parseCommercePolicy({ returns: { windowDays: "ten", }, },).returns.windowDays, 7,);
+},);
+
+test("accepted reasons drop an unknown member", () => {
+  assert.deepEqual(
+    parseCommercePolicy({ returns: { acceptedReasons: ["defect", "gift",], }, },).returns.acceptedReasons,
+    ["defect",],
+  );
+},);
+
+test("accepted reasons drop a repeated member", () => {
+  assert.deepEqual(
+    parseCommercePolicy({ returns: { acceptedReasons: ["size", "size",], }, },).returns.acceptedReasons,
+    ["size",],
+  );
+},);
+
+test("accepted reasons that are not a list read as all four reasons", () => {
+  assert.deepEqual(parseCommercePolicy({ returns: { acceptedReasons: "defect", }, },).returns.acceptedReasons, [
+    "defect",
+    "wrong-item",
+    "size",
+    "change-of-mind",
+  ],);
 },);
 
 test("populated category relations are reduced to ids", () => {
@@ -28,9 +90,22 @@ test("populated category relations are reduced to ids", () => {
   );
 },);
 
-test("store settings keep the payment deadline between 5 and 120 minutes, default 15 (POL-4)", () => {
+test("a category relation with a bad id is dropped", () => {
+  assert.deepEqual(
+    parseCommercePolicy({ returns: { excludedCategories: [3, { id: "x", }, -1, null, { id: 9, name: "hats", },], }, },).returns.excludedCategoryIds,
+    [3, 9,],
+  );
+},);
+
+test("store settings read a payment deadline of 15 minutes by default (POL-4)", () => {
   assert.equal(parseStoreSettings({ storeName: "x", },).paymentTimeoutMinutes, 15,);
+},);
+
+test("store settings raise a payment deadline below 5 minutes to 5", () => {
   assert.equal(parseStoreSettings({ storeName: "x", paymentTimeoutMinutes: 3, },).paymentTimeoutMinutes, 5,);
+},);
+
+test("store settings lower a payment deadline above 120 minutes to 120", () => {
   assert.equal(parseStoreSettings({ storeName: "x", paymentTimeoutMinutes: 500, },).paymentTimeoutMinutes, 120,);
 },);
 

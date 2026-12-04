@@ -2553,6 +2553,9 @@ export interface CommercePolicy {
      * مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.
      */
     customerCancelUntil?: ('pending-payment' | 'paid') | null;
+    /**
+     * اگر روشن باشد، مشتری برای لغو سفارش باید دلیل لغو را بنویسد.
+     */
     reasonRequired?: boolean | null;
   };
   shipping?: {

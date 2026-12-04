@@ -154,7 +154,7 @@ export const commercePolicyEntity = defineEntity({
       fields: {
         customerCancelUntil: field.select({
           defaultValue: defaults.cancellation.customerCancelUntil,
-          labels: { paid: "تا قبل از ارسال، پس از پرداخت", "pending-payment": "فقط تا قبل از پرداخت", },
+          labels: { paid: "تا پس از پرداخت", "pending-payment": "تا پیش از پرداخت", },
           payload: {
             label: "مهلت لغو توسط مشتری",
             admin: { description: "مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.", },
@@ -163,7 +163,10 @@ export const commercePolicyEntity = defineEntity({
         }),
         reasonRequired: field.boolean({
           defaultValue: defaults.cancellation.reasonRequired,
-          payload: { label: "ثبت دلیل لغو الزامی است", },
+          payload: {
+            label: "ثبت دلیل لغو الزامی است",
+            admin: { description: "اگر روشن باشد، مشتری برای لغو سفارش باید دلیل لغو را بنویسد.", },
+          },
         }),
       },
     }),
