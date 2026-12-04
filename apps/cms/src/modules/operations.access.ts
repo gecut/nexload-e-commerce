@@ -29,7 +29,9 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   content: {
     getArticle: publicOperationAccess,
     getLanding: publicOperationAccess,
+    getLegalPage: publicOperationAccess,
     getPage: publicOperationAccess,
+    getSiteChrome: publicOperationAccess,
     listArticles: publicOperationAccess,
   },
   orders: {

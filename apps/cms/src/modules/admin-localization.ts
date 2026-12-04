@@ -41,6 +41,7 @@ const entityDescriptions: Record<string, string> = {
 
 const globalDescriptions: Record<string, string> = {
   "commerce-policy": "قواعد مرجوعی، لغو سفارش، ارسال رایگان، نظرات، موجودی و سبد خرید؛ این قواعد به مشتری نشان داده و در سفارش اعمال می‌شوند.",
+  "legal-pages": "متن قوانین، حریم خصوصی و رویه بازگرداندن کالا؛ هر صفحه فقط وقتی محتوا دارد در فروشگاه نمایش داده می‌شود.",
   navigation: "پیوندهای منوی اصلی فروشگاه و ترتیب نمایش آن‌ها.",
   "store-settings": "تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و اطلاعات تماس اثر می‌گذارد.",
 };
@@ -145,6 +146,7 @@ const fieldLabels: Record<string, string> = {
   postalCode: "کدپستی",
   price: "قیمت",
   pricingTiers: "سطح‌های قیمت تعدادی",
+  privacy: "حریم خصوصی",
   product: "محصول",
   productId: "شناسه محصول",
   productSnapshot: "تصویر محصول",
@@ -171,6 +173,7 @@ const fieldLabels: Record<string, string> = {
   refundedAmount: "مبلغ بازپرداخت‌شده",
   refunds: "بازپرداخت‌ها",
   restock: "بازگشت موجودی",
+  returns: "رویه بازگرداندن کالا",
   reviews: "دیدگاه‌ها",
   role: "نقش",
   scope: "محدوده تخفیف",
@@ -193,11 +196,13 @@ const fieldLabels: Record<string, string> = {
   supportPhone: "شماره پشتیبانی",
   tag: "برچسب",
   tags: "برچسب‌ها",
+  terms: "قوانین و مقررات",
   title: "عنوان",
   token: "توکن",
   type: "نوع",
   unit: "واحد",
   unitPrice: "قیمت واحد",
+  updatedOn: "تاریخ به‌روزرسانی",
   url: "پیوند",
   usageLimit: "سقف مصرف کل",
   username: "شماره همراه",

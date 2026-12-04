@@ -1,8 +1,11 @@
-import type { Staff } from "../generated/payload-types";
+import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
+
+import type { LegalPage, Staff } from "../generated/payload-types";
 import type { SeedCatalog } from "./catalog";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
 
+import { seedGlobalOnce } from "../modules/content/global-kit";
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
 import { recordSeedAction, SEED_CONTEXT, seedSlug, upsert } from "./seed-helpers";
 
@@ -44,25 +47,6 @@ const pages = [
     ],
     slug: "about-us",
     title: "درباره کلاهت‌باکس",
-  },
-  {
-    description: "راه‌های ارتباط با پشتیبانی و واحد فروش کلاهت‌باکس.",
-    paragraphs: [
-      "برای پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری می‌توانید از فرم تماس استفاده کنید.",
-      "پیام شما مستقیم در سامانه فروشگاه ثبت می‌شود و تیم پشتیبانی آن را بررسی خواهد کرد.",
-    ],
-    slug: "contact",
-    title: "تماس با ما",
-  },
-  {
-    description: "شرایط اولیه همکاری تأمین‌کنندگان با کلاهت‌باکس.",
-    paragraphs: [
-      "تأمین‌کنندگان و تولیدکنندگان کلاه می‌توانند اطلاعات مجموعه، گروه محصولات و ظرفیت تقریبی خود را برای بررسی ارسال کنند.",
-      "کیفیت پایدار، اطلاعات تماس معتبر، توان تأمین و شفافیت شرایط همکاری از معیارهای بررسی درخواست‌ها هستند.",
-      "ثبت درخواست به‌معنای تأیید همکاری نیست و نتیجه پس از بررسی داخلی اعلام می‌شود.",
-    ],
-    slug: "cooperation",
-    title: "همکاری با تأمین‌کنندگان",
   },
 ] as const;
 
@@ -116,6 +100,18 @@ export async function seedContent(
     user: runtime.admin,
   });
   recordSeedAction(runtime.summary, "global:commerce-policy", "updated");
+
+  // Titles only: the owner writes the legal text, and a re-run never overwrites it.
+  const legalPagesData: Omit<LegalPage, "id"> = {
+    privacy: { title: legalPageDefaultTitles.privacy, },
+    returns: { title: legalPageDefaultTitles.returns, },
+    terms: { title: legalPageDefaultTitles.terms, },
+  };
+  const legalPagesCreated = await seedGlobalOnce(runtime.payload, "legal-pages", legalPagesData, SEED_CONTEXT,);
+
+  if (legalPagesCreated) {
+    recordSeedAction(runtime.summary, "global:legal-pages", "created");
+  }
 
   const articleCategorySlugMap: Record<string, string> = {
     "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide",

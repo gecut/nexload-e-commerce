@@ -1,6 +1,7 @@
 import type { PayloadRequest, Where } from "payload";
 
 import { cmsOperations } from "@repo/contracts/cms";
+import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
@@ -11,7 +12,10 @@ import type {
 
 import { catalogHandlers } from "../catalog/catalog.operations";
 import { toMedia } from "../catalog/media-projection";
-import { readStoreSettings } from "../settings/store-settings";
+import { readStoreSettings, type StoreSettings } from "../settings/store-settings";
+import { isEmptyRichText } from "./global-kit";
+import { readLegalPages } from "./legal-pages";
+import { readNavigation } from "./navigation";
 
 type ContentHandlers = CMSOperationHandlers<typeof cmsOperations>["content"];
 
@@ -58,6 +62,18 @@ function articleDetailProjection(article: Article, requestURL?: string) {
     content: article.content,
     seoDescription: article.seoDescription ?? null,
     seoTitle: article.seoTitle ?? null,
+  };
+}
+
+// A badge is shown only when both its id and its code are set.
+function trustBadge(id: string | null, code: string | null,) {
+  return id !== null && code !== null ? { code, id, } : null;
+}
+
+function trustBadges(trust: StoreSettings["trust"],) {
+  return {
+    enamad: trustBadge(trust.enamadId, trust.enamadCode,),
+    samandehi: trustBadge(trust.samandehiId, trust.samandehiCode,),
   };
 }
 
@@ -117,12 +133,7 @@ export const contentHandlers: ContentHandlers = {
 
   async getLanding({ req, }) {
     const [navigation, settings, featuredProducts, latestArticles, facets, faqs] = await Promise.all([
-      req.payload.findGlobal({
-        depth: 0,
-        overrideAccess: false,
-        req,
-        slug: "navigation",
-      }),
+      readNavigation(req),
       readStoreSettings(req),
       catalogHandlers.listStorefrontProducts({
         errors: {},
@@ -171,14 +182,26 @@ export const contentHandlers: ContentHandlers = {
       })),
       featuredProducts: featuredProducts.items,
       latestArticles: latestArticles.items,
-      navigation: (navigation.items ?? []).map((item) => ({
-        label: item.label,
-        newTab: item.newTab ?? false,
-        url: item.url,
-      })),
+      navigation,
       storeName: settings.storeName,
       supportEmail: settings.supportEmail,
       supportPhone: settings.supportPhone,
+    };
+  },
+
+  async getLegalPage({ errors, input, req, }) {
+    const pages = await readLegalPages(req,);
+    const page = pages[input.key];
+
+    if (isEmptyRichText(page.content,)) throw errors.NOT_FOUND();
+
+    return {
+      content: page.content,
+      key: input.key,
+      seoDescription: page.seoDescription,
+      seoTitle: page.seoTitle,
+      title: page.title,
+      updatedOn: page.updatedOn,
     };
   },
 
@@ -202,8 +225,29 @@ export const contentHandlers: ContentHandlers = {
 
     return {
       content: page.content,
+      seoDescription: page.seoDescription ?? null,
+      seoTitle: page.seoTitle ?? null,
       slug: page.slug,
       title: page.title,
+    };
+  },
+
+  async getSiteChrome({ req, }) {
+    const [navigation, pages, settings] = await Promise.all([
+      readNavigation(req,),
+      readLegalPages(req,),
+      readStoreSettings(req,),
+    ],);
+
+    return {
+      legalLinks: legalPageKeys
+        .filter((key,) => !isEmptyRichText(pages[key].content,),)
+        .map((key,) => ({ key, title: pages[key].title, }),),
+      navigation,
+      storeName: settings.storeName,
+      supportEmail: settings.supportEmail,
+      supportPhone: settings.supportPhone,
+      trust: trustBadges(settings.trust,),
     };
   },
 

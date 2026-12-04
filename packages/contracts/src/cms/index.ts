@@ -35,6 +35,7 @@ import { staffEntity } from "@repo/schema/auth/staff";
 import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { faqEntity } from "@repo/schema/content/faq";
+import { legalPageFields, legalPageKeys } from "@repo/schema/content/legal-pages";
 import { z } from "zod";
 
 import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
@@ -143,6 +144,19 @@ export const articleDetailProjectionSchema = articleCardProjectionSchema.extend(
   seoDescription: articleEntity.fields.seoDescription.schema,
   seoTitle: articleEntity.fields.seoTitle.schema,
 });
+
+const navigationItemSchema = z.object({
+  label: z.string().min(1),
+  newTab: z.boolean(),
+  url: z.string().min(1),
+});
+
+const trustBadgeSchema = z.object({
+  code: z.string().min(1),
+  id: z.string().min(1),
+}).nullable();
+
+const legalPageKeySchema = z.enum(legalPageKeys);
 
 export const productCardSchema = z.object({
   hasTierPricing: z.boolean(),
@@ -569,14 +583,22 @@ export const cmsOperations = defineCMSOperations({
         })),
         featuredProducts: z.array(productCardSchema),
         latestArticles: z.array(articleCardProjectionSchema),
-        navigation: z.array(z.object({
-          label: z.string().min(1),
-          newTab: z.boolean(),
-          url: z.string().min(1),
-        })),
+        navigation: z.array(navigationItemSchema),
         storeName: z.string().min(1),
         supportEmail: z.string().nullable(),
         supportPhone: z.string().nullable(),
+      }),
+    }),
+    getLegalPage: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ key: legalPageKeySchema, }),
+      output: z.object({
+        content: legalPageFields.content.schema,
+        key: legalPageKeySchema,
+        seoDescription: legalPageFields.seoDescription.schema,
+        seoTitle: legalPageFields.seoTitle.schema,
+        title: legalPageFields.title.schema,
+        updatedOn: legalPageFields.updatedOn.schema,
       }),
     }),
     getPage: operation({
@@ -584,8 +606,27 @@ export const cmsOperations = defineCMSOperations({
       input: z.object({ slug: pageEntity.fields.slug.schema, }),
       output: z.object({
         content: pageEntity.fields.content.schema,
+        seoDescription: pageEntity.fields.seoDescription.schema,
+        seoTitle: pageEntity.fields.seoTitle.schema,
         slug: pageEntity.fields.slug.schema,
         title: pageEntity.fields.title.schema,
+      }),
+    }),
+    getSiteChrome: operation({
+      input: z.object({}),
+      output: z.object({
+        legalLinks: z.array(z.object({
+          key: legalPageKeySchema,
+          title: legalPageFields.title.schema,
+        })),
+        navigation: z.array(navigationItemSchema),
+        storeName: z.string().min(1),
+        supportEmail: z.string().nullable(),
+        supportPhone: z.string().nullable(),
+        trust: z.object({
+          enamad: trustBadgeSchema,
+          samandehi: trustBadgeSchema,
+        }),
       }),
     }),
     listArticles: operation({

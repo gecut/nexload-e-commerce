@@ -39,6 +39,7 @@ import { ShippingMethods } from "./modules/checkout/shipping-method.collection";
 import { ArticleCategories } from "./modules/content/article-category.collection";
 import { Articles } from "./modules/content/article.collection";
 import { Faqs } from "./modules/content/faq.collection";
+import { LegalPagesGlobal } from "./modules/content/legal-pages.global";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
 import { editorFeatures } from "./modules/content/rich-text-editor";
@@ -107,6 +108,7 @@ export const commerceGlobals = [
   Navigation,
   StoreSettingsGlobal,
   CommercePolicyGlobal,
+  LegalPagesGlobal,
 ].map(localizeGlobal);
 
 export default buildConfig({

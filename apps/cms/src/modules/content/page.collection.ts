@@ -4,9 +4,11 @@ import { pageEntity } from "@repo/schema/content/page";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { cmsEnv } from "../../lib/env";
 import { publishedOrStaff, staffOnly } from "../access";
 import { pageTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
+import { rejectReservedPageSlug } from "./reserved-slugs";
 import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Pages: CollectionConfig = {
@@ -23,14 +25,17 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug"],
-    preview: (doc) => (doc.slug ? `http://localhost:3000/${doc.slug}` : null),
+    preview: (doc) => (doc.slug ? new URL(`/${doc.slug}`, cmsEnv.webUrl,).toString() : null),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
     payloadFields(pageEntity).all(), "content", "article"
   ),
-  hooks: revalidator.hooks("pages", {
-    tags: ({ doc, previousDoc, },) => pageTags(doc, previousDoc,),
-  },),
+  hooks: {
+    ...revalidator.hooks("pages", {
+      tags: ({ doc, previousDoc, },) => pageTags(doc, previousDoc,),
+    },),
+    beforeValidate: [rejectReservedPageSlug],
+  },
   versions: { drafts: true, },
 };

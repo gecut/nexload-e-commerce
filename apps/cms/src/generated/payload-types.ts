@@ -198,12 +198,14 @@ export interface Config {
     navigation: Navigation;
     'store-settings': StoreSetting;
     'commerce-policy': CommercePolicy;
+    'legal-pages': LegalPage;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
     'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
+    'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -2599,6 +2601,80 @@ export interface CommercePolicy {
   createdAt?: string | null;
 }
 /**
+ * متن قوانین، حریم خصوصی و رویه بازگرداندن کالا؛ هر صفحه فقط وقتی محتوا دارد در فروشگاه نمایش داده می‌شود.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages".
+ */
+export interface LegalPage {
+  id: number;
+  terms: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    title: string;
+    updatedOn?: string | null;
+    seoDescription?: string | null;
+    seoTitle?: string | null;
+  };
+  privacy: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    title: string;
+    updatedOn?: string | null;
+    seoDescription?: string | null;
+    seoTitle?: string | null;
+  };
+  returns: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    title: string;
+    updatedOn?: string | null;
+    seoDescription?: string | null;
+    seoTitle?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -2712,6 +2788,42 @@ export interface CommercePolicySelect<T extends boolean = true> {
     | {
         maxQuantityPerLine?: T;
         cartLifetimeDays?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages_select".
+ */
+export interface LegalPagesSelect<T extends boolean = true> {
+  terms?:
+    | T
+    | {
+        content?: T;
+        title?: T;
+        updatedOn?: T;
+        seoDescription?: T;
+        seoTitle?: T;
+      };
+  privacy?:
+    | T
+    | {
+        content?: T;
+        title?: T;
+        updatedOn?: T;
+        seoDescription?: T;
+        seoTitle?: T;
+      };
+  returns?:
+    | T
+    | {
+        content?: T;
+        title?: T;
+        updatedOn?: T;
+        seoDescription?: T;
+        seoTitle?: T;
       };
   updatedAt?: T;
   createdAt?: T;
