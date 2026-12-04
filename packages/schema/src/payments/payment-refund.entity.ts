@@ -115,6 +115,7 @@ export const refundProjectionSchema = paymentRefundEntity.schema(({ fields, z, }
   hasDestination: z.boolean(),
   id: paymentRefundEntity.idSchema,
   status: fields.status,
+  // Not derived: the providerReference field schema carries a one-way transform, which `z.encodeAsync` rejects.
   transferReference: z.string().nullable(),
-  transferredAt: z.iso.datetime().nullable(),
+  transferredAt: fields.transferredAt,
 }));

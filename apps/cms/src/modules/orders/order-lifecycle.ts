@@ -1,4 +1,4 @@
-import type { orderStatuses } from "@repo/schema/orders/order";
+import type { orderCustomerActions, orderStatuses } from "@repo/schema/orders/order";
 
 import { match, P } from "ts-pattern";
 
@@ -136,7 +136,7 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
   };
 }
 
-export type CustomerAction = "cancel" | "pay" | "submit-refund-destination";
+export type CustomerAction = (typeof orderCustomerActions)[number];
 
 export function customerActions(input: {
   status: OrderStatus;
@@ -161,12 +161,7 @@ export function customerActions(input: {
     .with(P.union("processing", "shipped", "delivered", "cancelled", "expired"), () => [])
     .exhaustive();
   // A verification incident can open a refund on an order in any status, so every status takes a destination.
-  const refundActions = match(input.status)
-    .with(
-      P.union("pending-payment", "paid", "processing", "shipped", "delivered", "cancelled", "expired"),
-      () => (input.needsRefundDestination ? (["submit-refund-destination"] as CustomerAction[]) : []),
-    )
-    .exhaustive();
+  const refundActions: CustomerAction[] = input.needsRefundDestination ? ["submit-refund-destination"] : [];
 
   return [...lifecycleActions, ...refundActions];
 }

@@ -37,10 +37,13 @@ type StaffUser = { firstName?: string | null; id: number | string; lastName?: st
 
 export function orderSummaryContext(
   policy: CommercePolicy,
-  hasVerifyingAttempt: boolean,
-  needsRefundDestination: boolean,
+  state: { needsRefundDestination: boolean; verifying: boolean },
 ): SummaryContext {
-  return { customerCancelUntil: policy.cancellation.customerCancelUntil, hasVerifyingAttempt, needsRefundDestination, };
+  return {
+    customerCancelUntil: policy.cancellation.customerCancelUntil,
+    hasVerifyingAttempt: state.verifying,
+    needsRefundDestination: state.needsRefundDestination,
+  };
 }
 
 /** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */

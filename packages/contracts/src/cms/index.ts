@@ -12,6 +12,7 @@ import {
   notificationEntity,
   notificationTypeSchema,
   orderBounds,
+  orderCustomerActions,
   orderEntity,
   orderItemEntity,
   pageEntity,
@@ -71,7 +72,10 @@ const verificationReferenceInput = z.object({
   providerReference: z.string().min(1),
 });
 const canonicalPhone = z.string().regex(/^\+989\d{9}$/u);
-/** A stored postal code: ten ASCII digits, as the address field normalizes it. */
+/**
+ * A stored postal code: ten ASCII digits, as the address field normalizes it. Restated because the schema owner
+ * (`postalCodeField`) normalizes with a one-way transform, which `z.encodeAsync` cannot run on an output.
+ */
 const canonicalPostalCode = z.string().regex(/^\d{10}$/u);
 
 export const variantPricingTierProjectionSchema = z.object({
@@ -288,11 +292,7 @@ export const checkoutPreviewSchema = z.object({
 });
 
 export const orderSummarySchema = z.object({
-  availableActions: z.array(z.enum([
-    "cancel",
-    "pay",
-    "submit-refund-destination"
-  ])),
+  availableActions: z.array(z.enum(orderCustomerActions)),
   finalAmount: money,
   id: orderEntity.idSchema,
   status: orderEntity.fields.status.schema,

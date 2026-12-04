@@ -65,7 +65,7 @@ async function runTransition(
     if (started) await commitTransaction(req);
     logOrderTransitioned(request, result.from, result.openedRefund);
 
-    return toOrderSummary(result.order, orderSummaryContext(policy, verifying, needsDestination));
+    return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
   } catch (error) {
     if (started) await killTransaction(req);
 
@@ -173,7 +173,10 @@ export const orderHandlers: OrderHandlers = {
     const needsDestination = refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 
     return {
-      ...toOrderSummary(order, orderSummaryContext(policy, await hasVerifyingAttempt(req, order.id), needsDestination)),
+      ...toOrderSummary(order, orderSummaryContext(policy, {
+        needsRefundDestination: needsDestination,
+        verifying: await hasVerifyingAttempt(req, order.id),
+      })),
       address: {
         ...order.shippingAddressSnapshot,
         fullAddress: [
@@ -218,7 +221,10 @@ export const orderHandlers: OrderHandlers = {
     return {
       items: result.docs.map((order) => toOrderSummary(
         order,
-        orderSummaryContext(policy, verifying.has(order.id), needingDestination.has(order.id)),
+        orderSummaryContext(policy, {
+          needsRefundDestination: needingDestination.has(order.id),
+          verifying: verifying.has(order.id),
+        }),
       )),
       page: result.page ?? input.page,
       totalItems: result.totalDocs,
