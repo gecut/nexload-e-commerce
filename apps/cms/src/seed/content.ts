@@ -107,6 +107,16 @@ export async function seedContent(
   });
   recordSeedAction(runtime.summary, "global:store-settings", "updated");
 
+  // Empty data: field defaults create the row; owner edits survive a re-run.
+  await runtime.payload.updateGlobal({
+    context: SEED_CONTEXT,
+    data: {},
+    overrideAccess: true,
+    slug: "commerce-policy",
+    user: runtime.admin,
+  });
+  recordSeedAction(runtime.summary, "global:commerce-policy", "updated");
+
   const articleCategorySlugMap: Record<string, string> = {
     "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide",
   };
