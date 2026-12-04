@@ -3,7 +3,6 @@ import type { Logger } from "@repo/observability";
 import {
   createServiceLogger,
   resolveTraceId,
-  safeLogFields,
   safePath,
   TRACE_HEADER,
   writeError,
@@ -86,54 +85,6 @@ export function logWebError (
     error,
     message,
   );
-}
-
-export function logBrowserTrace (
-  fields: WebTraceFields,
-  message: string,
-): void {
-  logWebTrace(fields, message);
-}
-
-export function logBrowserError (
-  fields: WebErrorFields & {
-    digest?: string
-  },
-  error: unknown,
-  message: string,
-): void {
-  try {
-    const { component, digest, traceId: rawTraceId, ...rest } = fields;
-    const safeDigest = validBrowserToken(digest);
-    const traceId = resolveTraceId(validBrowserToken(rawTraceId));
-    const componentName = typeof component === "string" ? component : "browser";
-    const durationMs = typeof fields.durationMs === "number" ? fields.durationMs : 0;
-    const event = typeof fields.event === "string" ? fields.event : "web.client.error";
-    const safeError = error instanceof Error
-      ? {
-          name: validBrowserToken(error.name) ?? "ClientError",
-          message: "Client error",
-        }
-      : { message: "Client error", name: "ClientError", };
-    const safeFields = safeLogFields({
-      ...rest,
-      ...(safeDigest ? { digest: safeDigest, } : {}),
-      component: componentName,
-      durationMs: Math.max(0, durationMs),
-      event,
-      service: "web",
-      traceId,
-    });
-    webLogger(componentName).error(
-      {
-        ...safeFields,
-        error: safeError,
-      },
-      message,
-    );
-  } catch {
-    // Browser logging must never change the user-visible error path.
-  }
 }
 
 export { safePath };

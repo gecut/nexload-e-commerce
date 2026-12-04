@@ -7,16 +7,17 @@ import { createORPCClient, ORPCError } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { browserApiContract } from "@repo/contracts/api/client";
 
+import { clientEnv } from "@/shared/lib/env.client";
 import {
+  browserTraceId,
   logBrowserError,
   logBrowserTrace,
   safePath,
-  webTraceId,
-} from "@/shared/lib/logging";
+} from "@/shared/lib/logging.browser";
 
 const link = new OpenAPILink(browserApiContract, {
   fetch: async (request, init, _options, path) => {
-    const traceId = webTraceId(request.headers);
+    const traceId = browserTraceId(request.headers);
     const startedAt = Date.now();
     const operation = path.join(".").slice(0, 256);
     const requestHeaders = new Headers(request.headers);
@@ -41,7 +42,13 @@ const link = new OpenAPILink(browserApiContract, {
 
       if (response.status >= 500) {
         logBrowserError(
-          fields,
+          {
+            component: fields.component,
+            event: fields.event,
+            operation,
+            status: response.status,
+            traceId,
+          },
           new Error(`API request returned HTTP ${response.status}.`),
           "Browser API request failed",
         );
@@ -60,11 +67,9 @@ const link = new OpenAPILink(browserApiContract, {
       logBrowserError(
         {
           component: "browser-api",
-          durationMs: Math.max(0, Date.now() - startedAt),
           event: "web.api",
-          method: request.method,
           operation,
-          path: safePath(new URL(request.url).pathname),
+          status: 0,
           traceId,
         },
         error,
@@ -73,7 +78,7 @@ const link = new OpenAPILink(browserApiContract, {
       throw error;
     }
   },
-  url: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002/rpc",
+  url: clientEnv.apiUrl,
 });
 
 export const api = createORPCClient<ContractRouterClient<ApiContract>>(link);

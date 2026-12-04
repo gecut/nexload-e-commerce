@@ -4,7 +4,7 @@ import { Button } from "@heroui/react";
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { logBrowserError } from "@/shared/lib/logging";
+import { logBrowserError } from "@/shared/lib/logging.browser";
 
 type ShopErrorProps = { error: Error & { digest?: string }; reset: () => void };
 
@@ -14,7 +14,6 @@ export function ShopError({ error, reset }: ShopErrorProps) {
       {
         component: "shop-error-boundary",
         digest: error.digest,
-        durationMs: 0,
         event: "web.client.error",
       },
       error,
