@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { storeSettingsEntity } from "../content/store-settings.entity";
+import { storeSettingsEntity, trustBadgePairError } from "../content/store-settings.entity";
 import { commercePolicyEntity } from "./commerce-policy.entity";
 
 const returnsDefaults = {
@@ -120,4 +120,41 @@ test("store settings trust group turns a whitespace-only code into null", () => 
 
 test("store settings trust group trims a code", () => {
   assert.deepEqual(storeSettingsEntity.fields.trust.schema.parse({ enamadCode: " abc123 ", }), { enamadCode: "abc123", });
+});
+
+test("trust badge pairs accept an id with its code", () => {
+  assert.equal(trustBadgePairError({ enamadId: "abc", enamadCode: "def", samandehiId: "ghi", samandehiCode: "jkl", }), null);
+});
+
+test("trust badge pairs accept neither field of a pair", () => {
+  assert.equal(trustBadgePairError({ enamadId: null, enamadCode: null, }), null);
+  assert.equal(trustBadgePairError({}), null);
+});
+
+test("trust badge pairs reject an enamad id without its code and name the code", () => {
+  assert.equal(
+    trustBadgePairError({ enamadId: "abc", enamadCode: null, }),
+    "کد اینماد را هم وارد کنید؛ شناسه و کد اینماد باید با هم پر شوند.",
+  );
+});
+
+test("trust badge pairs reject an enamad code without its id and name the id", () => {
+  assert.equal(
+    trustBadgePairError({ enamadCode: "def", }),
+    "شناسه اینماد را هم وارد کنید؛ شناسه و کد اینماد باید با هم پر شوند.",
+  );
+});
+
+test("trust badge pairs reject a samandehi id without its code", () => {
+  assert.equal(
+    trustBadgePairError({ samandehiId: "abc", samandehiCode: "  ", }),
+    "کد ساماندهی را هم وارد کنید؛ شناسه و کد ساماندهی باید با هم پر شوند.",
+  );
+});
+
+test("trust badge pairs reject a samandehi code without its id", () => {
+  assert.equal(
+    trustBadgePairError({ samandehiId: "", samandehiCode: "def", }),
+    "شناسه ساماندهی را هم وارد کنید؛ شناسه و کد ساماندهی باید با هم پر شوند.",
+  );
 });

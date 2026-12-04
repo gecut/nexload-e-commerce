@@ -41,3 +41,31 @@ test("tax is off by default at 1000 basis points, prices include tax", () => {
     pricesIncludeTax: true,
   },);
 },);
+
+test("a complete trust badge pair is read as stored", () => {
+  assert.deepEqual(
+    parseStoreSettings({ trust: { enamadId: "abc1", enamadCode: "def2", samandehiId: "x9", samandehiCode: "y8", }, },).trust,
+    { enamadId: "abc1", enamadCode: "def2", samandehiId: "x9", samandehiCode: "y8", },
+  );
+},);
+
+test("a trust badge id without its code reads as null for both fields of the pair", () => {
+  assert.deepEqual(
+    parseStoreSettings({ trust: { enamadId: "abc1", enamadCode: null, samandehiId: "x9", samandehiCode: "y8", }, },).trust,
+    { enamadId: null, enamadCode: null, samandehiId: "x9", samandehiCode: "y8", },
+  );
+},);
+
+test("a trust badge code that breaks the pattern reads as null for both fields of the pair", () => {
+  assert.deepEqual(
+    parseStoreSettings({ trust: { enamadId: "abc1", enamadCode: "\"><script>", samandehiId: "x9", samandehiCode: "y8", }, },).trust,
+    { enamadId: null, enamadCode: null, samandehiId: "x9", samandehiCode: "y8", },
+  );
+},);
+
+test("a trust badge value above 64 characters reads as null for both fields of the pair", () => {
+  assert.deepEqual(
+    parseStoreSettings({ trust: { enamadId: "abc1", enamadCode: "d2", samandehiId: "a".repeat(65), samandehiCode: "y8", }, },).trust,
+    { enamadId: "abc1", enamadCode: "d2", samandehiId: null, samandehiCode: null, },
+  );
+},);

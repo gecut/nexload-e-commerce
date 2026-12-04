@@ -7,6 +7,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 import { adminOnly, publicRead } from "../access";
 import { storeSettingsTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
+import { validateTrustBadgePairs } from "./store-settings.hooks";
 
 export const StoreSettingsGlobal: GlobalConfig = {
   slug: "store-settings",
@@ -14,7 +15,10 @@ export const StoreSettingsGlobal: GlobalConfig = {
   access: { read: publicRead, update: adminOnly },
   admin: { group: "مدیریت", },
   fields: payloadFields(storeSettingsEntity).all(),
-  hooks: revalidator.globalHooks("store-settings", {
-    tags: storeSettingsTags,
-  },),
+  hooks: {
+    ...revalidator.globalHooks("store-settings", {
+      tags: storeSettingsTags,
+    },),
+    beforeValidate: [validateTrustBadgePairs],
+  },
 };

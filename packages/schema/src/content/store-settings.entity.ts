@@ -22,11 +22,51 @@ export const storeSettingsBounds = {
   tax: { rateBasisPoints: { minimum: 0, maximum: 10_000, }, },
 } as const;
 
-const trustCodeOptions = {
+// The pattern and length every trust badge value must match; the CMS reader applies the same constants.
+export const storeSettingsTrustCode = {
   maxLength: 64,
-  nullable: true,
   pattern: /^[A-Za-z0-9]+$/u,
 } as const;
+
+const trustCodeOptions = {
+  ...storeSettingsTrustCode,
+  nullable: true,
+} as const;
+
+// Each badge needs both its id and its code. The reader and the global's validation share these pairs.
+export const storeSettingsTrustPairs = [
+  { id: "enamadId", code: "enamadCode", idLabel: "شناسه اینماد", codeLabel: "کد اینماد", badgeLabel: "اینماد", },
+  {
+    id: "samandehiId",
+    code: "samandehiCode",
+    idLabel: "شناسه ساماندهی",
+    codeLabel: "کد ساماندهی",
+    badgeLabel: "ساماندهی",
+  },
+] as const;
+
+type TrustPair = (typeof storeSettingsTrustPairs)[number];
+type TrustValues = Partial<Record<TrustPair["code"] | TrustPair["id"], unknown>>;
+
+function isFilled(value: unknown,): boolean {
+  return typeof value === "string" ? value.trim() !== "" : value !== null && value !== undefined;
+}
+
+// The Persian message naming the missing field of the first half-filled badge pair, or null when every pair is whole.
+export function trustBadgePairError(trust: TrustValues,): string | null {
+  for (const pair of storeSettingsTrustPairs) {
+    const hasId = isFilled(trust[pair.id],);
+    const hasCode = isFilled(trust[pair.code],);
+
+    if (hasId !== hasCode) {
+      const missing = hasId ? pair.codeLabel : pair.idLabel;
+
+      return `${missing} را هم وارد کنید؛ شناسه و کد ${pair.badgeLabel} باید با هم پر شوند.`;
+    }
+  }
+
+  return null;
+}
 
 export const storeSettingsEntity = defineEntity({
   name: "StoreSettings",
@@ -87,22 +127,22 @@ export const storeSettingsEntity = defineEntity({
         enamadId: ltrTextField({
           ...trustCodeOptions,
           description: "شناسه نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.",
-          label: "شناسه اینماد",
+          label: storeSettingsTrustPairs[0].idLabel,
         }),
         enamadCode: ltrTextField({
           ...trustCodeOptions,
           description: "کد نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.",
-          label: "کد اینماد",
+          label: storeSettingsTrustPairs[0].codeLabel,
         }),
         samandehiId: ltrTextField({
           ...trustCodeOptions,
           description: "شناسه نماد ساماندهی؛ فقط حروف و ارقام لاتین.",
-          label: "شناسه ساماندهی",
+          label: storeSettingsTrustPairs[1].idLabel,
         }),
         samandehiCode: ltrTextField({
           ...trustCodeOptions,
           description: "کد نماد ساماندهی؛ فقط حروف و ارقام لاتین.",
-          label: "کد ساماندهی",
+          label: storeSettingsTrustPairs[1].codeLabel,
         }),
       },
     }),
