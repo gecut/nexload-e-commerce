@@ -188,6 +188,7 @@ export async function seedPrincipals(
           passwordHash: await hashCustomerPassword(password),
           phone: row.phone,
           phoneVerifiedAt: "2026-08-01T09:00:00.000Z",
+          sessionVersion: 1,
           status: "active",
         },
         overrideAccess: true,

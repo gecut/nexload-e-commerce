@@ -5,6 +5,7 @@ import { customerEntity } from "@repo/schema/auth/customer";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { isStaff, ownCustomerRecord, serviceOrStaff } from "../access";
+import { applySessionVersionOnStatusChange } from "./session-version";
 
 export const Customers: CollectionConfig = {
   slug: "customers",
@@ -31,4 +32,5 @@ export const Customers: CollectionConfig = {
     useAsTitle: "phone",
   },
   fields: payloadFields(customerEntity).all(),
+  hooks: { beforeChange: [applySessionVersionOnStatusChange] },
 };

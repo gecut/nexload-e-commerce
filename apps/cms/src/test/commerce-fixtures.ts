@@ -83,6 +83,7 @@ export async function createFixtureCustomer(payload: Payload): Promise<Customer>
       firstName: "مشتری",
       lastName: "آزمایشی",
       phone: `+9891${String(randomInt(0, 100_000_000)).padStart(8, "0")}`,
+      sessionVersion: 1,
     },
     overrideAccess: true,
   });

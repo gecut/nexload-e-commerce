@@ -5,6 +5,7 @@ import * as migration_20261203_235755_remove_cache_invalidate_events from './202
 import * as migration_20261204_002651_commerce_policy_and_store_settings from './20261204_002651_commerce_policy_and_store_settings';
 import * as migration_20261204_010044_order_core from './20261204_010044_order_core';
 import * as migration_20261204_095812_payment_verification from './20261204_095812_payment_verification';
+import * as migration_20261204_120822_customer_session_version from './20261204_120822_customer_session_version';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261204_095812_payment_verification.up,
     down: migration_20261204_095812_payment_verification.down,
-    name: '20261204_095812_payment_verification'
+    name: '20261204_095812_payment_verification',
+  },
+  {
+    up: migration_20261204_120822_customer_session_version.up,
+    down: migration_20261204_120822_customer_session_version.down,
+    name: '20261204_120822_customer_session_version'
   },
 ];

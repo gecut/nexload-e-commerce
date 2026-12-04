@@ -346,6 +346,7 @@ export const authHandlers: AuthHandlers = {
               data: {
                 phone,
                 phoneVerifiedAt: new Date().toISOString(),
+                sessionVersion: 1,
                 status: "active",
               },
               overrideAccess: false,

@@ -65,6 +65,20 @@ export const customerEntity = defineEntity({
         },
       }
     ),
+    sessionVersion: field.number({
+      defaultValue: 1,
+      integer: true,
+      minimum: 1,
+      required: true,
+      payload: {
+        label: "نسخه نشست",
+        admin: {
+          description: "با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.",
+          hidden: true,
+        },
+        access: { read: () => false, update: () => false, },
+      },
+    }),
     firstName: field.text({
       nullable: true,
       payload: { label: "نام", },

@@ -324,6 +324,10 @@ export interface Customer {
    * زمان آخرین تنظیم موفق رمز مشتری است.
    */
   passwordChangedAt?: string | null;
+  /**
+   * با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.
+   */
+  sessionVersion: number;
   firstName?: string | null;
   lastName?: string | null;
   fullName?: string | null;
@@ -1724,6 +1728,7 @@ export interface CustomersSelect<T extends boolean = true> {
   passwordFailedAttempts?: T;
   passwordLockUntil?: T;
   passwordChangedAt?: T;
+  sessionVersion?: T;
   firstName?: T;
   lastName?: T;
   fullName?: T;
