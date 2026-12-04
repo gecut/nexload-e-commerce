@@ -5,6 +5,7 @@ The allowed runtime graph is:
 ```text
 Web client -> API -> CMS -> PostgreSQL
 Web server ----------> CMS
+Web server -> API (personalized reads, the cookie is forwarded)
 apps/* -> contracts
 CMS/contracts -> schema
 ```
@@ -23,7 +24,7 @@ Public server reads may call CMS. Personalized reads and every browser command g
 
 Payment verification is split along the same line. `apps/api` owns the gateway calls (`request`, `verify`) and the verification reconciler: every 60 seconds it completes the `verifying` attempts whose lease ended. `apps/cms` owns the decision: `prepareVerification` (through `decidePrepare`) takes the 2-minute lease, `recordVerification` records the capture through `applyOrderTransition`, and `recordGatewayFailure` records a gateway refusal. The public `payments.verify` procedure no longer exists (M-1). The sequence is in [PAYMENTS.md](../operations/PAYMENTS.md).
 
-The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. Web must not import Payload, generated CMS types, or PostgreSQL code.
+The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. For a personalized server-side read, the web server forwards the `nexload_sid` cookie to the API and never verifies it itself ([session cookies](./decisions/2026-12-session-cookies.md)). Web must not import Payload, generated CMS types, or PostgreSQL code.
 
 ## SDK package boundaries
 

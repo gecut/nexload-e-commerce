@@ -6,7 +6,6 @@ import type { SkippedCartItem } from "@repo/contracts/cms";
 
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { implement } from "@orpc/server";
-import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import {
   CORSPlugin,
   RequestHeadersPlugin,
@@ -30,6 +29,18 @@ import {
   verifySession
 } from "./lib/session";
 import {
+  clearCookieHeaders,
+  GUEST_COOKIE,
+  GUEST_MAX_AGE_SECONDS,
+  LEGACY_GUEST_COOKIE,
+  LEGACY_SESSION_COOKIE,
+  readGuestId,
+  readSessionToken,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE_SECONDS,
+  setCookieHeaders
+} from "./lib/session-cookies";
+import {
   clientIdentity,
   consumeRateLimit
 } from "./middleware/rate-limit";
@@ -52,6 +63,59 @@ function identityOf (context: BaseContext): string {
     remoteAddress: context.clientAddress,
     trustedHeader: apiEnv.trustedProxyHeader,
   });
+}
+
+const secureCookies = apiEnv.nodeEnv === "production";
+
+function appendCookies (context: BaseContext, headers: string[]) {
+  for (const header of headers) context.resHeaders?.append(
+    "set-cookie", header
+  );
+}
+
+function writeCookie (context: BaseContext, name: string, value: string, maxAgeSeconds: number) {
+  appendCookies(
+    context, setCookieHeaders({
+      domain: apiEnv.sessionCookieDomain,
+      maxAgeSeconds,
+      name,
+      secure: secureCookies,
+      value,
+    })
+  );
+}
+
+/** Clears the domain cookie and its host-only legacy name, which never had a `Domain`. */
+function clearCookie (context: BaseContext, name: string, legacyName: string) {
+  appendCookies(
+    context, [
+      ...clearCookieHeaders({ domain: apiEnv.sessionCookieDomain, name, secure: secureCookies, }),
+      ...clearCookieHeaders({ domain: "", name: legacyName, secure: secureCookies, }),
+    ]
+  );
+}
+
+function clearLegacyCookie (context: BaseContext, legacyName: string) {
+  appendCookies(
+    context, clearCookieHeaders({ domain: "", name: legacyName, secure: secureCookies, })
+  );
+}
+
+/** Reads the session; a valid legacy cookie moves to the new name, and a legacy cookie is always cleared. */
+function readSession (context: BaseContext): Session | null {
+  const found = readSessionToken(context.reqHeaders?.get("cookie") ?? null);
+  const session = found ? verifySession(found.token) : null;
+
+  if (found?.legacy) {
+    if (session) writeCookie(
+      context, SESSION_COOKIE, found.token, SESSION_MAX_AGE_SECONDS
+    );
+    clearLegacyCookie(
+      context, LEGACY_SESSION_COOKIE
+    );
+  }
+
+  return session;
 }
 
 const base = implement(apiContract).$context<BaseContext>();
@@ -88,18 +152,15 @@ async function endRevokedSession<T> (
     if (!isDefinedError(
       error, "UNAUTHORIZED"
     )) throw error;
-    deleteCookie(
-      context.resHeaders, "nexload_session"
+    clearCookie(
+      context, SESSION_COOKIE, LEGACY_SESSION_COOKIE
     );
     throw unauthorized();
   }
 }
 
 const authenticated = base.middleware(async ({ context, errors, next, }) => {
-  const token = getCookie(
-    context.reqHeaders, "nexload_session"
-  );
-  const session = token ? verifySession(token) : null;
+  const session = readSession(context);
 
   if (!session) throw errors.UNAUTHORIZED();
 
@@ -109,31 +170,21 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
 });
 
 const cartSession = base.middleware(async ({ context, errors, next, }) => {
-  const token = getCookie(
-    context.reqHeaders, "nexload_session"
-  );
-  const session = token ? verifySession(token) : null;
+  const session = readSession(context);
   let cartOwner: CartOwner;
 
   if (session) {
     cartOwner = { customerId: session.userId, };
   } else {
-    let anonymousSessionId = getCookie(
-      context.reqHeaders, "nexload_guest_session"
-    );
+    const guest = readGuestId(context.reqHeaders?.get("cookie") ?? null);
+    const anonymousSessionId = guest?.value ?? crypto.randomUUID();
 
-    if (!anonymousSessionId) {
-      anonymousSessionId = crypto.randomUUID();
-      setCookie(
-        context.resHeaders, "nexload_guest_session", anonymousSessionId, {
-          httpOnly: true,
-          maxAge: 60 * 60 * 24 * 30,
-          path: "/",
-          sameSite: "lax",
-          secure: apiEnv.nodeEnv === "production",
-        }
-      );
-    }
+    if (!guest || guest.legacy) writeCookie(
+      context, GUEST_COOKIE, anonymousSessionId, GUEST_MAX_AGE_SECONDS
+    );
+    if (guest?.legacy) clearLegacyCookie(
+      context, LEGACY_GUEST_COOKIE
+    );
     cartOwner = { anonymousSessionId, };
   }
 
@@ -175,9 +226,7 @@ async function syncGuestCartOnLogin (
   customerId: string | number,
   sessionVersion: number
 ): Promise<SkippedCartItem[]> {
-  const anonymousSessionId = getCookie(
-    context.reqHeaders, "nexload_guest_session"
-  );
+  const anonymousSessionId = readGuestId(context.reqHeaders?.get("cookie") ?? null)?.value;
 
   if (!anonymousSessionId) return [];
 
@@ -195,8 +244,8 @@ async function syncGuestCartOnLogin (
         customerId,
       }, { headers, }
     );
-    deleteCookie(
-      context.resHeaders, "nexload_guest_session"
+    clearCookie(
+      context, GUEST_COOKIE, LEGACY_GUEST_COOKIE
     );
 
     return merged.skippedItems;
@@ -223,14 +272,11 @@ function setCustomerSession (
   context: BaseContext,
   session: Session
 ) {
-  setCookie(
-    context.resHeaders, "nexload_session", signSession(session), {
-      httpOnly: true,
-      maxAge: 60 * 60 * 24 * 7,
-      path: "/",
-      sameSite: "lax",
-      secure: apiEnv.nodeEnv === "production",
-    }
+  writeCookie(
+    context, SESSION_COOKIE, signSession(session), SESSION_MAX_AGE_SECONDS
+  );
+  clearLegacyCookie(
+    context, LEGACY_SESSION_COOKIE
   );
 }
 
@@ -374,8 +420,8 @@ const router = base.router({
           );
         }
       }
-      deleteCookie(
-        context.resHeaders, "nexload_session"
+      clearCookie(
+        context, SESSION_COOKIE, LEGACY_SESSION_COOKIE
       );
 
       return { success: true, };

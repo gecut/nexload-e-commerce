@@ -2,6 +2,7 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 import { enforceSecrets, secretSchema } from "./env-secret";
+import { sessionCookieDomainSchema } from "./session-cookies";
 import { TRUSTED_PROXY_HEADERS } from "./trusted-proxy-headers";
 
 const enforce = enforceSecrets(process.env);
@@ -25,6 +26,7 @@ const env = createEnv({
     PORT: z.coerce.number().default(3000)
       .catch(3000),
     PUBLIC_WEB_URL: z.string().default("http://localhost:3000"),
+    SESSION_COOKIE_DOMAIN: sessionCookieDomainSchema,
     ZIBAL_MERCHANT_ID: z.string().default(""),
   },
 });
@@ -45,6 +47,7 @@ export const apiEnv = {
   paymentCallbackUrl: env.PAYMENT_CALLBACK_URL,
   port: env.PORT,
   publicWebUrl: env.PUBLIC_WEB_URL,
+  sessionCookieDomain: env.SESSION_COOKIE_DOMAIN,
   sessionSecret: env.API_SESSION_SECRET,
   trustedProxyHeader: env.API_TRUSTED_PROXY_HEADER,
   zibalMerchantId: env.ZIBAL_MERCHANT_ID,
