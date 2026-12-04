@@ -5,13 +5,14 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
   useRef,
   useState,
 } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
+import { api, readableApiError, signedOutEvent } from "@/shared/lib/api.client";
 
 import { useCartDrawerState } from "./_cart-drawer-state";
 import {
@@ -23,6 +24,7 @@ import {
   type CartStatus,
   itemCount as countItems,
   initialCartState,
+  pendingVariantIds,
   quantityOf,
   type VariantId,
   visibleCart,
@@ -67,8 +69,6 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const CartSeedContext = createContext<((cart: CartData | null) => void) | null>(null);
 
-const cartLoadFailedMessage = "ارتباط با سرویس فروشگاه برقرار نشد.";
-
 export type CartProviderProps = {
   children: ReactNode;
 };
@@ -82,7 +82,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const serverCartRef = useRef<CartData | null>(null);
   const sequenceRef = useRef(0);
   const loadingRef = useRef<Promise<boolean> | null>(null);
-  const [pendingItemIds, setPendingItemIds] = useState<Set<VariantId | CartItemId | "all">>(new Set());
+  const [isClearing, setIsClearing] = useState(false);
   const { closeCart, isOpen, openCart } = useCartDrawerState();
 
   const apply = useCallback((action: CartAction) => {
@@ -123,17 +123,6 @@ export function CartProvider({ children }: CartProviderProps) {
     return queueRef.current;
   }, [send]);
 
-  const setItemPending = useCallback((id: VariantId | CartItemId | "all", isPending: boolean) => {
-    setPendingItemIds((prev) => {
-      const next = new Set(prev);
-
-      if (isPending) next.add(id);
-      else next.delete(id);
-
-      return next;
-    });
-  }, []);
-
   const loadCart = useCallback((): Promise<boolean> => {
     loadingRef.current ??= api.cart
       .get({})
@@ -158,6 +147,19 @@ export function CartProvider({ children }: CartProviderProps) {
     await loadCart();
   }, [loadCart]);
 
+  // A member cart outlives its session in this tab: forget it and load the visitor's cart again. A 401 from that
+  // load fires the event while `loadCart` is still in flight, so it joins the same load instead of looping.
+  useEffect(() => {
+    const forgetCart = () => {
+      serverCartRef.current = null;
+      apply({ type: "reset" });
+      void loadCart();
+    };
+    window.addEventListener(signedOutEvent, forgetCart);
+
+    return () => window.removeEventListener(signedOutEvent, forgetCart);
+  }, [apply, loadCart]);
+
   // An absolute quantity computed from an unknown server cart would overwrite its lines, so load it first.
   const ensureReady = useCallback(
     async () => stateRef.current.status === "ready" || loadCart(),
@@ -168,7 +170,8 @@ export function CartProvider({ children }: CartProviderProps) {
     (cart: CartData | null) => {
       // A seed that streams in after the cart became ready is stale; its cart or its error would overwrite newer state.
       if (stateRef.current.status === "ready") return;
-      apply(cart ? { cart, type: "hydrated" } : { message: cartLoadFailedMessage, type: "load-failed" });
+      // A `null` seed carries no error, so it takes the generic API failure copy.
+      apply(cart ? { cart, type: "hydrated" } : { message: readableApiError(null), type: "load-failed" });
     },
     [apply],
   );
@@ -193,16 +196,10 @@ export function CartProvider({ children }: CartProviderProps) {
   const addItem = useCallback(
     async (input: AddItemInput) => {
       openCart();
-      setItemPending(input.variantId, true);
-
-      try {
-        if (!(await ensureReady())) return;
-        await setLine(input.variantId, quantityOf(stateRef.current, input.variantId) + input.quantity);
-      } finally {
-        setItemPending(input.variantId, false);
-      }
+      if (!(await ensureReady())) return;
+      await setLine(input.variantId, quantityOf(stateRef.current, input.variantId) + input.quantity);
     },
-    [ensureReady, openCart, setItemPending, setLine],
+    [ensureReady, openCart, setLine],
   );
 
   const updateQuantity = useCallback(
@@ -219,21 +216,15 @@ export function CartProvider({ children }: CartProviderProps) {
         variantId ?? stateRef.current.cart?.items.find((item) => item.id === itemId)?.variant.id;
 
       if (resolvedVariantId === undefined) return;
-      setItemPending(itemId, true);
-
-      try {
-        await setLine(resolvedVariantId, 0);
-      } finally {
-        setItemPending(itemId, false);
-      }
+      await setLine(resolvedVariantId, 0);
     },
-    [setItemPending, setLine],
+    [setLine],
   );
 
   const flushPendingUpdates = useCallback(() => lineQueue().drain(), [lineQueue]);
 
   const clearCart = useCallback(async () => {
-    setItemPending("all", true);
+    setIsClearing(true);
 
     try {
       await lineQueue().drain();
@@ -243,12 +234,17 @@ export function CartProvider({ children }: CartProviderProps) {
       // `load-failed` keeps a known cart and only records the error.
       apply({ message: readableApiError(err), type: "load-failed" });
     } finally {
-      setItemPending("all", false);
+      setIsClearing(false);
     }
-  }, [apply, lineQueue, setItemPending]);
+  }, [apply, lineQueue]);
 
   const cart = useMemo(() => visibleCart(state), [state]);
   const itemCount = useMemo(() => countItems(state), [state]);
+  // The reducer's pending requests are the one source; "all" marks a running `clearCart`.
+  const pendingItemIds = useMemo(
+    () => new Set<VariantId | CartItemId | "all">([...pendingVariantIds(state), ...(isClearing ? ["all" as const] : [])]),
+    [isClearing, state],
+  );
 
   const value = useMemo<CartContextValue>(
     () => ({

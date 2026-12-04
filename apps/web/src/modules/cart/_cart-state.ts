@@ -10,7 +10,7 @@ export type VariantId = CartItemData["variant"]["id"];
 
 export type CartStatus = "error" | "idle" | "ready";
 
-type PendingLine = { quantity: number; sequence: number };
+type PendingLine = { quantity: number; sequence: number; variantId: VariantId };
 
 export type CartState = {
   cart: CartData | null;
@@ -25,19 +25,26 @@ export type CartAction =
   | { quantity: number; sequence: number; type: "quantity-requested"; variantId: VariantId }
   | { cart: CartData; sequence: number; type: "server-confirmed"; variantId: VariantId }
   | { message: string; sequence: number; type: "request-failed"; variantId: VariantId }
-  | { cart: CartData; type: "replaced" };
+  | { cart: CartData; type: "replaced" }
+  // The session ended: the member cart is no longer the visitor's.
+  | { type: "reset" };
 
 export const initialCartState: CartState = { cart: null, error: null, pending: {}, status: "idle" };
 
+/** The one key of a variant in `CartState["pending"]`. */
+function pendingKey(variantId: VariantId): string {
+  return String(variantId);
+}
+
 function withoutPending(pending: CartState["pending"], variantId: VariantId): CartState["pending"] {
-  const { [String(variantId)]: _removed, ...rest } = pending;
+  const { [pendingKey(variantId)]: _removed, ...rest } = pending;
 
   return rest;
 }
 
 /** Removes the pending entry of a variant only when it still belongs to the request `sequence`. */
 function settledPending(state: CartState, variantId: VariantId, sequence: number): CartState["pending"] | null {
-  return state.pending[String(variantId)]?.sequence === sequence ? withoutPending(state.pending, variantId) : null;
+  return state.pending[pendingKey(variantId)]?.sequence === sequence ? withoutPending(state.pending, variantId) : null;
 }
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
@@ -47,6 +54,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       state.status === "ready" ? state : { ...state, cart, error: null, status: "ready" as const },
     )
     .with({ type: "replaced" }, ({ cart }) => ({ ...state, cart, error: null, status: "ready" as const }))
+    .with({ type: "reset" }, () => initialCartState)
     // A failed refresh keeps a cart that is already known; only a cart that was never loaded is an error state.
     .with({ type: "load-failed" }, ({ message }) => ({
       ...state,
@@ -56,7 +64,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     .with({ type: "quantity-requested" }, ({ quantity, sequence, variantId }) => ({
       ...state,
       error: null,
-      pending: { ...state.pending, [String(variantId)]: { quantity: Math.max(0, quantity), sequence } },
+      pending: { ...state.pending, [pendingKey(variantId)]: { quantity: Math.max(0, quantity), sequence, variantId } },
     }))
     .with({ type: "server-confirmed" }, ({ cart, sequence, variantId }) => ({
       ...state,
@@ -73,7 +81,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
 /** The quantity the shopper sees: the pending value, else the server value, else 0. */
 export function quantityOf(state: CartState, variantId: VariantId): number {
-  const pending = state.pending[String(variantId)];
+  const pending = state.pending[pendingKey(variantId)];
 
   if (pending) return pending.quantity;
 
@@ -82,18 +90,17 @@ export function quantityOf(state: CartState, variantId: VariantId): number {
 
 /** Sum of `quantityOf` over every variant in the server cart or in a pending request. */
 export function itemCount(state: CartState): number {
-  const variantIds = new Set<string>([
-    ...(state.cart?.items ?? []).map((item) => String(item.variant.id)),
-    ...Object.keys(state.pending),
-  ]);
+  const variantIds = new Set<VariantId>([...(state.cart?.items ?? []).map((item) => item.variant.id), ...pendingVariantIds(state)]);
   let count = 0;
 
-  for (const key of variantIds) {
-    const pending = state.pending[key];
-    count += pending ? pending.quantity : (state.cart?.items.find((item) => String(item.variant.id) === key)?.quantity ?? 0);
-  }
+  for (const variantId of variantIds) count += quantityOf(state, variantId);
 
   return count;
+}
+
+/** The variants with a quantity request that the server has not confirmed yet. */
+export function pendingVariantIds(state: CartState): VariantId[] {
+  return Object.values(state.pending).map((line) => line.variantId);
 }
 
 /** The server cart with pending quantities overlaid on its existing lines; a new variant's line appears once confirmed. */

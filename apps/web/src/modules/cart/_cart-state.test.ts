@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { type CartData, cartReducer, initialCartState, itemCount, quantityOf, visibleCart } from "./_cart-state";
+import {
+  type CartData,
+  cartReducer,
+  initialCartState,
+  itemCount,
+  pendingVariantIds,
+  quantityOf,
+  visibleCart,
+} from "./_cart-state";
 
 function cartWith(quantities: Record<number, number>): CartData {
   const items = Object.entries(quantities).map(([variantId, quantity]) => ({
@@ -127,4 +135,24 @@ test("a server seed fills a cart whose client load failed", () => {
   assert.equal(state.status, "ready");
   assert.equal(state.error, null);
   assert.equal(quantityOf(state, 7), 1);
+});
+
+test("a sign-out reset forgets the member cart, so the next mutation reloads it first", () => {
+  let state = cartReducer(initialCartState, { cart: cartWith({ 7: 2 }), type: "hydrated" });
+  state = cartReducer(state, { quantity: 3, sequence: 1, type: "quantity-requested", variantId: 7 });
+  state = cartReducer(state, { type: "reset" });
+  assert.deepEqual(state, initialCartState);
+  assert.equal(quantityOf(state, 7), 0);
+  state = cartReducer(state, { cart: cartWith({ 8: 1 }), type: "hydrated" });
+  assert.equal(state.status, "ready");
+  assert.equal(quantityOf(state, 8), 1);
+});
+
+test("pendingVariantIds lists the variants with a request in flight", () => {
+  let state = cartReducer(initialCartState, { cart: cartWith({ 7: 1 }), type: "hydrated" });
+  state = cartReducer(state, { quantity: 2, sequence: 1, type: "quantity-requested", variantId: 7 });
+  state = cartReducer(state, { quantity: 1, sequence: 2, type: "quantity-requested", variantId: 9 });
+  assert.deepEqual(pendingVariantIds(state), [7, 9]);
+  state = cartReducer(state, { cart: cartWith({ 7: 2 }), sequence: 1, type: "server-confirmed", variantId: 7 });
+  assert.deepEqual(pendingVariantIds(state), [9]);
 });
