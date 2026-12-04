@@ -4,12 +4,12 @@ import { match } from "ts-pattern";
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import { writeCmsError } from "../../lib/logging";
+import { classifyStockError } from "../catalog/stock-errors";
 
-/** Error messages of checkout that mean the cart, stock or discount does not allow the request now. */
+/** Error messages of checkout that mean the cart, shipping, profile or discount does not allow the request now. */
 export const CHECKOUT_CONFLICT_CODES: readonly string[] = [
   "ACTIVE_CART_NOT_FOUND",
   "EMPTY_CART",
-  "INSUFFICIENT_STOCK",
   "SHIPPING_METHOD_INACTIVE",
   "CUSTOMER_PROFILE_INCOMPLETE",
   "DISCOUNT_USAGE_LIMIT",
@@ -24,6 +24,7 @@ export type CheckoutErrorKind = "conflict" | "forbidden" | "not-found" | "unknow
 export function classifyCheckoutError(error: unknown): CheckoutErrorKind {
   if (error instanceof NotFound) return "not-found";
   if (error instanceof Forbidden) return "forbidden";
+  if (classifyStockError(error) === "conflict") return "conflict";
   if (!(error instanceof Error)) return "unknown";
   if (CHECKOUT_CONFLICT_CODES.includes(error.message)) return "conflict";
   if (error.message === "ADDRESS_OWNER_MISMATCH") return "forbidden";

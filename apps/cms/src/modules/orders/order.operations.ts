@@ -9,11 +9,13 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import type { OrderItem } from "../../generated/payload-types";
 import type { TransitionRefusal } from "./order-lifecycle";
 
+import { stockOperationError } from "../catalog/stock-errors";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { toOrderSummary } from "./order-projection";
 import {
   applyOrderTransition,
+  logOrderTransitioned,
   orderSummaryContext,
   staffActor,
   type TransitionRequest,
@@ -48,15 +50,13 @@ async function runTransition(
 
     if ("refused" in result) throw refusalError(errors, result.refused);
     if (started) await commitTransaction(req);
+    logOrderTransitioned(request, result.from);
 
     return toOrderSummary(result.order, orderSummaryContext(policy));
   } catch (error) {
     if (started) await killTransaction(req);
 
-    if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
-      throw errors.CONFLICT({ cause: error, });
-    }
-    throw error;
+    throw stockOperationError(errors, error);
   }
 }
 

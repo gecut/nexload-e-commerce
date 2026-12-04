@@ -6,8 +6,9 @@ import {
   logCmsJobItemError,
   withCmsJob,
 } from "../lib/job-logging";
+import { writeCmsEvent } from "../lib/logging";
 import { lockOrderForUpdate } from "../lib/postgres-transaction";
-import { applyOrderTransition } from "../modules/orders/order-transitions";
+import { applyOrderTransition, logOrderTransitioned } from "../modules/orders/order-transitions";
 
 type OrderExpiryTaskContract = {
   input: Record<string, never>
@@ -32,19 +33,32 @@ export async function expireOrder(req: PayloadRequest, id: number): Promise<bool
       return false;
     }
 
-    const result = await applyOrderTransition(req, {
+    const request = {
       actor: { kind: "system", },
       actorId: null,
       actorName: "سامانه",
       orderId: id,
       reason: "payment-deadline",
       to: "expired",
-    });
+    } as const;
+    const result = await applyOrderTransition(req, request);
 
     if (started) await commitTransaction(req);
 
     // A refusal (the lifecycle changed its rules for this order) is not an item error.
-    return !("refused" in result);
+    if ("refused" in result) {
+      // The order stays a candidate, so the job meets this refusal on every run.
+      writeCmsEvent(
+        "warn",
+        { event: "order.expiry.refused", orderId: id, reason: result.refused, },
+        "Order expiry refused by the lifecycle",
+      );
+
+      return false;
+    }
+    logOrderTransitioned(request, result.from);
+
+    return true;
   } catch (error) {
     if (started) await killTransaction(req);
     throw error;

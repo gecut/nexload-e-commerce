@@ -1,5 +1,5 @@
 import type { DiscountEvaluationResult } from "@repo/schema";
-import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
+import type { PayloadRequest, RequiredDataFromCollectionSlug, Where } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
@@ -20,6 +20,7 @@ import type {
   ShippingMethod,
 } from "../../generated/payload-types";
 
+import { writeCmsEvent } from "../../lib/logging";
 import { isUniqueViolation } from "../../lib/postgres-errors";
 import {
   lockNewestCartForCustomer,
@@ -27,7 +28,7 @@ import {
   postgresTransaction,
 } from "../../lib/postgres-transaction";
 import { quotePricingItems } from "../catalog/pricing-resolver";
-import { adjustStock } from "../catalog/stock";
+import { adjustStock, StockError } from "../catalog/stock";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";
@@ -70,29 +71,29 @@ function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
 }
 
-async function findCustomerOrder(
+async function findCustomerOrderWhere(
   req: PayloadRequest,
   customerId: number,
-  where: { idempotencyKey: string } | { sourceCart: number },
+  condition: Where,
 ): Promise<Order | null> {
-  const [field, value] = "idempotencyKey" in where
-    ? ["idempotencyKey", where.idempotencyKey] as const
-    : ["sourceCart", where.sourceCart] as const;
   const result = await req.payload.find({
     collection: "orders",
     depth: 0,
     limit: 1,
     overrideAccess: false,
     req,
-    where: {
-      and: [
-        { customer: { equals: customerId, }, },
-        { [field]: { equals: value, }, }
-      ],
-    },
+    where: { and: [{ customer: { equals: customerId, }, }, condition] },
   });
 
   return result.docs[0] ?? null;
+}
+
+function findOrderByIdempotencyKey(req: PayloadRequest, customerId: number, idempotencyKey: string) {
+  return findCustomerOrderWhere(req, customerId, { idempotencyKey: { equals: idempotencyKey, }, });
+}
+
+function findOrderBySourceCart(req: PayloadRequest, customerId: number, sourceCart: number) {
+  return findCustomerOrderWhere(req, customerId, { sourceCart: { equals: sourceCart, }, });
 }
 
 async function orderSummary(req: PayloadRequest, order: Order) {
@@ -205,7 +206,7 @@ async function resolveCheckout(
       product.status !== "published" ||
       (variant.stockQuantity ?? 0) < item.quantity
     ) {
-      throw new Error("INSUFFICIENT_STOCK");
+      throw new StockError("INSUFFICIENT_STOCK");
     }
 
     return {
@@ -244,7 +245,7 @@ async function resolveCheckout(
         variant.product.status !== "published" ||
         (variant.stockQuantity ?? 0) < item.quantity
       ) {
-        throw new Error("INSUFFICIENT_STOCK");
+        throw new StockError("INSUFFICIENT_STOCK");
       }
 
       return { ...item, product: variant.product, variant };
@@ -308,13 +309,12 @@ export const checkoutHandlers: CheckoutHandlers = {
     if (!hasValidCustomerAssertion(req, input.customerId))
       throw errors.FORBIDDEN();
     const customerId = Number(input.customerId);
-    const idempotencyKey = { idempotencyKey: input.idempotencyKey, };
     const started = await initTransaction(req);
 
     try {
       // The cart lock serialises every placeOrder of this customer.
       const cart = await lockNewestCartForCustomer(req, customerId);
-      const existing = await findCustomerOrder(req, customerId, idempotencyKey);
+      const existing = await findOrderByIdempotencyKey(req, customerId, input.idempotencyKey);
 
       if (existing) {
         if (started) await commitTransaction(req);
@@ -328,7 +328,7 @@ export const checkoutHandlers: CheckoutHandlers = {
           throw new Error("ACTIVE_CART_NOT_FOUND");
         })
         .with("converted", async () => {
-          const order = await findCustomerOrder(req, customerId, { sourceCart: cart.id, });
+          const order = await findOrderBySourceCart(req, customerId, cart.id);
 
           if (!order) throw errors.CONFLICT();
 
@@ -524,9 +524,17 @@ export const checkoutHandlers: CheckoutHandlers = {
       if (started) await killTransaction(req);
       if (isUniqueViolation(error, { collection: "orders", path: "idempotency", })) {
         // A parallel call with the same key committed first: answer with its order.
-        const order = await findCustomerOrder(req, customerId, idempotencyKey);
+        const order = await findOrderByIdempotencyKey(req, customerId, input.idempotencyKey);
 
-        if (order) return orderSummary(req, order);
+        if (order) {
+          writeCmsEvent(
+            "info",
+            { event: "order.placement.replayed", orderId: order.id, outcome: "idempotent-replay", },
+            "Order placement answered with the order of a parallel call",
+          );
+
+          return orderSummary(req, order);
+        }
       }
       throw checkoutOperationError(errors, error);
     }

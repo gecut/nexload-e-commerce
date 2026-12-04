@@ -138,6 +138,37 @@ export function writeCmsTrace (
   );
 }
 
+export type CmsEventFields = {
+  [key: string]: boolean | number | string | null
+  event: string
+};
+
+/**
+ * One structured event at a handled point or milestone. Fields are IDs, codes and counts
+ * only: no PII, no titles, no free text.
+ */
+export function writeCmsEvent (
+  level: "info" | "success" | "warn",
+  fields: CmsEventFields,
+  message: string,
+): void {
+  const state = traceStorage.getStore();
+
+  try {
+    (state?.logger ?? rootLogger)[level](
+      {
+        component: "runtime",
+        service: "cms",
+        traceId: state?.traceId ?? resolveTraceId(undefined),
+        ...fields,
+      },
+      message,
+    );
+  } catch {
+    // Logging must never alter the request outcome.
+  }
+}
+
 export function writeCmsError (
   fields: CmsErrorFields,
   error: unknown,

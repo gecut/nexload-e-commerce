@@ -12,13 +12,14 @@ import type {
   ProductVariant,
 } from "../../generated/payload-types";
 
+import { writeCmsEvent } from "../../lib/logging";
 import { lockCartsForUpdate } from "../../lib/postgres-transaction";
 import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
 import { type CartOwner, hasValidCartOwnerAssertion } from "../customer-assertion";
 import { readCommercePolicy } from "../settings/commerce-policy";
-import { type MergeLine, type MergeVariant, planCartMerge, type SkippedCartItem } from "./cart-merge";
+import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge, type SkippedCartItem } from "./cart-merge";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 
@@ -387,6 +388,13 @@ export const cartHandlers: CartHandlers = {
       const skippedItems = merged.skipped;
 
       if (started) await commitTransaction(req);
+      if (skippedItems.length > 0) {
+        writeCmsEvent(
+          "info",
+          { event: "cart.merge.items_skipped", ...countSkippedByReason(skippedItems), },
+          "Cart merge skipped guest lines",
+        );
+      }
 
       return { ...cart, skippedItems };
     } catch (error) {

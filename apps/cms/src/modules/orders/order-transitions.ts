@@ -8,6 +8,7 @@ import type { StockActor } from "../catalog/stock";
 import type { CommercePolicy } from "../settings/commerce-policy";
 import type { SummaryContext } from "./order-projection";
 
+import { writeCmsEvent } from "../../lib/logging";
 import { lockOrderForUpdate } from "../../lib/postgres-transaction";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
@@ -16,6 +17,7 @@ import {
   type CustomerCancelUntil,
   decideTransition,
   type LifecycleActor,
+  type OrderStatus,
   type TransitionRefusal,
   type TransitionTarget,
 } from "./order-lifecycle";
@@ -117,6 +119,21 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
   });
 }
 
+/** The milestone log of a transition. Call it after the caller's transaction commits. */
+export function logOrderTransitioned(request: TransitionRequest, from: OrderStatus): void {
+  writeCmsEvent(
+    "success",
+    {
+      actorKind: request.actor.kind,
+      event: "order.lifecycle.transitioned",
+      from,
+      orderId: request.orderId,
+      to: request.to,
+    },
+    "Order transitioned",
+  );
+}
+
 /**
  * Runs in the caller's transaction. Locks the order, decides, writes the order,
  * the event and the outbox event. The caller's actor check plus the lifecycle
@@ -125,15 +142,16 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
 export async function applyOrderTransition(
   req: PayloadRequest,
   request: TransitionRequest,
-): Promise<{ order: Order } | { refused: TransitionRefusal }> {
+): Promise<{ from: OrderStatus; order: Order } | { refused: TransitionRefusal }> {
   const locked = await lockOrderForUpdate(req, request.orderId);
 
   if (!locked) throw new Error("ORDER_NOT_FOUND");
   const policy = await readCommercePolicy(req);
+  const from = orderEntity.fields.status.schema.parse(locked.status);
   const decision = decideTransition({
     actor: request.actor,
     customerCancelUntil: effectiveCustomerCancelUntil(policy),
-    from: orderEntity.fields.status.schema.parse(locked.status),
+    from,
     hasVerifyingAttempt: false,
     // Orders carry no shipping provider until P09.
     shippingProvider: null,
@@ -193,5 +211,5 @@ export async function applyOrderTransition(
     });
   }
 
-  return { order, };
+  return { from, order, };
 }

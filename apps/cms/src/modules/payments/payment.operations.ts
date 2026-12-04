@@ -18,6 +18,7 @@ import {
 } from "../../lib/postgres-transaction";
 import { isAdmin } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
+import { stockOperationError } from "../catalog/stock-errors";
 import { hasValidCustomerAssertion } from "../customer-assertion";
 import { classifySuccessfulVerification } from "./payment-verification-policy";
 
@@ -502,10 +503,7 @@ export const paymentHandlers: PaymentHandlers = {
     } catch (error) {
       if (started) await killTransaction(req);
 
-      if (error instanceof Error && error.message === "STOCK_ALREADY_RELEASED") {
-        throw errors.CONFLICT({ cause: error, });
-      }
-      throw error;
+      throw stockOperationError(errors, error);
     }
   },
 };

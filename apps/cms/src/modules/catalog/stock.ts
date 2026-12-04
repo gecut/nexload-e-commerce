@@ -7,6 +7,9 @@ import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { productRelationTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
+import { StockError } from "./stock-errors";
+
+export { STOCK_ERROR_CODES, StockError, type StockErrorCode } from "./stock-errors";
 
 /**
  * The only module that changes `product_variants.stock_quantity`. Every change
@@ -35,7 +38,7 @@ function revalidateProductAfterCommit(req: PayloadRequest, productId: number): v
   );
 }
 
-/** Runs in the caller's transaction. Throws Error("INSUFFICIENT_STOCK") when a negative delta cannot be applied. */
+/** Runs in the caller's transaction. Throws StockError("INSUFFICIENT_STOCK") when a negative delta cannot be applied. */
 export async function adjustStock(
   req: PayloadRequest,
   input: { actor: StockActor; delta: number; orderId?: number; reason: StockReason; variantId: number },
@@ -63,12 +66,12 @@ export async function adjustStock(
   if (!row) {
     // A restock of a deleted variant has nothing to restore.
     if (delta > 0) return;
-    throw new Error("INSUFFICIENT_STOCK");
+    throw new StockError("INSUFFICIENT_STOCK");
   }
   revalidateProductAfterCommit(req, row.product_id);
 }
 
-/** Adds every order item quantity back and sets orders.stock_released_at. Throws Error("STOCK_ALREADY_RELEASED") when it is already set. */
+/** Adds every order item quantity back and sets orders.stock_released_at. Throws StockError("STOCK_ALREADY_RELEASED") when it is already set. */
 export async function releaseOrderStock(
   req: PayloadRequest,
   input: { actor: StockActor; orderId: number; reason: ReleaseReason },
@@ -82,7 +85,7 @@ export async function releaseOrderStock(
     RETURNING id
   `);
 
-  if (released.rows.length !== 1) throw new Error("STOCK_ALREADY_RELEASED");
+  if (released.rows.length !== 1) throw new StockError("STOCK_ALREADY_RELEASED");
   const items = await database.execute<{ quantity: number | string; variant_id: number }>(sql`
     SELECT variant_id, quantity
     FROM order_items

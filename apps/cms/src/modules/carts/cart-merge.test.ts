@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { type MergeVariant, planCartMerge } from "./cart-merge";
+import { countSkippedByReason, type MergeVariant, planCartMerge } from "./cart-merge";
 
 const variant = (overrides: Partial<MergeVariant>): MergeVariant => ({ active: true, productPublished: true, stockQuantity: 10, title: "کلاه", variantId: 1, ...overrides });
 
@@ -63,4 +63,15 @@ test("a line of the same variant within the cap is folded without a report", () 
   const plan = planCartMerge({ customerItems: [{ itemId: 9, quantity: 3, variantId: 1 }], guestItems: [{ itemId: 5, quantity: 2, variantId: 1 }], maxQuantityPerLine: 1000, unreadableTitles: new Map(), variants: [variant({})] });
 
   assert.deepEqual(plan, { deleteItemIds: [5], moveItemIds: [], setQuantities: [{ itemId: 9, quantity: 5 }], skipped: [] });
+});
+
+test("skipped lines are counted per reason without their titles", () => {
+  const counts = countSkippedByReason([
+    { reason: "out-of-stock", title: "الف", variantId: 1 },
+    { reason: "out-of-stock", title: "ب", variantId: 2 },
+    { reason: "quantity-reduced", title: "ج", variantId: 3 },
+    { reason: "unpublished", title: "د", variantId: 4 },
+  ]);
+
+  assert.deepEqual(counts, { inactive: 0, outOfStock: 2, quantityReduced: 1, unpublished: 1 });
 });

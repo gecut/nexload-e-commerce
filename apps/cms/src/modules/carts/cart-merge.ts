@@ -26,6 +26,23 @@ function dropReason(variant: MergeVariant | undefined): DropReason | null {
   return null;
 }
 
+/** The number of skipped lines per reason, for the merge log. It carries no titles. */
+export function countSkippedByReason(skipped: readonly SkippedCartItem[]): {
+  inactive: number
+  outOfStock: number
+  quantityReduced: number
+  unpublished: number
+} {
+  const count = (reason: SkippedCartItem["reason"]) => skipped.filter((item) => item.reason === reason).length;
+
+  return {
+    inactive: count("inactive"),
+    outOfStock: count("out-of-stock"),
+    quantityReduced: count("quantity-reduced"),
+    unpublished: count("unpublished"),
+  };
+}
+
 type TargetLine = { initialQuantity: number; itemId: number; quantity: number };
 
 /**

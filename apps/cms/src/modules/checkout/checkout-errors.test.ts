@@ -5,6 +5,7 @@ import { NotFound } from "payload";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
+import { StockError } from "../catalog/stock-errors";
 import { classifyCheckoutError, previewOperationError } from "./checkout-errors";
 
 // An unknown preview error is logged at error level; keep the test output quiet.
@@ -34,6 +35,10 @@ const errors = {
 
 test("a checkout conflict code is classified as conflict", () => {
   assert.equal(classifyCheckoutError(new Error("EMPTY_CART")), "conflict");
+});
+
+test("a stock error is classified as conflict", () => {
+  assert.equal(classifyCheckoutError(new StockError("INSUFFICIENT_STOCK")), "conflict");
 });
 
 test("an address of another customer is classified as forbidden", () => {
