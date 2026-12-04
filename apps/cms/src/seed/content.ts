@@ -4,7 +4,7 @@ import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
-import { recordSeedAction, seedSlug, upsert } from "./seed-helpers";
+import { recordSeedAction, SEED_CONTEXT, seedSlug, upsert } from "./seed-helpers";
 
 const faqItems = [
   [
@@ -73,7 +73,7 @@ export async function seedContent(
   staffByDisplayName: Map<string, Staff>,
 ): Promise<void> {
   await runtime.payload.updateGlobal({
-    context: { seed: true, skipRevalidate: true, },
+    context: SEED_CONTEXT,
     data: {
       items: [
         { label: "خانه", newTab: false, sortOrder: 0, url: "/", },
@@ -91,7 +91,7 @@ export async function seedContent(
   recordSeedAction(runtime.summary, "global:navigation", "updated");
 
   await runtime.payload.updateGlobal({
-    context: { seed: true, skipRevalidate: true, },
+    context: SEED_CONTEXT,
     data: {
       defaultSeoDescription: "فروشگاه تخصصی کلاه با موجودی واقعی، قیمت تعدادی و ارسال سراسری.",
       defaultSeoTitle: "کلاهت‌باکس | فروشگاه تخصصی کلاه",

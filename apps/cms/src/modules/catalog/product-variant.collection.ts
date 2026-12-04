@@ -6,7 +6,7 @@ import { APIError } from "payload";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
-import { productVariantTags } from "../integration/revalidation-rules";
+import { productRelationTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
 type PricingTierInput = {
@@ -105,7 +105,7 @@ export const ProductVariants: CollectionConfig = {
   hooks: {
     ...revalidator.hooks("product-variants", {
       isPublic: (doc,) => doc.active !== false,
-      tags: ({ doc, },) => productVariantTags(doc,),
+      tags: ({ doc, },) => productRelationTags(doc,),
     },),
     beforeChange: [validateVariantPricing],
   },

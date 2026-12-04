@@ -12,6 +12,7 @@ import { richTextFromParagraphs } from "./rich-text";
 import {
   basisPointsForUnitPrice,
   requiredSeedValue,
+  SEED_CONTEXT,
   seedSlug,
   upsert,
   upsertMedia,
@@ -122,7 +123,7 @@ export async function seedCatalog(
 
     await runtime.payload.update({
       collection: "products",
-      context: { seed: true, skipRevalidate: true, },
+      context: SEED_CONTEXT,
       data: {
         slug: source.slug,
         slugLock: false,

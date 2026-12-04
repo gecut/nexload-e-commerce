@@ -12,7 +12,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publishedOrStaff, staffOnly } from "../access";
 import { configureRichTextEditor } from "../content/rich-text-editor";
-import { productTags } from "../integration/revalidation-rules";
+import { productDocumentTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
@@ -149,7 +149,7 @@ export const Products: CollectionConfig = {
   hooks: {
     ...revalidator.hooks("products", {
       isPublic: (doc,) => doc.status === "published",
-      tags: ({ doc, previousDoc, },) => productTags(doc, previousDoc,),
+      tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],
   },

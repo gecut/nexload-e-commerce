@@ -5,7 +5,7 @@ import { productTagEntity } from "@repo/schema/catalog/product-tag";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { publicRead, staffOnly } from "../access";
-import { productLinkTags } from "../integration/revalidation-rules";
+import { productRelationTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
 export const ProductTags: CollectionConfig = {
@@ -15,7 +15,7 @@ export const ProductTags: CollectionConfig = {
   admin: { hidden: true },
   hooks: revalidator.hooks("product-tags", {
     isPublic: () => true,
-    tags: ({ doc, },) => productLinkTags(doc,),
+    tags: ({ doc, },) => productRelationTags(doc,),
   },),
   fields: payloadFields(productTagEntity).all(),
   indexes: [{ fields: ["product", "tag"], unique: true }],

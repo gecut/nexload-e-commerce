@@ -15,6 +15,6 @@ export const StoreSettings: GlobalConfig = {
   admin: { group: "مدیریت", },
   fields: payloadFields(storeSettingsEntity).all(),
   hooks: revalidator.globalHooks("store-settings", {
-    tags: () => storeSettingsTags(),
+    tags: storeSettingsTags,
   },),
 };

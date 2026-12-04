@@ -23,9 +23,15 @@ export type SeedRuntime = {
   summary: SeedSummary
 };
 
+/**
+ * Context for seed writes to collections and globals that carry revalidation
+ * hooks: it marks the write as a seed and keeps the revalidator silent.
+ */
+export const SEED_CONTEXT = { seed: true, skipRevalidate: true, } as const;
+
 type SeedUpdate = <TSlug extends CollectionSlug>(options: {
   collection: TSlug
-  context: { seed: true; skipRevalidate: true }
+  context: typeof SEED_CONTEXT
   data: RequiredDataFromCollectionSlug<TSlug>
   id: DataFromCollectionSlug<TSlug>["id"]
   overrideAccess: true
@@ -67,7 +73,7 @@ export async function upsert<TSlug extends CollectionSlug>(
     const updateDocument = runtime.payload.update.bind(runtime.payload) as unknown as SeedUpdate;
     const updated = await updateDocument({
       collection,
-      context: { seed: true, skipRevalidate: true, },
+      context: SEED_CONTEXT,
       data,
       id: document.id,
       overrideAccess: true,
@@ -80,7 +86,7 @@ export async function upsert<TSlug extends CollectionSlug>(
 
   const created = await runtime.payload.create({
     collection,
-    context: { seed: true, skipRevalidate: true, },
+    context: SEED_CONTEXT,
     data,
     overrideAccess: true,
     user: runtime.admin,
@@ -111,7 +117,7 @@ export async function upsertMedia(
   if (document) {
     const updated = await runtime.payload.update({
       collection: "media",
-      context: { seed: true, skipRevalidate: true, },
+      context: { seed: true, },
       data: { alt: input.alt, caption: input.caption ?? null, },
       id: document.id,
       overrideAccess: true,
@@ -125,7 +131,7 @@ export async function upsertMedia(
   const data = await readFile(input.filePath);
   const created = await runtime.payload.create({
     collection: "media",
-    context: { seed: true, skipRevalidate: true, },
+    context: { seed: true, },
     data: { alt: input.alt, caption: input.caption ?? null, },
     file: {
       data,

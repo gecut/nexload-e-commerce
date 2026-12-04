@@ -27,6 +27,6 @@ export const ArticleCategories: CollectionConfig = {
   fields: payloadFields(articleCategoryEntity).all(),
   hooks: revalidator.hooks("article-categories", {
     isPublic: () => true,
-    tags: () => articleCategoryTags(),
+    tags: articleCategoryTags,
   },),
 };

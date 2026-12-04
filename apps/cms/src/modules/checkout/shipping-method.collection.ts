@@ -27,6 +27,6 @@ export const ShippingMethods: CollectionConfig = {
   fields: payloadFields(shippingMethodEntity).all(),
   hooks: revalidator.hooks("shipping-methods", {
     isPublic: (doc,) => doc.active !== false,
-    tags: () => shippingMethodTags(),
+    tags: shippingMethodTags,
   },),
 };

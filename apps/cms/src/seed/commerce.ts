@@ -351,7 +351,7 @@ async function activateDiscount(
 ): Promise<void> {
   await runtime.payload.update({
     collection: "discounts",
-    context: { seed: true, skipRevalidate: true, },
+    context: { seed: true, },
     data: { active: true, },
     id: discount.id,
     overrideAccess: true,
@@ -693,7 +693,7 @@ async function seedRefund(runtime: SeedRuntime, payment: Payment): Promise<void>
   );
   await runtime.payload.update({
     collection: "payments",
-    context: { seed: true, skipRevalidate: true, },
+    context: { seed: true, },
     data: { refundedAmount: amount, status: "partially-refunded", },
     id: payment.id,
     overrideAccess: true,

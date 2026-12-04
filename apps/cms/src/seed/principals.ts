@@ -75,7 +75,7 @@ export async function seedPrincipals(
     const staff = current
       ? await payload.update({
         collection: "staff",
-        context: { seed: true, skipRevalidate: true, },
+        context: { seed: true, },
         data: {
           firstName: row.firstName,
           lastName: row.lastName,
@@ -87,7 +87,7 @@ export async function seedPrincipals(
       })
       : await payload.create({
         collection: "staff",
-        context: { seed: true, skipRevalidate: true, },
+        context: { seed: true, },
         data: {
           firstName: row.firstName,
           lastName: row.lastName,
@@ -133,7 +133,7 @@ export async function seedPrincipals(
   if (existingServiceAccount) {
     await payload.update({
       collection: "service-accounts",
-      context: { seed: true, skipRevalidate: true, },
+      context: { seed: true, },
       data: serviceAPIKey
         ? { ...serviceAccountData, apiKey: serviceAPIKey, enableAPIKey: true, }
         : serviceAccountData,
@@ -143,7 +143,7 @@ export async function seedPrincipals(
   } else {
     await payload.create({
       collection: "service-accounts",
-      context: { seed: true, skipRevalidate: true, },
+      context: { seed: true, },
       data: serviceAPIKey
         ? { ...serviceAccountData, apiKey: serviceAPIKey, enableAPIKey: true, }
         : { ...serviceAccountData, enableAPIKey: false, },
@@ -166,7 +166,7 @@ export async function seedPrincipals(
     const customer = current
       ? await payload.update({
         collection: "customers",
-        context: { seed: true, skipRevalidate: true, },
+        context: { seed: true, },
         data: {
           firstName: row.firstName,
           lastName: row.lastName,
@@ -179,7 +179,7 @@ export async function seedPrincipals(
       })
       : await payload.create({
         collection: "customers",
-        context: { seed: true, skipRevalidate: true, },
+        context: { seed: true, },
         data: {
           firstName: row.firstName,
           lastName: row.lastName,

@@ -31,15 +31,11 @@ function productIdTags(product: Relation,): string[] {
   return [CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.productById(relationId(product,),),];
 }
 
-export function productTags(doc: ProductDoc, previousDoc?: ProductDoc,): string[] {
+export function productDocumentTags(doc: ProductDoc, previousDoc?: ProductDoc,): string[] {
   return [...productIdTags(doc.id,), ...slugTags(CACHE_TAGS.product, doc, previousDoc,),];
 }
 
-export function productVariantTags(doc: ProductRelatedDoc,): string[] {
-  return productIdTags(doc.product,);
-}
-
-export function productLinkTags(doc: ProductRelatedDoc,): string[] {
+export function productRelationTags(doc: ProductRelatedDoc,): string[] {
   return productIdTags(doc.product,);
 }
 
@@ -47,7 +43,7 @@ export function categoryTags(doc: SluggedDoc, previousDoc?: SluggedDoc,): string
   return [CACHE_TAGS.catalog, CACHE_TAGS.categories, ...slugTags(CACHE_TAGS.category, doc, previousDoc,),];
 }
 
-export function tagTags(): string[] {
+export function tagCollectionTags(): string[] {
   return [CACHE_TAGS.catalog, CACHE_TAGS.tags,];
 }
 

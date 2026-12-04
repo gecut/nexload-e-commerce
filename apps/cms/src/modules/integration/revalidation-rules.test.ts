@@ -9,37 +9,36 @@ import {
   globalTags,
   navigationTags,
   pageTags,
-  productLinkTags,
-  productTags,
-  productVariantTags,
+  productDocumentTags,
+  productRelationTags,
   reviewTags,
   shippingMethodTags,
   storeSettingsTags,
-  tagTags,
+  tagCollectionTags,
 } from "./revalidation-rules";
 
 test("a renamed product invalidates the old and the new slug", () => {
   assert.deepEqual(
-    productTags({ id: 7, slug: "new", status: "published", }, { id: 7, slug: "old", status: "published", },),
+    productDocumentTags({ id: 7, slug: "new", status: "published", }, { id: 7, slug: "old", status: "published", },),
     ["catalog", "products", "product-id:7", "product:new", "product:old",],
   );
 });
 
 test("a product with an unchanged slug invalidates its slug once", () => {
   assert.deepEqual(
-    productTags({ id: 7, slug: "same", }, { id: 7, slug: "same", },),
+    productDocumentTags({ id: 7, slug: "same", }, { id: 7, slug: "same", },),
     ["catalog", "products", "product-id:7", "product:same",],
   );
 });
 
 test("a variant invalidates its product by id", () => {
-  assert.deepEqual(productVariantTags({ id: 3, product: 7, },), ["catalog", "products", "product-id:7",],);
-  assert.deepEqual(productVariantTags({ id: 3, product: { id: 7, }, },), ["catalog", "products", "product-id:7",],);
+  assert.deepEqual(productRelationTags({ id: 3, product: 7, },), ["catalog", "products", "product-id:7",],);
+  assert.deepEqual(productRelationTags({ id: 3, product: { id: 7, }, },), ["catalog", "products", "product-id:7",],);
 });
 
 test("a product link invalidates its product by id", () => {
-  assert.deepEqual(productLinkTags({ product: 7, },), ["catalog", "products", "product-id:7",],);
-  assert.deepEqual(productLinkTags({ product: { id: 7, }, },), ["catalog", "products", "product-id:7",],);
+  assert.deepEqual(productRelationTags({ product: 7, },), ["catalog", "products", "product-id:7",],);
+  assert.deepEqual(productRelationTags({ product: { id: 7, }, },), ["catalog", "products", "product-id:7",],);
 });
 
 test("a renamed category invalidates the old and the new slug", () => {
@@ -54,7 +53,7 @@ test("a category with an unchanged slug invalidates its slug once", () => {
 });
 
 test("a tag invalidates the catalog tag list", () => {
-  assert.deepEqual(tagTags(), ["catalog", "tags",],);
+  assert.deepEqual(tagCollectionTags(), ["catalog", "tags",],);
 });
 
 test("a page invalidates content and its own slug", () => {

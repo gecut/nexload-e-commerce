@@ -30,6 +30,6 @@ export const Faqs: CollectionConfig = {
   ),
   hooks: revalidator.hooks("faqs", {
     isPublic: (doc,) => doc.published === true,
-    tags: () => faqTags(),
+    tags: faqTags,
   },),
 };

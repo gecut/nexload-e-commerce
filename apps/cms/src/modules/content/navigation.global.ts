@@ -15,6 +15,6 @@ export const Navigation: GlobalConfig = {
   admin: { group: "محتوا", },
   fields: payloadFields(navigationEntity).all(),
   hooks: revalidator.globalHooks("navigation", {
-    tags: () => navigationTags(),
+    tags: navigationTags,
   },),
 };

@@ -39,7 +39,7 @@ The tag map shared by the CMS rules and the Web loaders is `packages/contracts/s
 
 Accepted risks:
 
-- Delivery is not durable. A CMS stop between the commit and the send leaves the cache stale until the cache profile expires: 300 seconds for `catalog` and 3600 seconds for `content`.
+- Delivery is not durable. A CMS stop between the commit and the send loses the invalidation. The entry stays stale until its cache profile revalidates it, and it can be served stale up to the profile `expire`. Values from `cacheLife` in `apps/web/next.config.ts`: `catalog` revalidates after 300 seconds and expires after 3600 seconds; `content` revalidates after 3600 seconds and expires after 86400 seconds.
 - The receiver keeps no nonce replay cache. A replayed request inside the 60-second window only repeats an idempotent invalidation.
 
 ## Rate limits
