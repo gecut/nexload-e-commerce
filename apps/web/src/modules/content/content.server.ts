@@ -7,6 +7,21 @@ import {
   fallbackNavigation,
 } from "@/shared/config/site";
 import { cms } from "@/shared/lib/cms.server";
+import { logWebError } from "@/shared/lib/logging";
+import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
+
+type LegalPageKey = Parameters<typeof cms.operations.content.getLegalPage>[0]["key"];
+
+type SiteChromeOutput = Awaited<ReturnType<typeof cms.operations.content.getSiteChrome>>;
+
+type LegalLink = { key: LegalPageKey; title: string };
+
+export type SiteChrome = Omit<SiteChromeOutput, "legalLinks"> & { legalLinks: LegalLink[] };
+
+// The contract types a legal title as nullable, while its schema rejects null; a link without a title is dropped.
+function hasTitle<T extends { title: string | null }>(item: T): item is T & { title: string } {
+  return item.title !== null;
+}
 
 export async function getLandingData() {
   "use cache";
@@ -27,6 +42,51 @@ export async function getLandingData() {
       supportEmail: null,
       supportPhone: null,
     };
+  }
+}
+
+export async function getSiteChrome(): Promise<SiteChrome> {
+  "use cache";
+
+  cacheLife("content");
+  cacheTag(CACHE_TAGS.global("legal-pages"), CACHE_TAGS.navigation, CACHE_TAGS.storeSettings);
+
+  try {
+    const chrome = await cms.operations.content.getSiteChrome({});
+
+    return { ...chrome, legalLinks: chrome.legalLinks.filter(hasTitle) };
+  } catch (error) {
+    logWebError(
+      { component: "content", durationMs: 0, event: "content.site_chrome.failed" },
+      error,
+      "Site chrome unavailable; using the fallback",
+    );
+
+    return {
+      legalLinks: [],
+      navigation: [...fallbackNavigation],
+      storeName: defaultStoreName,
+      supportEmail: null,
+      supportPhone: null,
+      trust: { enamad: null, samandehi: null },
+    };
+  }
+}
+
+// Only a missing page becomes `null`; any other failure propagates so the cache never stores it as a 404.
+export async function getLegalPage(key: LegalPageKey) {
+  "use cache";
+
+  cacheLife("content");
+  cacheTag(CACHE_TAGS.global("legal-pages"));
+
+  try {
+    const page = await cms.operations.content.getLegalPage({ key });
+
+    return hasTitle(page) ? page : null;
+  } catch (error) {
+    if (isDefinedError(error, "NOT_FOUND")) return null;
+    throw error;
   }
 }
 

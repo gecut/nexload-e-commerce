@@ -138,6 +138,8 @@ mock.module("@/modules/content/content.server", () => ({
   }),
   getContentPage: async () => null,
   getLandingData: async () => null,
+  getLegalPage: async () => null,
+  getSiteChrome: async () => null,
 }));
 mock.module("@/modules/shop", () => ({ ProductPage: () => null }));
 mock.module("@/modules/blog/server", () => ({ BlogPostPage: () => null }));
@@ -327,7 +329,7 @@ test("robots.txt matches the recorded text", async () => {
   ].join("\n"));
 });
 
-const { articleSeo, getSeoSite, productSeo } = await import("./seo.server");
+const { articleSeo, contentPageSeo, getSeoSite, productSeo } = await import("./seo.server");
 
 test("productSeo adds escaped Product JSON-LD without a price offer", async () => {
   const { jsonLd, metadata } = productSeo(
@@ -385,4 +387,24 @@ test("articleSeo without an author emits no Article node", async () => {
   const graph = (JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"];
 
   assert.deepEqual(graph.map((node) => node["@type"]), ["Organization", "WebSite"]);
+});
+
+test("contentPageSeo uses the seo title over the title and canonicalizes the page path", async () => {
+  const { jsonLd, metadata } = contentPageSeo(
+    { id: "terms", path: "/terms", seoDescription: "شرایط خرید", seoTitle: "قوانین فروشگاه", title: "قوانین و مقررات" },
+    await getSeoSite(),
+  );
+  const graph = (JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"];
+
+  assert.equal(metadata.title, "قوانین فروشگاه");
+  assert.equal(metadata.description, "شرایط خرید");
+  assert.equal(metadata.alternates?.canonical, "/terms");
+  assert.deepEqual(metadata.openGraph && { type: "type" in metadata.openGraph ? metadata.openGraph.type : undefined, url: metadata.openGraph.url }, { type: "website", url: "/terms" });
+  assert.deepEqual(graph.map((node) => node["@type"]), ["Organization", "WebSite"]);
+});
+
+test("contentPageSeo falls back to the title when the seo title is empty", async () => {
+  const { metadata } = contentPageSeo({ id: "about", path: "/about", seoDescription: null, seoTitle: "", title: "درباره" }, await getSeoSite());
+
+  assert.equal(metadata.title, "درباره");
 });

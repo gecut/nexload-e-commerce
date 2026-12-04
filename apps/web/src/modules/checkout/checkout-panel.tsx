@@ -50,7 +50,9 @@ async function fetchCheckoutState(): Promise<CheckoutState> {
   };
 }
 
-export function CheckoutPanel() {
+type LegalLink = { key: string; title: string };
+
+export function CheckoutPanel({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [cart, setCart] = useState<Cart | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -280,10 +282,27 @@ export function CheckoutPanel() {
         </dl>
         <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="text-xs font-bold text-muted" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-xl border border-field-border bg-field px-3 py-3 text-sm text-field-foreground placeholder:text-field-placeholder" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-xl bg-background px-4 text-sm font-black text-foreground disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
         {message ? <p aria-live="polite" className="mt-4 rounded-xl bg-surface-secondary px-3 py-3 text-xs leading-6">{message}</p> : null}
+        <LegalConsent legalLinks={legalLinks} />
         <SubmitButton className="mt-6 w-full" isDisabled={previewPending} isPending={pending} onPress={() => void pay()} pendingLabel="در حال انتقال به درگاه…" type="button">پرداخت {formatMoney(preview.finalAmount)}</SubmitButton>
         <p className="mt-3 text-center text-[11px] leading-5 text-muted">موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.</p>
       </aside>
     </div>
+  );
+}
+
+function LegalConsent({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
+  const terms = legalLinks.find((link) => link.key === "terms");
+  const privacy = legalLinks.find((link) => link.key === "privacy");
+
+  if (!terms) return null;
+
+  const linkClass = "font-black text-accent underline-offset-4 hover:underline";
+
+  return (
+    <p className="mt-6 text-xs leading-6 text-muted">
+      با ثبت سفارش، <Link className={linkClass} href="/terms" target="_blank">قوانین و مقررات</Link>
+      {privacy ? <> و <Link className={linkClass} href="/privacy" target="_blank">حریم خصوصی</Link></> : null} کلاهت‌باکس را می‌پذیرم.
+    </p>
   );
 }
 

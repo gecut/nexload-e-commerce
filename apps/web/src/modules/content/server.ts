@@ -5,4 +5,7 @@ export {
   getArticles,
   getContentPage,
   getLandingData,
+  getLegalPage,
+  getSiteChrome,
+  type SiteChrome,
 } from "./content.server";

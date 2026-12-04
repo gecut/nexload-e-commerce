@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { getLandingData } from "@/modules/content/server";
+import { getSiteChrome } from "@/modules/content/server";
 import { fallbackNavigation, siteAssets } from "@/shared/config/site";
 import { Footer } from "@/shared/layout/footer";
 import { Header } from "@/shared/layout/header";
@@ -14,8 +14,8 @@ const allowedNavigationPaths = new Set<string>([
 ]);
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const landing = await getLandingData();
-  const navigation = landing.navigation.filter((item) => allowedNavigationPaths.has(item.url));
+  const chrome = await getSiteChrome();
+  const navigation = chrome.navigation.filter((item) => allowedNavigationPaths.has(item.url));
   const resolvedNavigation = navigation.length > 0 ? navigation : [...fallbackNavigation];
 
   return (
@@ -26,15 +26,11 @@ export default async function StorefrontLayout({ children }: { children: React.R
       >
         رفتن به محتوای اصلی
       </Link>
-      <Suspense fallback={<HeaderFallback navigation={resolvedNavigation} storeName={landing.storeName} />}>
-        <Header navigation={resolvedNavigation} storeName={landing.storeName} />
+      <Suspense fallback={<HeaderFallback navigation={resolvedNavigation} storeName={chrome.storeName} />}>
+        <Header navigation={resolvedNavigation} storeName={chrome.storeName} />
       </Suspense>
       <main id="main-content" tabIndex={-1}>{children}</main>
-      <Footer
-        storeName={landing.storeName}
-        supportEmail={landing.supportEmail}
-        supportPhone={landing.supportPhone}
-      />
+      <Footer chrome={chrome} />
     </StorefrontProviders>
   );
 }

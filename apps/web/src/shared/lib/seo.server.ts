@@ -150,3 +150,33 @@ export function articleSeo(article: ArticleSeoInput, site: SeoSite): ResolvedPag
     }),
   };
 }
+
+export type ContentPageSeoInput = {
+  id: number | string
+  path: string
+  seoDescription?: string | null
+  seoTitle?: string | null
+  title: string
+};
+
+// Legal and CMS pages: no entity, so no JSON-LD beyond the site graph.
+export function contentPageSeo(page: ContentPageSeoInput, site: SeoSite): ResolvedPageSeo {
+  const document = toSeoDocument(
+    {
+      id: page.id,
+      meta: { description: page.seoDescription, title: page.seoTitle },
+      title: page.title,
+    },
+    { path: page.path },
+  );
+  const { jsonLd, metadata } = resolveSeo(document, site, { logger: seoLogger });
+
+  return {
+    jsonLd,
+    metadata: legacyMetadataOverrides(metadata, {
+      canonical: page.path,
+      openGraphType: "website",
+      title: page.seoTitle || page.title,
+    }),
+  };
+}

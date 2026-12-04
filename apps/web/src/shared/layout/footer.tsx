@@ -2,13 +2,19 @@ import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import Link from "next/link";
 
+import type { SiteChrome } from "@/modules/content/server";
+
+import { TrustBadges } from "@/modules/content";
 import { siteAssets, storeDescription } from "@/shared/config/site";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 type FooterProps = {
-  storeName: string;
-  supportEmail: string | null;
-  supportPhone: string | null;
+  chrome: SiteChrome
+};
+
+type FooterColumn = {
+  heading: string
+  links: ReadonlyArray<readonly [label: string, href: string]>
 };
 
 const columns = [
@@ -39,9 +45,15 @@ const columns = [
       ["ورود یا ثبت‌نام", "/auth"],
     ],
   },
-] as const;
+] as const satisfies ReadonlyArray<FooterColumn>;
 
-export function Footer({ storeName, supportEmail, supportPhone }: FooterProps) {
+export function Footer({ chrome }: FooterProps) {
+  const { legalLinks, storeName, supportEmail, supportPhone, trust } = chrome;
+  const legalColumn: FooterColumn[] = legalLinks.length > 0
+    ? [{ heading: "قوانین", links: legalLinks.map((link) => [link.title, `/${link.key}`] as const) }]
+    : [];
+  const footerColumns: FooterColumn[] = [...columns, ...legalColumn];
+
   return (
     <footer className="bg-surface text-surface-foreground relative overflow-hidden px-5">
       <div
@@ -81,10 +93,11 @@ export function Footer({ storeName, supportEmail, supportPhone }: FooterProps) {
                 </a>
               ) : null}
             </div>
+            <TrustBadges trust={trust} />
           </div>
 
           <div className="grid gap-10 sm:grid-cols-3">
-            {columns.map((column) => (
+            {footerColumns.map((column) => (
               <div key={column.heading}>
                 <h2 className="text-muted font-black">/{column.heading}</h2>
                 <ul className="mt-5 grid gap-3 text-sm">
