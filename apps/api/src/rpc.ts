@@ -23,13 +23,18 @@ import {
   anonymousAssertionHeaders,
   type CartOwner,
   cartOwnerAssertionHeaders,
+  cartOwnerInput,
   customerAssertionHeaders,
   type Session,
   signSession,
   verifySession
 } from "./lib/session";
 import {
-  clearCookieHeaders,
+  clearCookie,
+  clearLegacyCookie,
+  writeCookie
+} from "./lib/session-cookie-writer";
+import {
   GUEST_COOKIE,
   GUEST_MAX_AGE_SECONDS,
   LEGACY_GUEST_COOKIE,
@@ -37,8 +42,7 @@ import {
   readGuestId,
   readSessionToken,
   SESSION_COOKIE,
-  SESSION_MAX_AGE_SECONDS,
-  setCookieHeaders
+  SESSION_MAX_AGE_SECONDS
 } from "./lib/session-cookies";
 import {
   clientIdentity,
@@ -65,44 +69,8 @@ function identityOf (context: BaseContext): string {
   });
 }
 
-const secureCookies = apiEnv.nodeEnv === "production";
-
-function appendCookies (context: BaseContext, headers: string[]) {
-  for (const header of headers) context.resHeaders?.append(
-    "set-cookie", header
-  );
-}
-
-function writeCookie (context: BaseContext, name: string, value: string, maxAgeSeconds: number) {
-  appendCookies(
-    context, setCookieHeaders({
-      domain: apiEnv.sessionCookieDomain,
-      maxAgeSeconds,
-      name,
-      secure: secureCookies,
-      value,
-    })
-  );
-}
-
-/** Clears the domain cookie and its host-only legacy name, which never had a `Domain`. */
-function clearCookie (context: BaseContext, name: string, legacyName: string) {
-  appendCookies(
-    context, [
-      ...clearCookieHeaders({ domain: apiEnv.sessionCookieDomain, name, secure: secureCookies, }),
-      ...clearCookieHeaders({ domain: "", name: legacyName, secure: secureCookies, }),
-    ]
-  );
-}
-
-function clearLegacyCookie (context: BaseContext, legacyName: string) {
-  appendCookies(
-    context, clearCookieHeaders({ domain: "", name: legacyName, secure: secureCookies, })
-  );
-}
-
-/** Reads the session; a valid legacy cookie moves to the new name, and a legacy cookie is always cleared. */
-function readSession (context: BaseContext): Session | null {
+/** Resolves the session; a valid legacy cookie moves to the new name, and a legacy cookie is always cleared. */
+function resolveSession (context: BaseContext): Session | null {
   const found = readSessionToken(context.reqHeaders?.get("cookie") ?? null);
   const session = found ? verifySession(found.token) : null;
 
@@ -160,7 +128,7 @@ async function endRevokedSession<T> (
 }
 
 const authenticated = base.middleware(async ({ context, errors, next, }) => {
-  const session = readSession(context);
+  const session = resolveSession(context);
 
   if (!session) throw errors.UNAUTHORIZED();
 
@@ -170,11 +138,11 @@ const authenticated = base.middleware(async ({ context, errors, next, }) => {
 });
 
 const cartSession = base.middleware(async ({ context, errors, next, }) => {
-  const session = readSession(context);
+  const session = resolveSession(context);
   let cartOwner: CartOwner;
 
   if (session) {
-    cartOwner = { customerId: session.userId, };
+    cartOwner = { customerId: session.userId, sessionVersion: session.sessionVersion, };
   } else {
     const guest = readGuestId(context.reqHeaders?.get("cookie") ?? null);
     const anonymousSessionId = guest?.value ?? crypto.randomUUID();
@@ -212,19 +180,13 @@ function customerHeaders (context: AuthContext) {
 }
 
 function cartHeaders (context: CartContext) {
-  return {
-    headers: cartOwnerAssertionHeaders({
-      ...context.cartOwner,
-      sessionVersion: context.session?.sessionVersion,
-    }),
-  };
+  return { headers: cartOwnerAssertionHeaders(context.cartOwner), };
 }
 
 /** Merges the guest cart into the customer cart; a failure is logged and the login goes on with nothing skipped. */
 async function syncGuestCartOnLogin (
   context: BaseContext,
-  customerId: string | number,
-  sessionVersion: number
+  session: Session
 ): Promise<SkippedCartItem[]> {
   const anonymousSessionId = readGuestId(context.reqHeaders?.get("cookie") ?? null)?.value;
 
@@ -233,15 +195,12 @@ async function syncGuestCartOnLogin (
   try {
     const headers = {
       ...anonymousAssertionHeaders(anonymousSessionId),
-      ...customerAssertionHeaders({
-        sessionVersion,
-        userId: customerId,
-      }),
+      ...customerAssertionHeaders(session),
     };
     const merged = await cms.operations.carts.merge(
       {
         anonymousSessionId,
-        customerId,
+        customerId: session.userId,
       }, { headers, }
     );
     clearCookie(
@@ -280,6 +239,28 @@ function setCustomerSession (
   );
 }
 
+/** Every login ends here: the session is built from the login result, its cookie is set, and the guest cart merges into it. */
+async function logIn (
+  context: BaseContext,
+  login: Session
+) {
+  const session: Session = {
+    displayName: login.displayName,
+    phone: login.phone,
+    profileComplete: login.profileComplete,
+    sessionVersion: login.sessionVersion,
+    userId: login.userId,
+  };
+
+  setCustomerSession(
+    context, session
+  );
+
+  return skippedCartItemsOutput(await syncGuestCartOnLogin(
+    context, session
+  ));
+}
+
 async function saveProfileName (
   context: AuthContext,
   input: { firstName: string; lastName: string }
@@ -310,23 +291,14 @@ const router = base.router({
         throw errors.RATE_LIMITED();
       }
       const result = await cms.operations.auth.authenticatePassword(input);
-      setCustomerSession(
-        context, {
-          displayName: result.displayName,
-          phone: result.phone,
-          profileComplete: result.profileComplete,
-          sessionVersion: result.sessionVersion,
-          userId: result.userId,
-        }
-      );
-      const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId, result.sessionVersion
+      const cart = await logIn(
+        context, result
       );
 
       return {
         requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
-        ...skippedCartItemsOutput(skippedCartItems),
+        ...cart,
       };
     }),
     me: protectedProcedures.auth.me.handler(async ({ context, }) => {
@@ -400,23 +372,15 @@ const router = base.router({
         password: input.password,
         verificationToken: verified.verificationToken,
       });
-      setCustomerSession(
-        context, {
-          displayName: verified.displayName,
-          phone: verified.phone,
-          profileComplete: verified.profileComplete,
-          sessionVersion: result.sessionVersion,
-          userId: result.userId,
-        }
-      );
-      const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId, result.sessionVersion
+      // The new password bumps the session version, so the session takes it from the result.
+      const cart = await logIn(
+        context, { ...verified, ...result, }
       );
 
       return {
         requiresProfileCompletion: !verified.profileComplete,
         userId: result.userId,
-        ...skippedCartItemsOutput(skippedCartItems),
+        ...cart,
       };
     }),
     signOut: protectedProcedures.auth.signOut.handler(async ({ context, }) => {
@@ -458,46 +422,37 @@ const router = base.router({
         throw errors.RATE_LIMITED();
       }
       const result = await cms.operations.auth.verifyOtp(input);
-      setCustomerSession(
-        context, {
-          displayName: result.displayName,
-          phone: result.phone,
-          profileComplete: result.profileComplete,
-          sessionVersion: result.sessionVersion,
-          userId: result.userId,
-        }
-      );
-      const skippedCartItems = await syncGuestCartOnLogin(
-        context, result.userId, result.sessionVersion
+      const cart = await logIn(
+        context, result
       );
 
       return {
         isNewCustomer: result.isNewCustomer,
         requiresProfileCompletion: !result.profileComplete,
         userId: result.userId,
-        ...skippedCartItemsOutput(skippedCartItems),
+        ...cart,
       };
     }),
   },
   cart: {
     clear: cartProcedures.cart.clear.handler(({ context, }) => cms.operations.carts.clear(
-      context.cartOwner, cartHeaders(context)
+      cartOwnerInput(context.cartOwner), cartHeaders(context)
     )),
     get: cartProcedures.cart.get.handler(({ context, }) => cms.operations.carts.get(
-      context.cartOwner, cartHeaders(context)
+      cartOwnerInput(context.cartOwner), cartHeaders(context)
     )),
     quote: cartProcedures.cart.quote.handler(({ context, input, }) => cms.operations.carts.quote(
       {
-        ...context.cartOwner,
+        ...cartOwnerInput(context.cartOwner),
         discountCode: input.discountCode,
       }, cartHeaders(context)
     )),
     removeItem: cartProcedures.cart.removeItem.handler(({ context, input, }) => cms.operations.carts.removeItem(
-      { ...context.cartOwner, itemId: input.itemId, }, cartHeaders(context)
+      { ...cartOwnerInput(context.cartOwner), itemId: input.itemId, }, cartHeaders(context)
     )),
     setItem: cartProcedures.cart.setItem.handler(({ context, input, }) => cms.operations.carts.setItem(
       {
-        ...context.cartOwner,
+        ...cartOwnerInput(context.cartOwner),
         quantity: input.quantity,
         variantId: input.variantId,
       }, cartHeaders(context)

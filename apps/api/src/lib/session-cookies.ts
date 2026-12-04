@@ -63,22 +63,23 @@ export function readGuestId (cookieHeader: string | null): { legacy: boolean; va
   return readWithFallback(cookieHeader, GUEST_COOKIE, LEGACY_GUEST_COOKIE);
 }
 
-function serialize (input: { domain: string; maxAgeSeconds: number; name: string; secure: boolean; value: string }): string {
+/** The scope of a cookie: every `Set-Cookie` of one name carries the same attributes, whatever its value. */
+export type CookieAttributes = { domain: string; name: string; secure: boolean };
+
+// oRPC's `setCookie` would emit the same attributes; this builder returns a plain string, so the attributes are pinned
+// without an oRPC context, and the reader above keeps the first non-empty value, which `getCookie` does not.
+export function setCookieHeader (attributes: CookieAttributes, value: string, maxAgeSeconds: number): string {
   return [
-    `${input.name}=${encodeURIComponent(input.value)}`,
-    `Max-Age=${input.maxAgeSeconds}`,
+    `${attributes.name}=${encodeURIComponent(value)}`,
+    `Max-Age=${maxAgeSeconds}`,
     "Path=/",
-    ...(input.domain ? [`Domain=${input.domain}`] : []),
+    ...(attributes.domain ? [`Domain=${attributes.domain}`] : []),
     "HttpOnly",
-    ...(input.secure ? ["Secure"] : []),
+    ...(attributes.secure ? ["Secure"] : []),
     "SameSite=Lax",
   ].join("; ");
 }
 
-export function setCookieHeaders (input: { domain: string; maxAgeSeconds: number; name: string; secure: boolean; value: string }): string[] {
-  return [serialize(input)];
-}
-
-export function clearCookieHeaders (input: { domain: string; name: string; secure: boolean }): string[] {
-  return [serialize({ ...input, maxAgeSeconds: 0, value: "", })];
+export function clearCookieHeader (attributes: CookieAttributes): string {
+  return setCookieHeader(attributes, "", 0);
 }

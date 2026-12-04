@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 
+import { match, P } from "ts-pattern";
+
 import { createJwt } from "@nexload-sdk/jwt";
 
 import { apiEnv } from "./env";
@@ -73,10 +75,22 @@ export function customerAssertionHeaders (session: Pick<Session, "sessionVersion
   };
 }
 
-export type CartOwner = {
-  anonymousSessionId?: string
-  customerId?: string | number
-};
+/** Whose cart a request works on. A customer owner always carries the session version its assertion signs. */
+export type CartOwner =
+  | { anonymousSessionId: string }
+  | { customerId: string | number; sessionVersion: number };
+
+/** The owner part of a CMS cart input: the id only, because session data never goes into CMS inputs (R-8). */
+export function cartOwnerInput (owner: CartOwner): { anonymousSessionId: string } | { customerId: string | number } {
+  return match(owner)
+    .with(
+      { customerId: P.union(P.string, P.number), }, ({ customerId, }) => ({ customerId, })
+    )
+    .with(
+      { anonymousSessionId: P.string, }, ({ anonymousSessionId, }) => ({ anonymousSessionId, })
+    )
+    .exhaustive();
+}
 
 export function anonymousAssertionHeaders (anonymousSessionId: string): Record<string, string> {
   const issuedAt = String(Math.floor(Date.now() / 1_000));
@@ -95,20 +109,16 @@ export function anonymousAssertionHeaders (anonymousSessionId: string): Record<s
   };
 }
 
-export function cartOwnerAssertionHeaders (owner: CartOwner & { sessionVersion?: number }): Record<string, string> {
-  if (owner.customerId !== undefined) {
-    if (owner.sessionVersion === undefined) {
-      throw new Error("A customer cart owner needs a session version");
-    }
-
-    return customerAssertionHeaders({
-      sessionVersion: owner.sessionVersion,
-      userId: owner.customerId,
-    });
-  }
-  if (owner.anonymousSessionId !== undefined) {
-    return anonymousAssertionHeaders(owner.anonymousSessionId);
-  }
-
-  return {};
+export function cartOwnerAssertionHeaders (owner: CartOwner): Record<string, string> {
+  return match(owner)
+    .with(
+      { customerId: P.union(P.string, P.number), }, ({ customerId, sessionVersion, }) => customerAssertionHeaders({
+        sessionVersion,
+        userId: customerId,
+      })
+    )
+    .with(
+      { anonymousSessionId: P.string, }, ({ anonymousSessionId, }) => anonymousAssertionHeaders(anonymousSessionId)
+    )
+    .exhaustive();
 }
