@@ -20,6 +20,8 @@ function BrandCard({ src }: { src: string }) {
 }
 
 export function BrandsSection() {
+  if (brandLogos.length === 0) return null;
+
   const reversedLogos = [...brandLogos].reverse();
 
   return (

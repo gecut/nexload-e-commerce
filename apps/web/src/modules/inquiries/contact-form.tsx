@@ -25,8 +25,8 @@ const initialForm = {
   subject: "",
 };
 
-export function ContactForm() {
-  const [form, setForm] = useState(initialForm);
+export function ContactForm({ initialSubject }: { initialSubject: string }) {
+  const [form, setForm] = useState({ ...initialForm, subject: initialSubject });
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);

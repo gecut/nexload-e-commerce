@@ -133,6 +133,7 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `pt-header-clear`       | 7rem below 48rem, 8rem from 48rem  | Top padding of a page wrapper: clears the fixed 5rem (`h-20`) header plus the first gap |
 | `page-state-min-height` | 70svh                              | Minimum height of a whole-page loading, empty, error or result state                    |
 | `hero-min-height`       | 54svh below 48rem, 64svh from 48rem | Minimum height of a page hero band below the header                                     |
+| `sticky-aside-max-height` | calc(100svh - 7rem)              | Height cap of a `lg:sticky lg:top-28` aside; pair with `lg:overflow-y-auto` so a tall aside scrolls inside |
 | `carousel-slide-width`  | 78vw                               | One slide of a mobile horizontal carousel; breakpoint classes replace it on wider screens |
 
 An arbitrary value stays only where no token can express it: a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, or `rounded-[inherit]`. Each one carries a comment that says why.

@@ -582,6 +582,12 @@
   }
 }
 
+/* Height cap of a sticky aside: the viewport minus the 7rem sticky offset */
+/* (top-28), so a tall aside scrolls inside instead of hiding its lower rows. */
+@utility sticky-aside-max-height {
+  max-height: calc(100svh - 7rem);
+}
+
 /* Width of one slide in a mobile horizontal carousel: the next slide peeks */
 /* in at the inline end. Breakpoint classes replace it on wider screens. */
 @utility carousel-slide-width {

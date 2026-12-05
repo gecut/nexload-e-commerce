@@ -6,9 +6,11 @@ import { Leaf } from "@solar-icons/react-perf/category/nature/Linear";
 import { ShieldCheck } from "@solar-icons/react-perf/category/security/Linear";
 import { Wind } from "@solar-icons/react-perf/category/weather/Linear";
 
+import { formatPaddedNumber } from "@/shared/lib/format";
+
 interface QualitySpec {
   readonly id: string;
-  readonly index: string;
+  readonly index: number;
   readonly title: string;
   readonly description: string;
   readonly detail: string;
@@ -18,16 +20,16 @@ interface QualitySpec {
 const QUALITY_SPECS: readonly QualitySpec[] = [
   {
     id: "crown-structure",
-    index: "01",
+    index: 1,
     title: "اسکلت چهار‌پنله تاج",
     description:
       "لایی دوبل با پرس حرارتی؛ مانع از نشست، چروک و دفرمه‌شدن اسکلت کلاه در استفاده طولانی‌مدت.",
-    detail: "تضمین ثبات فرم در ۲۰۰ بار استفاده مداوم",
+    detail: "تضمین ثبات فرم در استفاده روزمره و طولانی",
     icon: ShieldCheck,
   },
   {
     id: "memory-brim",
-    index: "02",
+    index: 2,
     title: "نقاب پلیمر حافظه‌دار",
     description:
       "هسته پلیمری نشکن با برگشت‌پذیری الاستیک؛ امکان تنظیم قوس بدون شکست یا ترک‌خوردگی مغزی نقاب.",
@@ -36,20 +38,20 @@ const QUALITY_SPECS: readonly QualitySpec[] = [
   },
   {
     id: "cotton-sweatband",
-    index: "03",
+    index: 3,
     title: "نوار عرق‌گیر کتان",
     description:
-      "بافت دولایه از ۱۰۰٪ پنبه ارگانیک؛ جذب سریع رطوبت پیشانی بدون سوزش، بوی نامطبوع و شوره.",
+      "بافت دولایه از پنبه نرم؛ جذب سریع رطوبت پیشانی بدون سوزش، بوی نامطبوع و شوره.",
     detail: "سازگار با پوست‌های حساس و تنفس‌پذیر",
     icon: Leaf,
   },
   {
     id: "stitching-airflow",
-    index: "04",
+    index: 4,
     title: "دوخت صنعتی و روزنه‌های هوا",
     description:
-      "اتصالات تقویت‌شده با نخ پلی‌استر در کنار ۶ روزنه گلدوزی‌شده برای ایجاد جریان پیوسته هوا.",
-    detail: "تراکم ۸ بخیه در اینچ و تهویه فعال سر",
+      "اتصالات تقویت‌شده با نخ پلی‌استر در کنار روزنه‌های گلدوزی‌شده برای ایجاد جریان پیوسته هوا.",
+    detail: "بخیه‌های منظم و تهویه فعال سر",
     icon: Wind,
   },
 ] as const;
@@ -75,7 +77,7 @@ export function QualityAccordion() {
               <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between bg-transparent py-3 text-start">
                 <div className="flex items-center gap-3">
                   <span className="text-muted font-mono type-label tabular-nums">
-                    {spec.index}
+                    {formatPaddedNumber(spec.index)}
                   </span>
                   <Icon className="text-accent size-5 shrink-0" />
                   <span className="text-foreground type-body">

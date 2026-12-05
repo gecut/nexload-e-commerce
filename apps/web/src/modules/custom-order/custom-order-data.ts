@@ -1,9 +1,4 @@
-export type StudioStage =
-  | "start"
-  | "customize"
-  | "details"
-  | "review"
-  | "submitted";
+export type StudioStage = "start" | "customize" | "details" | "review";
 export type LogoPlacement = "front" | "side";
 
 export const models = [

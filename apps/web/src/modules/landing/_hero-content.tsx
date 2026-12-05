@@ -7,7 +7,7 @@ import { BRAND_NAME } from "@/shared/config/labels";
 export function HeroContent() {
   return (
     <div className="md:hero-content-width order-1 flex w-full flex-col items-center text-center md:items-start md:text-start">
-      <div className="relative mt-4">
+      <div className="relative">
         <h1 className="type-display font-semibold tracking-wide text-balance">
           {BRAND_NAME}
           <br />

@@ -1,10 +1,10 @@
 "use client";
 
-import { Button } from "@heroui/react";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { useEffect, useRef, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
+import { StatusMessage } from "@/shared/ui/status-message";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
 import type { FieldSetter, FormState } from "./_types";
@@ -14,8 +14,8 @@ import { Customize } from "./_customize";
 import { Details } from "./_details";
 import { Preview } from "./_preview";
 import { Review } from "./_review";
+import { StageActions } from "./_stage-actions";
 import { Start } from "./_start";
-import { Submitted } from "./_submitted";
 import {
   colors,
   demoOptions,
@@ -122,11 +122,6 @@ export function CustomOrderDemo() {
 
       return;
     }
-    if (stage === "review") {
-      setStage("submitted");
-
-      return;
-    }
     const nextStage = stages[Math.min(stageIndex + 1, stages.length - 1)];
 
     if (nextStage) setStage(nextStage.id);
@@ -134,11 +129,6 @@ export function CustomOrderDemo() {
 
   function back() {
     setError("");
-    if (stage === "submitted") {
-      setStage("review");
-
-      return;
-    }
     const previousStage = stages[Math.max(stageIndex - 1, 0)];
 
     if (previousStage) setStage(previousStage.id);
@@ -209,6 +199,10 @@ export function CustomOrderDemo() {
           </span>
         </header>
 
+        <StatusMessage isLiveRegion={false} tone="info">
+          این صفحه پیش‌نمایش سفارش اختصاصی است. سفارش و پرداختی ثبت نمی‌شود.
+        </StatusMessage>
+
         <nav
           aria-label="مراحل سفارش"
           className="border-border bg-surface grid grid-cols-4 gap-2 rounded-card border p-2"
@@ -217,7 +211,7 @@ export function CustomOrderDemo() {
             <div
               key={item.id}
               aria-current={stage === item.id ? "step" : undefined}
-              className={`rounded-control px-2 py-3 text-center type-label ${index <= stageIndex || stage === "submitted" ? "bg-accent text-accent-foreground" : "text-muted"}`}
+              className={`rounded-control px-2 py-3 text-center type-label ${index <= stageIndex ? "bg-accent text-accent-foreground" : "text-muted"}`}
             >
               <span className="me-1">
                 {formatNumber(index + 1)}
@@ -227,68 +221,49 @@ export function CustomOrderDemo() {
           ))}
         </nav>
 
-        <div ref={panel} className="scroll-mt-48 outline-none" tabIndex={-1}>
-          {stage === "submitted" ? (
-            <Submitted onBack={back} />
-          ) : (
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.82fr)]">
-              <Preview
-                color={color.value}
-                form={form}
-                model={model.title}
-                placement={placement?.title ?? ""}
+        <div ref={panel} className="scroll-mt-28 outline-none" tabIndex={-1}>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.82fr)]">
+            <Preview
+              color={color.value}
+              form={form}
+              model={model.title}
+              placement={placement?.title ?? ""}
+            />
+            <section className="border-border bg-surface rounded-surface border p-5 shadow-surface md:p-7">
+              {stage === "start" ? <Start form={form} set={set} /> : null}
+              {stage === "customize" ? (
+                <Customize
+                  form={form}
+                  onUpload={(file) => {
+                    void uploadLogo(file);
+                  }}
+                  set={set}
+                />
+              ) : null}
+              {stage === "details" ? <Details form={form} set={set} /> : null}
+              {stage === "review" ? (
+                <Review
+                  color={color.title}
+                  form={form}
+                  material={form.material}
+                  model={model.title}
+                  placement={placement?.title ?? ""}
+                />
+              ) : null}
+              {error ? (
+                <StatusMessage className="mt-4" tone="danger">
+                  {error}
+                </StatusMessage>
+              ) : null}
+              <StageActions
+                canContinue={canContinue}
+                onBack={back}
+                onNext={next}
+                showBack={stageIndex > 0}
+                stage={stage}
               />
-              <section className="border-border bg-surface rounded-surface border p-5 shadow-surface md:p-7">
-                {stage === "start" ? <Start form={form} set={set} /> : null}
-                {stage === "customize" ? (
-                  <Customize
-                    form={form}
-                    onUpload={(file) => {
-                      void uploadLogo(file);
-                    }}
-                    set={set}
-                  />
-                ) : null}
-                {stage === "details" ? <Details form={form} set={set} /> : null}
-                {stage === "review" ? (
-                  <Review
-                    color={color.title}
-                    form={form}
-                    material={form.material}
-                    model={model.title}
-                    placement={placement?.title ?? ""}
-                  />
-                ) : null}
-                {error ? (
-                  <p
-                    aria-live="polite"
-                    className="tone-danger mt-4 rounded-card px-4 py-3 type-body"
-                  >
-                    {error}
-                  </p>
-                ) : null}
-                <div className="mt-7 flex gap-3">
-                  {stageIndex > 0 ? (
-                    <Button
-                      className="border-border min-h-12 flex-1 rounded-control border px-4 font-semibold"
-                      onPress={back}
-                      type="button"
-                    >
-                      بازگشت
-                    </Button>
-                  ) : null}
-                  <Button
-                    className="bg-accent text-accent-foreground min-h-12 flex-1 rounded-control px-4 font-semibold"
-                    isDisabled={!canContinue}
-                    onPress={next}
-                    type="button"
-                  >
-                    {stage === "review" ? "ثبت درخواست نمایشی" : "ادامه"}
-                  </Button>
-                </div>
-              </section>
-            </div>
-          )}
+            </section>
+          </div>
         </div>
       </div>
     </div>

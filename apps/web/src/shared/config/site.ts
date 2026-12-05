@@ -21,13 +21,8 @@ export const siteAssets = {
   star: assetUrl("/kolahatbox/star.png"),
 } as const;
 
-export const brandLogos = [
-  "1f1acb614ef91eb3832b69eb918f0208aa7480ca.png",
-  "290c29b78f613ee1f9efc09d08393c964757f0bb.png",
-  "88b3c87c55ef5753d9a78e45aef4d219c86a8843.png",
-  "91be6524233631974c49e17393a43726e9680864.png",
-  "afc7cbd15be18beb1d44d0845b09bf3cff953c7b.png",
-].map((name) => assetUrl(`/kolahatbox/brands/${name}`));
+// No partner logo is shown until the owner confirms the partnership.
+export const brandLogos: readonly string[] = [];
 
 export const portfolioImages = [
   "b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5.png",

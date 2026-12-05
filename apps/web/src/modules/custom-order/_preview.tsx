@@ -26,7 +26,12 @@ export function Preview({
     y = r.y + ((r.h - h) * (form.logoY + 1)) / 2;
 
   return (
-    <aside className="lg:sticky lg:top-48">
+    <aside
+      aria-label="پیش‌نمایش طرح"
+      className="focus-visible:ring-focus lg:sticky lg:top-28 lg:sticky-aside-max-height lg:overflow-y-auto focus-visible:ring-2 focus-visible:outline-none"
+      role="region"
+      tabIndex={0}
+    >
       <div className="border-border bg-surface overflow-hidden rounded-surface border">
         <div className="border-border flex items-center justify-between border-b p-5">
           <div>

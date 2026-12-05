@@ -1,14 +1,29 @@
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
+import { Suspense } from "react";
 
 import { getLandingData } from "@/modules/content/server";
 import { Ltr } from "@/shared/ui/ltr";
 import { PageHeader } from "@/shared/ui/page-header";
 import { SectionHeader } from "@/shared/ui/section-header";
 
+import { contactSubjectFromSearch } from "./_contact-subject";
 import { ContactForm } from "./contact-form";
 
-export async function ContactPage() {
+type ContactPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+/** Reads the query inside its own boundary so the rest of the page stays static. */
+async function ContactFormWithSubject({ searchParams }: ContactPageProps) {
+  return (
+    <ContactForm
+      initialSubject={contactSubjectFromSearch(await searchParams)}
+    />
+  );
+}
+
+export async function ContactPage({ searchParams }: ContactPageProps) {
   const shell = await getLandingData();
 
   return (
@@ -46,7 +61,9 @@ export async function ContactPage() {
         </div>
         <div>
           <SectionHeader className="mb-5" title="ارسال پیام" />
-          <ContactForm />
+          <Suspense fallback={<ContactForm initialSubject="" />}>
+            <ContactFormWithSubject searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </div>
