@@ -156,7 +156,7 @@ export function PasswordResetForm() {
 
       <div className="flex justify-center pt-2">
         <Link
-          className="group type-label text-muted hover:text-foreground flex items-center gap-1.5 transition-colors"
+          className="group type-label text-muted hover:text-foreground min-h-control-sm flex items-center gap-1.5 transition-colors"
           href={
             returnUrl
               ? `/auth?return=${encodeURIComponent(returnUrl)}`

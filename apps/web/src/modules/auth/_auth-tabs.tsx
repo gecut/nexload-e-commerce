@@ -31,6 +31,9 @@ export function AuthTabs({
           className={cn(
             "border-border/50 bg-surface-secondary/50 rounded-control grid w-full grid-cols-2 gap-1 border p-1.5",
             "**:data-[slot=tabs-tab]:h-10",
+            "**:data-[slot=tabs-tab]:min-h-control-sm",
+            // A 375 px phone leaves 99 px per tab: drop the icons and half the padding there so each label keeps one line.
+            "max-sm:**:data-[slot=tabs-tab]:px-2",
             "**:data-[slot=tabs-tab]:w-full",
             "**:data-[slot=tabs-tab]:rounded-control",
             "**:data-[slot=tabs-tab]:type-body",
@@ -49,14 +52,14 @@ export function AuthTabs({
         >
           <Tabs.Tab id="otp">
             <span className="flex items-center justify-center gap-2">
-              <PhoneIcon className="size-4 shrink-0" />
-              <span>ورود با پیامک</span>
+              <PhoneIcon className="size-4 shrink-0 max-sm:hidden" />
+              <span className="whitespace-nowrap">ورود با پیامک</span>
             </span>
           </Tabs.Tab>
           <Tabs.Tab id="password">
             <span className="flex items-center justify-center gap-2">
-              <LockIcon className="size-4 shrink-0" />
-              <span>ورود با رمز عبور</span>
+              <LockIcon className="size-4 shrink-0 max-sm:hidden" />
+              <span className="whitespace-nowrap">ورود با رمز عبور</span>
             </span>
           </Tabs.Tab>
         </Tabs.List>

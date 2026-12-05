@@ -67,7 +67,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
 
       <div className="flex justify-center pt-2">
         <Link
-          className="text-accent type-label transition-colors hover:underline"
+          className="text-accent type-label min-h-control-sm inline-flex items-center transition-colors hover:underline"
           href={
             returnUrl
               ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`

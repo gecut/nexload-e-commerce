@@ -138,3 +138,13 @@ test("the password form shows its error in a mounted alert region", () => {
   assert.match(html, new RegExp(`<div role="alert">.*${SMS_FAILED}.*</div>`));
   assert.match(html, /placeholder="۰۹۱۲۳۴۵۶۷۸۹"/);
 });
+
+test("the forgot-password link reaches the coarse-pointer control height", () => {
+  const html = renderToStaticMarkup(
+    <PasswordForm passwordSignIn={passwordState()} returnUrl={null} />,
+  );
+  const link = /<a class="([^"]*)" href="\/auth\/reset-password"/.exec(html)?.[1] ?? "";
+
+  assert.match(link, /\bmin-h-control-sm\b/);
+  assert.match(link, /\binline-flex\b/);
+});
