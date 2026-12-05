@@ -1,23 +1,9 @@
 {
-  "apps/web/src/app/(storefront)/layout.tsx": {
-    "layer": 1
-  },
   "apps/web/src/app/(storefront)/payment/result/page.tsx": {
-    "arbitrary-shadow": 1,
     "arbitrary-size": 1
   },
-  "apps/web/src/app/auth/complete-profile/page.tsx": {
-    "motion-guard": 1
-  },
-  "apps/web/src/app/auth/page.tsx": {
-    "motion-guard": 1
-  },
-  "apps/web/src/app/auth/reset-password/page.tsx": {
-    "motion-guard": 1
-  },
   "apps/web/src/app/loading.tsx": {
-    "arbitrary-size": 2,
-    "motion-guard": 2
+    "arbitrary-size": 1
   },
   "apps/web/src/app/not-found.tsx": {
     "arbitrary-size": 1
