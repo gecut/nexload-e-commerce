@@ -31,14 +31,15 @@ for (const [input, expected] of cases) {
   });
 }
 
-const mobileCases: ReadonlyArray<readonly [input: string, expected: boolean]> = [
-  ["09123456789", true],
-  ["۰۹۱۲۳۴۵۶۷۸۹", true],
-  ["+989123456789", true],
-  ["0912345678", false],
-  ["02112345678", false],
-  ["", false],
-];
+const mobileCases: ReadonlyArray<readonly [input: string, expected: boolean]> =
+  [
+    ["09123456789", true],
+    ["۰۹۱۲۳۴۵۶۷۸۹", true],
+    ["+989123456789", true],
+    ["0912345678", false],
+    ["02112345678", false],
+    ["", false],
+  ];
 
 for (const [input, expected] of mobileCases) {
   test(`isAuthMobile(${JSON.stringify(input)}) is ${expected}`, () => {

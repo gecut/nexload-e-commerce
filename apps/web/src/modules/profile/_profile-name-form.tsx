@@ -14,7 +14,10 @@ type ProfileNameFormProps = {
   onUpdated: (fullName: string) => void;
 };
 
-export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps) {
+export function ProfileNameForm({
+  currentName,
+  onUpdated,
+}: ProfileNameFormProps) {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -48,7 +51,9 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
 
   return (
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
-      {currentName ? <p className="type-body text-muted">نام فعلی: {currentName}</p> : null}
+      {currentName ? (
+        <p className="type-body text-muted">نام فعلی: {currentName}</p>
+      ) : null}
       <NameFields
         firstName={firstName}
         isDisabled={pending}
@@ -57,11 +62,17 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
         onLastNameChange={setLastName}
       />
 
-      <AuthSubmitButton isDisabled={!canSubmit} isPending={pending} pendingLabel="در حال ذخیره…">
+      <AuthSubmitButton
+        isDisabled={!canSubmit}
+        isPending={pending}
+        pendingLabel="در حال ذخیره…"
+      >
         ذخیره نام
       </AuthSubmitButton>
 
-      {message ? <StatusMessage tone={message.tone}>{message.text}</StatusMessage> : null}
+      {message ? (
+        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      ) : null}
     </form>
   );
 }

@@ -4,10 +4,9 @@ import Link from "next/link";
 
 import { BRAND_NAME } from "@/shared/config/labels";
 
-
 export function HeroContent() {
   return (
-    <div className="order-1 flex w-full flex-col items-center text-center md:hero-content-width md:items-start md:text-start">
+    <div className="md:hero-content-width order-1 flex w-full flex-col items-center text-center md:items-start md:text-start">
       <div className="relative mt-4">
         <h1 className="type-display font-semibold tracking-wide text-balance">
           {BRAND_NAME}
@@ -18,17 +17,17 @@ export function HeroContent() {
         </h1>
       </div>
 
-      <p className="text-surface-foreground mt-6 max-w-lg type-body opacity-70">
+      <p className="text-surface-foreground type-body mt-6 max-w-lg opacity-70">
         موجودی واقعی و قیمت هر پله را ببین، انتخاب کن و سفارش را آنلاین پیگیری
         کن.
       </p>
 
-      <div className="mt-4 flex flex-wrap justify-center gap-inline md:justify-start">
+      <div className="gap-inline mt-4 flex flex-wrap justify-center md:justify-start">
         <Link
           className={buttonVariants({
             size: "lg",
             variant: "primary",
-            className: "h-14 px-6 shadow-raised",
+            className: "shadow-raised h-14 px-6",
           })}
           href="/shop"
         >

@@ -51,7 +51,7 @@ export function CatalogCategoryField({
             </Label>
             {current ? (
               <TextButton
-                className="text-muted hover:text-accent cursor-pointer type-caption transition-colors"
+                className="text-muted hover:text-accent type-caption cursor-pointer transition-colors"
                 onPress={() => onChange(null)}
                 type="button"
               >
@@ -66,7 +66,7 @@ export function CatalogCategoryField({
             <Radio.Content className={categoryTileClassName}>
               {({ isSelected }) => (
                 <>
-                  <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-control transition-colors">
+                  <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent rounded-control relative flex size-8 shrink-0 items-center justify-center transition-colors">
                     <BagIcon className="size-4" />
                   </div>
 
@@ -82,7 +82,7 @@ export function CatalogCategoryField({
                   </span>
 
                   {isSelected ? (
-                    <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-surface">
+                    <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
                       <CheckIcon className="size-2.5" />
                     </span>
                   ) : null}
@@ -92,14 +92,18 @@ export function CatalogCategoryField({
           </Radio>
 
           {categories.map((item) => (
-            <Radio key={item.slug} className="m-0 w-full items-stretch" value={item.slug}>
+            <Radio
+              key={item.slug}
+              className="m-0 w-full items-stretch"
+              value={item.slug}
+            >
               <Radio.Content className={categoryTileClassName}>
                 {({ isSelected }) => (
                   <>
-                    <div className="bg-muted/10 relative size-8 shrink-0 overflow-hidden rounded-control">
+                    <div className="bg-muted/10 rounded-control relative size-8 shrink-0 overflow-hidden">
                       <CdnImage
                         alt={item.image?.alt ?? item.title}
-                        className="object-contain mix-blend-darken transition-transform duration-base motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                        className="duration-base object-contain mix-blend-darken transition-transform motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                         fallbackType="generic"
                         fill
                         media={item.image}
@@ -120,7 +124,7 @@ export function CatalogCategoryField({
                     </span>
 
                     {isSelected ? (
-                      <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-surface">
+                      <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
                         <CheckIcon className="size-2.5" />
                       </span>
                     ) : null}

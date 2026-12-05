@@ -13,7 +13,11 @@ export type FaqCategoryFilterProps = {
  * toggle group, not tabs: the filtered list sits in another column, so there
  * is no tab panel for a tab to control.
  */
-export function FaqCategoryFilter({ categories, onChange, value }: FaqCategoryFilterProps) {
+export function FaqCategoryFilter({
+  categories,
+  onChange,
+  value,
+}: FaqCategoryFilterProps) {
   return (
     <ToggleButtonGroup
       aria-label="دسته‌بندی موضوعی پرسش‌ها"
@@ -32,7 +36,7 @@ export function FaqCategoryFilter({ categories, onChange, value }: FaqCategoryFi
         <ToggleButton
           key={cat.id}
           className={cn(
-            "border-border/80 bg-surface text-muted h-auto w-auto shrink-0 rounded-full border px-4 py-2 type-label transition duration-fast",
+            "border-border/80 bg-surface text-muted type-label duration-fast h-auto w-auto shrink-0 rounded-full border px-4 py-2 transition",
             "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:text-foreground",
             "data-[selected=true]:border-accent data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[selected=true]:shadow-surface",
           )}

@@ -47,7 +47,9 @@ export function ProductActions({
   purchaseMessage,
 }: ProductActionsProps) {
   const [wishPending, setWishPending] = useState(false);
-  const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(null);
+  const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(
+    null,
+  );
   const [wished, setWished] = useState<boolean | null>(null);
   const [, copyToClipboard] = useClipboard();
   const [copied, startCopiedTimer] = useTimeout(2500, { immediate: false });
@@ -91,7 +93,10 @@ export function ProductActions({
     if (typeof window === "undefined") return;
     try {
       if ("share" in navigator) {
-        await navigator.share({ title: productTitle, url: window.location.href });
+        await navigator.share({
+          title: productTitle,
+          url: window.location.href,
+        });
       } else {
         await copyToClipboard(window.location.href);
         startCopiedTimer();
@@ -105,11 +110,12 @@ export function ProductActions({
     ? "size-12 sm:size-control-lg shrink-0 active:scale-90"
     : "flex-1 sm:flex-initial sm:size-control-lg min-h-12 gap-2 active:scale-95";
   const base = `${shape} rounded-control border transition duration-base cursor-pointer flex items-center justify-center`;
-  const idle = "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary";
+  const idle =
+    "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary";
 
   return (
-    <div className="grid gap-3 border-t border-border/70 pt-4">
-      <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
+    <div className="border-border/70 grid gap-3 border-t pt-4">
+      <div className="flex flex-col items-stretch gap-2.5 sm:flex-row">
         {isInCart ? (
           <LinkButton className={primaryActionClass} href="/checkout">
             <BagIcon aria-hidden="true" className="size-5 shrink-0" />
@@ -129,10 +135,10 @@ export function ProductActions({
         )}
 
         {/* Secondary Actions on mobile line 2, unified inline on desktop */}
-        <div className="flex items-stretch gap-inline sm:contents">
+        <div className="gap-inline flex items-stretch sm:contents">
           {isInCart ? (
             <Button
-              className="flex-1 sm:flex-initial min-h-12 sm:min-h-control-lg px-4 sm:px-5 rounded-control type-body font-semibold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
+              className="sm:min-h-control-lg rounded-control type-body border-border/80 hover:bg-surface-secondary flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 border px-4 font-semibold transition active:scale-[0.98] sm:flex-initial sm:px-5"
               onPress={onOpenCart}
               variant="secondary"
             >
@@ -141,38 +147,48 @@ export function ProductActions({
           ) : null}
 
           <Button
-            aria-label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            aria-label={
+              wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
+            }
             aria-pressed={wished ?? false}
             className={`${base} ${
-              wished ? "tone-danger shadow-surface hover:bg-danger/20" : `${idle} hover:text-danger`
+              wished
+                ? "tone-danger shadow-surface hover:bg-danger/20"
+                : `${idle} hover:text-danger`
             }`}
             isPending={wishPending}
             onPress={() => void toggleWishlist()}
             variant="secondary"
           >
             <HeartIcon
-              className={`size-5 sm:size-5.5 transition duration-base ${
+              className={`duration-base size-5 transition sm:size-5.5 ${
                 wished ? "fill-danger text-danger scale-110" : "scale-100"
               }`}
             />
-            {isInCart ? null : <span className="sm:hidden type-label">علاقه‌مندی</span>}
+            {isInCart ? null : (
+              <span className="type-label sm:hidden">علاقه‌مندی</span>
+            )}
           </Button>
 
           <Button
             aria-label={copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"}
             className={`${base} ${
-              copied ? "tone-success shadow-surface" : `${idle} hover:text-foreground`
+              copied
+                ? "tone-success shadow-surface"
+                : `${idle} hover:text-foreground`
             }`}
             onPress={handleShare}
             variant="secondary"
           >
             {copied ? (
-              <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
+              <CheckIcon className="text-success-soft-foreground size-5 sm:size-5.5" />
             ) : (
               <ShareIcon className="size-5 sm:size-5.5" />
             )}
             {isInCart ? null : (
-              <span className="sm:hidden type-label">{copied ? "کپی شد" : "اشتراک‌گذاری"}</span>
+              <span className="type-label sm:hidden">
+                {copied ? "کپی شد" : "اشتراک‌گذاری"}
+              </span>
             )}
           </Button>
         </div>
@@ -181,7 +197,9 @@ export function ProductActions({
       {purchaseMessage}
 
       {wishMessage ? (
-        <StatusMessage tone={wishMessage.tone}>{wishMessage.text}</StatusMessage>
+        <StatusMessage tone={wishMessage.tone}>
+          {wishMessage.text}
+        </StatusMessage>
       ) : null}
     </div>
   );

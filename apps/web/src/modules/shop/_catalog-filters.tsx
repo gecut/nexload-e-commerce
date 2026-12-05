@@ -17,7 +17,6 @@ import {
 import { CatalogPriceField } from "./_catalog-price-field";
 import { CatalogTagFields } from "./_catalog-tag-fields";
 
-
 type FilterAccordionItemProps = {
   badge?: string | number | null;
   children: ReactNode;
@@ -37,7 +36,7 @@ function FilterAccordionItem({
     <div className="border-border/60 border-b last:border-b-0">
       <Button
         aria-expanded={open}
-        className="text-foreground hover:text-accent flex h-auto w-full cursor-pointer items-center justify-between rounded-none px-0 py-3.5 type-body font-semibold transition-colors select-none hover:bg-transparent"
+        className="text-foreground hover:text-accent type-body flex h-auto w-full cursor-pointer items-center justify-between rounded-none px-0 py-3.5 font-semibold transition-colors select-none hover:bg-transparent"
         onPress={() => setOpen((prev) => !prev)}
         type="button"
         variant="ghost"
@@ -45,20 +44,20 @@ function FilterAccordionItem({
         <div className="flex items-center gap-2">
           <span>{title}</span>
           {badge ? (
-            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 type-label tabular-nums">
+            <span className="bg-accent/15 text-accent type-label rounded-full px-2 py-0.5 tabular-nums">
               {badge}
             </span>
           ) : null}
         </div>
         <ChevronDownIcon
-          className={`text-muted size-4 transition-transform duration-base ${
+          className={`text-muted duration-base size-4 transition-transform ${
             open ? "rotate-180" : "rotate-0"
           }`}
         />
       </Button>
 
       <div
-        className={`grid transition-[grid-template-rows,padding-bottom,opacity] duration-base ease-standard ${
+        className={`duration-base ease-standard grid transition-[grid-template-rows,padding-bottom,opacity] ${
           open
             ? "grid-rows-[1fr] pb-4 opacity-100"
             : "grid-rows-[0fr] overflow-hidden opacity-0"
@@ -137,7 +136,7 @@ export function CatalogFilters() {
         <h2 className="text-foreground type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
           <TextButton
-            className="text-accent cursor-pointer type-label font-semibold transition-colors hover:underline"
+            className="text-accent type-label cursor-pointer font-semibold transition-colors hover:underline"
             isDisabled={pending}
             onPress={handleReset}
             type="button"

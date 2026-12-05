@@ -33,9 +33,17 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
-  const { addItem, cart, openCart, pendingItemIds, removeItem, updateQuantity } = useCart();
+  const {
+    addItem,
+    cart,
+    openCart,
+    pendingItemIds,
+    removeItem,
+    updateQuantity,
+  } = useCart();
 
-  if (purchase.isOutOfStock(product.variants) || !selected) return <OutOfStock />;
+  if (purchase.isOutOfStock(product.variants) || !selected)
+    return <OutOfStock />;
 
   const variant = selected;
   const inCartItem = cart?.items.find((item) => item.variant.id === variant.id);
@@ -45,10 +53,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const max = purchase.maxQuantity(variant);
   const currentQuantity = isInCart ? inCartQuantity : quantity;
   const unitPrice = purchase.unitPrice(variant, currentQuantity);
-  const lineTotal = inCartItem && isInCart
-    ? inCartItem.lineTotal
-    : purchase.lineTotal(variant, currentQuantity);
-  const cartQuantities = new Map(cart?.items.map((item) => [item.variant.id, item.quantity]));
+  const lineTotal =
+    inCartItem && isInCart
+      ? inCartItem.lineTotal
+      : purchase.lineTotal(variant, currentQuantity);
+  const cartQuantities = new Map(
+    cart?.items.map((item) => [item.variant.id, item.quantity]),
+  );
 
   function fail(error: unknown) {
     setMessage({ text: readableApiError(error), tone: "danger" });
@@ -67,7 +78,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     }
   }
 
-  const changeQuantity = (next: number) => void applyQuantity(clampQuantity(next, 1, max));
+  const changeQuantity = (next: number) =>
+    void applyQuantity(clampQuantity(next, 1, max));
 
   async function removeFromCart() {
     if (!inCartItem) return;
@@ -87,12 +99,20 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       await addItem({
         variantId: variant.id,
         quantity,
-        product: { id: product.id, image: product.image ?? null, slug: product.slug, title: product.title },
+        product: {
+          id: product.id,
+          image: product.image ?? null,
+          slug: product.slug,
+          title: product.title,
+        },
         productTitle: product.title,
         variantTitle: variant.title,
         unitPrice,
       });
-      setMessage({ text: "محصول با موفقیت به سبد خرید افزوده شد.", tone: "success" });
+      setMessage({
+        text: "محصول با موفقیت به سبد خرید افزوده شد.",
+        tone: "success",
+      });
     } catch (error) {
       fail(error);
     } finally {
@@ -102,7 +122,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
   return (
     <section aria-label="انتخاب مدل و خرید" className="flex flex-col gap-6">
-      <Card className="bg-surface rounded-card border border-border/80 shadow-surface" variant="secondary">
+      <Card
+        className="bg-surface rounded-card border-border/80 shadow-surface border"
+        variant="secondary"
+      >
         <Card.Content className="grid gap-6 p-5 sm:p-7">
           <VariantSelector
             cartQuantities={cartQuantities}
@@ -130,7 +153,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             <TierPriceList
               activeTier={purchase.activeTier(variant, currentQuantity)}
               isInCart={isInCart}
-              onTierPress={(minimum) => void applyQuantity(Math.min(max, minimum))}
+              onTierPress={(minimum) =>
+                void applyQuantity(Math.min(max, minimum))
+              }
               variant={variant}
             />
           </PurchaseSummary>
@@ -142,7 +167,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             onOpenCart={openCart}
             productId={product.id}
             productTitle={product.title}
-            purchaseMessage={message ? <StatusMessage tone={message.tone}>{message.text}</StatusMessage> : null}
+            purchaseMessage={
+              message ? (
+                <StatusMessage tone={message.tone}>
+                  {message.text}
+                </StatusMessage>
+              ) : null
+            }
           />
         </Card.Content>
       </Card>

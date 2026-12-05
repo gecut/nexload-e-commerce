@@ -57,7 +57,7 @@ export function QuantityStepper({
   const buttonSize = size === "lg" ? "size-control-lg" : "size-control";
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-control border border-border/80 bg-surface p-0.5">
+    <div className="rounded-control border-border/80 bg-surface inline-flex items-center gap-1 border p-0.5">
       <Button
         aria-label="افزایش تعداد"
         className={buttonSize}

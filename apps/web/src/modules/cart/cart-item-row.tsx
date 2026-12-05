@@ -3,9 +3,7 @@
 import { Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import {
-  TrashBinTrash as TrashIcon,
-} from "@solar-icons/react-perf/category/ui/Linear";
+import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib/format";
@@ -16,7 +14,6 @@ import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 import { TextButton } from "@/shared/ui/text-button";
 
 import type { CartItemData } from "./cart-provider";
-
 
 export type CartItemRowProps = {
   isPending: boolean;
@@ -52,19 +49,19 @@ export function CartItemRow({
   return (
     <Card
       className={cn(
-        "p-4 sm:p-5 border border-border/60 transition-opacity bg-surface",
-        isPending && "opacity-60 pointer-events-none",
+        "border-border/60 bg-surface border p-4 transition-opacity sm:p-5",
+        isPending && "pointer-events-none opacity-60",
       )}
       variant="secondary"
     >
-      <div className="grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr_auto] gap-4 sm:gap-5 items-center">
+      <div className="grid grid-cols-[5.5rem_1fr] items-center gap-4 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-5">
         <Link
-          className="relative aspect-square size-22 sm:size-26 overflow-hidden rounded-card bg-overlay/40 border border-border/40 shrink-0 group block"
+          className="rounded-card bg-overlay/40 border-border/40 group relative block aspect-square size-22 shrink-0 overflow-hidden border sm:size-26"
           href={`/shop/${item.product.slug}`}
         >
           <CdnImage
             alt={item.product.image?.alt ?? item.product.title}
-            className="object-contain p-1.5 transition-transform duration-base motion-safe:group-hover:scale-105"
+            className="duration-base object-contain p-1.5 transition-transform motion-safe:group-hover:scale-105"
             fallbackType="product"
             fill
             media={item.product.image}
@@ -74,10 +71,10 @@ export function CartItemRow({
         </Link>
 
         {/* Product Info */}
-        <div className="min-w-0 flex flex-col gap-1.5">
-          <div className="flex items-start justify-between gap-inline">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="gap-inline flex items-start justify-between">
             <Link
-              className="type-body font-semibold text-foreground hover:text-accent transition-colors line-clamp-1"
+              className="type-body text-foreground hover:text-accent line-clamp-1 font-semibold transition-colors"
               href={`/shop/${item.product.slug}`}
             >
               {item.product.title}
@@ -86,7 +83,7 @@ export function CartItemRow({
             {/* Mobile-only trash button */}
             <TextButton
               aria-label="حذف از سبد خرید"
-              className="text-muted hover:text-danger p-1 sm:hidden transition-colors cursor-pointer"
+              className="text-muted hover:text-danger cursor-pointer p-1 transition-colors sm:hidden"
               isDisabled={isPending}
               onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
@@ -108,9 +105,9 @@ export function CartItemRow({
           </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <div className="flex items-baseline gap-1 type-caption">
+            <div className="type-caption flex items-baseline gap-1">
               <span className="text-muted">قیمت واحد:</span>
-              <span className="font-semibold text-foreground">
+              <span className="text-foreground font-semibold">
                 <Money amount={item.unitPrice} />
               </span>
             </div>
@@ -135,12 +132,12 @@ export function CartItemRow({
         </div>
 
         {/* Actions & Stepper (Full row on mobile, right column on desktop) */}
-        <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/40 col-span-2 sm:col-span-1">
+        <div className="border-border/40 col-span-2 flex items-center justify-between gap-3 border-t pt-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:pt-0">
           {/* Desktop delete button */}
-          <div className="hidden sm:flex items-center">
+          <div className="hidden items-center sm:flex">
             <TextButton
               aria-label="حذف این کالا"
-              className="text-muted hover:text-danger p-1.5 rounded-control hover:bg-danger/10 transition-colors cursor-pointer"
+              className="text-muted hover:text-danger rounded-control hover:bg-danger/10 cursor-pointer p-1.5 transition-colors"
               isDisabled={isPending}
               onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
@@ -160,9 +157,9 @@ export function CartItemRow({
           />
 
           {/* Total line price */}
-          <div className="flex sm:flex-col items-baseline sm:items-end gap-1">
+          <div className="flex items-baseline gap-1 sm:flex-col sm:items-end">
             <span className="type-caption text-muted sm:hidden">مجموع:</span>
-            <span className="type-body font-semibold text-foreground tabular-nums">
+            <span className="type-body text-foreground font-semibold tabular-nums">
               <Money amount={item.lineTotal} />
             </span>
           </div>
@@ -171,11 +168,11 @@ export function CartItemRow({
 
       {/* Motivational Next Tier Discount Callout */}
       {hasNextTier && nextTier ? (
-        <div className="mt-4 rounded-card bg-accent/5 border border-accent/15 p-3 sm:p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="rounded-card bg-accent/5 border-accent/15 mt-4 border p-3 sm:p-3.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <p className="type-label text-foreground">
               با افزودن{" "}
-              <span className="text-accent underline font-semibold">
+              <span className="text-accent font-semibold underline">
                 {formatNumber(neededForNextTier)} عدد دیگر
               </span>
               ، از{" "}
@@ -185,7 +182,7 @@ export function CartItemRow({
               بهره‌مند شوید!
             </p>
             <TextButton
-              className="type-label text-accent hover:underline cursor-pointer inline-flex items-center gap-1 whitespace-normal"
+              className="type-label text-accent inline-flex cursor-pointer items-center gap-1 whitespace-normal hover:underline"
               isDisabled={isPending}
               onPress={() =>
                 onUpdateQuantity(
@@ -208,8 +205,8 @@ export function CartItemRow({
             size="sm"
             value={item.quantity}
           >
-            <ProgressBar.Track className="h-1.5 bg-accent/20 rounded-full overflow-hidden">
-              <ProgressBar.Fill className="bg-accent rounded-full h-full transition-[width] duration-base" />
+            <ProgressBar.Track className="bg-accent/20 h-1.5 overflow-hidden rounded-full">
+              <ProgressBar.Fill className="bg-accent duration-base h-full rounded-full transition-[width]" />
             </ProgressBar.Track>
           </ProgressBar>
         </div>

@@ -8,14 +8,21 @@ import type { CheckoutPreview } from "./_checkout-state";
 
 export type CheckoutShippingOptionsProps = {
   methods: ReadonlyArray<
-    Pick<CheckoutPreview["availableShippingMethods"][number], "deliveryEstimate" | "id" | "price" | "title">
+    Pick<
+      CheckoutPreview["availableShippingMethods"][number],
+      "deliveryEstimate" | "id" | "price" | "title"
+    >
   >;
   onChange: (shippingMethodId: string) => void;
   value: string;
 };
 
 /** One selectable tile per shipping method the preview offers. */
-export function CheckoutShippingOptions({ methods, onChange, value }: CheckoutShippingOptionsProps) {
+export function CheckoutShippingOptions({
+  methods,
+  onChange,
+  value,
+}: CheckoutShippingOptionsProps) {
   return (
     <RadioGroup
       aria-label="روش ارسال"
@@ -25,7 +32,11 @@ export function CheckoutShippingOptions({ methods, onChange, value }: CheckoutSh
       value={value}
     >
       {methods.map((method) => (
-        <Radio key={String(method.id)} className="m-0 w-full items-stretch" value={String(method.id)}>
+        <Radio
+          key={String(method.id)}
+          className="m-0 w-full items-stretch"
+          value={String(method.id)}
+        >
           <Radio.Content
             className={({ isFocusVisible, isHovered, isSelected }) =>
               cn(
@@ -44,11 +55,7 @@ export function CheckoutShippingOptions({ methods, onChange, value }: CheckoutSh
               </span>
             </span>
             <span className="type-body text-accent shrink-0 font-semibold">
-              {method.price === 0 ? (
-                "رایگان"
-              ) : (
-                <Money amount={method.price} />
-              )}
+              {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
             </span>
           </Radio.Content>
         </Radio>

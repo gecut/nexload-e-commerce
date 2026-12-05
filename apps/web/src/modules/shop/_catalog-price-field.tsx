@@ -118,14 +118,14 @@ export function CatalogPriceField({
     <div className="grid gap-3" data-base-ui-swipe-ignore>
       {!hideHeader ? (
         <div className="flex items-center justify-between gap-3">
-          <Label className="inline-flex items-center gap-1.5 type-label text-foreground">
+          <Label className="type-label text-foreground inline-flex items-center gap-1.5">
             <span>بازه قیمت</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3.5 text-muted" />
+            <TomanIcon className="text-muted size-3.5" />
           </Label>
           {isCustomPrice ? (
             <TextButton
-              className="cursor-pointer type-caption text-muted transition-colors hover:text-accent"
+              className="type-caption text-muted hover:text-accent cursor-pointer transition-colors"
               onPress={() => onChange({ max: null, min: null })}
               type="button"
             >
@@ -137,35 +137,39 @@ export function CatalogPriceField({
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 type-label font-semibold text-muted">
+          <span className="type-label text-muted inline-flex items-center gap-1 font-semibold">
             <span>از</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3 text-muted" />
+            <TomanIcon className="text-muted size-3" />
           </span>
           <FormNumberInput
             aria-label="حداقل قیمت به تومان"
-            className="h-control-sm w-full px-3 type-label font-semibold tabular-nums"
+            className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleMinBlur(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleMinBlur();
+            }}
             placeholder={formatNumber(sliderMinimum)}
             value={inputMin}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 type-label font-semibold text-muted">
+          <span className="type-label text-muted inline-flex items-center gap-1 font-semibold">
             <span>تا</span>
             <span className="sr-only">(به تومان)</span>
-            <TomanIcon className="size-3 text-muted" />
+            <TomanIcon className="text-muted size-3" />
           </span>
           <FormNumberInput
             aria-label="حداکثر قیمت به تومان"
-            className="h-control-sm w-full px-3 type-label font-semibold tabular-nums"
+            className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleMaxBlur(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleMaxBlur();
+            }}
             placeholder={formatNumber(sliderMaximum)}
             value={inputMax}
           />
@@ -178,65 +182,65 @@ export function CatalogPriceField({
             aria-label="بازه قیمت به تومان"
             className="catalog-price-slider w-full py-2"
             dir="rtl"
-          isDisabled={disabled || maximumAvailablePrice === undefined}
-          maxValue={sliderMaximum}
-          minValue={sliderMinimum}
-          onChange={(value) => {
-            if (!Array.isArray(value)) return;
-            const [min, max] = value;
+            isDisabled={disabled || maximumAvailablePrice === undefined}
+            maxValue={sliderMaximum}
+            minValue={sliderMinimum}
+            onChange={(value) => {
+              if (!Array.isArray(value)) return;
+              const [min, max] = value;
 
-            if (min === undefined || max === undefined) return;
-            onChange({
-              max: max === sliderMaximum ? null : max,
-              min: min === sliderMinimum ? null : min,
-            });
-          }}
-          step={priceSliderStepToman(sliderMaximum)}
-          value={range}
-        >
-          <Slider.Track className="relative my-3">
-            {({ state }) => {
-              const p0 = state.getThumbPercent(0);
-              const p1 = state.getThumbPercent(1);
-              const minPercent = Math.min(p0, p1) * 100;
-              const maxPercent = Math.max(p0, p1) * 100;
-              const widthPercent = Math.max(0, maxPercent - minPercent);
-
-              return (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute h-full rounded-full bg-accent"
-                    style={{
-                      insetInlineStart: `${minPercent}%`,
-                      width: `${widthPercent}%`,
-                    }}
-                  />
-                  {state.values.map((_, index) => (
-                    <Slider.Thumb
-                      key={index}
-                      aria-label={index === 0 ? "حداقل قیمت" : "حداکثر قیمت"}
-                      index={index}
-                    />
-                  ))}
-                </>
-              );
+              if (min === undefined || max === undefined) return;
+              onChange({
+                max: max === sliderMaximum ? null : max,
+                min: min === sliderMinimum ? null : min,
+              });
             }}
-          </Slider.Track>
-        </Slider>
+            step={priceSliderStepToman(sliderMaximum)}
+            value={range}
+          >
+            <Slider.Track className="relative my-3">
+              {({ state }) => {
+                const p0 = state.getThumbPercent(0);
+                const p1 = state.getThumbPercent(1);
+                const minPercent = Math.min(p0, p1) * 100;
+                const maxPercent = Math.max(p0, p1) * 100;
+                const widthPercent = Math.max(0, maxPercent - minPercent);
+
+                return (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="bg-accent pointer-events-none absolute h-full rounded-full"
+                      style={{
+                        insetInlineStart: `${minPercent}%`,
+                        width: `${widthPercent}%`,
+                      }}
+                    />
+                    {state.values.map((_, index) => (
+                      <Slider.Thumb
+                        key={index}
+                        aria-label={index === 0 ? "حداقل قیمت" : "حداکثر قیمت"}
+                        index={index}
+                      />
+                    ))}
+                  </>
+                );
+              }}
+            </Slider.Track>
+          </Slider>
         </I18nProvider>
       </div>
 
-      <div className="flex items-center justify-between px-0.5 type-caption text-muted tabular-nums">
+      <div className="type-caption text-muted flex items-center justify-between px-0.5 tabular-nums">
         <span className="inline-flex items-center gap-1">
           <span>{formatNumber(sliderMinimum)}</span>
           <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3 text-muted" />
+          <TomanIcon className="text-muted size-3" />
         </span>
         <span className="inline-flex items-center gap-1">
           <span>{formatNumber(sliderMaximum)}</span>
           <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3 text-muted" />
+          <TomanIcon className="text-muted size-3" />
         </span>
       </div>
 

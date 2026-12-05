@@ -16,18 +16,23 @@ import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { NotificationsResult } from "./_profile-types";
 
-import {
-  AccountAsyncState,
-  AccountSurface,
-} from "./_account-ui";
+import { AccountAsyncState, AccountSurface } from "./_account-ui";
 
 type Notification = NotificationsResult["items"][number];
 
-export function NotificationsPage({ initial }: { initial: NotificationsResult }) {
+export function NotificationsPage({
+  initial,
+}: {
+  initial: NotificationsResult;
+}) {
   // Page 1 comes from the server.
   const { message, page, refresh, result, setMessage, showPage } = usePagedList(
     initial,
-    (nextPage) => api.notifications.list({ page: nextPage, pageSize: notificationsPageSize })
+    (nextPage) =>
+      api.notifications.list({
+        page: nextPage,
+        pageSize: notificationsPageSize,
+      }),
   );
   const [pending, setPending] = useState(false);
 
@@ -64,7 +69,11 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
         className="pb-2"
         actions={
           hasUnread ? (
-            <Button isDisabled={pending} onPress={() => void markAllRead()} variant="secondary">
+            <Button
+              isDisabled={pending}
+              onPress={() => void markAllRead()}
+              variant="secondary"
+            >
               خواندن همه
             </Button>
           ) : null
@@ -73,30 +82,39 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
         title="اعلان‌ها"
       />
 
-      {message ? (
-        <StatusMessage tone="danger">{message}</StatusMessage>
-      ) : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
       {result.items.length > 0 ? (
         <ul className="grid gap-3">
           {result.items.map((item) => {
-            const safeUrl = item.actionUrl?.startsWith("/") ? item.actionUrl : null;
+            const safeUrl = item.actionUrl?.startsWith("/")
+              ? item.actionUrl
+              : null;
 
             return (
               <li key={String(item.id)}>
-                <AccountSurface className={!item.readAt ? "border-accent/40" : "opacity-75"}>
+                <AccountSurface
+                  className={!item.readAt ? "border-accent/40" : "opacity-75"}
+                >
                   <Card.Header>
-                    <Card.Title className="break-words">{item.title}</Card.Title>
+                    <Card.Title className="break-words">
+                      {item.title}
+                    </Card.Title>
                     <Card.Description className="mt-1">
                       {formatDate(item.createdAt)}
                     </Card.Description>
                   </Card.Header>
                   <Card.Content className="pt-0">
-                    <p className="break-words type-body text-muted">{item.body}</p>
+                    <p className="type-body text-muted break-words">
+                      {item.body}
+                    </p>
                   </Card.Content>
                   <Card.Footer className="flex flex-wrap gap-4">
                     {safeUrl ? (
-                      <Link className="type-body font-semibold text-accent hover:underline" href={safeUrl}>
+                      <Link
+                        className="type-body text-accent font-semibold hover:underline"
+                        href={safeUrl}
+                      >
                         مشاهده جزئیات
                       </Link>
                     ) : null}

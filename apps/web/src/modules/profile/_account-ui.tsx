@@ -76,7 +76,11 @@ export function ConfirmActionDialog({
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <AlertDialog.Backdrop isDismissable={false} isOpen={isOpen} onOpenChange={onOpenChange}>
+    <AlertDialog.Backdrop
+      isDismissable={false}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+    >
       <AlertDialog.Container>
         <AlertDialog.Dialog className="sm:max-w-md">
           <AlertDialog.Header>
@@ -98,7 +102,9 @@ export function ConfirmActionDialog({
             <Button
               isDisabled={isPending}
               onPress={() =>
-                void onConfirm().catch(() => setError("عملیات انجام نشد. دوباره تلاش کنید."))
+                void onConfirm().catch(() =>
+                  setError("عملیات انجام نشد. دوباره تلاش کنید."),
+                )
               }
               variant="danger"
             >

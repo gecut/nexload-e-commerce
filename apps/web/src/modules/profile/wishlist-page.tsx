@@ -13,9 +13,7 @@ import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { WishlistProduct as Product } from "./_profile-types";
 
-import {
-  ConfirmActionDialog,
-} from "./_account-ui";
+import { ConfirmActionDialog } from "./_account-ui";
 
 export function WishlistPage({ initial }: { initial: Product[] }) {
   const [products, setProducts] = useState(initial);
@@ -49,11 +47,13 @@ export function WishlistPage({ initial }: { initial: Product[] }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="pb-2" eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />
+      <PageHeader
+        className="pb-2"
+        eyebrow="مدل‌های ذخیره‌شده"
+        title="علاقه‌مندی‌ها"
+      />
 
-      {message ? (
-        <StatusMessage tone="danger">{message}</StatusMessage>
-      ) : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
       {products.length > 0 ? (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

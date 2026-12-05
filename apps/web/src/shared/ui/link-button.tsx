@@ -3,7 +3,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { buttonVariants } from "@heroui/styles";
 import Link from "next/link";
 
-export type LinkButtonProps = Omit<ComponentProps<typeof Link>, "children" | "href"> & {
+export type LinkButtonProps = Omit<
+  ComponentProps<typeof Link>,
+  "children" | "href"
+> & {
   children: ReactNode;
   href: string;
   size?: "lg" | "md";
@@ -20,7 +23,11 @@ export function LinkButton({
   ...props
 }: LinkButtonProps) {
   return (
-    <Link {...props} className={buttonVariants({ className, size, variant })} href={href}>
+    <Link
+      {...props}
+      className={buttonVariants({ className, size, variant })}
+      href={href}
+    >
       {children}
     </Link>
   );

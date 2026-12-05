@@ -16,7 +16,12 @@ export type DemoSliderProps = {
  * A one-thumb demo slider with a visible label. The axis runs left to right
  * like the preview; HeroUI's fill does not mirror in RTL.
  */
-export function DemoSlider({ className, label, onChange, ...props }: DemoSliderProps) {
+export function DemoSlider({
+  className,
+  label,
+  onChange,
+  ...props
+}: DemoSliderProps) {
   return (
     <Slider
       className={cn("w-full", className)}

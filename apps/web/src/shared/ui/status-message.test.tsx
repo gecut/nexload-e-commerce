@@ -6,7 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StatusMessage } from "./status-message";
 
 test("a danger status message is an alert", () => {
-  const html = renderToStaticMarkup(<StatusMessage tone="danger">ثبت نشد</StatusMessage>);
+  const html = renderToStaticMarkup(
+    <StatusMessage tone="danger">ثبت نشد</StatusMessage>,
+  );
 
   assert.match(html, /role="alert"/);
   assert.doesNotMatch(html, /role="status"/);
@@ -15,7 +17,9 @@ test("a danger status message is an alert", () => {
 
 for (const tone of ["info", "success", "warning"] as const) {
   test(`a ${tone} status message is a polite status`, () => {
-    const html = renderToStaticMarkup(<StatusMessage tone={tone}>ذخیره شد</StatusMessage>);
+    const html = renderToStaticMarkup(
+      <StatusMessage tone={tone}>ذخیره شد</StatusMessage>,
+    );
 
     assert.match(html, /role="status"/);
     assert.match(html, /aria-live="polite"/);
@@ -24,8 +28,12 @@ for (const tone of ["info", "success", "warning"] as const) {
 }
 
 test("the tone sets the alert status the caller passed", () => {
-  const success = renderToStaticMarkup(<StatusMessage tone="success">ok</StatusMessage>);
-  const info = renderToStaticMarkup(<StatusMessage tone="info">ok</StatusMessage>);
+  const success = renderToStaticMarkup(
+    <StatusMessage tone="success">ok</StatusMessage>,
+  );
+  const info = renderToStaticMarkup(
+    <StatusMessage tone="info">ok</StatusMessage>,
+  );
 
   assert.match(success, /alert--success/);
   assert.match(info, /alert--accent/);

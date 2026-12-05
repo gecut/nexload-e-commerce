@@ -39,7 +39,7 @@ export function VariantSelector({
         variant="secondary"
       >
         <Label>انتخاب مدل</Label>
-        <Select.Trigger className="min-h-12 rounded-control">
+        <Select.Trigger className="rounded-control min-h-12">
           <Select.Value />
           <Select.Indicator />
         </Select.Trigger>
@@ -56,7 +56,7 @@ export function VariantSelector({
                     inCart > 0 ? ` (در سبد: ${inCart})` : ""
                   }`}
                 >
-                  <Label className="min-w-0 wrap-anywhere font-semibold flex items-center justify-between gap-2">
+                  <Label className="flex min-w-0 items-center justify-between gap-2 font-semibold wrap-anywhere">
                     <span>{variant.title}</span>
                     {inCart > 0 ? (
                       <span className="text-accent type-label">
@@ -83,7 +83,9 @@ export function VariantSelector({
       <div className="flex items-center justify-between">
         <span className="type-label text-foreground">
           مدل و طرح انتخابی:
-          <span className="text-accent ms-1.5 font-semibold">{selected.title}</span>
+          <span className="text-accent ms-1.5 font-semibold">
+            {selected.title}
+          </span>
         </span>
         <span className="text-muted type-caption">
           {formatNumber(variants.length)} گزینه موجود
@@ -100,41 +102,50 @@ export function VariantSelector({
           const inCart = cartQuantities.get(variant.id) ?? 0;
 
           return (
-            <Radio key={String(variant.id)} className="m-0 w-full items-stretch" value={String(variant.id)}>
+            <Radio
+              key={String(variant.id)}
+              className="m-0 w-full items-stretch"
+              value={String(variant.id)}
+            >
               <Radio.Content
                 className={({ isFocusVisible, isSelected }) =>
                   cn(
-                    "group relative m-0 flex w-full flex-col items-stretch justify-between gap-0 rounded-control border p-3 text-start font-normal transition cursor-pointer outline-none",
-                    isFocusVisible && "outline-accent outline-2 outline-offset-2",
+                    "group rounded-control relative m-0 flex w-full cursor-pointer flex-col items-stretch justify-between gap-0 border p-3 text-start font-normal transition outline-none",
+                    isFocusVisible &&
+                      "outline-accent outline-2 outline-offset-2",
                     isSelected
-                      ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-surface"
+                      ? "border-accent bg-accent/10 text-accent ring-accent/20 shadow-surface ring-2"
                       : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80",
                   )
                 }
               >
                 {({ isSelected }) => (
                   <>
-                    <span className="flex items-center justify-between gap-1.5 w-full">
-                      <span className="type-label line-clamp-1">{variant.title}</span>
-                      <span className="flex items-center gap-1 shrink-0">
+                    <span className="flex w-full items-center justify-between gap-1.5">
+                      <span className="type-label line-clamp-1">
+                        {variant.title}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
                         {inCart > 0 ? (
-                          <span className="type-label text-accent bg-accent/15 px-1.5 py-0.5 rounded-full">
+                          <span className="type-label text-accent bg-accent/15 rounded-full px-1.5 py-0.5">
                             در سبد ({formatNumber(inCart)})
                           </span>
                         ) : null}
                         {isSelected ? (
-                          <span className="size-2 rounded-full bg-accent shrink-0" />
+                          <span className="bg-accent size-2 shrink-0 rounded-full" />
                         ) : null}
                       </span>
                     </span>
-                    <span className="mt-2.5 flex items-center justify-between gap-1 type-caption">
+                    <span className="type-caption mt-2.5 flex items-center justify-between gap-1">
                       <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
                         {formatNumber(variant.price)}
                         <TomanIcon className="size-2.5 opacity-60" />
                       </span>
                       <span
                         className={`type-label ${
-                          variant.stockQuantity <= LOW_STOCK_THRESHOLD ? "text-warning-soft-foreground" : "text-muted"
+                          variant.stockQuantity <= LOW_STOCK_THRESHOLD
+                            ? "text-warning-soft-foreground"
+                            : "text-muted"
                         }`}
                       >
                         {variant.stockQuantity <= LOW_STOCK_THRESHOLD

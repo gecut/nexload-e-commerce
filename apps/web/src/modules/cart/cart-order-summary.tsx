@@ -21,7 +21,6 @@ import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { StatusMessage } from "@/shared/ui/status-message";
 
-
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
 export type CartOrderSummaryProps = {
@@ -58,31 +57,33 @@ export function CartOrderSummary({
   return (
     <div className="sticky top-28 flex flex-col gap-4">
       <Card
-        className="p-5 sm:p-6 border border-border/60 shadow-surface bg-surface"
+        className="border-border/60 shadow-surface bg-surface border p-5 sm:p-6"
         variant="secondary"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-border/50">
+        <div className="border-border/50 flex items-center justify-between border-b pb-4">
           <div className="flex items-center gap-2">
-            <CartIcon className="size-5 text-accent" />
-            <h2 className="type-body font-semibold text-foreground">خلاصه سفارش</h2>
+            <CartIcon className="text-accent size-5" />
+            <h2 className="type-body text-foreground font-semibold">
+              خلاصه سفارش
+            </h2>
           </div>
-          <span className="type-label text-muted bg-overlay/60 px-2 py-0.5 rounded-control">
+          <span className="type-label text-muted bg-overlay/60 rounded-control px-2 py-0.5">
             {formatNumber(totalQuantity)} کالا
           </span>
         </div>
 
         {/* Cost Breakdown */}
-        <div className="flex flex-col gap-3 py-4 type-body">
+        <div className="type-body flex flex-col gap-3 py-4">
           <div className="flex items-center justify-between">
             <span className="text-muted">قیمت کالاها</span>
-            <span className="font-semibold text-foreground tabular-nums">
+            <span className="text-foreground font-semibold tabular-nums">
               <Money amount={subtotal} />
             </span>
           </div>
 
           {isDiscountApplied ? (
-            <div className="flex items-center justify-between text-success-soft-foreground">
+            <div className="text-success-soft-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-semibold">
                 <span>تخفیف اعمال‌شده</span>
                 {discountCode.trim() ? (
@@ -97,10 +98,10 @@ export function CartOrderSummary({
             </div>
           ) : null}
 
-          <Separator className="my-1 border-border/40" />
+          <Separator className="border-border/40 my-1" />
 
           <div className="flex items-center justify-between pt-1">
-            <span className="type-body font-semibold text-foreground">
+            <span className="type-body text-foreground font-semibold">
               مبلغ قابل پرداخت
             </span>
             <div className="text-end">
@@ -112,15 +113,18 @@ export function CartOrderSummary({
         </div>
 
         {/* Discount Code Form */}
-        <form className="mt-2 pt-4 border-t border-border/50" onSubmit={applyDiscount}>
+        <form
+          className="border-border/50 mt-2 border-t pt-4"
+          onSubmit={applyDiscount}
+        >
           <p className="type-label text-foreground mb-2 flex items-center gap-1.5">
-            <TagPriceIcon className="size-3.5 text-muted" />
+            <TagPriceIcon className="text-muted size-3.5" />
             <span>کد تخفیف دارید؟</span>
           </p>
-          <div className="flex gap-2 items-center">
+          <div className="flex items-center gap-2">
             <TextField className="flex-1" name="discountCode">
-              <InputGroup className="bg-background-secondary border border-border/80 rounded-control">
-                <InputGroup.Prefix className="ps-3 text-muted">
+              <InputGroup className="bg-background-secondary border-border/80 rounded-control border">
+                <InputGroup.Prefix className="text-muted ps-3">
                   <TagPriceIcon className="size-4" />
                 </InputGroup.Prefix>
                 <InputGroup.Input
@@ -133,7 +137,7 @@ export function CartOrderSummary({
               </InputGroup>
             </TextField>
             <Button
-              className="min-w-20 type-label shrink-0 cursor-pointer h-10 rounded-control"
+              className="type-label rounded-control h-10 min-w-20 shrink-0 cursor-pointer"
               isDisabled={discountPending || !discountCode.trim()}
               type="submit"
               variant="secondary"
@@ -144,8 +148,12 @@ export function CartOrderSummary({
 
           {message ? (
             <StatusMessage
-              className="mt-3 type-caption"
-              tone={quote?.discountResult.status === "applied" ? "success" : "danger"}
+              className="type-caption mt-3"
+              tone={
+                quote?.discountResult.status === "applied"
+                  ? "success"
+                  : "danger"
+              }
             >
               {message}
             </StatusMessage>
@@ -155,7 +163,7 @@ export function CartOrderSummary({
         {/* Main Checkout CTA */}
         <div className="mt-6">
           <LinkButton
-            className="w-full shadow-raised"
+            className="shadow-raised w-full"
             href={checkoutHref}
             onClick={async () => {
               if (flushPendingUpdates) {
@@ -174,23 +182,23 @@ export function CartOrderSummary({
             </span>
             <ArrowLeftIcon className="size-4 shrink-0" />
           </LinkButton>
-          <p className="mt-2.5 type-caption text-center text-muted">
+          <p className="type-caption text-muted mt-2.5 text-center">
             هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
           </p>
         </div>
 
         {/* Trust Badges */}
-        <div className="mt-6 pt-5 border-t border-border/50 grid grid-cols-1 gap-2.5">
-          <div className="flex items-center gap-2.5 type-caption text-muted">
-            <ShieldIcon className="size-4 text-accent shrink-0" />
+        <div className="border-border/50 mt-6 grid grid-cols-1 gap-2.5 border-t pt-5">
+          <div className="type-caption text-muted flex items-center gap-2.5">
+            <ShieldIcon className="text-accent size-4 shrink-0" />
             <span>پرداخت امن و تضمین اصالت سفارش</span>
           </div>
-          <div className="flex items-center gap-2.5 type-caption text-muted">
-            <DeliveryIcon className="size-4 text-accent shrink-0" />
+          <div className="type-caption text-muted flex items-center gap-2.5">
+            <DeliveryIcon className="text-accent size-4 shrink-0" />
             <span>ارسال سریع با بسته‌بندی ایمن</span>
           </div>
-          <div className="flex items-center gap-2.5 type-caption text-muted">
-            <ReturnIcon className="size-4 text-accent shrink-0" />
+          <div className="type-caption text-muted flex items-center gap-2.5">
+            <ReturnIcon className="text-accent size-4 shrink-0" />
             <span>۷ روز ضمانت بازگشت و تعویض کالا</span>
           </div>
         </div>

@@ -44,8 +44,13 @@ const variants = [tiered, plain];
 
 test("keeps only active variants with stock", () => {
   assert.deepEqual(availableVariants(variants), [tiered, plain]);
-  assert.deepEqual(availableVariants([tiered, { ...plain, stockQuantity: 0 }]), [tiered]);
-  assert.deepEqual(availableVariants([{ ...tiered, active: false }, plain]), [plain]);
+  assert.deepEqual(
+    availableVariants([tiered, { ...plain, stockQuantity: 0 }]),
+    [tiered],
+  );
+  assert.deepEqual(availableVariants([{ ...tiered, active: false }, plain]), [
+    plain,
+  ]);
 });
 
 test("selects the variant by id and falls back to the first available one", () => {
@@ -53,14 +58,23 @@ test("selects the variant by id and falls back to the first available one", () =
   assert.equal(selectedVariant(variants, "11"), tiered);
   assert.equal(selectedVariant(variants, "999"), tiered);
   assert.equal(selectedVariant(variants, ""), tiered);
-  assert.equal(selectedVariant([{ ...tiered, active: false }, plain], "11"), plain);
-  assert.equal(selectedVariant([{ ...tiered, stockQuantity: 0 }], "11"), undefined);
+  assert.equal(
+    selectedVariant([{ ...tiered, active: false }, plain], "11"),
+    plain,
+  );
+  assert.equal(
+    selectedVariant([{ ...tiered, stockQuantity: 0 }], "11"),
+    undefined,
+  );
 });
 
 test("is out of stock when no variant is active with stock", () => {
   assert.equal(isOutOfStock(variants), false);
   assert.equal(
-    isOutOfStock([{ ...tiered, stockQuantity: 0 }, { ...plain, stockQuantity: 0 }]),
+    isOutOfStock([
+      { ...tiered, stockQuantity: 0 },
+      { ...plain, stockQuantity: 0 },
+    ]),
     true,
   );
   assert.equal(isOutOfStock([{ ...tiered, active: false }]), true);

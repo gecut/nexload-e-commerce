@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isColor, isMaterial, isPlacement, readQuantityField } from "./_form-values";
+import {
+  isColor,
+  isMaterial,
+  isPlacement,
+  readQuantityField,
+} from "./_form-values";
 
 test("readQuantityField reads a whole number in Persian or Latin digits", () => {
   assert.equal(readQuantityField("۱۲۰"), 120);

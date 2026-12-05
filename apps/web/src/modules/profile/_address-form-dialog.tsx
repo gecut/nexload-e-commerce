@@ -90,7 +90,11 @@ export function AddressFormDialog({
             }}
           >
             <Modal.Body className="grid gap-4 sm:grid-cols-2">
-              <FormField className="sm:col-span-2" label="عنوان نشانی" name="label">
+              <FormField
+                className="sm:col-span-2"
+                label="عنوان نشانی"
+                name="label"
+              >
                 <FormInput
                   maxLength={100}
                   onChange={(event) => update("label", event.target.value)}
@@ -101,7 +105,9 @@ export function AddressFormDialog({
               <FormField isRequired label="نام گیرنده" name="receiverName">
                 <FormInput
                   autoComplete="name"
-                  onChange={(event) => update("receiverName", event.target.value)}
+                  onChange={(event) =>
+                    update("receiverName", event.target.value)
+                  }
                   value={form.receiverName}
                 />
               </FormField>
@@ -140,10 +146,17 @@ export function AddressFormDialog({
                   value={form.postalCode}
                 />
               </FormField>
-              <FormField className="sm:col-span-2" isRequired label="نشانی کامل" name="fullAddress">
+              <FormField
+                className="sm:col-span-2"
+                isRequired
+                label="نشانی کامل"
+                name="fullAddress"
+              >
                 <FormTextArea
                   className="min-h-28"
-                  onChange={(event) => update("fullAddress", event.target.value)}
+                  onChange={(event) =>
+                    update("fullAddress", event.target.value)
+                  }
                   value={form.fullAddress}
                 />
               </FormField>

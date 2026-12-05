@@ -13,7 +13,12 @@ import { SectionHeader } from "@/shared/ui/section-header";
 import type { FieldSetter, FormState } from "./_types";
 
 import { DemoSlider } from "./_demo-slider";
-import { isColor, isMaterial, isPlacement, readQuantityField } from "./_form-values";
+import {
+  isColor,
+  isMaterial,
+  isPlacement,
+  readQuantityField,
+} from "./_form-values";
 import {
   colors,
   demoOptions,
@@ -61,7 +66,12 @@ export function Customize({
           {colors
             .filter((c) => demoOptions[form.model]?.colors.includes(c.id))
             .map((item) => (
-              <Radio key={item.id} aria-label={item.title} className="m-0" value={item.id}>
+              <Radio
+                key={item.id}
+                aria-label={item.title}
+                className="m-0"
+                value={item.id}
+              >
                 <Radio.Content
                   className={({ isFocusVisible, isSelected }) =>
                     cn(
@@ -87,7 +97,7 @@ export function Customize({
           </Button>
         </FileTrigger>
         {form.logoName ? (
-          <span className="text-success-soft-foreground mt-2 block type-caption">
+          <span className="text-success-soft-foreground type-caption mt-2 block">
             {form.logoName}
           </span>
         ) : null}
@@ -103,13 +113,19 @@ export function Customize({
           {placements
             .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
             .map((item) => (
-              <Radio key={item.id} className="m-0 w-full items-stretch" value={item.id}>
+              <Radio
+                key={item.id}
+                className="m-0 w-full items-stretch"
+                value={item.id}
+              >
                 <Radio.Content
                   className={({ isFocusVisible, isSelected }) =>
                     cn(
-                      "rounded-control m-0 block w-full cursor-pointer border p-3 text-start type-body font-normal outline-none",
+                      "rounded-control type-body m-0 block w-full cursor-pointer border p-3 text-start font-normal outline-none",
                       isFocusVisible && "ring-accent ring-2",
-                      isSelected ? "border-accent bg-accent/10" : "border-border",
+                      isSelected
+                        ? "border-accent bg-accent/10"
+                        : "border-border",
                     )
                   }
                 >
@@ -129,7 +145,7 @@ export function Customize({
         step={0.05}
         value={form.logoScale}
       />
-      <p className="text-muted mt-3 type-caption">
+      <p className="text-muted type-caption mt-3">
         ویرایش سادهٔ دمو: جای لوگو را با کنترل‌های افقی و عمودی تنظیم کنید. این
         محدوده‌ها اندازهٔ تولید نیستند.
       </p>

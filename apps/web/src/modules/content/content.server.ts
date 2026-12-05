@@ -19,7 +19,12 @@ export async function getLandingData() {
   "use cache";
 
   cacheLife("catalog");
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.categories);
+  cacheTag(
+    CACHE_TAGS.content,
+    CACHE_TAGS.catalog,
+    CACHE_TAGS.products,
+    CACHE_TAGS.categories,
+  );
 
   const startedAt = performance.now();
 
@@ -55,7 +60,11 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.global("legal-pages"), CACHE_TAGS.navigation, CACHE_TAGS.storeSettings);
+  cacheTag(
+    CACHE_TAGS.global("legal-pages"),
+    CACHE_TAGS.navigation,
+    CACHE_TAGS.storeSettings,
+  );
 
   const startedAt = performance.now();
 
@@ -118,12 +127,18 @@ export async function getArticle(slug: string) {
   return cms.operations.content.getArticle({ slug: cleanSlug });
 }
 
-export async function getArticles(page = 1, pageSize = 12, categorySlug?: string) {
+export async function getArticles(
+  page = 1,
+  pageSize = 12,
+  categorySlug?: string,
+) {
   "use cache";
 
   cacheLife("content");
   cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
-  const cleanCategorySlug = categorySlug ? safeDecodeSlug(categorySlug) : undefined;
+  const cleanCategorySlug = categorySlug
+    ? safeDecodeSlug(categorySlug)
+    : undefined;
 
   return cms.operations.content.listArticles({
     page,

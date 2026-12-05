@@ -18,19 +18,24 @@ export type TierPriceListProps = {
 };
 
 /** The variant's quantity tiers; pressing one sets the quantity to its minimum. */
-export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: TierPriceListProps) {
+export function TierPriceList({
+  activeTier,
+  isInCart,
+  onTierPress,
+  variant,
+}: TierPriceListProps) {
   const tiers = sortedTiers(variant);
 
   if (tiers.length === 0) return null;
 
   return (
-    <div className="rounded-card border border-border/80 bg-surface-secondary/40 p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2 mb-3">
+    <div className="rounded-card border-border/80 bg-surface-secondary/40 border p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="bg-accent/10 text-accent grid size-7 place-items-center rounded-control">
+          <div className="bg-accent/10 text-accent rounded-control grid size-7 place-items-center">
             <TagPriceIcon className="size-4" />
           </div>
-          <h3 className="type-body font-semibold text-foreground">
+          <h3 className="type-body text-foreground font-semibold">
             تخفیف پلکانی خرید عمده (پله‌ای)
           </h3>
         </div>
@@ -39,7 +44,11 @@ export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: Ti
         </span>
       </div>
 
-      <div aria-label="پله‌های تخفیف خرید عمده" className="flex flex-col gap-2" role="group">
+      <div
+        aria-label="پله‌های تخفیف خرید عمده"
+        className="flex flex-col gap-2"
+        role="group"
+      >
         {tiers.map((tier, index) => {
           const rank = index + 1;
           const isActive = activeTier?.minimumQuantity === tier.minimumQuantity;
@@ -51,18 +60,18 @@ export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: Ti
             <ToggleButton
               key={tier.minimumQuantity}
               className={cn(
-                "group relative flex h-auto w-full items-center justify-between gap-3 rounded-card border p-3 text-start whitespace-normal transition cursor-pointer",
+                "group rounded-card relative flex h-auto w-full cursor-pointer items-center justify-between gap-3 border p-3 text-start whitespace-normal transition",
                 isActive
-                  ? "border-accent bg-accent/10 shadow-surface ring-1 ring-accent/30"
+                  ? "border-accent bg-accent/10 shadow-surface ring-accent/30 ring-1"
                   : "border-border/60 bg-surface hover:border-border hover:bg-surface-secondary/60",
               )}
               isSelected={isActive}
               onChange={() => onTierPress(tier.minimumQuantity)}
               variant="ghost"
             >
-              <span className="flex items-center gap-3 min-w-0">
+              <span className="flex min-w-0 items-center gap-3">
                 <span
-                  className={`flex size-7 shrink-0 items-center justify-center rounded-control type-label ${
+                  className={`rounded-control type-label flex size-7 shrink-0 items-center justify-center ${
                     isActive
                       ? "bg-accent text-accent-foreground"
                       : "bg-surface-secondary text-muted group-hover:text-foreground"
@@ -73,15 +82,16 @@ export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: Ti
                 <span className="block min-w-0">
                   <span className="flex items-center gap-2">
                     <span className="type-label text-foreground">
-                      پله {formatNumber(rank)}: از {formatNumber(tier.minimumQuantity)} عدد به بالا
+                      پله {formatNumber(rank)}: از{" "}
+                      {formatNumber(tier.minimumQuantity)} عدد به بالا
                     </span>
                     {discountPercent > 0 ? (
-                      <span className="tone-danger rounded-control px-1.5 py-0.5 type-label">
+                      <span className="tone-danger rounded-control type-label px-1.5 py-0.5">
                         {formatNumber(discountPercent)}٪ تخفیف
                       </span>
                     ) : null}
                   </span>
-                  <span className="text-muted type-caption block mt-0.5">
+                  <span className="text-muted type-caption mt-0.5 block">
                     {isActive
                       ? "تخفیف این پله برای سفارش شما فعال است"
                       : isInCart
@@ -91,12 +101,14 @@ export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: Ti
                 </span>
               </span>
 
-              <span className="block text-end shrink-0">
-                <span className="inline-flex items-center gap-1 type-label text-foreground">
+              <span className="block shrink-0 text-end">
+                <span className="type-label text-foreground inline-flex items-center gap-1">
                   <span>{formatNumber(tier.unitPrice)}</span>
-                  <TomanIcon className="size-3 text-muted" />
+                  <TomanIcon className="text-muted size-3" />
                 </span>
-                <span className="text-muted type-caption block">قیمت هر عدد</span>
+                <span className="text-muted type-caption block">
+                  قیمت هر عدد
+                </span>
               </span>
             </ToggleButton>
           );

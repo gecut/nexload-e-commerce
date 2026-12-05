@@ -38,9 +38,7 @@ export function OrdersPage({ initial }: { initial: Result }) {
         eyebrow="تاریخچه خرید"
         title="سفارش‌های من"
       />
-      {message ? (
-        <StatusMessage tone="danger">{message}</StatusMessage>
-      ) : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
       {result.items.length > 0 ? (
         <ul className="grid gap-3">
           {result.items.map((order) => (

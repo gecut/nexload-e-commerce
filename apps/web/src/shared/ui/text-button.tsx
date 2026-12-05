@@ -1,7 +1,10 @@
 import { Button, type ButtonProps } from "@heroui/react";
 import { cn } from "@heroui/styles";
 
-export type TextButtonProps = Omit<ButtonProps, "className" | "isIconOnly" | "size" | "variant"> & {
+export type TextButtonProps = Omit<
+  ButtonProps,
+  "className" | "isIconOnly" | "size" | "variant"
+> & {
   className?: string;
 };
 

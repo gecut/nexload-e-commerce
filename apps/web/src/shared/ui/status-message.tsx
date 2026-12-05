@@ -20,14 +20,22 @@ export type StatusMessageProps = {
  * An inline message with a live region. The caller always passes the tone;
  * `danger` interrupts as an alert, the other tones are announced politely.
  */
-export function StatusMessage({ children, className, title, tone }: StatusMessageProps) {
+export function StatusMessage({
+  children,
+  className,
+  title,
+  tone,
+}: StatusMessageProps) {
   const status = match(tone)
     .with("danger", () => "danger" as const)
     .with("info", () => "accent" as const)
     .with("success", () => "success" as const)
     .with("warning", () => "warning" as const)
     .exhaustive();
-  const live = tone === "danger" ? { role: "alert" } : { "aria-live": "polite" as const, role: "status" };
+  const live =
+    tone === "danger"
+      ? { role: "alert" }
+      : { "aria-live": "polite" as const, role: "status" };
 
   return (
     <Alert className={className} status={status} {...live}>

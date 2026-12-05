@@ -29,7 +29,10 @@ export function PasswordResetForm() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{ text: string; tone: StatusMessageTone } | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    tone: StatusMessageTone;
+  } | null>(null);
   const { completeSignIn, skippedCartNotice } = useSignInCompletion();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -40,7 +43,10 @@ export function PasswordResetForm() {
     try {
       if (!challengeToken) {
         if (!isAuthMobile(phone)) {
-          setMessage({ text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.", tone: "danger" });
+          setMessage({
+            text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.",
+            tone: "danger",
+          });
           setPending(false);
 
           return;
@@ -48,7 +54,10 @@ export function PasswordResetForm() {
 
         const result = await api.auth.requestPasswordReset({ phone });
         setChallengeToken(result.challengeToken);
-        setMessage({ text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.", tone: "info" });
+        setMessage({
+          text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.",
+          tone: "info",
+        });
         setPending(false);
 
         return;
@@ -73,7 +82,9 @@ export function PasswordResetForm() {
     }
   }
 
-  const canSubmit = challengeToken ? code.length === OTP_LENGTH && password.length >= 8 : isAuthMobile(phone);
+  const canSubmit = challengeToken
+    ? code.length === OTP_LENGTH && password.length >= 8
+    : isAuthMobile(phone);
 
   if (skippedCartNotice) return skippedCartNotice;
 
@@ -89,7 +100,10 @@ export function PasswordResetForm() {
       {challengeToken ? (
         <>
           <div className="space-y-2">
-            <label className="block type-body font-semibold text-foreground" htmlFor="reset-otp-input">
+            <label
+              className="type-body text-foreground block font-semibold"
+              htmlFor="reset-otp-input"
+            >
               کد ۶ رقمی پیامک‌شده
             </label>
             <div className="flex justify-center" dir="ltr">
@@ -143,7 +157,7 @@ export function PasswordResetForm() {
 
       <div className="flex justify-center pt-2">
         <Link
-          className="group flex items-center gap-1.5 type-label text-muted transition-colors hover:text-foreground"
+          className="group type-label text-muted hover:text-foreground flex items-center gap-1.5 transition-colors"
           href={
             returnUrl
               ? `/auth?return=${encodeURIComponent(returnUrl)}`
@@ -151,7 +165,7 @@ export function PasswordResetForm() {
           }
         >
           <span>بازگشت به صفحه ورود</span>
-          <ArrowLeftIcon className="size-4 transition-transform duration-base motion-safe:group-hover:-translate-x-0.5" />
+          <ArrowLeftIcon className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </form>

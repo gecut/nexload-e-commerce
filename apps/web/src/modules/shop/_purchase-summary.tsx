@@ -49,24 +49,28 @@ export function PurchaseSummary({
   return (
     <>
       {/* Price & Stock Status */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-y border-border/70 py-4">
+      <div className="border-border/70 flex flex-wrap items-end justify-between gap-3 border-y py-4">
         <div className="grid gap-1">
           <span className="text-muted type-caption">
             {isInCart ? "قیمت واحد اعمال‌شده" : "قیمت هر واحد"}
           </span>
           <div className="flex items-baseline gap-2">
-            <p className="type-page-title tracking-tight text-foreground inline-flex items-center gap-1.5">
+            <p className="type-page-title text-foreground inline-flex items-center gap-1.5 tracking-tight">
               <span>{formatNumber(unitPrice)}</span>
-              <TomanIcon className="size-4.5 text-muted" />
+              <TomanIcon className="text-muted size-4.5" />
             </p>
             {unitPrice < variant.price ? (
-              <del className="text-muted type-caption">{formatNumber(variant.price)}</del>
+              <del className="text-muted type-caption">
+                {formatNumber(variant.price)}
+              </del>
             ) : null}
           </div>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 type-label ${
-            variant.stockQuantity <= LOW_STOCK_THRESHOLD ? "tone-warning border" : "tone-success border"
+          className={`type-label inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 ${
+            variant.stockQuantity <= LOW_STOCK_THRESHOLD
+              ? "tone-warning border"
+              : "tone-success border"
           }`}
         >
           <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
@@ -84,7 +88,7 @@ export function PurchaseSummary({
           <div className="flex items-center gap-2">
             <span className="text-muted type-label">تعداد سفارش</span>
             {isInCart ? (
-              <span className="type-label text-accent bg-accent/15 px-2 py-0.5 rounded-full">
+              <span className="type-label text-accent bg-accent/15 rounded-full px-2 py-0.5">
                 سینک با سبد خرید
               </span>
             ) : null}
@@ -106,25 +110,26 @@ export function PurchaseSummary({
           </span>
           <p className="type-page-title text-foreground inline-flex items-center justify-end gap-1.5">
             <span>{formatNumber(lineTotal)}</span>
-            <TomanIcon className="size-4.5 text-muted" />
+            <TomanIcon className="text-muted size-4.5" />
           </p>
         </div>
       </div>
 
       {/* In-Cart Status Banner */}
       {isInCart ? (
-        <div className="flex items-center justify-between gap-3 rounded-card bg-accent/10 border border-accent/25 px-4 py-3 type-body text-foreground">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground type-label">
+        <div className="rounded-card bg-accent/10 border-accent/25 type-body text-foreground flex items-center justify-between gap-3 border px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="bg-accent text-accent-foreground type-label flex size-6 shrink-0 items-center justify-center rounded-full">
               <CheckIcon aria-hidden="true" className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="font-semibold truncate">
+              <p className="truncate font-semibold">
                 این مدل در سبد خرید شماست ({formatNumber(inCartQuantity)} عدد)
               </p>
               {remainingStock > 0 ? (
                 <p className="text-muted type-caption">
-                  امکان افزایش تا {formatNumber(remainingStock)} عدد دیگر وجود دارد.
+                  امکان افزایش تا {formatNumber(remainingStock)} عدد دیگر وجود
+                  دارد.
                 </p>
               ) : (
                 <p className="text-warning-soft-foreground type-label">
@@ -134,7 +139,7 @@ export function PurchaseSummary({
             </div>
           </div>
           <TextButton
-            className="type-label text-accent hover:underline shrink-0 cursor-pointer flex items-center gap-1"
+            className="type-label text-accent flex shrink-0 cursor-pointer items-center gap-1 hover:underline"
             onPress={onOpenCart}
             type="button"
           >

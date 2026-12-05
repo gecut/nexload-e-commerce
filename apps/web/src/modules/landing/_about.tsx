@@ -7,7 +7,7 @@ import { SectionHeader } from "@/shared/ui/section-header";
 
 export function AboutSection() {
   return (
-    <section className="site-container flex flex-col-reverse items-center gap-block py-section lg:flex-row">
+    <section className="site-container gap-block py-section flex flex-col-reverse items-center lg:flex-row">
       <div className="flex-1">
         <SectionHeader
           description="ما جزئیات محصول، موجودی و قیمت هر پله را کنار هم می‌گذاریم تا پیش از خرید بدانید دقیقاً چه چیزی و با چه مبلغی دریافت می‌کنید."
@@ -22,7 +22,7 @@ export function AboutSection() {
         </Link>
       </div>
 
-      <div className="bg-overlay relative aspect-4/3 w-full overflow-hidden rounded-surface lg:w-1/3">
+      <div className="bg-overlay rounded-surface relative aspect-4/3 w-full overflow-hidden lg:w-1/3">
         <video
           aria-label={`ویدیوی معرفی ${BRAND_NAME}`}
           className="h-full w-full object-cover"

@@ -8,8 +8,22 @@ import { CheckoutShippingOptions } from "./_checkout-shipping-options";
 
 // Literal fixtures: track B has no API or seeded database.
 const addresses = [
-  { city: "تهران", fullAddress: "خیابان یک", id: 11, label: "خانه", province: "تهران", receiverName: "علی" },
-  { city: "شیراز", fullAddress: "خیابان دو", id: 12, label: "", province: "فارس", receiverName: "سارا" },
+  {
+    city: "تهران",
+    fullAddress: "خیابان یک",
+    id: 11,
+    label: "خانه",
+    province: "تهران",
+    receiverName: "علی",
+  },
+  {
+    city: "شیراز",
+    fullAddress: "خیابان دو",
+    id: 12,
+    label: "",
+    province: "فارس",
+    receiverName: "سارا",
+  },
 ];
 
 const methods = [
@@ -29,26 +43,40 @@ function checkedValues(html: string) {
 
 test("each address tile renders one native radio input", () => {
   const html = renderToStaticMarkup(
-    <CheckoutAddressOptions addresses={addresses} onChange={() => {}} value="12" />,
+    <CheckoutAddressOptions
+      addresses={addresses}
+      onChange={() => {}}
+      value="12"
+    />,
   );
   const inputs = radioInputs(html);
 
   assert.equal(inputs.length, addresses.length);
   for (const address of addresses) {
-    assert.ok(inputs.some((input) => input.includes(`value="${address.id}"`)), `address ${address.id}`);
+    assert.ok(
+      inputs.some((input) => input.includes(`value="${address.id}"`)),
+      `address ${address.id}`,
+    );
   }
   assert.deepEqual(checkedValues(html), ["12"]);
 });
 
 test("each shipping tile renders one native radio input", () => {
   const html = renderToStaticMarkup(
-    <CheckoutShippingOptions methods={methods} onChange={() => {}} value="31" />,
+    <CheckoutShippingOptions
+      methods={methods}
+      onChange={() => {}}
+      value="31"
+    />,
   );
   const inputs = radioInputs(html);
 
   assert.equal(inputs.length, methods.length);
   for (const method of methods) {
-    assert.ok(inputs.some((input) => input.includes(`value="${method.id}"`)), `method ${method.id}`);
+    assert.ok(
+      inputs.some((input) => input.includes(`value="${method.id}"`)),
+      `method ${method.id}`,
+    );
   }
   assert.deepEqual(checkedValues(html), ["31"]);
 });

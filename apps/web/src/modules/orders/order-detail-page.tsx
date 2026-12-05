@@ -63,7 +63,10 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
       setReason("");
       setCancelOpen(false);
       await refresh();
-      setMessage({ text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.", tone: "success" });
+      setMessage({
+        text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.",
+        tone: "success",
+      });
     } catch (error) {
       setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
@@ -216,7 +219,12 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
               <p className="type-body text-muted">
                 با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.
               </p>
-              <FormField className="mt-4" isRequired label="دلیل لغو" name="reason">
+              <FormField
+                className="mt-4"
+                isRequired
+                label="دلیل لغو"
+                name="reason"
+              >
                 <FormTextArea
                   className="min-h-24"
                   maxLength={500}

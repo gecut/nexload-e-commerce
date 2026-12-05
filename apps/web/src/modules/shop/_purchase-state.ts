@@ -4,8 +4,12 @@ export type PurchaseVariant = AwaitedProduct["variants"][number];
 export type PurchaseTier = PurchaseVariant["pricingTiers"][number];
 
 /** Variants a customer can buy: active and with stock. */
-export function availableVariants(variants: readonly PurchaseVariant[]): PurchaseVariant[] {
-  return variants.filter((variant) => variant.active && variant.stockQuantity > 0);
+export function availableVariants(
+  variants: readonly PurchaseVariant[],
+): PurchaseVariant[] {
+  return variants.filter(
+    (variant) => variant.active && variant.stockQuantity > 0,
+  );
 }
 
 /** The available variant with this id, or the first available one. */
@@ -15,7 +19,10 @@ export function selectedVariant(
 ): PurchaseVariant | undefined {
   const available = availableVariants(variants);
 
-  return available.find((variant) => String(variant.id) === selectedId) ?? available[0];
+  return (
+    available.find((variant) => String(variant.id) === selectedId) ??
+    available[0]
+  );
 }
 
 export function isOutOfStock(variants: readonly PurchaseVariant[]): boolean {
@@ -39,12 +46,19 @@ export function maxQuantity(variant: PurchaseVariant): number {
 
 /** The variant's tiers, lowest minimum quantity first. */
 export function sortedTiers(variant: PurchaseVariant): PurchaseTier[] {
-  return [...variant.pricingTiers].sort((a, b) => a.minimumQuantity - b.minimumQuantity);
+  return [...variant.pricingTiers].sort(
+    (a, b) => a.minimumQuantity - b.minimumQuantity,
+  );
 }
 
 /** The highest tier whose minimum the quantity reaches. */
-export function activeTier(variant: PurchaseVariant, quantity: number): PurchaseTier | undefined {
-  return sortedTiers(variant).findLast((tier) => quantity >= tier.minimumQuantity);
+export function activeTier(
+  variant: PurchaseVariant,
+  quantity: number,
+): PurchaseTier | undefined {
+  return sortedTiers(variant).findLast(
+    (tier) => quantity >= tier.minimumQuantity,
+  );
 }
 
 export function unitPrice(variant: PurchaseVariant, quantity: number): number {

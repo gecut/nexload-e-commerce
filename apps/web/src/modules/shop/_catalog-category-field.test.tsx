@@ -18,11 +18,16 @@ function radioInputs(html: string) {
 }
 
 test("the all-categories tile and each category tile render one native radio input", () => {
-  const html = renderToStaticMarkup(<CatalogCategoryField categories={categories} category="bags" />);
+  const html = renderToStaticMarkup(
+    <CatalogCategoryField categories={categories} category="bags" />,
+  );
   const inputs = radioInputs(html);
 
   assert.equal(inputs.length, 3);
   for (const value of ["", "caps", "bags"]) {
-    assert.ok(inputs.some((input) => input.includes(`value="${value}"`)), `category "${value}"`);
+    assert.ok(
+      inputs.some((input) => input.includes(`value="${value}"`)),
+      `category "${value}"`,
+    );
   }
 });

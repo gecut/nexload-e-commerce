@@ -151,7 +151,9 @@ export function ReviewFormDialog({
               </p>
 
               {message ? (
-                <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+                <StatusMessage tone={message.tone}>
+                  {message.text}
+                </StatusMessage>
               ) : null}
             </Modal.Body>
 

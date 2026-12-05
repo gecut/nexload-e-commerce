@@ -37,14 +37,15 @@ export function MobilePurchaseBar({
   return (
     // The arbitrary bottom padding keeps the bar above the device safe area;
     // no token can express env().
-    <div className="lg:hidden fixed inset-x-0 bottom-0 z-sticky-bar bg-background/95 border-t border-border/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-raised flex items-center justify-between gap-3">
+    <div className="z-sticky-bar bg-background/95 border-border/80 shadow-raised fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
       <div className="min-w-0">
-        <span className="text-muted type-caption block line-clamp-1">
-          {productTitle} {isInCart ? `(در سبد: ${formatNumber(inCartQuantity)})` : ""}
+        <span className="text-muted type-caption line-clamp-1 block">
+          {productTitle}{" "}
+          {isInCart ? `(در سبد: ${formatNumber(inCartQuantity)})` : ""}
         </span>
-        <div className="inline-flex items-center gap-1 font-semibold type-body text-foreground">
+        <div className="type-body text-foreground inline-flex items-center gap-1 font-semibold">
           <span>{formatNumber(lineTotal)}</span>
-          <TomanIcon className="size-3.5 text-muted" />
+          <TomanIcon className="text-muted size-3.5" />
         </div>
       </div>
       {isInCart ? (
@@ -59,7 +60,7 @@ export function MobilePurchaseBar({
           />
 
           <LinkButton
-            className="min-h-11 gap-1.5 rounded-control px-4 type-body font-semibold shadow-surface"
+            className="rounded-control type-body shadow-surface min-h-11 gap-1.5 px-4 font-semibold"
             href="/checkout"
           >
             <BagIcon aria-hidden="true" className="size-4" />
@@ -68,7 +69,7 @@ export function MobilePurchaseBar({
         </div>
       ) : (
         <Button
-          className="min-h-11 px-5 rounded-control font-semibold shadow-surface"
+          className="rounded-control shadow-surface min-h-11 px-5 font-semibold"
           isPending={pending}
           onPress={onAdd}
           variant="primary"

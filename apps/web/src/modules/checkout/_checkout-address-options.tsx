@@ -7,14 +7,21 @@ import type { CheckoutAddress } from "./_checkout-state";
 
 export type CheckoutAddressOptionsProps = {
   addresses: ReadonlyArray<
-    Pick<CheckoutAddress, "city" | "fullAddress" | "id" | "label" | "province" | "receiverName">
+    Pick<
+      CheckoutAddress,
+      "city" | "fullAddress" | "id" | "label" | "province" | "receiverName"
+    >
   >;
   onChange: (addressId: string) => void;
   value: string;
 };
 
 /** One selectable tile per saved address. */
-export function CheckoutAddressOptions({ addresses, onChange, value }: CheckoutAddressOptionsProps) {
+export function CheckoutAddressOptions({
+  addresses,
+  onChange,
+  value,
+}: CheckoutAddressOptionsProps) {
   return (
     <RadioGroup
       aria-label="نشانی تحویل"
@@ -24,7 +31,11 @@ export function CheckoutAddressOptions({ addresses, onChange, value }: CheckoutA
       value={value}
     >
       {addresses.map((address) => (
-        <Radio key={String(address.id)} className="m-0 w-full items-stretch" value={String(address.id)}>
+        <Radio
+          key={String(address.id)}
+          className="m-0 w-full items-stretch"
+          value={String(address.id)}
+        >
           <Radio.Content
             className={({ isFocusVisible, isHovered, isSelected }) =>
               cn(

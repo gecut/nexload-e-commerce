@@ -1,12 +1,12 @@
 import { assetUrl } from "./static-assets";
 
 export const fallbackNavigation = [
-  { label: "خانه", newTab: false, url: "/", },
-  { label: "فروشگاه", newTab: false, url: "/shop", },
-  { label: "مجله", newTab: false, url: "/blogs", },
-  { label: "نمونه‌کارها", newTab: false, url: "/portfolio", },
-  { label: "درباره ما", newTab: false, url: "/about-us", },
-  { label: "تماس با ما", newTab: false, url: "/contact", },
+  { label: "خانه", newTab: false, url: "/" },
+  { label: "فروشگاه", newTab: false, url: "/shop" },
+  { label: "مجله", newTab: false, url: "/blogs" },
+  { label: "نمونه‌کارها", newTab: false, url: "/portfolio" },
+  { label: "درباره ما", newTab: false, url: "/about-us" },
+  { label: "تماس با ما", newTab: false, url: "/contact" },
 ] as const;
 
 export const siteAssets = {
