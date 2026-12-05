@@ -21,8 +21,7 @@
     "arbitrary-size": 1
   },
   "apps/web/src/modules/cart/cart-item-row.tsx": {
-    "native-control": 5,
-    "raw-icon": 1
+    "native-control": 5
   },
   "apps/web/src/modules/cart/cart-page.tsx": {
     "arbitrary-size": 3
@@ -37,8 +36,7 @@
     "native-control": 2
   },
   "apps/web/src/modules/custom-order/_submitted.tsx": {
-    "native-control": 1,
-    "raw-icon": 1
+    "native-control": 1
   },
   "apps/web/src/modules/inquiries/supplier-form.tsx": {
     "native-control": 10
@@ -46,20 +44,11 @@
   "apps/web/src/modules/landing/_articles.tsx": {
     "arbitrary-size": 2
   },
-  "apps/web/src/modules/landing/_brands.tsx": {
-    "physical-direction": 2
-  },
-  "apps/web/src/modules/landing/_categories.tsx": {
-    "physical-direction": 1
-  },
   "apps/web/src/modules/landing/_faq-hub.tsx": {
     "native-control": 1
   },
   "apps/web/src/modules/landing/_products.tsx": {
     "arbitrary-size": 2
-  },
-  "apps/web/src/modules/orders/order-detail-page.tsx": {
-    "raw-icon": 1
   },
   "apps/web/src/modules/reviews/product-reviews.tsx": {
     "native-control": 1
@@ -87,8 +76,7 @@
   },
   "apps/web/src/modules/shop/product-purchase-panel.tsx": {
     "arbitrary-size": 1,
-    "native-control": 7,
-    "raw-icon": 2
+    "native-control": 7
   },
   "apps/web/src/modules/shop/shop-page.tsx": {
     "arbitrary-size": 1
@@ -106,16 +94,9 @@
     "arbitrary-size": 1
   },
   "apps/web/src/shared/ui/drawer/drawer-side.tsx": {
-    "arbitrary-size": 1,
-    "physical-direction": 2
-  },
-  "apps/web/src/shared/ui/progressive-blur.tsx": {
-    "physical-direction": 4
+    "arbitrary-size": 1
   },
   "apps/web/src/shared/ui/route-error.tsx": {
     "arbitrary-size": 1
-  },
-  "apps/web/src/styles/globals.css": {
-    "physical-direction": 1
   }
 }

@@ -32,7 +32,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
         <div className="site-container relative grid items-center gap-block md:grid-cols-[1fr_20rem]">
           <div><span className="type-body font-semibold text-accent">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl type-display text-balance">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl type-body text-muted">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
-          <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill preload src={siteAssets.blogHero} /></div>
+          <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill sizes="20rem" src={siteAssets.blogHero} /></div>
         </div>
       </header>
 

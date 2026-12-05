@@ -140,12 +140,14 @@ export function CatalogPriceField({
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-control-sm w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMinBlur(); }}
             placeholder={formatNumber(sliderMinimum)}
+            dir="ltr"
+            inputMode="numeric"
             type="number"
             value={inputMin}
           />
@@ -157,12 +159,14 @@ export function CatalogPriceField({
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-control-sm w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMaxBlur(); }}
             placeholder={formatNumber(sliderMaximum)}
+            dir="ltr"
+            inputMode="numeric"
             type="number"
             value={inputMax}
           />
@@ -205,7 +209,7 @@ export function CatalogPriceField({
                     aria-hidden="true"
                     className="pointer-events-none absolute h-full rounded-full bg-accent"
                     style={{
-                      right: `${minPercent}%`,
+                      insetInlineStart: `${minPercent}%`,
                       width: `${widthPercent}%`,
                     }}
                   />

@@ -60,7 +60,7 @@ export function AuthField({
                 aria-label={
                   isPasswordVisible ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"
                 }
-                className="text-muted hover:text-foreground size-8 min-w-8"
+                className="text-muted hover:text-foreground size-control-sm min-w-control-sm"
                 isIconOnly
                 onPress={() => setIsPasswordVisible((prev) => !prev)}
                 size="sm"

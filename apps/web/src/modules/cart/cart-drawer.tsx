@@ -211,12 +211,12 @@ export function CartDrawer() {
 
                       {/* Stepper */}
                       <div
-                        className="border-border/80 bg-overlay/40 flex h-8 items-center rounded-control border"
+                        className="border-border/80 bg-overlay/40 flex h-control-sm items-center rounded-control border"
                         data-base-ui-swipe-ignore
                       >
                         <button
                           aria-label="کم کردن تعداد"
-                          className="grid size-7 place-items-center disabled:opacity-30 cursor-pointer"
+                          className="grid size-control-sm place-items-center disabled:opacity-30 cursor-pointer"
                           data-base-ui-swipe-ignore
                           disabled={isItemPending}
                           onClick={() =>
@@ -235,7 +235,7 @@ export function CartDrawer() {
                         </span>
                         <button
                           aria-label="زیاد کردن تعداد"
-                          className="grid size-7 place-items-center disabled:opacity-30 cursor-pointer"
+                          className="grid size-control-sm place-items-center disabled:opacity-30 cursor-pointer"
                           data-base-ui-swipe-ignore
                           disabled={isItemPending}
                           onClick={() =>

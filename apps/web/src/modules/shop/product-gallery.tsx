@@ -108,7 +108,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
 
           <Button
             aria-label="بزرگ‌نمایی تصویر"
-            className="bg-surface/90 text-foreground border-border/60 pointer-events-auto size-9 min-w-9 rounded-full border shadow-surface backdrop-blur-md"
+            className="bg-surface/90 text-foreground border-border/60 pointer-events-auto size-control-sm min-w-control-sm rounded-full border shadow-surface backdrop-blur-md"
             isIconOnly
             onPress={() => setIsZoomOpen(true)}
             size="sm"

@@ -52,7 +52,7 @@ export async function Header() {
     <>
       <HeaderClient navigation={headerNavigation(navigation)} storeName={storeName}>
         <Link className="flex shrink-0 items-center gap-2" href="/">
-          <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
+          <Image alt={storeName} height={34} src={siteAssets.logo} width={34} />
           <span className="type-section-title">{storeName}</span>
         </Link>
       </HeaderClient>
@@ -71,7 +71,7 @@ export function HeaderFallback() {
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
         <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden">☰</span>
         <Link className="flex shrink-0 items-center gap-2" href="/">
-          <Image alt={defaultStoreName} height={34} preload src={siteAssets.logo} width={34} />
+          <Image alt={defaultStoreName} height={34} src={siteAssets.logo} width={34} />
           <span className="type-section-title">{defaultStoreName}</span>
         </Link>
         <div className="hidden flex-1 items-center gap-1 md:flex">

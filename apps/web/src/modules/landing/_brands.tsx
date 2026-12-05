@@ -48,8 +48,8 @@ export function BrandsSection() {
           position="sides"
           width="20%"
         />
-        <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r to-transparent sm:w-28 md:w-36" />
-        <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l to-transparent sm:w-28 md:w-36" />
+        <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 inset-e-0 z-10 w-20 bg-gradient-to-r to-transparent sm:w-28 md:w-36" />
+        <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 inset-s-0 z-10 w-20 bg-gradient-to-l to-transparent sm:w-28 md:w-36" />
 
         <Marquee
           className="py-1.5 [--duration:32s] [--gap:1.25rem]"

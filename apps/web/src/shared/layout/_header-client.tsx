@@ -125,7 +125,7 @@ export function HeaderClient({
           aria-controls="mobile-navigation"
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
+          className="border-border hover:bg-surface-secondary inline-flex size-11 shrink-0 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
           onClick={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
         >

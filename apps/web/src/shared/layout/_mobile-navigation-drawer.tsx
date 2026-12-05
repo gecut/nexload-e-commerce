@@ -97,7 +97,6 @@ export function MobileNavigationDrawer({
             alt={storeName}
             className="size-8 object-contain"
             height={32}
-            preload
             src={logo}
             width={32}
           />

@@ -141,6 +141,8 @@ export function Customize({
           className="field mt-2"
           min="1"
           onChange={(event) => set("quantity", Number(event.target.value))}
+          dir="ltr"
+          inputMode="numeric"
           type="number"
           value={form.quantity}
         />

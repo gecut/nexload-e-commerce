@@ -331,7 +331,7 @@ export function ProductReviews({
                         <button
                           key={star}
                           aria-label={`${star} ستاره`}
-                          className="p-1 transition-transform motion-safe:hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
+                          className="grid size-control-sm place-items-center transition-transform motion-safe:hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
                           onClick={() => setRating(star)}
                           onMouseEnter={() => setHoveredRating(star)}
                           onMouseLeave={() => setHoveredRating(null)}

@@ -48,7 +48,7 @@ export function DrawerSide({
   }, []);
 
   const swipeDir = side === "right" ? "right" : "left";
-  const defaultSwipeAreaPos = side === "right" ? "right-0" : "left-0";
+  const defaultSwipeAreaPos = side === "right" ? "inset-s-0" : "inset-e-0";
 
   return (
     <Drawer.Root

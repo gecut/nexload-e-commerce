@@ -2,6 +2,7 @@
 
 import { Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import {
   MinusCircle as MinusIcon,
   AddCircle as PlusIcon,
@@ -151,7 +152,7 @@ export function CartItemRow({
           <div className="flex items-center border border-border/80 bg-background-secondary rounded-card p-0.5 shadow-surface">
             <button
               aria-label="افزایش تعداد"
-              className="size-8 grid place-items-center text-foreground hover:text-accent hover:bg-overlay/60 rounded-control transition-colors disabled:opacity-30 cursor-pointer"
+              className="size-control-sm grid place-items-center text-foreground hover:text-accent hover:bg-overlay/60 rounded-control transition-colors disabled:opacity-30 cursor-pointer"
               disabled={isPending}
               onClick={() =>
                 onUpdateQuantity(item.variant.id, item.quantity + 1, item.id)
@@ -168,7 +169,7 @@ export function CartItemRow({
             <button
               aria-label={item.quantity === 1 ? "حذف کالا" : "کاهش تعداد"}
               className={cn(
-                "size-8 grid place-items-center rounded-control transition-colors disabled:opacity-30 cursor-pointer",
+                "size-control-sm grid place-items-center rounded-control transition-colors disabled:opacity-30 cursor-pointer",
                 item.quantity === 1
                   ? "text-danger hover:bg-danger/10"
                   : "text-foreground hover:text-accent hover:bg-overlay/60",
@@ -217,7 +218,7 @@ export function CartItemRow({
               بهره‌مند شوید!
             </p>
             <button
-              className="type-label text-accent hover:underline cursor-pointer"
+              className="type-label text-accent hover:underline cursor-pointer inline-flex items-center gap-1"
               disabled={isPending}
               onClick={() =>
                 onUpdateQuantity(
@@ -228,7 +229,8 @@ export function CartItemRow({
               }
               type="button"
             >
-              افزودن به حد نصاب ({formatNumber(nextTier.minimumQuantity)} عدد) ←
+              افزودن به حد نصاب ({formatNumber(nextTier.minimumQuantity)} عدد)
+              <ArrowLeftIcon aria-hidden="true" className="size-4" />
             </button>
           </div>
           <ProgressBar

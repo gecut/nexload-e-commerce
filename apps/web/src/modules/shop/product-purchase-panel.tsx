@@ -10,6 +10,7 @@ import {
 } from "@heroui/react";
 import { useClipboard } from "@reactuses/core/useClipboard";
 import { useTimeout } from "@reactuses/core/useTimeout";
+import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Heart as HeartIcon } from "@solar-icons/react-perf/category/like/Linear";
 import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
@@ -508,7 +509,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             ? "حذف از سبد خرید"
                             : "کم کردن تعداد"
                         }
-                        className={`size-9 rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
+                        className={`size-control-sm rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity === 1
                             ? "bg-danger/10 text-danger-soft-foreground hover:bg-danger/20"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
@@ -541,13 +542,15 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             void handleQuantityChange(val);
                           }
                         }}
+                        dir="ltr"
+                        inputMode="numeric"
                         type="number"
                         value={inCartQuantity}
                       />
 
                       <button
                         aria-label="زیاد کردن تعداد"
-                        className={`size-9 rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
+                        className={`size-control-sm rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity >= selected.stockQuantity
                             ? "bg-surface text-muted cursor-not-allowed"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
@@ -576,7 +579,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       <NumberField.Group className="rounded-card border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-surface hover:border-border transition-colors">
                         <NumberField.DecrementButton
                           aria-label="کم کردن تعداد"
-                          className="size-9 rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
+                          className="size-control-sm rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
                         >
                           <MinusIcon className="size-4" />
                         </NumberField.DecrementButton>
@@ -586,7 +589,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         />
                         <NumberField.IncrementButton
                           aria-label="زیاد کردن تعداد"
-                          className="size-9 rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
+                          className="size-control-sm rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
                         >
                           <PlusIcon className="size-4" />
                         </NumberField.IncrementButton>
@@ -611,7 +614,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 <div className="flex items-center justify-between gap-3 rounded-card bg-accent/10 border border-accent/25 px-4 py-3 type-body text-foreground transition-all">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground type-label">
-                      ✓
+                      <CheckIcon aria-hidden="true" className="size-4" />
                     </span>
                     <div className="min-w-0">
                       <p className="font-semibold truncate">
@@ -636,7 +639,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     type="button"
                   >
                     <span>مشاهده سبد</span>
-                    <span aria-hidden="true">←</span>
+                    <ArrowLeftIcon aria-hidden="true" className="size-4" />
                   </button>
                 </div>
               ) : null}
@@ -844,7 +847,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     aria-label={
                       inCartQuantity === 1 ? "حذف از سبد" : "کاهش تعداد"
                     }
-                    className={`size-9 rounded-control flex items-center justify-center transition-all cursor-pointer ${
+                    className={`size-control-sm rounded-control flex items-center justify-center transition-all cursor-pointer ${
                       inCartQuantity === 1
                         ? "text-danger hover:bg-danger/10"
                         : "text-foreground hover:bg-surface-secondary"
@@ -871,7 +874,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                   <button
                     aria-label="افزایش تعداد"
-                    className={`size-9 rounded-control flex items-center justify-center transition-all cursor-pointer ${
+                    className={`size-control-sm rounded-control flex items-center justify-center transition-all cursor-pointer ${
                       inCartQuantity >= selected.stockQuantity
                         ? "opacity-30 cursor-not-allowed text-muted"
                         : "text-foreground hover:bg-surface-secondary hover:text-accent"

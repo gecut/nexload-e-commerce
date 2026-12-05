@@ -11,6 +11,7 @@ export function HeroArtwork() {
           className="-rotate-6 overflow-visible object-cover object-top"
           fill
           preload
+          sizes="(min-width: 768px) min(calc(48vw - 4rem), 28.5rem), min(calc(100vw - 4rem), 18.5rem)"
           src={siteAssets.heroPerson}
         />
       </div>
@@ -20,7 +21,6 @@ export function HeroArtwork() {
           alt="کلاه طوسی"
           className="size-full object-contain"
           height={540}
-          preload
           sizes="(min-width: 768px) 192px, (min-width: 640px) 112px, 96px"
           src={siteAssets.grayHat}
           width={540}
@@ -32,7 +32,6 @@ export function HeroArtwork() {
           alt="کلاه نارنجی"
           className="size-full object-contain"
           height={500}
-          preload
           sizes="(min-width: 768px) 224px, (min-width: 640px) 128px, 112px"
           src={siteAssets.orangeHat}
           width={500}
