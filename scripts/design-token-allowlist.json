@@ -159,44 +159,26 @@
     "arbitrary-size": 2
   },
   "apps/web/src/shared/layout/_header-client.tsx": {
-    "layer": 1,
     "native-control": 2
   },
   "apps/web/src/shared/layout/_mobile-navigation-drawer.tsx": {
     "native-control": 1
   },
-  "apps/web/src/shared/layout/header.tsx": {
-    "arbitrary-shadow": 1,
-    "layer": 1
-  },
-  "apps/web/src/shared/ui/account-access-state.tsx": {
-    "motion-guard": 1
-  },
   "apps/web/src/shared/ui/cdn-image.tsx": {
-    "arbitrary-size": 2,
-    "layer": 2,
-    "motion-guard": 1
+    "arbitrary-size": 2
   },
   "apps/web/src/shared/ui/drawer/drawer-sheet.tsx": {
     "arbitrary-size": 1
   },
   "apps/web/src/shared/ui/drawer/drawer-side.tsx": {
     "arbitrary-size": 1,
-    "layer": 2,
     "physical-direction": 2
-  },
-  "apps/web/src/shared/ui/drawer/drawer.tsx": {
-    "layer": 3
   },
   "apps/web/src/shared/ui/progressive-blur.tsx": {
     "physical-direction": 4
   },
   "apps/web/src/shared/ui/route-error.tsx": {
-    "arbitrary-shadow": 1,
     "arbitrary-size": 1
-  },
-  "apps/web/src/shared/ui/route-loading.tsx": {
-    "motion-guard": 3
   },
   "apps/web/src/styles/globals.css": {
     "physical-direction": 1

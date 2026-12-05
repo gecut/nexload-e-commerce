@@ -39,7 +39,7 @@ export function DrawerSheet({ title, description, icon, children, footer, finalF
               <header className="border-separator shrink-0 touch-none border-b px-4 pb-4 select-none sm:px-6">
                 <div aria-hidden="true" className="bg-separator mx-auto mt-3 h-1.5 w-12 rounded-full" />
                 <div className="mt-3 flex items-start gap-3">
-                  {icon ? <span aria-hidden="true" className="bg-accent/12 text-accent grid size-10 shrink-0 place-items-center rounded-xl">{icon}</span> : null}
+                  {icon ? <span aria-hidden="true" className="bg-accent/12 text-accent grid size-10 shrink-0 place-items-center rounded-control">{icon}</span> : null}
                   <div className="min-w-0 flex-1"><Drawer.Title className="type-section-title font-semibold">{title}</Drawer.Title>{description ? <Drawer.Description className="text-muted mt-1 type-body">{description}</Drawer.Description> : null}</div>
                   <Drawer.Close data-base-ui-swipe-ignore nativeButton render={<CloseButton aria-label="بستن" className="size-11 shrink-0" />} />
                 </div>

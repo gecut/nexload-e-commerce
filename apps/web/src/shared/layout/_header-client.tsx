@@ -110,10 +110,10 @@ export function HeaderClient({
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 flex h-20 items-center px-4 sm:px-6 shadow-foreground/5 will-change-transform",
-        "transition-[background-color,box-shadow,translate] duration-300 motion-reduce:transition-none",
+        "fixed inset-x-0 top-0 z-header flex h-20 items-center px-4 sm:px-6 will-change-transform",
+        "transition-[background-color,box-shadow,translate] duration-base motion-reduce:transition-none",
         elevated
-          ? "translate-y-0 bg-surface/90 shadow-2xl backdrop-blur-md"
+          ? "translate-y-0 bg-surface/90 shadow-overlay backdrop-blur-md"
           : "translate-y-5 bg-transparent shadow-none",
       )}
     >
@@ -125,7 +125,7 @@ export function HeaderClient({
           aria-controls="mobile-navigation"
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 items-center justify-center rounded-xl border transition-colors md:hidden cursor-pointer"
+          className="border-border hover:bg-surface-secondary inline-flex size-11 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
           onClick={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
         >
@@ -150,7 +150,7 @@ export function HeaderClient({
                 key={`${item.url}-${item.label}`}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-lg px-3 py-2 type-body font-semibold transition-colors",
+                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-control px-3 py-2 type-body font-semibold transition-colors",
                   isCurrent &&
                     "aria-[current=page]:bg-surface-secondary aria-[current=page]:text-surface-foreground",
                 )}
@@ -164,10 +164,10 @@ export function HeaderClient({
           })}
         </div>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-inline">
           <Link
             aria-label={userName ?? "ورود به حساب کاربری"}
-            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 type-body font-semibold transition-colors"
+            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-control border px-3 type-body font-semibold transition-colors"
             href={userName ? "/profile" : "/auth"}
           >
             <UserIcon className="size-5" />

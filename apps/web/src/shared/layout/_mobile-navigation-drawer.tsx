@@ -111,7 +111,7 @@ export function MobileNavigationDrawer({
           render={
             <button
               aria-label="بستن منو"
-              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-xl transition-colors cursor-pointer"
+              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-control transition-colors cursor-pointer"
               type="button"
             >
               <CloseIcon className="size-6" />
@@ -139,9 +139,9 @@ export function MobileNavigationDrawer({
                 <Link
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3.5 rounded-2xl px-3.5 py-3 type-body font-semibold transition-colors select-none",
+                    "flex items-center gap-3.5 rounded-card px-3.5 py-3 type-body font-semibold transition-colors select-none",
                     isCurrent
-                      ? "bg-accent/10 text-accent font-semibold shadow-xs"
+                      ? "bg-accent/10 text-accent font-semibold shadow-surface"
                       : "text-foreground hover:bg-surface-secondary hover:text-foreground",
                   )}
                   data-base-ui-swipe-ignore
@@ -153,7 +153,7 @@ export function MobileNavigationDrawer({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "grid size-8 shrink-0 place-items-center rounded-xl transition-colors",
+                      "grid size-8 shrink-0 place-items-center rounded-control transition-colors",
                       isCurrent
                         ? "bg-accent/15 text-accent"
                         : "bg-surface-secondary text-muted",
@@ -183,7 +183,7 @@ export function MobileNavigationDrawer({
       <div className="grid gap-2.5 pt-4">
         {/* 4. Search Trigger Bar */}
         <Link
-          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 transition-colors select-none"
+          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex items-center gap-2.5 rounded-card border px-3.5 py-3 transition-colors select-none"
           data-base-ui-swipe-ignore
           href="/shop"
           onClick={(e) => handleNavigate("/shop", e)}
@@ -197,12 +197,12 @@ export function MobileNavigationDrawer({
         {/* 5. User Status Card */}
         {userName ? (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-2xl border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/profile"
             onClick={(e) => handleNavigate("/profile", e)}
           >
-            <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-xl">
+            <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-control">
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
@@ -217,12 +217,12 @@ export function MobileNavigationDrawer({
           </Link>
         ) : (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-2xl border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/auth"
             onClick={(e) => handleNavigate("/auth", e)}
           >
-            <div className="bg-accent text-accent-foreground shadow-accent/20 grid size-10 shrink-0 place-items-center rounded-xl shadow-sm">
+            <div className="bg-accent text-accent-foreground grid size-10 shrink-0 place-items-center rounded-control shadow-surface">
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">

@@ -17,7 +17,7 @@ function Backdrop({ className, ...props }: DrawerBackdropProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-backdrop fixed inset-0 z-60",
+          "nexload-drawer-backdrop fixed inset-0 z-drawer",
           typeof className === "function" ? className(state) : className
         )
       }
@@ -31,7 +31,7 @@ function Viewport({ className, ...props }: DrawerViewportProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-viewport fixed inset-0 z-60 flex touch-none",
+          "nexload-drawer-viewport fixed inset-0 z-drawer flex touch-none",
           typeof className === "function"
             ? className(state)
             : className || "items-end justify-center"
@@ -47,10 +47,10 @@ function Popup({ className, ...props }: DrawerPopupProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-popup font-sans type-body bg-surface text-foreground border-border relative flex min-h-0 flex-col shadow-2xl outline-none",
+          "nexload-drawer-popup font-sans type-body bg-surface text-foreground border-border relative flex min-h-0 flex-col shadow-overlay outline-none",
           state.swipeDirection === "right" || state.swipeDirection === "left"
             ? "h-dvh max-h-dvh border-s"
-            : "w-full max-w-lg rounded-t-3xl border-x border-t",
+            : "w-full max-w-lg rounded-t-surface border-x border-t",
           typeof className === "function" ? className(state) : className
         )
       }
@@ -78,7 +78,7 @@ function SwipeArea({ className, ...props }: DrawerSwipeAreaProps) {
       {...props}
       className={(state) =>
         cn(
-          "fixed z-40 touch-pan-y",
+          "fixed z-10 touch-pan-y",
           typeof className === "function" ? className(state) : className
         )
       }

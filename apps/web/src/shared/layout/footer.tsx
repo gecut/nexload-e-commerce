@@ -73,8 +73,8 @@ function FooterView({ chrome }: FooterViewProps) {
         className="absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[2rem_2rem] opacity-[0.045]"
       />
 
-      <div className="site-container relative py-16 md:py-24">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
+      <div className="site-container relative space-y-block py-section">
+        <div className="grid gap-block lg:grid-cols-[1.2fr_2fr]">
           <div>
             <Link className="inline-flex items-center gap-3" href="/">
               <Image alt={storeName} height={38} src={siteAssets.logo} width={38} />
@@ -108,7 +108,7 @@ function FooterView({ chrome }: FooterViewProps) {
             <TrustBadges trust={trust} />
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-block sm:grid-cols-2 xl:grid-cols-4">
             {footerColumns.map((column) => (
               <div key={column.heading}>
                 <h2 className="text-muted font-semibold">/{column.heading}</h2>
@@ -129,7 +129,7 @@ function FooterView({ chrome }: FooterViewProps) {
           </div>
         </div>
 
-        <div className="border-border text-muted mt-16 flex flex-col gap-3 border-t pt-7 text-center type-caption sm:flex-row sm:justify-between sm:text-start">
+        <div className="border-border text-muted flex flex-col gap-3 border-t pt-7 text-center type-caption sm:flex-row sm:justify-between sm:text-start">
           <span>© {storeName}. همه حقوق محفوظ است.</span>
           <span>قیمت و موجودی نهایی در سبد خرید محاسبه می‌شود.</span>
         </div>

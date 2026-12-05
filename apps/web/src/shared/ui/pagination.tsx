@@ -50,13 +50,13 @@ export function Pagination({
         <span
           aria-disabled="true"
           aria-label="صفحه قبل"
-          className="text-muted inline-flex size-11 items-center justify-center rounded-xl border opacity-35"
+          className="text-muted inline-flex size-11 items-center justify-center rounded-control border opacity-35"
         >
           <ChevronRightIcon className="size-5" />
         </span>
       ) : (
         <Link
-          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-xl border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
+          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-control border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
           href={pageHref(pathname, query, Math.max(1, currentPage - 1))}
         >
           <ChevronRightIcon className="size-5" />
@@ -74,7 +74,7 @@ export function Pagination({
             <Link
               aria-current={page === currentPage ? "page" : undefined}
               aria-label={`صفحه ${formatNumber(page)}`}
-              className="bg-background hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground inline-flex size-11 items-center justify-center rounded-xl border type-body font-semibold transition-colors"
+              className="bg-background hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground inline-flex size-11 items-center justify-center rounded-control border type-body font-semibold transition-colors"
               href={pageHref(pathname, query, page)}
             >
               {formatNumber(page)}
@@ -86,13 +86,13 @@ export function Pagination({
         <span
           aria-disabled="true"
           aria-label="صفحه بعد"
-          className="text-muted inline-flex size-11 items-center justify-center rounded-xl border opacity-35"
+          className="text-muted inline-flex size-11 items-center justify-center rounded-control border opacity-35"
         >
           <ChevronLeftIcon className="size-5" />
         </span>
       ) : (
         <Link
-          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-xl border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
+          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-control border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
           href={pageHref(
             pathname,
             query,

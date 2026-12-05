@@ -67,9 +67,9 @@ export async function Header() {
 /** Static header shown while the site chrome loads. */
 export function HeaderFallback() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex h-20 items-center bg-surface px-4 text-surface-foreground shadow-[0_8px_24px_rgb(16_25_105_/_0.2)] sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-header flex h-20 items-center bg-surface px-4 text-surface-foreground shadow-raised sm:px-6">
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
-        <span aria-hidden className="grid size-11 place-items-center rounded-xl border border-border md:hidden">☰</span>
+        <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden">☰</span>
         <Link className="flex shrink-0 items-center gap-2" href="/">
           <Image alt={defaultStoreName} height={34} preload src={siteAssets.logo} width={34} />
           <span className="type-section-title">{defaultStoreName}</span>
@@ -78,16 +78,16 @@ export function HeaderFallback() {
           {fallbackNavigation.map((item) => (
             <Link
               key={`${item.url}-${item.label}`}
-              className="rounded-lg px-3 py-2 type-body font-semibold text-muted"
+              className="rounded-control px-3 py-2 type-body font-semibold text-muted"
               href={item.url}
             >
               {item.label}
             </Link>
           ))}
         </div>
-        <div className="ms-auto flex items-center gap-2 type-body font-semibold">
-          <Link className="rounded-xl border border-border px-3 py-3" href="/auth">ورود</Link>
-          <Link className="rounded-xl bg-accent px-3 py-3 text-accent-foreground" href="/cart">سبد خرید</Link>
+        <div className="ms-auto flex items-center gap-inline type-body font-semibold">
+          <Link className="rounded-control border border-border px-3 py-3" href="/auth">ورود</Link>
+          <Link className="rounded-control bg-accent px-3 py-3 text-accent-foreground" href="/cart">سبد خرید</Link>
         </div>
       </nav>
     </header>

@@ -60,7 +60,7 @@ export function DrawerSide({
         <Drawer.SwipeArea
           className={
             swipeAreaClassName ??
-            `fixed inset-y-0 ${defaultSwipeAreaPos} z-40 w-5 touch-pan-y md:hidden`
+            `fixed inset-y-0 ${defaultSwipeAreaPos} z-10 w-5 touch-pan-y md:hidden`
           }
         />
       ) : null}
@@ -68,7 +68,7 @@ export function DrawerSide({
         <Drawer.Portal>
           <Drawer.Backdrop />
           <Drawer.Viewport
-            className={`fixed inset-0 z-60 flex touch-none items-stretch ${
+            className={`fixed inset-0 z-drawer flex touch-none items-stretch ${
               side === "right" ? "justify-start" : "justify-end"
             }`}
             dir="rtl"
