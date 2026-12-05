@@ -44,7 +44,7 @@ import { z } from "zod";
 
 import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
 
-import { refundDestinationInputSchema } from "../refund-destination";
+import { refundDestinationInputSchema } from "../refunds/refund-destination";
 
 export { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/schema";
 

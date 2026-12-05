@@ -38,7 +38,7 @@ import {
   skippedCartItemSchema,
   tagProjectionSchema
 } from "../cms";
-import { refundDestinationInputSchema } from "../refund-destination";
+import { refundDestinationInputSchema } from "../refunds/refund-destination";
 
 const pageInput = z.object({
   page: z.coerce.number().int()

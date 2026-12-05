@@ -30,9 +30,9 @@
       "default": "./src/api/client.js"
     },
     "./refund-destination": {
-      "types": "./src/refund-destination.ts",
-      "import": "./src/refund-destination.ts",
-      "default": "./src/refund-destination.js"
+      "types": "./src/refunds/refund-destination.ts",
+      "import": "./src/refunds/refund-destination.ts",
+      "default": "./src/refunds/refund-destination.js"
     }
   },
   "scripts": {
