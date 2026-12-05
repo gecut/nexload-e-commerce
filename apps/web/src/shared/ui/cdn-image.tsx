@@ -163,12 +163,12 @@ export function CdnImage({
       .with("generic", () => ({ Icon: GalleryIcon, label: "تصویر در دسترس نیست" }))
       .exhaustive();
 
-    // The arbitrary inherit radius follows the radius the caller gave the
-    // image frame; no radius token can express inherit.
+    // radius-inherit follows the radius the caller gave the image frame
+    // (see globals.css).
     return (
       <div
         aria-label={resolvedAlt || label}
-        className="bg-surface-secondary/80 text-muted border-border/40 flex size-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border p-1 text-center select-none overflow-hidden"
+        className="bg-surface-secondary/80 text-muted border-border/40 flex size-full flex-col items-center justify-center gap-1.5 radius-inherit border p-1 text-center select-none overflow-hidden"
         role="img"
       >
         <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-control shadow-surface shrink-0">
@@ -201,12 +201,12 @@ export function CdnImage({
       )}
       style={!isFill && width && height ? { width, height } : undefined}
     >
-      {/* 1. Skeleton Shimmer Overlay. Its arbitrary inherit radius follows */}
-      {/* the image frame; no radius token can express inherit. */}
+      {/* 1. Skeleton Shimmer Overlay. radius-inherit follows the image */}
+      {/* frame's radius (see globals.css). */}
       {showSkeleton && status === "loading" && (
         <div
           aria-hidden="true"
-          className="bg-surface-secondary/70 absolute inset-0 z-10 motion-safe:animate-pulse rounded-[inherit]"
+          className="bg-surface-secondary/70 absolute inset-0 z-10 motion-safe:animate-pulse radius-inherit"
         />
       )}
 

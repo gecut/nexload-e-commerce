@@ -135,10 +135,13 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `hero-min-height`       | 54svh below 48rem, 64svh from 48rem | Minimum height of a page hero band below the header                                     |
 | `sticky-aside-max-height` | calc(100svh - 7rem)              | Height cap of a `lg:sticky lg:top-28` aside; pair with `lg:overflow-y-auto` so a tall aside scrolls inside |
 | `carousel-slide-width`  | 78vw                               | One slide of a mobile horizontal carousel; breakpoint classes replace it on wider screens |
+| `purchase-bar-safe-padding` | max(0.75rem, env(safe-area-inset-bottom)) | Bottom padding of the fixed mobile purchase bar; clears the device safe area |
+| `drawer-footer-safe-padding` | max(1rem, env(safe-area-inset-bottom), var(--drawer-keyboard-inset, 0px)) | Bottom padding of a drawer footer (sheet and side drawer); clears the safe area and the on-screen keyboard |
+| `radius-inherit` | border-radius: inherit | A placeholder or skeleton layer inside a rounded frame keeps the frame's corners |
 
 A fixed bar at the bottom of the viewport covers the end of the page. The product page's mobile purchase bar carries `data-mobile-purchase-bar`; a base rule in `globals.css` then gives the body `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so the last footer line stays above the bar. A new fixed bottom bar follows the same pattern.
 
-An arbitrary value stays only where no token can express it: a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, or `rounded-[inherit]`. Each one carries a comment that says why.
+A value that no scale token can express (a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, an inherited radius) gets a named `@utility` in `globals.css` with a comment that says why, and a row in this table. Markup does not use an arbitrary value for it; the design token allowlist stays empty.
 
 ## Radius
 

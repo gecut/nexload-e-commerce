@@ -117,10 +117,10 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
           <div className="grid items-start gap-block lg:grid-cols-[20rem_minmax(0,1fr)]">
             {/* The sticky filter panel scrolls inside the viewport below its */}
-            {/* lg:top-28 offset plus a 1rem gap (an arbitrary calc max height). */}
+            {/* lg:top-28 offset (sticky-aside-max-height). */}
             <aside
               aria-label="فیلتر محصولات"
-              className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
+              className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-28 lg:self-start lg:sticky-aside-max-height lg:overflow-y-auto lg:overscroll-contain"
             >
               <CatalogFilters />
             </aside>

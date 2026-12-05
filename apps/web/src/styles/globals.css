@@ -601,6 +601,25 @@
   max-height: calc(100svh - 7rem);
 }
 
+/* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */
+/* on a phone with a home indicator so the buttons clear the safe area. */
+@utility purchase-bar-safe-padding {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Bottom padding of a drawer footer (sheet and side drawer): at least 1rem, */
+/* more for the safe area or the on-screen keyboard (--drawer-keyboard-inset), */
+/* so the footer actions stay visible above both. */
+@utility drawer-footer-safe-padding {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom), var(--drawer-keyboard-inset, 0px));
+}
+
+/* Takes the parent's border radius, so a placeholder or skeleton layer */
+/* inside a rounded frame keeps the frame's corners whatever role it has. */
+@utility radius-inherit {
+  border-radius: inherit;
+}
+
 /* Width of one slide in a mobile horizontal carousel: the next slide peeks */
 /* in at the inline end. Breakpoint classes replace it on wider screens. */
 @utility carousel-slide-width {

@@ -1,17 +1,1 @@
-{
-  "apps/web/src/modules/shop/_mobile-purchase-bar.tsx": {
-    "arbitrary-size": 1
-  },
-  "apps/web/src/modules/shop/shop-page.tsx": {
-    "arbitrary-size": 1
-  },
-  "apps/web/src/shared/ui/cdn-image.tsx": {
-    "arbitrary-size": 2
-  },
-  "apps/web/src/shared/ui/drawer/drawer-sheet.tsx": {
-    "arbitrary-size": 1
-  },
-  "apps/web/src/shared/ui/drawer/drawer-side.tsx": {
-    "arbitrary-size": 1
-  }
-}
+{}
