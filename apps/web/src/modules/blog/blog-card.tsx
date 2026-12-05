@@ -17,11 +17,11 @@ type ArticleCard = {
 export function BlogCard({ article }: { article: ArticleCard }) {
   return (
     <article className="group h-full">
-      <Link className="flex h-full flex-col rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent" href={`/blogs/${article.slug}`}>
-        <div className="relative aspect-16/10 overflow-hidden rounded-2xl bg-surface-secondary shadow-xl">
+      <Link className="flex h-full flex-col rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent" href={`/blogs/${article.slug}`}>
+        <div className="relative aspect-16/10 overflow-hidden rounded-card bg-surface-secondary shadow-raised">
           <CdnImage
             alt={article.featuredImage?.alt ?? article.title}
-            className="object-cover transition-transform duration-500 motion-reduce:transition-none motion-safe:group-hover:scale-[1.035]"
+            className="object-cover transition-transform duration-slow motion-reduce:transition-none motion-safe:group-hover:scale-[1.035]"
             fallbackType="article"
             fill
             media={article.featuredImage}

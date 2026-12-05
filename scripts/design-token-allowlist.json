@@ -23,13 +23,10 @@
     "arbitrary-size": 1
   },
   "apps/web/src/modules/blog/blog-index-page.tsx": {
-    "arbitrary-shadow": 1,
     "arbitrary-size": 3
   },
   "apps/web/src/modules/blog/blog-post-page.tsx": {
-    "arbitrary-shadow": 1,
-    "arbitrary-size": 4,
-    "motion-guard": 1
+    "arbitrary-size": 2
   },
   "apps/web/src/modules/cart/cart-drawer.tsx": {
     "native-control": 3
@@ -47,13 +44,6 @@
   "apps/web/src/modules/checkout/checkout-panel.tsx": {
     "native-control": 5
   },
-  "apps/web/src/modules/content/about-page.tsx": {
-    "arbitrary-shadow": 1,
-    "arbitrary-size": 1
-  },
-  "apps/web/src/modules/content/content-page.tsx": {
-    "arbitrary-size": 2
-  },
   "apps/web/src/modules/custom-order/_customize.tsx": {
     "native-control": 8
   },
@@ -65,7 +55,6 @@
     "raw-icon": 1
   },
   "apps/web/src/modules/inquiries/supplier-form.tsx": {
-    "arbitrary-shadow": 2,
     "native-control": 10
   },
   "apps/web/src/modules/landing/_articles.tsx": {

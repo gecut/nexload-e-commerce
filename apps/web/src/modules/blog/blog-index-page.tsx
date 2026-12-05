@@ -28,9 +28,9 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
   return (
     <div className="pb-20">
-      <header className="relative flex min-h-[54svh] items-center overflow-hidden bg-surface pb-20 pt-28 text-surface-foreground md:min-h-[64svh]">
+      <header className="relative flex min-h-[54svh] items-center overflow-hidden bg-surface pb-section pt-28 text-surface-foreground md:min-h-[64svh]">
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
-        <div className="site-container relative grid items-center gap-8 md:grid-cols-[1fr_20rem]">
+        <div className="site-container relative grid items-center gap-block md:grid-cols-[1fr_20rem]">
           <div><span className="type-body font-semibold text-accent">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl type-display text-balance">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl type-body text-muted">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
           <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill preload src={siteAssets.blogHero} /></div>
         </div>
@@ -38,12 +38,12 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
       <div className="site-container relative -mt-16">
         {featured ? (
-          <article className="group overflow-hidden rounded-3xl border bg-background p-4 shadow-[0_22px_65px_rgb(20_28_105_/_0.15)]">
+          <article className="group overflow-hidden rounded-card border bg-background p-4 shadow-raised">
             <Link className="grid gap-6 md:grid-cols-[minmax(18rem,.9fr)_1.1fr] md:items-center" href={`/blogs/${featured.slug}`}>
-              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-overlay">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-card bg-overlay">
                 <CdnImage
                   alt={featured.featuredImage?.alt ?? featured.title}
-                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
+                  className="object-cover transition-transform duration-slow motion-safe:group-hover:scale-[1.025]"
                   fallbackType="article"
                   fill
                   media={featured.featuredImage}
@@ -56,11 +56,11 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
             </Link>
           </article>
         ) : (
-          <div className="rounded-3xl border border-dashed bg-background p-12 text-center shadow-lg"><h2 className="type-page-title">مقاله‌ای برای نمایش وجود ندارد</h2><p className="mt-3 type-body text-muted">پس از انتشار محتوا در CMS، مقاله‌ها در این بخش نمایش داده می‌شوند.</p></div>
+          <div className="rounded-card border border-dashed bg-background p-12 text-center shadow-raised"><h2 className="type-page-title">مقاله‌ای برای نمایش وجود ندارد</h2><p className="mt-3 type-body text-muted">پس از انتشار محتوا در CMS، مقاله‌ها در این بخش نمایش داده می‌شوند.</p></div>
         )}
 
         {articles.length > 0 ? (
-          <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="type-page-title" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="type-caption text-muted">{formatNumber(result.totalItems)} مقاله</span></div><div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
+          <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="type-page-title" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="type-caption text-muted">{formatNumber(result.totalItems)} مقاله</span></div><div className="grid gap-x-7 gap-y-block md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
         ) : null}
         <Pagination currentPage={result.page} pathname="/blogs" query={query} totalPages={result.totalPages} />
       </div>
