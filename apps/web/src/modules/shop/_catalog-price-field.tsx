@@ -140,7 +140,7 @@ export function CatalogPriceField({
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-9 w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
@@ -157,7 +157,7 @@ export function CatalogPriceField({
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-9 w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}

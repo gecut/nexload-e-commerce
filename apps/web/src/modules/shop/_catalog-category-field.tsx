@@ -56,7 +56,7 @@ export function CatalogCategoryField({
           <Radio
             className={cn(
               "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-              "rounded-lg p-2 type-body transition-all duration-150 outline-none select-none",
+              "rounded-control p-2 type-body transition-all duration-fast outline-none select-none",
               "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
               "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
               "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -65,7 +65,7 @@ export function CatalogCategoryField({
           >
             {({ isSelected }) => (
               <>
-                <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors">
+                <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-control transition-colors">
                   <BagIcon className="size-4" />
                 </div>
 
@@ -81,7 +81,7 @@ export function CatalogCategoryField({
                 </span>
 
                 {isSelected ? (
-                  <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-2xs">
+                  <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-surface">
                     <CheckIcon className="size-2.5" />
                   </span>
                 ) : null}
@@ -94,7 +94,7 @@ export function CatalogCategoryField({
               key={item.slug}
               className={cn(
                 "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-                "rounded-lg p-2 type-body transition-all duration-150 outline-none select-none",
+                "rounded-control p-2 type-body transition-all duration-fast outline-none select-none",
                 "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
                 "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
                 "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -103,10 +103,10 @@ export function CatalogCategoryField({
             >
               {({ isSelected }) => (
                 <>
-                  <div className="bg-muted/10 relative size-8 shrink-0 overflow-hidden rounded-md">
+                  <div className="bg-muted/10 relative size-8 shrink-0 overflow-hidden rounded-control">
                     <CdnImage
                       alt={item.image?.alt ?? item.title}
-                      className="object-contain mix-blend-darken transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                      className="object-contain mix-blend-darken transition-transform duration-base motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                       fallbackType="generic"
                       fill
                       media={item.image}
@@ -127,7 +127,7 @@ export function CatalogCategoryField({
                   </span>
 
                   {isSelected ? (
-                    <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-2xs">
+                    <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-surface">
                       <CheckIcon className="size-2.5" />
                     </span>
                   ) : null}

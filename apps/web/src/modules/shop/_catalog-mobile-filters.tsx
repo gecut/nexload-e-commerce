@@ -35,7 +35,7 @@ function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
     finish(nextOpen);
   };
 
-  return <DrawerSheet footer={<div className="flex gap-2"><Button className="flex-1" isDisabled={pending} onPress={() => { applyAfterClose.current = true; close(); }} variant="primary">اعمال</Button><Button isDisabled={pending} onPress={clear} variant="tertiary">پاک کردن</Button></div>} onOpenChange={(open) => { if (!open) close(); }} onOpenChangeComplete={complete} open={open} title={titles[kind]}>
+  return <DrawerSheet footer={<div className="flex gap-inline"><Button className="flex-1" isDisabled={pending} onPress={() => { applyAfterClose.current = true; close(); }} variant="primary">اعمال</Button><Button isDisabled={pending} onPress={clear} variant="tertiary">پاک کردن</Button></div>} onOpenChange={(open) => { if (!open) close(); }} onOpenChangeComplete={complete} open={open} title={titles[kind]}>
     {kind === "category" ? <CatalogCategoryField categories={facets.categories} category={draft.category} disabled={pending} onChange={(category) => update({ category })} /> : null}
     {kind === "price" ? <CatalogPriceField disabled={pending} maximumAvailablePrice={facets.priceRange?.maximumPrice} maximumPrice={draft.max} minimumAvailablePrice={facets.priceRange?.minimumPrice} minimumPrice={draft.min} onChange={update} /> : null}
     {kind === "tags" ? <CatalogTagFields disabled={pending} onChange={(tag) => update({ tag })} selectedTags={draft.tag} tags={facets.tags} /> : null}

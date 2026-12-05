@@ -22,7 +22,7 @@ export function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="bg-surface grid min-h-80 content-center justify-items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
+      <div className="bg-surface grid min-h-80 content-center justify-items-center gap-3 rounded-card border border-dashed px-6 py-12 text-center">
         <SearchIcon className="text-muted mb-2 size-8" />
         <h3 className="type-section-title">محصولی پیدا نشد</h3>
         <p className="text-muted mt-2 type-body">

@@ -227,7 +227,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       {available.length > 0 && selected ? (
         <>
           <Card
-            className="bg-surface rounded-3xl border border-border/80 shadow-xs"
+            className="bg-surface rounded-card border border-border/80 shadow-surface"
             variant="secondary"
           >
             <Card.Content className="grid gap-6 p-5 sm:p-7">
@@ -256,9 +256,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       return (
                         <button
                           key={String(variant.id)}
-                          className={`group relative flex flex-col justify-between rounded-2xl border p-3 text-start transition-all cursor-pointer ${
+                          className={`group relative flex flex-col justify-between rounded-control border p-3 text-start transition-all cursor-pointer ${
                             isSelected
-                              ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-xs"
+                              ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-surface"
                               : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80"
                           }`}
                           onClick={() => {
@@ -316,11 +316,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   variant="secondary"
                 >
                   <Label>انتخاب مدل</Label>
-                  <Select.Trigger className="min-h-12 rounded-2xl">
+                  <Select.Trigger className="min-h-12 rounded-control">
                     <Select.Value />
                     <Select.Indicator />
                   </Select.Trigger>
-                  <Select.Popover className="z-70" dir="rtl">
+                  <Select.Popover dir="rtl">
                     <ListBox>
                       {available.map((variant) => {
                         const variantInCart = cart?.items.find(
@@ -384,7 +384,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       : "bg-success/15 text-success-soft-foreground border border-success/30"
                   }`}
                 >
-                  <span className="size-1.5 rounded-full bg-current animate-pulse" />
+                  <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
                   {selected.stockQuantity <= 5
                     ? `تنها ${formatNumber(selected.stockQuantity)} عدد در انبار باقی مانده`
                     : `${formatNumber(selected.stockQuantity)} عدد موجود در انبار`}
@@ -393,10 +393,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
               {/* Tier Pricing as Ranked List Items */}
               {sortedTiers.length > 0 ? (
-                <div className="rounded-3xl border border-border/80 bg-surface-secondary/40 p-4 sm:p-5">
+                <div className="rounded-card border border-border/80 bg-surface-secondary/40 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="bg-accent/10 text-accent grid size-7 place-items-center rounded-lg">
+                      <div className="bg-accent/10 text-accent grid size-7 place-items-center rounded-control">
                         <TagPriceIcon className="size-4" />
                       </div>
                       <h3 className="type-body font-semibold text-foreground">
@@ -421,16 +421,16 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       return (
                         <div
                           key={tier.minimumQuantity}
-                          className={`group relative flex items-center justify-between gap-3 rounded-2xl border p-3 transition-all cursor-pointer ${
+                          className={`group relative flex items-center justify-between gap-3 rounded-card border p-3 transition-all cursor-pointer ${
                             isCurrentlyActive
-                              ? "border-accent bg-accent/10 shadow-xs ring-1 ring-accent/30"
+                              ? "border-accent bg-accent/10 shadow-surface ring-1 ring-accent/30"
                               : "border-border/60 bg-surface hover:border-border hover:bg-surface-secondary/60"
                           }`}
                           onClick={() => handleTierClick(tier.minimumQuantity)}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
-                              className={`flex size-7 shrink-0 items-center justify-center rounded-xl type-label ${
+                              className={`flex size-7 shrink-0 items-center justify-center rounded-control type-label ${
                                 isCurrentlyActive
                                   ? "bg-accent text-accent-foreground"
                                   : "bg-surface-secondary text-muted group-hover:text-foreground"
@@ -445,7 +445,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                   {formatNumber(tier.minimumQuantity)} عدد به بالا
                                 </span>
                                 {discountPercent > 0 ? (
-                                  <span className="bg-danger/10 text-danger rounded-md px-1.5 py-0.5 type-label">
+                                  <span className="bg-danger/10 text-danger rounded-control px-1.5 py-0.5 type-label">
                                     {discountPercent}٪ تخفیف
                                   </span>
                                 ) : null}
@@ -496,7 +496,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   {isInCart ? (
                     /* In-Cart Synchronized Stepper (Direct Remote Control) */
                     <div
-                      className={`w-44 rounded-2xl border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-2xs hover:border-border transition-all ${
+                      className={`w-44 rounded-card border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-surface hover:border-border transition-all ${
                         isItemPending
                           ? "opacity-60 pointer-events-none"
                           : ""
@@ -508,7 +508,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             ? "حذف از سبد خرید"
                             : "کم کردن تعداد"
                         }
-                        className={`size-9 rounded-xl shadow-xs active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
+                        className={`size-9 rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity === 1
                             ? "bg-danger/10 text-danger hover:bg-danger/20"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
@@ -547,7 +547,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                       <button
                         aria-label="زیاد کردن تعداد"
-                        className={`size-9 rounded-xl shadow-xs active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
+                        className={`size-9 rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity >= selected.stockQuantity
                             ? "bg-surface text-muted cursor-not-allowed"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
@@ -573,10 +573,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       value={quantity}
                       variant="secondary"
                     >
-                      <NumberField.Group className="rounded-2xl border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-2xs hover:border-border transition-colors">
+                      <NumberField.Group className="rounded-card border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-surface hover:border-border transition-colors">
                         <NumberField.DecrementButton
                           aria-label="کم کردن تعداد"
-                          className="size-9 rounded-xl bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-xs active:scale-90 transition-all flex items-center justify-center cursor-pointer"
+                          className="size-9 rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
                         >
                           <MinusIcon className="size-4" />
                         </NumberField.DecrementButton>
@@ -586,7 +586,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         />
                         <NumberField.IncrementButton
                           aria-label="زیاد کردن تعداد"
-                          className="size-9 rounded-xl bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-xs active:scale-90 transition-all flex items-center justify-center cursor-pointer"
+                          className="size-9 rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer"
                         >
                           <PlusIcon className="size-4" />
                         </NumberField.IncrementButton>
@@ -608,7 +608,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
               {/* In-Cart Status Banner (UI/UX Pro Max) */}
               {isInCart ? (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-accent/10 border border-accent/25 px-4 py-3 type-body text-foreground transition-all">
+                <div className="flex items-center justify-between gap-3 rounded-card bg-accent/10 border border-accent/25 px-4 py-3 type-body text-foreground transition-all">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground type-label">
                       ✓
@@ -648,7 +648,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     <>
                       {/* Direct Checkout CTA (Full-width on mobile line 1, flex-1 on desktop) */}
                       <Link
-                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl type-body font-semibold shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-control type-body font-semibold shadow-surface hover:shadow-raised active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
                         href="/checkout"
                       >
                         <BagIcon className="size-5 shrink-0" />
@@ -656,10 +656,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       </Link>
 
                       {/* Secondary Actions on mobile line 2, unified inline on desktop */}
-                      <div className="flex items-stretch gap-2.5 sm:contents">
+                      <div className="flex items-stretch gap-inline sm:contents">
                         {/* View Drawer Secondary CTA */}
                         <Button
-                          className="flex-1 sm:flex-initial min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-2xl type-body font-semibold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 sm:flex-initial min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-control type-body font-semibold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           onPress={openCart}
                           variant="secondary"
                         >
@@ -672,9 +672,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
                           }
                           aria-pressed={wished ?? false}
-                          className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
+                          className={`size-12 sm:size-13 shrink-0 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center active:scale-90 ${
                             wished
-                              ? "bg-danger/10 border-danger/30 text-danger shadow-xs hover:bg-danger/20"
+                              ? "bg-danger/10 border-danger/30 text-danger shadow-surface hover:bg-danger/20"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
                           }`}
                           isPending={wishPending}
@@ -682,7 +682,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           variant="secondary"
                         >
                           <HeartIcon
-                            className={`size-5 sm:size-5.5 transition-all duration-300 ${
+                            className={`size-5 sm:size-5.5 transition-all duration-base ${
                               wished
                                 ? "fill-danger text-danger scale-110"
                                 : "scale-100"
@@ -695,9 +695,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           aria-label={
                             copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"
                           }
-                          className={`size-12 sm:size-13 shrink-0 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-90 ${
+                          className={`size-12 sm:size-13 shrink-0 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center active:scale-90 ${
                             copied
-                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
+                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-surface"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
                           }`}
                           onPress={handleShare}
@@ -715,7 +715,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     <>
                       {/* Primary CTA: Add to Cart (Full-width on mobile line 1, flex-1 on desktop) */}
                       <SubmitButton
-                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl type-body font-semibold shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-control type-body font-semibold shadow-surface hover:shadow-raised active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
                         isPending={pending}
                         onPress={() => void addToCart()}
                         pendingLabel="در حال افزودن به سبد…"
@@ -726,16 +726,16 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       </SubmitButton>
 
                       {/* Secondary Actions on mobile line 2, unified inline on desktop */}
-                      <div className="flex items-stretch gap-2.5 sm:contents">
+                      <div className="flex items-stretch gap-inline sm:contents">
                         {/* Wishlist Toggle Button */}
                         <Button
                           aria-label={
                             wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
                           }
                           aria-pressed={wished ?? false}
-                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
+                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
                             wished
-                              ? "bg-danger/10 border-danger/30 text-danger shadow-xs hover:bg-danger/20"
+                              ? "bg-danger/10 border-danger/30 text-danger shadow-surface hover:bg-danger/20"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
                           }`}
                           isPending={wishPending}
@@ -743,7 +743,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           variant="secondary"
                         >
                           <HeartIcon
-                            className={`size-5 sm:size-5.5 transition-all duration-300 ${
+                            className={`size-5 sm:size-5.5 transition-all duration-base ${
                               wished
                                 ? "fill-danger text-danger scale-110"
                                 : "scale-100"
@@ -759,9 +759,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           aria-label={
                             copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"
                           }
-                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
+                          className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
                             copied
-                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-xs"
+                              ? "bg-success/15 border-success/30 text-success-soft-foreground shadow-surface"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-foreground"
                           }`}
                           onPress={handleShare}
@@ -784,7 +784,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 {/* Status Messages with Semantic Banners */}
                 {message ? (
                   <div
-                    className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 type-body transition-all ${
+                    className={`flex items-center gap-2.5 rounded-card px-4 py-3 type-body transition-all ${
                       messageKind === "error"
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
@@ -802,7 +802,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                 {wishMessage ? (
                   <div
-                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 type-caption transition-all ${
+                    className={`flex items-center gap-2 rounded-card px-3.5 py-2 type-caption transition-all ${
                       wishFailed
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-surface-secondary/70 text-foreground border border-border/60"
@@ -821,7 +821,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           <ProductTrustFeatures />
 
           {/* Mobile Floating Bottom Bar */}
-          <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-background/95 border-t border-border/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-2xl flex items-center justify-between gap-3">
+          <div className="lg:hidden fixed inset-x-0 bottom-0 z-sticky-bar bg-background/95 border-t border-border/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-raised flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-muted type-caption block line-clamp-1">
                 {product.title}{" "}
@@ -836,7 +836,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               <div className="flex items-center gap-2">
                 {/* Mobile Compact Stepper */}
                 <div
-                  className={`flex items-center rounded-xl border border-border/80 bg-surface p-0.5 shadow-2xs ${
+                  className={`flex items-center rounded-card border border-border/80 bg-surface p-0.5 shadow-surface ${
                     isItemPending ? "opacity-60 pointer-events-none" : ""
                   }`}
                 >
@@ -844,7 +844,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     aria-label={
                       inCartQuantity === 1 ? "حذف از سبد" : "کاهش تعداد"
                     }
-                    className={`size-9 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                    className={`size-9 rounded-control flex items-center justify-center transition-all cursor-pointer ${
                       inCartQuantity === 1
                         ? "text-danger hover:bg-danger/10"
                         : "text-foreground hover:bg-surface-secondary"
@@ -871,7 +871,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                   <button
                     aria-label="افزایش تعداد"
-                    className={`size-9 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                    className={`size-9 rounded-control flex items-center justify-center transition-all cursor-pointer ${
                       inCartQuantity >= selected.stockQuantity
                         ? "opacity-30 cursor-not-allowed text-muted"
                         : "text-foreground hover:bg-surface-secondary hover:text-accent"
@@ -887,7 +887,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 </div>
 
                 <Link
-                  className="min-h-11 px-4 rounded-xl font-semibold shadow-sm bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 type-body active:scale-95 transition-transform"
+                  className="min-h-11 px-4 rounded-control font-semibold shadow-surface bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 type-body active:scale-95 transition-transform"
                   href="/checkout"
                 >
                   <BagIcon className="size-4" />
@@ -896,7 +896,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               </div>
             ) : (
               <Button
-                className="min-h-11 px-5 rounded-xl font-semibold shadow-sm"
+                className="min-h-11 px-5 rounded-control font-semibold shadow-surface"
                 isPending={pending}
                 onPress={() => void addToCart()}
                 variant="primary"
@@ -908,14 +908,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           </div>
         </>
       ) : (
-        <div className="bg-surface grid justify-items-start gap-4 rounded-3xl border border-dashed border-border/80 p-7">
+        <div className="bg-surface grid justify-items-start gap-4 rounded-card border border-dashed border-border/80 p-7">
           <h2 className="type-section-title">این محصول فعلاً موجود نیست</h2>
           <p className="text-muted type-body">
             در حال حاضر موجودی مدل‌های این محصول به پایان رسیده است. می‌توانید
             سایر محصولات فروشگاه را بررسی فرمایید.
           </p>
           <Link
-            className="rounded-2xl bg-accent text-accent-foreground inline-flex min-h-12 items-center px-6 type-body font-semibold shadow-sm transition-all hover:shadow-md"
+            className="rounded-control bg-accent text-accent-foreground inline-flex min-h-12 items-center px-6 type-body font-semibold shadow-surface transition-all hover:shadow-raised"
             href="/shop"
           >
             مشاهده سایر محصولات

@@ -25,21 +25,21 @@ export function ProductDetails({ product }: ProductDetailsProps) {
       className="border-border/80 mt-12 border-t pt-8 md:mt-14 md:pt-10"
     >
       <Tabs defaultSelectedKey="description" variant="secondary">
-        <Tabs.List className="border-border/60 mb-6 flex flex-col sm:flex-row gap-1.5 sm:gap-2 rounded-2xl sm:rounded-none border border-border/70 sm:border-0 sm:border-b bg-surface-secondary/40 sm:bg-transparent p-1.5 sm:p-0 sm:pb-2">
+        <Tabs.List className="border-border/60 mb-6 flex flex-col sm:flex-row gap-1.5 sm:gap-2 rounded-card sm:rounded-none border border-border/70 sm:border-0 sm:border-b bg-surface-secondary/40 sm:bg-transparent p-1.5 sm:p-0 sm:pb-2">
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="description"
           >
             توضیحات و بررسی محصول
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="specs"
           >
             مشخصات فنی و عرضه
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="care"
           >
             راهنمای سایز و نگهداری
@@ -48,7 +48,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
         {/* Tab 1: Description & Highlights */}
         <Tabs.Panel className="focus-visible:outline-none" id="description">
-          <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="grid gap-block lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-8">
               <h2 className="text-foreground type-section-title">
                 درباره {product.title}
@@ -58,7 +58,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   <CmsRichText data={product.description} />
                 </div>
               ) : (
-                <div className="bg-surface-secondary/50 border-border/60 text-muted mt-3.5 flex items-start gap-3 rounded-2xl border p-4 type-caption">
+                <div className="bg-surface-secondary/50 border-border/60 text-muted mt-3.5 flex items-start gap-3 rounded-card border p-4 type-caption">
                   <InfoIcon className="text-accent mt-0.5 size-5 shrink-0" />
                   <p>
                     توضیحات تکمیلی برای این محصول ثبت نشده است. برای اطلاعات
@@ -71,7 +71,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
             {/* Quick Highlight Card */}
             <div className="min-w-0 lg:col-span-4">
-              <Card className="bg-surface-secondary/50 border-border/80 rounded-2xl border p-4 sm:p-5">
+              <Card className="bg-surface-secondary/50 border-border/80 rounded-card border p-4 sm:p-5">
                 <Card.Header className="pb-2.5">
                   <Card.Title className="type-body font-semibold text-foreground">
                     ویژگی‌های برجسته
@@ -131,14 +131,14 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         {/* Tab 2: Technical Specifications */}
         <Tabs.Panel className="focus-visible:outline-none" id="specs">
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">کد / SKU مدل‌ها</span>
               <p className="text-foreground dir-ltr mt-1.5 text-end font-mono type-label">
                 {skus.length > 0 ? skus.join(" / ") : "ثبت نشده"}
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">دسته‌بندی اصلی</span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {product.categories.map((c) => (
@@ -151,7 +151,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </div>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">
                 تعداد طرح‌ها و تنوع
               </span>
@@ -160,7 +160,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">سیاست تخفیف</span>
               <p className="text-foreground mt-1.5 type-label">
                 {product.hasTierPricing
@@ -169,14 +169,14 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">نوع بسته‌بندی</span>
               <p className="text-foreground mt-1.5 type-label">
                 جعبه محافظ ضدضربه ویژه کلاه
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
+            <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">نحوه ارسال</span>
               <p className="text-foreground mt-1.5 type-label">
                 پست پیشتاز / تیپاکس / پیک ویژه
@@ -188,8 +188,8 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         {/* Tab 3: Sizing & Care Guide */}
         <Tabs.Panel className="focus-visible:outline-none" id="care">
           <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
-            <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
+            <div className="bg-surface border-border/70 rounded-card border p-4 sm:p-5 shadow-surface">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-control type-label">
                 ۱
               </div>
               <h3 className="text-foreground type-body font-semibold">
@@ -202,8 +202,8 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
+            <div className="bg-surface border-border/70 rounded-card border p-4 sm:p-5 shadow-surface">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-control type-label">
                 ۲
               </div>
               <h3 className="text-foreground type-body font-semibold">
@@ -216,8 +216,8 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </p>
             </div>
 
-            <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
+            <div className="bg-surface border-border/70 rounded-card border p-4 sm:p-5 shadow-surface">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-control type-label">
                 ۳
               </div>
               <h3 className="text-foreground type-body font-semibold">

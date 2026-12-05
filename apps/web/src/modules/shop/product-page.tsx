@@ -55,7 +55,7 @@ async function ProductContent({ params }: ProductPageProps) {
   ]);
 
   return (
-    <article className="pt-24 pb-20 md:pt-28 md:pb-28">
+    <article className="pt-24 pb-section md:pt-28">
       <div className="site-container">
         <ProductBreadcrumbs
           items={[
@@ -68,7 +68,7 @@ async function ProductContent({ params }: ProductPageProps) {
         />
 
         {/* Product Showcase Hero */}
-        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+        <div className="grid items-start gap-block lg:grid-cols-12">
           {/* Gallery Column (Sticky on Desktop) - Standard 5 cols */}
           <div className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
             <ProductGallery

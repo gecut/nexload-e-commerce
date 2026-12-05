@@ -96,7 +96,7 @@ export function CatalogActiveFilters() {
           className="group inline-flex min-h-8 max-w-full items-center aria-disabled:opacity-50"
         >
           <Chip
-            className="h-8 max-w-full gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 type-label text-accent transition-all duration-150 group-hover:bg-accent/20 group-hover:border-accent/50"
+            className="h-8 max-w-full gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 type-label text-accent transition-all duration-fast group-hover:bg-accent/20 group-hover:border-accent/50"
             color="accent"
             variant="soft"
           >

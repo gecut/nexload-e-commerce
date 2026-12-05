@@ -55,13 +55,13 @@ export function CatalogTagFields({
           {tags.map((tag) => (
             <Checkbox
               key={tag.slug}
-              className="group border-border/70 bg-surface data-[hovered=true]:border-accent/50 data-[hovered=true]:bg-muted/40 data-[selected=true]:border-accent data-[selected=true]:bg-accent/15 data-[selected=true]:text-accent data-[focus-visible=true]:ring-accent relative m-0 inline-flex min-h-8 min-w-20 grow cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-center type-label transition-all duration-150 outline-none select-none active:scale-[0.96] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[focus-visible=true]:ring-2"
+              className="group border-border/70 bg-surface data-[hovered=true]:border-accent/50 data-[hovered=true]:bg-muted/40 data-[selected=true]:border-accent data-[selected=true]:bg-accent/15 data-[selected=true]:text-accent data-[focus-visible=true]:ring-accent relative m-0 inline-flex min-h-8 min-w-20 grow cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-center type-label transition-all duration-fast outline-none select-none active:scale-[0.96] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[focus-visible=true]:ring-2"
               value={tag.slug}
             >
               {({ isSelected }) => (
                 <>
                   {isSelected ? (
-                    <CheckIcon className="text-accent animate-in fade-in zoom-in-75 size-3 shrink-0 transition-transform duration-150" />
+                    <CheckIcon className="text-accent motion-safe:animate-in fade-in zoom-in-75 size-3 shrink-0 transition-transform duration-fast" />
                   ) : null}
                   <span className="wrap-anywhere">{tag.title}</span>
                 </>

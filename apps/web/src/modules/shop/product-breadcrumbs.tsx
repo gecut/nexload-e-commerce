@@ -43,7 +43,7 @@ export function ProductBreadcrumbs({
                   {item.label}
                 </Link>
               ) : (
-                <span className="line-clamp-1 max-w-[240px] sm:max-w-md wrap-anywhere">
+                <span className="line-clamp-1 max-w-60 sm:max-w-md wrap-anywhere">
                   {item.label}
                 </span>
               )}

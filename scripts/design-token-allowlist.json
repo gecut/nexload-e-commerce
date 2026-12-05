@@ -108,27 +108,10 @@
   "apps/web/src/modules/shop/_catalog-price-field.tsx": {
     "native-control": 3
   },
-  "apps/web/src/modules/shop/_catalog-results.tsx": {
-    "arbitrary-shadow": 1,
-    "arbitrary-size": 1,
-    "layer": 1
-  },
   "apps/web/src/modules/shop/_catalog-search.tsx": {
     "native-control": 1
   },
-  "apps/web/src/modules/shop/_catalog-tag-fields.tsx": {
-    "motion-guard": 1
-  },
-  "apps/web/src/modules/shop/_catalog-toolbar.tsx": {
-    "layer": 1
-  },
   "apps/web/src/modules/shop/_related-products.tsx": {
-    "arbitrary-size": 1
-  },
-  "apps/web/src/modules/shop/_shop-skeleton.tsx": {
-    "arbitrary-size": 1
-  },
-  "apps/web/src/modules/shop/product-breadcrumbs.tsx": {
     "arbitrary-size": 1
   },
   "apps/web/src/modules/shop/product-gallery.tsx": {
@@ -136,8 +119,6 @@
   },
   "apps/web/src/modules/shop/product-purchase-panel.tsx": {
     "arbitrary-size": 1,
-    "layer": 2,
-    "motion-guard": 1,
     "native-control": 7,
     "raw-icon": 2
   },

@@ -52,9 +52,9 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
 
   if (gallery.length === 0) {
     return (
-      <div className="bg-surface text-muted grid aspect-square place-items-center rounded-3xl border border-border/80 text-center">
+      <div className="bg-surface text-muted grid aspect-square place-items-center rounded-surface border border-border/80 text-center">
         <div>
-          <div className="bg-surface-secondary mx-auto grid size-16 place-items-center rounded-2xl shadow-xs">
+          <div className="bg-surface-secondary mx-auto grid size-16 place-items-center rounded-card shadow-surface">
             <BagIcon className="size-8 opacity-40" />
           </div>
           <p className="mt-4 type-body font-semibold">تصویری برای این محصول ثبت نشده است.</p>
@@ -73,7 +73,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
       </p>
 
       {/* Main Showcase Stage - Managed box without outer padding */}
-      <div className="bg-surface group relative aspect-square w-full overflow-hidden rounded-3xl border border-border/80 shadow-xs transition-colors hover:border-border">
+      <div className="bg-surface group relative aspect-square w-full overflow-hidden rounded-surface border border-border/80 shadow-surface transition-colors hover:border-border">
         <div ref={viewportRef} className="size-full overflow-hidden">
           <div className="flex size-full touch-pan-y">
             {gallery.map((image, index) => (
@@ -84,7 +84,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
               >
                 <CdnImage
                   alt={image.alt || `${title ?? "محصول"} - تصویر ${index + 1}`}
-                  className="size-full object-contain transition-transform duration-500 group-hover:scale-105"
+                  className="size-full object-contain transition-transform duration-slow motion-safe:group-hover:scale-105"
                   fallbackType="product"
                   fill
                   media={image}
@@ -100,7 +100,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
         {/* Top Badges / Indicators */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
           {gallery.length > 1 ? (
-            <span className="bg-surface/90 text-foreground border-border/60 pointer-events-auto rounded-full border px-3 py-1 type-label shadow-xs backdrop-blur-md">
+            <span className="bg-surface/90 text-foreground border-border/60 pointer-events-auto rounded-full border px-3 py-1 type-label shadow-surface backdrop-blur-md">
               {formatNumber(selected + 1)} /{" "}
               {formatNumber(gallery.length)}
             </span>
@@ -108,7 +108,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
 
           <Button
             aria-label="بزرگ‌نمایی تصویر"
-            className="bg-surface/90 text-foreground border-border/60 pointer-events-auto size-9 min-w-9 rounded-full border shadow-xs backdrop-blur-md"
+            className="bg-surface/90 text-foreground border-border/60 pointer-events-auto size-9 min-w-9 rounded-full border shadow-surface backdrop-blur-md"
             isIconOnly
             onPress={() => setIsZoomOpen(true)}
             size="sm"
@@ -123,7 +123,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
           <div className="pointer-events-none absolute inset-y-0 inset-x-3 flex items-center justify-between">
             <Button
               aria-label="تصویر بعد"
-              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
               isIconOnly
               onPress={() => api?.scrollNext()}
               variant="secondary"
@@ -132,7 +132,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             </Button>
             <Button
               aria-label="تصویر قبل"
-              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
               isIconOnly
               onPress={() => api?.scrollPrev()}
               variant="secondary"
@@ -154,9 +154,9 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                 key={String(image.id)}
                 aria-label={`نمایش تصویر ${formatNumber(index + 1)}`}
                 aria-pressed={isSelected}
-                className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 transition-all ${
+                className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border-2 transition-all ${
                   isSelected
-                    ? "border-accent ring-accent/20 shadow-xs ring-2"
+                    ? "border-accent ring-accent/20 shadow-surface ring-2"
                     : "border-border/60 hover:border-border opacity-70 hover:opacity-100"
                 }`}
                 onClick={() => api?.scrollTo(index)}
@@ -184,7 +184,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
         variant="blur"
       >
         <Modal.Container placement="center" size="cover">
-          <Modal.Dialog className="bg-background/95 max-w-4xl p-0 overflow-hidden border border-border/80 shadow-2xl">
+          <Modal.Dialog className="bg-background/95 max-w-4xl p-0 overflow-hidden border border-border/80 shadow-overlay">
             <Modal.CloseTrigger />
             <Modal.Header className="px-6 pt-5 pb-3 border-b border-border/60">
               <Modal.Heading className="type-body font-semibold">
@@ -192,7 +192,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
               </Modal.Heading>
             </Modal.Header>
             <Modal.Body className="p-4 sm:p-6">
-              <div className="relative aspect-4/3 sm:aspect-16/10 w-full overflow-hidden rounded-2xl bg-surface">
+              <div className="relative aspect-4/3 sm:aspect-16/10 w-full overflow-hidden rounded-card bg-surface">
                 {currentImage ? (
                   <CdnImage
                     alt={currentImage.alt || title || "تصویر محصول"}
@@ -213,7 +213,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                       <button
                         key={String(img.id)}
                         aria-pressed={selected === i}
-                        className={`relative size-12 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                        className={`relative size-12 shrink-0 overflow-hidden rounded-control border-2 transition-all ${
                           selected === i ? "border-accent ring-2 ring-accent/30" : "border-border/60 opacity-60"
                         }`}
                         onClick={() => {

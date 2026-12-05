@@ -44,9 +44,9 @@ export function ProductTrustFeatures({ className = "" }: { className?: string })
         return (
           <div
             key={item.id}
-            className="bg-surface-secondary/70 border-border/60 flex items-center gap-3 rounded-xl border p-3 transition-colors hover:border-border"
+            className="bg-surface-secondary/70 border-border/60 flex items-center gap-3 rounded-card border p-3 transition-colors hover:border-border"
           >
-            <div className="bg-accent/10 text-accent flex size-9 shrink-0 items-center justify-center rounded-lg">
+            <div className="bg-accent/10 text-accent flex size-9 shrink-0 items-center justify-center rounded-control">
               <Icon className="size-5" />
             </div>
             <div className="min-w-0">

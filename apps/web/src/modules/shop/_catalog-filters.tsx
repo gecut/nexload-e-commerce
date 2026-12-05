@@ -48,14 +48,14 @@ function FilterAccordionItem({
           ) : null}
         </div>
         <ChevronDownIcon
-          className={`text-muted size-4 transition-transform duration-200 ${
+          className={`text-muted size-4 transition-transform duration-base ${
             open ? "rotate-180" : "rotate-0"
           }`}
         />
       </button>
 
       <div
-        className={`grid transition-all duration-200 ease-in-out ${
+        className={`grid transition-all duration-base ease-in-out ${
           open
             ? "grid-rows-[1fr] pb-4 opacity-100"
             : "grid-rows-[0fr] overflow-hidden opacity-0"

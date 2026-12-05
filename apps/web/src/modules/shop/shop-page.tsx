@@ -84,7 +84,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
       totalItems={catalog.totalItems}
       totalPages={catalog.totalPages}
     >
-      <div className="pt-24 pb-16 md:pt-28 md:pb-24">
+      <div className="pt-24 pb-section md:pt-28">
         <section className="site-container">
           <ShopBreadcrumbs
             items={
@@ -97,7 +97,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
             }
           />
 
-          <header className="grid items-end gap-5 pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 lg:pb-10">
+          <header className="grid items-end gap-block pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pb-10">
             <div className="min-w-0">
               <h1 className="type-page-title wrap-anywhere">
                 {selectedCategory?.title ?? "فروشگاه کلاه"}
@@ -111,10 +111,10 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
             <CatalogSearch />
           </header>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
+          <div className="grid items-start gap-block lg:grid-cols-[20rem_minmax(0,1fr)]">
             <aside
               aria-label="فیلتر محصولات"
-              className="bg-surface hidden rounded-2xl border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
+              className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
             >
               <CatalogFilters />
             </aside>
