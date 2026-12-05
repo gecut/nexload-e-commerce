@@ -15,6 +15,7 @@ import { CodeText } from "@/shared/ui/code-text";
 import { FormField, FormTextArea } from "@/shared/ui/form-controls";
 import { Ltr } from "@/shared/ui/ltr";
 import { Money } from "@/shared/ui/money";
+import { PageHeader } from "@/shared/ui/page-header";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { OrderDetail } from "./_order-types";
@@ -88,18 +89,16 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
         <ArrowLeftIcon className="size-4 rotate-180" />
         بازگشت به سفارش‌ها
       </Link>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="type-caption text-muted">شماره سفارش</p>
-          <h1 className="type-page-title mt-1">
-            <CodeText>{order.number}</CodeText>
-          </h1>
-          <p className="type-caption text-muted mt-1">
+      <PageHeader
+        actions={<OrderStatusChip status={order.status} />}
+        description={
+          <>
+            شماره سفارش <CodeText>{order.number}</CodeText> ·{" "}
             {formatDate(order.createdAt)}
-          </p>
-        </div>
-        <OrderStatusChip status={order.status} />
-      </header>
+          </>
+        }
+        title="جزئیات سفارش"
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[1.25fr_.75fr]">
         <section>
           <h2 className="type-section-title">اقلام سفارش</h2>

@@ -9,7 +9,7 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 import { PageHeader } from "@/shared/ui/page-header";
 import { StatusMessage } from "@/shared/ui/status-message";
 
-import type { AddressFormValues } from "./_address-form-dialog";
+import type { AddressPayload } from "./_address-schema";
 import type { Address } from "./_profile-types";
 
 import { ConfirmActionDialog } from "./_account-ui";
@@ -36,17 +36,17 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
     }
   }, []);
 
-  async function saveAddress(values: AddressFormValues) {
+  async function saveAddress(payload: AddressPayload) {
     setPending(true);
     setMessage(null);
     try {
       if (editingAddress) {
         await api.customers.updateAddress({
           addressId: editingAddress.id,
-          ...values,
+          ...payload,
         });
       } else {
-        await api.customers.createAddress(values);
+        await api.customers.createAddress(payload);
       }
       setModalOpen(false);
       setEditingAddress(null);
