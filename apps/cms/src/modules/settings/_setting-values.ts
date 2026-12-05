@@ -44,15 +44,25 @@ const relationId = z.union([
   z.object({ id: z.int().positive(), },).transform((relation,) => relation.id,),
 ],);
 
-export function settingRelationIds() {
+/** A stored row list: a missing list reads as empty, and a row that fails its schema is dropped. */
+export function settingRowList<Row extends z.ZodType>(row: Row,) {
   return z
     .array(z.unknown(),)
     .catch([],)
     .transform((items,) => items.flatMap((item,) => {
-      const parsed = relationId.safeParse(item,);
+      try {
+        const parsed = row.safeParse(item,);
 
-      return parsed.success ? [parsed.data,] : [];
+        return parsed.success ? [parsed.data,] : [];
+      } catch {
+        // An entity transform throws on an invalid value (e.g. normalizeIranianMobile): drop the row like an invalid one.
+        return [];
+      }
     },),);
+}
+
+export function settingRelationIds() {
+  return settingRowList(relationId,);
 }
 
 export function settingEnumList<const Value extends string>(

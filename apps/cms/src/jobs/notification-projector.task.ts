@@ -19,8 +19,8 @@ import {
   planEventMessages,
   type PlannedMessage,
 } from "../modules/notifications/notification-projector";
+import { createSmsDelivery } from "../modules/sms/create-sms-delivery";
 import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
-import { buildSmsTokens } from "../modules/sms/sms-tokens";
 
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;
@@ -261,22 +261,12 @@ async function ensureDelivery(
   });
 
   if (existing.docs[0]) return;
-  await req.payload.create({
-    collection: "notification-deliveries",
-    data: {
-      attempts: 0,
-      channel: "sms",
-      idempotencyKey,
-      nextAttemptAt: new Date().toISOString(),
-      notification: notificationId,
-      provider: "kavenegar",
-      recipient: message.recipient,
-      status: "pending",
-      templateKey: message.sms.key,
-      tokens: buildSmsTokens(message.sms),
-    },
-    overrideAccess: true,
-    req,
+  await createSmsDelivery(req, {
+    data: message.sms,
+    idempotencyKey,
+    nextAttemptAt: new Date(),
+    notification: notificationId,
+    recipient: message.recipient,
   });
 }
 

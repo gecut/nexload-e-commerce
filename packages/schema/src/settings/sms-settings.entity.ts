@@ -1,7 +1,7 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { iranianMobileField, ltrTextField } from "../fields/semantic-fields";
-import { SMS_TEMPLATE_KEYS, type SmsTemplateKey } from "../notifications/sms-template";
+import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateLabels } from "../notifications/sms-template";
 
 export const smsSettingsBounds = {
   adminPhones: { maxRows: 10, },
@@ -15,38 +15,19 @@ export const smsSettingsDefaults = {
   dailyLimitPerPhone: 10,
 } as const;
 
-const eventLabels: Record<SmsTemplateKey, string> = {
-  otp: "کد ورود",
-  "order-placed": "ثبت سفارش",
-  "payment-confirmed": "تأیید پرداخت",
-  "order-processing": "آماده‌سازی سفارش",
-  "order-shipped": "ارسال سفارش",
-  "order-delivered": "تحویل سفارش",
-  "order-cancelled": "لغو سفارش",
-  "order-expired": "انقضای سفارش",
-  "payment-not-accepted": "پذیرفته‌نشدن پرداخت",
-  "refund-issued": "بازپرداخت وجه",
-  "admin-new-order": "مدیر: سفارش جدید",
-  "admin-order-cancelled": "مدیر: لغو سفارش",
-  "admin-refund-required": "مدیر: نیاز به بازپرداخت",
-  "admin-low-stock": "مدیر: کمبود موجودی",
-  "admin-sms-failing": "مدیر: خطای ارسال پیامک",
-  "admin-new-inquiry": "مدیر: پیام تماس جدید",
-};
-
 /** The `events` sub-group name of a template key: the key in camelCase. */
 export function smsEventFieldName(key: SmsTemplateKey): string {
   return key.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase());
 }
 
 const eventGroup = (key: SmsTemplateKey) => field.group({
-  payload: { label: eventLabels[key], },
+  payload: { label: smsTemplateLabels[key], },
   fields: {
     enabled: field.boolean({
       defaultValue: false,
       payload: { label: "ارسال فعال است", },
     }),
-    // Spec §11: the template name defaults to the key; an admin may clear it to stop this event.
+    // The template name defaults to the key; an admin may clear it to stop this event.
     templateName: ltrTextField({
       defaultValue: key,
       label: "نام قالب در کاوه‌نگار",

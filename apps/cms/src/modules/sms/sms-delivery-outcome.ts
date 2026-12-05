@@ -1,20 +1,19 @@
 import { match } from "ts-pattern";
 
-import type { SmsSendResult } from "./kavenegar-client";
+import type { SmsTemplateSendResult } from "./send-sms";
 
-export type SmsDeliveryOutcome = {
-  lastError: string | null;
-  next: "failed" | "retry" | "sent" | "uncertain";
-  providerStatus: string | null;
-};
+export type SmsDeliveryOutcome =
+  | { lastError: string; next: "failed" | "uncertain"; providerStatus: string | null }
+  | { lastError: string; next: "retry" }
+  | { next: "sent"; providerReference: string };
 
 /**
  * Maps one send result to the next state of its delivery: refused and skipped are final failures,
  * unreachable goes through the retry policy, uncertain is final and never sent again.
  */
-export function deliveryOutcome(result: SmsSendResult | { kind: "skipped"; reason: string }): SmsDeliveryOutcome {
+export function deliveryOutcome(result: SmsTemplateSendResult): SmsDeliveryOutcome {
   return match(result)
-    .with({ kind: "sent", }, () => ({ lastError: null, next: "sent" as const, providerStatus: null, }))
+    .with({ kind: "sent", }, ({ messageId, }) => ({ next: "sent" as const, providerReference: messageId, }))
     .with({ kind: "refused", }, ({ code, }) => ({
       lastError: `SMS_PROVIDER_REFUSED_${code}`,
       next: "failed" as const,
@@ -23,7 +22,6 @@ export function deliveryOutcome(result: SmsSendResult | { kind: "skipped"; reaso
     .with({ kind: "unreachable", }, () => ({
       lastError: "SMS_PROVIDER_UNREACHABLE",
       next: "retry" as const,
-      providerStatus: null,
     }))
     .with({ kind: "uncertain", }, () => ({
       lastError: "SMS_DELIVERY_UNCERTAIN",

@@ -1,7 +1,12 @@
 import type { FieldHook, PayloadRequest } from "payload";
 
-import { SMS_TEMPLATE_KEYS, type SmsTemplateKey } from "@repo/schema/notifications/sms-template";
-import { smsEventFieldName, smsSettingsBounds, smsSettingsDefaults } from "@repo/schema/settings/sms-settings";
+import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateKeySchema } from "@repo/schema/notifications/sms-template";
+import {
+  smsEventFieldName,
+  smsSettingsBounds,
+  smsSettingsDefaults,
+  smsSettingsEntity,
+} from "@repo/schema/settings/sms-settings";
 import { z } from "zod";
 
 import { cmsEnv } from "../../lib/env";
@@ -12,6 +17,7 @@ import {
   settingGroup,
   settingInteger,
   settingNullableText,
+  settingRowList,
 } from "../settings/_setting-values";
 import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box";
 
@@ -58,36 +64,34 @@ export const apiKeyAfterRead: FieldHook = ({ context, value }) => {
   return opened === null ? null : maskSecret(opened);
 };
 
-const phoneRow = z.object({ phone: z.string().trim().min(1), });
+const eventSettingSchema = settingGroup({ enabled: settingBoolean(false,), templateName: settingNullableText(), },);
+
+const storedEventsGroup = z.record(z.string(), z.unknown(),).catch({},);
+
+// Stored under the camelCase field name of each key, read back keyed by the template key itself.
+const eventsSchema = z.preprocess(
+  (stored,) => {
+    const group = storedEventsGroup.parse(stored,);
+
+    return Object.fromEntries(SMS_TEMPLATE_KEYS.map((key,) => [key, group[smsEventFieldName(key,)],],),);
+  },
+  z.record(smsTemplateKeySchema, eventSettingSchema,),
+);
+
+// The entity's phone field; a stored row also carries Payload's row `id`, which the entity row schema rejects.
+const adminPhoneRow = z.object({ phone: smsSettingsEntity.fields.adminPhones.schema.element.shape.phone, },);
 
 const smsSettingsSchema = settingGroup({
-  adminPhones: z
-    .array(z.unknown(),)
-    .catch([],)
-    .transform((rows,) => rows.flatMap((row,) => {
-      const parsed = phoneRow.safeParse(row,);
-
-      return parsed.success ? [parsed.data.phone,] : [];
-    },),),
+  adminPhones: settingRowList(adminPhoneRow,)
+    .transform((rows,) => rows.flatMap((row,) => (row.phone ? [row.phone,] : [])),),
   apiKey: settingNullableText(),
   dailyLimitPerPhone: settingInteger(smsSettingsBounds.dailyLimitPerPhone, smsSettingsDefaults.dailyLimitPerPhone,),
   enabled: settingBoolean(smsSettingsDefaults.enabled,),
-  events: settingGroup(Object.fromEntries(SMS_TEMPLATE_KEYS.map((key,) => [
-    smsEventFieldName(key,),
-    settingGroup({ enabled: settingBoolean(false,), templateName: settingNullableText(), },),
-  ],),),),
+  events: eventsSchema,
 },);
 
-function parseSmsSettings(raw: unknown,) {
-  const parsed = smsSettingsSchema.parse(raw,) as Omit<z.infer<typeof smsSettingsSchema>, "events"> & {
-    events: Record<string, { enabled: boolean; templateName: string | null }>;
-  };
-  const events = Object.fromEntries(SMS_TEMPLATE_KEYS.map((key,) => [
-    key,
-    parsed.events[smsEventFieldName(key,)] ?? { enabled: false, templateName: null, },
-  ],),) as SmsRuntimeSettings["events"];
-
-  return { ...parsed, events, };
+function parseSmsSettings(raw: unknown,): SmsRuntimeSettings {
+  return smsSettingsSchema.parse(raw,);
 }
 
 function openStoredKey(sealed: string | null,): string | null {
@@ -95,9 +99,10 @@ function openStoredKey(sealed: string | null,): string | null {
   const opened = openSecret(sealed, cmsEnv.smsSettingsEncryptionKey,);
 
   if (opened === null) {
-    currentCmsLogger("sms-settings",).error(
-      { event: "sms.settings.key_unreadable", outcome: "failure", },
-      "Stored SMS provider key cannot be opened; check SMS_SETTINGS_ENCRYPTION_KEY",
+    // Config fallback: readSmsSettings uses COMMERCE_SMS_API_KEY instead.
+    currentCmsLogger("sms-settings",).warn(
+      { event: "sms.settings.key_unseal_failed", outcome: "failure", setting: "apiKey", },
+      "Stored SMS provider key could not be opened; falling back to COMMERCE_SMS_API_KEY",
     );
   }
 

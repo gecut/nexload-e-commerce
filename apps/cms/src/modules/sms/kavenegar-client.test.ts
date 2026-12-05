@@ -5,6 +5,7 @@ import {
   buildLookupRequest,
   fetchCredit,
   interpretLookupResponse,
+  providerResponseLog,
   sendLookup,
 } from "./kavenegar-client";
 
@@ -151,4 +152,11 @@ test("fetchCredit returns the remaining credit", async () => {
 test("fetchCredit returns null when the provider fails", async () => {
   assert.equal(await fetchCredit("KEY", rejectingFetch(new TypeError("fetch failed"))), null);
   assert.equal(await fetchCredit("KEY", respondingFetch(401, JSON.stringify({ return: { status: 401, }, }))), null);
+});
+
+test("providerResponseLog maps each send result to the log vocabulary", () => {
+  assert.deepEqual(providerResponseLog({ kind: "sent", messageId: "1", }), { level: "info", outcome: "success", });
+  assert.deepEqual(providerResponseLog({ code: 418, kind: "refused", }), { level: "warn", outcome: "failure", });
+  assert.deepEqual(providerResponseLog({ kind: "unreachable", }), { level: "warn", outcome: "retry", });
+  assert.deepEqual(providerResponseLog({ kind: "uncertain", }), { level: "warn", outcome: "failure", });
 });

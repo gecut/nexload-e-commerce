@@ -19,8 +19,8 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { requireCustomer } from "../customer-assertion";
-import { countSmsToPhoneSince } from "../sms/count-sms-to-phone";
 import { sendPreparedSms } from "../sms/send-sms";
+import { isUnderSmsDailyLimit } from "../sms/sms-daily-limit";
 import { readSmsSettings } from "../sms/sms-settings";
 import { buildSmsTokens } from "../sms/sms-tokens";
 import {
@@ -222,9 +222,9 @@ export const authHandlers: AuthHandlers = {
     if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
 
     const settings = await readSmsSettings(req);
-    const sentToday = await countSmsToPhoneSince(req, phone, new Date(Date.now() - 24 * 60 * 60_000));
 
-    if (sentToday >= settings.dailyLimitPerPhone) throw errors.RATE_LIMITED();
+    // A login code counts against the limit of every phone, admin phones included.
+    if (!await isUnderSmsDailyLimit(req, settings, phone, { exemptAdminPhones: false, })) throw errors.RATE_LIMITED();
 
     const challengeToken = randomUUID();
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");

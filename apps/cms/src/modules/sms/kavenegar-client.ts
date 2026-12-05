@@ -1,11 +1,12 @@
+import type { SmsTokens } from "@repo/schema/notifications/sms-template";
+
+import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { cmsEnv } from "../../lib/env";
 import { currentCmsLogger } from "../../lib/logging";
-
-export type SmsTokens = { token: string; token10?: string; token2?: string; token20?: string; token3?: string };
 
 export type SmsSendResult =
   | { kind: "sent"; messageId: string }
@@ -126,6 +127,20 @@ async function readLookupResponse(response: Response): Promise<SmsSendResult> {
   return interpretLookupResponse(response.status, json);
 }
 
+/**
+ * The log level and outcome of one provider answer: only `sent` is a success; `unreachable` is retried,
+ * a refused or uncertain send is final.
+ */
+export function providerResponseLog(
+  result: SmsSendResult,
+): { level: "info" | "warn"; outcome: "failure" | "retry" | "success" } {
+  return match(result)
+    .with({ kind: "sent", }, () => ({ level: "info" as const, outcome: "success" as const, }))
+    .with({ kind: "unreachable", }, () => ({ level: "warn" as const, outcome: "retry" as const, }))
+    .with({ kind: "refused", }, { kind: "uncertain", }, () => ({ level: "warn" as const, outcome: "failure" as const, }))
+    .exhaustive();
+}
+
 export async function sendLookup(
   input: { apiKey: string; receptor: string; template: string; tokens: SmsTokens },
   fetchImplementation: typeof fetch = fetch,
@@ -147,12 +162,15 @@ export async function sendLookup(
     // The error is not logged or rethrown: it can carry the URL, which holds the key.
     result = rejectionResult(error);
   }
-  currentCmsLogger("provider").info(
+  const { level, outcome, } = providerResponseLog(result);
+
+  currentCmsLogger("provider")[level](
     {
       durationMs: Math.max(0, Date.now() - startedAt),
       event: "sms.provider.responded",
-      outcome: result.kind,
+      outcome,
       provider: PROVIDER,
+      resultKind: result.kind,
       template: input.template,
     },
     "SMS provider responded",

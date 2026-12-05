@@ -39,6 +39,7 @@ import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { faqEntity } from "@repo/schema/content/faq";
 import { legalPageFields, legalPageKeys } from "@repo/schema/content/legal-pages";
+import { smsSendResultKindSchema } from "@repo/schema/notifications/sms-template";
 import { z } from "zod";
 
 import { defineCMSOperations, operation } from "@nexload-sdk/payload-operations/contract";
@@ -1023,13 +1024,7 @@ export const cmsOperations = defineCMSOperations({
     sendTest: operation({
       input: z.object({ phone: canonicalPhone, }),
       output: z.object({
-        result: z.enum([
-          "sent",
-          "refused",
-          "unreachable",
-          "uncertain",
-          "skipped"
-        ]),
+        result: smsSendResultKindSchema,
       }),
     }),
   },

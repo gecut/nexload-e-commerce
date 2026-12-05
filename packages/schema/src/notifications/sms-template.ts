@@ -22,3 +22,43 @@ export const SMS_TEMPLATE_KEYS = [
 export type SmsTemplateKey = (typeof SMS_TEMPLATE_KEYS)[number];
 
 export const smsTemplateKeySchema = z.enum(SMS_TEMPLATE_KEYS);
+
+/** The admin label of each template event; the settings entity and the admin panel show the same text. */
+export const smsTemplateLabels: Record<SmsTemplateKey, string> = {
+  otp: "کد ورود",
+  "order-placed": "ثبت سفارش",
+  "payment-confirmed": "تأیید پرداخت",
+  "order-processing": "آماده‌سازی سفارش",
+  "order-shipped": "ارسال سفارش",
+  "order-delivered": "تحویل سفارش",
+  "order-cancelled": "لغو سفارش",
+  "order-expired": "انقضای سفارش",
+  "payment-not-accepted": "پذیرفته‌نشدن پرداخت",
+  "refund-issued": "بازپرداخت وجه",
+  "admin-new-order": "مدیر: سفارش جدید",
+  "admin-order-cancelled": "مدیر: لغو سفارش",
+  "admin-refund-required": "مدیر: نیاز به بازپرداخت",
+  "admin-low-stock": "مدیر: کمبود موجودی",
+  "admin-sms-failing": "مدیر: خطای ارسال پیامک",
+  "admin-new-inquiry": "مدیر: پیام تماس جدید",
+};
+
+const smsTokenValue = z.string().min(1);
+
+/** The tokens of one template message, as built for the provider and stored on its delivery. */
+export const smsTokensSchema = z.object({
+  token: smsTokenValue,
+  token10: smsTokenValue.optional(),
+  token2: smsTokenValue.optional(),
+  token20: smsTokenValue.optional(),
+  token3: smsTokenValue.optional(),
+});
+
+export type SmsTokens = z.infer<typeof smsTokensSchema>;
+
+/** Every result of one template send: the provider answers plus a send the settings skipped. */
+export const SMS_SEND_RESULT_KINDS = ["sent", "refused", "unreachable", "uncertain", "skipped"] as const;
+
+export type SmsSendResultKind = (typeof SMS_SEND_RESULT_KINDS)[number];
+
+export const smsSendResultKindSchema = z.enum(SMS_SEND_RESULT_KINDS);

@@ -3,11 +3,10 @@ import test from "node:test";
 
 import { deliveryOutcome } from "./sms-delivery-outcome";
 
-test("a sent result marks the delivery sent", () => {
+test("a sent result marks the delivery sent with the provider message id", () => {
   assert.deepEqual(deliveryOutcome({ kind: "sent", messageId: "1", }), {
-    lastError: null,
     next: "sent",
-    providerStatus: null,
+    providerReference: "1",
   });
 });
 
@@ -23,7 +22,6 @@ test("an unreachable result retries the delivery", () => {
   assert.deepEqual(deliveryOutcome({ kind: "unreachable", }), {
     lastError: "SMS_PROVIDER_UNREACHABLE",
     next: "retry",
-    providerStatus: null,
   });
 });
 

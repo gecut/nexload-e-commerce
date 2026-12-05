@@ -8,9 +8,9 @@ import {
   notificationDeliveryEntity,
   planNotificationDeliveryRetry,
 } from "@repo/schema";
+import { smsTokensSchema } from "@repo/schema/notifications/sms-template";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
-import { match } from "ts-pattern";
-import { z } from "zod";
+import { match, P } from "ts-pattern";
 
 import type { NotificationDelivery } from "../generated/payload-types";
 
@@ -20,28 +20,20 @@ import {
 } from "../lib/job-logging";
 import { currentCmsLogger, writeCmsTrace } from "../lib/logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
-import { countSmsToPhoneSince } from "../modules/sms/count-sms-to-phone";
+import { createSmsDelivery } from "../modules/sms/create-sms-delivery";
 import { sendPreparedSms } from "../modules/sms/send-sms";
+import { isUnderSmsDailyLimit } from "../modules/sms/sms-daily-limit";
 import { deliveryOutcome } from "../modules/sms/sms-delivery-outcome";
 import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
-import { buildSmsTokens } from "../modules/sms/sms-tokens";
 import {
   commerceQueueBacklogLog,
   readCommerceQueueBacklog,
 } from "./commerce-queue-backlog";
 
 const CLAIM_LIMIT = 50;
-const DAY_MS = 24 * 60 * 60_000;
+type SqlFragment = ReturnType<typeof sql>;
 export const SMS_FAILING_THRESHOLD = 5;
-export const SMS_FAILING_WINDOW_MS = 900_000;
-
-const storedTokensSchema = z.object({
-  token: z.string().min(1),
-  token10: z.string().min(1).optional(),
-  token2: z.string().min(1).optional(),
-  token20: z.string().min(1).optional(),
-  token3: z.string().min(1).optional(),
-});
+export const SMS_FAILING_WINDOW_MS = 15 * 60_000;
 
 type SmsDeliveryTaskContract = {
   input: Record<string, never>
@@ -51,6 +43,41 @@ type SmsDeliveryTaskContract = {
     sent: number
   }
 };
+
+/**
+ * Updates one claimed delivery in its own transaction and releases the claim. The update applies only while
+ * the row is still `processing` and claimed by `expectedOwner`; it answers whether it did.
+ */
+async function withClaimedUpdate(
+  req: PayloadRequest,
+  deliveryId: number,
+  expectedOwner: string,
+  set: SqlFragment,
+): Promise<boolean> {
+  const started = await initTransaction(req);
+
+  try {
+    const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
+      UPDATE notification_deliveries
+      SET
+        ${set},
+        claimed_at = NULL,
+        claimed_by = NULL,
+        updated_at = now()
+      WHERE id = ${deliveryId}
+        AND status = 'processing'
+        AND claimed_by = ${expectedOwner}
+      RETURNING id
+    `);
+
+    if (started) await commitTransaction(req);
+
+    return updated.rows.length === 1;
+  } catch (error) {
+    if (started) await killTransaction(req);
+    throw error;
+  }
+}
 
 async function updateDeliveryRetry(
   req: PayloadRequest,
@@ -71,52 +98,25 @@ async function updateDeliveryRetry(
   });
 
   if (decision.disposition === "unchanged") return true;
-  const started = await initTransaction(req);
+  const set = match(decision)
+    .with({ disposition: "retry", }, ({ nextAttemptAt, }) => sql`
+      failed_at = NULL,
+      last_error = ${lastError},
+      next_attempt_at = ${nextAttemptAt},
+      status = 'pending'
+    `)
+    .with(
+      { disposition: "terminal-failure", },
+      { disposition: "uncertain", },
+      ({ failedAt, status, }) => sql`
+        failed_at = ${failedAt},
+        last_error = ${lastError},
+        status = ${status}::enum_notification_deliveries_status
+      `
+    )
+    .exhaustive();
 
-  try {
-    const updated = await match(decision)
-      .with({ disposition: "retry", }, ({ nextAttemptAt, }) => postgresTransaction(req).execute<{ id: number }>(sql`
-        UPDATE notification_deliveries
-        SET
-          claimed_at = NULL,
-          claimed_by = NULL,
-          failed_at = NULL,
-          last_error = ${lastError},
-          next_attempt_at = ${nextAttemptAt},
-          status = 'pending',
-          updated_at = now()
-        WHERE id = ${delivery.id}
-          AND status = 'processing'
-          AND claimed_by = ${expectedOwner}
-        RETURNING id
-      `))
-      .with(
-        { disposition: "terminal-failure", },
-        { disposition: "uncertain", },
-        ({ failedAt, status, }) => postgresTransaction(req).execute<{ id: number }>(sql`
-          UPDATE notification_deliveries
-          SET
-            claimed_at = NULL,
-            claimed_by = NULL,
-            failed_at = ${failedAt},
-            last_error = ${lastError},
-            status = ${status}::enum_notification_deliveries_status,
-            updated_at = now()
-          WHERE id = ${delivery.id}
-            AND status = 'processing'
-            AND claimed_by = ${expectedOwner}
-          RETURNING id
-        `)
-      )
-      .exhaustive();
-
-    if (started) await commitTransaction(req);
-
-    return updated.rows.length === 1;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  return withClaimedUpdate(req, delivery.id, expectedOwner, set);
 }
 
 async function markSmsDeliverySent(
@@ -125,34 +125,14 @@ async function markSmsDeliverySent(
   expectedOwner: string,
   providerReference: string,
 ): Promise<boolean> {
-  const started = await initTransaction(req);
-
-  try {
-    const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
-      UPDATE notification_deliveries
-      SET
-        claimed_at = NULL,
-        claimed_by = NULL,
-        failed_at = NULL,
-        last_error = NULL,
-        provider_reference = ${providerReference.slice(0, 500)},
-        provider_status = NULL,
-        sent_at = now(),
-        status = 'sent',
-        updated_at = now()
-      WHERE id = ${deliveryId}
-        AND status = 'processing'
-        AND claimed_by = ${expectedOwner}
-      RETURNING id
-    `);
-
-    if (started) await commitTransaction(req);
-
-    return updated.rows.length === 1;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  return withClaimedUpdate(req, deliveryId, expectedOwner, sql`
+    failed_at = NULL,
+    last_error = NULL,
+    provider_reference = ${providerReference.slice(0, 500)},
+    provider_status = NULL,
+    sent_at = now(),
+    status = 'sent'
+  `);
 }
 
 /** Ends a claimed delivery without a retry: it is never sent again. */
@@ -162,32 +142,12 @@ async function markSmsDeliveryFinal(
   expectedOwner: string,
   final: { lastError: string; providerStatus: string | null; status: "failed" | "uncertain" },
 ): Promise<boolean> {
-  const started = await initTransaction(req);
-
-  try {
-    const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
-      UPDATE notification_deliveries
-      SET
-        claimed_at = NULL,
-        claimed_by = NULL,
-        failed_at = now(),
-        last_error = ${final.lastError},
-        provider_status = ${final.providerStatus},
-        status = ${final.status}::enum_notification_deliveries_status,
-        updated_at = now()
-      WHERE id = ${deliveryId}
-        AND status = 'processing'
-        AND claimed_by = ${expectedOwner}
-      RETURNING id
-    `);
-
-    if (started) await commitTransaction(req);
-
-    return updated.rows.length === 1;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  return withClaimedUpdate(req, deliveryId, expectedOwner, sql`
+    failed_at = now(),
+    last_error = ${final.lastError},
+    provider_status = ${final.providerStatus},
+    status = ${final.status}::enum_notification_deliveries_status
+  `);
 }
 
 export async function recoverStaleSmsDeliveries(
@@ -287,23 +247,6 @@ function logQueueBacklog (
   );
 }
 
-async function underDailyLimit(
-  req: PayloadRequest,
-  settings: SmsRuntimeSettings,
-  recipient: string,
-  now: Date,
-): Promise<boolean> {
-  if (settings.adminPhones.includes(recipient)) return true;
-  const sentToday = await countSmsToPhoneSince(
-    req,
-    recipient,
-    new Date(now.getTime() - DAY_MS),
-    { overrideAccess: true, },
-  );
-
-  return sentToday < settings.dailyLimitPerPhone;
-}
-
 /**
  * Ends a delivery whose provider call already happened as `uncertain`, so no later run sends it again.
  * When even this write fails, the row stays claimed and the stale-claim recovery records it as `uncertain`.
@@ -367,10 +310,13 @@ export async function processClaimedSmsDelivery(
   try {
     // A row created before the stored template key existed cannot be rebuilt.
     if (delivery.templateKey == null) return await finalFailure("SMS_LEGACY_DELIVERY");
-    const tokens = storedTokensSchema.safeParse(delivery.tokens);
+    const tokens = smsTokensSchema.safeParse(delivery.tokens);
 
     if (!tokens.success) return await finalFailure("SMS_TOKENS_INVALID");
-    if (!await underDailyLimit(req, settings, delivery.recipient, new Date())) {
+    if (!await isUnderSmsDailyLimit(req, settings, delivery.recipient, {
+      exemptAdminPhones: true,
+      overrideAccess: true,
+    })) {
       return await finalFailure("SMS_DAILY_LIMIT");
     }
     const result = await sendPreparedSms(settings, {
@@ -378,26 +324,26 @@ export async function processClaimedSmsDelivery(
       recipient: delivery.recipient,
       tokens: tokens.data,
     }, trackedFetch);
-    const outcome = deliveryOutcome(result);
 
-    return await match(outcome.next)
-      .with("sent", async () => await markSmsDeliverySent(
+    return await match(deliveryOutcome(result))
+      .with({ next: "sent", }, async ({ providerReference, }) => await markSmsDeliverySent(
         req,
         delivery.id,
         workerId,
-        result.kind === "sent" ? result.messageId : "",
+        providerReference,
       ) ? "sent" as const : "skipped" as const)
-      .with("failed", "uncertain", async (status) => await markSmsDeliveryFinal(req, delivery.id, workerId, {
-        lastError: outcome.lastError ?? "SMS_DELIVERY_FAILED",
-        providerStatus: outcome.providerStatus,
-        status,
-      }) ? "failed" as const : "skipped" as const)
-      .with("retry", async () => await updateDeliveryRetry(
+      .with({ next: P.union("failed", "uncertain"), }, async ({ lastError, next, providerStatus, }) => await markSmsDeliveryFinal(
+        req,
+        delivery.id,
+        workerId,
+        { lastError, providerStatus, status: next, },
+      ) ? "failed" as const : "skipped" as const)
+      .with({ next: "retry", }, async ({ lastError, }) => await updateDeliveryRetry(
         req,
         delivery,
         workerId,
         "attempt-failed",
-        outcome.lastError ?? "SMS_DELIVERY_FAILED",
+        lastError,
       ) ? "failed" as const : "skipped" as const)
       .exhaustive();
   } catch (error) {
@@ -464,22 +410,12 @@ export async function raiseSmsFailingAlert(
       });
 
       if (existing.totalDocs > 0) continue;
-      await req.payload.create({
-        collection: "notification-deliveries",
-        data: {
-          attempts: 0,
-          channel: "sms",
-          idempotencyKey,
-          nextAttemptAt: now.toISOString(),
-          notification: null,
-          provider: "kavenegar",
-          recipient: phone,
-          status: "pending",
-          templateKey: "admin-sms-failing",
-          tokens: buildSmsTokens({ failedCount, key: "admin-sms-failing", }),
-        },
-        overrideAccess: true,
-        req,
+      await createSmsDelivery(req, {
+        data: { failedCount, key: "admin-sms-failing", },
+        idempotencyKey,
+        nextAttemptAt: now,
+        notification: null,
+        recipient: phone,
       });
       queued += 1;
     }
