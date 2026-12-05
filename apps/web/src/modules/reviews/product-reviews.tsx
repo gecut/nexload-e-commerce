@@ -11,6 +11,7 @@ import type { Review, ReviewPage } from "./_review-types";
 
 import { ReviewFormDialog } from "./_review-form-dialog";
 import { ReviewList } from "./_review-list";
+import { reviewSubmitMessage } from "./_review-submit-message";
 import { ReviewSummary } from "./_review-summary";
 
 export function ProductReviews({
@@ -63,6 +64,30 @@ export function ProductReviews({
     }
   }
 
+  /**
+   * Re-reads the first page after a submit, so the rating and total include a review published
+   * at once. A failed re-read keeps the current list: the review was still submitted.
+   */
+  async function refreshFirstPage(): Promise<ReviewPage | null> {
+    try {
+      const result = await api.reviews.list({
+        page: 1,
+        pageSize: reviewsPageSize,
+        productId,
+      });
+      setReviews(result.items);
+      setPage(result.page);
+      setTotalPages(result.totalPages);
+      setTotalItems(result.totalItems);
+      setProductRating(result.rating);
+
+      return result;
+    } catch {
+      // The API client already logged the failed call; the caller keeps the moderation copy.
+      return null;
+    }
+  }
+
   async function submit() {
     if (body.trim().length < 3) {
       setMessage({
@@ -75,7 +100,7 @@ export function ProductReviews({
     setPending(true);
     setMessage(null);
     try {
-      await api.reviews.submit({
+      const submitted = await api.reviews.submit({
         body: body.trim(),
         productId,
         rating,
@@ -83,10 +108,8 @@ export function ProductReviews({
       });
       setBody("");
       setTitle("");
-      setMessage({
-        text: "دیدگاه ارزشمند شما با موفقیت ثبت شد و پس از بازبینی منتشر می‌شود.",
-        tone: "success",
-      });
+      const refreshed = await refreshFirstPage();
+      setMessage(reviewSubmitMessage(submitted.id, refreshed?.items ?? null));
       setIsFormOpen(false);
     } catch (error) {
       setMessage({ text: readableApiError(error), tone: "danger" });
