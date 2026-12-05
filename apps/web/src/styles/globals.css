@@ -400,8 +400,13 @@
       min-height: var(--spacing-control);
     }
 
-    .button--icon-only {
+    .button--icon-only,
+    .close-button {
       min-width: var(--spacing-control);
+    }
+
+    .close-button {
+      min-height: var(--spacing-control);
     }
   }
 }

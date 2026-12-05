@@ -21,7 +21,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
         <header className="flex items-center justify-between gap-inline px-1">
           <Link
             aria-label="بازگشت به صفحه اصلی"
-            className="group text-foreground flex items-center gap-2 transition-opacity hover:opacity-80"
+            className="group text-foreground flex min-h-control-sm items-center gap-2 transition-opacity hover:opacity-80"
             href="/"
           >
             <span className="bg-surface-secondary text-accent flex size-8 items-center justify-center rounded-control shadow-surface">
@@ -33,7 +33,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
           </Link>
 
           <Link
-            className="group text-muted hover:text-foreground flex items-center gap-1.5 type-label transition-colors"
+            className="group text-muted hover:text-foreground flex min-h-control-sm items-center gap-1.5 type-label transition-colors"
             href="/"
           >
             <span>بازگشت به فروشگاه</span>

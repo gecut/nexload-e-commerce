@@ -123,7 +123,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
           <div className="pointer-events-none absolute inset-y-0 inset-x-3 flex items-center justify-between">
             <Button
               aria-label="تصویر بعد"
-              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
+              className="bg-surface/90 border-border/60 pointer-events-auto size-control-sm min-w-control-sm rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
               isIconOnly
               onPress={() => api?.scrollNext()}
               variant="secondary"
@@ -132,7 +132,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             </Button>
             <Button
               aria-label="تصویر قبل"
-              className="bg-surface/90 border-border/60 pointer-events-auto size-10 min-w-10 rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
+              className="bg-surface/90 border-border/60 pointer-events-auto size-control-sm min-w-control-sm rounded-full border shadow-surface backdrop-blur-md transition-transform motion-safe:hover:scale-105 active:scale-95"
               isIconOnly
               onPress={() => api?.scrollPrev()}
               variant="secondary"

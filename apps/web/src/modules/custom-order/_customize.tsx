@@ -50,7 +50,7 @@ export function Customize({
                 key={item.id}
                 aria-label={item.title}
                 aria-pressed={form.color === item.id}
-                className={`size-10 rounded-full border-4 ${form.color === item.id ? "border-accent" : "border-transparent"}`}
+                className={`size-control-sm rounded-full border-4 ${form.color === item.id ? "border-accent" : "border-transparent"}`}
                 onClick={() => set("color", item.id)}
                 style={{ backgroundColor: item.value }}
                 type="button"

@@ -72,6 +72,9 @@ function Content({ className, ...props }: DrawerContentProps) {
   );
 }
 
+// z-10 is a local order, not a layer role (R-17): the only swipe area renders
+// inside the fixed, transformed header, so it paints in the header's stacking
+// context, which already sits at z-header.
 function SwipeArea({ className, ...props }: DrawerSwipeAreaProps) {
   return (
     <BaseDrawer.SwipeArea

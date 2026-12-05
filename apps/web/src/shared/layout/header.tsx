@@ -51,7 +51,7 @@ export async function Header() {
   return (
     <>
       <HeaderClient navigation={headerNavigation(navigation)} storeName={storeName}>
-        <Link className="flex shrink-0 items-center gap-2" href="/">
+        <Link className="flex min-h-control-sm shrink-0 items-center gap-2" href="/">
           <Image alt={storeName} height={34} src={siteAssets.logo} width={34} />
           <span className="type-section-title">{storeName}</span>
         </Link>
@@ -70,7 +70,7 @@ export function HeaderFallback() {
     <header className="fixed inset-x-0 top-0 z-header flex h-20 items-center bg-surface px-4 text-surface-foreground shadow-raised sm:px-6">
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
         <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden">☰</span>
-        <Link className="flex shrink-0 items-center gap-2" href="/">
+        <Link className="flex min-h-control-sm shrink-0 items-center gap-2" href="/">
           <Image alt={defaultStoreName} height={34} src={siteAssets.logo} width={34} />
           <span className="type-section-title">{defaultStoreName}</span>
         </Link>

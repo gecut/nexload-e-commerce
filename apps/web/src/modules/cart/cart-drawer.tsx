@@ -189,7 +189,7 @@ export function CartDrawer() {
                       </Link>
                       <button
                         aria-label="حذف از سبد"
-                        className="text-muted hover:text-danger grid size-6 shrink-0 place-items-center transition-colors disabled:opacity-30 cursor-pointer"
+                        className="text-muted hover:text-danger grid size-control-sm shrink-0 place-items-center transition-colors disabled:opacity-30 cursor-pointer"
                         data-base-ui-swipe-ignore
                         disabled={isItemPending}
                         onClick={() => void removeItem(item.id, item.variant.id)}

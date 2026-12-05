@@ -56,6 +56,7 @@ export function DrawerSide({
       {...props}
       open={mounted && open}
     >
+      {/* z-10 orders the swipe area inside the header stacking context (R-17). */}
       {showSwipeArea ? (
         <Drawer.SwipeArea
           className={

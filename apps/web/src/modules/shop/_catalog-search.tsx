@@ -51,10 +51,10 @@ function SearchForm({ className }: SearchFormProps) {
         onSubmit={handleSearch}
         value={query}
       >
-        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 border shadow-surface backdrop-blur-xs transition-colors focus-within:ring-2">
+        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 min-h-control-sm border shadow-surface backdrop-blur-xs transition-colors focus-within:ring-2">
           <button
             aria-label="جست‌وجو"
-            className="text-muted hover:text-foreground focus-visible:ring-focus ms-2.5 inline-flex size-6 shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-1 focus-visible:outline-none"
+            className="text-muted hover:text-foreground focus-visible:ring-focus ms-1 inline-flex size-control-sm shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-1 focus-visible:outline-none"
             disabled={pending}
             type="submit"
           >
@@ -76,7 +76,7 @@ function SearchForm({ className }: SearchFormProps) {
             <>
               <SearchField.ClearButton
                 aria-label="پاک کردن جست‌وجو"
-                className="me-3 size-6 rounded-control sm:me-1"
+                className="me-1.5 size-control-sm rounded-control sm:me-0"
               />
               <Kbd
                 className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-control type-label select-none sm:inline-flex"

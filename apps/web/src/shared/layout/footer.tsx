@@ -76,7 +76,7 @@ function FooterView({ chrome }: FooterViewProps) {
       <div className="site-container relative space-y-block py-section">
         <div className="grid gap-block lg:grid-cols-[1.2fr_2fr]">
           <div>
-            <Link className="inline-flex items-center gap-3" href="/">
+            <Link className="inline-flex min-h-control-sm items-center gap-3" href="/">
               <Image alt={storeName} height={38} src={siteAssets.logo} width={38} />
               <span className="type-page-title">{storeName}</span>
             </Link>
@@ -112,11 +112,11 @@ function FooterView({ chrome }: FooterViewProps) {
             {footerColumns.map((column) => (
               <div key={column.heading}>
                 <h2 className="text-muted font-semibold">/{column.heading}</h2>
-                <ul className="mt-5 grid gap-3 type-body">
+                <ul className="mt-5 grid type-body">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
                       <Link
-                        className="text-muted hover:text-surface-foreground transition-colors"
+                        className="text-muted hover:text-surface-foreground inline-flex min-h-control-sm min-w-control-sm items-center transition-colors"
                         href={href}
                       >
                         {label}

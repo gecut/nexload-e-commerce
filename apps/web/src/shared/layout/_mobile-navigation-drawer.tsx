@@ -88,7 +88,7 @@ export function MobileNavigationDrawer({
       {/* 1. Header: Logo + Name + Close Button */}
       <header className="border-border/60 -mx-4 -mt-4 mb-2 flex items-center justify-between border-b px-4 py-3.5">
         <Link
-          className="flex items-center gap-2.5 select-none"
+          className="flex min-h-control-sm items-center gap-2.5 select-none"
           data-base-ui-swipe-ignore
           href="/"
           onClick={(e) => handleNavigate("/", e)}
@@ -110,7 +110,7 @@ export function MobileNavigationDrawer({
           render={
             <button
               aria-label="بستن منو"
-              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-control transition-colors cursor-pointer"
+              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
               type="button"
             >
               <CloseIcon className="size-6" />
