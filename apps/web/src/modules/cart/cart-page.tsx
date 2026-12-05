@@ -9,7 +9,7 @@ import { useState } from "react";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
-import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
+import { type BreadcrumbItem, Breadcrumbs } from "@/shared/ui/breadcrumbs";
 import { PageHeader } from "@/shared/ui/page-header";
 
 import { CartLoadError } from "./_cart-load-error";
@@ -21,6 +21,13 @@ import { CartOrderSummary } from "./cart-order-summary";
 import { useCart } from "./cart-provider";
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
+
+const cartTitle = "سبد خرید شما";
+const cartBreadcrumbs: BreadcrumbItem[] = [
+  { label: "خانه", href: "/" },
+  { label: "فروشگاه", href: "/shop" },
+  { label: "سبد خرید" },
+];
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
@@ -81,14 +88,22 @@ export function CartPage({ categories, initial }: CartPageProps) {
 
   if (view === "loading") {
     return (
-      <div className="site-container page-state-min-height pt-header-clear pb-section">
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-8 flex flex-col gap-4">
-            <Skeleton className="h-32 rounded-card" />
-            <Skeleton className="h-32 rounded-card" />
-          </div>
-          <div className="lg:col-span-4">
-            <Skeleton className="h-96 rounded-card" />
+      <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
+        {/* Mirrors the loaded page (breadcrumbs, header, grid) so the title does not shift in. */}
+        <div className="site-container">
+          <Breadcrumbs className="mb-6" items={cartBreadcrumbs} />
+          <header className="mb-8">
+            <Skeleton className="h-5 w-24 rounded-control" />
+            <h1 className="type-page-title text-balance mt-1">{cartTitle}</h1>
+          </header>
+          <div className="grid items-start gap-block lg:grid-cols-12">
+            <div className="lg:col-span-8 flex flex-col gap-4">
+              <Skeleton className="h-32 rounded-card" />
+              <Skeleton className="h-32 rounded-card" />
+            </div>
+            <div className="lg:col-span-4">
+              <Skeleton className="h-96 rounded-card" />
+            </div>
           </div>
         </div>
       </div>
@@ -116,14 +131,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
     <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
       <div className="site-container">
         {/* Navigation Breadcrumbs */}
-        <Breadcrumbs
-          className="mb-6"
-          items={[
-            { label: "خانه", href: "/" },
-            { label: "فروشگاه", href: "/shop" },
-            { label: "سبد خرید" },
-          ]}
-        />
+        <Breadcrumbs className="mb-6" items={cartBreadcrumbs} />
 
         {/* Page Header */}
         <PageHeader
@@ -141,7 +149,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
           }
           className="mb-8"
           eyebrow={`${formatNumber(itemCount)} قلم کالا`}
-          title="سبد خرید شما"
+          title={cartTitle}
         />
 
         {/* Main 12-Column Responsive Layout */}

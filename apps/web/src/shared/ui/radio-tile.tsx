@@ -27,7 +27,8 @@ export type RadioTileProps = {
 };
 
 const tileBaseClassName = cn(
-  "relative m-0 w-full cursor-pointer text-start font-normal transition outline-none",
+  // The HeroUI radio wrapper is a column flex box that a grid row stretches; `flex-1` lets the tile fill it, so tiles in one row share a height.
+  "relative m-0 w-full flex-1 cursor-pointer text-start font-normal transition outline-none",
   // `outline-none` sets the outline style to none; the focus ring sets it back to solid, or its width and colour draw nothing.
   "data-[focus-visible=true]:outline-solid data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2 data-[focus-visible=true]:outline-accent",
   "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",

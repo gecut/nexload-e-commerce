@@ -121,11 +121,13 @@ export function HeaderClient({
         aria-label="ناوبری اصلی"
         className="site-container text-surface-foreground flex items-center gap-5"
       >
+        {/* Below lg the drawer holds the navigation; below xl it also holds the only */}
+        {/* product search (the header search needs xl), so the trigger stays until xl. */}
         <Button
           aria-controls="mobile-navigation"
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
+          className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors xl:hidden cursor-pointer"
           onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
           isIconOnly
@@ -140,7 +142,7 @@ export function HeaderClient({
 
         {children}
 
-        <div className="hidden min-w-0 flex-1 items-center gap-1 md:flex lg:flex-none">
+        <div className="hidden min-w-0 flex-1 items-center gap-1 lg:flex lg:flex-none">
           <HeaderCategoryMenu categories={categories} />
           {navigation.map((item) => {
             const isCurrent = isDesktopNavigationItemCurrent(

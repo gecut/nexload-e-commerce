@@ -93,7 +93,7 @@ export function HeaderFallback() {
       >
         <span
           aria-hidden
-          className="rounded-control border-border grid size-11 place-items-center border md:hidden"
+          className="rounded-control border-border grid size-11 place-items-center border xl:hidden"
         >
           <MenuIcon aria-hidden="true" className="size-6" />
         </span>
@@ -109,7 +109,7 @@ export function HeaderFallback() {
           />
           <span className="type-section-title">{BRAND_NAME}</span>
         </Link>
-        <div className="hidden flex-1 items-center gap-1 md:flex">
+        <div className="hidden flex-1 items-center gap-1 lg:flex">
           {fallbackNavigation.map((item) => (
             <Link
               key={`${item.url}-${item.label}`}
