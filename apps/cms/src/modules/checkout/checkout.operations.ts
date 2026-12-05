@@ -428,6 +428,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         sourceCart: checkout.cart.id,
         status: "pending-payment",
         subtotal: checkout.subtotal,
+        taxAmount: 0,
       } satisfies RequiredDataFromCollectionSlug<"orders">;
       const order = await req.payload.create({
         collection: "orders",

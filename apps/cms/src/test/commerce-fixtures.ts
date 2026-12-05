@@ -118,7 +118,9 @@ export async function createFixtureShippingMethod(payload: Payload): Promise<Shi
       active: true,
       code: `fixture-${randomUUID()}`,
       deliveryEstimate: "۳ روز",
+      paymentMode: "prepaid",
       price: 50_000,
+      provider: "post",
       title: "پست",
     },
     overrideAccess: true,
@@ -187,6 +189,7 @@ export async function createFixtureOrder(
       shippingMethodSnapshot: { code: "post", deliveryEstimate: "۳ روز", price: 0, title: "پست", },
       status: input.status ?? "pending-payment",
       subtotal: 0,
+      taxAmount: 0,
     },
     overrideAccess: true,
   });

@@ -11,7 +11,12 @@ const lockedFields = [
   "discountAmount",
   "finalAmount",
   "cancelledAt",
-  "sourceCart"
+  "sourceCart",
+  "taxAmount",
+  "taxSnapshot",
+  "trackingCode",
+  "shippedAt",
+  "deliveredAt"
 ];
 
 interface FieldShape {

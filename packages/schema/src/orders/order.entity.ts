@@ -3,6 +3,14 @@ import { z } from "zod";
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { discountScopeSchema } from "../checkout/discount.entity";
+import {
+  shippingPaymentModeLabels,
+  shippingPaymentModes,
+  shippingProviderLabels,
+  shippingProviders,
+  trackingUrlTemplateField
+} from "../checkout/shipping-method.entity";
+import { storeSettingsBounds } from "../content/store-settings.entity";
 import { addressSnapshotFields } from "../customers/address.entity";
 import {
   canonicalJalaliDate,
@@ -18,8 +26,21 @@ export const shippingMethodSnapshotFields = {
   freeAbove: canonicalMoney(
     "freeAbove", { nullable: true, }
   ),
+  paymentMode: field.select({
+    labels: shippingPaymentModeLabels,
+    nullable: true,
+    payload: { label: "شیوه پرداخت هزینه ارسال", },
+    values: shippingPaymentModes,
+  }),
   price: canonicalMoney("price"),
+  provider: field.select({
+    labels: shippingProviderLabels,
+    nullable: true,
+    payload: { label: "شرکت ارسال", },
+    values: shippingProviders,
+  }),
   title: field.text({ required: true, trim: true, }),
+  trackingUrlTemplate: trackingUrlTemplateField(),
 } as const;
 
 export const discountSnapshotFields = {
@@ -56,7 +77,10 @@ export const orderStatuses = [
 // The actions an order summary offers its customer; the CMS lifecycle and the order contracts use the same list.
 export const orderCustomerActions = ["cancel", "pay", "submit-refund-destination"] as const;
 
-export const orderBounds = { cancellationReason: { maxLength: 500, }, } as const;
+export const orderBounds = {
+  cancellationReason: { maxLength: 500, },
+  trackingCode: { minLength: 3, maxLength: 64, pattern: /^[A-Za-z0-9-]+$/u, },
+} as const;
 
 export const orderEntity = defineEntity({
   name: "Order",
@@ -111,10 +135,43 @@ export const orderEntity = defineEntity({
       payload: { index: true, label: "وضعیت", },
       values: orderStatuses,
     }),
+    trackingCode: ltrTextField({
+      ...orderBounds.trackingCode,
+      index: true,
+      label: "کد رهگیری مرسوله",
+      nullable: true,
+    }),
+    shippedAt: canonicalJalaliDate(
+      "shippedAt", { nullable: true, overrides: { label: "زمان ارسال", }, }
+    ),
+    deliveredAt: canonicalJalaliDate(
+      "deliveredAt", { nullable: true, overrides: { label: "زمان تحویل", }, }
+    ),
     subtotal: canonicalMoney("subtotal"),
     shippingAmount: canonicalMoney("shippingAmount"),
     discountAmount: canonicalMoney("discountAmount"),
+    taxAmount: canonicalMoney(
+      "taxAmount", { overrides: { defaultValue: 0, label: "مالیات بر ارزش افزوده", }, }
+    ),
     finalAmount: canonicalMoney("finalAmount"),
+    taxSnapshot: field.group({
+      fields: {
+        rateBasisPoints: field.number({
+          ...storeSettingsBounds.tax.rateBasisPoints,
+          integer: true,
+          payload: { label: "نرخ (واحد پایه)", },
+          required: true,
+        }),
+        pricesIncludeTax: field.boolean({ payload: { label: "مالیات در قیمت‌ها لحاظ شده", }, required: true, }),
+      },
+      nullable: true,
+      payload: {
+        label: "تصویر تنظیمات مالیات",
+        // Orders placed before the snapshot existed have none. The condition keeps the inner
+        // columns nullable in PostgreSQL and skips the required checks while no snapshot is set.
+        admin: { condition: (_data, siblingData) => typeof siblingData.taxSnapshot?.rateBasisPoints === "number", },
+      },
+    }),
     customerSnapshot: field.group({ fields: customerSnapshotFields, required: true, }),
     shippingAddressSnapshot: field.group({ fields: addressSnapshotFields, required: true, }),
     shippingMethodSnapshot: field.group({

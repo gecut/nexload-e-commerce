@@ -703,10 +703,18 @@ export interface Order {
   cancellationReason?: string | null;
   sourceCart?: (number | null) | Cart;
   status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
+  trackingCode?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
   subtotal: number;
   shippingAmount: number;
   discountAmount: number;
+  taxAmount: number;
   finalAmount: number;
+  taxSnapshot?: {
+    rateBasisPoints: number;
+    pricesIncludeTax: boolean;
+  };
   customerSnapshot: {
     firstName: string;
     lastName: string;
@@ -736,11 +744,17 @@ export interface Order {
     code: string;
     deliveryEstimate: string;
     freeAbove?: number | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
     /**
      * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
      */
     price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
     title: string;
+    /**
+     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
+     */
+    trackingUrlTemplate?: string | null;
   };
   discountSnapshot?:
     | {
@@ -1051,11 +1065,62 @@ export interface ShippingMethod {
   id: number;
   code: string;
   title: string;
+  provider: 'post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other';
+  description?: string | null;
+  paymentMode: 'prepaid' | 'pay-on-delivery';
+  /**
+   * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
+   */
+  trackingUrlTemplate?: string | null;
+  /**
+   * اگر خالی باشد، روش ارسال برای همه استان‌ها نمایش داده می‌شود.
+   */
+  provinces?:
+    | (
+        | 'tehran'
+        | 'alborz'
+        | 'isfahan'
+        | 'fars'
+        | 'khorasan-razavi'
+        | 'east-azerbaijan'
+        | 'west-azerbaijan'
+        | 'ardabil'
+        | 'gilan'
+        | 'mazandaran'
+        | 'golestan'
+        | 'qazvin'
+        | 'zanjan'
+        | 'qom'
+        | 'markazi'
+        | 'hamadan'
+        | 'kurdistan'
+        | 'kermanshah'
+        | 'ilam'
+        | 'lorestan'
+        | 'khuzestan'
+        | 'chaharmahal-bakhtiari'
+        | 'kohgiluyeh-boyer-ahmad'
+        | 'bushehr'
+        | 'hormozgan'
+        | 'kerman'
+        | 'yazd'
+        | 'semnan'
+        | 'south-khorasan'
+        | 'north-khorasan'
+        | 'sistan-baluchestan'
+      )[]
+    | null;
   /**
    * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
    */
   price: number;
   freeAbove?: number | null;
+  minimumOrderAmount?: number | null;
+  /**
+   * باید از حداقل مبلغ بیشتر باشد؛ در غیر این صورت روش ارسال نمایش داده نمی‌شود.
+   */
+  maximumOrderAmount?: number | null;
+  minimumItemCount?: number | null;
   active?: boolean | null;
   deliveryEstimate: string;
   sortOrder?: number | null;
@@ -2046,8 +2111,16 @@ export interface WishlistItemsSelect<T extends boolean = true> {
 export interface ShippingMethodsSelect<T extends boolean = true> {
   code?: T;
   title?: T;
+  provider?: T;
+  description?: T;
+  paymentMode?: T;
+  trackingUrlTemplate?: T;
+  provinces?: T;
   price?: T;
   freeAbove?: T;
+  minimumOrderAmount?: T;
+  maximumOrderAmount?: T;
+  minimumItemCount?: T;
   active?: T;
   deliveryEstimate?: T;
   sortOrder?: T;
@@ -2120,10 +2193,20 @@ export interface OrdersSelect<T extends boolean = true> {
   cancellationReason?: T;
   sourceCart?: T;
   status?: T;
+  trackingCode?: T;
+  shippedAt?: T;
+  deliveredAt?: T;
   subtotal?: T;
   shippingAmount?: T;
   discountAmount?: T;
+  taxAmount?: T;
   finalAmount?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
   customerSnapshot?:
     | T
     | {
@@ -2150,8 +2233,11 @@ export interface OrdersSelect<T extends boolean = true> {
         code?: T;
         deliveryEstimate?: T;
         freeAbove?: T;
+        paymentMode?: T;
         price?: T;
+        provider?: T;
         title?: T;
+        trackingUrlTemplate?: T;
       };
   discountSnapshot?: T;
   items?: T;

@@ -16,7 +16,12 @@ const lockedFieldNames: (keyof typeof orderEntity.fields)[] = [
   "discountAmount",
   "finalAmount",
   "cancelledAt",
-  "sourceCart"
+  "sourceCart",
+  "taxAmount",
+  "taxSnapshot",
+  "trackingCode",
+  "shippedAt",
+  "deliveredAt"
 ];
 const lockedFields: ReadonlySet<string> = new Set(lockedFieldNames);
 

@@ -16,7 +16,12 @@ import type { SeedCatalog } from "./catalog";
 import type { SeedPrincipals } from "./principals";
 import type { SeedRuntime } from "./seed-helpers";
 
-import { requiredSeedValue, upsert } from "./seed-helpers";
+import {
+  recordSeedAction,
+  requiredSeedValue,
+  SEED_CONTEXT,
+  upsert
+} from "./seed-helpers";
 
 const addresses = [
   {
@@ -199,6 +204,8 @@ async function seedShipping(
   const rows = [
     {
       code: "courier",
+      paymentMode: "prepaid",
+      provider: "courier",
       deliveryEstimate: "تحویل همان روز در محدوده شهر",
       freeAbove: 3_500_000,
       price: 120_000,
@@ -207,6 +214,8 @@ async function seedShipping(
     },
     {
       code: "post",
+      paymentMode: "prepaid",
+      provider: "post",
       deliveryEstimate: "۲ تا ۴ روز کاری",
       freeAbove: 2_500_000,
       price: 89_000,
@@ -215,6 +224,8 @@ async function seedShipping(
     },
     {
       code: "tipax",
+      paymentMode: "prepaid",
+      provider: "tipax",
       deliveryEstimate: "۱ تا ۳ روز کاری",
       freeAbove: 4_000_000,
       price: 145_000,
@@ -234,7 +245,52 @@ async function seedShipping(
     result.set(row.code, shipping);
   }
 
+  await seedInactiveShipping(runtime);
+
   return result;
+}
+
+// Created only when the code is missing, so an admin's price and switch survive later seed runs.
+async function seedInactiveShipping(runtime: SeedRuntime): Promise<void> {
+  const rows = [
+    {
+      code: "freight",
+      deliveryEstimate: "۳ تا ۷ روز کاری",
+      paymentMode: "pay-on-delivery",
+      provider: "freight",
+      sortOrder: 3,
+      title: "باربری",
+    },
+    {
+      code: "pickup",
+      deliveryEstimate: "پس از هماهنگی تلفنی",
+      paymentMode: "prepaid",
+      provider: "pickup",
+      sortOrder: 4,
+      title: "تحویل حضوری",
+    },
+  ] as const;
+
+  for (const row of rows) {
+    const existing = await runtime.payload.find({
+      collection: "shipping-methods",
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      where: { code: { equals: row.code, }, },
+    });
+
+    if (existing.docs[0]) continue;
+
+    await runtime.payload.create({
+      collection: "shipping-methods",
+      context: SEED_CONTEXT,
+      data: { active: false, price: 0, ...row, },
+      overrideAccess: true,
+      user: runtime.admin,
+    });
+    recordSeedAction(runtime.summary, "shipping-methods", "created");
+  }
 }
 
 async function seedDiscounts(
@@ -498,6 +554,7 @@ async function seedOrderScenario(
       status: input.status,
       stockReleasedAt: input.status === "cancelled" ? "2026-08-27T10:30:00.000Z" : null,
       subtotal: quote.lineTotal,
+      taxAmount: 0,
     },
   );
 

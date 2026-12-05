@@ -741,6 +741,8 @@ async function main() {
   const shippingRows = [
     {
       code: "courier",
+      paymentMode: "prepaid" as const,
+      provider: "courier" as const,
       deliveryEstimate: "تحویل همان روز در محدوده شهر",
       freeAbove: 3_500_000,
       price: 120_000,
@@ -749,6 +751,8 @@ async function main() {
     },
     {
       code: "post",
+      paymentMode: "prepaid" as const,
+      provider: "post" as const,
       deliveryEstimate: "۲ تا ۴ روز کاری",
       freeAbove: 2_500_000,
       price: 89_000,
@@ -757,6 +761,8 @@ async function main() {
     },
     {
       code: "tipax",
+      paymentMode: "prepaid" as const,
+      provider: "tipax" as const,
       deliveryEstimate: "۱ تا ۳ روز کاری",
       freeAbove: 4_000_000,
       price: 145_000,
