@@ -92,18 +92,8 @@
   "apps/web/src/modules/custom-order/custom-order-demo.tsx": {
     "font-weight": 6
   },
-  "apps/web/src/modules/inquiries/contact-page.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 5
-  },
-  "apps/web/src/modules/inquiries/cooperation-page.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 4,
-    "text-opacity": 1
-  },
   "apps/web/src/modules/inquiries/supplier-form.tsx": {
     "arbitrary-shadow": 2,
-    "font-weight": 2,
     "native-control": 10
   },
   "apps/web/src/modules/landing/_articles.tsx": {
