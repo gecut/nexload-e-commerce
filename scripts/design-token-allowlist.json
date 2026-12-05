@@ -73,11 +73,9 @@
   },
   "apps/web/src/modules/checkout/checkout-panel.tsx": {
     "arbitrary-shadow": 4,
-    "arbitrary-size": 2,
-    "font-weight": 21,
+    "arbitrary-size": 1,
     "motion-guard": 1,
-    "native-control": 5,
-    "text-opacity": 4
+    "native-control": 5
   },
   "apps/web/src/modules/content/about-page.tsx": {
     "arbitrary-shadow": 1,
