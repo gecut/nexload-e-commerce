@@ -40,3 +40,14 @@ test("the two half-width cards share a row and the name form spans the row below
   assert.ok(quickAccess < wishlist, "quick access comes first");
   assert.ok(wishlist < nameForm, "the wishlist card fills the second half of the first row");
 });
+
+test("the wishlist link is a control tall", () => {
+  const html = renderToStaticMarkup(
+    <AppRouterContext.Provider value={router}>
+      <ProfileOverview initial={overview} />
+    </AppRouterContext.Provider>,
+  );
+  const link = /<a class="([^"]*)" href="\/profile\/wish-list"/.exec(html)?.[1] ?? "";
+
+  assert.match(link, /\bmin-h-control-sm\b/);
+});

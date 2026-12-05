@@ -95,7 +95,7 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
                 : "هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید."}
             </p>
             <Link
-              className="inline-flex type-body font-semibold text-accent transition-colors hover:underline"
+              className="inline-flex min-h-control-sm items-center type-body font-semibold text-accent transition-colors hover:underline"
               href="/profile/wish-list"
             >
               مشاهده فهرست علاقه‌مندی‌ها

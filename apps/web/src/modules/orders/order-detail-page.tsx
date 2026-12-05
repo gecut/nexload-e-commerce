@@ -83,7 +83,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
   return (
     <div className="grid gap-6">
       <Link
-        className="type-body text-accent inline-flex items-center gap-2 font-semibold"
+        className="type-body text-accent inline-flex min-h-control-sm items-center gap-2 font-semibold"
         href="/profile/orders"
       >
         <ArrowLeftIcon className="size-4 rotate-180" />
@@ -109,7 +109,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
                   <Card.Content className="grid gap-3 sm:grid-cols-[1fr_auto]">
                     <div>
                       <Link
-                        className="hover:text-accent font-semibold"
+                        className="hover:text-accent inline-flex min-h-control-sm items-center font-semibold"
                         href={`/shop/${item.productSnapshot.slug}`}
                       >
                         {item.productSnapshot.title}
