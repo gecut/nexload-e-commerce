@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { RadioGroup } from "@heroui/react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { RadioTile } from "./radio-tile";
+
+test("the keyboard focus ring sets a solid outline style, so the base outline-none does not hide it", () => {
+  const html = renderToStaticMarkup(
+    <RadioGroup aria-label="جایگاه لوگو" defaultValue="front">
+      <RadioTile value="front">روبه‌رو</RadioTile>
+    </RadioGroup>,
+  );
+  const tile =
+    html.match(/<label [^>]*data-slot="radio-content"[^>]*>/)?.[0] ?? "";
+
+  assert.match(tile, /class="[^"]*\boutline-none\b/);
+  assert.match(tile, /class="[^"]*data-\[focus-visible=true\]:outline-solid/);
+  assert.match(tile, /class="[^"]*data-\[focus-visible=true\]:outline-2/);
+});

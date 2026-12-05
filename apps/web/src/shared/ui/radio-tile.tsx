@@ -28,7 +28,8 @@ export type RadioTileProps = {
 
 const tileBaseClassName = cn(
   "relative m-0 w-full cursor-pointer text-start font-normal transition outline-none",
-  "data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2 data-[focus-visible=true]:outline-accent",
+  // `outline-none` sets the outline style to none; the focus ring sets it back to solid, or its width and colour draw nothing.
+  "data-[focus-visible=true]:outline-solid data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2 data-[focus-visible=true]:outline-accent",
   "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
 );
 
