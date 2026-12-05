@@ -62,19 +62,10 @@
   },
   "apps/web/src/modules/content/about-page.tsx": {
     "arbitrary-shadow": 1,
-    "arbitrary-size": 2,
-    "font-weight": 6,
-    "text-opacity": 1
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/content/content-page.tsx": {
-    "arbitrary-size": 5,
-    "font-weight": 2,
-    "text-opacity": 1
-  },
-  "apps/web/src/modules/content/portfolio-page.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 4,
-    "text-opacity": 1
+    "arbitrary-size": 2
   },
   "apps/web/src/modules/custom-order/_customize.tsx": {
     "font-weight": 8,
