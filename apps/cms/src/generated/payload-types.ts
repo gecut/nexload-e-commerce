@@ -714,7 +714,7 @@ export interface Order {
   taxAmount: number;
   finalAmount: number;
   taxSnapshot?: {
-    rateBasisPoints: number;
+    rateBasisPoints: number | null;
     pricesIncludeTax: boolean;
   } | null;
   customerSnapshot: {

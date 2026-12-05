@@ -36,8 +36,8 @@ if (!payload) {
   // The helpers close over the narrowed client: `payload` is not narrowed inside a nested function.
   const database: Payload = payload;
 
-  /** A processing order with a paid payment, cancelled by an admin: it holds one pending refund with a destination. */
-  async function cancelledOrderWithPendingRefund() {
+  /** A processing order with a paid payment, cancelled by an admin: it holds one pending refund, with a destination by default. */
+  async function cancelledOrderWithPendingRefund({ withDestination = true, } = {}) {
     const { orderHandlers } = await import("./order.operations");
     const variant = await createFixtureVariant(database, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(database);
@@ -66,7 +66,7 @@ if (!payload) {
     const refund = refunds.docs[0];
 
     assert.ok(refund);
-    await database.update({
+    if (withDestination) await database.update({
       collection: "payment-refunds",
       data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
       id: refund.id,
@@ -137,6 +137,27 @@ if (!payload) {
 
     assert.equal(view.events.length, 2);
     assert.deepEqual(view.refunds, []);
+  });
+
+  test("getStaffView gives an employee no refund destination action, as it reads no refunds", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const { order, } = await cancelledOrderWithPendingRefund({ withDestination: false, });
+    const employeeView = await orderHandlers.getStaffView({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, },
+      operation,
+      req: await staffReq(database, fixtureStaffUser("employee")),
+    });
+    const adminView = await orderHandlers.getStaffView({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, },
+      operation,
+      req: await staffReq(database, fixtureStaffUser("admin")),
+    });
+
+    assert.deepEqual(employeeView.refunds, []);
+    assert.deepEqual(employeeView.order.availableActions, []);
+    assert.deepEqual(adminView.order.availableActions, ["submit-refund-destination"]);
   });
 
   test("getStaffView answers a declared 404 for a missing order", async () => {

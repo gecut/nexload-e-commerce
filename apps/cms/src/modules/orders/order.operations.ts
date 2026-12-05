@@ -110,10 +110,13 @@ async function runStaffTransition(
   const order = await req.payload.findByID({
     collection: "orders",
     depth: 0,
+    disableErrors: true,
     id: orderId,
     overrideAccess: false,
     req,
   });
+
+  if (!order) throw input.errors.NOT_FOUND();
 
   return runTransition(req, input.errors, await readCommercePolicy(req), {
     ...staff,
@@ -265,9 +268,10 @@ export const orderHandlers: OrderHandlers = {
     const verifying = await hasVerifyingAttempt(req, order.id);
     const refunds = await staffRefunds(req, order.id);
     const status = order.status ?? "pending-payment";
+    const admin = isAdmin(req.user);
     const { actions, trackingRequired, } = staffActions({
       hasVerifyingAttempt: verifying,
-      role: isAdmin(req.user) ? "admin" : "employee",
+      role: admin ? "admin" : "employee",
       shippingProvider: order.shippingMethodSnapshot.provider ?? null,
       status,
     });
@@ -277,7 +281,8 @@ export const orderHandlers: OrderHandlers = {
       events: await staffEvents(req, order.id),
       order: {
         ...toOrderSummary(order, orderSummaryContext(policy, {
-          needsRefundDestination: await needsRefundDestination(req, order.id),
+          // Refund reads are admin-only (spec U-14): an employee's view reads none.
+          needsRefundDestination: admin && await needsRefundDestination(req, order.id),
           verifying,
         })),
         trackingCode: order.trackingCode ?? null,
@@ -327,10 +332,13 @@ export const orderHandlers: OrderHandlers = {
     const order = await req.payload.findByID({
       collection: "orders",
       depth: 0,
+      disableErrors: true,
       id: input.orderId,
       overrideAccess: false,
       req,
     });
+
+    if (!order) throw errors.NOT_FOUND();
 
     return writeOrderInTransaction(req, await readCommercePolicy(req), {
       async apply() {

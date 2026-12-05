@@ -563,4 +563,38 @@ if (!payload) {
       { code: "FORBIDDEN", defined: true, status: 403, },
     );
   });
+
+  test("a missing order answers a declared 404 to the staff transition, cancel and tracking code", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const missingId = 2_000_000_000;
+    const notFound = { code: "NOT_FOUND", defined: true, status: 404, };
+
+    await assert.rejects(
+      orderHandlers.transition({
+        errors: fixtureOperationErrors,
+        input: { orderId: missingId, status: "processing", },
+        operation,
+        req: await localReq(payload, { user: fixtureStaffUser("employee"), }),
+      }),
+      notFound,
+    );
+    await assert.rejects(
+      orderHandlers.cancelByStaff({
+        errors: fixtureOperationErrors,
+        input: { orderId: missingId, reason: "ناموجودی انبار", },
+        operation,
+        req: await localReq(payload, { user: fixtureStaffUser("admin"), }),
+      }),
+      notFound,
+    );
+    await assert.rejects(
+      orderHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { orderId: missingId, trackingCode: "PRE-42", },
+        operation,
+        req: await localReq(payload, { user: fixtureStaffUser("employee"), }),
+      }),
+      notFound,
+    );
+  });
 }

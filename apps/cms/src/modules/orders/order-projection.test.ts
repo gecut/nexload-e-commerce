@@ -132,6 +132,15 @@ test("an old order with no provider, payment mode or tracking code yields nulls"
   assert.equal(detail.trackingUrl, null);
 });
 
+test("an old order whose stored tax snapshot is the empty group reports no tax included", () => {
+  const detail = toOrderDetail(
+    { ...order, taxSnapshot: { pricesIncludeTax: false, rateBasisPoints: null, }, },
+    { context, items: [], refunds: [], },
+  );
+
+  assert.equal(detail.taxIncludedInPrices, false);
+});
+
 test("a tax snapshot with prices including tax reports it", () => {
   const detail = toOrderDetail(
     { ...order, taxSnapshot: { pricesIncludeTax: true, rateBasisPoints: 1000, }, },

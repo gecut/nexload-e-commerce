@@ -60,6 +60,34 @@ function moderateInPanel(database: Payload, staff: Staff, reviewId: number, stat
   });
 }
 
+/** An approved review of `productId`, written by a fresh customer and approved in the panel. */
+async function approvedReview(database: Payload, staff: Staff, productId: number, rating: number) {
+  const customer = await createFixtureCustomer(database);
+  const review = await database.create({
+    collection: "reviews",
+    context,
+    data: { body: "دیدگاه آزمایشی", customer: customer.id, orderItem: null, product: productId, rating, },
+    overrideAccess: true,
+  });
+
+  await moderateInPanel(database, staff, review.id, "approved");
+}
+
+/** `listForProduct` as apps/api calls it: the service user. */
+async function listForProduct(database: Payload, productId: number) {
+  const { reviewHandlers } = await import("./review.operations");
+  const req = await createLocalReq({ context, }, database);
+
+  req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+
+  return reviewHandlers.listForProduct({
+    errors: fixtureOperationErrors,
+    input: { page: 1, pageSize: 10, productId, },
+    operation,
+    req,
+  });
+}
+
 if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
@@ -178,5 +206,36 @@ if (!payload) {
     assert.equal(submitted.verifiedPurchase, true);
     assert.equal(stored.status, "pending");
     assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 0, reviewCount: 0, });
+  });
+
+  test("listForProduct gives the rating of a published product from its approved reviews", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const productId = productIdOf((await createFixtureVariant(payload, { published: true, stockQuantity: 1, })).product);
+
+    await approvedReview(payload, staff, productId, 4);
+    await approvedReview(payload, staff, productId, 5);
+    await approvedReview(payload, staff, productId, 5);
+
+    const list = await listForProduct(payload, productId);
+
+    assert.equal(list.items.length, 3);
+    assert.deepEqual(list.rating, { average: 4.7, count: 3, });
+  });
+
+  test("listForProduct gives no rating for a draft product, even with approved reviews", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const productId = productIdOf((await createFixtureVariant(payload, { stockQuantity: 1, })).product);
+
+    await approvedReview(payload, staff, productId, 4);
+
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 4, reviewCount: 1, });
+    assert.equal((await listForProduct(payload, productId)).rating, null);
+  });
+
+  test("listForProduct gives no rating for an unknown product", async () => {
+    const list = await listForProduct(payload, 2_000_000_000);
+
+    assert.equal(list.rating, null);
+    assert.equal(list.totalItems, 0);
   });
 }
