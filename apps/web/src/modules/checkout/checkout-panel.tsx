@@ -175,43 +175,43 @@ export function CheckoutPanel({
     }
   }
 
-  if (loading) return <div className="h-96 animate-pulse rounded-3xl bg-overlay" />;
+  if (loading) return <div className="h-96 motion-safe:animate-pulse rounded-surface bg-overlay" />;
   if (cart.items.length === 0) return <CheckoutNotice actionHref="/shop" actionLabel="رفتن به فروشگاه" message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید." title="سبد خرید شما خالی است" />;
   if (addresses.length === 0) return <CheckoutNotice actionHref="/profile/addresses" actionLabel="افزودن نشانی" message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید." title="نشانی تحویل ثبت نشده است" />;
   if (!preview) return <CheckoutNotice actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="پیش‌نمایش سفارش آماده نشد" />;
   if (preview.availableShippingMethods.length === 0) return <CheckoutNotice actionHref="/contact" actionLabel="تماس با پشتیبانی" message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید." title="روش ارسال فعالی وجود ندارد" />;
 
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[1.25fr_.75fr]">
+    <div className="grid items-start gap-block lg:grid-cols-[1.25fr_.75fr]">
       <div className="grid gap-6">
-        <section className="rounded-3xl border bg-background p-5 shadow-[0_12px_40px_rgb(20_28_105_/_0.045)] md:p-7">
+        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
           <div className="flex items-center justify-between gap-4"><div><span className="type-label text-accent">مرحله ۱</span><h2 className="mt-1 type-section-title">نشانی تحویل</h2></div><Link className="type-label text-accent" href="/profile/addresses">مدیریت نشانی‌ها</Link></div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {addresses.map((address) => {
               const selected = String(address.id) === addressId;
 
-              return <label key={String(address.id)} className={`relative cursor-pointer rounded-2xl border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="address" onChange={() => { const nextId = String(address.id); setAddressId(nextId); resetCheckoutIntent(); void updatePreview(nextId, shippingMethodId); }} type="radio" /><span className="flex items-center justify-between gap-3"><strong>{address.label || address.receiverName}</strong>{selected ? <CheckIcon className="size-5 text-accent" /> : null}</span><span className="mt-2 block type-caption text-muted">{address.province}، {address.city}، {address.fullAddress}</span></label>;
+              return <label key={String(address.id)} className={`relative cursor-pointer rounded-card border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="address" onChange={() => { const nextId = String(address.id); setAddressId(nextId); resetCheckoutIntent(); void updatePreview(nextId, shippingMethodId); }} type="radio" /><span className="flex items-center justify-between gap-3"><strong>{address.label || address.receiverName}</strong>{selected ? <CheckIcon className="size-5 text-accent" /> : null}</span><span className="mt-2 block type-caption text-muted">{address.province}، {address.city}، {address.fullAddress}</span></label>;
             })}
           </div>
         </section>
 
-        <section className="rounded-3xl border bg-background p-5 shadow-[0_12px_40px_rgb(20_28_105_/_0.045)] md:p-7">
+        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
           <div><span className="type-label text-accent">مرحله ۲</span><h2 className="mt-1 type-section-title">روش ارسال</h2></div>
           <div className="mt-5 grid gap-3">
             {preview.availableShippingMethods.map((method) => {
               const selected = String(method.id) === shippingMethodId;
 
-              return <label key={String(method.id)} className={`relative flex cursor-pointer items-center justify-between gap-5 rounded-2xl border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="shipping" onChange={() => { const nextId = String(method.id); setShippingMethodId(nextId); resetCheckoutIntent(); void updatePreview(addressId, nextId); }} type="radio" /><span><strong className="block">{method.title}</strong><span className="mt-1 block type-caption text-muted">{method.deliveryEstimate}</span></span><span className="shrink-0 type-body font-semibold text-accent">{method.price === 0 ? "رایگان" : formatMoney(method.price)}</span></label>;
+              return <label key={String(method.id)} className={`relative flex cursor-pointer items-center justify-between gap-5 rounded-card border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="shipping" onChange={() => { const nextId = String(method.id); setShippingMethodId(nextId); resetCheckoutIntent(); void updatePreview(addressId, nextId); }} type="radio" /><span><strong className="block">{method.title}</strong><span className="mt-1 block type-caption text-muted">{method.deliveryEstimate}</span></span><span className="shrink-0 type-body font-semibold text-accent">{method.price === 0 ? "رایگان" : formatMoney(method.price)}</span></label>;
             })}
           </div>
         </section>
 
-        <section className="rounded-3xl border bg-background p-5 shadow-[0_12px_40px_rgb(20_28_105_/_0.045)] md:p-7">
+        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
           <div className="flex items-center justify-between"><div><span className="type-label text-accent">مرحله ۳</span><h2 className="mt-1 type-section-title">مرور اقلام</h2></div><Link className="type-label text-accent" href="/cart">ویرایش سبد</Link></div>
           <ul className="mt-5 divide-y">
             {cart.items.map((item) => (
               <li key={String(item.id)} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-overlay">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-card bg-overlay">
                   <CdnImage
                     alt={item.product.image?.alt ?? item.product.title}
                     className="object-contain p-1"
@@ -233,7 +233,7 @@ export function CheckoutPanel({
         </section>
       </div>
 
-      <aside className="rounded-3xl bg-surface p-5 text-surface-foreground shadow-[0_20px_60px_rgb(20_28_105_/_0.16)] lg:sticky lg:top-28 md:p-7">
+      <aside className="rounded-surface bg-surface p-5 text-surface-foreground shadow-raised lg:sticky lg:top-28 md:p-7">
         <h2 className="type-section-title">خلاصه پرداخت</h2>
         <dl aria-busy={previewPending} className={`mt-6 grid gap-3 type-body transition-opacity ${previewPending ? "opacity-45" : ""}`}>
           <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="font-semibold">{formatMoney(preview.subtotal)}</dd></div>
@@ -241,8 +241,8 @@ export function CheckoutPanel({
           <div className="flex justify-between"><dt className="text-muted">هزینه ارسال</dt><dd className="font-semibold">{preview.shippingAmount === 0 ? "رایگان" : formatMoney(preview.shippingAmount)}</dd></div>
           <div className="mt-2 flex justify-between border-t border-border pt-4 type-body"><dt className="font-semibold">مبلغ قابل پرداخت</dt><dd className="font-semibold">{formatMoney(preview.finalAmount)}</dd></div>
         </dl>
-        <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="type-label text-muted" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-xl border border-field-border bg-field px-3 py-3 type-body text-field-foreground placeholder:text-field-placeholder" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-xl bg-background px-4 type-body font-semibold text-foreground disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
-        {message ? <p aria-live="polite" className="mt-4 rounded-xl bg-surface-secondary px-3 py-3 type-caption">{message}</p> : null}
+        <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="type-label text-muted" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-control border border-field-border bg-field px-3 py-3 type-body text-field-foreground placeholder:text-field-placeholder" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-control bg-background px-4 type-body font-semibold text-foreground disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
+        {message ? <p aria-live="polite" className="mt-4 rounded-card bg-surface-secondary px-3 py-3 type-caption">{message}</p> : null}
         <LegalConsent legalLinks={legalLinks} />
         <SubmitButton className="mt-6 w-full" isDisabled={previewPending} isPending={pending} onPress={() => void pay()} pendingLabel="در حال انتقال به درگاه…" type="button">پرداخت {formatMoney(preview.finalAmount)}</SubmitButton>
         <p className="mt-3 text-center type-caption text-muted">موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.</p>
@@ -268,7 +268,7 @@ function ConsentLink({ children, href }: { children: string; href: string | null
 }
 
 function CheckoutNotice({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
-  const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-6 font-semibold text-accent-foreground";
+  const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
 
-  return <div className="grid min-h-[28rem] place-items-center rounded-3xl border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 type-page-title">{title}</h2>{message ? <p className="mt-3 type-body text-muted">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
+  return <div className="grid min-h-112 place-items-center rounded-surface border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 type-page-title">{title}</h2>{message ? <p className="mt-3 type-body text-muted">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
 }
