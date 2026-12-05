@@ -17,7 +17,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="bg-background-secondary/40 pb-section pt-header-clear">
-      <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
+      <div className="site-container grid grid-cols-1 items-start gap-6 lg:grid-cols-[16rem_1fr]">
         <aside>
           <Card className="p-3">
             <Card.Header className="px-3 pb-2 pt-1">
