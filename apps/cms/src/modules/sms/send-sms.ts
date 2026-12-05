@@ -13,6 +13,7 @@ export type SmsTemplateSendResult = SmsSendResult | SmsSkipped;
 export async function sendPreparedSms(
   settings: SmsRuntimeSettings,
   input: { key: SmsTemplateKey; recipient: string; tokens: SmsTokens },
+  fetchImplementation: typeof fetch = fetch,
 ): Promise<SmsTemplateSendResult> {
   const plan = resolveSmsSend(settings, input.key);
 
@@ -23,7 +24,7 @@ export async function sendPreparedSms(
     receptor: input.recipient,
     template: plan.template,
     tokens: input.tokens,
-  });
+  }, fetchImplementation);
 }
 
 /** Reads the SMS settings, builds the tokens of the message and sends it. */

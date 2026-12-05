@@ -53,4 +53,8 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     moderate: staffOperationAccess,
     submit: commerceOperationAccess,
   },
+  sms: {
+    getCredit: adminOperationAccess,
+    sendTest: adminOperationAccess,
+  },
 };

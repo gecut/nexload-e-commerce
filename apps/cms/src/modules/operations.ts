@@ -14,6 +14,7 @@ import { notificationHandlers } from "./notifications/notification.operations";
 import { orderHandlers } from "./orders/order.operations";
 import { paymentHandlers } from "./payments/payment.operations";
 import { reviewHandlers } from "./reviews/review.operations";
+import { smsHandlers } from "./sms/sms.operations";
 import { wishlistHandlers } from "./wishlist/wishlist.operations";
 
 const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
@@ -49,6 +50,9 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   },
   reviews: {
     ...reviewHandlers,
+  },
+  sms: {
+    ...smsHandlers,
   },
   wishlist: {
     ...wishlistHandlers,

@@ -1015,6 +1015,24 @@ export const cmsOperations = defineCMSOperations({
       output: reviewProjectionSchema,
     }),
   },
+  sms: {
+    getCredit: operation({
+      input: z.object({}),
+      output: z.object({ credit: z.number().nullable(), }),
+    }),
+    sendTest: operation({
+      input: z.object({ phone: canonicalPhone, }),
+      output: z.object({
+        result: z.enum([
+          "sent",
+          "refused",
+          "unreachable",
+          "uncertain",
+          "skipped"
+        ]),
+      }),
+    }),
+  },
   wishlist: {
     list: operation({
       errors: commerceOperationErrors,

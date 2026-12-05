@@ -21,11 +21,25 @@ function withApiKeyHooks(field: Field): Field {
   };
 }
 
+// Admin tools: a test send and the remaining provider credit. `ui` fields store nothing.
+const uiFields: Field[] = [
+  {
+    name: "smsTestSend",
+    type: "ui",
+    admin: { components: { Field: "@/components/payload/sms-settings/sms-test-send#SmsTestSend", }, },
+  },
+  {
+    name: "smsCredit",
+    type: "ui",
+    admin: { components: { Field: "@/components/payload/sms-settings/sms-credit#SmsCredit", }, },
+  },
+];
+
 // No revalidation hooks: SMS settings are not storefront data.
 export const SmsSettingsGlobal: GlobalConfig = {
   slug: "sms-settings",
   label: "تنظیمات پیامک",
   access: { read: adminOnly, update: adminOnly },
   admin: { group: "مدیریت", },
-  fields: payloadFields(smsSettingsEntity).all().map(withApiKeyHooks),
+  fields: [...payloadFields(smsSettingsEntity).all().map(withApiKeyHooks), ...uiFields],
 };

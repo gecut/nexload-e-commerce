@@ -60,7 +60,7 @@ export async function readCommerceQueueBacklog(
 }
 
 export function commerceQueueBacklogLog(
-  stage: "after-sms-delivery" | "before-sms-delivery" | "sms-disabled",
+  stage: "after-sms-delivery" | "before-sms-delivery",
   commerceQueueBacklog: CommerceQueueBacklog,
 ) {
   return {
