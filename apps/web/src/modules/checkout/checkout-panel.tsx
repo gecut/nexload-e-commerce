@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -25,16 +26,24 @@ export function CheckoutPanel({
   initial,
   legalLinks,
 }: {
-  initial: CheckoutState
-  legalLinks: ReadonlyArray<LegalLink>
+  initial: CheckoutState;
+  legalLinks: ReadonlyArray<LegalLink>;
 }) {
-  const [addresses, setAddresses] = useState<CheckoutAddress[]>(initial.addresses);
+  const [addresses, setAddresses] = useState<CheckoutAddress[]>(
+    initial.addresses,
+  );
   const [cart, setCart] = useState<CheckoutCart>(initial.cart);
-  const [preview, setPreview] = useState<CheckoutPreview | null>(initial.preview);
+  const [preview, setPreview] = useState<CheckoutPreview | null>(
+    initial.preview,
+  );
   const [addressId, setAddressId] = useState(initial.addressId);
-  const [shippingMethodId, setShippingMethodId] = useState(initial.shippingMethodId);
+  const [shippingMethodId, setShippingMethodId] = useState(
+    initial.shippingMethodId,
+  );
   const [discountInput, setDiscountInput] = useState("");
-  const [appliedDiscountCode, setAppliedDiscountCode] = useState<string | undefined>();
+  const [appliedDiscountCode, setAppliedDiscountCode] = useState<
+    string | undefined
+  >();
   const [loading, setLoading] = useState(false);
   const [previewPending, setPreviewPending] = useState(false);
   const [pending, setPending] = useState(false);
@@ -75,7 +84,9 @@ export function CheckoutPanel({
     nextShippingId: string,
     nextDiscountCode = appliedDiscountCode,
   ): Promise<CheckoutPreview | null> {
-    const selectedAddress = addresses.find((item) => String(item.id) === nextAddressId);
+    const selectedAddress = addresses.find(
+      (item) => String(item.id) === nextAddressId,
+    );
 
     if (!selectedAddress) return null;
     const requestId = ++previewRequest.current;
@@ -87,19 +98,20 @@ export function CheckoutPanel({
       );
       let nextPreview = await api.checkout.preview({
         addressId: selectedAddress.id,
-        ...(nextDiscountCode ? { discountCode: nextDiscountCode, } : {}),
-        ...(knownShipping ? { shippingMethodId: knownShipping.id, } : {}),
+        ...(nextDiscountCode ? { discountCode: nextDiscountCode } : {}),
+        ...(knownShipping ? { shippingMethodId: knownShipping.id } : {}),
       });
       let resolvedShippingId = nextShippingId;
-      const selectedShipping = nextPreview.availableShippingMethods.find(
-        (item) => String(item.id) === nextShippingId,
-      ) ?? nextPreview.availableShippingMethods[0];
+      const selectedShipping =
+        nextPreview.availableShippingMethods.find(
+          (item) => String(item.id) === nextShippingId,
+        ) ?? nextPreview.availableShippingMethods[0];
 
       if (selectedShipping && String(selectedShipping.id) !== nextShippingId) {
         resolvedShippingId = String(selectedShipping.id);
         nextPreview = await api.checkout.preview({
           addressId: selectedAddress.id,
-          ...(nextDiscountCode ? { discountCode: nextDiscountCode, } : {}),
+          ...(nextDiscountCode ? { discountCode: nextDiscountCode } : {}),
           shippingMethodId: selectedShipping.id,
         });
       }
@@ -109,7 +121,8 @@ export function CheckoutPanel({
 
       return nextPreview;
     } catch (error) {
-      if (requestId === previewRequest.current) setMessage(readableApiError(error));
+      if (requestId === previewRequest.current)
+        setMessage(readableApiError(error));
 
       return null;
     } finally {
@@ -121,7 +134,7 @@ export function CheckoutPanel({
     event.preventDefault();
     const normalizedInput = discountInput.trim();
     const removingAppliedCode = Boolean(
-      appliedDiscountCode && normalizedInput === appliedDiscountCode
+      appliedDiscountCode && normalizedInput === appliedDiscountCode,
     );
     const code = removingAppliedCode ? undefined : normalizedInput || undefined;
     const nextPreview = await updatePreview(addressId, shippingMethodId, code);
@@ -140,7 +153,9 @@ export function CheckoutPanel({
   }
 
   async function pay() {
-    const selectedAddress = addresses.find((item) => String(item.id) === addressId);
+    const selectedAddress = addresses.find(
+      (item) => String(item.id) === addressId,
+    );
     const selectedShipping = preview?.availableShippingMethods.find(
       (item) => String(item.id) === shippingMethodId,
     );
@@ -158,7 +173,7 @@ export function CheckoutPanel({
       if (placedOrderId.current === null) {
         const order = await api.checkout.placeOrder({
           addressId: selectedAddress.id,
-          ...(appliedDiscountCode ? { discountCode: appliedDiscountCode, } : {}),
+          ...(appliedDiscountCode ? { discountCode: appliedDiscountCode } : {}),
           idempotencyKey: orderKey.current,
           shippingMethodId: selectedShipping.id,
         });
@@ -175,43 +190,165 @@ export function CheckoutPanel({
     }
   }
 
-  if (loading) return <div className="h-96 motion-safe:animate-pulse rounded-surface bg-overlay" />;
-  if (cart.items.length === 0) return <CheckoutNotice actionHref="/shop" actionLabel="رفتن به فروشگاه" message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید." title="سبد خرید شما خالی است" />;
-  if (addresses.length === 0) return <CheckoutNotice actionHref="/profile/addresses" actionLabel="افزودن نشانی" message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید." title="نشانی تحویل ثبت نشده است" />;
-  if (!preview) return <CheckoutNotice actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="پیش‌نمایش سفارش آماده نشد" />;
-  if (preview.availableShippingMethods.length === 0) return <CheckoutNotice actionHref="/contact" actionLabel="تماس با پشتیبانی" message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید." title="روش ارسال فعالی وجود ندارد" />;
+  if (loading)
+    return (
+      <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
+    );
+  if (cart.items.length === 0)
+    return (
+      <CheckoutNotice
+        actionHref="/shop"
+        actionLabel="رفتن به فروشگاه"
+        message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید."
+        title="سبد خرید شما خالی است"
+      />
+    );
+  if (addresses.length === 0)
+    return (
+      <CheckoutNotice
+        actionHref="/profile/addresses"
+        actionLabel="افزودن نشانی"
+        message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید."
+        title="نشانی تحویل ثبت نشده است"
+      />
+    );
+  if (!preview)
+    return (
+      <CheckoutNotice
+        actionLabel="تلاش دوباره"
+        message={message}
+        onAction={() => void load()}
+        title="پیش‌نمایش سفارش آماده نشد"
+      />
+    );
+  if (preview.availableShippingMethods.length === 0)
+    return (
+      <CheckoutNotice
+        actionHref="/contact"
+        actionLabel="تماس با پشتیبانی"
+        message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید."
+        title="روش ارسال فعالی وجود ندارد"
+      />
+    );
 
   return (
-    <div className="grid items-start gap-block lg:grid-cols-[1.25fr_.75fr]">
+    <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
       <div className="grid gap-6">
-        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
-          <div className="flex items-center justify-between gap-4"><div><span className="type-label text-accent">مرحله ۱</span><h2 className="mt-1 type-section-title">نشانی تحویل</h2></div><Link className="type-label text-accent" href="/profile/addresses">مدیریت نشانی‌ها</Link></div>
+        <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <span className="type-label text-accent">مرحله ۱</span>
+              <h2 className="type-section-title mt-1">نشانی تحویل</h2>
+            </div>
+            <Link className="type-label text-accent" href="/profile/addresses">
+              مدیریت نشانی‌ها
+            </Link>
+          </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {addresses.map((address) => {
               const selected = String(address.id) === addressId;
 
-              return <label key={String(address.id)} className={`relative cursor-pointer rounded-card border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="address" onChange={() => { const nextId = String(address.id); setAddressId(nextId); resetCheckoutIntent(); void updatePreview(nextId, shippingMethodId); }} type="radio" /><span className="flex items-center justify-between gap-3"><strong>{address.label || address.receiverName}</strong>{selected ? <CheckIcon className="size-5 text-accent" /> : null}</span><span className="mt-2 block type-caption text-muted">{address.province}، {address.city}، {address.fullAddress}</span></label>;
+              return (
+                <label
+                  key={String(address.id)}
+                  className={cn(
+                    "rounded-card has-focus-visible:outline-accent relative cursor-pointer border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                    selected
+                      ? "border-accent bg-accent/5"
+                      : "hover:border-accent/30",
+                  )}
+                >
+                  <input
+                    checked={selected}
+                    className="sr-only"
+                    name="address"
+                    onChange={() => {
+                      const nextId = String(address.id);
+                      setAddressId(nextId);
+                      resetCheckoutIntent();
+                      void updatePreview(nextId, shippingMethodId);
+                    }}
+                    type="radio"
+                  />
+                  <span className="flex items-center justify-between gap-3">
+                    <strong>{address.label || address.receiverName}</strong>
+                    {selected ? (
+                      <CheckIcon className="text-accent size-5" />
+                    ) : null}
+                  </span>
+                  <span className="type-caption text-muted mt-2 block">
+                    {address.province}، {address.city}، {address.fullAddress}
+                  </span>
+                </label>
+              );
             })}
           </div>
         </section>
 
-        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
-          <div><span className="type-label text-accent">مرحله ۲</span><h2 className="mt-1 type-section-title">روش ارسال</h2></div>
+        <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
+          <div>
+            <span className="type-label text-accent">مرحله ۲</span>
+            <h2 className="type-section-title mt-1">روش ارسال</h2>
+          </div>
           <div className="mt-5 grid gap-3">
             {preview.availableShippingMethods.map((method) => {
               const selected = String(method.id) === shippingMethodId;
 
-              return <label key={String(method.id)} className={`relative flex cursor-pointer items-center justify-between gap-5 rounded-card border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selected ? "border-accent bg-accent/5" : "hover:border-accent/30"}`}><input checked={selected} className="sr-only" name="shipping" onChange={() => { const nextId = String(method.id); setShippingMethodId(nextId); resetCheckoutIntent(); void updatePreview(addressId, nextId); }} type="radio" /><span><strong className="block">{method.title}</strong><span className="mt-1 block type-caption text-muted">{method.deliveryEstimate}</span></span><span className="shrink-0 type-body font-semibold text-accent">{method.price === 0 ? "رایگان" : formatMoney(method.price)}</span></label>;
+              return (
+                <label
+                  key={String(method.id)}
+                  className={cn(
+                    "rounded-card relative flex cursor-pointer items-center justify-between gap-5 border p-4 transition",
+                    "has-focus-visible:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                    selected
+                      ? "border-accent bg-accent/5"
+                      : "hover:border-accent/30",
+                  )}
+                >
+                  <input
+                    checked={selected}
+                    className="sr-only"
+                    name="shipping"
+                    onChange={() => {
+                      const nextId = String(method.id);
+                      setShippingMethodId(nextId);
+                      resetCheckoutIntent();
+                      void updatePreview(addressId, nextId);
+                    }}
+                    type="radio"
+                  />
+                  <span>
+                    <strong className="block">{method.title}</strong>
+                    <span className="type-caption text-muted mt-1 block">
+                      {method.deliveryEstimate}
+                    </span>
+                  </span>
+                  <span className="type-body text-accent shrink-0 font-semibold">
+                    {method.price === 0 ? "رایگان" : formatMoney(method.price)}
+                  </span>
+                </label>
+              );
             })}
           </div>
         </section>
 
-        <section className="rounded-surface border bg-background p-5 shadow-raised md:p-7">
-          <div className="flex items-center justify-between"><div><span className="type-label text-accent">مرحله ۳</span><h2 className="mt-1 type-section-title">مرور اقلام</h2></div><Link className="type-label text-accent" href="/cart">ویرایش سبد</Link></div>
+        <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="type-label text-accent">مرحله ۳</span>
+              <h2 className="type-section-title mt-1">مرور اقلام</h2>
+            </div>
+            <Link className="type-label text-accent" href="/cart">
+              ویرایش سبد
+            </Link>
+          </div>
           <ul className="mt-5 divide-y">
             {cart.items.map((item) => (
-              <li key={String(item.id)} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-card bg-overlay">
+              <li
+                key={String(item.id)}
+                className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"
+              >
+                <div className="rounded-card bg-overlay relative size-16 shrink-0 overflow-hidden">
                   <CdnImage
                     alt={item.product.image?.alt ?? item.product.title}
                     className="object-contain p-1"
@@ -223,52 +360,181 @@ export function CheckoutPanel({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate type-body font-semibold">{item.product.title}</p>
-                  <p className="mt-1 type-caption text-muted">{item.variant.title} · {formatNumber(item.quantity)} عدد</p>
+                  <p className="type-body truncate font-semibold">
+                    {item.product.title}
+                  </p>
+                  <p className="type-caption text-muted mt-1">
+                    {item.variant.title} · {formatNumber(item.quantity)} عدد
+                  </p>
                 </div>
-                <strong className="shrink-0 type-body">{formatMoney(item.lineTotal)}</strong>
+                <strong className="type-body shrink-0">
+                  {formatMoney(item.lineTotal)}
+                </strong>
               </li>
             ))}
           </ul>
         </section>
       </div>
 
-      <aside className="rounded-surface bg-surface p-5 text-surface-foreground shadow-raised lg:sticky lg:top-28 md:p-7">
+      <aside className="rounded-surface bg-surface text-surface-foreground shadow-raised p-5 md:p-7 lg:sticky lg:top-28">
         <h2 className="type-section-title">خلاصه پرداخت</h2>
-        <dl aria-busy={previewPending} className={`mt-6 grid gap-3 type-body transition-opacity ${previewPending ? "opacity-45" : ""}`}>
-          <div className="flex justify-between"><dt className="text-muted">جمع کالاها</dt><dd className="font-semibold">{formatMoney(preview.subtotal)}</dd></div>
-          {preview.discountAmount > 0 ? <div className="flex justify-between text-success-soft-foreground"><dt>تخفیف</dt><dd className="font-semibold">− {formatMoney(preview.discountAmount)}</dd></div> : null}
-          <div className="flex justify-between"><dt className="text-muted">هزینه ارسال</dt><dd className="font-semibold">{preview.shippingAmount === 0 ? "رایگان" : formatMoney(preview.shippingAmount)}</dd></div>
-          <div className="mt-2 flex justify-between border-t border-border pt-4 type-body"><dt className="font-semibold">مبلغ قابل پرداخت</dt><dd className="font-semibold">{formatMoney(preview.finalAmount)}</dd></div>
+        <dl
+          aria-busy={previewPending}
+          className={`type-body mt-6 grid gap-3 transition-opacity ${previewPending ? "opacity-45" : ""}`}
+        >
+          <div className="flex justify-between">
+            <dt className="text-muted">جمع کالاها</dt>
+            <dd className="font-semibold">{formatMoney(preview.subtotal)}</dd>
+          </div>
+          {preview.discountAmount > 0 ? (
+            <div className="text-success-soft-foreground flex justify-between">
+              <dt>تخفیف</dt>
+              <dd className="font-semibold">
+                − {formatMoney(preview.discountAmount)}
+              </dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between">
+            <dt className="text-muted">هزینه ارسال</dt>
+            <dd className="font-semibold">
+              {preview.shippingAmount === 0
+                ? "رایگان"
+                : formatMoney(preview.shippingAmount)}
+            </dd>
+          </div>
+          <div className="border-border type-body mt-2 flex justify-between border-t pt-4">
+            <dt className="font-semibold">مبلغ قابل پرداخت</dt>
+            <dd className="font-semibold">
+              {formatMoney(preview.finalAmount)}
+            </dd>
+          </div>
         </dl>
-        <form className="mt-6 grid gap-2" onSubmit={(event) => void applyDiscount(event)}><label className="type-label text-muted" htmlFor="checkout-discount">کد تخفیف</label><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-control border border-field-border bg-field px-3 py-3 type-body text-field-foreground placeholder:text-field-placeholder" id="checkout-discount" onChange={(event) => setDiscountInput(event.target.value)} value={discountInput} /><button className="rounded-control bg-background px-4 type-body font-semibold text-foreground disabled:opacity-50" disabled={previewPending} type="submit">{appliedDiscountCode ? discountInput.trim() === appliedDiscountCode ? "حذف" : "تغییر" : "اعمال"}</button></div></form>
-        {message ? <p aria-live="polite" className="mt-4 rounded-card bg-surface-secondary px-3 py-3 type-caption">{message}</p> : null}
+        <form
+          className="mt-6 grid gap-2"
+          onSubmit={(event) => void applyDiscount(event)}
+        >
+          <label className="type-label text-muted" htmlFor="checkout-discount">
+            کد تخفیف
+          </label>
+          <div className="flex gap-2">
+            <input
+              className="rounded-control border-field-border bg-field type-body text-field-foreground placeholder:text-field-placeholder min-w-0 flex-1 border px-3 py-3"
+              id="checkout-discount"
+              onChange={(event) => setDiscountInput(event.target.value)}
+              value={discountInput}
+            />
+            <button
+              className="rounded-control bg-background type-body text-foreground px-4 font-semibold disabled:opacity-50"
+              disabled={previewPending}
+              type="submit"
+            >
+              {appliedDiscountCode
+                ? discountInput.trim() === appliedDiscountCode
+                  ? "حذف"
+                  : "تغییر"
+                : "اعمال"}
+            </button>
+          </div>
+        </form>
+        {message ? (
+          <p
+            aria-live="polite"
+            className="rounded-card bg-surface-secondary type-caption mt-4 px-3 py-3"
+          >
+            {message}
+          </p>
+        ) : null}
         <LegalConsent legalLinks={legalLinks} />
-        <SubmitButton className="mt-6 w-full" isDisabled={previewPending} isPending={pending} onPress={() => void pay()} pendingLabel="در حال انتقال به درگاه…" type="button">پرداخت {formatMoney(preview.finalAmount)}</SubmitButton>
-        <p className="mt-3 text-center type-caption text-muted">موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.</p>
+        <SubmitButton
+          className="mt-6 w-full"
+          isDisabled={previewPending}
+          isPending={pending}
+          onPress={() => void pay()}
+          pendingLabel="در حال انتقال به درگاه…"
+          type="button"
+        >
+          پرداخت {formatMoney(preview.finalAmount)}
+        </SubmitButton>
+        <p className="type-caption text-muted mt-3 text-center">
+          موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.
+        </p>
       </aside>
     </div>
   );
 }
 
-function LegalConsent({ legalLinks }: { legalLinks: ReadonlyArray<LegalLink> }) {
+function LegalConsent({
+  legalLinks,
+}: {
+  legalLinks: ReadonlyArray<LegalLink>;
+}) {
   const { privacyHref, termsHref } = legalConsentLinks(legalLinks);
 
   return (
-    <p className="mt-6 type-caption text-muted">
-      با ثبت سفارش، <ConsentLink href={termsHref}>قوانین و مقررات</ConsentLink> و <ConsentLink href={privacyHref}>حریم خصوصی</ConsentLink> کلاهت‌باکس را می‌پذیرم.
+    <p className="type-caption text-muted mt-6">
+      با ثبت سفارش، <ConsentLink href={termsHref}>قوانین و مقررات</ConsentLink>{" "}
+      و <ConsentLink href={privacyHref}>حریم خصوصی</ConsentLink> کلاهت‌باکس را
+      می‌پذیرم.
     </p>
   );
 }
 
-function ConsentLink({ children, href }: { children: string; href: string | null }) {
+function ConsentLink({
+  children,
+  href,
+}: {
+  children: string;
+  href: string | null;
+}) {
   if (href === null) return children;
 
-  return <Link className="font-semibold text-accent underline-offset-4 hover:underline" href={href} target="_blank">{children}</Link>;
+  return (
+    <Link
+      className="text-accent font-semibold underline-offset-4 hover:underline"
+      href={href}
+      target="_blank"
+    >
+      {children}
+    </Link>
+  );
 }
 
-function CheckoutNotice({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
-  const actionClass = "mt-6 inline-flex min-h-control-lg items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
+function CheckoutNotice({
+  actionHref,
+  actionLabel,
+  message,
+  onAction,
+  title,
+}: {
+  actionHref?: string;
+  actionLabel: string;
+  message: string | null;
+  onAction?: () => void;
+  title: string;
+}) {
+  const actionClass =
+    "mt-6 inline-flex min-h-control-lg items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
 
-  return <div className="grid min-h-112 place-items-center rounded-surface border border-dashed bg-background p-block text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 type-page-title">{title}</h2>{message ? <p className="mt-3 type-body text-muted">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
+  return (
+    <div className="rounded-surface bg-background p-block grid min-h-112 place-items-center border border-dashed text-center">
+      <div className="max-w-md">
+        <span className="bg-accent/8 text-accent mx-auto grid size-16 place-items-center rounded-full">
+          <BagIcon className="size-7" />
+        </span>
+        <h2 className="type-page-title mt-5">{title}</h2>
+        {message ? (
+          <p className="type-body text-muted mt-3">{message}</p>
+        ) : null}
+        {actionHref ? (
+          <Link className={actionClass} href={actionHref}>
+            {actionLabel}
+          </Link>
+        ) : (
+          <button className={actionClass} onClick={onAction} type="button">
+            {actionLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
