@@ -16,6 +16,8 @@ import {
 import { CatalogPriceField } from "./_catalog-price-field";
 import { CatalogTagFields } from "./_catalog-tag-fields";
 
+type PriceRange = { max: number | null; min: number | null };
+
 type FilterAccordionItemProps = {
   badge?: string | number | null;
   children: ReactNode;
@@ -75,45 +77,31 @@ export function CatalogFilters() {
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
 
-  const [prevPrice, setPrevPrice] = useState<{
-    max: number | null;
-    min: number | null;
-  }>({
-    max: filters.max,
-    min: filters.min,
-  });
-  const [localPrice, setLocalPrice] = useState<{
-    max: number | null;
-    min: number | null;
-  }>({
-    max: filters.max,
-    min: filters.min,
-  });
+  // The slider moves ahead of the debounced commit. The draft is shown only while the applied
+  // range is still the one it started from, so a new URL range replaces it without a render-phase setter.
+  const [priceDraft, setPriceDraft] = useState<{
+    base: PriceRange;
+    value: PriceRange;
+  } | null>(null);
+  const shownPrice =
+    priceDraft &&
+    priceDraft.base.min === filters.min &&
+    priceDraft.base.max === filters.max
+      ? priceDraft.value
+      : { max: filters.max, min: filters.min };
 
-  if (prevPrice.min !== filters.min || prevPrice.max !== filters.max) {
-    setPrevPrice({ max: filters.max, min: filters.min });
-    setLocalPrice({ max: filters.max, min: filters.min });
-  }
+  const debouncedCommit = useDebounceFn((range: PriceRange) => {
+    commit({ patch: range, type: "filters" });
+  }, 400);
 
-  const debouncedCommit = useDebounceFn(
-    (range: { max: number | null; min: number | null }) => {
-      commit({ patch: range, type: "filters" });
-    },
-    400,
-  );
-
-  const handlePriceChange = (range: {
-    max: number | null;
-    min: number | null;
-  }) => {
-    setLocalPrice(range);
+  const handlePriceChange = (range: PriceRange) => {
+    setPriceDraft({ base: { max: filters.max, min: filters.min }, value: range });
     debouncedCommit.run(range);
   };
 
   const handleReset = () => {
     debouncedCommit.cancel();
-    setLocalPrice({ max: null, min: null });
-    setPrevPrice({ max: null, min: null });
+    setPriceDraft(null);
     commit({ type: "reset" });
   };
 
@@ -165,9 +153,9 @@ export function CatalogFilters() {
             disabled={pending}
             hideHeader
             maximumAvailablePrice={facets.priceRange?.maximumPrice}
-            maximumPrice={localPrice.max}
+            maximumPrice={shownPrice.max}
             minimumAvailablePrice={facets.priceRange?.minimumPrice}
-            minimumPrice={localPrice.min}
+            minimumPrice={shownPrice.min}
             onChange={handlePriceChange}
           />
         </FilterAccordionItem>

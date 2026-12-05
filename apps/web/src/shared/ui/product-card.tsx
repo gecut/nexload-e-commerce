@@ -6,12 +6,14 @@ import { formatNumber } from "@/shared/lib/format";
 import { CdnImage, type MediaLike } from "@/shared/ui/cdn-image";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
+import { cardPrice } from "./_card-price";
+
 export type ProductCardProduct = {
   hasTierPricing: boolean;
   image: null | MediaLike;
-  maximumPrice?: number;
+  maximumPrice: number;
   minimumPrice: number;
-  minimumTierPrice?: null | number;
+  minimumTierPrice: null | number;
   slug: string;
   title: string;
 };
@@ -25,10 +27,7 @@ export function ProductCard({
   product,
   titleAs: Title = "h2",
 }: ProductCardProps) {
-  const price =
-    product.maximumPrice !== undefined && product.maximumPrice > 0
-      ? product.maximumPrice
-      : product.minimumPrice;
+  const price = cardPrice(product);
 
   return (
     <Link
@@ -63,7 +62,10 @@ export function ProductCard({
             <span className="text-muted type-caption">قیمت</span>
 
             <p className="relative mt-1 inline-flex items-center gap-1 type-body font-semibold">
-              <span>{formatNumber(price)}</span>
+              {price.prefix ? (
+                <span className="text-muted type-caption">{price.prefix}</span>
+              ) : null}
+              <span>{formatNumber(price.amount)}</span>
               <span className="sr-only">تومان</span>
               <TomanIcon className="text-muted size-3.5 sm:size-4" />
             </p>

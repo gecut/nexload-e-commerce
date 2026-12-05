@@ -16,6 +16,10 @@ import {
   priceSliderValues,
 } from "./_catalog-price";
 
+function priceText(price: number | null | undefined) {
+  return price === null || price === undefined ? "" : String(price);
+}
+
 type CatalogPriceFieldProps = {
   minimumAvailablePrice?: number;
   maximumAvailablePrice?: number;
@@ -50,41 +54,16 @@ export function CatalogPriceField({
     minimumPrice: minimumPrice ?? undefined,
   });
 
-  const [inputMin, setInputMin] = useState<string>(
-    minimumPrice !== null && minimumPrice !== undefined
-      ? String(minimumPrice)
-      : "",
-  );
-  const [inputMax, setInputMax] = useState<string>(
-    maximumPrice !== null && maximumPrice !== undefined
-      ? String(maximumPrice)
-      : "",
-  );
-
-  const [prevMin, setPrevMin] = useState(minimumPrice);
-  const [prevMax, setPrevMax] = useState(maximumPrice);
-
-  if (minimumPrice !== prevMin) {
-    setPrevMin(minimumPrice);
-    setInputMin(
-      minimumPrice !== null && minimumPrice !== undefined
-        ? String(minimumPrice)
-        : "",
-    );
-  }
-
-  if (maximumPrice !== prevMax) {
-    setPrevMax(maximumPrice);
-    setInputMax(
-      maximumPrice !== null && maximumPrice !== undefined
-        ? String(maximumPrice)
-        : "",
-    );
-  }
+  // Typed text lives only while the user edits; otherwise the inputs show the props.
+  const [editingMin, setEditingMin] = useState<string | null>(null);
+  const [editingMax, setEditingMax] = useState<string | null>(null);
+  const inputMin = editingMin ?? priceText(minimumPrice);
+  const inputMax = editingMax ?? priceText(maximumPrice);
 
   const isCustomPrice = minimumPrice !== null || maximumPrice !== null;
 
   const handleMinBlur = () => {
+    setEditingMin(null);
     if (!inputMin) {
       onChange({ max: maximumPrice ?? null, min: null });
 
@@ -100,6 +79,7 @@ export function CatalogPriceField({
   };
 
   const handleMaxBlur = () => {
+    setEditingMax(null);
     if (!inputMax) {
       onChange({ max: null, min: minimumPrice ?? null });
 
@@ -147,7 +127,7 @@ export function CatalogPriceField({
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMinBlur}
-            onChange={(e) => setInputMin(e.target.value)}
+            onChange={(e) => setEditingMin(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") handleMinBlur();
             }}
@@ -166,7 +146,7 @@ export function CatalogPriceField({
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMaxBlur}
-            onChange={(e) => setInputMax(e.target.value)}
+            onChange={(e) => setEditingMax(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") handleMaxBlur();
             }}

@@ -216,9 +216,11 @@ function MobileControls() {
           <Button
             key={kind}
             aria-haspopup="dialog"
+            // aria-disabled, not isDisabled: a disabled button drops keyboard focus to the body while the update is pending.
+            aria-disabled={pending}
             className="min-h-11 shrink-0"
-            isDisabled={pending}
             onPress={() => {
+              if (pending) return;
               setActive(kind);
               if (kind === "sort") {
                 openOverlay("sort-sheet");
