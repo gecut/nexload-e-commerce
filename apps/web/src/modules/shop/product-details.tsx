@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
+import { CodeText } from "@/shared/ui/code-text";
 
 import type { AwaitedProduct } from "./types";
 
@@ -133,11 +134,8 @@ export function ProductDetails({ product }: ProductDetailsProps) {
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             <div className="bg-surface border-border/70 rounded-card border p-3.5 sm:p-4 shadow-surface">
               <span className="text-muted block type-caption">کد / SKU مدل‌ها</span>
-              <p
-                className="text-foreground mt-1.5 text-end font-mono type-label"
-                dir="ltr"
-              >
-                {skus.length > 0 ? skus.join(" / ") : "ثبت نشده"}
+              <p className="text-foreground mt-1.5 type-label">
+                {skus.length > 0 ? <CodeText>{skus.join(" / ")}</CodeText> : "ثبت نشده"}
               </p>
             </div>
 

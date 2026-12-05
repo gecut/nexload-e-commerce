@@ -8,8 +8,10 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { CodeText } from "@/shared/ui/code-text";
+import { Money } from "@/shared/ui/money";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
 import type { CartItemData } from "./cart-provider";
@@ -99,8 +101,8 @@ export function CartItemRow({
             {item.variant.sku ? (
               <>
                 <span className="opacity-50">·</span>
-                <span className="font-mono type-caption text-muted">
-                  {item.variant.sku}
+                <span className="type-caption text-muted">
+                  <CodeText>{item.variant.sku}</CodeText>
                 </span>
               </>
             ) : null}
@@ -110,13 +112,13 @@ export function CartItemRow({
             <div className="flex items-baseline gap-1 type-caption">
               <span className="text-muted">قیمت واحد:</span>
               <span className="font-semibold text-foreground">
-                {formatMoney(item.unitPrice)}
+                <Money amount={item.unitPrice} />
               </span>
             </div>
 
             {item.baseUnitPrice > item.unitPrice ? (
               <del className="type-caption text-muted line-through">
-                {formatMoney(item.baseUnitPrice)}
+                <Money amount={item.baseUnitPrice} />
               </del>
             ) : null}
 
@@ -127,7 +129,7 @@ export function CartItemRow({
                 size="sm"
                 variant="soft"
               >
-                سود: {formatMoney(item.savingsAmount)}
+                سود: <Money amount={item.savingsAmount} />
               </Chip>
             ) : null}
           </div>
@@ -164,7 +166,7 @@ export function CartItemRow({
           <div className="flex sm:flex-col items-baseline sm:items-end gap-1">
             <span className="type-caption text-muted sm:hidden">مجموع:</span>
             <span className="type-body font-semibold text-foreground tabular-nums">
-              {formatMoney(item.lineTotal)}
+              <Money amount={item.lineTotal} />
             </span>
           </div>
         </div>

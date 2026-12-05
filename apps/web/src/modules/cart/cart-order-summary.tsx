@@ -15,8 +15,10 @@ import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/L
 
 import type { api } from "@/shared/lib/api.client";
 
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
+import { CodeText } from "@/shared/ui/code-text";
 import { LinkButton } from "@/shared/ui/link-button";
+import { Money } from "@/shared/ui/money";
 
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
@@ -74,7 +76,7 @@ export function CartOrderSummary({
           <div className="flex items-center justify-between">
             <span className="text-muted">قیمت کالاها</span>
             <span className="font-semibold text-foreground tabular-nums">
-              {formatMoney(subtotal)}
+              <Money amount={subtotal} />
             </span>
           </div>
 
@@ -83,13 +85,13 @@ export function CartOrderSummary({
               <span className="flex items-center gap-1.5 font-semibold">
                 <span>تخفیف اعمال‌شده</span>
                 {discountCode.trim() ? (
-                  <span className="type-caption bg-success/10 px-1.5 py-0.5 rounded font-mono">
-                    {discountCode.trim()}
+                  <span className="type-caption">
+                    <CodeText>{discountCode.trim()}</CodeText>
                   </span>
                 ) : null}
               </span>
               <span className="font-semibold tabular-nums">
-                - {formatMoney(discountAmount)}
+                - <Money amount={discountAmount} />
               </span>
             </div>
           ) : null}
@@ -102,7 +104,7 @@ export function CartOrderSummary({
             </span>
             <div className="text-end">
               <span className="type-section-title text-foreground tabular-nums">
-                {formatMoney(finalSubtotal)}
+                <Money amount={finalSubtotal} />
               </span>
             </div>
           </div>

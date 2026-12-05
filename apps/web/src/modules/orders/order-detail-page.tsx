@@ -16,21 +16,14 @@ import { useCallback, useRef, useState } from "react";
 
 import { AccountSurface, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
+import { CodeText } from "@/shared/ui/code-text";
+import { Ltr } from "@/shared/ui/ltr";
+import { Money } from "@/shared/ui/money";
 
-import { orderStatusLabels } from "./order-status";
+import { OrderStatusChip } from "./order-status-chip";
 
 type Order = Awaited<ReturnType<typeof api.orders.detail>>;
-
-function statusColor(
-  status: keyof typeof orderStatusLabels,
-): "danger" | "default" | "success" | "warning" {
-  if (status === "paid" || status === "delivered") return "success";
-  if (status === "cancelled" || status === "expired") return "danger";
-  if (status === "pending-payment") return "warning";
-
-  return "default";
-}
 
 export function OrderDetailPage({ initial }: { initial: Order }) {
   const [order, setOrder] = useState(initial);
@@ -94,13 +87,11 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="type-caption text-muted">شماره سفارش</p>
-          <h1 className="type-page-title mt-1" dir="ltr">
-            #{String(order.id)}
+          <h1 className="type-page-title mt-1">
+            <CodeText>#{String(order.id)}</CodeText>
           </h1>
         </div>
-        <StatusChip status={statusColor(order.status)}>
-          {orderStatusLabels[order.status]}
-        </StatusChip>
+        <OrderStatusChip status={order.status} />
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[1.25fr_.75fr]">
         <section>
@@ -119,16 +110,16 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
                       </Link>
                       <p className="type-caption text-muted mt-1">
                         {item.productSnapshot.variantTitle} ·{" "}
-                        {item.productSnapshot.sku}
+                        <CodeText>{item.productSnapshot.sku}</CodeText>
                       </p>
                     </div>
                     <div className="sm:text-end">
                       <p className="font-semibold">
-                        {formatMoney(item.lineTotal)}
+                        <Money amount={item.lineTotal} />
                       </p>
                       <p className="type-caption text-muted mt-1">
                         {formatNumber(item.quantity)} عدد، هر عدد{" "}
-                        {formatMoney(item.unitPrice)}
+                        <Money amount={item.unitPrice} />
                       </p>
                     </div>
                     {item.pricingSnapshot.source === "tier" ? (
@@ -150,13 +141,17 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
             <Card.Content className="type-body grid gap-3">
               <div className="flex justify-between">
                 <span className="text-muted">مبلغ نهایی</span>
-                <strong>{formatMoney(order.finalAmount)}</strong>
+                <strong>
+                  <Money amount={order.finalAmount} />
+                </strong>
               </div>
               {order.discountSnapshot ? (
                 <div className="text-success-soft-foreground flex justify-between">
-                  <span>تخفیف ({order.discountSnapshot.code})</span>
+                  <span>
+                    تخفیف (<CodeText>{order.discountSnapshot.code}</CodeText>)
+                  </span>
                   <strong>
-                    {formatMoney(order.discountSnapshot.amount ?? 0)}
+                    <Money amount={order.discountSnapshot.amount ?? 0} />
                   </strong>
                 </div>
               ) : null}
@@ -189,8 +184,9 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
                 {order.address.province}، {order.address.city}،{" "}
                 {order.address.fullAddress}
               </p>
-              <p className="type-caption text-muted mt-2" dir="ltr">
-                {order.address.phone} · {order.address.postalCode}
+              <p className="type-caption text-muted mt-2">
+                <Ltr>{order.address.phone}</Ltr> ·{" "}
+                <Ltr>{order.address.postalCode}</Ltr>
               </p>
             </Card.Content>
           </AccountSurface>

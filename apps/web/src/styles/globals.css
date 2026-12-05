@@ -408,6 +408,12 @@
   }
 }
 
+/* Isolates an LTR run (phone, SKU, order number) inside RTL text. */
+@utility ltr-isolate {
+  display: inline-block;
+  unicode-bidi: isolate;
+}
+
 @utility catalog-progress-sweep {
   animation: var(--animate-catalog-sweep);
 }

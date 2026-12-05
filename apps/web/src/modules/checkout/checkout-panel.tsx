@@ -9,11 +9,12 @@ import { useCallback, useRef, useState } from "react";
 import type { LegalLink } from "@/modules/content/client";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { FormField, FormInput, SubmitButton } from "@/shared/ui/form-controls";
 import { LinkButton } from "@/shared/ui/link-button";
+import { Money } from "@/shared/ui/money";
 import { SectionHeader } from "@/shared/ui/section-header";
 import { StatusMessage } from "@/shared/ui/status-message";
 
@@ -328,7 +329,7 @@ export function CheckoutPanel({
                   </span>
                 </span>
                 <span className="type-body text-accent shrink-0 font-semibold">
-                  {method.price === 0 ? "رایگان" : formatMoney(method.price)}
+                  {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
                 </span>
               </Radio>
             ))}
@@ -371,7 +372,7 @@ export function CheckoutPanel({
                   </p>
                 </div>
                 <strong className="type-body shrink-0">
-                  {formatMoney(item.lineTotal)}
+                  <Money amount={item.lineTotal} />
                 </strong>
               </li>
             ))}
@@ -387,13 +388,13 @@ export function CheckoutPanel({
         >
           <div className="flex justify-between">
             <dt className="text-muted">جمع کالاها</dt>
-            <dd className="font-semibold">{formatMoney(preview.subtotal)}</dd>
+            <dd className="font-semibold"><Money amount={preview.subtotal} /></dd>
           </div>
           {preview.discountAmount > 0 ? (
             <div className="text-success-soft-foreground flex justify-between">
               <dt>تخفیف</dt>
               <dd className="font-semibold">
-                − {formatMoney(preview.discountAmount)}
+                − <Money amount={preview.discountAmount} />
               </dd>
             </div>
           ) : null}
@@ -402,13 +403,13 @@ export function CheckoutPanel({
             <dd className="font-semibold">
               {preview.shippingAmount === 0
                 ? "رایگان"
-                : formatMoney(preview.shippingAmount)}
+                : <Money amount={preview.shippingAmount} />}
             </dd>
           </div>
           <div className="border-border type-body mt-2 flex justify-between border-t pt-4">
             <dt className="font-semibold">مبلغ قابل پرداخت</dt>
             <dd className="font-semibold">
-              {formatMoney(preview.finalAmount)}
+              <Money amount={preview.finalAmount} />
             </dd>
           </div>
         </dl>
@@ -461,7 +462,7 @@ export function CheckoutPanel({
           pendingLabel="در حال انتقال به درگاه…"
           type="button"
         >
-          پرداخت {formatMoney(preview.finalAmount)}
+          پرداخت <Money amount={preview.finalAmount} />
         </SubmitButton>
         <p className="type-caption text-muted mt-3 text-center">
           موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.

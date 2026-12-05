@@ -18,6 +18,7 @@ import type { StatusMessageTone } from "@/shared/ui/status-message";
 import { sanitizePhoneNumber } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { Ltr } from "@/shared/ui/ltr";
 import { PageHeader } from "@/shared/ui/page-header";
 import { StatusMessage } from "@/shared/ui/status-message";
 
@@ -177,8 +178,8 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
                     ) : null}
                   </Card.Header>
                   <Card.Content className="pt-0">
-                    <p className="type-caption text-muted" dir="ltr">
-                      {address.phone} · {address.postalCode}
+                    <p className="type-caption text-muted">
+                      <Ltr>{address.phone}</Ltr> · <Ltr>{address.postalCode}</Ltr>
                     </p>
                   </Card.Content>
                   <Card.Footer className="flex flex-wrap gap-inline">

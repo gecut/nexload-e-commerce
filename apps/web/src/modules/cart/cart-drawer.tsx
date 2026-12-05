@@ -13,12 +13,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api } from "@/shared/lib/api.client";
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { CodeText } from "@/shared/ui/code-text";
 import { DrawerSheet } from "@/shared/ui/drawer";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { LinkButton } from "@/shared/ui/link-button";
+import { Money } from "@/shared/ui/money";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
 import { useCart } from "./cart-provider";
@@ -83,7 +85,7 @@ export function CartDrawer() {
       <div className="flex items-center justify-between type-body">
         <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
         <span className="text-foreground type-body font-semibold">
-          {formatMoney(cart?.subtotal ?? 0)}
+          <Money amount={cart?.subtotal ?? 0} />
         </span>
       </div>
       <div className="flex flex-col gap-2 pt-1">
@@ -202,12 +204,17 @@ export function CartDrawer() {
 
                     <p className="text-muted mt-0.5 type-caption">
                       {item.variant.title}
-                      {item.variant.sku ? ` · ${item.variant.sku}` : ""}
+                      {item.variant.sku ? (
+                        <>
+                          {" · "}
+                          <CodeText>{item.variant.sku}</CodeText>
+                        </>
+                      ) : null}
                     </p>
 
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="type-label">
-                        {formatMoney(item.lineTotal)}
+                        <Money amount={item.lineTotal} />
                       </span>
 
                       <div data-base-ui-swipe-ignore>

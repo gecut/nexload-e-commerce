@@ -199,6 +199,8 @@ The storefront is RTL-only. Use logical properties only: `ps-*`, `pe-*`, `ms-*`,
 
 When converting existing physical classes, keep the rendering unchanged: in RTL the physical left is the logical end. Outside a `dir="ltr"` subtree, `left`→`inset-e`, `right`→`inset-s`, `pl`→`pe`, `pr`→`ps`, `ml`→`me`, `mr`→`ms`, `text-left`→`text-end`, `text-right`→`text-start`, `border-l`→`border-e`, `border-r`→`border-s`, and the same for `rounded-*`. Inside a `dir="ltr"` subtree (mobile numbers, card numbers, code) use the literal mapping (`pl`→`ps`). Use `inset-s-*` and `inset-e-*`, not `start-*` and `end-*`. Physical gradients (`bg-gradient-to-r`) are not scanned.
 
+To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.tsx`: a `<span dir="ltr">` with the `ltr-isolate` utility) for a mobile number, and `CodeText` (`shared/ui/code-text.tsx`: `Ltr` with tabular digits) for a SKU, an order number, a tracking code or a discount code. Inputs keep their own `dir="ltr"` attribute; `Ltr` is for display only.
+
 ## Icons
 
 Use one icon set: `@solar-icons/react-perf`, Linear style only, imported per category (`@solar-icons/react-perf/category/<category>/Linear`) and renamed with an `Icon` suffix:

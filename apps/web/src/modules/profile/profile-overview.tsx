@@ -1,14 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { Button, Card } from "@heroui/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api } from "@/shared/lib/api.client";
-import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib/format";
 import { announceSignedOut } from "@/shared/lib/signed-out";
 import { LinkButton } from "@/shared/ui/link-button";
+import { Ltr } from "@/shared/ui/ltr";
+import { Money } from "@/shared/ui/money";
 import { PageHeader } from "@/shared/ui/page-header";
 
 import type { Overview } from "./_profile-types";
@@ -37,7 +41,7 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
           </Button>
         }
         className="pb-2"
-        description={data.user.phone}
+        description={<Ltr>{data.user.phone}</Ltr>}
         eyebrow="خوش آمدید"
         title={data.user.displayName ?? "حساب من"}
       />
@@ -46,7 +50,9 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
         <SummaryCard
           href="/profile/orders"
           label="آخرین سفارش"
-          value={data.latestOrder ? formatMoney(data.latestOrder.finalAmount) : "بدون سفارش"}
+          value={
+            data.latestOrder ? <Money amount={data.latestOrder.finalAmount} /> : "بدون سفارش"
+          }
         />
         <SummaryCard
           href="/profile/addresses"
@@ -115,7 +121,7 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
   );
 }
 
-function SummaryCard({ href, label, value }: { href: string; label: string; value: string }) {
+function SummaryCard({ href, label, value }: { href: string; label: string; value: ReactNode }) {
   return (
     <Link className="block transition-transform motion-safe:hover:-translate-y-0.5" href={href}>
       <Card className="h-full">

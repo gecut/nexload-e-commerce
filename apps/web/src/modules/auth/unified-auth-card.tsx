@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { Ltr } from "@/shared/ui/ltr";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import { AuthField } from "./_auth-field";
@@ -268,11 +269,8 @@ export function UnifiedAuthCard() {
                 <div className="text-muted flex items-center gap-2">
                   <PhoneIcon className="text-muted size-4 shrink-0" />
                   <span className="type-body">کد ارسال شد به:</span>
-                  <strong
-                    className="text-foreground font-mono type-label tracking-wider tabular-nums"
-                    dir="ltr"
-                  >
-                    {phone}
+                  <strong className="text-foreground font-mono type-label tracking-wider tabular-nums">
+                    <Ltr>{phone}</Ltr>
                   </strong>
                 </div>
                 <Button

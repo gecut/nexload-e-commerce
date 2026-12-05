@@ -1,6 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { formatNumber } from "@/shared/lib/format";
+import { Ltr } from "@/shared/ui/ltr";
 import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { FormState } from "./_types";
@@ -26,9 +29,9 @@ export function Review({
         title="بازبینی درخواست"
       />
       <dl className="grid gap-3 type-body">
-        {[
+        {([
           ["نام", form.fullName],
-          ["موبایل", form.phone],
+          ["موبایل", <Ltr key="phone">{form.phone}</Ltr>],
           ["لوگو", form.logoName || "بدون لوگو"],
           ["اندازهٔ نسبی", Math.round(form.logoScale * 100) + "%"],
           [
@@ -41,7 +44,7 @@ export function Review({
           ["جای لوگو", placement],
           ["تعداد", `${formatNumber(form.quantity)} عدد`],
           ["سازمان", form.business || "وارد نشده"],
-        ].map(([term, value]) => (
+        ] satisfies [string, ReactNode][]).map(([term, value]) => (
           <div
             key={term}
             className="border-border flex justify-between gap-4 border-b pb-3"
