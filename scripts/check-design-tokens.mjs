@@ -69,7 +69,11 @@ const classRules = [
 const cssPhysicalDeclaration =
   /^\s*((padding|margin)-(left|right)|left|right)\s*:/;
 const nativeControl = /<(button|input|select|textarea)\b/g;
-const rawIcons = /[✓←→✕×]/g;
+const rawIcons = /[✓←→✕×☰]/g;
+// A string literal JSX child: {"←"} (not an attribute value `a={"←"}`).
+const stringChild = /(?<!=)\{\s*(["'`])([^"'`]*)\1\s*\}/g;
+// Text between `>` or `}` (or line start) and `<` or `{` (or line end).
+const jsxText = /(?:^|(?<!=)>|\})([^<>{}]*)(?=[<{]|$)/g;
 
 /** Splits a class-like token into its variant prefix and its base class. */
 function splitToken(token) {
@@ -90,46 +94,20 @@ function splitToken(token) {
 }
 
 function isNativeControlExempt(path) {
-  return path.includes("/shared/ui/") || path.startsWith("src/shared/ui/");
+  return path.includes("/shared/ui/");
 }
 
-/** Counts raw icon characters that sit in JSX text or in a string literal JSX child. */
+/** Counts raw icon characters in JSX text and in string literal JSX children. */
 function countRawIcons(line) {
-  let count = 0;
-  for (const found of line.matchAll(rawIcons)) {
-    const at = found.index;
-    const before = line.slice(0, at);
-    const after = line.slice(at + 1);
-    const left = Math.max(
-      before.lastIndexOf("<"),
-      before.lastIndexOf(">"),
-      before.lastIndexOf("{"),
-      before.lastIndexOf("}"),
-    );
-    const rightCandidates = ["<", ">", "{", "}"]
-      .map((char) => after.indexOf(char))
-      .filter((index) => index >= 0);
-    const right =
-      rightCandidates.length > 0 ? Math.min(...rightCandidates) : -1;
-    const leftChar = left >= 0 ? before[left] : "";
-    const rightChar = right >= 0 ? after[right] : "";
-    const segment = `${before.slice(left + 1)}${found[0]}${right >= 0 ? after.slice(0, right) : after}`;
-
-    const stringChild =
-      leftChar === "{" &&
-      rightChar === "}" &&
-      before[left - 1] !== "=" &&
-      /^\s*(["'`])[^"'`]*\1\s*$/.test(segment);
-    const jsxText =
-      ((leftChar === ">" && before[left - 1] !== "=") ||
-        leftChar === "}" ||
-        leftChar === "") &&
-      (rightChar === "<" || rightChar === "{" || rightChar === "") &&
-      !/["'`=]/.test(segment) &&
-      !/^\s*(\/\/|\/\*|\*)/.test(segment);
-    if (stringChild || jsxText) count += 1;
+  const texts = [...line.matchAll(stringChild)].map((found) => found[2]);
+  for (const [, text] of line.matchAll(jsxText)) {
+    // Quotes and `=` mean an attribute or code; a leading marker is a comment.
+    if (!/["'`=]|^\s*(\/\/|\/\*|\*)/.test(text)) texts.push(text);
   }
-  return count;
+  return texts.reduce(
+    (sum, text) => sum + (text.match(rawIcons)?.length ?? 0),
+    0,
+  );
 }
 
 /**
@@ -214,12 +192,12 @@ function sortedCounts(results) {
   return allowlist;
 }
 
+/** Lists the counts over the allowlist and whether any count is under it. */
 function compare(results, allowlist) {
   const over = [];
   let under = false;
   for (const [path, violations] of results) {
-    const counts = countByRule(violations);
-    for (const [rule, count] of Object.entries(counts)) {
+    for (const [rule, count] of Object.entries(countByRule(violations))) {
       const allowed = allowlist[path]?.[rule] ?? 0;
       if (count > allowed) {
         over.push(
@@ -243,43 +221,65 @@ function compare(results, allowlist) {
   return { over, under };
 }
 
-async function main() {
-  const update = process.argv.includes("--update");
-  const results = await scanRepository();
-  const exists = existsSync(allowlistPath);
-  const allowlist = exists
-    ? JSON.parse(await readFile(allowlistPath, "utf8"))
-    : {};
+/**
+ * Compares scan results with the allowlist.
+ * @returns {{ exitCode: 0 | 1; errors: string[] }}
+ */
+export function checkAllowlist(results, allowlist) {
   const { over, under } = compare(results, allowlist);
+  const errors = [];
+  if (over.length > 0) {
+    errors.push(
+      `Design token violations over the allowlist:\n${over.join("\n")}`,
+    );
+  }
+  if (under) errors.push(tightenMessage);
+  return { exitCode: errors.length > 0 ? 1 : 0, errors };
+}
 
-  if (update) {
-    if (exists && over.length > 0) {
-      console.error(
-        `The allowlist can only shrink. Fix these before --update:\n${over.join("\n")}`,
-      );
+/**
+ * Plans an `--update`: shrink-only once the file exists, a bootstrap when
+ * `allowlist` is null (no file yet).
+ * @returns {{ exitCode: 1; error: string } | { exitCode: 0; content: string }}
+ */
+export function planUpdate(results, allowlist) {
+  if (allowlist) {
+    const { over } = compare(results, allowlist);
+    if (over.length > 0) {
+      return {
+        exitCode: 1,
+        error: `The allowlist can only shrink. Fix these before --update:\n${over.join("\n")}`,
+      };
+    }
+  }
+  return {
+    exitCode: 0,
+    content: `${JSON.stringify(sortedCounts(results), null, 2)}\n`,
+  };
+}
+
+async function main() {
+  const results = await scanRepository();
+  const allowlist = existsSync(allowlistPath)
+    ? JSON.parse(await readFile(allowlistPath, "utf8"))
+    : null;
+
+  if (process.argv.includes("--update")) {
+    const plan = planUpdate(results, allowlist);
+    if (plan.exitCode === 1) {
+      console.error(plan.error);
       process.exitCode = 1;
       return;
     }
-    await writeFile(
-      allowlistPath,
-      `${JSON.stringify(sortedCounts(results), null, 2)}\n`,
-    );
+    await writeFile(allowlistPath, plan.content);
     console.log("Design token allowlist updated.");
     return;
   }
 
-  if (over.length > 0) {
-    console.error(
-      `Design token violations over the allowlist:\n${over.join("\n")}`,
-    );
-    process.exitCode = 1;
-  }
-  if (under) {
-    console.error(tightenMessage);
-    process.exitCode = 1;
-  }
-  if (over.length === 0 && !under)
-    console.log("Design tokens match the allowlist.");
+  const { exitCode, errors } = checkAllowlist(results, allowlist ?? {});
+  for (const error of errors) console.error(error);
+  process.exitCode = exitCode;
+  if (exitCode === 0) console.log("Design tokens match the allowlist.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

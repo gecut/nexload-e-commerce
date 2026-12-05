@@ -1,3 +1,4 @@
+import { HamburgerMenu as MenuIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -69,7 +70,7 @@ export function HeaderFallback() {
   return (
     <header className="fixed inset-x-0 top-0 z-header flex h-20 items-center bg-surface px-4 text-surface-foreground shadow-raised sm:px-6">
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
-        <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden">☰</span>
+        <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden"><MenuIcon aria-hidden="true" className="size-6" /></span>
         <Link className="flex min-h-control-sm shrink-0 items-center gap-2" href="/">
           <Image alt={defaultStoreName} height={34} src={siteAssets.logo} width={34} />
           <span className="type-section-title">{defaultStoreName}</span>
