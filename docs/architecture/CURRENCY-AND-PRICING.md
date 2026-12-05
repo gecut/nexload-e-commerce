@@ -41,3 +41,22 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 `ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/catalog/product-pricing.ts` and recalculated by CMS operations.
 
 Custom-order pricing is separate: catalog quantity tiers must not be reused as a custom quotation or deposit formula. Custom-order pricing and deposit rules are **Planned**, while their exact architecture and formulas remain **TBD**.
+
+## Tax (VAT)
+
+Tax is computed in `apps/cms/src/modules/checkout/tax-policy.ts` (`computeTax`) from the store settings group `tax`:
+
+- `enabled`: when false, no tax applies.
+- `rateBasisPoints`: the VAT rate in basis points (1,000 = 10%). A rate of 0 applies no tax.
+- `pricesIncludeTax`: selects one of the two modes below.
+
+The tax base is the goods subtotal after discounts. Shipping is not taxed.
+
+| Mode | `taxAmount` | Added to the order total |
+| --- | --- | --- |
+| Exclusive (`pricesIncludeTax: false`) | `roundHalfUp(discountedSubtotal × rate / 10,000)` | `taxAmount` |
+| Inclusive (`pricesIncludeTax: true`) | `roundHalfUp(discountedSubtotal × rate / (10,000 + rate))` | 0 (the tax is already inside the prices) |
+
+Rounding is half up to a whole Toman and uses integer arithmetic only: `roundHalfUp(n / d) = floor((2n + d) / 2d)`. The formula is exact only within safe integers, so `computeTax` throws `TAX_INPUT_UNSAFE` when `discountedSubtotal × rate × 2` is not a safe integer (about 4.5×10¹¹ Toman at a 100% rate).
+
+The order stores the computed `taxAmount` and a `taxSnapshot` of the applied settings (`rateBasisPoints`, `pricesIncludeTax`), so later setting changes do not alter placed orders.
