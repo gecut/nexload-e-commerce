@@ -45,14 +45,77 @@ export function ContactForm() {
   }
 
   return (
-    <form className="grid gap-5 rounded-surface border bg-surface p-5 shadow-surface md:grid-cols-2 md:p-block" onSubmit={(event) => void submit(event)}>
-      <FormField isRequired label="نام و نام خانوادگی"><FormInput autoComplete="name" maxLength={160} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value, }))} value={form.fullName} /></FormField>
-      <FormField isRequired label="شماره موبایل"><FormInput autoComplete="tel" dir="ltr" inputMode="tel" onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value, }))} pattern="(?:\+98|0)?9[0-9]{9}" placeholder="09123456789" value={form.phone} /></FormField>
-      <FormField label="ایمیل (اختیاری)"><FormInput autoComplete="email" dir="ltr" maxLength={320} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value, }))} type="email" value={form.email} /></FormField>
-      <FormField isRequired label="موضوع"><FormInput maxLength={180} minLength={2} onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value, }))} value={form.subject} /></FormField>
-      <FormField className="md:col-span-2" isRequired label="پیام شما"><FormTextArea maxLength={4000} minLength={3} onChange={(event) => setForm((current) => ({ ...current, message: event.target.value, }))} value={form.message} /></FormField>
-      <SubmitButton className="md:col-span-2" isPending={pending} pendingLabel="در حال ارسال…">ارسال پیام</SubmitButton>
-      {message ? <StatusMessage className="md:col-span-2" tone={message.tone}>{message.text}</StatusMessage> : null}
+    <form
+      className="rounded-surface bg-surface shadow-surface md:p-block grid gap-5 border p-5 md:grid-cols-2"
+      onSubmit={(event) => void submit(event)}
+    >
+      <FormField isRequired label="نام و نام خانوادگی">
+        <FormInput
+          autoComplete="name"
+          maxLength={160}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, fullName: event.target.value }))
+          }
+          value={form.fullName}
+        />
+      </FormField>
+      <FormField isRequired label="شماره موبایل">
+        <FormInput
+          autoComplete="tel"
+          dir="ltr"
+          inputMode="tel"
+          onChange={(event) =>
+            setForm((current) => ({ ...current, phone: event.target.value }))
+          }
+          pattern="(?:\+98|0)?9[0-9]{9}"
+          placeholder="09123456789"
+          value={form.phone}
+        />
+      </FormField>
+      <FormField label="ایمیل (اختیاری)">
+        <FormInput
+          autoComplete="email"
+          dir="ltr"
+          maxLength={320}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, email: event.target.value }))
+          }
+          type="email"
+          value={form.email}
+        />
+      </FormField>
+      <FormField isRequired label="موضوع">
+        <FormInput
+          maxLength={180}
+          minLength={2}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, subject: event.target.value }))
+          }
+          value={form.subject}
+        />
+      </FormField>
+      <FormField className="md:col-span-2" isRequired label="پیام شما">
+        <FormTextArea
+          maxLength={4000}
+          minLength={3}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, message: event.target.value }))
+          }
+          value={form.message}
+        />
+      </FormField>
+      <SubmitButton
+        className="md:col-span-2"
+        isPending={pending}
+        pendingLabel="در حال ارسال…"
+      >
+        ارسال پیام
+      </SubmitButton>
+      {message ? (
+        <StatusMessage className="md:col-span-2" tone={message.tone}>
+          {message.text}
+        </StatusMessage>
+      ) : null}
     </form>
   );
 }
