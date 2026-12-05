@@ -162,27 +162,6 @@
   "apps/web/src/modules/orders/orders-page.tsx": {
     "font-weight": 3
   },
-  "apps/web/src/modules/profile/_account-ui.tsx": {
-    "font-weight": 3
-  },
-  "apps/web/src/modules/profile/_profile-name-form.tsx": {
-    "font-weight": 1
-  },
-  "apps/web/src/modules/profile/addresses-page.tsx": {
-    "font-weight": 1
-  },
-  "apps/web/src/modules/profile/notifications-page.tsx": {
-    "font-weight": 1
-  },
-  "apps/web/src/modules/profile/profile-overview.tsx": {
-    "font-weight": 5
-  },
-  "apps/web/src/modules/profile/profile-shell.tsx": {
-    "font-weight": 3
-  },
-  "apps/web/src/modules/profile/wishlist-page.tsx": {
-    "font-weight": 1
-  },
   "apps/web/src/modules/reviews/product-reviews.tsx": {
     "arbitrary-size": 1,
     "font-weight": 16,

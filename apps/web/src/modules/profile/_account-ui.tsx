@@ -22,9 +22,9 @@ export function AccountPageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
       <div>
-        {eyebrow ? <p className="text-xs font-bold text-accent">{eyebrow}</p> : null}
-        <h1 className="mt-1 text-2xl font-black md:text-3xl">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">{description}</p> : null}
+        {eyebrow ? <p className="type-label text-accent">{eyebrow}</p> : null}
+        <h1 className="mt-1 type-page-title">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl type-body text-muted">{description}</p> : null}
       </div>
       {action}
     </header>
@@ -79,8 +79,8 @@ export function AccountEmptyState({
     <Card className="border-dashed p-8 text-center sm:p-12">
       <Card.Content className="flex flex-col items-center gap-3">
         <CheckIcon className="size-8 text-accent" />
-        <h2 className="text-lg font-black">{title}</h2>
-        <p className="max-w-md text-sm leading-7 text-muted">{description}</p>
+        <h2 className="type-section-title">{title}</h2>
+        <p className="max-w-md type-body text-muted">{description}</p>
         {action ? <div className="mt-3">{action}</div> : null}
       </Card.Content>
     </Card>
@@ -133,7 +133,7 @@ export function ConfirmActionDialog({
             <AlertDialog.Heading>{title}</AlertDialog.Heading>
           </AlertDialog.Header>
           <AlertDialog.Body>
-            <p className="text-sm leading-7 text-muted">{description}</p>
+            <p className="type-body text-muted">{description}</p>
             {error ? (
               <Alert className="mt-4" status="danger">
                 <Alert.Content>

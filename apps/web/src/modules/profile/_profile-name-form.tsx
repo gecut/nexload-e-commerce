@@ -47,7 +47,7 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
 
   return (
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
-      {currentName ? <p className="text-sm leading-7 text-muted">نام فعلی: {currentName}</p> : null}
+      {currentName ? <p className="type-body text-muted">نام فعلی: {currentName}</p> : null}
       <NameFields
         firstName={firstName}
         isDisabled={pending}
@@ -62,7 +62,7 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
 
       {error ? <AuthStatus>{error}</AuthStatus> : null}
       <div role="status">
-        {saved ? <p className="text-sm font-bold text-success-soft-foreground">نام شما به‌روز شد.</p> : null}
+        {saved ? <p className="type-body font-semibold text-success-soft-foreground">نام شما به‌روز شد.</p> : null}
       </div>
     </form>
   );

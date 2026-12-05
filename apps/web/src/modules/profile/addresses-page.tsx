@@ -157,7 +157,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="text-lg font-black">نشانی‌های ذخیره‌شده</h2>
+        <h2 className="type-section-title">نشانی‌های ذخیره‌شده</h2>
         {addresses.length > 0 ? (
           <ul className="grid gap-3">
             {addresses.map((address) => (
@@ -178,7 +178,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
                     ) : null}
                   </Card.Header>
                   <Card.Content className="pt-0">
-                    <p className="text-xs text-muted" dir="ltr">
+                    <p className="type-caption text-muted" dir="ltr">
                       {address.phone} · {address.postalCode}
                     </p>
                   </Card.Content>
@@ -298,7 +298,7 @@ function AddressFormModal({
           <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>{address ? "ویرایش نشانی" : "افزودن نشانی"}</Modal.Heading>
-            <p className="text-sm leading-7 text-muted">
+            <p className="type-body text-muted">
               اطلاعات تحویل را دقیق وارد کنید تا سفارش بدون تأخیر ارسال شود.
             </p>
           </Modal.Header>

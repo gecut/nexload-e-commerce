@@ -64,19 +64,19 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
           </Card.Header>
           <Card.Content className="space-y-3">
             <Link
-              className="block rounded-lg bg-accent px-4 py-3 text-center text-sm font-bold text-accent-foreground transition-opacity hover:opacity-90"
+              className="block rounded-lg bg-accent px-4 py-3 text-center type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
               href="/shop"
             >
               ادامه خرید
             </Link>
             <Link
-              className="block rounded-lg border border-border px-4 py-3 text-center text-sm font-bold text-foreground transition-colors hover:border-foreground"
+              className="block rounded-lg border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
               href="/cart"
             >
               مشاهده سبد خرید
             </Link>
             <Link
-              className="block rounded-lg border border-border px-4 py-3 text-center text-sm font-bold text-foreground transition-colors hover:border-foreground"
+              className="block rounded-lg border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
               href="/checkout"
             >
               رفتن به تسویه حساب
@@ -103,13 +103,13 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
             <Card.Title>علاقه‌مندی‌ها</Card.Title>
           </Card.Header>
           <Card.Content className="space-y-4">
-            <p className="text-sm leading-7 text-muted">
+            <p className="type-body text-muted">
               {data.wishlistCount > 0
                 ? `${formatNumber(data.wishlistCount)} محصول در فهرست شما ذخیره شده است.`
                 : "هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید."}
             </p>
             <Link
-              className="inline-flex text-sm font-bold text-accent transition-colors hover:underline"
+              className="inline-flex type-body font-semibold text-accent transition-colors hover:underline"
               href="/profile/wish-list"
             >
               مشاهده فهرست علاقه‌مندی‌ها
@@ -127,7 +127,7 @@ function SummaryCard({ href, label, value }: { href: string; label: string; valu
       <Card className="h-full">
         <Card.Header className="pb-1">
           <Card.Description>{label}</Card.Description>
-          <Card.Title className="mt-1 text-xl font-bold">{value}</Card.Title>
+          <Card.Title className="mt-1 type-section-title">{value}</Card.Title>
         </Card.Header>
       </Card>
     </Link>

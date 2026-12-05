@@ -93,11 +93,11 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
                     </Card.Description>
                   </Card.Header>
                   <Card.Content className="pt-0">
-                    <p className="break-words text-sm leading-7 text-muted">{item.body}</p>
+                    <p className="break-words type-body text-muted">{item.body}</p>
                   </Card.Content>
                   <Card.Footer className="flex flex-wrap gap-4">
                     {safeUrl ? (
-                      <Link className="text-sm font-bold text-accent hover:underline" href={safeUrl}>
+                      <Link className="type-body font-semibold text-accent hover:underline" href={safeUrl}>
                         مشاهده جزئیات
                       </Link>
                     ) : null}
