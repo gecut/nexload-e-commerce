@@ -1,0 +1,402 @@
+{
+  "apps/web/src/app/(storefront)/checkout/page.tsx": {
+    "font-weight": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/app/(storefront)/layout.tsx": {
+    "font-weight": 1,
+    "layer": 1
+  },
+  "apps/web/src/app/(storefront)/payment/result/page.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 1,
+    "font-weight": 4,
+    "text-opacity": 1
+  },
+  "apps/web/src/app/auth/complete-profile/page.tsx": {
+    "motion-guard": 1
+  },
+  "apps/web/src/app/auth/page.tsx": {
+    "motion-guard": 1
+  },
+  "apps/web/src/app/auth/reset-password/page.tsx": {
+    "motion-guard": 1
+  },
+  "apps/web/src/app/loading.tsx": {
+    "arbitrary-size": 2,
+    "motion-guard": 2
+  },
+  "apps/web/src/app/not-found.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 4,
+    "text-opacity": 2
+  },
+  "apps/web/src/modules/auth/_auth-shell.tsx": {
+    "font-weight": 3
+  },
+  "apps/web/src/modules/auth/password-reset-form.tsx": {
+    "font-weight": 2
+  },
+  "apps/web/src/modules/auth/unified-auth-card.tsx": {
+    "font-weight": 6
+  },
+  "apps/web/src/modules/blog/blog-card.tsx": {
+    "font-weight": 3,
+    "text-opacity": 2
+  },
+  "apps/web/src/modules/blog/blog-index-page.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 5,
+    "font-weight": 7,
+    "text-opacity": 3
+  },
+  "apps/web/src/modules/blog/blog-post-page.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 7,
+    "font-weight": 7,
+    "motion-guard": 1,
+    "text-opacity": 3
+  },
+  "apps/web/src/modules/cart/cart-clear-dialog.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/cart/cart-drawer.tsx": {
+    "arbitrary-size": 2,
+    "font-weight": 10,
+    "motion-guard": 2,
+    "native-control": 3,
+    "text-opacity": 6
+  },
+  "apps/web/src/modules/cart/cart-empty-state.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 3
+  },
+  "apps/web/src/modules/cart/cart-item-row.tsx": {
+    "arbitrary-size": 3,
+    "font-weight": 10,
+    "native-control": 5,
+    "raw-icon": 1,
+    "text-opacity": 2
+  },
+  "apps/web/src/modules/cart/cart-order-summary.tsx": {
+    "arbitrary-size": 2,
+    "font-weight": 10
+  },
+  "apps/web/src/modules/cart/cart-page.tsx": {
+    "arbitrary-size": 3,
+    "font-weight": 4
+  },
+  "apps/web/src/modules/checkout/checkout-panel.tsx": {
+    "arbitrary-shadow": 4,
+    "arbitrary-size": 2,
+    "font-weight": 21,
+    "motion-guard": 1,
+    "native-control": 5,
+    "text-opacity": 4
+  },
+  "apps/web/src/modules/content/about-page.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 2,
+    "font-weight": 6,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/content/content-page.tsx": {
+    "arbitrary-size": 5,
+    "font-weight": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/content/portfolio-page.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 4,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/custom-order/_customize.tsx": {
+    "font-weight": 8,
+    "native-control": 8
+  },
+  "apps/web/src/modules/custom-order/_preview.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/custom-order/_review.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/custom-order/_section-title.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/custom-order/_start.tsx": {
+    "font-weight": 2,
+    "native-control": 2
+  },
+  "apps/web/src/modules/custom-order/_submitted.tsx": {
+    "font-weight": 3,
+    "native-control": 1,
+    "raw-icon": 1
+  },
+  "apps/web/src/modules/custom-order/custom-order-demo.tsx": {
+    "font-weight": 6
+  },
+  "apps/web/src/modules/inquiries/contact-page.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 5
+  },
+  "apps/web/src/modules/inquiries/cooperation-page.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 4,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/inquiries/supplier-form.tsx": {
+    "arbitrary-shadow": 2,
+    "font-weight": 2,
+    "native-control": 10
+  },
+  "apps/web/src/modules/landing/_about.tsx": {
+    "font-weight": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_articles-carousel.tsx": {
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_articles.tsx": {
+    "arbitrary-size": 2,
+    "font-weight": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_bleed-carousel.tsx": {
+    "font-weight": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_brands.tsx": {
+    "font-weight": 1,
+    "layer": 2,
+    "physical-direction": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_categories.tsx": {
+    "font-weight": 2,
+    "physical-direction": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_faq-hub.tsx": {
+    "font-weight": 9,
+    "native-control": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_hat-scroll-sequence.tsx": {
+    "font-weight": 2,
+    "motion-guard": 1
+  },
+  "apps/web/src/modules/landing/_hero-artwork.tsx": {
+    "arbitrary-size": 3,
+    "layer": 2
+  },
+  "apps/web/src/modules/landing/_hero-content.tsx": {
+    "arbitrary-size": 1
+  },
+  "apps/web/src/modules/landing/_hero.tsx": {
+    "arbitrary-size": 1
+  },
+  "apps/web/src/modules/landing/_portfolio.tsx": {
+    "font-weight": 2
+  },
+  "apps/web/src/modules/landing/_products-carousel.tsx": {
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_products.tsx": {
+    "arbitrary-size": 6,
+    "font-weight": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/landing/_quality-accordion.tsx": {
+    "font-weight": 2,
+    "text-opacity": 2
+  },
+  "apps/web/src/modules/landing/_quality.tsx": {
+    "font-weight": 3,
+    "layer": 1
+  },
+  "apps/web/src/modules/orders/order-detail-page.tsx": {
+    "font-weight": 6,
+    "raw-icon": 1
+  },
+  "apps/web/src/modules/orders/orders-page.tsx": {
+    "font-weight": 3
+  },
+  "apps/web/src/modules/profile/_account-ui.tsx": {
+    "font-weight": 3
+  },
+  "apps/web/src/modules/profile/_profile-name-form.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/profile/addresses-page.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/profile/notifications-page.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/profile/profile-overview.tsx": {
+    "font-weight": 5
+  },
+  "apps/web/src/modules/profile/profile-shell.tsx": {
+    "font-weight": 3
+  },
+  "apps/web/src/modules/profile/wishlist-page.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/reviews/product-reviews.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 16,
+    "native-control": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/shop/_catalog-active-filters.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/shop/_catalog-category-field.tsx": {
+    "font-weight": 3,
+    "native-control": 1,
+    "text-opacity": 2
+  },
+  "apps/web/src/modules/shop/_catalog-filters.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 3,
+    "native-control": 2
+  },
+  "apps/web/src/modules/shop/_catalog-hidden-fields.tsx": {
+    "native-control": 1
+  },
+  "apps/web/src/modules/shop/_catalog-price-field.tsx": {
+    "arbitrary-size": 3,
+    "font-weight": 1,
+    "native-control": 3
+  },
+  "apps/web/src/modules/shop/_catalog-results.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 1,
+    "font-weight": 1,
+    "layer": 1
+  },
+  "apps/web/src/modules/shop/_catalog-search.tsx": {
+    "arbitrary-size": 1,
+    "native-control": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/shop/_catalog-tag-fields.tsx": {
+    "font-weight": 3,
+    "motion-guard": 1
+  },
+  "apps/web/src/modules/shop/_catalog-toolbar.tsx": {
+    "layer": 1
+  },
+  "apps/web/src/modules/shop/_related-products.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 2
+  },
+  "apps/web/src/modules/shop/_shop-skeleton.tsx": {
+    "arbitrary-size": 1
+  },
+  "apps/web/src/modules/shop/product-breadcrumbs.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 1
+  },
+  "apps/web/src/modules/shop/product-details.tsx": {
+    "arbitrary-size": 6,
+    "font-weight": 19,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/shop/product-gallery.tsx": {
+    "font-weight": 4,
+    "native-control": 2
+  },
+  "apps/web/src/modules/shop/product-grid.tsx": {
+    "font-weight": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/shop/product-page.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/modules/shop/product-purchase-panel.tsx": {
+    "arbitrary-size": 14,
+    "font-weight": 33,
+    "layer": 2,
+    "motion-guard": 1,
+    "native-control": 7,
+    "raw-icon": 2,
+    "text-opacity": 1
+  },
+  "apps/web/src/modules/shop/product-trust-features.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 1
+  },
+  "apps/web/src/modules/shop/shop-page.tsx": {
+    "arbitrary-size": 2,
+    "font-weight": 2
+  },
+  "apps/web/src/shared/layout/_header-client.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 2,
+    "layer": 1,
+    "native-control": 2
+  },
+  "apps/web/src/shared/layout/_mobile-navigation-drawer.tsx": {
+    "arbitrary-size": 3,
+    "font-weight": 6,
+    "native-control": 1,
+    "text-opacity": 6
+  },
+  "apps/web/src/shared/layout/footer.tsx": {
+    "font-weight": 4
+  },
+  "apps/web/src/shared/layout/header.tsx": {
+    "arbitrary-shadow": 1,
+    "font-weight": 3,
+    "layer": 1
+  },
+  "apps/web/src/shared/ui/account-access-state.tsx": {
+    "font-weight": 2,
+    "motion-guard": 1
+  },
+  "apps/web/src/shared/ui/cdn-image.tsx": {
+    "arbitrary-size": 4,
+    "font-weight": 2,
+    "layer": 2,
+    "motion-guard": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/shared/ui/drawer/drawer-sheet.tsx": {
+    "arbitrary-size": 1
+  },
+  "apps/web/src/shared/ui/drawer/drawer-side.tsx": {
+    "arbitrary-size": 1,
+    "font-weight": 1,
+    "layer": 2,
+    "physical-direction": 2
+  },
+  "apps/web/src/shared/ui/drawer/drawer.tsx": {
+    "layer": 3
+  },
+  "apps/web/src/shared/ui/form-controls.tsx": {
+    "font-weight": 1
+  },
+  "apps/web/src/shared/ui/pagination.tsx": {
+    "font-weight": 1,
+    "text-opacity": 1
+  },
+  "apps/web/src/shared/ui/product-card.tsx": {
+    "arbitrary-size": 2,
+    "font-weight": 3
+  },
+  "apps/web/src/shared/ui/progressive-blur.tsx": {
+    "physical-direction": 4
+  },
+  "apps/web/src/shared/ui/route-error.tsx": {
+    "arbitrary-shadow": 1,
+    "arbitrary-size": 1,
+    "font-weight": 2
+  },
+  "apps/web/src/shared/ui/route-loading.tsx": {
+    "motion-guard": 3
+  },
+  "apps/web/src/styles/globals.css": {
+    "physical-direction": 1
+  }
+}

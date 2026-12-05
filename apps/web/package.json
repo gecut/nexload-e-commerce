@@ -11,7 +11,7 @@
     "assets:check": "node scripts/assets.mjs --check",
     "start": "NODE_ENV=production node --env-file-if-exists=.env ./node_modules/next/dist/bin/next start",
     "preview": "pnpm build && pnpm start",
-    "lint": "eslint --ignore-pattern .next --ignore-pattern out --max-warnings 0 .",
+    "lint": "eslint --ignore-pattern .next --ignore-pattern out --max-warnings 0 . && node ../../scripts/check-design-tokens.mjs",
     "lint:fix": "pnpm lint --fix",
     "check-types": "tsc --noEmit"
   },
