@@ -31,15 +31,6 @@
     "font-weight": 4,
     "text-opacity": 2
   },
-  "apps/web/src/modules/auth/_auth-shell.tsx": {
-    "font-weight": 3
-  },
-  "apps/web/src/modules/auth/password-reset-form.tsx": {
-    "font-weight": 2
-  },
-  "apps/web/src/modules/auth/unified-auth-card.tsx": {
-    "font-weight": 6
-  },
   "apps/web/src/modules/blog/blog-card.tsx": {
     "font-weight": 3,
     "text-opacity": 2

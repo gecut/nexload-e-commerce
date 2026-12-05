@@ -27,13 +27,13 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
             <span className="bg-surface-secondary text-accent flex size-8 items-center justify-center rounded-xl shadow-xs">
               <BagIcon className="size-4.5" />
             </span>
-            <span className="text-base font-black tracking-tight">
+            <span className="type-body font-semibold tracking-tight">
               {defaultStoreName}
             </span>
           </Link>
 
           <Link
-            className="group text-muted hover:text-foreground flex items-center gap-1.5 text-xs font-bold transition-colors"
+            className="group text-muted hover:text-foreground flex items-center gap-1.5 type-label transition-colors"
             href="/"
           >
             <span>بازگشت به فروشگاه</span>
@@ -45,7 +45,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
           {title || description ? (
             <Card.Header className="space-y-2 pb-2">
               {title ? (
-                <Card.Title className="text-xl font-black opacity-80">
+                <Card.Title className="type-section-title opacity-80">
                   {title}
                 </Card.Title>
               ) : null}

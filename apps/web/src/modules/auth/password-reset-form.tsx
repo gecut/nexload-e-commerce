@@ -86,7 +86,7 @@ export function PasswordResetForm() {
       {challengeToken ? (
         <>
           <div className="space-y-2">
-            <label className="block text-sm font-bold text-foreground" htmlFor="reset-otp-input">
+            <label className="block type-body font-semibold text-foreground" htmlFor="reset-otp-input">
               کد ۶ رقمی پیامک‌شده
             </label>
             <div className="flex justify-center" dir="ltr">
@@ -145,7 +145,7 @@ export function PasswordResetForm() {
 
       <div className="flex justify-center pt-2">
         <Link
-          className="group flex items-center gap-1.5 text-xs font-bold text-muted transition-colors hover:text-foreground"
+          className="group flex items-center gap-1.5 type-label text-muted transition-colors hover:text-foreground"
           href={
             returnUrl
               ? `/auth?return=${encodeURIComponent(returnUrl)}`

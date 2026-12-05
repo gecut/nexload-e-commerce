@@ -208,8 +208,8 @@ export function UnifiedAuthCard() {
               "**:data-[slot=tabs-tab]:h-10",
               "**:data-[slot=tabs-tab]:w-full",
               "**:data-[slot=tabs-tab]:rounded-xl",
-              "**:data-[slot=tabs-tab]:text-xs sm:**:data-[slot=tabs-tab]:text-sm",
-              "**:data-[slot=tabs-tab]:font-bold",
+              "**:data-[slot=tabs-tab]:type-body",
+              "**:data-[slot=tabs-tab]:font-semibold",
               "duration-200 **:data-[slot=tabs-tab]:transition-all",
               "**:data-[slot=tabs-tab]:text-muted",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:text-foreground",
@@ -257,26 +257,26 @@ export function UnifiedAuthCard() {
                 دریافت کد تأیید
               </AuthSubmitButton>
               {otpMessage ? <AuthStatus>{otpMessage}</AuthStatus> : null}
-              <p className="text-muted text-center text-xs leading-relaxed">
+              <p className="text-muted text-center type-caption">
                 اگر حسابی نداشته باشید، با همین شماره حساب کاربری شما ساخته
                 خواهد شد.
               </p>
             </form>
           ) : (
             <div className="space-y-5">
-              <div className="border-border/50 bg-surface-secondary/50 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+              <div className="border-border/50 bg-surface-secondary/50 flex items-center justify-between gap-3 rounded-xl border p-3 type-body">
                 <div className="text-muted flex items-center gap-2">
                   <PhoneIcon className="text-muted size-4 shrink-0" />
-                  <span className="text-xs sm:text-sm">کد ارسال شد به:</span>
+                  <span className="type-body">کد ارسال شد به:</span>
                   <strong
-                    className="text-foreground font-mono text-xs font-bold tracking-wider tabular-nums sm:text-sm"
+                    className="text-foreground font-mono type-label tracking-wider tabular-nums"
                     dir="ltr"
                   >
                     {phone}
                   </strong>
                 </div>
                 <Button
-                  className="text-muted hover:text-foreground gap-1 text-xs"
+                  className="text-muted hover:text-foreground gap-1 type-caption"
                   isDisabled={isOtpPending}
                   onPress={handleEditPhone}
                   size="sm"
@@ -289,7 +289,7 @@ export function UnifiedAuthCard() {
 
               <div className="space-y-2">
                 <label
-                  className="text-foreground block text-center text-sm font-bold"
+                  className="text-foreground block text-center type-body font-semibold"
                   htmlFor="otp-input"
                 >
                   کد ۶ رقمی پیامک‌شده را وارد کنید
@@ -317,19 +317,19 @@ export function UnifiedAuthCard() {
                 </div>
               </div>
 
-              <div className="bg-surface-secondary/40 flex items-center justify-between rounded-xl px-3 py-2 text-xs">
+              <div className="bg-surface-secondary/40 flex items-center justify-between rounded-xl px-3 py-2 type-caption">
                 <span className="text-muted">کد را دریافت نکردید؟</span>
                 {countdown > 0 ? (
-                  <div className="text-muted flex items-center gap-1.5 font-medium">
+                  <div className="text-muted flex items-center gap-1.5">
                     <ClockIcon className="text-muted size-3.5" />
                     <span>ارسال مجدد تا</span>
-                    <strong className="text-foreground font-mono font-bold tabular-nums">
+                    <strong className="text-foreground font-mono font-semibold tabular-nums">
                       {formatCountdown(countdown)}
                     </strong>
                   </div>
                 ) : (
                   <Button
-                    className="text-accent gap-1.5 text-xs"
+                    className="text-accent gap-1.5 type-caption"
                     isDisabled={isOtpPending}
                     onPress={() => void handleResendOtp()}
                     size="sm"
@@ -396,7 +396,7 @@ export function UnifiedAuthCard() {
 
             <div className="flex justify-center pt-2">
               <Link
-                className="text-accent text-xs font-bold transition-colors hover:underline"
+                className="text-accent type-label transition-colors hover:underline"
                 href={
                   returnUrl
                     ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
