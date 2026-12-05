@@ -1,17 +1,12 @@
-import { Money } from "@/shared/ui/money";
+import { Money } from "./money";
 
-import type { CheckoutPreview } from "./_checkout-state";
+export type TaxLineProps = {
+  taxAmount: number;
+  taxIncludedInPrices: boolean;
+};
 
-export type CheckoutTaxLineProps = Pick<
-  CheckoutPreview,
-  "taxAmount" | "taxIncludedInPrices"
->;
-
-/** The VAT row of the payment summary; nothing when no tax applies. */
-export function CheckoutTaxLine({
-  taxAmount,
-  taxIncludedInPrices,
-}: CheckoutTaxLineProps) {
+/** The VAT row of a payment summary, shared by the checkout and the order detail; nothing when no tax applies. */
+export function TaxLine({ taxAmount, taxIncludedInPrices }: TaxLineProps) {
   if (taxAmount <= 0) return null;
 
   return (

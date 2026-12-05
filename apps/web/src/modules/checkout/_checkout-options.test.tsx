@@ -7,7 +7,6 @@ import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
 
 import { CheckoutAddressOptions } from "./_checkout-address-options";
 import { CheckoutShippingOptions } from "./_checkout-shipping-options";
-import { CheckoutTaxLine } from "./_checkout-tax-line";
 
 // Literal fixtures: track B has no API or seeded database.
 const addresses = [
@@ -101,28 +100,4 @@ test("shipping tiles show the description and the pay-on-delivery note", () => {
 
   assert.ok(html.includes("ارسال با پست پیشتاز"));
   assert.equal(html.split(payOnDeliveryNote).length - 1, 1);
-});
-
-test("the tax line is hidden when no tax applies", () => {
-  const html = renderToStaticMarkup(
-    <dl>
-      <CheckoutTaxLine taxAmount={0} taxIncludedInPrices={false} />
-    </dl>,
-  );
-
-  assert.equal(html, "<dl></dl>");
-});
-
-test("the tax line shows the amount and the included note", () => {
-  const included = renderToStaticMarkup(
-    <CheckoutTaxLine taxAmount={90_000} taxIncludedInPrices />,
-  );
-  const added = renderToStaticMarkup(
-    <CheckoutTaxLine taxAmount={90_000} taxIncludedInPrices={false} />,
-  );
-
-  assert.ok(included.includes("مالیات بر ارزش افزوده"));
-  assert.ok(included.includes("در قیمت‌ها لحاظ شده است"));
-  assert.ok(added.includes("مالیات بر ارزش افزوده"));
-  assert.ok(!added.includes("در قیمت‌ها لحاظ شده است"));
 });

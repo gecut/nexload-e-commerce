@@ -16,7 +16,9 @@ import { FormField, FormInput, SubmitButton } from "@/shared/ui/form-controls";
 import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { SectionHeader } from "@/shared/ui/section-header";
+import { ShippingAmount } from "@/shared/ui/shipping-amount";
 import { StatusMessage } from "@/shared/ui/status-message";
+import { TaxLine } from "@/shared/ui/tax-line";
 
 import { CheckoutAddressOptions } from "./_checkout-address-options";
 import { CheckoutShippingOptions } from "./_checkout-shipping-options";
@@ -28,7 +30,6 @@ import {
   checkoutStateFrom,
   resolveCheckoutState,
 } from "./_checkout-state";
-import { CheckoutTaxLine } from "./_checkout-tax-line";
 import { legalConsentLinks } from "./_legal-consent";
 
 export function CheckoutPanel({
@@ -232,6 +233,10 @@ export function CheckoutPanel({
         title="پیش‌نمایش سفارش آماده نشد"
       />
     );
+  const selectedShippingMethod = preview.availableShippingMethods.find(
+    (item) => String(item.id) === shippingMethodId,
+  );
+
   if (preview.availableShippingMethods.length === 0)
     return (
       <CheckoutNotice
@@ -349,14 +354,13 @@ export function CheckoutPanel({
           <div className="flex justify-between">
             <dt className="text-muted">هزینه ارسال</dt>
             <dd className="font-semibold">
-              {preview.shippingAmount === 0 ? (
-                "رایگان"
-              ) : (
-                <Money amount={preview.shippingAmount} />
-              )}
+              <ShippingAmount
+                amount={preview.shippingAmount}
+                paymentMode={selectedShippingMethod?.paymentMode ?? null}
+              />
             </dd>
           </div>
-          <CheckoutTaxLine
+          <TaxLine
             taxAmount={preview.taxAmount}
             taxIncludedInPrices={preview.taxIncludedInPrices}
           />
