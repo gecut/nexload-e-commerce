@@ -79,15 +79,15 @@ export function CartDrawer() {
 
   const footer = isEmpty ? null : (
     <div className="grid gap-3.5">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-foreground/70 font-bold">مبلغ کل کالاها:</span>
-        <span className="text-foreground text-base font-black">
+      <div className="flex items-center justify-between type-body">
+        <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
+        <span className="text-foreground type-body font-semibold">
           {formatMoney(cart?.subtotal ?? 0)}
         </span>
       </div>
       <div className="flex flex-col gap-2 pt-1">
         <Button
-          className="w-full min-h-12 text-sm font-black cursor-pointer shadow-sm flex items-center justify-center gap-2"
+          className="w-full min-h-12 type-body font-semibold cursor-pointer shadow-sm flex items-center justify-center gap-2"
           onPress={handleProceedToCheckout}
           variant="primary"
         >
@@ -102,13 +102,13 @@ export function CartDrawer() {
           <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
         </Button>
         <Link
-          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-center text-sm font-bold transition-colors select-none"
+          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-center type-body font-semibold transition-colors select-none"
           href="/cart"
           onClick={() => closeCart({ isNavigating: true })}
         >
-          <BagIcon className="size-4 shrink-0 text-foreground/70" />
+          <BagIcon className="size-4 shrink-0 text-muted" />
           <span>مشاهده کامل سبد</span>
-          <ArrowLeftIcon className="size-4 shrink-0 ms-auto text-foreground/40" />
+          <ArrowLeftIcon className="size-4 shrink-0 ms-auto text-muted" />
         </Link>
       </div>
     </div>
@@ -135,12 +135,12 @@ export function CartDrawer() {
             <span className="bg-accent/10 text-accent grid size-16 place-items-center rounded-full">
               <BagIcon className="size-8" />
             </span>
-            <p className="mt-4 text-base font-black">سبد خرید شما خالی است</p>
-            <p className="text-foreground/60 mt-1 text-xs">
+            <p className="mt-4 type-body font-semibold">سبد خرید شما خالی است</p>
+            <p className="text-muted mt-1 type-caption">
               محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید.
             </p>
             <Link
-              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
+              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 type-body font-semibold"
               href="/shop"
               onClick={() => closeCart({ isNavigating: true })}
             >
@@ -181,7 +181,7 @@ export function CartDrawer() {
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <Link
-                        className="hover:text-accent truncate text-xs font-black"
+                        className="hover:text-accent truncate type-label"
                         href={`/shop/${item.product.slug}`}
                         onClick={() => closeCart({ isNavigating: true })}
                       >
@@ -189,7 +189,7 @@ export function CartDrawer() {
                       </Link>
                       <button
                         aria-label="حذف از سبد"
-                        className="text-foreground/40 hover:text-danger grid size-6 shrink-0 place-items-center transition-colors disabled:opacity-30 cursor-pointer"
+                        className="text-muted hover:text-danger grid size-6 shrink-0 place-items-center transition-colors disabled:opacity-30 cursor-pointer"
                         data-base-ui-swipe-ignore
                         disabled={isItemPending}
                         onClick={() => void removeItem(item.id, item.variant.id)}
@@ -199,13 +199,13 @@ export function CartDrawer() {
                       </button>
                     </div>
 
-                    <p className="text-foreground/60 mt-0.5 text-[11px]">
+                    <p className="text-muted mt-0.5 type-caption">
                       {item.variant.title}
                       {item.variant.sku ? ` · ${item.variant.sku}` : ""}
                     </p>
 
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-black">
+                      <span className="type-label">
                         {formatMoney(item.lineTotal)}
                       </span>
 
@@ -230,7 +230,7 @@ export function CartDrawer() {
                         >
                           <MinusIcon className="size-3.5" />
                         </button>
-                        <span className="w-6 text-center text-xs font-bold tabular-nums">
+                        <span className="w-6 text-center type-label tabular-nums">
                           {formatNumber(item.quantity)}
                         </span>
                         <button
@@ -253,7 +253,7 @@ export function CartDrawer() {
                     </div>
 
                     {item.nextTier ? (
-                      <p className="text-accent mt-1 text-[10px] font-bold">
+                      <p className="text-accent mt-1 type-label">
                         با خرید {formatNumber(item.nextTier.minimumQuantity)}{" "}
                         عدد، تخفیف پلکانی فعال می‌شود.
                       </p>

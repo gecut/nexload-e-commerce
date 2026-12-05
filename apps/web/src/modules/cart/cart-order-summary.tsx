@@ -62,33 +62,33 @@ export function CartOrderSummary({
         <div className="flex items-center justify-between pb-4 border-b border-border/50">
           <div className="flex items-center gap-2">
             <CartIcon className="size-5 text-accent" />
-            <h2 className="text-base font-black text-foreground">خلاصه سفارش</h2>
+            <h2 className="type-body font-semibold text-foreground">خلاصه سفارش</h2>
           </div>
-          <span className="text-xs font-bold text-muted bg-overlay/60 px-2 py-0.5 rounded-lg">
+          <span className="type-label text-muted bg-overlay/60 px-2 py-0.5 rounded-lg">
             {formatNumber(totalQuantity)} کالا
           </span>
         </div>
 
         {/* Cost Breakdown */}
-        <div className="flex flex-col gap-3 py-4 text-sm">
+        <div className="flex flex-col gap-3 py-4 type-body">
           <div className="flex items-center justify-between">
             <span className="text-muted">قیمت کالاها</span>
-            <span className="font-bold text-foreground tabular-nums">
+            <span className="font-semibold text-foreground tabular-nums">
               {formatMoney(subtotal)}
             </span>
           </div>
 
           {isDiscountApplied ? (
             <div className="flex items-center justify-between text-success-soft-foreground">
-              <span className="flex items-center gap-1.5 font-bold">
+              <span className="flex items-center gap-1.5 font-semibold">
                 <span>تخفیف اعمال‌شده</span>
                 {discountCode.trim() ? (
-                  <span className="text-[11px] bg-success/10 px-1.5 py-0.5 rounded font-mono">
+                  <span className="type-caption bg-success/10 px-1.5 py-0.5 rounded font-mono">
                     {discountCode.trim()}
                   </span>
                 ) : null}
               </span>
-              <span className="font-black tabular-nums">
+              <span className="font-semibold tabular-nums">
                 - {formatMoney(discountAmount)}
               </span>
             </div>
@@ -97,11 +97,11 @@ export function CartOrderSummary({
           <Separator className="my-1 border-border/40" />
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-sm sm:text-base font-black text-foreground">
+            <span className="type-body font-semibold text-foreground">
               مبلغ قابل پرداخت
             </span>
             <div className="text-end">
-              <span className="text-lg sm:text-xl font-black text-foreground tabular-nums">
+              <span className="type-section-title text-foreground tabular-nums">
                 {formatMoney(finalSubtotal)}
               </span>
             </div>
@@ -110,7 +110,7 @@ export function CartOrderSummary({
 
         {/* Discount Code Form */}
         <form className="mt-2 pt-4 border-t border-border/50" onSubmit={applyDiscount}>
-          <p className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+          <p className="type-label text-foreground mb-2 flex items-center gap-1.5">
             <TagPriceIcon className="size-3.5 text-muted" />
             <span>کد تخفیف دارید؟</span>
           </p>
@@ -121,7 +121,7 @@ export function CartOrderSummary({
                   <TagPriceIcon className="size-4" />
                 </InputGroup.Prefix>
                 <InputGroup.Input
-                  className="text-xs py-2 pe-3"
+                  className="type-caption py-2 pe-3"
                   dir="ltr"
                   onChange={(e) => setDiscountCode(e.target.value)}
                   placeholder="مثلاً: OFF20"
@@ -130,7 +130,7 @@ export function CartOrderSummary({
               </InputGroup>
             </TextField>
             <Button
-              className="min-w-20 text-xs font-bold shrink-0 cursor-pointer h-10 rounded-xl"
+              className="min-w-20 type-label shrink-0 cursor-pointer h-10 rounded-xl"
               isDisabled={discountPending || !discountCode.trim()}
               type="submit"
               variant="secondary"
@@ -141,7 +141,7 @@ export function CartOrderSummary({
 
           {message ? (
             <Alert
-              className="mt-3 text-xs"
+              className="mt-3 type-caption"
               status={
                 quote?.discountResult.status === "applied" ? "success" : "danger"
               }
@@ -165,7 +165,7 @@ export function CartOrderSummary({
             }}
           >
             <Button
-              className="w-full min-h-12 text-sm font-black shadow-lg shadow-accent/20 gap-2 cursor-pointer rounded-2xl flex items-center justify-center"
+              className="w-full min-h-12 type-body font-semibold shadow-lg shadow-accent/20 gap-2 cursor-pointer rounded-2xl flex items-center justify-center"
               variant="primary"
             >
               {checkoutHref.startsWith("/auth") ? (
@@ -179,22 +179,22 @@ export function CartOrderSummary({
               <ArrowLeftIcon className="size-4 shrink-0" />
             </Button>
           </Link>
-          <p className="mt-2.5 text-[11px] text-center text-muted leading-5">
+          <p className="mt-2.5 type-caption text-center text-muted">
             هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
           </p>
         </div>
 
         {/* Trust Badges */}
         <div className="mt-6 pt-5 border-t border-border/50 grid grid-cols-1 gap-2.5">
-          <div className="flex items-center gap-2.5 text-xs text-muted">
+          <div className="flex items-center gap-2.5 type-caption text-muted">
             <ShieldIcon className="size-4 text-accent shrink-0" />
             <span>پرداخت امن و تضمین اصالت سفارش</span>
           </div>
-          <div className="flex items-center gap-2.5 text-xs text-muted">
+          <div className="flex items-center gap-2.5 type-caption text-muted">
             <DeliveryIcon className="size-4 text-accent shrink-0" />
             <span>ارسال سریع با بسته‌بندی ایمن</span>
           </div>
-          <div className="flex items-center gap-2.5 text-xs text-muted">
+          <div className="flex items-center gap-2.5 type-caption text-muted">
             <ReturnIcon className="size-4 text-accent shrink-0" />
             <span>۷ روز ضمانت بازگشت و تعویض کالا</span>
           </div>

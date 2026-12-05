@@ -91,7 +91,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
   if (status === "error") {
     return (
       <div className="site-container flex min-h-[65svh] flex-col items-center justify-center gap-4 pt-28 pb-20 text-center md:pt-32">
-        <p className="text-sm font-bold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
+        <p className="type-body font-semibold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
         <Button onPress={() => void refreshCart()} variant="secondary">تلاش دوباره</Button>
       </div>
     );
@@ -118,7 +118,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
         {/* Page Header */}
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground">
+            <h1 className="type-page-title text-foreground">
               سبد خرید شما
             </h1>
             <Chip color="accent" size="sm" variant="soft">
@@ -127,7 +127,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
           </div>
 
           <Button
-            className="text-danger hover:bg-danger/10 hover:text-danger rounded-xl text-xs font-bold cursor-pointer gap-2"
+            className="text-danger hover:bg-danger/10 hover:text-danger rounded-xl type-label cursor-pointer gap-2"
             isDisabled={isClearingAll}
             onPress={() => setIsClearDialogOpen(true)}
             size="sm"
@@ -167,7 +167,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
 
             <div className="pt-2">
               <Link
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-accent hover:underline transition-all"
+                className="inline-flex items-center gap-2 type-body font-semibold text-accent hover:underline transition-all"
                 href="/shop"
               >
                 <ArrowLeftIcon className="size-4 rotate-180" />

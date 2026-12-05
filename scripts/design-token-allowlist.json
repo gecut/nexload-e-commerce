@@ -57,34 +57,19 @@
     "motion-guard": 1,
     "text-opacity": 3
   },
-  "apps/web/src/modules/cart/cart-clear-dialog.tsx": {
-    "font-weight": 1
-  },
   "apps/web/src/modules/cart/cart-drawer.tsx": {
-    "arbitrary-size": 2,
-    "font-weight": 10,
     "motion-guard": 2,
-    "native-control": 3,
-    "text-opacity": 6
+    "native-control": 3
   },
   "apps/web/src/modules/cart/cart-empty-state.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 3
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/cart/cart-item-row.tsx": {
-    "arbitrary-size": 3,
-    "font-weight": 10,
     "native-control": 5,
-    "raw-icon": 1,
-    "text-opacity": 2
-  },
-  "apps/web/src/modules/cart/cart-order-summary.tsx": {
-    "arbitrary-size": 2,
-    "font-weight": 10
+    "raw-icon": 1
   },
   "apps/web/src/modules/cart/cart-page.tsx": {
-    "arbitrary-size": 3,
-    "font-weight": 4
+    "arbitrary-size": 3
   },
   "apps/web/src/modules/checkout/checkout-panel.tsx": {
     "arbitrary-shadow": 4,

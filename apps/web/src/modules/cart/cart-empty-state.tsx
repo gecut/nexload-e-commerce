@@ -24,11 +24,11 @@ export function CartEmptyState() {
             <BagIcon className="size-10 sm:size-12" />
           </div>
 
-          <h2 className="mt-6 text-xl sm:text-2xl font-black text-foreground">
+          <h2 className="mt-6 type-page-title text-foreground">
             سبد خرید شما در حال حاضر خالی است
           </h2>
 
-          <p className="mt-2.5 text-sm leading-7 text-muted max-w-md mx-auto">
+          <p className="mt-2.5 type-body text-muted max-w-md mx-auto">
             هنوز محصولی به سبد خرید خود اضافه نکرده‌اید. برای کشف جدیدترین
             مدل‌ها و استایل‌های منتخب، می‌توانید از کاتالوگ فروشگاه دیدن کنید.
           </p>
@@ -36,7 +36,7 @@ export function CartEmptyState() {
           <div className="mt-8">
             <Link className="inline-block" href="/shop">
               <Button
-                className="gap-2 px-8 min-h-12 text-sm font-bold shadow-md shadow-accent/20 cursor-pointer"
+                className="gap-2 px-8 min-h-12 type-body font-semibold shadow-md shadow-accent/20 cursor-pointer"
                 variant="primary"
               >
                 <span>مشاهده محصولات فروشگاه</span>
@@ -46,14 +46,14 @@ export function CartEmptyState() {
           </div>
 
           <div className="mt-10 border-t border-border/50 pt-8">
-            <p className="text-xs font-bold text-muted mb-4">
+            <p className="type-label text-muted mb-4">
               یا دسته‌بندی‌های محبوب را مرور کنید:
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {POPULAR_CATEGORIES.map((cat) => (
                 <Link key={cat.href} href={cat.href}>
                   <Chip
-                    className="cursor-pointer hover:border-accent/40 transition-colors py-1 px-3 text-xs"
+                    className="cursor-pointer hover:border-accent/40 transition-colors py-1 px-3 type-label"
                     variant="soft"
                   >
                     {cat.label}

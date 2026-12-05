@@ -74,7 +74,7 @@ export function CartItemRow({
         <div className="min-w-0 flex flex-col gap-1.5">
           <div className="flex items-start justify-between gap-2">
             <Link
-              className="text-sm sm:text-base font-black text-foreground hover:text-accent transition-colors line-clamp-1"
+              className="type-body font-semibold text-foreground hover:text-accent transition-colors line-clamp-1"
               href={`/shop/${item.product.slug}`}
             >
               {item.product.title}
@@ -92,12 +92,12 @@ export function CartItemRow({
             </button>
           </div>
 
-          <p className="text-xs text-muted flex items-center gap-1.5">
-            <span className="font-medium">{item.variant.title}</span>
+          <p className="type-caption text-muted flex items-center gap-1.5">
+            <span>{item.variant.title}</span>
             {item.variant.sku ? (
               <>
                 <span className="opacity-50">·</span>
-                <span className="font-mono text-[11px] text-muted/80">
+                <span className="font-mono type-caption text-muted">
                   {item.variant.sku}
                 </span>
               </>
@@ -105,22 +105,22 @@ export function CartItemRow({
           </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <div className="flex items-baseline gap-1 text-xs">
+            <div className="flex items-baseline gap-1 type-caption">
               <span className="text-muted">قیمت واحد:</span>
-              <span className="font-bold text-foreground">
+              <span className="font-semibold text-foreground">
                 {formatMoney(item.unitPrice)}
               </span>
             </div>
 
             {item.baseUnitPrice > item.unitPrice ? (
-              <del className="text-xs text-muted/60 line-through">
+              <del className="type-caption text-muted line-through">
                 {formatMoney(item.baseUnitPrice)}
               </del>
             ) : null}
 
             {item.savingsAmount > 0 ? (
               <Chip
-                className="text-[11px] font-bold"
+                className="type-label"
                 color="success"
                 size="sm"
                 variant="soft"
@@ -161,7 +161,7 @@ export function CartItemRow({
               <PlusIcon className="size-4" />
             </button>
 
-            <span className="min-w-8 text-center text-sm font-black tabular-nums">
+            <span className="min-w-8 text-center type-body font-semibold tabular-nums">
               {formatNumber(item.quantity)}
             </span>
 
@@ -193,8 +193,8 @@ export function CartItemRow({
 
           {/* Total line price */}
           <div className="flex sm:flex-col items-baseline sm:items-end gap-1">
-            <span className="text-[11px] text-muted sm:hidden">مجموع:</span>
-            <span className="text-base font-black text-foreground tabular-nums">
+            <span className="type-caption text-muted sm:hidden">مجموع:</span>
+            <span className="type-body font-semibold text-foreground tabular-nums">
               {formatMoney(item.lineTotal)}
             </span>
           </div>
@@ -205,19 +205,19 @@ export function CartItemRow({
       {hasNextTier && nextTier ? (
         <div className="mt-4 rounded-xl bg-accent/5 border border-accent/15 p-3 sm:p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p className="text-xs font-bold text-foreground">
+            <p className="type-label text-foreground">
               با افزودن{" "}
-              <span className="text-accent underline font-black">
+              <span className="text-accent underline font-semibold">
                 {formatNumber(neededForNextTier)} عدد دیگر
               </span>
               ، از{" "}
-              <span className="text-accent font-black">
+              <span className="text-accent font-semibold">
                 {formatNumber(nextTierDiscount)}٪ تخفیف پلکانی
               </span>{" "}
               بهره‌مند شوید!
             </p>
             <button
-              className="text-xs font-black text-accent hover:underline cursor-pointer"
+              className="type-label text-accent hover:underline cursor-pointer"
               disabled={isPending}
               onClick={() =>
                 onUpdateQuantity(
