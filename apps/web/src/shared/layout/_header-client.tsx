@@ -14,7 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { useCart } from "@/modules/cart";
+import { cartFocusReturnProps, useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
 import { api } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
@@ -185,7 +185,7 @@ export function HeaderClient({
           <Button
             aria-label={cartLabel}
             className="relative"
-            data-cart-focus-return="trigger"
+            {...cartFocusReturnProps("trigger")}
             onPress={() => openCart()}
             type="button"
             isIconOnly

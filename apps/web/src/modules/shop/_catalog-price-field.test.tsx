@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { PersianLocaleProvider } from "@/shared/ui/persian-locale-provider";
+
 import { CatalogPriceField } from "./_catalog-price-field";
 
 function inputValue(html: string, label: string) {
@@ -37,4 +39,20 @@ test("an open range leaves the price inputs empty", () => {
 
   assert.equal(inputValue(html, "حداقل قیمت به تومان"), "");
   assert.equal(inputValue(html, "حداکثر قیمت به تومان"), "");
+});
+
+test("the slider reads Persian digits from the storefront locale provider, not a local one", () => {
+  const html = renderToStaticMarkup(
+    <PersianLocaleProvider>
+      <CatalogPriceField
+        maximumAvailablePrice={900_000}
+        maximumPrice={500_000}
+        minimumAvailablePrice={100_000}
+        minimumPrice={300_000}
+      />
+    </PersianLocaleProvider>,
+  );
+
+  assert.match(html, /aria-valuetext="۳۰۰٬۰۰۰"/);
+  assert.match(html, /aria-valuetext="۵۰۰٬۰۰۰"/);
 });

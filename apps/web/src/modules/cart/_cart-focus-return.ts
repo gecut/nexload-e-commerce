@@ -10,6 +10,11 @@ export const cartFocusReturnAttribute = "data-cart-focus-return";
 
 export type CartFocusReturnRole = "replacement" | "trigger";
 
+/** Spread onto a control to mark it as a focus-return target for the cart drawer. */
+export function cartFocusReturnProps(role: CartFocusReturnRole) {
+  return { [cartFocusReturnAttribute]: role } as const;
+}
+
 type FocusCandidate = {
   getClientRects(): { length: number };
   isConnected: boolean;

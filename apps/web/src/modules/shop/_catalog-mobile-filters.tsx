@@ -22,7 +22,7 @@ import {
   useCatalogDraft,
 } from "./_catalog-filter-draft-provider";
 import { CatalogPriceField } from "./_catalog-price-field";
-import { catalogSortOptions } from "./_catalog-query";
+import { type CatalogSort, catalogSortOptions } from "./_catalog-query";
 import { sheetLostToOtherOverlay } from "./_catalog-sheet-lifecycle";
 import { CatalogSortRadios } from "./_catalog-sort-radios";
 import { CatalogTagFields } from "./_catalog-tag-fields";
@@ -113,12 +113,10 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
   // The checked option follows arrow keys, but only an explicit choice
-  // (press, Enter or Space) applies it. Dismissing the sheet discards it,
+  // (a click) applies it. Dismissing the sheet discards it,
   // as the filter sheets discard an unapplied draft.
   const [focused, setFocused] = useState(filters.sort);
-  const chosen = useRef<(typeof catalogSortOptions)[number]["value"] | null>(
-    null,
-  );
+  const chosen = useRef<CatalogSort | null>(null);
   const complete = (nextOpen: boolean) => {
     if (!nextOpen && chosen.current !== null) {
       const sort = chosen.current;
@@ -139,7 +137,7 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
     >
       <CatalogSortRadios
         isDisabled={pending}
-        onChange={setFocused}
+        onFocusChange={setFocused}
         onCommit={(sort) => {
           setFocused(sort);
           chosen.current = sort;

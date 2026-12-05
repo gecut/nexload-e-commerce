@@ -7,7 +7,7 @@ import { CatalogSortRadios } from "./_catalog-sort-radios";
 
 test("each sort option is a full-width row at least a control tall", () => {
   const markup = renderToStaticMarkup(
-    <CatalogSortRadios isDisabled={false} onChange={() => {}} onCommit={() => {}} value="newest" />,
+    <CatalogSortRadios isDisabled={false} onCommit={() => {}} onFocusChange={() => {}} value="newest" />,
   );
   const rows = [...markup.matchAll(/<label data-slot="radio-content"[^>]*class="([^"]*)"/g)].map((m) => m[1] ?? "");
 

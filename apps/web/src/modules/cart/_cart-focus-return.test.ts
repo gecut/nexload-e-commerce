@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { resolveCartFocusReturn } from "./_cart-focus-return";
+import { cartFocusReturnProps, resolveCartFocusReturn } from "./_cart-focus-return";
 
 type Fake = { getClientRects(): { length: number }; isConnected: boolean; name: string };
 
@@ -56,4 +56,9 @@ test("without a replacement, focus goes to the header cart button", () => {
 
 test("with no target at all, the drawer keeps its default", () => {
   assert.equal(resolveCartFocusReturn(null, scope({})), true);
+});
+
+test("cartFocusReturnProps spreads the attribute resolveCartFocusReturn looks up", () => {
+  assert.deepEqual(cartFocusReturnProps("replacement"), { "data-cart-focus-return": "replacement" });
+  assert.deepEqual(cartFocusReturnProps("trigger"), { "data-cart-focus-return": "trigger" });
 });

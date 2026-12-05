@@ -1,3 +1,4 @@
+export { cartFocusReturnProps } from "./_cart-focus-return";
 export { CartDrawer } from "./cart-drawer";
 export { CartPage } from "./cart-page";
 export { CartProvider, useCart } from "./cart-provider";

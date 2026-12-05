@@ -3,6 +3,7 @@
 import { Button } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 
+import { cartFocusReturnProps } from "@/modules/cart";
 import { formatNumber } from "@/shared/lib/format";
 import { LinkButton } from "@/shared/ui/link-button";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
@@ -62,7 +63,7 @@ export function MobilePurchaseBar({
 
           <LinkButton
             className="rounded-control type-body shadow-surface min-h-11 gap-1.5 px-4 font-semibold"
-            data-cart-focus-return="replacement"
+            {...cartFocusReturnProps("replacement")}
             href="/checkout"
           >
             <BagIcon aria-hidden="true" className="size-4" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { I18nProvider, Label, Slider } from "@heroui/react";
+import { Label, Slider } from "@heroui/react";
 import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
@@ -157,58 +157,56 @@ export function CatalogPriceField({
       </div>
 
       <div className="px-2.5">
-        <I18nProvider locale="fa-IR">
-          <Slider
-            aria-label="بازه قیمت به تومان"
-            className="catalog-price-slider w-full py-2"
-            dir="rtl"
-            isDisabled={disabled || maximumAvailablePrice === undefined}
-            maxValue={sliderMaximum}
-            minValue={sliderMinimum}
-            onChange={(value) => {
-              if (!Array.isArray(value)) return;
-              const [min, max] = value;
+        <Slider
+          aria-label="بازه قیمت به تومان"
+          className="catalog-price-slider w-full py-2"
+          dir="rtl"
+          isDisabled={disabled || maximumAvailablePrice === undefined}
+          maxValue={sliderMaximum}
+          minValue={sliderMinimum}
+          onChange={(value) => {
+            if (!Array.isArray(value)) return;
+            const [min, max] = value;
 
-              if (min === undefined || max === undefined) return;
-              onChange({
-                max: max === sliderMaximum ? null : max,
-                min: min === sliderMinimum ? null : min,
-              });
-            }}
-            step={priceSliderStepToman(sliderMaximum)}
-            value={range}
-          >
-            <Slider.Track className="relative my-3">
-              {({ state }) => {
-                const p0 = state.getThumbPercent(0);
-                const p1 = state.getThumbPercent(1);
-                const minPercent = Math.min(p0, p1) * 100;
-                const maxPercent = Math.max(p0, p1) * 100;
-                const widthPercent = Math.max(0, maxPercent - minPercent);
+            if (min === undefined || max === undefined) return;
+            onChange({
+              max: max === sliderMaximum ? null : max,
+              min: min === sliderMinimum ? null : min,
+            });
+          }}
+          step={priceSliderStepToman(sliderMaximum)}
+          value={range}
+        >
+          <Slider.Track className="relative my-3">
+            {({ state }) => {
+              const p0 = state.getThumbPercent(0);
+              const p1 = state.getThumbPercent(1);
+              const minPercent = Math.min(p0, p1) * 100;
+              const maxPercent = Math.max(p0, p1) * 100;
+              const widthPercent = Math.max(0, maxPercent - minPercent);
 
-                return (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      className="bg-accent pointer-events-none absolute h-full rounded-full"
-                      style={{
-                        insetInlineStart: `${minPercent}%`,
-                        width: `${widthPercent}%`,
-                      }}
+              return (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="bg-accent pointer-events-none absolute h-full rounded-full"
+                    style={{
+                      insetInlineStart: `${minPercent}%`,
+                      width: `${widthPercent}%`,
+                    }}
+                  />
+                  {state.values.map((_, index) => (
+                    <Slider.Thumb
+                      key={index}
+                      aria-label={index === 0 ? "حداقل قیمت" : "حداکثر قیمت"}
+                      index={index}
                     />
-                    {state.values.map((_, index) => (
-                      <Slider.Thumb
-                        key={index}
-                        aria-label={index === 0 ? "حداقل قیمت" : "حداکثر قیمت"}
-                        index={index}
-                      />
-                    ))}
-                  </>
-                );
-              }}
-            </Slider.Track>
-          </Slider>
-        </I18nProvider>
+                  ))}
+                </>
+              );
+            }}
+          </Slider.Track>
+        </Slider>
       </div>
 
       <div className="type-caption text-muted flex items-center justify-between px-0.5 tabular-nums">

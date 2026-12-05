@@ -16,6 +16,7 @@ import { match } from "ts-pattern";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
+import { cartFocusReturnProps } from "@/modules/cart";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { SubmitButton } from "@/shared/ui/form-controls";
 import { LinkButton } from "@/shared/ui/link-button";
@@ -127,7 +128,7 @@ export function ProductActions({
           .with("in-cart", () => (
             <LinkButton
               className={primaryActionClass}
-              data-cart-focus-return="replacement"
+              {...cartFocusReturnProps("replacement")}
               href="/checkout"
             >
               <BagIcon aria-hidden="true" className="size-5 shrink-0" />
