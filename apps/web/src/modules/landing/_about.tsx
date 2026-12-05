@@ -14,7 +14,7 @@ export function AboutSection() {
           title="جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا"
         />
         <Link
-          className="text-accent mt-7 inline-flex items-center gap-2 font-semibold"
+          className="text-accent mt-7 inline-flex min-h-control-sm items-center gap-2 font-semibold"
           href="/about-us"
         >
           داستان {BRAND_NAME}
