@@ -262,7 +262,7 @@ export function CheckoutPanel({
           <SectionHeader
             actions={
               <Link
-                className="type-label text-accent"
+                className="type-label text-accent min-h-control-sm inline-flex items-center"
                 href="/profile/addresses"
               >
                 مدیریت نشانی‌ها
@@ -298,7 +298,10 @@ export function CheckoutPanel({
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
           <SectionHeader
             actions={
-              <Link className="type-label text-accent" href="/cart">
+              <Link
+                className="type-label text-accent min-h-control-sm inline-flex items-center"
+                href="/cart"
+              >
                 ویرایش سبد
               </Link>
             }

@@ -127,3 +127,18 @@ test("the main column can shrink below a long product title so both columns fill
   assert.match(mainColumn, /\bmin-w-0\b/);
   assert.match(mainColumn, /\bgrid-cols-1\b/);
 });
+
+test("the section header links to addresses and to the cart are a control tall", () => {
+  const html = renderToStaticMarkup(
+    <CheckoutPanel
+      initial={state({ methods: [], shippingAmount: 0, shippingMethodId: "" })}
+      legalLinks={[]}
+    />,
+  );
+
+  for (const href of ["/profile/addresses", "/cart"]) {
+    const link = new RegExp(`<a class="([^"]*)" href="${href}"`).exec(html)?.[1] ?? "";
+
+    assert.match(link, /\bmin-h-control-sm\b/, href);
+  }
+});
