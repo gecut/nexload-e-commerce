@@ -53,7 +53,7 @@ export async function Header() {
       <HeaderClient navigation={headerNavigation(navigation)} storeName={storeName}>
         <Link className="flex shrink-0 items-center gap-2" href="/">
           <Image alt={storeName} height={34} preload src={siteAssets.logo} width={34} />
-          <span className="text-lg font-black lg:text-xl">{storeName}</span>
+          <span className="type-section-title">{storeName}</span>
         </Link>
       </HeaderClient>
       {/* Its own boundary: only the cart seed is dynamic, the navigation stays in the static shell. */}
@@ -72,20 +72,20 @@ export function HeaderFallback() {
         <span aria-hidden className="grid size-11 place-items-center rounded-xl border border-border md:hidden">☰</span>
         <Link className="flex shrink-0 items-center gap-2" href="/">
           <Image alt={defaultStoreName} height={34} preload src={siteAssets.logo} width={34} />
-          <span className="text-lg font-black lg:text-xl">{defaultStoreName}</span>
+          <span className="type-section-title">{defaultStoreName}</span>
         </Link>
         <div className="hidden flex-1 items-center gap-1 md:flex">
           {fallbackNavigation.map((item) => (
             <Link
               key={`${item.url}-${item.label}`}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-muted"
+              className="rounded-lg px-3 py-2 type-body font-semibold text-muted"
               href={item.url}
             >
               {item.label}
             </Link>
           ))}
         </div>
-        <div className="ms-auto flex items-center gap-2 text-sm font-black">
+        <div className="ms-auto flex items-center gap-2 type-body font-semibold">
           <Link className="rounded-xl border border-border px-3 py-3" href="/auth">ورود</Link>
           <Link className="rounded-xl bg-accent px-3 py-3 text-accent-foreground" href="/cart">سبد خرید</Link>
         </div>

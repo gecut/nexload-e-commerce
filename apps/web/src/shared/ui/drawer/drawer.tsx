@@ -47,7 +47,7 @@ function Popup({ className, ...props }: DrawerPopupProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-popup font-sans text-sm leading-relaxed bg-surface text-foreground border-border relative flex min-h-0 flex-col shadow-2xl outline-none",
+          "nexload-drawer-popup font-sans type-body bg-surface text-foreground border-border relative flex min-h-0 flex-col shadow-2xl outline-none",
           state.swipeDirection === "right" || state.swipeDirection === "left"
             ? "h-dvh max-h-dvh border-s"
             : "w-full max-w-lg rounded-t-3xl border-x border-t",

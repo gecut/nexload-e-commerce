@@ -101,7 +101,7 @@ export function MobileNavigationDrawer({
             src={logo}
             width={32}
           />
-          <span className="text-foreground text-base font-black tracking-tight">
+          <span className="text-foreground type-body font-semibold tracking-tight">
             {storeName}
           </span>
         </Link>
@@ -111,7 +111,7 @@ export function MobileNavigationDrawer({
           render={
             <button
               aria-label="بستن منو"
-              className="text-foreground/60 hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-xl transition-colors cursor-pointer"
+              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-xl transition-colors cursor-pointer"
               type="button"
             >
               <CloseIcon className="size-6" />
@@ -139,10 +139,10 @@ export function MobileNavigationDrawer({
                 <Link
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3.5 rounded-2xl px-3.5 py-3 text-sm font-bold transition-colors select-none",
+                    "flex items-center gap-3.5 rounded-2xl px-3.5 py-3 type-body font-semibold transition-colors select-none",
                     isCurrent
-                      ? "bg-accent/10 text-accent font-black shadow-xs"
-                      : "text-foreground/80 hover:bg-surface-secondary hover:text-foreground",
+                      ? "bg-accent/10 text-accent font-semibold shadow-xs"
+                      : "text-foreground hover:bg-surface-secondary hover:text-foreground",
                   )}
                   data-base-ui-swipe-ignore
                   href={item.url}
@@ -166,7 +166,7 @@ export function MobileNavigationDrawer({
                     aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      isCurrent ? "text-accent" : "text-muted/40",
+                      isCurrent ? "text-accent" : "text-muted",
                     )}
                   />
                 </Link>
@@ -189,7 +189,7 @@ export function MobileNavigationDrawer({
           onClick={(e) => handleNavigate("/shop", e)}
         >
           <SearchIcon className="text-muted group-hover:text-accent size-4.5 shrink-0 transition-colors" />
-          <span className="truncate text-xs font-semibold">
+          <span className="truncate type-label font-semibold">
             جستجو در محصولات...
           </span>
         </Link>
@@ -206,14 +206,14 @@ export function MobileNavigationDrawer({
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate text-sm font-bold">
+              <p className="text-foreground truncate type-body font-semibold">
                 {userName}
               </p>
-              <p className="text-muted truncate text-[11px]">
+              <p className="text-muted truncate type-caption">
                 مشاهده و مدیریت حساب کاربری
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted/60 group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         ) : (
           <Link
@@ -226,20 +226,20 @@ export function MobileNavigationDrawer({
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate text-sm font-bold">
+              <p className="text-foreground truncate type-body font-semibold">
                 ورود به حساب کاربری
               </p>
-              <p className="text-muted truncate text-[11px]">
+              <p className="text-muted truncate type-caption">
                 جهت پیگیری سفارش‌ها و خریدهای شما
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted/60 group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         )}
 
         {/* 6. Footer Signature */}
         <div className="flex items-center justify-center pt-2 text-center select-none">
-          <span className="text-muted/50 text-[10px] font-medium tracking-wider">
+          <span className="text-muted type-label tracking-wider">
             Powered by GecutWeb
           </span>
         </div>

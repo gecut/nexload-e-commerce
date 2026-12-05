@@ -170,12 +170,12 @@ export function CdnImage({
         role="img"
       >
         <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-lg sm:rounded-xl shadow-xs shrink-0">
-          <Icon className="text-foreground/35 size-3.5 sm:size-4.5" />
+          <Icon className="text-muted size-3.5 sm:size-4.5" />
         </div>
-        <span className="text-[10px] font-medium opacity-70 truncate max-w-full px-1">{label}</span>
+        <span className="type-label opacity-70 truncate max-w-full px-1">{label}</span>
         {allowRetry && activeSrc && (
           <button
-            className="hover:text-foreground text-accent inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold transition-colors focus-visible:outline-2 shrink-0"
+            className="hover:text-foreground text-accent inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 type-label transition-colors focus-visible:outline-2 shrink-0"
             onClick={handleRetry}
             type="button"
           >

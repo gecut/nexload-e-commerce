@@ -86,11 +86,11 @@ export function DrawerSide({
                   }
                 >
                   <div className="min-w-0 flex-1">
-                    <Drawer.Title className="text-base font-bold leading-normal">
+                    <Drawer.Title className="type-body font-semibold">
                       {title}
                     </Drawer.Title>
                     {description ? (
-                      <Drawer.Description className="text-muted mt-0.5 text-xs leading-relaxed">
+                      <Drawer.Description className="text-muted mt-0.5 type-caption">
                         {description}
                       </Drawer.Description>
                     ) : null}

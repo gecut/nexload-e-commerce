@@ -150,7 +150,7 @@ export function HeaderClient({
                 key={`${item.url}-${item.label}`}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-lg px-3 py-2 type-body font-semibold transition-colors",
                   isCurrent &&
                     "aria-[current=page]:bg-surface-secondary aria-[current=page]:text-surface-foreground",
                 )}
@@ -167,7 +167,7 @@ export function HeaderClient({
         <div className="ms-auto flex items-center gap-2">
           <Link
             aria-label={userName ?? "ورود به حساب کاربری"}
-            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold transition-colors"
+            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 type-body font-semibold transition-colors"
             href={userName ? "/profile" : "/auth"}
           >
             <UserIcon className="size-5" />
@@ -190,7 +190,7 @@ export function HeaderClient({
           >
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
-              <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[10px] leading-5 font-black">
+              <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 type-label">
                 {formatNumber(cartCount)}
               </span>
             ) : null}

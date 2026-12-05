@@ -58,7 +58,7 @@ export function SubmitButton({
 }: SubmitButtonProps) {
   return (
     <Button
-      className={`w-full font-black ${className}`.trim()}
+      className={`w-full font-semibold ${className}`.trim()}
       isDisabled={isPending}
       isPending={isPending}
       type={type}

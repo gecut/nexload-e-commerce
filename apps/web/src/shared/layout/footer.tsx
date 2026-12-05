@@ -78,15 +78,15 @@ function FooterView({ chrome }: FooterViewProps) {
           <div>
             <Link className="inline-flex items-center gap-3" href="/">
               <Image alt={storeName} height={38} src={siteAssets.logo} width={38} />
-              <span className="text-2xl font-black">{storeName}</span>
+              <span className="type-page-title">{storeName}</span>
             </Link>
-            <p className="text-muted mt-5 max-w-md text-sm leading-8 md:text-base">
+            <p className="text-muted mt-5 max-w-md type-body">
               {storeDescription}
             </p>
-            <div className="mt-7 grid gap-3 text-sm">
+            <div className="mt-7 grid gap-3 type-body">
               {supportPhone ? (
                 <a
-                  className="inline-flex w-fit items-center gap-2 font-bold"
+                  className="inline-flex w-fit items-center gap-2 font-semibold"
                   dir="ltr"
                   href={`tel:${supportPhone}`}
                 >
@@ -96,7 +96,7 @@ function FooterView({ chrome }: FooterViewProps) {
               ) : null}
               {supportEmail ? (
                 <a
-                  className="inline-flex w-fit items-center gap-2 font-bold"
+                  className="inline-flex w-fit items-center gap-2 font-semibold"
                   dir="ltr"
                   href={`mailto:${supportEmail}`}
                 >
@@ -111,8 +111,8 @@ function FooterView({ chrome }: FooterViewProps) {
           <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
             {footerColumns.map((column) => (
               <div key={column.heading}>
-                <h2 className="text-muted font-black">/{column.heading}</h2>
-                <ul className="mt-5 grid gap-3 text-sm">
+                <h2 className="text-muted font-semibold">/{column.heading}</h2>
+                <ul className="mt-5 grid gap-3 type-body">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
                       <Link
@@ -129,7 +129,7 @@ function FooterView({ chrome }: FooterViewProps) {
           </div>
         </div>
 
-        <div className="border-border text-muted mt-16 flex flex-col gap-3 border-t pt-7 text-center text-xs sm:flex-row sm:justify-between sm:text-start">
+        <div className="border-border text-muted mt-16 flex flex-col gap-3 border-t pt-7 text-center type-caption sm:flex-row sm:justify-between sm:text-start">
           <span>© {storeName}. همه حقوق محفوظ است.</span>
           <span>قیمت و موجودی نهایی در سبد خرید محاسبه می‌شود.</span>
         </div>
