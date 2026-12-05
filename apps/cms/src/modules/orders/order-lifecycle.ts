@@ -10,8 +10,9 @@ export type OrderStatus = (typeof orderStatuses)[number];
 
 export type ShippingProvider = (typeof shippingProviders)[number];
 
+/** A customer actor carries the cancellation deadline that binds it; staff and system actors are not bound by one. */
 export type LifecycleActor =
-  | { kind: "customer" }
+  | { cancelUntil: CustomerCancelUntil; kind: "customer" }
   | { kind: "staff"; role: "admin" | "employee" }
   | { kind: "system" };
 
@@ -35,8 +36,6 @@ export type TransitionInput = {
   actor: LifecycleActor;
   from: OrderStatus;
   to: TransitionTarget;
-  /** The cancellation deadline binds only a customer actor; a customer without one cannot cancel a paid order. */
-  customerCancelUntil?: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
   shippingProvider: ShippingProvider | null;
   trackingCode: string | null;
@@ -127,7 +126,7 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
     input.actor.kind === "customer" &&
     input.from === "paid" &&
     input.to === "cancelled" &&
-    input.customerCancelUntil !== "paid"
+    input.actor.cancelUntil !== "paid"
   ) {
     return refuse("policy");
   }
@@ -199,10 +198,9 @@ export function customerActions(input: {
 }): CustomerAction[] {
   const canCancel = (): boolean =>
     decideTransition({
-      actor: { kind: "customer" },
+      actor: { cancelUntil: input.customerCancelUntil, kind: "customer" },
       from: input.status,
       to: "cancelled",
-      customerCancelUntil: input.customerCancelUntil,
       hasVerifyingAttempt: input.hasVerifyingAttempt,
       shippingProvider: null,
       trackingCode: null,

@@ -104,7 +104,7 @@ function storedPayment(database: Payload, id: number) {
 }
 
 /** Writes a destination column as an admin edit could leave it, bypassing the canonical-form validation. */
-async function storeRawDestination(database: Payload, refundId: number, destination: { cardNumber: string | null; sheba: string }) {
+async function storeRawDestination(database: Payload, refundId: number, destination: { cardNumber: string | null; sheba: string | null }) {
   const drizzle = (database.db as unknown as { drizzle: { execute(query: unknown): Promise<unknown> } }).drizzle;
 
   await drizzle.execute(sql`
@@ -460,5 +460,27 @@ if (!payload) {
     assert.equal(card.refunds[0]?.hasDestination, true);
     assert.equal(card.availableActions.includes("submit-refund-destination"), false);
     assert.equal((await listActions()).includes("submit-refund-destination"), false);
+  });
+
+  test("the in-memory destination rule and its SQL form agree on every stored destination shape", async () => {
+    const { awaitsRefundDestination, needsRefundDestination } = await import("./refunds");
+    const payment = await paidPayment(payload);
+    const orderId = orderIdOf(payment);
+    const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
+    const fixtures = [
+      { awaits: false, destination: { cardNumber: null, sheba: SHEBA, }, name: "sheba set", },
+      { awaits: false, destination: { cardNumber: "6037997500000006", sheba: null, }, name: "card set", },
+      { awaits: true, destination: { cardNumber: "", sheba: "", }, name: "both empty strings", },
+      { awaits: true, destination: { cardNumber: null, sheba: null, }, name: "both null", }
+    ] as const;
+
+    for (const fixture of fixtures) {
+      await storeRawDestination(payload, refundId, fixture.destination);
+      const inMemory = awaitsRefundDestination([await storedRefund(payload, refundId)]);
+      const inSql = await needsRefundDestination(await localReq(payload), orderId);
+
+      assert.equal(inMemory, fixture.awaits, `in-memory rule, ${fixture.name}`);
+      assert.equal(inSql, fixture.awaits, `SQL rule, ${fixture.name}`);
+    }
   });
 }

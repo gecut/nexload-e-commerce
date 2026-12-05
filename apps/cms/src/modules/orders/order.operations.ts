@@ -15,11 +15,12 @@ import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
 import {
   awaitsRefundDestination,
+  customerOrderRefunds,
   lockOrderRefundStatus,
   needsRefundDestination,
-  orderRefunds,
   ordersNeedingRefundDestination,
   refundProjection,
+  staffOrderRefunds,
 } from "../payments/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { staffActions } from "./order-lifecycle";
@@ -193,7 +194,7 @@ export const orderHandlers: OrderHandlers = {
     if (!order) throw errors.FORBIDDEN();
 
     return runTransition(req, errors, policy, {
-      actor: { kind: "customer", },
+      actor: { cancelUntil: policy.cancellation.customerCancelUntil, kind: "customer", },
       actorId: String(input.customerId),
       actorName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
       orderId: order.id,
@@ -220,7 +221,7 @@ export const orderHandlers: OrderHandlers = {
       req,
       where: { order: { equals: order.id, }, },
     });
-    const refunds = await orderRefunds(req, order.id);
+    const refunds = await customerOrderRefunds(req, order.id);
 
     return toOrderDetail(order, {
       context: orderSummaryContext(policy, {
@@ -247,7 +248,7 @@ export const orderHandlers: OrderHandlers = {
     const verifying = await hasVerifyingAttempt(req, order.id);
     const admin = isAdmin(req.user);
     // Refund reads are admin-only (spec U-14): an employee's view reads none.
-    const refunds = admin ? await orderRefunds(req, order.id, { overrideAccess: false, }) : [];
+    const refunds = admin ? await staffOrderRefunds(req, order.id) : [];
     const status = order.status ?? "pending-payment";
     const { actions, trackingRequired, } = staffActions({
       hasVerifyingAttempt: verifying,

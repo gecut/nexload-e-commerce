@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customerActions, decideTransition, staffActions, type TransitionTarget } from "./order-lifecycle";
+import { customerActions, decideTransition, type LifecycleActor, staffActions, type TransitionTarget } from "./order-lifecycle";
 
 const base = {
-  customerCancelUntil: "paid",
   hasVerifyingAttempt: false,
   shippingProvider: null,
   trackingCode: null,
 } as const;
 
-const customer = { kind: "customer" } as const;
+const customer = { cancelUntil: "paid", kind: "customer" } as const;
 const system = { kind: "system" } as const;
 const admin = { kind: "staff", role: "admin" } as const;
 const employee = { kind: "staff", role: "employee" } as const;
@@ -99,13 +98,21 @@ test("a customer cannot cancel a paid order when the policy stops at pending-pay
   assert.deepEqual(
     decideTransition({
       ...base,
-      customerCancelUntil: "pending-payment",
-      actor: customer,
+      actor: { cancelUntil: "pending-payment", kind: "customer" },
       from: "paid",
       to: "cancelled",
     }),
     { allowed: false, reason: "policy" },
   );
+});
+
+test("a customer actor carries its cancellation deadline; staff and system actors carry none", () => {
+  // @ts-expect-error a customer actor without a deadline does not compile
+  const deadlineless: LifecycleActor = { kind: "customer" };
+  // @ts-expect-error a staff actor carries no customer deadline
+  const staffWithDeadline: LifecycleActor = { cancelUntil: "paid", kind: "staff", role: "admin" };
+
+  assert.deepEqual([deadlineless.kind, staffWithDeadline.kind], ["customer", "staff"]);
 });
 
 test("an employee cannot cancel a paid order", () => {
@@ -212,7 +219,7 @@ test("a customer cannot mark an order as delivered", () => {
 
 test("an order under verification cannot be cancelled or expired", () => {
   for (const [actor, to] of [
-    [{ kind: "customer" }, "cancelled"],
+    [customer, "cancelled"],
     [{ kind: "system" }, "expired"],
   ] as const) {
     assert.deepEqual(decideTransition({ ...base, hasVerifyingAttempt: true, actor, from: "pending-payment", to }), {

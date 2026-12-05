@@ -184,20 +184,16 @@ export function refundProjection(refund: PaymentRefund) {
   });
 }
 
-/**
- * The refunds of one order, oldest first. By default it reads past the admin-only refund access: call it so
- * only after the caller checked the order's owner. A staff caller passes `overrideAccess: false` (spec U-14).
- */
-export async function orderRefunds(
+/** The refunds of one order, oldest first, read with the access the named caller below chose. */
+async function findOrderRefunds(
   req: PayloadRequest,
   orderId: number,
-  { overrideAccess = true, }: { overrideAccess?: boolean } = {},
+  access: { overrideAccess: true } | { overrideAccess: false; user: PayloadRequest["user"] },
 ): Promise<PaymentRefund[]> {
   const refunds = await req.payload.find({
     collection: "payment-refunds",
     depth: 0,
-    // Deliberate overrideAccess exception by default: refund reads are admin-only; the caller's ownership check guards it.
-    overrideAccess,
+    ...access,
     pagination: false,
     req,
     sort: "createdAt",
@@ -205,6 +201,17 @@ export async function orderRefunds(
   });
 
   return refunds.docs;
+}
+
+/** The refunds of a customer's order, oldest first. Call it only after the caller checked the order's owner. */
+export function customerOrderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+  // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
+  return findOrderRefunds(req, orderId, { overrideAccess: true, });
+}
+
+/** The refunds of an order as the staff user of the request may read them (spec U-14): refund reads are admin-only. */
+export function staffOrderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+  return findOrderRefunds(req, orderId, { overrideAccess: false, user: req.user, });
 }
 
 /** The orders among `orderIds` with a pending refund that has no destination yet, in one query. */

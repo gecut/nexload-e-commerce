@@ -13,7 +13,6 @@ import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
 import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../payments/refunds";
-import { readCommercePolicy } from "../settings/commerce-policy";
 import {
   type ClosingTarget,
   decideTransition,
@@ -296,11 +295,9 @@ export async function applyOrderTransition(
   if (!locked) throw new Error("ORDER_NOT_FOUND");
   // The lock returns no snapshot; the read under the lock sees the provider and a code set earlier.
   const current = await req.payload.findByID({ collection: "orders", depth: 0, id: request.orderId, overrideAccess: true, req, });
-  const policy = await readCommercePolicy(req);
   const from = orderEntity.fields.status.schema.parse(locked.status);
   const decision = decideTransition({
     actor: request.actor,
-    customerCancelUntil: policy.cancellation.customerCancelUntil,
     from,
     hasVerifyingAttempt: await hasVerifyingAttempt(req, request.orderId),
     // Orders placed before phase 09 have a null provider and ship without a code.

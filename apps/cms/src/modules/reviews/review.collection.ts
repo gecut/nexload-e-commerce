@@ -4,7 +4,7 @@ import type {
   CollectionBeforeChangeHook,
   CollectionConfig,
   FieldAccess,
-  RequestContext,
+  PayloadRequest,
 } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -28,16 +28,16 @@ const createVerifiedReview: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
 const staffField: FieldAccess = ({ req, }) => isStaff(req.user);
 
-/** The `req.context` key that carries each review's status under its row lock from `beforeChange` to `afterChange`. */
-const lockedStatusesKey = "reviewLockedStatuses";
+/** The status each review had under its row lock, per request, from `beforeChange` to `afterChange`. */
+const lockedStatusesByRequest = new WeakMap<PayloadRequest, Map<number, ReviewStatus>>();
 
-function lockedStatuses(context: RequestContext): Map<number, ReviewStatus> {
-  const existing = context[lockedStatusesKey];
+function lockedStatuses(req: PayloadRequest): Map<number, ReviewStatus> {
+  const existing = lockedStatusesByRequest.get(req);
 
-  if (existing instanceof Map) return existing as Map<number, ReviewStatus>;
+  if (existing) return existing;
   const created = new Map<number, ReviewStatus>();
 
-  context[lockedStatusesKey] = created;
+  lockedStatusesByRequest.set(req, created);
 
   return created;
 }
@@ -56,7 +56,7 @@ const deriveCreatedReview: CollectionBeforeChangeHook<Review> = async ({ data, o
 };
 
 /** Locks the review row so the status this update replaces is the one the aggregate already counts. */
-const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ context, operation, originalDoc, req, }) => {
+const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ operation, originalDoc, req, }) => {
   if (operation !== "update" || !originalDoc) return;
   const locked = await postgresTransaction(req).execute<{ status: ReviewStatus }>(sql`
     SELECT status FROM reviews WHERE id = ${originalDoc.id} FOR UPDATE
@@ -64,12 +64,12 @@ const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ context,
   const status = locked.rows[0]?.status;
 
   if (!status) return;
-  lockedStatuses(context).set(originalDoc.id, status);
+  lockedStatuses(req).set(originalDoc.id, status);
 };
 
 /** Applies the approved-review delta to the product with one statement in the write's transaction. */
-const applyRatingAggregate: CollectionAfterChangeHook<Review> = async ({ context, doc, operation, req, }) => {
-  const statuses = lockedStatuses(context);
+const applyRatingAggregate: CollectionAfterChangeHook<Review> = async ({ doc, operation, req, }) => {
+  const statuses = lockedStatuses(req);
   const previous = operation === "create" ? null : statuses.get(doc.id) ?? null;
 
   statuses.delete(doc.id);
