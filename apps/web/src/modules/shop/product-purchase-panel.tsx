@@ -445,7 +445,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                   {formatNumber(tier.minimumQuantity)} عدد به بالا
                                 </span>
                                 {discountPercent > 0 ? (
-                                  <span className="bg-danger/10 text-danger rounded-control px-1.5 py-0.5 type-label">
+                                  <span className="bg-danger/10 text-danger-soft-foreground rounded-control px-1.5 py-0.5 type-label">
                                     {discountPercent}٪ تخفیف
                                   </span>
                                 ) : null}
@@ -510,7 +510,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         }
                         className={`size-9 rounded-control shadow-surface active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity === 1
-                            ? "bg-danger/10 text-danger hover:bg-danger/20"
+                            ? "bg-danger/10 text-danger-soft-foreground hover:bg-danger/20"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
                         }`}
                         onClick={() => {
@@ -674,7 +674,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           aria-pressed={wished ?? false}
                           className={`size-12 sm:size-13 shrink-0 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center active:scale-90 ${
                             wished
-                              ? "bg-danger/10 border-danger/30 text-danger shadow-surface hover:bg-danger/20"
+                              ? "bg-danger/10 border-danger/30 text-danger-soft-foreground shadow-surface hover:bg-danger/20"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
                           }`}
                           isPending={wishPending}
@@ -735,7 +735,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           aria-pressed={wished ?? false}
                           className={`flex-1 sm:flex-initial sm:size-13 min-h-12 rounded-control border transition-all duration-base cursor-pointer flex items-center justify-center gap-2 active:scale-95 ${
                             wished
-                              ? "bg-danger/10 border-danger/30 text-danger shadow-surface hover:bg-danger/20"
+                              ? "bg-danger/10 border-danger/30 text-danger-soft-foreground shadow-surface hover:bg-danger/20"
                               : "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary hover:text-danger"
                           }`}
                           isPending={wishPending}
@@ -786,7 +786,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   <div
                     className={`flex items-center gap-2.5 rounded-card px-4 py-3 type-body transition-all ${
                       messageKind === "error"
-                        ? "bg-danger/10 text-danger border border-danger/20"
+                        ? "bg-danger/10 text-danger-soft-foreground border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
                     }`}
                     role={messageKind === "error" ? "alert" : "status"}
@@ -804,7 +804,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                   <div
                     className={`flex items-center gap-2 rounded-card px-3.5 py-2 type-caption transition-all ${
                       wishFailed
-                        ? "bg-danger/10 text-danger border border-danger/20"
+                        ? "bg-danger/10 text-danger-soft-foreground border border-danger/20"
                         : "bg-surface-secondary/70 text-foreground border border-border/60"
                     }`}
                     role={wishFailed ? "alert" : "status"}

@@ -185,7 +185,7 @@ export function ProductReviews({
       {/* Reviews List */}
       <div className="grid gap-3.5">
         {loadFailed ? (
-          <div className="rounded-card border border-danger/30 bg-danger/5 p-5 type-body text-danger">
+          <div className="rounded-card border border-danger/30 bg-danger/5 p-5 type-body text-danger-soft-foreground">
             دیدگاه‌ها دریافت نشد. لطفاً اتصال اینترنت خود را بررسی و صفحه را دوباره بارگذاری کنید.
           </div>
         ) : reviews.length > 0 ? (
@@ -387,7 +387,7 @@ export function ProductReviews({
                   <p
                     className={`rounded-card px-3 py-2 type-caption ${
                       submitFailed
-                        ? "bg-danger/10 text-danger border border-danger/20"
+                        ? "bg-danger/10 text-danger-soft-foreground border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
                     }`}
                     role={submitFailed ? "alert" : "status"}

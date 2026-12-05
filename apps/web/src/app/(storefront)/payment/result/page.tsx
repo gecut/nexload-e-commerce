@@ -26,7 +26,7 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
   const { icon, toneClass } = match(tone)
     .with("success", () => ({ icon: <CheckIcon className="size-10" />, toneClass: "bg-success/10 text-success-soft-foreground" }))
     .with("warning", () => ({ icon: <WarningIcon className="size-9" />, toneClass: "bg-warning/10 text-warning-soft-foreground" }))
-    .with("danger", () => ({ icon: <CloseIcon className="size-9" />, toneClass: "bg-danger/10 text-danger" }))
+    .with("danger", () => ({ icon: <CloseIcon className="size-9" />, toneClass: "bg-danger/10 text-danger-soft-foreground" }))
     .exhaustive();
 
   return (

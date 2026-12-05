@@ -56,7 +56,7 @@ export function SupplierForm() {
       <Field label="ظرفیت تقریبی ماهانه (اختیاری)"><input className="field" maxLength={120} onChange={(event) => update("monthlyCapacity", event.target.value)} value={form.monthlyCapacity} /></Field>
       <Field className="md:col-span-2" label="توضیحات همکاری"><textarea className="field min-h-40 resize-y" maxLength={4000} minLength={3} onChange={(event) => update("message", event.target.value)} required value={form.message} /></Field>
       <button className="min-h-14 rounded-control bg-accent px-6 font-semibold text-background shadow-raised disabled:opacity-50 md:col-span-2" disabled={pending} type="submit">{pending ? "در حال ارسال…" : "ثبت درخواست همکاری"}</button>
-      {message ? <p aria-live="polite" className={`flex items-start gap-2 rounded-card px-4 py-3 type-body md:col-span-2 ${sent ? "bg-success/10 text-success-soft-foreground" : "bg-danger/8 text-danger"}`}>{sent ? <CheckIcon className="mt-1 size-4 shrink-0" /> : null}{message}</p> : null}
+      {message ? <p aria-live="polite" className={`flex items-start gap-2 rounded-card px-4 py-3 type-body md:col-span-2 ${sent ? "bg-success/10 text-success-soft-foreground" : "bg-danger/8 text-danger-soft-foreground"}`}>{sent ? <CheckIcon className="mt-1 size-4 shrink-0" /> : null}{message}</p> : null}
     </form>
   );
 }

@@ -262,7 +262,7 @@ export function CustomOrderDemo() {
                 {error ? (
                   <p
                     aria-live="polite"
-                    className="bg-danger/10 text-danger mt-4 rounded-card px-4 py-3 type-body"
+                    className="bg-danger/10 text-danger-soft-foreground mt-4 rounded-card px-4 py-3 type-body"
                   >
                     {error}
                   </p>

@@ -51,7 +51,8 @@
 /* -------------------------------------------------------------------------- */
 @theme static {
   /* Type steps: use the `type-<step>` utilities, never `text-<step>`. */
-  --text-display: 2.5rem;
+  /* Display is 2.5rem from 48rem (see the base layer). */
+  --text-display: 1.75rem;
   --text-display--line-height: 1.25;
   --text-display--font-weight: 800;
   --text-page-title: 1.75rem;
@@ -158,6 +159,7 @@
   @media (width >= 48rem) {
     :root {
       --spacing-section: 5rem;
+      --text-display: 2.5rem;
     }
   }
 
