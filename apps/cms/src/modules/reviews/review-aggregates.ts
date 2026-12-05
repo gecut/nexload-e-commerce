@@ -27,3 +27,6 @@ export function ratingSummary(reviewCount: number, ratingSum: number): RatingSum
 
   return { average: Math.round((ratingSum / reviewCount) * 10) / 10, count: reviewCount, };
 }
+
+/** The aggregates of a product without approved reviews; the generated product type requires both on create. */
+export const EMPTY_REVIEW_AGGREGATES = { ratingSum: 0, reviewCount: 0, } as const;

@@ -18,6 +18,8 @@ import type {
   Staff,
 } from "../generated/payload-types";
 
+import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
+
 /**
  * Test-only commerce fixtures for `*.integration.test.ts` files that share one
  * test database. Unique values carry a random suffix so files never collide.
@@ -36,8 +38,7 @@ export async function createFixtureVariant(
     collection: "products",
     context: FIXTURE_CONTEXT,
     data: {
-      ratingSum: 0,
-      reviewCount: 0,
+      ...EMPTY_REVIEW_AGGREGATES,
       slug: `fixture-${suffix}`,
       slugLock: false,
       status: "draft",

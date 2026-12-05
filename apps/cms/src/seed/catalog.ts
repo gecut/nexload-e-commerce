@@ -1,5 +1,3 @@
-import type { RequiredDataFromCollectionSlug } from "payload";
-
 import type {
   Category,
   Media,
@@ -10,6 +8,7 @@ import type {
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost, SourceProduct } from "./source-data";
 
+import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
 import { richTextFromParagraphs } from "./rich-text";
 import {
   basisPointsForUnitPrice,
@@ -53,7 +52,6 @@ export async function seedCatalog(
           { title: { equals: source.title, }, },
         ],
       },
-      // The review aggregates keep their default on create and their counts on a reseed.
       {
         description: richTextFromParagraphs(source.description),
         seoDescription: source.shortDescription.slice(0, 170),
@@ -62,7 +60,9 @@ export async function seedCatalog(
         slugLock: false,
         status: "draft",
         title: source.title,
-      } satisfies Omit<RequiredDataFromCollectionSlug<"products">, "ratingSum" | "reviewCount"> as RequiredDataFromCollectionSlug<"products">,
+      },
+      // The aggregates start empty on create and keep their counts on a reseed.
+      EMPTY_REVIEW_AGGREGATES,
     );
     productsBySlug.set(source.slug, product);
 

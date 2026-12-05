@@ -16,6 +16,7 @@ import type {
 
 import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
+import { EMPTY_REVIEW_AGGREGATES } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
 import { toProductCard } from "./product-card-projection";
 
@@ -68,8 +69,7 @@ export const catalogHandlers: CatalogHandlers = {
         collection: "products",
         data: {
           // Field access drops both aggregates; the stored row keeps the default 0.
-          ratingSum: 0,
-          reviewCount: 0,
+          ...EMPTY_REVIEW_AGGREGATES,
           slug: input.slug ?? formatSlug(input.title),
           slugLock: input.slugLock ?? true,
           status: "draft",

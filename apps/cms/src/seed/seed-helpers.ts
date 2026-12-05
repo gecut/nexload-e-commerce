@@ -52,11 +52,16 @@ export function recordSeedAction(
   summary[collection] = current;
 }
 
-export async function upsert<TSlug extends CollectionSlug>(
+/**
+ * Creates the document, or updates the one `where` finds. `createOnly` holds
+ * required fields that only a create writes, so a reseed keeps what they count.
+ */
+export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends keyof RequiredDataFromCollectionSlug<TSlug> = never>(
   runtime: SeedRuntime,
   collection: TSlug,
   where: Where,
-  data: RequiredDataFromCollectionSlug<TSlug>,
+  data: Omit<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
+  createOnly?: Pick<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
 ): Promise<DataFromCollectionSlug<TSlug>> {
   const existing = await runtime.payload.find({
     collection,
@@ -74,7 +79,8 @@ export async function upsert<TSlug extends CollectionSlug>(
     const updated = await updateDocument({
       collection,
       context: SEED_CONTEXT,
-      data,
+      // A create-only field is absent from the update, which Payload treats as untouched.
+      data: data as RequiredDataFromCollectionSlug<TSlug>,
       id: document.id,
       overrideAccess: true,
       user: runtime.admin,
@@ -87,7 +93,7 @@ export async function upsert<TSlug extends CollectionSlug>(
   const created = await runtime.payload.create({
     collection,
     context: SEED_CONTEXT,
-    data,
+    data: { ...data, ...createOnly, } as RequiredDataFromCollectionSlug<TSlug>,
     overrideAccess: true,
     user: runtime.admin,
   });

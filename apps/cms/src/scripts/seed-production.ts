@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { PayloadSDK } from "@payloadcms/sdk";
 import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
 
+import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "../seed/rich-text";
 import { basisPointsForUnitPrice, seedSlug } from "../seed/seed-helpers";
 import { seedShippingRows } from "../seed/shipping-rows";
@@ -424,8 +425,7 @@ async function main() {
           seoDescription: sourceProd.shortDescription.slice(0, 170),
           seoTitle: sourceProd.title.slice(0, 70),
           slug: sourceProd.slug,
-          ratingSum: 0,
-          reviewCount: 0,
+          ...EMPTY_REVIEW_AGGREGATES,
           slugLock: false,
           status: "draft",
           title: sourceProd.title,
