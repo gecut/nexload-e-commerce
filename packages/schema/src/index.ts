@@ -32,6 +32,7 @@ export * from "./integration/outbox-event.entity";
 export * from "./notifications/notification-delivery-retry";
 export * from "./notifications/notification-delivery.entity";
 export * from "./notifications/notification.entity";
+export * from "./notifications/sms-template";
 export * from "./orders/order-event.entity";
 export * from "./orders/order-item.entity";
 export * from "./orders/order.entity";
