@@ -17,7 +17,7 @@ Kolahatbox is a Persian/RTL hat commerce product with two business domains: cata
 | Area | Responsibility | Source of truth |
 | --- | --- | --- |
 | `apps/web` | Next.js storefront, routes, rendering, URL state, browser interaction | route files and `src/modules` |
-| `apps/api` | Bun/oRPC BFF, sessions, browser commands, OTP/payment providers | `src/rpc.ts`, `src/modules` |
+| `apps/api` | Bun/oRPC BFF, sessions, browser commands, payment gateways (no SMS) | `src/rpc.ts`, `src/modules` |
 | `apps/cms` | Payload/PostgreSQL, authorization, persistence, transactions, jobs, admin | `src/payload.config.ts`, `src/modules` |
 | `packages/schema` | framework-independent entity fields and domain helpers | `src/*/*.entity.ts` |
 | `packages/contracts` | CMS/API input-output contracts and projections | `src/api/index.ts`, `src/cms/index.ts` |

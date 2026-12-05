@@ -130,3 +130,87 @@ Ruling P08 R-1: the documentation could not confirm 5, so the plan defaults of 4
 1. Read <https://kavenegar.com/rest.html> and confirm sections 3 to 5 (token rules, status table, `localid` absent from `verify/lookup`).
 2. Confirm the `token10` and `token20` space limits in the template editor of the Kavenegar panel.
 3. Confirm that each template text is approved by the provider before the template is enabled.
+
+## 8. Ownership and the two paths
+
+`apps/cms` owns every SMS, the login code included. `apps/api` sends no SMS: it keeps rate limiting and abuse protection for the login-code route and calls the CMS operation `auth.requestOtp`, which returns the challenge token, the expiry and a delivery result, never the code. Every message is a Kavenegar template send (`verify/lookup`, section 3). No SMS is sent inside a database transaction.
+
+| Path | Used for | How it sends | Result |
+| --- | --- | --- | --- |
+| Direct | Login code (`otp`) | `auth.requestOtp` creates the challenge, then calls the provider client once, after the challenge commit. No queue, no retry: a code must arrive in seconds. | `sent`, `skipped` (not production only) or `failed`. On `failed` the challenge is deleted and the API answers `SMS_DELIVERY_FAILED`. |
+| Queued | Every event message to a customer or to an admin | The outbox projector creates a `notification-deliveries` row per message (with `templateKey` and `tokens`). The delivery job (queue `commerce-notifications-sms`, every minute) claims rows with `FOR UPDATE SKIP LOCKED` and calls the provider client. | The row ends `sent`, `failed` or `uncertain`, or waits for a retry. |
+
+A skipped message (switch off, no template, no key) is never sent. In production a skipped login code is a failure; a queued event is recorded as `failed` with `SMS_SKIPPED_<REASON>`.
+
+## 9. Settings
+
+All values live in the `sms-settings` global (admin panel). The environment holds only the secrets and the test seam.
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| Enabled | Master switch. Off: nothing is sent. | off |
+| Provider API key | Write-only. Sealed with `SMS_SETTINGS_ENCRYPTION_KEY`; the admin sees the last 4 characters. Read by the CMS runtime only. When the field is empty the CMS falls back to `COMMERCE_SMS_API_KEY`. | empty |
+| Template name per event | The provider template name. Clearing it stops that event. | the template key |
+| Switch per event | One per row of the tables in section 11. | off |
+| Admin phones | Receivers of the `admin-*` alerts (at most 10). | empty |
+| Daily limit per phone | Login codes and event messages per phone in 24 hours (1 to 100). | 10 |
+| Test send, remaining credit | Admin actions on the global: send a test message to one number; read the credit from `account/info`. | none |
+
+Environment: `SMS_SETTINGS_ENCRYPTION_KEY` (required, at least 32 characters; changing it makes a stored key unreadable and the CMS then logs `sms.settings.key_unreadable` and falls back to `COMMERCE_SMS_API_KEY`), `COMMERCE_SMS_API_KEY` (optional fallback), `COMMERCE_SMS_BASE_URL` (test seam, default `https://api.kavenegar.com`). The earlier on/off switch, the delivery URL and its authorization variable (all three `COMMERCE_SMS_*`), and the `OTP_DELIVERY_*` pair of `apps/api`, no longer exist.
+
+## 10. Retry rule
+
+A send result is one of four kinds. The provider client reports it; the delivery job maps it to the next state of the row.
+
+| Result | When | Next state | Retried |
+| --- | --- | --- | --- |
+| `sent` | The provider answered `200`. | `sent` | no |
+| `refused` | The provider answered with an error code (section 5). The codes are configuration errors. | `failed`, `lastError` `SMS_PROVIDER_REFUSED_<code>`, `providerStatus` the code | no, final |
+| `unreachable` | No response was received because the connection failed, or the provider answered `5xx`. | back to `pending` with a delay, `lastError` `SMS_PROVIDER_UNREACHABLE` | yes, by the retry policy |
+| `uncertain` | The request timed out (5 seconds), or a claim went stale (5 minutes) and may already have reached the provider. | `uncertain`, `lastError` `SMS_DELIVERY_UNCERTAIN` | never, so no customer gets two messages |
+
+Retry policy for `unreachable`: first retry after 1 minute, doubling each time up to 1 hour, at most 5 attempts; after the last attempt the row is `failed`. `verify/lookup` has no idempotency key (section 3), so only `unreachable` may be sent again: it is the one result where the provider cannot have received the request. A `failed` or `uncertain` row is never resent automatically. When at least 5 deliveries failed within 15 minutes, the job queues one `admin-sms-failing` message per admin phone (once per 15-minute window).
+
+## 11. Templates
+
+The texts are drafts; the provider must approve each one. Variables are `%token`, `%token2`, `%token3`, `%token10` and `%token20`. `token`, `token2` and `token3` hold no spaces; `token10` and `token20` hold a limited number of spaces (section 6). An empty value is sent as `-`. The source writes `\n` for a line break; which form the provider accepts is not recorded, so use a real line break in the template editor.
+
+### Customer templates
+
+| Key | Event | Tokens | Draft text |
+| --- | --- | --- | --- |
+| `otp` | Login or sign-up code (direct path, not a notification) | `token` = code | کلاهت‌باکس\nکد ورود شما: %token |
+| `order-placed` | Order created, waiting for payment | `token` = order number | کلاهت‌باکس\nسفارش %token ثبت شد. برای نهایی شدن، پرداخت را کامل کنید. |
+| `payment-confirmed` | Payment verified | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token تأیید شد. |
+| `order-processing` | Staff started preparation | `token` = order number | کلاهت‌باکس\nسفارش %token در حال آماده‌سازی است. |
+| `order-shipped` | Order handed to the carrier | `token` = order number, `token2` = tracking code, `token10` = carrier | کلاهت‌باکس\nسفارش %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
+| `order-delivered` | Order delivered | `token` = order number | کلاهت‌باکس\nسفارش %token تحویل شد. نظر شما برای ما مهم است. |
+| `order-cancelled` | Order cancelled | `token` = order number | کلاهت‌باکس\nسفارش %token لغو شد. |
+| `order-expired` | Payment deadline passed | `token` = order number | کلاهت‌باکس\nمهلت پرداخت سفارش %token تمام شد و سفارش لغو شد. |
+| `payment-not-accepted` | The callback refused to verify a payment (replaces the type `payment-late-confirmed`) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
+| `refund-issued` | Refund recorded | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
+
+Until the tracking code field exists (phase 09), `order-shipped` sends `-` as `token2`.
+
+### Admin templates
+
+| Key | Event | Tokens | Draft text |
+| --- | --- | --- | --- |
+| `admin-new-order` | A paid order arrived | `token` = order number, `token2` = amount in Toman | سفارش جدید %token\nمبلغ: %token2 تومان |
+| `admin-order-cancelled` | A paid order was cancelled | `token` = order number | سفارش %token لغو شد. |
+| `admin-refund-required` | A refund record was opened | `token` = order number, `token2` = amount in Toman | سفارش %token نیاز به بازگشت وجه دارد.\nمبلغ: %token2 تومان |
+| `admin-low-stock` | Stock reached the alert level | `token10` = product name, `token2` = quantity | موجودی %token10 به %token2 عدد رسید. |
+| `admin-sms-failing` | Repeated delivery failures | `token` = failed count | ارسال %token پیامک ناموفق بود. تنظیمات پیامک را بررسی کنید. |
+| `admin-new-inquiry` | Contact or supplier form submitted | `token10` = sender name | پیام جدید از %token10 در فرم سایت ثبت شد. |
+
+Not in the list: custom-order events, marketing messages and back-in-stock messages.
+
+## 12. Creating the templates at the provider
+
+1. Complete section 7, items 1 and 2: confirm the status table and the `token10` and `token20` space limits.
+2. Sign in to the Kavenegar panel, open the template (verify) section, and create one template for each key in section 11. Use the key as the template name, so the default of the setting matches. A different name needs the same name in the setting.
+3. Paste the draft text, keeping the `%token` placeholders exactly as listed. Use only the variables listed for that key; a template with an unlisted variable is refused (`428`).
+4. Submit each template for approval and wait for the provider to approve it. An unapproved template is refused (`424`).
+5. In the admin panel open the SMS settings global. Enter the provider key (the field shows the last 4 characters after saving), check the template name of every event, and enter the admin phones.
+6. Use Test send to send one message to your own number, and check the remaining credit.
+7. Turn on one event switch and then the master switch. Enable the other events one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.

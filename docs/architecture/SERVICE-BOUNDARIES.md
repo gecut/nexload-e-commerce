@@ -17,8 +17,8 @@ Public server reads may call CMS. Personalized reads and every browser command g
 ## Current product boundaries
 
 - `apps/web` is the Next.js Persian/RTL storefront. It owns route rendering, URL filter state, browser interaction, and presentation-only state.
-- `apps/api` is the Bun/oRPC BFF. It owns browser commands, sessions, OTP delivery integration, payment-provider calls, rate limiting, and the public API contract.
-- `apps/cms` is the Payload/PostgreSQL authority. It owns collections, transactions, authorization, pricing/stock/discount calculations, order transitions, payment records, jobs, and admin access.
+- `apps/api` is the Bun/oRPC BFF. It owns browser commands, sessions, payment-provider calls, rate limiting, abuse protection, and the public API contract. It sends no SMS.
+- `apps/cms` is the Payload/PostgreSQL authority. It owns collections, transactions, authorization, pricing/stock/discount calculations, order transitions, payment records, jobs, and admin access. It owns every SMS, the login code included (see [SMS.md](../operations/SMS.md)).
 - `packages/schema` is the canonical entity/field model. `packages/contracts` is the canonical transport and operation contract; neither package owns persistence.
 - `packages/observability` owns shared logging/tracing primitives and does not own domain state.
 
