@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   draftAfterValueChange,
+  draftForTyped,
   readTypedQuantity,
   visibleDraft,
 } from "./_quantity";
@@ -49,8 +50,40 @@ test("visibleDraft keeps a draft typed against the current value, even unreadabl
 test("visibleDraft drops the draft when the value changes from outside", () => {
   // The field was cleared at 5, then the server or another control moved the value to 6.
   assert.equal(visibleDraft({ text: "", typedAt: 5 }, 6), null);
-  // The server caps the line at 8 after ۹ was typed.
-  assert.equal(visibleDraft({ text: "۹", typedAt: 3 }, 8), null);
+  // The server caps the line at 8 after ۹ was typed (the draft expects 9).
+  assert.equal(visibleDraft({ text: "۹", typedAt: 9 }, 8), null);
   // The committed answer to the typed text keeps the text.
   assert.equal(visibleDraft({ text: "۱۲", typedAt: 1 }, 12), "۱۲");
+});
+
+test("draftForTyped records the value the draft expects, not the value before typing", () => {
+  // ۹ typed at 8 commits 9: the draft expects 9.
+  assert.deepEqual(draftForTyped(readTypedQuantity("۹", 1, null), 8), {
+    text: "۹",
+    typedAt: 9,
+  });
+  // A cleared field commits nothing: the draft expects the current value.
+  assert.deepEqual(draftForTyped(readTypedQuantity("", 1, null), 5), {
+    text: "",
+    typedAt: 5,
+  });
+  // A clamped value drops the draft.
+  assert.equal(draftForTyped(readTypedQuantity("۹", 1, 8), 3), null);
+});
+
+test("visibleDraft drops the draft when the value returns to the pre-typing value", () => {
+  // Value 8, server cap 8, the person types ۹ (no client max): the commit is 9.
+  const draft = draftForTyped(readTypedQuantity("۹", 1, null), 8);
+  // The optimistic pending value 9 keeps the typed text.
+  assert.equal(visibleDraft(draft, 9), "۹");
+  // The server confirms 8 (cap): the stale ۹ is replaced by the line value.
+  assert.equal(visibleDraft(draft, 8), null);
+});
+
+test("visibleDraft drops the draft when a failed request rolls back to the original value", () => {
+  // Value 3, the person types ۷: the pending value is 7.
+  const draft = draftForTyped(readTypedQuantity("۷", 1, null), 3);
+  assert.equal(visibleDraft(draft, 7), "۷");
+  // request-failed clears the pending quantity: the value reverts to 3.
+  assert.equal(visibleDraft(draft, 3), null);
 });

@@ -13,6 +13,7 @@ import { clampQuantity } from "@/shared/lib/clamp-quantity";
 import { formatNumber } from "@/shared/lib/format";
 
 import {
+  draftForTyped,
   type QuantityDraft,
   readTypedQuantity,
   visibleDraft,
@@ -79,9 +80,7 @@ export function QuantityStepper({
         onBlur={() => setDraft(null)}
         onChange={(event) => {
           const typed = readTypedQuantity(event.target.value, min, max);
-          setDraft(
-            typed.draft === null ? null : { text: typed.draft, typedAt: value },
-          );
+          setDraft(draftForTyped(typed, value));
 
           if (typed.commit !== null) onChange(typed.commit);
         }}

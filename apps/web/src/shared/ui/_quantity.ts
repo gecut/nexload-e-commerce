@@ -42,15 +42,33 @@ export function draftAfterValueChange(
   return parseQuantityInput(draft) === value ? draft : null;
 }
 
-/** Text the person typed, with the committed value it was typed against. */
+/** Text the person typed, with the committed value it expects. */
 export type QuantityDraft = {
   text: string;
+  /**
+   * The value the draft expects: the value it committed, or the value at the
+   * time of typing when it committed nothing (a cleared field).
+   */
   typedAt: number;
 };
 
 /**
+ * The draft one keystroke leaves. It records the value the keystroke committed,
+ * not the value before typing, so a later return to the pre-typing value (a
+ * server cap, a failed request that rolls back) drops the stale text.
+ */
+export function draftForTyped(
+  typed: TypedQuantity,
+  value: number,
+): QuantityDraft | null {
+  if (typed.draft === null) return null;
+
+  return { text: typed.draft, typedAt: typed.commit ?? value };
+}
+
+/**
  * The text the field shows for a draft: the draft itself while the committed
- * value is the one it was typed against, or one the draft reads as; `null`
+ * value is the one it expects, or one the draft reads as; `null`
  * (show the committed value) once the value changed from outside.
  */
 export function visibleDraft(
