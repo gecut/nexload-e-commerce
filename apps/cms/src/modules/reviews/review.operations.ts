@@ -4,6 +4,7 @@ import { commitTransaction, initTransaction, killTransaction, type PayloadReques
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { isUniqueViolation } from "../../lib/postgres-errors";
+import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
 import { requireCustomer } from "../customer-assertion";
 import { readCommercePolicy } from "../settings/commerce-policy";
@@ -18,6 +19,27 @@ function customerName(customer: {
   const value = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
 
   return value || null;
+}
+
+/**
+ * The display names of the reviewers on one page of approved reviews. The public list is read by
+ * anonymous callers, who cannot read the customers collection, so this one read overrides access:
+ * it selects only the name fields and only for customers whose approved review the caller already
+ * read with access applied. No other customer field leaves this function.
+ */
+async function reviewerNames(req: PayloadRequest, customerIds: number[]): Promise<Map<number, string | null>> {
+  if (customerIds.length === 0) return new Map();
+  const customers = await req.payload.find({
+    collection: "customers",
+    depth: 0,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    select: { firstName: true, lastName: true, },
+    where: { id: { in: [...new Set(customerIds)], }, },
+  });
+
+  return new Map(customers.docs.map((customer) => [customer.id, customerName(customer)]));
 }
 
 /** Runs one review write in its own transaction, so the collection hooks apply the aggregate with it. */
@@ -49,7 +71,7 @@ export const reviewHandlers: ReviewHandlers = {
     const product = products.docs[0];
     const result = await req.payload.find({
       collection: "reviews",
-      depth: 1,
+      depth: 0,
       limit: input.pageSize,
       overrideAccess: false,
       page: input.page,
@@ -62,22 +84,23 @@ export const reviewHandlers: ReviewHandlers = {
         ],
       },
     });
+    const names = await reviewerNames(req, result.docs.map((review) => relationId(review.customer)));
 
     return {
-      items: result.docs.flatMap((review) => {
-        if (typeof review.customer === "number") return [];
+      items: result.docs.map((review) => {
+        const customerId = relationId(review.customer);
 
-        return [{
+        return {
           body: review.body,
           id: review.id,
           rating: review.rating,
           reviewer: {
-            displayName: customerName(review.customer),
-            id: review.customer.id,
+            displayName: names.get(customerId) ?? null,
+            id: customerId,
           },
           title: review.title ?? null,
           verifiedPurchase: review.verifiedPurchase === true,
-        }];
+        };
       }),
       page: result.page ?? input.page,
       rating: product ? ratingSummary(product.reviewCount, product.ratingSum) : null,

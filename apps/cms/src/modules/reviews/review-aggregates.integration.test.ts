@@ -73,12 +73,12 @@ async function approvedReview(database: Payload, staff: Staff, productId: number
   await moderateInPanel(database, staff, review.id, "approved");
 }
 
-/** `listForProduct` as apps/api calls it: the service user. */
-async function listForProduct(database: Payload, productId: number) {
+/** `listForProduct` as apps/api calls it: the service user; `anonymous` reads it as a storefront visitor. */
+async function listForProduct(database: Payload, productId: number, caller: "anonymous" | "service" = "service") {
   const { reviewHandlers } = await import("./review.operations");
   const req = await createLocalReq({ context, }, database);
 
-  req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+  req.user = caller === "service" ? fixtureServiceUser() as unknown as PayloadRequest["user"] : null;
 
   return reviewHandlers.listForProduct({
     errors: fixtureOperationErrors,
@@ -220,6 +220,29 @@ if (!payload) {
 
     assert.equal(list.items.length, 3);
     assert.deepEqual(list.rating, { average: 4.7, count: 3, });
+  });
+
+  test("listForProduct gives an anonymous caller the approved reviews with their display names", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const productId = productIdOf((await createFixtureVariant(payload, { published: true, stockQuantity: 1, })).product);
+
+    await approvedReview(payload, staff, productId, 4);
+    await payload.create({
+      collection: "reviews",
+      context,
+      data: { body: "دیدگاه در انتظار", customer: (await createFixtureCustomer(payload)).id, orderItem: null, product: productId, rating: 2, },
+      overrideAccess: true,
+    });
+
+    const list = await listForProduct(payload, productId, "anonymous");
+
+    assert.equal(list.totalItems, 1);
+    assert.equal(list.items.length, 1);
+    const [item] = list.items;
+
+    assert.ok(item);
+    assert.deepEqual(Object.keys(item.reviewer).sort(), ["displayName", "id"]);
+    assert.equal(item.reviewer.displayName, "مشتری آزمایشی");
   });
 
   test("listForProduct gives no rating for a draft product, even with approved reviews", async () => {
