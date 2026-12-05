@@ -18,6 +18,7 @@ import { Money } from "@/shared/ui/money";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import { OrderBreakdown } from "./_order-breakdown";
+import { orderPaymentNote } from "./_order-payment-note";
 import { OrderShipment } from "./_order-shipment";
 import { RefundDestinationForm } from "./_refund-destination-form";
 import { RefundList } from "./_refund-list";
@@ -158,10 +159,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
                   {pending ? "در حال انتقال…" : "پرداخت سفارش"}
                 </Button>
               ) : (
-                <div className="type-caption text-muted flex items-center gap-2">
-                  <CheckIcon className="text-success-soft-foreground size-5" />
-                  این سفارش نیاز به پرداخت ندارد.
-                </div>
+                <OrderPaymentNoteLine status={order.status} />
               )}
             </Card.Footer>
           </AccountSurface>
@@ -251,6 +249,19 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
           </AlertDialog.Dialog>
         </AlertDialog.Container>
       </AlertDialog.Backdrop>
+    </div>
+  );
+}
+
+function OrderPaymentNoteLine({ status }: { status: Order["status"] }) {
+  const note = orderPaymentNote(status);
+
+  return (
+    <div className="type-caption text-muted flex items-center gap-2">
+      {note.paid ? (
+        <CheckIcon className="text-success-soft-foreground size-5" />
+      ) : null}
+      {note.text}
     </div>
   );
 }
