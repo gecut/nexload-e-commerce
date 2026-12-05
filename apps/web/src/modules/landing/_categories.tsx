@@ -25,7 +25,6 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
           >
             {category.image ? (
               <CdnImage
-                allowRetry={false}
                 alt={category.image.alt}
                 className="object-contain p-7 transition-transform duration-base motion-safe:group-hover:scale-110"
                 fallbackType="generic"

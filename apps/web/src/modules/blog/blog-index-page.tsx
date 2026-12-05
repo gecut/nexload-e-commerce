@@ -80,7 +80,6 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
             >
               <div className="rounded-card bg-overlay relative aspect-[16/10] overflow-hidden">
                 <CdnImage
-                  allowRetry={false}
                   alt={featured.featuredImage?.alt ?? featured.title}
                   className="duration-slow object-cover transition-transform motion-safe:group-hover:scale-[1.025]"
                   fallbackType="article"

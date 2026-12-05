@@ -172,7 +172,6 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
               >
                 <CdnImage
                   alt={image.alt || `پیش‌نمایش تصویر ${index + 1}`}
-                  allowRetry={false}
                   className="size-full object-cover"
                   fallbackType="product"
                   fill
@@ -236,7 +235,6 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                       >
                         <CdnImage
                           alt=""
-                          allowRetry={false}
                           className="size-full object-cover"
                           fallbackType="product"
                           fill

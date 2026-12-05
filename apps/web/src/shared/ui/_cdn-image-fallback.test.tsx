@@ -33,3 +33,28 @@ test("the retry button stays reachable and named when retry is allowed", () => {
 
   assert.match(html, /<button[^>]*type="button"[^>]*>.*<span>تلاش مجدد<\/span><\/button>/);
 });
+
+/** The markup of the first `<div>` whose opening tag contains `marker`. */
+function divContaining(html: string, marker: string): string {
+  const markerAt = html.indexOf(marker);
+  const start = html.lastIndexOf("<div", markerAt);
+  let depth = 0;
+
+  for (const tag of html.slice(start).matchAll(/<(\/?)div\b/g)) {
+    depth += tag[1] ? -1 : 1;
+    if (depth === 0) return html.slice(start, start + tag.index + "</div>".length);
+  }
+
+  return html.slice(start);
+}
+
+test("the retry button is a sibling of the img node, not its child", () => {
+  const html = renderToStaticMarkup(
+    <CdnImageFallback alt="کلاه بافتنی" fallbackType="product" onRetry={() => {}} retryLabel="تلاش مجدد" />,
+  );
+  const imgNode = divContaining(html, 'role="img"');
+
+  assert.match(imgNode, /بدون تصویر محصول/);
+  assert.doesNotMatch(imgNode, /<button/);
+  assert.match(html, /<button[^>]*type="button"/);
+});

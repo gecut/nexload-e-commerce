@@ -9,10 +9,10 @@ import {
   useState,
 } from "react";
 
-import { CdnImageFallback } from "./_cdn-image-fallback";
+import { CdnImageFallback, type ImageFallbackType } from "./_cdn-image-fallback";
 
 export type ImageVariant = "thumbnail" | "card" | "large" | "original";
-export type ImageFallbackType = "product" | "article" | "brand" | "generic";
+export type { ImageFallbackType };
 
 export interface MediaLike {
   alt?: string | null;
@@ -27,7 +27,7 @@ export interface MediaLike {
 
 export interface CdnImageProps extends Omit<ImageProps, "src" | "alt" | "unoptimized" | "priority"> {
   alt?: string;
-  /** Allow clicking a retry button when loading fails */
+  /** Show a retry button when loading fails. Opt-in: defaults to false. */
   allowRetry?: boolean;
   /** Additional classes for the container wrapping image and skeleton */
   containerClassName?: string;
@@ -65,7 +65,7 @@ function resolveVariantUrl(
 
 export function CdnImage({
   alt,
-  allowRetry = true,
+  allowRetry = false,
   className,
   containerClassName,
   fallback,

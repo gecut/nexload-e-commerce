@@ -43,7 +43,6 @@ export function ProductCard({
           ) : null}
 
           <CdnImage
-            allowRetry={false}
             alt={product.image?.alt ?? product.title}
             className="object-contain transition-transform duration-base motion-safe:group-hover:scale-105 motion-reduce:transition-none"
             fallbackType="product"

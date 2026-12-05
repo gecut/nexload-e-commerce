@@ -182,7 +182,6 @@ export function CartDrawer() {
                     onClick={() => closeCart({ isNavigating: true })}
                   >
                     <CdnImage
-                      allowRetry={false}
                       alt={item.product.image?.alt ?? item.product.title}
                       className="object-contain p-1.5 transition-transform duration-base motion-safe:group-hover:scale-105"
                       fallbackType="product"
