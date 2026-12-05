@@ -412,6 +412,21 @@
   animation: var(--animate-catalog-sweep);
 }
 
+/* Home hero artwork: the person card and the two hats form one composition. */
+/* Its share of the hero row and the hats' overhang belong to this artwork */
+/* only, so they are named here instead of becoming scale tokens. */
+@utility hero-artwork-width {
+  width: 48%;
+}
+
+@utility hero-hat-overhang-start {
+  inset-inline-start: -4%;
+}
+
+@utility hero-hat-overhang-end {
+  inset-inline-end: -4%;
+}
+
 /* Type steps (R-1): mirror Tailwind's text-<size> output, under a prefix */
 /* that tailwind-merge never confuses with a text colour. */
 @utility type-display {

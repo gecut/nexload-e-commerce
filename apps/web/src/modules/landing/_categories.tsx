@@ -19,13 +19,13 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
         {categories.slice(0, 10).map((category, index) => (
           <Link
             key={String(category.id)}
-            className={`group shadow-surface relative aspect-square overflow-hidden rounded-3xl p-4 ${categoryColors[index % categoryColors.length]}`}
+            className={`group shadow-surface relative aspect-square overflow-hidden rounded-card p-4 ${categoryColors[index % categoryColors.length]}`}
             href={`/shop/c/${category.slug}`}
           >
             {category.image ? (
               <CdnImage
                 alt={category.image.alt}
-                className="object-contain p-7 transition-transform duration-300 motion-safe:group-hover:scale-110"
+                className="object-contain p-7 transition-transform duration-base motion-safe:group-hover:scale-110"
                 fallbackType="generic"
                 fill
                 media={category.image}

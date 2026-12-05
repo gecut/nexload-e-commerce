@@ -5,7 +5,7 @@ import { siteAssets } from "@/shared/config/site";
 
 export function AboutSection() {
   return (
-    <section className="site-container flex flex-col-reverse items-center gap-10 py-12 md:py-16 lg:flex-row lg:gap-14 lg:py-20">
+    <section className="site-container flex flex-col-reverse items-center gap-block py-section lg:flex-row">
       <div className="flex-1">
         <h2 className="type-page-title text-balance">
           جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا
@@ -23,7 +23,7 @@ export function AboutSection() {
         </Link>
       </div>
 
-      <div className="bg-overlay relative aspect-4/3 w-full overflow-hidden rounded-3xl lg:w-1/3">
+      <div className="bg-overlay relative aspect-4/3 w-full overflow-hidden rounded-surface lg:w-1/3">
         <video
           aria-label="ویدیوی معرفی کلاهت‌باکس"
           className="h-full w-full object-cover"

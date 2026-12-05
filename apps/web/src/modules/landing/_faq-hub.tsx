@@ -47,7 +47,7 @@ function SupportCard({
   return (
     <Card className={cn("p-4 md:p-6", className)} variant="secondary">
       <Card.Header className="flex flex-row items-start gap-3.5 p-0">
-        <div className="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-xl">
+        <div className="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-control">
           <ChatRoundDots className="size-5" />
         </div>
         <div className="min-w-0">
@@ -120,7 +120,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
   }, [faqs, selectedCategory]);
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 gap-block lg:grid-cols-12">
       {/* Sidebar Guide Column */}
       <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <div>
@@ -151,8 +151,8 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                   aria-selected={isSelected}
                   className={
                     isSelected
-                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-xs transition-all duration-150"
-                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition-all duration-150"
+                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-surface transition-all duration-fast"
+                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition-all duration-fast"
                   }
                   onClick={() => setSelectedCategory(cat.id)}
                   role="tab"
@@ -186,11 +186,11 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
             return (
               <Accordion.Item
                 key={String(faq.id)}
-                className="border-border/80 bg-background hover:border-border rounded-2xl border px-5 transition-colors duration-200 md:px-6"
+                className="border-border/80 bg-background hover:border-border rounded-card border px-5 transition-colors duration-base md:px-6"
                 id={String(faq.id)}
               >
                 <Accordion.Heading>
-                  <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl py-4.5 text-start type-section-title">
+                  <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-card py-4.5 text-start type-section-title">
                     <div className="flex items-center gap-3">
                       <span className="text-muted type-label tabular-nums">
                         {formattedIndex}
@@ -200,7 +200,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                       </span>
                     </div>
 
-                    <Accordion.Indicator className="text-muted ms-auto me-0 shrink-0 transition-transform duration-200" />
+                    <Accordion.Indicator className="text-muted ms-auto me-0 shrink-0 transition-transform duration-base" />
                   </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>

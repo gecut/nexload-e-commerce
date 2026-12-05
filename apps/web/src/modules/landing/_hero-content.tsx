@@ -21,12 +21,12 @@ export function HeroContent() {
         کن.
       </p>
 
-      <div className="mt-4 flex flex-wrap justify-center gap-3 md:justify-start">
+      <div className="mt-4 flex flex-wrap justify-center gap-inline md:justify-start">
         <Link
           className={buttonVariants({
             size: "lg",
             variant: "primary",
-            className: "h-14 px-6 shadow-accent/50 shadow-xl",
+            className: "h-14 px-6 shadow-raised",
           })}
           href="/shop"
         >

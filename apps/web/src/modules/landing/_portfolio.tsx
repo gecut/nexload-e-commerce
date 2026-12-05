@@ -24,11 +24,11 @@ export function PortfolioSection() {
         {portfolioImages.slice(0, 8).map((src, index) => (
           <div
             key={src}
-            className={`bg-overlay relative overflow-hidden rounded-2xl ${index === 0 || index === 5 ? "row-span-2 aspect-[3/5]" : "aspect-square"}`}
+            className={`bg-overlay relative overflow-hidden rounded-card ${index === 0 || index === 5 ? "row-span-2 aspect-[3/5]" : "aspect-square"}`}
           >
             <Image
               alt={`نمونه کلاه ${formatNumber(index + 1)}`}
-              className="object-cover grayscale transition duration-500 hover:grayscale-0"
+              className="object-cover grayscale transition duration-slow hover:grayscale-0"
               fill
               sizes="(max-width: 767px) 50vw, 25vw"
               src={src}

@@ -19,12 +19,12 @@ export function LatestArticlesSection({
   return (
     <section
       aria-labelledby="latest-articles-heading"
-      className="bg-surface-secondary/35 border-border/50 border-y py-16 sm:py-20 md:py-24"
+      className="bg-surface-secondary/35 border-border/50 border-y space-y-block py-section"
       id="articles"
     >
       {/* Editorial Header (Minimal, Balanced, Centered, No Badge) */}
       <div className="site-container">
-        <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10 md:mb-12">
+        <div className="mx-auto max-w-xl text-center">
           <h2
             className="text-foreground type-page-title tracking-tight"
             id="latest-articles-heading"
@@ -52,13 +52,13 @@ export function LatestArticlesSection({
 
       {/* Editorial Understated CTA to Blog */}
       <div className="site-container">
-        <div className="mt-10 flex justify-center sm:mt-12 md:mt-16">
+        <div className="flex justify-center">
           <Link
-            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-xs inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition-all duration-300 hover:shadow-sm active:scale-[0.98]"
+            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-surface inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition-all duration-base hover:shadow-raised active:scale-[0.98]"
             href="/blogs"
           >
             <span>مشاهده همه مقاله‌ها و راهنماها</span>
-            <ArrowLeftIcon className="size-4.5 transition-transform duration-300 motion-safe:group-hover:-translate-x-1 sm:size-5" />
+            <ArrowLeftIcon className="size-4.5 transition-transform duration-base motion-safe:group-hover:-translate-x-1 sm:size-5" />
           </Link>
         </div>
       </div>

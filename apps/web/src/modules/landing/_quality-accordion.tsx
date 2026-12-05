@@ -68,7 +68,7 @@ export function QualityAccordion() {
         return (
           <Accordion.Item
             key={spec.id}
-            className="border-border/70 bg-surface-secondary/40 hover:bg-surface-secondary/70 data-[expanded=true]:bg-surface-secondary/80 data-[expanded=true]:border-border rounded-xl border transition-colors"
+            className="border-border/70 bg-surface-secondary/40 hover:bg-surface-secondary/70 data-[expanded=true]:bg-surface-secondary/80 data-[expanded=true]:border-border rounded-card border transition-colors"
             id={spec.id}
           >
             <Accordion.Heading>
@@ -83,7 +83,7 @@ export function QualityAccordion() {
                   </span>
                 </div>
 
-                <Accordion.Indicator className="text-muted ms-auto me-0 shrink-0 transition-transform duration-200" />
+                <Accordion.Indicator className="text-muted ms-auto me-0 shrink-0 transition-transform duration-base" />
               </Accordion.Trigger>
             </Accordion.Heading>
 

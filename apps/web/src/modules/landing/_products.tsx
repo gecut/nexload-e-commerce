@@ -19,12 +19,12 @@ export function FeaturedProductsSection({
   return (
     <section
       aria-labelledby="featured-products-heading"
-      className="bg-accent text-accent-foreground py-16 sm:py-20 md:py-24"
+      className="bg-accent text-accent-foreground space-y-block py-section"
       id="products"
     >
       {/* Centered Minimal Header */}
       <div className="site-container">
-        <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10 md:mb-12">
+        <div className="mx-auto max-w-xl text-center">
           <h2
             className="type-page-title tracking-tight"
             id="featured-products-heading"
@@ -43,7 +43,7 @@ export function FeaturedProductsSection({
         {products.map((product) => (
           <li
             key={product.id}
-            className="text-foreground me-4 w-[74vw] max-w-[74vw] shrink-0 sm:me-5 sm:w-[17.5rem] md:me-6 md:w-[19.5rem] lg:w-[21rem] xl:w-[22rem]"
+            className="text-foreground me-4 w-[74vw] max-w-[74vw] shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84 xl:w-88"
           >
             <ProductCard product={product} titleAs="h3" />
           </li>
@@ -52,13 +52,13 @@ export function FeaturedProductsSection({
 
       {/* Smooth and Inviting CTA to Shop */}
       <div className="site-container">
-        <div className="mt-10 flex justify-center sm:mt-12 md:mt-16">
+        <div className="flex justify-center">
           <Link
-            className="group bg-accent-foreground text-accent shadow-black/10 inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-md transition-all duration-300 hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-lg active:scale-[0.98]"
+            className="group bg-accent-foreground text-accent inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-surface transition-all duration-base motion-safe:hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-raised active:scale-[0.98]"
             href="/shop"
           >
             <span>مشاهده همه محصولات فروشگاه</span>
-            <ArrowLeftIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:-translate-x-1.5" />
+            <ArrowLeftIcon className="size-5 transition-transform duration-base motion-safe:group-hover:-translate-x-1.5" />
           </Link>
         </div>
       </div>

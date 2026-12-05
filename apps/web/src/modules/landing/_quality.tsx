@@ -5,17 +5,17 @@ import { QualityAccordion } from "./_quality-accordion";
 
 export function QualitySection() {
   return (
-    <section className="bg-surface border-border relative border-y py-16 shadow-2xl/5 md:py-24">
+    <section className="bg-surface border-border relative isolate border-y py-section shadow-surface">
       <div
         aria-hidden="true"
         className="text-accent absolute inset-0 z-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[2rem_2rem]"
       />
       <div
         aria-hidden="true"
-        className="text-accent to-surface/99 from-surface/90 absolute inset-0 z-10 bg-linear-60 to-80%"
+        className="text-accent to-surface/99 from-surface/90 absolute inset-0 z-0 bg-linear-60 to-80%"
       />
 
-      <div className="site-container relative z-20 flex flex-col items-center gap-10 md:flex-row lg:gap-14">
+      <div className="site-container relative z-10 flex flex-col items-center gap-block md:flex-row">
         {/* Right side in RTL: 360-degree interactive scroll animation (preserved untouched) */}
         <div className="w-full max-w-md flex-1">
           <HatScrollSequence />
