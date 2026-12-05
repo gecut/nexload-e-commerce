@@ -1,0 +1,186 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { Button } from "@heroui/react";
+import { useClipboard } from "@reactuses/core/useClipboard";
+import { useTimeout } from "@reactuses/core/useTimeout";
+import { Heart as HeartIcon } from "@solar-icons/react-perf/category/like/Linear";
+import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import {
+  CheckCircle as CheckIcon,
+  ShareCircle as ShareIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { SubmitButton } from "@/shared/ui/form-controls";
+import { StatusMessage } from "@/shared/ui/status-message";
+
+import type { AwaitedProduct } from "./types";
+
+export type ProductActionsProps = {
+  isAdding: boolean;
+  /** In the cart: checkout and view-cart actions, icon-only wishlist and share. */
+  isInCart: boolean;
+  onAdd: () => void;
+  onOpenCart: () => void;
+  productId: AwaitedProduct["id"];
+  productTitle: string;
+  purchaseMessage: ReactNode;
+};
+
+const primaryActionClass =
+  "w-full sm:flex-1 min-h-12 sm:min-h-control-lg rounded-control type-body font-semibold shadow-surface hover:shadow-raised active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer";
+
+/** The command dock: add to cart or checkout, then wishlist and share. */
+export function ProductActions({
+  isAdding,
+  isInCart,
+  onAdd,
+  onOpenCart,
+  productId,
+  productTitle,
+  purchaseMessage,
+}: ProductActionsProps) {
+  const [wishPending, setWishPending] = useState(false);
+  const [wishMessage, setWishMessage] = useState<string | null>(null);
+  const [wishFailed, setWishFailed] = useState(false);
+  const [wished, setWished] = useState<boolean | null>(null);
+  const [, copyToClipboard] = useClipboard();
+  const [copied, startCopiedTimer] = useTimeout(2500, { immediate: false });
+
+  useEffect(() => {
+    let active = true;
+    void api.wishlist
+      .list({})
+      .then((items) => {
+        if (active) setWished(items.some((item) => item.id === productId));
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [productId]);
+
+  async function toggleWishlist() {
+    setWishPending(true);
+    setWishMessage(null);
+    setWishFailed(false);
+    try {
+      const result = await api.wishlist.toggle({ productId });
+      setWished(result.wished);
+      setWishMessage(
+        result.wished
+          ? "محصول به علاقه‌مندی‌ها اضافه شد."
+          : "محصول از علاقه‌مندی‌ها حذف شد.",
+      );
+    } catch (error) {
+      setWishFailed(true);
+      setWishMessage(readableApiError(error));
+    } finally {
+      setWishPending(false);
+    }
+  }
+
+  async function handleShare() {
+    if (typeof window === "undefined") return;
+    try {
+      if ("share" in navigator) {
+        await navigator.share({ title: productTitle, url: window.location.href });
+      } else {
+        await copyToClipboard(window.location.href);
+        startCopiedTimer();
+      }
+    } catch {
+      // Ignored if cancelled
+    }
+  }
+
+  const shape = isInCart
+    ? "size-12 sm:size-control-lg shrink-0 active:scale-90"
+    : "flex-1 sm:flex-initial sm:size-control-lg min-h-12 gap-2 active:scale-95";
+  const base = `${shape} rounded-control border transition duration-base cursor-pointer flex items-center justify-center`;
+  const idle = "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary";
+
+  return (
+    <div className="grid gap-3 border-t border-border/70 pt-4">
+      <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
+        {isInCart ? (
+          <Link className={`${primaryActionClass} bg-accent text-accent-foreground`} href="/checkout">
+            <BagIcon className="size-5 shrink-0" />
+            <span>تکمیل خرید و تسویه حساب</span>
+          </Link>
+        ) : (
+          <SubmitButton
+            className={primaryActionClass}
+            isPending={isAdding}
+            onPress={onAdd}
+            pendingLabel="در حال افزودن به سبد…"
+            type="button"
+          >
+            <BagIcon className="size-5 shrink-0" />
+            <span>افزودن به سبد خرید</span>
+          </SubmitButton>
+        )}
+
+        {/* Secondary Actions on mobile line 2, unified inline on desktop */}
+        <div className="flex items-stretch gap-inline sm:contents">
+          {isInCart ? (
+            <Button
+              className="flex-1 sm:flex-initial min-h-12 sm:min-h-control-lg px-4 sm:px-5 rounded-control type-body font-semibold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
+              onPress={onOpenCart}
+              variant="secondary"
+            >
+              <span>مشاهده سبد</span>
+            </Button>
+          ) : null}
+
+          <Button
+            aria-label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            aria-pressed={wished ?? false}
+            className={`${base} ${
+              wished ? "tone-danger shadow-surface hover:bg-danger/20" : `${idle} hover:text-danger`
+            }`}
+            isPending={wishPending}
+            onPress={() => void toggleWishlist()}
+            variant="secondary"
+          >
+            <HeartIcon
+              className={`size-5 sm:size-5.5 transition duration-base ${
+                wished ? "fill-danger text-danger scale-110" : "scale-100"
+              }`}
+            />
+            {isInCart ? null : <span className="sm:hidden type-label">علاقه‌مندی</span>}
+          </Button>
+
+          <Button
+            aria-label={copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"}
+            className={`${base} ${
+              copied ? "tone-success shadow-surface" : `${idle} hover:text-foreground`
+            }`}
+            onPress={handleShare}
+            variant="secondary"
+          >
+            {copied ? (
+              <CheckIcon className="size-5 sm:size-5.5 text-success-soft-foreground" />
+            ) : (
+              <ShareIcon className="size-5 sm:size-5.5" />
+            )}
+            {isInCart ? null : (
+              <span className="sm:hidden type-label">{copied ? "کپی شد" : "اشتراک‌گذاری"}</span>
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {purchaseMessage}
+
+      {wishMessage ? (
+        <StatusMessage tone={wishFailed ? "danger" : "info"}>{wishMessage}</StatusMessage>
+      ) : null}
+    </div>
+  );
+}
