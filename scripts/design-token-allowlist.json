@@ -91,7 +91,7 @@
     "raw-icon": 2
   },
   "apps/web/src/modules/shop/shop-page.tsx": {
-    "arbitrary-size": 2
+    "arbitrary-size": 1
   },
   "apps/web/src/shared/layout/_header-client.tsx": {
     "native-control": 2

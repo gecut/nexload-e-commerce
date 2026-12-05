@@ -124,7 +124,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
               <CatalogActiveFilters />
               <CatalogResults>
-                <div className="@container min-h-[32rem] pt-6">
+                <div className="@container min-h-128 pt-6">
                   <ProductGrid
                     products={catalog.items}
                     resetControl={
