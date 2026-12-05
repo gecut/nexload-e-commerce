@@ -1,17 +1,10 @@
 {
-  "apps/web/src/app/(storefront)/checkout/page.tsx": {
-    "font-weight": 2,
-    "text-opacity": 1
-  },
   "apps/web/src/app/(storefront)/layout.tsx": {
-    "font-weight": 1,
     "layer": 1
   },
   "apps/web/src/app/(storefront)/payment/result/page.tsx": {
     "arbitrary-shadow": 1,
-    "arbitrary-size": 1,
-    "font-weight": 4,
-    "text-opacity": 1
+    "arbitrary-size": 1
   },
   "apps/web/src/app/auth/complete-profile/page.tsx": {
     "motion-guard": 1
@@ -27,9 +20,7 @@
     "motion-guard": 2
   },
   "apps/web/src/app/not-found.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 4,
-    "text-opacity": 2
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/blog/blog-index-page.tsx": {
     "arbitrary-shadow": 1,

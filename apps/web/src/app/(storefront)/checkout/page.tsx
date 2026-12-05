@@ -20,7 +20,7 @@ async function SignedInCheckout() {
   return (
     <div className="bg-background-secondary pb-20 pt-28 md:pt-32">
       <div className="site-container">
-        <header className="mb-8"><span className="text-sm font-black text-accent">ثبت سفارش امن</span><h1 className="mt-2 text-3xl font-black md:text-5xl">تسویه حساب</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-foreground/60">نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید.</p></header>
+        <header className="mb-8"><span className="type-body font-semibold text-accent">ثبت سفارش امن</span><h1 className="mt-2 type-display">تسویه حساب</h1><p className="mt-3 max-w-2xl type-body text-muted">نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید.</p></header>
         <CheckoutPanel initial={initial} legalLinks={legalLinks} />
       </div>
     </div>

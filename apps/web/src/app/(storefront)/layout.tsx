@@ -9,7 +9,7 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
   return (
     <StorefrontProviders>
       <Link
-        className="fixed start-4 top-3 z-[100] -translate-y-24 rounded-lg bg-background px-4 py-2 font-bold text-foreground shadow-lg transition-transform focus:translate-y-0"
+        className="fixed start-4 top-3 z-[100] -translate-y-24 rounded-lg bg-background px-4 py-2 font-semibold text-foreground shadow-lg transition-transform focus:translate-y-0"
         href="#main-content"
       >
         رفتن به محتوای اصلی

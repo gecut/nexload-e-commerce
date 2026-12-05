@@ -33,11 +33,11 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
     <div className="site-container grid min-h-[72svh] place-items-center pb-20 pt-32">
       <section className="w-full max-w-2xl rounded-3xl border bg-background p-7 text-center shadow-[0_22px_70px_rgb(20_28_105_/_0.1)] md:p-12">
         <span className={`mx-auto grid size-20 place-items-center rounded-full ${toneClass}`}>{icon}</span>
-        <h1 className="mt-7 text-3xl font-black md:text-5xl">{title}</h1>
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-foreground/58 md:text-base">{description}</p>
+        <h1 className="mt-7 type-display">{title}</h1>
+        <p className="mx-auto mt-4 max-w-xl type-body text-muted">{description}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {orderId ? <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-black text-background" href={`/profile/orders/${encodeURIComponent(orderId)}`}>مشاهده سفارش</Link> : <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-black text-background" href="/profile/orders">مشاهده سفارش‌ها</Link>}
-          <Link className="inline-flex min-h-13 items-center rounded-xl border px-6 font-black" href="/shop">بازگشت به فروشگاه</Link>
+          {orderId ? <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-semibold text-background" href={`/profile/orders/${encodeURIComponent(orderId)}`}>مشاهده سفارش</Link> : <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-semibold text-background" href="/profile/orders">مشاهده سفارش‌ها</Link>}
+          <Link className="inline-flex min-h-13 items-center rounded-xl border px-6 font-semibold" href="/shop">بازگشت به فروشگاه</Link>
         </div>
       </section>
     </div>
