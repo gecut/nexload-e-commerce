@@ -12,7 +12,6 @@ export function CooperationPage() {
         className="site-container rounded-surface bg-surface px-6 py-section text-surface-foreground md:px-12"
         description="اطلاعات مجموعه، گروه محصولات و ظرفیت تقریبی خود را ثبت کنید. هر درخواست مستقل بررسی می‌شود و ثبت آن به‌معنای تأیید همکاری نیست."
         eyebrow="همکاری با تأمین‌کنندگان"
-        size="display"
         title="محصول باکیفیت دارید؟ درباره همکاری گفت‌وگو کنیم."
       />
       <div className="site-container grid items-start gap-block lg:grid-cols-[.65fr_1.35fr]">
