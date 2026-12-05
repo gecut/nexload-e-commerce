@@ -27,7 +27,7 @@ export function Preview({
 
   return (
     <aside className="lg:sticky lg:top-48">
-      <div className="border-border bg-surface overflow-hidden rounded-3xl border">
+      <div className="border-border bg-surface overflow-hidden rounded-surface border">
         <div className="border-border flex items-center justify-between border-b p-5">
           <div>
             <p className="text-muted type-caption">طرح شماتیک • نمایشی</p>
@@ -140,7 +140,7 @@ export function Preview({
         رنگ و شکل تقریبی است؛ این تصویر فایل فنی تولید نیست. حداقل تعداد و امکان
         ساخت را تیم تولید تعیین می‌کند.
       </p>
-      <details className="border-border text-muted mt-4 rounded-xl border p-3 type-caption">
+      <details className="border-border text-muted mt-4 rounded-card border p-3 type-caption">
         <summary className="cursor-pointer">عکس مرجع موجود سایت</summary>
         <Image
           alt="عکس مرجع سایت؛ مستقل از طراحی شما"

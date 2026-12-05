@@ -2,7 +2,7 @@
 
 export function Submitted({ onBack }: { onBack: () => void }) {
   return (
-    <section className="border-success/30 bg-surface mx-auto max-w-2xl rounded-3xl border p-8 text-center shadow-sm md:p-14">
+    <section className="border-success/30 bg-surface mx-auto max-w-2xl rounded-surface border p-8 text-center shadow-surface md:p-14">
       <div className="bg-success/15 text-success-soft-foreground mx-auto grid size-16 place-items-center rounded-full type-page-title">
         ✓
       </div>
@@ -17,7 +17,7 @@ export function Submitted({ onBack }: { onBack: () => void }) {
         خواهد شد.
       </p>
       <button
-        className="border-border mt-8 min-h-12 rounded-xl border px-6 font-semibold"
+        className="border-border mt-8 min-h-12 rounded-control border px-6 font-semibold"
         onClick={onBack}
         type="button"
       >

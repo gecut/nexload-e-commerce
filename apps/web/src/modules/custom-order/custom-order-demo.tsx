@@ -191,9 +191,9 @@ export function CustomOrderDemo() {
   }
 
   return (
-    <div className="bg-background min-h-svh pt-48 pb-20">
-      <div className="site-container">
-        <header className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="bg-background min-h-svh pt-48 pb-section">
+      <div className="site-container space-y-block">
+        <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-accent type-body font-semibold">دموی تجربهٔ محصول</p>
             <h1 className="mt-2 type-display">
@@ -211,13 +211,13 @@ export function CustomOrderDemo() {
 
         <nav
           aria-label="مراحل سفارش"
-          className="border-border bg-surface mb-8 grid grid-cols-4 gap-2 rounded-2xl border p-2"
+          className="border-border bg-surface grid grid-cols-4 gap-2 rounded-card border p-2"
         >
           {stages.map((item, index) => (
             <div
               key={item.id}
               aria-current={stage === item.id ? "step" : undefined}
-              className={`rounded-xl px-2 py-3 text-center type-label ${index <= stageIndex || stage === "submitted" ? "bg-accent text-accent-foreground" : "text-muted"}`}
+              className={`rounded-control px-2 py-3 text-center type-label ${index <= stageIndex || stage === "submitted" ? "bg-accent text-accent-foreground" : "text-muted"}`}
             >
               <span className="me-1">
                 {formatNumber(index + 1)}
@@ -238,7 +238,7 @@ export function CustomOrderDemo() {
                 model={model.title}
                 placement={placement?.title ?? ""}
               />
-              <section className="border-border bg-surface rounded-3xl border p-5 shadow-sm md:p-7">
+              <section className="border-border bg-surface rounded-surface border p-5 shadow-surface md:p-7">
                 {stage === "start" ? <Start form={form} set={set} /> : null}
                 {stage === "customize" ? (
                   <Customize
@@ -262,7 +262,7 @@ export function CustomOrderDemo() {
                 {error ? (
                   <p
                     aria-live="polite"
-                    className="bg-danger/10 text-danger mt-4 rounded-xl px-4 py-3 type-body"
+                    className="bg-danger/10 text-danger mt-4 rounded-card px-4 py-3 type-body"
                   >
                     {error}
                   </p>
@@ -270,7 +270,7 @@ export function CustomOrderDemo() {
                 <div className="mt-7 flex gap-3">
                   {stageIndex > 0 ? (
                     <Button
-                      className="border-border min-h-12 flex-1 rounded-xl border px-4 font-semibold"
+                      className="border-border min-h-12 flex-1 rounded-control border px-4 font-semibold"
                       onPress={back}
                       type="button"
                     >
@@ -278,7 +278,7 @@ export function CustomOrderDemo() {
                     </Button>
                   ) : null}
                   <Button
-                    className="bg-accent text-accent-foreground min-h-12 flex-1 rounded-xl px-4 font-semibold"
+                    className="bg-accent text-accent-foreground min-h-12 flex-1 rounded-control px-4 font-semibold"
                     isDisabled={!canContinue}
                     onPress={next}
                     type="button"

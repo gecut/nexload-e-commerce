@@ -16,7 +16,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
           <button
             key={item.id}
             aria-pressed={form.template === item.id}
-            className="border-border hover:border-accent flex items-center gap-3 rounded-2xl border p-3 text-start transition"
+            className="border-border hover:border-accent flex items-center gap-3 rounded-control border p-3 text-start transition"
             onClick={() => {
               set("template", item.id);
               set(
@@ -40,7 +40,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
           >
             <span
               aria-hidden="true"
-              className="size-12 shrink-0 rounded-t-full rounded-b-lg border-b-8 border-black/15"
+              className="size-12 shrink-0 rounded-t-full rounded-b-control border-b-8 border-black/15"
               style={{ backgroundColor: item.tone }}
             />
             <span>
@@ -57,7 +57,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
           <button
             key={item.id}
             aria-pressed={form.template === null && form.model === item.id}
-            className={`rounded-xl border p-3 type-label ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
+            className={`rounded-control border p-3 type-label ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
             onClick={() => {
               set("template", null);
               set("model", item.id);

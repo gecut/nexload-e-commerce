@@ -79,7 +79,7 @@ export function Customize({
           .map((item) => (
             <button
               key={item.id}
-              className={`rounded-xl border p-3 text-start type-body ${form.placement === item.id ? "border-accent bg-accent/10" : "border-border"}`}
+              className={`rounded-control border p-3 text-start type-body ${form.placement === item.id ? "border-accent bg-accent/10" : "border-border"}`}
               onClick={() => set("placement", item.id)}
               type="button"
             >

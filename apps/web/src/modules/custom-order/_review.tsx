@@ -51,11 +51,11 @@ export function Review({
         ))}
       </dl>
       {form.notes ? (
-        <p className="bg-background mt-4 rounded-xl p-3 type-body">
+        <p className="bg-background mt-4 rounded-card p-3 type-body">
           یادداشت: {form.notes}
         </p>
       ) : null}
-      <div className="bg-warning/15 text-warning-foreground mt-5 rounded-2xl p-4 type-body">
+      <div className="bg-warning/15 text-warning-foreground mt-5 rounded-card p-4 type-body">
         قیمت، زمان تولید و امکان ساخت پس از بررسی تیم تولید مشخص می‌شود. این دمو
         هیچ سفارش واقعی ایجاد نمی‌کند.
       </div>
