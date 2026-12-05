@@ -32,20 +32,20 @@ export function ProductCard({
 
   return (
     <Link
-      className="group focus-visible:outline-accent block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4"
+      className="group focus-visible:outline-accent block h-full rounded-card focus-visible:outline-2 focus-visible:outline-offset-4"
       href={`/shop/${product.slug}`}
     >
-      <article className="relative border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-3xl border p-4 transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none">
-        <div className="bg-surface-secondary relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl">
+      <article className="relative border-foreground/0 bg-surface shadow-surface/5 flex h-full flex-col rounded-card border p-4 transition-[transform,box-shadow,border-color] duration-base motion-reduce:transition-none">
+        <div className="bg-surface-secondary relative flex aspect-square items-center justify-center overflow-hidden rounded-card">
           {product.hasTierPricing ? (
-            <span className="bg-accent text-accent-foreground absolute inset-s-2 top-2 z-10 rounded-xl px-3 py-1.5 text-[11px] font-black">
+            <span className="bg-accent text-accent-foreground absolute inset-s-2 top-2 z-10 rounded-control px-3 py-1.5 type-label">
               قیمت تعدادی
             </span>
           ) : null}
 
           <CdnImage
             alt={product.image?.alt ?? product.title}
-            className="object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+            className="object-contain transition-transform duration-base motion-safe:group-hover:scale-105 motion-reduce:transition-none"
             fallbackType="product"
             fill
             media={product.image}
@@ -54,15 +54,15 @@ export function ProductCard({
           />
         </div>
 
-        <Title className="mt-5 line-clamp-2 min-h-14 text-base leading-7 font-black sm:text-lg">
+        <Title className="mt-5 line-clamp-2 min-h-14 type-section-title">
           {product.title}
         </Title>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div className="flex flex-col">
-            <span className="text-muted text-[11px]">قیمت</span>
+            <span className="text-muted type-caption">قیمت</span>
 
-            <p className="relative mt-1 inline-flex items-center gap-1 text-sm font-black sm:text-base">
+            <p className="relative mt-1 inline-flex items-center gap-1 type-body font-semibold">
               <span>{formatNumber(price)}</span>
               <span className="sr-only">تومان</span>
               <TomanIcon className="text-muted size-3.5 sm:size-4" />
@@ -72,9 +72,9 @@ export function ProductCard({
           <span
             aria-hidden="true"
             className={cn(
-              "inline-flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-none sm:size-14",
-              "bg-default text-accent group-hover:bg-accent group-hover:text-accent-foreground group-hover:shadow-sm",
-              "transition-colors duration-500",
+              "inline-flex size-12 shrink-0 items-center justify-center rounded-control shadow-none sm:size-14",
+              "bg-default text-accent group-hover:bg-accent group-hover:text-accent-foreground group-hover:shadow-raised",
+              "transition-colors duration-slow",
             )}
           >
             <BagIcon className="size-5 sm:size-6" />

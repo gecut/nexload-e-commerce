@@ -1,6 +1,6 @@
 "use client";
 
-import { Kbd, SearchField, Spinner } from "@heroui/react";
+import { Button, Kbd, SearchField, Spinner } from "@heroui/react";
 import { useState } from "react";
 
 import { useCatalogCommands, useCatalogStatus } from "./_catalog-context";
@@ -51,18 +51,21 @@ function SearchForm({ className }: SearchFormProps) {
         onSubmit={handleSearch}
         value={query}
       >
-        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 border shadow-xs backdrop-blur-xs transition-colors focus-within:ring-2">
-          <button
+        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 min-h-control-sm border shadow-surface backdrop-blur-xs transition-colors focus-within:ring-2">
+          <Button
             aria-label="جست‌وجو"
-            className="text-muted hover:text-foreground focus-visible:ring-focus ms-2.5 inline-flex size-6 shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-1 focus-visible:outline-none"
-            disabled={pending}
+            className="text-muted hover:text-foreground focus-visible:ring-focus ms-1 inline-flex size-control-sm min-w-control-sm shrink-0 items-center justify-center rounded-xs transition-colors hover:bg-transparent focus-visible:ring-1 focus-visible:outline-none"
+            isDisabled={pending}
             type="submit"
+            isIconOnly
+            slot={null}
+            variant="ghost"
           >
             <SearchField.SearchIcon className="pointer-events-auto ms-0 size-4" />
-          </button>
+          </Button>
 
           <SearchField.Input
-            className="placeholder:text-muted/70 text-sm"
+            className="placeholder:text-muted type-body"
             placeholder="جست‌وجو در محصولات..."
           />
 
@@ -76,10 +79,10 @@ function SearchForm({ className }: SearchFormProps) {
             <>
               <SearchField.ClearButton
                 aria-label="پاک کردن جست‌وجو"
-                className="me-3 size-6 rounded-md sm:me-1"
+                className="me-1.5 size-control-sm rounded-control sm:me-0"
               />
               <Kbd
-                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-md text-[10px] select-none sm:inline-flex"
+                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-control type-label select-none sm:inline-flex"
                 title="کلید اینتر برای جست‌وجو"
               >
                 <Kbd.Abbr keyValue="enter" />

@@ -107,14 +107,14 @@ export function ProgressiveBlur({
       <>
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 right-0 z-10 overflow-hidden ${className}`}
+          className={`pointer-events-none absolute inset-y-0 inset-s-0 z-10 overflow-hidden ${className}`}
           style={{ width: horizontalWidth, ...style }}
         >
           {renderBlurLayers("right", blurLevels)}
         </div>
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-0 z-10 overflow-hidden ${className}`}
+          className={`pointer-events-none absolute inset-y-0 inset-e-0 z-10 overflow-hidden ${className}`}
           style={{ width: horizontalWidth, ...style }}
         >
           {renderBlurLayers("left", blurLevels)}
@@ -149,9 +149,9 @@ export function ProgressiveBlur({
   const isHorizontal = position === "left" || position === "right";
   const positionClasses =
     position === "left"
-      ? "inset-y-0 left-0"
+      ? "inset-y-0 inset-e-0"
       : position === "right"
-        ? "inset-y-0 right-0"
+        ? "inset-y-0 inset-s-0"
         : position === "top"
           ? "inset-x-0 top-0"
           : "inset-x-0 bottom-0";

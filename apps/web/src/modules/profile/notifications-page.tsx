@@ -1,56 +1,40 @@
 "use client";
 
-import { Alert, Button, Card } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
+import { notificationsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate } from "@/shared/lib/format";
+import { usePagedList } from "@/shared/lib/use-paged-list";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { PageHeader } from "@/shared/ui/page-header";
+import { Pagination } from "@/shared/ui/pagination";
+import { StatusMessage } from "@/shared/ui/status-message";
 
-import {
-  AccountAsyncState,
-  AccountEmptyState,
-  AccountPageHeader,
-  AccountSurface,
-  ProfilePagination,
-} from "./_account-ui";
+import type { NotificationsResult } from "./_profile-types";
 
-type Result = Awaited<ReturnType<typeof api.notifications.list>>;
-type Notification = Result["items"][number];
+import { AccountAsyncState, AccountSurface } from "./_account-ui";
 
-export function NotificationsPage() {
-  const [result, setResult] = useState<Result | null>(null);
-  const [page, setPage] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+type Notification = NotificationsResult["items"][number];
 
-  const refresh = useCallback(
-    async (nextPage = page) => {
-      try {
-        setResult(await api.notifications.list({ page: nextPage, pageSize: 20 }));
-        setMessage(null);
-      } catch (error) {
-        setMessage(readableApiError(error));
-      }
-    },
-    [page]
+export function NotificationsPage({
+  initial,
+}: {
+  initial: NotificationsResult;
+}) {
+  // Page 1 comes from the server.
+  const { message, page, refresh, result, setMessage, showPage } = usePagedList(
+    initial,
+    (nextPage) =>
+      api.notifications.list({
+        page: nextPage,
+        pageSize: notificationsPageSize,
+      }),
   );
-
-  useEffect(() => {
-    let active = true;
-    void api.notifications
-      .list({ page, pageSize: 20 })
-      .then((next) => {
-        if (active) setResult(next);
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [page]);
+  const [pending, setPending] = useState(false);
 
   async function markRead(notificationId: Notification["id"]) {
     setPending(true);
@@ -81,10 +65,15 @@ export function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader
-        action={
+      <PageHeader
+        className="pb-2"
+        actions={
           hasUnread ? (
-            <Button isDisabled={pending} onPress={() => void markAllRead()} variant="secondary">
+            <Button
+              isDisabled={pending}
+              onPress={() => void markAllRead()}
+              variant="secondary"
+            >
               خواندن همه
             </Button>
           ) : null
@@ -93,34 +82,39 @@ export function NotificationsPage() {
         title="اعلان‌ها"
       />
 
-      {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
-      ) : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
       {result.items.length > 0 ? (
         <ul className="grid gap-3">
           {result.items.map((item) => {
-            const safeUrl = item.actionUrl?.startsWith("/") ? item.actionUrl : null;
+            const safeUrl = item.actionUrl?.startsWith("/")
+              ? item.actionUrl
+              : null;
 
             return (
               <li key={String(item.id)}>
-                <AccountSurface className={!item.readAt ? "border-accent/40" : "opacity-75"}>
+                <AccountSurface
+                  className={!item.readAt ? "border-accent/40" : "opacity-75"}
+                >
                   <Card.Header>
-                    <Card.Title className="break-words">{item.title}</Card.Title>
+                    <Card.Title className="break-words">
+                      {item.title}
+                    </Card.Title>
                     <Card.Description className="mt-1">
                       {formatDate(item.createdAt)}
                     </Card.Description>
                   </Card.Header>
                   <Card.Content className="pt-0">
-                    <p className="break-words text-sm leading-7 text-muted">{item.body}</p>
+                    <p className="type-body text-muted break-words">
+                      {item.body}
+                    </p>
                   </Card.Content>
                   <Card.Footer className="flex flex-wrap gap-4">
                     {safeUrl ? (
-                      <Link className="text-sm font-bold text-accent hover:underline" href={safeUrl}>
+                      <Link
+                        className="type-body text-accent font-semibold hover:underline"
+                        href={safeUrl}
+                      >
                         مشاهده جزئیات
                       </Link>
                     ) : null}
@@ -141,18 +135,17 @@ export function NotificationsPage() {
           })}
         </ul>
       ) : (
-        <AccountEmptyState
+        <EmptyState
+          icon={<CheckIcon className="size-8" />}
           description="در حال حاضر رویداد جدیدی برای حساب شما ثبت نشده است."
           title="اعلانی برای نمایش وجود ندارد"
         />
       )}
 
-      <ProfilePagination
+      <Pagination
+        className="mt-8"
         currentPage={page}
-        onPageChange={(nextPage) => {
-          setResult(null);
-          setPage(nextPage);
-        }}
+        onPageChange={(nextPage) => void showPage(nextPage)}
         totalPages={result.totalPages}
       />
     </div>

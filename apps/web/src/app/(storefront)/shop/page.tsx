@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { formatNumber } from "@/shared/lib/format";
 
 type ShopRouteProps = {
@@ -29,13 +30,10 @@ export async function generateMetadata({
 
   return {
     alternates: { canonical },
-    description:
-      "محصولات منتشرشده کلاهت‌باکس با موجودی واقعی و قیمت تکی و تعدادی شفاف.",
+    description: `محصولات منتشرشده ${BRAND_NAME} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`,
     robots: filtered ? { follow: true, index: false } : undefined,
     title:
-      page > 1
-        ? `فروشگاه کلاه - صفحه ${formatNumber(page)}`
-        : "فروشگاه کلاه",
+      page > 1 ? `فروشگاه کلاه - صفحه ${formatNumber(page)}` : "فروشگاه کلاه",
   };
 }
 

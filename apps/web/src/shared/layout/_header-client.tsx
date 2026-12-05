@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 
-import { buttonVariants, cn } from "@heroui/styles";
+import { Button } from "@heroui/react";
+import { cn } from "@heroui/styles";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   CloseCircle as CloseIcon,
@@ -17,9 +18,10 @@ import { useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
 import { api } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { signedOutEvent } from "@/shared/lib/signed-out";
 import { useOverlay } from "@/shared/ui/overlay";
 
-import type { NavigationItem } from "./header";
+import type { NavigationItem } from "./_navigation-types";
 
 import { MobileNavigationDrawer } from "./_mobile-navigation-drawer";
 
@@ -77,6 +79,13 @@ export function HeaderClient({
   }, [refreshAccount]);
 
   useEffect(() => {
+    const clearAccount = () => setUserName(null);
+    window.addEventListener(signedOutEvent, clearAccount);
+
+    return () => window.removeEventListener(signedOutEvent, clearAccount);
+  }, []);
+
+  useEffect(() => {
     if (!isHomePath) return;
 
     const sentinel = document.createElement("span");
@@ -102,10 +111,10 @@ export function HeaderClient({
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 flex h-20 items-center px-4 sm:px-6 shadow-foreground/5 will-change-transform",
-        "transition-[background-color,box-shadow,translate] duration-300 motion-reduce:transition-none",
+        "fixed inset-x-0 top-0 z-header flex h-20 items-center px-4 sm:px-6 will-change-transform",
+        "transition-[background-color,box-shadow,translate] duration-base motion-reduce:transition-none",
         elevated
-          ? "translate-y-0 bg-surface/90 shadow-2xl backdrop-blur-md"
+          ? "translate-y-0 bg-surface/90 shadow-overlay backdrop-blur-md"
           : "translate-y-5 bg-transparent shadow-none",
       )}
     >
@@ -113,20 +122,22 @@ export function HeaderClient({
         aria-label="ناوبری اصلی"
         className="site-container text-surface-foreground flex items-center gap-5"
       >
-        <button
+        <Button
           aria-controls="mobile-navigation"
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 items-center justify-center rounded-xl border transition-colors md:hidden cursor-pointer"
-          onClick={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
+          className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
+          onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
+          isIconOnly
+          variant="ghost"
         >
           {open ? (
             <CloseIcon className="size-6" />
           ) : (
             <MenuIcon className="size-6" />
           )}
-        </button>
+        </Button>
 
         {children}
 
@@ -142,7 +153,7 @@ export function HeaderClient({
                 key={`${item.url}-${item.label}`}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-control px-3 py-2 type-body font-semibold transition-colors",
                   isCurrent &&
                     "aria-[current=page]:bg-surface-secondary aria-[current=page]:text-surface-foreground",
                 )}
@@ -156,10 +167,10 @@ export function HeaderClient({
           })}
         </div>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-inline">
           <Link
             aria-label={userName ?? "ورود به حساب کاربری"}
-            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold transition-colors"
+            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-control border px-3 type-body font-semibold transition-colors"
             href={userName ? "/profile" : "/auth"}
           >
             <UserIcon className="size-5" />
@@ -167,26 +178,22 @@ export function HeaderClient({
               {userName ?? "ورود"}
             </span>
           </Link>
-          <button
+          <Button
             aria-label={cartLabel}
-            className={cn(
-              buttonVariants({
-                variant: "primary",
-                isIconOnly: true,
-                size: "lg",
-              }),
-              "relative",
-            )}
-            onClick={() => openCart()}
+            className="relative"
+            onPress={() => openCart()}
             type="button"
+            isIconOnly
+            size="lg"
+            variant="primary"
           >
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
-              <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[10px] leading-5 font-black">
+              <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 type-label">
                 {formatNumber(cartCount)}
               </span>
             ) : null}
-          </button>
+          </Button>
         </div>
       </nav>
 

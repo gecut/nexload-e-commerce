@@ -8,7 +8,7 @@ export default function AuthenticationPage() {
       description="برای دسترسی به حساب کاربری و سفارش‌ها، وارد شوید یا ثبت‌نام کنید."
       title="ورود یا ثبت‌نام"
     >
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-secondary/40" />}>
+      <Suspense fallback={<div className="h-64 motion-safe:animate-pulse rounded-control bg-surface-secondary/40" />}>
         <UnifiedAuthCard />
       </Suspense>
     </AuthShell>

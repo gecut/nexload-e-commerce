@@ -3,20 +3,25 @@ import type { Metadata, MetadataRoute } from "next";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { resolveRobots, resolveSitemap } from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
+import {
+  resolveRobots,
+  resolveSitemap,
+} from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
 
 // Snapshot of the metadata, sitemap and robots output recorded from the
 // hand-written implementation before the @nexload-sdk/seo swap (plan P6-T4
 // step 2). The expected values below are literals: never edit them to fit a
 // new implementation.
 
-type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
+type ModuleMocker = {
+  module: (specifier: string, factory: () => Record<string, unknown>) => void;
+};
 
 // "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
 const bunTestSpecifier = "bun:test";
-const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
+const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
-const storeDescriptionSuffix = "در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.";
+const storeDescriptionSuffix = `در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 
 const feltHatImage = {
   alt: "کلاه شاپو نمدی مشکی",
@@ -104,8 +109,20 @@ const articleWithoutSeo = {
 };
 
 const categories = [
-  { description: "کلاه‌های فدورا با لبه پهن.", id: 41, image: null, slug: "fedora", title: "فدورا" },
-  { description: null, id: 42, image: null, slug: "کلاه-بافتنی", title: "کلاه بافتنی" },
+  {
+    description: "کلاه‌های فدورا با لبه پهن.",
+    id: 41,
+    image: null,
+    slug: "fedora",
+    title: "فدورا",
+  },
+  {
+    description: null,
+    id: 42,
+    image: null,
+    slug: "کلاه-بافتنی",
+    title: "کلاه بافتنی",
+  },
 ];
 
 const products = new Map<string, unknown>([
@@ -120,14 +137,22 @@ const catalogPages = [[productWithSeo], [productWithoutSeo]];
 
 mock.module("server-only", () => ({}));
 mock.module("@/shared/lib/env.server", () => ({
-  webEnv: { cmsUrl: "https://cms.kolahat.example", nodeEnv: "test", siteUrl: "https://kolahat.example" },
+  webEnv: {
+    cmsUrl: "https://cms.kolahat.example",
+    nodeEnv: "test",
+    siteUrl: "https://kolahat.example",
+  },
 }));
 mock.module("@/modules/shop/catalog.server", () => ({
   getCatalog: async ({ page = 1 }: { page?: number }) => ({
     items: catalogPages[page - 1] ?? [],
     totalPages: catalogPages.length,
   }),
-  getCatalogFacets: async () => ({ categories, priceRange: { maximumPrice: 0, minimumPrice: 0 }, tags: [] }),
+  getCatalogFacets: async () => ({
+    categories,
+    priceRange: { maximumPrice: 0, minimumPrice: 0 },
+    tags: [],
+  }),
   getProduct: async (slug: string) => products.get(slug) ?? null,
 }));
 mock.module("@/modules/content/content.server", () => ({
@@ -144,18 +169,27 @@ mock.module("@/modules/content/content.server", () => ({
 mock.module("@/modules/shop", () => ({ ProductPage: () => null }));
 mock.module("@/modules/blog/server", () => ({ BlogPostPage: () => null }));
 
-type GenerateMetadata = (props: { params: Promise<{ slug: string }> }) => Promise<Metadata>;
+type GenerateMetadata = (props: {
+  params: Promise<{ slug: string }>;
+}) => Promise<Metadata>;
 
-const productRoute = await import("@/app/(storefront)/shop/[slug]/page") as { generateMetadata: GenerateMetadata };
-const blogRoute = await import("@/app/(storefront)/blogs/[slug]/page") as { generateMetadata: GenerateMetadata };
-const { categoryPageMetadata } = await import("@/modules/shop/catalog-metadata");
+const productRoute = (await import("@/app/(storefront)/shop/[slug]/page")) as {
+  generateMetadata: GenerateMetadata;
+};
+const blogRoute = (await import("@/app/(storefront)/blogs/[slug]/page")) as {
+  generateMetadata: GenerateMetadata;
+};
+const { categoryPageMetadata } =
+  await import("@/modules/shop/catalog-metadata");
 const { default: sitemap } = await import("@/app/sitemap");
 const { default: robots } = await import("@/app/robots");
 
 // Drops keys whose value is `undefined`; Next.js treats a missing key and an
 // `undefined` key the same way.
 function plain(value: unknown): unknown {
-  return value === undefined ? undefined : JSON.parse(JSON.stringify(value)) as unknown;
+  return value === undefined
+    ? undefined
+    : (JSON.parse(JSON.stringify(value)) as unknown);
 }
 
 function snapshotKeys(metadata: Metadata) {
@@ -175,67 +209,89 @@ function snapshotKeys(metadata: Metadata) {
   };
 }
 
-async function routeMetadata(route: { generateMetadata: GenerateMetadata }, slug: string) {
+async function routeMetadata(
+  route: { generateMetadata: GenerateMetadata },
+  slug: string,
+) {
   return route.generateMetadata({ params: Promise.resolve({ slug }) });
 }
 
 test("product metadata with seoTitle and seoDescription matches the recorded snapshot", async () => {
   const description = `کلاه شاپو نمدی ${storeDescriptionSuffix}`;
 
-  assert.deepEqual(snapshotKeys(await routeMetadata(productRoute, "felt-fedora")), {
-    canonical: "/shop/felt-fedora",
-    description,
-    openGraphDescription: description,
-    openGraphImages: [{ alt: "کلاه شاپو نمدی مشکی", url: "https://cms.kolahat.example/api/media/file/felt-hat.webp" }],
-    openGraphTitle: "کلاه شاپو نمدی",
-    openGraphType: "website",
-    openGraphUrl: "/shop/felt-fedora",
-    robots: undefined,
-    title: "کلاه شاپو نمدی",
-    twitter: {
-      card: "summary_large_image",
+  assert.deepEqual(
+    snapshotKeys(await routeMetadata(productRoute, "felt-fedora")),
+    {
+      canonical: "/shop/felt-fedora",
       description,
-      images: ["https://cms.kolahat.example/api/media/file/felt-hat.webp"],
+      openGraphDescription: description,
+      openGraphImages: [
+        {
+          alt: "کلاه شاپو نمدی مشکی",
+          url: "https://cms.kolahat.example/api/media/file/felt-hat.webp",
+        },
+      ],
+      openGraphTitle: "کلاه شاپو نمدی",
+      openGraphType: "website",
+      openGraphUrl: "/shop/felt-fedora",
+      robots: undefined,
       title: "کلاه شاپو نمدی",
+      twitter: {
+        card: "summary_large_image",
+        description,
+        images: ["https://cms.kolahat.example/api/media/file/felt-hat.webp"],
+        title: "کلاه شاپو نمدی",
+      },
     },
-  });
+  );
 });
 
 test("product metadata without seo fields matches the recorded snapshot", async () => {
   const description = `کلاه بافتنی پشمی ${storeDescriptionSuffix}`;
 
-  assert.deepEqual(snapshotKeys(await routeMetadata(productRoute, "wool-beanie")), {
-    canonical: "/shop/wool-beanie",
-    description,
-    openGraphDescription: description,
-    openGraphImages: undefined,
-    openGraphTitle: "کلاه بافتنی پشمی",
-    openGraphType: "website",
-    openGraphUrl: "/shop/wool-beanie",
-    robots: undefined,
-    title: "کلاه بافتنی پشمی",
-    twitter: { card: "summary", description, title: "کلاه بافتنی پشمی" },
-  });
+  assert.deepEqual(
+    snapshotKeys(await routeMetadata(productRoute, "wool-beanie")),
+    {
+      canonical: "/shop/wool-beanie",
+      description,
+      openGraphDescription: description,
+      openGraphImages: undefined,
+      openGraphTitle: "کلاه بافتنی پشمی",
+      openGraphType: "website",
+      openGraphUrl: "/shop/wool-beanie",
+      robots: undefined,
+      title: "کلاه بافتنی پشمی",
+      twitter: { card: "summary", description, title: "کلاه بافتنی پشمی" },
+    },
+  );
 });
 
 test("article metadata with seoTitle and seoDescription matches the recorded snapshot", async () => {
-  assert.deepEqual(snapshotKeys(await routeMetadata(blogRoute, "hat-size-guide")), {
-    canonical: "/blogs/hat-size-guide",
-    description: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
-    openGraphDescription: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
-    openGraphImages: [{ alt: "متر خیاطی دور کلاه", url: "https://cms.kolahat.example/api/media/file/measure.webp" }],
-    openGraphTitle: "راهنمای اندازه کلاه",
-    openGraphType: "article",
-    openGraphUrl: "/blogs/hat-size-guide",
-    robots: undefined,
-    title: "راهنمای اندازه کلاه",
-    twitter: {
-      card: "summary_large_image",
+  assert.deepEqual(
+    snapshotKeys(await routeMetadata(blogRoute, "hat-size-guide")),
+    {
+      canonical: "/blogs/hat-size-guide",
       description: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
-      images: ["https://cms.kolahat.example/api/media/file/measure.webp"],
+      openGraphDescription: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
+      openGraphImages: [
+        {
+          alt: "متر خیاطی دور کلاه",
+          url: "https://cms.kolahat.example/api/media/file/measure.webp",
+        },
+      ],
+      openGraphTitle: "راهنمای اندازه کلاه",
+      openGraphType: "article",
+      openGraphUrl: "/blogs/hat-size-guide",
+      robots: undefined,
       title: "راهنمای اندازه کلاه",
+      twitter: {
+        card: "summary_large_image",
+        description: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
+        images: ["https://cms.kolahat.example/api/media/file/measure.webp"],
+        title: "راهنمای اندازه کلاه",
+      },
     },
-  });
+  );
 });
 
 test("article metadata without seo fields matches the recorded snapshot", async () => {
@@ -258,33 +314,43 @@ test("article metadata without seo fields matches the recorded snapshot", async 
 });
 
 test("category metadata on page 2 matches the recorded snapshot", async () => {
-  assert.deepEqual(snapshotKeys(await categoryPageMetadata("fedora", {}, "2")), {
-    canonical: "/shop/c/fedora?page=2",
-    description: "کلاه‌های فدورا با لبه پهن.",
-    openGraphDescription: undefined,
-    openGraphImages: undefined,
-    openGraphTitle: undefined,
-    openGraphType: undefined,
-    openGraphUrl: undefined,
-    robots: undefined,
-    title: "فدورا - صفحه ۲",
-    twitter: undefined,
-  });
+  assert.deepEqual(
+    snapshotKeys(await categoryPageMetadata("fedora", {}, "2")),
+    {
+      canonical: "/shop/c/fedora?page=2",
+      description: "کلاه‌های فدورا با لبه پهن.",
+      openGraphDescription: undefined,
+      openGraphImages: undefined,
+      openGraphTitle: undefined,
+      openGraphType: undefined,
+      openGraphUrl: undefined,
+      robots: undefined,
+      title: "فدورا - صفحه ۲",
+      twitter: undefined,
+    },
+  );
 });
 
 test("filtered category metadata matches the recorded snapshot", async () => {
-  assert.deepEqual(snapshotKeys(await categoryPageMetadata("کلاه-بافتنی", { sort: "price-asc" })), {
-    canonical: "/shop/c/%DA%A9%D9%84%D8%A7%D9%87-%D8%A8%D8%A7%D9%81%D8%AA%D9%86%DB%8C",
-    description: "محصولات دسته کلاه بافتنی با موجودی واقعی و قیمت تکی و تعدادی شفاف.",
-    openGraphDescription: undefined,
-    openGraphImages: undefined,
-    openGraphTitle: undefined,
-    openGraphType: undefined,
-    openGraphUrl: undefined,
-    robots: { follow: true, index: false },
-    title: "کلاه بافتنی",
-    twitter: undefined,
-  });
+  assert.deepEqual(
+    snapshotKeys(
+      await categoryPageMetadata("کلاه-بافتنی", { sort: "price-asc" }),
+    ),
+    {
+      canonical:
+        "/shop/c/%DA%A9%D9%84%D8%A7%D9%87-%D8%A8%D8%A7%D9%81%D8%AA%D9%86%DB%8C",
+      description:
+        "محصولات دسته کلاه بافتنی با موجودی واقعی و قیمت تکی و تعدادی شفاف.",
+      openGraphDescription: undefined,
+      openGraphImages: undefined,
+      openGraphTitle: undefined,
+      openGraphType: undefined,
+      openGraphUrl: undefined,
+      robots: { follow: true, index: false },
+      title: "کلاه بافتنی",
+      twitter: undefined,
+    },
+  );
 });
 
 const expectedSitemapUrls = [
@@ -306,7 +372,10 @@ const expectedSitemapUrls = [
 test("sitemap lists the recorded URLs in the recorded order", async () => {
   const entries: MetadataRoute.Sitemap = await sitemap();
 
-  assert.deepEqual(entries.map((entry) => entry.url), expectedSitemapUrls);
+  assert.deepEqual(
+    entries.map((entry) => entry.url),
+    expectedSitemapUrls,
+  );
   assert.equal(
     resolveSitemap(entries),
     resolveSitemap(expectedSitemapUrls.map((url) => ({ url }))),
@@ -314,22 +383,26 @@ test("sitemap lists the recorded URLs in the recorded order", async () => {
 });
 
 test("robots.txt matches the recorded text", async () => {
-  assert.equal(resolveRobots(await robots()), [
-    "User-Agent: *",
-    "Allow: /",
-    "Disallow: /api/",
-    "Disallow: /auth",
-    "Disallow: /cart",
-    "Disallow: /checkout",
-    "Disallow: /payment",
-    "Disallow: /profile",
-    "",
-    "Sitemap: https://kolahat.example/sitemap.xml",
-    "",
-  ].join("\n"));
+  assert.equal(
+    resolveRobots(await robots()),
+    [
+      "User-Agent: *",
+      "Allow: /",
+      "Disallow: /api/",
+      "Disallow: /auth",
+      "Disallow: /cart",
+      "Disallow: /checkout",
+      "Disallow: /payment",
+      "Disallow: /profile",
+      "",
+      "Sitemap: https://kolahat.example/sitemap.xml",
+      "",
+    ].join("\n"),
+  );
 });
 
-const { articleSeo, contentPageSeo, getSeoSite, productSeo } = await import("./seo.server");
+const { articleSeo, contentPageSeo, getSeoSite, productSeo } =
+  await import("./seo.server");
 
 test("productSeo adds escaped Product JSON-LD without a price offer", async () => {
   const { jsonLd, metadata } = productSeo(
@@ -342,13 +415,17 @@ test("productSeo adds escaped Product JSON-LD without a price offer", async () =
   assert.equal(metadata.title, "کلاه </script><b>");
   assert.equal(jsonLd.includes("IRR"), false);
 
-  const graph = (JSON.parse(jsonLd) as { "@graph": Array<Record<string, unknown>> })["@graph"];
+  const graph = (
+    JSON.parse(jsonLd) as { "@graph": Array<Record<string, unknown>> }
+  )["@graph"];
   const product = graph.find((node) => node["@type"] === "Product");
 
   assert.ok(product);
   assert.equal(product.offers, undefined);
   assert.equal(product.name, "کلاه </script><b>");
-  assert.deepEqual(product.image, ["https://cms.kolahat.example/api/media/file/felt-hat.webp"]);
+  assert.deepEqual(product.image, [
+    "https://cms.kolahat.example/api/media/file/felt-hat.webp",
+  ]);
 });
 
 test("productSeo adds only metadataBase and openGraph.siteName next to the recorded keys", async () => {
@@ -363,7 +440,10 @@ test("productSeo adds only metadataBase and openGraph.siteName next to the recor
     "twitter",
   ]);
   assert.equal(String(metadata.metadataBase), "https://kolahat.example/");
-  assert.equal((metadata.openGraph as Record<string, unknown>).siteName, "کلاهت‌باکس");
+  assert.equal(
+    (metadata.openGraph as Record<string, unknown>).siteName,
+    "کلاهت‌باکس",
+  );
 });
 
 test("articleSeo adds Article JSON-LD and publish times when the author is known", async () => {
@@ -374,7 +454,9 @@ test("articleSeo adds Article JSON-LD and publish times when the author is known
   assert.equal(openGraph.modifiedTime, "2026-11-01T08:00:00.000Z");
   assert.ok(jsonLd);
 
-  const graph = (JSON.parse(jsonLd) as { "@graph": Array<Record<string, unknown>> })["@graph"];
+  const graph = (
+    JSON.parse(jsonLd) as { "@graph": Array<Record<string, unknown>> }
+  )["@graph"];
   const article = graph.find((node) => node["@type"] === "Article");
 
   assert.ok(article);
@@ -384,25 +466,51 @@ test("articleSeo adds Article JSON-LD and publish times when the author is known
 
 test("articleSeo without an author emits no Article node", async () => {
   const { jsonLd } = articleSeo(articleWithoutSeo, await getSeoSite());
-  const graph = (JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"];
+  const graph = (
+    JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> }
+  )["@graph"];
 
-  assert.deepEqual(graph.map((node) => node["@type"]), ["Organization", "WebSite"]);
+  assert.deepEqual(
+    graph.map((node) => node["@type"]),
+    ["Organization", "WebSite"],
+  );
 });
 
 test("contentPageSeo uses the seo title over the title and canonicalizes the page path", async () => {
   const metadata = contentPageSeo(
-    { id: "terms", path: "/terms", seoDescription: "شرایط خرید", seoTitle: "قوانین فروشگاه", title: "قوانین و مقررات" },
+    {
+      id: "terms",
+      path: "/terms",
+      seoDescription: "شرایط خرید",
+      seoTitle: "قوانین فروشگاه",
+      title: "قوانین و مقررات",
+    },
     await getSeoSite(),
   );
 
   assert.equal(metadata.title, "قوانین فروشگاه");
   assert.equal(metadata.description, "شرایط خرید");
   assert.equal(metadata.alternates?.canonical, "/terms");
-  assert.deepEqual(metadata.openGraph && { type: "type" in metadata.openGraph ? metadata.openGraph.type : undefined, url: metadata.openGraph.url }, { type: "website", url: "/terms" });
+  assert.deepEqual(
+    metadata.openGraph && {
+      type: "type" in metadata.openGraph ? metadata.openGraph.type : undefined,
+      url: metadata.openGraph.url,
+    },
+    { type: "website", url: "/terms" },
+  );
 });
 
 test("contentPageSeo falls back to the title when the seo title is empty", async () => {
-  const metadata = contentPageSeo({ id: "about", path: "/about", seoDescription: null, seoTitle: "", title: "درباره" }, await getSeoSite());
+  const metadata = contentPageSeo(
+    {
+      id: "about",
+      path: "/about",
+      seoDescription: null,
+      seoTitle: "",
+      title: "درباره",
+    },
+    await getSeoSite(),
+  );
 
   assert.equal(metadata.title, "درباره");
 });

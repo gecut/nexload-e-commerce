@@ -3,12 +3,15 @@ import type { Logger } from "@repo/observability";
 import {
   createServiceLogger,
   resolveTraceId,
-  safeLogFields,
   safePath,
+  serializeLogError,
   TRACE_HEADER,
   writeError,
   writeTrace,
+  writeWarn,
 } from "@repo/observability";
+
+import { validBrowserToken } from "./log-token";
 
 const rootLogger = createServiceLogger("web", "runtime");
 
@@ -28,14 +31,6 @@ type WebErrorFields = {
   event: string
   traceId?: string
 };
-
-function validBrowserToken (value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-
-  return /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/u.test(value)
-    ? value
-    : undefined;
-}
 
 export function webLogger (component = "runtime"): Logger {
   return rootLogger.child({ component, });
@@ -88,52 +83,27 @@ export function logWebError (
   );
 }
 
-export function logBrowserTrace (
-  fields: WebTraceFields,
-  message: string,
-): void {
-  logWebTrace(fields, message);
-}
-
-export function logBrowserError (
-  fields: WebErrorFields & {
-    digest?: string
-  },
+/** A handled failure the page degrades around: logged once at `warn` where it is handled. */
+export function logWebWarn (
+  fields: WebErrorFields,
   error: unknown,
   message: string,
 ): void {
-  try {
-    const { component, digest, traceId: rawTraceId, ...rest } = fields;
-    const safeDigest = validBrowserToken(digest);
-    const traceId = resolveTraceId(validBrowserToken(rawTraceId));
-    const componentName = typeof component === "string" ? component : "browser";
-    const durationMs = typeof fields.durationMs === "number" ? fields.durationMs : 0;
-    const event = typeof fields.event === "string" ? fields.event : "web.client.error";
-    const safeError = error instanceof Error
-      ? {
-          name: validBrowserToken(error.name) ?? "ClientError",
-          message: "Client error",
-        }
-      : { message: "Client error", name: "ClientError", };
-    const safeFields = safeLogFields({
+  const { component, traceId: rawTraceId, ...rest } = fields;
+  const traceId = resolveTraceId(validBrowserToken(rawTraceId));
+  writeWarn(
+    webLogger(component),
+    {
       ...rest,
-      ...(safeDigest ? { digest: safeDigest, } : {}),
-      component: componentName,
-      durationMs: Math.max(0, durationMs),
-      event,
+      component: component ?? "runtime",
+      durationMs: Math.max(0, fields.durationMs),
+      error: serializeLogError(error),
+      event: fields.event,
       service: "web",
       traceId,
-    });
-    webLogger(componentName).error(
-      {
-        ...safeFields,
-        error: safeError,
-      },
-      message,
-    );
-  } catch {
-    // Browser logging must never change the user-visible error path.
-  }
+    },
+    message,
+  );
 }
 
 export { safePath };

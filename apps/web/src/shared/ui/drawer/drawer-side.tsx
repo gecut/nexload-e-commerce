@@ -48,7 +48,7 @@ export function DrawerSide({
   }, []);
 
   const swipeDir = side === "right" ? "right" : "left";
-  const defaultSwipeAreaPos = side === "right" ? "right-0" : "left-0";
+  const defaultSwipeAreaPos = side === "right" ? "inset-s-0" : "inset-e-0";
 
   return (
     <Drawer.Root
@@ -56,11 +56,12 @@ export function DrawerSide({
       {...props}
       open={mounted && open}
     >
+      {/* z-10 orders the swipe area inside the header stacking context (R-17). */}
       {showSwipeArea ? (
         <Drawer.SwipeArea
           className={
             swipeAreaClassName ??
-            `fixed inset-y-0 ${defaultSwipeAreaPos} z-40 w-5 touch-pan-y md:hidden`
+            `fixed inset-y-0 ${defaultSwipeAreaPos} z-10 w-5 touch-pan-y md:hidden`
           }
         />
       ) : null}
@@ -68,7 +69,7 @@ export function DrawerSide({
         <Drawer.Portal>
           <Drawer.Backdrop />
           <Drawer.Viewport
-            className={`fixed inset-0 z-60 flex touch-none items-stretch ${
+            className={`fixed inset-0 z-drawer flex touch-none items-stretch ${
               side === "right" ? "justify-start" : "justify-end"
             }`}
             dir="rtl"
@@ -86,11 +87,11 @@ export function DrawerSide({
                   }
                 >
                   <div className="min-w-0 flex-1">
-                    <Drawer.Title className="text-base font-bold leading-normal">
+                    <Drawer.Title className="type-body font-semibold">
                       {title}
                     </Drawer.Title>
                     {description ? (
-                      <Drawer.Description className="text-muted mt-0.5 text-xs leading-relaxed">
+                      <Drawer.Description className="text-muted mt-0.5 type-caption">
                         {description}
                       </Drawer.Description>
                     ) : null}
@@ -110,6 +111,8 @@ export function DrawerSide({
               <Drawer.Content className={contentClassName}>
                 {children}
               </Drawer.Content>
+              {/* The footer's arbitrary bottom padding clears the device safe */}
+              {/* area and the on-screen keyboard; no token can express them. */}
               {footer ? (
                 <footer
                   className="border-separator shrink-0 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom),var(--drawer-keyboard-inset,0px))] sm:px-6"

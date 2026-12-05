@@ -1,10 +1,12 @@
 "use client";
 
-import { cn, Label, Radio, RadioGroup } from "@heroui/react";
+import { cn, Label, RadioGroup } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { RadioTile } from "@/shared/ui/radio-tile";
+import { TextButton } from "@/shared/ui/text-button";
 
 import type { AwaitedCatalogFacets } from "./types";
 
@@ -15,6 +17,9 @@ type CatalogCategoryFieldProps = {
   disabled?: boolean;
   hideHeader?: boolean;
 };
+
+const categoryTileClassName =
+  "group flex min-h-control-sm items-center gap-2.5 p-2 type-body duration-fast select-none";
 
 export function CatalogCategoryField({
   categories,
@@ -37,35 +42,30 @@ export function CatalogCategoryField({
       >
         {!hideHeader ? (
           <div className="flex items-center justify-between">
-            <Label className="text-foreground text-xs font-bold">
+            <Label className="text-foreground type-label">
               دسته‌بندی‌ مدنظرتان رو انتخاب کنید
             </Label>
             {current ? (
-              <button
-                className="text-muted hover:text-accent cursor-pointer text-xs transition-colors"
-                onClick={() => onChange(null)}
+              <TextButton
+                className="text-muted hover:text-accent type-caption cursor-pointer transition-colors"
+                onPress={() => onChange(null)}
                 type="button"
               >
                 پاک کردن
-              </button>
+              </TextButton>
             ) : null}
           </div>
         ) : null}
 
         <div className="flex flex-col gap-0.5">
-          <Radio
-            className={cn(
-              "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-              "rounded-lg p-2 text-xs transition-all duration-150 outline-none select-none sm:text-sm",
-              "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
-              "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
-              "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
-            )}
+          <RadioTile
+            appearance="plain"
+            className={categoryTileClassName}
             value=""
           >
             {({ isSelected }) => (
               <>
-                <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors">
+                <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent rounded-control relative flex size-8 shrink-0 items-center justify-center transition-colors">
                   <BagIcon className="size-4" />
                 </div>
 
@@ -73,40 +73,35 @@ export function CatalogCategoryField({
                   className={cn(
                     "wrap-anywhere transition-colors",
                     isSelected
-                      ? "text-accent font-bold"
-                      : "text-foreground/80 group-hover:text-foreground",
+                      ? "text-accent font-semibold"
+                      : "text-foreground group-hover:text-foreground",
                   )}
                 >
                   همه دسته‌ها
                 </span>
 
                 {isSelected ? (
-                  <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-2xs">
+                  <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
                     <CheckIcon className="size-2.5" />
                   </span>
                 ) : null}
               </>
             )}
-          </Radio>
+          </RadioTile>
 
           {categories.map((item) => (
-            <Radio
+            <RadioTile
               key={item.slug}
-              className={cn(
-                "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-                "rounded-lg p-2 text-xs transition-all duration-150 outline-none select-none sm:text-sm",
-                "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
-                "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
-                "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
-              )}
+              appearance="plain"
+              className={categoryTileClassName}
               value={item.slug}
             >
               {({ isSelected }) => (
                 <>
-                  <div className="bg-muted/10 relative size-8 shrink-0 overflow-hidden rounded-md">
+                  <div className="bg-muted/10 rounded-control relative size-8 shrink-0 overflow-hidden">
                     <CdnImage
                       alt={item.image?.alt ?? item.title}
-                      className="object-contain mix-blend-darken transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
+                      className="duration-base object-contain mix-blend-darken transition-transform motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                       fallbackType="generic"
                       fill
                       media={item.image}
@@ -119,21 +114,21 @@ export function CatalogCategoryField({
                     className={cn(
                       "wrap-anywhere transition-colors",
                       isSelected
-                        ? "text-accent font-bold"
-                        : "text-foreground/80 group-hover:text-foreground",
+                        ? "text-accent font-semibold"
+                        : "text-foreground group-hover:text-foreground",
                     )}
                   >
                     {item.title}
                   </span>
 
                   {isSelected ? (
-                    <span className="bg-accent text-accent-foreground ms-auto flex size-4 shrink-0 items-center justify-center rounded-full shadow-2xs">
+                    <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
                       <CheckIcon className="size-2.5" />
                     </span>
                   ) : null}
                 </>
               )}
-            </Radio>
+            </RadioTile>
           ))}
         </div>
       </RadioGroup>

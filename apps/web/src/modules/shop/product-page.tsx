@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProductReviews } from "@/modules/reviews";
+import { loadProductReviews } from "@/modules/reviews/server";
+import { logWebWarn } from "@/shared/lib/logging";
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getProduct } from "./catalog.server";
-import { ProductBreadcrumbs } from "./product-breadcrumbs";
 import { ProductDetails } from "./product-details";
 import { ProductGallery } from "./product-gallery";
 import { ProductPurchasePanel } from "./product-purchase-panel";
@@ -17,25 +19,48 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** Up to four other products of the category; on failure the page renders without them, so the failure is logged here. */
+async function loadRelatedProducts(categorySlug: string, productId: number | string) {
+  const startedAt = performance.now();
+
+  try {
+    const result = await getCatalog({ category: categorySlug, page: 1, pageSize: 5 });
+
+    return result.items.filter((item) => item.id !== productId).slice(0, 4);
+  } catch (error) {
+    logWebWarn(
+      {
+        component: "shop",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "shop.related_products.failed",
+        productId,
+      },
+      error,
+      "Related products unavailable; rendering without them",
+    );
+
+    return [];
+  }
+}
+
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getProduct(slug).catch(() => null);
 
   if (!product) notFound();
   const category = product.categories[0];
-  const related = category
-    ? await getCatalog({ category: category.slug, page: 1, pageSize: 5 })
-        .then((result) =>
-          result.items.filter((item) => item.id !== product.id).slice(0, 4),
-        )
-        .catch(() => [])
-    : [];
+  const [related, reviews] = await Promise.all([
+    category ? loadRelatedProducts(category.slug, product.id) : [],
+    loadProductReviews(product.id, 1),
+  ]);
 
   return (
-    <article className="pt-24 pb-20 md:pt-28 md:pb-28">
+    <article className="pt-header-clear pb-section">
       <div className="site-container">
-        <ProductBreadcrumbs
+        <Breadcrumbs
+          className="mb-6"
           items={[
+            { label: "خانه", href: "/" },
             { label: "فروشگاه", href: "/shop" },
             ...(category
               ? [{ label: category.title, href: `/shop/c/${category.slug}` }]
@@ -45,7 +70,7 @@ async function ProductContent({ params }: ProductPageProps) {
         />
 
         {/* Product Showcase Hero */}
-        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+        <div className="grid items-start gap-block lg:grid-cols-12">
           {/* Gallery Column (Sticky on Desktop) - Standard 5 cols */}
           <div className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
             <ProductGallery
@@ -77,7 +102,7 @@ async function ProductContent({ params }: ProductPageProps) {
                 ) : null}
               </div>
 
-              <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl wrap-anywhere">
+              <h1 className="type-display tracking-tight text-foreground wrap-anywhere">
                 {product.title}
               </h1>
             </header>
@@ -94,7 +119,7 @@ async function ProductContent({ params }: ProductPageProps) {
 
         {/* User Reviews */}
         <div className="border-t border-border/80 mt-12 py-10 md:mt-16 md:py-14">
-          <ProductReviews key={String(product.id)} productId={product.id} />
+          <ProductReviews key={String(product.id)} initial={reviews} productId={product.id} />
         </div>
 
         {/* Related Products */}

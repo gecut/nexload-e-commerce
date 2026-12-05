@@ -21,7 +21,7 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 - Parse every untrusted input with a Zod schema before use: HTTP bodies, RPC input, provider responses, environment variables, URL state.
 - Canonical field schemas live in `packages/schema`. Transport and operation schemas live in `packages/contracts`. Do not define a second schema for the same field in an app.
 - A CMS operation handler returns the parsed output type of its contract. When a Payload document carries JSON, parse it with the contract schema (example: `pricingSnapshotSchema.parse` in `apps/cms/src/modules/orders/order.operations.ts`).
-- Environment variables are read only in `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts` and `apps/web/src/shared/lib/env.server.ts`, through `createEnv` from `@t3-oss/env-core` or `@t3-oss/env-nextjs`. An import of `@nexload-sdk/env` is an error (**checked**).
+- Environment variables are read only in `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` and `apps/web/src/shared/lib/env.client.ts` (`NEXT_PUBLIC_*` only), through `createEnv` from `@t3-oss/env-core` or `@t3-oss/env-nextjs`. An import of `@nexload-sdk/env` is an error (**checked**).
 
 ## Logging
 

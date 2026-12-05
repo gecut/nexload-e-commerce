@@ -4,16 +4,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusMessage } from "@/shared/ui/status-message";
 
-import { getSafeReturnUrl } from "./_auth-return-url";
-import { AuthStatus } from "./_auth-status";
+import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { NameFields } from "./_name-fields";
 
 export function CompleteProfileForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get("return"));
+  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -55,7 +55,7 @@ export function CompleteProfileForm() {
         تکمیل حساب و ورود به فروشگاه
       </AuthSubmitButton>
 
-      {message ? <AuthStatus>{message}</AuthStatus> : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
     </form>
   );
 }

@@ -93,10 +93,10 @@ export function CatalogActiveFilters() {
           key={chip.key}
           action={chip.action}
           aria-label={chip.ariaLabel}
-          className="group inline-flex min-h-8 max-w-full items-center aria-disabled:opacity-50"
+          className="group inline-flex min-h-control-sm max-w-full items-center aria-disabled:opacity-50"
         >
           <Chip
-            className="h-8 max-w-full gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent transition-all duration-150 group-hover:bg-accent/20 group-hover:border-accent/50"
+            className="h-control-sm max-w-full gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 type-label text-accent transition-colors duration-fast group-hover:bg-accent/20 group-hover:border-accent/50"
             color="accent"
             variant="soft"
           >
@@ -115,7 +115,7 @@ export function CatalogActiveFilters() {
         <CatalogActionLink
           action={{ type: "reset" }}
           className={buttonVariants({
-            className: "min-h-8 text-xs text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
+            className: "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
             size: "sm",
             variant: "tertiary",
           })}

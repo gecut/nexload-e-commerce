@@ -18,7 +18,7 @@ export function FaqSection({
   return (
     <section
       aria-labelledby="faq-heading"
-      className="site-container py-14 md:py-18"
+      className="site-container py-section"
       id="faq"
     >
       <FaqHub

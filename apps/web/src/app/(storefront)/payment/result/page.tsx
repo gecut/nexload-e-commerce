@@ -5,39 +5,81 @@ import {
   CloseCircle as CloseIcon,
   DangerTriangle as WarningIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import Link from "next/link";
 import { match } from "ts-pattern";
 
 import { paymentResultCopy, readPaymentResult } from "@/modules/checkout";
+import { LinkButton } from "@/shared/ui/link-button";
+
+const resultActionClass = "min-h-control-lg px-6 font-semibold";
 
 export const metadata: Metadata = {
-  robots: { follow: false, index: false, },
+  robots: { follow: false, index: false },
   title: "نتیجه پرداخت",
 };
 
 type PaymentResultPageProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function PaymentResultPage({ searchParams }: PaymentResultPageProps) {
+export default async function PaymentResultPage({
+  searchParams,
+}: PaymentResultPageProps) {
   const result = readPaymentResult(await searchParams);
   const { orderId } = result;
   const { description, title, tone } = paymentResultCopy(result);
   const { icon, toneClass } = match(tone)
-    .with("success", () => ({ icon: <CheckIcon className="size-10" />, toneClass: "bg-success/10 text-success-soft-foreground" }))
-    .with("warning", () => ({ icon: <WarningIcon className="size-9" />, toneClass: "bg-warning/10 text-warning-soft-foreground" }))
-    .with("danger", () => ({ icon: <CloseIcon className="size-9" />, toneClass: "bg-danger/10 text-danger" }))
+    .with("success", () => ({
+      icon: <CheckIcon className="size-10" />,
+      toneClass: "tone-success",
+    }))
+    .with("warning", () => ({
+      icon: <WarningIcon className="size-9" />,
+      toneClass: "tone-warning",
+    }))
+    .with("danger", () => ({
+      icon: <CloseIcon className="size-9" />,
+      toneClass: "tone-danger",
+    }))
     .exhaustive();
 
   return (
-    <div className="site-container grid min-h-[72svh] place-items-center pb-20 pt-32">
-      <section className="w-full max-w-2xl rounded-3xl border bg-background p-7 text-center shadow-[0_22px_70px_rgb(20_28_105_/_0.1)] md:p-12">
-        <span className={`mx-auto grid size-20 place-items-center rounded-full ${toneClass}`}>{icon}</span>
-        <h1 className="mt-7 text-3xl font-black md:text-5xl">{title}</h1>
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-foreground/58 md:text-base">{description}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {orderId ? <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-black text-background" href={`/profile/orders/${encodeURIComponent(orderId)}`}>مشاهده سفارش</Link> : <Link className="inline-flex min-h-13 items-center rounded-xl bg-accent px-6 font-black text-background" href="/profile/orders">مشاهده سفارش‌ها</Link>}
-          <Link className="inline-flex min-h-13 items-center rounded-xl border px-6 font-black" href="/shop">بازگشت به فروشگاه</Link>
+    <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
+      <section className="rounded-surface bg-background shadow-raised w-full max-w-2xl border p-7 text-center md:p-12">
+        <span
+          className={`mx-auto grid size-20 place-items-center rounded-full ${toneClass}`}
+        >
+          {icon}
+        </span>
+        <h1 className="type-display mt-7">{title}</h1>
+        <p className="type-body text-muted mx-auto mt-4 max-w-xl">
+          {description}
+        </p>
+        <div className="gap-inline mt-8 flex flex-wrap justify-center">
+          {orderId ? (
+            <LinkButton
+              className={resultActionClass}
+              href={`/profile/orders/${encodeURIComponent(orderId)}`}
+              size="lg"
+            >
+              مشاهده سفارش
+            </LinkButton>
+          ) : (
+            <LinkButton
+              className={resultActionClass}
+              href="/profile/orders"
+              size="lg"
+            >
+              مشاهده سفارش‌ها
+            </LinkButton>
+          )}
+          <LinkButton
+            className={resultActionClass}
+            href="/shop"
+            size="lg"
+            variant="outline"
+          >
+            بازگشت به فروشگاه
+          </LinkButton>
         </div>
       </section>
     </div>

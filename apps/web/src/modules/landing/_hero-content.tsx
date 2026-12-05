@@ -2,13 +2,14 @@ import { buttonVariants } from "@heroui/styles";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 
 export function HeroContent() {
   return (
-    <div className="order-1 flex w-full flex-col items-center text-center md:w-[53%] md:items-start md:text-start">
+    <div className="md:hero-content-width order-1 flex w-full flex-col items-center text-center md:items-start md:text-start">
       <div className="relative mt-4">
-        <h1 className="text-xl font-semibold tracking-wide text-balance md:text-2xl lg:text-3xl xl:text-4xl">
-          کلاهت‌باکس
+        <h1 className="type-display font-semibold tracking-wide text-balance">
+          {BRAND_NAME}
           <br />
           مدل مناسب را پیدا کن؛
           <br />
@@ -16,17 +17,17 @@ export function HeroContent() {
         </h1>
       </div>
 
-      <p className="text-surface-foreground mt-6 max-w-lg text-sm leading-8 opacity-70 sm:text-base">
+      <p className="text-surface-foreground type-body mt-6 max-w-lg opacity-70">
         موجودی واقعی و قیمت هر پله را ببین، انتخاب کن و سفارش را آنلاین پیگیری
         کن.
       </p>
 
-      <div className="mt-4 flex flex-wrap justify-center gap-3 md:justify-start">
+      <div className="gap-inline mt-4 flex flex-wrap justify-center md:justify-start">
         <Link
           className={buttonVariants({
             size: "lg",
             variant: "primary",
-            className: "h-14 px-6 shadow-accent/50 shadow-xl",
+            className: "shadow-raised h-14 px-6",
           })}
           href="/shop"
         >

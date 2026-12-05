@@ -45,6 +45,56 @@
 }
 
 /* -------------------------------------------------------------------------- */
+/* Design System Token Groups                                                 */
+/* `static` keeps every variable on :root so the media overrides in the base  */
+/* layer can change it and scripts can read it.                               */
+/* -------------------------------------------------------------------------- */
+@theme static {
+  /* Type steps: use the `type-<step>` utilities, never `text-<step>`. */
+  /* Display is 2.5rem from 48rem (see the base layer). */
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 800;
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 1.35;
+  --text-page-title--font-weight: 800;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.45;
+  --text-section-title--font-weight: 700;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.9;
+  --text-body--font-weight: 400;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.7;
+  --text-caption--font-weight: 400;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.6;
+  --text-label--font-weight: 600;
+
+  /* Space: section is 5rem from 48rem (see the base layer). */
+  --spacing-section: 3.5rem;
+  --spacing-block: 2rem;
+  --spacing-inline: 0.75rem;
+
+  /* Control heights: control-sm is 2.75rem on coarse pointers (base layer). */
+  --spacing-control-sm: 2.25rem;
+  --spacing-control: 2.75rem;
+  --spacing-control-lg: 3.25rem;
+
+  /* Radius roles */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-surface: 1.5rem;
+
+  /* Elevation: --shadow-surface and --shadow-overlay come from HeroUI */
+  /* (@heroui/styles themes/shared/theme.css). Only the raised step is ours. */
+  --shadow-raised: 0 12px 40px rgb(20 28 105 / 0.1);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* -------------------------------------------------------------------------- */
 /* HeroUI v3 & Application Theme Customization                               */
 /* -------------------------------------------------------------------------- */
 @layer base {
@@ -63,10 +113,10 @@
     --default: #e9edf4;
     --default-foreground: #202638;
     --field-background: #ffffff;
-    --field-border: #7e8999;
+    --field-border: #8490a2;
     --field-border-width: 1px;
     --field-foreground: #202638;
-    --field-placeholder: #596477;
+    --field-placeholder: #6b7689;
     --focus: oklch(55% 0.22 264);
     --foreground: #202638;
     --muted: #596477;
@@ -91,13 +141,33 @@
     --warning-soft-foreground: #795525;
 
     /* Border Radius */
-    --radius: 0.25rem;
+    --radius: 0.5rem;
     --field-radius: 0.75rem;
+
+    /* Motion durations, for use in CSS (utilities: duration-fast|base|slow) */
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 320ms;
 
     /* Font Family */
     --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   }
 
+  /* --background-secondary (alternate page band) comes from HeroUI */
+  /* (@heroui/styles themes/default/variables.css). */
+
+  @media (width >= 48rem) {
+    :root {
+      --spacing-section: 5rem;
+      --text-display: 2.5rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --spacing-control-sm: 2.75rem;
+    }
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -163,31 +233,26 @@
 /* Component Layer Styles                                                     */
 /* -------------------------------------------------------------------------- */
 @layer components {
-  .button--outline {
-    border-color: var(--field-border);
+  /* Radius roles for HeroUI primitives (HeroUI derives them from --radius). */
+  .button {
+    border-radius: var(--radius-control);
   }
 
-  /* Form Field Component */
-  .field {
-    width: 100%;
-    border: 1px solid var(--field-border);
-    border-radius: var(--field-radius);
-    background: var(--field-background);
-    padding: 0.8rem 1rem;
-    color: var(--field-foreground);
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
+  .card {
+    border-radius: var(--radius-card);
+  }
 
-    &:focus {
-      border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
-      box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 10%, transparent);
-      outline: none;
-    }
+  /* A disabled primary button keeps a readable label at full opacity. */
+  .button--primary:disabled,
+  .button--primary[aria-disabled="true"],
+  .button--primary[data-disabled="true"] {
+    background: var(--default);
+    color: var(--muted);
+    opacity: 1;
+  }
 
-    &::placeholder {
-      color: var(--field-placeholder);
-    }
+  .button--outline {
+    border-color: var(--field-border);
   }
 
   /* Catalog Price Slider Polish & RTL Support */
@@ -218,9 +283,9 @@
       top: 50% !important;
       transform: translate(-50%, -50%) !important;
       transition:
-        transform 150ms ease,
-        box-shadow 150ms ease,
-        border-color 150ms ease !important;
+        transform var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard) !important;
 
       &:hover {
         transform: translate(-50%, -50%) scale(1.15) !important;
@@ -294,11 +359,32 @@
   }
 
   .input-group:has([data-slot="input-group-prefix"]) .input-group__input {
-    padding-left: calc(var(--spacing) * 2);
+    padding-inline-end: calc(var(--spacing) * 2);
 
     padding-inline-start: calc(var(--spacing) * 4);
     border-start-start-radius: 0;
     border-end-start-radius: 0;
+  }
+
+  /* Touch targets: HeroUI controls reach the 44 px control size on coarse pointers. */
+  @media (pointer: coarse) {
+    .button,
+    .select__trigger,
+    .input,
+    .input-group,
+    .input-group__input,
+    .tabs__tab {
+      min-height: var(--spacing-control);
+    }
+
+    .button--icon-only,
+    .close-button {
+      min-width: var(--spacing-control);
+    }
+
+    .close-button {
+      min-height: var(--spacing-control);
+    }
   }
 }
 
@@ -322,6 +408,182 @@
   }
 }
 
+/*
+ * Hit area of a text or icon button whose visible box hugs its content
+ * (`TextButton`). On a coarse pointer, a ::after layer grows the target
+ * evenly on every side to the 44 px control size; the text keeps its size.
+ */
+@utility hit-area {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  --button-bg-hover: transparent;
+  --button-bg-pressed: transparent;
+
+  @media (pointer: coarse) {
+    min-height: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--spacing-control)) / 2));
+      inset-inline: min(0px, calc((100% - var(--spacing-control)) / 2));
+    }
+  }
+}
+
+/* Isolates an LTR run (phone, SKU, order number) inside RTL text. */
+@utility ltr-isolate {
+  display: inline-block;
+  unicode-bidi: isolate;
+}
+
 @utility catalog-progress-sweep {
   animation: var(--animate-catalog-sweep);
+}
+
+/* Home hero: the copy and the artwork (person card and two hats) form one */
+/* composition. Their shares of the hero row and the hats' overhang belong */
+/* to this artwork only, so they are named here instead of scale tokens. */
+@utility hero-content-width {
+  width: 53%;
+}
+
+@utility hero-artwork-width {
+  width: 48%;
+}
+
+@utility hero-hat-overhang-start {
+  inset-inline-start: -4%;
+}
+
+@utility hero-hat-overhang-end {
+  inset-inline-end: -4%;
+}
+
+/* Type steps: mirror Tailwind's text-<size> output, under a prefix that */
+/* tailwind-merge never confuses with a text colour (it would drop a */
+/* text-<step> class next to text-muted). */
+@utility type-display {
+  font-size: var(--text-display);
+  line-height: var(--tw-leading, var(--text-display--line-height));
+  font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+}
+
+@utility type-page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--tw-leading, var(--text-page-title--line-height));
+  font-weight: var(--tw-font-weight, var(--text-page-title--font-weight));
+}
+
+@utility type-section-title {
+  font-size: var(--text-section-title);
+  line-height: var(--tw-leading, var(--text-section-title--line-height));
+  font-weight: var(--tw-font-weight, var(--text-section-title--font-weight));
+}
+
+@utility type-body {
+  font-size: var(--text-body);
+  line-height: var(--tw-leading, var(--text-body--line-height));
+  font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+}
+
+@utility type-caption {
+  font-size: var(--text-caption);
+  line-height: var(--tw-leading, var(--text-caption--line-height));
+  font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+}
+
+@utility type-label {
+  font-size: var(--text-label);
+  line-height: var(--tw-leading, var(--text-label--line-height));
+  font-weight: var(--tw-font-weight, var(--text-label--font-weight));
+}
+
+/* Layers are utilities, not theme variables: never declare --z-index-*, */
+/* because HeroUI owns --z-index-toast. */
+@utility z-header {
+  z-index: 30;
+}
+
+@utility z-sticky-bar {
+  z-index: 40;
+}
+
+@utility z-drawer {
+  z-index: 50;
+}
+
+@utility z-toast {
+  z-index: 70;
+}
+
+/* Motion durations: duration-* is not a Tailwind theme namespace, so the */
+/* utilities read the --duration-* variables declared on :root. */
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+/* Status tones: the soft danger, success and warning treatment of an inline */
+/* message or badge. Add `border` for a framed message; the tone sets its */
+/* colour. */
+@utility tone-danger {
+  background-color: --alpha(var(--color-danger) / 10%);
+  border-color: --alpha(var(--color-danger) / 20%);
+  color: var(--color-danger-soft-foreground);
+}
+
+@utility tone-success {
+  background-color: --alpha(var(--color-success) / 10%);
+  border-color: --alpha(var(--color-success) / 20%);
+  color: var(--color-success-soft-foreground);
+}
+
+@utility tone-warning {
+  background-color: --alpha(var(--color-warning) / 10%);
+  border-color: --alpha(var(--color-warning) / 20%);
+  color: var(--color-warning-soft-foreground);
+}
+
+/* Page geometry. The site header is fixed and h-20 (5rem) tall, so every */
+/* page wrapper starts below it with this padding (header plus the first */
+/* gap). Change the header height here, not in each page. */
+@utility pt-header-clear {
+  padding-top: 7rem;
+
+  @media (width >= 48rem) {
+    padding-top: 8rem;
+  }
+}
+
+/* Minimum height of a whole-page state (loading, empty, error, result), so */
+/* the footer does not ride up under a short message. */
+@utility page-state-min-height {
+  min-height: 70svh;
+}
+
+/* Minimum height of a page hero band below the header. */
+@utility hero-min-height {
+  min-height: 54svh;
+
+  @media (width >= 48rem) {
+    min-height: 64svh;
+  }
+}
+
+/* Width of one slide in a mobile horizontal carousel: the next slide peeks */
+/* in at the inline end. Breakpoint classes replace it on wider screens. */
+@utility carousel-slide-width {
+  width: 78vw;
 }

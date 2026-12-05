@@ -1,14 +1,32 @@
 "use client";
 
+import { Button, cn, Label, Radio, RadioGroup } from "@heroui/react";
+import { FileTrigger } from "react-aria-components";
+
+import {
+  FormField,
+  FormNumberInput,
+  FormSelect,
+} from "@/shared/ui/form-controls";
+import { RadioTile } from "@/shared/ui/radio-tile";
+import { SectionHeader } from "@/shared/ui/section-header";
+
 import type { FieldSetter, FormState } from "./_types";
 
-import { SectionTitle } from "./_section-title";
+import { DemoSlider } from "./_demo-slider";
+import {
+  isColor,
+  isMaterial,
+  isPlacement,
+  readQuantityField,
+} from "./_form-values";
 import {
   colors,
   demoOptions,
   materials,
   placements,
 } from "./custom-order-data";
+
 export function Customize({
   form,
   set,
@@ -20,131 +38,139 @@ export function Customize({
 }) {
   return (
     <div>
-      <SectionTitle
-        text="ترکیب‌ها و محدوده‌ها فقط نمونهٔ دمو هستند؛ قابلیت تولید هنوز تأیید نشده است."
+      <SectionHeader
+        className="mb-6"
+        description="ترکیب‌ها و محدوده‌ها فقط نمونهٔ دمو هستند؛ قابلیت تولید هنوز تأیید نشده است."
         title="جزئیات طراحی"
       />
-      <label className="mb-5 block text-sm font-bold">
-        متریال
-        <select
-          className="field mt-2"
-          onChange={(event) =>
-            set("material", event.target.value as FormState["material"])
-          }
-          value={form.material}
-        >
-          {materials
-            .filter((m) => demoOptions[form.model]?.materials.includes(m))
-            .map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-        </select>
-      </label>
-      <div className="mb-5">
-        <p className="text-sm font-bold">رنگ</p>
+      <FormSelect
+        className="mb-5"
+        label="متریال"
+        onChange={(value) => {
+          if (value !== null && isMaterial(value)) set("material", value);
+        }}
+        options={materials
+          .filter((m) => demoOptions[form.model]?.materials.includes(m))
+          .map((item) => ({ id: item, label: item }))}
+        value={form.material}
+      />
+      <RadioGroup
+        className="mb-5"
+        onChange={(value) => {
+          if (isColor(value)) set("color", value);
+        }}
+        orientation="horizontal"
+        value={form.color}
+      >
+        <Label className="type-body font-semibold">رنگ</Label>
         <div className="mt-2 flex flex-wrap gap-2">
           {colors
             .filter((c) => demoOptions[form.model]?.colors.includes(c.id))
             .map((item) => (
-              <button
+              <Radio
                 key={item.id}
                 aria-label={item.title}
-                aria-pressed={form.color === item.id}
-                className={`size-10 rounded-full border-4 ${form.color === item.id ? "border-accent" : "border-transparent"}`}
-                onClick={() => set("color", item.id)}
-                style={{ backgroundColor: item.value }}
-                type="button"
-              />
+                className="m-0"
+                value={item.id}
+              >
+                <Radio.Content
+                  className={({ isFocusVisible, isSelected }) =>
+                    cn(
+                      "size-control-sm m-0 cursor-pointer rounded-full border-4 outline-none",
+                      isFocusVisible && "ring-accent ring-2",
+                      isSelected ? "border-accent" : "border-transparent",
+                    )
+                  }
+                  style={{ backgroundColor: item.value }}
+                />
+              </Radio>
             ))}
         </div>
-      </div>
-      <label className="mb-5 block text-sm font-bold">
-        لوگو
-        <input
-          accept="image/png,image/jpeg,image/webp"
-          className="field mt-2 p-3 text-sm"
-          onChange={(event) => onUpload(event.target.files?.[0])}
-          type="file"
-        />
+      </RadioGroup>
+      <div className="mb-5">
+        <p className="type-body font-semibold">لوگو</p>
+        <FileTrigger
+          acceptedFileTypes={["image/png", "image/jpeg", "image/webp"]}
+          onSelect={(files) => onUpload(files?.[0])}
+        >
+          <Button className="mt-2" variant="secondary">
+            انتخاب فایل لوگو
+          </Button>
+        </FileTrigger>
         {form.logoName ? (
-          <span className="text-success-soft-foreground mt-2 block text-xs">
+          <span className="text-success-soft-foreground type-caption mt-2 block">
             {form.logoName}
           </span>
         ) : null}
-      </label>
-      <p className="text-sm font-bold">جایگاه لوگو</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        {placements
-          .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
-          .map((item) => (
-            <button
-              key={item.id}
-              className={`rounded-xl border p-3 text-start text-sm ${form.placement === item.id ? "border-accent bg-accent/10" : "border-border"}`}
-              onClick={() => set("placement", item.id)}
-              type="button"
-            >
-              <b className="block">{item.title}</b>
-              <small className="text-muted">{item.description}</small>
-            </button>
-          ))}
       </div>
-      <label className="mt-5 block text-sm font-bold">
-        اندازهٔ نمایشی لوگو
-        <input
-          className="accent-accent mt-3 w-full"
-          max="1"
-          min="0.3"
-          onChange={(event) => set("logoScale", Number(event.target.value))}
-          step="0.05"
-          type="range"
-          value={form.logoScale}
-        />
-      </label>
-      <p className="text-muted mt-3 text-xs leading-6">
+      <RadioGroup
+        onChange={(value) => {
+          if (isPlacement(value)) set("placement", value);
+        }}
+        value={form.placement}
+      >
+        <Label className="type-body font-semibold">جایگاه لوگو</Label>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {placements
+            .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
+            .map((item) => (
+              <RadioTile
+                key={item.id}
+                className="type-body block p-3"
+                value={item.id}
+              >
+                <b className="block">{item.title}</b>
+                <small className="text-muted">{item.description}</small>
+              </RadioTile>
+            ))}
+        </div>
+      </RadioGroup>
+      <DemoSlider
+        className="mt-5"
+        label="اندازهٔ نمایشی لوگو"
+        maxValue={1}
+        minValue={0.3}
+        onChange={(value) => set("logoScale", value)}
+        step={0.05}
+        value={form.logoScale}
+      />
+      <p className="text-muted type-caption mt-3">
         ویرایش سادهٔ دمو: جای لوگو را با کنترل‌های افقی و عمودی تنظیم کنید. این
         محدوده‌ها اندازهٔ تولید نیستند.
       </p>
-      <label className="mt-4 block text-sm font-bold">
-        جابه‌جایی افقی
-        <input
-          aria-label="جابه‌جایی افقی"
-          className="mt-2 w-full"
-          dir="ltr"
-          max="1"
-          min="-1"
-          onChange={(event) => set("logoOffset", Number(event.target.value))}
-          step="0.01"
-          type="range"
-          value={form.logoOffset}
-        />
-      </label>
-      <label className="mt-4 block text-sm font-bold">
-        جابه‌جایی عمودی
-        <input
-          aria-label="جابه‌جایی عمودی"
-          className="mt-2 w-full"
-          dir="ltr"
-          max="1"
-          min="-1"
-          onChange={(event) => set("logoY", Number(event.target.value))}
-          step="0.01"
-          type="range"
-          value={form.logoY}
-        />
-      </label>
-      <p className="text-muted text-xs">
+      <DemoSlider
+        className="mt-4"
+        label="جابه‌جایی افقی"
+        maxValue={1}
+        minValue={-1}
+        onChange={(value) => set("logoOffset", value)}
+        step={0.01}
+        value={form.logoOffset}
+      />
+      <DemoSlider
+        className="mt-4"
+        label="جابه‌جایی عمودی"
+        maxValue={1}
+        minValue={-1}
+        onChange={(value) => set("logoY", value)}
+        step={0.01}
+        value={form.logoY}
+      />
+      <p className="text-muted type-caption">
         فقط PNG، JPEG و WebP تا ۵ مگابایت؛ محدودیت فنی همین دمو.
       </p>
-      <label className="mt-4 block text-sm font-bold">
-        تعداد
-        <input
-          className="field mt-2"
-          min="1"
-          onChange={(event) => set("quantity", Number(event.target.value))}
-          type="number"
-          value={form.quantity}
-        />
-      </label>
+      <FormField
+        className="mt-4"
+        label="تعداد"
+        onChange={(value) => {
+          const quantity = readQuantityField(value);
+
+          if (quantity !== null) set("quantity", quantity);
+        }}
+        value={String(form.quantity)}
+      >
+        <FormNumberInput />
+      </FormField>
     </div>
   );
 }

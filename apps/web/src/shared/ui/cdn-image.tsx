@@ -163,19 +163,21 @@ export function CdnImage({
       .with("generic", () => ({ Icon: GalleryIcon, label: "تصویر در دسترس نیست" }))
       .exhaustive();
 
+    // The arbitrary inherit radius follows the radius the caller gave the
+    // image frame; no radius token can express inherit.
     return (
       <div
         aria-label={resolvedAlt || label}
         className="bg-surface-secondary/80 text-muted border-border/40 flex size-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border p-1 text-center select-none overflow-hidden"
         role="img"
       >
-        <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-lg sm:rounded-xl shadow-xs shrink-0">
-          <Icon className="text-foreground/35 size-3.5 sm:size-4.5" />
+        <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-control shadow-surface shrink-0">
+          <Icon className="text-muted size-3.5 sm:size-4.5" />
         </div>
-        <span className="text-[10px] font-medium opacity-70 truncate max-w-full px-1">{label}</span>
+        <span className="type-label opacity-70 truncate max-w-full px-1">{label}</span>
         {allowRetry && activeSrc && (
           <button
-            className="hover:text-foreground text-accent inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold transition-colors focus-visible:outline-2 shrink-0"
+            className="hover:text-foreground text-accent inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 type-label transition-colors focus-visible:outline-2 shrink-0"
             onClick={handleRetry}
             type="button"
           >
@@ -193,23 +195,24 @@ export function CdnImage({
     <div
       aria-busy={status === "loading"}
       className={cn(
-        "relative overflow-hidden",
+        "relative isolate overflow-hidden",
         isFill ? "size-full" : "inline-block",
         containerClassName,
       )}
       style={!isFill && width && height ? { width, height } : undefined}
     >
-      {/* 1. Skeleton Shimmer Overlay */}
+      {/* 1. Skeleton Shimmer Overlay. Its arbitrary inherit radius follows */}
+      {/* the image frame; no radius token can express inherit. */}
       {showSkeleton && status === "loading" && (
         <div
           aria-hidden="true"
-          className="bg-surface-secondary/70 absolute inset-0 z-1 animate-pulse rounded-[inherit]"
+          className="bg-surface-secondary/70 absolute inset-0 z-10 motion-safe:animate-pulse rounded-[inherit]"
         />
       )}
 
       {/* 2. Error Fallback */}
       {status === "error" && (
-        <div className="absolute inset-0 z-2">{renderFallback()}</div>
+        <div className="absolute inset-0 z-10">{renderFallback()}</div>
       )}
 
       {/* 3. Next.js Image Element */}
@@ -218,7 +221,7 @@ export function CdnImage({
           ref={imageRefCallback}
           alt={resolvedAlt}
           className={cn(
-            "transition-opacity duration-300 ease-out motion-reduce:transition-none",
+            "transition-opacity duration-base ease-standard motion-reduce:transition-none",
             status === "loaded" ? "opacity-100" : "opacity-0",
             className,
           )}

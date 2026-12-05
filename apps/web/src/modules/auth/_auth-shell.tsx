@@ -3,7 +3,7 @@ import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
-import { defaultStoreName } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
 
 type AuthShellProps = {
   children: React.ReactNode;
@@ -18,26 +18,26 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
       id="main-content"
     >
       <div className="w-full max-w-md space-y-6">
-        <header className="flex items-center justify-between gap-4 px-1">
+        <header className="gap-inline flex items-center justify-between px-1">
           <Link
             aria-label="بازگشت به صفحه اصلی"
-            className="group text-foreground flex items-center gap-2 transition-opacity hover:opacity-80"
+            className="group text-foreground min-h-control-sm flex items-center gap-2 transition-opacity hover:opacity-80"
             href="/"
           >
-            <span className="bg-surface-secondary text-accent flex size-8 items-center justify-center rounded-xl shadow-xs">
+            <span className="bg-surface-secondary text-accent rounded-control shadow-surface flex size-8 items-center justify-center">
               <BagIcon className="size-4.5" />
             </span>
-            <span className="text-base font-black tracking-tight">
-              {defaultStoreName}
+            <span className="type-body font-semibold tracking-tight">
+              {BRAND_NAME}
             </span>
           </Link>
 
           <Link
-            className="group text-muted hover:text-foreground flex items-center gap-1.5 text-xs font-bold transition-colors"
+            className="group text-muted hover:text-foreground min-h-control-sm type-label flex items-center gap-1.5 transition-colors"
             href="/"
           >
             <span>بازگشت به فروشگاه</span>
-            <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
+            <ArrowLeftIcon className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-1" />
           </Link>
         </header>
 
@@ -45,7 +45,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
           {title || description ? (
             <Card.Header className="space-y-2 pb-2">
               {title ? (
-                <Card.Title className="text-xl font-black opacity-80">
+                <Card.Title className="type-section-title opacity-80">
                   {title}
                 </Card.Title>
               ) : null}

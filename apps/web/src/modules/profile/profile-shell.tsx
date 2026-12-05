@@ -16,12 +16,12 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-background-secondary/40 pb-20 pt-24 md:pt-28">
+    <div className="bg-background-secondary/40 pb-section pt-header-clear">
       <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
         <aside>
           <Card className="p-3">
             <Card.Header className="px-3 pb-2 pt-1">
-              <Card.Title className="text-base font-black">حساب کاربری</Card.Title>
+              <Card.Title className="type-body font-semibold">حساب کاربری</Card.Title>
             </Card.Header>
             <Card.Content className="space-y-3 p-0">
               <nav aria-label="بخش‌های حساب" className="hide-scrollbar flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
@@ -33,7 +33,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
                     <Link
                       key={href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`shrink-0 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${
+                      className={`shrink-0 rounded-control px-3 py-2.5 type-body font-semibold transition-colors ${
                         isActive
                           ? "bg-accent/10 text-accent"
                           : "text-muted hover:bg-surface-secondary hover:text-foreground"
@@ -48,7 +48,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
 
               <div className="pt-2">
                 <Link
-                  className="block rounded-lg border border-border px-3 py-2.5 text-center text-sm font-bold text-muted transition-colors hover:border-foreground hover:text-foreground"
+                  className="block rounded-control border border-border px-3 py-2.5 text-center type-body font-semibold text-muted transition-colors hover:border-foreground hover:text-foreground"
                   href="/shop"
                 >
                   بازگشت به فروشگاه

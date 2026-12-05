@@ -5,6 +5,7 @@ import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/categor
 import { type ReactNode, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
+import { TextButton } from "@/shared/ui/text-button";
 
 import { CatalogCategoryField } from "./_catalog-category-field";
 import {
@@ -14,7 +15,6 @@ import {
 } from "./_catalog-context";
 import { CatalogPriceField } from "./_catalog-price-field";
 import { CatalogTagFields } from "./_catalog-tag-fields";
-
 
 type FilterAccordionItemProps = {
   badge?: string | number | null;
@@ -33,29 +33,32 @@ function FilterAccordionItem({
 
   return (
     <div className="border-border/60 border-b last:border-b-0">
-      <button
-        aria-expanded={open}
-        className="text-foreground hover:text-accent flex w-full cursor-pointer items-center justify-between py-3.5 text-sm font-bold transition-colors select-none"
-        onClick={() => setOpen((prev) => !prev)}
-        type="button"
-      >
-        <div className="flex items-center gap-2">
-          <span>{title}</span>
-          {badge ? (
-            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums">
-              {badge}
-            </span>
-          ) : null}
-        </div>
-        <ChevronDownIcon
-          className={`text-muted size-4 transition-transform duration-200 ${
-            open ? "rotate-180" : "rotate-0"
-          }`}
-        />
-      </button>
+      {/* The flex row lets the trigger span the width (flex-1) while TextButton keeps its own width rule. */}
+      <div className="flex">
+        <TextButton
+          aria-expanded={open}
+          className="text-foreground hover:text-accent type-body flex-1 cursor-pointer items-center justify-between rounded-none py-3.5 font-semibold transition-colors select-none"
+          onPress={() => setOpen((prev) => !prev)}
+          type="button"
+        >
+          <div className="flex items-center gap-2">
+            <span>{title}</span>
+            {badge ? (
+              <span className="bg-accent/15 text-accent type-label rounded-full px-2 py-0.5 tabular-nums">
+                {badge}
+              </span>
+            ) : null}
+          </div>
+          <ChevronDownIcon
+            className={`text-muted duration-base size-4 transition-transform ${
+              open ? "rotate-180" : "rotate-0"
+            }`}
+          />
+        </TextButton>
+      </div>
 
       <div
-        className={`grid transition-all duration-200 ease-in-out ${
+        className={`duration-base ease-standard grid transition-[grid-template-rows,padding-bottom,opacity] ${
           open
             ? "grid-rows-[1fr] pb-4 opacity-100"
             : "grid-rows-[0fr] overflow-hidden opacity-0"
@@ -131,16 +134,16 @@ export function CatalogFilters() {
   return (
     <div className="flex flex-col">
       <div className="border-border/60 flex items-center justify-between border-b pb-3.5">
-        <h2 className="text-foreground text-base font-bold">فیلترها</h2>
+        <h2 className="text-foreground type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
-          <button
-            className="text-accent cursor-pointer text-xs font-semibold transition-colors hover:underline"
-            disabled={pending}
-            onClick={handleReset}
+          <TextButton
+            className="text-accent type-label cursor-pointer font-semibold transition-colors hover:underline"
+            isDisabled={pending}
+            onPress={handleReset}
             type="button"
           >
             پاک کردن همه
-          </button>
+          </TextButton>
         ) : null}
       </div>
 

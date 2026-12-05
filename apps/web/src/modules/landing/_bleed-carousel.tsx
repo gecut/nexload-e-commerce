@@ -3,38 +3,31 @@
 import { useReducedMotion } from "@reactuses/core/useReducedMotion";
 import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
 
-export type BleedCarouselProps<T> = {
+// The slides arrive as server-rendered `<li>` elements, so every card is in the HTML before the carousel hydrates.
+export type BleedCarouselProps = {
   ariaLabel: string;
   autoplayDelay?: number;
+  children: ReactNode;
   counterClassName?: string;
-  items: T[];
-  keyExtractor: (item: T, index: number) => string;
   loop?: boolean;
-  renderItem: (item: T, index: number) => React.ReactNode;
   showCounter?: boolean;
-  slideClassName: string;
-  spacingClassName?: string;
   stopOnInteraction?: boolean;
 };
 
-export function BleedCarousel<T>({
+export function BleedCarousel({
   ariaLabel,
   autoplayDelay = 4000,
+  children,
   counterClassName,
-  items,
-  keyExtractor,
   loop = true,
-  renderItem,
   showCounter = false,
-  slideClassName,
-  spacingClassName = "me-4 sm:me-5 md:me-6",
   stopOnInteraction = false,
-}: BleedCarouselProps<T>) {
+}: BleedCarouselProps) {
   const prefersReducedMotion = useReducedMotion(false);
 
   const autoplayPlugin = useMemo(() => {
@@ -100,25 +93,16 @@ export function BleedCarousel<T>({
         aria-label={ariaLabel}
         className="w-full cursor-grab select-none overflow-hidden active:cursor-grabbing"
       >
-        <div className="flex">
-          {items.map((item, index) => (
-            <div
-              key={keyExtractor(item, index)}
-              className={`shrink-0 ${slideClassName} ${spacingClassName}`}
-            >
-              {renderItem(item, index)}
-            </div>
-          ))}
-        </div>
+        <ul className="flex">{children}</ul>
       </div>
 
       {showCounter && snapCount > 1 && (
         <div className="site-container mt-6 flex justify-center">
           <div
             aria-label={`اسلاید ${selectedIndex + 1} از ${snapCount}`}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-foreground/60"}`}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1 type-label font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-muted"}`}
           >
-            <span className="font-bold">
+            <span className="font-semibold">
               {formatNumber(selectedIndex + 1)}
             </span>
             <span className="opacity-40">/</span>

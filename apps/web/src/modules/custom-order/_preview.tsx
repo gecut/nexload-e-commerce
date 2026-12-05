@@ -27,11 +27,11 @@ export function Preview({
 
   return (
     <aside className="lg:sticky lg:top-48">
-      <div className="border-border bg-surface overflow-hidden rounded-3xl border">
+      <div className="border-border bg-surface overflow-hidden rounded-surface border">
         <div className="border-border flex items-center justify-between border-b p-5">
           <div>
-            <p className="text-muted text-xs">طرح شماتیک • نمایشی</p>
-            <h2 className="mt-1 font-black">{model}</h2>
+            <p className="text-muted type-caption">طرح شماتیک • نمایشی</p>
+            <h2 className="mt-1 font-semibold">{model}</h2>
           </div>
           <span
             className="size-7 rounded-full"
@@ -121,7 +121,7 @@ export function Preview({
             )}
           </svg>
         </div>
-        <div className="border-border grid gap-3 border-t p-5 text-sm">
+        <div className="border-border grid gap-3 border-t p-5 type-body">
           <div className="flex justify-between">
             <span>جای لوگو</span>
             <b>{placement}</b>
@@ -136,11 +136,11 @@ export function Preview({
           </div>
         </div>
       </div>
-      <p className="text-muted mt-3 text-xs leading-6">
+      <p className="text-muted mt-3 type-caption">
         رنگ و شکل تقریبی است؛ این تصویر فایل فنی تولید نیست. حداقل تعداد و امکان
         ساخت را تیم تولید تعیین می‌کند.
       </p>
-      <details className="border-border text-muted mt-4 rounded-xl border p-3 text-xs">
+      <details className="border-border text-muted mt-4 rounded-card border p-3 type-caption">
         <summary className="cursor-pointer">عکس مرجع موجود سایت</summary>
         <Image
           alt="عکس مرجع سایت؛ مستقل از طراحی شما"

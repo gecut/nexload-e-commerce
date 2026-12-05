@@ -1,23 +1,22 @@
 "use client";
 
-import { Alert, Button } from "@heroui/react";
-import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Button } from "@heroui/react";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { useCallback, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkButton } from "@/shared/ui/link-button";
+import { PageHeader } from "@/shared/ui/page-header";
 import { ProductCard } from "@/shared/ui/product-card";
+import { StatusMessage } from "@/shared/ui/status-message";
 
-import {
-  AccountAsyncState,
-  AccountEmptyState,
-  AccountPageHeader,
-  ConfirmActionDialog,
-} from "./_account-ui";
+import type { WishlistProduct as Product } from "./_profile-types";
 
-type Product = Awaited<ReturnType<typeof api.wishlist.list>>[number];
+import { ConfirmActionDialog } from "./_account-ui";
 
-export function WishlistPage() {
-  const [products, setProducts] = useState<Product[] | null>(null);
+export function WishlistPage({ initial }: { initial: Product[] }) {
+  const [products, setProducts] = useState(initial);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -29,22 +28,6 @@ export function WishlistPage() {
     } catch (error) {
       setMessage(readableApiError(error));
     }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void api.wishlist
-      .list({})
-      .then((next) => {
-        if (active) setProducts(next);
-      })
-      .catch((error) => {
-        if (active) setMessage(readableApiError(error));
-      });
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   async function removeProduct() {
@@ -62,19 +45,15 @@ export function WishlistPage() {
     }
   }
 
-  if (!products) return <AccountAsyncState message={message} />;
-
   return (
     <div className="space-y-6">
-      <AccountPageHeader eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />
+      <PageHeader
+        className="pb-2"
+        eyebrow="مدل‌های ذخیره‌شده"
+        title="علاقه‌مندی‌ها"
+      />
 
-      {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
-      ) : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
       {products.length > 0 ? (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -93,14 +72,12 @@ export function WishlistPage() {
           ))}
         </ul>
       ) : (
-        <AccountEmptyState
+        <EmptyState
+          icon={<CheckIcon className="size-8" />}
           action={
-            <Link
-              className="inline-flex items-center rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-accent-foreground transition-opacity hover:opacity-90"
-              href="/shop"
-            >
+            <LinkButton href="/shop" size="lg">
               مشاهده محصولات
-            </Link>
+            </LinkButton>
           }
           description="در صفحهٔ هر محصول، نشان قلب را انتخاب کنید تا به این فهرست اضافه شود."
           title="فهرست علاقه‌مندی‌ها خالی است"

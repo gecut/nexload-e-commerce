@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { cms } from "@/shared/lib/cms.server";
+import { safeDecodeSlug } from "@/shared/lib/route-slug";
 
 export type CatalogQuery = {
   category?: string
@@ -31,14 +32,6 @@ export async function getCatalog(query: CatalogQuery = {}) {
     ...(query.minimumPrice === undefined ? {} : { minimumPrice: query.minimumPrice }),
     ...(query.query ? { query: query.query } : {}),
   });
-}
-
-function safeDecodeSlug(slug: string): string {
-  try {
-    return decodeURIComponent(slug).trim();
-  } catch {
-    return slug.trim();
-  }
 }
 
 export async function getProduct(slug: string) {

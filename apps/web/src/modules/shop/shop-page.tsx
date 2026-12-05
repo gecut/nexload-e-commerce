@@ -1,5 +1,8 @@
+import { buttonVariants } from "@heroui/styles";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
 import { CatalogActionLink } from "./_catalog-action-link";
 import { CatalogActiveFilters } from "./_catalog-active-filters";
@@ -10,7 +13,6 @@ import { CatalogResults } from "./_catalog-results";
 import { CatalogSearch } from "./_catalog-search";
 import { readCatalogState } from "./_catalog-state";
 import { CatalogToolbar } from "./_catalog-toolbar";
-import { ShopBreadcrumbs } from "./_shop-breadcrumbs";
 import { ShopPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getCatalogFacets } from "./catalog.server";
 import { ProductGrid } from "./product-grid";
@@ -84,25 +86,27 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
       totalItems={catalog.totalItems}
       totalPages={catalog.totalPages}
     >
-      <div className="pt-24 pb-16 md:pt-28 md:pb-24">
+      <div className="pt-header-clear pb-section">
         <section className="site-container">
-          <ShopBreadcrumbs
+          <Breadcrumbs
+            className="mb-6"
             items={
               selectedCategory
                 ? [
+                    { label: "خانه", href: "/" },
                     { label: "فروشگاه", href: "/shop" },
                     { label: selectedCategory.title },
                   ]
-                : [{ label: "فروشگاه" }]
+                : [{ label: "خانه", href: "/" }, { label: "فروشگاه" }]
             }
           />
 
-          <header className="grid items-end gap-5 pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 lg:pb-10">
+          <header className="grid items-end gap-block pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pb-10">
             <div className="min-w-0">
-              <h1 className="text-2xl leading-relaxed font-black wrap-anywhere sm:text-3xl">
+              <h1 className="type-page-title wrap-anywhere">
                 {selectedCategory?.title ?? "فروشگاه کلاه"}
               </h1>
-              <p className="text-muted mt-2 max-w-2xl text-sm leading-7">
+              <p className="text-muted mt-2 max-w-2xl type-body">
                 {selectedCategory?.description ??
                   "کلاه دلخواهتان را پیدا کنید؛ برای خرید تکی یا تعدادی."}
               </p>
@@ -111,10 +115,12 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
             <CatalogSearch />
           </header>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
+          <div className="grid items-start gap-block lg:grid-cols-[20rem_minmax(0,1fr)]">
+            {/* The sticky filter panel scrolls inside the viewport below its */}
+            {/* lg:top-24 offset plus a 1rem gap (an arbitrary calc max height). */}
             <aside
               aria-label="فیلتر محصولات"
-              className="bg-surface hidden rounded-2xl border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
+              className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
             >
               <CatalogFilters />
             </aside>
@@ -124,13 +130,13 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
               <CatalogActiveFilters />
               <CatalogResults>
-                <div className="@container min-h-[32rem] pt-6">
+                <div className="@container min-h-128 pt-6">
                   <ProductGrid
                     products={catalog.items}
                     resetControl={
                       <CatalogActionLink
                         action={{ type: "reset" }}
-                        className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 text-sm font-bold"
+                        className={buttonVariants({ size: "lg", variant: "primary" })}
                       >
                         مشاهده همه محصولات
                       </CatalogActionLink>

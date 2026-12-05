@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import type { SeoEntity, SeoSite } from "@nexload-sdk/seo";
 
-import { defaultStoreName, siteAssets } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { siteAssets } from "@/shared/config/site";
 import { toSeoDocument, toSeoSite } from "@nexload-sdk/seo";
 import "server-only";
 
@@ -14,31 +15,35 @@ import { webLogger } from "./logging";
 type SeoImageInput = { alt: string; url: string } | null;
 
 export type ProductSeoInput = {
-  id: number | string
-  image: SeoImageInput
-  slug: string
-  title: string
-  variants: ReadonlyArray<{ active: boolean; sku: string; stockQuantity: number }>
+  id: number | string;
+  image: SeoImageInput;
+  slug: string;
+  title: string;
+  variants: ReadonlyArray<{
+    active: boolean;
+    sku: string;
+    stockQuantity: number;
+  }>;
 };
 
 export type ArticleSeoInput = {
-  author: { displayName: string; id: number | string } | null
-  excerpt: string
-  featuredImage: SeoImageInput
-  id: number | string
-  publishedAt?: string | null
-  seoDescription?: string | null
-  seoTitle?: string | null
-  slug: string
-  title: string
+  author: { displayName: string; id: number | string } | null;
+  excerpt: string;
+  featuredImage: SeoImageInput;
+  id: number | string;
+  publishedAt?: string | null;
+  seoDescription?: string | null;
+  seoTitle?: string | null;
+  slug: string;
+  title: string;
 };
 
 export type ResolvedPageSeo = { jsonLd: string | null; metadata: Metadata };
 
 type RecordedKeys = {
-  canonical: string
-  openGraphType: "article" | "website"
-  title: string
+  canonical: string;
+  openGraphType: "article" | "website";
+  title: string;
 };
 
 export const seoLogger = webLogger("seo");
@@ -51,8 +56,11 @@ export const seoLogger = webLogger("seo");
 export async function getSeoSite(): Promise<SeoSite> {
   return toSeoSite(
     {
-      general: { siteName: defaultStoreName },
-      organization: { logo: { alt: defaultStoreName, url: siteAssets.logo }, name: defaultStoreName },
+      general: { siteName: BRAND_NAME },
+      organization: {
+        logo: { alt: BRAND_NAME, url: siteAssets.logo },
+        name: BRAND_NAME,
+      },
       robots: { aiCrawlers: "allow-all" },
     },
     { url: webEnv.siteUrl },
@@ -65,7 +73,10 @@ function seoImage(image: SeoImageInput) {
 }
 
 // These keys keep the pre-SDK output until a metadata change is approved.
-function legacyMetadataOverrides(metadata: Metadata, recorded: RecordedKeys): Metadata {
+function legacyMetadataOverrides(
+  metadata: Metadata,
+  recorded: RecordedKeys,
+): Metadata {
   const result: Metadata = {
     ...metadata,
     alternates: { ...metadata.alternates, canonical: recorded.canonical },
@@ -86,45 +97,69 @@ function legacyMetadataOverrides(metadata: Metadata, recorded: RecordedKeys): Me
 
 // No `price`: the SDK Offer converts Toman to IRR, and CURRENCY-AND-PRICING.md allows that only at the apps/api payment boundary.
 function productEntity(product: ProductSeoInput): SeoEntity | undefined {
-  const variant = product.variants.find((item) => item.active) ?? product.variants[0];
+  const variant =
+    product.variants.find((item) => item.active) ?? product.variants[0];
 
   if (!variant) return undefined;
 
   return {
     images: product.image ? [product.image.url] : [],
-    inStock: product.variants.some((item) => item.active && item.stockQuantity > 0),
+    inStock: product.variants.some(
+      (item) => item.active && item.stockQuantity > 0,
+    ),
     kind: "product",
     sku: variant.sku,
   };
 }
 
 function productDescription(title: string): string {
-  return `${title} در فروشگاه ${defaultStoreName}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+  return `${title} در فروشگاه ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 }
 
-export function productSeo(product: ProductSeoInput, site: SeoSite): ResolvedPageSeo {
+export function productSeo(
+  product: ProductSeoInput,
+  site: SeoSite,
+): ResolvedPageSeo {
   const path = `/shop/${product.slug}`;
   const entity = productEntity(product);
   const document = toSeoDocument(
     {
       id: product.id,
-      meta: { description: productDescription(product.title), image: seoImage(product.image) },
+      meta: {
+        description: productDescription(product.title),
+        image: seoImage(product.image),
+      },
       title: product.title,
     },
     entity ? { entity, path } : { path },
   );
-  const { jsonLd, metadata } = resolveSeo(document, site, { logger: seoLogger });
+  const { jsonLd, metadata } = resolveSeo(document, site, {
+    logger: seoLogger,
+  });
 
   return {
     jsonLd,
-    metadata: legacyMetadataOverrides(metadata, { canonical: path, openGraphType: "website", title: product.title }),
+    metadata: legacyMetadataOverrides(metadata, {
+      canonical: path,
+      openGraphType: "website",
+      title: product.title,
+    }),
   };
 }
 
-export function articleSeo(article: ArticleSeoInput, site: SeoSite): ResolvedPageSeo {
+export function articleSeo(
+  article: ArticleSeoInput,
+  site: SeoSite,
+): ResolvedPageSeo {
   const path = `/blogs/${article.slug}`;
   const entity: SeoEntity | undefined = article.author
-    ? { author: { id: String(article.author.id), name: article.author.displayName }, kind: "article" }
+    ? {
+        author: {
+          id: String(article.author.id),
+          name: article.author.displayName,
+        },
+        kind: "article",
+      }
     : undefined;
   const document = toSeoDocument(
     {
@@ -139,7 +174,9 @@ export function articleSeo(article: ArticleSeoInput, site: SeoSite): ResolvedPag
     },
     entity ? { entity, path } : { path },
   );
-  const { jsonLd, metadata } = resolveSeo(document, site, { logger: seoLogger });
+  const { jsonLd, metadata } = resolveSeo(document, site, {
+    logger: seoLogger,
+  });
 
   return {
     jsonLd,
@@ -152,15 +189,18 @@ export function articleSeo(article: ArticleSeoInput, site: SeoSite): ResolvedPag
 }
 
 export type ContentPageSeoInput = {
-  id: number | string
-  path: string
-  seoDescription?: string | null
-  seoTitle?: string | null
-  title: string
+  id: number | string;
+  path: string;
+  seoDescription?: string | null;
+  seoTitle?: string | null;
+  title: string;
 };
 
 // Legal and CMS pages carry no entity, and the site graph is not repeated per page, so only metadata is returned.
-export function contentPageSeo(page: ContentPageSeoInput, site: SeoSite): Metadata {
+export function contentPageSeo(
+  page: ContentPageSeoInput,
+  site: SeoSite,
+): Metadata {
   const document = toSeoDocument(
     {
       id: page.id,

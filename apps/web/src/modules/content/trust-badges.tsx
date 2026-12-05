@@ -50,7 +50,7 @@ export function TrustBadges({ trust }: { trust: TrustBadgeInput }) {
         <li key={badge.key}>
           {/* The registries verify the badge by the referrer, so it is sent as the origin. */}
           <a
-            className="block rounded-xl bg-background p-1"
+            className="block rounded-control bg-background p-1"
             href={badge.href}
             referrerPolicy="origin"
             rel="noopener"

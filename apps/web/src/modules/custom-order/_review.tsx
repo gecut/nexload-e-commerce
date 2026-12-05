@@ -1,10 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { formatNumber } from "@/shared/lib/format";
+import { Ltr } from "@/shared/ui/ltr";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { FormState } from "./_types";
 
-import { SectionTitle } from "./_section-title";
 export function Review({
   form,
   model,
@@ -20,14 +23,15 @@ export function Review({
 }) {
   return (
     <div>
-      <SectionTitle
-        text="اطلاعات را بررسی کنید؛ تیم تولید بعد از ارسال امکان‌سنجی و قیمت نهایی را اعلام می‌کند."
+      <SectionHeader
+        className="mb-6"
+        description="اطلاعات را بررسی کنید؛ تیم تولید بعد از ارسال امکان‌سنجی و قیمت نهایی را اعلام می‌کند."
         title="بازبینی درخواست"
       />
-      <dl className="grid gap-3 text-sm">
-        {[
+      <dl className="grid gap-3 type-body">
+        {([
           ["نام", form.fullName],
-          ["موبایل", form.phone],
+          ["موبایل", <Ltr key="phone">{form.phone}</Ltr>],
           ["لوگو", form.logoName || "بدون لوگو"],
           ["اندازهٔ نسبی", Math.round(form.logoScale * 100) + "%"],
           [
@@ -40,22 +44,22 @@ export function Review({
           ["جای لوگو", placement],
           ["تعداد", `${formatNumber(form.quantity)} عدد`],
           ["سازمان", form.business || "وارد نشده"],
-        ].map(([term, value]) => (
+        ] satisfies [string, ReactNode][]).map(([term, value]) => (
           <div
             key={term}
             className="border-border flex justify-between gap-4 border-b pb-3"
           >
             <dt className="text-muted">{term}</dt>
-            <dd className="text-end font-bold">{value}</dd>
+            <dd className="text-end font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
       {form.notes ? (
-        <p className="bg-background mt-4 rounded-xl p-3 text-sm leading-7">
+        <p className="bg-background mt-4 rounded-card p-3 type-body">
           یادداشت: {form.notes}
         </p>
       ) : null}
-      <div className="bg-warning/15 text-warning-foreground mt-5 rounded-2xl p-4 text-sm leading-7">
+      <div className="tone-warning mt-5 rounded-card p-4 type-body">
         قیمت، زمان تولید و امکان ساخت پس از بررسی تیم تولید مشخص می‌شود. این دمو
         هیچ سفارش واقعی ایجاد نمی‌کند.
       </div>

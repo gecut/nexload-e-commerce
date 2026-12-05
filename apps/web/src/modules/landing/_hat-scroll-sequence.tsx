@@ -56,12 +56,12 @@ export function HatScrollSequence() {
   const strokeDashoffset = circumference * (1 - progress / 100);
 
   return (
-    <div className="bg-surface-secondary aspect-square w-full rounded-3xl relative overflow-hidden flex items-center justify-center border border-border/80 shadow-xs">
+    <div className="bg-surface-secondary aspect-square w-full rounded-surface relative overflow-hidden flex items-center justify-center border border-border/80 shadow-surface">
       {/* 360-degree interactive sequence canvas (only displayed once fully loaded) */}
       <canvas
         ref={canvasRef}
         aria-label="نمای چرخشی ساختار کلاه"
-        className={`size-full transition-opacity duration-700 ease-out ${
+        className={`size-full transition-opacity duration-slow ease-standard ${
           isLoaded ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         role="img"
@@ -76,7 +76,7 @@ export function HatScrollSequence() {
           {/* Circular Progress Bar */}
           <div className="relative flex items-center justify-center">
             {/* Ambient accent glow */}
-            <div className="bg-accent/15 absolute size-28 rounded-full blur-xl animate-pulse" />
+            <div className="bg-accent/15 absolute size-28 rounded-full blur-xl motion-safe:animate-pulse" />
 
             <svg
               aria-label="در حال بارگذاری"
@@ -99,7 +99,7 @@ export function HatScrollSequence() {
               />
               {/* Active animated progress circle */}
               <circle
-                className="stroke-accent transition-[stroke-dashoffset] duration-200 ease-out"
+                className="stroke-accent transition-[stroke-dashoffset] duration-base ease-standard"
                 cx="50"
                 cy="50"
                 fill="transparent"
@@ -113,14 +113,14 @@ export function HatScrollSequence() {
 
             {/* Centered Persian percentage */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-sans text-xl sm:text-2xl font-black tracking-tight text-foreground">
+              <span className="font-sans type-page-title tracking-tight text-foreground">
                 {formatNumber(progress)}٪
               </span>
             </div>
           </div>
 
           {/* Clean neutral status text without revealing internal sequence/frames */}
-          <p className="text-muted mt-4 text-xs sm:text-sm font-medium">
+          <p className="text-muted mt-4 type-label">
             در حال آماده‌سازی...
           </p>
         </div>

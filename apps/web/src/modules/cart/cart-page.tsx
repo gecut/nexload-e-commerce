@@ -1,13 +1,16 @@
 "use client";
 
-import { Breadcrumbs, Button, Chip, Skeleton } from "@heroui/react";
+import { Button, Skeleton } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { loginRedirect } from "@/shared/lib/login-redirect";
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
+import { PageHeader } from "@/shared/ui/page-header";
 
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState } from "./cart-empty-state";
@@ -17,16 +20,19 @@ import { useCart } from "./cart-provider";
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
-export function CartPage() {
+export function CartPage({ initial }: { initial: { isAuthenticated: boolean } }) {
   const {
     cart,
     clearCart,
+    error,
     flushPendingUpdates,
     isEmpty,
     isLoading,
     itemCount,
     pendingItemIds,
+    refreshCart,
     removeItem,
+    status,
     updateQuantity,
   } = useCart();
 
@@ -34,24 +40,7 @@ export function CartPage() {
   const [discountCode, setDiscountCode] = useState("");
   const [discountPending, setDiscountPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    api.auth
-      .me({})
-      .then(() => {
-        if (active) setIsAuthenticated(true);
-      })
-      .catch(() => {
-        if (active) setIsAuthenticated(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,16 +75,26 @@ export function CartPage() {
 
   if (isLoading) {
     return (
-      <div className="site-container min-h-[65svh] pt-28 pb-20 md:pt-32">
+      <div className="site-container page-state-min-height pt-header-clear pb-section">
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <Skeleton className="h-32 rounded-3xl" />
-            <Skeleton className="h-32 rounded-3xl" />
+            <Skeleton className="h-32 rounded-card" />
+            <Skeleton className="h-32 rounded-card" />
           </div>
           <div className="lg:col-span-4">
-            <Skeleton className="h-96 rounded-3xl" />
+            <Skeleton className="h-96 rounded-card" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // A cart that never loaded is an error, not an empty cart.
+  if (status === "error") {
+    return (
+      <div className="site-container flex page-state-min-height flex-col items-center justify-center gap-4 pt-header-clear pb-section text-center">
+        <p className="type-body font-semibold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
+        <Button onPress={() => void refreshCart()} variant="secondary">تلاش دوباره</Button>
       </div>
     );
   }
@@ -106,43 +105,42 @@ export function CartPage() {
 
   const finalSubtotal = quote?.discountedSubtotal ?? cart.subtotal;
   const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = isAuthenticated ? "/checkout" : "/auth?return=/checkout";
+  const checkoutHref = initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout");
 
   return (
-    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-28">
+    <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
       <div className="site-container">
         {/* Navigation Breadcrumbs */}
-        <Breadcrumbs className="mb-6">
-          <Breadcrumbs.Item href="/">صفحه اصلی</Breadcrumbs.Item>
-          <Breadcrumbs.Item href="/shop">فروشگاه</Breadcrumbs.Item>
-          <Breadcrumbs.Item>سبد خرید</Breadcrumbs.Item>
-        </Breadcrumbs>
+        <Breadcrumbs
+          className="mb-6"
+          items={[
+            { label: "خانه", href: "/" },
+            { label: "فروشگاه", href: "/shop" },
+            { label: "سبد خرید" },
+          ]}
+        />
 
         {/* Page Header */}
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-              سبد خرید شما
-            </h1>
-            <Chip color="accent" size="sm" variant="soft">
-              {formatNumber(itemCount)} قلم کالا
-            </Chip>
-          </div>
-
-          <Button
-            className="text-danger hover:bg-danger/10 hover:text-danger rounded-xl text-xs font-bold cursor-pointer gap-2"
-            isDisabled={isClearingAll}
-            onPress={() => setIsClearDialogOpen(true)}
-            size="sm"
-            variant="secondary"
-          >
-            <TrashIcon className="size-4" />
-            <span>خالی کردن سبد</span>
-          </Button>
-        </header>
+        <PageHeader
+          actions={
+            <Button
+              className="text-danger hover:bg-danger/10 hover:text-danger rounded-control type-label cursor-pointer gap-2"
+              isDisabled={isClearingAll}
+              onPress={() => setIsClearDialogOpen(true)}
+              size="sm"
+              variant="secondary"
+            >
+              <TrashIcon className="size-4" />
+              <span>خالی کردن سبد</span>
+            </Button>
+          }
+          className="mb-8"
+          eyebrow={`${formatNumber(itemCount)} قلم کالا`}
+          title="سبد خرید شما"
+        />
 
         {/* Main 12-Column Responsive Layout */}
-        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="grid items-start gap-block lg:grid-cols-12">
           {/* Cart Items List Column (8 Columns) */}
           <div className="lg:col-span-8 flex flex-col gap-4">
             <ul className="flex flex-col gap-4">
@@ -170,7 +168,7 @@ export function CartPage() {
 
             <div className="pt-2">
               <Link
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-accent hover:underline transition-all"
+                className="inline-flex items-center gap-2 type-body font-semibold text-accent hover:underline"
                 href="/shop"
               >
                 <ArrowLeftIcon className="size-4 rotate-180" />

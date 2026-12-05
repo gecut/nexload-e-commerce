@@ -3,26 +3,30 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { AuthStatus, AuthSubmitButton, NameFields } from "@/modules/auth";
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
+import { AuthSubmitButton, NameFields } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusRegion } from "@/shared/ui/status-region";
 
 type ProfileNameFormProps = {
   currentName: string | null;
   onUpdated: (fullName: string) => void;
 };
 
-export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps) {
+export function ProfileNameForm({
+  currentName,
+  onUpdated,
+}: ProfileNameFormProps) {
   const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    setSaved(false);
+    setMessage(null);
     setPending(true);
 
     try {
@@ -34,10 +38,10 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
       onUpdated(result.fullName);
       setFirstName("");
       setLastName("");
-      setSaved(true);
+      setMessage({ text: "نام شما به‌روز شد.", tone: "success" });
       router.refresh();
     } catch (cause) {
-      setError(readableApiError(cause));
+      setMessage({ text: readableApiError(cause), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -47,7 +51,9 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
 
   return (
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
-      {currentName ? <p className="text-sm leading-7 text-muted">نام فعلی: {currentName}</p> : null}
+      {currentName ? (
+        <p className="type-body text-muted">نام فعلی: {currentName}</p>
+      ) : null}
       <NameFields
         firstName={firstName}
         isDisabled={pending}
@@ -56,14 +62,15 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
         onLastNameChange={setLastName}
       />
 
-      <AuthSubmitButton isDisabled={!canSubmit} isPending={pending} pendingLabel="در حال ذخیره…">
+      <AuthSubmitButton
+        isDisabled={!canSubmit}
+        isPending={pending}
+        pendingLabel="در حال ذخیره…"
+      >
         ذخیره نام
       </AuthSubmitButton>
 
-      {error ? <AuthStatus>{error}</AuthStatus> : null}
-      <div role="status">
-        {saved ? <p className="text-sm font-bold text-success-soft-foreground">نام شما به‌روز شد.</p> : null}
-      </div>
+      <StatusRegion message={message} />
     </form>
   );
 }

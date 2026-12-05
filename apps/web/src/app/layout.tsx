@@ -2,10 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { Vazirmatn } from "next/font/google";
 
-import {
-  defaultStoreName,
-  storeDescription,
-} from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { storeDescription } from "@/shared/config/site";
 import "@/styles/globals.css";
 import { webEnv } from "@/shared/lib/env.server";
 
@@ -22,18 +20,18 @@ export const metadata: Metadata = {
   openGraph: {
     description: storeDescription,
     locale: "fa_IR",
-    siteName: defaultStoreName,
-    title: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
+    siteName: BRAND_NAME,
+    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
     type: "website",
   },
   title: {
-    default: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
-    template: `%s | ${defaultStoreName}`,
+    default: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    template: `%s | ${BRAND_NAME}`,
   },
   twitter: {
     card: "summary",
     description: storeDescription,
-    title: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
+    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
   },
 };
 
@@ -43,10 +41,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html className={`${vazirmatn.variable} light overflow-x-clip`} data-theme="light" dir="rtl" lang="fa-IR">
-      <body className="min-h-svh overflow-x-clip bg-background font-sans text-foreground">{children}</body>
+    <html
+      className={`${vazirmatn.variable} light overflow-x-clip`}
+      data-theme="light"
+      dir="rtl"
+      lang="fa-IR"
+    >
+      <body className="bg-background text-foreground min-h-svh overflow-x-clip font-sans">
+        {children}
+      </body>
     </html>
   );
 }

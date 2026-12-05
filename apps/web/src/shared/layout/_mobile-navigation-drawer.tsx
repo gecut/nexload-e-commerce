@@ -2,6 +2,7 @@
 
 import type { ComponentType, MouseEvent } from "react";
 
+import { CloseButton } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { House as HomeIcon } from "@solar-icons/react-perf/category/building/Linear";
@@ -22,7 +23,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Drawer, DrawerSide } from "@/shared/ui/drawer";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
-import type { NavigationItem } from "./header";
+import type { NavigationItem } from "./_navigation-types";
 
 type MobileNavigationDrawerProps = {
   logo: string;
@@ -88,7 +89,7 @@ export function MobileNavigationDrawer({
       {/* 1. Header: Logo + Name + Close Button */}
       <header className="border-border/60 -mx-4 -mt-4 mb-2 flex items-center justify-between border-b px-4 py-3.5">
         <Link
-          className="flex items-center gap-2.5 select-none"
+          className="flex min-h-control-sm items-center gap-2.5 select-none"
           data-base-ui-swipe-ignore
           href="/"
           onClick={(e) => handleNavigate("/", e)}
@@ -97,11 +98,10 @@ export function MobileNavigationDrawer({
             alt={storeName}
             className="size-8 object-contain"
             height={32}
-            preload
             src={logo}
             width={32}
           />
-          <span className="text-foreground text-base font-black tracking-tight">
+          <span className="text-foreground type-body font-semibold tracking-tight">
             {storeName}
           </span>
         </Link>
@@ -109,13 +109,12 @@ export function MobileNavigationDrawer({
           data-base-ui-swipe-ignore
           nativeButton
           render={
-            <button
+            <CloseButton
               aria-label="بستن منو"
-              className="text-foreground/60 hover:text-foreground hover:bg-surface-secondary grid size-10 place-items-center rounded-xl transition-colors cursor-pointer"
-              type="button"
+              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
             >
               <CloseIcon className="size-6" />
-            </button>
+            </CloseButton>
           }
         />
       </header>
@@ -139,10 +138,10 @@ export function MobileNavigationDrawer({
                 <Link
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3.5 rounded-2xl px-3.5 py-3 text-sm font-bold transition-colors select-none",
+                    "flex items-center gap-3.5 rounded-card px-3.5 py-3 type-body font-semibold transition-colors select-none",
                     isCurrent
-                      ? "bg-accent/10 text-accent font-black shadow-xs"
-                      : "text-foreground/80 hover:bg-surface-secondary hover:text-foreground",
+                      ? "bg-accent/10 text-accent font-semibold shadow-surface"
+                      : "text-foreground hover:bg-surface-secondary hover:text-foreground",
                   )}
                   data-base-ui-swipe-ignore
                   href={item.url}
@@ -153,7 +152,7 @@ export function MobileNavigationDrawer({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "grid size-8 shrink-0 place-items-center rounded-xl transition-colors",
+                      "grid size-8 shrink-0 place-items-center rounded-control transition-colors",
                       isCurrent
                         ? "bg-accent/15 text-accent"
                         : "bg-surface-secondary text-muted",
@@ -166,7 +165,7 @@ export function MobileNavigationDrawer({
                     aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      isCurrent ? "text-accent" : "text-muted/40",
+                      isCurrent ? "text-accent" : "text-muted",
                     )}
                   />
                 </Link>
@@ -183,13 +182,13 @@ export function MobileNavigationDrawer({
       <div className="grid gap-2.5 pt-4">
         {/* 4. Search Trigger Bar */}
         <Link
-          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 transition-colors select-none"
+          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex min-w-0 items-center gap-2.5 rounded-card border px-3.5 py-3 transition-colors select-none"
           data-base-ui-swipe-ignore
           href="/shop"
           onClick={(e) => handleNavigate("/shop", e)}
         >
           <SearchIcon className="text-muted group-hover:text-accent size-4.5 shrink-0 transition-colors" />
-          <span className="truncate text-xs font-semibold">
+          <span className="truncate type-label font-semibold">
             جستجو در محصولات...
           </span>
         </Link>
@@ -197,49 +196,49 @@ export function MobileNavigationDrawer({
         {/* 5. User Status Card */}
         {userName ? (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-2xl border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/profile"
             onClick={(e) => handleNavigate("/profile", e)}
           >
-            <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-xl">
+            <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-control">
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate text-sm font-bold">
+              <p className="text-foreground truncate type-body font-semibold">
                 {userName}
               </p>
-              <p className="text-muted truncate text-[11px]">
+              <p className="text-muted truncate type-caption">
                 مشاهده و مدیریت حساب کاربری
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted/60 group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         ) : (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-2xl border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/auth"
             onClick={(e) => handleNavigate("/auth", e)}
           >
-            <div className="bg-accent text-accent-foreground shadow-accent/20 grid size-10 shrink-0 place-items-center rounded-xl shadow-sm">
+            <div className="bg-accent text-accent-foreground grid size-10 shrink-0 place-items-center rounded-control shadow-surface">
               <UserIcon className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate text-sm font-bold">
+              <p className="text-foreground truncate type-body font-semibold">
                 ورود به حساب کاربری
               </p>
-              <p className="text-muted truncate text-[11px]">
+              <p className="text-muted truncate type-caption">
                 جهت پیگیری سفارش‌ها و خریدهای شما
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted/60 group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         )}
 
         {/* 6. Footer Signature */}
         <div className="flex items-center justify-center pt-2 text-center select-none">
-          <span className="text-muted/50 text-[10px] font-medium tracking-wider">
+          <span className="text-muted type-label tracking-wider">
             Powered by GecutWeb
           </span>
         </div>

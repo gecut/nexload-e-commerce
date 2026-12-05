@@ -4,28 +4,39 @@ import { InputOTP } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
+import type { StatusMessageTone } from "@/shared/ui/status-message";
 
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { formatNumber } from "@/shared/lib/format";
+import { StatusMessage } from "@/shared/ui/status-message";
+import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
+
+import { authDestination } from "./_auth-destination";
 import { AuthField } from "./_auth-field";
-import { getSafeReturnUrl } from "./_auth-return-url";
-import { AuthStatus } from "./_auth-status";
+import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
+import { OTP_LENGTH } from "./_otp-length";
+import { OtpSlots } from "./_otp-slots";
 import { PhoneField } from "./_phone-field";
+import { useSignInCompletion } from "./_use-sign-in-completion";
 
 export function PasswordResetForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get("return"));
+  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
 
   const [phone, setPhone] = useState("");
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    tone: StatusMessageTone;
+  } | null>(null);
+  const { completeSignIn, skippedCartNotice } = useSignInCompletion();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,8 +45,11 @@ export function PasswordResetForm() {
 
     try {
       if (!challengeToken) {
-        if (!phone || phone.length < 11) {
-          setMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
+        if (!isValidIranMobile(phone)) {
+          setMessage({
+            text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.",
+            tone: "danger",
+          });
           setPending(false);
 
           return;
@@ -43,7 +57,10 @@ export function PasswordResetForm() {
 
         const result = await api.auth.requestPasswordReset({ phone });
         setChallengeToken(result.challengeToken);
-        setMessage("کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.");
+        setMessage({
+          text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.",
+          tone: "info",
+        });
         setPending(false);
 
         return;
@@ -56,21 +73,23 @@ export function PasswordResetForm() {
         phone,
       });
 
-      const destination = result.requiresProfileCompletion
-        ? returnUrl
-          ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
-          : "/auth/complete-profile"
-        : returnUrl ?? "/profile";
+      const destination = authDestination({
+        requiresProfileCompletion: result.requiresProfileCompletion,
+        returnUrl,
+      });
 
-      router.push(destination);
-      router.refresh();
+      completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
       setPending(false);
     }
   }
 
-  const canSubmit = challengeToken ? code.length === 6 && password.length >= 8 : phone.length === 11;
+  const canSubmit = challengeToken
+    ? code.length === OTP_LENGTH && password.length >= 8
+    : isValidIranMobile(phone);
+
+  if (skippedCartNotice) return skippedCartNotice;
 
   return (
     <form className="space-y-5" onSubmit={(event) => void submit(event)}>
@@ -84,8 +103,11 @@ export function PasswordResetForm() {
       {challengeToken ? (
         <>
           <div className="space-y-2">
-            <label className="block text-sm font-bold text-foreground" htmlFor="reset-otp-input">
-              کد ۶ رقمی پیامک‌شده
+            <label
+              className="type-body text-foreground block font-semibold"
+              htmlFor="reset-otp-input"
+            >
+              کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
             </label>
             <div className="flex justify-center" dir="ltr">
               <InputOTP
@@ -93,19 +115,12 @@ export function PasswordResetForm() {
                 id="reset-otp-input"
                 inputMode="numeric"
                 isDisabled={pending}
-                maxLength={6}
+                maxLength={OTP_LENGTH}
                 onChange={setCode}
                 value={code}
                 variant="secondary"
               >
-                <InputOTP.Group>
-                  <InputOTP.Slot index={0} />
-                  <InputOTP.Slot index={1} />
-                  <InputOTP.Slot index={2} />
-                  <InputOTP.Slot index={3} />
-                  <InputOTP.Slot index={4} />
-                  <InputOTP.Slot index={5} />
-                </InputOTP.Group>
+                <OtpSlots />
               </InputOTP>
             </div>
           </div>
@@ -136,14 +151,12 @@ export function PasswordResetForm() {
       </AuthSubmitButton>
 
       {message ? (
-        <AuthStatus tone={challengeToken && !message.includes("خطا") ? "info" : "error"}>
-          {message}
-        </AuthStatus>
+        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
 
       <div className="flex justify-center pt-2">
         <Link
-          className="group flex items-center gap-1.5 text-xs font-bold text-muted transition-colors hover:text-foreground"
+          className="group type-label text-muted hover:text-foreground flex items-center gap-1.5 transition-colors"
           href={
             returnUrl
               ? `/auth?return=${encodeURIComponent(returnUrl)}`
@@ -151,7 +164,7 @@ export function PasswordResetForm() {
           }
         >
           <span>بازگشت به صفحه ورود</span>
-          <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+          <ArrowLeftIcon className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </form>

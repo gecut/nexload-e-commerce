@@ -1,12 +1,12 @@
 import { assetUrl } from "./static-assets";
 
 export const fallbackNavigation = [
-  { label: "خانه", newTab: false, url: "/", },
-  { label: "فروشگاه", newTab: false, url: "/shop", },
-  { label: "مجله", newTab: false, url: "/blogs", },
-  { label: "نمونه‌کارها", newTab: false, url: "/portfolio", },
-  { label: "درباره ما", newTab: false, url: "/about-us", },
-  { label: "تماس با ما", newTab: false, url: "/contact", },
+  { label: "خانه", newTab: false, url: "/" },
+  { label: "فروشگاه", newTab: false, url: "/shop" },
+  { label: "مجله", newTab: false, url: "/blogs" },
+  { label: "نمونه‌کارها", newTab: false, url: "/portfolio" },
+  { label: "درباره ما", newTab: false, url: "/about-us" },
+  { label: "تماس با ما", newTab: false, url: "/contact" },
 ] as const;
 
 export const siteAssets = {
@@ -42,8 +42,6 @@ export const portfolioImages = [
   "1ab7ebf8bfecc8e277232580aefac9098ee00096.png",
   "d984b3fb45a22cb639aacbccaa72be85d57dc553.png",
 ].map((name) => assetUrl(`/kolahatbox/brand-story/${name}`));
-
-export const defaultStoreName = "کلاهت‌باکس";
 
 export const storeDescription =
   "فروشگاه تخصصی کلاه با خرید تکی و قیمت‌گذاری شفاف برای تعداد بالاتر.";

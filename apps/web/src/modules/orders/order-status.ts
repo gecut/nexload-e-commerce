@@ -1,3 +1,5 @@
+import { match } from "ts-pattern";
+
 export const orderStatusLabels = {
   "pending-payment": "در انتظار پرداخت",
   paid: "پرداخت‌شده",
@@ -10,10 +12,13 @@ export const orderStatusLabels = {
 
 export type OrderStatus = keyof typeof orderStatusLabels;
 
-export function orderStatusClass(status: OrderStatus): string {
-  if (status === "delivered" || status === "paid") return "bg-success/10 text-success-soft-foreground";
-  if (status === "cancelled" || status === "expired") return "bg-danger/8 text-danger";
-  if (status === "pending-payment") return "bg-warning/10 text-warning-soft-foreground";
+export type OrderStatusTone = "danger" | "neutral" | "success" | "warning";
 
-  return "bg-surface/8 text-surface";
+export function orderStatusTone(status: OrderStatus): OrderStatusTone {
+  return match(status)
+    .with("paid", "delivered", () => "success" as const)
+    .with("cancelled", "expired", () => "danger" as const)
+    .with("pending-payment", () => "warning" as const)
+    .with("processing", "shipped", () => "neutral" as const)
+    .exhaustive();
 }

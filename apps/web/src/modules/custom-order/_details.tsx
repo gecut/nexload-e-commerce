@@ -1,15 +1,16 @@
 "use client";
 
 import { FormField, FormInput, FormTextArea } from "@/shared/ui/form-controls";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { FieldSetter, FormState } from "./_types";
 
-import { SectionTitle } from "./_section-title";
 export function Details({ form, set }: { form: FormState; set: FieldSetter }) {
   return (
     <div>
-      <SectionTitle
-        text="اطلاعات در همین صفحه می‌ماند و به سرور ارسال نمی‌شود."
+      <SectionHeader
+        className="mb-6"
+        description="اطلاعات در همین صفحه می‌ماند و به سرور ارسال نمی‌شود."
         title="اطلاعات سفارش"
       />
       <div className="grid gap-4">
