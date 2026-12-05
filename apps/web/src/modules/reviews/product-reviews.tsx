@@ -123,20 +123,20 @@ export function ProductReviews({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-foreground" id="reviews-heading">
+            <h2 className="type-page-title text-foreground" id="reviews-heading">
               دیدگاه‌ها و تجربیات خریداران
             </h2>
             <Chip size="sm" variant="secondary">
               <Chip.Label>{formatNumber(reviews.length)} نظر</Chip.Label>
             </Chip>
           </div>
-          <p className="text-muted text-xs sm:text-sm mt-1 leading-6">
+          <p className="text-muted type-body mt-1">
             نظرات و بازخوردهای ثبت‌شده توسط خریداران واقعی این محصول
           </p>
         </div>
 
         <Button
-          className="rounded-2xl font-bold shadow-xs transition-all active:scale-[0.98]"
+          className="rounded-2xl font-semibold shadow-xs transition-all active:scale-[0.98]"
           onPress={() => setIsFormOpen(true)}
           variant="primary"
         >
@@ -149,10 +149,10 @@ export function ProductReviews({
       <div className="bg-surface-secondary/40 rounded-3xl border border-border/80 p-5 sm:p-6 grid gap-6 sm:grid-cols-12 items-center">
         <div className="sm:col-span-4 flex flex-col items-center sm:items-start border-b sm:border-b-0 sm:border-e border-border/60 pb-5 sm:pb-0 sm:pe-6">
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
+            <span className="type-page-title text-foreground tracking-tight">
               {formatNumber(Number(averageRating))}
             </span>
-            <span className="text-muted text-sm font-bold">از ۵</span>
+            <span className="text-muted type-body font-semibold">از ۵</span>
           </div>
           <div className="flex items-center gap-1 mt-2 text-warning-soft-foreground">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -166,17 +166,17 @@ export function ProductReviews({
               />
             ))}
           </div>
-          <span className="text-muted text-xs mt-2">
+          <span className="text-muted type-caption mt-2">
             بر اساس {formatNumber(reviews.length)} دیدگاه ثبت‌شده
           </span>
         </div>
 
         <div className="sm:col-span-8 flex flex-col justify-center gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+          <div className="flex items-center gap-2 type-label text-foreground">
             <CheckIcon className="size-4 text-success-soft-foreground shrink-0" />
             <span>ضمانت اصالت و تطابق محصول ارسالی با تصاویر و مشخصات</span>
           </div>
-          <p className="text-muted text-xs leading-6">
+          <p className="text-muted type-caption">
             تمام نظرات پس از راستی‌آزمایی خرید تأیید و بدون سانسور نمایش داده می‌شوند تا بتوانید خریدی مطمئن‌تر داشته باشید.
           </p>
         </div>
@@ -185,7 +185,7 @@ export function ProductReviews({
       {/* Reviews List */}
       <div className="grid gap-3.5">
         {loadFailed ? (
-          <div className="rounded-2xl border border-danger/30 bg-danger/5 p-5 text-sm leading-6 text-danger">
+          <div className="rounded-2xl border border-danger/30 bg-danger/5 p-5 type-body text-danger">
             دیدگاه‌ها دریافت نشد. لطفاً اتصال اینترنت خود را بررسی و صفحه را دوباره بارگذاری کنید.
           </div>
         ) : reviews.length > 0 ? (
@@ -203,7 +203,7 @@ export function ProductReviews({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <strong className="text-xs sm:text-sm font-bold text-foreground">
+                        <strong className="type-label text-foreground">
                           {review.reviewer.displayName ?? "خریدار کلاهتباکس"}
                         </strong>
                         {review.verifiedPurchase ? (
@@ -228,7 +228,7 @@ export function ProductReviews({
                         }`}
                       />
                     ))}
-                    <span className="text-muted ms-1 text-xs font-bold">
+                    <span className="text-muted ms-1 type-label">
                       {formatNumber(review.rating)} از ۵
                     </span>
                   </div>
@@ -237,11 +237,11 @@ export function ProductReviews({
                 {/* Content */}
                 <div className="pt-3">
                   {review.title ? (
-                    <h4 className="text-xs sm:text-sm font-black text-foreground mb-1.5">
+                    <h4 className="type-body font-semibold text-foreground mb-1.5">
                       {review.title}
                     </h4>
                   ) : null}
-                  <p className="text-foreground/80 text-xs sm:text-sm leading-6 whitespace-pre-line">
+                  <p className="text-foreground type-body whitespace-pre-line">
                     {review.body}
                   </p>
                 </div>
@@ -251,7 +251,7 @@ export function ProductReviews({
             {page < totalPages ? (
               <div className="flex justify-center pt-2">
                 <Button
-                  className="min-h-11 rounded-xl px-5 text-xs sm:text-sm font-bold"
+                  className="min-h-11 rounded-xl px-5 type-body font-semibold"
                   isPending={loadingMore}
                   onPress={() => void loadMore()}
                   variant="secondary"
@@ -262,7 +262,7 @@ export function ProductReviews({
             ) : null}
 
             {loadMoreMessage ? (
-              <p className="text-center text-xs text-danger" role="alert">
+              <p className="text-center type-caption text-danger" role="alert">
                 {loadMoreMessage}
               </p>
             ) : null}
@@ -273,14 +273,14 @@ export function ProductReviews({
             <div className="bg-surface grid size-14 place-items-center rounded-2xl shadow-xs text-muted">
               <CommentIcon className="size-7 opacity-40" />
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-foreground">
+            <h3 className="type-body font-semibold text-foreground">
               اولین نفری باشید که نظر می‌دهد!
             </h3>
-            <p className="text-muted text-xs sm:text-sm max-w-md leading-6">
+            <p className="text-muted type-body max-w-md">
               اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید.
             </p>
             <Button
-              className="mt-2 rounded-2xl font-bold shadow-xs"
+              className="mt-2 rounded-2xl font-semibold shadow-xs"
               onPress={() => setIsFormOpen(true)}
               variant="primary"
             >
@@ -301,10 +301,10 @@ export function ProductReviews({
           <Modal.Dialog className="bg-background max-w-lg overflow-hidden rounded-3xl border border-border/80 shadow-2xl p-0">
             <Modal.CloseTrigger />
             <Modal.Header className="border-border/60 border-b px-6 pt-5 pb-4">
-              <Modal.Heading className="text-foreground text-base font-bold">
+              <Modal.Heading className="text-foreground type-body font-semibold">
                 ثبت تجربه خرید و دیدگاه
               </Modal.Heading>
-              <p className="text-muted mt-1 text-xs leading-5">
+              <p className="text-muted mt-1 type-caption">
                 نظر و امتیاز شما پس از بررسی، برای راهنمایی سایر خریداران منتشر خواهد شد.
               </p>
             </Modal.Header>
@@ -318,7 +318,7 @@ export function ProductReviews({
               <Modal.Body className="grid gap-4.5 p-6">
                 {/* Interactive Star Rating */}
                 <div className="bg-surface-secondary/50 rounded-2xl border border-border/60 p-4">
-                  <span className="text-foreground block text-xs font-bold mb-2">
+                  <span className="text-foreground block type-label mb-2">
                     امتیاز شما به کیفیت کالا:
                   </span>
                   <div className="flex flex-wrap items-center gap-3">
@@ -347,7 +347,7 @@ export function ProductReviews({
                         </button>
                       ))}
                     </div>
-                    <span className="text-accent bg-accent/10 rounded-lg px-2.5 py-1 text-xs font-bold">
+                    <span className="text-accent bg-accent/10 rounded-lg px-2.5 py-1 type-label">
                       {RATING_LABELS[activeStarCount] ?? ""}
                     </span>
                   </div>
@@ -356,7 +356,7 @@ export function ProductReviews({
                 {/* Title Input */}
                 <FormField label="عنوان دیدگاه (اختیاری)">
                   <FormInput
-                    className="min-h-11 rounded-xl text-sm"
+                    className="min-h-11 rounded-xl type-body"
                     maxLength={120}
                     onChange={(event) => setTitle(event.target.value)}
                     placeholder="مثلاً: کیفیت دوخت عالی و رنگ دقیقاً مطابق تصویر"
@@ -367,7 +367,7 @@ export function ProductReviews({
                 {/* Body Textarea */}
                 <FormField label="متن دیدگاه شما">
                   <FormTextArea
-                    className="min-h-28 rounded-xl text-sm leading-6"
+                    className="min-h-28 rounded-xl type-body"
                     maxLength={4000}
                     onChange={(event) => setBody(event.target.value)}
                     placeholder="درباره جنس کلاه، فرم نقاب، دوام رنگ و راحتی بند تنظیم توضیح دهید…"
@@ -375,9 +375,9 @@ export function ProductReviews({
                   />
                 </FormField>
 
-                <p className="text-muted text-[11px]">
+                <p className="text-muted type-caption">
                   تنها خریداران کالا پس از{" "}
-                  <Link className="text-accent font-bold underline" href="/auth">
+                  <Link className="text-accent font-semibold underline" href="/auth">
                     ورود به حساب کاربری
                   </Link>{" "}
                   مجاز به ثبت نظر معتبر هستند.
@@ -385,7 +385,7 @@ export function ProductReviews({
 
                 {message ? (
                   <p
-                    className={`rounded-xl px-3 py-2 text-xs leading-6 ${
+                    className={`rounded-xl px-3 py-2 type-caption ${
                       submitFailed
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
@@ -406,7 +406,7 @@ export function ProductReviews({
                   انصراف
                 </Button>
                 <SubmitButton
-                  className="rounded-xl px-5 font-bold"
+                  className="rounded-xl px-5 font-semibold"
                   isPending={pending}
                   pendingLabel="در حال ثبت…"
                 >

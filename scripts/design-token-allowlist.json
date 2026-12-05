@@ -159,10 +159,7 @@
     "raw-icon": 1
   },
   "apps/web/src/modules/reviews/product-reviews.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 16,
-    "native-control": 1,
-    "text-opacity": 1
+    "native-control": 1
   },
   "apps/web/src/modules/shop/_catalog-category-field.tsx": {
     "native-control": 1
