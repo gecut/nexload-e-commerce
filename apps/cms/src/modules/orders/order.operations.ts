@@ -129,12 +129,13 @@ async function findCustomerOrder(
   const order = await req.payload.findByID({
     collection: "orders",
     depth: 0,
+    disableErrors: true,
     id: orderId,
     overrideAccess: false,
     req,
   });
 
-  return relationId(order.customer) === Number(customerId) ? order : null;
+  return order && relationId(order.customer) === Number(customerId) ? order : null;
 }
 
 export const orderHandlers: OrderHandlers = {

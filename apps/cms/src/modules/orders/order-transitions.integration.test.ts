@@ -534,4 +534,33 @@ if (!payload) {
     assert.equal(summary.status, "processing");
     assert.equal((await storedOrder(order.id)).trackingCode, "STF-123");
   });
+
+  test("a missing order answers a declared 404 to getForCustomer and a declared 403 to cancel", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const customer = await createFixtureCustomer(payload);
+    const customerReq = async () => localReq(payload, {
+      headers: await customerAssertionHeaders(customer.id),
+      user: fixtureServiceUser(),
+    });
+    const missingId = 2_000_000_000;
+
+    await assert.rejects(
+      orderHandlers.getForCustomer({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, orderId: missingId, },
+        operation,
+        req: await customerReq(),
+      }),
+      { code: "NOT_FOUND", defined: true, status: 404, },
+    );
+    await assert.rejects(
+      orderHandlers.cancel({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, orderId: missingId, reason: "منصرف شدم", },
+        operation,
+        req: await customerReq(),
+      }),
+      { code: "FORBIDDEN", defined: true, status: 403, },
+    );
+  });
 }

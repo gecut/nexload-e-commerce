@@ -35,6 +35,7 @@ mock.module(
         carts: { get: cmsOperation("carts.get"), },
         customers: { getSessionProfile: cmsOperation("customers.getSessionProfile"), },
         notifications: { unreadCount: cmsOperation("notifications.unreadCount"), },
+        orders: { getForCustomer: cmsOperation("orders.getForCustomer"), },
       },
     },
   })
@@ -304,6 +305,52 @@ test(
     );
     assert.deepEqual(
       cmsCalls, [{ input: { customerId: 7, }, operation: "customers.getSessionProfile", }]
+    );
+  }
+);
+
+test(
+  "a declared CMS NOT_FOUND answers 404", async () => {
+    cmsStubs.set(
+      "orders.getForCustomer", async () => {
+        throw new CMSOperationError({
+          code: "NOT_FOUND",
+          defined: true,
+          message: "Order not found",
+          status: 404,
+        });
+      }
+    );
+
+    const response = await call(
+      "GET", "/orders/41", { cookie: sessionCookie, }
+    );
+
+    assert.equal(
+      response.status, 404
+    );
+  }
+);
+
+test(
+  "an undeclared CMS error still answers 500", async () => {
+    cmsStubs.set(
+      "orders.getForCustomer", async () => {
+        throw new CMSOperationError({
+          code: "INTERNAL_SERVER_ERROR",
+          defined: false,
+          message: "Unexpected",
+          status: 500,
+        });
+      }
+    );
+
+    const response = await call(
+      "GET", "/orders/41", { cookie: sessionCookie, }
+    );
+
+    assert.equal(
+      response.status, 500
     );
   }
 );

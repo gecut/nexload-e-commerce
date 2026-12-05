@@ -13,6 +13,7 @@ import {
   StrictGetMethodPlugin
 } from "@orpc/server/plugins";
 import { apiContract } from "@repo/contracts/api";
+import { match, P } from "ts-pattern";
 
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
@@ -107,6 +108,22 @@ const requestLogging = base.middleware(async ({ next, path, }) => {
     throw error;
   }
 });
+/** A declared CMS error whose code the API contract also declares answers with that code; every other error passes unchanged. */
+const cmsErrors = base.middleware(async ({ errors, next, }) => {
+  try {
+    return await next();
+  } catch (error) {
+    if (!isDefinedError(error)) throw error;
+
+    // The CMS code is an open string: only the codes the API contract declares are mapped.
+    return match(error.code)
+      .with(
+        P.union("BAD_REQUEST", "CONFLICT", "FORBIDDEN", "NOT_FOUND", "RATE_LIMITED", "UNAUTHORIZED"),
+        (code) => { throw errors[code]({ cause: error, }); }
+      )
+      .otherwise(() => { throw error; });
+  }
+});
 /** A CMS 401 means the session was revoked: the cookie is cleared and the caller gets 401. Other errors pass unchanged. */
 async function endRevokedSession<T> (
   context: BaseContext,
@@ -170,9 +187,9 @@ const cartSession = base.middleware(async ({ context, errors, next, }) => {
     : proceed();
 });
 
-const publicProcedures = base.use(requestLogging);
-const protectedProcedures = base.use(requestLogging).use(authenticated);
-const cartProcedures = base.use(requestLogging).use(cartSession);
+const publicProcedures = base.use(requestLogging).use(cmsErrors);
+const protectedProcedures = base.use(requestLogging).use(cmsErrors).use(authenticated);
+const cartProcedures = base.use(requestLogging).use(cmsErrors).use(cartSession);
 
 function customerHeaders (context: AuthContext) {
   return { headers: customerAssertionHeaders(context.session), };
