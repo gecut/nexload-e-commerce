@@ -1,0 +1,182 @@
+import type { Payload, PayloadRequest } from "payload";
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { createLocalReq } from "payload";
+
+import type { Review, Staff } from "../../generated/payload-types";
+
+import {
+  createFixtureCustomer,
+  createFixtureOrder,
+  createFixtureStaff,
+  createFixtureVariant,
+  customerAssertionHeaders,
+  fixtureOperationErrors,
+  fixtureServiceUser,
+} from "../../test/commerce-fixtures";
+import { integrationPayload } from "../../test/integration";
+
+const payload = await integrationPayload();
+
+const context = { skipRevalidate: true, } as const;
+const operation = undefined as never;
+
+function productIdOf(product: number | { id: number }): number {
+  return typeof product === "number" ? product : product.id;
+}
+
+async function aggregateOf(database: Payload, productId: number) {
+  const product = await database.findByID({ collection: "products", depth: 0, id: productId, overrideAccess: true, });
+
+  return { ratingSum: product.ratingSum, reviewCount: product.reviewCount, };
+}
+
+/** A pending review written as the service caller writes it, for a fresh product. */
+async function pendingReview(database: Payload, rating: number): Promise<{ productId: number; review: Review }> {
+  const variant = await createFixtureVariant(database, { stockQuantity: 1, });
+  const customer = await createFixtureCustomer(database);
+  const productId = productIdOf(variant.product);
+  const review = await database.create({
+    collection: "reviews",
+    context,
+    data: { body: "دیدگاه آزمایشی", customer: customer.id, orderItem: null, product: productId, rating, },
+    overrideAccess: true,
+  });
+
+  return { productId, review, };
+}
+
+/** A status edit as the admin panel sends it: a staff user, field access on. */
+function moderateInPanel(database: Payload, staff: Staff, reviewId: number, status: "approved" | "rejected") {
+  return database.update({
+    collection: "reviews",
+    context,
+    data: { status, },
+    id: reviewId,
+    overrideAccess: false,
+    user: { ...staff, collection: "staff", },
+  });
+}
+
+if (!payload) {
+  test.skip("TEST_DATABASE_URL is not set", () => {});
+} else {
+  test("a staff panel approval of a pending review adds it to the product aggregate", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const { productId, review } = await pendingReview(payload, 4);
+
+    assert.equal(review.status, "pending");
+    assert.equal(review.verifiedPurchase, false);
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 0, reviewCount: 0, });
+
+    await moderateInPanel(payload, staff, review.id, "approved");
+
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 4, reviewCount: 1, });
+  });
+
+  test("rejecting an approved review removes it from the product aggregate", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const { productId, review } = await pendingReview(payload, 3);
+
+    await moderateInPanel(payload, staff, review.id, "approved");
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 3, reviewCount: 1, });
+
+    await moderateInPanel(payload, staff, review.id, "rejected");
+
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 0, reviewCount: 0, });
+  });
+
+  test("approving an approved review twice changes the aggregate once", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const { productId, review } = await pendingReview(payload, 5);
+
+    await moderateInPanel(payload, staff, review.id, "approved");
+    await moderateInPanel(payload, staff, review.id, "approved");
+
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 5, reviewCount: 1, });
+  });
+
+  test("a staff panel edit cannot change the rating of a review", async () => {
+    const staff = await createFixtureStaff(payload, "admin");
+    const { productId, review } = await pendingReview(payload, 2);
+
+    await moderateInPanel(payload, staff, review.id, "approved");
+    const edited = await payload.update({
+      collection: "reviews",
+      context,
+      data: { rating: 5, },
+      id: review.id,
+      overrideAccess: false,
+      user: { ...staff, collection: "staff", },
+    });
+
+    assert.equal(edited.rating, 2);
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 2, reviewCount: 1, });
+  });
+
+  test("submit without approval and without a purchase stores an approved, unverified review in the aggregate", async () => {
+    const { reviewHandlers } = await import("./review.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
+    const customer = await createFixtureCustomer(payload);
+    const productId = productIdOf(variant.product);
+    const previous = await payload.findGlobal({ depth: 0, overrideAccess: true, slug: "commerce-policy", });
+
+    await payload.updateGlobal({
+      context,
+      data: { reviews: { ...previous.reviews, approvalRequired: false, buyersOnly: false, }, },
+      overrideAccess: true,
+      slug: "commerce-policy",
+    });
+    try {
+      const req: PayloadRequest = await createLocalReq({ context, }, payload);
+
+      req.headers = await customerAssertionHeaders(customer.id);
+      req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+      const submitted = await reviewHandlers.submit({
+        errors: fixtureOperationErrors,
+        input: { body: "دیدگاه بدون خرید", customer: customer.id, product: productId, rating: 4, },
+        operation,
+        req,
+      });
+      const stored = await payload.findByID({ collection: "reviews", depth: 0, id: submitted.id, overrideAccess: true, });
+
+      assert.equal(submitted.verifiedPurchase, false);
+      assert.equal(stored.status, "approved");
+      assert.equal(stored.orderItem ?? null, null);
+      assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 4, reviewCount: 1, });
+    } finally {
+      await payload.updateGlobal({
+        context,
+        data: { reviews: previous.reviews, },
+        overrideAccess: true,
+        slug: "commerce-policy",
+      });
+    }
+  });
+
+  test("submit with buyers only and approval keeps a paid buyer's review pending and verified", async () => {
+    const { reviewHandlers } = await import("./review.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
+    const customer = await createFixtureCustomer(payload);
+    const productId = productIdOf(variant.product);
+
+    await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], status: "paid", });
+    const req: PayloadRequest = await createLocalReq({ context, }, payload);
+
+    req.headers = await customerAssertionHeaders(customer.id);
+    req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+    const submitted = await reviewHandlers.submit({
+      errors: fixtureOperationErrors,
+      input: { body: "دیدگاه خریدار", customer: customer.id, product: productId, rating: 5, },
+      operation,
+      req,
+    });
+    const stored = await payload.findByID({ collection: "reviews", depth: 0, id: submitted.id, overrideAccess: true, });
+
+    assert.equal(submitted.verifiedPurchase, true);
+    assert.equal(stored.status, "pending");
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 0, reviewCount: 0, });
+  });
+}

@@ -1,3 +1,5 @@
+import type { RequiredDataFromCollectionSlug } from "payload";
+
 import type {
   Category,
   Media,
@@ -51,6 +53,7 @@ export async function seedCatalog(
           { title: { equals: source.title, }, },
         ],
       },
+      // The review aggregates keep their default on create and their counts on a reseed.
       {
         description: richTextFromParagraphs(source.description),
         seoDescription: source.shortDescription.slice(0, 170),
@@ -59,7 +62,7 @@ export async function seedCatalog(
         slugLock: false,
         status: "draft",
         title: source.title,
-      },
+      } satisfies Omit<RequiredDataFromCollectionSlug<"products">, "ratingSum" | "reviewCount"> as RequiredDataFromCollectionSlug<"products">,
     );
     productsBySlug.set(source.slug, product);
 

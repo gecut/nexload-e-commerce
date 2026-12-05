@@ -17,6 +17,7 @@ import type {
 } from "../../generated/payload-types";
 
 import { isStaff } from "../access";
+import { ratingSummary } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
@@ -89,6 +90,7 @@ function toProductCard(
     maximumPrice: prices.length > 0 ? Math.max(...prices) : 0,
     minimumPrice: prices.length > 0 ? Math.min(...prices) : 0,
     minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
+    rating: ratingSummary(product.reviewCount, product.ratingSum),
     slug: product.slug,
     title: product.title,
   };
@@ -102,6 +104,9 @@ export const catalogHandlers: CatalogHandlers = {
       const product = await req.payload.create({
         collection: "products",
         data: {
+          // Field access drops both aggregates; the stored row keeps the default 0.
+          ratingSum: 0,
+          reviewCount: 0,
           slug: input.slug ?? formatSlug(input.title),
           slugLock: input.slugLock ?? true,
           status: "draft",

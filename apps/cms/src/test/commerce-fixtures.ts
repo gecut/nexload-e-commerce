@@ -35,7 +35,14 @@ export async function createFixtureVariant(
   const product = await payload.create({
     collection: "products",
     context: FIXTURE_CONTEXT,
-    data: { slug: `fixture-${suffix}`, slugLock: false, status: "draft", title: "محصول آزمایشی", },
+    data: {
+      ratingSum: 0,
+      reviewCount: 0,
+      slug: `fixture-${suffix}`,
+      slugLock: false,
+      status: "draft",
+      title: "محصول آزمایشی",
+    },
     overrideAccess: true,
   });
   const variant = await payload.create({

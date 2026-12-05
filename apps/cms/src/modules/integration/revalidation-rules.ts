@@ -74,7 +74,8 @@ export function storeSettingsTags(): string[] {
 export function reviewTags(doc: ProductRelatedDoc,): string[] {
   const productId = relationId(doc.product,);
 
-  return [CACHE_TAGS.reviews(productId,), CACHE_TAGS.productById(productId,),];
+  // The rating aggregate is on every product card, and list and landing cards carry only `products`.
+  return [CACHE_TAGS.reviews(productId,), CACHE_TAGS.productById(productId,), CACHE_TAGS.products,];
 }
 
 export function shippingMethodTags(): string[] {

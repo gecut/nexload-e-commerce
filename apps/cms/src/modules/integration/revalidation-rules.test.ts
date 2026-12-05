@@ -92,8 +92,8 @@ test("store settings invalidate catalog and content", () => {
 });
 
 test("a review invalidates its product reviews and the product", () => {
-  assert.deepEqual(reviewTags({ product: 7, },), ["reviews:7", "product-id:7",],);
-  assert.deepEqual(reviewTags({ product: { id: 7, }, },), ["reviews:7", "product-id:7",],);
+  assert.deepEqual(reviewTags({ product: 7, },), ["reviews:7", "product-id:7", "products",],);
+  assert.deepEqual(reviewTags({ product: { id: 7, }, },), ["reviews:7", "product-id:7", "products",],);
 });
 
 test("a shipping method invalidates the shipping method list", () => {

@@ -4,6 +4,7 @@ import { minimumVariantTierPrice } from "@repo/schema";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { requireCustomer } from "../customer-assertion";
+import { ratingSummary } from "../reviews/review-aggregates";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
 
@@ -62,6 +63,7 @@ export const wishlistHandlers: WishlistHandlers = {
         maximumPrice: basePrices.length > 0 ? Math.max(...basePrices) : 0,
         minimumPrice: basePrices.length > 0 ? Math.min(...basePrices) : 0,
         minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
+        rating: ratingSummary(product.reviewCount, product.ratingSum),
         slug: product.slug,
         title: product.title,
       };

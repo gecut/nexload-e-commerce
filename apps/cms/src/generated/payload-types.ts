@@ -473,6 +473,8 @@ export interface Product {
    * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
    */
   status?: ('draft' | 'published' | 'retired') | null;
+  reviewCount: number;
+  ratingSum: number;
   title: string;
   /**
    * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
@@ -989,7 +991,7 @@ export interface Review {
   id: number;
   customer: number | Customer;
   product: number | Product;
-  orderItem: number | OrderItem;
+  orderItem?: (number | null) | OrderItem;
   verifiedPurchase?: boolean | null;
   rating: number;
   title?: string | null;
@@ -1972,6 +1974,8 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   status?: T;
+  reviewCount?: T;
+  ratingSum?: T;
   title?: T;
   slug?: T;
   slugLock?: T;

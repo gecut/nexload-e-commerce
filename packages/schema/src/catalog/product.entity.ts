@@ -40,6 +40,23 @@ const lexicalDocumentSchema = z
   })
   .passthrough();
 
+const serverOnly = () => false;
+
+/** An approved-review aggregate: only the reviews collection hooks change it, through one SQL increment. */
+function reviewAggregateField(label: string) {
+  return field.number({
+    defaultValue: 0,
+    integer: true,
+    minimum: 0,
+    payload: {
+      access: { create: serverOnly, update: serverOnly, },
+      admin: { readOnly: true, },
+      label,
+    },
+    required: true,
+  });
+}
+
 export const productEntity = defineEntity({
   name: "Product",
   fields: {
@@ -77,6 +94,8 @@ export const productEntity = defineEntity({
     tags: inverseJoinField(
       "product-tags", "product"
     ),
+    reviewCount: reviewAggregateField("تعداد دیدگاه‌های تأییدشده"),
+    ratingSum: reviewAggregateField("مجموع امتیاز دیدگاه‌های تأییدشده"),
   },
 });
 

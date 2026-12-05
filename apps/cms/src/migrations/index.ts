@@ -11,6 +11,7 @@ import * as migration_20261204_162639_refund_lifecycle from './20261204_162639_r
 import * as migration_20261205_003618_sms_settings from './20261205_003618_sms_settings';
 import * as migration_20261205_004913_sms_deliveries from './20261205_004913_sms_deliveries';
 import * as migration_20261205_015248_shipping_and_tax from './20261205_015248_shipping_and_tax';
+import * as migration_20261205_025704_review_aggregates from './20261205_025704_review_aggregates';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261205_015248_shipping_and_tax.up,
     down: migration_20261205_015248_shipping_and_tax.down,
-    name: '20261205_015248_shipping_and_tax'
+    name: '20261205_015248_shipping_and_tax',
+  },
+  {
+    up: migration_20261205_025704_review_aggregates.up,
+    down: migration_20261205_025704_review_aggregates.down,
+    name: '20261205_025704_review_aggregates'
   },
 ];

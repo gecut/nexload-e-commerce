@@ -170,6 +170,14 @@ const trustBadgeSchema = z.object({
 
 const legalPageKeySchema = z.enum(legalPageKeys);
 
+/** The public rating of a product: the approved-review average and count, `null` without approved reviews. */
+export const ratingSummarySchema = z.object({
+  average: z.number().min(1)
+    .max(5),
+  count: z.number().int()
+    .positive(),
+});
+
 export const productCardSchema = z.object({
   hasTierPricing: z.boolean(),
   id: productEntity.idSchema,
@@ -177,6 +185,7 @@ export const productCardSchema = z.object({
   maximumPrice: money,
   minimumPrice: money,
   minimumTierPrice: money.nullable(),
+  rating: ratingSummarySchema.nullable(),
   slug: productEntity.fields.slug.schema,
   title: productEntity.fields.title.schema,
 });
@@ -1038,6 +1047,7 @@ export const cmsOperations = defineCMSOperations({
         items: z.array(reviewProjectionSchema),
         page: z.number().int()
           .positive(),
+        rating: ratingSummarySchema.nullable(),
         totalItems: z.number().int()
           .nonnegative(),
         totalPages: z.number().int()

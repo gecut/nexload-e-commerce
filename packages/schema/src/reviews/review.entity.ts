@@ -17,8 +17,8 @@ export const reviewEntity = defineEntity({
     }),
     orderItem: field.relationship({
       payload: { index: true, },
+      nullable: true,
       relationTo: "order-items",
-      required: true,
     }),
     verifiedPurchase: field.boolean({
       defaultValue: true,

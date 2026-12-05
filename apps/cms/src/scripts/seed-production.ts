@@ -424,6 +424,8 @@ async function main() {
           seoDescription: sourceProd.shortDescription.slice(0, 170),
           seoTitle: sourceProd.title.slice(0, 70),
           slug: sourceProd.slug,
+          ratingSum: 0,
+          reviewCount: 0,
           slugLock: false,
           status: "draft",
           title: sourceProd.title,

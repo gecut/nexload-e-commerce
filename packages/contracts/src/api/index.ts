@@ -34,6 +34,7 @@ import {
   orderSummarySchema,
   productCardSchema,
   productVariantProjectionSchema,
+  ratingSummarySchema,
   reviewProjectionSchema,
   skippedCartItemSchema,
   tagProjectionSchema
@@ -400,6 +401,7 @@ const reviews = {
       items: z.array(reviewProjectionSchema),
       page: z.number().int()
         .positive(),
+      rating: ratingSummarySchema.nullable(),
       totalItems: z.number().int()
         .nonnegative(),
       totalPages: z.number().int()

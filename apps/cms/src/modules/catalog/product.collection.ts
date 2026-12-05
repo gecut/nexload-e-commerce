@@ -86,8 +86,13 @@ if (!statusFieldCandidate || statusFieldCandidate.type !== "select") {
 const statusField: SelectField = statusFieldCandidate;
 statusField.admin = { ...statusField.admin, position: "sidebar" };
 
+const reviewAggregateFields = takeProductFields(["reviewCount", "ratingSum"]).map((field): Field => (
+  "admin" in field ? { ...field, admin: { ...field.admin, position: "sidebar" } } as Field : field
+));
+
 const productFormFields: Field[] = [
   statusField,
+  ...reviewAggregateFields,
   {
     type: "tabs",
     tabs: [
