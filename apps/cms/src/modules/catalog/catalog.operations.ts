@@ -1,7 +1,7 @@
 import type { Where } from "payload";
 
 import { type cmsOperations } from "@repo/contracts/cms";
-import { minimumVariantTierPrice, quoteVariantPricing } from "@repo/schema";
+import { quoteVariantPricing } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
@@ -10,15 +10,13 @@ import { formatSlug } from "@nexload-sdk/payload-fields";
 
 import type {
   Category,
-  Media,
-  Product,
   ProductVariant,
   Tag,
 } from "../../generated/payload-types";
 
 import { isStaff } from "../access";
-import { ratingSummary } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
+import { toProductCard } from "./product-card-projection";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
 
@@ -62,38 +60,6 @@ function productPricingTiers(variant: ProductVariant) {
       unitPrice: quote.lineQuotes[0]?.effectiveUnitPrice ?? variant.price,
     };
   });
-}
-
-function toProductCard(
-  product: Product,
-  variants: ProductVariant[],
-  image: Media | number | null | undefined,
-  requestURL?: string,
-) {
-  const activeVariants = variants.filter((variant) => (
-    variant.active !== false && typeof variant.price === "number"
-  ));
-  const prices = activeVariants.map((variant) => variant.price as number);
-  const tierPrices = activeVariants.flatMap((variant) => {
-    const price = minimumVariantTierPrice(
-      variant.price as number,
-      variant.pricingTiers ?? [],
-    );
-
-    return price === null ? [] : [price];
-  });
-
-  return {
-    hasTierPricing: activeVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
-    id: product.id,
-    image: toMedia(image, requestURL),
-    maximumPrice: prices.length > 0 ? Math.max(...prices) : 0,
-    minimumPrice: prices.length > 0 ? Math.min(...prices) : 0,
-    minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
-    rating: ratingSummary(product.reviewCount, product.ratingSum),
-    slug: product.slug,
-    title: product.title,
-  };
 }
 
 export const catalogHandlers: CatalogHandlers = {

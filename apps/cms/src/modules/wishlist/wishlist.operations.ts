@@ -1,12 +1,17 @@
 import { type cmsOperations } from "@repo/contracts/cms";
-import { minimumVariantTierPrice } from "@repo/schema";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import type { ProductVariant } from "../../generated/payload-types";
+
+import { toProductCard } from "../catalog/product-card-projection";
 import { requireCustomer } from "../customer-assertion";
-import { ratingSummary } from "../reviews/review-aggregates";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
+
+function relationId(value: number | { id: number }): number {
+  return typeof value === "number" ? value : value.id;
+}
 
 export const wishlistHandlers: WishlistHandlers = {
   async list({ errors, input, req, }) {
@@ -26,48 +31,44 @@ export const wishlistHandlers: WishlistHandlers = {
       return [link.product];
     });
     const productIds = products.map((product) => product.id);
-    const variants = productIds.length === 0
-      ? { docs: [], }
-      : await req.payload.find({
-        collection: "product-variants",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: {
-          and: [
-            { product: { in: productIds, }, },
-            { active: { equals: true, }, },
-          ],
-        },
-      });
+    const [variants, media] = productIds.length === 0
+      ? [
+        { docs: [] as ProductVariant[], },
+        { docs: [], },
+      ]
+      : await Promise.all([
+        req.payload.find({
+          collection: "product-variants",
+          depth: 0,
+          overrideAccess: false,
+          pagination: false,
+          req,
+          where: {
+            and: [
+              { product: { in: productIds, }, },
+              { active: { equals: true, }, },
+            ],
+          },
+        }),
+        req.payload.find({
+          collection: "product-media",
+          depth: 1,
+          overrideAccess: false,
+          pagination: false,
+          req,
+          sort: "sortOrder",
+          where: { product: { in: productIds, }, },
+        }),
+      ]);
 
-    return products.map((product) => {
-      const productVariants = variants.docs.filter((variant) => (
-        (typeof variant.product === "number" ? variant.product : variant.product.id) === product.id
-      ));
-      const basePrices = productVariants.map((variant) => variant.price);
-      const tierPrices = productVariants.flatMap((variant) => {
-        const price = minimumVariantTierPrice(
-          variant.price,
-          variant.pricingTiers ?? [],
-        );
-
-        return price === null ? [] : [price];
-      });
-
-      return {
-        hasTierPricing: productVariants.some((variant) => (variant.pricingTiers?.length ?? 0) > 0),
-        id: product.id,
-        image: null,
-        maximumPrice: basePrices.length > 0 ? Math.max(...basePrices) : 0,
-        minimumPrice: basePrices.length > 0 ? Math.min(...basePrices) : 0,
-        minimumTierPrice: tierPrices.length > 0 ? Math.min(...tierPrices) : null,
-        rating: ratingSummary(product.reviewCount, product.ratingSum),
-        slug: product.slug,
-        title: product.title,
-      };
-    });
+    return products.map((product) => toProductCard(
+      product,
+      variants.docs.filter((variant) => relationId(variant.product) === product.id),
+      media.docs.find((item) => (
+        relationId(item.product) === product.id && item.isPrimary === true
+      ))?.media,
+      req.url,
+    ));
   },
 
   async toggle({ errors, input, req, }) {
@@ -98,6 +99,22 @@ export const wishlistHandlers: WishlistHandlers = {
 
       return { wished: false, };
     }
+
+    const product = await req.payload.find({
+      collection: "products",
+      depth: 0,
+      limit: 1,
+      overrideAccess: false,
+      req,
+      where: {
+        and: [
+          { id: { equals: input.productId, }, },
+          { status: { equals: "published", }, },
+        ],
+      },
+    });
+
+    if (product.docs.length === 0) throw errors.NOT_FOUND();
 
     await req.payload.create({
       collection: "wishlist-items",
