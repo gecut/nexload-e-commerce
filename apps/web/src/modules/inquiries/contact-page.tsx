@@ -33,7 +33,6 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
           <PageHeader
             description="پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری را با جزئیات بنویسید. پیام شما در سامانه فروشگاه ذخیره می‌شود تا تیم پشتیبانی آن را پیگیری کند."
             eyebrow="تماس با ما"
-            size="display"
             title="پیامتان مستقیم ثبت می‌شود"
           />
           <div className="type-body mt-8 grid gap-3">

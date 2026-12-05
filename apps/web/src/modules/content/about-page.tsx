@@ -21,7 +21,6 @@ export async function AboutPage() {
           <PageHeader
             description={`${BRAND_NAME} یک فروشگاه تخصصی برای خرید کلاه است؛ با تمرکز روی اطلاعات روشن محصول، موجودی واقعی و قیمت تعدادی که پیش از ثبت سفارش قابل مشاهده است.`}
             eyebrow={`درباره ${BRAND_NAME}`}
-            size="display"
             title="انتخاب کلاه را ساده، شفاف و قابل اعتماد می‌کنیم"
           />
           <div className="gap-inline mt-8 flex flex-wrap">

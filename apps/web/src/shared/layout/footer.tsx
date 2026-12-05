@@ -129,7 +129,9 @@ function FooterView({ chrome }: FooterViewProps) {
           <div className="gap-block grid sm:grid-cols-2 xl:grid-cols-4">
             {footerColumns.map((column) => (
               <div key={column.heading}>
-                <h2 className="text-muted font-semibold">/{column.heading}</h2>
+                <h2 className="text-muted type-label font-semibold">
+                  {column.heading}
+                </h2>
                 <ul className="type-body mt-5 grid">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
