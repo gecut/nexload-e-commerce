@@ -5,7 +5,6 @@ import {
   Card,
   Label,
   ListBox,
-  NumberField,
   Select,
 } from "@heroui/react";
 import { useClipboard } from "@reactuses/core/useClipboard";
@@ -17,10 +16,7 @@ import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear
 import {
   CheckCircle as CheckIcon,
   CloseCircle as CloseCircleIcon,
-  MinusCircle as MinusIcon,
-  AddCircle as PlusIcon,
   ShareCircle as ShareIcon,
-  TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -29,6 +25,7 @@ import { useCart } from "@/modules/cart";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { SubmitButton } from "@/shared/ui/form-controls";
+import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { AwaitedProduct } from "./types";
@@ -481,12 +478,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               <div className="flex items-center justify-between gap-4">
                 <div className="grid gap-1.5">
                   <div className="flex items-center gap-2">
-                    <label
-                      className="text-muted type-label"
-                      htmlFor="product-quantity"
-                    >
+                    <span className="text-muted type-label">
                       تعداد سفارش
-                    </label>
+                    </span>
                     {isInCart ? (
                       <span className="type-label text-accent bg-accent/15 px-2 py-0.5 rounded-full">
                         سینک با سبد خرید
@@ -494,108 +488,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     ) : null}
                   </div>
 
-                  {isInCart ? (
-                    /* In-Cart Synchronized Stepper (Direct Remote Control) */
-                    <div
-                      className={`w-44 rounded-card border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-surface hover:border-border transition ${
-                        isItemPending
-                          ? "opacity-60 pointer-events-none"
-                          : ""
-                      }`}
-                    >
-                      <button
-                        aria-label={
-                          inCartQuantity === 1
-                            ? "حذف از سبد خرید"
-                            : "کم کردن تعداد"
-                        }
-                        className={`size-control-sm rounded-control shadow-surface active:scale-90 transition flex items-center justify-center cursor-pointer ${
-                          inCartQuantity === 1
-                            ? "tone-danger hover:bg-danger/20"
-                            : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
-                        }`}
-                        onClick={() => {
-                          if (inCartQuantity === 1) {
-                            void handleRemoveFromCart();
-                          } else {
-                            void handleQuantityChange(inCartQuantity - 1);
-                          }
-                        }}
-                        type="button"
-                      >
-                        {inCartQuantity === 1 ? (
-                          <TrashIcon className="size-4.5" />
-                        ) : (
-                          <MinusIcon className="size-4" />
-                        )}
-                      </button>
-
-                      <input
-                        className="min-w-0 flex-1 text-center font-semibold text-foreground type-body bg-transparent border-0 outline-none"
-                        id="product-quantity"
-                        max={selected.stockQuantity}
-                        min={1}
-                        onChange={(e) => {
-                          const val = Number.parseInt(e.target.value, 10);
-
-                          if (!Number.isNaN(val)) {
-                            void handleQuantityChange(val);
-                          }
-                        }}
-                        dir="ltr"
-                        inputMode="numeric"
-                        type="number"
-                        value={inCartQuantity}
-                      />
-
-                      <button
-                        aria-label="زیاد کردن تعداد"
-                        className={`size-control-sm rounded-control shadow-surface active:scale-90 transition flex items-center justify-center cursor-pointer ${
-                          inCartQuantity >= selected.stockQuantity
-                            ? "bg-surface text-muted cursor-not-allowed"
-                            : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
-                        }`}
-                        disabled={inCartQuantity >= selected.stockQuantity}
-                        onClick={() =>
-                          void handleQuantityChange(inCartQuantity + 1)
-                        }
-                        type="button"
-                      >
-                        <PlusIcon className="size-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    /* Initial NumberField for Adding to Cart */
-                    <NumberField
-                      aria-label="تعداد"
-                      className="w-44"
-                      maxValue={selected.stockQuantity}
-                      minValue={1}
-                      onChange={(value) => handleQuantityChange(value)}
-                      step={1}
-                      value={quantity}
-                      variant="secondary"
-                    >
-                      <NumberField.Group className="rounded-card border border-border/80 bg-surface-secondary/40 p-1 flex items-center shadow-surface hover:border-border transition-colors">
-                        <NumberField.DecrementButton
-                          aria-label="کم کردن تعداد"
-                          className="size-control-sm rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition flex items-center justify-center cursor-pointer"
-                        >
-                          <MinusIcon className="size-4" />
-                        </NumberField.DecrementButton>
-                        <NumberField.Input
-                          className="min-w-0 text-center font-semibold text-foreground type-body bg-transparent border-0 outline-none"
-                          id="product-quantity"
-                        />
-                        <NumberField.IncrementButton
-                          aria-label="زیاد کردن تعداد"
-                          className="size-control-sm rounded-control bg-surface hover:bg-surface-secondary text-foreground hover:text-accent shadow-surface active:scale-90 transition flex items-center justify-center cursor-pointer"
-                        >
-                          <PlusIcon className="size-4" />
-                        </NumberField.IncrementButton>
-                      </NumberField.Group>
-                    </NumberField>
-                  )}
+                  <QuantityStepper
+                    isDisabled={isInCart && isItemPending}
+                    label="تعداد سفارش"
+                    max={selected.stockQuantity}
+                    onChange={(next) => void handleQuantityChange(next)}
+                    onRemove={isInCart ? () => void handleRemoveFromCart() : undefined}
+                    value={currentQuantity}
+                  />
                 </div>
 
                 <div className="grid gap-1 text-end">
@@ -838,57 +738,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             </div>
             {isInCart ? (
               <div className="flex items-center gap-2">
-                {/* Mobile Compact Stepper */}
-                <div
-                  className={`flex items-center rounded-card border border-border/80 bg-surface p-0.5 shadow-surface ${
-                    isItemPending ? "opacity-60 pointer-events-none" : ""
-                  }`}
-                >
-                  <button
-                    aria-label={
-                      inCartQuantity === 1 ? "حذف از سبد" : "کاهش تعداد"
-                    }
-                    className={`size-control-sm rounded-control flex items-center justify-center transition cursor-pointer ${
-                      inCartQuantity === 1
-                        ? "text-danger hover:bg-danger/10"
-                        : "text-foreground hover:bg-surface-secondary"
-                    }`}
-                    onClick={() => {
-                      if (inCartQuantity === 1) {
-                        void handleRemoveFromCart();
-                      } else {
-                        void handleQuantityChange(inCartQuantity - 1);
-                      }
-                    }}
-                    type="button"
-                  >
-                    {inCartQuantity === 1 ? (
-                      <TrashIcon className="size-4" />
-                    ) : (
-                      <MinusIcon className="size-4" />
-                    )}
-                  </button>
-
-                  <span className="min-w-7 text-center font-semibold type-body text-foreground">
-                    {formatNumber(inCartQuantity)}
-                  </span>
-
-                  <button
-                    aria-label="افزایش تعداد"
-                    className={`size-control-sm rounded-control flex items-center justify-center transition cursor-pointer ${
-                      inCartQuantity >= selected.stockQuantity
-                        ? "opacity-30 cursor-not-allowed text-muted"
-                        : "text-foreground hover:bg-surface-secondary hover:text-accent"
-                    }`}
-                    disabled={inCartQuantity >= selected.stockQuantity}
-                    onClick={() =>
-                      void handleQuantityChange(inCartQuantity + 1)
-                    }
-                    type="button"
-                  >
-                    <PlusIcon className="size-4" />
-                  </button>
-                </div>
+                <QuantityStepper
+                  isDisabled={isItemPending}
+                  label="تعداد در سبد خرید"
+                  max={selected.stockQuantity}
+                  onChange={(next) => void handleQuantityChange(next)}
+                  onRemove={() => void handleRemoveFromCart()}
+                  value={inCartQuantity}
+                />
 
                 <Link
                   className="min-h-11 px-4 rounded-control font-semibold shadow-surface bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 type-body active:scale-95 transition-transform"

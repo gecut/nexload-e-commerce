@@ -4,14 +4,13 @@ import { Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import {
-  MinusCircle as MinusIcon,
-  AddCircle as PlusIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
 import type { CartItemData } from "./cart-provider";
 
@@ -148,49 +147,15 @@ export function CartItemRow({
             </button>
           </div>
 
-          {/* Stepper with morphing 1-quantity minus button */}
-          <div className="flex items-center border border-border/80 bg-background-secondary rounded-card p-0.5 shadow-surface">
-            <button
-              aria-label="افزایش تعداد"
-              className="size-control-sm grid place-items-center text-foreground hover:text-accent hover:bg-overlay/60 rounded-control transition-colors disabled:opacity-30 cursor-pointer"
-              disabled={isPending}
-              onClick={() =>
-                onUpdateQuantity(item.variant.id, item.quantity + 1, item.id)
-              }
-              type="button"
-            >
-              <PlusIcon className="size-4" />
-            </button>
-
-            <span className="min-w-8 text-center type-body font-semibold tabular-nums">
-              {formatNumber(item.quantity)}
-            </span>
-
-            <button
-              aria-label={item.quantity === 1 ? "حذف کالا" : "کاهش تعداد"}
-              className={cn(
-                "size-control-sm grid place-items-center rounded-control transition-colors disabled:opacity-30 cursor-pointer",
-                item.quantity === 1
-                  ? "text-danger hover:bg-danger/10"
-                  : "text-foreground hover:text-accent hover:bg-overlay/60",
-              )}
-              disabled={isPending}
-              onClick={() => {
-                if (item.quantity === 1) {
-                  onRemoveItem(item.id, item.variant.id);
-                } else {
-                  onUpdateQuantity(item.variant.id, item.quantity - 1, item.id);
-                }
-              }}
-              type="button"
-            >
-              {item.quantity === 1 ? (
-                <TrashIcon className="size-4" />
-              ) : (
-                <MinusIcon className="size-4" />
-              )}
-            </button>
-          </div>
+          <QuantityStepper
+            isDisabled={isPending}
+            label={`تعداد ${item.product.title}`}
+            onChange={(next) =>
+              onUpdateQuantity(item.variant.id, next, item.id)
+            }
+            onRemove={() => onRemoveItem(item.id, item.variant.id)}
+            value={item.quantity}
+          />
 
           {/* Total line price */}
           <div className="flex sm:flex-col items-baseline sm:items-end gap-1">

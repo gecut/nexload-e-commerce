@@ -5,8 +5,6 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   CheckCircle as CheckIcon,
-  MinusCircle as MinusIcon,
-  AddCircle as PlusIcon,
   TrashBinTrash as TrashIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
@@ -19,6 +17,7 @@ import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { DrawerSheet } from "@/shared/ui/drawer";
+import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
 import { useCart } from "./cart-provider";
 
@@ -209,46 +208,16 @@ export function CartDrawer() {
                         {formatMoney(item.lineTotal)}
                       </span>
 
-                      {/* Stepper */}
-                      <div
-                        className="border-border/80 bg-overlay/40 flex h-control-sm items-center rounded-control border"
-                        data-base-ui-swipe-ignore
-                      >
-                        <button
-                          aria-label="کم کردن تعداد"
-                          className="grid size-control-sm place-items-center disabled:opacity-30 cursor-pointer"
-                          data-base-ui-swipe-ignore
-                          disabled={isItemPending}
-                          onClick={() =>
-                            void updateQuantity(
-                              item.variant.id,
-                              item.quantity - 1,
-                              item.id,
-                            )
+                      <div data-base-ui-swipe-ignore>
+                        <QuantityStepper
+                          isDisabled={isItemPending}
+                          label={`تعداد ${item.product.title}`}
+                          onChange={(next) =>
+                            void updateQuantity(item.variant.id, next, item.id)
                           }
-                          type="button"
-                        >
-                          <MinusIcon className="size-3.5" />
-                        </button>
-                        <span className="w-6 text-center type-label tabular-nums">
-                          {formatNumber(item.quantity)}
-                        </span>
-                        <button
-                          aria-label="زیاد کردن تعداد"
-                          className="grid size-control-sm place-items-center disabled:opacity-30 cursor-pointer"
-                          data-base-ui-swipe-ignore
-                          disabled={isItemPending}
-                          onClick={() =>
-                            void updateQuantity(
-                              item.variant.id,
-                              item.quantity + 1,
-                              item.id,
-                            )
-                          }
-                          type="button"
-                        >
-                          <PlusIcon className="size-3.5" />
-                        </button>
+                          onRemove={() => void removeItem(item.id, item.variant.id)}
+                          value={item.quantity}
+                        />
                       </div>
                     </div>
 

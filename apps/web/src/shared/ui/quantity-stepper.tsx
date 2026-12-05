@@ -1,0 +1,101 @@
+"use client";
+
+import { Button, Input } from "@heroui/react";
+import { cn } from "@heroui/styles";
+import {
+  MinusCircle as MinusIcon,
+  AddCircle as PlusIcon,
+  TrashBinTrash as TrashIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
+import { useState } from "react";
+
+import { formatNumber } from "@/shared/lib/format";
+
+import { clampQuantity, parseQuantityInput } from "./_quantity";
+
+export type QuantityStepperProps = {
+  isDisabled?: boolean;
+  label: string;
+  max?: number | null;
+  min?: number;
+  onChange(value: number): void;
+  /** When set, the decrease button at `min` removes the line instead of being disabled. */
+  onRemove?: () => void;
+  size?: "md" | "lg";
+  value: number;
+};
+
+export function QuantityStepper({
+  isDisabled = false,
+  label,
+  max = null,
+  min = 1,
+  onChange,
+  onRemove,
+  size = "md",
+  value,
+}: QuantityStepperProps) {
+  // Raw text while the person types; `null` shows the committed value.
+  const [draft, setDraft] = useState<string | null>(null);
+  const isAtMin = value <= min;
+  const isAtMax = max !== null && value >= max;
+  const removes = isAtMin && onRemove !== undefined;
+  const buttonSize = size === "lg" ? "size-control-lg" : "size-control";
+
+  return (
+    <div className="inline-flex items-center gap-1 rounded-control border border-border/80 bg-surface p-0.5">
+      <Button
+        aria-label="افزایش تعداد"
+        className={buttonSize}
+        isDisabled={isDisabled || isAtMax}
+        isIconOnly
+        onPress={() => onChange(clampQuantity(value + 1, min, max))}
+        variant="ghost"
+      >
+        <PlusIcon className="size-4" />
+      </Button>
+
+      <Input
+        aria-label={label}
+        className={cn(
+          "min-w-0 border-0 bg-transparent text-center font-semibold tabular-nums shadow-none",
+          size === "lg" ? "w-16" : "w-12",
+        )}
+        dir="ltr"
+        disabled={isDisabled}
+        inputMode="numeric"
+        onBlur={() => setDraft(null)}
+        onChange={(event) => {
+          const text = event.target.value;
+          setDraft(text);
+          const parsed = parseQuantityInput(text);
+
+          if (parsed !== null) onChange(clampQuantity(parsed, min, max));
+        }}
+        type="text"
+        value={draft ?? formatNumber(value)}
+      />
+
+      <Button
+        aria-label={removes ? "حذف از سبد خرید" : "کاهش تعداد"}
+        className={buttonSize}
+        isDisabled={isDisabled || (isAtMin && !removes)}
+        isIconOnly
+        onPress={() => {
+          if (removes) {
+            onRemove();
+          } else {
+            onChange(clampQuantity(value - 1, min, max));
+          }
+        }}
+        variant={removes ? "danger-soft" : "ghost"}
+      >
+        {removes ? (
+          <TrashIcon className="size-4" />
+        ) : (
+          <MinusIcon className="size-4" />
+        )}
+      </Button>
+    </div>
+  );
+}
