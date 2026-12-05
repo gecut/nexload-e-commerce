@@ -19,6 +19,7 @@ import { Gallery as PortfolioIcon } from "@solar-icons/react-perf/category/video
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { CLOSE_MENU_LABEL } from "@/shared/ui/close-labels";
 import { Drawer, DrawerSide } from "@/shared/ui/drawer";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
@@ -113,7 +114,7 @@ export function MobileNavigationDrawer({
           nativeButton
           render={
             <CloseButton
-              aria-label="بستن منو"
+              aria-label={CLOSE_MENU_LABEL}
               className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
             >
               <CloseIcon className="size-6" />

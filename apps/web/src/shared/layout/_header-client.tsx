@@ -19,6 +19,7 @@ import { siteAssets } from "@/shared/config/site";
 import { api } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { signedOutEvent } from "@/shared/lib/signed-out";
+import { CLOSE_MENU_LABEL } from "@/shared/ui/close-labels";
 import { useOverlay } from "@/shared/ui/overlay";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation-types";
@@ -126,7 +127,7 @@ export function HeaderClient({
         <Button
           aria-controls="mobile-navigation"
           aria-expanded={open}
-          aria-label={open ? "بستن منو" : "باز کردن منو"}
+          aria-label={open ? CLOSE_MENU_LABEL : "باز کردن منو"}
           className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors xl:hidden cursor-pointer"
           onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"

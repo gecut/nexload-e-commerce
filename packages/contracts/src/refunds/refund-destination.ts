@@ -3,6 +3,9 @@ import { z } from "zod";
 import { normalizePersianLetters } from "@nexload-sdk/persian/text";
 import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";
 
+/** The trimmed length bounds of the account holder name. */
+export const refundHolderNameBounds = { maxLength: 120, minLength: 2 } as const;
+
 /**
  * Where the customer wants a pending refund paid: exactly one of a Sheba or a card number, plus the holder name.
  * The Sheba and card schemas are the persian ones that `canonicalSheba` and `canonicalCardNumber` wrap.
@@ -13,8 +16,8 @@ export const refundDestinationInputSchema = z.object({
   holderName: z.string()
     .trim()
     .transform((value) => normalizePersianLetters(value))
-    .pipe(z.string().min(2, { error: "نام صاحب حساب را وارد کنید (حداقل ۲ نویسه).", })
-      .max(120, { error: "نام صاحب حساب حداکثر ۱۲۰ نویسه است.", })),
+    .pipe(z.string().min(refundHolderNameBounds.minLength)
+      .max(refundHolderNameBounds.maxLength)),
   sheba: shebaSchema().optional(),
 }).refine(
   (value) => (value.sheba === undefined) !== (value.cardNumber === undefined),

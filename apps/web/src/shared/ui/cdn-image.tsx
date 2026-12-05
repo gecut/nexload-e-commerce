@@ -27,8 +27,6 @@ export interface MediaLike {
 
 export interface CdnImageProps extends Omit<ImageProps, "src" | "alt" | "unoptimized" | "priority"> {
   alt?: string;
-  /** Show a retry button when loading fails. Opt-in: defaults to false. */
-  allowRetry?: boolean;
   /** Additional classes for the container wrapping image and skeleton */
   containerClassName?: string;
   /** Custom fallback element instead of the built-in semantic fallback */
@@ -41,8 +39,6 @@ export interface CdnImageProps extends Omit<ImageProps, "src" | "alt" | "unoptim
   media?: MediaLike | null;
   /** Preload image ahead of time for LCP / above-the-fold media (Next.js 16 modern standard replacing deprecated priority) */
   preload?: boolean;
-  /** Custom label for retry button in Persian */
-  retryLabel?: string;
   /** Whether to show shimmer skeleton pulse while loading */
   showSkeleton?: boolean;
   /** Direct image source path or URL (takes precedence if provided) */
@@ -65,7 +61,6 @@ function resolveVariantUrl(
 
 export function CdnImage({
   alt,
-  allowRetry = false,
   className,
   containerClassName,
   fallback,
@@ -77,7 +72,6 @@ export function CdnImage({
   onError,
   onLoad,
   preload = false,
-  retryLabel = "تلاش مجدد",
   showSkeleton = true,
   src,
   variant = "card",
@@ -92,12 +86,11 @@ export function CdnImage({
   const [overrideSrc, setOverrideSrc] = useState<string | null>(null);
   const [failedKeys, setFailedKeys] = useState<Set<string>>(() => new Set());
   const [loadedKeys, setLoadedKeys] = useState<Set<string>>(() => new Set());
-  const [retryCount, setRetryCount] = useState(0);
 
   const fallbackTriedRef = useRef(false);
 
   const activeSrc = overrideSrc ?? resolvedSrc;
-  const currentKey = `${activeSrc ?? "none"}-${retryCount}`;
+  const currentKey = activeSrc ?? "none";
 
   const isFailed = !activeSrc || failedKeys.has(currentKey);
   const isLoaded = Boolean(activeSrc && loadedKeys.has(currentKey));
@@ -129,14 +122,6 @@ export function CdnImage({
     [fallbackSrc, currentKey, onError],
   );
 
-  const handleRetry = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fallbackTriedRef.current = false;
-    setOverrideSrc(null);
-    setRetryCount((c) => c + 1);
-  }, []);
-
   const imageRefCallback = useCallback(
     (img: HTMLImageElement | null) => {
       if (!img) return;
@@ -154,12 +139,7 @@ export function CdnImage({
   // Fallback UI rendering
   const renderFallback = () =>
     fallback ?? (
-      <CdnImageFallback
-        alt={resolvedAlt}
-        fallbackType={fallbackType}
-        onRetry={allowRetry && activeSrc ? handleRetry : undefined}
-        retryLabel={retryLabel}
-      />
+      <CdnImageFallback alt={resolvedAlt} fallbackType={fallbackType} />
     );
 
   const isFill = Boolean(fill);

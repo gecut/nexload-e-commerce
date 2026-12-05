@@ -1,6 +1,3 @@
-import type React from "react";
-
-import { Restart as RestartIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { DocumentText as DocumentIcon } from "@solar-icons/react-perf/category/notes/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { Gallery as GalleryIcon } from "@solar-icons/react-perf/category/video/Linear";
@@ -12,8 +9,6 @@ export interface CdnImageFallbackProps {
   /** The image's alt text. Empty means the image is decorative. */
   alt: string;
   fallbackType: ImageFallbackType;
-  onRetry?: (event: React.MouseEvent) => void;
-  retryLabel: string;
 }
 
 /**
@@ -27,8 +22,6 @@ export interface CdnImageFallbackProps {
 export function CdnImageFallback({
   alt,
   fallbackType,
-  onRetry,
-  retryLabel,
 }: CdnImageFallbackProps) {
   const { Icon, label } = match(fallbackType)
     .with("product", () => ({ Icon: BagIcon, label: "بدون تصویر محصول" }))
@@ -40,9 +33,7 @@ export function CdnImageFallback({
   const decorative = alt === "";
 
   // radius-inherit follows the radius the caller gave the image frame
-  // (see globals.css). The retry button is a sibling of the `img` node:
-  // children of an `img` are presentational, so a button inside it would be
-  // dropped from the accessibility tree.
+  // (see globals.css).
   return (
     <div className="bg-surface-secondary/80 text-muted border-border/40 flex size-full flex-col items-center justify-center gap-1.5 radius-inherit border p-1 text-center select-none overflow-hidden">
       <div
@@ -60,16 +51,6 @@ export function CdnImageFallback({
           {label}
         </span>
       </div>
-      {onRetry && (
-        <button
-          className="hover:text-foreground text-accent relative hit-area inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 type-label transition-colors focus-visible:outline-2 shrink-0"
-          onClick={onRetry}
-          type="button"
-        >
-          <RestartIcon aria-hidden="true" className="size-2.5" />
-          <span>{retryLabel}</span>
-        </button>
-      )}
     </div>
   );
 }

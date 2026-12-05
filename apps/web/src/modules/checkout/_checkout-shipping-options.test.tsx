@@ -25,16 +25,18 @@ function render(paymentMode: "pay-on-delivery" | "prepaid", price: number) {
   );
 }
 
-test("a pay-on-delivery method is labelled freight, not free", () => {
+// The tile shares the wording of the checkout summary and the order breakdown.
+test("a pay-on-delivery method is paid on delivery, not free", () => {
   const html = render("pay-on-delivery", 0);
 
-  assert.ok(html.includes("پس‌کرایه"));
+  assert.ok(html.includes("پرداخت هنگام تحویل"));
   assert.ok(!html.includes("رایگان"));
+  assert.ok(!html.includes("پس‌کرایه"));
 });
 
 test("a prepaid method of zero is free", () => {
   const html = render("prepaid", 0);
 
   assert.ok(html.includes("رایگان"));
-  assert.ok(!html.includes("پس‌کرایه"));
+  assert.ok(!html.includes("پرداخت هنگام تحویل"));
 });

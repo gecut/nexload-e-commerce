@@ -21,9 +21,9 @@ test("a card number with a wrong check digit is refused", () => {
   assert.equal(refundDestinationInputSchema.safeParse({ cardNumber: "6037997500000007", holderName: "مریم رضایی", }).success, false);
 });
 
-test("an empty holder name is refused with a Persian message", () => {
+test("an empty holder name is refused as too short", () => {
   const parsed = refundDestinationInputSchema.safeParse({ cardNumber: "6037997500000006", holderName: " ", });
 
   assert.ok(!parsed.success);
-  assert.deepEqual(parsed.error.issues.map((issue) => issue.message), ["نام صاحب حساب را وارد کنید (حداقل ۲ نویسه)."]);
+  assert.deepEqual(parsed.error.issues.map((issue) => [issue.code, issue.path]), [["too_small", ["holderName"]]]);
 });

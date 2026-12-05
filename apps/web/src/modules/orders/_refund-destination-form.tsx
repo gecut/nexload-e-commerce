@@ -13,28 +13,16 @@ import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
 import { FormField, FormInput } from "@/shared/ui/form-controls";
 import { StatusRegion } from "@/shared/ui/status-region";
 
+import type { RefundDestinationFieldErrors } from "./_refund-destination-errors";
 import type { OrderRefund } from "./_refund-list";
+
+import { refundDestinationFieldErrors } from "./_refund-destination-errors";
 
 type DestinationKind = "sheba" | "cardNumber";
 
-type FieldErrors = { holderName?: string; value?: string };
 
 function isDestinationKind(value: string): value is DestinationKind {
   return value === "sheba" || value === "cardNumber";
-}
-
-function fieldErrors(
-  issues: Array<{ message: string; path: PropertyKey[] }>,
-): FieldErrors {
-  const errors: FieldErrors = {};
-
-  for (const issue of issues) {
-    const key = issue.path[0] === "holderName" ? "holderName" : "value";
-
-    errors[key] ??= issue.message;
-  }
-
-  return errors;
 }
 
 /** Asks the customer where the first pending refund without a destination should be paid. */
@@ -50,7 +38,7 @@ export function RefundDestinationForm({
   const [kind, setKind] = useState<DestinationKind>("sheba");
   const [value, setValue] = useState("");
   const [holderName, setHolderName] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<RefundDestinationFieldErrors>({});
   const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -69,7 +57,7 @@ export function RefundDestinationForm({
     if (!parsed.success) {
       // Commit the errors, then focus the first invalid field so a screen
       // reader announces it with its error text.
-      flushSync(() => setErrors(fieldErrors(parsed.error.issues)));
+      flushSync(() => setErrors(refundDestinationFieldErrors(parsed.error.issues)));
       focusFirstInvalidField(formRef.current);
 
       return;

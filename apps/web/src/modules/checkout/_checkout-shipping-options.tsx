@@ -3,8 +3,8 @@
 import { RadioGroup } from "@heroui/react";
 import { match } from "ts-pattern";
 
-import { Money } from "@/shared/ui/money";
 import { RadioTile } from "@/shared/ui/radio-tile";
+import { ShippingAmount } from "@/shared/ui/shipping-amount";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { CheckoutPreview } from "./_checkout-state";
@@ -82,13 +82,7 @@ export function CheckoutShippingOptions({
               .exhaustive()}
           </span>
           <span className="type-body text-accent shrink-0 font-semibold">
-            {match(method.paymentMode)
-              // Paid to the carrier on delivery: the preview price is 0, but it is not free.
-              .with("pay-on-delivery", () => "پس‌کرایه")
-              .with("prepaid", () =>
-                method.price === 0 ? "رایگان" : <Money amount={method.price} />,
-              )
-              .exhaustive()}
+            <ShippingAmount amount={method.price} paymentMode={method.paymentMode} />
           </span>
         </RadioTile>
       ))}

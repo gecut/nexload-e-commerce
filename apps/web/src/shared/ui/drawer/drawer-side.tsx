@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { CloseButton } from "@heroui/react";
 import { useEffect, useState } from "react";
 
+import { CLOSE_MENU_LABEL } from "../close-labels";
 import { Drawer } from "./drawer";
 
 export type DrawerSideProps = Omit<DrawerRootProps, "children" | "defaultOpen" | "open"> & {
@@ -101,7 +102,7 @@ export function DrawerSide({
                     nativeButton
                     render={
                       <CloseButton
-                        aria-label="بستن منو"
+                        aria-label={CLOSE_MENU_LABEL}
                         className="size-11 shrink-0"
                       />
                     }

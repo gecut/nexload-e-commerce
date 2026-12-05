@@ -11,15 +11,11 @@ import type { StatusMessageState } from "@/shared/ui/status-message";
 import { formatNumber } from "@/shared/lib/format";
 import { ModalCloseTrigger } from "@/shared/ui/dialog-close-trigger";
 import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
-import {
-  FormField,
-  FormInput,
-  FormTextArea,
-  SubmitButton,
-} from "@/shared/ui/form-controls";
+import { SubmitButton } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import { reviewBodyError } from "./_review-body-error";
+import { ReviewFormFields } from "./_review-form-fields";
 
 const RATING_LABELS: Record<number, string> = {
   1: "بسیار ضعیف",
@@ -77,8 +73,15 @@ export function ReviewFormDialog({
     onSubmit();
   }
 
+  // A body error belongs to one attempt: closing the dialog drops it, so a
+  // reopened dialog does not show a stale error.
+  function changeOpen(open: boolean) {
+    if (!open) setBodyError(undefined);
+    onOpenChange(open);
+  }
+
   return (
-    <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={changeOpen} variant="blur">
       <Modal.Container placement="center" scroll="inside" size="lg">
         <Modal.Dialog className="bg-background rounded-surface border-border/80 shadow-overlay max-w-lg overflow-hidden border p-0">
           <ModalCloseTrigger />
@@ -145,30 +148,16 @@ export function ReviewFormDialog({
                 </div>
               </div>
 
-              {/* Title Input */}
-              <FormField label="عنوان دیدگاه (اختیاری)">
-                <FormInput
-                  className="rounded-control type-body min-h-11"
-                  maxLength={120}
-                  onChange={(event) => onTitleChange(event.target.value)}
-                  placeholder="مثلاً: کیفیت دوخت عالی و رنگ دقیقاً مطابق تصویر"
-                  value={title}
-                />
-              </FormField>
-
-              {/* Body Textarea */}
-              <FormField error={bodyError} isRequired label="متن دیدگاه شما">
-                <FormTextArea
-                  className="rounded-control type-body min-h-28"
-                  maxLength={4000}
-                  onChange={(event) => {
-                    setBodyError(undefined);
-                    onBodyChange(event.target.value);
-                  }}
-                  placeholder="درباره جنس کلاه، فرم نقاب، دوام رنگ و راحتی بند تنظیم توضیح دهید…"
-                  value={body}
-                />
-              </FormField>
+              <ReviewFormFields
+                body={body}
+                bodyError={bodyError}
+                onBodyChange={(next) => {
+                  setBodyError(undefined);
+                  onBodyChange(next);
+                }}
+                onTitleChange={onTitleChange}
+                title={title}
+              />
 
               <p className="text-muted type-caption">
                 تنها خریداران کالا پس از{" "}
@@ -191,7 +180,7 @@ export function ReviewFormDialog({
             <Modal.Footer className="border-border/60 gap-inline flex items-center justify-end border-t px-6 py-4">
               <Button
                 className="rounded-control"
-                onPress={() => onOpenChange(false)}
+                onPress={() => changeOpen(false)}
                 variant="secondary"
               >
                 انصراف
