@@ -6,6 +6,7 @@ import { CheckoutPanel } from "@/modules/checkout";
 import { loadCheckoutPreview } from "@/modules/checkout/server";
 import { getSiteChrome } from "@/modules/content/server";
 import { requireSession } from "@/shared/lib/session.server";
+import { PageHeader } from "@/shared/ui/page-header";
 import { RouteLoading } from "@/shared/ui/route-loading";
 
 export const metadata: Metadata = {
@@ -20,7 +21,12 @@ async function SignedInCheckout() {
   return (
     <div className="bg-background-secondary pb-section pt-header-clear">
       <div className="site-container">
-        <header className="mb-8"><span className="type-body font-semibold text-accent">ثبت سفارش امن</span><h1 className="mt-2 type-display">تسویه حساب</h1><p className="mt-3 max-w-2xl type-body text-muted">نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید.</p></header>
+        <PageHeader
+          className="mb-8"
+          description="نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید."
+          eyebrow="ثبت سفارش امن"
+          title="تسویه حساب"
+        />
         <CheckoutPanel initial={initial} legalLinks={legalLinks} />
       </div>
     </div>

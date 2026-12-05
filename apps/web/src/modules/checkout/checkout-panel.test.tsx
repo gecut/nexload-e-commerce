@@ -114,3 +114,16 @@ test("a pay-on-delivery method shows the delivery payment note in the summary, n
   assert.ok(html.includes('<dd class="font-semibold">پرداخت هنگام تحویل</dd>'));
   assert.ok(!html.includes("رایگان"));
 });
+
+test("the main column can shrink below a long product title so both columns fill the row", () => {
+  const html = renderToStaticMarkup(
+    <CheckoutPanel
+      initial={state({ methods: [], shippingAmount: 0, shippingMethodId: "" })}
+      legalLinks={[]}
+    />,
+  );
+  const mainColumn = /^<div class="[^"]*"><div class="([^"]*)"/.exec(html)?.[1] ?? "";
+
+  assert.match(mainColumn, /\bmin-w-0\b/);
+  assert.match(mainColumn, /\bgrid-cols-1\b/);
+});

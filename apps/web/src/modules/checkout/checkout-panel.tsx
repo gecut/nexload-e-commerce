@@ -255,7 +255,9 @@ export function CheckoutPanel({
 
   return (
     <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
-      <div className="grid gap-6">
+      {/* min-w-0 and grid-cols-1 keep a long truncated item title from widening */}
+      {/* the column; otherwise the two tracks stop filling the row. */}
+      <div className="grid min-w-0 grid-cols-1 gap-6">
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
           <SectionHeader
             actions={
