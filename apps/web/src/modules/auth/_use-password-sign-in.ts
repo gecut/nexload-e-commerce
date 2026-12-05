@@ -1,0 +1,72 @@
+"use client";
+
+import { useState } from "react";
+
+import { api, readableApiError } from "@/shared/lib/api.client";
+
+import type { SignInCompletion } from "./_use-sign-in-completion";
+
+/** The password sign-in state; the card owns it so a tab switch keeps the typed phone. */
+export function usePasswordSignIn({
+  completeSignIn,
+  returnUrl,
+}: {
+  completeSignIn: SignInCompletion["completeSignIn"];
+  returnUrl: string | null;
+}) {
+  const [passwordPhone, setPasswordPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [isPasswordPending, setIsPasswordPending] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
+
+  // Password Login Handler
+  async function handlePasswordLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!passwordPhone || passwordPhone.length < 11) {
+      setPasswordMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
+
+      return;
+    }
+
+    if (!password || password.length < 8) {
+      setPasswordMessage("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+
+      return;
+    }
+
+    setPasswordMessage(null);
+    setIsPasswordPending(true);
+
+    try {
+      const result = await api.auth.loginWithPassword({
+        password,
+        phone: passwordPhone,
+      });
+
+      const destination = result.requiresProfileCompletion
+        ? returnUrl
+          ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
+          : "/auth/complete-profile"
+        : (returnUrl ?? "/profile");
+
+      completeSignIn(destination, result.skippedCartItems);
+    } catch (error) {
+      setPasswordMessage(readableApiError(error));
+      setIsPasswordPending(false);
+    }
+  }
+
+  return {
+    handlePasswordLogin,
+    isPasswordPending,
+    password,
+    passwordMessage,
+    passwordPhone,
+    setPassword,
+    setPasswordMessage,
+    setPasswordPhone,
+  };
+}
+
+export type PasswordSignIn = ReturnType<typeof usePasswordSignIn>;
