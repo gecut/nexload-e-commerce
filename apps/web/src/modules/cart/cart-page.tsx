@@ -12,22 +12,26 @@ import { loginRedirect } from "@/shared/lib/login-redirect";
 import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 import { PageHeader } from "@/shared/ui/page-header";
 
+import { CartLoadError } from "./_cart-load-error";
+import { cartView } from "./_cart-view";
 import { CartClearDialog } from "./cart-clear-dialog";
-import { CartEmptyState } from "./cart-empty-state";
+import { CartEmptyState, type CartEmptyStateProps } from "./cart-empty-state";
 import { CartItemRow } from "./cart-item-row";
 import { CartOrderSummary } from "./cart-order-summary";
 import { useCart } from "./cart-provider";
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
-export function CartPage({ initial }: { initial: { isAuthenticated: boolean } }) {
+export type CartPageProps = {
+  categories: CartEmptyStateProps["categories"];
+  initial: { isAuthenticated: boolean };
+};
+
+export function CartPage({ categories, initial }: CartPageProps) {
   const {
     cart,
     clearCart,
-    error,
     flushPendingUpdates,
-    isEmpty,
-    isLoading,
     itemCount,
     pendingItemIds,
     refreshCart,
@@ -73,7 +77,9 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
     }
   }
 
-  if (isLoading) {
+  const view = cartView(status, cart?.items.length ?? 0);
+
+  if (view === "loading") {
     return (
       <div className="site-container page-state-min-height pt-header-clear pb-section">
         <div className="grid gap-6 lg:grid-cols-12 items-start">
@@ -89,18 +95,17 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
     );
   }
 
-  // A cart that never loaded is an error, not an empty cart.
-  if (status === "error") {
+  if (view === "error") {
     return (
-      <div className="site-container flex page-state-min-height flex-col items-center justify-center gap-4 pt-header-clear pb-section text-center">
-        <p className="type-body font-semibold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
-        <Button onPress={() => void refreshCart()} variant="secondary">تلاش دوباره</Button>
-      </div>
+      <CartLoadError
+        className="site-container flex page-state-min-height flex-col items-center justify-center gap-4 pt-header-clear pb-section text-center"
+        onRetry={() => void refreshCart()}
+      />
     );
   }
 
-  if (isEmpty || !cart) {
-    return <CartEmptyState />;
+  if (view === "empty" || !cart) {
+    return <CartEmptyState categories={categories} />;
   }
 
   const finalSubtotal = quote?.discountedSubtotal ?? cart.subtotal;

@@ -23,6 +23,8 @@ import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
+import { CartLoadError } from "./_cart-load-error";
+import { cartView } from "./_cart-view";
 import { useCart } from "./cart-provider";
 
 export function CartDrawer() {
@@ -30,14 +32,15 @@ export function CartDrawer() {
     cart,
     closeCart,
     flushPendingUpdates,
-    isEmpty,
-    isLoading,
     isOpen,
     itemCount,
     pendingItemIds,
+    refreshCart,
     removeItem,
+    status,
     updateQuantity,
   } = useCart();
+  const view = cartView(status, cart?.items.length ?? 0);
 
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -80,7 +83,7 @@ export function CartDrawer() {
   const description =
     itemCount > 0 ? `${formatNumber(itemCount)} کالا در سبد شما` : undefined;
 
-  const footer = isEmpty ? null : (
+  const footer = view !== "items" ? null : (
     <div className="grid gap-3.5">
       <div className="flex items-center justify-between type-body">
         <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
@@ -130,12 +133,17 @@ export function CartDrawer() {
       title={title}
     >
       <div className="min-h-48 px-1 py-2">
-        {isLoading ? (
+        {view === "loading" ? (
           <div className="grid gap-3">
             <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
             <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
           </div>
-        ) : isEmpty ? (
+        ) : view === "error" ? (
+          <CartLoadError
+            className="grid justify-items-center gap-4 py-10 text-center"
+            onRetry={() => void refreshCart()}
+          />
+        ) : view === "empty" ? (
           <EmptyState
             action={
               <LinkButton href="/shop" onClick={() => closeCart({ isNavigating: true })}>
