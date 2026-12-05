@@ -11,6 +11,7 @@ import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/L
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { reviewsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import {
@@ -67,7 +68,7 @@ export function ProductReviews({
     try {
       const result = await api.reviews.list({
         page: page + 1,
-        pageSize: 10,
+        pageSize: reviewsPageSize,
         productId,
       });
       setReviews((current) => [

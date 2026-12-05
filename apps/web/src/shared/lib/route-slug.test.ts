@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { safeDecodeSlug } from "./_route-slug";
+import { safeDecodeSlug } from "./route-slug";
 
 test("safeDecodeSlug decodes a percent-encoded Persian slug", () => {
   assert.equal(safeDecodeSlug("%DA%A9%D9%84%D8%A7%D9%87"), "کلاه");

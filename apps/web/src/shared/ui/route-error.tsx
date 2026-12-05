@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { logBrowserError } from "@/shared/lib/logging.browser";
 
-type RouteErrorProps = {
+export type RouteErrorProps = {
   error: Error & { digest?: string };
   retry(): void;
   title?: string;

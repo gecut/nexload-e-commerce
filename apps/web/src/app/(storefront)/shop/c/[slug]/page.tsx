@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { ShopPage } from "@/modules/shop";
-import { categoryPageMetadata, safeDecodeSlug } from "@/modules/shop/server";
+import { categoryPageMetadata } from "@/modules/shop/server";
+import { safeDecodeSlug } from "@/shared/lib/route-slug";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>

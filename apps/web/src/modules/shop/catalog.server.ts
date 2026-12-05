@@ -3,8 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { cms } from "@/shared/lib/cms.server";
-
-import { safeDecodeSlug } from "./_route-slug";
+import { safeDecodeSlug } from "@/shared/lib/route-slug";
 
 export type CatalogQuery = {
   category?: string

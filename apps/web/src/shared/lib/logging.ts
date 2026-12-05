@@ -11,6 +11,8 @@ import {
   writeWarn,
 } from "@repo/observability";
 
+import { validBrowserToken } from "./log-token";
+
 const rootLogger = createServiceLogger("web", "runtime");
 
 type WebTraceFields = {
@@ -29,14 +31,6 @@ type WebErrorFields = {
   event: string
   traceId?: string
 };
-
-function validBrowserToken (value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-
-  return /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/u.test(value)
-    ? value
-    : undefined;
-}
 
 export function webLogger (component = "runtime"): Logger {
   return rootLogger.child({ component, });

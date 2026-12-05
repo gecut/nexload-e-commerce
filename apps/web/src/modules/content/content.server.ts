@@ -8,9 +8,12 @@ import {
 } from "@/shared/config/site";
 import { cms } from "@/shared/lib/cms.server";
 import { logWebError } from "@/shared/lib/logging";
+import { safeDecodeSlug } from "@/shared/lib/route-slug";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import type { LegalPageKey, SiteChrome } from "./content-types";
+
+import { fallbackSiteChrome } from "./_site-chrome-fallback";
 
 export type { SiteChrome } from "./content-types";
 
@@ -73,14 +76,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
       "Site chrome unavailable; using the fallback",
     );
 
-    return {
-      legalLinks: [],
-      navigation: [...fallbackNavigation],
-      storeName: defaultStoreName,
-      supportEmail: null,
-      supportPhone: null,
-      trust: { enamad: null, samandehi: null },
-    };
+    return fallbackSiteChrome;
   }
 }
 
@@ -96,14 +92,6 @@ export async function getLegalPage(key: LegalPageKey) {
   } catch (error) {
     if (isDefinedError(error, "NOT_FOUND")) return null;
     throw error;
-  }
-}
-
-function safeDecodeSlug(slug: string): string {
-  try {
-    return decodeURIComponent(slug).trim();
-  } catch {
-    return slug.trim();
   }
 }
 

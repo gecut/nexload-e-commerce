@@ -3,11 +3,12 @@
 import { Alert, Card } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
-import { useRef, useState } from "react";
 
 import { AccountAsyncState, AccountEmptyState, AccountPageHeader, AccountSurface, ProfilePagination, StatusChip } from "@/modules/profile";
-import { api, readableApiError } from "@/shared/lib/api.client";
+import { ordersPageSize } from "@/shared/config/page-sizes";
+import { api } from "@/shared/lib/api.client";
 import { formatMoney } from "@/shared/lib/format";
+import { usePagedList } from "@/shared/lib/use-paged-list";
 
 import { orderStatusLabels } from "./order-status";
 
@@ -22,25 +23,8 @@ function statusColor(status: keyof typeof orderStatusLabels): "danger" | "defaul
 }
 
 export function OrdersPage({ initial }: { initial: Result }) {
-  // `null` while a later page loads; page 1 comes from the server.
-  const [result, setResult] = useState<Result | null>(initial);
-  const [page, setPage] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
-  // Only the latest request may set the list, so a slow earlier page never replaces a later one.
-  const latestRequest = useRef(0);
-
-  async function showPage(nextPage: number) {
-    const request = ++latestRequest.current;
-    setResult(null);
-    setPage(nextPage);
-    try {
-      const next = await api.orders.list({ page: nextPage, pageSize: 10 });
-
-      if (request === latestRequest.current) setResult(next);
-    } catch (error) {
-      if (request === latestRequest.current) setMessage(readableApiError(error));
-    }
-  }
+  // Page 1 comes from the server.
+  const { message, page, result, showPage } = usePagedList(initial, (nextPage) => api.orders.list({ page: nextPage, pageSize: ordersPageSize }));
 
   if (!result) return <AccountAsyncState message={message} />;
 

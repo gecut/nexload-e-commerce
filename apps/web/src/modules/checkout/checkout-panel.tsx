@@ -15,26 +15,22 @@ import { SubmitButton } from "@/shared/ui/form-controls";
 import {
   type CheckoutAddress,
   type CheckoutCart,
-  type CheckoutState as CheckoutData,
   type CheckoutPreview,
+  type CheckoutState,
   resolveCheckoutState,
 } from "./_checkout-state";
 import { legalConsentLinks } from "./_legal-consent";
-
-type Address = CheckoutAddress;
-type Cart = CheckoutCart;
-type Preview = CheckoutPreview;
 
 export function CheckoutPanel({
   initial,
   legalLinks,
 }: {
-  initial: CheckoutData
+  initial: CheckoutState
   legalLinks: ReadonlyArray<LegalLink>
 }) {
-  const [addresses, setAddresses] = useState<Address[]>(initial.addresses);
-  const [cart, setCart] = useState<Cart>(initial.cart);
-  const [preview, setPreview] = useState<Preview | null>(initial.preview);
+  const [addresses, setAddresses] = useState<CheckoutAddress[]>(initial.addresses);
+  const [cart, setCart] = useState<CheckoutCart>(initial.cart);
+  const [preview, setPreview] = useState<CheckoutPreview | null>(initial.preview);
   const [addressId, setAddressId] = useState(initial.addressId);
   const [shippingMethodId, setShippingMethodId] = useState(initial.shippingMethodId);
   const [discountInput, setDiscountInput] = useState("");
@@ -54,7 +50,7 @@ export function CheckoutPanel({
     placedOrderId.current = null;
   }, []);
 
-  const applyCheckoutState = useCallback((state: CheckoutData) => {
+  const applyCheckoutState = useCallback((state: CheckoutState) => {
     setAddressId(state.addressId);
     setAddresses(state.addresses);
     setCart(state.cart);
@@ -78,7 +74,7 @@ export function CheckoutPanel({
     nextAddressId: string,
     nextShippingId: string,
     nextDiscountCode = appliedDiscountCode,
-  ): Promise<Preview | null> {
+  ): Promise<CheckoutPreview | null> {
     const selectedAddress = addresses.find((item) => String(item.id) === nextAddressId);
 
     if (!selectedAddress) return null;
@@ -180,10 +176,10 @@ export function CheckoutPanel({
   }
 
   if (loading) return <div className="h-96 animate-pulse rounded-3xl bg-overlay" />;
-  if (cart.items.length === 0) return <CheckoutState actionHref="/shop" actionLabel="رفتن به فروشگاه" message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید." title="سبد خرید شما خالی است" />;
-  if (addresses.length === 0) return <CheckoutState actionHref="/profile/addresses" actionLabel="افزودن نشانی" message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید." title="نشانی تحویل ثبت نشده است" />;
-  if (!preview) return <CheckoutState actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="پیش‌نمایش سفارش آماده نشد" />;
-  if (preview.availableShippingMethods.length === 0) return <CheckoutState actionHref="/contact" actionLabel="تماس با پشتیبانی" message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید." title="روش ارسال فعالی وجود ندارد" />;
+  if (cart.items.length === 0) return <CheckoutNotice actionHref="/shop" actionLabel="رفتن به فروشگاه" message="پیش از تسویه، محصول موردنظر را به سبد اضافه کنید." title="سبد خرید شما خالی است" />;
+  if (addresses.length === 0) return <CheckoutNotice actionHref="/profile/addresses" actionLabel="افزودن نشانی" message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید." title="نشانی تحویل ثبت نشده است" />;
+  if (!preview) return <CheckoutNotice actionLabel="تلاش دوباره" message={message} onAction={() => void load()} title="پیش‌نمایش سفارش آماده نشد" />;
+  if (preview.availableShippingMethods.length === 0) return <CheckoutNotice actionHref="/contact" actionLabel="تماس با پشتیبانی" message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید." title="روش ارسال فعالی وجود ندارد" />;
 
   return (
     <div className="grid items-start gap-7 lg:grid-cols-[1.25fr_.75fr]">
@@ -271,7 +267,7 @@ function ConsentLink({ children, href }: { children: string; href: string | null
   return <Link className="font-black text-accent underline-offset-4 hover:underline" href={href} target="_blank">{children}</Link>;
 }
 
-function CheckoutState({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
+function CheckoutNotice({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
   const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-6 font-black text-accent-foreground";
 
   return <div className="grid min-h-[28rem] place-items-center rounded-3xl border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 text-2xl font-black">{title}</h2>{message ? <p className="mt-3 text-sm leading-7 text-foreground/60">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;

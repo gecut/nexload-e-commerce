@@ -6,6 +6,8 @@ import {
   TRACE_HEADER,
 } from "@repo/observability";
 
+import { validBrowserToken } from "./log-token";
+
 // Browser-only logging. It must not import `logging.ts` or any `server-only` module.
 
 const FAILURE_WINDOW_MS = 30_000;
@@ -32,14 +34,6 @@ type BrowserErrorFields = {
   status?: number
   traceId?: string
 };
-
-function validBrowserToken (value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-
-  return /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/u.test(value)
-    ? value
-    : undefined;
-}
 
 export function browserTraceId (headers?: Headers): string {
   return resolveTraceId(headers?.get(TRACE_HEADER));

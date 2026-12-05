@@ -2,12 +2,11 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { reviewsPageSize } from "@/shared/config/page-sizes";
 import { cms } from "@/shared/lib/cms.server";
 import { logWebError } from "@/shared/lib/logging";
 
 import type { ReviewPage } from "./_review-types";
-
-export const reviewsPageSize = 10;
 
 /** A page of published reviews, or `null` when the CMS cannot answer; the product page still renders without them. */
 export async function loadProductReviews(productId: number | string, page: number): Promise<ReviewPage | null> {

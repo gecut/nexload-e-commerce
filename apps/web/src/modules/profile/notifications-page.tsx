@@ -2,10 +2,12 @@
 
 import { Alert, Button, Card } from "@heroui/react";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 
+import { notificationsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate } from "@/shared/lib/format";
+import { usePagedList } from "@/shared/lib/use-paged-list";
 
 import type { NotificationsResult } from "./_profile-types";
 
@@ -20,31 +22,12 @@ import {
 type Notification = NotificationsResult["items"][number];
 
 export function NotificationsPage({ initial }: { initial: NotificationsResult }) {
-  // `null` while a later page loads; page 1 comes from the server.
-  const [result, setResult] = useState<NotificationsResult | null>(initial);
-  const [page, setPage] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  // Only the latest request may set the list, so a slow earlier page never replaces a later one.
-  const latestRequest = useRef(0);
-
-  const refresh = useCallback(
-    async (nextPage = page) => {
-      const request = ++latestRequest.current;
-
-      try {
-        const next = await api.notifications.list({ page: nextPage, pageSize: 20 });
-
-        if (request !== latestRequest.current) return;
-        setResult(next);
-        setMessage(null);
-      } catch (error) {
-        if (request === latestRequest.current) setMessage(readableApiError(error));
-      }
-    },
-    [page]
+  // Page 1 comes from the server.
+  const { message, page, refresh, result, setMessage, showPage } = usePagedList(
+    initial,
+    (nextPage) => api.notifications.list({ page: nextPage, pageSize: notificationsPageSize })
   );
+  const [pending, setPending] = useState(false);
 
   async function markRead(notificationId: Notification["id"]) {
     setPending(true);
@@ -143,11 +126,7 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
 
       <ProfilePagination
         currentPage={page}
-        onPageChange={(nextPage) => {
-          setResult(null);
-          setPage(nextPage);
-          void refresh(nextPage);
-        }}
+        onPageChange={(nextPage) => void showPage(nextPage)}
         totalPages={result.totalPages}
       />
     </div>

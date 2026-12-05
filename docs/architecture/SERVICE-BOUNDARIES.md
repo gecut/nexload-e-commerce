@@ -43,7 +43,7 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `payload-operations` (root, `/contract`) | `packages/contracts` | Operation contracts only. |
 | `payload-operations/server` | `apps/cms` | Operation handlers and Payload endpoints. |
 | `payload-operations/cms`, `/client`, `/plugins/timeout` | `apps/api`, `apps/web` (server only) | Service clients for CMS operations. |
-| `payload-operations/errors` | `packages/contracts`, `apps/api` | Declared error types; `apps/api` uses only `isDefinedError` to tell declared CMS errors from unexpected ones. |
+| `payload-operations/errors` | `packages/contracts`, `apps/api`, `apps/web` (server only) | Declared error types; `apps/api` and `apps/web` use only `isDefinedError` to tell declared CMS errors from unexpected ones. |
 | `persian` | `packages/schema`, `packages/contracts`, all apps | Pure helpers with no framework dependency. |
 | `healthcheck` | all apps | Runtime-neutral health manager. |
 | `healthcheck-next`, `healthcheck-node` | `apps/cms`, `apps/web` | Next.js route adapters on the Node.js runtime. |
@@ -51,7 +51,7 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `logger` | `packages/observability` | Apps log through `@repo/observability`. |
 | `jwt` | `apps/api` | Session tokens are owned by the API. |
 
-Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries, `payload-operations/errors` in `apps/api` and `payload-revalidate/next`, is a boundary violation.
+Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries, `isDefinedError` from `payload-operations/errors` in `apps/api` and server-only `apps/web` code, and `payload-revalidate/next`, is a boundary violation.
 
 ## Custom Order status boundary
 

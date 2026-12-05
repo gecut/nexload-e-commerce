@@ -3,13 +3,12 @@ import "server-only";
 import type { InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
+import { ordersPageSize } from "@/shared/config/page-sizes";
 import { serverApi } from "@/shared/lib/api.server";
 
 import { isNotFoundError } from "./_order-route";
 
 type ApiOutputs = InferContractRouterOutputs<ApiContract>;
-
-export const ordersPageSize = 10;
 
 export async function loadOrders(page: number): Promise<ApiOutputs["orders"]["list"]> {
   return (await serverApi()).orders.list({ page, pageSize: ordersPageSize });
