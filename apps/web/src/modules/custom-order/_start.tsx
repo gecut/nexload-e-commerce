@@ -2,15 +2,17 @@
 
 import { Button } from "@heroui/react";
 
+import { SectionHeader } from "@/shared/ui/section-header";
+
 import type { FieldSetter, FormState } from "./_types";
 
-import { SectionTitle } from "./_section-title";
 import { models, templates } from "./custom-order-data";
 export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
   return (
     <div>
-      <SectionTitle
-        text="یک مدل خام انتخاب کنید یا از یک ترکیب نمونه الهام بگیرید."
+      <SectionHeader
+        className="mb-6"
+        description="یک مدل خام انتخاب کنید یا از یک ترکیب نمونه الهام بگیرید."
         title="از کجا شروع کنیم؟"
       />
       <div className="grid gap-3">

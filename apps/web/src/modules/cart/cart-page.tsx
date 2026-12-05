@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Chip, Skeleton } from "@heroui/react";
+import { Button, Skeleton } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
 import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
+import { PageHeader } from "@/shared/ui/page-header";
 
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState } from "./cart-empty-state";
@@ -120,27 +121,23 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
         />
 
         {/* Page Header */}
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="type-page-title text-foreground">
-              سبد خرید شما
-            </h1>
-            <Chip color="accent" size="sm" variant="soft">
-              {formatNumber(itemCount)} قلم کالا
-            </Chip>
-          </div>
-
-          <Button
-            className="text-danger hover:bg-danger/10 hover:text-danger rounded-control type-label cursor-pointer gap-2"
-            isDisabled={isClearingAll}
-            onPress={() => setIsClearDialogOpen(true)}
-            size="sm"
-            variant="secondary"
-          >
-            <TrashIcon className="size-4" />
-            <span>خالی کردن سبد</span>
-          </Button>
-        </header>
+        <PageHeader
+          actions={
+            <Button
+              className="text-danger hover:bg-danger/10 hover:text-danger rounded-control type-label cursor-pointer gap-2"
+              isDisabled={isClearingAll}
+              onPress={() => setIsClearDialogOpen(true)}
+              size="sm"
+              variant="secondary"
+            >
+              <TrashIcon className="size-4" />
+              <span>خالی کردن سبد</span>
+            </Button>
+          }
+          className="mb-8"
+          eyebrow={`${formatNumber(itemCount)} قلم کالا`}
+          title="سبد خرید شما"
+        />
 
         {/* Main 12-Column Responsive Layout */}
         <div className="grid items-start gap-block lg:grid-cols-12">

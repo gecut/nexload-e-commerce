@@ -10,6 +10,7 @@ import { formatDate } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { ProductCard } from "@/shared/ui/product-card";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 type BlogPostProps = { params: Promise<{ slug: string }> };
 
@@ -50,7 +51,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
         <div className="border-t py-section"><div className="rich-text mx-auto max-w-176 type-body"><CmsRichText data={article.content} /></div></div>
 
         {products.length > 0 ? (
-          <section className="mt-10 border-t pt-12"><div className="mb-8 flex items-end justify-between"><div><span className="type-body font-semibold text-accent">از فروشگاه</span><h2 className="mt-1 type-page-title">محصولات تازه</h2></div><Link className="font-semibold text-accent" href="/shop">همه محصولات</Link></div><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="relative carousel-slide-width max-w-80 shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
+          <section className="mt-10 border-t pt-12"><SectionHeader actions={<Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/shop">همه محصولات</Link>} className="mb-8" eyebrow="از فروشگاه" title="محصولات تازه" /><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="relative carousel-slide-width max-w-80 shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
         ) : null}
       </div>
     </article>

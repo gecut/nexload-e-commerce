@@ -6,7 +6,10 @@ import { getArticles } from "@/modules/content/server";
 import { siteAssets } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
+import { SectionHeader } from "@/shared/ui/section-header";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import { BlogCard } from "./blog-card";
@@ -38,13 +41,13 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
   return (
     <div className="pb-20">
-      <header className="relative flex hero-min-height items-center overflow-hidden bg-surface pb-section pt-header-clear text-surface-foreground">
+      <div className="relative flex hero-min-height items-center overflow-hidden bg-surface pb-section pt-header-clear text-surface-foreground">
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
         <div className="site-container relative grid items-center gap-block md:grid-cols-[1fr_20rem]">
-          <div><span className="type-body font-semibold text-accent">مجله کلاهت‌باکس</span><h1 className="mt-3 max-w-3xl type-display text-balance">راهنمای انتخاب، نگهداری و شناخت بهتر کلاه</h1><p className="mt-5 max-w-2xl type-body text-muted">مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول.</p></div>
+          <PageHeader description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول." eyebrow="مجله کلاهت‌باکس" size="display" title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه" />
           <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill sizes="20rem" src={siteAssets.blogHero} /></div>
         </div>
-      </header>
+      </div>
 
       <div className="site-container relative -mt-16">
         {featured ? (
@@ -66,11 +69,11 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
             </Link>
           </article>
         ) : (
-          <div className="rounded-card border border-dashed bg-background p-12 text-center shadow-raised"><h2 className="type-page-title">مقاله‌ای برای نمایش وجود ندارد</h2><p className="mt-3 type-body text-muted">پس از انتشار محتوا در CMS، مقاله‌ها در این بخش نمایش داده می‌شوند.</p></div>
+          <EmptyState className="bg-background shadow-raised" description="پس از انتشار محتوا در CMS، مقاله‌ها در این بخش نمایش داده می‌شوند." title="مقاله‌ای برای نمایش وجود ندارد" />
         )}
 
         {articles.length > 0 ? (
-          <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="type-page-title" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="type-caption text-muted">{formatNumber(result.totalItems)} مقاله</span></div><div className="grid gap-x-7 gap-y-block md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
+          <section aria-labelledby="latest-articles" className="mt-16"><SectionHeader actions={<span className="type-caption text-muted">{formatNumber(result.totalItems)} مقاله</span>} className="mb-8 border-b pb-4" id="latest-articles" title="تازه‌ترین مقاله‌ها" /><div className="grid gap-x-7 gap-y-block md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
         ) : null}
         <Pagination className="mt-10" currentPage={result.page} hrefFor={(page) => blogPageHref(query, page)} totalPages={result.totalPages} />
       </div>

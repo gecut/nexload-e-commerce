@@ -1,10 +1,10 @@
 "use client";
 
 import { formatNumber } from "@/shared/lib/format";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { FormState } from "./_types";
 
-import { SectionTitle } from "./_section-title";
 export function Review({
   form,
   model,
@@ -20,8 +20,9 @@ export function Review({
 }) {
   return (
     <div>
-      <SectionTitle
-        text="اطلاعات را بررسی کنید؛ تیم تولید بعد از ارسال امکان‌سنجی و قیمت نهایی را اعلام می‌کند."
+      <SectionHeader
+        className="mb-6"
+        description="اطلاعات را بررسی کنید؛ تیم تولید بعد از ارسال امکان‌سنجی و قیمت نهایی را اعلام می‌کند."
         title="بازبینی درخواست"
       />
       <dl className="grid gap-3 type-body">

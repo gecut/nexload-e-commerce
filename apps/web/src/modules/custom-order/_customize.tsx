@@ -8,12 +8,12 @@ import {
   FormNumberInput,
   FormSelect,
 } from "@/shared/ui/form-controls";
+import { SectionHeader } from "@/shared/ui/section-header";
 import { parseNumber } from "@nexload-sdk/persian/digits";
 
 import type { FieldSetter, FormState } from "./_types";
 import type { LogoPlacement } from "./custom-order-data";
 
-import { SectionTitle } from "./_section-title";
 import {
   colors,
   demoOptions,
@@ -32,8 +32,9 @@ export function Customize({
 }) {
   return (
     <div>
-      <SectionTitle
-        text="ترکیب‌ها و محدوده‌ها فقط نمونهٔ دمو هستند؛ قابلیت تولید هنوز تأیید نشده است."
+      <SectionHeader
+        className="mb-6"
+        description="ترکیب‌ها و محدوده‌ها فقط نمونهٔ دمو هستند؛ قابلیت تولید هنوز تأیید نشده است."
         title="جزئیات طراحی"
       />
       <FormSelect
