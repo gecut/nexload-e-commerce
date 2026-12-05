@@ -24,3 +24,23 @@ test("the summary leaves stickiness to the cart column that holds it", () => {
 
   assert.doesNotMatch(rootClass, /\bsticky\b/);
 });
+
+test("the discount code field has a name besides its placeholder", () => {
+  const html = renderToStaticMarkup(
+    <CartOrderSummary
+      applyDiscount={async () => {}}
+      checkoutHref="/checkout"
+      discountCode=""
+      discountPending={false}
+      finalSubtotal={100000}
+      message={null}
+      quote={null}
+      setDiscountCode={() => {}}
+      subtotal={100000}
+      totalQuantity={1}
+    />,
+  );
+  const input = /<input[^>]*name="discountCode"[^>]*>|<input[^>]*placeholder="مثلاً: OFF20"[^>]*>/.exec(html)?.[0] ?? "";
+
+  assert.match(input, /aria-label="کد تخفیف"/);
+});

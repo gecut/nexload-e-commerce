@@ -122,7 +122,7 @@ export function CartOrderSummary({
             <span>کد تخفیف دارید؟</span>
           </p>
           <div className="flex items-center gap-2">
-            <TextField className="flex-1" name="discountCode">
+            <TextField aria-label="کد تخفیف" className="flex-1" name="discountCode">
               <InputGroup className="bg-background-secondary border-border/80 rounded-control border">
                 <InputGroup.Prefix className="text-muted ps-3">
                   <TagPriceIcon className="size-4" />
