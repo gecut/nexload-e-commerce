@@ -3,18 +3,22 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
+type BunTest = {
+  mock: { module: (specifier: string, factory: () => Record<string, unknown>) => void }
+  spyOn: (target: object, method: string) => { mockImplementation: (implementation: (...args: never[]) => unknown) => unknown }
+};
 
 // "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
 const bunTestSpecifier = "bun:test";
-const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
+const { mock, spyOn } = await import(bunTestSpecifier) as BunTest;
 
 const warnings: Array<{ event: string }> = [];
 
 mock.module("server-only", () => ({}));
-mock.module("@/shared/lib/seo.server", () => ({
-  seoLogger: { warn: (fields: { event: string }) => { warnings.push(fields); } },
-}));
+
+// The real module is spied on, not replaced: a `mock.module` of it lasts for the whole Bun process and hides its other exports from later test files.
+const { seoLogger } = await import("@/shared/lib/seo.server");
+spyOn(seoLogger, "warn").mockImplementation((fields: { event: string }) => { warnings.push(fields); });
 
 const { JsonLdScript } = await import("./json-ld-script");
 
