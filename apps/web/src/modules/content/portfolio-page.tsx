@@ -11,16 +11,30 @@ export function PortfolioPage() {
   return (
     <div className="space-y-block pb-section pt-header-clear">
       <PageHeader
-        className="site-container rounded-surface bg-surface px-6 py-section text-surface-foreground md:px-12"
+        className="site-container rounded-surface bg-surface py-section text-surface-foreground px-6 md:px-12"
         description="این گالری بخشی از هویت تصویری کلاهت‌باکس است. برای مشخصات، موجودی و خرید هر مدل، محصولات منتشرشده فروشگاه را ببینید."
         eyebrow="روایت تصویری"
         size="display"
         title="نمونه‌هایی از کلاه‌ها در قاب واقعی"
       />
       <section className="site-container columns-2 gap-4 md:columns-3 lg:columns-4">
-        {portfolioImages.map((src, index) => <figure key={src} className="mb-4 break-inside-avoid overflow-hidden rounded-card bg-overlay"><Image alt={`نمونه کلاه ${formatNumber(index + 1)}`} className="h-auto w-full grayscale transition duration-slow hover:grayscale-0" height={index % 3 === 0 ? 900 : 600} sizes="(max-width: 767px) 50vw, 25vw" src={src} width={600} /></figure>)}
+        {portfolioImages.map((src, index) => (
+          <figure
+            key={src}
+            className="rounded-card bg-overlay mb-4 break-inside-avoid overflow-hidden"
+          >
+            <Image
+              alt={`نمونه کلاه ${formatNumber(index + 1)}`}
+              className="duration-slow h-auto w-full grayscale transition hover:grayscale-0"
+              height={index % 3 === 0 ? 900 : 600}
+              sizes="(max-width: 767px) 50vw, 25vw"
+              src={src}
+              width={600}
+            />
+          </figure>
+        ))}
       </section>
-      <section className="site-container rounded-surface bg-accent px-6 py-10 text-accent-foreground">
+      <section className="site-container rounded-surface bg-accent text-accent-foreground px-6 py-10">
         <SectionHeader
           actions={
             <LinkButton href="/shop" size="lg" variant="secondary">

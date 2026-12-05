@@ -246,7 +246,10 @@ export function CheckoutPanel({
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
           <SectionHeader
             actions={
-              <Link className="type-label text-accent" href="/profile/addresses">
+              <Link
+                className="type-label text-accent"
+                href="/profile/addresses"
+              >
                 مدیریت نشانی‌ها
               </Link>
             }
@@ -269,7 +272,8 @@ export function CheckoutPanel({
                 key={String(address.id)}
                 className={({ isSelected }) =>
                   cn(
-                    "rounded-card data-[focus-visible=true]:outline-accent relative m-0 block cursor-pointer border p-4 transition outline-none data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
+                    "rounded-card relative m-0 block cursor-pointer border p-4 transition outline-none",
+                    "data-[focus-visible=true]:outline-accent data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
                     isSelected
                       ? "border-accent bg-accent/5"
                       : "data-[hovered=true]:border-accent/30",
@@ -329,7 +333,11 @@ export function CheckoutPanel({
                   </span>
                 </span>
                 <span className="type-body text-accent shrink-0 font-semibold">
-                  {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
+                  {method.price === 0 ? (
+                    "رایگان"
+                  ) : (
+                    <Money amount={method.price} />
+                  )}
                 </span>
               </Radio>
             ))}
@@ -388,7 +396,9 @@ export function CheckoutPanel({
         >
           <div className="flex justify-between">
             <dt className="text-muted">جمع کالاها</dt>
-            <dd className="font-semibold"><Money amount={preview.subtotal} /></dd>
+            <dd className="font-semibold">
+              <Money amount={preview.subtotal} />
+            </dd>
           </div>
           {preview.discountAmount > 0 ? (
             <div className="text-success-soft-foreground flex justify-between">
@@ -401,9 +411,11 @@ export function CheckoutPanel({
           <div className="flex justify-between">
             <dt className="text-muted">هزینه ارسال</dt>
             <dd className="font-semibold">
-              {preview.shippingAmount === 0
-                ? "رایگان"
-                : <Money amount={preview.shippingAmount} />}
+              {preview.shippingAmount === 0 ? (
+                "رایگان"
+              ) : (
+                <Money amount={preview.shippingAmount} />
+              )}
             </dd>
           </div>
           <div className="border-border type-body mt-2 flex justify-between border-t pt-4">
