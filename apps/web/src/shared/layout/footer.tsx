@@ -1,5 +1,3 @@
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import Link from "next/link";
 
 import type { SiteChrome } from "@/modules/content/server";
@@ -9,8 +7,9 @@ import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets, storeDescription } from "@/shared/config/site";
-import { Ltr } from "@/shared/ui/ltr";
 import { StaticImage as Image } from "@/shared/ui/static-image";
+
+import { FooterContact } from "./_footer-contact";
 
 type FooterViewProps = {
   chrome: SiteChrome;
@@ -101,28 +100,10 @@ function FooterView({ chrome }: FooterViewProps) {
             <p className="text-muted type-body mt-5 max-w-md">
               {storeDescription}
             </p>
-            <div className="type-body mt-7 grid gap-3">
-              {supportPhone ? (
-                <a
-                  className="inline-flex w-fit items-center gap-2 font-semibold"
-                  dir="ltr"
-                  href={`tel:${supportPhone}`}
-                >
-                  <PhoneIcon className="size-5" />
-                  <Ltr>{supportPhone}</Ltr>
-                </a>
-              ) : null}
-              {supportEmail ? (
-                <a
-                  className="inline-flex w-fit items-center gap-2 font-semibold"
-                  dir="ltr"
-                  href={`mailto:${supportEmail}`}
-                >
-                  <MailIcon className="size-5" />
-                  {supportEmail}
-                </a>
-              ) : null}
-            </div>
+            <FooterContact
+              supportEmail={supportEmail}
+              supportPhone={supportPhone}
+            />
             <TrustBadges trust={trust} />
           </div>
 

@@ -30,7 +30,7 @@ export function Breadcrumbs({ className, items }: BreadcrumbsProps) {
                 </span>
               ) : item.href ? (
                 <Link
-                  className="hover:text-accent min-h-control-sm inline-flex items-center"
+                  className="hover:text-accent relative min-h-control-sm inline-flex items-center before:absolute before:inset-y-0 before:-inset-x-3"
                   href={item.href}
                 >
                   {item.label}
