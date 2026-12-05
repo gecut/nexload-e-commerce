@@ -140,7 +140,7 @@ export function HeaderClient({
 
         {children}
 
-        <div className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+        <div className="hidden min-w-0 flex-1 items-center gap-1 md:flex lg:flex-none">
           <HeaderCategoryMenu categories={categories} />
           {navigation.map((item) => {
             const isCurrent = isDesktopNavigationItemCurrent(
@@ -167,7 +167,7 @@ export function HeaderClient({
           })}
         </div>
 
-        <HeaderSearch className="hidden w-full max-w-xs md:block" />
+        <HeaderSearch className="hidden w-full max-w-xs xl:block" />
 
         <div className="ms-auto flex items-center gap-inline">
           <Link

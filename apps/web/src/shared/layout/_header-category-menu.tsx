@@ -13,7 +13,9 @@ export function HeaderCategoryMenu({ categories }: HeaderCategoryMenuProps) {
 
   return (
     <Dropdown>
-      <Dropdown.Trigger className="text-muted hover:bg-surface-secondary hover:text-surface-foreground min-h-control-sm rounded-control type-body inline-flex items-center gap-1 px-3 font-semibold transition-colors">
+      {/* `inline-auto` undoes the 2rem `inline-size` that `.dropdown__trigger` gets from */}
+      {/* `@apply inline-block`: Tailwind reads `block` as the `--spacing-block` key there. */}
+      <Dropdown.Trigger className="text-muted hover:bg-surface-secondary hover:text-surface-foreground min-h-control-sm rounded-control type-body inline-flex inline-auto shrink-0 items-center gap-1 whitespace-nowrap px-3 font-semibold transition-colors">
         دسته‌بندی‌ها
         <ArrowDownIcon aria-hidden="true" className="size-4" />
       </Dropdown.Trigger>
