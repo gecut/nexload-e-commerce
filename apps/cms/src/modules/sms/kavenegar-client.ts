@@ -1,0 +1,172 @@
+import { z } from "zod";
+
+import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
+
+import { cmsEnv } from "../../lib/env";
+import { currentCmsLogger } from "../../lib/logging";
+
+export type SmsTokens = { token: string; token10?: string; token2?: string; token20?: string; token3?: string };
+
+export type SmsSendResult =
+  | { kind: "sent"; messageId: string }
+  | { code: number; kind: "refused" }
+  | { kind: "unreachable" }
+  | { kind: "uncertain" };
+
+const DEFAULT_BASE_URL = "https://api.kavenegar.com";
+const PROVIDER = "kavenegar";
+const REQUEST_TIMEOUT_MS = 5_000;
+// Order of the optional tokens in the form body; fixed so the body is deterministic.
+const EXTRA_TOKEN_KEYS = ["token2", "token3", "token10", "token20"] as const;
+
+const providerStatusSchema = z.object({ return: z.object({ status: z.number().int(), }), });
+const lookupSentSchema = z.object({
+  entries: z.array(z.object({ messageid: z.union([z.number(), z.string().min(1)]), })).min(1),
+  return: z.object({ status: z.literal(200), }),
+});
+const creditSchema = z.object({
+  entries: z.object({ remaincredit: z.number(), }),
+  return: z.object({ status: z.literal(200), }),
+});
+
+// The key is a path segment of every provider URL: never log or rethrow anything that holds it.
+function providerUrl(baseUrl: string, apiKey: string, path: string): string {
+  return `${baseUrl.replace(/\/+$/u, "")}/v1/${encodeURIComponent(apiKey)}/${path}`;
+}
+
+export function buildLookupRequest(input: {
+  apiKey: string
+  baseUrl?: string
+  receptor: string
+  template: string
+  tokens: SmsTokens
+}): { body: URLSearchParams; url: string } {
+  const receptor = normalizeIranMobile(input.receptor);
+
+  if (!receptor) throw new Error("SMS_RECEPTOR_INVALID");
+  const body = new URLSearchParams({
+    receptor,
+    template: input.template,
+    token: input.tokens.token,
+  });
+
+  for (const key of EXTRA_TOKEN_KEYS) {
+    const value = input.tokens[key];
+
+    if (value !== undefined) body.append(key, value);
+  }
+
+  return {
+    body,
+    url: providerUrl(input.baseUrl ?? DEFAULT_BASE_URL, input.apiKey, "verify/lookup.json"),
+  };
+}
+
+/**
+ * 5xx means the request may not have reached the provider (retryable); any other answer with
+ * an error code is final; a 2xx answer that cannot be read leaves the send state unknown.
+ */
+export function interpretLookupResponse(httpStatus: number, json: unknown): SmsSendResult {
+  if (httpStatus >= 500) return { kind: "unreachable", };
+  const providerStatus = providerStatusSchema.safeParse(json);
+
+  if (httpStatus >= 200 && httpStatus < 300) {
+    const sent = lookupSentSchema.safeParse(json);
+
+    if (sent.success) return { kind: "sent", messageId: String(sent.data.entries[0]?.messageid), };
+    if (providerStatus.success && providerStatus.data.return.status !== 200) {
+      return { code: providerStatus.data.return.status, kind: "refused", };
+    }
+
+    return { kind: "uncertain", };
+  }
+
+  return {
+    code: providerStatus.success ? providerStatus.data.return.status : httpStatus,
+    kind: "refused",
+  };
+}
+
+// A rejection that is not a plain network failure may have reached the provider: never resend it.
+function rejectionResult(error: unknown): SmsSendResult {
+  return error instanceof Error && error.name === "TypeError"
+    ? { kind: "unreachable", }
+    : { kind: "uncertain", };
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    // An unparsable body is classified by its HTTP status alone.
+    return undefined;
+  }
+}
+
+export async function sendLookup(
+  input: { apiKey: string; receptor: string; template: string; tokens: SmsTokens },
+  fetchImplementation: typeof fetch = fetch,
+): Promise<SmsSendResult> {
+  const request = buildLookupRequest({ ...input, baseUrl: cmsEnv.commerceSmsBaseUrl, });
+  const startedAt = Date.now();
+  let result: SmsSendResult;
+
+  try {
+    const response = await fetchImplementation(request.url, {
+      body: request.body,
+      method: "POST",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    result = interpretLookupResponse(response.status, await readJson(response));
+  } catch (error) {
+    // The error is not logged or rethrown: it can carry the URL, which holds the key.
+    result = rejectionResult(error);
+  }
+  currentCmsLogger("provider").info(
+    {
+      durationMs: Math.max(0, Date.now() - startedAt),
+      event: "sms.provider.responded",
+      outcome: result.kind,
+      provider: PROVIDER,
+      template: input.template,
+    },
+    "SMS provider responded",
+  );
+
+  return result;
+}
+
+export async function fetchCredit(
+  apiKey: string,
+  fetchImplementation: typeof fetch = fetch,
+): Promise<number | null> {
+  const startedAt = Date.now();
+  let credit: number | null = null;
+
+  try {
+    const response = await fetchImplementation(
+      providerUrl(cmsEnv.commerceSmsBaseUrl, apiKey, "account/info.json"),
+      { method: "POST", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), },
+    );
+    const parsed = creditSchema.safeParse(response.ok ? await readJson(response) : undefined);
+
+    credit = parsed.success ? parsed.data.entries.remaincredit : null;
+  } catch {
+    // The error is not logged: it can carry the URL, which holds the key. Credit is unknown.
+    credit = null;
+  }
+  currentCmsLogger("provider")[credit === null ? "warn" : "info"](
+    {
+      durationMs: Math.max(0, Date.now() - startedAt),
+      event: "sms.credit.fetched",
+      outcome: credit === null ? "failure" : "success",
+      provider: PROVIDER,
+    },
+    "SMS provider credit fetched",
+  );
+
+  return credit;
+}

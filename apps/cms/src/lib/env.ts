@@ -10,6 +10,8 @@ const env = createEnv({
   server: {
     CDN_URL: z.string().default(""),
     CMS_HEALTHCHECK_TOKEN: z.string().default(""),
+    // Test seam: points the Kavenegar client at a local fake provider.
+    COMMERCE_SMS_BASE_URL: z.url({ protocol: /^https?$/u, }).default("https://api.kavenegar.com"),
     COMMERCE_SMS_DELIVERY_AUTHORIZATION: z.string().default(""),
     COMMERCE_SMS_DELIVERY_URL: z.string().default("http://localhost:3002/sms/deliver"),
     // Only the literal "true" enables SMS; any other value keeps it off.
@@ -26,6 +28,7 @@ const env = createEnv({
 
 export const cmsEnv = {
   cdnUrl: env.CDN_URL,
+  commerceSmsBaseUrl: env.COMMERCE_SMS_BASE_URL,
   commerceSmsDeliveryAuthorization: env.COMMERCE_SMS_DELIVERY_AUTHORIZATION,
   commerceSmsDeliveryUrl: env.COMMERCE_SMS_DELIVERY_URL,
   commerceSmsEnabled: env.COMMERCE_SMS_ENABLED,
