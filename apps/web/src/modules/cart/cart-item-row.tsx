@@ -242,7 +242,7 @@ export function CartItemRow({
             value={item.quantity}
           >
             <ProgressBar.Track className="h-1.5 bg-accent/20 rounded-full overflow-hidden">
-              <ProgressBar.Fill className="bg-accent rounded-full h-full transition-all duration-base" />
+              <ProgressBar.Fill className="bg-accent rounded-full h-full transition-[width] duration-base" />
             </ProgressBar.Track>
           </ProgressBar>
         </div>

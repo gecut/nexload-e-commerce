@@ -45,6 +45,8 @@ export function DrawerSheet({ title, description, icon, children, footer, finalF
                 </div>
               </header>
               <Drawer.Content>{children}</Drawer.Content>
+              {/* The footer's arbitrary bottom padding clears the device safe */}
+              {/* area and the on-screen keyboard; no token can express them. */}
               {footer ? <footer className="border-separator shrink-0 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom),var(--drawer-keyboard-inset,0px))] sm:px-6" data-base-ui-swipe-ignore>{footer}</footer> : null}
             </Drawer.Popup>
           </Drawer.Viewport>

@@ -1,7 +1,7 @@
 /** Route-level loading skeleton; screen readers hear «در حال بارگذاری». */
 export function RouteLoading() {
   return (
-    <div aria-busy="true" className="site-container pb-section pt-28 md:pt-32" role="status">
+    <div aria-busy="true" className="site-container pb-section pt-header-clear" role="status">
       <span className="sr-only">در حال بارگذاری</span>
       <div aria-hidden="true" className="space-y-4">
         <div className="h-8 w-48 motion-safe:animate-pulse rounded-control bg-surface-secondary/60" />

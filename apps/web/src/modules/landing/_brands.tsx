@@ -6,10 +6,10 @@ import { StaticImage as Image } from "@/shared/ui/static-image";
 
 function BrandCard({ src }: { src: string }) {
   return (
-    <div className="group/brand bg-surface/50 border-border/70 hover:border-accent/40 hover:bg-surface flex h-20 w-44 shrink-0 items-center justify-center rounded-card border p-4 transition-all duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-raised">
+    <div className="group/brand bg-surface/50 border-border/70 hover:border-accent/40 hover:bg-surface flex h-20 w-44 shrink-0 items-center justify-center rounded-card border p-4 transition duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-raised">
       <Image
         alt="نشان برند همکار"
-        className="max-h-10 w-auto object-contain opacity-70 grayscale transition-all duration-base motion-safe:group-hover/brand:scale-105 group-hover/brand:opacity-100 group-hover/brand:grayscale-0"
+        className="max-h-10 w-auto object-contain opacity-70 grayscale transition duration-base motion-safe:group-hover/brand:scale-105 group-hover/brand:opacity-100 group-hover/brand:grayscale-0"
         height={48}
         src={src}
         width={140}

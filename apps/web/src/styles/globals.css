@@ -45,7 +45,7 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Design System Token Groups (DS-1)                                          */
+/* Design System Token Groups                                                 */
 /* `static` keeps every variable on :root so the media overrides in the base  */
 /* layer can change it and scripts can read it.                               */
 /* -------------------------------------------------------------------------- */
@@ -264,8 +264,8 @@
     padding: 0.8rem 1rem;
     color: var(--field-foreground);
     transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
 
     &:focus {
       border-color: color-mix(in oklch, var(--accent) 65%, var(--border));
@@ -306,9 +306,9 @@
       top: 50% !important;
       transform: translate(-50%, -50%) !important;
       transition:
-        transform 150ms ease,
-        box-shadow 150ms ease,
-        border-color 150ms ease !important;
+        transform var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard) !important;
 
       &:hover {
         transform: translate(-50%, -50%) scale(1.15) !important;
@@ -454,8 +454,9 @@
   inset-inline-end: -4%;
 }
 
-/* Type steps (R-1): mirror Tailwind's text-<size> output, under a prefix */
-/* that tailwind-merge never confuses with a text colour. */
+/* Type steps: mirror Tailwind's text-<size> output, under a prefix that */
+/* tailwind-merge never confuses with a text colour (it would drop a */
+/* text-<step> class next to text-muted). */
 @utility type-display {
   font-size: var(--text-display);
   line-height: var(--tw-leading, var(--text-display--line-height));
@@ -492,7 +493,8 @@
   font-weight: var(--tw-font-weight, var(--text-label--font-weight));
 }
 
-/* Layers (R-3): never declare --z-index-*; HeroUI owns --z-index-toast. */
+/* Layers are utilities, not theme variables: never declare --z-index-*, */
+/* because HeroUI owns --z-index-toast. */
 @utility z-header {
   z-index: 30;
 }
@@ -505,26 +507,76 @@
   z-index: 50;
 }
 
-@utility z-modal {
-  z-index: 60;
-}
-
 @utility z-toast {
   z-index: 70;
 }
 
-/* Motion durations (R-4): duration-* is not a theme namespace. */
+/* Motion durations: duration-* is not a Tailwind theme namespace, so the */
+/* utilities read the --duration-* variables declared on :root. */
 @utility duration-fast {
-  --tw-duration: 120ms;
-  transition-duration: 120ms;
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
 }
 
 @utility duration-base {
-  --tw-duration: 200ms;
-  transition-duration: 200ms;
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
 }
 
 @utility duration-slow {
-  --tw-duration: 320ms;
-  transition-duration: 320ms;
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+/* Status tones: the soft danger, success and warning treatment of an inline */
+/* message or badge. Add `border` for a framed message; the tone sets its */
+/* colour. */
+@utility tone-danger {
+  background-color: --alpha(var(--color-danger) / 10%);
+  border-color: --alpha(var(--color-danger) / 20%);
+  color: var(--color-danger-soft-foreground);
+}
+
+@utility tone-success {
+  background-color: --alpha(var(--color-success) / 10%);
+  border-color: --alpha(var(--color-success) / 20%);
+  color: var(--color-success-soft-foreground);
+}
+
+@utility tone-warning {
+  background-color: --alpha(var(--color-warning) / 10%);
+  border-color: --alpha(var(--color-warning) / 20%);
+  color: var(--color-warning-soft-foreground);
+}
+
+/* Page geometry. The site header is fixed and h-20 (5rem) tall, so every */
+/* page wrapper starts below it with this padding (header plus the first */
+/* gap). Change the header height here, not in each page. */
+@utility pt-header-clear {
+  padding-top: 7rem;
+
+  @media (width >= 48rem) {
+    padding-top: 8rem;
+  }
+}
+
+/* Minimum height of a whole-page state (loading, empty, error, result), so */
+/* the footer does not ride up under a short message. */
+@utility page-state-min-height {
+  min-height: 70svh;
+}
+
+/* Minimum height of a page hero band below the header. */
+@utility hero-min-height {
+  min-height: 54svh;
+
+  @media (width >= 48rem) {
+    min-height: 64svh;
+  }
+}
+
+/* Width of one slide in a mobile horizontal carousel: the next slide peeks */
+/* in at the inline end. Breakpoint classes replace it on wider screens. */
+@utility carousel-slide-width {
+  width: 78vw;
 }

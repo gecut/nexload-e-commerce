@@ -14,7 +14,7 @@ const POPULAR_CATEGORIES = [
 
 export function CartEmptyState() {
   return (
-    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-section md:pt-32">
+    <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
       <div className="site-container flex flex-col items-center justify-center">
         <Card
           className="w-full max-w-xl text-center p-8 sm:p-12 border border-border/60 shadow-surface"

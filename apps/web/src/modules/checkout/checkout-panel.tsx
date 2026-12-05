@@ -268,7 +268,7 @@ function ConsentLink({ children, href }: { children: string; href: string | null
 }
 
 function CheckoutNotice({ actionHref, actionLabel, message, onAction, title }: { actionHref?: string; actionLabel: string; message: string | null; onAction?: () => void; title: string }) {
-  const actionClass = "mt-6 inline-flex min-h-13 items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
+  const actionClass = "mt-6 inline-flex min-h-control-lg items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
 
-  return <div className="grid min-h-112 place-items-center rounded-surface border border-dashed bg-background p-8 text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 type-page-title">{title}</h2>{message ? <p className="mt-3 type-body text-muted">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
+  return <div className="grid min-h-112 place-items-center rounded-surface border border-dashed bg-background p-block text-center"><div className="max-w-md"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/8 text-accent"><BagIcon className="size-7" /></span><h2 className="mt-5 type-page-title">{title}</h2>{message ? <p className="mt-3 type-body text-muted">{message}</p> : null}{actionHref ? <Link className={actionClass} href={actionHref}>{actionLabel}</Link> : <button className={actionClass} onClick={onAction} type="button">{actionLabel}</button>}</div></div>;
 }

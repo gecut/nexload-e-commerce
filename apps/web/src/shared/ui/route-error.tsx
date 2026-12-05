@@ -25,8 +25,8 @@ export function RouteError({ error, retry, title = "مشکلی پیش آمد" }:
   }, [error]);
 
   return (
-    <div className="site-container grid min-h-[60svh] place-items-center pb-section pt-28 md:pt-32">
-      <section className="max-w-xl rounded-surface border border-border bg-background p-8 text-center shadow-raised">
+    <div className="site-container grid page-state-min-height place-items-center pb-section pt-header-clear">
+      <section className="max-w-xl rounded-surface border border-border bg-background p-block text-center shadow-raised">
         <h1 className="type-page-title">{title}</h1>
         <p className="mt-4 type-body text-muted">صفحه بارگذاری نشد. دوباره تلاش کنید.</p>
         <button

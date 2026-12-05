@@ -55,7 +55,7 @@ async function ProductContent({ params }: ProductPageProps) {
   ]);
 
   return (
-    <article className="pt-24 pb-section md:pt-28">
+    <article className="pt-header-clear pb-section">
       <div className="site-container">
         <ProductBreadcrumbs
           items={[

@@ -61,7 +61,7 @@ export function HatScrollSequence() {
       <canvas
         ref={canvasRef}
         aria-label="نمای چرخشی ساختار کلاه"
-        className={`size-full transition-opacity duration-slow ease-out ${
+        className={`size-full transition-opacity duration-slow ease-standard ${
           isLoaded ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         role="img"
@@ -99,7 +99,7 @@ export function HatScrollSequence() {
               />
               {/* Active animated progress circle */}
               <circle
-                className="stroke-accent transition-[stroke-dashoffset] duration-base ease-out"
+                className="stroke-accent transition-[stroke-dashoffset] duration-base ease-standard"
                 cx="50"
                 cy="50"
                 fill="transparent"

@@ -9,7 +9,7 @@ type ContentPageProps = {
 
 export function ContentPage({ content, title, updatedOn }: ContentPageProps) {
   return (
-    <article className="bg-background pb-section pt-28 md:pt-32">
+    <article className="bg-background pb-section pt-header-clear">
       <div className="site-container">
         <header className="mx-auto max-w-176 border-b pb-8">
           <h1 className="type-display text-balance">{title}</h1>

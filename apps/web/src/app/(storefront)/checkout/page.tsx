@@ -18,7 +18,7 @@ async function SignedInCheckout() {
   const [{ legalLinks }, initial] = await Promise.all([getSiteChrome(), loadCheckoutPreview()]);
 
   return (
-    <div className="bg-background-secondary pb-section pt-28 md:pt-32">
+    <div className="bg-background-secondary pb-section pt-header-clear">
       <div className="site-container">
         <header className="mb-8"><span className="type-body font-semibold text-accent">ثبت سفارش امن</span><h1 className="mt-2 type-display">تسویه حساب</h1><p className="mt-3 max-w-2xl type-body text-muted">نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید.</p></header>
         <CheckoutPanel initial={initial} legalLinks={legalLinks} />

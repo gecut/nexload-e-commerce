@@ -43,7 +43,7 @@ export function FeaturedProductsSection({
         {products.map((product) => (
           <li
             key={product.id}
-            className="text-foreground me-4 w-[74vw] max-w-[74vw] shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84 xl:w-88"
+            className="text-foreground me-4 carousel-slide-width shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84 xl:w-88"
           >
             <ProductCard product={product} titleAs="h3" />
           </li>
@@ -54,7 +54,7 @@ export function FeaturedProductsSection({
       <div className="site-container">
         <div className="flex justify-center">
           <Link
-            className="group bg-accent-foreground text-accent inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-surface transition-all duration-base motion-safe:hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-raised active:scale-[0.98]"
+            className="group bg-accent-foreground text-accent inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-surface transition duration-base motion-safe:hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-raised active:scale-[0.98]"
             href="/shop"
           >
             <span>مشاهده همه محصولات فروشگاه</span>

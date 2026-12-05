@@ -151,8 +151,8 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                   aria-selected={isSelected}
                   className={
                     isSelected
-                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-surface transition-all duration-fast"
-                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition-all duration-fast"
+                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-surface transition duration-fast"
+                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition duration-fast"
                   }
                   onClick={() => setSelectedCategory(cat.id)}
                   role="tab"

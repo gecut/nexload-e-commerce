@@ -3,9 +3,9 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Design token check for apps/web (spec U-13). Every violation is counted per
-// file and rule; scripts/design-token-allowlist.json holds today's counts and
-// may only shrink.
+// Design token check for apps/web (rules: docs/design/DESIGN-SYSTEM.md).
+// Every violation is counted per file and rule;
+// scripts/design-token-allowlist.json holds today's counts and may only shrink.
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "apps/web/src");

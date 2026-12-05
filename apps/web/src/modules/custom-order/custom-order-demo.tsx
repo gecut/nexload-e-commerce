@@ -191,7 +191,7 @@ export function CustomOrderDemo() {
   }
 
   return (
-    <div className="bg-background min-h-svh pt-48 pb-section">
+    <div className="bg-background min-h-svh pt-header-clear pb-section">
       <div className="site-container space-y-block">
         <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
@@ -204,7 +204,7 @@ export function CustomOrderDemo() {
               تجربه کنید.
             </p>
           </div>
-          <span className="bg-warning/20 text-warning-soft-foreground rounded-full px-4 py-2 type-label">
+          <span className="tone-warning rounded-full px-4 py-2 type-label">
             قیمت نهایی پس از بررسی تولید
           </span>
         </header>
@@ -262,7 +262,7 @@ export function CustomOrderDemo() {
                 {error ? (
                   <p
                     aria-live="polite"
-                    className="bg-danger/10 text-danger-soft-foreground mt-4 rounded-card px-4 py-3 type-body"
+                    className="tone-danger mt-4 rounded-card px-4 py-3 type-body"
                   >
                     {error}
                   </p>

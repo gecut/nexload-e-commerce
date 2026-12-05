@@ -56,7 +56,7 @@ export function CatalogCategoryField({
           <Radio
             className={cn(
               "group relative m-0 flex min-h-control-sm w-full cursor-pointer items-center gap-2.5",
-              "rounded-control p-2 type-body transition-all duration-fast outline-none select-none",
+              "rounded-control p-2 type-body transition duration-fast outline-none select-none",
               "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
               "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
               "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -94,7 +94,7 @@ export function CatalogCategoryField({
               key={item.slug}
               className={cn(
                 "group relative m-0 flex min-h-control-sm w-full cursor-pointer items-center gap-2.5",
-                "rounded-control p-2 type-body transition-all duration-fast outline-none select-none",
+                "rounded-control p-2 type-body transition duration-fast outline-none select-none",
                 "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
                 "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
                 "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",

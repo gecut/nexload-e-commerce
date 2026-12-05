@@ -55,7 +55,7 @@ function FilterAccordionItem({
       </button>
 
       <div
-        className={`grid transition-all duration-base ease-in-out ${
+        className={`grid transition-[grid-template-rows,padding-bottom,opacity] duration-base ease-standard ${
           open
             ? "grid-rows-[1fr] pb-4 opacity-100"
             : "grid-rows-[0fr] overflow-hidden opacity-0"

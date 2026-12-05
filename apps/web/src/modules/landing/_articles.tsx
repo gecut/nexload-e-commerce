@@ -43,7 +43,7 @@ export function LatestArticlesSection({
         {articles.map((article) => (
           <li
             key={article.id}
-            className="me-5 w-[74vw] max-w-[74vw] shrink-0 sm:me-6 sm:w-86 md:me-7 md:w-94 lg:w-102 xl:w-108"
+            className="me-5 carousel-slide-width shrink-0 sm:me-6 sm:w-86 md:me-7 md:w-94 lg:w-102 xl:w-108"
           >
             <BlogCard article={article} />
           </li>
@@ -54,7 +54,7 @@ export function LatestArticlesSection({
       <div className="site-container">
         <div className="flex justify-center">
           <Link
-            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-surface inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition-all duration-base hover:shadow-raised active:scale-[0.98]"
+            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-surface inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition duration-base hover:shadow-raised active:scale-[0.98]"
             href="/blogs"
           >
             <span>مشاهده همه مقاله‌ها و راهنماها</span>

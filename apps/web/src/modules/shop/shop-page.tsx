@@ -84,7 +84,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
       totalItems={catalog.totalItems}
       totalPages={catalog.totalPages}
     >
-      <div className="pt-24 pb-section md:pt-28">
+      <div className="pt-header-clear pb-section">
         <section className="site-container">
           <ShopBreadcrumbs
             items={
@@ -112,6 +112,8 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
           </header>
 
           <div className="grid items-start gap-block lg:grid-cols-[20rem_minmax(0,1fr)]">
+            {/* The sticky filter panel scrolls inside the viewport below its */}
+            {/* lg:top-24 offset plus a 1rem gap (an arbitrary calc max height). */}
             <aside
               aria-label="فیلتر محصولات"
               className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain"

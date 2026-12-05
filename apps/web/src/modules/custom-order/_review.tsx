@@ -55,7 +55,7 @@ export function Review({
           یادداشت: {form.notes}
         </p>
       ) : null}
-      <div className="bg-warning/15 text-warning-soft-foreground mt-5 rounded-card p-4 type-body">
+      <div className="tone-warning mt-5 rounded-card p-4 type-body">
         قیمت، زمان تولید و امکان ساخت پس از بررسی تیم تولید مشخص می‌شود. این دمو
         هیچ سفارش واقعی ایجاد نمی‌کند.
       </div>

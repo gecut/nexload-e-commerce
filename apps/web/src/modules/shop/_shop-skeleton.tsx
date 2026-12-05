@@ -3,7 +3,7 @@ export function ShopPageSkeleton() {
     <div
       aria-busy="true"
       aria-label="در حال دریافت محصولات"
-      className="pt-24 pb-section md:pt-28"
+      className="pt-header-clear pb-section"
     >
       <section className="site-container">
         <span className="sr-only" role="status">
@@ -59,7 +59,7 @@ export function ProductPageSkeleton() {
     <div
       aria-busy="true"
       aria-label="در حال دریافت محصول"
-      className="site-container pt-24 pb-section md:pt-28"
+      className="site-container pt-header-clear pb-section"
     >
       <span className="sr-only" role="status">
         در حال دریافت محصول…

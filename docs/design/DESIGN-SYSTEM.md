@@ -16,7 +16,7 @@ All tokens live in `apps/web/src/styles/globals.css`. The tables below document 
 | HeroUI variable                   | Value                                                                      | Role                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `--background`                    | `#f7f9fc`                                                                  | Storefront canvas                                                                 |
-| `--background-secondary`          | HeroUI: `color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)` | Alternate page band (W-T1)                                                        |
+| `--background-secondary`          | HeroUI: `color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)` | Alternate page band                                                               |
 | `--surface`, `--overlay`          | `#ffffff`                                                                  | Cards and floating content                                                        |
 | `--surface-secondary`             | `#f0f3f8`                                                                  | Product image wells and inset areas                                               |
 | `--surface-tertiary`, `--default` | `#e9edf4`                                                                  | Deeper inset area and neutral controls                                            |
@@ -85,6 +85,7 @@ The existing `StatusChip` in `apps/web/src/modules/profile/_account-ui.tsx` is t
 - `Input` and `InputGroup` support `primary` and `secondary` in the installed version. Use `primary` for a white field on an inset background; use `secondary` for a tinted field within a white card, as in the authentication form. Keep one field treatment within each form. Do not use Button variants to describe form fields.
 - Preserve a visible focus indicator. HeroUI state selectors and the global `:focus-visible` rule use `--focus`. Do not remove the ring to achieve a cleaner appearance.
 - Use `Alert status="success" | "warning" | "danger"` for the corresponding feedback. Use text plus color. A plain text warning or success message should use the readable soft-foreground role rather than the bright filled-background color if contrast on white is insufficient.
+- An inline status message, a status badge or the active state of a status toggle uses one tone utility: `tone-danger`, `tone-success` or `tone-warning`. Each sets a 10% tint of the status colour as background, a 20% tint as border colour and the `*-soft-foreground` text colour. Add `border` when the element is framed. Do not rebuild the treatment from `bg-<status>/<n>`, `text-<status>-soft-foreground` and `border-<status>/<n>`.
 - Keep HeroUI's calculated `*-hover`, `*-soft`, and `*-soft-foreground` tokens unless a measured contrast failure calls for changing a semantic base or a local foreground role. Do not enable `data-vibrant-palette` without a contrast audit.
 - Text must reach WCAG AA 4.5:1 against its actual background; control boundaries and focus indicators must reach 3:1. Check normal, hover, focus, disabled, error, and loading states at supported mobile and desktop widths. Opacity utilities can lower effective contrast even when the base token passes.
 
@@ -101,7 +102,7 @@ The six steps are value variables in `@theme static` (`--text-<step>`, `--text-<
 
 | Utility              | Size, line height, weight | Role                                                     |
 | -------------------- | ------------------------- | -------------------------------------------------------- |
-| `type-display`       | 2.5rem, 1.25, 800         | Hero headline of a landing surface; at most one per page |
+| `type-display`       | 1.75rem below 48rem, 2.5rem from 48rem; 1.25, 800 | Hero headline of a landing surface; at most one per page |
 | `type-page-title`    | 1.75rem, 1.35, 800        | The page `h1`                                            |
 | `type-section-title` | 1.25rem, 1.45, 700        | Section headings inside a page                           |
 | `type-body`          | 0.9375rem, 1.9, 400       | Running text and descriptions                            |
@@ -110,17 +111,30 @@ The six steps are value variables in `@theme static` (`--text-<step>`, `--text-<
 
 A `leading-*` or `font-*` class next to a `type-*` utility overrides its line height or weight (the utility reads `--tw-leading` and `--tw-font-weight` first).
 
-**Weight roles:** only `font-normal` (400), `font-semibold` (600) and `font-extrabold` (800). No other weight class is allowed.
+**Weight roles:** the `type-*` utilities carry their own weight: 400 for body and caption, 600 for label, 700 for section title and 800 for display and page title. A weight class in markup may only be `font-normal` (400), `font-semibold` (600) or `font-extrabold` (800); no other weight class is allowed. The 700 step exists only inside `type-section-title`.
 
 ## Space
 
 | Token               | Classes                     | Value                               | Role                                                                 |
 | ------------------- | --------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
 | `--spacing-section` | `py-section`, `gap-section` | 3.5rem below 48rem, 5rem from 48rem | Vertical rhythm between page sections                                |
-| `--spacing-block`   | `gap-block`, `p-block`      | 2rem                                | Gap between blocks inside a section; padding of a large card         |
+| `--spacing-block`   | `gap-block`, `space-y-block`, `p-block` | 2rem                    | Gap between blocks inside a section; padding of a large card or surface |
 | `--spacing-inline`  | `gap-inline`, `px-inline`   | 0.75rem                             | Gap between inline items (icon and label, chips, buttons in a group) |
 
 For any other distance, use the Tailwind spacing scale (`p-4`, `gap-6`). Do not use an arbitrary value.
+
+### Page geometry
+
+These `@utility` classes in `globals.css` name a page-level measure once, so the reason for the value lives in one place.
+
+| Class                   | Value                              | Role                                                                                     |
+| ----------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pt-header-clear`       | 7rem below 48rem, 8rem from 48rem  | Top padding of a page wrapper: clears the fixed 5rem (`h-20`) header plus the first gap |
+| `page-state-min-height` | 70svh                              | Minimum height of a whole-page loading, empty, error or result state                    |
+| `hero-min-height`       | 54svh below 48rem, 64svh from 48rem | Minimum height of a page hero band below the header                                     |
+| `carousel-slide-width`  | 78vw                               | One slide of a mobile horizontal carousel; breakpoint classes replace it on wider screens |
+
+An arbitrary value stays only where no token can express it: a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, or `rounded-[inherit]`. Each one carries a comment that says why.
 
 ## Radius
 
@@ -130,6 +144,8 @@ For any other distance, use the Tailwind spacing scale (`p-4`, `gap-6`). Do not 
 | `--radius-control` | `rounded-control` | 0.75rem | Buttons, inputs, chips, small interactive elements              |
 | `--radius-card`    | `rounded-card`    | 1rem    | Cards and product tiles                                         |
 | `--radius-surface` | `rounded-surface` | 1.5rem  | Large surfaces: popovers, modals, drawers, hero panels          |
+
+**Small tiles:** a non-interactive icon tile or number badge up to 2.5rem (`size-7`, `size-8`, `size-9`, a `type-label` badge) uses `rounded-control`. At that size `rounded-card` would read as a circle; the control radius keeps the tile's corners in the same family as the controls around it. Larger non-interactive tiles use `rounded-card`.
 
 `@layer components` maps HeroUI `.button` to `--radius-control` and `.card` to `--radius-card`. `--field-radius` (0.75rem) stays HeroUI's field radius and equals the control role. `rounded-full` remains allowed for circular avatars, dots and pills.
 
@@ -152,10 +168,9 @@ Layers are `@utility` classes, not theme variables. Never declare `--z-index-*`:
 | `z-header`     | 30        | Site header                                      |
 | `z-sticky-bar` | 40        | Sticky bars: mobile purchase bar, sticky filters |
 | `z-drawer`     | 50        | Drawers and side sheets                          |
-| `z-modal`      | 60        | Modals and dialogs                               |
 | `z-toast`      | 70        | Local toasts and notices above a modal           |
 
-`z-0` and `z-10` stay allowed for local stacking inside one component.
+`z-0` and `z-10` stay allowed for local stacking inside one component. HeroUI modals and popovers stack themselves; there is no local modal layer.
 
 ## Controls and the 44 px touch rule
 
@@ -163,7 +178,7 @@ Layers are `@utility` classes, not theme variables. Never declare `--z-index-*`:
 | ---------------------- | --------------------------------- | ----------------------------------------- | ------------------------------------------------------------------ |
 | `--spacing-control-sm` | `h-control-sm`, `size-control-sm` | 2.25rem; 2.75rem when `(pointer: coarse)` | Compact control on a fine pointer (icon button, small chip action) |
 | `--spacing-control`    | `h-control`, `size-control`       | 2.75rem                                   | Default control height                                             |
-| `--spacing-control-lg` | `h-control-lg`                    | 3.25rem                                   | Primary call to action on a purchase surface                       |
+| `--spacing-control-lg` | `min-h-control-lg`, `size-control-lg` | 3.25rem                               | Primary call to action on a purchase, checkout or result surface   |
 
 Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Use the control tokens for height and size; `control-sm` grows to 2.75rem on a coarse pointer by itself. When the visible element must stay smaller (an inline icon), extend its hit area with padding or a pseudo-element to 44 px; do not shrink the hit area below it.
 
@@ -176,7 +191,7 @@ Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Us
 | `--duration-slow` | `duration-slow` | 320ms                        | Large movements: drawers, modals, page bands             |
 | `--ease-standard` | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Default easing for every transition                      |
 
-The `--duration-*` variables on `:root` are for use in CSS. The global `prefers-reduced-motion: reduce` rule in `globals.css` covers the animations declared there (`--animate-<name>`). Any other `animate-*` class needs the `motion-safe:` variant.
+The `--duration-*` variables on `:root` are the one source: the `duration-*` utilities read them, and CSS uses them directly (`transition: border-color var(--duration-fast) var(--ease-standard)`). Do not use Tailwind's built-in `ease-in`, `ease-out` or `ease-in-out`, a literal duration or `ease`. Never write `transition-all`: name what animates with `transition-colors`, `transition-opacity`, `transition-shadow`, `transition-transform`, Tailwind's `transition` (colours, opacity, shadow, transform and filter together), or `transition-[<property>]` for a property outside that set (width, grid rows). The global `prefers-reduced-motion: reduce` rule in `globals.css` covers the animations declared there (`--animate-<name>`). Any other `animate-*` class needs the `motion-safe:` variant.
 
 ## RTL
 
@@ -208,7 +223,7 @@ Do not add another icon library, another Solar style (Bold, Outline, Broken), or
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `arbitrary-size`     | An arbitrary value for size, space, radius or position: `text-[11px]`, `leading-[…]`, `w-[…]`, `h-[…]`, `min-*`/`max-*`, `size-[…]`, `p*-[…]`, `m*-[…]`, `gap-[…]`, `space-*-[…]`, `rounded-[…]`, `inset-[…]`, `top-[…]`, `bottom-[…]`, `start-[…]`, `end-[…]` | A `type-*` utility, a space token (`py-section`, `gap-block`, `px-inline`), a control token (`h-control`, `size-control-sm`), a radius role (`rounded-control`, `rounded-card`, `rounded-surface`), or the Tailwind scale |
 | `arbitrary-shadow`   | `shadow-[…]`                                                                                                                                                                                                                                                   | `shadow-surface`, `shadow-overlay`, `shadow-raised`                                                                                                                                                                       |
-| `layer`              | Any numeric `z-<n>` other than `z-0` and `z-10` (`z-20`, `z-50`), and `z-[…]`                                                                                                                                                                                  | `z-header`, `z-sticky-bar`, `z-drawer`, `z-modal`, `z-toast`; `z-0` and `z-10` for local stacking                                                                                                                         |
+| `layer`              | Any numeric `z-<n>` other than `z-0` and `z-10` (`z-20`, `z-50`), and `z-[…]`                                                                                                                                                                                  | `z-header`, `z-sticky-bar`, `z-drawer`, `z-toast`; `z-0` and `z-10` for local stacking                                                                                                                         |
 | `text-opacity`       | A text colour with opacity: `text-foreground/60`                                                                                                                                                                                                               | `text-muted` for secondary text, or a soft-foreground role. Background opacity (`bg-foreground/5`) is allowed                                                                                                             |
 | `font-weight`        | `font-black`, `font-bold`, `font-medium`, `font-light`, `font-thin`                                                                                                                                                                                            | `font-normal`, `font-semibold`, `font-extrabold`, or the weight of the `type-*` step                                                                                                                                      |
 | `physical-direction` | `pl-`, `pr-`, `ml-`, `mr-`, `left-`, `right-`, `text-left`, `text-right`, `border-l`/`r`, `rounded-l`/`r`/`tl`/`tr`/`bl`/`br`; in CSS `padding-left`/`right`, `margin-left`/`right`, `left:`, `right:`                                                         | The logical equivalent (see [RTL](#rtl))                                                                                                                                                                                  |

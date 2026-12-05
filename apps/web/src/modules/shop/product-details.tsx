@@ -27,19 +27,19 @@ export function ProductDetails({ product }: ProductDetailsProps) {
       <Tabs defaultSelectedKey="description" variant="secondary">
         <Tabs.List className="border-border/60 mb-6 flex flex-col sm:flex-row gap-1.5 sm:gap-2 rounded-card sm:rounded-none border border-border/70 sm:border-0 sm:border-b bg-surface-secondary/40 sm:bg-transparent p-1.5 sm:p-0 sm:pb-2">
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="description"
           >
             توضیحات و بررسی محصول
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="specs"
           >
             مشخصات فنی و عرضه
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-control px-4 py-2.5 sm:py-2 type-label transition data-[selected=true]:shadow-surface w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="care"
           >
             راهنمای سایز و نگهداری

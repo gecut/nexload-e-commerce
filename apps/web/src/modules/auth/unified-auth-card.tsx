@@ -210,7 +210,7 @@ export function UnifiedAuthCard() {
               "**:data-[slot=tabs-tab]:rounded-control",
               "**:data-[slot=tabs-tab]:type-body",
               "**:data-[slot=tabs-tab]:font-semibold",
-              "duration-base **:data-[slot=tabs-tab]:transition-all",
+              "duration-base **:data-[slot=tabs-tab]:transition",
               "**:data-[slot=tabs-tab]:text-muted",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:text-foreground",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:bg-surface/60",

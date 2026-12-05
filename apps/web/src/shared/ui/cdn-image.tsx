@@ -163,13 +163,15 @@ export function CdnImage({
       .with("generic", () => ({ Icon: GalleryIcon, label: "تصویر در دسترس نیست" }))
       .exhaustive();
 
+    // The arbitrary inherit radius follows the radius the caller gave the
+    // image frame; no radius token can express inherit.
     return (
       <div
         aria-label={resolvedAlt || label}
         className="bg-surface-secondary/80 text-muted border-border/40 flex size-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border p-1 text-center select-none overflow-hidden"
         role="img"
       >
-        <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-control sm:rounded-control shadow-surface shrink-0">
+        <div className="bg-surface/60 grid size-7 sm:size-9 place-items-center rounded-control shadow-surface shrink-0">
           <Icon className="text-muted size-3.5 sm:size-4.5" />
         </div>
         <span className="type-label opacity-70 truncate max-w-full px-1">{label}</span>
@@ -199,7 +201,8 @@ export function CdnImage({
       )}
       style={!isFill && width && height ? { width, height } : undefined}
     >
-      {/* 1. Skeleton Shimmer Overlay */}
+      {/* 1. Skeleton Shimmer Overlay. Its arbitrary inherit radius follows */}
+      {/* the image frame; no radius token can express inherit. */}
       {showSkeleton && status === "loading" && (
         <div
           aria-hidden="true"
@@ -218,7 +221,7 @@ export function CdnImage({
           ref={imageRefCallback}
           alt={resolvedAlt}
           className={cn(
-            "transition-opacity duration-base ease-out motion-reduce:transition-none",
+            "transition-opacity duration-base ease-standard motion-reduce:transition-none",
             status === "loaded" ? "opacity-100" : "opacity-0",
             className,
           )}

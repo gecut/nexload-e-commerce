@@ -34,7 +34,7 @@ export function CatalogResults({ children }: { children: ReactNode }) {
       {/* Grid Content with gentle fade and blur */}
       <div
         aria-busy={pending}
-        className={`transition-all duration-base ${
+        className={`transition duration-base ${
           pending
             ? "pointer-events-none opacity-40 blur-[0.4px]"
             : "opacity-100"

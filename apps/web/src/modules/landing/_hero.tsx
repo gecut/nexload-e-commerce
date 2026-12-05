@@ -9,7 +9,7 @@ export function HeroSection() {
         className="absolute inset-0 -z-10 text-accent bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[4rem_4rem] opacity-5"
       />
 
-      <div className="site-container relative flex min-h-svh flex-col items-center justify-center gap-block pt-28 pb-10 md:min-h-184 md:flex-row md:py-24">
+      <div className="site-container relative flex min-h-svh flex-col items-center justify-center gap-block pt-28 pb-10 md:min-h-184 md:flex-row md:py-section">
         <HeroContent />
 
         <HeroArtwork />

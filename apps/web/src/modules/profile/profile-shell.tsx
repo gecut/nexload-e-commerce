@@ -16,7 +16,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-background-secondary/40 pb-section pt-24 md:pt-28">
+    <div className="bg-background-secondary/40 pb-section pt-header-clear">
       <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
         <aside>
           <Card className="p-3">
