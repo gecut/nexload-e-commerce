@@ -3,11 +3,11 @@
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { SignInCompletion } from "./_use-sign-in-completion";
 
 import { authDestination } from "./_auth-destination";
-import { isAuthMobile } from "./_phone-field";
 
 /** The password sign-in state; the card owns it so a tab switch keeps the typed phone. */
 export function usePasswordSignIn({
@@ -26,7 +26,7 @@ export function usePasswordSignIn({
   async function handlePasswordLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!isAuthMobile(passwordPhone)) {
+    if (!isValidIranMobile(passwordPhone)) {
       setPasswordMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
 
       return;

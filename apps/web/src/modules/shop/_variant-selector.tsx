@@ -1,8 +1,9 @@
 "use client";
 
-import { cn, Label, ListBox, Radio, RadioGroup, Select } from "@heroui/react";
+import { cn, Label, ListBox, RadioGroup, Select } from "@heroui/react";
 
 import { formatNumber } from "@/shared/lib/format";
+import { RadioTile } from "@/shared/ui/radio-tile";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { PurchaseVariant } from "./_purchase-state";
@@ -102,61 +103,53 @@ export function VariantSelector({
           const inCart = cartQuantities.get(variant.id) ?? 0;
 
           return (
-            <Radio
+            <RadioTile
               key={String(variant.id)}
-              className="m-0 w-full items-stretch"
+              className={cn(
+                "group flex flex-col items-stretch justify-between gap-0 p-3",
+                "border-border/70 bg-surface-secondary/40 text-foreground",
+                "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:bg-surface-secondary/80",
+                "data-[selected=true]:text-accent data-[selected=true]:shadow-surface data-[selected=true]:ring-accent/20 data-[selected=true]:ring-2",
+              )}
               value={String(variant.id)}
             >
-              <Radio.Content
-                className={({ isFocusVisible, isSelected }) =>
-                  cn(
-                    "group rounded-control relative m-0 flex w-full cursor-pointer flex-col items-stretch justify-between gap-0 border p-3 text-start font-normal transition outline-none",
-                    isFocusVisible &&
-                      "outline-accent outline-2 outline-offset-2",
-                    isSelected
-                      ? "border-accent bg-accent/10 text-accent ring-accent/20 shadow-surface ring-2"
-                      : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80",
-                  )
-                }
-              >
-                {({ isSelected }) => (
-                  <>
-                    <span className="flex w-full items-center justify-between gap-1.5">
-                      <span className="type-label line-clamp-1">
-                        {variant.title}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1">
-                        {inCart > 0 ? (
-                          <span className="type-label text-accent bg-accent/15 rounded-full px-1.5 py-0.5">
-                            در سبد ({formatNumber(inCart)})
-                          </span>
-                        ) : null}
-                        {isSelected ? (
-                          <span className="bg-accent size-2 shrink-0 rounded-full" />
-                        ) : null}
-                      </span>
+              {({ isSelected }) => (
+                <>
+                  <span className="flex w-full items-center justify-between gap-1.5">
+                    <span className="type-label line-clamp-1">
+                      {variant.title}
                     </span>
-                    <span className="type-caption mt-2.5 flex items-center justify-between gap-1">
-                      <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
-                        {formatNumber(variant.price)}
-                        <TomanIcon className="size-2.5 opacity-60" />
-                      </span>
-                      <span
-                        className={`type-label ${
-                          variant.stockQuantity <= LOW_STOCK_THRESHOLD
-                            ? "text-warning-soft-foreground"
-                            : "text-muted"
-                        }`}
-                      >
-                        {variant.stockQuantity <= LOW_STOCK_THRESHOLD
-                          ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
-                          : "موجود"}
-                      </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      {inCart > 0 ? (
+                        <span className="type-label text-accent bg-accent/15 rounded-full px-1.5 py-0.5">
+                          در سبد ({formatNumber(inCart)})
+                        </span>
+                      ) : null}
+                      {isSelected ? (
+                        <span className="bg-accent size-2 shrink-0 rounded-full" />
+                      ) : null}
                     </span>
-                  </>
-                )}
-              </Radio.Content>
-            </Radio>
+                  </span>
+                  <span className="type-caption mt-2.5 flex items-center justify-between gap-1">
+                    <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
+                      {formatNumber(variant.price)}
+                      <TomanIcon className="size-2.5 opacity-60" />
+                    </span>
+                    <span
+                      className={`type-label ${
+                        variant.stockQuantity <= LOW_STOCK_THRESHOLD
+                          ? "text-warning-soft-foreground"
+                          : "text-muted"
+                      }`}
+                    >
+                      {variant.stockQuantity <= LOW_STOCK_THRESHOLD
+                        ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
+                        : "موجود"}
+                    </span>
+                  </span>
+                </>
+              )}
+            </RadioTile>
           );
         })}
       </RadioGroup>

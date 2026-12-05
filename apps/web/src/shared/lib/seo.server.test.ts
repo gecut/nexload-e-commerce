@@ -8,8 +8,6 @@ import {
   resolveSitemap,
 } from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-
 // Snapshot of the metadata, sitemap and robots output recorded from the
 // hand-written implementation before the @nexload-sdk/seo swap (plan P6-T4
 // step 2). The expected values below are literals: never edit them to fit a
@@ -23,7 +21,7 @@ type ModuleMocker = {
 const bunTestSpecifier = "bun:test";
 const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
-const storeDescriptionSuffix = `در فروشگاه ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+const storeDescriptionSuffix = `در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 
 const feltHatImage = {
   alt: "کلاه شاپو نمدی مشکی",
@@ -444,7 +442,7 @@ test("productSeo adds only metadataBase and openGraph.siteName next to the recor
   assert.equal(String(metadata.metadataBase), "https://kolahat.example/");
   assert.equal(
     (metadata.openGraph as Record<string, unknown>).siteName,
-    BRAND_NAME,
+    "کلاهت‌باکس",
   );
 });
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { cn, Radio, RadioGroup } from "@heroui/react";
+import { RadioGroup } from "@heroui/react";
 
 import { Money } from "@/shared/ui/money";
+import { RadioTile } from "@/shared/ui/radio-tile";
 
 import type { CheckoutPreview } from "./_checkout-state";
 
@@ -32,33 +33,22 @@ export function CheckoutShippingOptions({
       value={value}
     >
       {methods.map((method) => (
-        <Radio
+        <RadioTile
           key={String(method.id)}
-          className="m-0 w-full items-stretch"
+          className="data-[selected=true]:bg-accent/5 flex items-center justify-between gap-5 p-4"
+          radius="card"
           value={String(method.id)}
         >
-          <Radio.Content
-            className={({ isFocusVisible, isHovered, isSelected }) =>
-              cn(
-                "rounded-card relative m-0 flex w-full cursor-pointer items-center justify-between gap-5 border p-4 text-start font-normal transition outline-none",
-                isFocusVisible && "outline-accent outline-2 outline-offset-2",
-                isSelected
-                  ? "border-accent bg-accent/5"
-                  : isHovered && "border-accent/30",
-              )
-            }
-          >
-            <span>
-              <strong className="block">{method.title}</strong>
-              <span className="type-caption text-muted mt-1 block">
-                {method.deliveryEstimate}
-              </span>
+          <span>
+            <strong className="block">{method.title}</strong>
+            <span className="type-caption text-muted mt-1 block">
+              {method.deliveryEstimate}
             </span>
-            <span className="type-body text-accent shrink-0 font-semibold">
-              {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
-            </span>
-          </Radio.Content>
-        </Radio>
+          </span>
+          <span className="type-body text-accent shrink-0 font-semibold">
+            {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
+          </span>
+        </RadioTile>
       ))}
     </RadioGroup>
   );

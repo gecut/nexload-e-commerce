@@ -3,9 +3,20 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { FormCheckbox, FormField, FormInput, FormNumberInput, FormSelect } from "./form-controls";
+import {
+  FormCheckbox,
+  FormField,
+  FormInput,
+  FormNumberInput,
+  FormSelect,
+  FormTextArea,
+} from "./form-controls";
 
-type FieldSlots = { description?: string; error?: string; isRequired?: boolean };
+type FieldSlots = {
+  description?: string;
+  error?: string;
+  isRequired?: boolean;
+};
 
 function renderField(props: FieldSlots) {
   return renderToStaticMarkup(
@@ -27,7 +38,9 @@ test("a field binds its hint to the input", () => {
   const html = renderField({ description: "حروف لاتین" });
   const ids = describedBy(html);
 
-  assert.ok(ids.some((id) => new RegExp(`id="${id}"[^>]*>حروف لاتین<`).test(html)));
+  assert.ok(
+    ids.some((id) => new RegExp(`id="${id}"[^>]*>حروف لاتین<`).test(html)),
+  );
 });
 
 test("a field with an error is invalid and binds the error text", () => {
@@ -35,7 +48,11 @@ test("a field with an error is invalid and binds the error text", () => {
   const ids = describedBy(html);
 
   assert.match(html, /<input[^>]*aria-invalid="true"/);
-  assert.ok(ids.some((id) => new RegExp(`id="${id}"[^>]*>[^<]*کد معتبر نیست`).test(html)));
+  assert.ok(
+    ids.some((id) =>
+      new RegExp(`id="${id}"[^>]*>[^<]*کد معتبر نیست`).test(html),
+    ),
+  );
 });
 
 test("a required field shows a hidden star and a spoken required word", () => {
@@ -57,11 +74,28 @@ test("a number input keeps its digits left to right and asks for a numeric keybo
 });
 
 test("a checkbox and a select share the label, hint and required mark", () => {
-  const checkbox = renderToStaticMarkup(<FormCheckbox description="پیش‌فرض" isRequired label="نشانی اصلی" />);
+  const checkbox = renderToStaticMarkup(
+    <FormCheckbox description="پیش‌فرض" isRequired label="نشانی اصلی" />,
+  );
   const select = renderToStaticMarkup(
-    <FormSelect isRequired label="رنگ" options={[{ id: "red", label: "قرمز" }]} />,
+    <FormSelect
+      isRequired
+      label="رنگ"
+      options={[{ id: "red", label: "قرمز" }]}
+    />,
   );
 
-  for (const html of [checkbox, select]) assert.match(html, /<span class="sr-only">الزامی<\/span>/);
+  for (const html of [checkbox, select])
+    assert.match(html, /<span class="sr-only">الزامی<\/span>/);
   assert.match(checkbox, /پیش‌فرض/);
+});
+
+test("a FormTextArea min-height from the caller replaces the default one", () => {
+  const html = renderToStaticMarkup(
+    <FormTextArea aria-label="دلیل لغو" className="min-h-24" />,
+  );
+  const textarea = /<textarea[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
+
+  assert.match(textarea, /\bmin-h-24\b/);
+  assert.doesNotMatch(textarea, /\bmin-h-32\b/);
 });

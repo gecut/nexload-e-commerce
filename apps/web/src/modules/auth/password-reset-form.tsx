@@ -10,14 +10,17 @@ import { useState } from "react";
 import type { StatusMessageTone } from "@/shared/ui/status-message";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { formatNumber } from "@/shared/lib/format";
 import { StatusMessage } from "@/shared/ui/status-message";
+import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { authDestination } from "./_auth-destination";
 import { AuthField } from "./_auth-field";
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { OTP_LENGTH } from "./_otp-length";
-import { isAuthMobile, PhoneField } from "./_phone-field";
+import { OtpSlots } from "./_otp-slots";
+import { PhoneField } from "./_phone-field";
 import { useSignInCompletion } from "./_use-sign-in-completion";
 
 export function PasswordResetForm() {
@@ -42,7 +45,7 @@ export function PasswordResetForm() {
 
     try {
       if (!challengeToken) {
-        if (!isAuthMobile(phone)) {
+        if (!isValidIranMobile(phone)) {
           setMessage({
             text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.",
             tone: "danger",
@@ -84,7 +87,7 @@ export function PasswordResetForm() {
 
   const canSubmit = challengeToken
     ? code.length === OTP_LENGTH && password.length >= 8
-    : isAuthMobile(phone);
+    : isValidIranMobile(phone);
 
   if (skippedCartNotice) return skippedCartNotice;
 
@@ -104,7 +107,7 @@ export function PasswordResetForm() {
               className="type-body text-foreground block font-semibold"
               htmlFor="reset-otp-input"
             >
-              کد ۶ رقمی پیامک‌شده
+              کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
             </label>
             <div className="flex justify-center" dir="ltr">
               <InputOTP
@@ -117,11 +120,7 @@ export function PasswordResetForm() {
                 value={code}
                 variant="secondary"
               >
-                <InputOTP.Group>
-                  {Array.from({ length: OTP_LENGTH }, (_, index) => (
-                    <InputOTP.Slot index={index} key={index} />
-                  ))}
-                </InputOTP.Group>
+                <OtpSlots />
               </InputOTP>
             </div>
           </div>

@@ -4,7 +4,6 @@ import { InputGroup, Label, TextField } from "@heroui/react";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
-import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 export function sanitizePhoneNumber(input: string): string {
   let digits = toEnglishDigits(input).replace(/[^0-9]/g, "");
@@ -16,11 +15,6 @@ export function sanitizePhoneNumber(input: string): string {
   }
 
   return digits.slice(0, 11);
-}
-
-/** Whether `input` is a complete Iranian mobile number; Persian digits and the `+98` prefix are accepted. */
-export function isAuthMobile(input: string): boolean {
-  return isValidIranMobile(input);
 }
 
 type PhoneFieldProps = {

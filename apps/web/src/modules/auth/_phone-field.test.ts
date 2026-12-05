@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isAuthMobile, sanitizePhoneNumber } from "./_phone-field";
+import { sanitizePhoneNumber } from "./_phone-field";
 
 // `PhoneField` is controlled: it passes `sanitizePhoneNumber(raw)` to
 // `onChange`, and the parent stores that string and feeds it back as `value`.
@@ -28,21 +28,5 @@ const cases: ReadonlyArray<readonly [input: string, expected: string]> = [
 for (const [input, expected] of cases) {
   test(`sanitizePhoneNumber(${JSON.stringify(input)}) keeps the partial-input value`, () => {
     assert.equal(sanitizePhoneNumber(input), expected);
-  });
-}
-
-const mobileCases: ReadonlyArray<readonly [input: string, expected: boolean]> =
-  [
-    ["09123456789", true],
-    ["۰۹۱۲۳۴۵۶۷۸۹", true],
-    ["+989123456789", true],
-    ["0912345678", false],
-    ["02112345678", false],
-    ["", false],
-  ];
-
-for (const [input, expected] of mobileCases) {
-  test(`isAuthMobile(${JSON.stringify(input)}) is ${expected}`, () => {
-    assert.equal(isAuthMobile(input), expected);
   });
 }

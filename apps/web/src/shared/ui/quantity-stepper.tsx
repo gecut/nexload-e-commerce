@@ -14,8 +14,9 @@ import { formatNumber } from "@/shared/lib/format";
 
 import {
   draftForTyped,
-  type QuantityDraft,
+  type QuantityField,
   readTypedQuantity,
+  reconcileDraft,
   visibleDraft,
 } from "./_quantity";
 
@@ -45,11 +46,17 @@ export function QuantityStepper({
   size = "md",
   value,
 }: QuantityStepperProps) {
-  // Raw text while the person types; `null` shows the committed value.
-  const [draft, setDraft] = useState<QuantityDraft | null>(null);
-  // A committed value from outside (server cap, button press) replaces a
-  // draft that no longer reads as it, so the field cannot show stale text.
-  const shownDraft = visibleDraft(draft, value);
+  // Raw text while the person types, with the committed value it last saw.
+  const [storedField, setField] = useState<QuantityField>({
+    draft: null,
+    value,
+  });
+  // Every change of the committed value (server cap, button press, rollback)
+  // re-checks the draft during render, so the field cannot show stale text.
+  const field = reconcileDraft(storedField, value);
+
+  if (field !== storedField) setField(field);
+  const shownDraft = visibleDraft(field.draft, value);
 
   const isAtMin = value <= min;
   const isAtMax = max !== null && value >= max;
@@ -77,10 +84,10 @@ export function QuantityStepper({
         )}
         dir="ltr"
         inputMode="numeric"
-        onBlur={() => setDraft(null)}
+        onBlur={() => setField({ draft: null, value })}
         onChange={(event) => {
           const typed = readTypedQuantity(event.target.value, min, max);
-          setDraft(draftForTyped(typed, value));
+          setField({ draft: draftForTyped(typed, value), value });
 
           if (typed.commit !== null) onChange(typed.commit);
         }}

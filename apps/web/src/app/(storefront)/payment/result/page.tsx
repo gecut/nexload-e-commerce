@@ -10,7 +10,7 @@ import { match } from "ts-pattern";
 import { paymentResultCopy, readPaymentResult } from "@/modules/checkout";
 import { LinkButton } from "@/shared/ui/link-button";
 
-const resultActionClass = "min-h-control-lg rounded-control px-6 font-semibold";
+const resultActionClass = "min-h-control-lg px-6 font-semibold";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },

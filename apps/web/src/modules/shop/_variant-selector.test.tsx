@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
+
 import type { PurchaseVariant } from "./_purchase-state";
 
 import { VariantSelector } from "./_variant-selector";
@@ -20,7 +22,11 @@ function variant(id: number, title: string): PurchaseVariant {
   };
 }
 
-const variants = [variant(21, "مدل یک"), variant(22, "مدل دو"), variant(23, "مدل سه")];
+const variants = [
+  variant(21, "مدل یک"),
+  variant(22, "مدل دو"),
+  variant(23, "مدل سه"),
+];
 
 function renderTiles(selectedIndex: number) {
   const selected = variants[selectedIndex];
@@ -38,10 +44,6 @@ function renderTiles(selectedIndex: number) {
   );
 }
 
-function radioInputs(html: string) {
-  return html.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
-}
-
 test("each variant tile renders one native radio input", () => {
   const inputs = radioInputs(renderTiles(0));
 
@@ -56,16 +58,13 @@ test("each variant tile renders one native radio input", () => {
 });
 
 test("only the selected variant's radio input is checked", () => {
-  const inputs = radioInputs(renderTiles(1));
-  const checked = inputs.filter((input) => /\schecked(=""|\s|>|\/)/.test(input));
-
-  assert.equal(checked.length, 1);
-  assert.ok(checked[0]?.includes('value="22"'));
+  assert.deepEqual(checkedRadioValues(renderTiles(1)), ["22"]);
 });
 
 test("each tile is a label that wraps its radio input, so pressing the tile selects it", () => {
   const html = renderTiles(0);
-  const labels = html.match(/<label[^>]*data-slot="radio-content"[\s\S]*?<\/label>/g) ?? [];
+  const labels =
+    html.match(/<label[^>]*data-slot="radio-content"[\s\S]*?<\/label>/g) ?? [];
 
   assert.equal(labels.length, variants.length);
 

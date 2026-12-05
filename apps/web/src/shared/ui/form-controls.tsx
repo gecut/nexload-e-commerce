@@ -21,6 +21,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { cn } from "@heroui/styles";
 
 /** The label, hint, error and required mark every field in the set shares. */
 type FormFieldSlots = {
@@ -30,7 +31,10 @@ type FormFieldSlots = {
   label: string;
 };
 
-type FormFieldProps = Omit<TextFieldProps, "children" | "className" | "isRequired"> &
+type FormFieldProps = Omit<
+  TextFieldProps,
+  "children" | "className" | "isRequired"
+> &
   FormFieldSlots & {
     children: React.ReactNode;
     className?: string;
@@ -47,7 +51,10 @@ type FormSelectProps = Omit<
     options: ReadonlyArray<FormSelectOption>;
   };
 
-type FormCheckboxProps = Omit<CheckboxProps, "children" | "className" | "isRequired"> &
+type FormCheckboxProps = Omit<
+  CheckboxProps,
+  "children" | "className" | "isRequired"
+> &
   FormFieldSlots & {
     className?: string;
   };
@@ -56,7 +63,10 @@ type FormInputProps = InputProps;
 type FormNumberInputProps = Omit<InputProps, "dir" | "inputMode" | "type">;
 type FormTextAreaProps = TextAreaProps;
 
-type SubmitButtonProps = Omit<ButtonProps, "className" | "isPending" | "type"> & {
+type SubmitButtonProps = Omit<
+  ButtonProps,
+  "className" | "isPending" | "type"
+> & {
   className?: string;
   isPending?: boolean;
   pendingLabel: string;
@@ -68,13 +78,18 @@ type SubmitButtonProps = Omit<ButtonProps, "className" | "isPending" | "type"> &
  * The label with its required mark. The star is decoration; screen readers
  * hear «الزامی» instead. HeroUI's own CSS star is turned off so it shows once.
  */
-function FieldLabel({ isRequired, label }: Pick<FormFieldSlots, "isRequired" | "label">) {
+function FieldLabel({
+  isRequired,
+  label,
+}: Pick<FormFieldSlots, "isRequired" | "label">) {
   return (
     <Label className="after:content-none">
       {label}
       {isRequired ? (
         <>
-          <span aria-hidden="true" className="text-danger ms-0.5">*</span>
+          <span aria-hidden="true" className="text-danger ms-0.5">
+            *
+          </span>
           <span className="sr-only">الزامی</span>
         </>
       ) : null}
@@ -83,7 +98,10 @@ function FieldLabel({ isRequired, label }: Pick<FormFieldSlots, "isRequired" | "
 }
 
 /** The hint and the error text; React Aria binds both with aria-describedby. */
-function FieldMessages({ description, error }: Pick<FormFieldSlots, "description" | "error">) {
+function FieldMessages({
+  description,
+  error,
+}: Pick<FormFieldSlots, "description" | "error">) {
   return (
     <>
       {description ? <Description>{description}</Description> : null}
@@ -143,7 +161,11 @@ export function FormSelect({
       <Select.Popover>
         <ListBox>
           {options.map((option) => (
-            <ListBox.Item key={option.id} id={option.id} textValue={option.label}>
+            <ListBox.Item
+              key={option.id}
+              id={option.id}
+              textValue={option.label}
+            >
               {option.label}
               <ListBox.ItemIndicator />
             </ListBox.Item>
@@ -180,7 +202,11 @@ export function FormCheckbox({
   );
 }
 
-export function FormInput({ className = "", variant = "secondary", ...props }: FormInputProps) {
+export function FormInput({
+  className = "",
+  variant = "secondary",
+  ...props
+}: FormInputProps) {
   return <Input className={className} variant={variant} {...props} />;
 }
 
@@ -189,12 +215,19 @@ export function FormNumberInput(props: FormNumberInputProps) {
   return <FormInput dir="ltr" inputMode="numeric" type="text" {...props} />;
 }
 
+/** A text area at least `min-h-32` tall; a caller's `min-h-*` replaces it (tailwind-merge). */
 export function FormTextArea({
-  className = "",
+  className,
   variant = "secondary",
   ...props
 }: FormTextAreaProps) {
-  return <TextArea className={`min-h-32 ${className}`.trim()} variant={variant} {...props} />;
+  return (
+    <TextArea
+      className={cn("min-h-32", className)}
+      variant={variant}
+      {...props}
+    />
+  );
 }
 
 export function SubmitButton({

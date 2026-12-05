@@ -79,3 +79,25 @@ export function visibleDraft(
 
   return draftAfterValueChange(draft.text, value);
 }
+
+/** The stepper field state: the draft and the committed value it last saw. */
+export type QuantityField = {
+  draft: QuantityDraft | null;
+  value: number;
+};
+
+/**
+ * Reconciles the field with a new committed value. Any change of the value
+ * re-checks the draft and re-anchors a kept draft on the new value, so a value
+ * that leaves and returns (5, 6, 5) cannot bring back stale text.
+ */
+export function reconcileDraft(
+  field: QuantityField,
+  value: number,
+): QuantityField {
+  if (field.value === value) return field;
+
+  const text = visibleDraft(field.draft, value);
+
+  return { draft: text === null ? null : { text, typedAt: value }, value };
+}

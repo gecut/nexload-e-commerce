@@ -12,6 +12,10 @@ import {
   SubmitButton,
 } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
+import {
+  MOBILE_ERROR_MESSAGES_FA,
+  validateIranMobile,
+} from "@nexload-sdk/persian/mobile";
 
 const initialForm = {
   businessName: "",
@@ -29,6 +33,7 @@ export function SupplierForm() {
   const [form, setForm] = useState(initialForm);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   function update(key: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -36,10 +41,24 @@ export function SupplierForm() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
     setMessage(null);
+
+    // The SDK's mobile rule (Persian digits, +98, 0098 and 9xxxxxxxxx are accepted).
+    const mobile = validateIranMobile(form.phone);
+
+    if (!mobile.ok) {
+      setPhoneError(MOBILE_ERROR_MESSAGES_FA[mobile.reason]);
+
+      return;
+    }
+
+    setPhoneError(null);
+    setPending(true);
     try {
-      await api.inquiries.submitSupplierApplication(form);
+      await api.inquiries.submitSupplierApplication({
+        ...form,
+        phone: mobile.value,
+      });
       setForm(initialForm);
       setMessage({
         text: "درخواست همکاری شما ثبت شد. نتیجه بررسی از طریق اطلاعات تماس اعلام می‌شود.",
@@ -73,13 +92,19 @@ export function SupplierForm() {
           value={form.businessName}
         />
       </FormField>
-      <FormField isRequired label="شماره موبایل">
+      <FormField
+        error={phoneError ?? undefined}
+        isRequired
+        label="شماره موبایل"
+      >
         <FormInput
           autoComplete="tel"
           dir="ltr"
           inputMode="tel"
-          onChange={(event) => update("phone", event.target.value)}
-          pattern="(?:\+98|0)?9[0-9]{9}"
+          onChange={(event) => {
+            setPhoneError(null);
+            update("phone", event.target.value);
+          }}
           placeholder="09123456789"
           value={form.phone}
         />

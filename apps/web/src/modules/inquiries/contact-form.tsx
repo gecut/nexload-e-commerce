@@ -12,6 +12,10 @@ import {
   SubmitButton,
 } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
+import {
+  MOBILE_ERROR_MESSAGES_FA,
+  validateIranMobile,
+} from "@nexload-sdk/persian/mobile";
 
 const initialForm = {
   email: "",
@@ -25,13 +29,25 @@ export function ContactForm() {
   const [form, setForm] = useState(initialForm);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
     setMessage(null);
+
+    // The SDK's mobile rule (Persian digits, +98, 0098 and 9xxxxxxxxx are accepted).
+    const mobile = validateIranMobile(form.phone);
+
+    if (!mobile.ok) {
+      setPhoneError(MOBILE_ERROR_MESSAGES_FA[mobile.reason]);
+
+      return;
+    }
+
+    setPhoneError(null);
+    setPending(true);
     try {
-      await api.inquiries.submitContact(form);
+      await api.inquiries.submitContact({ ...form, phone: mobile.value });
       setForm(initialForm);
       setMessage({
         text: "پیام شما ثبت شد. همکاران ما پس از بررسی با شما تماس می‌گیرند.",
@@ -59,15 +75,19 @@ export function ContactForm() {
           value={form.fullName}
         />
       </FormField>
-      <FormField isRequired label="شماره موبایل">
+      <FormField
+        error={phoneError ?? undefined}
+        isRequired
+        label="شماره موبایل"
+      >
         <FormInput
           autoComplete="tel"
           dir="ltr"
           inputMode="tel"
-          onChange={(event) =>
-            setForm((current) => ({ ...current, phone: event.target.value }))
-          }
-          pattern="(?:\+98|0)?9[0-9]{9}"
+          onChange={(event) => {
+            setPhoneError(null);
+            setForm((current) => ({ ...current, phone: event.target.value }));
+          }}
           placeholder="09123456789"
           value={form.phone}
         />

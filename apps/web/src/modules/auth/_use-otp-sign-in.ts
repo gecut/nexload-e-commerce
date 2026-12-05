@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import {
+  MOBILE_ERROR_MESSAGES_FA,
+  validateIranMobile,
+} from "@nexload-sdk/persian/mobile";
 
 import type { SignInCompletion } from "./_use-sign-in-completion";
 
 import { authDestination } from "./_auth-destination";
 import { OTP_LENGTH } from "./_otp-length";
-import { isAuthMobile } from "./_phone-field";
 
 const OTP_COUNTDOWN_SECONDS = 120;
 
@@ -49,10 +52,11 @@ export function useOtpSignIn({
   async function handleRequestOtp(event?: React.FormEvent<HTMLFormElement>) {
     if (event) event.preventDefault();
 
-    if (!isAuthMobile(phone)) {
-      setOtpMessage(
-        "لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با ۰۹) وارد کنید.",
-      );
+    // The SDK's own rule and message: it also accepts 9xxxxxxxxx and +98.
+    const mobile = validateIranMobile(phone);
+
+    if (!mobile.ok) {
+      setOtpMessage(MOBILE_ERROR_MESSAGES_FA[mobile.reason]);
 
       return;
     }

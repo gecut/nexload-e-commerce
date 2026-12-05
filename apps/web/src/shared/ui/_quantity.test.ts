@@ -5,6 +5,7 @@ import {
   draftAfterValueChange,
   draftForTyped,
   readTypedQuantity,
+  reconcileDraft,
   visibleDraft,
 } from "./_quantity";
 
@@ -86,4 +87,38 @@ test("visibleDraft drops the draft when a failed request rolls back to the origi
   assert.equal(visibleDraft(draft, 7), "۷");
   // request-failed clears the pending quantity: the value reverts to 3.
   assert.equal(visibleDraft(draft, 3), null);
+});
+
+test("reconcileDraft keeps a cleared field empty only until the value changes (A-B-A)", () => {
+  // The person cleared the field at 5.
+  let field = {
+    draft: draftForTyped(readTypedQuantity("", 1, null), 5),
+    value: 5,
+  };
+  assert.equal(visibleDraft(field.draft, field.value), "");
+  // The value moves 5 to 6 from outside: the field shows the line value.
+  field = reconcileDraft(field, 6);
+  assert.equal(visibleDraft(field.draft, field.value), null);
+  // The value moves back to 5: the stale empty draft does not come back.
+  field = reconcileDraft(field, 5);
+  assert.equal(visibleDraft(field.draft, field.value), null);
+});
+
+test("reconcileDraft drops a typed draft after the value leaves and returns (A-B-A)", () => {
+  // The person typed ۷ at 3; the optimistic value 7 keeps the text.
+  let field = {
+    draft: draftForTyped(readTypedQuantity("۷", 1, null), 3),
+    value: 3,
+  };
+  field = reconcileDraft(field, 7);
+  assert.equal(visibleDraft(field.draft, field.value), "۷");
+  // A button press moves the value to 8, then back to 7.
+  field = reconcileDraft(field, 8);
+  field = reconcileDraft(field, 7);
+  assert.equal(visibleDraft(field.draft, field.value), null);
+});
+
+test("reconcileDraft returns the same field while the value is unchanged", () => {
+  const field = { draft: { text: "", typedAt: 5 }, value: 5 };
+  assert.equal(reconcileDraft(field, 5), field);
 });

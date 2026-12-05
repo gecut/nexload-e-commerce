@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
+
 import { CheckoutAddressOptions } from "./_checkout-address-options";
 import { CheckoutShippingOptions } from "./_checkout-shipping-options";
 
@@ -31,16 +33,6 @@ const methods = [
   { deliveryEstimate: "امروز", id: 32, price: 80_000, title: "پیک" },
 ];
 
-function radioInputs(html: string) {
-  return html.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
-}
-
-function checkedValues(html: string) {
-  return radioInputs(html)
-    .filter((input) => /\schecked(=""|\s|>|\/)/.test(input))
-    .map((input) => /value="([^"]*)"/.exec(input)?.[1]);
-}
-
 test("each address tile renders one native radio input", () => {
   const html = renderToStaticMarkup(
     <CheckoutAddressOptions
@@ -58,7 +50,7 @@ test("each address tile renders one native radio input", () => {
       `address ${address.id}`,
     );
   }
-  assert.deepEqual(checkedValues(html), ["12"]);
+  assert.deepEqual(checkedRadioValues(html), ["12"]);
 });
 
 test("each shipping tile renders one native radio input", () => {
@@ -78,5 +70,5 @@ test("each shipping tile renders one native radio input", () => {
       `method ${method.id}`,
     );
   }
-  assert.deepEqual(checkedValues(html), ["31"]);
+  assert.deepEqual(checkedRadioValues(html), ["31"]);
 });

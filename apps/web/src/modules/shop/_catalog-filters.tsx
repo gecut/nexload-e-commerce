@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@heroui/react";
 import { useDebounceFn } from "@reactuses/core/useDebounceFn";
 import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { type ReactNode, useState } from "react";
@@ -34,27 +33,29 @@ function FilterAccordionItem({
 
   return (
     <div className="border-border/60 border-b last:border-b-0">
-      <Button
-        aria-expanded={open}
-        className="text-foreground hover:text-accent type-body flex h-auto w-full cursor-pointer items-center justify-between rounded-none px-0 py-3.5 font-semibold transition-colors select-none hover:bg-transparent"
-        onPress={() => setOpen((prev) => !prev)}
-        type="button"
-        variant="ghost"
-      >
-        <div className="flex items-center gap-2">
-          <span>{title}</span>
-          {badge ? (
-            <span className="bg-accent/15 text-accent type-label rounded-full px-2 py-0.5 tabular-nums">
-              {badge}
-            </span>
-          ) : null}
-        </div>
-        <ChevronDownIcon
-          className={`text-muted duration-base size-4 transition-transform ${
-            open ? "rotate-180" : "rotate-0"
-          }`}
-        />
-      </Button>
+      {/* The flex row lets the trigger span the width (flex-1) while TextButton keeps its own width rule. */}
+      <div className="flex">
+        <TextButton
+          aria-expanded={open}
+          className="text-foreground hover:text-accent type-body flex-1 cursor-pointer items-center justify-between rounded-none py-3.5 font-semibold transition-colors select-none"
+          onPress={() => setOpen((prev) => !prev)}
+          type="button"
+        >
+          <div className="flex items-center gap-2">
+            <span>{title}</span>
+            {badge ? (
+              <span className="bg-accent/15 text-accent type-label rounded-full px-2 py-0.5 tabular-nums">
+                {badge}
+              </span>
+            ) : null}
+          </div>
+          <ChevronDownIcon
+            className={`text-muted duration-base size-4 transition-transform ${
+              open ? "rotate-180" : "rotate-0"
+            }`}
+          />
+        </TextButton>
+      </div>
 
       <div
         className={`duration-base ease-standard grid transition-[grid-template-rows,padding-bottom,opacity] ${

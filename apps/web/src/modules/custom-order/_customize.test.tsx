@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
+
 import type { FormState } from "./_types";
 
 import { Customize } from "./_customize";
@@ -28,10 +30,6 @@ const form: FormState = {
   quantity: 50,
   template: null,
 };
-
-function radioInputs(html: string) {
-  return html.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
-}
 
 test("each colour and placement swatch renders one native radio input", () => {
   const html = renderToStaticMarkup(
@@ -68,4 +66,12 @@ test("a colour swatch's radio input carries the colour name", () => {
 
   assert.ok(navy);
   assert.match(navy, /aria-label="سرمه‌ای"/);
+});
+
+test("the colour and placement in the form are the checked radio inputs", () => {
+  const html = renderToStaticMarkup(
+    <Customize form={form} onUpload={() => {}} set={() => {}} />,
+  );
+
+  assert.deepEqual(checkedRadioValues(html), ["navy", "front"]);
 });

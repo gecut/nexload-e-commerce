@@ -7,7 +7,7 @@ import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { AuthSubmitButton, NameFields } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { StatusRegion } from "@/shared/ui/status-region";
 
 type ProfileNameFormProps = {
   currentName: string | null;
@@ -70,9 +70,7 @@ export function ProfileNameForm({
         ذخیره نام
       </AuthSubmitButton>
 
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
-      ) : null}
+      <StatusRegion message={message} />
     </form>
   );
 }

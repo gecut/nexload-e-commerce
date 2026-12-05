@@ -6,14 +6,17 @@ import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear
 import { Pen2 as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import { ClockCircle as ClockIcon } from "@solar-icons/react-perf/category/time/Linear";
 
+import { formatNumber } from "@/shared/lib/format";
 import { Ltr } from "@/shared/ui/ltr";
 import { StatusMessage } from "@/shared/ui/status-message";
+import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { OtpSignIn } from "./_use-otp-sign-in";
 
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { OTP_LENGTH } from "./_otp-length";
-import { isAuthMobile, PhoneField } from "./_phone-field";
+import { OtpSlots } from "./_otp-slots";
+import { PhoneField } from "./_phone-field";
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -52,7 +55,7 @@ export function OtpForm({ otp }: OtpFormProps) {
         value={phone}
       />
       <AuthSubmitButton
-        isDisabled={!isAuthMobile(phone)}
+        isDisabled={!isValidIranMobile(phone)}
         isPending={isOtpPending}
         pendingLabel="در حال ارسال کد…"
       >
@@ -92,7 +95,7 @@ export function OtpForm({ otp }: OtpFormProps) {
           className="text-foreground type-body block text-center font-semibold"
           htmlFor="otp-input"
         >
-          کد ۶ رقمی پیامک‌شده را وارد کنید
+          کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده را وارد کنید
         </label>
         <div className="flex justify-center" dir="ltr">
           <InputOTP
@@ -105,11 +108,7 @@ export function OtpForm({ otp }: OtpFormProps) {
             value={code}
             variant="secondary"
           >
-            <InputOTP.Group>
-              {Array.from({ length: OTP_LENGTH }, (_, index) => (
-                <InputOTP.Slot index={index} key={index} />
-              ))}
-            </InputOTP.Group>
+            <OtpSlots />
           </InputOTP>
         </div>
       </div>

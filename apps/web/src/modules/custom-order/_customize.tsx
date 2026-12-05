@@ -8,6 +8,7 @@ import {
   FormNumberInput,
   FormSelect,
 } from "@/shared/ui/form-controls";
+import { RadioTile } from "@/shared/ui/radio-tile";
 import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { FieldSetter, FormState } from "./_types";
@@ -113,26 +114,14 @@ export function Customize({
           {placements
             .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
             .map((item) => (
-              <Radio
+              <RadioTile
                 key={item.id}
-                className="m-0 w-full items-stretch"
+                className="type-body block p-3"
                 value={item.id}
               >
-                <Radio.Content
-                  className={({ isFocusVisible, isSelected }) =>
-                    cn(
-                      "rounded-control type-body m-0 block w-full cursor-pointer border p-3 text-start font-normal outline-none",
-                      isFocusVisible && "ring-accent ring-2",
-                      isSelected
-                        ? "border-accent bg-accent/10"
-                        : "border-border",
-                    )
-                  }
-                >
-                  <b className="block">{item.title}</b>
-                  <small className="text-muted">{item.description}</small>
-                </Radio.Content>
-              </Radio>
+                <b className="block">{item.title}</b>
+                <small className="text-muted">{item.description}</small>
+              </RadioTile>
             ))}
         </div>
       </RadioGroup>

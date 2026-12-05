@@ -4,12 +4,13 @@ import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Line
 import Link from "next/link";
 
 import { StatusMessage } from "@/shared/ui/status-message";
+import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { PasswordSignIn } from "./_use-password-sign-in";
 
 import { AuthField } from "./_auth-field";
 import { AuthSubmitButton } from "./_auth-submit-button";
-import { isAuthMobile, PhoneField } from "./_phone-field";
+import { PhoneField } from "./_phone-field";
 
 export type PasswordFormProps = {
   /** The password state from `usePasswordSignIn`; the card owns it. */
@@ -53,7 +54,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
       />
 
       <AuthSubmitButton
-        isDisabled={!isAuthMobile(passwordPhone) || password.length < 8}
+        isDisabled={!isValidIranMobile(passwordPhone) || password.length < 8}
         isPending={isPasswordPending}
         pendingLabel="در حال ورود…"
       >

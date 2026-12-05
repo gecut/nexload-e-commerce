@@ -36,7 +36,7 @@ export function FaqCategoryFilter({
         <ToggleButton
           key={cat.id}
           className={cn(
-            "border-border/80 bg-surface text-muted type-label duration-fast h-auto w-auto shrink-0 rounded-full border px-4 py-2 transition",
+            "border-border/80 bg-surface text-muted type-label duration-fast min-h-control-sm h-auto w-auto shrink-0 rounded-full border px-4 py-2 transition",
             "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:text-foreground",
             "data-[selected=true]:border-accent data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[selected=true]:shadow-surface",
           )}
