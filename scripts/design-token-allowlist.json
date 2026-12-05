@@ -32,7 +32,6 @@
     "motion-guard": 1
   },
   "apps/web/src/modules/cart/cart-drawer.tsx": {
-    "motion-guard": 2,
     "native-control": 3
   },
   "apps/web/src/modules/cart/cart-empty-state.tsx": {

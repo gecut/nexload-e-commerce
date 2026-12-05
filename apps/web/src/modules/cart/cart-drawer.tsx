@@ -87,7 +87,7 @@ export function CartDrawer() {
       </div>
       <div className="flex flex-col gap-2 pt-1">
         <Button
-          className="w-full min-h-12 type-body font-semibold cursor-pointer shadow-sm flex items-center justify-center gap-2"
+          className="w-full min-h-12 type-body font-semibold cursor-pointer shadow-surface flex items-center justify-center gap-2"
           onPress={handleProceedToCheckout}
           variant="primary"
         >
@@ -102,7 +102,7 @@ export function CartDrawer() {
           <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
         </Button>
         <Link
-          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-center type-body font-semibold transition-colors select-none"
+          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center type-body font-semibold transition-colors select-none"
           href="/cart"
           onClick={() => closeCart({ isNavigating: true })}
         >
@@ -127,8 +127,8 @@ export function CartDrawer() {
       <div className="min-h-48 px-1 py-2">
         {isLoading ? (
           <div className="grid gap-3">
-            <div className="bg-overlay h-20 animate-pulse rounded-2xl" />
-            <div className="bg-overlay h-20 animate-pulse rounded-2xl" />
+            <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
+            <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
           </div>
         ) : isEmpty ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -140,7 +140,7 @@ export function CartDrawer() {
               محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید.
             </p>
             <Link
-              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 type-body font-semibold"
+              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 type-body font-semibold"
               href="/shop"
               onClick={() => closeCart({ isNavigating: true })}
             >
@@ -163,13 +163,13 @@ export function CartDrawer() {
                   }`}
                 >
                   <Link
-                    className="bg-overlay/60 border-border/40 relative aspect-square size-18 shrink-0 overflow-hidden rounded-xl border block group"
+                    className="bg-overlay/60 border-border/40 relative aspect-square size-18 shrink-0 overflow-hidden rounded-control border block group"
                     href={`/shop/${item.product.slug}`}
                     onClick={() => closeCart({ isNavigating: true })}
                   >
                     <CdnImage
                       alt={item.product.image?.alt ?? item.product.title}
-                      className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                      className="object-contain p-1.5 transition-transform duration-base motion-safe:group-hover:scale-105"
                       fallbackType="product"
                       fill
                       media={item.product.image}
@@ -179,7 +179,7 @@ export function CartDrawer() {
                   </Link>
 
                   <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-inline">
                       <Link
                         className="hover:text-accent truncate type-label"
                         href={`/shop/${item.product.slug}`}
@@ -211,7 +211,7 @@ export function CartDrawer() {
 
                       {/* Stepper */}
                       <div
-                        className="border-border/80 bg-overlay/40 flex h-8 items-center rounded-lg border"
+                        className="border-border/80 bg-overlay/40 flex h-8 items-center rounded-control border"
                         data-base-ui-swipe-ignore
                       >
                         <button

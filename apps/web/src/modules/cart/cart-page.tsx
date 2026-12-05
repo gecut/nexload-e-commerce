@@ -73,14 +73,14 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
 
   if (isLoading) {
     return (
-      <div className="site-container min-h-[65svh] pt-28 pb-20 md:pt-32">
+      <div className="site-container min-h-[65svh] pt-28 pb-section md:pt-32">
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <Skeleton className="h-32 rounded-3xl" />
-            <Skeleton className="h-32 rounded-3xl" />
+            <Skeleton className="h-32 rounded-card" />
+            <Skeleton className="h-32 rounded-card" />
           </div>
           <div className="lg:col-span-4">
-            <Skeleton className="h-96 rounded-3xl" />
+            <Skeleton className="h-96 rounded-card" />
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
   // A cart that never loaded is an error, not an empty cart.
   if (status === "error") {
     return (
-      <div className="site-container flex min-h-[65svh] flex-col items-center justify-center gap-4 pt-28 pb-20 text-center md:pt-32">
+      <div className="site-container flex min-h-[65svh] flex-col items-center justify-center gap-4 pt-28 pb-section text-center md:pt-32">
         <p className="type-body font-semibold text-danger" role="alert">{error ?? "سبد خرید بارگذاری نشد."}</p>
         <Button onPress={() => void refreshCart()} variant="secondary">تلاش دوباره</Button>
       </div>
@@ -106,7 +106,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
   const checkoutHref = initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout");
 
   return (
-    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-28">
+    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-section md:pt-28">
       <div className="site-container">
         {/* Navigation Breadcrumbs */}
         <Breadcrumbs className="mb-6">
@@ -127,7 +127,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
           </div>
 
           <Button
-            className="text-danger hover:bg-danger/10 hover:text-danger rounded-xl type-label cursor-pointer gap-2"
+            className="text-danger hover:bg-danger/10 hover:text-danger rounded-control type-label cursor-pointer gap-2"
             isDisabled={isClearingAll}
             onPress={() => setIsClearDialogOpen(true)}
             size="sm"
@@ -139,7 +139,7 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
         </header>
 
         {/* Main 12-Column Responsive Layout */}
-        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="grid items-start gap-block lg:grid-cols-12">
           {/* Cart Items List Column (8 Columns) */}
           <div className="lg:col-span-8 flex flex-col gap-4">
             <ul className="flex flex-col gap-4">

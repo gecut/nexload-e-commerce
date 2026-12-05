@@ -55,7 +55,7 @@ export function CartOrderSummary({
   return (
     <div className="sticky top-28 flex flex-col gap-4">
       <Card
-        className="p-5 sm:p-6 border border-border/60 shadow-sm bg-surface"
+        className="p-5 sm:p-6 border border-border/60 shadow-surface bg-surface"
         variant="secondary"
       >
         {/* Header */}
@@ -64,7 +64,7 @@ export function CartOrderSummary({
             <CartIcon className="size-5 text-accent" />
             <h2 className="type-body font-semibold text-foreground">خلاصه سفارش</h2>
           </div>
-          <span className="type-label text-muted bg-overlay/60 px-2 py-0.5 rounded-lg">
+          <span className="type-label text-muted bg-overlay/60 px-2 py-0.5 rounded-control">
             {formatNumber(totalQuantity)} کالا
           </span>
         </div>
@@ -116,7 +116,7 @@ export function CartOrderSummary({
           </p>
           <div className="flex gap-2 items-center">
             <TextField className="flex-1" name="discountCode">
-              <InputGroup className="bg-background-secondary border border-border/80 rounded-xl">
+              <InputGroup className="bg-background-secondary border border-border/80 rounded-control">
                 <InputGroup.Prefix className="ps-3 text-muted">
                   <TagPriceIcon className="size-4" />
                 </InputGroup.Prefix>
@@ -130,7 +130,7 @@ export function CartOrderSummary({
               </InputGroup>
             </TextField>
             <Button
-              className="min-w-20 type-label shrink-0 cursor-pointer h-10 rounded-xl"
+              className="min-w-20 type-label shrink-0 cursor-pointer h-10 rounded-control"
               isDisabled={discountPending || !discountCode.trim()}
               type="submit"
               variant="secondary"
@@ -165,7 +165,7 @@ export function CartOrderSummary({
             }}
           >
             <Button
-              className="w-full min-h-12 type-body font-semibold shadow-lg shadow-accent/20 gap-2 cursor-pointer rounded-2xl flex items-center justify-center"
+              className="w-full min-h-12 type-body font-semibold shadow-raised gap-2 cursor-pointer rounded-control flex items-center justify-center"
               variant="primary"
             >
               {checkoutHref.startsWith("/auth") ? (

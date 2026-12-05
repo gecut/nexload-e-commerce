@@ -56,12 +56,12 @@ export function CartItemRow({
     >
       <div className="grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr_auto] gap-4 sm:gap-5 items-center">
         <Link
-          className="relative aspect-square size-22 sm:size-26 overflow-hidden rounded-2xl bg-overlay/40 border border-border/40 shrink-0 group block"
+          className="relative aspect-square size-22 sm:size-26 overflow-hidden rounded-card bg-overlay/40 border border-border/40 shrink-0 group block"
           href={`/shop/${item.product.slug}`}
         >
           <CdnImage
             alt={item.product.image?.alt ?? item.product.title}
-            className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+            className="object-contain p-1.5 transition-transform duration-base motion-safe:group-hover:scale-105"
             fallbackType="product"
             fill
             media={item.product.image}
@@ -72,7 +72,7 @@ export function CartItemRow({
 
         {/* Product Info */}
         <div className="min-w-0 flex flex-col gap-1.5">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-inline">
             <Link
               className="type-body font-semibold text-foreground hover:text-accent transition-colors line-clamp-1"
               href={`/shop/${item.product.slug}`}
@@ -137,7 +137,7 @@ export function CartItemRow({
           <div className="hidden sm:flex items-center">
             <button
               aria-label="حذف این کالا"
-              className="text-muted hover:text-danger p-1.5 rounded-lg hover:bg-danger/10 transition-colors cursor-pointer"
+              className="text-muted hover:text-danger p-1.5 rounded-control hover:bg-danger/10 transition-colors cursor-pointer"
               disabled={isPending}
               onClick={() => onRemoveItem(item.id, item.variant.id)}
               title="حذف کالا"
@@ -148,10 +148,10 @@ export function CartItemRow({
           </div>
 
           {/* Stepper with morphing 1-quantity minus button */}
-          <div className="flex items-center border border-border/80 bg-background-secondary rounded-xl p-0.5 shadow-xs">
+          <div className="flex items-center border border-border/80 bg-background-secondary rounded-card p-0.5 shadow-surface">
             <button
               aria-label="افزایش تعداد"
-              className="size-8 grid place-items-center text-foreground hover:text-accent hover:bg-overlay/60 rounded-lg transition-colors disabled:opacity-30 cursor-pointer"
+              className="size-8 grid place-items-center text-foreground hover:text-accent hover:bg-overlay/60 rounded-control transition-colors disabled:opacity-30 cursor-pointer"
               disabled={isPending}
               onClick={() =>
                 onUpdateQuantity(item.variant.id, item.quantity + 1, item.id)
@@ -168,7 +168,7 @@ export function CartItemRow({
             <button
               aria-label={item.quantity === 1 ? "حذف کالا" : "کاهش تعداد"}
               className={cn(
-                "size-8 grid place-items-center rounded-lg transition-colors disabled:opacity-30 cursor-pointer",
+                "size-8 grid place-items-center rounded-control transition-colors disabled:opacity-30 cursor-pointer",
                 item.quantity === 1
                   ? "text-danger hover:bg-danger/10"
                   : "text-foreground hover:text-accent hover:bg-overlay/60",
@@ -203,7 +203,7 @@ export function CartItemRow({
 
       {/* Motivational Next Tier Discount Callout */}
       {hasNextTier && nextTier ? (
-        <div className="mt-4 rounded-xl bg-accent/5 border border-accent/15 p-3 sm:p-3.5">
+        <div className="mt-4 rounded-card bg-accent/5 border border-accent/15 p-3 sm:p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p className="type-label text-foreground">
               با افزودن{" "}
@@ -240,7 +240,7 @@ export function CartItemRow({
             value={item.quantity}
           >
             <ProgressBar.Track className="h-1.5 bg-accent/20 rounded-full overflow-hidden">
-              <ProgressBar.Fill className="bg-accent rounded-full h-full transition-all duration-300" />
+              <ProgressBar.Fill className="bg-accent rounded-full h-full transition-all duration-base" />
             </ProgressBar.Track>
           </ProgressBar>
         </div>

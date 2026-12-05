@@ -14,13 +14,13 @@ const POPULAR_CATEGORIES = [
 
 export function CartEmptyState() {
   return (
-    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-20 md:pt-32">
+    <div className="bg-background-secondary min-h-[70svh] pt-24 pb-section md:pt-32">
       <div className="site-container flex flex-col items-center justify-center">
         <Card
-          className="w-full max-w-xl text-center p-8 sm:p-12 border border-border/60 shadow-sm"
+          className="w-full max-w-xl text-center p-8 sm:p-12 border border-border/60 shadow-surface"
           variant="secondary"
         >
-          <div className="mx-auto flex size-20 sm:size-24 items-center justify-center rounded-3xl bg-accent/10 text-accent ring-8 ring-accent/5">
+          <div className="mx-auto flex size-20 sm:size-24 items-center justify-center rounded-card bg-accent/10 text-accent ring-8 ring-accent/5">
             <BagIcon className="size-10 sm:size-12" />
           </div>
 
@@ -36,7 +36,7 @@ export function CartEmptyState() {
           <div className="mt-8">
             <Link className="inline-block" href="/shop">
               <Button
-                className="gap-2 px-8 min-h-12 type-body font-semibold shadow-md shadow-accent/20 cursor-pointer"
+                className="gap-2 px-8 min-h-12 type-body font-semibold shadow-surface cursor-pointer"
                 variant="primary"
               >
                 <span>مشاهده محصولات فروشگاه</span>
