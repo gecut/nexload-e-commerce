@@ -233,19 +233,11 @@ export function CheckoutPanel({
         title="پیش‌نمایش سفارش آماده نشد"
       />
     );
+  // Zero methods for the chosen address leave this undefined: the shipping section shows why, and
+  // the pay button stays disabled until another address brings a method.
   const selectedShippingMethod = preview.availableShippingMethods.find(
     (item) => String(item.id) === shippingMethodId,
   );
-
-  if (preview.availableShippingMethods.length === 0)
-    return (
-      <CheckoutNotice
-        actionHref="/contact"
-        actionLabel="تماس با پشتیبانی"
-        message="در حال حاضر امکان ثبت سفارش نیست. لطفاً بعداً دوباره تلاش کنید."
-        title="روش ارسال فعالی وجود ندارد"
-      />
-    );
 
   return (
     <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
@@ -414,7 +406,7 @@ export function CheckoutPanel({
         <LegalConsent legalLinks={legalLinks} />
         <SubmitButton
           className="mt-6 w-full"
-          isDisabled={previewPending}
+          isDisabled={previewPending || !selectedShippingMethod}
           isPending={pending}
           onPress={() => void pay()}
           pendingLabel="در حال انتقال به درگاه…"

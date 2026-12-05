@@ -101,3 +101,13 @@ test("shipping tiles show the description and the pay-on-delivery note", () => {
   assert.ok(html.includes("ارسال با پست پیشتاز"));
   assert.equal(html.split(payOnDeliveryNote).length - 1, 1);
 });
+
+test("no shipping method for the address shows a warning in place of the tiles", () => {
+  const html = renderToStaticMarkup(
+    <CheckoutShippingOptions methods={[]} onChange={() => {}} value="" />,
+  );
+
+  assert.equal(radioInputs(html).length, 0);
+  assert.ok(html.includes("روش ارسال فعالی وجود ندارد"));
+  assert.match(html, /role="status"/);
+});

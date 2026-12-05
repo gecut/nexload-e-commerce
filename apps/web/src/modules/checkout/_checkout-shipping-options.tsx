@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 
 import { Money } from "@/shared/ui/money";
 import { RadioTile } from "@/shared/ui/radio-tile";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { CheckoutPreview } from "./_checkout-state";
 
@@ -24,12 +25,28 @@ export type CheckoutShippingOptionsProps = {
   value: string;
 };
 
-/** One selectable tile per shipping method the preview offers. */
+/**
+ * One selectable tile per shipping method the preview offers. No method serves
+ * the chosen address: a warning takes the tiles' place, and the address picker
+ * above stays usable so the customer can choose another address.
+ */
 export function CheckoutShippingOptions({
   methods,
   onChange,
   value,
 }: CheckoutShippingOptionsProps) {
+  if (methods.length === 0)
+    return (
+      <StatusMessage
+        className="mt-5"
+        title="روش ارسال فعالی وجود ندارد"
+        tone="warning"
+      >
+        برای این نشانی روش ارسالی در دسترس نیست. نشانی دیگری انتخاب کنید یا با
+        پشتیبانی تماس بگیرید.
+      </StatusMessage>
+    );
+
   return (
     <RadioGroup
       aria-label="روش ارسال"
