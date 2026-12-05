@@ -26,7 +26,7 @@ export function CatalogResults({ children }: { children: ReactNode }) {
       </div>
 
       {error ? (
-        <p className="mb-3 text-sm text-danger" role="alert">
+        <p className="mb-3 type-body text-danger" role="alert">
           {error}
         </p>
       ) : null}
@@ -56,7 +56,7 @@ export function CatalogResults({ children }: { children: ReactNode }) {
             className="text-accent size-4"
             size="sm"
           />
-          <span className="text-xs font-bold">در حال به‌روزرسانی…</span>
+          <span className="type-label">در حال به‌روزرسانی…</span>
         </div>
       </div>
     </div>

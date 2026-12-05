@@ -35,14 +35,14 @@ function FilterAccordionItem({
     <div className="border-border/60 border-b last:border-b-0">
       <button
         aria-expanded={open}
-        className="text-foreground hover:text-accent flex w-full cursor-pointer items-center justify-between py-3.5 text-sm font-bold transition-colors select-none"
+        className="text-foreground hover:text-accent flex w-full cursor-pointer items-center justify-between py-3.5 type-body font-semibold transition-colors select-none"
         onClick={() => setOpen((prev) => !prev)}
         type="button"
       >
         <div className="flex items-center gap-2">
           <span>{title}</span>
           {badge ? (
-            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums">
+            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 type-label tabular-nums">
               {badge}
             </span>
           ) : null}
@@ -131,10 +131,10 @@ export function CatalogFilters() {
   return (
     <div className="flex flex-col">
       <div className="border-border/60 flex items-center justify-between border-b pb-3.5">
-        <h2 className="text-foreground text-base font-bold">فیلترها</h2>
+        <h2 className="text-foreground type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
           <button
-            className="text-accent cursor-pointer text-xs font-semibold transition-colors hover:underline"
+            className="text-accent cursor-pointer type-label font-semibold transition-colors hover:underline"
             disabled={pending}
             onClick={handleReset}
             type="button"

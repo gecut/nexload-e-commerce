@@ -17,7 +17,7 @@ export function ProductBreadcrumbs({
   items,
 }: ProductBreadcrumbsProps) {
   return (
-    <nav aria-label="مسیر صفحه" className={`mb-6 text-xs sm:text-sm ${className}`}>
+    <nav aria-label="مسیر صفحه" className={`mb-6 type-caption ${className}`}>
       <Breadcrumbs
         className="text-muted flex flex-wrap items-center gap-1.5"
         separator={<ChevronLeftIcon className="size-3.5 shrink-0 opacity-40" />}
@@ -33,7 +33,7 @@ export function ProductBreadcrumbs({
           return (
             <Breadcrumbs.Item
               key={`${item.label}-${index}`}
-              className={isLast ? "text-foreground font-bold" : undefined}
+              className={isLast ? "text-foreground font-semibold" : undefined}
             >
               {item.href && !isLast ? (
                 <Link

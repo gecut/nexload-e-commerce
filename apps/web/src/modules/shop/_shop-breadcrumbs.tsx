@@ -4,7 +4,7 @@ type ShopBreadcrumbsProps = { items: { label: string; href?: string }[] };
 
 export function ShopBreadcrumbs({ items }: ShopBreadcrumbsProps) {
   return (
-    <nav aria-label="مسیر صفحه" className="text-muted mb-6 text-xs">
+    <nav aria-label="مسیر صفحه" className="text-muted mb-6 type-caption">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <li>
           <Link
@@ -30,7 +30,7 @@ export function ShopBreadcrumbs({ items }: ShopBreadcrumbsProps) {
             ) : (
               <span
                 aria-current="page"
-                className="text-foreground py-1 leading-6 wrap-anywhere"
+                className="text-foreground py-1 wrap-anywhere"
               >
                 {item.label}
               </span>

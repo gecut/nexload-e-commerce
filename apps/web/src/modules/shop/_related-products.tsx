@@ -19,13 +19,13 @@ export function RelatedProducts({ category, products }: RelatedProductsProps) {
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2
-          className="text-xl font-bold sm:text-2xl"
+          className="type-page-title"
           id="related-products-title"
         >
           محصولات مرتبط
         </h2>
         <Link
-          className="text-accent inline-flex min-h-11 items-center text-sm font-bold"
+          className="text-accent inline-flex min-h-11 items-center type-body font-semibold"
           href={category ? `/shop/c/${category.slug}` : "/shop"}
         >
           مشاهده همه

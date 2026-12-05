@@ -50,8 +50,8 @@ export function ProductTrustFeatures({ className = "" }: { className?: string })
               <Icon className="size-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-foreground">{item.title}</h3>
-              <p className="text-muted text-[11px] leading-tight line-clamp-1 mt-0.5">
+              <h3 className="type-label text-foreground">{item.title}</h3>
+              <p className="text-muted type-caption line-clamp-1 mt-0.5">
                 {item.description}
               </p>
             </div>

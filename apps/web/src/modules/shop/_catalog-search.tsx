@@ -62,7 +62,7 @@ function SearchForm({ className }: SearchFormProps) {
           </button>
 
           <SearchField.Input
-            className="placeholder:text-muted/70 text-sm"
+            className="placeholder:text-muted type-body"
             placeholder="جست‌وجو در محصولات..."
           />
 
@@ -79,7 +79,7 @@ function SearchForm({ className }: SearchFormProps) {
                 className="me-3 size-6 rounded-md sm:me-1"
               />
               <Kbd
-                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-md text-[10px] select-none sm:inline-flex"
+                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-md type-label select-none sm:inline-flex"
                 title="کلید اینتر برای جست‌وجو"
               >
                 <Kbd.Abbr keyValue="enter" />

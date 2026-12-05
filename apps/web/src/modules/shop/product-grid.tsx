@@ -24,13 +24,13 @@ export function ProductGrid({
     return (
       <div className="bg-surface grid min-h-80 content-center justify-items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
         <SearchIcon className="text-muted mb-2 size-8" />
-        <h3 className="text-lg font-bold">محصولی پیدا نشد</h3>
-        <p className="text-foreground/60 mt-2 text-sm leading-7">
+        <h3 className="type-section-title">محصولی پیدا نشد</h3>
+        <p className="text-muted mt-2 type-body">
           فیلترها را تغییر دهید یا عبارت دیگری جست‌وجو کنید.
         </p>
 
         {resetControl ?? <Link
-          className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 text-sm font-bold"
+          className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 type-body font-semibold"
           href={resetHref}
         >
           مشاهده همه محصولات

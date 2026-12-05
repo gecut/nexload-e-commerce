@@ -235,13 +235,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               {available.length <= 6 ? (
                 <div className="grid gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="type-label text-foreground">
                       مدل و طرح انتخابی:
-                      <span className="text-accent ms-1.5 font-black">
+                      <span className="text-accent ms-1.5 font-semibold">
                         {selected.title}
                       </span>
                     </span>
-                    <span className="text-muted text-[11px]">
+                    <span className="text-muted type-caption">
                       {formatNumber(available.length)} گزینه موجود
                     </span>
                   </div>
@@ -268,12 +268,12 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           type="button"
                         >
                           <div className="flex items-center justify-between gap-1.5 w-full">
-                            <span className="text-xs font-bold line-clamp-1">
+                            <span className="type-label line-clamp-1">
                               {variant.title}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
                               {variantInCartQty > 0 ? (
-                                <span className="text-[10px] font-bold text-accent bg-accent/15 px-1.5 py-0.5 rounded-full">
+                                <span className="type-label text-accent bg-accent/15 px-1.5 py-0.5 rounded-full">
                                   در سبد ({formatNumber(variantInCartQty)})
                                 </span>
                               ) : null}
@@ -282,15 +282,15 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                               ) : null}
                             </div>
                           </div>
-                          <div className="mt-2.5 flex items-center justify-between gap-1 text-[11px]">
+                          <div className="mt-2.5 flex items-center justify-between gap-1 type-caption">
                             <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
                               {formatNumber(variant.price)}
                               <TomanIcon className="size-2.5 opacity-60" />
                             </span>
                             <span
-                              className={`text-[10px] ${
+                              className={`type-label ${
                                 variant.stockQuantity <= 3
-                                  ? "text-warning-soft-foreground font-bold"
+                                  ? "text-warning-soft-foreground"
                                   : "text-muted"
                               }`}
                             >
@@ -338,15 +338,15 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                 : ""
                             }`}
                           >
-                            <Label className="min-w-0 wrap-anywhere font-bold flex items-center justify-between gap-2">
+                            <Label className="min-w-0 wrap-anywhere font-semibold flex items-center justify-between gap-2">
                               <span>{variant.title}</span>
                               {variantInCartQty > 0 ? (
-                                <span className="text-accent text-[11px] font-bold">
+                                <span className="text-accent type-label">
                                   ({formatNumber(variantInCartQty)} در سبد)
                                 </span>
                               ) : null}
                             </Label>
-                            <span className="text-muted text-xs inline-flex items-center gap-1">
+                            <span className="text-muted type-caption inline-flex items-center gap-1">
                               {formatNumber(variant.price)}
                               <TomanIcon className="size-3" />
                             </span>
@@ -362,23 +362,23 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               {/* Price & Stock Status */}
               <div className="flex flex-wrap items-end justify-between gap-3 border-y border-border/70 py-4">
                 <div className="grid gap-1">
-                  <span className="text-muted text-xs">
+                  <span className="text-muted type-caption">
                     {isInCart ? "قیمت واحد اعمال‌شده" : "قیمت هر واحد"}
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <p className="text-2xl sm:text-3xl font-black tracking-tight text-foreground inline-flex items-center gap-1.5">
+                    <p className="type-page-title tracking-tight text-foreground inline-flex items-center gap-1.5">
                       <span>{formatNumber(pricing.unitPrice)}</span>
                       <TomanIcon className="size-4.5 text-muted" />
                     </p>
                     {pricing.unitPrice < selected.price ? (
-                      <del className="text-muted text-xs">
+                      <del className="text-muted type-caption">
                         {formatNumber(selected.price)}
                       </del>
                     ) : null}
                   </div>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 type-label ${
                     selected.stockQuantity <= 5
                       ? "bg-warning/15 text-warning-foreground border border-warning/30"
                       : "bg-success/15 text-success-foreground border border-success/30"
@@ -399,11 +399,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       <div className="bg-accent/10 text-accent grid size-7 place-items-center rounded-lg">
                         <TagPriceIcon className="size-4" />
                       </div>
-                      <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                      <h3 className="type-body font-semibold text-foreground">
                         تخفیف پلکانی خرید عمده (پله‌ای)
                       </h3>
                     </div>
-                    <span className="text-muted text-[11px]">
+                    <span className="text-muted type-caption">
                       با افزایش تعداد، پله تخفیف ارتقا می‌یابد
                     </span>
                   </div>
@@ -430,7 +430,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
-                              className={`flex size-7 shrink-0 items-center justify-center rounded-xl text-xs font-black ${
+                              className={`flex size-7 shrink-0 items-center justify-center rounded-xl type-label ${
                                 isCurrentlyActive
                                   ? "bg-accent text-accent-foreground"
                                   : "bg-surface-secondary text-muted group-hover:text-foreground"
@@ -440,17 +440,17 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                             </span>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-foreground">
+                                <span className="type-label text-foreground">
                                   پله {formatNumber(rank)}: از{" "}
                                   {formatNumber(tier.minimumQuantity)} عدد به بالا
                                 </span>
                                 {discountPercent > 0 ? (
-                                  <span className="bg-danger/10 text-danger rounded-md px-1.5 py-0.5 text-[10px] font-bold">
+                                  <span className="bg-danger/10 text-danger rounded-md px-1.5 py-0.5 type-label">
                                     {discountPercent}٪ تخفیف
                                   </span>
                                 ) : null}
                               </div>
-                              <span className="text-muted text-[11px] block mt-0.5">
+                              <span className="text-muted type-caption block mt-0.5">
                                 {isCurrentlyActive
                                   ? "تخفیف این پله برای سفارش شما فعال است"
                                   : isInCart
@@ -461,11 +461,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           </div>
 
                           <div className="text-end shrink-0">
-                            <div className="inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-foreground">
+                            <div className="inline-flex items-center gap-1 type-label text-foreground">
                               <span>{formatNumber(tier.unitPrice)}</span>
                               <TomanIcon className="size-3 text-muted" />
                             </div>
-                            <span className="text-muted text-[10px] block">
+                            <span className="text-muted type-caption block">
                               قیمت هر عدد
                             </span>
                           </div>
@@ -481,13 +481,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 <div className="grid gap-1.5">
                   <div className="flex items-center gap-2">
                     <label
-                      className="text-muted text-xs"
+                      className="text-muted type-label"
                       htmlFor="product-quantity"
                     >
                       تعداد سفارش
                     </label>
                     {isInCart ? (
-                      <span className="text-[10px] font-bold text-accent bg-accent/15 px-2 py-0.5 rounded-full">
+                      <span className="type-label text-accent bg-accent/15 px-2 py-0.5 rounded-full">
                         سینک با سبد خرید
                       </span>
                     ) : null}
@@ -530,7 +530,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       </button>
 
                       <input
-                        className="min-w-0 flex-1 text-center font-black text-foreground text-base bg-transparent border-0 outline-none"
+                        className="min-w-0 flex-1 text-center font-semibold text-foreground type-body bg-transparent border-0 outline-none"
                         id="product-quantity"
                         max={selected.stockQuantity}
                         min={1}
@@ -549,7 +549,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                         aria-label="زیاد کردن تعداد"
                         className={`size-9 rounded-xl shadow-xs active:scale-90 transition-all flex items-center justify-center cursor-pointer ${
                           inCartQuantity >= selected.stockQuantity
-                            ? "bg-surface text-muted/40 cursor-not-allowed"
+                            ? "bg-surface text-muted cursor-not-allowed"
                             : "bg-surface hover:bg-surface-secondary text-foreground hover:text-accent"
                         }`}
                         disabled={inCartQuantity >= selected.stockQuantity}
@@ -581,7 +581,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           <MinusIcon className="size-4" />
                         </NumberField.DecrementButton>
                         <NumberField.Input
-                          className="min-w-0 text-center font-black text-foreground text-base bg-transparent border-0 outline-none"
+                          className="min-w-0 text-center font-semibold text-foreground type-body bg-transparent border-0 outline-none"
                           id="product-quantity"
                         />
                         <NumberField.IncrementButton
@@ -596,10 +596,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 </div>
 
                 <div className="grid gap-1 text-end">
-                  <span className="text-muted text-xs">
+                  <span className="text-muted type-caption">
                     {isInCart ? "مبلغ در سبد خرید" : "مبلغ کل قابل پرداخت"}
                   </span>
-                  <p className="text-xl sm:text-2xl font-black text-foreground inline-flex items-center justify-end gap-1.5">
+                  <p className="type-page-title text-foreground inline-flex items-center justify-end gap-1.5">
                     <span>{formatNumber(pricing.lineTotal)}</span>
                     <TomanIcon className="size-4.5 text-muted" />
                   </p>
@@ -608,30 +608,30 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
               {/* In-Cart Status Banner (UI/UX Pro Max) */}
               {isInCart ? (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-accent/10 border border-accent/25 px-4 py-3 text-xs sm:text-sm text-foreground transition-all">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-accent/10 border border-accent/25 px-4 py-3 type-body text-foreground transition-all">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground font-black text-xs">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground type-label">
                       ✓
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold truncate">
+                      <p className="font-semibold truncate">
                         این مدل در سبد خرید شماست ({formatNumber(inCartQuantity)}{" "}
                         عدد)
                       </p>
                       {remainingStock > 0 ? (
-                        <p className="text-muted text-[11px]">
+                        <p className="text-muted type-caption">
                           امکان افزایش تا {formatNumber(remainingStock)} عدد دیگر
                           وجود دارد.
                         </p>
                       ) : (
-                        <p className="text-warning-soft-foreground font-bold text-[11px]">
+                        <p className="text-warning-soft-foreground type-label">
                           حداکثر سقف موجودی انبار در سبد قرار گرفته است.
                         </p>
                       )}
                     </div>
                   </div>
                   <button
-                    className="text-xs font-black text-accent hover:underline shrink-0 cursor-pointer flex items-center gap-1"
+                    className="type-label text-accent hover:underline shrink-0 cursor-pointer flex items-center gap-1"
                     onClick={openCart}
                     type="button"
                   >
@@ -648,7 +648,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     <>
                       {/* Direct Checkout CTA (Full-width on mobile line 1, flex-1 on desktop) */}
                       <Link
-                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl type-body font-semibold shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all bg-accent text-accent-foreground flex items-center justify-center gap-2.5 cursor-pointer"
                         href="/checkout"
                       >
                         <BagIcon className="size-5 shrink-0" />
@@ -659,7 +659,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       <div className="flex items-stretch gap-2.5 sm:contents">
                         {/* View Drawer Secondary CTA */}
                         <Button
-                          className="flex-1 sm:flex-initial min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-2xl text-xs sm:text-sm font-bold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 sm:flex-initial min-h-12 sm:min-h-13 px-4 sm:px-5 rounded-2xl type-body font-semibold border border-border/80 hover:bg-surface-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           onPress={openCart}
                           variant="secondary"
                         >
@@ -715,7 +715,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     <>
                       {/* Primary CTA: Add to Cart (Full-width on mobile line 1, flex-1 on desktop) */}
                       <SubmitButton
-                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl text-sm sm:text-base font-black shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full sm:flex-1 min-h-12 sm:min-h-13 rounded-2xl type-body font-semibold shadow-md shadow-accent/25 hover:shadow-lg hover:shadow-accent/35 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
                         isPending={pending}
                         onPress={() => void addToCart()}
                         pendingLabel="در حال افزودن به سبد…"
@@ -749,7 +749,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                 : "scale-100"
                             }`}
                           />
-                          <span className="sm:hidden text-xs font-bold">
+                          <span className="sm:hidden type-label">
                             علاقه‌مندی
                           </span>
                         </Button>
@@ -772,7 +772,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                           ) : (
                             <ShareIcon className="size-5 sm:size-5.5" />
                           )}
-                          <span className="sm:hidden text-xs font-bold">
+                          <span className="sm:hidden type-label">
                             {copied ? "کپی شد" : "اشتراک‌گذاری"}
                           </span>
                         </Button>
@@ -784,7 +784,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 {/* Status Messages with Semantic Banners */}
                 {message ? (
                   <div
-                    className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-xs sm:text-sm leading-6 transition-all ${
+                    className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 type-body transition-all ${
                       messageKind === "error"
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
@@ -802,7 +802,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                 {wishMessage ? (
                   <div
-                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs leading-5 transition-all ${
+                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 type-caption transition-all ${
                       wishFailed
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-surface-secondary/70 text-foreground border border-border/60"
@@ -823,11 +823,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           {/* Mobile Floating Bottom Bar */}
           <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-background/95 border-t border-border/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-2xl flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-muted text-[11px] block line-clamp-1">
+              <span className="text-muted type-caption block line-clamp-1">
                 {product.title}{" "}
                 {isInCart ? `(در سبد: ${formatNumber(inCartQuantity)})` : ""}
               </span>
-              <div className="inline-flex items-center gap-1 font-black text-base text-foreground">
+              <div className="inline-flex items-center gap-1 font-semibold type-body text-foreground">
                 <span>{formatNumber(pricing.lineTotal)}</span>
                 <TomanIcon className="size-3.5 text-muted" />
               </div>
@@ -865,7 +865,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                     )}
                   </button>
 
-                  <span className="min-w-7 text-center font-black text-sm text-foreground">
+                  <span className="min-w-7 text-center font-semibold type-body text-foreground">
                     {formatNumber(inCartQuantity)}
                   </span>
 
@@ -887,7 +887,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 </div>
 
                 <Link
-                  className="min-h-11 px-4 rounded-xl font-black shadow-sm bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm active:scale-95 transition-transform"
+                  className="min-h-11 px-4 rounded-xl font-semibold shadow-sm bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 type-body active:scale-95 transition-transform"
                   href="/checkout"
                 >
                   <BagIcon className="size-4" />
@@ -896,7 +896,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               </div>
             ) : (
               <Button
-                className="min-h-11 px-5 rounded-xl font-bold shadow-sm"
+                className="min-h-11 px-5 rounded-xl font-semibold shadow-sm"
                 isPending={pending}
                 onPress={() => void addToCart()}
                 variant="primary"
@@ -909,13 +909,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         </>
       ) : (
         <div className="bg-surface grid justify-items-start gap-4 rounded-3xl border border-dashed border-border/80 p-7">
-          <h2 className="text-lg font-bold">این محصول فعلاً موجود نیست</h2>
-          <p className="text-muted text-sm leading-7">
+          <h2 className="type-section-title">این محصول فعلاً موجود نیست</h2>
+          <p className="text-muted type-body">
             در حال حاضر موجودی مدل‌های این محصول به پایان رسیده است. می‌توانید
             سایر محصولات فروشگاه را بررسی فرمایید.
           </p>
           <Link
-            className="rounded-2xl bg-accent text-accent-foreground inline-flex min-h-12 items-center px-6 text-sm font-bold shadow-sm transition-all hover:shadow-md"
+            className="rounded-2xl bg-accent text-accent-foreground inline-flex min-h-12 items-center px-6 type-body font-semibold shadow-sm transition-all hover:shadow-md"
             href="/shop"
           >
             مشاهده سایر محصولات

@@ -215,88 +215,53 @@
     "native-control": 1,
     "text-opacity": 1
   },
-  "apps/web/src/modules/shop/_catalog-active-filters.tsx": {
-    "font-weight": 1
-  },
   "apps/web/src/modules/shop/_catalog-category-field.tsx": {
-    "font-weight": 3,
-    "native-control": 1,
-    "text-opacity": 2
+    "native-control": 1
   },
   "apps/web/src/modules/shop/_catalog-filters.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 3,
     "native-control": 2
   },
   "apps/web/src/modules/shop/_catalog-hidden-fields.tsx": {
     "native-control": 1
   },
   "apps/web/src/modules/shop/_catalog-price-field.tsx": {
-    "arbitrary-size": 3,
-    "font-weight": 1,
     "native-control": 3
   },
   "apps/web/src/modules/shop/_catalog-results.tsx": {
     "arbitrary-shadow": 1,
     "arbitrary-size": 1,
-    "font-weight": 1,
     "layer": 1
   },
   "apps/web/src/modules/shop/_catalog-search.tsx": {
-    "arbitrary-size": 1,
-    "native-control": 1,
-    "text-opacity": 1
+    "native-control": 1
   },
   "apps/web/src/modules/shop/_catalog-tag-fields.tsx": {
-    "font-weight": 3,
     "motion-guard": 1
   },
   "apps/web/src/modules/shop/_catalog-toolbar.tsx": {
     "layer": 1
   },
   "apps/web/src/modules/shop/_related-products.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 2
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/shop/_shop-skeleton.tsx": {
     "arbitrary-size": 1
   },
   "apps/web/src/modules/shop/product-breadcrumbs.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 1
-  },
-  "apps/web/src/modules/shop/product-details.tsx": {
-    "arbitrary-size": 6,
-    "font-weight": 19,
-    "text-opacity": 1
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/shop/product-gallery.tsx": {
-    "font-weight": 4,
     "native-control": 2
   },
-  "apps/web/src/modules/shop/product-grid.tsx": {
-    "font-weight": 2,
-    "text-opacity": 1
-  },
-  "apps/web/src/modules/shop/product-page.tsx": {
-    "font-weight": 1
-  },
   "apps/web/src/modules/shop/product-purchase-panel.tsx": {
-    "arbitrary-size": 14,
-    "font-weight": 33,
+    "arbitrary-size": 1,
     "layer": 2,
     "motion-guard": 1,
     "native-control": 7,
-    "raw-icon": 2,
-    "text-opacity": 1
-  },
-  "apps/web/src/modules/shop/product-trust-features.tsx": {
-    "arbitrary-size": 1,
-    "font-weight": 1
+    "raw-icon": 2
   },
   "apps/web/src/modules/shop/shop-page.tsx": {
-    "arbitrary-size": 2,
-    "font-weight": 2
+    "arbitrary-size": 2
   },
   "apps/web/src/shared/layout/_header-client.tsx": {
     "layer": 1,

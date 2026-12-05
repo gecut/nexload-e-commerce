@@ -27,19 +27,19 @@ export function ProductDetails({ product }: ProductDetailsProps) {
       <Tabs defaultSelectedKey="description" variant="secondary">
         <Tabs.List className="border-border/60 mb-6 flex flex-col sm:flex-row gap-1.5 sm:gap-2 rounded-2xl sm:rounded-none border border-border/70 sm:border-0 sm:border-b bg-surface-secondary/40 sm:bg-transparent p-1.5 sm:p-0 sm:pb-2">
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="description"
           >
             توضیحات و بررسی محصول
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="specs"
           >
             مشخصات فنی و عرضه
           </Tabs.Tab>
           <Tabs.Tab
-            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
+            className="data-[selected=true]:bg-surface data-[selected=true]:text-accent data-[selected=true]:border-border/60 sm:data-[selected=true]:border-transparent border border-transparent text-muted hover:text-foreground cursor-pointer rounded-xl px-4 py-2.5 sm:py-2 type-label transition-all data-[selected=true]:shadow-xs w-full sm:w-auto text-start sm:text-center justify-start sm:justify-center flex items-center"
             id="care"
           >
             راهنمای سایز و نگهداری
@@ -50,17 +50,17 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         <Tabs.Panel className="focus-visible:outline-none" id="description">
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="min-w-0 lg:col-span-8">
-              <h2 className="text-foreground text-base sm:text-lg font-black">
+              <h2 className="text-foreground type-section-title">
                 درباره {product.title}
               </h2>
               {product.description ? (
-                <div className="rich-text text-foreground/90 mt-3.5 overflow-x-auto text-xs sm:text-sm leading-7 wrap-anywhere">
+                <div className="rich-text text-foreground mt-3.5 overflow-x-auto type-body wrap-anywhere">
                   <CmsRichText data={product.description} />
                 </div>
               ) : (
-                <div className="bg-surface-secondary/50 border-border/60 text-muted mt-3.5 flex items-start gap-3 rounded-2xl border p-4 text-xs sm:text-sm">
+                <div className="bg-surface-secondary/50 border-border/60 text-muted mt-3.5 flex items-start gap-3 rounded-2xl border p-4 type-caption">
                   <InfoIcon className="text-accent mt-0.5 size-5 shrink-0" />
-                  <p className="leading-6">
+                  <p>
                     توضیحات تکمیلی برای این محصول ثبت نشده است. برای اطلاعات
                     بیشتر درباره مدل‌ها یا جنس پارچه می‌توانید با پشتیبانی
                     کلاهتباکس در ارتباط باشید.
@@ -73,34 +73,34 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             <div className="min-w-0 lg:col-span-4">
               <Card className="bg-surface-secondary/50 border-border/80 rounded-2xl border p-4 sm:p-5">
                 <Card.Header className="pb-2.5">
-                  <Card.Title className="text-sm font-black text-foreground">
+                  <Card.Title className="type-body font-semibold text-foreground">
                     ویژگی‌های برجسته
                   </Card.Title>
                 </Card.Header>
                 <Card.Content className="grid gap-2.5 pt-0">
-                  <div className="border-border/60 flex items-center justify-between border-b py-2 text-xs">
+                  <div className="border-border/60 flex items-center justify-between border-b py-2 type-caption">
                     <span className="text-muted">دسته‌بندی‌ها</span>
-                    <span className="text-foreground font-bold">
+                    <span className="text-foreground font-semibold">
                       {product.categories.map((c) => c.title).join("، ") ||
                         "عمومی"}
                     </span>
                   </div>
-                  <div className="border-border/60 flex items-center justify-between border-b py-2 text-xs">
+                  <div className="border-border/60 flex items-center justify-between border-b py-2 type-caption">
                     <span className="text-muted">تنوع مدل‌ها</span>
-                    <span className="text-foreground font-bold">
+                    <span className="text-foreground font-semibold">
                       {formatNumber(product.variants.length)} مدل
                     </span>
                   </div>
-                  <div className="border-border/60 flex items-center justify-between border-b py-2 text-xs">
+                  <div className="border-border/60 flex items-center justify-between border-b py-2 type-caption">
                     <span className="text-muted">نحوه خرید</span>
-                    <span className="text-foreground font-bold">
+                    <span className="text-foreground font-semibold">
                       تکی و پلکانی (عمده)
                     </span>
                   </div>
 
                   {product.tags.length > 0 ? (
                     <div className="pt-2">
-                      <span className="text-muted mb-2 block text-xs">
+                      <span className="text-muted mb-2 block type-caption">
                         برچسب‌ها:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -132,14 +132,14 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         <Tabs.Panel className="focus-visible:outline-none" id="specs">
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">کد / SKU مدل‌ها</span>
-              <p className="text-foreground dir-ltr mt-1.5 text-end font-mono text-xs sm:text-sm font-bold">
+              <span className="text-muted block type-caption">کد / SKU مدل‌ها</span>
+              <p className="text-foreground dir-ltr mt-1.5 text-end font-mono type-label">
                 {skus.length > 0 ? skus.join(" / ") : "ثبت نشده"}
               </p>
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">دسته‌بندی اصلی</span>
+              <span className="text-muted block type-caption">دسته‌بندی اصلی</span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {product.categories.map((c) => (
                   <Link key={String(c.id)} href={`/shop/c/${c.slug}`}>
@@ -152,17 +152,17 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">
+              <span className="text-muted block type-caption">
                 تعداد طرح‌ها و تنوع
               </span>
-              <p className="text-foreground mt-1.5 text-xs sm:text-sm font-bold">
+              <p className="text-foreground mt-1.5 type-label">
                 {formatNumber(product.variants.length)} گزینه انتخابی
               </p>
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">سیاست تخفیف</span>
-              <p className="text-foreground mt-1.5 text-xs sm:text-sm font-bold">
+              <span className="text-muted block type-caption">سیاست تخفیف</span>
+              <p className="text-foreground mt-1.5 type-label">
                 {product.hasTierPricing
                   ? "دارای تخفیف پلکانی و تعداد بالا"
                   : "قیمت مقطوع تک‌فروشی"}
@@ -170,15 +170,15 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">نوع بسته‌بندی</span>
-              <p className="text-foreground mt-1.5 text-xs sm:text-sm font-bold">
+              <span className="text-muted block type-caption">نوع بسته‌بندی</span>
+              <p className="text-foreground mt-1.5 type-label">
                 جعبه محافظ ضدضربه ویژه کلاه
               </p>
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-3.5 sm:p-4 shadow-2xs">
-              <span className="text-muted block text-[11px]">نحوه ارسال</span>
-              <p className="text-foreground mt-1.5 text-xs sm:text-sm font-bold">
+              <span className="text-muted block type-caption">نحوه ارسال</span>
+              <p className="text-foreground mt-1.5 type-label">
                 پست پیشتاز / تیپاکس / پیک ویژه
               </p>
             </div>
@@ -189,13 +189,13 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         <Tabs.Panel className="focus-visible:outline-none" id="care">
           <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
             <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl text-xs font-black">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
                 ۱
               </div>
-              <h3 className="text-foreground text-xs sm:text-sm font-bold">
+              <h3 className="text-foreground type-body font-semibold">
                 سایز و ریگلاژ تنظیم
               </h3>
-              <p className="text-muted mt-1.5 text-xs leading-relaxed">
+              <p className="text-muted mt-1.5 type-caption">
                 کلاه‌های استاندارد کلاهتباکس دارای سگک یا بند تنظیم در پشت سر
                 هستند که برای دور سرهای بین ۵۴ تا ۶۲ سانتی‌متر کاملاً ارگونومیک
                 و فیت است.
@@ -203,13 +203,13 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl text-xs font-black">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
                 ۲
               </div>
-              <h3 className="text-foreground text-xs sm:text-sm font-bold">
+              <h3 className="text-foreground type-body font-semibold">
                 دستورالعمل شست‌وشو
               </h3>
-              <p className="text-muted mt-1.5 text-xs leading-relaxed">
+              <p className="text-muted mt-1.5 type-caption">
                 برای ماندگاری بهتر فرم نقاب و دوخت گلدوزی، ترجیحاً با آب ولرم
                 (کمتر از ۳۰ درجه) و ابر ملایم شسته شود و از قرار دادن در ماشین
                 لباسشویی خودداری شود.
@@ -217,13 +217,13 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             </div>
 
             <div className="bg-surface border-border/70 rounded-2xl border p-4 sm:p-5 shadow-2xs">
-              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl text-xs font-black">
+              <div className="bg-accent/10 text-accent mb-2.5 flex size-8 items-center justify-center rounded-xl type-label">
                 ۳
               </div>
-              <h3 className="text-foreground text-xs sm:text-sm font-bold">
+              <h3 className="text-foreground type-body font-semibold">
                 نگهداری و فرم کلاه
               </h3>
-              <p className="text-muted mt-1.5 text-xs leading-relaxed">
+              <p className="text-muted mt-1.5 type-caption">
                 در صورت خیس شدن، داخل کاپ کلاه را با حوله نرم پر کنید تا بدون
                 افتادگی و تغییر فرم به طور طبیعی خشک شود.
               </p>

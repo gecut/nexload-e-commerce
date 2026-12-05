@@ -115,14 +115,14 @@ export function CatalogPriceField({
     <div className="grid gap-3" data-base-ui-swipe-ignore>
       {!hideHeader ? (
         <div className="flex items-center justify-between gap-3">
-          <Label className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <Label className="inline-flex items-center gap-1.5 type-label text-foreground">
             <span>بازه قیمت</span>
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="size-3.5 text-muted" />
           </Label>
           {isCustomPrice ? (
             <button
-              className="cursor-pointer text-xs text-muted transition-colors hover:text-accent"
+              className="cursor-pointer type-caption text-muted transition-colors hover:text-accent"
               onClick={() => onChange({ max: null, min: null })}
               type="button"
             >
@@ -134,13 +134,13 @@ export function CatalogPriceField({
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted">
+          <span className="inline-flex items-center gap-1 type-label font-semibold text-muted">
             <span>از</span>
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 text-xs font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
@@ -151,13 +151,13 @@ export function CatalogPriceField({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted">
+          <span className="inline-flex items-center gap-1 type-label font-semibold text-muted">
             <span>تا</span>
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="size-3 text-muted" />
           </span>
           <input
-            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 text-xs font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="h-9 w-full rounded-xl border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/20"
             disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}
@@ -224,7 +224,7 @@ export function CatalogPriceField({
         </I18nProvider>
       </div>
 
-      <div className="flex items-center justify-between px-0.5 text-[11px] text-muted tabular-nums">
+      <div className="flex items-center justify-between px-0.5 type-caption text-muted tabular-nums">
         <span className="inline-flex items-center gap-1">
           <span>{formatNumber(sliderMinimum)}</span>
           <span className="sr-only">تومان</span>
@@ -238,7 +238,7 @@ export function CatalogPriceField({
       </div>
 
       {maximumAvailablePrice === undefined ? (
-        <p className="text-muted text-sm leading-relaxed">بازه قیمت در دسترس نیست.</p>
+        <p className="text-muted type-body">بازه قیمت در دسترس نیست.</p>
       ) : null}
     </div>
   );

@@ -57,7 +57,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
           <div className="bg-surface-secondary mx-auto grid size-16 place-items-center rounded-2xl shadow-xs">
             <BagIcon className="size-8 opacity-40" />
           </div>
-          <p className="mt-4 text-sm font-bold">تصویری برای این محصول ثبت نشده است.</p>
+          <p className="mt-4 type-body font-semibold">تصویری برای این محصول ثبت نشده است.</p>
         </div>
       </div>
     );
@@ -100,7 +100,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
         {/* Top Badges / Indicators */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
           {gallery.length > 1 ? (
-            <span className="bg-surface/90 text-foreground border-border/60 pointer-events-auto rounded-full border px-3 py-1 text-xs font-bold shadow-xs backdrop-blur-md">
+            <span className="bg-surface/90 text-foreground border-border/60 pointer-events-auto rounded-full border px-3 py-1 type-label shadow-xs backdrop-blur-md">
               {formatNumber(selected + 1)} /{" "}
               {formatNumber(gallery.length)}
             </span>
@@ -187,7 +187,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
           <Modal.Dialog className="bg-background/95 max-w-4xl p-0 overflow-hidden border border-border/80 shadow-2xl">
             <Modal.CloseTrigger />
             <Modal.Header className="px-6 pt-5 pb-3 border-b border-border/60">
-              <Modal.Heading className="text-base font-bold">
+              <Modal.Heading className="type-body font-semibold">
                 {title ? `بررسی جزئیات: ${title}` : "نمایش با کیفیت بالا"}
               </Modal.Heading>
             </Modal.Header>
@@ -234,7 +234,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                       </button>
                     ))}
                   </div>
-                  <span className="text-muted text-xs font-bold">
+                  <span className="text-muted type-label">
                     {formatNumber(selected + 1)} از {formatNumber(gallery.length)}
                   </span>
                 </div>

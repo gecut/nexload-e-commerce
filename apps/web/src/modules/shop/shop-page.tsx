@@ -99,10 +99,10 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
           <header className="grid items-end gap-5 pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 lg:pb-10">
             <div className="min-w-0">
-              <h1 className="text-2xl leading-relaxed font-black wrap-anywhere sm:text-3xl">
+              <h1 className="type-page-title wrap-anywhere">
                 {selectedCategory?.title ?? "فروشگاه کلاه"}
               </h1>
-              <p className="text-muted mt-2 max-w-2xl text-sm leading-7">
+              <p className="text-muted mt-2 max-w-2xl type-body">
                 {selectedCategory?.description ??
                   "کلاه دلخواهتان را پیدا کنید؛ برای خرید تکی یا تعدادی."}
               </p>
@@ -130,7 +130,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
                     resetControl={
                       <CatalogActionLink
                         action={{ type: "reset" }}
-                        className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 text-sm font-bold"
+                        className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 type-body font-semibold"
                       >
                         مشاهده همه محصولات
                       </CatalogActionLink>

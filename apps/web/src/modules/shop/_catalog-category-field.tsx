@@ -37,12 +37,12 @@ export function CatalogCategoryField({
       >
         {!hideHeader ? (
           <div className="flex items-center justify-between">
-            <Label className="text-foreground text-xs font-bold">
+            <Label className="text-foreground type-label">
               دسته‌بندی‌ مدنظرتان رو انتخاب کنید
             </Label>
             {current ? (
               <button
-                className="text-muted hover:text-accent cursor-pointer text-xs transition-colors"
+                className="text-muted hover:text-accent cursor-pointer type-caption transition-colors"
                 onClick={() => onChange(null)}
                 type="button"
               >
@@ -56,7 +56,7 @@ export function CatalogCategoryField({
           <Radio
             className={cn(
               "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-              "rounded-lg p-2 text-xs transition-all duration-150 outline-none select-none sm:text-sm",
+              "rounded-lg p-2 type-body transition-all duration-150 outline-none select-none",
               "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
               "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
               "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -73,8 +73,8 @@ export function CatalogCategoryField({
                   className={cn(
                     "wrap-anywhere transition-colors",
                     isSelected
-                      ? "text-accent font-bold"
-                      : "text-foreground/80 group-hover:text-foreground",
+                      ? "text-accent font-semibold"
+                      : "text-foreground group-hover:text-foreground",
                   )}
                 >
                   همه دسته‌ها
@@ -94,7 +94,7 @@ export function CatalogCategoryField({
               key={item.slug}
               className={cn(
                 "group relative m-0 flex min-h-8 w-full cursor-pointer items-center gap-2.5",
-                "rounded-lg p-2 text-xs transition-all duration-150 outline-none select-none sm:text-sm",
+                "rounded-lg p-2 type-body transition-all duration-150 outline-none select-none",
                 "data-[hovered=true]:bg-muted/10 data-[selected=true]:bg-accent/10",
                 "data-[focus-visible=true]:ring-accent data-[focus-visible=true]:ring-2",
                 "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -119,8 +119,8 @@ export function CatalogCategoryField({
                     className={cn(
                       "wrap-anywhere transition-colors",
                       isSelected
-                        ? "text-accent font-bold"
-                        : "text-foreground/80 group-hover:text-foreground",
+                        ? "text-accent font-semibold"
+                        : "text-foreground group-hover:text-foreground",
                     )}
                   >
                     {item.title}

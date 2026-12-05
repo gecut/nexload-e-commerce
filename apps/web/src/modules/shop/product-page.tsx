@@ -100,7 +100,7 @@ async function ProductContent({ params }: ProductPageProps) {
                 ) : null}
               </div>
 
-              <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl wrap-anywhere">
+              <h1 className="type-display tracking-tight text-foreground wrap-anywhere">
                 {product.title}
               </h1>
             </header>
