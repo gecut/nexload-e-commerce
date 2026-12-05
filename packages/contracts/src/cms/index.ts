@@ -35,6 +35,7 @@ import {
   variantPricingTierFields
 } from "@repo/schema";
 import { staffEntity } from "@repo/schema/auth/staff";
+import { shippingPaymentModes, shippingProviders } from "@repo/schema/checkout/shipping-method";
 import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { faqEntity } from "@repo/schema/content/faq";
@@ -321,13 +322,17 @@ const trackingCodeSchema = z.string().trim()
 
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum(orderCustomerActions)),
+  // Restated as output types: `createdAt` is Payload's timestamp, not an entity field, and the server writes `number`.
+  createdAt: z.iso.datetime(),
   finalAmount: money,
   id: orderEntity.idSchema,
+  number: z.string().min(1),
   status: orderEntity.fields.status.schema,
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
   address: addressOutputSchema.omit({ id: true, isDefault: true, label: true, }),
+  discountAmount: money,
   discountSnapshot: orderEntity.fields.discountSnapshot.schema,
   items: z.array(z.object({
     id: orderItemEntity.idSchema,
@@ -338,6 +343,19 @@ export const orderDetailSchema = orderSummarySchema.extend({
     unitPrice: money,
   })),
   refunds: z.array(refundProjectionSchema),
+  shippingAmount: money,
+  /** The shipping method as the order recorded it; an order placed before providers existed has null ones. */
+  shippingMethod: z.object({
+    deliveryEstimate: z.string(),
+    paymentMode: z.enum(shippingPaymentModes).nullable(),
+    provider: z.enum(shippingProviders).nullable(),
+    title: z.string(),
+  }),
+  subtotal: money,
+  taxAmount: money,
+  taxIncludedInPrices: z.boolean(),
+  trackingCode: z.string().nullable(),
+  trackingUrl: z.url().nullable(),
 });
 
 export const reviewProjectionSchema = z.object({

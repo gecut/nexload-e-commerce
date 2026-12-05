@@ -1,12 +1,11 @@
-import { type cmsOperations, pricingSnapshotSchema } from "@repo/contracts/cms";
-import { orderEntity } from "@repo/schema/orders/order";
-import { orderItemEntity } from "@repo/schema/orders/order-item";
+import type { cmsOperations } from "@repo/contracts/cms";
+
 import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { Order, OrderItem } from "../../generated/payload-types";
+import type { Order } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
 import { stockOperationError } from "../catalog/stock-errors";
@@ -20,7 +19,7 @@ import {
   refundProjection,
 } from "../payments/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
-import { toOrderSummary } from "./order-projection";
+import { toOrderDetail, toOrderSummary } from "./order-projection";
 import {
   applyOrderTransition,
   applyTrackingCode,
@@ -122,22 +121,6 @@ async function runStaffTransition(
   });
 }
 
-export function projectOrderItem(
-  item: OrderItem,
-) {
-  const pricingSnapshot = pricingSnapshotSchema.parse(item.pricingSnapshot);
-  const productSnapshot = orderItemEntity.fields.productSnapshot.schema.parse(item.productSnapshot);
-
-  return {
-    id: item.id,
-    lineTotal: item.lineTotal,
-    pricingSnapshot,
-    productSnapshot,
-    quantity: item.quantity,
-    unitPrice: item.unitPrice,
-  };
-}
-
 async function findCustomerOrder(
   customerId: string | number,
   orderId: string | number,
@@ -195,32 +178,14 @@ export const orderHandlers: OrderHandlers = {
     const refunds = await orderRefunds(req, order.id);
     const needsDestination = refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 
-    return {
-      ...toOrderSummary(order, orderSummaryContext(policy, {
+    return toOrderDetail(order, {
+      context: orderSummaryContext(policy, {
         needsRefundDestination: needsDestination,
         verifying: await hasVerifyingAttempt(req, order.id),
-      })),
-      address: {
-        ...order.shippingAddressSnapshot,
-        fullAddress: [
-          order.shippingAddressSnapshot.addressLine,
-          `پلاک ${order.shippingAddressSnapshot.plaque}`,
-          order.shippingAddressSnapshot.unit
-            ? `واحد ${order.shippingAddressSnapshot.unit}`
-            : null
-        ].filter(Boolean).join("، "),
-        phone: order.shippingAddressSnapshot.recipientPhone,
-        receiverName: [
-          order.shippingAddressSnapshot.recipientFirstName,
-          order.shippingAddressSnapshot.recipientLastName
-        ].join(" "),
-      },
-      discountSnapshot: orderEntity.fields.discountSnapshot.schema.parse(
-        order.discountSnapshot ?? null,
-      ),
-      items: items.docs.map(projectOrderItem),
-      refunds: refunds.map(refundProjection),
-    };
+      }),
+      items: items.docs,
+      refunds,
+    });
   },
 
   async listForCustomer({ errors, input, req, }) {
