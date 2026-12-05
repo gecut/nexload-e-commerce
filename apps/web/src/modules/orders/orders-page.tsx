@@ -2,20 +2,22 @@
 
 import { Alert, Card } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
 import {
   AccountAsyncState,
-  AccountEmptyState,
-  AccountPageHeader,
   AccountSurface,
-  ProfilePagination,
   StatusChip,
 } from "@/modules/profile";
 import { ordersPageSize } from "@/shared/config/page-sizes";
 import { api } from "@/shared/lib/api.client";
 import { formatMoney } from "@/shared/lib/format";
 import { usePagedList } from "@/shared/lib/use-paged-list";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkButton } from "@/shared/ui/link-button";
+import { PageHeader } from "@/shared/ui/page-header";
+import { Pagination } from "@/shared/ui/pagination";
 
 import { orderStatusLabels } from "./order-status";
 
@@ -42,7 +44,8 @@ export function OrdersPage({ initial }: { initial: Result }) {
 
   return (
     <div className="grid gap-6">
-      <AccountPageHeader
+      <PageHeader
+        className="pb-2"
         description="وضعیت هر سفارش از سیستم اصلی فروشگاه خوانده می‌شود."
         eyebrow="تاریخچه خرید"
         title="سفارش‌های من"
@@ -84,20 +87,19 @@ export function OrdersPage({ initial }: { initial: Result }) {
           ))}
         </ul>
       ) : (
-        <AccountEmptyState
+        <EmptyState
           action={
-            <Link
-              className="rounded-control bg-accent type-body text-accent-foreground inline-flex px-4 py-3 font-semibold"
-              href="/shop"
-            >
+            <LinkButton href="/shop" size="lg">
               شروع خرید
-            </Link>
+            </LinkButton>
           }
+          icon={<CheckIcon className="size-8" />}
           description="سفارش‌های ثبت‌شدهٔ شما در اینجا نمایش داده می‌شوند."
           title="هنوز سفارشی ثبت نشده است"
         />
       )}
-      <ProfilePagination
+      <Pagination
+        className="mt-8"
         currentPage={page}
         onPageChange={(nextPage) => void showPage(nextPage)}
         totalPages={result.totalPages}

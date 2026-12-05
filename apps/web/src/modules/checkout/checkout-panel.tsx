@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@heroui/react";
+import { Button, cn } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -11,7 +11,10 @@ import type { LegalLink } from "@/modules/content/client";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { SubmitButton } from "@/shared/ui/form-controls";
+import { LinkButton } from "@/shared/ui/link-button";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import {
   type CheckoutAddress,
@@ -235,15 +238,15 @@ export function CheckoutPanel({
     <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
       <div className="grid gap-6">
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <span className="type-label text-accent">مرحله ۱</span>
-              <h2 className="type-section-title mt-1">نشانی تحویل</h2>
-            </div>
-            <Link className="type-label text-accent" href="/profile/addresses">
-              مدیریت نشانی‌ها
-            </Link>
-          </div>
+          <SectionHeader
+            actions={
+              <Link className="type-label text-accent" href="/profile/addresses">
+                مدیریت نشانی‌ها
+              </Link>
+            }
+            eyebrow="مرحله ۱"
+            title="نشانی تحویل"
+          />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {addresses.map((address) => {
               const selected = String(address.id) === addressId;
@@ -286,10 +289,7 @@ export function CheckoutPanel({
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
-          <div>
-            <span className="type-label text-accent">مرحله ۲</span>
-            <h2 className="type-section-title mt-1">روش ارسال</h2>
-          </div>
+          <SectionHeader eyebrow="مرحله ۲" title="روش ارسال" />
           <div className="mt-5 grid gap-3">
             {preview.availableShippingMethods.map((method) => {
               const selected = String(method.id) === shippingMethodId;
@@ -333,15 +333,15 @@ export function CheckoutPanel({
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="type-label text-accent">مرحله ۳</span>
-              <h2 className="type-section-title mt-1">مرور اقلام</h2>
-            </div>
-            <Link className="type-label text-accent" href="/cart">
-              ویرایش سبد
-            </Link>
-          </div>
+          <SectionHeader
+            actions={
+              <Link className="type-label text-accent" href="/cart">
+                ویرایش سبد
+              </Link>
+            }
+            eyebrow="مرحله ۳"
+            title="مرور اقلام"
+          />
           <ul className="mt-5 divide-y">
             {cart.items.map((item) => (
               <li
@@ -377,7 +377,7 @@ export function CheckoutPanel({
       </div>
 
       <aside className="rounded-surface bg-surface text-surface-foreground shadow-raised p-5 md:p-7 lg:sticky lg:top-28">
-        <h2 className="type-section-title">خلاصه پرداخت</h2>
+        <SectionHeader title="خلاصه پرداخت" />
         <dl
           aria-busy={previewPending}
           className={`type-body mt-6 grid gap-3 transition-opacity ${previewPending ? "opacity-45" : ""}`}
@@ -512,29 +512,23 @@ function CheckoutNotice({
   onAction?: () => void;
   title: string;
 }) {
-  const actionClass =
-    "mt-6 inline-flex min-h-control-lg items-center justify-center rounded-control bg-accent px-6 font-semibold text-accent-foreground";
-
   return (
-    <div className="rounded-surface bg-background p-block grid min-h-112 place-items-center border border-dashed text-center">
-      <div className="max-w-md">
-        <span className="bg-accent/8 text-accent mx-auto grid size-16 place-items-center rounded-full">
-          <BagIcon className="size-7" />
-        </span>
-        <h2 className="type-page-title mt-5">{title}</h2>
-        {message ? (
-          <p className="type-body text-muted mt-3">{message}</p>
-        ) : null}
-        {actionHref ? (
-          <Link className={actionClass} href={actionHref}>
+    <EmptyState
+      action={
+        actionHref ? (
+          <LinkButton href={actionHref} size="lg">
             {actionLabel}
-          </Link>
+          </LinkButton>
         ) : (
-          <button className={actionClass} onClick={onAction} type="button">
+          <Button onPress={onAction} size="lg" variant="primary">
             {actionLabel}
-          </button>
-        )}
-      </div>
-    </div>
+          </Button>
+        )
+      }
+      className="bg-background min-h-112"
+      description={message}
+      icon={<BagIcon className="size-7" />}
+      title={title}
+    />
   );
 }

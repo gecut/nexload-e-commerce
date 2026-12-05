@@ -1,5 +1,7 @@
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { SectionHeader } from "@/shared/ui/section-header";
+
 import { HatScrollSequence } from "./_hat-scroll-sequence";
 import { QualityAccordion } from "./_quality-accordion";
 
@@ -23,21 +25,11 @@ export function QualitySection() {
 
         {/* Left side in RTL */}
         <div className="w-full flex-1">
-          <div className="flex items-center gap-2">
-            <span className="bg-accent size-1.5 rounded-full" />
-            <span className="text-accent type-label tracking-wide">
-              استانداردهای مهندسی ساخت کلاهت‌باکس
-            </span>
-          </div>
-
-          <h2 className="text-foreground mt-2.5 type-page-title text-balance">
-            مهندسی کیفیت و ایستایی فرم
-          </h2>
-
-          <p className="text-muted mt-2.5 max-w-lg type-body text-pretty">
-            چهار معیار ساختاری که تفاوت یک کلاه استاندارد با محصولی بادوام را
-            رقم می‌زنند؛ از دقت الگو تا الیاف طبیعی و تنفس‌پذیر.
-          </p>
+          <SectionHeader
+            description="چهار معیار ساختاری که تفاوت یک کلاه استاندارد با محصولی بادوام را رقم می‌زنند؛ از دقت الگو تا الیاف طبیعی و تنفس‌پذیر."
+            eyebrow="استانداردهای مهندسی ساخت کلاهت‌باکس"
+            title="مهندسی کیفیت و ایستایی فرم"
+          />
 
           <div className="mt-6">
             <QualityAccordion />

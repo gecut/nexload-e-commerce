@@ -6,7 +6,7 @@
     "native-control": 3
   },
   "apps/web/src/modules/checkout/checkout-panel.tsx": {
-    "native-control": 5
+    "native-control": 4
   },
   "apps/web/src/modules/custom-order/_customize.tsx": {
     "native-control": 8

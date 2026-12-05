@@ -16,6 +16,16 @@ type BlogIndexProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 };
 
+function blogPageHref(query: URLSearchParams, page: number): string {
+  const next = new URLSearchParams(query);
+
+  if (page <= 1) next.delete("page");
+  else next.set("page", String(page));
+  const search = next.toString();
+
+  return search ? `/blogs?${search}` : "/blogs";
+}
+
 async function BlogIndexContent({ searchParams }: BlogIndexProps) {
   const params = await searchParams;
   const page = Math.max(1, Number(typeof params.page === "string" ? params.page : 1) || 1);
@@ -62,7 +72,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
         {articles.length > 0 ? (
           <section aria-labelledby="latest-articles" className="mt-16"><div className="mb-8 flex items-end justify-between border-b pb-4"><h2 className="type-page-title" id="latest-articles">تازه‌ترین مقاله‌ها</h2><span className="type-caption text-muted">{formatNumber(result.totalItems)} مقاله</span></div><div className="grid gap-x-7 gap-y-block md:grid-cols-2 xl:grid-cols-3">{articles.map((article) => <BlogCard key={String(article.id)} article={article} />)}</div></section>
         ) : null}
-        <Pagination currentPage={result.page} pathname="/blogs" query={query} totalPages={result.totalPages} />
+        <Pagination className="mt-10" currentPage={result.page} hrefFor={(page) => blogPageHref(query, page)} totalPages={result.totalPages} />
       </div>
     </div>
   );

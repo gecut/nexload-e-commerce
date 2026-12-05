@@ -2,6 +2,8 @@ import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 
 import { getLandingData } from "@/modules/content/server";
+import { PageHeader } from "@/shared/ui/page-header";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import { ContactForm } from "./contact-form";
 
@@ -12,15 +14,12 @@ export async function ContactPage() {
     <div className="bg-background-secondary pb-section pt-header-clear">
       <div className="site-container gap-block grid items-start lg:grid-cols-[.75fr_1.25fr]">
         <div className="rounded-surface bg-surface text-surface-foreground md:p-block p-6 lg:sticky lg:top-28">
-          <span className="type-body text-accent font-semibold">
-            تماس با ما
-          </span>
-          <h1 className="type-display mt-3">پیامتان مستقیم ثبت می‌شود</h1>
-          <p className="type-body text-muted mt-4">
-            پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری را با جزئیات
-            بنویسید. پیام شما در سامانه فروشگاه ذخیره می‌شود تا تیم پشتیبانی آن
-            را پیگیری کند.
-          </p>
+          <PageHeader
+            description="پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری را با جزئیات بنویسید. پیام شما در سامانه فروشگاه ذخیره می‌شود تا تیم پشتیبانی آن را پیگیری کند."
+            eyebrow="تماس با ما"
+            size="display"
+            title="پیامتان مستقیم ثبت می‌شود"
+          />
           <div className="type-body mt-8 grid gap-3">
             {shell.supportPhone ? (
               <a
@@ -45,7 +44,7 @@ export async function ContactPage() {
           </div>
         </div>
         <div>
-          <h2 className="type-page-title mb-5">ارسال پیام</h2>
+          <SectionHeader className="mb-5" title="ارسال پیام" />
           <ContactForm />
         </div>
       </div>

@@ -2,6 +2,7 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 
 import { ProductCard } from "@/shared/ui/product-card";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { LandingData } from "./_types";
 
@@ -24,18 +25,13 @@ export function FeaturedProductsSection({
     >
       {/* Centered Minimal Header */}
       <div className="site-container">
-        <div className="mx-auto max-w-xl text-center">
-          <h2
-            className="type-page-title tracking-tight"
-            id="featured-products-heading"
-          >
-            محصولات منتخب
-          </h2>
-          <p className="text-accent-foreground mt-2.5 type-body font-normal">
-            مجموعه‌ای از محبوب‌ترین کلاه‌ها با کیفیت دوخت بالا و طراحی استاندارد،
-            مناسب استایل روزمره و سفارش تکی یا تعدادی.
-          </p>
-        </div>
+        <SectionHeader
+          align="center"
+          description="مجموعه‌ای از محبوب‌ترین کلاه‌ها با کیفیت دوخت بالا و طراحی استاندارد، مناسب استایل روزمره و سفارش تکی یا تعدادی."
+          id="featured-products-heading"
+          title="محصولات منتخب"
+          tone="inverse"
+        />
       </div>
 
       {/* Full-width Carousel with Edge Progressive Blur */}

@@ -2,6 +2,7 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 
 import { BlogCard } from "@/modules/blog";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { LandingData } from "./_types";
 
@@ -24,18 +25,12 @@ export function LatestArticlesSection({
     >
       {/* Editorial Header (Minimal, Balanced, Centered, No Badge) */}
       <div className="site-container">
-        <div className="mx-auto max-w-xl text-center">
-          <h2
-            className="text-foreground type-page-title tracking-tight"
-            id="latest-articles-heading"
-          >
-            خواندنی‌ها و راهنمای استایل
-          </h2>
-          <p className="text-muted mt-2.5 type-body font-normal">
-            راهنمای کاربردی انتخاب فرم کلاه، هماهنگی با فرم صورت و نکات نگهداری
-            برای داشتن استایلی متناسب و ماندگار.
-          </p>
-        </div>
+        <SectionHeader
+          align="center"
+          description="راهنمای کاربردی انتخاب فرم کلاه، هماهنگی با فرم صورت و نکات نگهداری برای داشتن استایلی متناسب و ماندگار."
+          id="latest-articles-heading"
+          title="خواندنی‌ها و راهنمای استایل"
+        />
       </div>
 
       {/* Full-width Carousel with Edge Progressive Blur */}

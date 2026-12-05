@@ -6,11 +6,11 @@ import { Suspense } from "react";
 import { ProductReviews } from "@/modules/reviews";
 import { loadProductReviews } from "@/modules/reviews/server";
 import { logWebWarn } from "@/shared/lib/logging";
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getProduct } from "./catalog.server";
-import { ProductBreadcrumbs } from "./product-breadcrumbs";
 import { ProductDetails } from "./product-details";
 import { ProductGallery } from "./product-gallery";
 import { ProductPurchasePanel } from "./product-purchase-panel";
@@ -57,8 +57,10 @@ async function ProductContent({ params }: ProductPageProps) {
   return (
     <article className="pt-header-clear pb-section">
       <div className="site-container">
-        <ProductBreadcrumbs
+        <Breadcrumbs
+          className="mb-6"
           items={[
+            { label: "خانه", href: "/" },
             { label: "فروشگاه", href: "/shop" },
             ...(category
               ? [{ label: category.title, href: `/shop/c/${category.slug}` }]

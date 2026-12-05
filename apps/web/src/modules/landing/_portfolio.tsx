@@ -3,23 +3,24 @@ import Link from "next/link";
 
 import { portfolioImages } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
+import { SectionHeader } from "@/shared/ui/section-header";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 export function PortfolioSection() {
   return (
     <section className="site-container">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="type-page-title">
-          کلاه‌ها در قاب واقعی
-        </h2>
-        <Link
-          className="text-accent inline-flex items-center gap-2 font-semibold"
-          href="/portfolio"
-        >
-          همه نمونه‌کارها
-          <ArrowLeftIcon className="size-5" />
-        </Link>
-      </div>
+      <SectionHeader
+        actions={
+          <Link
+            className="text-accent inline-flex items-center gap-2 font-semibold"
+            href="/portfolio"
+          >
+            همه نمونه‌کارها
+            <ArrowLeftIcon className="size-5" />
+          </Link>
+        }
+        title="کلاه‌ها در قاب واقعی"
+      />
       <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-4">
         {portfolioImages.slice(0, 8).map((src, index) => (
           <div

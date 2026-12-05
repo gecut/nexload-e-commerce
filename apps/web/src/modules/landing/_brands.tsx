@@ -2,6 +2,7 @@
 import { brandLogos } from "@/shared/config/site";
 import { Marquee } from "@/shared/ui/marquee";
 import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
+import { SectionHeader } from "@/shared/ui/section-header";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 function BrandCard({ src }: { src: string }) {
@@ -27,18 +28,12 @@ export function BrandsSection() {
       className="space-y-block overflow-hidden py-section"
     >
       <div className="site-container">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2
-            className="text-foreground type-page-title text-balance"
-            id="brands-heading"
-          >
-            همکاری با برندها و سازمان‌ها
-          </h2>
-          <p className="text-muted mt-2 type-body">
-            طراحی و تولید اختصاصی انواع کلاه با متریال مرغوب و استانداردهای کیفی
-            بالا برای مجموعه‌ها و تیم‌های معتبر.
-          </p>
-        </div>
+        <SectionHeader
+          align="center"
+          description="طراحی و تولید اختصاصی انواع کلاه با متریال مرغوب و استانداردهای کیفی بالا برای مجموعه‌ها و تیم‌های معتبر."
+          id="brands-heading"
+          title="همکاری با برندها و سازمان‌ها"
+        />
       </div>
 
       <div className="relative isolate flex flex-col gap-3.5 overflow-hidden">

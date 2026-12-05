@@ -17,6 +17,8 @@ import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { DrawerSheet } from "@/shared/ui/drawer";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkButton } from "@/shared/ui/link-button";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 
 import { useCart } from "./cart-provider";
@@ -100,15 +102,17 @@ export function CartDrawer() {
           </span>
           <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
         </Button>
-        <Link
-          className="border-border/80 hover:bg-overlay text-foreground flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center type-body font-semibold transition-colors select-none"
+        <LinkButton
+          className="w-full"
           href="/cart"
           onClick={() => closeCart({ isNavigating: true })}
+          size="lg"
+          variant="secondary"
         >
-          <BagIcon className="size-4 shrink-0 text-muted" />
+          <BagIcon className="size-4 shrink-0" />
           <span>مشاهده کامل سبد</span>
-          <ArrowLeftIcon className="size-4 shrink-0 ms-auto text-muted" />
-        </Link>
+          <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
+        </LinkButton>
       </div>
     </div>
   );
@@ -130,23 +134,19 @@ export function CartDrawer() {
             <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
           </div>
         ) : isEmpty ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <span className="bg-accent/10 text-accent grid size-16 place-items-center rounded-full">
-              <BagIcon className="size-8" />
-            </span>
-            <p className="mt-4 type-body font-semibold">سبد خرید شما خالی است</p>
-            <p className="text-muted mt-1 type-caption">
-              محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید.
-            </p>
-            <Link
-              className="bg-accent text-accent-foreground mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 type-body font-semibold"
-              href="/shop"
-              onClick={() => closeCart({ isNavigating: true })}
-            >
-              <span>رفتن به فروشگاه</span>
-              <ArrowLeftIcon className="size-4 shrink-0" />
-            </Link>
-          </div>
+          <EmptyState
+            action={
+              <LinkButton href="/shop" onClick={() => closeCart({ isNavigating: true })}>
+                <span>رفتن به فروشگاه</span>
+                <ArrowLeftIcon className="size-4 shrink-0" />
+              </LinkButton>
+            }
+            className="border-none bg-transparent py-10"
+            description="محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید."
+            icon={<BagIcon className="size-8" />}
+            title="سبد خرید شما خالی است"
+            titleAs="h3"
+          />
         ) : (
           <ul className="divide-border/60 grid divide-y">
             {cart?.items.map((item) => {

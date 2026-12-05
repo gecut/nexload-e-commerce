@@ -1,17 +1,18 @@
 "use client";
 
 import { Alert, Button } from "@heroui/react";
-import Link from "next/link";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkButton } from "@/shared/ui/link-button";
+import { PageHeader } from "@/shared/ui/page-header";
 import { ProductCard } from "@/shared/ui/product-card";
 
 import type { WishlistProduct as Product } from "./_profile-types";
 
 import {
-  AccountEmptyState,
-  AccountPageHeader,
   ConfirmActionDialog,
 } from "./_account-ui";
 
@@ -47,7 +48,7 @@ export function WishlistPage({ initial }: { initial: Product[] }) {
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />
+      <PageHeader className="pb-2" eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />
 
       {message ? (
         <Alert status="danger">
@@ -74,14 +75,12 @@ export function WishlistPage({ initial }: { initial: Product[] }) {
           ))}
         </ul>
       ) : (
-        <AccountEmptyState
+        <EmptyState
+          icon={<CheckIcon className="size-8" />}
           action={
-            <Link
-              className="inline-flex items-center rounded-control bg-accent px-5 py-2.5 type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-              href="/shop"
-            >
+            <LinkButton href="/shop" size="lg">
               مشاهده محصولات
-            </Link>
+            </LinkButton>
           }
           description="در صفحهٔ هر محصول، نشان قلب را انتخاب کنید تا به این فهرست اضافه شود."
           title="فهرست علاقه‌مندی‌ها خالی است"

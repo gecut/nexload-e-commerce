@@ -14,12 +14,14 @@ import { useMemo, useState } from "react";
 import { reviewsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { EmptyState } from "@/shared/ui/empty-state";
 import {
   FormField,
   FormInput,
   FormTextArea,
   SubmitButton,
 } from "@/shared/ui/form-controls";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { Review, ReviewPage } from "./_review-types";
 
@@ -120,30 +122,22 @@ export function ProductReviews({
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
       {/* Header & Overall Summary Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="type-page-title text-foreground" id="reviews-heading">
-              دیدگاه‌ها و تجربیات خریداران
-            </h2>
-            <Chip size="sm" variant="secondary">
-              <Chip.Label>{formatNumber(reviews.length)} نظر</Chip.Label>
-            </Chip>
-          </div>
-          <p className="text-muted type-body mt-1">
-            نظرات و بازخوردهای ثبت‌شده توسط خریداران واقعی این محصول
-          </p>
-        </div>
-
-        <Button
-          className="rounded-control font-semibold shadow-surface transition active:scale-[0.98]"
-          onPress={() => setIsFormOpen(true)}
-          variant="primary"
-        >
-          <PenIcon className="size-4" />
-          ثبت دیدگاه جدید
-        </Button>
-      </div>
+      <SectionHeader
+        actions={
+          <Button
+            className="rounded-control font-semibold shadow-surface transition active:scale-[0.98]"
+            onPress={() => setIsFormOpen(true)}
+            variant="primary"
+          >
+            <PenIcon className="size-4" />
+            ثبت دیدگاه جدید
+          </Button>
+        }
+        description="نظرات و بازخوردهای ثبت‌شده توسط خریداران واقعی این محصول"
+        eyebrow={`${formatNumber(reviews.length)} نظر`}
+        id="reviews-heading"
+        title="دیدگاه‌ها و تجربیات خریداران"
+      />
 
       {/* Ratings Overview Card */}
       <div className="bg-surface-secondary/40 rounded-card border border-border/80 p-5 sm:p-6 grid gap-6 sm:grid-cols-12 items-center">
@@ -269,25 +263,22 @@ export function ProductReviews({
           </div>
         ) : (
           /* Empty State */
-          <div className="bg-surface-secondary/40 rounded-card border border-dashed border-border/80 p-8 sm:p-10 text-center flex flex-col items-center gap-3">
-            <div className="bg-surface grid size-14 place-items-center rounded-control shadow-surface text-muted">
-              <CommentIcon className="size-7 opacity-40" />
-            </div>
-            <h3 className="type-body font-semibold text-foreground">
-              اولین نفری باشید که نظر می‌دهد!
-            </h3>
-            <p className="text-muted type-body max-w-md">
-              اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید.
-            </p>
-            <Button
-              className="mt-2 rounded-control font-semibold shadow-surface"
-              onPress={() => setIsFormOpen(true)}
-              variant="primary"
-            >
-              <PenIcon className="size-4" />
-              ثبت اولین دیدگاه
-            </Button>
-          </div>
+          <EmptyState
+            action={
+              <Button
+                className="rounded-control font-semibold shadow-surface"
+                onPress={() => setIsFormOpen(true)}
+                variant="primary"
+              >
+                <PenIcon className="size-4" />
+                ثبت اولین دیدگاه
+              </Button>
+            }
+            description="اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید."
+            icon={<CommentIcon className="size-8" />}
+            title="اولین نفری باشید که نظر می‌دهد!"
+            titleAs="h3"
+          />
         )}
       </div>
 

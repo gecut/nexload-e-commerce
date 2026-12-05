@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 
 import { formatPaddedNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { LandingData } from "./_types";
 
@@ -123,18 +124,11 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
     <div className="grid grid-cols-1 gap-block lg:grid-cols-12">
       {/* Sidebar Guide Column */}
       <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-        <div>
-          <h2
-            className="text-foreground type-page-title tracking-tight"
-            id="faq-heading"
-          >
-            پرسش‌های پرتکرار
-          </h2>
-          <p className="text-muted mt-3 type-body">
-            پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و
-            خرید تعدادی در کلاهت‌باکس.
-          </p>
-        </div>
+        <SectionHeader
+          description="پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و خرید تعدادی در کلاهت‌باکس."
+          id="faq-heading"
+          title="پرسش‌های پرتکرار"
+        />
 
         {availableCategories.length > 1 ? (
           <div

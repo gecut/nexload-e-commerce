@@ -12,11 +12,11 @@ import {
   Box as ReturnIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
-import Link from "next/link";
 
 import type { api } from "@/shared/lib/api.client";
 
 import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { LinkButton } from "@/shared/ui/link-button";
 
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
@@ -155,30 +155,26 @@ export function CartOrderSummary({
 
         {/* Main Checkout CTA */}
         <div className="mt-6">
-          <Link
-            className="block w-full"
+          <LinkButton
+            className="w-full shadow-raised"
             href={checkoutHref}
             onClick={async () => {
               if (flushPendingUpdates) {
                 await flushPendingUpdates();
               }
             }}
+            size="lg"
           >
-            <Button
-              className="w-full min-h-12 type-body font-semibold shadow-raised gap-2 cursor-pointer rounded-control flex items-center justify-center"
-              variant="primary"
-            >
-              {checkoutHref.startsWith("/auth") ? (
-                <UserIcon className="size-4 shrink-0" />
-              ) : null}
-              <span>
-                {checkoutHref.startsWith("/auth")
-                  ? "ورود و ثبت سفارش"
-                  : "تکمیل و انتخاب آدرس ارسال"}
-              </span>
-              <ArrowLeftIcon className="size-4 shrink-0" />
-            </Button>
-          </Link>
+            {checkoutHref.startsWith("/auth") ? (
+              <UserIcon className="size-4 shrink-0" />
+            ) : null}
+            <span>
+              {checkoutHref.startsWith("/auth")
+                ? "ورود و ثبت سفارش"
+                : "تکمیل و انتخاب آدرس ارسال"}
+            </span>
+            <ArrowLeftIcon className="size-4 shrink-0" />
+          </LinkButton>
           <p className="mt-2.5 type-caption text-center text-muted">
             هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
           </p>

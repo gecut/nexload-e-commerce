@@ -16,12 +16,12 @@ import { useCallback, useState } from "react";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { PageHeader } from "@/shared/ui/page-header";
 
 import type { Address } from "./_profile-types";
 
 import {
-  AccountEmptyState,
-  AccountPageHeader,
   AccountSurface,
   ConfirmActionDialog,
   StatusChip,
@@ -130,8 +130,9 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader
-        action={
+      <PageHeader
+        className="pb-2"
+        actions={
           <Button
             onPress={() => {
               setEditingAddress(null);
@@ -218,7 +219,8 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
             ))}
           </ul>
         ) : (
-          <AccountEmptyState
+          <EmptyState
+            icon={<CheckIcon className="size-8" />}
             action={
               <Button
                 onPress={() => {

@@ -1,108 +1,185 @@
+import type { MouseEvent, ReactNode } from "react";
+
+import { Button } from "@heroui/react";
+import { buttonVariants, cn } from "@heroui/styles";
 import {
   AltArrowLeft as ChevronLeftIcon,
   AltArrowRight as ChevronRightIcon,
 } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 
+import { pageLinkClick, pageWindow } from "./_pagination";
 
-type PaginationProps = {
+type PaginationBaseProps = {
+  className?: string;
   currentPage: number;
-  pathname: string;
-  query?: URLSearchParams;
+  /** Blocks every page change, for example while a transition is pending. */
+  isDisabled?: boolean;
   totalPages: number;
 };
 
-function pageHref(
-  pathname: string,
-  query: URLSearchParams,
-  page: number,
-): string {
-  const next = new URLSearchParams(query);
+/**
+ * Link mode renders `next/link` anchors. A Server Component may pass only
+ * `hrefFor`: `onNavigate` and `isDisabled` attach a click handler, so they
+ * need a Client Component caller.
+ */
+type PaginationLinkProps = PaginationBaseProps & {
+  hrefFor: (page: number) => string;
+  /** Takes over a plain primary click; a modified click keeps the href. */
+  onNavigate?: (page: number) => void;
+};
 
-  if (page <= 1) next.delete("page");
-  else next.set("page", String(page));
-  const search = next.toString();
+/** Button mode is for a state-paged list that has no page URL. */
+type PaginationButtonProps = PaginationBaseProps & {
+  onPageChange: (page: number) => void;
+};
 
-  return search ? `${pathname}?${search}` : pathname;
+export type PaginationProps = PaginationButtonProps | PaginationLinkProps;
+
+const previousLabel = "صفحه قبل";
+const nextLabel = "صفحه بعد";
+
+function pageLabel(page: number): string {
+  return `صفحه ${formatNumber(page)}`;
 }
 
-export function Pagination({
-  currentPage,
-  pathname,
-  query = new URLSearchParams(),
-  totalPages,
-}: PaginationProps) {
+function pageVariant(isCurrent: boolean) {
+  return isCurrent ? "primary" : "outline";
+}
+
+export function Pagination(props: PaginationProps) {
+  const { className, totalPages } = props;
+
   if (totalPages <= 1) return null;
-  const pages = [
-    ...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages]),
-  ]
-    .filter((page) => page >= 1 && page <= totalPages)
-    .sort((left, right) => left - right);
 
   return (
     <nav
       aria-label="صفحه‌بندی"
-      className="mt-10 flex flex-wrap items-center justify-center gap-2"
+      className={cn("gap-inline flex flex-wrap items-center justify-center", className)}
     >
-      {currentPage <= 1 ? (
-        <span
-          aria-disabled="true"
-          aria-label="صفحه قبل"
-          className="text-muted inline-flex size-11 items-center justify-center rounded-control border opacity-35"
-        >
-          <ChevronRightIcon className="size-5" />
-        </span>
-      ) : (
-        <Link
-          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-control border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
-          href={pageHref(pathname, query, Math.max(1, currentPage - 1))}
-        >
-          <ChevronRightIcon className="size-5" />
-          <span className="sr-only">صفحه قبل</span>
-        </Link>
-      )}
-      {pages.map((page, index) => {
-        const previous = pages[index - 1];
-
-        return (
-          <span key={page} className="contents">
-            {previous && page - previous > 1 ? (
-              <span className="text-muted px-1">…</span>
-            ) : null}
-            <Link
-              aria-current={page === currentPage ? "page" : undefined}
-              aria-label={`صفحه ${formatNumber(page)}`}
-              className="bg-background hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground inline-flex size-11 items-center justify-center rounded-control border type-body font-semibold transition-colors"
-              href={pageHref(pathname, query, page)}
-            >
-              {formatNumber(page)}
-            </Link>
-          </span>
-        );
-      })}
-      {currentPage >= totalPages ? (
-        <span
-          aria-disabled="true"
-          aria-label="صفحه بعد"
-          className="text-muted inline-flex size-11 items-center justify-center rounded-control border opacity-35"
-        >
-          <ChevronLeftIcon className="size-5" />
-        </span>
-      ) : (
-        <Link
-          className="bg-background text-foreground hover:border-accent hover:text-accent inline-flex size-11 items-center justify-center rounded-control border transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-35"
-          href={pageHref(
-            pathname,
-            query,
-            Math.min(totalPages, currentPage + 1),
-          )}
-        >
-          <ChevronLeftIcon className="size-5" />
-          <span className="sr-only">صفحه بعد</span>
-        </Link>
-      )}
+      {"hrefFor" in props ? <PaginationLinks {...props} /> : <PaginationButtons {...props} />}
     </nav>
+  );
+}
+
+function PageGap() {
+  return <span className="text-muted px-1">…</span>;
+}
+
+function PaginationLinks({
+  currentPage,
+  hrefFor,
+  isDisabled = false,
+  onNavigate,
+  totalPages,
+}: PaginationLinkProps) {
+  const clickHandler =
+    onNavigate || isDisabled
+      ? (page: number) => (event: MouseEvent<HTMLAnchorElement>) => {
+          const action = pageLinkClick(event, { hasNavigate: Boolean(onNavigate), isDisabled });
+
+          if (action === "native") return;
+          event.preventDefault();
+          if (action === "navigate") onNavigate?.(page);
+        }
+      : undefined;
+
+  function pageLink(page: number, content: ReactNode, label: string, isCurrent = false) {
+    return (
+      <Link
+        aria-current={isCurrent ? "page" : undefined}
+        aria-disabled={isDisabled || undefined}
+        aria-label={label}
+        className={buttonVariants({ isIconOnly: true, size: "sm", variant: pageVariant(isCurrent) })}
+        href={hrefFor(page)}
+        onClick={clickHandler?.(page)}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  function edge(page: number, content: ReactNode, label: string, isAvailable: boolean) {
+    return isAvailable ? (
+      pageLink(page, content, label)
+    ) : (
+      <span
+        aria-disabled="true"
+        aria-label={label}
+        className={buttonVariants({ isIconOnly: true, size: "sm", variant: "outline" })}
+        role="link"
+      >
+        {content}
+      </span>
+    );
+  }
+
+  return (
+    <>
+      {edge(currentPage - 1, <ChevronRightIcon className="size-5" />, previousLabel, currentPage > 1)}
+      {pageWindow(currentPage, totalPages).map((page, index) =>
+        page === null ? (
+          <PageGap key={`gap-${index}`} />
+        ) : (
+          <Fragment key={page}>
+            {pageLink(page, formatNumber(page), pageLabel(page), page === currentPage)}
+          </Fragment>
+        ),
+      )}
+      {edge(currentPage + 1, <ChevronLeftIcon className="size-5" />, nextLabel, currentPage < totalPages)}
+    </>
+  );
+}
+
+function PaginationButtons({
+  currentPage,
+  isDisabled = false,
+  onPageChange,
+  totalPages,
+}: PaginationButtonProps) {
+  return (
+    <>
+      <Button
+        aria-label={previousLabel}
+        isDisabled={isDisabled || currentPage <= 1}
+        isIconOnly
+        onPress={() => onPageChange(currentPage - 1)}
+        size="sm"
+        variant="outline"
+      >
+        <ChevronRightIcon className="size-5" />
+      </Button>
+      {pageWindow(currentPage, totalPages).map((page, index) =>
+        page === null ? (
+          <PageGap key={`gap-${index}`} />
+        ) : (
+          <Button
+            key={page}
+            aria-current={page === currentPage ? "page" : undefined}
+            aria-label={pageLabel(page)}
+            isDisabled={isDisabled}
+            isIconOnly
+            onPress={() => onPageChange(page)}
+            size="sm"
+            variant={pageVariant(page === currentPage)}
+          >
+            {formatNumber(page)}
+          </Button>
+        ),
+      )}
+      <Button
+        aria-label={nextLabel}
+        isDisabled={isDisabled || currentPage >= totalPages}
+        isIconOnly
+        onPress={() => onPageChange(currentPage + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <ChevronLeftIcon className="size-5" />
+      </Button>
+    </>
   );
 }

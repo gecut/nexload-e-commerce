@@ -1,5 +1,8 @@
+import { buttonVariants } from "@heroui/styles";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
 import { CatalogActionLink } from "./_catalog-action-link";
 import { CatalogActiveFilters } from "./_catalog-active-filters";
@@ -10,7 +13,6 @@ import { CatalogResults } from "./_catalog-results";
 import { CatalogSearch } from "./_catalog-search";
 import { readCatalogState } from "./_catalog-state";
 import { CatalogToolbar } from "./_catalog-toolbar";
-import { ShopBreadcrumbs } from "./_shop-breadcrumbs";
 import { ShopPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getCatalogFacets } from "./catalog.server";
 import { ProductGrid } from "./product-grid";
@@ -86,14 +88,16 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
     >
       <div className="pt-header-clear pb-section">
         <section className="site-container">
-          <ShopBreadcrumbs
+          <Breadcrumbs
+            className="mb-6"
             items={
               selectedCategory
                 ? [
+                    { label: "خانه", href: "/" },
                     { label: "فروشگاه", href: "/shop" },
                     { label: selectedCategory.title },
                   ]
-                : [{ label: "فروشگاه" }]
+                : [{ label: "خانه", href: "/" }, { label: "فروشگاه" }]
             }
           />
 
@@ -132,7 +136,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
                     resetControl={
                       <CatalogActionLink
                         action={{ type: "reset" }}
-                        className="rounded-field bg-accent text-accent-foreground mt-3 inline-flex min-h-12 items-center px-5 type-body font-semibold"
+                        className={buttonVariants({ size: "lg", variant: "primary" })}
                       >
                         مشاهده همه محصولات
                       </CatalogActionLink>

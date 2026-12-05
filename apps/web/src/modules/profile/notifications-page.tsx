@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Button, Card } from "@heroui/react";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -8,15 +9,15 @@ import { notificationsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate } from "@/shared/lib/format";
 import { usePagedList } from "@/shared/lib/use-paged-list";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { PageHeader } from "@/shared/ui/page-header";
+import { Pagination } from "@/shared/ui/pagination";
 
 import type { NotificationsResult } from "./_profile-types";
 
 import {
   AccountAsyncState,
-  AccountEmptyState,
-  AccountPageHeader,
   AccountSurface,
-  ProfilePagination,
 } from "./_account-ui";
 
 type Notification = NotificationsResult["items"][number];
@@ -58,8 +59,9 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader
-        action={
+      <PageHeader
+        className="pb-2"
+        actions={
           hasUnread ? (
             <Button isDisabled={pending} onPress={() => void markAllRead()} variant="secondary">
               خواندن همه
@@ -118,13 +120,15 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
           })}
         </ul>
       ) : (
-        <AccountEmptyState
+        <EmptyState
+          icon={<CheckIcon className="size-8" />}
           description="در حال حاضر رویداد جدیدی برای حساب شما ثبت نشده است."
           title="اعلانی برای نمایش وجود ندارد"
         />
       )}
 
-      <ProfilePagination
+      <Pagination
+        className="mt-8"
         currentPage={page}
         onPageChange={(nextPage) => void showPage(nextPage)}
         totalPages={result.totalPages}

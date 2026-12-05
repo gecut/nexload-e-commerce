@@ -8,10 +8,12 @@ import { useState } from "react";
 import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { announceSignedOut } from "@/shared/lib/signed-out";
+import { LinkButton } from "@/shared/ui/link-button";
+import { PageHeader } from "@/shared/ui/page-header";
 
 import type { Overview } from "./_profile-types";
 
-import { AccountPageHeader, AccountSurface } from "./_account-ui";
+import { AccountSurface } from "./_account-ui";
 import { ProfileNameForm } from "./_profile-name-form";
 
 export function ProfileOverview({ initial }: { initial: Overview }) {
@@ -28,12 +30,13 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
 
   return (
     <div className="space-y-6">
-      <AccountPageHeader
-        action={
+      <PageHeader
+        actions={
           <Button onPress={() => void signOut()} size="sm" variant="secondary">
             خروج از حساب
           </Button>
         }
+        className="pb-2"
         description={data.user.phone}
         eyebrow="خوش آمدید"
         title={data.user.displayName ?? "حساب من"}
@@ -63,24 +66,15 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
             <Card.Title>دسترسی سریع</Card.Title>
           </Card.Header>
           <Card.Content className="space-y-3">
-            <Link
-              className="block rounded-control bg-accent px-4 py-3 text-center type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-              href="/shop"
-            >
+            <LinkButton className="w-full" href="/shop" size="lg">
               ادامه خرید
-            </Link>
-            <Link
-              className="block rounded-control border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
-              href="/cart"
-            >
+            </LinkButton>
+            <LinkButton className="w-full" href="/cart" size="lg" variant="secondary">
               مشاهده سبد خرید
-            </Link>
-            <Link
-              className="block rounded-control border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
-              href="/checkout"
-            >
+            </LinkButton>
+            <LinkButton className="w-full" href="/checkout" size="lg" variant="secondary">
               رفتن به تسویه حساب
-            </Link>
+            </LinkButton>
           </Card.Content>
         </AccountSurface>
 

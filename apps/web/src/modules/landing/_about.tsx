@@ -2,18 +2,16 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 
 import { siteAssets } from "@/shared/config/site";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 export function AboutSection() {
   return (
     <section className="site-container flex flex-col-reverse items-center gap-block py-section lg:flex-row">
       <div className="flex-1">
-        <h2 className="type-page-title text-balance">
-          جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا
-        </h2>
-        <p className="text-muted mt-5 type-body">
-          ما جزئیات محصول، موجودی و قیمت هر پله را کنار هم می‌گذاریم تا پیش از
-          خرید بدانید دقیقاً چه چیزی و با چه مبلغی دریافت می‌کنید.
-        </p>
+        <SectionHeader
+          description="ما جزئیات محصول، موجودی و قیمت هر پله را کنار هم می‌گذاریم تا پیش از خرید بدانید دقیقاً چه چیزی و با چه مبلغی دریافت می‌کنید."
+          title="جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا"
+        />
         <Link
           className="text-accent mt-7 inline-flex items-center gap-2 font-semibold"
           href="/about-us"

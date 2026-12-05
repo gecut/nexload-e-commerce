@@ -2,6 +2,7 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { LandingData } from "./_types";
 
@@ -14,7 +15,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
 
   return (
     <section className="site-container">
-      <h2 className="type-page-title">انتخاب بر اساس سبک</h2>
+      <SectionHeader title="انتخاب بر اساس سبک" />
       <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {categories.slice(0, 10).map((category, index) => (
           <Link

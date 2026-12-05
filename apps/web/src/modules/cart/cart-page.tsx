@@ -1,6 +1,6 @@
 "use client";
 
-import { Breadcrumbs, Button, Chip, Skeleton } from "@heroui/react";
+import { Button, Chip, Skeleton } from "@heroui/react";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { useState } from "react";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { loginRedirect } from "@/shared/lib/login-redirect";
+import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState } from "./cart-empty-state";
@@ -109,11 +110,14 @@ export function CartPage({ initial }: { initial: { isAuthenticated: boolean } })
     <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
       <div className="site-container">
         {/* Navigation Breadcrumbs */}
-        <Breadcrumbs className="mb-6">
-          <Breadcrumbs.Item href="/">صفحه اصلی</Breadcrumbs.Item>
-          <Breadcrumbs.Item href="/shop">فروشگاه</Breadcrumbs.Item>
-          <Breadcrumbs.Item>سبد خرید</Breadcrumbs.Item>
-        </Breadcrumbs>
+        <Breadcrumbs
+          className="mb-6"
+          items={[
+            { label: "خانه", href: "/" },
+            { label: "فروشگاه", href: "/shop" },
+            { label: "سبد خرید" },
+          ]}
+        />
 
         {/* Page Header */}
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
