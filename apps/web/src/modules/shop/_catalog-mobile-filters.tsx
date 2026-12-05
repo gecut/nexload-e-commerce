@@ -23,6 +23,7 @@ import {
 } from "./_catalog-filter-draft-provider";
 import { CatalogPriceField } from "./_catalog-price-field";
 import { catalogSortOptions } from "./_catalog-query";
+import { sheetLostToOtherOverlay } from "./_catalog-sheet-lifecycle";
 import { CatalogTagFields } from "./_catalog-tag-fields";
 
 type Kind = "category" | "price" | "tags" | "sort";
@@ -185,11 +186,7 @@ function MobileControls() {
   }, [isDesktop]);
 
   useUpdateEffect(() => {
-    if (
-      active &&
-      activeOverlay !== "sort-sheet" &&
-      activeOverlay !== "filter-sheet"
-    ) {
+    if (active && sheetLostToOtherOverlay(activeOverlay)) {
       setActive(null);
     }
   }, [activeOverlay]);
