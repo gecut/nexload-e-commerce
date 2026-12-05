@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Label, Radio, RadioGroup } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { useRef, useState } from "react";
@@ -24,6 +24,7 @@ import {
 import { CatalogPriceField } from "./_catalog-price-field";
 import { catalogSortOptions } from "./_catalog-query";
 import { sheetLostToOtherOverlay } from "./_catalog-sheet-lifecycle";
+import { CatalogSortRadios } from "./_catalog-sort-radios";
 import { CatalogTagFields } from "./_catalog-tag-fields";
 
 type Kind = "category" | "price" | "tags" | "sort";
@@ -132,33 +133,14 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
       open={open}
       title={titles.sort}
     >
-      <RadioGroup
-        aria-label="مرتب‌سازی"
-        data-base-ui-swipe-ignore
+      <CatalogSortRadios
         isDisabled={pending}
-        onChange={(value) => {
-          const option = catalogSortOptions.find(
-            (item) => item.value === value,
-          );
-
-          if (option) {
-            selected.current = option.value;
-            close();
-          }
+        onSelect={(sort) => {
+          selected.current = sort;
+          close();
         }}
         value={filters.sort}
-      >
-        {catalogSortOptions.map((option) => (
-          <Radio key={option.value} value={option.value}>
-            <Radio.Content>
-              <Radio.Control>
-                <Radio.Indicator />
-              </Radio.Control>
-              <Label>{option.label}</Label>
-            </Radio.Content>
-          </Radio>
-        ))}
-      </RadioGroup>
+      />
     </DrawerSheet>
   );
 }
