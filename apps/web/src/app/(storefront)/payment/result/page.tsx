@@ -9,6 +9,8 @@ import { match } from "ts-pattern";
 
 import { paymentResultCopy, readPaymentResult } from "@/modules/checkout";
 import { LinkButton } from "@/shared/ui/link-button";
+import { PageHeader } from "@/shared/ui/page-header";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 const resultActionClass = "min-h-control-lg px-6 font-semibold";
 
@@ -27,34 +29,31 @@ export default async function PaymentResultPage({
   const result = readPaymentResult(await searchParams);
   const { orderId } = result;
   const { description, title, tone } = paymentResultCopy(result);
-  const { icon, toneClass } = match(tone)
+  const { icon, iconClass } = match(tone)
     .with("success", () => ({
-      icon: <CheckIcon className="size-10" />,
-      toneClass: "tone-success",
+      icon: <CheckIcon aria-hidden="true" className="size-12" />,
+      iconClass: "text-success",
     }))
     .with("warning", () => ({
-      icon: <WarningIcon className="size-9" />,
-      toneClass: "tone-warning",
+      icon: <WarningIcon aria-hidden="true" className="size-12" />,
+      iconClass: "text-warning",
     }))
     .with("danger", () => ({
-      icon: <CloseIcon className="size-9" />,
-      toneClass: "tone-danger",
+      icon: <CloseIcon aria-hidden="true" className="size-12" />,
+      iconClass: "text-danger",
     }))
     .exhaustive();
 
   return (
     <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
-      <section className="rounded-surface bg-background shadow-raised w-full max-w-2xl border p-7 text-center md:p-12">
-        <span
-          className={`mx-auto grid size-20 place-items-center rounded-full ${toneClass}`}
-        >
-          {icon}
-        </span>
-        <h1 className="type-display mt-7">{title}</h1>
-        <p className="type-body text-muted mx-auto mt-4 max-w-xl">
+      <section className="rounded-surface bg-background shadow-raised grid w-full max-w-2xl justify-items-center gap-6 border p-7 text-center md:p-12">
+        <span className={iconClass}>{icon}</span>
+        <PageHeader className="justify-center text-center" title={title} />
+        {/* Mounted with the page: the live role may not be announced, the h1 carries the result. */}
+        <StatusMessage className="w-full max-w-xl text-start" tone={tone}>
           {description}
-        </p>
-        <div className="gap-inline mt-8 flex flex-wrap justify-center">
+        </StatusMessage>
+        <div className="gap-inline flex flex-wrap justify-center">
           {orderId ? (
             <LinkButton
               className={resultActionClass}

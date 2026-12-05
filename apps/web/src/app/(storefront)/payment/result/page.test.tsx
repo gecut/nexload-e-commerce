@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import PaymentResultPage from "./page";
+
+const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
+
+// Literal rows of the P05-T6 table: tone is the alert role (danger alerts, the rest are polite status).
+const rows: {
+  description: string;
+  query: Record<string, string>;
+  role: "alert" | "status";
+  title: string;
+}[] = [
+  {
+    description:
+      "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
+    query: { outcome: "succeeded" },
+    role: "status",
+    title: "پرداخت با موفقیت تأیید شد",
+  },
+  {
+    description:
+      "پرداخت لغو شد یا در درگاه کامل نشد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+    query: { outcome: "cancelled" },
+    role: "alert",
+    title: "پرداخت انجام نشد",
+  },
+  {
+    description:
+      "درگاه پرداخت این تراکنش را تأیید نکرد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+    query: { outcome: "failed" },
+    role: "alert",
+    title: "پرداخت تأیید نشد",
+  },
+  {
+    description:
+      "نتیجه تا چند دقیقه دیگر در صفحه سفارش دیده می‌شود. لطفاً دوباره پرداخت نکنید.",
+    query: { outcome: "pending" },
+    role: "status",
+    title: "پرداخت در حال بررسی است",
+  },
+  {
+    description: `مهلت پرداخت این سفارش تمام شده بود. ${refund}`,
+    query: { outcome: "rejected", reason: "order-expired" },
+    role: "alert",
+    title: "پرداخت ثبت نشد",
+  },
+  {
+    description: `این سفارش لغو شده بود. ${refund}`,
+    query: { outcome: "rejected", reason: "order-cancelled" },
+    role: "alert",
+    title: "پرداخت ثبت نشد",
+  },
+  {
+    description: `این سفارش قبلاً پرداخت شده است. ${refund}`,
+    query: { outcome: "rejected", reason: "order-already-paid" },
+    role: "alert",
+    title: "پرداخت ثبت نشد",
+  },
+  {
+    description: `مبلغ پرداخت با مبلغ سفارش یکسان نبود. ${refund}`,
+    query: { outcome: "rejected", reason: "amount-mismatch" },
+    role: "alert",
+    title: "پرداخت ثبت نشد",
+  },
+  {
+    description: `نشست پرداخت منقضی شده بود. ${refund}`,
+    query: { outcome: "rejected" },
+    role: "alert",
+    title: "پرداخت ثبت نشد",
+  },
+  {
+    description: `اگر مبلغی از حساب شما کم شده و سفارش پرداخت‌شده نیست، ${refund}`,
+    query: { outcome: "invalid" },
+    role: "status",
+    title: "نتیجه پرداخت مشخص نشد",
+  },
+];
+
+async function render(query: Record<string, string>) {
+  return renderToStaticMarkup(
+    await PaymentResultPage({ searchParams: Promise.resolve(query) }),
+  );
+}
+
+for (const row of rows) {
+  test(`result page for ${JSON.stringify(row.query)} shows its row of the table`, async () => {
+    const html = await render(row.query);
+
+    assert.match(html, /<h1[^>]*class="[^"]*type-page-title[^"]*"[^>]*>/);
+    assert.ok(html.includes(`>${row.title}</h1>`), row.title);
+    assert.ok(html.includes(row.description), row.description);
+    assert.match(html, new RegExp(`role="${row.role}"`));
+    assert.doesNotMatch(html, /\btone-(success|warning|danger)\b/);
+  });
+}
+
+test("a known order links to that order, an unknown one to the order list", async () => {
+  const known = await render({ orderId: "42", outcome: "succeeded" });
+  const unknown = await render({ outcome: "succeeded" });
+
+  assert.match(known, /href="\/profile\/orders\/42"/);
+  assert.match(known, /مشاهده سفارش</);
+  assert.match(unknown, /href="\/profile\/orders"/);
+  assert.match(unknown, /مشاهده سفارش‌ها/);
+  assert.match(known, /href="\/shop"/);
+  assert.match(known, /بازگشت به فروشگاه/);
+});
