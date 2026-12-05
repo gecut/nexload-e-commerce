@@ -12,8 +12,6 @@ const env = createEnv({
     CMS_HEALTHCHECK_TOKEN: z.string().default(""),
     // Fallback provider key, used only when the SMS settings global stores no key.
     COMMERCE_SMS_API_KEY: z.string().default(""),
-    // Test seam: points the Kavenegar client at a local fake provider.
-    COMMERCE_SMS_BASE_URL: z.url({ protocol: /^https?$/u, }).default("https://api.kavenegar.com"),
     CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
     DATABASE_URL: z.string().default("postgres://postgres:postgres@localhost:5432/nexload_commerce"),
     NODE_ENV: z.string().default("development"),
@@ -27,7 +25,6 @@ const env = createEnv({
 export const cmsEnv = {
   cdnUrl: env.CDN_URL,
   commerceSmsApiKey: env.COMMERCE_SMS_API_KEY,
-  commerceSmsBaseUrl: env.COMMERCE_SMS_BASE_URL,
   databaseUrl: env.DATABASE_URL,
   customerAssertionSecret: env.CUSTOMER_ASSERTION_SECRET,
   healthcheckToken: env.CMS_HEALTHCHECK_TOKEN,

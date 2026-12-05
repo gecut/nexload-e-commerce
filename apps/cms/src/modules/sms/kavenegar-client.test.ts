@@ -127,6 +127,26 @@ test("sendLookup posts the form body and reads the message id", async () => {
   assert.ok(call.init.signal instanceof AbortSignal);
 });
 
+test("sendLookup and fetchCredit use an injected base url", async () => {
+  const urls: string[] = [];
+  const fetchImplementation = ((url: string) => {
+    urls.push(url);
+
+    return Promise.resolve(Response.json({
+      entries: { messageid: 1, remaincredit: 5, },
+      return: { status: 200, },
+    }));
+  }) as unknown as typeof fetch;
+  const options = { baseUrl: "http://127.0.0.1:4010", };
+
+  await sendLookup(lookupInput, fetchImplementation, options);
+  await fetchCredit("KEY", fetchImplementation, options);
+  assert.deepEqual(urls, [
+    "http://127.0.0.1:4010/v1/KEY/verify/lookup.json",
+    "http://127.0.0.1:4010/v1/KEY/account/info.json",
+  ]);
+});
+
 test("sendLookup treats an unparsable 5xx body as unreachable", async () => {
   assert.deepEqual(await sendLookup(lookupInput, respondingFetch(503, "<html>")), { kind: "unreachable", });
 });

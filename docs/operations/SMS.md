@@ -85,34 +85,42 @@ The official client examples use the 11-digit local form `09123456789` (both REA
 
 ## 4. `account/info`
 
-Takes no parameters. Result model **confirmed (SDK source):** `remaincredit` (remaining credit), `expiredate` (account expiry, Unix time), `type` (account type). The wrapper is the same `return` / `entries` object as above. The shop uses it only for the health check: a `return.status` of `200` means the key is valid and the service is reachable; the credit value is not logged.
+Takes no parameters. Result model **confirmed (SDK source):** `remaincredit` (remaining credit), `expiredate` (account expiry, Unix time), `type` (account type). The wrapper is the same `return` / `entries` object as above. The shop uses only `remaincredit`: it feeds the read-only credit line in the SMS settings global (admin operation `sms.getCredit`). It is not a health check. When the call fails the credit is shown as unknown; the value is not logged.
 
 ## 5. Error codes (`return.status`)
 
-**unverified:** the official page could not be read. The list is recalled from the provider's status table and must be confirmed. Only the codes that matter to the shop are listed.
+**Only `200` is sourced.** Every other code below is **unverified**. The official REST page <https://kavenegar.com/rest.html> could not be read (see section 1), and no readable primary or SDK source lists the REST status table. The meanings were recalled from memory by P08-T1 and are not evidence. They were re-checked on 2026-12-05 against these sources and none of them contains the table:
 
-| Code | Meaning | Shop outcome |
-| --- | --- | --- |
-| `200` | Accepted. | `sent` |
-| `400` | Incomplete parameters. | `refused` |
-| `401` | Account disabled. | `refused` |
-| `402` | Operation failed. | `refused` |
-| `403` | Invalid API key. | `refused` |
-| `404` | Unknown method. | `refused` |
-| `405` | Wrong HTTP method (`POST` required). | `refused` |
-| `406` | A required parameter is empty. | `refused` |
-| `411` | Invalid recipient. | `refused` |
-| `414` | Too many recipients. | `refused` |
-| `416` | Source IP does not match the service allow-list. | `refused` |
-| `418` | Credit is insufficient. | `refused` |
-| `422` | Parameters contain invalid characters. | `refused` |
-| `424` | Template not found. | `refused` |
-| `426` | The account package does not allow the feature. | `refused` |
-| `428` | The template needs a variable that the request lacks. | `refused` |
-| `431` | Template variable structure is invalid (for example spaces in a token that allows none). | `refused` |
-| `432` | A template variable is not found in the template text. | `refused` |
-| `451` | Too many calls in a short time. | `refused` |
-| `501` | Test account: sending is allowed only to the owner's number. | `refused` |
+- <https://raw.githubusercontent.com/kavenegar/kavenegar-php/master/src/Exceptions/ApiException.php>, `BaseRuntimeException.php` and `HttpException.php` (the PHP client keeps no message or code list; it throws `ApiException` for any `return.status` other than `200`).
+- The READMEs of `kavenegar-php`, `kavenegar-node`, `kavenegar-python`, `kavenegar-go`, `kavenegar-dotnet`, `kavenegar-ruby`, `kavenegar-laravel` and `kavenegar-wordpress` on GitHub, and the sources `kavenegar.js` (Node), `kavenegar.py` (Python) and `errors.go` (Go): none lists status codes.
+- <https://raw.githubusercontent.com/kavenegar/kavenegar_en/master/index.html>: the public English documentation mirror has examples only.
+- The `MetaCode` enums of `kavenegar-java` and `Kavenegar.Core` (codes 99 to 116, for example `101` invalid API key, `104` not enough credit): a different code space used by the older SOAP and send-status API. They do not confirm the REST codes and the shop does not use them.
+- Web archive copies of the REST page answered `429` and a web search found no Kavenegar page.
+
+The shop does not branch on the meaning of a code: any answer with a `return.status` other than `200` is `refused` and the code is stored in `providerStatus`. A wrong meaning below therefore changes only this table, not the behavior. Confirm each row on the official page before relying on it (section 7).
+
+| Code | Meaning (unverified, from memory) | Status | Shop outcome |
+| --- | --- | --- | --- |
+| `200` | Accepted. | confirmed (PHP client: any other status throws) | `sent` |
+| `400` | Incomplete parameters. | unverified | `refused` |
+| `401` | Account disabled. | unverified | `refused` |
+| `402` | Operation failed. | unverified | `refused` |
+| `403` | Invalid API key. | unverified | `refused` |
+| `404` | Unknown method. | unverified | `refused` |
+| `405` | Wrong HTTP method (`POST` required). | unverified | `refused` |
+| `406` | A required parameter is empty. | unverified | `refused` |
+| `411` | Invalid recipient. | unverified | `refused` |
+| `414` | Too many recipients. | unverified | `refused` |
+| `416` | Source IP does not match the service allow-list. | unverified | `refused` |
+| `418` | Credit is insufficient. | unverified | `refused` |
+| `422` | Parameters contain invalid characters. | unverified | `refused` |
+| `424` | Template not found. | unverified | `refused` |
+| `426` | The account package does not allow the feature. | unverified | `refused` |
+| `428` | The template needs a variable that the request lacks. | unverified | `refused` |
+| `431` | Template variable structure is invalid (for example spaces in a token that allows none). | unverified | `refused` |
+| `432` | A template variable is not found in the template text. | unverified | `refused` |
+| `451` | Too many calls in a short time. | unverified | `refused` |
+| `501` | Test account: sending is allowed only to the owner's number. | unverified | `refused` |
 
 Outcome mapping follows the refinement of spec U-7: any answer that carries an error code is `refused` (final, the codes are configuration errors); a failed connection or an HTTP `5xx` is `unreachable` (retried); a timeout or a stale claim is `uncertain` (final, never sent again). `451` is rare for a low-volume shop and is treated as `refused` so that no automatic retry can double a message; revisit if rate limiting appears in production.
 
@@ -144,7 +152,7 @@ A skipped message (switch off, no template, no key) is never sent. In production
 
 ## 9. Settings
 
-All values live in the `sms-settings` global (admin panel). The environment holds only the secrets and the test seam.
+All values live in the `sms-settings` global (admin panel). The environment holds only the two secrets of the Environment line below.
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
@@ -156,7 +164,7 @@ All values live in the `sms-settings` global (admin panel). The environment hold
 | Daily limit per phone | Login codes and event messages per phone in 24 hours (1 to 100). | 10 |
 | Test send, remaining credit | Admin actions on the global: send a test message to one number; read the credit from `account/info`. | none |
 
-Environment: `SMS_SETTINGS_ENCRYPTION_KEY` (required, at least 32 characters; changing it makes a stored key unreadable and the CMS then logs `sms.settings.key_unreadable` and falls back to `COMMERCE_SMS_API_KEY`), `COMMERCE_SMS_API_KEY` (optional fallback), `COMMERCE_SMS_BASE_URL` (test seam, default `https://api.kavenegar.com`). The earlier on/off switch, the delivery URL and its authorization variable (all three `COMMERCE_SMS_*`), and the `OTP_DELIVERY_*` pair of `apps/api`, no longer exist.
+Environment: `SMS_SETTINGS_ENCRYPTION_KEY` (required, at least 32 characters; changing it makes a stored key unreadable and the CMS then logs `sms.settings.key_unreadable` and falls back to `COMMERCE_SMS_API_KEY`), `COMMERCE_SMS_API_KEY` (optional fallback). The provider host is the fixed `https://api.kavenegar.com`; tests inject a base URL or a fetch into the client. The earlier on/off switch, the delivery URL and its authorization variable (all three `COMMERCE_SMS_*`), and the `OTP_DELIVERY_*` pair of `apps/api`, no longer exist.
 
 ## 10. Retry rule
 
@@ -212,5 +220,5 @@ Not in the list: custom-order events, marketing messages and back-in-stock messa
 3. Paste the draft text, keeping the `%token` placeholders exactly as listed. Use only the variables listed for that key; a template with an unlisted variable is refused (`428`).
 4. Submit each template for approval and wait for the provider to approve it. An unapproved template is refused (`424`).
 5. In the admin panel open the SMS settings global. Enter the provider key (the field shows the last 4 characters after saving), check the template name of every event, and enter the admin phones.
-6. Use Test send to send one message to your own number, and check the remaining credit.
-7. Turn on one event switch and then the master switch. Enable the other events one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.
+6. Turn on the master switch and the `admin-sms-failing` event switch. Test send goes through the same send plan as every message, so it is skipped while the master switch, that event switch, its template name or the key is missing (the answer is then `skipped`).
+7. Use Test send to send one message (the `admin-sms-failing` template with a count of 0) to your own number, and check the remaining credit line in the global. Then enable the other events one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.

@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
 
-import { cmsEnv } from "../../lib/env";
 import { currentCmsLogger } from "../../lib/logging";
 
 export type SmsSendResult =
@@ -141,11 +140,13 @@ export function providerResponseLog(
     .exhaustive();
 }
 
+// `baseUrl` is a test seam (a loopback fake provider); production always uses the fixed provider host.
 export async function sendLookup(
   input: { apiKey: string; receptor: string; template: string; tokens: SmsTokens },
   fetchImplementation: typeof fetch = fetch,
+  options: { baseUrl?: string } = {},
 ): Promise<SmsSendResult> {
-  const request = buildLookupRequest({ ...input, baseUrl: cmsEnv.commerceSmsBaseUrl, });
+  const request = buildLookupRequest({ ...input, baseUrl: options.baseUrl, });
   const startedAt = Date.now();
   let result: SmsSendResult;
 
@@ -182,13 +183,14 @@ export async function sendLookup(
 export async function fetchCredit(
   apiKey: string,
   fetchImplementation: typeof fetch = fetch,
+  options: { baseUrl?: string } = {},
 ): Promise<number | null> {
   const startedAt = Date.now();
   let credit: number | null = null;
 
   try {
     const response = await fetchImplementation(
-      providerUrl(cmsEnv.commerceSmsBaseUrl, apiKey, "account/info.json"),
+      providerUrl(options.baseUrl ?? DEFAULT_BASE_URL, apiKey, "account/info.json"),
       { method: "POST", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), },
     );
     const parsed = creditSchema.safeParse(response.ok ? await readJson(response) : undefined);

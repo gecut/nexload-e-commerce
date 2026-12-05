@@ -14,8 +14,8 @@ Run `pnpm --filter cms dev`, `generate:types`, `generate:importmap`, `test`, or 
 The CMS sends every SMS through Kavenegar, the login code included. There is no delivery URL and no
 on/off environment variable: the master switch, the per-event switches, the template names and the
 provider key live in the `sms-settings` global (admin panel). The environment holds only
-`SMS_SETTINGS_ENCRYPTION_KEY` (required, encrypts the stored provider key), `COMMERCE_SMS_API_KEY`
-(optional fallback key) and `COMMERCE_SMS_BASE_URL` (test seam).
+`SMS_SETTINGS_ENCRYPTION_KEY` (required, encrypts the stored provider key) and `COMMERCE_SMS_API_KEY`
+(optional fallback key).
 
 SMS is off until an admin enables it in the global. Roll out in this order: create the templates at
 the provider, enter the key and template names, enable one event, and compare the structured
