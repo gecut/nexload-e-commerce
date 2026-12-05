@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@heroui/react";
 import { useDebounceFn } from "@reactuses/core/useDebounceFn";
 import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { type ReactNode, useState } from "react";
@@ -33,11 +34,12 @@ function FilterAccordionItem({
 
   return (
     <div className="border-border/60 border-b last:border-b-0">
-      <button
+      <Button
         aria-expanded={open}
-        className="text-foreground hover:text-accent flex w-full cursor-pointer items-center justify-between py-3.5 type-body font-semibold transition-colors select-none"
-        onClick={() => setOpen((prev) => !prev)}
+        className="text-foreground hover:text-accent flex h-auto w-full cursor-pointer items-center justify-between rounded-none px-0 py-3.5 type-body font-semibold transition-colors select-none hover:bg-transparent"
+        onPress={() => setOpen((prev) => !prev)}
         type="button"
+        variant="ghost"
       >
         <div className="flex items-center gap-2">
           <span>{title}</span>
@@ -52,7 +54,7 @@ function FilterAccordionItem({
             open ? "rotate-180" : "rotate-0"
           }`}
         />
-      </button>
+      </Button>
 
       <div
         className={`grid transition-[grid-template-rows,padding-bottom,opacity] duration-base ease-standard ${
@@ -133,14 +135,15 @@ export function CatalogFilters() {
       <div className="border-border/60 flex items-center justify-between border-b pb-3.5">
         <h2 className="text-foreground type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
-          <button
-            className="text-accent cursor-pointer type-label font-semibold transition-colors hover:underline"
-            disabled={pending}
-            onClick={handleReset}
+          <Button
+            className="text-accent h-auto cursor-pointer px-0 type-label font-semibold transition-colors hover:bg-transparent hover:underline"
+            isDisabled={pending}
+            onPress={handleReset}
             type="button"
+            variant="ghost"
           >
             پاک کردن همه
-          </button>
+          </Button>
         ) : null}
       </div>
 

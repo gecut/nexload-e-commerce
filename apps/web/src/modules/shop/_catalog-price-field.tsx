@@ -1,10 +1,12 @@
 "use client";
 
-import { I18nProvider, Label, Slider } from "@heroui/react";
+import { Button, I18nProvider, Label, Slider } from "@heroui/react";
 import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
+import { FormNumberInput } from "@/shared/ui/form-controls";
 import { TomanIcon } from "@/shared/ui/toman-icon";
+import { parseNumber } from "@nexload-sdk/persian/digits";
 
 import {
   priceSliderMaximumToman,
@@ -87,9 +89,9 @@ export function CatalogPriceField({
 
       return;
     }
-    const val = Number(inputMin);
+    const val = parseNumber(inputMin);
 
-    if (!Number.isFinite(val) || val <= sliderMinimum) {
+    if (val === null || val <= sliderMinimum) {
       onChange({ max: maximumPrice ?? null, min: null });
     } else {
       onChange({ max: maximumPrice ?? null, min: val });
@@ -102,9 +104,9 @@ export function CatalogPriceField({
 
       return;
     }
-    const val = Number(inputMax);
+    const val = parseNumber(inputMax);
 
-    if (!Number.isFinite(val) || val >= sliderMaximum) {
+    if (val === null || val >= sliderMaximum) {
       onChange({ max: null, min: minimumPrice ?? null });
     } else {
       onChange({ max: val, min: minimumPrice ?? null });
@@ -121,13 +123,14 @@ export function CatalogPriceField({
             <TomanIcon className="size-3.5 text-muted" />
           </Label>
           {isCustomPrice ? (
-            <button
-              className="cursor-pointer type-caption text-muted transition-colors hover:text-accent"
-              onClick={() => onChange({ max: null, min: null })}
+            <Button
+              className="h-auto cursor-pointer px-0 type-caption text-muted transition-colors hover:bg-transparent hover:text-accent"
+              onPress={() => onChange({ max: null, min: null })}
               type="button"
+              variant="ghost"
             >
               ریست قیمت
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -139,16 +142,14 @@ export function CatalogPriceField({
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="size-3 text-muted" />
           </span>
-          <input
-            className="h-control-sm w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+          <FormNumberInput
+            aria-label="حداقل قیمت به تومان"
+            className="h-control-sm w-full px-3 type-label font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setInputMin(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMinBlur(); }}
             placeholder={formatNumber(sliderMinimum)}
-            dir="ltr"
-            inputMode="numeric"
-            type="number"
             value={inputMin}
           />
         </div>
@@ -158,16 +159,14 @@ export function CatalogPriceField({
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="size-3 text-muted" />
           </span>
-          <input
-            className="h-control-sm w-full rounded-control border border-border/70 bg-surface px-3 type-label font-semibold tabular-nums text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+          <FormNumberInput
+            aria-label="حداکثر قیمت به تومان"
+            className="h-control-sm w-full px-3 type-label font-semibold tabular-nums"
             disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setInputMax(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleMaxBlur(); }}
             placeholder={formatNumber(sliderMaximum)}
-            dir="ltr"
-            inputMode="numeric"
-            type="number"
             value={inputMax}
           />
         </div>

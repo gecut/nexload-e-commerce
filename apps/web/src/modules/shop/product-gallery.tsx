@@ -150,17 +150,19 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             const isSelected = selected === index;
 
             return (
-              <button
+              <Button
                 key={String(image.id)}
                 aria-label={`نمایش تصویر ${formatNumber(index + 1)}`}
                 aria-pressed={isSelected}
-                className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border-2 transition ${
+                className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border-2 p-0 transition ${
                   isSelected
                     ? "border-accent ring-accent/20 shadow-surface ring-2"
                     : "border-border/60 hover:border-border opacity-70 hover:opacity-100"
                 }`}
-                onClick={() => api?.scrollTo(index)}
+                onPress={() => api?.scrollTo(index)}
                 type="button"
+                isIconOnly
+                variant="ghost"
               >
                 <CdnImage
                   alt={image.alt || `پیش‌نمایش تصویر ${index + 1}`}
@@ -171,7 +173,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                   sizes="80px"
                   variant="thumbnail"
                 />
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -210,17 +212,20 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                 <div className="mt-4 flex items-center justify-between">
                   <div className="flex gap-2 overflow-x-auto py-1">
                     {gallery.map((img, i) => (
-                      <button
+                      <Button
                         key={String(img.id)}
                         aria-pressed={selected === i}
-                        className={`relative size-12 shrink-0 overflow-hidden rounded-control border-2 transition ${
+                        className={`relative size-12 min-w-12 shrink-0 overflow-hidden rounded-control border-2 p-0 transition ${
                           selected === i ? "border-accent ring-2 ring-accent/30" : "border-border/60 opacity-60"
                         }`}
-                        onClick={() => {
+                        onPress={() => {
                           setSelected(i);
                           api?.scrollTo(i);
                         }}
                         type="button"
+                        aria-label={`نمایش تصویر ${formatNumber(i + 1)}`}
+                        isIconOnly
+                        variant="ghost"
                       >
                         <CdnImage
                           alt=""
@@ -231,7 +236,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                           sizes="48px"
                           variant="thumbnail"
                         />
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <span className="text-muted type-label">

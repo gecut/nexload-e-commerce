@@ -14,27 +14,8 @@
   "apps/web/src/modules/landing/_faq-hub.tsx": {
     "native-control": 1
   },
-  "apps/web/src/modules/shop/_catalog-category-field.tsx": {
-    "native-control": 1
-  },
-  "apps/web/src/modules/shop/_catalog-filters.tsx": {
-    "native-control": 2
-  },
-  "apps/web/src/modules/shop/_catalog-hidden-fields.tsx": {
-    "native-control": 1
-  },
-  "apps/web/src/modules/shop/_catalog-price-field.tsx": {
-    "native-control": 3
-  },
-  "apps/web/src/modules/shop/_catalog-search.tsx": {
-    "native-control": 1
-  },
-  "apps/web/src/modules/shop/product-gallery.tsx": {
-    "native-control": 2
-  },
   "apps/web/src/modules/shop/product-purchase-panel.tsx": {
-    "arbitrary-size": 1,
-    "native-control": 2
+    "arbitrary-size": 1
   },
   "apps/web/src/modules/shop/shop-page.tsx": {
     "arbitrary-size": 1

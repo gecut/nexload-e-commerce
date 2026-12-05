@@ -252,18 +252,20 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       const variantInCartQty = variantInCart?.quantity ?? 0;
 
                       return (
-                        <button
+                        <Button
                           key={String(variant.id)}
-                          className={`group relative flex flex-col justify-between rounded-control border p-3 text-start transition cursor-pointer ${
+                          className={`group relative flex h-auto w-full flex-col items-stretch justify-between rounded-control border p-3 text-start whitespace-normal transition cursor-pointer ${
                             isSelected
                               ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-surface"
                               : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80"
                           }`}
-                          onClick={() => {
+                          onPress={() => {
                             setVariantId(String(variant.id));
                             setQuantity(1);
                           }}
                           type="button"
+                          aria-pressed={isSelected}
+                          variant="ghost"
                         >
                           <div className="flex items-center justify-between gap-1.5 w-full">
                             <span className="type-label line-clamp-1">
@@ -297,7 +299,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                                 : "موجود"}
                             </span>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -533,14 +535,15 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                       )}
                     </div>
                   </div>
-                  <button
-                    className="type-label text-accent hover:underline shrink-0 cursor-pointer flex items-center gap-1"
-                    onClick={openCart}
+                  <Button
+                    className="type-label text-accent hover:underline shrink-0 cursor-pointer flex h-auto items-center gap-1 px-0 hover:bg-transparent"
+                    onPress={openCart}
                     type="button"
+                    variant="ghost"
                   >
                     <span>مشاهده سبد</span>
                     <ArrowLeftIcon aria-hidden="true" className="size-4" />
-                  </button>
+                  </Button>
                 </div>
               ) : null}
 

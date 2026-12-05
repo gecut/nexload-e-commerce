@@ -1,6 +1,6 @@
 "use client";
 
-import { Kbd, SearchField, Spinner } from "@heroui/react";
+import { Button, Kbd, SearchField, Spinner } from "@heroui/react";
 import { useState } from "react";
 
 import { useCatalogCommands, useCatalogStatus } from "./_catalog-context";
@@ -52,14 +52,17 @@ function SearchForm({ className }: SearchFormProps) {
         value={query}
       >
         <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 min-h-control-sm border shadow-surface backdrop-blur-xs transition-colors focus-within:ring-2">
-          <button
+          <Button
             aria-label="جست‌وجو"
-            className="text-muted hover:text-foreground focus-visible:ring-focus ms-1 inline-flex size-control-sm shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-1 focus-visible:outline-none"
-            disabled={pending}
+            className="text-muted hover:text-foreground focus-visible:ring-focus ms-1 inline-flex size-control-sm min-w-control-sm shrink-0 items-center justify-center rounded-xs transition-colors hover:bg-transparent focus-visible:ring-1 focus-visible:outline-none"
+            isDisabled={pending}
             type="submit"
+            isIconOnly
+            slot={null}
+            variant="ghost"
           >
             <SearchField.SearchIcon className="pointer-events-auto ms-0 size-4" />
-          </button>
+          </Button>
 
           <SearchField.Input
             className="placeholder:text-muted type-body"
