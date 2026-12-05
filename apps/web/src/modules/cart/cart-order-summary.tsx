@@ -55,7 +55,7 @@ export function CartOrderSummary({
     quote?.discountResult.status === "applied" && discountAmount > 0;
 
   return (
-    <div className="sticky top-28 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <Card
         className="border-border/60 shadow-surface bg-surface border p-5 sm:p-6"
         variant="secondary"

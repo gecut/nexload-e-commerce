@@ -182,8 +182,9 @@ export function CartPage({ categories, initial }: CartPageProps) {
             </div>
           </div>
 
-          {/* Sticky Order Summary Column (4 Columns) */}
-          <div className="lg:col-span-4">
+          {/* Sticky Order Summary Column (4 Columns): the column itself sticks, because */}
+          {/* a sticky child of a column only as tall as the child never moves. */}
+          <div className="lg:sticky lg:top-28 lg:col-span-4">
             <CartOrderSummary
               applyDiscount={applyDiscount}
               checkoutHref={checkoutHref}
