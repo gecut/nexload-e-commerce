@@ -14,6 +14,7 @@ import type {
 
 import { writeCmsEvent } from "../../lib/logging";
 import { lockCartsForUpdate } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 import { toMedia } from "../catalog/catalog.operations";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
@@ -22,10 +23,6 @@ import { readCommercePolicy } from "../settings/commerce-policy";
 import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./cart-merge";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 async function findActiveCart(
   req: PayloadRequest,

@@ -4,7 +4,7 @@ import type {
   CollectionBeforeChangeHook,
   CollectionConfig,
   FieldAccess,
-  PayloadRequest,
+  RequestContext,
 } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -15,7 +15,8 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 import type { Review } from "../../generated/payload-types";
 
 import { postgresTransaction } from "../../lib/postgres-transaction";
-import { isAdmin, isService, isStaff, publishedOrStaff, staffOnly } from "../access";
+import { relationId } from "../../lib/relation-id";
+import { isAdmin, isService, isStaff, publishedOrStaff, serverOnlyField, staffOnly } from "../access";
 import { reviewTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { readCommercePolicy } from "../settings/commerce-policy";
@@ -25,14 +26,20 @@ type ReviewStatus = NonNullable<Review["status"]>;
 
 const createVerifiedReview: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
-const immutableServerField: FieldAccess = () => false;
 const staffField: FieldAccess = ({ req, }) => isStaff(req.user);
 
-/** The status each review had under its row lock, per request, from `beforeChange` to `afterChange`. */
-const lockedStatuses = new WeakMap<PayloadRequest, Map<number, ReviewStatus>>();
+/** The `req.context` key that carries each review's status under its row lock from `beforeChange` to `afterChange`. */
+const lockedStatusesKey = "reviewLockedStatuses";
 
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
+function lockedStatuses(context: RequestContext): Map<number, ReviewStatus> {
+  const existing = context[lockedStatusesKey];
+
+  if (existing instanceof Map) return existing as Map<number, ReviewStatus>;
+  const created = new Map<number, ReviewStatus>();
+
+  context[lockedStatusesKey] = created;
+
+  return created;
 }
 
 /** POL-6: the server derives the purchase badge and, for a non-staff caller, the initial status. */
@@ -49,7 +56,7 @@ const deriveCreatedReview: CollectionBeforeChangeHook<Review> = async ({ data, o
 };
 
 /** Locks the review row so the status this update replaces is the one the aggregate already counts. */
-const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ operation, originalDoc, req, }) => {
+const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ context, operation, originalDoc, req, }) => {
   if (operation !== "update" || !originalDoc) return;
   const locked = await postgresTransaction(req).execute<{ status: ReviewStatus }>(sql`
     SELECT status FROM reviews WHERE id = ${originalDoc.id} FOR UPDATE
@@ -57,19 +64,15 @@ const lockPreviousStatus: CollectionBeforeChangeHook<Review> = async ({ operatio
   const status = locked.rows[0]?.status;
 
   if (!status) return;
-  const statuses = lockedStatuses.get(req) ?? new Map<number, ReviewStatus>();
-
-  statuses.set(originalDoc.id, status);
-  lockedStatuses.set(req, statuses);
+  lockedStatuses(context).set(originalDoc.id, status);
 };
 
 /** Applies the approved-review delta to the product with one statement in the write's transaction. */
-const applyRatingAggregate: CollectionAfterChangeHook<Review> = async ({ doc, operation, req, }) => {
-  const previous = operation === "create"
-    ? null
-    : lockedStatuses.get(req)?.get(doc.id) ?? null;
+const applyRatingAggregate: CollectionAfterChangeHook<Review> = async ({ context, doc, operation, req, }) => {
+  const statuses = lockedStatuses(context);
+  const previous = operation === "create" ? null : statuses.get(doc.id) ?? null;
 
-  lockedStatuses.get(req)?.delete(doc.id);
+  statuses.delete(doc.id);
   const delta = aggregateDelta(previous, doc.status ?? "pending", doc.rating);
 
   if (delta.count === 0) return doc;
@@ -91,13 +94,13 @@ for (const field of fields) {
   if (field.name === "verifiedPurchase") {
     Object.assign(field, { access: {
       ...access,
-      create: immutableServerField,
-      update: immutableServerField,
+      create: serverOnlyField,
+      update: serverOnlyField,
     }, });
   }
   // R-7: a status change is the only input of the product's rating aggregate.
   if (["rating", "product", "customer", "orderItem"].includes(field.name)) {
-    Object.assign(field, { access: { ...access, update: immutableServerField, }, });
+    Object.assign(field, { access: { ...access, update: serverOnlyField, }, });
   }
   if (["status", "moderatedBy", "moderatedAt"].includes(field.name)) {
     Object.assign(field, { access: {

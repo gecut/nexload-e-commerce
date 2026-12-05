@@ -13,6 +13,7 @@ import {
   withCmsJob,
 } from "../lib/job-logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
+import { relationId } from "../lib/relation-id";
 import {
   type EventContext,
   notificationCopy,
@@ -38,10 +39,6 @@ type NotificationProjectorTaskContract = {
     scanned: number
   }
 };
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 export async function claimNotificationEvents(
   req: PayloadRequest,

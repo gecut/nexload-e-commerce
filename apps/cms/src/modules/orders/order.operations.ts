@@ -9,11 +9,12 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import type { Order, PaymentRefund } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
-import { isAdmin, isStaff } from "../access";
+import { relationId } from "../../lib/relation-id";
+import { isAdmin } from "../access";
 import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
 import {
-  hasRefundDestination,
+  awaitsRefundDestination,
   lockOrderRefundStatus,
   needsRefundDestination,
   orderRefunds,
@@ -36,10 +37,6 @@ import {
 } from "./order-transitions";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 type TransitionErrors = Parameters<OrderHandlers["transition"]>[0]["errors"];
 
@@ -160,22 +157,6 @@ function staffRefund(refund: PaymentRefund) {
   };
 }
 
-/** The refunds of an order for the staff view; refund reads are admin-only, so an employee gets none. */
-async function staffRefunds(req: PayloadRequest, orderId: number) {
-  if (!isAdmin(req.user)) return [];
-  const refunds = await req.payload.find({
-    collection: "payment-refunds",
-    depth: 0,
-    overrideAccess: false,
-    pagination: false,
-    req,
-    sort: "createdAt",
-    where: { "payment.order": { equals: orderId, }, },
-  });
-
-  return refunds.docs.map(staffRefund);
-}
-
 /** The event history of an order, oldest first, read with the staff member's own access. */
 async function staffEvents(req: PayloadRequest, orderId: number) {
   const events = await req.payload.find({
@@ -240,11 +221,10 @@ export const orderHandlers: OrderHandlers = {
       where: { order: { equals: order.id, }, },
     });
     const refunds = await orderRefunds(req, order.id);
-    const needsDestination = refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 
     return toOrderDetail(order, {
       context: orderSummaryContext(policy, {
-        needsRefundDestination: needsDestination,
+        needsRefundDestination: awaitsRefundDestination(refunds),
         verifying: await hasVerifyingAttempt(req, order.id),
       }),
       items: items.docs,
@@ -253,7 +233,6 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async getStaffView({ errors, input, req, }) {
-    if (!isStaff(req.user)) throw errors.FORBIDDEN();
     const order = await req.payload.findByID({
       collection: "orders",
       depth: 0,
@@ -266,9 +245,10 @@ export const orderHandlers: OrderHandlers = {
     if (!order) throw errors.NOT_FOUND();
     const policy = await readCommercePolicy(req);
     const verifying = await hasVerifyingAttempt(req, order.id);
-    const refunds = await staffRefunds(req, order.id);
-    const status = order.status ?? "pending-payment";
     const admin = isAdmin(req.user);
+    // Refund reads are admin-only (spec U-14): an employee's view reads none.
+    const refunds = admin ? await orderRefunds(req, order.id, { overrideAccess: false, }) : [];
+    const status = order.status ?? "pending-payment";
     const { actions, trackingRequired, } = staffActions({
       hasVerifyingAttempt: verifying,
       role: admin ? "admin" : "employee",
@@ -281,13 +261,12 @@ export const orderHandlers: OrderHandlers = {
       events: await staffEvents(req, order.id),
       order: {
         ...toOrderSummary(order, orderSummaryContext(policy, {
-          // Refund reads are admin-only (spec U-14): an employee's view reads none.
-          needsRefundDestination: admin && await needsRefundDestination(req, order.id),
+          needsRefundDestination: awaitsRefundDestination(refunds),
           verifying,
         })),
         trackingCode: order.trackingCode ?? null,
       },
-      refunds,
+      refunds: refunds.map(staffRefund),
       trackingRequired,
     };
   },

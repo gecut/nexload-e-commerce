@@ -9,6 +9,7 @@ import type { SummaryContext } from "./order-projection";
 
 import { writeCmsEvent } from "../../lib/logging";
 import { lockOrderForUpdate } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
 import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../payments/refunds";
@@ -84,7 +85,7 @@ export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[])
   return new Set(attempts.docs.flatMap((attempt) => (
     typeof attempt.payment === "number"
       ? []
-      : [typeof attempt.payment.order === "number" ? attempt.payment.order : attempt.payment.order.id]
+      : [relationId(attempt.payment.order)]
   )));
 }
 

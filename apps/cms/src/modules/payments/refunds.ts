@@ -7,6 +7,7 @@ import type { PaymentRefund } from "../../generated/payload-types";
 
 import { writeCmsEvent } from "../../lib/logging";
 import { lockOrderForUpdate, postgresTransaction } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 
 export type RefundCause = "order-cancelled" | "return" | "verification-incident" | "other";
 
@@ -23,6 +24,11 @@ export const CLEARED_DESTINATION = { cardNumber: null, holderName: null, sheba: 
 /** Whether the customer gave the refund a destination; an empty string is no destination. */
 export function hasRefundDestination(refund: Pick<PaymentRefund, "destination">): boolean {
   return Boolean(refund.destination?.sheba) || Boolean(refund.destination?.cardNumber);
+}
+
+/** Whether one of the refunds is pending without a destination, so the customer still has to submit one. */
+export function awaitsRefundDestination(refunds: Pick<PaymentRefund, "destination" | "status">[]): boolean {
+  return refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 }
 
 /** What is still refundable: the captured money minus what was refunded and what pending refunds already claim. */
@@ -178,13 +184,20 @@ export function refundProjection(refund: PaymentRefund) {
   });
 }
 
-/** The refunds of one order, oldest first; call it only after the caller checked the order's owner. */
-export async function orderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+/**
+ * The refunds of one order, oldest first. By default it reads past the admin-only refund access: call it so
+ * only after the caller checked the order's owner. A staff caller passes `overrideAccess: false` (spec U-14).
+ */
+export async function orderRefunds(
+  req: PayloadRequest,
+  orderId: number,
+  { overrideAccess = true, }: { overrideAccess?: boolean } = {},
+): Promise<PaymentRefund[]> {
   const refunds = await req.payload.find({
     collection: "payment-refunds",
     depth: 0,
-    // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
-    overrideAccess: true,
+    // Deliberate overrideAccess exception by default: refund reads are admin-only; the caller's ownership check guards it.
+    overrideAccess,
     pagination: false,
     req,
     sort: "createdAt",
@@ -219,7 +232,7 @@ export async function ordersNeedingRefundDestination(req: PayloadRequest, orderI
   return new Set(refunds.docs.flatMap((refund) => (
     typeof refund.payment === "number"
       ? []
-      : [typeof refund.payment.order === "number" ? refund.payment.order : refund.payment.order.id]
+      : [relationId(refund.payment.order)]
   )));
 }
 
@@ -268,7 +281,7 @@ export async function lockPendingRefund(req: PayloadRequest, errors: PendingRefu
   if (!found || typeof found.payment === "number") throw errors.NOT_FOUND();
   const lockedRefundId = found.id;
   const paymentId = found.payment.id;
-  const orderId = typeof found.payment.order === "number" ? found.payment.order : found.payment.order.id;
+  const orderId = relationId(found.payment.order);
 
   if (!await lockOrderForUpdate(req, orderId)) throw errors.NOT_FOUND();
   const payment = await lockPayment(req, paymentId);

@@ -330,10 +330,13 @@ const trackingCodeSchema = z.string().trim()
   .max(orderBounds.trackingCode.maxLength)
   .regex(orderBounds.trackingCode.pattern);
 
+/** Payload's `createdAt` timestamp: restated because it is not an entity field. */
+const isoTimestamp = z.iso.datetime();
+
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum(orderCustomerActions)),
   // Restated as output types: `createdAt` is Payload's timestamp, not an entity field, and the server writes `number`.
-  createdAt: z.iso.datetime(),
+  createdAt: isoTimestamp,
   finalAmount: money,
   id: orderEntity.idSchema,
   number: z.string().min(1),
@@ -384,7 +387,7 @@ export const staffOrderViewSchema = z.object({
     actorName: z.string(),
     actorType: orderEventEntity.fields.actorType.schema,
     // Restated as an output type: `createdAt` is Payload's timestamp, not an entity field.
-    createdAt: z.iso.datetime(),
+    createdAt: isoTimestamp,
     metadata: orderEventEntity.fields.metadata.schema,
     type: orderEventEntity.fields.type.schema,
   })),
@@ -420,7 +423,7 @@ export const reviewProjectionSchema = z.object({
 export const notificationProjectionSchema = z.object({
   actionUrl: notificationEntity.fields.actionUrl.schema.nullable(),
   body: notificationEntity.fields.body.schema,
-  createdAt: z.iso.datetime(),
+  createdAt: isoTimestamp,
   id: notificationEntity.idSchema,
   orderId: orderEntity.idSchema.nullable(),
   readAt: notificationEntity.fields.readAt.schema.nullable(),

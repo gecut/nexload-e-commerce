@@ -27,6 +27,7 @@ import {
   lockProductsForPricing,
   postgresTransaction,
 } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { adjustStock, StockError } from "../catalog/stock";
 import { requireCustomer } from "../customer-assertion";
@@ -84,10 +85,6 @@ type ResolvedCheckout = {
   taxAmount: number;
   taxSnapshot: TaxSnapshot | null;
 };
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 async function findCustomerOrderWhere(
   req: PayloadRequest,

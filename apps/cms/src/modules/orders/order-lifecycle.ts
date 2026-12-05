@@ -1,3 +1,4 @@
+import type { staffOrderActions } from "@repo/contracts/cms";
 import type { shippingProviders } from "@repo/schema/checkout/shipping-method";
 import type { orderCustomerActions, orderStatuses } from "@repo/schema/orders/order";
 
@@ -34,7 +35,8 @@ export type TransitionInput = {
   actor: LifecycleActor;
   from: OrderStatus;
   to: TransitionTarget;
-  customerCancelUntil: CustomerCancelUntil;
+  /** The cancellation deadline binds only a customer actor; a customer without one cannot cancel a paid order. */
+  customerCancelUntil?: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
   shippingProvider: ShippingProvider | null;
   trackingCode: string | null;
@@ -140,7 +142,7 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
   };
 }
 
-export type StaffAction = "processing" | "shipped" | "delivered" | "cancel";
+export type StaffAction = (typeof staffOrderActions)[number];
 
 type StaffTarget = Extract<TransitionTarget, "processing" | "shipped" | "delivered" | "cancelled">;
 
@@ -173,8 +175,6 @@ export function staffActions(input: {
   const decide = (to: StaffTarget) =>
     decideTransition({
       actor: { kind: "staff", role: input.role },
-      // The cancellation deadline binds only customers; any value gives the same staff decision.
-      customerCancelUntil: "paid",
       from: input.status,
       hasVerifyingAttempt: input.hasVerifyingAttempt,
       shippingProvider: input.shippingProvider,

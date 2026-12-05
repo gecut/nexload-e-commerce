@@ -1,4 +1,4 @@
-import type { Access, Where } from "payload";
+import type { Access, FieldAccess, Where } from "payload";
 
 export type CommercePrincipal = {
   active?: boolean
@@ -50,6 +50,8 @@ export const publicRead: Access = () => true;
 export const authenticated: Access = ({ req }) => Boolean(principal(req.user));
 export const adminOnly: Access = ({ req }) => isAdmin(req.user);
 export const staffOnly: Access = ({ req }) => isStaff(req.user);
+/** Field access for a value only the server writes (through `overrideAccess: true` or a hook). */
+export const serverOnlyField: FieldAccess = () => false;
 export const serviceOrAdmin: Access = ({ req }) =>
   isAdmin(req.user) || isService(req.user);
 export const serviceOrStaff: Access = ({ req }) =>

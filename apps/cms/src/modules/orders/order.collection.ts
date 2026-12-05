@@ -1,13 +1,12 @@
-import type { CollectionConfig, FieldAccess } from "payload";
+import type { CollectionConfig } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerOrPrivileged, serviceOrAdmin } from "../access";
+import { ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../access";
 import { writeNullTaxSnapshot } from "./order-tax-snapshot";
 
-const immutableServerField: FieldAccess = () => false;
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
 const lockedFieldNames: (keyof typeof orderEntity.fields)[] = [
   "status",
@@ -33,7 +32,7 @@ for (const field of fields) {
   if (!lockedFields.has(field.name)) continue;
   const access = "access" in field ? field.access : undefined;
 
-  Object.assign(field, { access: { ...access, update: immutableServerField, }, });
+  Object.assign(field, { access: { ...access, update: serverOnlyField, }, });
 }
 
 export const Orders: CollectionConfig = {

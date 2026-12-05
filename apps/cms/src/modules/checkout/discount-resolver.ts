@@ -10,6 +10,7 @@ import {
 import type { Discount } from "../../generated/payload-types";
 
 import { lockDiscountForUpdate } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 
 type DiscountLine = {
   lineTotal: number
@@ -28,10 +29,6 @@ type ResolveDiscountEvaluationInput = {
 type ScopedDiscount = Discount & {
   scope: "all" | "products" | "categories"
 };
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 async function findDiscount(
   req: PayloadRequest,

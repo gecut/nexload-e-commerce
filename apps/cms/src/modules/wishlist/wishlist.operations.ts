@@ -2,16 +2,11 @@ import { type cmsOperations } from "@repo/contracts/cms";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { ProductVariant } from "../../generated/payload-types";
-
+import { relationId } from "../../lib/relation-id";
 import { toProductCard } from "../catalog/product-card-projection";
 import { requireCustomer } from "../customer-assertion";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 export const wishlistHandlers: WishlistHandlers = {
   async list({ errors, input, req, }) {
@@ -30,13 +25,10 @@ export const wishlistHandlers: WishlistHandlers = {
 
       return [link.product];
     });
+
+    if (products.length === 0) return [];
     const productIds = products.map((product) => product.id);
-    const [variants, media] = productIds.length === 0
-      ? [
-        { docs: [] as ProductVariant[], },
-        { docs: [], },
-      ]
-      : await Promise.all([
+    const [variants, media] = await Promise.all([
         req.payload.find({
           collection: "product-variants",
           depth: 0,

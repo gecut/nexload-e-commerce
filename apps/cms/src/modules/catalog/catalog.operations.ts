@@ -14,15 +14,12 @@ import type {
   Tag,
 } from "../../generated/payload-types";
 
+import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
 import { toMedia } from "./media-projection";
 import { toProductCard } from "./product-card-projection";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 export { toMedia } from "./media-projection";
 

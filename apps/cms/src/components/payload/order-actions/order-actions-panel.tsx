@@ -11,7 +11,8 @@ import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import { orderOperationsClient } from "./_operations-client";
 import { OrderEvents } from "./_order-events";
-import { RefundList, type RunOperation } from "./_refund-list";
+import { type RunOperation } from "./_pending-refund-forms";
+import { RefundList } from "./_refund-list";
 
 type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = (typeof staffOrderActions)[number];
@@ -30,7 +31,8 @@ async function readView(orderId: OrderId): Promise<ViewState> {
   try {
     return { kind: "ready", view: await orderOperationsClient().orders.getStaffView({ orderId, }), };
   } catch {
-    // The CMS operation logs its own failure; the panel only shows the state.
+    // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
+    // browser log transport. The CMS operation logs its own failure there; the panel only shows the state.
     return { kind: "failed", };
   }
 }

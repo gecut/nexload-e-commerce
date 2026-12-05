@@ -18,6 +18,7 @@ import {
   lockPaymentAttemptForUpdate,
   postgresTransaction,
 } from "../../lib/postgres-transaction";
+import { relationId } from "../../lib/relation-id";
 import { isAdmin } from "../access";
 import { requireCustomer } from "../customer-assertion";
 import {
@@ -44,10 +45,6 @@ import {
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];
-
-function relationId(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
 
 function attemptProjection(attempt: PaymentAttempt) {
   return {

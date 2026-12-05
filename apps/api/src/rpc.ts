@@ -18,6 +18,7 @@ import { match, P } from "ts-pattern";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import { cms } from "./lib/cms";
+import { cmsMappedErrorCodes } from "./lib/cms-error-codes";
 import { apiEnv } from "./lib/env";
 import { logApiError } from "./lib/logging";
 import {
@@ -118,7 +119,7 @@ const cmsErrors = base.middleware(async ({ errors, next, }) => {
     // The CMS code is an open string: only the codes the API contract declares are mapped.
     return match(error.code)
       .with(
-        P.union("BAD_REQUEST", "CONFLICT", "FORBIDDEN", "NOT_FOUND", "RATE_LIMITED", "UNAUTHORIZED"),
+        P.union(...cmsMappedErrorCodes),
         (code) => { throw errors[code]({ cause: error, }); }
       )
       .otherwise(() => { throw error; });
