@@ -156,11 +156,7 @@
     "layer": 1
   },
   "apps/web/src/modules/orders/order-detail-page.tsx": {
-    "font-weight": 6,
     "raw-icon": 1
-  },
-  "apps/web/src/modules/orders/orders-page.tsx": {
-    "font-weight": 3
   },
   "apps/web/src/modules/reviews/product-reviews.tsx": {
     "arbitrary-size": 1,
