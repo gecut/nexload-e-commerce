@@ -18,3 +18,8 @@ test("the demo says at the top that nothing is ordered or paid", () => {
 test("the demo message is not an extra live region", () => {
   assert.doesNotMatch(markup, /role="status"/);
 });
+
+test("the template descriptions use the caption size, not the browser's smaller small", () => {
+  assert.doesNotMatch(markup, /<small class="text-muted">/);
+  assert.match(markup, /<small class="text-muted type-caption">/);
+});

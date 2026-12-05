@@ -35,10 +35,13 @@ test("the sticky preview uses the shared aside offset", () => {
   assert.doesNotMatch(markup, /lg:top-48/);
 });
 
-test("the sticky preview caps its height and scrolls inside, reachable by keyboard", () => {
+test("the sticky preview caps its height and scrolls inside as a named region", () => {
   assert.match(markup, /sticky-aside-max-height/);
   assert.match(markup, /lg:overflow-y-auto/);
-  assert.match(markup, /tabindex="0"/);
   assert.match(markup, /role="region"/);
   assert.match(markup, /aria-label="پیش‌نمایش طرح"/);
+});
+
+test("below lg the preview does not scroll, so it is not a tab stop", () => {
+  assert.doesNotMatch(markup, /tabindex=/);
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { useMediaQuery } from "@reactuses/core/useMediaQuery";
+
 import { siteAssets } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
 import { StaticImage as Image } from "@/shared/ui/static-image";
@@ -16,6 +18,8 @@ export function Preview({
   model: string;
   placement: string;
 }) {
+  // The aside scrolls inside only from lg up, so only there does it need a tab stop.
+  const isDesktop = useMediaQuery("(min-width: 1024px)", false);
   const r =
     form.placement === "front"
       ? { x: 165, y: 160, w: 150, h: 80 }
@@ -30,7 +34,7 @@ export function Preview({
       aria-label="پیش‌نمایش طرح"
       className="focus-visible:ring-focus lg:sticky lg:top-28 lg:sticky-aside-max-height lg:overflow-y-auto focus-visible:ring-2 focus-visible:outline-none"
       role="region"
-      tabIndex={0}
+      tabIndex={isDesktop ? 0 : undefined}
     >
       <div className="border-border bg-surface overflow-hidden rounded-surface border">
         <div className="border-border flex items-center justify-between border-b p-5">

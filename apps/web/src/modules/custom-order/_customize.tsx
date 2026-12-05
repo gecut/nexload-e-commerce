@@ -120,7 +120,7 @@ export function Customize({
                 value={item.id}
               >
                 <b className="block">{item.title}</b>
-                <small className="text-muted">{item.description}</small>
+                <small className="text-muted type-caption">{item.description}</small>
               </RadioTile>
             ))}
         </div>

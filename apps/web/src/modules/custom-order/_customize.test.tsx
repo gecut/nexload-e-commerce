@@ -75,3 +75,12 @@ test("the colour and placement in the form are the checked radio inputs", () => 
 
   assert.deepEqual(checkedRadioValues(html), ["navy", "front"]);
 });
+
+test("the placement descriptions use the caption size, not the browser's smaller small", () => {
+  const html = renderToStaticMarkup(
+    <Customize form={form} onUpload={() => {}} set={() => {}} />,
+  );
+
+  assert.doesNotMatch(html, /<small class="text-muted">/);
+  assert.match(html, /<small class="text-muted type-caption">/);
+});

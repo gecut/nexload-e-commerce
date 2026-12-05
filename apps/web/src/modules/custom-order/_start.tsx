@@ -50,7 +50,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
             />
             <span>
               <b className="block">{item.title}</b>
-              <small className="text-muted">{item.description}</small>
+              <small className="text-muted type-caption">{item.description}</small>
             </span>
             <span className="text-accent ms-auto">›</span>
           </Button>
