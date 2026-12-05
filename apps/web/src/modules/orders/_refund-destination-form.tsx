@@ -1,21 +1,15 @@
 "use client";
 
-import {
-  Alert,
-  Button,
-  Card,
-  FieldError,
-  Input,
-  Label,
-  Radio,
-  RadioGroup,
-  TextField,
-} from "@heroui/react";
+import { Button, Card, Label, Radio, RadioGroup } from "@heroui/react";
 import { refundDestinationInputSchema } from "@repo/contracts/refund-destination";
 import { useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { AccountSurface } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { FormField, FormInput } from "@/shared/ui/form-controls";
+import { StatusRegion } from "@/shared/ui/status-region";
 
 import type { OrderRefund } from "./_refund-list";
 
@@ -55,7 +49,7 @@ export function RefundDestinationForm({
   const [value, setValue] = useState("");
   const [holderName, setHolderName] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
   const refund = refunds.find(
     (item) => item.status === "pending" && !item.hasDestination,
@@ -85,7 +79,7 @@ export function RefundDestinationForm({
       });
       await onSubmitted();
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -97,7 +91,7 @@ export function RefundDestinationForm({
         <Card.Title>اطلاعات حساب برای بازگشت وجه</Card.Title>
       </Card.Header>
       <Card.Content className="grid gap-4">
-        <p className="text-muted text-sm leading-7">
+        <p className="type-body text-muted">
           برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید. بازگشت
           وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا ترجیح داده
           می‌شود.
@@ -130,35 +124,30 @@ export function RefundDestinationForm({
             </Radio.Content>
           </Radio>
         </RadioGroup>
-        <TextField
-          isInvalid={Boolean(errors.value)}
+        <FormField
+          error={errors.value}
           isRequired
+          label={kind === "sheba" ? "شماره شبا" : "شماره کارت"}
           name="refund-destination-value"
           onChange={setValue}
           value={value}
         >
-          <Label>{kind === "sheba" ? "شماره شبا" : "شماره کارت"}</Label>
-          <Input dir="ltr" inputMode={kind === "sheba" ? "text" : "numeric"} />
-          <FieldError>{errors.value}</FieldError>
-        </TextField>
-        <TextField
-          isInvalid={Boolean(errors.holderName)}
+          <FormInput
+            dir="ltr"
+            inputMode={kind === "sheba" ? "text" : "numeric"}
+          />
+        </FormField>
+        <FormField
+          error={errors.holderName}
           isRequired
+          label="نام صاحب حساب"
           name="refund-destination-holder"
           onChange={setHolderName}
           value={holderName}
         >
-          <Label>نام صاحب حساب</Label>
-          <Input />
-          <FieldError>{errors.holderName}</FieldError>
-        </TextField>
-        {message ? (
-          <Alert status="danger">
-            <Alert.Content>
-              <Alert.Description>{message}</Alert.Description>
-            </Alert.Content>
-          </Alert>
-        ) : null}
+          <FormInput />
+        </FormField>
+        <StatusRegion message={message} />
       </Card.Content>
       <Card.Footer>
         <Button

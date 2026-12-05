@@ -4,7 +4,8 @@ import { match } from "ts-pattern";
 import type { api } from "@/shared/lib/api.client";
 
 import { AccountSurface, StatusChip } from "@/modules/profile";
-import { formatDate, formatMoney } from "@/shared/lib/format";
+import { formatDate } from "@/shared/lib/format";
+import { Money } from "@/shared/ui/money";
 
 export type OrderRefund = Awaited<
   ReturnType<typeof api.orders.detail>
@@ -37,7 +38,7 @@ export function RefundList({ refunds }: { refunds: OrderRefund[] }) {
         <Card.Title>بازگشت وجه</Card.Title>
       </Card.Header>
       <Card.Content>
-        <ul className="grid gap-3 text-sm">
+        <ul className="type-body grid gap-3">
           {refunds.map((refund) => {
             const status = refundStatus(refund);
 
@@ -46,7 +47,9 @@ export function RefundList({ refunds }: { refunds: OrderRefund[] }) {
                 className="flex flex-wrap items-center justify-between gap-2"
                 key={String(refund.id)}
               >
-                <strong>{formatMoney(refund.amount ?? 0)}</strong>
+                <strong>
+                  <Money amount={refund.amount ?? 0} />
+                </strong>
                 <StatusChip status={status.color}>{status.label}</StatusChip>
               </li>
             );
