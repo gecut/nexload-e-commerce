@@ -5,8 +5,12 @@ export {
   StatusChip,
 } from "./_account-ui";
 export type { ConfirmActionDialogProps } from "./_account-ui";
+export type {
+  AddressFormModalProps,
+  AddressFormValues,
+} from "./_address-form-dialog";
+export type { Address } from "./_profile-types";
 export { AddressesPage } from "./addresses-page";
-export type { Address, AddressFormModalProps, AddressFormValues } from "./addresses-page";
 export { NotificationsPage } from "./notifications-page";
 export { ProfileOverview } from "./profile-overview";
 export { ProfileShell } from "./profile-shell";
