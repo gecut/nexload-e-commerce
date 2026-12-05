@@ -98,51 +98,51 @@ export function VariantSelector({
           const inCart = cartQuantities.get(variant.id) ?? 0;
 
           return (
-            <Radio
-              key={String(variant.id)}
-              className={({ isSelected }) =>
-                cn(
-                  "group relative m-0 flex w-full flex-col items-stretch justify-between rounded-control border p-3 text-start transition cursor-pointer outline-none",
-                  "data-[focus-visible=true]:outline-accent data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
-                  isSelected
-                    ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-surface"
-                    : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80",
-                )
-              }
-              value={String(variant.id)}
-            >
-              {({ isSelected }) => (
-                <>
-                  <span className="flex items-center justify-between gap-1.5 w-full">
-                    <span className="type-label line-clamp-1">{variant.title}</span>
-                    <span className="flex items-center gap-1 shrink-0">
-                      {inCart > 0 ? (
-                        <span className="type-label text-accent bg-accent/15 px-1.5 py-0.5 rounded-full">
-                          در سبد ({formatNumber(inCart)})
-                        </span>
-                      ) : null}
-                      {isSelected ? (
-                        <span className="size-2 rounded-full bg-accent shrink-0" />
-                      ) : null}
+            <Radio key={String(variant.id)} className="m-0 w-full items-stretch" value={String(variant.id)}>
+              <Radio.Content
+                className={({ isFocusVisible, isSelected }) =>
+                  cn(
+                    "group relative m-0 flex w-full flex-col items-stretch justify-between gap-0 rounded-control border p-3 text-start font-normal transition cursor-pointer outline-none",
+                    isFocusVisible && "outline-accent outline-2 outline-offset-2",
+                    isSelected
+                      ? "border-accent bg-accent/10 text-accent ring-2 ring-accent/20 shadow-surface"
+                      : "border-border/70 bg-surface-secondary/40 hover:border-border text-foreground hover:bg-surface-secondary/80",
+                  )
+                }
+              >
+                {({ isSelected }) => (
+                  <>
+                    <span className="flex items-center justify-between gap-1.5 w-full">
+                      <span className="type-label line-clamp-1">{variant.title}</span>
+                      <span className="flex items-center gap-1 shrink-0">
+                        {inCart > 0 ? (
+                          <span className="type-label text-accent bg-accent/15 px-1.5 py-0.5 rounded-full">
+                            در سبد ({formatNumber(inCart)})
+                          </span>
+                        ) : null}
+                        {isSelected ? (
+                          <span className="size-2 rounded-full bg-accent shrink-0" />
+                        ) : null}
+                      </span>
                     </span>
-                  </span>
-                  <span className="mt-2.5 flex items-center justify-between gap-1 type-caption">
-                    <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
-                      {formatNumber(variant.price)}
-                      <TomanIcon className="size-2.5 opacity-60" />
+                    <span className="mt-2.5 flex items-center justify-between gap-1 type-caption">
+                      <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
+                        {formatNumber(variant.price)}
+                        <TomanIcon className="size-2.5 opacity-60" />
+                      </span>
+                      <span
+                        className={`type-label ${
+                          variant.stockQuantity <= 3 ? "text-warning-soft-foreground" : "text-muted"
+                        }`}
+                      >
+                        {variant.stockQuantity <= 3
+                          ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
+                          : "موجود"}
+                      </span>
                     </span>
-                    <span
-                      className={`type-label ${
-                        variant.stockQuantity <= 3 ? "text-warning-soft-foreground" : "text-muted"
-                      }`}
-                    >
-                      {variant.stockQuantity <= 3
-                        ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
-                        : "موجود"}
-                    </span>
-                  </span>
-                </>
-              )}
+                  </>
+                )}
+              </Radio.Content>
             </Radio>
           );
         })}
