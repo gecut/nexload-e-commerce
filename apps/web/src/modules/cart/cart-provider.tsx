@@ -47,6 +47,8 @@ export type AddItemInput = {
 type CartContextValue = {
   addItem: (input: AddItemInput) => Promise<void>;
   cart: CartData | null;
+  /** The drawer's `finalFocus`: the opener, or its replacement once it unmounted. */
+  cartFinalFocus: () => HTMLElement | true;
   clearCart: () => Promise<void>;
   closeCart: (options?: { isNavigating?: boolean }) => void;
   error: string | null;
@@ -84,7 +86,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const sequenceRef = useRef(0);
   const loadingRef = useRef<Promise<boolean> | null>(null);
   const [isClearing, setIsClearing] = useState(false);
-  const { closeCart, isOpen, openCart } = useCartDrawerState();
+  const { cartFinalFocus, closeCart, isOpen, openCart } = useCartDrawerState();
 
   const apply = useCallback((action: CartAction) => {
     const previous = stateRef.current;
@@ -251,6 +253,7 @@ export function CartProvider({ children }: CartProviderProps) {
     () => ({
       addItem,
       cart,
+      cartFinalFocus,
       clearCart,
       closeCart,
       error: state.error,
@@ -269,6 +272,7 @@ export function CartProvider({ children }: CartProviderProps) {
     [
       addItem,
       cart,
+      cartFinalFocus,
       clearCart,
       closeCart,
       flushPendingUpdates,

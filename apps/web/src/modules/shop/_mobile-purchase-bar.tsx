@@ -62,6 +62,7 @@ export function MobilePurchaseBar({
 
           <LinkButton
             className="rounded-control type-body shadow-surface min-h-11 gap-1.5 px-4 font-semibold"
+            data-cart-focus-return="replacement"
             href="/checkout"
           >
             <BagIcon aria-hidden="true" className="size-4" />

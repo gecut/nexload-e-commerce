@@ -125,7 +125,11 @@ export function ProductActions({
       <div className="flex flex-col items-stretch gap-2.5 sm:flex-row">
         {match(mode)
           .with("in-cart", () => (
-            <LinkButton className={primaryActionClass} href="/checkout">
+            <LinkButton
+              className={primaryActionClass}
+              data-cart-focus-return="replacement"
+              href="/checkout"
+            >
               <BagIcon aria-hidden="true" className="size-5 shrink-0" />
               <span>تکمیل خرید و تسویه حساب</span>
             </LinkButton>

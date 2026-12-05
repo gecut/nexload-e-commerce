@@ -4,9 +4,11 @@ import type { Key } from "@heroui/react";
 
 import { Button, Form, Modal } from "@heroui/react";
 import { addressBounds } from "@repo/contracts/address-bounds";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
+import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
 import {
   FormField,
   FormInput,
@@ -57,6 +59,7 @@ export function AddressFormDialog({
     addressFormValues(address),
   );
   const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   function update(field: AddressFormField, value: string) {
     const next = field === "recipientPhone" ? sanitizePhoneNumber(value) : value;
@@ -73,7 +76,10 @@ export function AddressFormDialog({
     const result = addressFormSchema.safeParse(form);
 
     if (!result.success) {
-      setFieldErrors(addressFormFieldErrors(result.error));
+      // Commit the errors first, then move focus to the first invalid
+      // field, so a screen reader announces it with its error text.
+      flushSync(() => setFieldErrors(addressFormFieldErrors(result.error)));
+      focusFirstInvalidField(formRef.current);
 
       return;
     }
@@ -98,6 +104,7 @@ export function AddressFormDialog({
           {/* The form sits between the dialog and its body, so it must pass the */}
           {/* dialog's height down as a flex column, or the body cannot scroll. */}
           <Form
+            ref={formRef}
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();

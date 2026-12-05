@@ -30,6 +30,7 @@ import { useCart } from "./cart-provider";
 export function CartDrawer() {
   const {
     cart,
+    cartFinalFocus,
     closeCart,
     flushPendingUpdates,
     isOpen,
@@ -128,6 +129,7 @@ export function CartDrawer() {
       // checkout footer leave room for less than one cart line.
       defaultSnapPoint={0.8}
       description={description}
+      finalFocus={cartFinalFocus}
       footer={footer}
       onOpenChange={(open) => {
         if (!open) closeCart();

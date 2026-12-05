@@ -6,6 +6,7 @@ import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { reviewsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusRegion } from "@/shared/ui/status-region";
 
 import type { Review, ReviewPage } from "./_review-types";
 
@@ -33,7 +34,13 @@ export function ProductReviews({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [rating, setRating] = useState(5);
+  // The validation or failure message, shown inside the dialog.
   const [message, setMessage] = useState<StatusMessageState | null>(null);
+  // The moderation or published copy after a successful submit. The dialog
+  // closes on success, so this lives on the page, in a live region that
+  // stays mounted, and outlives the dialog.
+  const [resultMessage, setResultMessage] =
+    useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -99,6 +106,7 @@ export function ProductReviews({
     }
     setPending(true);
     setMessage(null);
+    setResultMessage(null);
     try {
       const submitted = await api.reviews.submit({
         body: body.trim(),
@@ -109,7 +117,9 @@ export function ProductReviews({
       setBody("");
       setTitle("");
       const refreshed = await refreshFirstPage();
-      setMessage(reviewSubmitMessage(submitted.id, refreshed?.items ?? null));
+      setResultMessage(
+        reviewSubmitMessage(submitted.id, refreshed?.items ?? null),
+      );
       setIsFormOpen(false);
     } catch (error) {
       setMessage({ text: readableApiError(error), tone: "danger" });
@@ -118,13 +128,25 @@ export function ProductReviews({
     }
   }
 
+  function openForm() {
+    setResultMessage(null);
+    setIsFormOpen(true);
+  }
+
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
-      <ReviewSummary
-        onWriteReview={() => setIsFormOpen(true)}
-        rating={productRating}
-        totalItems={totalItems}
-      />
+      {/* A block wrapper, so the empty live region adds no flex gap. */}
+      <div>
+        <ReviewSummary
+          onWriteReview={openForm}
+          rating={productRating}
+          totalItems={totalItems}
+        />
+        <StatusRegion
+          className="has-[>*:not(:empty)]:mt-4"
+          message={resultMessage}
+        />
+      </div>
 
       {/* Reviews List */}
       <ReviewList
@@ -133,7 +155,7 @@ export function ProductReviews({
         loadingMore={loadingMore}
         loadMoreMessage={loadMoreMessage}
         onLoadMore={() => void loadMore()}
-        onWriteReview={() => setIsFormOpen(true)}
+        onWriteReview={openForm}
         reviews={reviews}
       />
 

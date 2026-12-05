@@ -185,6 +185,7 @@ export function HeaderClient({
           <Button
             aria-label={cartLabel}
             className="relative"
+            data-cart-focus-return="trigger"
             onPress={() => openCart()}
             type="button"
             isIconOnly

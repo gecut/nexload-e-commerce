@@ -51,6 +51,18 @@ const pageInput = z.object({
     .default(24),
 });
 
+/**
+ * The public reviews page input. It matches the cms `reviews.listForProduct`
+ * bounds (max 20, default 10), so a valid public request is never rejected by
+ * the cms call it forwards to.
+ */
+const reviewsPageInput = pageInput.extend({
+  pageSize: z.coerce.number().int()
+    .min(1)
+    .max(20)
+    .default(10),
+});
+
 const emptyInput = z.object({});
 
 /** The login output field that lists the guest cart lines the merge skipped; absent when none was skipped. */
@@ -401,7 +413,7 @@ const payments = {
 
 const reviews = {
   list: oc.route({ method: "GET", path: "/products/{productId}/reviews", })
-    .input(pageInput.extend({ productId: productEntity.idSchema, }))
+    .input(reviewsPageInput.extend({ productId: productEntity.idSchema, }))
     .output(z.object({
       items: z.array(reviewProjectionSchema),
       page: z.number().int()
