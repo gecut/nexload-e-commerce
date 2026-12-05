@@ -1,23 +1,18 @@
 "use client";
 
-import { Card } from "@heroui/react";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import Link from "next/link";
 
-import { AccountAsyncState, AccountSurface } from "@/modules/profile";
+import { AccountAsyncState } from "@/modules/profile";
 import { ordersPageSize } from "@/shared/config/page-sizes";
 import { api } from "@/shared/lib/api.client";
 import { usePagedList } from "@/shared/lib/use-paged-list";
-import { CodeText } from "@/shared/ui/code-text";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { LinkButton } from "@/shared/ui/link-button";
-import { Money } from "@/shared/ui/money";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
 import { StatusMessage } from "@/shared/ui/status-message";
 
-import { OrderStatusChip } from "./order-status-chip";
+import { OrderListRow } from "./_order-list-row";
 
 type Result = Awaited<ReturnType<typeof api.orders.list>>;
 
@@ -43,26 +38,7 @@ export function OrdersPage({ initial }: { initial: Result }) {
         <ul className="grid gap-3">
           {result.items.map((order) => (
             <li key={String(order.id)}>
-              <Link href={`/profile/orders/${order.id}`}>
-                <AccountSurface className="hover:border-accent transition-colors">
-                  <Card.Content className="grid gap-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center">
-                    <div>
-                      <p className="type-caption text-muted">شماره سفارش</p>
-                      <p className="mt-1 font-semibold">
-                        <CodeText>#{String(order.id)}</CodeText>
-                      </p>
-                    </div>
-                    <OrderStatusChip status={order.status} />
-                    <div className="sm:text-end">
-                      <p className="type-caption text-muted">مبلغ نهایی</p>
-                      <p className="mt-1 font-semibold">
-                        <Money amount={order.finalAmount} />
-                      </p>
-                    </div>
-                    <ArrowLeftIcon className="text-accent size-5" />
-                  </Card.Content>
-                </AccountSurface>
-              </Link>
+              <OrderListRow order={order} />
             </li>
           ))}
         </ul>

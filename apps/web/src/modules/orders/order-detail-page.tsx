@@ -10,13 +10,15 @@ import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { AccountSurface, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatNumber } from "@/shared/lib/format";
+import { formatDate, formatNumber } from "@/shared/lib/format";
 import { CodeText } from "@/shared/ui/code-text";
 import { FormField, FormTextArea } from "@/shared/ui/form-controls";
 import { Ltr } from "@/shared/ui/ltr";
 import { Money } from "@/shared/ui/money";
 import { StatusMessage } from "@/shared/ui/status-message";
 
+import { OrderBreakdown } from "./_order-breakdown";
+import { OrderShipment } from "./_order-shipment";
 import { RefundDestinationForm } from "./_refund-destination-form";
 import { RefundList } from "./_refund-list";
 import { OrderStatusChip } from "./order-status-chip";
@@ -89,8 +91,11 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
         <div>
           <p className="type-caption text-muted">شماره سفارش</p>
           <h1 className="type-page-title mt-1">
-            <CodeText>#{String(order.id)}</CodeText>
+            <CodeText>{order.number}</CodeText>
           </h1>
+          <p className="type-caption text-muted mt-1">
+            {formatDate(order.createdAt)}
+          </p>
         </div>
         <OrderStatusChip status={order.status} />
       </header>
@@ -139,23 +144,8 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
             <Card.Header>
               <Card.Title>خلاصه پرداخت</Card.Title>
             </Card.Header>
-            <Card.Content className="type-body grid gap-3">
-              <div className="flex justify-between">
-                <span className="text-muted">مبلغ نهایی</span>
-                <strong>
-                  <Money amount={order.finalAmount} />
-                </strong>
-              </div>
-              {order.discountSnapshot ? (
-                <div className="text-success-soft-foreground flex justify-between">
-                  <span>
-                    تخفیف (<CodeText>{order.discountSnapshot.code}</CodeText>)
-                  </span>
-                  <strong>
-                    <Money amount={order.discountSnapshot.amount ?? 0} />
-                  </strong>
-                </div>
-              ) : null}
+            <Card.Content>
+              <OrderBreakdown order={order} />
             </Card.Content>
             <Card.Footer>
               {order.availableActions.includes("pay") ? (
@@ -175,6 +165,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
               )}
             </Card.Footer>
           </AccountSurface>
+          <OrderShipment order={order} />
           <RefundList refunds={order.refunds} />
           {order.availableActions.includes("submit-refund-destination") ? (
             <RefundDestinationForm
