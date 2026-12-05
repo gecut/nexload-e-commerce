@@ -304,6 +304,33 @@ async function underDailyLimit(
   return sentToday < settings.dailyLimitPerPhone;
 }
 
+/**
+ * Ends a delivery whose provider call already happened as `uncertain`, so no later run sends it again.
+ * When even this write fails, the row stays claimed and the stale-claim recovery records it as `uncertain`.
+ */
+async function endUncertainAfterProviderCall(
+  req: PayloadRequest,
+  deliveryId: number,
+  workerId: string,
+): Promise<"failed" | "skipped"> {
+  try {
+    return await markSmsDeliveryFinal(req, deliveryId, workerId, {
+      lastError: "SMS_DELIVERY_UNCERTAIN",
+      providerStatus: null,
+      status: "uncertain",
+    }) ? "failed" : "skipped";
+  } catch (error) {
+    logCmsJobItemError(
+      "deliverNotificationsSms",
+      deliveryId,
+      error,
+      "CMS SMS delivery left claimed for stale-claim recovery",
+    );
+
+    return "failed";
+  }
+}
+
 /** Sends one claimed delivery with its stored template key and tokens, then records the outcome. */
 export async function processClaimedSmsDelivery(
   req: PayloadRequest,
@@ -329,6 +356,13 @@ export async function processClaimedSmsDelivery(
     workerId,
     { lastError, providerStatus: null, status: "failed", },
   ) ? "failed" : "skipped";
+  // Set before the request leaves: once the provider may have answered, the row is never sent again.
+  const provider = { called: false, };
+  const trackedFetch = ((...args: Parameters<typeof fetch>) => {
+    provider.called = true;
+
+    return fetchImplementation(...args);
+  }) as typeof fetch;
 
   try {
     // A row created before the stored template key existed cannot be rebuilt.
@@ -343,7 +377,7 @@ export async function processClaimedSmsDelivery(
       key: delivery.templateKey,
       recipient: delivery.recipient,
       tokens: tokens.data,
-    }, fetchImplementation);
+    }, trackedFetch);
     const outcome = deliveryOutcome(result);
 
     return await match(outcome.next)
@@ -373,6 +407,7 @@ export async function processClaimedSmsDelivery(
       error,
       "CMS SMS delivery item failed",
     );
+    if (provider.called) return await endUncertainAfterProviderCall(req, delivery.id, workerId);
     const safeError = error instanceof Error && /^SMS_[A-Z0-9_]+$/u.test(error.message)
       ? error.message.slice(0, 2_000)
       : "SMS_DELIVERY_FAILED";

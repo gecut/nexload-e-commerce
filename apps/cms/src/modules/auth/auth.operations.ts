@@ -20,8 +20,9 @@ import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { requireCustomer } from "../customer-assertion";
 import { countSmsToPhoneSince } from "../sms/count-sms-to-phone";
-import { sendTemplateSms } from "../sms/send-sms";
+import { sendPreparedSms } from "../sms/send-sms";
 import { readSmsSettings } from "../sms/sms-settings";
+import { buildSmsTokens } from "../sms/sms-tokens";
 import {
   normalizeIranianPhone,
 } from "./auth-policy";
@@ -31,7 +32,8 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile";
-import { otpDeliveryOutcome } from "./request-otp";
+import { assertOutsideTransaction } from "./request-otp";
+import { sendLoginCode } from "./send-login-code";
 import { bumpSessionVersion } from "./session-version";
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
@@ -190,6 +192,8 @@ export const authHandlers: AuthHandlers = {
   },
 
   async requestOtp({ errors, input, req }) {
+    // The login code is sent inline below and needs the create committed first.
+    assertOutsideTransaction(req);
     let phone: string;
 
     try {
@@ -217,10 +221,10 @@ export const authHandlers: AuthHandlers = {
 
     if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
 
-    const { dailyLimitPerPhone } = await readSmsSettings(req);
+    const settings = await readSmsSettings(req);
     const sentToday = await countSmsToPhoneSince(req, phone, new Date(Date.now() - 24 * 60 * 60_000));
 
-    if (sentToday >= dailyLimitPerPhone) throw errors.RATE_LIMITED();
+    if (sentToday >= settings.dailyLimitPerPhone) throw errors.RATE_LIMITED();
 
     const challengeToken = randomUUID();
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -240,15 +244,16 @@ export const authHandlers: AuthHandlers = {
       req,
       user: req.user,
     });
-    const delivery = otpDeliveryOutcome(
-      await sendTemplateSms(req, { data: { code, key: "otp", }, recipient: phone, }),
+    const delivery = await sendLoginCode(
+      req,
+      challenge.id,
+      () => sendPreparedSms(settings, {
+        key: "otp",
+        recipient: phone,
+        tokens: buildSmsTokens({ code, key: "otp", }),
+      }),
       cmsEnv.nodeEnv,
     );
-
-    if (delivery === "failed") {
-      // System cleanup of our own challenge; the collection denies delete to every principal.
-      await req.payload.delete({ collection: "auth-challenges", id: challenge.id, overrideAccess: true, req, });
-    }
 
     return { challengeToken, delivery, expiresAt };
   },

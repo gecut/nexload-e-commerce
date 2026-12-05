@@ -78,6 +78,50 @@ async function claimedDelivery(
   return created.id;
 }
 
+/**
+ * Makes the next `count` transactions on this database fail their first statement, once each:
+ * a database write that throws after the provider already answered.
+ */
+function failNextWrites(database: Payload, count: number): void {
+  const adapter = database.db as unknown as {
+    beginTransaction: (...args: unknown[]) => Promise<null | number | string>
+    sessions: Record<string, { db: { execute: (...args: unknown[]) => Promise<unknown> } }>
+  };
+  const original = adapter.beginTransaction;
+  let remaining = count;
+
+  adapter.beginTransaction = async (...args) => {
+    remaining -= 1;
+    if (remaining === 0) adapter.beginTransaction = original;
+    const id = await original.apply(adapter, args);
+    const session = adapter.sessions[String(id)];
+
+    if (session) {
+      const execute = session.db.execute;
+
+      session.db.execute = () => {
+        session.db.execute = execute;
+
+        return Promise.reject(new Error("TEST_WRITE_FAILED"));
+      };
+    }
+
+    return id;
+  };
+}
+
+function providerAnswerThen(body: string, after: () => void): { calls: () => number; fetch: typeof fetch } {
+  let calls = 0;
+  const fake = (() => {
+    calls += 1;
+    after();
+
+    return Promise.resolve(new Response(body, { status: 200, }));
+  }) as unknown as typeof fetch;
+
+  return { calls: () => calls, fetch: fake, };
+}
+
 async function readDelivery(database: Payload, id: number) {
   return database.findByID({ collection: "notification-deliveries", depth: 0, id, overrideAccess: true, });
 }
@@ -98,6 +142,39 @@ if (!payload) {
     assert.equal(delivery.status, "sent");
     assert.equal(delivery.providerReference, "1");
     assert.equal(delivery.lastError ?? null, null);
+  });
+
+  test("a sent answer whose write fails ends uncertain and is never sent again", async () => {
+    const { processClaimedSmsDelivery } = await import("./sms-delivery.task");
+    const workerId = randomUUID();
+    const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
+    const provider = providerAnswerThen(PROVIDER_SENT, () => failNextWrites(payload, 1));
+
+    await processClaimedSmsDelivery(await jobReq(payload), id, workerId, smsSettings(), provider.fetch);
+    await processClaimedSmsDelivery(await jobReq(payload), id, workerId, smsSettings(), provider.fetch);
+    const delivery = await readDelivery(payload, id);
+
+    assert.equal(delivery.status, "uncertain");
+    assert.equal(delivery.lastError, "SMS_DELIVERY_UNCERTAIN");
+    assert.equal(provider.calls(), 1);
+  });
+
+  test("a provider answer whose writes all fail stays claimed and the stale claim ends uncertain", async () => {
+    const { processClaimedSmsDelivery, recoverStaleSmsDeliveries } = await import("./sms-delivery.task");
+    const workerId = randomUUID();
+    const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
+    const provider = providerAnswerThen(PROVIDER_SENT, () => failNextWrites(payload, 2));
+
+    const result = await processClaimedSmsDelivery(await jobReq(payload), id, workerId, smsSettings(), provider.fetch);
+    const claimed = await readDelivery(payload, id);
+
+    await recoverStaleSmsDeliveries(await jobReq(payload), new Date(Date.now() + 24 * 60 * 60_000));
+    const recovered = await readDelivery(payload, id);
+
+    assert.equal(result, "failed");
+    assert.equal(claimed.status, "processing");
+    assert.equal(recovered.status, "uncertain");
+    assert.equal(provider.calls(), 1);
   });
 
   test("a provider refusal fails the delivery with the provider code", async () => {

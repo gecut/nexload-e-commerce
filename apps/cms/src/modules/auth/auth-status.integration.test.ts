@@ -166,6 +166,56 @@ if (!payload) {
     assert.equal(stored.totalDocs, 1);
   });
 
+  test("a login code send that throws deletes the challenge and answers failed", async () => {
+    const { sendLoginCode } = await import("./send-login-code");
+    const challenge = await payload.create({
+      collection: "auth-challenges",
+      data: {
+        attempts: 0,
+        codeHash: "unused",
+        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+        phone: uniquePhone(),
+        purpose: "login",
+        token: randomUUID(),
+      },
+      overrideAccess: true,
+    });
+
+    const delivery = await sendLoginCode(
+      await serviceReq(payload),
+      challenge.id,
+      () => Promise.reject(new Error("SMS_RECEPTOR_INVALID")),
+      "development",
+    );
+    const stored = await payload.count({
+      collection: "auth-challenges",
+      overrideAccess: true,
+      where: { id: { equals: challenge.id, }, },
+    });
+
+    assert.equal(delivery, "failed");
+    assert.equal(stored.totalDocs, 0);
+  });
+
+  test("requestOtp inside an open transaction throws before any challenge is created", async () => {
+    const { authHandlers } = await import("./auth.operations");
+    const phone = uniquePhone();
+    const req = await serviceReq(payload);
+
+    req.transactionID = "open-transaction";
+    await assert.rejects(
+      authHandlers.requestOtp({ errors: fixtureOperationErrors, input: { phone, purpose: "login", }, operation, req, }),
+      { message: "LOGIN_CODE_SEND_INSIDE_TRANSACTION", },
+    );
+    const stored = await payload.count({
+      collection: "auth-challenges",
+      overrideAccess: true,
+      where: { phone: { equals: phone, }, },
+    });
+
+    assert.equal(stored.totalDocs, 0);
+  });
+
   test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {
     const { authHandlers } = await import("./auth.operations");
     const { readSmsSettings } = await import("../sms/sms-settings");
