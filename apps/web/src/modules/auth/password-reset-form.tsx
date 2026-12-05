@@ -12,10 +12,12 @@ import type { StatusMessageTone } from "@/shared/ui/status-message";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { StatusMessage } from "@/shared/ui/status-message";
 
+import { authDestination } from "./_auth-destination";
 import { AuthField } from "./_auth-field";
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
-import { PhoneField } from "./_phone-field";
+import { OTP_LENGTH } from "./_otp-length";
+import { isAuthMobile, PhoneField } from "./_phone-field";
 import { useSignInCompletion } from "./_use-sign-in-completion";
 
 export function PasswordResetForm() {
@@ -37,7 +39,7 @@ export function PasswordResetForm() {
 
     try {
       if (!challengeToken) {
-        if (!phone || phone.length < 11) {
+        if (!isAuthMobile(phone)) {
           setMessage({ text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.", tone: "danger" });
           setPending(false);
 
@@ -59,11 +61,10 @@ export function PasswordResetForm() {
         phone,
       });
 
-      const destination = result.requiresProfileCompletion
-        ? returnUrl
-          ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
-          : "/auth/complete-profile"
-        : returnUrl ?? "/profile";
+      const destination = authDestination({
+        requiresProfileCompletion: result.requiresProfileCompletion,
+        returnUrl,
+      });
 
       completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
@@ -72,7 +73,7 @@ export function PasswordResetForm() {
     }
   }
 
-  const canSubmit = challengeToken ? code.length === 6 && password.length >= 8 : phone.length === 11;
+  const canSubmit = challengeToken ? code.length === OTP_LENGTH && password.length >= 8 : isAuthMobile(phone);
 
   if (skippedCartNotice) return skippedCartNotice;
 
@@ -97,18 +98,15 @@ export function PasswordResetForm() {
                 id="reset-otp-input"
                 inputMode="numeric"
                 isDisabled={pending}
-                maxLength={6}
+                maxLength={OTP_LENGTH}
                 onChange={setCode}
                 value={code}
                 variant="secondary"
               >
                 <InputOTP.Group>
-                  <InputOTP.Slot index={0} />
-                  <InputOTP.Slot index={1} />
-                  <InputOTP.Slot index={2} />
-                  <InputOTP.Slot index={3} />
-                  <InputOTP.Slot index={4} />
-                  <InputOTP.Slot index={5} />
+                  {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                    <InputOTP.Slot index={index} key={index} />
+                  ))}
                 </InputOTP.Group>
               </InputOTP>
             </div>

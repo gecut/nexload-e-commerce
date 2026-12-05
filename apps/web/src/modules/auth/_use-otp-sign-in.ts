@@ -6,6 +6,10 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 
 import type { SignInCompletion } from "./_use-sign-in-completion";
 
+import { authDestination } from "./_auth-destination";
+import { OTP_LENGTH } from "./_otp-length";
+import { isAuthMobile } from "./_phone-field";
+
 const OTP_COUNTDOWN_SECONDS = 120;
 
 /** The OTP sign-in state; the card owns it so a tab switch keeps the typed phone. */
@@ -45,7 +49,7 @@ export function useOtpSignIn({
   async function handleRequestOtp(event?: React.FormEvent<HTMLFormElement>) {
     if (event) event.preventDefault();
 
-    if (!phone || phone.length < 11 || !phone.startsWith("09")) {
+    if (!isAuthMobile(phone)) {
       setOtpMessage(
         "لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با ۰۹) وارد کنید.",
       );
@@ -72,7 +76,7 @@ export function useOtpSignIn({
   // Verify OTP Handler
   const handleVerifyOtp = useCallback(
     async (codeToVerify: string) => {
-      if (!challengeToken || codeToVerify.length !== 6 || isOtpPending) return;
+      if (!challengeToken || codeToVerify.length !== OTP_LENGTH || isOtpPending) return;
 
       setOtpMessage(null);
       setIsOtpPending(true);
@@ -84,12 +88,11 @@ export function useOtpSignIn({
           phone,
         });
 
-        const destination =
-          result.isNewCustomer || result.requiresProfileCompletion
-            ? returnUrl
-              ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
-              : "/auth/complete-profile"
-            : (returnUrl ?? "/profile");
+        const destination = authDestination({
+          requiresProfileCompletion:
+            result.isNewCustomer || result.requiresProfileCompletion,
+          returnUrl,
+        });
 
         completeSignIn(destination, result.skippedCartItems);
       } catch (error) {
@@ -100,10 +103,10 @@ export function useOtpSignIn({
     [challengeToken, phone, isOtpPending, completeSignIn, returnUrl],
   );
 
-  // Auto-submit OTP when 6 digits are typed
+  // Auto-submit OTP when the last digit is typed
   function handleCodeChange(newCode: string) {
     setCode(newCode);
-    if (newCode.length === 6 && !isOtpPending) {
+    if (newCode.length === OTP_LENGTH && !isOtpPending) {
       void handleVerifyOtp(newCode);
     }
   }

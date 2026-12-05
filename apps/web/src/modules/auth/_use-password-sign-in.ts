@@ -6,6 +6,9 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 
 import type { SignInCompletion } from "./_use-sign-in-completion";
 
+import { authDestination } from "./_auth-destination";
+import { isAuthMobile } from "./_phone-field";
+
 /** The password sign-in state; the card owns it so a tab switch keeps the typed phone. */
 export function usePasswordSignIn({
   completeSignIn,
@@ -23,7 +26,7 @@ export function usePasswordSignIn({
   async function handlePasswordLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!passwordPhone || passwordPhone.length < 11) {
+    if (!isAuthMobile(passwordPhone)) {
       setPasswordMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
 
       return;
@@ -44,11 +47,10 @@ export function usePasswordSignIn({
         phone: passwordPhone,
       });
 
-      const destination = result.requiresProfileCompletion
-        ? returnUrl
-          ? `/auth/complete-profile?return=${encodeURIComponent(returnUrl)}`
-          : "/auth/complete-profile"
-        : (returnUrl ?? "/profile");
+      const destination = authDestination({
+        requiresProfileCompletion: result.requiresProfileCompletion,
+        returnUrl,
+      });
 
       completeSignIn(destination, result.skippedCartItems);
     } catch (error) {

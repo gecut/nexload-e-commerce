@@ -9,7 +9,7 @@ import type { PasswordSignIn } from "./_use-password-sign-in";
 
 import { AuthField } from "./_auth-field";
 import { AuthSubmitButton } from "./_auth-submit-button";
-import { PhoneField } from "./_phone-field";
+import { isAuthMobile, PhoneField } from "./_phone-field";
 
 export type PasswordFormProps = {
   /** The password state from `usePasswordSignIn`; the card owns it. */
@@ -53,7 +53,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
       />
 
       <AuthSubmitButton
-        isDisabled={passwordPhone.length < 11 || password.length < 8}
+        isDisabled={!isAuthMobile(passwordPhone) || password.length < 8}
         isPending={isPasswordPending}
         pendingLabel="در حال ورود…"
       >

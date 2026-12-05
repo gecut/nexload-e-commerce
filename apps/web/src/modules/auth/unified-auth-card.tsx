@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { AuthCardShell } from "./_auth-card-shell";
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
+import { AuthTabs } from "./_auth-tabs";
 import { OtpForm } from "./_otp-form";
 import { PasswordForm } from "./_password-form";
 import { useOtpSignIn } from "./_use-otp-sign-in";
@@ -27,19 +27,17 @@ export function UnifiedAuthCard() {
   if (skippedCartNotice) return skippedCartNotice;
 
   return (
-    <div className="space-y-6">
-      <AuthCardShell
-        activeTab={activeTab}
-        onTabChange={(key) => {
-          setActiveTab(key);
-          otp.setOtpMessage(null);
-          passwordSignIn.setPasswordMessage(null);
-        }}
-        otpPanel={<OtpForm otp={otp} />}
-        passwordPanel={
-          <PasswordForm passwordSignIn={passwordSignIn} returnUrl={returnUrl} />
-        }
-      />
-    </div>
+    <AuthTabs
+      activeTab={activeTab}
+      onTabChange={(key) => {
+        setActiveTab(key);
+        otp.setOtpMessage(null);
+        passwordSignIn.setPasswordMessage(null);
+      }}
+      otpPanel={<OtpForm otp={otp} />}
+      passwordPanel={
+        <PasswordForm passwordSignIn={passwordSignIn} returnUrl={returnUrl} />
+      }
+    />
   );
 }

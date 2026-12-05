@@ -12,7 +12,8 @@ import { StatusMessage } from "@/shared/ui/status-message";
 import type { OtpSignIn } from "./_use-otp-sign-in";
 
 import { AuthSubmitButton } from "./_auth-submit-button";
-import { PhoneField } from "./_phone-field";
+import { OTP_LENGTH } from "./_otp-length";
+import { isAuthMobile, PhoneField } from "./_phone-field";
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -51,7 +52,7 @@ export function OtpForm({ otp }: OtpFormProps) {
         value={phone}
       />
       <AuthSubmitButton
-        isDisabled={phone.length < 11}
+        isDisabled={!isAuthMobile(phone)}
         isPending={isOtpPending}
         pendingLabel="در حال ارسال کد…"
       >
@@ -99,18 +100,15 @@ export function OtpForm({ otp }: OtpFormProps) {
             id="otp-input"
             inputMode="numeric"
             isDisabled={isOtpPending}
-            maxLength={6}
+            maxLength={OTP_LENGTH}
             onChange={handleCodeChange}
             value={code}
             variant="secondary"
           >
             <InputOTP.Group>
-              <InputOTP.Slot index={0} />
-              <InputOTP.Slot index={1} />
-              <InputOTP.Slot index={2} />
-              <InputOTP.Slot index={3} />
-              <InputOTP.Slot index={4} />
-              <InputOTP.Slot index={5} />
+              {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                <InputOTP.Slot index={index} key={index} />
+              ))}
             </InputOTP.Group>
           </InputOTP>
         </div>
@@ -141,7 +139,7 @@ export function OtpForm({ otp }: OtpFormProps) {
       </div>
 
       <AuthSubmitButton
-        isDisabled={code.length !== 6}
+        isDisabled={code.length !== OTP_LENGTH}
         isPending={isOtpPending}
         onPress={() => void handleVerifyOtp(code)}
         pendingLabel="در حال بررسی کد…"

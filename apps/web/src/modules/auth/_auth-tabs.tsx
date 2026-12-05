@@ -6,7 +6,7 @@ import { cn, Tabs } from "@heroui/react";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
 
-export type AuthCardShellProps = {
+export type AuthTabsProps = {
   activeTab: number | string;
   onTabChange: (key: number | string) => void;
   otpPanel: ReactNode;
@@ -14,12 +14,12 @@ export type AuthCardShellProps = {
 };
 
 /** The tab chrome of the sign-in card; the page shell is `AuthShell`. */
-export function AuthCardShell({
+export function AuthTabs({
   activeTab,
   onTabChange,
   otpPanel,
   passwordPanel,
-}: AuthCardShellProps) {
+}: AuthTabsProps) {
   return (
     <Tabs
       className="w-full"
