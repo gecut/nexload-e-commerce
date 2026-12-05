@@ -5,6 +5,7 @@ import type { SiteChrome } from "./content-types";
 
 /** The chrome without CMS data: shown when the CMS fails and while the real chrome streams in. */
 export const fallbackSiteChrome: SiteChrome = {
+  categories: [],
   legalLinks: [],
   navigation: [...fallbackNavigation],
   storeName: BRAND_NAME,

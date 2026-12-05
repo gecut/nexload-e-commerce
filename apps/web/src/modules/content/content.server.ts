@@ -61,6 +61,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
 
   cacheLife("content");
   cacheTag(
+    CACHE_TAGS.categories,
     CACHE_TAGS.global("legal-pages"),
     CACHE_TAGS.navigation,
     CACHE_TAGS.storeSettings,

@@ -58,11 +58,12 @@ async function HeaderCart() {
 
 /** Reads the cached site chrome itself, so the layout never waits for content. */
 export async function Header() {
-  const { navigation, storeName } = await getSiteChrome();
+  const { categories, navigation, storeName } = await getSiteChrome();
 
   return (
     <>
       <HeaderClient
+        categories={categories}
         navigation={headerNavigation(navigation)}
         storeName={storeName}
       >

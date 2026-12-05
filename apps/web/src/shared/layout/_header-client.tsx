@@ -21,11 +21,15 @@ import { formatNumber } from "@/shared/lib/format";
 import { signedOutEvent } from "@/shared/lib/signed-out";
 import { useOverlay } from "@/shared/ui/overlay";
 
-import type { NavigationItem } from "./_navigation-types";
+import type { HeaderCategory, NavigationItem } from "./_navigation-types";
 
+import { cartLabel as getCartLabel } from "./_cart-label";
+import { HeaderCategoryMenu } from "./_header-category-menu";
+import { HeaderSearch } from "./_header-search";
 import { MobileNavigationDrawer } from "./_mobile-navigation-drawer";
 
 type HeaderClientProps = {
+  categories: HeaderCategory[];
   children: ReactNode;
   navigation: NavigationItem[];
   storeName: string;
@@ -43,13 +47,8 @@ function isDesktopNavigationItemCurrent(pathname: string, url: string) {
   return pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
 }
 
-function getCartLabel(cartCount: number) {
-  if (cartCount <= 0) return "سبد خرید";
-
-  return `سبد خرید، ${formatNumber(cartCount)} کالا`;
-}
-
 export function HeaderClient({
+  categories,
   children,
   navigation,
   storeName,
@@ -141,7 +140,8 @@ export function HeaderClient({
 
         {children}
 
-        <div className="hidden flex-1 items-center gap-1 md:flex">
+        <div className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+          <HeaderCategoryMenu categories={categories} />
           {navigation.map((item) => {
             const isCurrent = isDesktopNavigationItemCurrent(
               pathname,
@@ -167,6 +167,8 @@ export function HeaderClient({
           })}
         </div>
 
+        <HeaderSearch className="hidden w-full max-w-xs md:block" />
+
         <div className="ms-auto flex items-center gap-inline">
           <Link
             aria-label={userName ?? "ورود به حساب کاربری"}
@@ -189,7 +191,10 @@ export function HeaderClient({
           >
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
-              <span className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 type-label">
+              <span
+                aria-hidden="true"
+                className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 type-label"
+              >
                 {formatNumber(cartCount)}
               </span>
             ) : null}
@@ -198,6 +203,7 @@ export function HeaderClient({
       </nav>
 
       <MobileNavigationDrawer
+        categories={categories}
         logo={siteAssets.logo}
         navigation={navigation}
         onClose={(options) => closeOverlay(options)}

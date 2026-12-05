@@ -9,7 +9,6 @@ import { House as HomeIcon } from "@solar-icons/react-perf/category/building/Lin
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 import { HandShake as HandshakeIcon } from "@solar-icons/react-perf/category/hands/Linear";
 import { DocumentText as BlogIcon } from "@solar-icons/react-perf/category/notes/Linear";
-import { Magnifer as SearchIcon } from "@solar-icons/react-perf/category/search/Linear";
 import { Bag as ShopIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CloseCircle as CloseIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import {
@@ -23,9 +22,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { Drawer, DrawerSide } from "@/shared/ui/drawer";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
-import type { NavigationItem } from "./_navigation-types";
+import type { HeaderCategory, NavigationItem } from "./_navigation-types";
+
+import { HeaderSearch } from "./_header-search";
 
 type MobileNavigationDrawerProps = {
+  categories: HeaderCategory[];
   logo: string;
   navigation: NavigationItem[];
   onClose: (options?: { isNavigating?: boolean }) => void;
@@ -47,6 +49,7 @@ function getNavigationIcon(url: string): ComponentType<{ className?: string }> {
 }
 
 export function MobileNavigationDrawer({
+  categories,
   logo,
   navigation,
   onClose,
@@ -175,23 +178,46 @@ export function MobileNavigationDrawer({
         </ul>
       </nav>
 
+      {categories.length > 0 ? (
+        <nav
+          aria-label="دسته‌بندی‌ها"
+          className="mt-4 min-w-0"
+          data-base-ui-swipe-ignore
+        >
+          <p className="text-muted type-label px-3.5 pb-1 font-semibold">
+            دسته‌بندی‌ها
+          </p>
+          <ul className="grid gap-1">
+            {categories.map((category) => {
+              const url = `/shop/c/${category.slug}`;
+
+              return (
+                <li key={category.id}>
+                  <Link
+                    aria-current={pathname === url ? "page" : undefined}
+                    className="text-foreground hover:bg-surface-secondary min-h-control-sm flex min-w-0 items-center rounded-card px-3.5 type-body transition-colors select-none aria-[current=page]:text-accent"
+                    data-base-ui-swipe-ignore
+                    href={url}
+                    onClick={(e) => handleNavigate(url, e)}
+                  >
+                    <span className="truncate">{category.title}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+
       {/* 3. Spacer */}
       <div className="min-h-6 flex-1" />
 
-      {/* Bottom Stack: Search Trigger + User Card + Footer */}
+      {/* Bottom Stack: Search + User Card + Footer */}
       <div className="grid gap-2.5 pt-4">
-        {/* 4. Search Trigger Bar */}
-        <Link
-          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex min-w-0 items-center gap-2.5 rounded-card border px-3.5 py-3 transition-colors select-none"
-          data-base-ui-swipe-ignore
-          href="/shop"
-          onClick={(e) => handleNavigate("/shop", e)}
-        >
-          <SearchIcon className="text-muted group-hover:text-accent size-4.5 shrink-0 transition-colors" />
-          <span className="truncate type-label font-semibold">
-            جستجو در محصولات...
-          </span>
-        </Link>
+        {/* 4. Search: the same GET form as the desktop header */}
+        <div className="min-w-0" data-base-ui-swipe-ignore>
+          <HeaderSearch />
+        </div>
 
         {/* 5. User Status Card */}
         {userName ? (

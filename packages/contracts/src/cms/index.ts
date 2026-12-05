@@ -733,6 +733,7 @@ export const cmsOperations = defineCMSOperations({
     getSiteChrome: operation({
       input: z.object({}),
       output: z.object({
+        categories: z.array(categoryProjectionSchema.pick({ id: true, slug: true, title: true, })),
         legalLinks: z.array(z.object({
           key: legalPageKeySchema,
           title: legalPageFields.title.schema,

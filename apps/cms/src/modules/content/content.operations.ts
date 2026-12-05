@@ -233,13 +233,23 @@ export const contentHandlers: ContentHandlers = {
   },
 
   async getSiteChrome({ req, }) {
-    const [navigation, pages, settings] = await Promise.all([
+    const [categories, navigation, pages, settings] = await Promise.all([
+      req.payload.find({
+        collection: "categories",
+        depth: 0,
+        overrideAccess: false,
+        pagination: false,
+        req,
+        sort: "title",
+        where: { active: { equals: true, }, },
+      },),
       readNavigation(req,),
       readLegalPages(req,),
       readStoreSettings(req,),
     ],);
 
     return {
+      categories: categories.docs.map(({ id, slug, title, },) => ({ id, slug, title, }),),
       legalLinks: legalPageKeys
         .filter((key,) => !isEmptyRichText(pages[key].content,),)
         .map((key,) => ({ key, title: pages[key].title, }),),

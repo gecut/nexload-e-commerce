@@ -13,10 +13,31 @@ function richText(text: string,) {
 
 const emptyRichText = richText("   ",);
 
-// A request whose payload serves the given globals; an unlisted global reads as never saved.
-function requestServing(globals: Globals,) {
+type CategoryDoc = { active: boolean; id: number; slug: string; title: string };
+
+type FindArgs = { collection: string; sort?: string; where?: { active?: { equals?: boolean } } };
+
+// Serves the category docs as Payload would for the given query: the `active` filter and the `title` sort are applied only when asked for.
+function findServing(categories: CategoryDoc[],) {
+  return (args: FindArgs,) => {
+    const filtered = args.where?.active?.equals === undefined
+      ? categories
+      : categories.filter((category,) => category.active === args.where?.active?.equals,);
+    const docs = args.sort === "title"
+      ? [...filtered,].sort((left, right,) => left.title.localeCompare(right.title, "fa",),)
+      : filtered;
+
+    return Promise.resolve({ docs, },);
+  };
+}
+
+// A request whose payload serves the given globals and categories; an unlisted global reads as never saved.
+function requestServing(globals: Globals, categories: CategoryDoc[] = [],) {
   return {
-    payload: { findGlobal: ({ slug, }: { slug: keyof Globals },) => Promise.resolve(globals[slug] ?? {},), },
+    payload: {
+      find: findServing(categories,),
+      findGlobal: ({ slug, }: { slug: keyof Globals },) => Promise.resolve(globals[slug] ?? {},),
+    },
   };
 }
 
@@ -34,9 +55,9 @@ function legalPage(key: "privacy" | "returns" | "terms", globals: Globals,) {
   } as unknown as Handler<"getLegalPage">,);
 }
 
-function siteChrome(globals: Globals,) {
+function siteChrome(globals: Globals, categories: CategoryDoc[] = [],) {
   return contentHandlers.getSiteChrome({
-    req: requestServing(globals,),
+    req: requestServing(globals, categories,),
   } as unknown as Handler<"getSiteChrome">,);
 }
 
@@ -108,5 +129,19 @@ test("the site chrome of never saved globals has no links, no menu and no badges
 
   assert.deepEqual(chrome.legalLinks, [],);
   assert.deepEqual(chrome.navigation, [],);
+  assert.deepEqual(chrome.categories, [],);
   assert.deepEqual(chrome.trust, { enamad: null, samandehi: null, },);
+},);
+
+test("the site chrome lists only active categories, sorted by title", async () => {
+  const chrome = await siteChrome({}, [
+    { active: true, id: 3, slug: "hats", title: "کلاه", },
+    { active: false, id: 2, slug: "old", title: "آرشیو", },
+    { active: true, id: 1, slug: "bags", title: "اکسسوری", },
+  ],);
+
+  assert.deepEqual(chrome.categories, [
+    { id: 1, slug: "bags", title: "اکسسوری", },
+    { id: 3, slug: "hats", title: "کلاه", },
+  ],);
 },);
