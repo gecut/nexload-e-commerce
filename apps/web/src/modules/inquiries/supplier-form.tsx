@@ -1,9 +1,15 @@
 "use client";
 
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import {
+  FormField,
+  FormInput,
+  FormTextArea,
+  SubmitButton,
+} from "@/shared/ui/form-controls";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 const initialForm = {
   businessName: "",
@@ -46,21 +52,17 @@ export function SupplierForm() {
 
   return (
     <form className="grid gap-4 rounded-surface border bg-background p-5 shadow-raised md:grid-cols-2 md:p-block" onSubmit={(event) => void submit(event)}>
-      <Field label="نام و نام خانوادگی"><input autoComplete="name" className="field" maxLength={160} onChange={(event) => update("fullName", event.target.value)} required value={form.fullName} /></Field>
-      <Field label="نام مجموعه یا کارگاه"><input className="field" maxLength={180} minLength={2} onChange={(event) => update("businessName", event.target.value)} required value={form.businessName} /></Field>
-      <Field label="شماره موبایل"><input autoComplete="tel" className="field" dir="ltr" inputMode="tel" onChange={(event) => update("phone", event.target.value)} pattern="(?:\+98|0)?9[0-9]{9}" placeholder="09123456789" required value={form.phone} /></Field>
-      <Field label="شهر"><input className="field" maxLength={120} minLength={2} onChange={(event) => update("city", event.target.value)} required value={form.city} /></Field>
-      <Field label="ایمیل (اختیاری)"><input autoComplete="email" className="field" dir="ltr" maxLength={320} onChange={(event) => update("email", event.target.value)} type="email" value={form.email} /></Field>
-      <Field label="وب‌سایت (اختیاری)"><input className="field" dir="ltr" maxLength={500} onChange={(event) => update("website", event.target.value)} placeholder="https://example.com" type="url" value={form.website} /></Field>
-      <Field label="گروه محصولات قابل تأمین"><textarea className="field min-h-28 resize-y" maxLength={1000} minLength={2} onChange={(event) => update("productCategories", event.target.value)} required value={form.productCategories} /></Field>
-      <Field label="ظرفیت تقریبی ماهانه (اختیاری)"><input className="field" maxLength={120} onChange={(event) => update("monthlyCapacity", event.target.value)} value={form.monthlyCapacity} /></Field>
-      <Field className="md:col-span-2" label="توضیحات همکاری"><textarea className="field min-h-40 resize-y" maxLength={4000} minLength={3} onChange={(event) => update("message", event.target.value)} required value={form.message} /></Field>
-      <button className="min-h-14 rounded-control bg-accent px-6 font-semibold text-background shadow-raised disabled:opacity-50 md:col-span-2" disabled={pending} type="submit">{pending ? "در حال ارسال…" : "ثبت درخواست همکاری"}</button>
-      {message ? <p aria-live="polite" className={`flex items-start gap-2 rounded-card px-4 py-3 type-body md:col-span-2 ${sent ? "tone-success" : "tone-danger"}`}>{sent ? <CheckIcon className="mt-1 size-4 shrink-0" /> : null}{message}</p> : null}
+      <FormField isRequired label="نام و نام خانوادگی"><FormInput autoComplete="name" maxLength={160} onChange={(event) => update("fullName", event.target.value)} value={form.fullName} /></FormField>
+      <FormField isRequired label="نام مجموعه یا کارگاه"><FormInput maxLength={180} minLength={2} onChange={(event) => update("businessName", event.target.value)} value={form.businessName} /></FormField>
+      <FormField isRequired label="شماره موبایل"><FormInput autoComplete="tel" dir="ltr" inputMode="tel" onChange={(event) => update("phone", event.target.value)} pattern="(?:\+98|0)?9[0-9]{9}" placeholder="09123456789" value={form.phone} /></FormField>
+      <FormField isRequired label="شهر"><FormInput maxLength={120} minLength={2} onChange={(event) => update("city", event.target.value)} value={form.city} /></FormField>
+      <FormField label="ایمیل (اختیاری)"><FormInput autoComplete="email" dir="ltr" maxLength={320} onChange={(event) => update("email", event.target.value)} type="email" value={form.email} /></FormField>
+      <FormField label="وب‌سایت (اختیاری)"><FormInput dir="ltr" maxLength={500} onChange={(event) => update("website", event.target.value)} placeholder="https://example.com" type="url" value={form.website} /></FormField>
+      <FormField isRequired label="گروه محصولات قابل تأمین"><FormTextArea className="min-h-28" maxLength={1000} minLength={2} onChange={(event) => update("productCategories", event.target.value)} value={form.productCategories} /></FormField>
+      <FormField label="ظرفیت تقریبی ماهانه (اختیاری)"><FormInput maxLength={120} onChange={(event) => update("monthlyCapacity", event.target.value)} value={form.monthlyCapacity} /></FormField>
+      <FormField className="md:col-span-2" isRequired label="توضیحات همکاری"><FormTextArea className="min-h-40" maxLength={4000} minLength={3} onChange={(event) => update("message", event.target.value)} value={form.message} /></FormField>
+      <SubmitButton className="md:col-span-2" isPending={pending} pendingLabel="در حال ارسال…">ثبت درخواست همکاری</SubmitButton>
+      {message ? <StatusMessage className="md:col-span-2" tone={sent ? "success" : "danger"}>{message}</StatusMessage> : null}
     </form>
   );
-}
-
-function Field({ children, className = "", label }: { children: React.ReactNode; className?: string; label: string }) {
-  return <label className={`grid gap-2 type-body font-semibold ${className}`}>{label}{children}</label>;
 }

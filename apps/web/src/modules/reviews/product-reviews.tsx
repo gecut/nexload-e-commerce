@@ -318,14 +318,17 @@ export function ProductReviews({
                       role="group"
                     >
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button
+                        <Button
                           key={star}
                           aria-label={`${star} ستاره`}
-                          className="grid size-control-sm place-items-center transition-transform motion-safe:hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
-                          onClick={() => setRating(star)}
-                          onMouseEnter={() => setHoveredRating(star)}
-                          onMouseLeave={() => setHoveredRating(null)}
+                          aria-pressed={star === rating}
+                          className="size-control-sm min-w-control-sm transition-transform motion-safe:hover:scale-125 text-warning-soft-foreground"
+                          isIconOnly
+                          onHoverEnd={() => setHoveredRating(null)}
+                          onHoverStart={() => setHoveredRating(star)}
+                          onPress={() => setRating(star)}
                           type="button"
+                          variant="ghost"
                         >
                           <StarIcon
                             className={`size-7 transition-colors ${
@@ -334,7 +337,7 @@ export function ProductReviews({
                                 : "text-border fill-transparent"
                             }`}
                           />
-                        </button>
+                        </Button>
                       ))}
                     </div>
                     <span className="text-accent bg-accent/10 rounded-control px-2.5 py-1 type-label">

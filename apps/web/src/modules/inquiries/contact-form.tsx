@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
@@ -10,6 +9,7 @@ import {
   FormTextArea,
   SubmitButton,
 } from "@/shared/ui/form-controls";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 const initialForm = {
   email: "",
@@ -50,7 +50,7 @@ export function ContactForm() {
       <FormField isRequired label="موضوع"><FormInput maxLength={180} minLength={2} onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value, }))} value={form.subject} /></FormField>
       <FormField className="md:col-span-2" isRequired label="پیام شما"><FormTextArea maxLength={4000} minLength={3} onChange={(event) => setForm((current) => ({ ...current, message: event.target.value, }))} value={form.message} /></FormField>
       <SubmitButton className="md:col-span-2" isPending={pending} pendingLabel="در حال ارسال…">ارسال پیام</SubmitButton>
-      {message ? <p aria-live="polite" className={`flex items-start gap-2 rounded-card px-4 py-3 type-body md:col-span-2 ${sent ? "tone-success" : "tone-danger"}`}>{sent ? <CheckIcon className="mt-1 size-4 shrink-0" /> : null}{message}</p> : null}
+      {message ? <StatusMessage className="md:col-span-2" tone={sent ? "success" : "danger"}>{message}</StatusMessage> : null}
     </form>
   );
 }

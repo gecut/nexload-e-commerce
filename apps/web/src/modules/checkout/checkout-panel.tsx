@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn } from "@heroui/react";
+import { Button, cn, Radio, RadioGroup } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -12,9 +12,10 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { EmptyState } from "@/shared/ui/empty-state";
-import { SubmitButton } from "@/shared/ui/form-controls";
+import { FormField, FormInput, SubmitButton } from "@/shared/ui/form-controls";
 import { LinkButton } from "@/shared/ui/link-button";
 import { SectionHeader } from "@/shared/ui/section-header";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import {
   type CheckoutAddress,
@@ -51,6 +52,8 @@ export function CheckoutPanel({
   const [previewPending, setPreviewPending] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [discountError, setDiscountError] = useState<string | undefined>();
+  const [discountNotice, setDiscountNotice] = useState<string | null>(null);
   const orderKey = useRef<string | null>(null);
   const paymentKey = useRef<string | null>(null);
   const placedOrderId = useRef<string | number | null>(null);
@@ -135,6 +138,8 @@ export function CheckoutPanel({
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setDiscountError(undefined);
+    setDiscountNotice(null);
     const normalizedInput = discountInput.trim();
     const removingAppliedCode = Boolean(
       appliedDiscountCode && normalizedInput === appliedDiscountCode,
@@ -145,14 +150,14 @@ export function CheckoutPanel({
     if (!nextPreview) return;
     if (code && nextPreview.discountResult.status !== "applied") {
       await updatePreview(addressId, shippingMethodId, appliedDiscountCode);
-      setMessage("این کد برای سبد فعلی قابل استفاده نیست.");
+      setDiscountError("این کد برای سبد فعلی قابل استفاده نیست.");
 
       return;
     }
     resetCheckoutIntent();
     setAppliedDiscountCode(code);
     setDiscountInput(code ?? "");
-    setMessage(code ? "کد تخفیف اعمال شد." : "کد تخفیف حذف شد.");
+    setDiscountNotice(code ? "کد تخفیف اعمال شد." : "کد تخفیف حذف شد.");
   }
 
   async function pay() {
@@ -247,89 +252,87 @@ export function CheckoutPanel({
             eyebrow="مرحله ۱"
             title="نشانی تحویل"
           />
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {addresses.map((address) => {
-              const selected = String(address.id) === addressId;
-
-              return (
-                <label
-                  key={String(address.id)}
-                  className={cn(
-                    "rounded-card has-focus-visible:outline-accent relative cursor-pointer border p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-                    selected
+          <RadioGroup
+            aria-label="نشانی تحویل"
+            className="mt-5 grid gap-3 sm:grid-cols-2"
+            name="address"
+            onChange={(nextId) => {
+              setAddressId(nextId);
+              resetCheckoutIntent();
+              void updatePreview(nextId, shippingMethodId);
+            }}
+            value={addressId}
+          >
+            {addresses.map((address) => (
+              <Radio
+                key={String(address.id)}
+                className={({ isSelected }) =>
+                  cn(
+                    "rounded-card data-[focus-visible=true]:outline-accent relative m-0 block cursor-pointer border p-4 transition outline-none data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
+                    isSelected
                       ? "border-accent bg-accent/5"
-                      : "hover:border-accent/30",
-                  )}
-                >
-                  <input
-                    checked={selected}
-                    className="sr-only"
-                    name="address"
-                    onChange={() => {
-                      const nextId = String(address.id);
-                      setAddressId(nextId);
-                      resetCheckoutIntent();
-                      void updatePreview(nextId, shippingMethodId);
-                    }}
-                    type="radio"
-                  />
-                  <span className="flex items-center justify-between gap-3">
-                    <strong>{address.label || address.receiverName}</strong>
-                    {selected ? (
-                      <CheckIcon className="text-accent size-5" />
-                    ) : null}
-                  </span>
-                  <span className="type-caption text-muted mt-2 block">
-                    {address.province}، {address.city}، {address.fullAddress}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+                      : "data-[hovered=true]:border-accent/30",
+                  )
+                }
+                value={String(address.id)}
+              >
+                {({ isSelected }) => (
+                  <>
+                    <span className="flex items-center justify-between gap-3">
+                      <strong>{address.label || address.receiverName}</strong>
+                      {isSelected ? (
+                        <CheckIcon className="text-accent size-5" />
+                      ) : null}
+                    </span>
+                    <span className="type-caption text-muted mt-2 block">
+                      {address.province}، {address.city}، {address.fullAddress}
+                    </span>
+                  </>
+                )}
+              </Radio>
+            ))}
+          </RadioGroup>
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
           <SectionHeader eyebrow="مرحله ۲" title="روش ارسال" />
-          <div className="mt-5 grid gap-3">
-            {preview.availableShippingMethods.map((method) => {
-              const selected = String(method.id) === shippingMethodId;
-
-              return (
-                <label
-                  key={String(method.id)}
-                  className={cn(
-                    "rounded-card relative flex cursor-pointer items-center justify-between gap-5 border p-4 transition",
-                    "has-focus-visible:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-                    selected
+          <RadioGroup
+            aria-label="روش ارسال"
+            className="mt-5 grid gap-3"
+            name="shipping"
+            onChange={(nextId) => {
+              setShippingMethodId(nextId);
+              resetCheckoutIntent();
+              void updatePreview(addressId, nextId);
+            }}
+            value={shippingMethodId}
+          >
+            {preview.availableShippingMethods.map((method) => (
+              <Radio
+                key={String(method.id)}
+                className={({ isSelected }) =>
+                  cn(
+                    "rounded-card relative m-0 flex cursor-pointer items-center justify-between gap-5 border p-4 transition outline-none",
+                    "data-[focus-visible=true]:outline-accent data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
+                    isSelected
                       ? "border-accent bg-accent/5"
-                      : "hover:border-accent/30",
-                  )}
-                >
-                  <input
-                    checked={selected}
-                    className="sr-only"
-                    name="shipping"
-                    onChange={() => {
-                      const nextId = String(method.id);
-                      setShippingMethodId(nextId);
-                      resetCheckoutIntent();
-                      void updatePreview(addressId, nextId);
-                    }}
-                    type="radio"
-                  />
-                  <span>
-                    <strong className="block">{method.title}</strong>
-                    <span className="type-caption text-muted mt-1 block">
-                      {method.deliveryEstimate}
-                    </span>
+                      : "data-[hovered=true]:border-accent/30",
+                  )
+                }
+                value={String(method.id)}
+              >
+                <span>
+                  <strong className="block">{method.title}</strong>
+                  <span className="type-caption text-muted mt-1 block">
+                    {method.deliveryEstimate}
                   </span>
-                  <span className="type-body text-accent shrink-0 font-semibold">
-                    {method.price === 0 ? "رایگان" : formatMoney(method.price)}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+                </span>
+                <span className="type-body text-accent shrink-0 font-semibold">
+                  {method.price === 0 ? "رایگان" : formatMoney(method.price)}
+                </span>
+              </Radio>
+            ))}
+          </RadioGroup>
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
@@ -413,36 +416,41 @@ export function CheckoutPanel({
           className="mt-6 grid gap-2"
           onSubmit={(event) => void applyDiscount(event)}
         >
-          <label className="type-label text-muted" htmlFor="checkout-discount">
-            کد تخفیف
-          </label>
-          <div className="flex gap-2">
-            <input
-              className="rounded-control border-field-border bg-field type-body text-field-foreground placeholder:text-field-placeholder min-w-0 flex-1 border px-3 py-3"
-              id="checkout-discount"
-              onChange={(event) => setDiscountInput(event.target.value)}
-              value={discountInput}
-            />
-            <button
-              className="rounded-control bg-background type-body text-foreground px-4 font-semibold disabled:opacity-50"
-              disabled={previewPending}
-              type="submit"
-            >
-              {appliedDiscountCode
-                ? discountInput.trim() === appliedDiscountCode
-                  ? "حذف"
-                  : "تغییر"
-                : "اعمال"}
-            </button>
-          </div>
-        </form>
-        {message ? (
-          <p
-            aria-live="polite"
-            className="rounded-card bg-surface-secondary type-caption mt-4 px-3 py-3"
+          <FormField
+            error={discountError}
+            label="کد تخفیف"
+            onChange={(value) => {
+              setDiscountInput(value);
+              setDiscountError(undefined);
+            }}
+            value={discountInput}
           >
+            <div className="flex gap-2">
+              <FormInput className="min-w-0 flex-1" />
+              <Button
+                className="shrink-0 font-semibold"
+                isDisabled={previewPending}
+                type="submit"
+                variant="secondary"
+              >
+                {appliedDiscountCode
+                  ? discountInput.trim() === appliedDiscountCode
+                    ? "حذف"
+                    : "تغییر"
+                  : "اعمال"}
+              </Button>
+            </div>
+          </FormField>
+        </form>
+        {discountNotice ? (
+          <StatusMessage className="mt-4" tone="success">
+            {discountNotice}
+          </StatusMessage>
+        ) : null}
+        {message ? (
+          <StatusMessage className="mt-4" tone="danger">
             {message}
-          </p>
+          </StatusMessage>
         ) : null}
         <LegalConsent legalLinks={legalLinks} />
         <SubmitButton
