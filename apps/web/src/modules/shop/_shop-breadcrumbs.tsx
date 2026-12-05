@@ -8,7 +8,7 @@ export function ShopBreadcrumbs({ items }: ShopBreadcrumbsProps) {
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <li>
           <Link
-            className="hover:text-accent inline-flex min-h-8 items-center"
+            className="hover:text-accent inline-flex min-h-control-sm items-center"
             href="/"
           >
             خانه
@@ -22,7 +22,7 @@ export function ShopBreadcrumbs({ items }: ShopBreadcrumbsProps) {
             <span aria-hidden="true">/</span>
             {item.href ? (
               <Link
-                className="hover:text-accent inline-flex min-h-8 items-center"
+                className="hover:text-accent inline-flex min-h-control-sm items-center"
                 href={item.href}
               >
                 {item.label}
