@@ -113,14 +113,14 @@ export function HatScrollSequence() {
 
             {/* Centered Persian percentage */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-sans text-xl sm:text-2xl font-black tracking-tight text-foreground">
+              <span className="font-sans type-page-title tracking-tight text-foreground">
                 {formatNumber(progress)}٪
               </span>
             </div>
           </div>
 
           {/* Clean neutral status text without revealing internal sequence/frames */}
-          <p className="text-muted mt-4 text-xs sm:text-sm font-medium">
+          <p className="text-muted mt-4 type-label">
             در حال آماده‌سازی...
           </p>
         </div>

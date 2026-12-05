@@ -7,7 +7,7 @@ export function HeroContent() {
   return (
     <div className="order-1 flex w-full flex-col items-center text-center md:w-[53%] md:items-start md:text-start">
       <div className="relative mt-4">
-        <h1 className="text-xl font-semibold tracking-wide text-balance md:text-2xl lg:text-3xl xl:text-4xl">
+        <h1 className="type-display font-semibold tracking-wide text-balance">
           کلاهت‌باکس
           <br />
           مدل مناسب را پیدا کن؛
@@ -16,7 +16,7 @@ export function HeroContent() {
         </h1>
       </div>
 
-      <p className="text-surface-foreground mt-6 max-w-lg text-sm leading-8 opacity-70 sm:text-base">
+      <p className="text-surface-foreground mt-6 max-w-lg type-body opacity-70">
         موجودی واقعی و قیمت هر پله را ببین، انتخاب کن و سفارش را آنلاین پیگیری
         کن.
       </p>

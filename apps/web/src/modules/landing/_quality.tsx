@@ -25,16 +25,16 @@ export function QualitySection() {
         <div className="w-full flex-1">
           <div className="flex items-center gap-2">
             <span className="bg-accent size-1.5 rounded-full" />
-            <span className="text-accent text-xs font-medium tracking-wide">
+            <span className="text-accent type-label tracking-wide">
               استانداردهای مهندسی ساخت کلاهت‌باکس
             </span>
           </div>
 
-          <h2 className="text-foreground mt-2.5 text-xl leading-tight font-bold text-balance sm:text-2xl lg:text-3xl">
+          <h2 className="text-foreground mt-2.5 type-page-title text-balance">
             مهندسی کیفیت و ایستایی فرم
           </h2>
 
-          <p className="text-muted mt-2.5 max-w-lg text-sm leading-relaxed text-pretty">
+          <p className="text-muted mt-2.5 max-w-lg type-body text-pretty">
             چهار معیار ساختاری که تفاوت یک کلاه استاندارد با محصولی بادوام را
             رقم می‌زنند؛ از دقت الگو تا الیاف طبیعی و تنفس‌پذیر.
           </p>
@@ -43,7 +43,7 @@ export function QualitySection() {
             <QualityAccordion />
           </div>
 
-          <div className="border-border/60 text-muted mt-6 flex items-center gap-2 border-t pt-4 text-xs font-medium">
+          <div className="border-border/60 text-muted mt-6 flex items-center gap-2 border-t pt-4 type-label">
             <CheckCircle className="text-accent size-4 shrink-0" />
             <span>
               تضمین ثبات رنگ، بازگشت الاستیک نقاب و حفظ فرم تاج کلاه در استفاده

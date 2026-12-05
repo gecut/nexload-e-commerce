@@ -100,9 +100,9 @@ export function BleedCarousel({
         <div className="site-container mt-6 flex justify-center">
           <div
             aria-label={`اسلاید ${selectedIndex + 1} از ${snapCount}`}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-foreground/60"}`}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1 type-label font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-muted"}`}
           >
-            <span className="font-bold">
+            <span className="font-semibold">
               {formatNumber(selectedIndex + 1)}
             </span>
             <span className="opacity-40">/</span>

@@ -29,12 +29,12 @@ export function BrandsSection() {
       <div className="site-container">
         <div className="mx-auto max-w-2xl text-center">
           <h2
-            className="text-foreground text-xl font-bold text-balance md:text-2xl"
+            className="text-foreground type-page-title text-balance"
             id="brands-heading"
           >
             همکاری با برندها و سازمان‌ها
           </h2>
-          <p className="text-foreground/60 mt-2 text-xs leading-relaxed md:text-sm">
+          <p className="text-muted mt-2 type-body">
             طراحی و تولید اختصاصی انواع کلاه با متریال مرغوب و استانداردهای کیفی
             بالا برای مجموعه‌ها و تیم‌های معتبر.
           </p>

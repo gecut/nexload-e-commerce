@@ -26,12 +26,12 @@ export function LatestArticlesSection({
       <div className="site-container">
         <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10 md:mb-12">
           <h2
-            className="text-foreground text-xl font-bold tracking-tight sm:text-2xl md:text-3xl"
+            className="text-foreground type-page-title tracking-tight"
             id="latest-articles-heading"
           >
             خواندنی‌ها و راهنمای استایل
           </h2>
-          <p className="text-foreground/70 mt-2.5 text-xs font-normal leading-relaxed sm:text-sm md:text-base">
+          <p className="text-muted mt-2.5 type-body font-normal">
             راهنمای کاربردی انتخاب فرم کلاه، هماهنگی با فرم صورت و نکات نگهداری
             برای داشتن استایلی متناسب و ماندگار.
           </p>
@@ -54,7 +54,7 @@ export function LatestArticlesSection({
       <div className="site-container">
         <div className="mt-10 flex justify-center sm:mt-12 md:mt-16">
           <Link
-            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-xs inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 text-sm font-semibold transition-all duration-300 hover:shadow-sm active:scale-[0.98] sm:text-base"
+            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-xs inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition-all duration-300 hover:shadow-sm active:scale-[0.98]"
             href="/blogs"
           >
             <span>مشاهده همه مقاله‌ها و راهنماها</span>

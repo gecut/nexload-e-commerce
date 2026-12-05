@@ -26,12 +26,12 @@ export function FeaturedProductsSection({
       <div className="site-container">
         <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10 md:mb-12">
           <h2
-            className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl"
+            className="type-page-title tracking-tight"
             id="featured-products-heading"
           >
             محصولات منتخب
           </h2>
-          <p className="text-accent-foreground/75 mt-2.5 text-xs font-normal leading-relaxed sm:text-sm md:text-base">
+          <p className="text-accent-foreground mt-2.5 type-body font-normal">
             مجموعه‌ای از محبوب‌ترین کلاه‌ها با کیفیت دوخت بالا و طراحی استاندارد،
             مناسب استایل روزمره و سفارش تکی یا تعدادی.
           </p>
@@ -54,7 +54,7 @@ export function FeaturedProductsSection({
       <div className="site-container">
         <div className="mt-10 flex justify-center sm:mt-12 md:mt-16">
           <Link
-            className="group bg-accent-foreground text-accent shadow-black/10 inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold shadow-md transition-all duration-300 hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-lg active:scale-[0.98] sm:text-base"
+            className="group bg-accent-foreground text-accent shadow-black/10 inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-md transition-all duration-300 hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-lg active:scale-[0.98]"
             href="/shop"
           >
             <span>مشاهده همه محصولات فروشگاه</span>

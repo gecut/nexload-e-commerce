@@ -74,11 +74,11 @@ export function QualityAccordion() {
             <Accordion.Heading>
               <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between bg-transparent py-3 text-start">
                 <div className="flex items-center gap-3">
-                  <span className="text-muted/60 font-mono text-xs font-medium tabular-nums">
+                  <span className="text-muted font-mono type-label tabular-nums">
                     {spec.index}
                   </span>
                   <Icon className="text-accent size-5 shrink-0" />
-                  <span className="text-foreground text-sm font-medium">
+                  <span className="text-foreground type-body">
                     {spec.title}
                   </span>
                 </div>
@@ -89,10 +89,10 @@ export function QualityAccordion() {
 
             <Accordion.Panel>
               <Accordion.Body className="border-border/40 border-t pt-2.5 pb-3.5">
-                <p className="text-muted text-xs leading-relaxed text-pretty">
+                <p className="text-muted type-caption text-pretty">
                   {spec.description}
                 </p>
-                <div className="text-muted/80 mt-2 flex items-center gap-2 text-xs">
+                <div className="text-muted mt-2 flex items-center gap-2 type-caption">
                   <span className="bg-accent size-1 rounded-full" />
                   <span>{spec.detail}</span>
                 </div>

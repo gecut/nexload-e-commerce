@@ -51,10 +51,10 @@ function SupportCard({
           <ChatRoundDots className="size-5" />
         </div>
         <div className="min-w-0">
-          <Card.Title className="text-foreground text-sm font-bold md:text-base">
+          <Card.Title className="text-foreground type-body font-semibold">
             پاسخ سوال خود را نیافتید؟
           </Card.Title>
-          <Card.Description className="text-muted mt-1 text-xs leading-relaxed md:text-sm">
+          <Card.Description className="text-muted mt-1 type-body">
             تیم پشتیبانی ما آماده پاسخگویی و راهنمایی شما در انتخاب و خرید است.
           </Card.Description>
         </div>
@@ -62,7 +62,7 @@ function SupportCard({
 
       <Card.Footer className="mt-4 flex flex-wrap items-center gap-2.5 p-0 pt-1">
         <Button
-          className="gap-2 text-xs font-bold"
+          className="gap-2 type-label"
           onPress={() => router.push("/contact")}
           size="sm"
           variant="primary"
@@ -72,7 +72,7 @@ function SupportCard({
         </Button>
         {supportPhone ? (
           <Button
-            className="gap-1.5 text-xs font-medium"
+            className="gap-1.5 type-label"
             dir="ltr"
             onPress={() => {
               window.location.href = `tel:${supportPhone}`;
@@ -85,7 +85,7 @@ function SupportCard({
           </Button>
         ) : supportEmail ? (
           <Button
-            className="gap-1.5 text-xs font-medium"
+            className="gap-1.5 type-label"
             dir="ltr"
             onPress={() => {
               window.location.href = `mailto:${supportEmail}`;
@@ -125,12 +125,12 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
       <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <div>
           <h2
-            className="text-foreground text-2xl font-black tracking-tight md:text-3xl lg:text-4xl"
+            className="text-foreground type-page-title tracking-tight"
             id="faq-heading"
           >
             پرسش‌های پرتکرار
           </h2>
-          <p className="text-muted mt-3 text-sm leading-relaxed md:text-base">
+          <p className="text-muted mt-3 type-body">
             پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و
             خرید تعدادی در کلاهت‌باکس.
           </p>
@@ -151,8 +151,8 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                   aria-selected={isSelected}
                   className={
                     isSelected
-                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 text-xs font-black shadow-xs transition-all duration-150"
-                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 text-xs font-bold transition-all duration-150"
+                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-xs transition-all duration-150"
+                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition-all duration-150"
                   }
                   onClick={() => setSelectedCategory(cat.id)}
                   role="tab"
@@ -190,12 +190,12 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                 id={String(faq.id)}
               >
                 <Accordion.Heading>
-                  <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl py-4.5 text-start font-bold md:text-base lg:text-lg">
+                  <Accordion.Trigger className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl py-4.5 text-start type-section-title">
                     <div className="flex items-center gap-3">
-                      <span className="text-muted/60 text-xs font-black tabular-nums md:text-sm">
+                      <span className="text-muted type-label tabular-nums">
                         {formattedIndex}
                       </span>
-                      <span className="text-foreground leading-relaxed">
+                      <span className="text-foreground">
                         {faq.question}
                       </span>
                     </div>
@@ -205,7 +205,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                 </Accordion.Heading>
                 <Accordion.Panel>
                   <Accordion.Body className="border-border/60 border-t pt-3.5 pb-5">
-                    <div className="rich-text text-sm leading-7">
+                    <div className="rich-text type-body">
                       <CmsRichText data={faq.answer} />
                     </div>
                   </Accordion.Body>

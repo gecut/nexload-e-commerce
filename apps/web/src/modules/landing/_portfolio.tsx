@@ -9,11 +9,11 @@ export function PortfolioSection() {
   return (
     <section className="site-container">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="text-3xl font-black md:text-5xl">
+        <h2 className="type-page-title">
           کلاه‌ها در قاب واقعی
         </h2>
         <Link
-          className="text-accent inline-flex items-center gap-2 font-black"
+          className="text-accent inline-flex items-center gap-2 font-semibold"
           href="/portfolio"
         >
           همه نمونه‌کارها

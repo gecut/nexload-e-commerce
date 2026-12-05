@@ -7,15 +7,15 @@ export function AboutSection() {
   return (
     <section className="site-container flex flex-col-reverse items-center gap-10 py-12 md:py-16 lg:flex-row lg:gap-14 lg:py-20">
       <div className="flex-1">
-        <h2 className="text-2xl leading-relaxed font-black text-balance md:text-4xl">
+        <h2 className="type-page-title text-balance">
           جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا
         </h2>
-        <p className="text-foreground/62 mt-5 text-sm leading-8 md:text-base">
+        <p className="text-muted mt-5 type-body">
           ما جزئیات محصول، موجودی و قیمت هر پله را کنار هم می‌گذاریم تا پیش از
           خرید بدانید دقیقاً چه چیزی و با چه مبلغی دریافت می‌کنید.
         </p>
         <Link
-          className="text-accent mt-7 inline-flex items-center gap-2 font-black"
+          className="text-accent mt-7 inline-flex items-center gap-2 font-semibold"
           href="/about-us"
         >
           داستان کلاهت‌باکس

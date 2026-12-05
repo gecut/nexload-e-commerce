@@ -13,7 +13,7 @@ export function ArticlesCarousel({ children }: ArticlesCarouselProps) {
     <BleedCarousel
       ariaLabel="اسلایدر آخرین مقاله‌ها"
       autoplayDelay={5500}
-      counterClassName="bg-foreground/5 text-foreground/70"
+      counterClassName="bg-foreground/5 text-muted"
       loop={true}
       stopOnInteraction={true}
     >
