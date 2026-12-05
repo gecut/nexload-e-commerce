@@ -26,11 +26,8 @@ export default function ProductRoute(props: ProductRouteProps) {
     <>
       <Suspense fallback={null}>
         <JsonLdScript
-          load={async () => {
-            const { slug } = await props.params;
-
-            return productSeo(await getProduct(slug), await getSeoSite()).jsonLd;
-          }}
+          input={props.params}
+          load={async ({ slug }) => productSeo(await getProduct(slug), await getSeoSite()).jsonLd}
         />
       </Suspense>
       <ProductPage {...props} />

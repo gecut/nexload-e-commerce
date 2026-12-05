@@ -23,11 +23,8 @@ export default function BlogRoute(props: BlogRouteProps) {
     <>
       <Suspense fallback={null}>
         <JsonLdScript
-          load={async () => {
-            const { slug } = await props.params;
-
-            return articleSeo(await getArticle(slug), await getSeoSite()).jsonLd;
-          }}
+          input={props.params}
+          load={async ({ slug }) => articleSeo(await getArticle(slug), await getSeoSite()).jsonLd}
         />
       </Suspense>
       <BlogPostPage {...props} />
