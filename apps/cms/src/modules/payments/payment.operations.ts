@@ -445,6 +445,20 @@ export const paymentHandlers: PaymentHandlers = {
             req,
             user: req.user,
           });
+          await req.payload.create({
+            collection: "outbox-events",
+            data: {
+              aggregate: "payment",
+              aggregateId: String(paymentId),
+              nextAttemptAt: new Date(nowMs).toISOString(),
+              payload: { orderId, reason, },
+              status: "pending",
+              type: "payment.rejected",
+            },
+            overrideAccess: false,
+            req,
+            user: req.user,
+          });
 
           return { ...unchanged, decision: "reject" as const, reason, };
         })
@@ -587,23 +601,23 @@ export const paymentHandlers: PaymentHandlers = {
           }));
         }
       }
-      const incident = openedRefundId !== null;
-
-      await req.payload.create({
-        collection: "outbox-events",
-        data: {
-          aggregate: "payment",
-          aggregateId: String(paymentId),
-          nextAttemptAt: now,
-          // Phase 08 replaces the late-confirmed notification with the refund.opened projection.
-          payload: incident ? { orderId, paymentId, } : { orderId, paymentId, succeeded, },
-          status: "pending",
-          type: incident ? "payment.late-confirmed" : "payment.verified",
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
+      // An incident writes no payment event: the refund.opened row of openRefund carries the admin alert.
+      if (openedRefundId === null) {
+        await req.payload.create({
+          collection: "outbox-events",
+          data: {
+            aggregate: "payment",
+            aggregateId: String(paymentId),
+            nextAttemptAt: now,
+            payload: { orderId, paymentId, succeeded, },
+            status: "pending",
+            type: "payment.verified",
+          },
+          overrideAccess: false,
+          req,
+          user: req.user,
+        });
+      }
 
       if (started) await commitTransaction(req);
       if (transitionedFrom) logOrderTransitioned(transitionRequest, transitionedFrom);

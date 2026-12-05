@@ -9,6 +9,7 @@ import * as migration_20261204_120822_customer_session_version from './20261204_
 import * as migration_20261204_140907_legal_pages from './20261204_140907_legal_pages';
 import * as migration_20261204_162639_refund_lifecycle from './20261204_162639_refund_lifecycle';
 import * as migration_20261205_003618_sms_settings from './20261205_003618_sms_settings';
+import * as migration_20261205_004913_sms_deliveries from './20261205_004913_sms_deliveries';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261205_003618_sms_settings.up,
     down: migration_20261205_003618_sms_settings.down,
-    name: '20261205_003618_sms_settings'
+    name: '20261205_003618_sms_settings',
+  },
+  {
+    up: migration_20261205_004913_sms_deliveries.up,
+    down: migration_20261205_004913_sms_deliveries.down,
+    name: '20261205_004913_sms_deliveries'
   },
 ];

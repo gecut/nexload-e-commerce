@@ -166,6 +166,12 @@ if (!payload) {
     assert.equal(stored.status, "rejected");
     assert.equal(stored.rejectionReason, "order-expired");
     assert.equal(events.filter((type) => type === "payment-rejected").length, 1);
+    const outbox = await outboxOf(payload, (await paymentOf(payload, attempt)).id);
+
+    assert.deepEqual(
+      outbox.docs.map((event) => [event.type, event.payload]),
+      [["payment.rejected", { orderId: order.id, reason: "order-expired", }]],
+    );
   });
 
   test("prepare for an unknown reference answers 404", async () => {
@@ -487,7 +493,7 @@ if (!payload) {
     );
   });
 
-  test("a captured verification for an order that cannot be paid pays the payment and writes the late-confirmed incident", async () => {
+  test("a captured verification for an order that cannot be paid pays the payment and opens an incident refund", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const order = await pendingOrder(payload);
     const authority = `fixture-${randomUUID()}`;
@@ -520,12 +526,21 @@ if (!payload) {
     assert.equal(result.status, "succeeded");
     assert.equal(payment.status, "paid");
     assert.equal(payment.paidAmount, ORDER_AMOUNT);
-    assert.deepEqual(outbox.docs.map((event) => event.type), ["payment.late-confirmed"]);
+    assert.deepEqual(outbox.docs.map((event) => event.type), []);
     assert.equal(stored.status, "cancelled");
+    const refunds = await refundsOf(payload, payment.id);
+
     assert.deepEqual(
-      (await refundsOf(payload, payment.id)).docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.reason]),
+      refunds.docs.map((refund) => [refund.status, refund.amount, refund.cause, refund.reason]),
       [["pending", ORDER_AMOUNT, "verification-incident", "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود."]],
     );
+    const refundOpened = await payload.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { aggregateId: { equals: String(refunds.docs[0]?.id), }, type: { equals: "refund.opened", }, },
+    });
+
+    assert.equal(refundOpened.totalDocs, 1);
   });
 
   test("recordVerification of an attempt that is not verifying answers 409", async () => {

@@ -14,9 +14,13 @@ import {
 } from "../lib/job-logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
 import {
-  classifyNotificationEvent,
-  notificationMessageFor,
+  type EventContext,
+  notificationCopy,
+  planEventMessages,
+  type PlannedMessage,
 } from "../modules/notifications/notification-projector";
+import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
+import { buildSmsTokens } from "../modules/sms/sms-tokens";
 
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;
@@ -150,21 +154,25 @@ async function markProjectionDelivered(
   return updated.rows.length === 1;
 }
 
-type ClassifiedNotificationItem = Extract<
-  ReturnType<typeof classifyNotificationEvent>,
-  { kind: "notification" }
->;
+function numericOrderId(value: string | number): number {
+  const orderId = typeof value === "number" ? value : Number(value);
 
-async function projectNotification(
+  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+    throw new Error("NOTIFICATION_ORDER_ID_INVALID");
+  }
+
+  return orderId;
+}
+
+async function orderContext(
   req: PayloadRequest,
-  eventId: number,
-  eventType: string,
-  item: ClassifiedNotificationItem,
-): Promise<void> {
+  rawOrderId: string | number,
+): Promise<NonNullable<EventContext["order"]>> {
+  const orderId = numericOrderId(rawOrderId);
   const order = await req.payload.findByID({
     collection: "orders",
     depth: 0,
-    id: item.orderId,
+    id: orderId,
     overrideAccess: true,
     req,
   });
@@ -176,40 +184,74 @@ async function projectNotification(
     overrideAccess: true,
     req,
   });
-  const eventKey = `outbox:${eventId}`;
-  const existingNotifications = await req.payload.find({
-    collection: "notifications",
+  const payments = await req.payload.find({
+    collection: "payments",
     depth: 0,
     limit: 1,
     overrideAccess: true,
+    pagination: false,
     req,
-    where: { eventKey: { equals: eventKey, }, },
+    where: { order: { equals: orderId, }, },
   });
-  const message = notificationMessageFor(
-    item.type,
-    item.orderId,
-  );
-  const notification = existingNotifications.docs[0] ?? await req.payload.create({
-    collection: "notifications",
-    data: {
-      actionUrl: message.actionUrl,
-      body: message.body,
-      customer: customerId,
-      eventKey,
-      metadata: {
-        outboxEventId: eventId,
-        outboxEventType: eventType,
-      },
-      order: item.orderId,
-      readAt: null,
-      title: message.title,
-      type: item.type,
-    },
-    overrideAccess: true,
-    req,
-  });
-  const idempotencyKey = `outbox:${eventId}:sms`;
-  const existingDeliveries = await req.payload.find({
+
+  return {
+    carrier: order.shippingMethodSnapshot.title,
+    customerId,
+    customerPhone: customer.phone,
+    finalAmount: order.finalAmount,
+    id: order.id,
+    number: order.number,
+    // Orders carry no tracking code before phase 09; the SMS token is sent as "-".
+    trackingCode: null,
+    wasPaid: (payments.docs[0]?.paidAmount ?? 0) > 0,
+  };
+}
+
+async function eventContext(
+  req: PayloadRequest,
+  event: NotificationOutboxEvent,
+  settings: SmsRuntimeSettings,
+): Promise<EventContext> {
+  const base: EventContext = { adminPhones: settings.adminPhones, };
+
+  return match(event)
+    .with({ type: "inquiry.submitted", }, async ({ payload, }) => {
+      const inquiry = await req.payload.findByID({
+        collection: "inquiries",
+        depth: 0,
+        id: payload.inquiryId,
+        overrideAccess: true,
+        req,
+      });
+
+      return { ...base, inquiry: { fullName: inquiry.fullName, }, };
+    })
+    .with({ type: "refund.opened", }, { type: "refund.settled", }, async ({ payload, }) => ({
+      ...base,
+      order: await orderContext(req, payload.orderId),
+      refund: { amount: payload.amount, },
+    }))
+    .with(
+      { type: "order.cancelled", },
+      { type: "order.delivered", },
+      { type: "order.expired", },
+      { type: "order.placed", },
+      { type: "order.processing", },
+      { type: "order.shipped", },
+      { type: "payment.rejected", },
+      { type: "payment.verified", },
+      async ({ payload, }) => ({ ...base, order: await orderContext(req, payload.orderId), })
+    )
+    .exhaustive();
+}
+
+async function ensureDelivery(
+  req: PayloadRequest,
+  idempotencyKey: string,
+  message: PlannedMessage,
+  notificationId: number | null,
+): Promise<void> {
+  const existing = await req.payload.find({
     collection: "notification-deliveries",
     depth: 0,
     limit: 1,
@@ -218,22 +260,93 @@ async function projectNotification(
     where: { idempotencyKey: { equals: idempotencyKey, }, },
   });
 
-  if (!existingDeliveries.docs[0]) {
-    await req.payload.create({
-      collection: "notification-deliveries",
-      data: {
-        attempts: 0,
-        channel: "sms",
-        idempotencyKey,
-        nextAttemptAt: new Date().toISOString(),
-        notification: notification.id,
-        provider: "commerce-http",
-        recipient: customer.phone,
-        status: "pending",
+  if (existing.docs[0]) return;
+  await req.payload.create({
+    collection: "notification-deliveries",
+    data: {
+      attempts: 0,
+      channel: "sms",
+      idempotencyKey,
+      nextAttemptAt: new Date().toISOString(),
+      notification: notificationId,
+      provider: "kavenegar",
+      recipient: message.recipient,
+      status: "pending",
+      templateKey: message.sms.key,
+      tokens: buildSmsTokens(message.sms),
+    },
+    overrideAccess: true,
+    req,
+  });
+}
+
+async function ensureCustomerNotification(
+  req: PayloadRequest,
+  eventId: number,
+  eventType: string,
+  message: Extract<PlannedMessage, { audience: "customer" }>,
+  order: { id: number; number: string },
+): Promise<number> {
+  const eventKey = `outbox:${eventId}`;
+  const existing = await req.payload.find({
+    collection: "notifications",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: { eventKey: { equals: eventKey, }, },
+  });
+
+  if (existing.docs[0]) return existing.docs[0].id;
+  const copy = notificationCopy(message.notificationType, order);
+  const created = await req.payload.create({
+    collection: "notifications",
+    data: {
+      actionUrl: copy.actionUrl,
+      body: copy.body,
+      customer: message.customerId,
+      eventKey,
+      metadata: {
+        outboxEventId: eventId,
+        outboxEventType: eventType,
       },
-      overrideAccess: true,
-      req,
-    });
+      order: message.orderId,
+      readAt: null,
+      routeKey: copy.routeKey,
+      title: copy.title,
+      type: message.notificationType,
+    },
+    overrideAccess: true,
+    req,
+  });
+
+  return created.id;
+}
+
+async function projectEvent(
+  req: PayloadRequest,
+  eventId: number,
+  event: NotificationOutboxEvent,
+): Promise<void> {
+  const settings = await readSmsSettings(req);
+  const context = await eventContext(req, event, settings);
+
+  for (const message of planEventMessages(event, context)) {
+    const sends = resolveSmsSend(settings, message.sms.key).send;
+
+    await match(message)
+      .with({ audience: "customer", }, async (customer) => {
+        const order = context.order;
+
+        if (!order) throw new Error("NOTIFICATION_CONTEXT_MISSING");
+        const notificationId = await ensureCustomerNotification(req, eventId, event.type, customer, order);
+
+        if (sends) await ensureDelivery(req, `outbox:${eventId}:sms:customer`, customer, notificationId);
+      })
+      .with({ audience: "admin", }, async (admin) => {
+        if (sends) await ensureDelivery(req, `outbox:${eventId}:sms:admin:${admin.recipient}`, admin, null);
+      })
+      .exhaustive();
   }
 }
 
@@ -259,16 +372,10 @@ export async function projectClaimedNotificationEvent(
 
       return "skipped";
     }
-    const classification = classifyNotificationEvent(event.type, event.payload);
+    const parsed = notificationOutboxEventSchema.safeParse({ payload: event.payload, type: event.type, });
 
-    await match(classification)
-      .with({ kind: "invalid", }, async () => {
-        throw new Error("NOTIFICATION_EVENT_INVALID");
-      })
-      .with({ kind: "ignored", }, async () => undefined)
-      .with({ kind: "notification", }, async (item) =>
-        projectNotification(req, event.id, event.type, item))
-      .exhaustive();
+    if (!parsed.success) throw new Error("NOTIFICATION_EVENT_INVALID");
+    await projectEvent(req, event.id, parsed.data);
     const finalized = await markProjectionDelivered(req, event.id, workerId);
 
     if (!finalized) {

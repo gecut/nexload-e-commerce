@@ -65,6 +65,11 @@ export const notificationDeliveryRetryDecisionSchema = z.discriminatedUnion(
       disposition: z.literal("terminal-failure"),
       failedAt: z.iso.datetime(),
       status: z.literal("failed"),
+    }).strict(),
+    z.object({
+      disposition: z.literal("uncertain"),
+      failedAt: z.iso.datetime(),
+      status: z.literal("uncertain"),
     }).strict()
   ]
 );
@@ -95,6 +100,15 @@ export function planNotificationDeliveryRetry (rawInput: NotificationDeliveryRet
     const staleAt = Date.parse(input.claimedAt) + policy.staleClaimAfterMs;
 
     if (nowMs < staleAt) return { disposition: "unchanged", };
+  }
+
+  // A stale claim may already have reached the provider: it is recorded as uncertain and never sent again.
+  if (input.failure === "stale-claim") {
+    return {
+      disposition: "uncertain",
+      failedAt: input.now,
+      status: "uncertain",
+    };
   }
 
   if (input.attempts >= policy.maxAttempts) {

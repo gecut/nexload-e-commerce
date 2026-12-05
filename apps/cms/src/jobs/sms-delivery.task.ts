@@ -10,6 +10,7 @@ import {
   planNotificationDeliveryRetry,
 } from "@repo/schema";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match } from "ts-pattern";
 
 import type { Notification, NotificationDelivery } from "../generated/payload-types";
 
@@ -20,7 +21,6 @@ import {
 } from "../lib/job-logging";
 import { writeCmsTrace } from "../lib/logging";
 import { postgresTransaction } from "../lib/postgres-transaction";
-import { notificationMessageFor } from "../modules/notifications/notification-projector";
 import {
   commerceQueueBacklogLog,
   readCommerceQueueBacklog,
@@ -40,6 +40,11 @@ type SmsDeliveryTaskContract = {
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
+}
+
+// Throwaway copy of the old message lookup; phase 08 task 7 replaces this job and deletes it.
+function legacySmsMessage(type: string, orderId: number) {
+  return { smsTemplate: type, smsVariables: { orderId: String(orderId), }, };
 }
 
 async function updateDeliveryRetry(
@@ -64,36 +69,41 @@ async function updateDeliveryRetry(
   const started = await initTransaction(req);
 
   try {
-    const updated = decision.disposition === "retry"
-      ? await postgresTransaction(req).execute<{ id: number }>(sql`
+    const updated = await match(decision)
+      .with({ disposition: "retry", }, ({ nextAttemptAt, }) => postgresTransaction(req).execute<{ id: number }>(sql`
         UPDATE notification_deliveries
         SET
           claimed_at = NULL,
           claimed_by = NULL,
           failed_at = NULL,
           last_error = ${lastError},
-          next_attempt_at = ${decision.nextAttemptAt},
+          next_attempt_at = ${nextAttemptAt},
           status = 'pending',
           updated_at = now()
         WHERE id = ${delivery.id}
           AND status = 'processing'
           AND claimed_by = ${expectedOwner}
         RETURNING id
-      `)
-      : await postgresTransaction(req).execute<{ id: number }>(sql`
-        UPDATE notification_deliveries
-        SET
-          claimed_at = NULL,
-          claimed_by = NULL,
-          failed_at = ${decision.failedAt},
-          last_error = ${lastError},
-          status = 'failed',
-          updated_at = now()
-        WHERE id = ${delivery.id}
-          AND status = 'processing'
-          AND claimed_by = ${expectedOwner}
-        RETURNING id
-      `);
+      `))
+      .with(
+        { disposition: "terminal-failure", },
+        { disposition: "uncertain", },
+        ({ failedAt, status, }) => postgresTransaction(req).execute<{ id: number }>(sql`
+          UPDATE notification_deliveries
+          SET
+            claimed_at = NULL,
+            claimed_by = NULL,
+            failed_at = ${failedAt},
+            last_error = ${lastError},
+            status = ${status}::enum_notification_deliveries_status,
+            updated_at = now()
+          WHERE id = ${delivery.id}
+            AND status = 'processing'
+            AND claimed_by = ${expectedOwner}
+          RETURNING id
+        `)
+      )
+      .exhaustive();
 
     if (started) await commitTransaction(req);
 
@@ -260,6 +270,7 @@ export async function processClaimedSmsDelivery(
     return "skipped";
   }
   try {
+    if (delivery.notification == null) throw new Error("SMS_NOTIFICATION_MISSING");
     const notification = await req.payload.findByID({
       collection: "notifications",
       depth: 0,
@@ -270,7 +281,7 @@ export async function processClaimedSmsDelivery(
 
     if (!notification.order) throw new Error("SMS_NOTIFICATION_ORDER_MISSING");
     const orderId = relationId(notification.order);
-    const message = notificationMessageFor(
+    const message = legacySmsMessage(
       notificationTypeSchema.parse(notification.type),
       orderId,
     );

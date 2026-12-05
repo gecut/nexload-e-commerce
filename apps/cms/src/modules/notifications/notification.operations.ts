@@ -23,6 +23,7 @@ export function toNotificationProjection(notification: Notification) {
     id: notification.id,
     orderId: relationId(notification.order),
     readAt: notification.readAt ?? null,
+    routeKey: notification.routeKey ?? null,
     title: notification.title,
     type: notificationTypeSchema.parse(notification.type),
   };

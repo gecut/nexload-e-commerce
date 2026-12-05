@@ -7,12 +7,14 @@ import {
   iranianMobileField,
   ltrTextField
 } from "../fields/semantic-fields";
+import { SMS_TEMPLATE_KEYS } from "./sms-template";
 
 export const notificationDeliveryStatusSchema = z.enum([
   "pending",
   "processing",
   "sent",
-  "failed"
+  "failed",
+  "uncertain"
 ]);
 
 export type NotificationDeliveryStatus = z.infer<
@@ -22,10 +24,11 @@ export type NotificationDeliveryStatus = z.infer<
 export const notificationDeliveryEntity = defineEntity({
   name: "NotificationDelivery",
   fields: {
+    // Admin messages have no notification; rows before P08 always have one.
     notification: field.relationship({
+      nullable: true,
       payload: { index: true, label: "اعلان", },
       relationTo: "notifications",
-      required: true,
     }),
     channel: field.select({
       defaultValue: "sms",
@@ -39,7 +42,20 @@ export const notificationDeliveryEntity = defineEntity({
       label: "گیرنده",
       required: true,
     }),
+    templateKey: field.select({
+      nullable: true,
+      payload: { index: true, label: "قالب پیامک", },
+      values: SMS_TEMPLATE_KEYS,
+    }),
+    tokens: field.native({
+      defaultValue: {},
+      payload: { label: "مقادیر قالب", type: "json", },
+      schema: z.record(
+        z.string(), z.string()
+      ),
+    }),
     provider: field.text({
+      defaultValue: "kavenegar",
       maxLength: 100,
       payload: { index: true, label: "ارائه‌دهنده", },
       required: true,
@@ -52,6 +68,7 @@ export const notificationDeliveryEntity = defineEntity({
         processing: "در حال ارسال",
         sent: "ارسال‌شده",
         failed: "ناموفق",
+        uncertain: "نامشخص",
       },
       payload: { index: true, label: "وضعیت", },
       required: true,
@@ -88,6 +105,12 @@ export const notificationDeliveryEntity = defineEntity({
       label: "شناسه ارائه‌دهنده",
       maxLength: 500,
       nullable: true,
+    }),
+    providerStatus: field.text({
+      maxLength: 60,
+      nullable: true,
+      payload: { label: "وضعیت ارائه‌دهنده", },
+      trim: true,
     }),
     lastError: field.textarea({
       maxLength: 2_000,

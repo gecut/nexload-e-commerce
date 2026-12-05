@@ -1144,10 +1144,12 @@ export interface Notification {
     | 'order-delivered'
     | 'order-cancelled'
     | 'order-expired'
-    | 'payment-late-confirmed';
+    | 'payment-not-accepted'
+    | 'refund-issued';
   title: string;
   body: string;
   actionUrl?: string | null;
+  routeKey?: 'order-detail' | null;
   eventKey: string;
   readAt?: string | null;
   metadata:
@@ -1170,14 +1172,43 @@ export interface Notification {
  */
 export interface NotificationDelivery {
   id: number;
-  notification: number | Notification;
+  notification?: (number | null) | Notification;
   channel: 'sms';
   /**
    * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
    */
   recipient: string;
+  templateKey?:
+    | (
+        | 'otp'
+        | 'order-placed'
+        | 'payment-confirmed'
+        | 'order-processing'
+        | 'order-shipped'
+        | 'order-delivered'
+        | 'order-cancelled'
+        | 'order-expired'
+        | 'payment-not-accepted'
+        | 'refund-issued'
+        | 'admin-new-order'
+        | 'admin-order-cancelled'
+        | 'admin-refund-required'
+        | 'admin-low-stock'
+        | 'admin-sms-failing'
+        | 'admin-new-inquiry'
+      )
+    | null;
+  tokens?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   provider: string;
-  status: 'pending' | 'processing' | 'sent' | 'failed';
+  status: 'pending' | 'processing' | 'sent' | 'failed' | 'uncertain';
   /**
    * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
    */
@@ -1187,6 +1218,7 @@ export interface NotificationDelivery {
   claimedBy?: string | null;
   nextAttemptAt?: string | null;
   providerReference?: string | null;
+  providerStatus?: string | null;
   lastError?: string | null;
   sentAt?: string | null;
   failedAt?: string | null;
@@ -2280,6 +2312,7 @@ export interface NotificationsSelect<T extends boolean = true> {
   title?: T;
   body?: T;
   actionUrl?: T;
+  routeKey?: T;
   eventKey?: T;
   readAt?: T;
   metadata?: T;
@@ -2294,6 +2327,8 @@ export interface NotificationDeliveriesSelect<T extends boolean = true> {
   notification?: T;
   channel?: T;
   recipient?: T;
+  templateKey?: T;
+  tokens?: T;
   provider?: T;
   status?: T;
   idempotencyKey?: T;
@@ -2302,6 +2337,7 @@ export interface NotificationDeliveriesSelect<T extends boolean = true> {
   claimedBy?: T;
   nextAttemptAt?: T;
   providerReference?: T;
+  providerStatus?: T;
   lastError?: T;
   sentAt?: T;
   failedAt?: T;

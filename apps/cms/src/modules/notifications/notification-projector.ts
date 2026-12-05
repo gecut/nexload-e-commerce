@@ -1,83 +1,128 @@
+import type { NotificationOutboxEvent } from "@repo/contracts/cms";
 import type { NotificationType } from "@repo/schema";
 
-import { domainOutboxEventSchema, notificationOutboxEventSchema } from "@repo/contracts/cms";
+import { match } from "ts-pattern";
 
-import { formatNumber } from "@nexload-sdk/persian/digits";
+import type { SmsTokenData } from "../sms/sms-tokens";
 
-type NotificationClassification =
-  | { kind: "ignored" }
-  | { kind: "invalid" }
-  | {
-    kind: "notification"
-    orderId: number
-    type: NotificationType
+export type EventContext = {
+  adminPhones: string[];
+  inquiry?: { fullName: string };
+  order?: {
+    carrier: string;
+    customerId: number;
+    customerPhone: string;
+    finalAmount: number;
+    id: number;
+    number: string;
+    trackingCode: string | null;
+    wasPaid: boolean;
   };
-
-type NotificationMessage = {
-  actionUrl: string
-  body: string
-  smsTemplate: string
-  smsVariables: Record<string, string>
-  title: string
+  refund?: { amount: number };
 };
 
-function numericOrderId(value: string | number): number {
-  const orderId = typeof value === "number" ? value : Number(value);
+export type PlannedMessage =
+  | { audience: "customer"; customerId: number; notificationType: NotificationType; orderId: number; recipient: string; sms: SmsTokenData }
+  | { audience: "admin"; recipient: string; sms: SmsTokenData };
 
-  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
-    throw new Error("NOTIFICATION_ORDER_ID_INVALID");
-  }
+type EventOrder = NonNullable<EventContext["order"]>;
 
-  return orderId;
+function required<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error("NOTIFICATION_CONTEXT_MISSING");
+
+  return value;
 }
 
-const ORDER_EVENT_TYPES = {
-  "order.cancelled": "order-cancelled",
-  "order.delivered": "order-delivered",
-  "order.expired": "order-expired",
-  "order.placed": "order-placed",
-  "order.processing": "order-processing",
-  "order.shipped": "order-shipped",
-} as const satisfies Partial<Record<string, NotificationType>>;
+const toCustomer = (
+  order: EventOrder,
+  notificationType: NotificationType,
+  sms: SmsTokenData,
+): PlannedMessage => ({
+  audience: "customer",
+  customerId: order.customerId,
+  notificationType,
+  orderId: order.id,
+  recipient: order.customerPhone,
+  sms,
+});
 
-export function classifyNotificationEvent(
-  type: unknown,
-  payload: unknown,
-): NotificationClassification {
-  const event = notificationOutboxEventSchema.safeParse({ payload, type, });
+const toAdmins = (context: EventContext, sms: SmsTokenData): PlannedMessage[] =>
+  context.adminPhones.map((recipient) => ({ audience: "admin", recipient, sms, }));
 
-  if (!event.success) {
-    // Domain events (refund.*) are valid outbox rows that carry no notification.
-    return domainOutboxEventSchema.safeParse({ payload, type, }).success
-      ? { kind: "ignored", }
-      : { kind: "invalid", };
-  }
-  if (event.data.type === "payment.verified") {
-    return event.data.payload.succeeded
-      ? {
-        kind: "notification",
-        orderId: numericOrderId(event.data.payload.orderId),
-        type: "payment-confirmed",
-      }
-      : { kind: "ignored", };
-  }
-  if (event.data.type === "payment.late-confirmed") {
-    return {
-      kind: "notification",
-      orderId: numericOrderId(event.data.payload.orderId),
-      type: "payment-late-confirmed",
-    };
-  }
+/** An order-status message whose only token is the order number. */
+function orderStatusMessage(
+  context: EventContext,
+  key: "order-delivered" | "order-expired" | "order-placed" | "order-processing" | "payment-not-accepted",
+): PlannedMessage[] {
+  const order = required(context.order);
 
-  // Every remaining outbox event type is an order event with a notification.
-  return {
-    kind: "notification",
-    orderId: numericOrderId(event.data.payload.orderId),
-    type: ORDER_EVENT_TYPES[event.data.type],
-  };
+  return [toCustomer(order, key, { key, orderNumber: order.number, })];
 }
 
-const MESSAGE_COPY: Record<NotificationType, { body: string; title: string }> = {
+/** Maps one domain event to its customer message and its admin messages (one per admin phone). */
+export function planEventMessages(
+  event: NotificationOutboxEvent,
+  context: EventContext,
+): PlannedMessage[] {
+  return match(event)
+    .with({ type: "order.placed", }, () => orderStatusMessage(context, "order-placed"))
+    .with({ type: "order.processing", }, () => orderStatusMessage(context, "order-processing"))
+    .with({ type: "order.delivered", }, () => orderStatusMessage(context, "order-delivered"))
+    .with({ type: "order.expired", }, () => orderStatusMessage(context, "order-expired"))
+    .with({ type: "payment.rejected", }, () => orderStatusMessage(context, "payment-not-accepted"))
+    .with({ type: "order.shipped", }, () => {
+      const order = required(context.order);
+
+      return [toCustomer(order, "order-shipped", {
+        carrier: order.carrier,
+        key: "order-shipped",
+        orderNumber: order.number,
+        trackingCode: order.trackingCode,
+      })];
+    })
+    .with({ type: "payment.verified", }, ({ payload, }) => {
+      if (!payload.succeeded) return [];
+      const order = required(context.order);
+
+      return [
+        toCustomer(order, "payment-confirmed", { key: "payment-confirmed", orderNumber: order.number, }),
+        ...toAdmins(context, { amount: order.finalAmount, key: "admin-new-order", orderNumber: order.number, }),
+      ];
+    })
+    .with({ type: "order.cancelled", }, () => {
+      const order = required(context.order);
+      const customer = toCustomer(order, "order-cancelled", { key: "order-cancelled", orderNumber: order.number, });
+
+      return order.wasPaid
+        ? [customer, ...toAdmins(context, { key: "admin-order-cancelled", orderNumber: order.number, })]
+        : [customer];
+    })
+    .with({ type: "refund.opened", }, () => {
+      const order = required(context.order);
+
+      return toAdmins(context, {
+        amount: required(context.refund).amount,
+        key: "admin-refund-required",
+        orderNumber: order.number,
+      });
+    })
+    .with({ type: "refund.settled", }, () => {
+      const order = required(context.order);
+
+      return [toCustomer(order, "refund-issued", {
+        amount: required(context.refund).amount,
+        key: "refund-issued",
+        orderNumber: order.number,
+      })];
+    })
+    .with({ type: "inquiry.submitted", }, () => toAdmins(context, {
+      key: "admin-new-inquiry",
+      senderName: required(context.inquiry).fullName,
+    }))
+    .exhaustive();
+}
+
+const NOTIFICATION_COPY: Record<NotificationType, { body: string; title: string }> = {
   "order-cancelled": {
     body: "سفارش شما لغو شد.",
     title: "سفارش لغو شد",
@@ -106,24 +151,27 @@ const MESSAGE_COPY: Record<NotificationType, { body: string; title: string }> = 
     body: "پرداخت سفارش شما تأیید شد.",
     title: "پرداخت تأیید شد",
   },
-  "payment-late-confirmed": {
-    body: "پرداخت پس از پایان مهلت ثبت شد و در حال بررسی است.",
-    title: "پرداخت نیازمند بررسی است",
+  "payment-not-accepted": {
+    body: "پرداخت این سفارش ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.",
+    title: "پرداخت ثبت نشد",
+  },
+  "refund-issued": {
+    body: "مبلغ بازگشتی این سفارش به حساب شما واریز شد.",
+    title: "بازگشت وجه انجام شد",
   },
 };
 
-export function notificationMessageFor(
+/** The in-app notification for a customer message; the body names the order by its number. */
+export function notificationCopy(
   type: NotificationType,
-  orderId: number,
-): NotificationMessage {
-  const copy = MESSAGE_COPY[type];
-  const localizedOrderId = formatNumber(orderId, { grouping: false, });
+  order: { id: number; number: string },
+): { actionUrl: string; body: string; routeKey: "order-detail"; title: string } {
+  const copy = NOTIFICATION_COPY[type];
 
   return {
-    actionUrl: `/account/orders/${orderId}`,
-    body: `${copy.body} شماره سفارش: ${localizedOrderId}`,
-    smsTemplate: type,
-    smsVariables: { orderId: String(orderId), },
+    actionUrl: `/profile/orders/${order.id}`,
+    body: `${copy.body} شماره سفارش: ${order.number}`,
+    routeKey: "order-detail",
     title: copy.title,
   };
 }
