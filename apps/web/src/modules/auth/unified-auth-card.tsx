@@ -11,10 +11,10 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import { AuthField } from "./_auth-field";
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
-import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
 import { useSignInCompletion } from "./_use-sign-in-completion";
@@ -256,7 +256,7 @@ export function UnifiedAuthCard() {
               >
                 دریافت کد تأیید
               </AuthSubmitButton>
-              {otpMessage ? <AuthStatus>{otpMessage}</AuthStatus> : null}
+              {otpMessage ? <StatusMessage tone="danger">{otpMessage}</StatusMessage> : null}
               <p className="text-muted text-center type-caption">
                 اگر حسابی نداشته باشید، با همین شماره حساب کاربری شما ساخته
                 خواهد شد.
@@ -350,7 +350,7 @@ export function UnifiedAuthCard() {
                 تأیید و ادامه
               </AuthSubmitButton>
 
-              {otpMessage ? <AuthStatus>{otpMessage}</AuthStatus> : null}
+              {otpMessage ? <StatusMessage tone="danger">{otpMessage}</StatusMessage> : null}
             </div>
           )}
         </Tabs.Panel>
@@ -391,7 +391,7 @@ export function UnifiedAuthCard() {
             </AuthSubmitButton>
 
             {passwordMessage ? (
-              <AuthStatus>{passwordMessage}</AuthStatus>
+              <StatusMessage tone="danger">{passwordMessage}</StatusMessage>
             ) : null}
 
             <div className="flex justify-center pt-2">

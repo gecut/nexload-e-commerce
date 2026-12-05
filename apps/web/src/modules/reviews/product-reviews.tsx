@@ -22,6 +22,7 @@ import {
   SubmitButton,
 } from "@/shared/ui/form-controls";
 import { SectionHeader } from "@/shared/ui/section-header";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { Review, ReviewPage } from "./_review-types";
 
@@ -179,9 +180,9 @@ export function ProductReviews({
       {/* Reviews List */}
       <div className="grid gap-3.5">
         {loadFailed ? (
-          <div className="rounded-card tone-danger border p-5 type-body">
+          <StatusMessage tone="danger">
             دیدگاه‌ها دریافت نشد. لطفاً اتصال اینترنت خود را بررسی و صفحه را دوباره بارگذاری کنید.
-          </div>
+          </StatusMessage>
         ) : reviews.length > 0 ? (
           <div className="grid gap-3">
             {reviews.map((review) => (
@@ -256,9 +257,7 @@ export function ProductReviews({
             ) : null}
 
             {loadMoreMessage ? (
-              <p className="text-center type-caption text-danger" role="alert">
-                {loadMoreMessage}
-              </p>
+              <StatusMessage tone="danger">{loadMoreMessage}</StatusMessage>
             ) : null}
           </div>
         ) : (
@@ -375,16 +374,9 @@ export function ProductReviews({
                 </p>
 
                 {message ? (
-                  <p
-                    className={`rounded-card px-3 py-2 type-caption ${
-                      submitFailed
-                        ? "tone-danger border"
-                        : "tone-success border"
-                    }`}
-                    role={submitFailed ? "alert" : "status"}
-                  >
+                  <StatusMessage tone={submitFailed ? "danger" : "success"}>
                     {message}
-                  </p>
+                  </StatusMessage>
                 ) : null}
               </Modal.Body>
 

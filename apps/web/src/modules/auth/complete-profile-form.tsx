@@ -4,9 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
-import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { NameFields } from "./_name-fields";
 
@@ -55,7 +55,7 @@ export function CompleteProfileForm() {
         تکمیل حساب و ورود به فروشگاه
       </AuthSubmitButton>
 
-      {message ? <AuthStatus>{message}</AuthStatus> : null}
+      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
     </form>
   );
 }

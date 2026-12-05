@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Alert,
   Button,
   Card,
   Form,
@@ -14,10 +13,13 @@ import {
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useState } from "react";
 
+import type { StatusMessageTone } from "@/shared/ui/status-message";
+
 import { sanitizePhoneNumber } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { Address } from "./_profile-types";
 
@@ -67,14 +69,14 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [pendingAddressId, setPendingAddressId] = useState<Address["id"] | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: StatusMessageTone } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setAddresses(await api.customers.listAddresses({}));
       setMessage(null);
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     }
   }, []);
 
@@ -90,9 +92,9 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
       setModalOpen(false);
       setEditingAddress(null);
       await refresh();
-      setMessage("نشانی با موفقیت ذخیره شد.");
+      setMessage({ text: "نشانی با موفقیت ذخیره شد.", tone: "success" });
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -106,9 +108,9 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
       await api.customers.removeAddress({ addressId: deletingAddress.id });
       setDeletingAddress(null);
       await refresh();
-      setMessage("نشانی حذف شد.");
+      setMessage({ text: "نشانی حذف شد.", tone: "success" });
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPendingAddressId(null);
     }
@@ -120,9 +122,9 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
     try {
       await api.customers.setDefaultAddress({ addressId });
       await refresh();
-      setMessage("نشانی پیش‌فرض تغییر کرد.");
+      setMessage({ text: "نشانی پیش‌فرض تغییر کرد.", tone: "success" });
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPendingAddressId(null);
     }
@@ -150,11 +152,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
       />
 
       {message ? (
-        <Alert status="default">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
+        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
 
       <section className="space-y-4">
@@ -241,7 +239,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
       <AddressFormModal
         key={`${modalOpen}-${editingAddress?.id ?? "new"}`}
         address={editingAddress}
-        error={message}
+        error={message?.tone === "danger" ? message.text : null}
         isOpen={modalOpen}
         isPending={pending}
         onOpenChange={setModalOpen}
@@ -381,11 +379,9 @@ function AddressFormModal({
                 />
               </TextField>
               {error ? (
-                <Alert className="sm:col-span-2" status="danger">
-                  <Alert.Content>
-                    <Alert.Description>{error}</Alert.Description>
-                  </Alert.Content>
-                </Alert>
+                <StatusMessage className="sm:col-span-2" tone="danger">
+                  {error}
+                </StatusMessage>
               ) : null}
             </Modal.Body>
             <Modal.Footer>

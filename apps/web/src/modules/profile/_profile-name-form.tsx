@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { AuthStatus, AuthSubmitButton, NameFields } from "@/modules/auth";
+import { AuthSubmitButton, NameFields } from "@/modules/auth";
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 type ProfileNameFormProps = {
   currentName: string | null;
@@ -60,7 +61,7 @@ export function ProfileNameForm({ currentName, onUpdated }: ProfileNameFormProps
         ذخیره نام
       </AuthSubmitButton>
 
-      {error ? <AuthStatus>{error}</AuthStatus> : null}
+      {error ? <StatusMessage tone="danger">{error}</StatusMessage> : null}
       <div role="status">
         {saved ? <p className="type-body font-semibold text-success-soft-foreground">نام شما به‌روز شد.</p> : null}
       </div>

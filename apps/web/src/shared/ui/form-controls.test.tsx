@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { FormCheckbox, FormField, FormInput, FormNumberInput, FormSelect } from "./form-controls";
+
+type FieldSlots = { description?: string; error?: string; isRequired?: boolean };
+
+function renderField(props: FieldSlots) {
+  return renderToStaticMarkup(
+    <FormField label="کد تخفیف" {...props}>
+      <FormInput />
+    </FormField>,
+  );
+}
+
+function describedBy(html: string) {
+  const ids = /<input[^>]*aria-describedby="([^"]+)"/.exec(html)?.[1];
+
+  assert.ok(ids, "the input has aria-describedby");
+
+  return ids.split(" ");
+}
+
+test("a field binds its hint to the input", () => {
+  const html = renderField({ description: "حروف لاتین" });
+  const ids = describedBy(html);
+
+  assert.ok(ids.some((id) => new RegExp(`id="${id}"[^>]*>حروف لاتین<`).test(html)));
+});
+
+test("a field with an error is invalid and binds the error text", () => {
+  const html = renderField({ error: "کد معتبر نیست" });
+  const ids = describedBy(html);
+
+  assert.match(html, /<input[^>]*aria-invalid="true"/);
+  assert.ok(ids.some((id) => new RegExp(`id="${id}"[^>]*>[^<]*کد معتبر نیست`).test(html)));
+});
+
+test("a required field shows a hidden star and a spoken required word", () => {
+  const html = renderField({ isRequired: true });
+
+  assert.match(html, /<span aria-hidden="true"[^>]*>\*<\/span>/);
+  assert.match(html, /<span class="sr-only">الزامی<\/span>/);
+});
+
+test("an optional field shows no required mark", () => {
+  assert.doesNotMatch(renderField({}), /الزامی/);
+});
+
+test("a number input keeps its digits left to right and asks for a numeric keyboard", () => {
+  const html = renderToStaticMarkup(<FormNumberInput aria-label="تعداد" />);
+
+  assert.match(html, /<input[^>]*dir="ltr"/);
+  assert.match(html, /<input[^>]*inputMode="numeric"/);
+});
+
+test("a checkbox and a select share the label, hint and required mark", () => {
+  const checkbox = renderToStaticMarkup(<FormCheckbox description="پیش‌فرض" isRequired label="نشانی اصلی" />);
+  const select = renderToStaticMarkup(
+    <FormSelect isRequired label="رنگ" options={[{ id: "red", label: "قرمز" }]} />,
+  );
+
+  for (const html of [checkbox, select]) assert.match(html, /<span class="sr-only">الزامی<\/span>/);
+  assert.match(checkbox, /پیش‌فرض/);
+});

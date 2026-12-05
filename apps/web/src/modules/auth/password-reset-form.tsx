@@ -7,11 +7,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import type { StatusMessageTone } from "@/shared/ui/status-message";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import { AuthField } from "./_auth-field";
 import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
-import { AuthStatus } from "./_auth-status";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { PhoneField } from "./_phone-field";
 import { useSignInCompletion } from "./_use-sign-in-completion";
@@ -25,7 +27,7 @@ export function PasswordResetForm() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: StatusMessageTone } | null>(null);
   const { completeSignIn, skippedCartNotice } = useSignInCompletion();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -36,7 +38,7 @@ export function PasswordResetForm() {
     try {
       if (!challengeToken) {
         if (!phone || phone.length < 11) {
-          setMessage("لطفاً شماره موبایل خود را به طور کامل وارد کنید.");
+          setMessage({ text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.", tone: "danger" });
           setPending(false);
 
           return;
@@ -44,7 +46,7 @@ export function PasswordResetForm() {
 
         const result = await api.auth.requestPasswordReset({ phone });
         setChallengeToken(result.challengeToken);
-        setMessage("کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.");
+        setMessage({ text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.", tone: "info" });
         setPending(false);
 
         return;
@@ -65,7 +67,7 @@ export function PasswordResetForm() {
 
       completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
       setPending(false);
     }
   }
@@ -138,9 +140,7 @@ export function PasswordResetForm() {
       </AuthSubmitButton>
 
       {message ? (
-        <AuthStatus tone={challengeToken && !message.includes("خطا") ? "info" : "error"}>
-          {message}
-        </AuthStatus>
+        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
 
       <div className="flex justify-center pt-2">

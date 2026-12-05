@@ -15,7 +15,6 @@ import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   CheckCircle as CheckIcon,
-  CloseCircle as CloseCircleIcon,
   ShareCircle as ShareIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -26,6 +25,7 @@ import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { SubmitButton } from "@/shared/ui/form-controls";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
+import { StatusMessage } from "@/shared/ui/status-message";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { AwaitedProduct } from "./types";
@@ -49,7 +49,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [wishPending, setWishPending] = useState(false);
   const [wishMessage, setWishMessage] = useState<string | null>(null);
-  const [messageKind, setMessageKind] = useState<"success" | "error">(
+  const [messageKind, setMessageKind] = useState<"danger" | "success">(
     "success",
   );
   const [wishFailed, setWishFailed] = useState(false);
@@ -118,7 +118,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       try {
         await updateQuantity(selected.id, clamped, inCartItem.id);
       } catch (error) {
-        setMessageKind("error");
+        setMessageKind("danger");
         setMessage(readableApiError(error));
       }
     } else {
@@ -134,7 +134,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       setMessageKind("success");
       setMessage("محصول از سبد خرید شما حذف شد.");
     } catch (error) {
-      setMessageKind("error");
+      setMessageKind("danger");
       setMessage(readableApiError(error));
     }
   }
@@ -147,7 +147,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       try {
         await updateQuantity(selected.id, targetQty, inCartItem.id);
       } catch (error) {
-        setMessageKind("error");
+        setMessageKind("danger");
         setMessage(readableApiError(error));
       }
     } else {
@@ -176,7 +176,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       setMessageKind("success");
       setMessage("محصول با موفقیت به سبد خرید افزوده شد.");
     } catch (error) {
-      setMessageKind("error");
+      setMessageKind("danger");
       setMessage(readableApiError(error));
     } finally {
       setPending(false);
@@ -686,35 +686,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
                 {/* Status Messages with Semantic Banners */}
                 {message ? (
-                  <div
-                    className={`flex items-center gap-2.5 rounded-card px-4 py-3 type-body transition-colors ${
-                      messageKind === "error"
-                        ? "tone-danger border"
-                        : "tone-success border"
-                    }`}
-                    role={messageKind === "error" ? "alert" : "status"}
-                  >
-                    {messageKind === "error" ? (
-                      <CloseCircleIcon className="size-4.5 shrink-0" />
-                    ) : (
-                      <CheckIcon className="size-4.5 shrink-0" />
-                    )}
-                    <span>{message}</span>
-                  </div>
+                  <StatusMessage tone={messageKind}>{message}</StatusMessage>
                 ) : null}
 
                 {wishMessage ? (
-                  <div
-                    className={`flex items-center gap-2 rounded-card px-3.5 py-2 type-caption transition-colors ${
-                      wishFailed
-                        ? "tone-danger border"
-                        : "bg-surface-secondary/70 text-foreground border border-border/60"
-                    }`}
-                    role={wishFailed ? "alert" : "status"}
-                  >
-                    <span className="size-1.5 rounded-full bg-accent shrink-0" />
-                    <span>{wishMessage}</span>
-                  </div>
+                  <StatusMessage tone={wishFailed ? "danger" : "info"}>
+                    {wishMessage}
+                  </StatusMessage>
                 ) : null}
               </div>
             </Card.Content>
