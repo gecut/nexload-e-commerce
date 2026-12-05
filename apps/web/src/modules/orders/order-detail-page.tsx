@@ -1,6 +1,14 @@
 "use client";
 
-import { Alert, AlertDialog, Button, Card, Label, TextArea, TextField } from "@heroui/react";
+import {
+  Alert,
+  AlertDialog,
+  Button,
+  Card,
+  Label,
+  TextArea,
+  TextField,
+} from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -12,10 +20,11 @@ import { formatMoney, formatNumber } from "@/shared/lib/format";
 
 import { orderStatusLabels } from "./order-status";
 
-
 type Order = Awaited<ReturnType<typeof api.orders.detail>>;
 
-function statusColor(status: keyof typeof orderStatusLabels): "danger" | "default" | "success" | "warning" {
+function statusColor(
+  status: keyof typeof orderStatusLabels,
+): "danger" | "default" | "success" | "warning" {
   if (status === "paid" || status === "delivered") return "success";
   if (status === "cancelled" || status === "expired") return "danger";
   if (status === "pending-payment") return "warning";
@@ -33,22 +42,219 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
   const paymentKey = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
-    try { setOrder(await api.orders.detail({ orderId })); setMessage(null); }
-    catch (error) { setMessage(readableApiError(error)); }
+    try {
+      setOrder(await api.orders.detail({ orderId }));
+      setMessage(null);
+    } catch (error) {
+      setMessage(readableApiError(error));
+    }
   }, [orderId]);
 
   async function pay() {
-    setPending(true); setMessage(null);
-    try { paymentKey.current ??= crypto.randomUUID(); const attempt = await api.payments.createAttempt({ idempotencyKey: paymentKey.current, orderId: order.id }); window.location.assign(attempt.redirectUrl); }
-    catch (error) { setMessage(readableApiError(error)); setPending(false); }
+    setPending(true);
+    setMessage(null);
+    try {
+      paymentKey.current ??= crypto.randomUUID();
+      const attempt = await api.payments.createAttempt({
+        idempotencyKey: paymentKey.current,
+        orderId: order.id,
+      });
+      window.location.assign(attempt.redirectUrl);
+    } catch (error) {
+      setMessage(readableApiError(error));
+      setPending(false);
+    }
   }
 
   async function cancel() {
-    setPending(true); setMessage(null);
-    try { await api.orders.cancel({ orderId: order.id, reason }); setReason(""); setCancelOpen(false); await refresh(); setMessage("سفارش لغو شد و موجودی اقلام بازگردانده شد."); }
-    catch (error) { setMessage(readableApiError(error)); }
-    finally { setPending(false); }
+    setPending(true);
+    setMessage(null);
+    try {
+      await api.orders.cancel({ orderId: order.id, reason });
+      setReason("");
+      setCancelOpen(false);
+      await refresh();
+      setMessage("سفارش لغو شد و موجودی اقلام بازگردانده شد.");
+    } catch (error) {
+      setMessage(readableApiError(error));
+    } finally {
+      setPending(false);
+    }
   }
 
-  return <div className="grid gap-6"><Link className="inline-flex items-center gap-2 type-body font-semibold text-accent" href="/profile/orders"><ArrowLeftIcon className="size-4 rotate-180" />بازگشت به سفارش‌ها</Link><header className="flex flex-wrap items-end justify-between gap-3"><div><p className="type-caption text-muted">شماره سفارش</p><h1 className="mt-1 type-page-title" dir="ltr">#{String(order.id)}</h1></div><StatusChip status={statusColor(order.status)}>{orderStatusLabels[order.status]}</StatusChip></header><div className="grid items-start gap-5 xl:grid-cols-[1.25fr_.75fr]"><section><h2 className="type-section-title">اقلام سفارش</h2><ul className="mt-4 grid gap-3">{order.items.map((item) => <li key={String(item.id)}><AccountSurface><Card.Content className="grid gap-3 sm:grid-cols-[1fr_auto]"><div><Link className="font-semibold hover:text-accent" href={`/shop/${item.productSnapshot.slug}`}>{item.productSnapshot.title}</Link><p className="mt-1 type-caption text-muted">{item.productSnapshot.variantTitle} · {item.productSnapshot.sku}</p></div><div className="sm:text-end"><p className="font-semibold">{formatMoney(item.lineTotal)}</p><p className="mt-1 type-caption text-muted">{formatNumber(item.quantity)} عدد، هر عدد {formatMoney(item.unitPrice)}</p></div>{item.pricingSnapshot.source === "tier" ? <StatusChip status="success">قیمت تعدادی اعمال شده</StatusChip> : null}</Card.Content></AccountSurface></li>)}</ul></section><aside className="grid gap-4"><AccountSurface><Card.Header><Card.Title>خلاصه پرداخت</Card.Title></Card.Header><Card.Content className="grid gap-3 type-body"><div className="flex justify-between"><span className="text-muted">مبلغ نهایی</span><strong>{formatMoney(order.finalAmount)}</strong></div>{order.discountSnapshot ? <div className="flex justify-between text-success-soft-foreground"><span>تخفیف ({order.discountSnapshot.code})</span><strong>{formatMoney(order.discountSnapshot.amount ?? 0)}</strong></div> : null}</Card.Content><Card.Footer>{order.availableActions.includes("pay") ? <Button className="w-full" isDisabled={pending} onPress={() => void pay()} variant="primary">{pending ? "در حال انتقال…" : "پرداخت سفارش"}</Button> : <div className="flex items-center gap-2 type-caption text-muted"><CheckIcon className="size-5 text-success-soft-foreground" />این سفارش نیاز به پرداخت ندارد.</div>}</Card.Footer></AccountSurface><AccountSurface><Card.Header><Card.Title>نشانی تحویل</Card.Title></Card.Header><Card.Content><p className="font-semibold">{order.address.receiverName}</p><p className="mt-2 type-body text-muted">{order.address.province}، {order.address.city}، {order.address.fullAddress}</p><p className="mt-2 type-caption text-muted" dir="ltr">{order.address.phone} · {order.address.postalCode}</p></Card.Content></AccountSurface>{order.availableActions.includes("cancel") ? <Button className="w-full" onPress={() => setCancelOpen(true)} variant="danger">لغو سفارش</Button> : null}</aside></div>{message ? <Alert status="default"><Alert.Content><Alert.Description>{message}</Alert.Description></Alert.Content></Alert> : null}<AlertDialog.Backdrop isDismissable={false} isKeyboardDismissDisabled isOpen={cancelOpen} onOpenChange={setCancelOpen}><AlertDialog.Container><AlertDialog.Dialog className="sm:max-w-md"><AlertDialog.Header><AlertDialog.Icon status="danger" /><AlertDialog.Heading>لغو این سفارش؟</AlertDialog.Heading></AlertDialog.Header><AlertDialog.Body><p className="type-body text-muted">با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.</p><TextField className="mt-4" isRequired name="reason"><Label>دلیل لغو</Label><TextArea className="min-h-24" maxLength={500} minLength={3} onChange={(event) => setReason(event.target.value)} value={reason} /></TextField></AlertDialog.Body><AlertDialog.Footer><Button slot="close" variant="tertiary">انصراف</Button><Button isDisabled={pending || reason.trim().length < 3} onPress={() => void cancel()} variant="danger">{pending ? "در حال ثبت…" : "ثبت لغو سفارش"}</Button></AlertDialog.Footer><AlertDialog.CloseTrigger /></AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop></div>;
+  return (
+    <div className="grid gap-6">
+      <Link
+        className="type-body text-accent inline-flex items-center gap-2 font-semibold"
+        href="/profile/orders"
+      >
+        <ArrowLeftIcon className="size-4 rotate-180" />
+        بازگشت به سفارش‌ها
+      </Link>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="type-caption text-muted">شماره سفارش</p>
+          <h1 className="type-page-title mt-1" dir="ltr">
+            #{String(order.id)}
+          </h1>
+        </div>
+        <StatusChip status={statusColor(order.status)}>
+          {orderStatusLabels[order.status]}
+        </StatusChip>
+      </header>
+      <div className="grid items-start gap-5 xl:grid-cols-[1.25fr_.75fr]">
+        <section>
+          <h2 className="type-section-title">اقلام سفارش</h2>
+          <ul className="mt-4 grid gap-3">
+            {order.items.map((item) => (
+              <li key={String(item.id)}>
+                <AccountSurface>
+                  <Card.Content className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <div>
+                      <Link
+                        className="hover:text-accent font-semibold"
+                        href={`/shop/${item.productSnapshot.slug}`}
+                      >
+                        {item.productSnapshot.title}
+                      </Link>
+                      <p className="type-caption text-muted mt-1">
+                        {item.productSnapshot.variantTitle} ·{" "}
+                        {item.productSnapshot.sku}
+                      </p>
+                    </div>
+                    <div className="sm:text-end">
+                      <p className="font-semibold">
+                        {formatMoney(item.lineTotal)}
+                      </p>
+                      <p className="type-caption text-muted mt-1">
+                        {formatNumber(item.quantity)} عدد، هر عدد{" "}
+                        {formatMoney(item.unitPrice)}
+                      </p>
+                    </div>
+                    {item.pricingSnapshot.source === "tier" ? (
+                      <StatusChip status="success">
+                        قیمت تعدادی اعمال شده
+                      </StatusChip>
+                    ) : null}
+                  </Card.Content>
+                </AccountSurface>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <aside className="grid gap-4">
+          <AccountSurface>
+            <Card.Header>
+              <Card.Title>خلاصه پرداخت</Card.Title>
+            </Card.Header>
+            <Card.Content className="type-body grid gap-3">
+              <div className="flex justify-between">
+                <span className="text-muted">مبلغ نهایی</span>
+                <strong>{formatMoney(order.finalAmount)}</strong>
+              </div>
+              {order.discountSnapshot ? (
+                <div className="text-success-soft-foreground flex justify-between">
+                  <span>تخفیف ({order.discountSnapshot.code})</span>
+                  <strong>
+                    {formatMoney(order.discountSnapshot.amount ?? 0)}
+                  </strong>
+                </div>
+              ) : null}
+            </Card.Content>
+            <Card.Footer>
+              {order.availableActions.includes("pay") ? (
+                <Button
+                  className="w-full"
+                  isDisabled={pending}
+                  onPress={() => void pay()}
+                  variant="primary"
+                >
+                  {pending ? "در حال انتقال…" : "پرداخت سفارش"}
+                </Button>
+              ) : (
+                <div className="type-caption text-muted flex items-center gap-2">
+                  <CheckIcon className="text-success-soft-foreground size-5" />
+                  این سفارش نیاز به پرداخت ندارد.
+                </div>
+              )}
+            </Card.Footer>
+          </AccountSurface>
+          <AccountSurface>
+            <Card.Header>
+              <Card.Title>نشانی تحویل</Card.Title>
+            </Card.Header>
+            <Card.Content>
+              <p className="font-semibold">{order.address.receiverName}</p>
+              <p className="type-body text-muted mt-2">
+                {order.address.province}، {order.address.city}،{" "}
+                {order.address.fullAddress}
+              </p>
+              <p className="type-caption text-muted mt-2" dir="ltr">
+                {order.address.phone} · {order.address.postalCode}
+              </p>
+            </Card.Content>
+          </AccountSurface>
+          {order.availableActions.includes("cancel") ? (
+            <Button
+              className="w-full"
+              onPress={() => setCancelOpen(true)}
+              variant="danger"
+            >
+              لغو سفارش
+            </Button>
+          ) : null}
+        </aside>
+      </div>
+      {message ? (
+        <Alert status="default">
+          <Alert.Content>
+            <Alert.Description>{message}</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      ) : null}
+      <AlertDialog.Backdrop
+        isDismissable={false}
+        isKeyboardDismissDisabled
+        isOpen={cancelOpen}
+        onOpenChange={setCancelOpen}
+      >
+        <AlertDialog.Container>
+          <AlertDialog.Dialog className="sm:max-w-md">
+            <AlertDialog.Header>
+              <AlertDialog.Icon status="danger" />
+              <AlertDialog.Heading>لغو این سفارش؟</AlertDialog.Heading>
+            </AlertDialog.Header>
+            <AlertDialog.Body>
+              <p className="type-body text-muted">
+                با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.
+              </p>
+              <TextField className="mt-4" isRequired name="reason">
+                <Label>دلیل لغو</Label>
+                <TextArea
+                  className="min-h-24"
+                  maxLength={500}
+                  minLength={3}
+                  onChange={(event) => setReason(event.target.value)}
+                  value={reason}
+                />
+              </TextField>
+            </AlertDialog.Body>
+            <AlertDialog.Footer>
+              <Button slot="close" variant="tertiary">
+                انصراف
+              </Button>
+              <Button
+                isDisabled={pending || reason.trim().length < 3}
+                onPress={() => void cancel()}
+                variant="danger"
+              >
+                {pending ? "در حال ثبت…" : "ثبت لغو سفارش"}
+              </Button>
+            </AlertDialog.Footer>
+            <AlertDialog.CloseTrigger />
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
+    </div>
+  );
 }
