@@ -2,6 +2,7 @@ import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear
 import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
 
 import { getLandingData } from "@/modules/content/server";
+import { Ltr } from "@/shared/ui/ltr";
 import { PageHeader } from "@/shared/ui/page-header";
 import { SectionHeader } from "@/shared/ui/section-header";
 
@@ -28,7 +29,7 @@ export async function ContactPage() {
                 href={`tel:${shell.supportPhone}`}
               >
                 <PhoneIcon className="size-5" />
-                {shell.supportPhone}
+                <Ltr>{shell.supportPhone}</Ltr>
               </a>
             ) : null}
             {shell.supportEmail ? (

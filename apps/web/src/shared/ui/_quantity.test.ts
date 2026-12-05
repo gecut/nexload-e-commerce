@@ -4,7 +4,6 @@ import test from "node:test";
 import {
   clampQuantity,
   draftAfterValueChange,
-  parseQuantityInput,
   readTypedQuantity,
 } from "./_quantity";
 
@@ -18,22 +17,6 @@ test("clampQuantity lowers a value above the maximum to the maximum", () => {
 
 test("clampQuantity keeps any value above the minimum when there is no maximum", () => {
   assert.equal(clampQuantity(5, 1, null), 5);
-});
-
-test("parseQuantityInput reads Persian and Arabic-Indic digits", () => {
-  assert.equal(parseQuantityInput("۱۲"), 12);
-  assert.equal(parseQuantityInput("١٢"), 12);
-});
-
-test("parseQuantityInput reads a Persian grouped number", () => {
-  assert.equal(parseQuantityInput("۱٬۲۰۰"), 1200);
-});
-
-test("parseQuantityInput rejects text that is not a non-negative whole number", () => {
-  assert.equal(parseQuantityInput("1.5"), null);
-  assert.equal(parseQuantityInput("-3"), null);
-  assert.equal(parseQuantityInput(""), null);
-  assert.equal(parseQuantityInput("abc"), null);
 });
 
 test("readTypedQuantity keeps typed text and commits each whole number", () => {

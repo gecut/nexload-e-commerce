@@ -8,6 +8,7 @@ import { TrustBadges } from "@/modules/content";
 import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { siteAssets, storeDescription } from "@/shared/config/site";
+import { Ltr } from "@/shared/ui/ltr";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 type FooterViewProps = {
@@ -91,7 +92,7 @@ function FooterView({ chrome }: FooterViewProps) {
                   href={`tel:${supportPhone}`}
                 >
                   <PhoneIcon className="size-5" />
-                  {supportPhone}
+                  <Ltr>{supportPhone}</Ltr>
                 </a>
               ) : null}
               {supportEmail ? (

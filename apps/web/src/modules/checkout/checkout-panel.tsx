@@ -1,8 +1,7 @@
 "use client";
 
-import { Button, cn, Radio, RadioGroup } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 
@@ -18,6 +17,8 @@ import { Money } from "@/shared/ui/money";
 import { SectionHeader } from "@/shared/ui/section-header";
 import { StatusMessage } from "@/shared/ui/status-message";
 
+import { CheckoutAddressOptions } from "./_checkout-address-options";
+import { CheckoutShippingOptions } from "./_checkout-shipping-options";
 import {
   type CheckoutAddress,
   type CheckoutCart,
@@ -256,92 +257,28 @@ export function CheckoutPanel({
             eyebrow="مرحله ۱"
             title="نشانی تحویل"
           />
-          <RadioGroup
-            aria-label="نشانی تحویل"
-            className="mt-5 grid gap-3 sm:grid-cols-2"
-            name="address"
+          <CheckoutAddressOptions
+            addresses={addresses}
             onChange={(nextId) => {
               setAddressId(nextId);
               resetCheckoutIntent();
               void updatePreview(nextId, shippingMethodId);
             }}
             value={addressId}
-          >
-            {addresses.map((address) => (
-              <Radio
-                key={String(address.id)}
-                className={({ isSelected }) =>
-                  cn(
-                    "rounded-card relative m-0 block cursor-pointer border p-4 transition outline-none",
-                    "data-[focus-visible=true]:outline-accent data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
-                    isSelected
-                      ? "border-accent bg-accent/5"
-                      : "data-[hovered=true]:border-accent/30",
-                  )
-                }
-                value={String(address.id)}
-              >
-                {({ isSelected }) => (
-                  <>
-                    <span className="flex items-center justify-between gap-3">
-                      <strong>{address.label || address.receiverName}</strong>
-                      {isSelected ? (
-                        <CheckIcon className="text-accent size-5" />
-                      ) : null}
-                    </span>
-                    <span className="type-caption text-muted mt-2 block">
-                      {address.province}، {address.city}، {address.fullAddress}
-                    </span>
-                  </>
-                )}
-              </Radio>
-            ))}
-          </RadioGroup>
+          />
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
           <SectionHeader eyebrow="مرحله ۲" title="روش ارسال" />
-          <RadioGroup
-            aria-label="روش ارسال"
-            className="mt-5 grid gap-3"
-            name="shipping"
+          <CheckoutShippingOptions
+            methods={preview.availableShippingMethods}
             onChange={(nextId) => {
               setShippingMethodId(nextId);
               resetCheckoutIntent();
               void updatePreview(addressId, nextId);
             }}
             value={shippingMethodId}
-          >
-            {preview.availableShippingMethods.map((method) => (
-              <Radio
-                key={String(method.id)}
-                className={({ isSelected }) =>
-                  cn(
-                    "rounded-card relative m-0 flex cursor-pointer items-center justify-between gap-5 border p-4 transition outline-none",
-                    "data-[focus-visible=true]:outline-accent data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2",
-                    isSelected
-                      ? "border-accent bg-accent/5"
-                      : "data-[hovered=true]:border-accent/30",
-                  )
-                }
-                value={String(method.id)}
-              >
-                <span>
-                  <strong className="block">{method.title}</strong>
-                  <span className="type-caption text-muted mt-1 block">
-                    {method.deliveryEstimate}
-                  </span>
-                </span>
-                <span className="type-body text-accent shrink-0 font-semibold">
-                  {method.price === 0 ? (
-                    "رایگان"
-                  ) : (
-                    <Money amount={method.price} />
-                  )}
-                </span>
-              </Radio>
-            ))}
-          </RadioGroup>
+          />
         </section>
 
         <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">

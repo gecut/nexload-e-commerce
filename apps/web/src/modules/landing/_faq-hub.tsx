@@ -1,6 +1,6 @@
 "use client";
 
-import { Accordion, Button, Card, cn, Tabs } from "@heroui/react";
+import { Accordion, Button, Card, cn } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
@@ -9,9 +9,12 @@ import { useMemo, useState } from "react";
 
 import { formatPaddedNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
+import { Ltr } from "@/shared/ui/ltr";
 import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { LandingData } from "./_types";
+
+import { FaqCategoryFilter } from "./_faq-category-filter";
 
 type FaqCategory = {
   id: string;
@@ -82,7 +85,7 @@ function SupportCard({
             variant="outline"
           >
             <Phone className="text-muted size-3.5" />
-            <span>{supportPhone}</span>
+            <Ltr>{supportPhone}</Ltr>
           </Button>
         ) : supportEmail ? (
           <Button
@@ -131,31 +134,11 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
         />
 
         {availableCategories.length > 1 ? (
-          <Tabs
-            onSelectionChange={(key) => setSelectedCategory(String(key))}
-            selectedKey={selectedCategory}
-          >
-            <Tabs.ListContainer>
-              <Tabs.List
-                aria-label="دسته‌بندی موضوعی پرسش‌ها"
-                className="hide-scrollbar -mx-1 flex w-auto gap-2 overflow-x-auto rounded-none bg-transparent px-1 py-1 sm:flex-wrap"
-              >
-                {availableCategories.map((cat) => (
-                  <Tabs.Tab
-                    key={cat.id}
-                    className={cn(
-                      "border-border/80 bg-surface text-muted h-auto w-auto rounded-full border px-4 py-2 type-label transition duration-fast",
-                      "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:text-foreground",
-                      "data-[selected=true]:border-accent data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[selected=true]:shadow-surface",
-                    )}
-                    id={cat.id}
-                  >
-                    {cat.label}
-                  </Tabs.Tab>
-                ))}
-              </Tabs.List>
-            </Tabs.ListContainer>
-          </Tabs>
+          <FaqCategoryFilter
+            categories={availableCategories}
+            onChange={setSelectedCategory}
+            value={selectedCategory}
+          />
         ) : null}
 
         {/* Support Card (Desktop) */}

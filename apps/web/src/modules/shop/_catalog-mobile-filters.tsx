@@ -59,7 +59,7 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
       const option = catalogSortOptions.find((item) => item.value === value);
 
       if (option) { selected.current = option.value; close(); }
-    }} value={filters.sort}>{catalogSortOptions.map((option) => <Radio key={option.value} value={option.value}><Radio.Control><Radio.Indicator /></Radio.Control><Label>{option.label}</Label></Radio>)}</RadioGroup>
+    }} value={filters.sort}>{catalogSortOptions.map((option) => <Radio key={option.value} value={option.value}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control><Label>{option.label}</Label></Radio.Content></Radio>)}</RadioGroup>
   </DrawerSheet>;
 }
 function MobileControls() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn, Label, Radio, RadioGroup, Slider } from "@heroui/react";
+import { Button, cn, Label, Radio, RadioGroup } from "@heroui/react";
 import { FileTrigger } from "react-aria-components";
 
 import {
@@ -9,11 +9,11 @@ import {
   FormSelect,
 } from "@/shared/ui/form-controls";
 import { SectionHeader } from "@/shared/ui/section-header";
-import { parseNumber } from "@nexload-sdk/persian/digits";
 
 import type { FieldSetter, FormState } from "./_types";
-import type { LogoPlacement } from "./custom-order-data";
 
+import { DemoSlider } from "./_demo-slider";
+import { isColor, isMaterial, isPlacement, readQuantityField } from "./_form-values";
 import {
   colors,
   demoOptions,
@@ -41,7 +41,7 @@ export function Customize({
         className="mb-5"
         label="متریال"
         onChange={(value) => {
-          if (value !== null) set("material", value as FormState["material"]);
+          if (value !== null && isMaterial(value)) set("material", value);
         }}
         options={materials
           .filter((m) => demoOptions[form.model]?.materials.includes(m))
@@ -50,7 +50,9 @@ export function Customize({
       />
       <RadioGroup
         className="mb-5"
-        onChange={(value) => set("color", value as FormState["color"])}
+        onChange={(value) => {
+          if (isColor(value)) set("color", value);
+        }}
         orientation="horizontal"
         value={form.color}
       >
@@ -59,18 +61,18 @@ export function Customize({
           {colors
             .filter((c) => demoOptions[form.model]?.colors.includes(c.id))
             .map((item) => (
-              <Radio
-                key={item.id}
-                aria-label={item.title}
-                className={({ isSelected }) =>
-                  cn(
-                    "size-control-sm data-[focus-visible=true]:ring-accent m-0 cursor-pointer rounded-full border-4 outline-none data-[focus-visible=true]:ring-2",
-                    isSelected ? "border-accent" : "border-transparent",
-                  )
-                }
-                style={{ backgroundColor: item.value }}
-                value={item.id}
-              />
+              <Radio key={item.id} aria-label={item.title} className="m-0" value={item.id}>
+                <Radio.Content
+                  className={({ isFocusVisible, isSelected }) =>
+                    cn(
+                      "size-control-sm m-0 cursor-pointer rounded-full border-4 outline-none",
+                      isFocusVisible && "ring-accent ring-2",
+                      isSelected ? "border-accent" : "border-transparent",
+                    )
+                  }
+                  style={{ backgroundColor: item.value }}
+                />
+              </Radio>
             ))}
         </div>
       </RadioGroup>
@@ -91,7 +93,9 @@ export function Customize({
         ) : null}
       </div>
       <RadioGroup
-        onChange={(value) => set("placement", value as LogoPlacement)}
+        onChange={(value) => {
+          if (isPlacement(value)) set("placement", value);
+        }}
         value={form.placement}
       >
         <Label className="type-body font-semibold">جایگاه لوگو</Label>
@@ -99,18 +103,19 @@ export function Customize({
           {placements
             .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
             .map((item) => (
-              <Radio
-                key={item.id}
-                className={({ isSelected }) =>
-                  cn(
-                    "rounded-control data-[focus-visible=true]:ring-accent m-0 block cursor-pointer border p-3 text-start type-body outline-none data-[focus-visible=true]:ring-2",
-                    isSelected ? "border-accent bg-accent/10" : "border-border",
-                  )
-                }
-                value={item.id}
-              >
-                <b className="block">{item.title}</b>
-                <small className="text-muted">{item.description}</small>
+              <Radio key={item.id} className="m-0 w-full items-stretch" value={item.id}>
+                <Radio.Content
+                  className={({ isFocusVisible, isSelected }) =>
+                    cn(
+                      "rounded-control m-0 block w-full cursor-pointer border p-3 text-start type-body font-normal outline-none",
+                      isFocusVisible && "ring-accent ring-2",
+                      isSelected ? "border-accent bg-accent/10" : "border-border",
+                    )
+                  }
+                >
+                  <b className="block">{item.title}</b>
+                  <small className="text-muted">{item.description}</small>
+                </Radio.Content>
               </Radio>
             ))}
         </div>
@@ -152,44 +157,15 @@ export function Customize({
       <FormField
         className="mt-4"
         label="تعداد"
-        onChange={(value) => set("quantity", parseNumber(value) ?? 0)}
+        onChange={(value) => {
+          const quantity = readQuantityField(value);
+
+          if (quantity !== null) set("quantity", quantity);
+        }}
         value={String(form.quantity)}
       >
         <FormNumberInput />
       </FormField>
     </div>
-  );
-}
-
-type DemoSliderProps = {
-  className: string;
-  label: string;
-  maxValue: number;
-  minValue: number;
-  onChange: (value: number) => void;
-  step: number;
-  value: number;
-};
-
-/**
- * A one-thumb demo slider with a visible label. The axis runs left to right
- * like the preview; HeroUI's fill does not mirror in RTL.
- */
-function DemoSlider({ className, label, onChange, ...props }: DemoSliderProps) {
-  return (
-    <Slider
-      className={cn("w-full", className)}
-      dir="ltr"
-      onChange={(value) => {
-        if (typeof value === "number") onChange(value);
-      }}
-      {...props}
-    >
-      <Label className="type-body font-semibold">{label}</Label>
-      <Slider.Track className="mt-3">
-        <Slider.Fill />
-        <Slider.Thumb />
-      </Slider.Track>
-    </Slider>
   );
 }
