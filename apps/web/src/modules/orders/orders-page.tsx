@@ -1,7 +1,6 @@
 "use client";
 
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import { useEffect, useRef } from "react";
 
 import { AccountAsyncState } from "@/modules/profile";
 import { ordersPageSize } from "@/shared/config/page-sizes";
@@ -19,22 +18,14 @@ import { OrderListRow } from "./_order-list-row";
 
 export function OrdersPage({ initial }: { initial: OrderPage }) {
   // Page 1 comes from the server.
-  const { message, page, result, showPage } = usePagedList(
+  const { focusRefFor, message, page, result, showPage } = usePagedList(
     initial,
     (nextPage) => api.orders.list({ page: nextPage, pageSize: ordersPageSize }),
   );
-  const list = useRef<HTMLUListElement>(null);
-  // Set by a page change: the list unmounts while the page loads, so focus
-  // would drop to the page body. It moves to the new list once it renders.
-  const focusListOnLoad = useRef(false);
 
-  useEffect(() => {
-    if (!result || !focusListOnLoad.current) return;
-    focusListOnLoad.current = false;
-    list.current?.focus();
-  }, [result]);
-
-  if (!result) return <AccountAsyncState message={message} />;
+  if (!result) {
+    return <AccountAsyncState focusRef={focusRefFor("status")} message={message} />;
+  }
 
   return (
     <div className="grid gap-6">
@@ -43,13 +34,14 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
         description="وضعیت هر سفارش از سیستم اصلی فروشگاه خوانده می‌شود."
         eyebrow="تاریخچه خرید"
         title="سفارش‌های من"
+        titleRef={focusRefFor("heading")}
       />
       {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
       {result.items.length > 0 ? (
         <ul
           aria-label="فهرست سفارش‌ها"
-          className="grid gap-3 outline-none"
-          ref={list}
+          className="grid gap-3"
+          ref={focusRefFor("list")}
           tabIndex={-1}
         >
           {result.items.map((order) => (
@@ -73,10 +65,7 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
       <Pagination
         className="mt-8"
         currentPage={page}
-        onPageChange={(nextPage) => {
-          focusListOnLoad.current = true;
-          void showPage(nextPage);
-        }}
+        onPageChange={(nextPage) => void showPage(nextPage)}
         totalPages={result.totalPages}
       />
     </div>

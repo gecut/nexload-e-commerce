@@ -1,5 +1,7 @@
 "use client";
 
+import type { Ref } from "react";
+
 import { AlertDialog, Button, Card, Chip, Skeleton } from "@heroui/react";
 import { useState } from "react";
 
@@ -17,16 +19,28 @@ export function AccountSurface({
   return <Card className={className}>{children}</Card>;
 }
 
-export function AccountAsyncState({ message }: { message: string | null }) {
+export type AccountAsyncStateProps = {
+  /** Receives the message container, so a failed page change can focus it. */
+  focusRef?: Ref<HTMLDivElement>;
+  message: string | null;
+};
+
+export function AccountAsyncState({ focusRef, message }: AccountAsyncStateProps) {
   if (message?.includes("ابتدا وارد") || message?.includes("وارد حساب")) {
-    return <AccountAccessState message={message} />;
+    return (
+      <div ref={focusRef} tabIndex={-1}>
+        <AccountAccessState message={message} />
+      </div>
+    );
   }
 
   if (message) {
     return (
-      <StatusMessage title="بارگذاری انجام نشد" tone="danger">
-        {message}
-      </StatusMessage>
+      <div ref={focusRef} tabIndex={-1}>
+        <StatusMessage title="بارگذاری انجام نشد" tone="danger">
+          {message}
+        </StatusMessage>
+      </div>
     );
   }
 

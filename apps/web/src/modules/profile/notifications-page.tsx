@@ -26,7 +26,7 @@ export function NotificationsPage({
   initial: NotificationsResult;
 }) {
   // Page 1 comes from the server.
-  const { message, page, refresh, result, setMessage, showPage } = usePagedList(
+  const { focusRefFor, message, page, refresh, result, setMessage, showPage } = usePagedList(
     initial,
     (nextPage) =>
       api.notifications.list({
@@ -60,7 +60,9 @@ export function NotificationsPage({
     }
   }
 
-  if (!result) return <AccountAsyncState message={message} />;
+  if (!result) {
+    return <AccountAsyncState focusRef={focusRefFor("status")} message={message} />;
+  }
   const hasUnread = result.items.some((item) => !item.readAt);
 
   return (
@@ -80,12 +82,18 @@ export function NotificationsPage({
         }
         eyebrow="رویدادهای حساب"
         title="اعلان‌ها"
+        titleRef={focusRefFor("heading")}
       />
 
       {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
       {result.items.length > 0 ? (
-        <ul className="grid gap-3">
+        <ul
+          aria-label="فهرست اعلان‌ها"
+          className="grid gap-3"
+          ref={focusRefFor("list")}
+          tabIndex={-1}
+        >
           {result.items.map((item) => {
             const safeUrl = item.actionUrl?.startsWith("/")
               ? item.actionUrl

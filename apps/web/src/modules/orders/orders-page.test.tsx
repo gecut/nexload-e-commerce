@@ -27,3 +27,9 @@ test("the order list is a named focus target for a page change", () => {
 
   assert.match(html, /<ul [^>]*aria-label="فهرست سفارش‌ها"[^>]*tabindex="-1"/);
 });
+
+test("the order list keeps the focus ring when a page change focuses it", () => {
+  const html = renderToStaticMarkup(<OrdersPage initial={initial} />);
+
+  assert.doesNotMatch(html, /<ul [^>]*outline-none/);
+});

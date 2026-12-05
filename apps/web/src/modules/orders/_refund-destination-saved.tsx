@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { StatusMessage } from "@/shared/ui/status-message";
 
@@ -13,21 +13,27 @@ const SAVED_TITLE = "اطلاعات حساب ثبت شد";
  */
 export function RefundDestinationSaved() {
   const region = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     region.current?.focus();
   }, []);
 
   return (
-    // A named group: taking focus, it reads its name, then its text.
+    // A group named by the message title: taking focus, it reads the title
+    // once, then the text.
     <div
-      aria-label={SAVED_TITLE}
-      className="outline-none"
+      aria-labelledby={titleId}
       ref={region}
       role="group"
       tabIndex={-1}
     >
-      <StatusMessage isLiveRegion={false} title={SAVED_TITLE} tone="success">
+      <StatusMessage
+        isLiveRegion={false}
+        title={SAVED_TITLE}
+        titleId={titleId}
+        tone="success"
+      >
         بازگشت وجه پس از بررسی واحد مالی به همین حساب واریز می‌شود.
       </StatusMessage>
     </div>

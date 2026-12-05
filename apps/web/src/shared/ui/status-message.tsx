@@ -18,6 +18,8 @@ export type StatusMessageProps = {
   isLiveRegion?: boolean;
   /** An optional heading shown above the text. */
   title?: string;
+  /** The heading's id, so a container can name itself by it. */
+  titleId?: string;
   tone: StatusMessageTone;
 };
 
@@ -33,6 +35,7 @@ export function StatusMessage({
   className,
   isLiveRegion = true,
   title,
+  titleId,
   tone,
 }: StatusMessageProps) {
   const status = match(tone)
@@ -50,7 +53,7 @@ export function StatusMessage({
   return (
     <Alert className={className} status={status} {...live}>
       <Alert.Content>
-        {title ? <Alert.Title>{title}</Alert.Title> : null}
+        {title ? <Alert.Title id={titleId}>{title}</Alert.Title> : null}
         <Alert.Description>{children}</Alert.Description>
       </Alert.Content>
     </Alert>

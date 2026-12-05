@@ -3,12 +3,13 @@
 import { Label, Radio, RadioGroup } from "@heroui/react";
 
 import { type CatalogSort, catalogSortOptions } from "./_catalog-query";
+import { catalogSortHandlers } from "./_catalog-sort-handlers";
 
 export type CatalogSortRadiosProps = {
   isDisabled: boolean;
   /** The focused choice moved, for example with an arrow key. Not yet a choice. */
   onFocusChange: (sort: CatalogSort) => void;
-  /** The customer chose a sort: a click, which pointer, keyboard (Space) and assistive technology all fire. */
+  /** The customer chose a sort: a click (pointer, Space, assistive technology) or Enter. */
   onCommit: (sort: CatalogSort) => void;
   value: CatalogSort;
 };
@@ -19,24 +20,21 @@ export type CatalogSortRadiosProps = {
  * before choosing.
  */
 export function CatalogSortRadios({ isDisabled, onCommit, onFocusChange, value }: CatalogSortRadiosProps) {
+  const handlers = catalogSortHandlers({ isDisabled, onCommit, onFocusChange });
+
   return (
     <RadioGroup
       aria-label="مرتب‌سازی"
       data-base-ui-swipe-ignore
       isDisabled={isDisabled}
-      onChange={(next) => {
-        const option = catalogSortOptions.find((item) => item.value === next);
-
-        if (option) onFocusChange(option.value);
-      }}
+      onChange={handlers.groupChange}
       value={value}
     >
       {catalogSortOptions.map((option) => (
         <Radio
           key={option.value}
-          onClick={() => {
-            if (!isDisabled) onCommit(option.value);
-          }}
+          onClick={() => handlers.optionClick(option.value)}
+          onKeyDown={(event) => handlers.optionKeyDown(option.value, event)}
           value={option.value}
         >
           <Radio.Content className="min-h-control-sm w-full">
