@@ -153,7 +153,7 @@ export function PasswordResetForm() {
           }
         >
           <span>بازگشت به صفحه ورود</span>
-          <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+          <ArrowLeftIcon className="size-4 transition-transform duration-base motion-safe:group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </form>

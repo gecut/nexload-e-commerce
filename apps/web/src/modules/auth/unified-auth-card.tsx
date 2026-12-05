@@ -204,20 +204,20 @@ export function UnifiedAuthCard() {
         <Tabs.ListContainer className="w-full">
           <Tabs.List
             className={cn(
-              "border-border/50 bg-surface-secondary/50 grid w-full grid-cols-2 gap-1 rounded-2xl border p-1.5",
+              "border-border/50 bg-surface-secondary/50 grid w-full grid-cols-2 gap-1 rounded-control border p-1.5",
               "**:data-[slot=tabs-tab]:h-10",
               "**:data-[slot=tabs-tab]:w-full",
-              "**:data-[slot=tabs-tab]:rounded-xl",
+              "**:data-[slot=tabs-tab]:rounded-control",
               "**:data-[slot=tabs-tab]:type-body",
               "**:data-[slot=tabs-tab]:font-semibold",
-              "duration-200 **:data-[slot=tabs-tab]:transition-all",
+              "duration-base **:data-[slot=tabs-tab]:transition-all",
               "**:data-[slot=tabs-tab]:text-muted",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:text-foreground",
               "**:data-[slot=tabs-tab]:data-[hovered=true]:not-data-[selected=true]:bg-surface/60",
               "**:data-[slot=tabs-tab]:data-[pressed=true]:scale-[0.98]",
               "**:data-[slot=tabs-tab]:data-[selected=true]:bg-accent",
               "**:data-[slot=tabs-tab]:data-[selected=true]:text-accent-foreground",
-              "shadow-accent/20 **:data-[slot=tabs-tab]:data-[selected=true]:shadow-sm",
+              "**:data-[slot=tabs-tab]:data-[selected=true]:shadow-surface",
               "**:data-[slot=tabs-tab]:data-[focus-visible=true]:ring-2",
               "**:data-[slot=tabs-tab]:data-[focus-visible=true]:ring-focus",
             )}
@@ -264,7 +264,7 @@ export function UnifiedAuthCard() {
             </form>
           ) : (
             <div className="space-y-5">
-              <div className="border-border/50 bg-surface-secondary/50 flex items-center justify-between gap-3 rounded-xl border p-3 type-body">
+              <div className="border-border/50 bg-surface-secondary/50 flex items-center justify-between gap-3 rounded-card border p-3 type-body">
                 <div className="text-muted flex items-center gap-2">
                   <PhoneIcon className="text-muted size-4 shrink-0" />
                   <span className="type-body">کد ارسال شد به:</span>
@@ -317,7 +317,7 @@ export function UnifiedAuthCard() {
                 </div>
               </div>
 
-              <div className="bg-surface-secondary/40 flex items-center justify-between rounded-xl px-3 py-2 type-caption">
+              <div className="bg-surface-secondary/40 flex items-center justify-between rounded-card px-3 py-2 type-caption">
                 <span className="text-muted">کد را دریافت نکردید؟</span>
                 {countdown > 0 ? (
                   <div className="text-muted flex items-center gap-1.5">

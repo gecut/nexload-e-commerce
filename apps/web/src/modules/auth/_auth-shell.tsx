@@ -18,13 +18,13 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
       id="main-content"
     >
       <div className="w-full max-w-md space-y-6">
-        <header className="flex items-center justify-between gap-4 px-1">
+        <header className="flex items-center justify-between gap-inline px-1">
           <Link
             aria-label="بازگشت به صفحه اصلی"
             className="group text-foreground flex items-center gap-2 transition-opacity hover:opacity-80"
             href="/"
           >
-            <span className="bg-surface-secondary text-accent flex size-8 items-center justify-center rounded-xl shadow-xs">
+            <span className="bg-surface-secondary text-accent flex size-8 items-center justify-center rounded-control shadow-surface">
               <BagIcon className="size-4.5" />
             </span>
             <span className="type-body font-semibold tracking-tight">
@@ -37,7 +37,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
             href="/"
           >
             <span>بازگشت به فروشگاه</span>
-            <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
+            <ArrowLeftIcon className="size-4 transition-transform duration-base motion-safe:group-hover:-translate-x-1" />
           </Link>
         </header>
 
