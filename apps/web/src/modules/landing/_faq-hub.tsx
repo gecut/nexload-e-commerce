@@ -1,6 +1,6 @@
 "use client";
 
-import { Accordion, Button, Card, cn } from "@heroui/react";
+import { Accordion, Button, Card, cn, Tabs } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
@@ -131,32 +131,31 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
         />
 
         {availableCategories.length > 1 ? (
-          <div
-            aria-label="دسته‌بندی موضوعی پرسش‌ها"
-            className="hide-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap"
-            role="tablist"
+          <Tabs
+            onSelectionChange={(key) => setSelectedCategory(String(key))}
+            selectedKey={selectedCategory}
           >
-            {availableCategories.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
-
-              return (
-                <button
-                  key={cat.id}
-                  aria-selected={isSelected}
-                  className={
-                    isSelected
-                      ? "border-accent bg-accent text-accent-foreground rounded-full border px-4 py-2 type-label shadow-surface transition duration-fast"
-                      : "border-border/80 bg-surface text-muted hover:border-border hover:text-foreground rounded-full border px-4 py-2 type-label transition duration-fast"
-                  }
-                  onClick={() => setSelectedCategory(cat.id)}
-                  role="tab"
-                  type="button"
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
+            <Tabs.ListContainer>
+              <Tabs.List
+                aria-label="دسته‌بندی موضوعی پرسش‌ها"
+                className="hide-scrollbar -mx-1 flex w-auto gap-2 overflow-x-auto rounded-none bg-transparent px-1 py-1 sm:flex-wrap"
+              >
+                {availableCategories.map((cat) => (
+                  <Tabs.Tab
+                    key={cat.id}
+                    className={cn(
+                      "border-border/80 bg-surface text-muted h-auto w-auto rounded-full border px-4 py-2 type-label transition duration-fast",
+                      "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:text-foreground",
+                      "data-[selected=true]:border-accent data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[selected=true]:shadow-surface",
+                    )}
+                    id={cat.id}
+                  >
+                    {cat.label}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
         ) : null}
 
         {/* Support Card (Desktop) */}

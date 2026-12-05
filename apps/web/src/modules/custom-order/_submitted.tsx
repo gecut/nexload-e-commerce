@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
 export function Submitted({ onBack }: { onBack: () => void }) {
@@ -18,13 +19,14 @@ export function Submitted({ onBack }: { onBack: () => void }) {
         می‌شود. سپس تولید، تسویهٔ باقی‌مانده و ارسال طبق شرایط تأییدشده انجام
         خواهد شد.
       </p>
-      <button
-        className="border-border mt-8 min-h-12 rounded-control border px-6 font-semibold"
-        onClick={onBack}
+      <Button
+        className="border-border mt-8 h-auto min-h-12 rounded-control border px-6 font-semibold"
+        onPress={onBack}
         type="button"
+        variant="outline"
       >
         بازگشت به بازبینی
-      </button>
+      </Button>
     </section>
   );
 }

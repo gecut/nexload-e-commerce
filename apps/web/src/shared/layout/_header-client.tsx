@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 
-import { buttonVariants, cn } from "@heroui/styles";
+import { Button } from "@heroui/react";
+import { cn } from "@heroui/styles";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   CloseCircle as CloseIcon,
@@ -121,20 +122,22 @@ export function HeaderClient({
         aria-label="ناوبری اصلی"
         className="site-container text-surface-foreground flex items-center gap-5"
       >
-        <button
+        <Button
           aria-controls="mobile-navigation"
           aria-expanded={open}
           aria-label={open ? "بستن منو" : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 shrink-0 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
-          onClick={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
+          className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors md:hidden cursor-pointer"
+          onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
           type="button"
+          isIconOnly
+          variant="ghost"
         >
           {open ? (
             <CloseIcon className="size-6" />
           ) : (
             <MenuIcon className="size-6" />
           )}
-        </button>
+        </Button>
 
         {children}
 
@@ -175,18 +178,14 @@ export function HeaderClient({
               {userName ?? "ورود"}
             </span>
           </Link>
-          <button
+          <Button
             aria-label={cartLabel}
-            className={cn(
-              buttonVariants({
-                variant: "primary",
-                isIconOnly: true,
-                size: "lg",
-              }),
-              "relative",
-            )}
-            onClick={() => openCart()}
+            className="relative"
+            onPress={() => openCart()}
             type="button"
+            isIconOnly
+            size="lg"
+            variant="primary"
           >
             <BagIcon className="size-5" />
             {cartCount > 0 ? (
@@ -194,7 +193,7 @@ export function HeaderClient({
                 {formatNumber(cartCount)}
               </span>
             ) : null}
-          </button>
+          </Button>
         </div>
       </nav>
 

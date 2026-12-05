@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@heroui/react";
+
 import type { FieldSetter, FormState } from "./_types";
 
 import { SectionTitle } from "./_section-title";
@@ -13,11 +15,11 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
       />
       <div className="grid gap-3">
         {templates.map((item) => (
-          <button
+          <Button
             key={item.id}
             aria-pressed={form.template === item.id}
-            className="border-border hover:border-accent flex items-center gap-3 rounded-control border p-3 text-start transition"
-            onClick={() => {
+            className="border-border hover:border-accent flex h-auto w-full items-center justify-start gap-3 rounded-control border p-3 text-start whitespace-normal transition"
+            onPress={() => {
               set("template", item.id);
               set(
                 "model",
@@ -37,6 +39,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
               );
             }}
             type="button"
+            variant="ghost"
           >
             <span
               aria-hidden="true"
@@ -48,21 +51,22 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
               <small className="text-muted">{item.description}</small>
             </span>
             <span className="text-accent ms-auto">›</span>
-          </button>
+          </Button>
         ))}
       </div>
       <p className="mt-6 mb-3 type-body font-semibold">شروع از مدل خام</p>
       <div className="grid grid-cols-3 gap-2">
         {models.map((item) => (
-          <button
+          <Button
             key={item.id}
             aria-pressed={form.template === null && form.model === item.id}
-            className={`rounded-control border p-3 type-label ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
-            onClick={() => {
+            className={`block h-auto w-full rounded-control border p-3 type-label whitespace-normal ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
+            onPress={() => {
               set("template", null);
               set("model", item.id);
             }}
             type="button"
+            variant="ghost"
           >
             <svg
               aria-hidden="true"
@@ -80,7 +84,7 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
               />
             </svg>
             {item.title}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

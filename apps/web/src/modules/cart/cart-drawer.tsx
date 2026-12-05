@@ -186,16 +186,18 @@ export function CartDrawer() {
                       >
                         {item.product.title}
                       </Link>
-                      <button
+                      <Button
                         aria-label="حذف از سبد"
-                        className="text-muted hover:text-danger grid size-control-sm shrink-0 place-items-center transition-colors disabled:opacity-30 cursor-pointer"
+                        className="text-muted hover:text-danger grid size-control-sm min-w-control-sm shrink-0 place-items-center transition-colors hover:bg-transparent disabled:opacity-30 cursor-pointer"
                         data-base-ui-swipe-ignore
-                        disabled={isItemPending}
-                        onClick={() => void removeItem(item.id, item.variant.id)}
+                        isDisabled={isItemPending}
+                        onPress={() => void removeItem(item.id, item.variant.id)}
                         type="button"
+                        isIconOnly
+                        variant="ghost"
                       >
                         <TrashIcon className="size-4" />
-                      </button>
+                      </Button>
                     </div>
 
                     <p className="text-muted mt-0.5 type-caption">

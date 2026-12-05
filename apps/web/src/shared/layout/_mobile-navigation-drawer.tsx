@@ -2,6 +2,7 @@
 
 import type { ComponentType, MouseEvent } from "react";
 
+import { CloseButton } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { House as HomeIcon } from "@solar-icons/react-perf/category/building/Linear";
@@ -108,13 +109,12 @@ export function MobileNavigationDrawer({
           data-base-ui-swipe-ignore
           nativeButton
           render={
-            <button
+            <CloseButton
               aria-label="بستن منو"
               className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
-              type="button"
             >
               <CloseIcon className="size-6" />
-            </button>
+            </CloseButton>
           }
         />
       </header>
@@ -182,7 +182,7 @@ export function MobileNavigationDrawer({
       <div className="grid gap-2.5 pt-4">
         {/* 4. Search Trigger Bar */}
         <Link
-          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex items-center gap-2.5 rounded-card border px-3.5 py-3 transition-colors select-none"
+          className="border-border/80 bg-surface-secondary/60 hover:bg-surface-secondary hover:border-border text-muted hover:text-foreground group flex min-w-0 items-center gap-2.5 rounded-card border px-3.5 py-3 transition-colors select-none"
           data-base-ui-swipe-ignore
           href="/shop"
           onClick={(e) => handleNavigate("/shop", e)}
@@ -196,7 +196,7 @@ export function MobileNavigationDrawer({
         {/* 5. User Status Card */}
         {userName ? (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-card border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/profile"
             onClick={(e) => handleNavigate("/profile", e)}
@@ -216,7 +216,7 @@ export function MobileNavigationDrawer({
           </Link>
         ) : (
           <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex items-center gap-3 rounded-card border p-3 transition-colors"
+            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
             data-base-ui-swipe-ignore
             href="/auth"
             onClick={(e) => handleNavigate("/auth", e)}

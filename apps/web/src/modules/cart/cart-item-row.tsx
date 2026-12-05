@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Chip, ProgressBar } from "@heroui/react";
+import { Button, Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import {
@@ -81,15 +81,17 @@ export function CartItemRow({
             </Link>
 
             {/* Mobile-only trash button */}
-            <button
+            <Button
               aria-label="حذف از سبد خرید"
-              className="text-muted hover:text-danger p-1 sm:hidden transition-colors cursor-pointer"
-              disabled={isPending}
-              onClick={() => onRemoveItem(item.id, item.variant.id)}
+              className="text-muted hover:text-danger h-auto w-auto min-w-0 p-1 sm:hidden transition-colors hover:bg-transparent cursor-pointer"
+              isDisabled={isPending}
+              onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
+              isIconOnly
+              variant="ghost"
             >
               <TrashIcon className="size-4" />
-            </button>
+            </Button>
           </div>
 
           <p className="type-caption text-muted flex items-center gap-1.5">
@@ -135,16 +137,17 @@ export function CartItemRow({
         <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/40 col-span-2 sm:col-span-1">
           {/* Desktop delete button */}
           <div className="hidden sm:flex items-center">
-            <button
+            <Button
               aria-label="حذف این کالا"
-              className="text-muted hover:text-danger p-1.5 rounded-control hover:bg-danger/10 transition-colors cursor-pointer"
-              disabled={isPending}
-              onClick={() => onRemoveItem(item.id, item.variant.id)}
-              title="حذف کالا"
+              className="text-muted hover:text-danger h-auto w-auto min-w-0 p-1.5 rounded-control hover:bg-danger/10 transition-colors cursor-pointer"
+              isDisabled={isPending}
+              onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
+              isIconOnly
+              variant="ghost"
             >
               <TrashIcon className="size-4.5" />
-            </button>
+            </Button>
           </div>
 
           <QuantityStepper
@@ -182,10 +185,10 @@ export function CartItemRow({
               </span>{" "}
               بهره‌مند شوید!
             </p>
-            <button
-              className="type-label text-accent hover:underline cursor-pointer inline-flex items-center gap-1"
-              disabled={isPending}
-              onClick={() =>
+            <Button
+              className="type-label text-accent hover:underline cursor-pointer inline-flex h-auto items-center gap-1 px-0 whitespace-normal hover:bg-transparent"
+              isDisabled={isPending}
+              onPress={() =>
                 onUpdateQuantity(
                   item.variant.id,
                   nextTier.minimumQuantity,
@@ -193,10 +196,11 @@ export function CartItemRow({
                 )
               }
               type="button"
+              variant="ghost"
             >
               افزودن به حد نصاب ({formatNumber(nextTier.minimumQuantity)} عدد)
               <ArrowLeftIcon aria-hidden="true" className="size-4" />
-            </button>
+            </Button>
           </div>
           <ProgressBar
             aria-label="پیشرفت تخفیف پلکانی"
