@@ -42,6 +42,10 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 
 Custom-order pricing is separate: catalog quantity tiers must not be reused as a custom quotation or deposit formula. Custom-order pricing and deposit rules are **Planned**, while their exact architecture and formulas remain **TBD**.
 
+## Free-shipping thresholds
+
+A prepaid method is free when `discountedSubtotal >= freeAbove` (the method threshold, else the commerce policy `freeShippingThreshold`): a threshold of 0 means shipping is always free, and `null` means there is no threshold.
+
 ## Tax (VAT)
 
 Tax is computed in `apps/cms/src/modules/checkout/tax-policy.ts` (`computeTax`) from the store settings group `tax`:

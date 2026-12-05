@@ -13,8 +13,12 @@ export type TaxInput = {
 export type TaxResult = {
   /** The amount the tax adds to the order total: the tax when exclusive, 0 when inclusive. */
   addedToTotal: number;
+  /** The rate the order applied, for its `taxSnapshot`; null when no tax applies (disabled or a 0 rate). */
+  snapshot: TaxSnapshot | null;
   taxAmount: number;
 };
+
+export type TaxSnapshot = Pick<TaxSettings, "pricesIncludeTax" | "rateBasisPoints">;
 
 const BASIS_POINTS = 10_000;
 
@@ -25,17 +29,19 @@ function roundHalfUp(numerator: number, denominator: number): number {
 
 /** Computes the VAT on the discounted goods subtotal in integer Toman. */
 export function computeTax({ discountedSubtotal, tax, }: TaxInput): TaxResult {
-  if (!tax.enabled || tax.rateBasisPoints === 0) return { addedToTotal: 0, taxAmount: 0, };
+  if (!tax.enabled || tax.rateBasisPoints === 0) return { addedToTotal: 0, snapshot: null, taxAmount: 0, };
 
   const numerator = discountedSubtotal * tax.rateBasisPoints;
 
   if (!Number.isSafeInteger(numerator * 2)) throw new Error("TAX_INPUT_UNSAFE");
 
+  const snapshot = { pricesIncludeTax: tax.pricesIncludeTax, rateBasisPoints: tax.rateBasisPoints, };
+
   if (tax.pricesIncludeTax) {
-    return { addedToTotal: 0, taxAmount: roundHalfUp(numerator, BASIS_POINTS + tax.rateBasisPoints), };
+    return { addedToTotal: 0, snapshot, taxAmount: roundHalfUp(numerator, BASIS_POINTS + tax.rateBasisPoints), };
   }
 
   const taxAmount = roundHalfUp(numerator, BASIS_POINTS);
 
-  return { addedToTotal: taxAmount, taxAmount, };
+  return { addedToTotal: taxAmount, snapshot, taxAmount, };
 }

@@ -99,6 +99,21 @@ test("order amount bounds and item count are nullable", () => {
   assert.equal(fields.minimumItemCount.schema.safeParse(1.5).success, false);
 });
 
+test("the maximum order amount must exceed the minimum when both are set", () => {
+  const { validate } = compiled("maximumOrderAmount") as { validate: (value: unknown, args: object) => unknown };
+  const check = (maximum: number | null, minimum: number | null) => validate(maximum, {
+    req: { t: (key: string) => key, },
+    siblingData: { minimumOrderAmount: minimum, },
+  });
+  const message = "حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد.";
+
+  assert.equal(check(1_000_000, 500_000), true);
+  assert.equal(check(500_000, 500_000), message);
+  assert.equal(check(400_000, 500_000), message);
+  assert.equal(check(400_000, null), true);
+  assert.equal(check(null, 500_000), true);
+});
+
 test("the order snapshot keeps provider, payment mode and tracking template, nullable", () => {
   assert.equal(shippingMethodSnapshotFields.provider.schema.safeParse(null).success, true);
   assert.equal(shippingMethodSnapshotFields.provider.schema.safeParse("tipax").success, true);

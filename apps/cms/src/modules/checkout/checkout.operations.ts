@@ -382,7 +382,6 @@ async function resolveCheckout(
   const shipping = selectShippingOption(shippingOptions, shippingMethodId, onUnavailableMethod);
   const shippingAmount = shipping ? shippingCost(shipping, shippingContext) : 0;
   const tax = computeTax({ discountedSubtotal, tax: settings.tax, });
-  const taxApplies = settings.tax.enabled && settings.tax.rateBasisPoints > 0;
 
   return {
     address,
@@ -399,9 +398,7 @@ async function resolveCheckout(
     shippingOptions,
     subtotal,
     taxAmount: tax.taxAmount,
-    taxSnapshot: taxApplies
-      ? { pricesIncludeTax: settings.tax.pricesIncludeTax, rateBasisPoints: settings.tax.rateBasisPoints, }
-      : null,
+    taxSnapshot: tax.snapshot,
   };
 }
 

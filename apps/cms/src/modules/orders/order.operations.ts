@@ -239,11 +239,19 @@ export const orderHandlers: OrderHandlers = {
     const staff = staffActor(req.user);
 
     if (!staff) throw errors.FORBIDDEN();
+    // The same access-checked read as `runStaffTransition`, before the locked write that overrides access.
+    const order = await req.payload.findByID({
+      collection: "orders",
+      depth: 0,
+      id: input.orderId,
+      overrideAccess: false,
+      req,
+    });
     const policy = await readCommercePolicy(req);
     const started = await initTransaction(req);
 
     try {
-      const result = await applyTrackingCode(req, { actor: staff, orderId: Number(input.orderId), trackingCode: input.trackingCode, });
+      const result = await applyTrackingCode(req, { actor: staff, orderId: order.id, trackingCode: input.trackingCode, });
 
       if ("refused" in result) {
         throw match(result.refused)

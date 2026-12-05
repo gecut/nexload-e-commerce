@@ -198,7 +198,7 @@ The texts are drafts; the provider must approve each one. Variables are `%token`
 | `payment-not-accepted` | The callback refused to verify a payment (replaces the type `payment-late-confirmed`) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
 | `refund-issued` | Refund recorded | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
 
-Until the tracking code field exists (phase 09), `order-shipped` sends `-` as `token2`.
+`order-shipped` sends the order tracking code as `token2`. An order without a code (a carrier that needs none, such as pickup, or an order shipped before phase 09) sends `-`.
 
 ### Admin templates
 

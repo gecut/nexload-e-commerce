@@ -109,6 +109,14 @@ test("reaching the threshold exactly makes shipping free", () => {
   assert.equal(shippingCost({ ...rule, freeAbove: 1_000_000, price: 60_000 }, atThreshold), 0);
 });
 
+test("a threshold of 0 makes shipping always free, on the method or globally", () => {
+  const empty = { ...context, discountedSubtotal: 0 };
+  assert.equal(shippingCost({ ...rule, freeAbove: 0, price: 60_000 }, empty), 0);
+  assert.equal(freeShippingGap({ ...rule, freeAbove: 0 }, empty), 0);
+  assert.equal(shippingCost({ ...rule, price: 60_000 }, { ...empty, globalFreeThreshold: 0 }), 0);
+  assert.equal(freeShippingGap(rule, { ...empty, globalFreeThreshold: 0 }), 0);
+});
+
 test("a tracking link encodes the code", () => {
   assert.equal(trackingUrl("https://tracking.post.ir/?id={code}", "12 34"), "https://tracking.post.ir/?id=12%2034");
   assert.equal(trackingUrl(null, "1"), null);

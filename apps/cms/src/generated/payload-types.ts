@@ -1117,7 +1117,7 @@ export interface ShippingMethod {
   freeAbove?: number | null;
   minimumOrderAmount?: number | null;
   /**
-   * باید از حداقل مبلغ بیشتر باشد؛ در غیر این صورت روش ارسال نمایش داده نمی‌شود.
+   * باید از حداقل مبلغ سفارش بیشتر باشد.
    */
   maximumOrderAmount?: number | null;
   minimumItemCount?: number | null;

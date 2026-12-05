@@ -38,6 +38,17 @@ export function trackingUrlTemplateField () {
   });
 }
 
+const maximumBelowMinimumMessage = "حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد.";
+
+// A bound pair where the maximum does not exceed the minimum matches no order, so the method would hide silently.
+function maximumAboveMinimum (value: unknown, { siblingData, }: { siblingData: Partial<Record<string, unknown>> }): string | true {
+  const minimum = siblingData.minimumOrderAmount;
+
+  if (typeof value !== "number" || typeof minimum !== "number") return true;
+
+  return value > minimum ? true : maximumBelowMinimumMessage;
+}
+
 export const shippingMethodEntity = defineEntity({
   name: "ShippingMethod",
   fields: {
@@ -90,8 +101,9 @@ export const shippingMethodEntity = defineEntity({
       "maximumOrderAmount", {
         nullable: true,
         overrides: {
-          admin: { description: "باید از حداقل مبلغ بیشتر باشد؛ در غیر این صورت روش ارسال نمایش داده نمی‌شود.", },
+          admin: { description: "باید از حداقل مبلغ سفارش بیشتر باشد.", },
           label: "حداکثر مبلغ سفارش",
+          validate: maximumAboveMinimum,
         },
       }
     ),

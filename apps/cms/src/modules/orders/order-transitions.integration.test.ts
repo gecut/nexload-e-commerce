@@ -498,4 +498,40 @@ if (!payload) {
     );
     assert.equal((await storedOrder(paid.id)).trackingCode ?? null, null);
   });
+
+  test("setTrackingCode answers 403 to the customer who owns the order and lets staff set it", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const order = await createFixtureOrder(payload, {
+      customer,
+      items: [{ quantity: 1, variant, }],
+      shippingProvider: "post",
+      status: "processing",
+    });
+    const customerReq = await localReq(payload, {});
+
+    customerReq.user = { ...customer, collection: "customers", } as unknown as PayloadRequest["user"];
+
+    await assert.rejects(
+      orderHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { orderId: order.id, trackingCode: "OWN-123", },
+        operation,
+        req: customerReq,
+      }),
+      { status: 403, },
+    );
+    assert.equal((await storedOrder(order.id)).trackingCode ?? null, null);
+
+    const summary = await orderHandlers.setTrackingCode({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, trackingCode: "STF-123", },
+      operation,
+      req: await localReq(payload, { user: fixtureStaffUser("employee"), }),
+    });
+
+    assert.equal(summary.status, "processing");
+    assert.equal((await storedOrder(order.id)).trackingCode, "STF-123");
+  });
 }
