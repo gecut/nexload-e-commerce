@@ -45,6 +45,55 @@
 }
 
 /* -------------------------------------------------------------------------- */
+/* Design System Token Groups (DS-1)                                          */
+/* `static` keeps every variable on :root so the media overrides in the base  */
+/* layer can change it and scripts can read it.                               */
+/* -------------------------------------------------------------------------- */
+@theme static {
+  /* Type steps: use the `type-<step>` utilities, never `text-<step>`. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 800;
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 1.35;
+  --text-page-title--font-weight: 800;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.45;
+  --text-section-title--font-weight: 700;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.9;
+  --text-body--font-weight: 400;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.7;
+  --text-caption--font-weight: 400;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.6;
+  --text-label--font-weight: 600;
+
+  /* Space: section is 5rem from 48rem (see the base layer). */
+  --spacing-section: 3.5rem;
+  --spacing-block: 2rem;
+  --spacing-inline: 0.75rem;
+
+  /* Control heights: control-sm is 2.75rem on coarse pointers (base layer). */
+  --spacing-control-sm: 2.25rem;
+  --spacing-control: 2.75rem;
+  --spacing-control-lg: 3.25rem;
+
+  /* Radius roles */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-surface: 1.5rem;
+
+  /* Elevation: --shadow-surface and --shadow-overlay come from HeroUI */
+  /* (@heroui/styles themes/shared/theme.css). Only the raised step is ours. */
+  --shadow-raised: 0 12px 40px rgb(20 28 105 / 0.1);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* -------------------------------------------------------------------------- */
 /* HeroUI v3 & Application Theme Customization                               */
 /* -------------------------------------------------------------------------- */
 @layer base {
@@ -63,10 +112,10 @@
     --default: #e9edf4;
     --default-foreground: #202638;
     --field-background: #ffffff;
-    --field-border: #7e8999;
+    --field-border: #8490a2;
     --field-border-width: 1px;
     --field-foreground: #202638;
-    --field-placeholder: #596477;
+    --field-placeholder: #6b7689;
     --focus: oklch(55% 0.22 264);
     --foreground: #202638;
     --muted: #596477;
@@ -91,13 +140,32 @@
     --warning-soft-foreground: #795525;
 
     /* Border Radius */
-    --radius: 0.25rem;
+    --radius: 0.5rem;
     --field-radius: 0.75rem;
+
+    /* Motion durations, for use in CSS (utilities: duration-fast|base|slow) */
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 320ms;
 
     /* Font Family */
     --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   }
 
+  /* --background-secondary (alternate page band) comes from HeroUI */
+  /* (@heroui/styles themes/default/variables.css). */
+
+  @media (width >= 48rem) {
+    :root {
+      --spacing-section: 5rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --spacing-control-sm: 2.75rem;
+    }
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -163,6 +231,24 @@
 /* Component Layer Styles                                                     */
 /* -------------------------------------------------------------------------- */
 @layer components {
+  /* Radius roles for HeroUI primitives (HeroUI derives them from --radius). */
+  .button {
+    border-radius: var(--radius-control);
+  }
+
+  .card {
+    border-radius: var(--radius-card);
+  }
+
+  /* A disabled primary button keeps a readable label at full opacity. */
+  .button--primary:disabled,
+  .button--primary[aria-disabled="true"],
+  .button--primary[data-disabled="true"] {
+    background: var(--default);
+    color: var(--muted);
+    opacity: 1;
+  }
+
   .button--outline {
     border-color: var(--field-border);
   }
@@ -324,4 +410,79 @@
 
 @utility catalog-progress-sweep {
   animation: var(--animate-catalog-sweep);
+}
+
+/* Type steps (R-1): mirror Tailwind's text-<size> output, under a prefix */
+/* that tailwind-merge never confuses with a text colour. */
+@utility type-display {
+  font-size: var(--text-display);
+  line-height: var(--tw-leading, var(--text-display--line-height));
+  font-weight: var(--tw-font-weight, var(--text-display--font-weight));
+}
+
+@utility type-page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--tw-leading, var(--text-page-title--line-height));
+  font-weight: var(--tw-font-weight, var(--text-page-title--font-weight));
+}
+
+@utility type-section-title {
+  font-size: var(--text-section-title);
+  line-height: var(--tw-leading, var(--text-section-title--line-height));
+  font-weight: var(--tw-font-weight, var(--text-section-title--font-weight));
+}
+
+@utility type-body {
+  font-size: var(--text-body);
+  line-height: var(--tw-leading, var(--text-body--line-height));
+  font-weight: var(--tw-font-weight, var(--text-body--font-weight));
+}
+
+@utility type-caption {
+  font-size: var(--text-caption);
+  line-height: var(--tw-leading, var(--text-caption--line-height));
+  font-weight: var(--tw-font-weight, var(--text-caption--font-weight));
+}
+
+@utility type-label {
+  font-size: var(--text-label);
+  line-height: var(--tw-leading, var(--text-label--line-height));
+  font-weight: var(--tw-font-weight, var(--text-label--font-weight));
+}
+
+/* Layers (R-3): never declare --z-index-*; HeroUI owns --z-index-toast. */
+@utility z-header {
+  z-index: 30;
+}
+
+@utility z-sticky-bar {
+  z-index: 40;
+}
+
+@utility z-drawer {
+  z-index: 50;
+}
+
+@utility z-modal {
+  z-index: 60;
+}
+
+@utility z-toast {
+  z-index: 70;
+}
+
+/* Motion durations (R-4): duration-* is not a theme namespace. */
+@utility duration-fast {
+  --tw-duration: 120ms;
+  transition-duration: 120ms;
+}
+
+@utility duration-base {
+  --tw-duration: 200ms;
+  transition-duration: 200ms;
+}
+
+@utility duration-slow {
+  --tw-duration: 320ms;
+  transition-duration: 320ms;
 }
