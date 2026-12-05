@@ -173,7 +173,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
 
             <div className="pt-2">
               <Link
-                className="inline-flex items-center gap-2 type-body font-semibold text-accent hover:underline"
+                className="inline-flex min-h-control-sm items-center gap-2 type-body font-semibold text-accent hover:underline"
                 href="/shop"
               >
                 <ArrowLeftIcon className="size-4 rotate-180" />

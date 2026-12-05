@@ -73,12 +73,12 @@ export function CartItemRow({
 
         {/* Product Info */}
         <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="gap-inline flex items-start justify-between">
+          <div className="gap-inline flex items-center justify-between">
             <Link
-              className="type-body text-foreground hover:text-accent line-clamp-1 font-semibold transition-colors"
+              className="type-body text-foreground hover:text-accent min-h-control-sm flex min-w-0 items-center font-semibold transition-colors"
               href={`/shop/${item.product.slug}`}
             >
-              {item.product.title}
+              <span className="line-clamp-1">{item.product.title}</span>
             </Link>
 
             {/* Mobile-only trash button */}

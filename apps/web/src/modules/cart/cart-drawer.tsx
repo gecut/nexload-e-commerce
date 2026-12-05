@@ -124,6 +124,9 @@ export function CartDrawer() {
 
   return (
     <DrawerSheet
+      // Open at the taller snap point: at the half point the header and the
+      // checkout footer leave room for less than one cart line.
+      defaultSnapPoint={0.8}
       description={description}
       footer={footer}
       onOpenChange={(open) => {
@@ -189,13 +192,13 @@ export function CartDrawer() {
                   </Link>
 
                   <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-inline">
+                    <div className="flex items-center justify-between gap-inline">
                       <Link
-                        className="hover:text-accent truncate type-label"
+                        className="hover:text-accent min-h-control-sm flex min-w-0 items-center type-label"
                         href={`/shop/${item.product.slug}`}
                         onClick={() => closeCart({ isNavigating: true })}
                       >
-                        {item.product.title}
+                        <span className="truncate">{item.product.title}</span>
                       </Link>
                       <Button
                         aria-label="حذف از سبد"
