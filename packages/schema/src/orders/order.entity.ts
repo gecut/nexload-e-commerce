@@ -170,7 +170,7 @@ export const orderEntity = defineEntity({
         // Orders placed before the snapshot existed have none. The condition keeps the inner
         // columns nullable in PostgreSQL and skips the required checks while no snapshot is set.
         admin: { condition: (_data, siblingData) => typeof siblingData.taxSnapshot?.rateBasisPoints === "number", },
-        // apps/cms reads a snapshot without a rate as null (order-tax-snapshot.ts): the type admits it.
+        // The CMS reads a snapshot without a rate as null (order-tax-snapshot.ts): the type admits it.
         typescriptSchema: [({ jsonSchema, }) => ({ oneOf: [jsonSchema, { type: "null", }], })],
       },
     }),
