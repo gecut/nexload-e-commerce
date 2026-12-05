@@ -19,6 +19,16 @@ function rejectingFetch(error: unknown): typeof fetch {
   return (() => Promise.reject(error)) as unknown as typeof fetch;
 }
 
+function brokenBodyFetch(status: number): typeof fetch {
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.error(new TypeError("terminated"));
+    },
+  });
+
+  return (() => Promise.resolve(new Response(body, { status, }))) as unknown as typeof fetch;
+}
+
 function respondingFetch(status: number, body: string): typeof fetch {
   return (() => Promise.resolve(new Response(body, { status, }))) as unknown as typeof fetch;
 }
@@ -118,6 +128,15 @@ test("sendLookup posts the form body and reads the message id", async () => {
 
 test("sendLookup treats an unparsable 5xx body as unreachable", async () => {
   assert.deepEqual(await sendLookup(lookupInput, respondingFetch(503, "<html>")), { kind: "unreachable", });
+});
+
+test("sendLookup maps a body read failure after a 2xx or 4xx answer to uncertain", async () => {
+  assert.deepEqual(await sendLookup(lookupInput, brokenBodyFetch(200)), { kind: "uncertain", });
+  assert.deepEqual(await sendLookup(lookupInput, brokenBodyFetch(400)), { kind: "uncertain", });
+});
+
+test("sendLookup classifies a body read failure after a 5xx answer by its status", async () => {
+  assert.deepEqual(await sendLookup(lookupInput, brokenBodyFetch(502)), { kind: "unreachable", });
 });
 
 test("fetchCredit returns the remaining credit", async () => {

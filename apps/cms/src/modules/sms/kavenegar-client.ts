@@ -111,6 +111,21 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+// The provider has answered once a Response exists: a body read failure (dropped connection,
+// timeout) must never become `unreachable` for a 2xx/4xx answer, or a retry could resend the SMS.
+async function readLookupResponse(response: Response): Promise<SmsSendResult> {
+  let json: unknown;
+
+  try {
+    json = await readJson(response);
+  } catch {
+    // The error is not logged: it can carry the URL, which holds the key.
+    return response.status >= 500 ? interpretLookupResponse(response.status, undefined) : { kind: "uncertain", };
+  }
+
+  return interpretLookupResponse(response.status, json);
+}
+
 export async function sendLookup(
   input: { apiKey: string; receptor: string; template: string; tokens: SmsTokens },
   fetchImplementation: typeof fetch = fetch,
@@ -126,7 +141,8 @@ export async function sendLookup(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
-    result = interpretLookupResponse(response.status, await readJson(response));
+    // Only a rejection of the fetch itself goes through rejectionResult; readLookupResponse never throws.
+    result = await readLookupResponse(response);
   } catch (error) {
     // The error is not logged or rethrown: it can carry the URL, which holds the key.
     result = rejectionResult(error);
