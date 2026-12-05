@@ -23,8 +23,10 @@ import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-po
 import { toOrderSummary } from "./order-projection";
 import {
   applyOrderTransition,
+  applyTrackingCode,
   hasVerifyingAttempt,
   logOrderTransitioned,
+  logTrackingCodeSet,
   orderSummaryContext,
   staffActor,
   type TransitionRequest,
@@ -78,7 +80,7 @@ async function runStaffTransition(
   req: PayloadRequest,
   orderId: string | number,
   to: TransitionTarget,
-  input: { errors: TransitionErrors; reason?: string },
+  input: { errors: TransitionErrors; reason?: string; trackingCode?: string },
 ) {
   const staff = staffActor(req.user);
 
@@ -96,6 +98,7 @@ async function runStaffTransition(
     orderId: order.id,
     reason: input.reason,
     to,
+    trackingCode: input.trackingCode,
   });
 }
 
@@ -232,6 +235,35 @@ export const orderHandlers: OrderHandlers = {
     };
   },
 
+  async setTrackingCode({ errors, input, req, }) {
+    const staff = staffActor(req.user);
+
+    if (!staff) throw errors.FORBIDDEN();
+    const policy = await readCommercePolicy(req);
+    const started = await initTransaction(req);
+
+    try {
+      const result = await applyTrackingCode(req, { actor: staff, orderId: Number(input.orderId), trackingCode: input.trackingCode, });
+
+      if ("refused" in result) {
+        throw match(result.refused)
+          .with("conflict", () => errors.CONFLICT())
+          .with("not-found", () => errors.NOT_FOUND())
+          .exhaustive();
+      }
+      const verifying = await hasVerifyingAttempt(req, result.order.id);
+      const needsDestination = await needsRefundDestination(req, result.order.id);
+
+      if (started) await commitTransaction(req);
+      logTrackingCodeSet(result.order.id, result.correction);
+
+      return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
+    } catch (error) {
+      if (started) await killTransaction(req);
+      throw error;
+    }
+  },
+
   async submitRefundDestination({ errors, input, req, }) {
     await requireCustomer(req, errors, input.customerId);
     const order = await findCustomerOrder(input.customerId, input.orderId, req);
@@ -269,6 +301,9 @@ export const orderHandlers: OrderHandlers = {
   },
 
   async transition({ errors, input, req, }) {
-    return runStaffTransition(req, input.orderId, input.status, { errors, });
+    // A tracking code belongs only to the shipment; with any other target it would be silently dropped.
+    if (input.trackingCode !== undefined && input.status !== "shipped") throw errors.BAD_REQUEST();
+
+    return runStaffTransition(req, input.orderId, input.status, { errors, trackingCode: input.trackingCode, });
   },
 };

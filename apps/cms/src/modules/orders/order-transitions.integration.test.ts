@@ -296,4 +296,206 @@ if (!payload) {
     assert.equal(storedOrder.status, "expired");
     assert.equal(storedAttempt.status, "cancelled");
   });
+
+  // The helpers close over the narrowed client: `payload` is not narrowed inside a nested function.
+  const database: Payload = payload;
+
+  async function shippableOrder(shippingProvider: "post" | "pickup", status: "processing" | "shipped" = "processing") {
+    const variant = await createFixtureVariant(database, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(database);
+
+    return createFixtureOrder(database, { customer, items: [{ quantity: 1, variant, }], shippingProvider, status, });
+  }
+
+  function storedOrder(orderId: number) {
+    return database.findByID({ collection: "orders", depth: 0, id: orderId, overrideAccess: true, });
+  }
+
+  function orderEventsOf(orderId: number) {
+    return database.find({
+      collection: "order-events",
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      sort: "createdAt",
+      where: { order: { equals: orderId, }, },
+    });
+  }
+
+  async function outboxRowsOf(orderId: number) {
+    const rows = await database.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { aggregateId: { equals: String(orderId), }, },
+    });
+
+    return rows.totalDocs;
+  }
+
+  test("shipping a post order without a tracking code answers 409 and leaves it processing", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    await assert.rejects(
+      orderHandlers.transition({
+        errors: fixtureOperationErrors,
+        input: { orderId: order.id, status: "shipped", },
+        operation,
+        req,
+      }),
+      { status: 409, },
+    );
+    assert.equal((await storedOrder(order.id)).status, "processing");
+  });
+
+  test("shipping a post order with a tracking code stores the code and the shipment time", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    const summary = await orderHandlers.transition({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, status: "shipped", trackingCode: "ABC-123", },
+      operation,
+      req,
+    });
+    const stored = await storedOrder(order.id);
+
+    assert.equal(summary.status, "shipped");
+    assert.equal(stored.trackingCode, "ABC-123");
+    assert.ok(stored.shippedAt);
+    assert.equal(stored.deliveredAt ?? null, null);
+  });
+
+  test("a pickup order ships without a tracking code", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("pickup");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    const summary = await orderHandlers.transition({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, status: "shipped", },
+      operation,
+      req,
+    });
+    const stored = await storedOrder(order.id);
+
+    assert.equal(summary.status, "shipped");
+    assert.equal(stored.trackingCode ?? null, null);
+    assert.ok(stored.shippedAt);
+  });
+
+  test("a tracking code with a target other than shipped answers 400", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post", "shipped");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    await assert.rejects(
+      orderHandlers.transition({
+        errors: fixtureOperationErrors,
+        input: { orderId: order.id, status: "delivered", trackingCode: "ABC-123", },
+        operation,
+        req,
+      }),
+      { status: 400, },
+    );
+    assert.equal((await storedOrder(order.id)).status, "shipped");
+  });
+
+  test("delivering a shipped order stores the delivery time", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post", "shipped");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    await orderHandlers.transition({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, status: "delivered", },
+      operation,
+      req,
+    });
+
+    assert.ok((await storedOrder(order.id)).deliveredAt);
+  });
+
+  test("a code set while processing lets the order ship without a code in the transition", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post");
+    const req = await localReq(payload, { user: fixtureStaffUser("employee"), });
+
+    const set = await orderHandlers.setTrackingCode({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, trackingCode: "PRE-42", },
+      operation,
+      req,
+    });
+    const shipped = await orderHandlers.transition({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, status: "shipped", },
+      operation,
+      req: await localReq(payload, { user: fixtureStaffUser("employee"), }),
+    });
+    const stored = await storedOrder(order.id);
+    const events = await orderEventsOf(order.id);
+
+    assert.equal(set.status, "processing");
+    assert.equal(shipped.status, "shipped");
+    assert.equal(stored.trackingCode, "PRE-42");
+    assert.deepEqual(events.docs.map((event) => event.type), ["shipped"]);
+  });
+
+  test("correcting the code of a shipped order writes a correction event and no outbox row", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const order = await shippableOrder("post", "shipped");
+    const outboxBefore = await outboxRowsOf(order.id);
+    const req = await localReq(payload, { user: fixtureStaffUser("admin"), });
+
+    const summary = await orderHandlers.setTrackingCode({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, trackingCode: "FIX-777", },
+      operation,
+      req,
+    });
+    const events = await orderEventsOf(order.id);
+
+    assert.equal(summary.status, "shipped");
+    assert.equal((await storedOrder(order.id)).trackingCode, "FIX-777");
+    assert.deepEqual(
+      events.docs.map((event) => [event.type, event.metadata]),
+      [["shipped", { correction: true, trackingCode: "FIX-777", }]],
+    );
+    assert.equal(await outboxRowsOf(order.id), outboxBefore);
+  });
+
+  test("setTrackingCode answers 409 for a paid order and 403 for a non-staff caller", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(payload);
+    const paid = await createFixtureOrder(payload, {
+      customer,
+      items: [{ quantity: 1, variant, }],
+      shippingProvider: "post",
+      status: "paid",
+    });
+
+    await assert.rejects(
+      orderHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { orderId: paid.id, trackingCode: "ABC-123", },
+        operation,
+        req: await localReq(payload, { user: fixtureStaffUser("employee"), }),
+      }),
+      { status: 409, },
+    );
+    await assert.rejects(
+      orderHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { orderId: paid.id, trackingCode: "ABC-123", },
+        operation,
+        req: await localReq(payload, { user: fixtureServiceUser(), }),
+      }),
+      { status: 403, },
+    );
+    assert.equal((await storedOrder(paid.id)).trackingCode ?? null, null);
+  });
 }

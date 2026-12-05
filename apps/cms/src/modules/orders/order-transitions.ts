@@ -193,6 +193,73 @@ async function openCancellationRefund(req: PayloadRequest, request: TransitionRe
   return { paymentId: payment.id, refundId, };
 }
 
+/** The order fields a transition writes besides the status: the cancel reason and the shipment times and code. */
+function transitionData(request: TransitionRequest, now: string): Partial<Order> {
+  return match(request.to)
+    .with("cancelled", (status) => ({ cancellationReason: request.reason ?? null, cancelledAt: now, status, }))
+    .with("shipped", (status) => ({
+      shippedAt: now,
+      status,
+      ...(request.trackingCode === undefined ? {} : { trackingCode: request.trackingCode, }),
+    }))
+    .with("delivered", (status) => ({ deliveredAt: now, status, }))
+    .with(P.union("paid", "processing", "expired"), (status) => ({ status, }))
+    .exhaustive();
+}
+
+export type TrackingCodeRefusal = "conflict" | "not-found";
+
+/**
+ * Sets or corrects the tracking code of a `processing` or `shipped` order in the caller's transaction.
+ * A correction of a shipped order writes a `shipped` order event and no outbox row, so no second SMS is sent.
+ */
+export async function applyTrackingCode(
+  req: PayloadRequest,
+  request: { actor: NonNullable<ReturnType<typeof staffActor>>; orderId: number; trackingCode: string },
+): Promise<{ correction: boolean; order: Order } | { refused: TrackingCodeRefusal }> {
+  const locked = await lockOrderForUpdate(req, request.orderId);
+
+  if (!locked) return { refused: "not-found", };
+  const correction = match(orderEntity.fields.status.schema.parse(locked.status))
+    .with("processing", () => false)
+    .with("shipped", () => true)
+    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => null)
+    .exhaustive();
+
+  if (correction === null) return { refused: "conflict", };
+  const order = await req.payload.update({
+    collection: "orders",
+    data: { trackingCode: request.trackingCode, },
+    id: request.orderId,
+    // `trackingCode` is locked for panel edits; the staff check of the caller is the authorization.
+    overrideAccess: true,
+    req,
+  });
+
+  if (correction) {
+    await req.payload.create({
+      collection: "order-events",
+      data: {
+        actorId: request.actor.actorId,
+        actorName: request.actor.actorName,
+        actorType: request.actor.actor.kind,
+        metadata: { correction: true, trackingCode: request.trackingCode, },
+        order: request.orderId,
+        type: "shipped",
+      },
+      overrideAccess: true,
+      req,
+    });
+  }
+
+  return { correction, order, };
+}
+
+/** The milestone log of a tracking code write. Call it after the caller's transaction commits; the code is not logged. */
+export function logTrackingCodeSet(orderId: number, correction: boolean): void {
+  writeCmsEvent("success", { correction, event: "order.tracking-code.set", orderId, }, "Order tracking code set");
+}
+
 /** The milestone logs of a transition. Call it after the caller's transaction commits. */
 export function logOrderTransitioned(
   request: TransitionRequest,
@@ -225,6 +292,8 @@ export async function applyOrderTransition(
   const locked = await lockOrderForUpdate(req, request.orderId);
 
   if (!locked) throw new Error("ORDER_NOT_FOUND");
+  // The lock returns no snapshot; the read under the lock sees the provider and a code set earlier.
+  const current = await req.payload.findByID({ collection: "orders", depth: 0, id: request.orderId, overrideAccess: true, req, });
   const policy = await readCommercePolicy(req);
   const from = orderEntity.fields.status.schema.parse(locked.status);
   const decision = decideTransition({
@@ -232,10 +301,10 @@ export async function applyOrderTransition(
     customerCancelUntil: policy.cancellation.customerCancelUntil,
     from,
     hasVerifyingAttempt: await hasVerifyingAttempt(req, request.orderId),
-    // Orders carry no shipping provider until P09.
-    shippingProvider: null,
+    // Orders placed before phase 09 have a null provider and ship without a code.
+    shippingProvider: current.shippingMethodSnapshot.provider ?? null,
     to: request.to,
-    trackingCode: request.trackingCode ?? null,
+    trackingCode: request.trackingCode ?? current.trackingCode ?? null,
   });
 
   if (!decision.allowed) return { refused: decision.reason, };
@@ -243,9 +312,7 @@ export async function applyOrderTransition(
 
   const order = await req.payload.update({
     collection: "orders",
-    data: request.to === "cancelled"
-      ? { cancellationReason: request.reason ?? null, cancelledAt: new Date().toISOString(), status: request.to, }
-      : { status: request.to, },
+    data: transitionData(request, new Date().toISOString()),
     id: request.orderId,
     overrideAccess: true,
     req,

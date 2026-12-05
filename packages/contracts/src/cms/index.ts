@@ -308,6 +308,12 @@ export const checkoutPreviewSchema = z.object({
   taxIncludedInPrices: z.boolean(),
 });
 
+/** A shipment tracking code; `orders.transition` and `orders.setTrackingCode` share it. */
+const trackingCodeSchema = z.string().trim()
+  .min(orderBounds.trackingCode.minLength)
+  .max(orderBounds.trackingCode.maxLength)
+  .regex(orderBounds.trackingCode.pattern);
+
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum(orderCustomerActions)),
   finalAmount: money,
@@ -825,6 +831,11 @@ export const cmsOperations = defineCMSOperations({
       }),
       output: refundProjectionSchema,
     }),
+    setTrackingCode: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ orderId: orderEntity.idSchema, trackingCode: trackingCodeSchema, }),
+      output: orderSummarySchema,
+    }),
     transition: operation({
       errors: commerceOperationErrors,
       input: z.object({
@@ -834,6 +845,7 @@ export const cmsOperations = defineCMSOperations({
           "shipped",
           "delivered"
         ]),
+        trackingCode: trackingCodeSchema.optional(),
       }),
       output: orderSummarySchema,
     }),

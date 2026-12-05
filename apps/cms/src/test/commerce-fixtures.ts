@@ -173,7 +173,9 @@ export async function createFixtureOrder(
     finalAmount?: number;
     items: Array<{ quantity: number; variant: ProductVariant }>;
     paymentDeadline?: string;
-    status?: "pending-payment" | "paid" | "processing";
+    paymentMode?: Order["shippingMethodSnapshot"]["paymentMode"];
+    shippingProvider?: Order["shippingMethodSnapshot"]["provider"];
+    status?: "pending-payment" | "paid" | "processing" | "shipped";
     taxSnapshot?: Order["taxSnapshot"];
   },
 ): Promise<Order> {
@@ -200,7 +202,15 @@ export async function createFixtureOrder(
         recipientPhone: input.customer.phone,
       },
       shippingAmount: 0,
-      shippingMethodSnapshot: { code: "post", deliveryEstimate: "۳ روز", price: 0, title: "پست", },
+      shippingMethodSnapshot: {
+        code: "post",
+        deliveryEstimate: "۳ روز",
+        price: 0,
+        title: "پست",
+        // Unset by default: the snapshot keeps a null provider, as on orders placed before phase 09.
+        ...(input.paymentMode === undefined ? {} : { paymentMode: input.paymentMode, }),
+        ...(input.shippingProvider === undefined ? {} : { provider: input.shippingProvider, }),
+      },
       status: input.status ?? "pending-payment",
       subtotal: 0,
       taxAmount: 0,

@@ -1,3 +1,4 @@
+import type { shippingProviders } from "@repo/schema/checkout/shipping-method";
 import type { orderCustomerActions, orderStatuses } from "@repo/schema/orders/order";
 
 import { match, P } from "ts-pattern";
@@ -5,6 +6,8 @@ import { match, P } from "ts-pattern";
 import type { CustomerCancelUntil } from "../settings/commerce-policy";
 
 export type OrderStatus = (typeof orderStatuses)[number];
+
+export type ShippingProvider = (typeof shippingProviders)[number];
 
 export type LifecycleActor =
   | { kind: "customer" }
@@ -33,7 +36,7 @@ export type TransitionInput = {
   to: TransitionTarget;
   customerCancelUntil: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
-  shippingProvider: string | null;
+  shippingProvider: ShippingProvider | null;
   trackingCode: string | null;
 };
 
@@ -98,7 +101,8 @@ function needsTrackingCode(input: TransitionInput): boolean {
 
   return match(provider)
     .with(P.nullish, "pickup", "courier", () => false)
-    .otherwise(() => !hasTracking); // The provider code is open: any other provider ships with a tracking code.
+    .with(P.union("post", "tipax", "freight", "other"), () => !hasTracking)
+    .exhaustive();
 }
 
 export function isClosingTarget(to: TransitionTarget): to is ClosingTarget {

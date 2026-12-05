@@ -201,8 +201,7 @@ async function orderContext(
     finalAmount: order.finalAmount,
     id: order.id,
     number: order.number,
-    // Orders carry no tracking code before phase 09; the SMS token is sent as "-".
-    trackingCode: null,
+    trackingCode: order.trackingCode ?? null,
     wasPaid: (payments.docs[0]?.paidAmount ?? 0) > 0,
   };
 }
