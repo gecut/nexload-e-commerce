@@ -69,7 +69,8 @@ type SubmitButtonProps = Omit<
 > & {
   className?: string;
   isPending?: boolean;
-  pendingLabel: string;
+  /** Shown while pending; a node lets a caller add a spinner beside the text. */
+  pendingLabel: React.ReactNode;
   type?: "button" | "submit";
   children: React.ReactNode;
 };

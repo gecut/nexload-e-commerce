@@ -2,21 +2,21 @@
 
 import type { InputProps, TextFieldProps } from "@heroui/react";
 
-import {
-  Button,
-  Description,
-  Input,
-  InputGroup,
-  Label,
-  TextField,
-} from "@heroui/react";
+import { Button, Input, InputGroup } from "@heroui/react";
 import {
   EyeClosed as EyeClosedIcon,
   Eye as EyeIcon,
 } from "@solar-icons/react-perf/category/security/Linear";
 import { useState } from "react";
 
-type AuthFieldProps = Omit<TextFieldProps, "children"> & {
+import { FormField } from "@/shared/ui/form-controls";
+
+type AuthFieldProps = Omit<
+  TextFieldProps,
+  "children" | "className" | "isRequired"
+> & {
+  className?: string;
+  isRequired?: boolean;
   description?: string;
   inputProps?: InputProps;
   label: string;
@@ -44,8 +44,7 @@ export function AuthField({
   const hasGroup = Boolean(prefixIcon || isPassword);
 
   return (
-    <TextField {...props}>
-      <Label>{label}</Label>
+    <FormField description={description} label={label} {...props}>
       {hasGroup ? (
         <InputGroup variant={variant}>
           {prefixIcon ? (
@@ -79,7 +78,6 @@ export function AuthField({
       ) : (
         <Input variant={variant} {...inputProps} />
       )}
-      {description ? <Description>{description}</Description> : null}
-    </TextField>
+    </FormField>
   );
 }

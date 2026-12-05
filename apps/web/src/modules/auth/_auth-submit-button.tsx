@@ -1,41 +1,35 @@
 "use client";
 
-import type { ButtonProps } from "@heroui/react";
+import type { ComponentProps } from "react";
 
-import { Button, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 
-type AuthSubmitButtonProps = Omit<ButtonProps, "children"> & {
-  children: React.ReactNode;
-  isPending?: boolean;
+import { SubmitButton } from "@/shared/ui/form-controls";
+
+type AuthSubmitButtonProps = Omit<
+  ComponentProps<typeof SubmitButton>,
+  "pendingLabel"
+> & {
   pendingLabel?: string;
 };
 
+/** The shared submit button with a spinner beside the pending label. */
 export function AuthSubmitButton({
   children,
-  className = "",
-  isDisabled,
-  isPending = false,
   pendingLabel,
-  variant = "primary",
   ...props
 }: AuthSubmitButtonProps) {
   return (
-    <Button
-      className={`w-full ${className}`.trim()}
-      isDisabled={isDisabled || isPending}
-      isPending={isPending}
-      type="submit"
-      variant={variant}
-      {...props}
-    >
-      {isPending ? (
+    <SubmitButton
+      pendingLabel={
         <span className="inline-flex items-center justify-center gap-2">
           <Spinner size="sm" />
           <span>{pendingLabel ?? children}</span>
         </span>
-      ) : (
-        children
-      )}
-    </Button>
+      }
+      {...props}
+    >
+      {children}
+    </SubmitButton>
   );
 }

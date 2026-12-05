@@ -3,7 +3,7 @@
 import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
-import { StatusMessage } from "@/shared/ui/status-message";
+import { StatusRegion } from "@/shared/ui/status-region";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { PasswordSignIn } from "./_use-password-sign-in";
@@ -61,9 +61,9 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
         ورود به حساب
       </AuthSubmitButton>
 
-      {passwordMessage ? (
-        <StatusMessage tone="danger">{passwordMessage}</StatusMessage>
-      ) : null}
+      <StatusRegion
+        message={passwordMessage ? { text: passwordMessage, tone: "danger" } : null}
+      />
 
       <div className="flex justify-center pt-2">
         <Link

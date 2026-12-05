@@ -8,7 +8,7 @@ import { ClockCircle as ClockIcon } from "@solar-icons/react-perf/category/time/
 
 import { formatNumber } from "@/shared/lib/format";
 import { Ltr } from "@/shared/ui/ltr";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { StatusRegion } from "@/shared/ui/status-region";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { OtpSignIn } from "./_use-otp-sign-in";
@@ -61,9 +61,9 @@ export function OtpForm({ otp }: OtpFormProps) {
       >
         دریافت کد تأیید
       </AuthSubmitButton>
-      {otpMessage ? (
-        <StatusMessage tone="danger">{otpMessage}</StatusMessage>
-      ) : null}
+      <StatusRegion
+        message={otpMessage ? { text: otpMessage, tone: "danger" } : null}
+      />
       <p className="text-muted type-caption text-center">
         اگر حسابی نداشته باشید، با همین شماره حساب کاربری شما ساخته خواهد شد.
       </p>
@@ -146,9 +146,9 @@ export function OtpForm({ otp }: OtpFormProps) {
         تأیید و ادامه
       </AuthSubmitButton>
 
-      {otpMessage ? (
-        <StatusMessage tone="danger">{otpMessage}</StatusMessage>
-      ) : null}
+      <StatusRegion
+        message={otpMessage ? { text: otpMessage, tone: "danger" } : null}
+      />
     </div>
   );
 }

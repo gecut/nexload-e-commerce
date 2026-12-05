@@ -1,8 +1,9 @@
 "use client";
 
-import { InputGroup, Label, TextField } from "@heroui/react";
+import { InputGroup } from "@heroui/react";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 
+import { FormField } from "@/shared/ui/form-controls";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
 export function sanitizePhoneNumber(input: string): string {
@@ -43,9 +44,12 @@ export function PhoneField({
   }
 
   return (
-    <TextField isDisabled={disabled} isRequired={isRequired} name={name}>
-      <Label>{label}</Label>
-
+    <FormField
+      isDisabled={disabled}
+      isRequired={isRequired}
+      label={label}
+      name={name}
+    >
       <InputGroup variant={variant}>
         <InputGroup.Prefix>
           <PhoneIcon className="text-muted size-4" />
@@ -56,10 +60,10 @@ export function PhoneField({
           inputMode="numeric"
           maxLength={11}
           onChange={handleChange}
-          placeholder="09123456789"
+          placeholder="۰۹۱۲۳۴۵۶۷۸۹"
           value={value}
         />
       </InputGroup>
-    </TextField>
+    </FormField>
   );
 }
