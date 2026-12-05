@@ -116,7 +116,6 @@ export function Customize({
       </RadioGroup>
       <DemoSlider
         className="mt-5"
-        dir="rtl"
         label="اندازهٔ نمایشی لوگو"
         maxValue={1}
         minValue={0.3}
@@ -130,7 +129,6 @@ export function Customize({
       </p>
       <DemoSlider
         className="mt-4"
-        dir="ltr"
         label="جابه‌جایی افقی"
         maxValue={1}
         minValue={-1}
@@ -140,7 +138,6 @@ export function Customize({
       />
       <DemoSlider
         className="mt-4"
-        dir="ltr"
         label="جابه‌جایی عمودی"
         maxValue={1}
         minValue={-1}
@@ -165,8 +162,6 @@ export function Customize({
 
 type DemoSliderProps = {
   className: string;
-  /** The offsets run left to right like the preview; the scale follows the page. */
-  dir: "ltr" | "rtl";
   label: string;
   maxValue: number;
   minValue: number;
@@ -175,11 +170,15 @@ type DemoSliderProps = {
   value: number;
 };
 
-/** A one-thumb demo slider with a visible label. */
+/**
+ * A one-thumb demo slider with a visible label. The axis runs left to right
+ * like the preview; HeroUI's fill does not mirror in RTL.
+ */
 function DemoSlider({ className, label, onChange, ...props }: DemoSliderProps) {
   return (
     <Slider
       className={cn("w-full", className)}
+      dir="ltr"
       onChange={(value) => {
         if (typeof value === "number") onChange(value);
       }}
