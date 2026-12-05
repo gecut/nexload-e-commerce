@@ -6,16 +6,24 @@ import type { api } from "@/shared/lib/api.client";
 import { AccountSurface, StatusChip } from "@/modules/profile";
 import { formatDate, formatMoney } from "@/shared/lib/format";
 
-export type OrderRefund = Awaited<ReturnType<typeof api.orders.detail>>["refunds"][number];
+export type OrderRefund = Awaited<
+  ReturnType<typeof api.orders.detail>
+>["refunds"][number];
 
-function refundStatus(refund: OrderRefund): { color: "danger" | "success" | "warning"; label: string } {
+function refundStatus(refund: OrderRefund): {
+  color: "danger" | "success" | "warning";
+  label: string;
+} {
   return match(refund.status)
-    .with("pending", () => ({ color: "warning" as const, label: "در انتظار بازگشت وجه", }))
+    .with("pending", () => ({
+      color: "warning" as const,
+      label: "در انتظار بازگشت وجه",
+    }))
     .with("paid", () => ({
       color: "success" as const,
       label: `بازگشت وجه انجام شد${refund.transferredAt ? ` (${formatDate(refund.transferredAt)})` : ""}`,
     }))
-    .with("rejected", () => ({ color: "danger" as const, label: "رد شد", }))
+    .with("rejected", () => ({ color: "danger" as const, label: "رد شد" }))
     .exhaustive();
 }
 
@@ -34,7 +42,10 @@ export function RefundList({ refunds }: { refunds: OrderRefund[] }) {
             const status = refundStatus(refund);
 
             return (
-              <li className="flex flex-wrap items-center justify-between gap-2" key={String(refund.id)}>
+              <li
+                className="flex flex-wrap items-center justify-between gap-2"
+                key={String(refund.id)}
+              >
                 <strong>{formatMoney(refund.amount ?? 0)}</strong>
                 <StatusChip status={status.color}>{status.label}</StatusChip>
               </li>
