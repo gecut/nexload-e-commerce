@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
@@ -27,19 +27,14 @@ export function ProductReviews({
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(initial?.page ?? 1);
   const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 0);
+  const [totalItems, setTotalItems] = useState(initial?.totalItems ?? 0);
+  const [productRating, setProductRating] = useState(initial?.rating ?? null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-
-  const averageRating = useMemo(() => {
-    if (reviews.length === 0) return 5;
-    const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-
-    return (sum / reviews.length).toFixed(1);
-  }, [reviews]);
 
   async function loadMore() {
     if (loadingMore || page >= totalPages) return;
@@ -59,6 +54,8 @@ export function ProductReviews({
       ]);
       setPage(result.page);
       setTotalPages(result.totalPages);
+      setTotalItems(result.totalItems);
+      setProductRating(result.rating);
     } catch (error) {
       setLoadMoreMessage(readableApiError(error));
     } finally {
@@ -101,9 +98,9 @@ export function ProductReviews({
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
       <ReviewSummary
-        averageRating={averageRating}
-        count={reviews.length}
         onWriteReview={() => setIsFormOpen(true)}
+        rating={productRating}
+        totalItems={totalItems}
       />
 
       {/* Reviews List */}
