@@ -5,6 +5,7 @@ import { orderEntity } from "@repo/schema/orders/order";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { ownerOrPrivileged, serviceOrAdmin } from "../access";
+import { readTaxSnapshotAsNull, writeNullTaxSnapshot } from "./order-tax-snapshot";
 
 const immutableServerField: FieldAccess = () => false;
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
@@ -52,5 +53,9 @@ export const Orders: CollectionConfig = {
     useAsTitle: "number",
   },
   fields,
+  hooks: {
+    afterRead: [readTaxSnapshotAsNull],
+    beforeOperation: [writeNullTaxSnapshot],
+  },
   indexes: [{ fields: ["customer", "idempotencyKey"], unique: true }],
 };

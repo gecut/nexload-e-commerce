@@ -161,6 +161,7 @@ export async function createFixtureOrder(
     items: Array<{ quantity: number; variant: ProductVariant }>;
     paymentDeadline?: string;
     status?: "pending-payment" | "paid" | "processing";
+    taxSnapshot?: Order["taxSnapshot"];
   },
 ): Promise<Order> {
   const suffix = randomUUID();
@@ -190,6 +191,7 @@ export async function createFixtureOrder(
       status: input.status ?? "pending-payment",
       subtotal: 0,
       taxAmount: 0,
+      ...("taxSnapshot" in input ? { taxSnapshot: input.taxSnapshot, } : {}),
     },
     overrideAccess: true,
   });
