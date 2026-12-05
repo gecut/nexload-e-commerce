@@ -84,20 +84,6 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
           </Card.Content>
         </AccountSurface>
 
-        <AccountSurface className="md:col-span-2">
-          <Card.Header>
-            <Card.Title>ویرایش نام</Card.Title>
-          </Card.Header>
-          <Card.Content>
-            <ProfileNameForm
-              currentName={data.user.displayName ?? null}
-              onUpdated={(fullName) =>
-                setData((previous) => ({ ...previous, user: { ...previous.user, displayName: fullName } }))
-              }
-            />
-          </Card.Content>
-        </AccountSurface>
-
         <AccountSurface>
           <Card.Header>
             <Card.Title>علاقه‌مندی‌ها</Card.Title>
@@ -114,6 +100,20 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
             >
               مشاهده فهرست علاقه‌مندی‌ها
             </Link>
+          </Card.Content>
+        </AccountSurface>
+
+        <AccountSurface className="md:col-span-2">
+          <Card.Header>
+            <Card.Title>ویرایش نام</Card.Title>
+          </Card.Header>
+          <Card.Content>
+            <ProfileNameForm
+              currentName={data.user.displayName ?? null}
+              onUpdated={(fullName) =>
+                setData((previous) => ({ ...previous, user: { ...previous.user, displayName: fullName } }))
+              }
+            />
           </Card.Content>
         </AccountSurface>
       </div>
