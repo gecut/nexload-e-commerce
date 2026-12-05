@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { CartDrawer, CartProvider } from "@/modules/cart";
-import { signedOutEvent } from "@/shared/lib/api.client";
+import { signedOutEvent } from "@/shared/lib/signed-out";
 import { OverlayProvider } from "@/shared/ui/overlay";
 
 export type StorefrontProvidersProps = {

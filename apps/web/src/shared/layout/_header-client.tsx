@@ -15,8 +15,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useCart } from "@/modules/cart";
 import { siteAssets } from "@/shared/config/site";
-import { api, signedOutEvent } from "@/shared/lib/api.client";
+import { api } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { signedOutEvent } from "@/shared/lib/signed-out";
 import { useOverlay } from "@/shared/ui/overlay";
 
 import type { NavigationItem } from "./_navigation-types";

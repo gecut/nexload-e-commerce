@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { api } from "@/shared/lib/api.client";
 import { formatMoney, formatNumber } from "@/shared/lib/format";
+import { announceSignedOut } from "@/shared/lib/signed-out";
 
 import type { Overview } from "./_profile-types";
 
@@ -19,6 +20,8 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
 
   async function signOut() {
     await api.auth.signOut({}).catch(() => undefined);
+    // The storefront layout stays mounted across this navigation, so the cart and header must drop member data now.
+    announceSignedOut();
     router.push("/");
     router.refresh();
   }

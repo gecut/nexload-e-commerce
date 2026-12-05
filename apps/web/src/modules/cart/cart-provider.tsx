@@ -12,7 +12,8 @@ import {
   useState,
 } from "react";
 
-import { api, readableApiError, signedOutEvent } from "@/shared/lib/api.client";
+import { api, readableApiError } from "@/shared/lib/api.client";
+import { signedOutEvent } from "@/shared/lib/signed-out";
 
 import { useCartDrawerState } from "./_cart-drawer-state";
 import {
