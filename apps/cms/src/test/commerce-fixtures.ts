@@ -91,7 +91,11 @@ export async function createFixtureCustomer(payload: Payload): Promise<Customer>
   });
 }
 
-export async function createFixtureAddress(payload: Payload, customer: Customer): Promise<Address> {
+export async function createFixtureAddress(
+  payload: Payload,
+  customer: Customer,
+  input: { isDefault?: boolean } = {},
+): Promise<Address> {
   return payload.create({
     collection: "addresses",
     context: FIXTURE_CONTEXT,
@@ -99,6 +103,7 @@ export async function createFixtureAddress(payload: Payload, customer: Customer)
       addressLine: "خیابان آزمایش",
       city: "تهران",
       customer: customer.id,
+      isDefault: input.isDefault ?? false,
       plaque: "1",
       postalCode: "1234567890",
       province: "تهران",
@@ -110,7 +115,14 @@ export async function createFixtureAddress(payload: Payload, customer: Customer)
   });
 }
 
-export async function createFixtureShippingMethod(payload: Payload): Promise<ShippingMethod> {
+/** An active prepaid post method for every province at 50,000 Toman; `input` overrides any rule. */
+export async function createFixtureShippingMethod(
+  payload: Payload,
+  input: Partial<Pick<
+    ShippingMethod,
+    "freeAbove" | "maximumOrderAmount" | "minimumItemCount" | "minimumOrderAmount" | "paymentMode" | "price" | "provider" | "provinces"
+  >> = {},
+): Promise<ShippingMethod> {
   return payload.create({
     collection: "shipping-methods",
     context: FIXTURE_CONTEXT,
@@ -122,6 +134,7 @@ export async function createFixtureShippingMethod(payload: Payload): Promise<Shi
       price: 50_000,
       provider: "post",
       title: "پست",
+      ...input,
     },
     overrideAccess: true,
   });

@@ -305,7 +305,8 @@ const checkout = {
     .output(orderSummarySchema),
   preview: oc.route({ method: "POST", path: "/checkout/preview", })
     .input(z.object({
-      addressId: addressEntity.idSchema,
+      /** Absent: the default address, else the newest. */
+      addressId: addressEntity.idSchema.optional(),
       discountCode: discountEntity.fields.code.schema.optional(),
       shippingMethodId: shippingMethodEntity.idSchema.optional(),
     }))

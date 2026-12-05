@@ -278,19 +278,34 @@ export const cartQuoteSchema = cartProjectionSchema.extend({
   eligibleSubtotal: money,
 });
 
+/**
+ * The checkout state for one cart, address, method and code. With no address
+ * the lists are empty, both selected ids are null and shipping is 0.
+ */
 export const checkoutPreviewSchema = z.object({
+  addresses: z.array(addressOutputSchema),
   availableShippingMethods: z.array(z.object({
     deliveryEstimate: shippingMethodEntity.fields.deliveryEstimate.schema,
+    description: shippingMethodEntity.fields.description.schema,
+    /** How much more to spend for free shipping; null when the method offers none. */
+    freeShippingGap: money.nullable(),
     id: shippingMethodEntity.idSchema,
+    paymentMode: shippingMethodEntity.fields.paymentMode.schema,
+    /** The shipping this order would pay with the method. */
     price: money,
+    provider: shippingMethodEntity.fields.provider.schema,
     title: shippingMethodEntity.fields.title.schema,
   })),
   discountAmount: money,
   discountedSubtotal: money,
   discountResult: discountEvaluationResultSchema,
   finalAmount: money,
+  selectedAddressId: addressEntity.idSchema.nullable(),
+  selectedShippingMethodId: shippingMethodEntity.idSchema.nullable(),
   shippingAmount: money,
   subtotal: money,
+  taxAmount: money,
+  taxIncludedInPrices: z.boolean(),
 });
 
 export const orderSummarySchema = z.object({
@@ -582,7 +597,8 @@ export const cmsOperations = defineCMSOperations({
     preview: operation({
       errors: commerceOperationErrors,
       input: z.object({
-        addressId: addressEntity.idSchema,
+        /** Absent: the default address, else the newest. */
+        addressId: addressEntity.idSchema.optional(),
         customerId: userEntity.idSchema,
         discountCode: discountEntity.fields.code.schema.optional(),
         shippingMethodId: shippingMethodEntity.idSchema.optional(),

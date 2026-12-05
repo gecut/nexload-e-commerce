@@ -10,7 +10,7 @@ import { classifyStockError } from "../catalog/stock-errors";
 export const CHECKOUT_CONFLICT_CODES: readonly string[] = [
   "ACTIVE_CART_NOT_FOUND",
   "EMPTY_CART",
-  "SHIPPING_METHOD_INACTIVE",
+  "SHIPPING_METHOD_UNAVAILABLE",
   "CUSTOMER_PROFILE_INCOMPLETE",
   "DISCOUNT_USAGE_LIMIT",
   "DISCOUNT_CUSTOMER_LIMIT",

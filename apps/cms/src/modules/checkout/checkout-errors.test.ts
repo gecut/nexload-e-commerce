@@ -37,6 +37,10 @@ test("a checkout conflict code is classified as conflict", () => {
   assert.equal(classifyCheckoutError(new Error("EMPTY_CART")), "conflict");
 });
 
+test("an unavailable shipping method is classified as conflict", () => {
+  assert.equal(classifyCheckoutError(new Error("SHIPPING_METHOD_UNAVAILABLE")), "conflict");
+});
+
 test("a stock error is classified as conflict", () => {
   assert.equal(classifyCheckoutError(new StockError("INSUFFICIENT_STOCK")), "conflict");
 });

@@ -30,12 +30,22 @@ import {
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { adjustStock, StockError } from "../catalog/stock";
 import { requireCustomer } from "../customer-assertion";
+import { toAddress } from "../customers/address-projection";
 import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";
 import { readCommercePolicy } from "../settings/commerce-policy";
-import { readStoreSettings } from "../settings/store-settings";
+import { readStoreSettings, type StoreSettings } from "../settings/store-settings";
 import { checkoutOperationError, previewOperationError } from "./checkout-errors";
 import { resolveDiscountEvaluation } from "./discount-resolver";
+import {
+  availableShippingMethods,
+  freeShippingGap,
+  resolveProvinceCode,
+  type ShippingContext,
+  shippingCost,
+  type ShippingRule,
+} from "./shipping-policy";
+import { computeTax } from "./tax-policy";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
@@ -54,18 +64,33 @@ type ResolvedItem = {
   variant: ProductVariant;
 };
 
+type ShippingOption = ShippingRule & { method: ShippingMethod };
+
+type TaxSnapshot = { pricesIncludeTax: boolean; rateBasisPoints: number } | null;
+
 type ResolvedCheckout = {
-  address: Address;
+  /** Null only when the customer has no address. */
+  address: Address | null;
   cart: Cart;
   customer: Customer;
   discount: Discount | null;
   discountResult: DiscountEvaluationResult;
   finalAmount: number;
   items: ResolvedItem[];
-  shipping: ShippingMethod;
+  settings: StoreSettings;
+  /** Null when no method is available for the address and cart. */
+  shipping: ShippingOption | null;
   shippingAmount: number;
+  shippingContext: ShippingContext;
+  /** The methods the address and cart allow, sorted by sortOrder, then id. */
+  shippingOptions: ShippingOption[];
   subtotal: number;
+  taxAmount: number;
+  taxSnapshot: TaxSnapshot;
 };
+
+/** What checkout does when the requested method is not available: placing an order rejects, a preview picks another. */
+type UnavailableMethodPolicy = "fallback" | "reject";
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
@@ -114,14 +139,67 @@ async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<str
   return `${prefix}-${value.padStart(8, "0")}`;
 }
 
+/** The checkout rule of a stored method; nullable columns read as "no limit". */
+function toShippingOption(method: ShippingMethod): ShippingOption {
+  return {
+    active: method.active !== false,
+    freeAbove: method.freeAbove ?? null,
+    id: method.id,
+    maximumOrderAmount: method.maximumOrderAmount ?? null,
+    method,
+    minimumItemCount: method.minimumItemCount ?? null,
+    minimumOrderAmount: method.minimumOrderAmount ?? null,
+    paymentMode: method.paymentMode,
+    price: method.price,
+    provinces: method.provinces ?? [],
+    sortOrder: method.sortOrder ?? 0,
+  };
+}
+
+function selectShippingOption(
+  options: ShippingOption[],
+  requestedId: string | number | undefined,
+  onUnavailable: UnavailableMethodPolicy,
+): ShippingOption | null {
+  const requested = requestedId === undefined
+    ? undefined
+    : options.find(({ id, }) => id === Number(requestedId));
+
+  if (requested) return requested;
+
+  return match(onUnavailable)
+    .with("fallback", () => options[0] ?? null)
+    .with("reject", () => {
+      throw new Error("SHIPPING_METHOD_UNAVAILABLE");
+    })
+    .exhaustive();
+}
+
+/** The customer's addresses, the default first, then the newest. */
+async function listCustomerAddresses(req: PayloadRequest, customerId: string | number): Promise<Address[]> {
+  const result = await req.payload.find({
+    collection: "addresses",
+    depth: 0,
+    limit: 100,
+    overrideAccess: false,
+    req,
+    sort: ["-isDefault", "-createdAt"],
+    where: { customer: { equals: customerId, }, },
+  });
+
+  return result.docs;
+}
+
 type ResolveCheckoutOptions = {
-  addressId: string | number;
+  /** Absent only when the customer has no address. */
+  addressId?: string | number;
   /** Restricts the lookup to this active cart. */
   cartId?: number;
   customerId: string | number;
   discountCode?: string;
   /** Locks the cart's products for pricing until the transaction ends. */
   lockPricing?: boolean;
+  onUnavailableMethod: UnavailableMethodPolicy;
   shippingMethodId?: string | number;
 };
 
@@ -133,6 +211,7 @@ async function resolveCheckout(
     customerId,
     discountCode,
     lockPricing = false,
+    onUnavailableMethod,
     shippingMethodId,
   }: ResolveCheckoutOptions,
 ): Promise<ResolvedCheckout> {
@@ -150,32 +229,23 @@ async function resolveCheckout(
       ],
     },
   });
-  const address = await req.payload.findByID({
-    collection: "addresses",
-    depth: 0,
-    id: addressId,
-    overrideAccess: false,
-    req,
-  });
-  const shipping = await (shippingMethodId === undefined
-    ? req.payload
-        .find({
-          collection: "shipping-methods",
-          depth: 0,
-          limit: 1,
-          overrideAccess: false,
-          req,
-          sort: "sortOrder",
-          where: { active: { equals: true } },
-        })
-        .then((result) => result.docs[0] ?? null)
-    : req.payload.findByID({
-        collection: "shipping-methods",
+  const address = addressId === undefined
+    ? null
+    : await req.payload.findByID({
+        collection: "addresses",
         depth: 0,
-        id: shippingMethodId,
+        id: addressId,
         overrideAccess: false,
         req,
-      }));
+      });
+  const shippingMethods = await req.payload.find({
+    collection: "shipping-methods",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    req,
+    where: { active: { equals: true } },
+  });
   const customer = await req.payload.findByID({
     collection: "customers",
     depth: 0,
@@ -186,11 +256,9 @@ async function resolveCheckout(
   const cart = carts.docs[0];
 
   if (!cart) throw new Error("ACTIVE_CART_NOT_FOUND");
-  if (relationId(address.customer) !== Number(customerId)) {
+  if (address && relationId(address.customer) !== Number(customerId)) {
     throw new Error("ADDRESS_OWNER_MISMATCH");
   }
-  if (!shipping || shipping.active === false)
-    throw new Error("SHIPPING_METHOD_INACTIVE");
   if (!customer.firstName?.trim() || !customer.lastName?.trim()) {
     throw new Error("CUSTOMER_PROFILE_INCOMPLETE");
   }
@@ -298,11 +366,23 @@ async function resolveCheckout(
     lockDiscount: lockPricing,
     req,
   });
-  const shippingAmount =
-    shipping.freeAbove &&
-    discount.result.discountedSubtotal >= shipping.freeAbove
-      ? 0
-      : shipping.price;
+  const settings = await readStoreSettings(req);
+  const policy = await readCommercePolicy(req);
+  const { discountedSubtotal, } = discount.result;
+  const shippingContext: ShippingContext = {
+    discountedSubtotal,
+    globalFreeThreshold: policy.shipping.freeShippingThreshold,
+    itemCount: items.reduce((sum, { quantity, }) => sum + quantity, 0),
+    provinceCode: address ? resolveProvinceCode(address.province) : null,
+  };
+  // Without an address no method can be offered.
+  const shippingOptions = address
+    ? availableShippingMethods(shippingMethods.docs.map(toShippingOption), shippingContext)
+    : [];
+  const shipping = selectShippingOption(shippingOptions, shippingMethodId, onUnavailableMethod);
+  const shippingAmount = shipping ? shippingCost(shipping, shippingContext) : 0;
+  const tax = computeTax({ discountedSubtotal, tax: settings.tax, });
+  const taxApplies = settings.tax.enabled && settings.tax.rateBasisPoints > 0;
 
   return {
     address,
@@ -310,11 +390,18 @@ async function resolveCheckout(
     customer,
     discount: discount.discount,
     discountResult: discount.result,
-    finalAmount: discount.result.discountedSubtotal + shippingAmount,
+    finalAmount: discountedSubtotal + shippingAmount + tax.addedToTotal,
     items,
+    settings,
     shipping,
     shippingAmount,
+    shippingContext,
+    shippingOptions,
     subtotal,
+    taxAmount: tax.taxAmount,
+    taxSnapshot: taxApplies
+      ? { pricesIncludeTax: settings.tax.pricesIncludeTax, rateBasisPoints: settings.tax.rateBasisPoints, }
+      : null,
   };
 }
 
@@ -360,8 +447,13 @@ export const checkoutHandlers: CheckoutHandlers = {
         customerId: input.customerId,
         discountCode: input.discountCode,
         lockPricing: true,
+        onUnavailableMethod: "reject",
         shippingMethodId: input.shippingMethodId,
       });
+      const { address, settings, shipping, } = checkout;
+
+      // A placed order always names an address, and "reject" never leaves the method unset.
+      if (!address || !shipping) throw new Error("SHIPPING_METHOD_UNAVAILABLE");
 
       if (
         input.discountCode !== undefined &&
@@ -370,7 +462,6 @@ export const checkoutHandlers: CheckoutHandlers = {
       ) {
         throw new Error("DISCOUNT_REJECTED");
       }
-      const settings = await readStoreSettings(req);
       const number = await nextOrderNumber(req, settings.orderNumberPrefix);
       const selectedDiscount = checkout.discount;
 
@@ -407,28 +498,32 @@ export const checkoutHandlers: CheckoutHandlers = {
           Date.now() + settings.paymentTimeoutMinutes * 60_000,
         ).toISOString(),
         shippingAddressSnapshot: {
-          addressLine: checkout.address.addressLine,
-          city: checkout.address.city,
-          plaque: checkout.address.plaque,
-          postalCode: checkout.address.postalCode,
-          province: checkout.address.province,
-          recipientFirstName: checkout.address.recipientFirstName,
-          recipientLastName: checkout.address.recipientLastName,
-          recipientPhone: checkout.address.recipientPhone,
-          unit: checkout.address.unit ?? null,
+          addressLine: address.addressLine,
+          city: address.city,
+          plaque: address.plaque,
+          postalCode: address.postalCode,
+          province: address.province,
+          recipientFirstName: address.recipientFirstName,
+          recipientLastName: address.recipientLastName,
+          recipientPhone: address.recipientPhone,
+          unit: address.unit ?? null,
         },
         shippingAmount: checkout.shippingAmount,
         shippingMethodSnapshot: {
-          code: checkout.shipping.code,
-          deliveryEstimate: checkout.shipping.deliveryEstimate,
-          freeAbove: checkout.shipping.freeAbove ?? null,
+          code: shipping.method.code,
+          deliveryEstimate: shipping.method.deliveryEstimate,
+          freeAbove: shipping.freeAbove,
+          paymentMode: shipping.paymentMode,
           price: checkout.shippingAmount,
-          title: checkout.shipping.title,
+          provider: shipping.method.provider,
+          title: shipping.method.title,
+          trackingUrlTemplate: shipping.method.trackingUrlTemplate ?? null,
         },
         sourceCart: checkout.cart.id,
         status: "pending-payment",
         subtotal: checkout.subtotal,
-        taxAmount: 0,
+        taxAmount: checkout.taxAmount,
+        taxSnapshot: checkout.taxSnapshot,
       } satisfies RequiredDataFromCollectionSlug<"orders">;
       const order = await req.payload.create({
         collection: "orders",
@@ -558,43 +653,42 @@ export const checkoutHandlers: CheckoutHandlers = {
     const startedAt = Date.now();
 
     try {
+      const addresses = await listCustomerAddresses(req, input.customerId);
       const checkout = await resolveCheckout(req, {
-        addressId: input.addressId,
+        addressId: input.addressId ?? addresses[0]?.id,
         customerId: input.customerId,
         discountCode: input.discountCode,
+        onUnavailableMethod: "fallback",
         shippingMethodId: input.shippingMethodId,
       });
 
       if (input.discountCode !== undefined && checkout.discount === null) {
         throw new Error("DISCOUNT_NOT_FOUND");
       }
-      const shippingMethods = await req.payload.find({
-        collection: "shipping-methods",
-        depth: 0,
-        limit: 100,
-        overrideAccess: false,
-        req,
-        sort: "sortOrder",
-        where: { active: { equals: true } },
-      });
 
       return {
-        availableShippingMethods: shippingMethods.docs.map((method) => ({
-          deliveryEstimate: method.deliveryEstimate,
-          id: method.id,
-          price:
-            method.freeAbove &&
-            checkout.discountResult.discountedSubtotal >= method.freeAbove
-              ? 0
-              : method.price,
-          title: method.title,
+        addresses: addresses.map(toAddress),
+        availableShippingMethods: checkout.shippingOptions.map((option) => ({
+          deliveryEstimate: option.method.deliveryEstimate,
+          description: option.method.description ?? null,
+          freeShippingGap: freeShippingGap(option, checkout.shippingContext),
+          id: option.id,
+          paymentMode: option.paymentMode,
+          price: shippingCost(option, checkout.shippingContext),
+          provider: option.method.provider,
+          title: option.method.title,
         })),
         discountAmount: checkout.discountResult.discountAmount,
         discountedSubtotal: checkout.discountResult.discountedSubtotal,
         discountResult: checkout.discountResult,
         finalAmount: checkout.finalAmount,
+        selectedAddressId: checkout.address?.id ?? null,
+        selectedShippingMethodId: checkout.shipping?.id ?? null,
         shippingAmount: checkout.shippingAmount,
         subtotal: checkout.subtotal,
+        taxAmount: checkout.taxAmount,
+        // The snapshot is null when no tax applies, so a disabled tax never reads as included.
+        taxIncludedInPrices: checkout.taxSnapshot?.pricesIncludeTax ?? false,
       };
     } catch (error) {
       throw previewOperationError(errors, error, startedAt);
