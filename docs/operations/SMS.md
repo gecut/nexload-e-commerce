@@ -59,20 +59,20 @@ The official client always sends `receptor`, `token`, `token2`, `token3`, `templ
 
 ### Response
 
-Shape **confirmed (SDK source):**
+Shape **confirmed (Node README sample, PHP `map()`):** for `verify/lookup` the Node README sample shows `entries` as a single object. The `sms/send` samples show an array. The official PHP client `map()` (`KavenegarApi.php`) accepts both: it has an `is_array` branch and an `is_object` branch. So a client must accept both shapes.
 
 ```json
 {
   "return": { "status": 200, "message": "..." },
-  "entries": [
-    { "messageid": 0, "cost": 0, "date": 0, "message": "...", "receptor": "...", "sender": "...", "status": 0, "statustext": "..." }
-  ]
+  "entries": { "messageid": 0, "cost": 0, "date": 0, "message": "...", "receptor": "...", "sender": "...", "status": 0, "statustext": "..." }
 }
 ```
 
+The array form carries the same fields: `"entries": [ { "messageid": 0, ... } ]`.
+
 - `return.status` is the API result code. `200` means the request was accepted; any other value is a refusal (see the error table). The official client throws an `ApiException` when it is not `200`.
-- The field that holds the provider message id is `entries[].messageid` (the Node README sample shows a single entry; the PHP client returns the `entries` value, which holds the send result). It is a number; the shop stores it as a string.
-- `entries[].status` is the delivery state at send time (the Node README sample shows `5`, "sent to the operator"). It is not the API result code.
+- The field that holds the provider message id is `messageid`. For `verify/lookup` it sits on `entries` itself (object form, Node README sample). When `entries` is an array it sits on the first element. **P08-T2 parser: accept both shapes** (an object, or the first element of an array) and read `messageid` from it. Do not assume `entries[0]`. The id is a number; the shop stores it as a string.
+- `entries.status` (or `entries[0].status` in array form) is the delivery state at send time (the Node README sample shows `5`, "sent to the operator"). It is not the API result code.
 - A non-`200` HTTP status with a body that is not JSON is reported by the client as an HTTP error.
 
 ### Idempotency key

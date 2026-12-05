@@ -20,8 +20,10 @@ const REQUEST_TIMEOUT_MS = 5_000;
 const EXTRA_TOKEN_KEYS = ["token2", "token3", "token10", "token20"] as const;
 
 const providerStatusSchema = z.object({ return: z.object({ status: z.number().int(), }), });
+const lookupEntrySchema = z.object({ messageid: z.union([z.number(), z.string().min(1)]), });
 const lookupSentSchema = z.object({
-  entries: z.array(z.object({ messageid: z.union([z.number(), z.string().min(1)]), })).min(1),
+  // verify/lookup answers with one object (Node README sample); sms/send style answers use an array. See docs/operations/SMS.md.
+  entries: z.union([lookupEntrySchema, z.array(lookupEntrySchema).min(1)]),
   return: z.object({ status: z.literal(200), }),
 });
 const creditSchema = z.object({
@@ -73,7 +75,11 @@ export function interpretLookupResponse(httpStatus: number, json: unknown): SmsS
   if (httpStatus >= 200 && httpStatus < 300) {
     const sent = lookupSentSchema.safeParse(json);
 
-    if (sent.success) return { kind: "sent", messageId: String(sent.data.entries[0]?.messageid), };
+    if (sent.success) {
+      const entry = Array.isArray(sent.data.entries) ? sent.data.entries[0] : sent.data.entries;
+
+      return { kind: "sent", messageId: String(entry?.messageid), };
+    }
     if (providerStatus.success && providerStatus.data.return.status !== 200) {
       return { code: providerStatus.data.return.status, kind: "refused", };
     }

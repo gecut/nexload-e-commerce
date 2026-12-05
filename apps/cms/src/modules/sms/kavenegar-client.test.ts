@@ -59,6 +59,14 @@ test("interpretLookupResponse classifies provider answers", () => {
     interpretLookupResponse(200, { entries: [{ messageid: 987, }], return: { status: 200, }, }),
     { kind: "sent", messageId: "987", },
   );
+  assert.deepEqual(
+    interpretLookupResponse(200, { entries: { messageid: 987, }, return: { status: 200, }, }),
+    { kind: "sent", messageId: "987", },
+  );
+  assert.deepEqual(
+    interpretLookupResponse(200, { entries: [], return: { status: 200, }, }),
+    { kind: "uncertain", },
+  );
   assert.deepEqual(interpretLookupResponse(418, { return: { status: 418, }, }), { code: 418, kind: "refused", });
   assert.deepEqual(interpretLookupResponse(502, null), { kind: "unreachable", });
   assert.deepEqual(interpretLookupResponse(200, "garbage"), { kind: "uncertain", });
