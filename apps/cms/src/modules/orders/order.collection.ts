@@ -52,7 +52,14 @@ export const Orders: CollectionConfig = {
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },
-  fields,
+  fields: [
+    {
+      name: "orderActions",
+      type: "ui",
+      admin: { components: { Field: "@/components/payload/order-actions/order-actions-panel#OrderActionsPanel", }, },
+    },
+    ...fields
+  ],
   hooks: {
     afterRead: [readTaxSnapshotAsNull],
     beforeOperation: [writeNullTaxSnapshot],

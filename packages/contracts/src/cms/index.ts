@@ -15,6 +15,7 @@ import {
   orderBounds,
   orderCustomerActions,
   orderEntity,
+  orderEventEntity,
   orderItemEntity,
   pageEntity,
   paymentAttemptEntity,
@@ -365,6 +366,41 @@ export const orderDetailSchema = orderSummarySchema.extend({
   taxIncludedInPrices: z.boolean(),
   trackingCode: z.string().nullable(),
   trackingUrl: z.url().nullable(),
+});
+
+/** The order moves a staff member may make; `cancel` stands for the `cancelled` target. */
+export const staffOrderActions = [
+  "processing",
+  "shipped",
+  "delivered",
+  "cancel"
+] as const;
+
+/** The staff view of one order: its moves, its event history and, for an admin, its refunds. */
+export const staffOrderViewSchema = z.object({
+  actions: z.array(z.enum(staffOrderActions)),
+  events: z.array(z.object({
+    // Restated: the entity text schema trims with a one-way transform, which `z.encodeAsync` rejects.
+    actorName: z.string(),
+    actorType: orderEventEntity.fields.actorType.schema,
+    // Restated as an output type: `createdAt` is Payload's timestamp, not an entity field.
+    createdAt: z.iso.datetime(),
+    metadata: orderEventEntity.fields.metadata.schema,
+    type: orderEventEntity.fields.type.schema,
+  })),
+  order: orderSummarySchema.extend({ trackingCode: z.string().nullable(), }),
+  refunds: z.array(refundProjectionSchema.extend({
+    /**
+     * The transfer destination, only for an admin and a pending refund. Restated as plain strings: the
+     * destination field schemas carry one-way transforms, which `z.encodeAsync` rejects.
+     */
+    destination: z.object({
+      cardNumber: z.string().nullable(),
+      holderName: z.string().nullable(),
+      sheba: z.string().nullable(),
+    }).nullable(),
+  })),
+  trackingRequired: z.boolean(),
 });
 
 export const reviewProjectionSchema = z.object({
@@ -840,6 +876,11 @@ export const cmsOperations = defineCMSOperations({
         orderId: orderEntity.idSchema,
       }),
       output: orderDetailSchema,
+    }),
+    getStaffView: operation({
+      errors: commerceOperationErrors,
+      input: z.object({ orderId: orderEntity.idSchema, }),
+      output: staffOrderViewSchema,
     }),
     listForCustomer: operation({
       errors: commerceOperationErrors,

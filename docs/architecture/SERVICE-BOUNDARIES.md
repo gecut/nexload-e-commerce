@@ -43,7 +43,8 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `payload-operations` (root, `/contract`) | `packages/contracts` | Operation contracts only. |
 | `payload-operations/server` | `apps/cms` | Operation handlers and Payload endpoints. |
 | `payload-operations/cms`, `/client`, `/plugins/timeout` | `apps/api`, `apps/web` (server only) | Service clients for CMS operations. |
-| `payload-operations/errors` | `packages/contracts`, `apps/api` | Declared error types; `apps/api` uses only `isDefinedError` to tell declared CMS errors from unexpected ones. |
+| `payload-operations/client` | `apps/cms` (admin components only) | Admin panel calls to the app's own `/api/commerce` operations with the staff session cookie. The SMS settings components and the order actions panel use it. |
+| `payload-operations/errors` | `packages/contracts`, `apps/api`, `apps/cms` (admin components only) | Declared error types; `apps/api` uses only `isDefinedError` to tell declared CMS errors from unexpected ones; the order actions panel uses `isCMSOperationError` to show the declared message of a refusal. |
 | `persian` | `packages/schema`, `packages/contracts`, all apps | Pure helpers with no framework dependency. |
 | `healthcheck` | all apps | Runtime-neutral health manager. |
 | `healthcheck-next`, `healthcheck-node` | `apps/cms`, `apps/web` | Next.js route adapters on the Node.js runtime. |

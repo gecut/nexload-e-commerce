@@ -1,13 +1,15 @@
 import type { cmsOperations } from "@repo/contracts/cms";
 
+import { orderEventEntity } from "@repo/schema/orders/order-event";
 import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { Order } from "../../generated/payload-types";
+import type { Order, PaymentRefund } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
+import { isAdmin, isStaff } from "../access";
 import { stockOperationError } from "../catalog/stock-errors";
 import { requireCustomer } from "../customer-assertion";
 import {
@@ -19,6 +21,7 @@ import {
   refundProjection,
 } from "../payments/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
+import { staffActions } from "./order-lifecycle";
 import { toOrderDetail, toOrderSummary } from "./order-projection";
 import {
   applyOrderTransition,
@@ -138,6 +141,63 @@ async function findCustomerOrder(
   return order && relationId(order.customer) === Number(customerId) ? order : null;
 }
 
+/** A refund as staff see it; the destination is given only for a pending refund, the one still to be paid. */
+function staffRefund(refund: PaymentRefund) {
+  const destination = refund.destination;
+
+  return {
+    ...refundProjection(refund),
+    destination: refund.status === "pending"
+      ? {
+        cardNumber: destination?.cardNumber ?? null,
+        holderName: destination?.holderName ?? null,
+        sheba: destination?.sheba ?? null,
+      }
+      : null,
+  };
+}
+
+/** The refunds of an order for the staff view; refund reads are admin-only, so an employee gets none. */
+async function staffRefunds(req: PayloadRequest, orderId: number) {
+  if (!isAdmin(req.user)) return [];
+  const refunds = await req.payload.find({
+    collection: "payment-refunds",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    req,
+    sort: "createdAt",
+    where: { "payment.order": { equals: orderId, }, },
+  });
+
+  return refunds.docs.map(staffRefund);
+}
+
+/** The event history of an order, oldest first, read with the staff member's own access. */
+async function staffEvents(req: PayloadRequest, orderId: number) {
+  const events = await req.payload.find({
+    collection: "order-events",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    req,
+    // The id breaks ties: the events of one transaction may share a timestamp.
+    sort: ["createdAt", "id"],
+    where: { order: { equals: orderId, }, },
+  });
+
+  const fields = orderEventEntity.fields;
+
+  // Every writer sets the type and the actor type; a row without them fails the parse as a data integrity error.
+  return events.docs.map((event) => ({
+    actorName: event.actorName,
+    actorType: fields.actorType.schema.parse(event.actorType),
+    createdAt: event.createdAt,
+    metadata: fields.metadata.schema.parse(event.metadata ?? {}),
+    type: fields.type.schema.parse(event.type),
+  }));
+}
+
 export const orderHandlers: OrderHandlers = {
   async cancel({ errors, input, req, }) {
     await requireCustomer(req, errors, input.customerId);
@@ -187,6 +247,44 @@ export const orderHandlers: OrderHandlers = {
       items: items.docs,
       refunds,
     });
+  },
+
+  async getStaffView({ errors, input, req, }) {
+    if (!isStaff(req.user)) throw errors.FORBIDDEN();
+    const order = await req.payload.findByID({
+      collection: "orders",
+      depth: 0,
+      disableErrors: true,
+      id: input.orderId,
+      overrideAccess: false,
+      req,
+    });
+
+    if (!order) throw errors.NOT_FOUND();
+    const policy = await readCommercePolicy(req);
+    const verifying = await hasVerifyingAttempt(req, order.id);
+    const refunds = await staffRefunds(req, order.id);
+    const status = order.status ?? "pending-payment";
+    const { actions, trackingRequired, } = staffActions({
+      hasVerifyingAttempt: verifying,
+      role: isAdmin(req.user) ? "admin" : "employee",
+      shippingProvider: order.shippingMethodSnapshot.provider ?? null,
+      status,
+    });
+
+    return {
+      actions,
+      events: await staffEvents(req, order.id),
+      order: {
+        ...toOrderSummary(order, orderSummaryContext(policy, {
+          needsRefundDestination: await needsRefundDestination(req, order.id),
+          verifying,
+        })),
+        trackingCode: order.trackingCode ?? null,
+      },
+      refunds,
+      trackingRequired,
+    };
   },
 
   async listForCustomer({ errors, input, req, }) {

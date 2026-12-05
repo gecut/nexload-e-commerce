@@ -38,6 +38,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   },
   orders: {
     cancelByStaff: staffOperationAccess,
+    getStaffView: staffOperationAccess,
     setTrackingCode: staffOperationAccess,
     transition: staffOperationAccess,
   },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customerActions, decideTransition, type TransitionTarget } from "./order-lifecycle";
+import { customerActions, decideTransition, staffActions, type TransitionTarget } from "./order-lifecycle";
 
 const base = {
   customerCancelUntil: "paid",
@@ -292,4 +292,58 @@ test("a pending refund without a destination asks the customer for one, whatever
     customerActions({ status: "pending-payment", customerCancelUntil: "paid", hasVerifyingAttempt: true, needsRefundDestination: true }),
     ["submit-refund-destination"],
   );
+});
+
+const staffBase = { hasVerifyingAttempt: false, shippingProvider: null } as const;
+
+test("staffActions: an employee on a paid order can only start processing", () => {
+  assert.deepEqual(staffActions({ ...staffBase, role: "employee", status: "paid" }), {
+    actions: ["processing"],
+    trackingRequired: false,
+  });
+});
+
+test("staffActions: an admin on a paid order can start processing or cancel", () => {
+  assert.deepEqual(staffActions({ ...staffBase, role: "admin", status: "paid" }).actions, ["processing", "cancel"]);
+});
+
+test("staffActions: shipping a processing post order needs a tracking code", () => {
+  assert.deepEqual(staffActions({ ...staffBase, role: "employee", shippingProvider: "post", status: "processing" }), {
+    actions: ["shipped"],
+    trackingRequired: true,
+  });
+});
+
+test("staffActions: shipping a processing pickup order needs no tracking code", () => {
+  assert.deepEqual(staffActions({ ...staffBase, role: "employee", shippingProvider: "pickup", status: "processing" }), {
+    actions: ["shipped"],
+    trackingRequired: false,
+  });
+});
+
+test("staffActions: an admin on a processing order can ship or cancel", () => {
+  assert.deepEqual(staffActions({ ...staffBase, role: "admin", status: "processing" }).actions, ["shipped", "cancel"]);
+});
+
+test("staffActions: a shipped order can only be delivered", () => {
+  for (const role of ["admin", "employee"] as const) {
+    assert.deepEqual(staffActions({ ...staffBase, role, status: "shipped" }).actions, ["delivered"]);
+  }
+});
+
+test("staffActions: a delivered order has no staff action", () => {
+  for (const role of ["admin", "employee"] as const) {
+    assert.deepEqual(staffActions({ ...staffBase, role, status: "delivered" }), { actions: [], trackingRequired: false });
+  }
+});
+
+test("staffActions: both roles can cancel a pending-payment order", () => {
+  for (const role of ["admin", "employee"] as const) {
+    assert.deepEqual(staffActions({ ...staffBase, role, status: "pending-payment" }).actions, ["cancel"]);
+  }
+});
+
+test("staffActions: a verifying payment attempt removes cancel", () => {
+  assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "admin", status: "paid" }).actions, ["processing"]);
+  assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "employee", status: "pending-payment" }).actions, []);
 });

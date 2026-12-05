@@ -140,6 +140,55 @@ export function decideTransition(input: TransitionInput): TransitionDecision {
   };
 }
 
+export type StaffAction = "processing" | "shipped" | "delivered" | "cancel";
+
+type StaffTarget = Extract<TransitionTarget, "processing" | "shipped" | "delivered" | "cancelled">;
+
+/** The staff targets in the order the panel offers them. */
+const STAFF_TARGETS: readonly StaffTarget[] = ["processing", "shipped", "delivered", "cancelled"];
+
+function staffActionOf(target: StaffTarget): StaffAction {
+  return match(target)
+    .with("cancelled", () => "cancel" as const)
+    .with(P.union("processing", "shipped", "delivered"), (forward) => forward)
+    .exhaustive();
+}
+
+/** Whether staff are offered the move; a missing tracking code is asked for in the form, so it does not hide the move. */
+function isOffered(decision: TransitionDecision): boolean {
+  return match(decision)
+    .with({ allowed: true }, () => true)
+    .with({ allowed: false, reason: "tracking-required" }, () => true)
+    .with({ allowed: false, reason: P.union("invalid-transition", "forbidden", "payment-in-progress", "policy") }, () => false)
+    .exhaustive();
+}
+
+/** The moves a staff member may make on an order, from the lifecycle rules; no other rule source exists. */
+export function staffActions(input: {
+  hasVerifyingAttempt: boolean;
+  role: "admin" | "employee";
+  shippingProvider: ShippingProvider | null;
+  status: OrderStatus;
+}): { actions: StaffAction[]; trackingRequired: boolean } {
+  const decide = (to: StaffTarget) =>
+    decideTransition({
+      actor: { kind: "staff", role: input.role },
+      // The cancellation deadline binds only customers; any value gives the same staff decision.
+      customerCancelUntil: "paid",
+      from: input.status,
+      hasVerifyingAttempt: input.hasVerifyingAttempt,
+      shippingProvider: input.shippingProvider,
+      to,
+      trackingCode: null,
+    });
+  const shipped = decide("shipped");
+
+  return {
+    actions: STAFF_TARGETS.filter((to) => isOffered(decide(to))).map(staffActionOf),
+    trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",
+  };
+}
+
 export type CustomerAction = (typeof orderCustomerActions)[number];
 
 export function customerActions(input: {
