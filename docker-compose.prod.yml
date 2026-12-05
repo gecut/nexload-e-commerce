@@ -14,6 +14,7 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET is required}
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
+      SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
     volumes:
       - cms_media:/app/media
     networks:
@@ -57,6 +58,8 @@ services:
       COMMERCE_SMS_ENABLED: ${COMMERCE_SMS_ENABLED:-false}
       COMMERCE_SMS_DELIVERY_URL: ${COMMERCE_SMS_DELIVERY_URL:-}
       COMMERCE_SMS_DELIVERY_AUTHORIZATION: ${COMMERCE_SMS_DELIVERY_AUTHORIZATION:-}
+      SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
+      COMMERCE_SMS_API_KEY: ${COMMERCE_SMS_API_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3001') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
       interval: 30s

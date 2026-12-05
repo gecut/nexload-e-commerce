@@ -1,4 +1,4 @@
-import type { GlobalSlug, PayloadRequest } from "payload";
+import type { GlobalSlug, PayloadRequest, RequestContext } from "payload";
 
 import { z } from "zod";
 
@@ -80,13 +80,16 @@ export function settingGroup<Shape extends z.ZodRawShape>(shape: Shape,) {
 }
 
 // Reads a settings global as the system: depth 0, access overridden, inside the caller's transaction.
+// Payload merges `context` into `req.context` for good; a caller that passes one removes its keys afterwards.
 export async function readSettingsGlobal<Value>(
   req: PayloadRequest,
   slug: GlobalSlug,
   parse: (raw: unknown,) => Value,
+  context?: RequestContext,
 ): Promise<Value> {
   const raw = await req.payload.findGlobal({
     slug,
+    ...(context ? { context, } : {}),
     depth: 0,
     overrideAccess: true,
     req,

@@ -17,6 +17,7 @@
     "./inquiries/*": "./src/inquiries/*.entity.ts",
     "./notifications/*": "./src/notifications/*.entity.ts",
     "./notifications/notification-delivery-retry": "./src/notifications/notification-delivery-retry.ts",
+    "./notifications/sms-template": "./src/notifications/sms-template.ts",
     "./orders/*": "./src/orders/*.entity.ts",
     "./payments/*": "./src/payments/*.entity.ts",
     "./reviews/*": "./src/reviews/*.entity.ts",

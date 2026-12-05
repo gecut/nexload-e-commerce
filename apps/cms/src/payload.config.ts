@@ -60,6 +60,7 @@ import { PaymentVerifications } from "./modules/payments/payment-verification.co
 import { Payments } from "./modules/payments/payment.collection";
 import { Reviews } from "./modules/reviews/review.collection";
 import { CommercePolicyGlobal } from "./modules/settings/commerce-policy.global";
+import { SmsSettingsGlobal } from "./modules/sms/sms-settings.global";
 import { WishlistItems } from "./modules/wishlist/wishlist-item.collection";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -108,6 +109,7 @@ export const commerceGlobals = [
   Navigation,
   StoreSettingsGlobal,
   CommercePolicyGlobal,
+  SmsSettingsGlobal,
   LegalPagesGlobal,
 ].map(localizeGlobal);
 

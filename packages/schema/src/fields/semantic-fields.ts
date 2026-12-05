@@ -296,6 +296,7 @@ export function postalCodeField (options: SemanticTextOptions = {}) {
 }
 
 export function ltrTextField (options: SemanticTextOptions & {
+  defaultValue?: string
   index?: boolean
   maxLength?: number
   minLength?: number
@@ -313,6 +314,7 @@ export function ltrTextField (options: SemanticTextOptions & {
     : lengthSchema;
 
   return field.native({
+    ...(options.defaultValue === undefined ? {} : { defaultValue: options.defaultValue, }),
     payload: {
       type: "text",
       required: options.required ?? !options.nullable,

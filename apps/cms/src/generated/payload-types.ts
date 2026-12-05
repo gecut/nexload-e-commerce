@@ -198,6 +198,7 @@ export interface Config {
     navigation: Navigation;
     'store-settings': StoreSetting;
     'commerce-policy': CommercePolicy;
+    'sms-settings': SmsSetting;
     'legal-pages': LegalPage;
     'payload-jobs-stats': PayloadJobsStat;
   };
@@ -205,6 +206,7 @@ export interface Config {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
     'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
+    'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
@@ -2632,6 +2634,107 @@ export interface CommercePolicy {
   createdAt?: string | null;
 }
 /**
+ * ارسال پیامک، کلید کاوه‌نگار، شماره‌های مدیران و قالب هر رویداد؛ کلید پس از ذخیره فقط با چهار نویسه آخر نمایش داده می‌شود.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-settings".
+ */
+export interface SmsSetting {
+  id: number;
+  /**
+   * اگر خاموش باشد، هیچ پیامکی ارسال نمی‌شود.
+   */
+  enabled?: boolean | null;
+  /**
+   * کلید فقط با چهار نویسه آخر نمایش داده می‌شود؛ برای تغییر، کلید جدید را وارد کنید.
+   */
+  apiKey?: string | null;
+  /**
+   * پیامک‌های مدیریتی به این شماره‌ها ارسال می‌شوند؛ حداکثر ۱۰ شماره.
+   */
+  adminPhones?:
+    | {
+        /**
+         * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+         */
+        phone: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * بیشترین تعداد پیامکی که در یک روز به یک شماره ارسال می‌شود.
+   */
+  dailyLimitPerPhone?: number | null;
+  events?: {
+    otp?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderPlaced?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    paymentConfirmed?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderProcessing?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderShipped?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderDelivered?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderCancelled?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    orderExpired?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    paymentNotAccepted?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    refundIssued?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminNewOrder?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminOrderCancelled?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminRefundRequired?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminLowStock?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminSmsFailing?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    adminNewInquiry?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * متن قوانین، حریم خصوصی و رویه بازگرداندن کالا؛ هر صفحه فقط وقتی محتوا دارد در فروشگاه نمایش داده می‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2819,6 +2922,124 @@ export interface CommercePolicySelect<T extends boolean = true> {
     | {
         maxQuantityPerLine?: T;
         cartLifetimeDays?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-settings_select".
+ */
+export interface SmsSettingsSelect<T extends boolean = true> {
+  enabled?: T;
+  apiKey?: T;
+  adminPhones?:
+    | T
+    | {
+        phone?: T;
+        id?: T;
+      };
+  dailyLimitPerPhone?: T;
+  events?:
+    | T
+    | {
+        otp?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderPlaced?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        paymentConfirmed?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderProcessing?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderShipped?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderDelivered?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderCancelled?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        orderExpired?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        paymentNotAccepted?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        refundIssued?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminNewOrder?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminOrderCancelled?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminRefundRequired?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminLowStock?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminSmsFailing?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        adminNewInquiry?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
