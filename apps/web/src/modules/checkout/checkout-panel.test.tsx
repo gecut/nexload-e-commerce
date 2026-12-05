@@ -11,7 +11,11 @@ import { CheckoutPanel } from "./checkout-panel";
 
 // Literal fixtures with only the fields the panel renders; the cast stands in for the full contract output.
 function state(options: {
-  methods: Array<{ id: number; paymentMode: "pay-on-delivery" | "prepaid"; price: number }>;
+  methods: Array<{
+    id: number;
+    paymentMode: "pay-on-delivery" | "prepaid";
+    price: number;
+  }>;
   shippingAmount: number;
   shippingMethodId: string;
 }): CheckoutState {
@@ -58,9 +62,9 @@ function state(options: {
 }
 
 function payButton(html: string): string {
-  const button = [...html.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].find(
-    (found) => (found[2] ?? "").includes("پرداخت"),
-  );
+  const button = [
+    ...html.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g),
+  ].find((found) => (found[2] ?? "").includes("پرداخت"));
 
   assert.ok(button, "the pay button renders");
 
@@ -107,6 +111,6 @@ test("a pay-on-delivery method shows the delivery payment note in the summary, n
     />,
   );
 
-  assert.ok(html.includes("<dd class=\"font-semibold\">پرداخت هنگام تحویل</dd>"));
+  assert.ok(html.includes('<dd class="font-semibold">پرداخت هنگام تحویل</dd>'));
   assert.ok(!html.includes("رایگان"));
 });

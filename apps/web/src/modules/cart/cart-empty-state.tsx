@@ -30,9 +30,13 @@ export function CartEmptyState() {
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {POPULAR_CATEGORIES.map((cat) => (
-                    <Link key={cat.href} className="inline-flex min-h-control-sm items-center" href={cat.href}>
+                    <Link
+                      key={cat.href}
+                      className="min-h-control-sm inline-flex items-center"
+                      href={cat.href}
+                    >
                       <Chip
-                        className="cursor-pointer hover:border-accent/40 transition-colors py-1 px-3 type-label"
+                        className="hover:border-accent/40 type-label cursor-pointer px-3 py-1 transition-colors"
                         variant="soft"
                       >
                         {cat.label}

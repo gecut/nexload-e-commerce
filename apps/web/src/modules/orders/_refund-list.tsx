@@ -1,15 +1,13 @@
 import { Card } from "@heroui/react";
 import { match } from "ts-pattern";
 
-import type { api } from "@/shared/lib/api.client";
-
 import { AccountSurface, StatusChip } from "@/modules/profile";
 import { formatDate } from "@/shared/lib/format";
 import { Money } from "@/shared/ui/money";
 
-export type OrderRefund = Awaited<
-  ReturnType<typeof api.orders.detail>
->["refunds"][number];
+import type { OrderDetail } from "./_order-types";
+
+export type OrderRefund = OrderDetail["refunds"][number];
 
 function refundStatus(refund: OrderRefund): {
   color: "danger" | "success" | "warning";

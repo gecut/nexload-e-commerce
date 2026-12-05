@@ -4,7 +4,12 @@ import test from "node:test";
 import { orderPaymentNote } from "./_order-payment-note";
 
 test("a paid order keeps the no-payment-needed note", () => {
-  for (const status of ["paid", "processing", "shipped", "delivered"] as const) {
+  for (const status of [
+    "paid",
+    "processing",
+    "shipped",
+    "delivered",
+  ] as const) {
     assert.deepEqual(orderPaymentNote(status), {
       paid: true,
       text: "این سفارش نیاز به پرداخت ندارد.",

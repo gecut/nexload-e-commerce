@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   formatDate,
+  formatDecimal,
   formatMoney,
   formatNumber,
   formatPaddedNumber,
@@ -83,4 +84,9 @@ test("formatMoney never throws for values outside the canonical money range", ()
 test("formatPaddedNumber zero-pads fa-IR integers without grouping", () => {
   assert.equal(formatPaddedNumber(1, 2), EXPECTED.paddedNumber.one);
   assert.equal(formatPaddedNumber(12, 2), EXPECTED.paddedNumber.twelve);
+});
+
+test("formatDecimal renders Persian digits with the given fraction digits", () => {
+  assert.equal(formatDecimal(4.3, 1), "۴٫۳");
+  assert.equal(formatDecimal(4.25, 1), "۴٫۳");
 });

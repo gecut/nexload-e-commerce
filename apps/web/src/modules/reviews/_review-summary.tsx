@@ -5,9 +5,8 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import { Pen as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { formatNumber } from "@/shared/lib/format";
+import { formatDecimal, formatNumber } from "@/shared/lib/format";
 import { SectionHeader } from "@/shared/ui/section-header";
-import { formatNumber as formatDecimal } from "@nexload-sdk/persian/digits";
 
 import type { ReviewRating } from "./_review-types";
 
@@ -51,7 +50,7 @@ export function ReviewSummary({
           <div className="border-border/60 flex flex-col items-center border-b pb-5 sm:col-span-4 sm:items-start sm:border-e sm:border-b-0 sm:pe-6 sm:pb-0">
             <div className="flex items-baseline gap-2">
               <span className="type-page-title text-foreground tracking-tight">
-                {formatDecimal(rating.average, { fractionDigits: 1 })}
+                {formatDecimal(rating.average, 1)}
               </span>
               <span className="text-muted type-body font-semibold">از ۵</span>
             </div>

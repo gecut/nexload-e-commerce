@@ -17,6 +17,8 @@ import { Ltr } from "@/shared/ui/ltr";
 import { Money } from "@/shared/ui/money";
 import { StatusMessage } from "@/shared/ui/status-message";
 
+import type { OrderDetail } from "./_order-types";
+
 import { OrderBreakdown } from "./_order-breakdown";
 import { orderPaymentNote } from "./_order-payment-note";
 import { OrderShipment } from "./_order-shipment";
@@ -24,9 +26,7 @@ import { RefundDestinationForm } from "./_refund-destination-form";
 import { RefundList } from "./_refund-list";
 import { OrderStatusChip } from "./order-status-chip";
 
-type Order = Awaited<ReturnType<typeof api.orders.detail>>;
-
-export function OrderDetailPage({ initial }: { initial: Order }) {
+export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
   const [order, setOrder] = useState(initial);
   const orderId = initial.id;
   const [message, setMessage] = useState<StatusMessageState | null>(null);
@@ -253,7 +253,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
   );
 }
 
-function OrderPaymentNoteLine({ status }: { status: Order["status"] }) {
+function OrderPaymentNoteLine({ status }: { status: OrderDetail["status"] }) {
   const note = orderPaymentNote(status);
 
   return (

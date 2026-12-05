@@ -12,11 +12,11 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
 import { StatusMessage } from "@/shared/ui/status-message";
 
+import type { OrderPage } from "./_order-types";
+
 import { OrderListRow } from "./_order-list-row";
 
-type Result = Awaited<ReturnType<typeof api.orders.list>>;
-
-export function OrdersPage({ initial }: { initial: Result }) {
+export function OrdersPage({ initial }: { initial: OrderPage }) {
   // Page 1 comes from the server.
   const { message, page, result, showPage } = usePagedList(
     initial,
