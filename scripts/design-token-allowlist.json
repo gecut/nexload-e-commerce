@@ -31,22 +31,14 @@
     "font-weight": 4,
     "text-opacity": 2
   },
-  "apps/web/src/modules/blog/blog-card.tsx": {
-    "font-weight": 3,
-    "text-opacity": 2
-  },
   "apps/web/src/modules/blog/blog-index-page.tsx": {
     "arbitrary-shadow": 1,
-    "arbitrary-size": 5,
-    "font-weight": 7,
-    "text-opacity": 3
+    "arbitrary-size": 3
   },
   "apps/web/src/modules/blog/blog-post-page.tsx": {
     "arbitrary-shadow": 1,
-    "arbitrary-size": 7,
-    "font-weight": 7,
-    "motion-guard": 1,
-    "text-opacity": 3
+    "arbitrary-size": 4,
+    "motion-guard": 1
   },
   "apps/web/src/modules/cart/cart-drawer.tsx": {
     "motion-guard": 2,
