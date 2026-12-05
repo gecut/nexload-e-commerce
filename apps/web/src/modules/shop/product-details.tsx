@@ -1,8 +1,7 @@
 "use client";
 
-import { Card, Chip, Tabs } from "@heroui/react";
+import { Card, Tabs } from "@heroui/react";
 import { InfoCircle as InfoIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import Link from "next/link";
 
 import { BRAND_NAME } from "@/shared/config/labels";
 import { formatNumber } from "@/shared/lib/format";
@@ -10,6 +9,8 @@ import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { CodeText } from "@/shared/ui/code-text";
 
 import type { AwaitedProduct } from "./types";
+
+import { ChipLink } from "./_chip-link";
 
 export type ProductDetailsProps = {
   product: AwaitedProduct;
@@ -107,19 +108,14 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {product.tags.map((tag) => (
-                          <Link
+                          <ChipLink
                             key={String(tag.id)}
-                            className="inline-flex"
+                            chipClassName="hover:border-accent cursor-pointer transition-colors"
                             href={`/shop?tags=${tag.slug}`}
+                            variant="secondary"
                           >
-                            <Chip
-                              className="hover:border-accent cursor-pointer transition-colors"
-                              size="sm"
-                              variant="secondary"
-                            >
-                              <Chip.Label>{tag.title}</Chip.Label>
-                            </Chip>
-                          </Link>
+                            {tag.title}
+                          </ChipLink>
                         ))}
                       </div>
                     </div>
@@ -152,11 +148,14 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {product.categories.map((c) => (
-                  <Link key={String(c.id)} href={`/shop/c/${c.slug}`}>
-                    <Chip color="accent" size="sm" variant="soft">
-                      <Chip.Label>{c.title}</Chip.Label>
-                    </Chip>
-                  </Link>
+                  <ChipLink
+                    key={String(c.id)}
+                    color="accent"
+                    href={`/shop/c/${c.slug}`}
+                    variant="soft"
+                  >
+                    {c.title}
+                  </ChipLink>
                 ))}
               </div>
             </div>

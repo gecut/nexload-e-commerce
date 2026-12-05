@@ -1,5 +1,4 @@
 import { Chip } from "@heroui/react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -8,6 +7,7 @@ import { loadProductReviews } from "@/modules/reviews/server";
 import { logWebWarn } from "@/shared/lib/logging";
 import { Breadcrumbs } from "@/shared/ui/breadcrumbs";
 
+import { ChipLink } from "./_chip-link";
 import { RelatedProducts } from "./_related-products";
 import { ProductPageSkeleton } from "./_shop-skeleton";
 import { getCatalog, getProduct } from "./catalog.server";
@@ -85,15 +85,14 @@ async function ProductContent({ params }: ProductPageProps) {
             <header className="mb-6 grid gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {product.categories.map((item) => (
-                  <Link
+                  <ChipLink
                     key={String(item.id)}
-                    className="transition-opacity hover:opacity-85"
+                    color="accent"
                     href={`/shop/c/${item.slug}`}
+                    variant="soft"
                   >
-                    <Chip color="accent" size="sm" variant="soft">
-                      <Chip.Label>{item.title}</Chip.Label>
-                    </Chip>
-                  </Link>
+                    {item.title}
+                  </ChipLink>
                 ))}
                 {product.hasTierPricing ? (
                   <Chip size="sm" variant="secondary">

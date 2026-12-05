@@ -192,6 +192,19 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* The fixed mobile purchase bar of the product page covers the end of the */
+  /* page below lg. Reserve its height after the footer so the last line */
+  /* stays readable: 0.75rem top padding, two text lines or the 2.75rem */
+  /* button, 0.75rem bottom padding or the safe area, and the border, */
+  /* rounded up to 5rem. */
+  body:has([data-mobile-purchase-bar]) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+
+    @media (width >= 64rem) {
+      padding-bottom: 0;
+    }
+  }
+
   button,
   input,
   select,

@@ -36,8 +36,9 @@ export function MobilePurchaseBar({
 
   return (
     // The arbitrary bottom padding keeps the bar above the device safe area;
-    // no token can express env().
-    <div className="z-sticky-bar bg-background/95 border-border/80 shadow-raised fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+    // no token can express env(). The data attribute lets globals.css reserve
+    // the bar's height after the footer.
+    <div data-mobile-purchase-bar="" className="z-sticky-bar bg-background/95 border-border/80 shadow-raised fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
       <div className="min-w-0">
         <span className="text-muted type-caption line-clamp-1 block">
           {productTitle}{" "}

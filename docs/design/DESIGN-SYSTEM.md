@@ -136,6 +136,8 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `sticky-aside-max-height` | calc(100svh - 7rem)              | Height cap of a `lg:sticky lg:top-28` aside; pair with `lg:overflow-y-auto` so a tall aside scrolls inside |
 | `carousel-slide-width`  | 78vw                               | One slide of a mobile horizontal carousel; breakpoint classes replace it on wider screens |
 
+A fixed bar at the bottom of the viewport covers the end of the page. The product page's mobile purchase bar carries `data-mobile-purchase-bar`; a base rule in `globals.css` then gives the body `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so the last footer line stays above the bar. A new fixed bottom bar follows the same pattern.
+
 An arbitrary value stays only where no token can express it: a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, or `rounded-[inherit]`. Each one carries a comment that says why.
 
 ## Radius
