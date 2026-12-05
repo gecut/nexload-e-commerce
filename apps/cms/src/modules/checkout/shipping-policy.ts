@@ -1,6 +1,8 @@
+import type { shippingPaymentModes } from "@repo/schema/checkout/shipping-method";
+
 import { match } from "ts-pattern";
 
-import { findProvince } from "@nexload-sdk/persian/geo";
+import { findProvince, type ProvinceCode } from "@nexload-sdk/persian/geo";
 import { normalizePersianText } from "@nexload-sdk/persian/text";
 
 export type ShippingRule = {
@@ -10,9 +12,9 @@ export type ShippingRule = {
   maximumOrderAmount: number | null;
   minimumItemCount: number | null;
   minimumOrderAmount: number | null;
-  paymentMode: "prepaid" | "pay-on-delivery";
+  paymentMode: (typeof shippingPaymentModes)[number];
   price: number;
-  provinces: string[];
+  provinces: ProvinceCode[];
   sortOrder: number;
 };
 
@@ -21,13 +23,13 @@ export type ShippingContext = {
   globalFreeThreshold: number | null;
   /** The sum of line quantities. */
   itemCount: number;
-  provinceCode: string | null;
+  provinceCode: ProvinceCode | null;
 };
 
 const PROVINCE_WORD = /^استان\s+/u;
 
 /** Resolves free-text province input, such as «استان تهران», to a province code. */
-export function resolveProvinceCode(text: string): string | null {
+export function resolveProvinceCode(text: string): ProvinceCode | null {
   const normalized = normalizePersianText(text).replace(PROVINCE_WORD, "");
 
   return findProvince(normalized)?.code ?? null;
@@ -51,33 +53,34 @@ export function availableShippingMethods<T extends ShippingRule>(methods: T[], c
     .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
 }
 
-/** The free-shipping threshold of a prepaid method, or null when the method has none. */
-function freeThreshold(method: ShippingRule, context: ShippingContext): number | null {
+/**
+ * What checkout charges for a method before the free-shipping rule: a pay-on-delivery method is paid
+ * at the door, so checkout charges nothing and offers no threshold.
+ */
+function checkoutCharge(method: ShippingRule, context: ShippingContext): { freeThreshold: number | null; price: number } {
   return match(method.paymentMode)
-    .with("pay-on-delivery", () => null)
-    .with("prepaid", () => method.freeAbove ?? context.globalFreeThreshold)
+    .with("pay-on-delivery", () => ({ freeThreshold: null, price: 0, }))
+    .with("prepaid", () => ({ freeThreshold: method.freeAbove ?? context.globalFreeThreshold, price: method.price, }))
     .exhaustive();
 }
 
 export function shippingCost(method: ShippingRule, context: ShippingContext): number {
-  return match(method.paymentMode)
-    .with("pay-on-delivery", () => 0)
-    .with("prepaid", () => {
-      const threshold = freeThreshold(method, context);
+  const { freeThreshold, price, } = checkoutCharge(method, context);
 
-      return threshold !== null && context.discountedSubtotal >= threshold ? 0 : method.price;
-    })
-    .exhaustive();
+  return freeThreshold !== null && context.discountedSubtotal >= freeThreshold ? 0 : price;
 }
 
 /** How much more the customer must spend for free shipping; null when the method offers none. */
 export function freeShippingGap(method: ShippingRule, context: ShippingContext): number | null {
-  const threshold = freeThreshold(method, context);
+  const { freeThreshold, } = checkoutCharge(method, context);
 
-  return threshold === null ? null : Math.max(0, threshold - context.discountedSubtotal);
+  return freeThreshold === null ? null : Math.max(0, freeThreshold - context.discountedSubtotal);
 }
 
-/** Fills the carrier link template; every «{code}» becomes the encoded tracking code. */
+/**
+ * Fills the carrier link template; every «{code}» becomes the encoded tracking code.
+ * No CMS caller yet: the storefront tracking link consumes it (P09-T6J, P16).
+ */
 export function trackingUrl(template: string | null, code: string | null): string | null {
   if (template === null || code === null) return null;
 

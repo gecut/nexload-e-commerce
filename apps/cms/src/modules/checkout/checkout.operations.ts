@@ -45,7 +45,7 @@ import {
   shippingCost,
   type ShippingRule,
 } from "./shipping-policy";
-import { computeTax } from "./tax-policy";
+import { computeTax, type TaxSnapshot } from "./tax-policy";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
@@ -66,8 +66,6 @@ type ResolvedItem = {
 
 type ShippingOption = ShippingRule & { method: ShippingMethod };
 
-type TaxSnapshot = { pricesIncludeTax: boolean; rateBasisPoints: number } | null;
-
 type ResolvedCheckout = {
   /** Null only when the customer has no address. */
   address: Address | null;
@@ -75,22 +73,17 @@ type ResolvedCheckout = {
   customer: Customer;
   discount: Discount | null;
   discountResult: DiscountEvaluationResult;
-  finalAmount: number;
   items: ResolvedItem[];
   settings: StoreSettings;
-  /** Null when no method is available for the address and cart. */
-  shipping: ShippingOption | null;
-  shippingAmount: number;
   shippingContext: ShippingContext;
   /** The methods the address and cart allow, sorted by sortOrder, then id. */
   shippingOptions: ShippingOption[];
   subtotal: number;
+  /** The amount the tax adds to the total: the tax when exclusive, 0 when inclusive. */
+  taxAddedToTotal: number;
   taxAmount: number;
-  taxSnapshot: TaxSnapshot;
+  taxSnapshot: TaxSnapshot | null;
 };
-
-/** What checkout does when the requested method is not available: placing an order rejects, a preview picks another. */
-type UnavailableMethodPolicy = "fallback" | "reject";
 
 function relationId(value: number | { id: number }): number {
   return typeof value === "number" ? value : value.id;
@@ -156,23 +149,25 @@ function toShippingOption(method: ShippingMethod): ShippingOption {
   };
 }
 
-function selectShippingOption(
+/** The requested method when the address and cart allow it. */
+function findShippingOption(
   options: ShippingOption[],
   requestedId: string | number | undefined,
-  onUnavailable: UnavailableMethodPolicy,
-): ShippingOption | null {
-  const requested = requestedId === undefined
-    ? undefined
-    : options.find(({ id, }) => id === Number(requestedId));
+): ShippingOption | undefined {
+  return requestedId === undefined ? undefined : options.find(({ id, }) => id === Number(requestedId));
+}
 
-  if (requested) return requested;
+/** The shipping amount and the order total with the chosen method; no method ships for 0. */
+function checkoutTotals(
+  checkout: ResolvedCheckout,
+  shipping: ShippingOption | null,
+): { finalAmount: number; shippingAmount: number } {
+  const shippingAmount = shipping ? shippingCost(shipping, checkout.shippingContext) : 0;
 
-  return match(onUnavailable)
-    .with("fallback", () => options[0] ?? null)
-    .with("reject", () => {
-      throw new Error("SHIPPING_METHOD_UNAVAILABLE");
-    })
-    .exhaustive();
+  return {
+    finalAmount: checkout.discountResult.discountedSubtotal + shippingAmount + checkout.taxAddedToTotal,
+    shippingAmount,
+  };
 }
 
 /** The customer's addresses, the default first, then the newest. */
@@ -199,8 +194,6 @@ type ResolveCheckoutOptions = {
   discountCode?: string;
   /** Locks the cart's products for pricing until the transaction ends. */
   lockPricing?: boolean;
-  onUnavailableMethod: UnavailableMethodPolicy;
-  shippingMethodId?: string | number;
 };
 
 async function resolveCheckout(
@@ -211,8 +204,6 @@ async function resolveCheckout(
     customerId,
     discountCode,
     lockPricing = false,
-    onUnavailableMethod,
-    shippingMethodId,
   }: ResolveCheckoutOptions,
 ): Promise<ResolvedCheckout> {
   const carts = await req.payload.find({
@@ -379,8 +370,6 @@ async function resolveCheckout(
   const shippingOptions = address
     ? availableShippingMethods(shippingMethods.docs.map(toShippingOption), shippingContext)
     : [];
-  const shipping = selectShippingOption(shippingOptions, shippingMethodId, onUnavailableMethod);
-  const shippingAmount = shipping ? shippingCost(shipping, shippingContext) : 0;
   const tax = computeTax({ discountedSubtotal, tax: settings.tax, });
 
   return {
@@ -389,14 +378,12 @@ async function resolveCheckout(
     customer,
     discount: discount.discount,
     discountResult: discount.result,
-    finalAmount: discountedSubtotal + shippingAmount + tax.addedToTotal,
     items,
     settings,
-    shipping,
-    shippingAmount,
     shippingContext,
     shippingOptions,
     subtotal,
+    taxAddedToTotal: tax.addedToTotal,
     taxAmount: tax.taxAmount,
     taxSnapshot: tax.snapshot,
   };
@@ -444,13 +431,13 @@ export const checkoutHandlers: CheckoutHandlers = {
         customerId: input.customerId,
         discountCode: input.discountCode,
         lockPricing: true,
-        onUnavailableMethod: "reject",
-        shippingMethodId: input.shippingMethodId,
       });
-      const { address, settings, shipping, } = checkout;
+      const { address, settings, } = checkout;
+      // An order ships only with the requested method; without an address no method is available.
+      const shipping = findShippingOption(checkout.shippingOptions, input.shippingMethodId);
 
-      // A placed order always names an address, and "reject" never leaves the method unset.
       if (!address || !shipping) throw new Error("SHIPPING_METHOD_UNAVAILABLE");
+      const { finalAmount, shippingAmount, } = checkoutTotals(checkout, shipping);
 
       if (
         input.discountCode !== undefined &&
@@ -488,7 +475,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         },
         discountAmount: checkout.discountResult.discountAmount,
         discountSnapshot,
-        finalAmount: checkout.finalAmount,
+        finalAmount,
         idempotencyKey: input.idempotencyKey,
         number,
         paymentDeadline: new Date(
@@ -505,13 +492,13 @@ export const checkoutHandlers: CheckoutHandlers = {
           recipientPhone: address.recipientPhone,
           unit: address.unit ?? null,
         },
-        shippingAmount: checkout.shippingAmount,
+        shippingAmount,
         shippingMethodSnapshot: {
           code: shipping.method.code,
           deliveryEstimate: shipping.method.deliveryEstimate,
           freeAbove: shipping.freeAbove,
           paymentMode: shipping.paymentMode,
-          price: checkout.shippingAmount,
+          price: shippingAmount,
           provider: shipping.method.provider,
           title: shipping.method.title,
           trackingUrlTemplate: shipping.method.trackingUrlTemplate ?? null,
@@ -655,9 +642,12 @@ export const checkoutHandlers: CheckoutHandlers = {
         addressId: input.addressId ?? addresses[0]?.id,
         customerId: input.customerId,
         discountCode: input.discountCode,
-        onUnavailableMethod: "fallback",
-        shippingMethodId: input.shippingMethodId,
       });
+      // A preview never rejects a method: it falls back to the first available one and reports the choice.
+      const shipping = findShippingOption(checkout.shippingOptions, input.shippingMethodId)
+        ?? checkout.shippingOptions[0]
+        ?? null;
+      const { finalAmount, shippingAmount, } = checkoutTotals(checkout, shipping);
 
       if (input.discountCode !== undefined && checkout.discount === null) {
         throw new Error("DISCOUNT_NOT_FOUND");
@@ -678,10 +668,10 @@ export const checkoutHandlers: CheckoutHandlers = {
         discountAmount: checkout.discountResult.discountAmount,
         discountedSubtotal: checkout.discountResult.discountedSubtotal,
         discountResult: checkout.discountResult,
-        finalAmount: checkout.finalAmount,
+        finalAmount,
         selectedAddressId: checkout.address?.id ?? null,
-        selectedShippingMethodId: checkout.shipping?.id ?? null,
-        shippingAmount: checkout.shippingAmount,
+        selectedShippingMethodId: shipping?.id ?? null,
+        shippingAmount,
         subtotal: checkout.subtotal,
         taxAmount: checkout.taxAmount,
         // The snapshot is null when no tax applies, so a disabled tax never reads as included.

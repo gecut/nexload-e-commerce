@@ -6,7 +6,7 @@ import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { OrderItem } from "../../generated/payload-types";
+import type { Order, OrderItem } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
 import { stockOperationError } from "../catalog/stock-errors";
@@ -48,31 +48,51 @@ function refusalError(errors: TransitionErrors, refusal: TransitionRefusal): Err
     .exhaustive();
 }
 
-/** Applies one transition in its own transaction and returns the customer summary of the result. */
-async function runTransition(
+/**
+ * Runs one order write in its own transaction and returns the customer summary of the written order.
+ * `apply` throws to refuse; `log` runs after the commit; `toError` maps what the transaction threw.
+ */
+async function writeOrderInTransaction<T extends { order: Order }>(
   req: PayloadRequest,
-  errors: TransitionErrors,
   policy: CommercePolicy,
-  request: TransitionRequest,
+  steps: { apply: () => Promise<T>; log: (result: T) => void; toError: (error: unknown) => unknown },
 ) {
   const started = await initTransaction(req);
 
   try {
-    const result = await applyOrderTransition(req, request);
-
-    if ("refused" in result) throw refusalError(errors, result.refused);
-    const verifying = await hasVerifyingAttempt(req, request.orderId);
-    const needsDestination = await needsRefundDestination(req, request.orderId);
+    const result = await steps.apply();
+    const verifying = await hasVerifyingAttempt(req, result.order.id);
+    const needsDestination = await needsRefundDestination(req, result.order.id);
 
     if (started) await commitTransaction(req);
-    logOrderTransitioned(request, result.from, result.openedRefund);
+    steps.log(result);
 
     return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
   } catch (error) {
     if (started) await killTransaction(req);
 
-    throw stockOperationError(errors, error);
+    throw steps.toError(error);
   }
+}
+
+/** Applies one transition in its own transaction and returns the customer summary of the result. */
+function runTransition(
+  req: PayloadRequest,
+  errors: TransitionErrors,
+  policy: CommercePolicy,
+  request: TransitionRequest,
+) {
+  return writeOrderInTransaction(req, policy, {
+    async apply() {
+      const result = await applyOrderTransition(req, request);
+
+      if ("refused" in result) throw refusalError(errors, result.refused);
+
+      return result;
+    },
+    log: (result) => logOrderTransitioned(request, result.from, result.openedRefund),
+    toError: (error) => stockOperationError(errors, error),
+  });
 }
 
 /** Applies one transition for the staff user of the request; a non-staff caller is refused. */
@@ -247,29 +267,23 @@ export const orderHandlers: OrderHandlers = {
       overrideAccess: false,
       req,
     });
-    const policy = await readCommercePolicy(req);
-    const started = await initTransaction(req);
 
-    try {
-      const result = await applyTrackingCode(req, { actor: staff, orderId: order.id, trackingCode: input.trackingCode, });
+    return writeOrderInTransaction(req, await readCommercePolicy(req), {
+      async apply() {
+        const result = await applyTrackingCode(req, { actor: staff, orderId: order.id, trackingCode: input.trackingCode, });
 
-      if ("refused" in result) {
-        throw match(result.refused)
-          .with("conflict", () => errors.CONFLICT())
-          .with("not-found", () => errors.NOT_FOUND())
-          .exhaustive();
-      }
-      const verifying = await hasVerifyingAttempt(req, result.order.id);
-      const needsDestination = await needsRefundDestination(req, result.order.id);
+        if ("refused" in result) {
+          throw match(result.refused)
+            .with("conflict", () => errors.CONFLICT())
+            .with("not-found", () => errors.NOT_FOUND())
+            .exhaustive();
+        }
 
-      if (started) await commitTransaction(req);
-      logTrackingCodeSet(result.order.id, result.correction);
-
-      return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
-    }
+        return result;
+      },
+      log: (result) => logTrackingCodeSet(result.order.id, result.correction),
+      toError: (error) => error,
+    });
   },
 
   async submitRefundDestination({ errors, input, req, }) {

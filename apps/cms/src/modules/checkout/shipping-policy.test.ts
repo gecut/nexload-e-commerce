@@ -44,13 +44,13 @@ test("a province written with a leading «استان» word resolves", () => {
 });
 
 test("a method limited to a province is offered there and nowhere else", () => {
-  const limited = { ...rule, id: 2, provinces: ["tehran"] };
+  const limited: ShippingRule = { ...rule, id: 2, provinces: ["tehran"] };
   assert.deepEqual(ids(availableShippingMethods([limited], { ...context, provinceCode: "tehran" })), [2]);
   assert.deepEqual(ids(availableShippingMethods([limited], { ...context, provinceCode: "east-azerbaijan" })), []);
 });
 
 test("an unresolved province keeps only methods without a province list", () => {
-  const limited = { ...rule, id: 2, provinces: ["tehran"] };
+  const limited: ShippingRule = { ...rule, id: 2, provinces: ["tehran"] };
   const open = { ...rule, id: 3 };
   assert.deepEqual(ids(availableShippingMethods([limited, open], { ...context, provinceCode: null })), [3]);
 });

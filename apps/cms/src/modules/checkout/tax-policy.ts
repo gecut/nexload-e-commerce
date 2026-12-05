@@ -1,8 +1,9 @@
-export type TaxSettings = {
-  enabled: boolean;
-  pricesIncludeTax: boolean;
-  rateBasisPoints: number;
-};
+import type { orderEntity } from "@repo/schema/orders/order";
+import type { z } from "zod";
+
+import type { StoreSettings } from "../settings/store-settings";
+
+export type TaxSettings = StoreSettings["tax"];
 
 export type TaxInput = {
   /** The goods subtotal after discounts, in Toman. Shipping is not taxed. */
@@ -18,7 +19,8 @@ export type TaxResult = {
   taxAmount: number;
 };
 
-export type TaxSnapshot = Pick<TaxSettings, "pricesIncludeTax" | "rateBasisPoints">;
+/** The order's `taxSnapshot` group. The group is nullable, which its inferred type does not show. */
+export type TaxSnapshot = NonNullable<z.output<typeof orderEntity.fields.taxSnapshot.schema>>;
 
 const BASIS_POINTS = 10_000;
 

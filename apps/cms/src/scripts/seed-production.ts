@@ -7,6 +7,7 @@ import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@rep
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "../seed/rich-text";
 import { basisPointsForUnitPrice, seedSlug } from "../seed/seed-helpers";
+import { seedShippingRows } from "../seed/shipping-rows";
 import {
   loadSourceData,
   seedAssetFilename,
@@ -738,38 +739,7 @@ async function main() {
     { event: "cms.seed.commerce.sync-started", step: "6/6" },
     "Syncing shipping methods and discount codes"
   );
-  const shippingRows = [
-    {
-      code: "courier",
-      paymentMode: "prepaid" as const,
-      provider: "courier" as const,
-      deliveryEstimate: "تحویل همان روز در محدوده شهر",
-      freeAbove: 3_500_000,
-      price: 120_000,
-      sortOrder: 0,
-      title: "پیک درون‌شهری",
-    },
-    {
-      code: "post",
-      paymentMode: "prepaid" as const,
-      provider: "post" as const,
-      deliveryEstimate: "۲ تا ۴ روز کاری",
-      freeAbove: 2_500_000,
-      price: 89_000,
-      sortOrder: 1,
-      title: "پست پیشتاز",
-    },
-    {
-      code: "tipax",
-      paymentMode: "prepaid" as const,
-      provider: "tipax" as const,
-      deliveryEstimate: "۱ تا ۳ روز کاری",
-      freeAbove: 4_000_000,
-      price: 145_000,
-      sortOrder: 2,
-      title: "تیپاکس",
-    },
-  ];
+  const shippingRows = seedShippingRows;
 
   const existingShipping = await fetchAllExisting<{ id: number; code: string }>("shipping-methods");
   const shippingByCode = new Map<string, number>();

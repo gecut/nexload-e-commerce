@@ -1,5 +1,9 @@
 import type { CollectionAfterReadHook, CollectionBeforeOperationHook } from "payload";
 
+import { orderEntity } from "@repo/schema/orders/order";
+
+import type { TaxSnapshot } from "../checkout/tax-policy";
+
 /**
  * `taxSnapshot` is nullable, but Payload stores a group as flat columns and cannot take or return null
  * for one: `pricesIncludeTax` defaults to false, so an order without a snapshot reads as
@@ -8,13 +12,11 @@ import type { CollectionAfterReadHook, CollectionBeforeOperationHook } from "pay
  */
 const emptyStoredSnapshot = { pricesIncludeTax: false, rateBasisPoints: null, } as const;
 
-/** A stored snapshot without a numeric rate is no snapshot. */
-export function readTaxSnapshot (value: unknown): unknown {
-  const rate = typeof value === "object" && value !== null
-    ? (value as { rateBasisPoints?: unknown }).rateBasisPoints
-    : null;
+/** A stored snapshot that does not parse as the group, such as the empty one without a rate, is no snapshot. */
+export function readTaxSnapshot (value: unknown): TaxSnapshot | null {
+  const parsed = orderEntity.fields.taxSnapshot.schema.safeParse(value);
 
-  return typeof rate === "number" ? value : null;
+  return parsed.success ? parsed.data : null;
 }
 
 export const readTaxSnapshotAsNull: CollectionAfterReadHook = ({ doc, }) => {

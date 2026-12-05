@@ -308,7 +308,12 @@ export const checkoutPreviewSchema = z.object({
   taxIncludedInPrices: z.boolean(),
 });
 
-/** A shipment tracking code; `orders.transition` and `orders.setTrackingCode` share it. */
+/**
+ * A shipment tracking code; `orders.transition` and `orders.setTrackingCode` share it. The bounds come from
+ * `orderBounds`, but the schema is restated: `orderEntity.fields.trackingCode.schema` is the nullable form, which
+ * turns blank input into null with a one-way transform (not codec-safe), and its type does not expose the
+ * required, non-nullable branch these inputs need.
+ */
 const trackingCodeSchema = z.string().trim()
   .min(orderBounds.trackingCode.minLength)
   .max(orderBounds.trackingCode.maxLength)

@@ -220,13 +220,14 @@ export async function applyTrackingCode(
   const locked = await lockOrderForUpdate(req, request.orderId);
 
   if (!locked) return { refused: "not-found", };
-  const correction = match(orderEntity.fields.status.schema.parse(locked.status))
-    .with("processing", () => false)
-    .with("shipped", () => true)
-    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => null)
+  const write = match(orderEntity.fields.status.schema.parse(locked.status))
+    .with("processing", () => ({ correction: false, }))
+    .with("shipped", () => ({ correction: true, }))
+    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => ({ refused: "conflict" as const, }))
     .exhaustive();
 
-  if (correction === null) return { refused: "conflict", };
+  if ("refused" in write) return write;
+  const { correction, } = write;
   const order = await req.payload.update({
     collection: "orders",
     data: { trackingCode: request.trackingCode, },
