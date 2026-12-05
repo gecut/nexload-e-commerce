@@ -412,9 +412,13 @@
   animation: var(--animate-catalog-sweep);
 }
 
-/* Home hero artwork: the person card and the two hats form one composition. */
-/* Its share of the hero row and the hats' overhang belong to this artwork */
-/* only, so they are named here instead of becoming scale tokens. */
+/* Home hero: the copy and the artwork (person card and two hats) form one */
+/* composition. Their shares of the hero row and the hats' overhang belong */
+/* to this artwork only, so they are named here instead of scale tokens. */
+@utility hero-content-width {
+  width: 53%;
+}
+
 @utility hero-artwork-width {
   width: 48%;
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export function HeroContent() {
   return (
-    <div className="order-1 flex w-full flex-col items-center text-center md:w-[53%] md:items-start md:text-start">
+    <div className="order-1 flex w-full flex-col items-center text-center md:hero-content-width md:items-start md:text-start">
       <div className="relative mt-4">
         <h1 className="type-display font-semibold tracking-wide text-balance">
           کلاهت‌باکس

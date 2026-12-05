@@ -55,9 +55,6 @@
   "apps/web/src/modules/landing/_faq-hub.tsx": {
     "native-control": 1
   },
-  "apps/web/src/modules/landing/_hero-content.tsx": {
-    "arbitrary-size": 1
-  },
   "apps/web/src/modules/landing/_products.tsx": {
     "arbitrary-size": 2
   },
