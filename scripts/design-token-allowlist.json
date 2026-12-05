@@ -68,29 +68,14 @@
     "arbitrary-size": 2
   },
   "apps/web/src/modules/custom-order/_customize.tsx": {
-    "font-weight": 8,
     "native-control": 8
   },
-  "apps/web/src/modules/custom-order/_preview.tsx": {
-    "font-weight": 1
-  },
-  "apps/web/src/modules/custom-order/_review.tsx": {
-    "font-weight": 1
-  },
-  "apps/web/src/modules/custom-order/_section-title.tsx": {
-    "font-weight": 1
-  },
   "apps/web/src/modules/custom-order/_start.tsx": {
-    "font-weight": 2,
     "native-control": 2
   },
   "apps/web/src/modules/custom-order/_submitted.tsx": {
-    "font-weight": 3,
     "native-control": 1,
     "raw-icon": 1
-  },
-  "apps/web/src/modules/custom-order/custom-order-demo.tsx": {
-    "font-weight": 6
   },
   "apps/web/src/modules/inquiries/supplier-form.tsx": {
     "arbitrary-shadow": 2,

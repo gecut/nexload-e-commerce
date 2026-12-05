@@ -24,7 +24,7 @@ export function Review({
         text="اطلاعات را بررسی کنید؛ تیم تولید بعد از ارسال امکان‌سنجی و قیمت نهایی را اعلام می‌کند."
         title="بازبینی درخواست"
       />
-      <dl className="grid gap-3 text-sm">
+      <dl className="grid gap-3 type-body">
         {[
           ["نام", form.fullName],
           ["موبایل", form.phone],
@@ -46,16 +46,16 @@ export function Review({
             className="border-border flex justify-between gap-4 border-b pb-3"
           >
             <dt className="text-muted">{term}</dt>
-            <dd className="text-end font-bold">{value}</dd>
+            <dd className="text-end font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
       {form.notes ? (
-        <p className="bg-background mt-4 rounded-xl p-3 text-sm leading-7">
+        <p className="bg-background mt-4 rounded-xl p-3 type-body">
           یادداشت: {form.notes}
         </p>
       ) : null}
-      <div className="bg-warning/15 text-warning-foreground mt-5 rounded-2xl p-4 text-sm leading-7">
+      <div className="bg-warning/15 text-warning-foreground mt-5 rounded-2xl p-4 type-body">
         قیمت، زمان تولید و امکان ساخت پس از بررسی تیم تولید مشخص می‌شود. این دمو
         هیچ سفارش واقعی ایجاد نمی‌کند.
       </div>

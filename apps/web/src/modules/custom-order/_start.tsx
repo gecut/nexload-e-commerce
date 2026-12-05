@@ -51,13 +51,13 @@ export function Start({ form, set }: { form: FormState; set: FieldSetter }) {
           </button>
         ))}
       </div>
-      <p className="mt-6 mb-3 text-sm font-black">شروع از مدل خام</p>
+      <p className="mt-6 mb-3 type-body font-semibold">شروع از مدل خام</p>
       <div className="grid grid-cols-3 gap-2">
         {models.map((item) => (
           <button
             key={item.id}
             aria-pressed={form.template === null && form.model === item.id}
-            className={`rounded-xl border p-3 text-xs font-bold ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
+            className={`rounded-xl border p-3 type-label ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
             onClick={() => {
               set("template", null);
               set("model", item.id);

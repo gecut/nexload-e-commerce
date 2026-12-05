@@ -24,7 +24,7 @@ export function Customize({
         text="ترکیب‌ها و محدوده‌ها فقط نمونهٔ دمو هستند؛ قابلیت تولید هنوز تأیید نشده است."
         title="جزئیات طراحی"
       />
-      <label className="mb-5 block text-sm font-bold">
+      <label className="mb-5 block type-body font-semibold">
         متریال
         <select
           className="field mt-2"
@@ -41,7 +41,7 @@ export function Customize({
         </select>
       </label>
       <div className="mb-5">
-        <p className="text-sm font-bold">رنگ</p>
+        <p className="type-body font-semibold">رنگ</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {colors
             .filter((c) => demoOptions[form.model]?.colors.includes(c.id))
@@ -58,28 +58,28 @@ export function Customize({
             ))}
         </div>
       </div>
-      <label className="mb-5 block text-sm font-bold">
+      <label className="mb-5 block type-body font-semibold">
         لوگو
         <input
           accept="image/png,image/jpeg,image/webp"
-          className="field mt-2 p-3 text-sm"
+          className="field mt-2 p-3 type-body"
           onChange={(event) => onUpload(event.target.files?.[0])}
           type="file"
         />
         {form.logoName ? (
-          <span className="text-success-soft-foreground mt-2 block text-xs">
+          <span className="text-success-soft-foreground mt-2 block type-caption">
             {form.logoName}
           </span>
         ) : null}
       </label>
-      <p className="text-sm font-bold">جایگاه لوگو</p>
+      <p className="type-body font-semibold">جایگاه لوگو</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {placements
           .filter((p) => demoOptions[form.model]?.placements.includes(p.id))
           .map((item) => (
             <button
               key={item.id}
-              className={`rounded-xl border p-3 text-start text-sm ${form.placement === item.id ? "border-accent bg-accent/10" : "border-border"}`}
+              className={`rounded-xl border p-3 text-start type-body ${form.placement === item.id ? "border-accent bg-accent/10" : "border-border"}`}
               onClick={() => set("placement", item.id)}
               type="button"
             >
@@ -88,7 +88,7 @@ export function Customize({
             </button>
           ))}
       </div>
-      <label className="mt-5 block text-sm font-bold">
+      <label className="mt-5 block type-body font-semibold">
         اندازهٔ نمایشی لوگو
         <input
           className="accent-accent mt-3 w-full"
@@ -100,11 +100,11 @@ export function Customize({
           value={form.logoScale}
         />
       </label>
-      <p className="text-muted mt-3 text-xs leading-6">
+      <p className="text-muted mt-3 type-caption">
         ویرایش سادهٔ دمو: جای لوگو را با کنترل‌های افقی و عمودی تنظیم کنید. این
         محدوده‌ها اندازهٔ تولید نیستند.
       </p>
-      <label className="mt-4 block text-sm font-bold">
+      <label className="mt-4 block type-body font-semibold">
         جابه‌جایی افقی
         <input
           aria-label="جابه‌جایی افقی"
@@ -118,7 +118,7 @@ export function Customize({
           value={form.logoOffset}
         />
       </label>
-      <label className="mt-4 block text-sm font-bold">
+      <label className="mt-4 block type-body font-semibold">
         جابه‌جایی عمودی
         <input
           aria-label="جابه‌جایی عمودی"
@@ -132,10 +132,10 @@ export function Customize({
           value={form.logoY}
         />
       </label>
-      <p className="text-muted text-xs">
+      <p className="text-muted type-caption">
         فقط PNG، JPEG و WebP تا ۵ مگابایت؛ محدودیت فنی همین دمو.
       </p>
-      <label className="mt-4 block text-sm font-bold">
+      <label className="mt-4 block type-body font-semibold">
         تعداد
         <input
           className="field mt-2"
