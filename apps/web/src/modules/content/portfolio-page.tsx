@@ -15,7 +15,6 @@ export function PortfolioPage() {
         className="site-container rounded-surface bg-surface py-section text-surface-foreground px-6 md:px-12"
         description={`این گالری بخشی از هویت تصویری ${BRAND_NAME} است. برای مشخصات، موجودی و خرید هر مدل، محصولات منتشرشده فروشگاه را ببینید.`}
         eyebrow="روایت تصویری"
-        size="display"
         title="نمونه‌هایی از کلاه‌ها در قاب واقعی"
       />
       <section className="site-container columns-2 gap-4 md:columns-3 lg:columns-4">
