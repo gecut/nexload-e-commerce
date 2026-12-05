@@ -11,9 +11,17 @@ import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 
-import { clampQuantity, parseQuantityInput } from "./_quantity";
+import {
+  clampQuantity,
+  draftAfterValueChange,
+  readTypedQuantity,
+} from "./_quantity";
 
 export type QuantityStepperProps = {
+  /**
+   * Disables the buttons. The field stays editable so focus survives a line
+   * going pending between two typed digits; callers queue or coalesce changes.
+   */
   isDisabled?: boolean;
   label: string;
   max?: number | null;
@@ -37,6 +45,15 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   // Raw text while the person types; `null` shows the committed value.
   const [draft, setDraft] = useState<string | null>(null);
+  // A new committed value replaces a draft that no longer reads as it
+  // (server cap, button press), so the field cannot show stale text.
+  const [seenValue, setSeenValue] = useState(value);
+
+  if (seenValue !== value) {
+    setSeenValue(value);
+    setDraft(draftAfterValueChange(draft, value));
+  }
+
   const isAtMin = value <= min;
   const isAtMax = max !== null && value >= max;
   const removes = isAtMin && onRemove !== undefined;
@@ -62,15 +79,13 @@ export function QuantityStepper({
           size === "lg" ? "w-16" : "w-12",
         )}
         dir="ltr"
-        disabled={isDisabled}
         inputMode="numeric"
         onBlur={() => setDraft(null)}
         onChange={(event) => {
-          const text = event.target.value;
-          setDraft(text);
-          const parsed = parseQuantityInput(text);
+          const typed = readTypedQuantity(event.target.value, min, max);
+          setDraft(typed.draft);
 
-          if (parsed !== null) onChange(clampQuantity(parsed, min, max));
+          if (typed.commit !== null) onChange(typed.commit);
         }}
         type="text"
         value={draft ?? formatNumber(value)}
