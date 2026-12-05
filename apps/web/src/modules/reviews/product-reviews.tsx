@@ -136,7 +136,7 @@ export function ProductReviews({
         </div>
 
         <Button
-          className="rounded-2xl font-semibold shadow-xs transition-all active:scale-[0.98]"
+          className="rounded-control font-semibold shadow-surface transition-all active:scale-[0.98]"
           onPress={() => setIsFormOpen(true)}
           variant="primary"
         >
@@ -146,7 +146,7 @@ export function ProductReviews({
       </div>
 
       {/* Ratings Overview Card */}
-      <div className="bg-surface-secondary/40 rounded-3xl border border-border/80 p-5 sm:p-6 grid gap-6 sm:grid-cols-12 items-center">
+      <div className="bg-surface-secondary/40 rounded-card border border-border/80 p-5 sm:p-6 grid gap-6 sm:grid-cols-12 items-center">
         <div className="sm:col-span-4 flex flex-col items-center sm:items-start border-b sm:border-b-0 sm:border-e border-border/60 pb-5 sm:pb-0 sm:pe-6">
           <div className="flex items-baseline gap-2">
             <span className="type-page-title text-foreground tracking-tight">
@@ -185,7 +185,7 @@ export function ProductReviews({
       {/* Reviews List */}
       <div className="grid gap-3.5">
         {loadFailed ? (
-          <div className="rounded-2xl border border-danger/30 bg-danger/5 p-5 type-body text-danger">
+          <div className="rounded-card border border-danger/30 bg-danger/5 p-5 type-body text-danger">
             دیدگاه‌ها دریافت نشد. لطفاً اتصال اینترنت خود را بررسی و صفحه را دوباره بارگذاری کنید.
           </div>
         ) : reviews.length > 0 ? (
@@ -193,12 +193,12 @@ export function ProductReviews({
             {reviews.map((review) => (
               <article
                 key={String(review.id)}
-                className="bg-surface rounded-2xl border border-border/80 p-4 sm:p-5 shadow-2xs transition-colors hover:border-border"
+                className="bg-surface rounded-card border border-border/80 p-4 sm:p-5 shadow-surface transition-colors hover:border-border"
               >
                 {/* Header: User & Rating */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="bg-surface-secondary text-accent flex size-9 items-center justify-center rounded-xl shadow-xs">
+                    <div className="bg-surface-secondary text-accent flex size-9 items-center justify-center rounded-control shadow-surface">
                       <UserIcon className="size-5" />
                     </div>
                     <div>
@@ -251,7 +251,7 @@ export function ProductReviews({
             {page < totalPages ? (
               <div className="flex justify-center pt-2">
                 <Button
-                  className="min-h-11 rounded-xl px-5 type-body font-semibold"
+                  className="min-h-11 rounded-control px-5 type-body font-semibold"
                   isPending={loadingMore}
                   onPress={() => void loadMore()}
                   variant="secondary"
@@ -269,8 +269,8 @@ export function ProductReviews({
           </div>
         ) : (
           /* Empty State */
-          <div className="bg-surface-secondary/40 rounded-3xl border border-dashed border-border/80 p-8 sm:p-10 text-center flex flex-col items-center gap-3">
-            <div className="bg-surface grid size-14 place-items-center rounded-2xl shadow-xs text-muted">
+          <div className="bg-surface-secondary/40 rounded-card border border-dashed border-border/80 p-8 sm:p-10 text-center flex flex-col items-center gap-3">
+            <div className="bg-surface grid size-14 place-items-center rounded-control shadow-surface text-muted">
               <CommentIcon className="size-7 opacity-40" />
             </div>
             <h3 className="type-body font-semibold text-foreground">
@@ -280,7 +280,7 @@ export function ProductReviews({
               اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید.
             </p>
             <Button
-              className="mt-2 rounded-2xl font-semibold shadow-xs"
+              className="mt-2 rounded-control font-semibold shadow-surface"
               onPress={() => setIsFormOpen(true)}
               variant="primary"
             >
@@ -298,7 +298,7 @@ export function ProductReviews({
         variant="blur"
       >
         <Modal.Container placement="center" scroll="inside" size="lg">
-          <Modal.Dialog className="bg-background max-w-lg overflow-hidden rounded-3xl border border-border/80 shadow-2xl p-0">
+          <Modal.Dialog className="bg-background max-w-lg overflow-hidden rounded-surface border border-border/80 shadow-overlay p-0">
             <Modal.CloseTrigger />
             <Modal.Header className="border-border/60 border-b px-6 pt-5 pb-4">
               <Modal.Heading className="text-foreground type-body font-semibold">
@@ -317,7 +317,7 @@ export function ProductReviews({
             >
               <Modal.Body className="grid gap-4.5 p-6">
                 {/* Interactive Star Rating */}
-                <div className="bg-surface-secondary/50 rounded-2xl border border-border/60 p-4">
+                <div className="bg-surface-secondary/50 rounded-card border border-border/60 p-4">
                   <span className="text-foreground block type-label mb-2">
                     امتیاز شما به کیفیت کالا:
                   </span>
@@ -331,7 +331,7 @@ export function ProductReviews({
                         <button
                           key={star}
                           aria-label={`${star} ستاره`}
-                          className="p-1 transition-transform hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
+                          className="p-1 transition-transform motion-safe:hover:scale-125 active:scale-95 cursor-pointer text-warning-soft-foreground"
                           onClick={() => setRating(star)}
                           onMouseEnter={() => setHoveredRating(star)}
                           onMouseLeave={() => setHoveredRating(null)}
@@ -347,7 +347,7 @@ export function ProductReviews({
                         </button>
                       ))}
                     </div>
-                    <span className="text-accent bg-accent/10 rounded-lg px-2.5 py-1 type-label">
+                    <span className="text-accent bg-accent/10 rounded-control px-2.5 py-1 type-label">
                       {RATING_LABELS[activeStarCount] ?? ""}
                     </span>
                   </div>
@@ -356,7 +356,7 @@ export function ProductReviews({
                 {/* Title Input */}
                 <FormField label="عنوان دیدگاه (اختیاری)">
                   <FormInput
-                    className="min-h-11 rounded-xl type-body"
+                    className="min-h-11 rounded-control type-body"
                     maxLength={120}
                     onChange={(event) => setTitle(event.target.value)}
                     placeholder="مثلاً: کیفیت دوخت عالی و رنگ دقیقاً مطابق تصویر"
@@ -367,7 +367,7 @@ export function ProductReviews({
                 {/* Body Textarea */}
                 <FormField label="متن دیدگاه شما">
                   <FormTextArea
-                    className="min-h-28 rounded-xl type-body"
+                    className="min-h-28 rounded-control type-body"
                     maxLength={4000}
                     onChange={(event) => setBody(event.target.value)}
                     placeholder="درباره جنس کلاه، فرم نقاب، دوام رنگ و راحتی بند تنظیم توضیح دهید…"
@@ -385,7 +385,7 @@ export function ProductReviews({
 
                 {message ? (
                   <p
-                    className={`rounded-xl px-3 py-2 type-caption ${
+                    className={`rounded-card px-3 py-2 type-caption ${
                       submitFailed
                         ? "bg-danger/10 text-danger border border-danger/20"
                         : "bg-success/10 text-success-soft-foreground border border-success/20"
@@ -397,16 +397,16 @@ export function ProductReviews({
                 ) : null}
               </Modal.Body>
 
-              <Modal.Footer className="border-border/60 flex items-center justify-end gap-2.5 border-t px-6 py-4">
+              <Modal.Footer className="border-border/60 flex items-center justify-end gap-inline border-t px-6 py-4">
                 <Button
-                  className="rounded-xl"
+                  className="rounded-control"
                   onPress={() => setIsFormOpen(false)}
                   variant="secondary"
                 >
                   انصراف
                 </Button>
                 <SubmitButton
-                  className="rounded-xl px-5 font-semibold"
+                  className="rounded-control px-5 font-semibold"
                   isPending={pending}
                   pendingLabel="در حال ثبت…"
                 >
