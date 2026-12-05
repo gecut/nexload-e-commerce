@@ -70,7 +70,10 @@ export function ReviewFormDialog({
             </p>
           </Modal.Header>
 
+          {/* The form sits between the dialog and its body, so it must pass the */}
+          {/* dialog's height down as a flex column, or the body cannot scroll. */}
           <form
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               onSubmit();
