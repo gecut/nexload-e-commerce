@@ -37,3 +37,16 @@ test("the current category is the one checked radio input", () => {
 
   assert.deepEqual(checkedRadioValues(html), ["bags"]);
 });
+
+test("a pending update keeps the radios focusable: the group turns read-only, not disabled", () => {
+  const html = renderToStaticMarkup(
+    <CatalogCategoryField categories={categories} category="bags" disabled />,
+  );
+
+  assert.match(
+    html,
+    /role="radiogroup"[^>]*aria-readonly="true"|aria-readonly="true"[^>]*role="radiogroup"/,
+  );
+  for (const input of radioInputs(html))
+    assert.doesNotMatch(input, /\sdisabled(="")?[\s/>]/);
+});

@@ -35,7 +35,8 @@ export function CatalogCategoryField({
       <RadioGroup
         aria-label="دسته‌بندی محصولات"
         className="grid gap-1"
-        isDisabled={disabled}
+        // Read-only, not disabled: a disabled input drops keyboard focus to the body while the update is pending.
+        isReadOnly={disabled}
         name="category"
         onChange={(value) => onChange(value || null)}
         value={current}
