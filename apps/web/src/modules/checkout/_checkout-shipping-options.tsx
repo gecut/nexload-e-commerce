@@ -1,6 +1,7 @@
 "use client";
 
 import { RadioGroup } from "@heroui/react";
+import { match } from "ts-pattern";
 
 import { Money } from "@/shared/ui/money";
 import { RadioTile } from "@/shared/ui/radio-tile";
@@ -11,7 +12,12 @@ export type CheckoutShippingOptionsProps = {
   methods: ReadonlyArray<
     Pick<
       CheckoutPreview["availableShippingMethods"][number],
-      "deliveryEstimate" | "id" | "price" | "title"
+      | "deliveryEstimate"
+      | "description"
+      | "id"
+      | "paymentMode"
+      | "price"
+      | "title"
     >
   >;
   onChange: (shippingMethodId: string) => void;
@@ -41,9 +47,22 @@ export function CheckoutShippingOptions({
         >
           <span>
             <strong className="block">{method.title}</strong>
+            {method.description ? (
+              <span className="type-caption text-muted mt-1 block">
+                {method.description}
+              </span>
+            ) : null}
             <span className="type-caption text-muted mt-1 block">
               {method.deliveryEstimate}
             </span>
+            {match(method.paymentMode)
+              .with("pay-on-delivery", () => (
+                <span className="type-caption text-accent mt-1 block">
+                  پرداخت هزینه ارسال هنگام تحویل
+                </span>
+              ))
+              .with("prepaid", () => null)
+              .exhaustive()}
           </span>
           <span className="type-body text-accent shrink-0 font-semibold">
             {method.price === 0 ? "رایگان" : <Money amount={method.price} />}

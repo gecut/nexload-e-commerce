@@ -7,6 +7,7 @@ import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
 
 import { CheckoutAddressOptions } from "./_checkout-address-options";
 import { CheckoutShippingOptions } from "./_checkout-shipping-options";
+import { CheckoutTaxLine } from "./_checkout-tax-line";
 
 // Literal fixtures: track B has no API or seeded database.
 const addresses = [
@@ -29,9 +30,25 @@ const addresses = [
 ];
 
 const methods = [
-  { deliveryEstimate: "۲ روز", id: 31, price: 0, title: "پست" },
-  { deliveryEstimate: "امروز", id: 32, price: 80_000, title: "پیک" },
+  {
+    deliveryEstimate: "۲ روز",
+    description: "ارسال با پست پیشتاز",
+    id: 31,
+    paymentMode: "prepaid" as const,
+    price: 0,
+    title: "پست",
+  },
+  {
+    deliveryEstimate: "امروز",
+    description: null,
+    id: 32,
+    paymentMode: "pay-on-delivery" as const,
+    price: 80_000,
+    title: "پیک",
+  },
 ];
+
+const payOnDeliveryNote = "پرداخت هزینه ارسال هنگام تحویل";
 
 test("each address tile renders one native radio input", () => {
   const html = renderToStaticMarkup(
@@ -71,4 +88,41 @@ test("each shipping tile renders one native radio input", () => {
     );
   }
   assert.deepEqual(checkedRadioValues(html), ["31"]);
+});
+
+test("shipping tiles show the description and the pay-on-delivery note", () => {
+  const html = renderToStaticMarkup(
+    <CheckoutShippingOptions
+      methods={methods}
+      onChange={() => {}}
+      value="31"
+    />,
+  );
+
+  assert.ok(html.includes("ارسال با پست پیشتاز"));
+  assert.equal(html.split(payOnDeliveryNote).length - 1, 1);
+});
+
+test("the tax line is hidden when no tax applies", () => {
+  const html = renderToStaticMarkup(
+    <dl>
+      <CheckoutTaxLine taxAmount={0} taxIncludedInPrices={false} />
+    </dl>,
+  );
+
+  assert.equal(html, "<dl></dl>");
+});
+
+test("the tax line shows the amount and the included note", () => {
+  const included = renderToStaticMarkup(
+    <CheckoutTaxLine taxAmount={90_000} taxIncludedInPrices />,
+  );
+  const added = renderToStaticMarkup(
+    <CheckoutTaxLine taxAmount={90_000} taxIncludedInPrices={false} />,
+  );
+
+  assert.ok(included.includes("مالیات بر ارزش افزوده"));
+  assert.ok(included.includes("در قیمت‌ها لحاظ شده است"));
+  assert.ok(added.includes("مالیات بر ارزش افزوده"));
+  assert.ok(!added.includes("در قیمت‌ها لحاظ شده است"));
 });

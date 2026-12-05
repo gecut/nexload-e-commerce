@@ -25,8 +25,10 @@ import {
   type CheckoutCart,
   type CheckoutPreview,
   type CheckoutState,
+  checkoutStateFrom,
   resolveCheckoutState,
 } from "./_checkout-state";
+import { CheckoutTaxLine } from "./_checkout-tax-line";
 import { legalConsentLinks } from "./_legal-consent";
 
 export function CheckoutPanel({
@@ -88,10 +90,16 @@ export function CheckoutPanel({
     }
   }, [applyCheckoutState]);
 
+  /**
+   * One preview call for the new selection. The server falls back to its first method when the
+   * requested one does not serve the address, and the panel takes its selection from the answer.
+   * With `requireAppliedDiscount`, a preview whose code was not applied is returned but not shown.
+   */
   async function updatePreview(
     nextAddressId: string,
     nextShippingId: string,
     nextDiscountCode = appliedDiscountCode,
+    { requireAppliedDiscount = false } = {},
   ): Promise<CheckoutPreview | null> {
     const selectedAddress = addresses.find(
       (item) => String(item.id) === nextAddressId,
@@ -105,28 +113,19 @@ export function CheckoutPanel({
       const knownShipping = preview?.availableShippingMethods.find(
         (item) => String(item.id) === nextShippingId,
       );
-      let nextPreview = await api.checkout.preview({
+      const nextPreview = await api.checkout.preview({
         addressId: selectedAddress.id,
         ...(nextDiscountCode ? { discountCode: nextDiscountCode } : {}),
         ...(knownShipping ? { shippingMethodId: knownShipping.id } : {}),
       });
-      let resolvedShippingId = nextShippingId;
-      const selectedShipping =
-        nextPreview.availableShippingMethods.find(
-          (item) => String(item.id) === nextShippingId,
-        ) ?? nextPreview.availableShippingMethods[0];
 
-      if (selectedShipping && String(selectedShipping.id) !== nextShippingId) {
-        resolvedShippingId = String(selectedShipping.id);
-        nextPreview = await api.checkout.preview({
-          addressId: selectedAddress.id,
-          ...(nextDiscountCode ? { discountCode: nextDiscountCode } : {}),
-          shippingMethodId: selectedShipping.id,
-        });
-      }
       if (requestId !== previewRequest.current) return null;
-      setPreview(nextPreview);
-      setShippingMethodId(resolvedShippingId);
+      if (
+        requireAppliedDiscount &&
+        nextPreview.discountResult.status !== "applied"
+      )
+        return nextPreview;
+      applyCheckoutState(checkoutStateFrom(cart, nextPreview));
 
       return nextPreview;
     } catch (error) {
@@ -148,11 +147,12 @@ export function CheckoutPanel({
       appliedDiscountCode && normalizedInput === appliedDiscountCode,
     );
     const code = removingAppliedCode ? undefined : normalizedInput || undefined;
-    const nextPreview = await updatePreview(addressId, shippingMethodId, code);
+    const nextPreview = await updatePreview(addressId, shippingMethodId, code, {
+      requireAppliedDiscount: Boolean(code),
+    });
 
     if (!nextPreview) return;
     if (code && nextPreview.discountResult.status !== "applied") {
-      await updatePreview(addressId, shippingMethodId, appliedDiscountCode);
       setDiscountError("این کد برای سبد فعلی قابل استفاده نیست.");
 
       return;
@@ -356,6 +356,10 @@ export function CheckoutPanel({
               )}
             </dd>
           </div>
+          <CheckoutTaxLine
+            taxAmount={preview.taxAmount}
+            taxIncludedInPrices={preview.taxIncludedInPrices}
+          />
           <div className="border-border type-body mt-2 flex justify-between border-t pt-4">
             <dt className="font-semibold">مبلغ قابل پرداخت</dt>
             <dd className="font-semibold">

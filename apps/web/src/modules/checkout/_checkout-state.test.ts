@@ -3,72 +3,59 @@ import test from "node:test";
 
 import { type CheckoutClient, resolveCheckoutState } from "./_checkout-state";
 
-type PreviewInput = { addressId: unknown; shippingMethodId?: unknown };
-
 function fakeClient(options: {
-  addresses: Array<{ id: number; isDefault: boolean }>;
   items: unknown[];
-  shippingIds: number[];
+  preview: {
+    addresses: Array<{ id: number }>;
+    selectedAddressId: number | null;
+    selectedShippingMethodId: number | null;
+  };
 }) {
-  const previews: PreviewInput[] = [];
+  const previews: unknown[] = [];
   const cart = { id: "cart-1", items: options.items };
   const client = {
     cart: { get: () => Promise.resolve(cart) },
     checkout: {
-      preview: (input: PreviewInput) => {
+      preview: (input: unknown) => {
         previews.push(input);
 
-        return Promise.resolve({
-          availableShippingMethods: options.shippingIds.map((id) => ({ id })),
-          shippingMethodId: input.shippingMethodId ?? null,
-        });
+        return Promise.resolve(options.preview);
       },
     },
-    customers: { listAddresses: () => Promise.resolve(options.addresses) },
   } as unknown as CheckoutClient;
 
   return { cart, client, previews };
 }
 
-test("resolveCheckoutState previews the default address with the first shipping method", async () => {
-  const { client, previews } = fakeClient({
-    addresses: [{ id: 1, isDefault: false }, { id: 2, isDefault: true }],
-    items: [{ id: "line-1" }],
-    shippingIds: [9, 10],
-  });
+test("resolveCheckoutState makes one preview call and keeps the server's selection", async () => {
+  const preview = { addresses: [{ id: 1 }, { id: 2 }], selectedAddressId: 2, selectedShippingMethodId: 9 };
+  const { cart, client, previews } = fakeClient({ items: [{ id: "line-1" }], preview });
 
   const state = await resolveCheckoutState(client);
 
-  assert.equal(state.addressId, "2");
-  assert.equal(state.shippingMethodId, "9");
-  assert.deepEqual(previews, [{ addressId: 2 }, { addressId: 2, shippingMethodId: 9 }]);
-  assert.deepEqual(state.preview, { availableShippingMethods: [{ id: 9 }, { id: 10 }], shippingMethodId: 9 });
+  assert.deepEqual(previews, [{}]);
+  assert.deepEqual(state, { addressId: "2", addresses: [{ id: 1 }, { id: 2 }], cart, preview, shippingMethodId: "9" });
 });
 
 test("resolveCheckoutState makes no preview for an empty cart", async () => {
-  const { cart, client, previews } = fakeClient({ addresses: [{ id: 1, isDefault: true }], items: [], shippingIds: [9] });
+  const preview = { addresses: [{ id: 1 }], selectedAddressId: 1, selectedShippingMethodId: 9 };
+  const { cart, client, previews } = fakeClient({ items: [], preview });
 
   const state = await resolveCheckoutState(client);
 
-  assert.deepEqual(state, { addressId: "", addresses: [{ id: 1, isDefault: true }], cart, preview: null, shippingMethodId: "" });
+  assert.deepEqual(state, { addressId: "", addresses: [], cart, preview: null, shippingMethodId: "" });
   assert.equal(previews.length, 0);
 });
 
-test("resolveCheckoutState makes no preview without an address", async () => {
-  const { client, previews } = fakeClient({ addresses: [], items: [{ id: "line-1" }], shippingIds: [9] });
+test("resolveCheckoutState keeps an addressless preview with empty selections", async () => {
+  const preview = { addresses: [], selectedAddressId: null, selectedShippingMethodId: null };
+  const { client, previews } = fakeClient({ items: [{ id: "line-1" }], preview });
 
   const state = await resolveCheckoutState(client);
 
-  assert.equal(state.preview, null);
-  assert.equal(previews.length, 0);
-});
-
-test("resolveCheckoutState keeps the first preview when no shipping method is available", async () => {
-  const { client, previews } = fakeClient({ addresses: [{ id: 1, isDefault: true }], items: [{ id: "line-1" }], shippingIds: [] });
-
-  const state = await resolveCheckoutState(client);
-
-  assert.equal(state.shippingMethodId, "");
   assert.equal(previews.length, 1);
-  assert.deepEqual(state.preview, { availableShippingMethods: [], shippingMethodId: null });
+  assert.deepEqual(state.addresses, []);
+  assert.equal(state.addressId, "");
+  assert.equal(state.shippingMethodId, "");
+  assert.equal(state.preview, preview);
 });
