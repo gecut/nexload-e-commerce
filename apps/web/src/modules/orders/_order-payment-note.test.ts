@@ -25,10 +25,15 @@ test("a cancelled order says it was cancelled", () => {
 });
 
 test("an unpaid order without the pay action says payment is not possible now", () => {
-  for (const status of ["pending-payment", "expired"] as const) {
-    assert.deepEqual(orderPaymentNote(status), {
-      paid: false,
-      text: "پرداخت این سفارش در حال حاضر ممکن نیست.",
-    });
-  }
+  assert.deepEqual(orderPaymentNote("pending-payment"), {
+    paid: false,
+    text: "پرداخت این سفارش در حال حاضر ممکن نیست.",
+  });
+});
+
+test("an expired order says its payment window has ended", () => {
+  assert.deepEqual(orderPaymentNote("expired"), {
+    paid: false,
+    text: "مهلت پرداخت این سفارش به پایان رسیده است.",
+  });
 });

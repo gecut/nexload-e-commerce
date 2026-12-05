@@ -10,7 +10,7 @@ export type OrderPaymentNote = {
 
 /**
  * The payment summary note of an order the customer cannot pay now, chosen by its status.
- * An unpaid order without the `pay` action has a payment being verified, or it expired.
+ * An unpaid order without the `pay` action has a payment being verified; an expired order has its own copy.
  */
 export function orderPaymentNote(status: OrderStatus): OrderPaymentNote {
   return match(status)
@@ -22,9 +22,13 @@ export function orderPaymentNote(status: OrderStatus): OrderPaymentNote {
       paid: false,
       text: "این سفارش لغو شده است.",
     }))
-    .with(P.union("pending-payment", "expired"), () => ({
+    .with("pending-payment", () => ({
       paid: false,
       text: "پرداخت این سفارش در حال حاضر ممکن نیست.",
+    }))
+    .with("expired", () => ({
+      paid: false,
+      text: "مهلت پرداخت این سفارش به پایان رسیده است.",
     }))
     .exhaustive();
 }
