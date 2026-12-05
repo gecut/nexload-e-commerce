@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { ModalCloseTrigger } from "@/shared/ui/dialog-close-trigger";
 
 import type { AwaitedProduct } from "./types";
 
@@ -193,7 +194,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
       >
         <Modal.Container placement="center" size="cover">
           <Modal.Dialog className="bg-background/95 max-w-4xl p-0 overflow-hidden border border-border/80 shadow-overlay">
-            <Modal.CloseTrigger />
+            <ModalCloseTrigger />
             <Modal.Header className="px-6 pt-5 pb-3 border-b border-border/60">
               <Modal.Heading className="type-body font-semibold">
                 {title ? `بررسی جزئیات: ${title}` : "نمایش با کیفیت بالا"}

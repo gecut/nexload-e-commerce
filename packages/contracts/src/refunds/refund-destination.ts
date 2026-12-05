@@ -13,8 +13,8 @@ export const refundDestinationInputSchema = z.object({
   holderName: z.string()
     .trim()
     .transform((value) => normalizePersianLetters(value))
-    .pipe(z.string().min(2)
-      .max(120)),
+    .pipe(z.string().min(2, { error: "نام صاحب حساب را وارد کنید (حداقل ۲ نویسه).", })
+      .max(120, { error: "نام صاحب حساب حداکثر ۱۲۰ نویسه است.", })),
   sheba: shebaSchema().optional(),
 }).refine(
   (value) => (value.sheba === undefined) !== (value.cardNumber === undefined),

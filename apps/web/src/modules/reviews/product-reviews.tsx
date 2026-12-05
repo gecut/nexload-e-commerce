@@ -34,7 +34,7 @@ export function ProductReviews({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [rating, setRating] = useState(5);
-  // The validation or failure message, shown inside the dialog.
+  // The submit failure message, shown inside the dialog.
   const [message, setMessage] = useState<StatusMessageState | null>(null);
   // The moderation or published copy after a successful submit. The dialog
   // closes on success, so this lives on the page, in a live region that
@@ -96,14 +96,6 @@ export function ProductReviews({
   }
 
   async function submit() {
-    if (body.trim().length < 3) {
-      setMessage({
-        text: "لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ۳ نویسه).",
-        tone: "danger",
-      });
-
-      return;
-    }
     setPending(true);
     setMessage(null);
     setResultMessage(null);

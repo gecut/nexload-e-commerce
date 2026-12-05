@@ -4,6 +4,7 @@ import { AlertDialog, Button, Card, Chip, Skeleton } from "@heroui/react";
 import { useState } from "react";
 
 import { AccountAccessState } from "@/shared/ui/account-access-state";
+import { AlertDialogCloseTrigger } from "@/shared/ui/dialog-close-trigger";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 export function AccountSurface({
@@ -111,7 +112,7 @@ export function ConfirmActionDialog({
               {isPending ? "در حال انجام…" : actionLabel}
             </Button>
           </AlertDialog.Footer>
-          <AlertDialog.CloseTrigger />
+          <AlertDialogCloseTrigger />
         </AlertDialog.Dialog>
       </AlertDialog.Container>
     </AlertDialog.Backdrop>

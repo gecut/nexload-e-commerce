@@ -60,3 +60,12 @@ test("the form uses the type scale, not a raw text size", () => {
   assert.ok(html.includes("type-body"));
   assert.ok(!/\btext-sm\b/.test(html));
 });
+
+test("the fields and the submit button sit in one form, so Enter in a field submits", () => {
+  const html = render([pendingRefund]);
+  const form = /<form[^>]*>[\s\S]*<\/form>/.exec(html)?.[0] ?? "";
+
+  assert.match(form, /name="refund-destination-value"/);
+  assert.match(form, /name="refund-destination-holder"/);
+  assert.match(form, /<button[^>]*type="submit"[^>]*>[\s\S]*ثبت اطلاعات حساب/);
+});

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { CloseButton } from "@heroui/react";
 import { useEffect, useState } from "react";
 
+import { DIALOG_CLOSE_LABEL } from "../dialog-close-trigger";
 import { Drawer } from "./drawer";
 
 export type DrawerSheetProps = Omit<DrawerRootProps, "children" | "defaultOpen" | "open"> & {
@@ -41,7 +42,7 @@ export function DrawerSheet({ title, description, icon, children, footer, finalF
                 <div className="mt-3 flex items-start gap-3">
                   {icon ? <span aria-hidden="true" className="bg-accent/12 text-accent grid size-10 shrink-0 place-items-center rounded-control">{icon}</span> : null}
                   <div className="min-w-0 flex-1"><Drawer.Title className="type-section-title font-semibold">{title}</Drawer.Title>{description ? <Drawer.Description className="text-muted mt-1 type-body">{description}</Drawer.Description> : null}</div>
-                  <Drawer.Close data-base-ui-swipe-ignore nativeButton render={<CloseButton aria-label="بستن" className="size-11 shrink-0" />} />
+                  <Drawer.Close data-base-ui-swipe-ignore nativeButton render={<CloseButton aria-label={DIALOG_CLOSE_LABEL} className="size-11 shrink-0" />} />
                 </div>
               </header>
               <Drawer.Content>{children}</Drawer.Content>

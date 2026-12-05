@@ -12,6 +12,7 @@ import { AccountSurface, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatDate, formatNumber } from "@/shared/lib/format";
 import { CodeText } from "@/shared/ui/code-text";
+import { AlertDialogCloseTrigger } from "@/shared/ui/dialog-close-trigger";
 import { FormField, FormTextArea } from "@/shared/ui/form-controls";
 import { Ltr } from "@/shared/ui/ltr";
 import { Money } from "@/shared/ui/money";
@@ -24,6 +25,7 @@ import { OrderBreakdown } from "./_order-breakdown";
 import { orderPaymentNote } from "./_order-payment-note";
 import { OrderShipment } from "./_order-shipment";
 import { RefundDestinationForm } from "./_refund-destination-form";
+import { RefundDestinationSaved } from "./_refund-destination-saved";
 import { RefundList } from "./_refund-list";
 import { OrderStatusChip } from "./order-status-chip";
 
@@ -34,6 +36,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [refundDestinationSaved, setRefundDestinationSaved] = useState(false);
   const paymentKey = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -83,7 +86,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
   return (
     <div className="grid gap-6">
       <Link
-        className="type-body text-accent inline-flex min-h-control-sm items-center gap-2 font-semibold"
+        className="type-body text-accent min-h-control-sm inline-flex items-center gap-2 font-semibold"
         href="/profile/orders"
       >
         <ArrowLeftIcon className="size-4 rotate-180" />
@@ -109,7 +112,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
                   <Card.Content className="grid gap-3 sm:grid-cols-[1fr_auto]">
                     <div>
                       <Link
-                        className="hover:text-accent inline-flex min-h-control-sm items-center font-semibold"
+                        className="hover:text-accent min-h-control-sm inline-flex items-center font-semibold"
                         href={`/shop/${item.productSnapshot.slug}`}
                       >
                         {item.productSnapshot.title}
@@ -166,10 +169,15 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
           <RefundList refunds={order.refunds} />
           {order.availableActions.includes("submit-refund-destination") ? (
             <RefundDestinationForm
-              onSubmitted={refresh}
+              onSubmitted={async () => {
+                setRefundDestinationSaved(true);
+                await refresh();
+              }}
               orderId={order.id}
               refunds={order.refunds}
             />
+          ) : refundDestinationSaved ? (
+            <RefundDestinationSaved />
           ) : null}
           <AccountSurface>
             <Card.Header>
@@ -244,7 +252,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
                 {pending ? "در حال ثبت…" : "ثبت لغو سفارش"}
               </Button>
             </AlertDialog.Footer>
-            <AlertDialog.CloseTrigger />
+            <AlertDialogCloseTrigger />
           </AlertDialog.Dialog>
         </AlertDialog.Container>
       </AlertDialog.Backdrop>

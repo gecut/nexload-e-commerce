@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Label, Radio, RadioGroup } from "@heroui/react";
+import { Button, Card, Form, Label, Radio, RadioGroup } from "@heroui/react";
 import { refundDestinationInputSchema } from "@repo/contracts/refund-destination";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -53,7 +53,7 @@ export function RefundDestinationForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
-  const fieldsRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const refund = refunds.find(
     (item) => item.status === "pending" && !item.hasDestination,
   );
@@ -70,7 +70,7 @@ export function RefundDestinationForm({
       // Commit the errors, then focus the first invalid field so a screen
       // reader announces it with its error text.
       flushSync(() => setErrors(fieldErrors(parsed.error.issues)));
-      focusFirstInvalidField(fieldsRef.current);
+      focusFirstInvalidField(formRef.current);
 
       return;
     }
@@ -96,12 +96,22 @@ export function RefundDestinationForm({
       <Card.Header>
         <Card.Title>اطلاعات حساب برای بازگشت وجه</Card.Title>
       </Card.Header>
-      <Card.Content className="grid gap-4">
-        <div className="contents" ref={fieldsRef}>
+      {/* A form, so Enter in a field submits. "aria": errors come from the */}
+      {/* schema in Persian, not from the browser's native bubble. */}
+      <Form
+        className="contents"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit(refund.id);
+        }}
+        ref={formRef}
+        validationBehavior="aria"
+      >
+        <Card.Content className="grid gap-4">
           <p className="type-body text-muted">
-            برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید. بازگشت
-            وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا ترجیح داده
-            می‌شود.
+            برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید.
+            بازگشت وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا
+            ترجیح داده می‌شود.
           </p>
           <RadioGroup
             name="refund-destination-kind"
@@ -154,19 +164,19 @@ export function RefundDestinationForm({
           >
             <FormInput />
           </FormField>
-        </div>
-        <StatusRegion message={message} />
-      </Card.Content>
-      <Card.Footer>
-        <Button
-          className="w-full"
-          isDisabled={pending}
-          onPress={() => void submit(refund.id)}
-          variant="primary"
-        >
-          {pending ? "در حال ثبت…" : "ثبت اطلاعات حساب"}
-        </Button>
-      </Card.Footer>
+          <StatusRegion message={message} />
+        </Card.Content>
+        <Card.Footer>
+          <Button
+            className="w-full"
+            isDisabled={pending}
+            type="submit"
+            variant="primary"
+          >
+            {pending ? "در حال ثبت…" : "ثبت اطلاعات حساب"}
+          </Button>
+        </Card.Footer>
+      </Form>
     </AccountSurface>
   );
 }

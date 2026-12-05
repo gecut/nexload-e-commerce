@@ -1,13 +1,16 @@
 "use client";
 
-import { Button, Modal } from "@heroui/react";
+import { Button, Form, Modal } from "@heroui/react";
 import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { formatNumber } from "@/shared/lib/format";
+import { ModalCloseTrigger } from "@/shared/ui/dialog-close-trigger";
+import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
 import {
   FormField,
   FormInput,
@@ -15,6 +18,8 @@ import {
   SubmitButton,
 } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
+
+import { reviewBodyError } from "./_review-body-error";
 
 const RATING_LABELS: Record<number, string> = {
   1: "بسیار ضعیف",
@@ -27,11 +32,12 @@ const RATING_LABELS: Record<number, string> = {
 export type ReviewFormDialogProps = {
   body: string;
   isOpen: boolean;
-  /** The submit result or validation message; `null` hides the status line. */
+  /** The submit failure message; `null` hides the status line. The dialog checks the body itself. */
   message: StatusMessageState | null;
   onBodyChange: (body: string) => void;
   onOpenChange: (isOpen: boolean) => void;
   onRatingChange: (rating: number) => void;
+  /** Called only with a body long enough to submit. */
   onSubmit: () => void;
   onTitleChange: (title: string) => void;
   pending: boolean;
@@ -54,12 +60,28 @@ export function ReviewFormDialog({
 }: ReviewFormDialogProps) {
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const activeStarCount = hoveredRating ?? rating;
+  const [bodyError, setBodyError] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function submit() {
+    const error = reviewBodyError(body);
+
+    if (error) {
+      // Commit the error first, then move focus to the body field, so a
+      // screen reader announces it with its error text.
+      flushSync(() => setBodyError(error));
+      focusFirstInvalidField(formRef.current);
+
+      return;
+    }
+    onSubmit();
+  }
 
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
       <Modal.Container placement="center" scroll="inside" size="lg">
         <Modal.Dialog className="bg-background rounded-surface border-border/80 shadow-overlay max-w-lg overflow-hidden border p-0">
-          <Modal.CloseTrigger />
+          <ModalCloseTrigger />
           <Modal.Header className="border-border/60 border-b px-6 pt-5 pb-4">
             <Modal.Heading className="text-foreground type-body font-semibold">
               ثبت تجربه خرید و دیدگاه
@@ -72,12 +94,15 @@ export function ReviewFormDialog({
 
           {/* The form sits between the dialog and its body, so it must pass the */}
           {/* dialog's height down as a flex column, or the body cannot scroll. */}
-          <form
+          {/* "aria": the required body shows the Persian message, not the browser's native one. */}
+          <Form
+            ref={formRef}
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
-              onSubmit();
+              submit();
             }}
+            validationBehavior="aria"
           >
             <Modal.Body className="grid gap-4.5 p-6">
               {/* Interactive Star Rating */}
@@ -132,11 +157,14 @@ export function ReviewFormDialog({
               </FormField>
 
               {/* Body Textarea */}
-              <FormField label="متن دیدگاه شما">
+              <FormField error={bodyError} isRequired label="متن دیدگاه شما">
                 <FormTextArea
                   className="rounded-control type-body min-h-28"
                   maxLength={4000}
-                  onChange={(event) => onBodyChange(event.target.value)}
+                  onChange={(event) => {
+                    setBodyError(undefined);
+                    onBodyChange(event.target.value);
+                  }}
                   placeholder="درباره جنس کلاه، فرم نقاب، دوام رنگ و راحتی بند تنظیم توضیح دهید…"
                   value={body}
                 />
@@ -176,7 +204,7 @@ export function ReviewFormDialog({
                 ارسال و ثبت دیدگاه
               </SubmitButton>
             </Modal.Footer>
-          </form>
+          </Form>
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>

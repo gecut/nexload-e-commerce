@@ -3,6 +3,8 @@
 import { AlertDialog, Button } from "@heroui/react";
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { AlertDialogCloseTrigger } from "@/shared/ui/dialog-close-trigger";
+
 export type CartClearDialogProps = {
   isOpen: boolean;
   isPending: boolean;
@@ -49,7 +51,7 @@ export function CartClearDialog({
               <span>{isPending ? "در حال حذف..." : "بله، خالی شود"}</span>
             </Button>
           </AlertDialog.Footer>
-          <AlertDialog.CloseTrigger />
+          <AlertDialogCloseTrigger />
         </AlertDialog.Dialog>
       </AlertDialog.Container>
     </AlertDialog.Backdrop>

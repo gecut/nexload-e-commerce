@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
+import { ModalCloseTrigger } from "@/shared/ui/dialog-close-trigger";
 import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
 import {
   FormField,
@@ -91,7 +92,7 @@ export function AddressFormDialog({
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
       <Modal.Container placement="auto" scroll="inside" size="lg">
         <Modal.Dialog>
-          <Modal.CloseTrigger />
+          <ModalCloseTrigger />
           <Modal.Header>
             <Modal.Heading>
               {address ? "ویرایش نشانی" : "افزودن نشانی"}
