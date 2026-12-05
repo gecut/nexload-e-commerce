@@ -132,6 +132,7 @@ export async function getArticles(
   page = 1,
   pageSize = 12,
   categorySlug?: string,
+  query?: string,
 ) {
   "use cache";
 
@@ -140,10 +141,21 @@ export async function getArticles(
   const cleanCategorySlug = categorySlug
     ? safeDecodeSlug(categorySlug)
     : undefined;
+  const cleanQuery = query?.trim();
 
   return cms.operations.content.listArticles({
     page,
     pageSize,
     ...(cleanCategorySlug ? { categorySlug: cleanCategorySlug } : {}),
+    ...(cleanQuery ? { query: cleanQuery } : {}),
   });
+}
+
+export async function getArticleCategories() {
+  "use cache";
+
+  cacheLife("content");
+  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
+
+  return cms.operations.content.listArticleCategories({});
 }

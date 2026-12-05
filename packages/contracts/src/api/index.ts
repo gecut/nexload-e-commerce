@@ -187,7 +187,12 @@ const content = {
     .input(z.object({ slug: articleEntity.fields.slug.schema, }))
     .output(articleDetailProjectionSchema),
   listArticles: oc.route({ method: "GET", path: "/content/articles", })
-    .input(pageInput.extend({ categorySlug: articleCategoryEntity.fields.slug.schema.optional(), }))
+    .input(pageInput.extend({
+      categorySlug: articleCategoryEntity.fields.slug.schema.optional(),
+      query: z.string().trim()
+        .max(200)
+        .optional(),
+    }))
     .output(z.object({
       items: z.array(articleCardProjectionSchema),
       page: z.number().int()

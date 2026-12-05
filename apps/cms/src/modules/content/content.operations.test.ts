@@ -145,3 +145,80 @@ test("the site chrome lists only active categories, sorted by title", async () =
     { id: 3, slug: "hats", title: "کلاه", },
   ],);
 },);
+
+type RecordedFind = Record<string, unknown>;
+
+// A request whose payload records every find call and answers with the given docs.
+function requestRecording(docs: unknown[],) {
+  const calls: RecordedFind[] = [];
+  const req = {
+    payload: {
+      find: (args: RecordedFind,) => {
+        calls.push(args,);
+
+        return Promise.resolve({ docs, page: 1, totalDocs: docs.length, totalPages: docs.length > 0 ? 1 : 0, },);
+      },
+    },
+  };
+
+  return { calls, req, };
+}
+
+type ListHandler<Name extends "listArticleCategories" | "listArticles"> = Parameters<(typeof contentHandlers)[Name]>[0];
+
+test("the article categories are the active ones, read with public access and sorted by title", async () => {
+  const { calls, req, } = requestRecording([
+    { active: true, description: "درباره کلاه", id: 1, slug: "hats", title: "کلاه", },
+    { active: true, description: null, id: 2, slug: "care", title: "نگهداری", },
+  ],);
+  const categories = await contentHandlers.listArticleCategories({
+    input: {},
+    req,
+  } as unknown as ListHandler<"listArticleCategories">,);
+
+  assert.deepEqual(categories, [
+    { description: "درباره کلاه", id: 1, slug: "hats", title: "کلاه", },
+    { description: null, id: 2, slug: "care", title: "نگهداری", },
+  ],);
+  assert.equal(calls.length, 1,);
+  assert.deepEqual(
+    { collection: calls[0]?.collection, depth: calls[0]?.depth, overrideAccess: calls[0]?.overrideAccess, pagination: calls[0]?.pagination, sort: calls[0]?.sort, where: calls[0]?.where, },
+    { collection: "article-categories", depth: 0, overrideAccess: false, pagination: false, sort: "title", where: { active: { equals: true, }, }, },
+  );
+},);
+
+function listArticles(input: { categorySlug?: string; page: number; pageSize: number; query?: string },) {
+  const recording = requestRecording([],);
+
+  return contentHandlers.listArticles({
+    input,
+    req: recording.req,
+  } as unknown as ListHandler<"listArticles">,).then(() => recording.calls,);
+}
+
+test("a search query filters the articles by title", async () => {
+  const [call,] = await listArticles({ page: 1, pageSize: 13, query: "نمد", },);
+
+  assert.ok(call,);
+  assert.equal(call.collection, "articles",);
+  assert.equal(call.overrideAccess, false,);
+  assert.deepEqual(call.where, {
+    and: [
+      { _status: { equals: "published", }, },
+      { "category.active": { equals: true, }, },
+      { title: { contains: "نمد", }, },
+    ],
+  },);
+},);
+
+test("no search query adds no title filter", async () => {
+  const calls = await listArticles({ categorySlug: "hats", page: 1, pageSize: 13, },);
+
+  assert.deepEqual(calls[0]?.where, {
+    and: [
+      { _status: { equals: "published", }, },
+      { "category.slug": { equals: "hats", }, },
+      { "category.active": { equals: true, }, },
+    ],
+  },);
+},);

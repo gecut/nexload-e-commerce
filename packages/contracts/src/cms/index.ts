@@ -748,11 +748,18 @@ export const cmsOperations = defineCMSOperations({
         }),
       }),
     }),
+    listArticleCategories: operation({
+      input: z.object({}),
+      output: z.array(articleCategoryProjectionSchema),
+    }),
     listArticles: operation({
       input: z.object({
         categorySlug: articleCategoryEntity.fields.slug.schema.optional(),
         page,
         pageSize,
+        query: z.string().trim()
+          .max(200)
+          .optional(),
       }),
       output: z.object({
         items: z.array(articleCardProjectionSchema),

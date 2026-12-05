@@ -2,17 +2,19 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { getArticles } from "@/modules/content/server";
+import { getArticleCategories, getArticles } from "@/modules/content/server";
 import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
-import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
 import { SectionHeader } from "@/shared/ui/section-header";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
+import { BlogEmptyState } from "./_blog-empty-state";
+import { BlogFilters } from "./_blog-filters";
+import { readBlogSearchParams } from "./_blog-search-params";
 import { BlogCard } from "./blog-card";
 
 type BlogIndexProps = {
@@ -30,18 +32,16 @@ function blogPageHref(query: URLSearchParams, page: number): string {
 }
 
 async function BlogIndexContent({ searchParams }: BlogIndexProps) {
-  const params = await searchParams;
-  const page = Math.max(
-    1,
-    Number(typeof params.page === "string" ? params.page : 1) || 1,
-  );
-  const category =
-    typeof params.category === "string" ? params.category : undefined;
-  const result = await getArticles(page, 13, category);
+  const { category, page, q } = readBlogSearchParams(await searchParams);
+  const [result, categories] = await Promise.all([
+    getArticles(page, 13, category, q),
+    getArticleCategories(),
+  ]);
   const [featured, ...articles] = result.items;
   const query = new URLSearchParams();
 
   if (category) query.set("category", category);
+  if (q) query.set("q", q);
 
   return (
     <div className="pb-20">
@@ -51,12 +51,14 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
           className="absolute inset-0 [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem] opacity-[0.045]"
         />
         <div className="site-container gap-block relative grid items-center md:grid-cols-[1fr_20rem]">
-          <PageHeader
-            description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول."
-            eyebrow={`مجله ${BRAND_NAME}`}
-            size="display"
-            title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه"
-          />
+          <div className="gap-block grid min-w-0">
+            <PageHeader
+              description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول."
+              eyebrow={`مجله ${BRAND_NAME}`}
+              title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه"
+            />
+            <BlogFilters activeCategory={category} categories={categories} query={q} />
+          </div>
           <div className="relative hidden aspect-square md:block">
             <Image
               alt=""
@@ -109,11 +111,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
             </Link>
           </article>
         ) : (
-          <EmptyState
-            className="bg-background shadow-raised"
-            description="پس از انتشار محتوا در CMS، مقاله‌ها در این بخش نمایش داده می‌شوند."
-            title="مقاله‌ای برای نمایش وجود ندارد"
-          />
+          <BlogEmptyState filtered={category !== undefined || q !== undefined} />
         )}
 
         {articles.length > 0 ? (

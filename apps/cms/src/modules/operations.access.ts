@@ -34,6 +34,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     getLegalPage: publicOperationAccess,
     getPage: publicOperationAccess,
     getSiteChrome: publicOperationAccess,
+    listArticleCategories: publicOperationAccess,
     listArticles: publicOperationAccess,
   },
   orders: {

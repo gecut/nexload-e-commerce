@@ -3,6 +3,7 @@ import "server-only";
 export { fallbackSiteChrome } from "./_site-chrome-fallback";
 export {
   getArticle,
+  getArticleCategories,
   getArticles,
   getContentPage,
   getLandingData,

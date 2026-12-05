@@ -79,7 +79,7 @@ function trustBadges(trust: StoreSettings["trust"],) {
 
 async function listPublishedArticles(
   req: PayloadRequest,
-  input: { categorySlug?: string; page: number; pageSize: number },
+  input: { categorySlug?: string; page: number; pageSize: number; query?: string },
 ) {
   const filters: Where[] = [
     { _status: { equals: "published", }, },
@@ -87,6 +87,7 @@ async function listPublishedArticles(
       ? [{ "category.slug": { equals: input.categorySlug, }, } satisfies Where]
       : []),
     { "category.active": { equals: true, }, },
+    ...(input.query ? [{ title: { contains: input.query, }, } satisfies Where] : []),
   ];
   const result = await req.payload.find({
     collection: "articles",
@@ -259,6 +260,20 @@ export const contentHandlers: ContentHandlers = {
       supportPhone: settings.supportPhone,
       trust: trustBadges(settings.trust,),
     };
+  },
+
+  async listArticleCategories({ req, }) {
+    const result = await req.payload.find({
+      collection: "article-categories",
+      depth: 0,
+      overrideAccess: false,
+      pagination: false,
+      req,
+      sort: "title",
+      where: { active: { equals: true, }, },
+    });
+
+    return result.docs.map(articleCategoryProjection);
   },
 
   async listArticles({ input, req, }) {
