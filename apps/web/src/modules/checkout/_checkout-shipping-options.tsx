@@ -82,7 +82,13 @@ export function CheckoutShippingOptions({
               .exhaustive()}
           </span>
           <span className="type-body text-accent shrink-0 font-semibold">
-            {method.price === 0 ? "رایگان" : <Money amount={method.price} />}
+            {match(method.paymentMode)
+              // Paid to the carrier on delivery: the preview price is 0, but it is not free.
+              .with("pay-on-delivery", () => "پس‌کرایه")
+              .with("prepaid", () =>
+                method.price === 0 ? "رایگان" : <Money amount={method.price} />,
+              )
+              .exhaustive()}
           </span>
         </RadioTile>
       ))}
