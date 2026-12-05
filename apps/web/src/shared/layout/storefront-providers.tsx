@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import { I18nProvider } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { CartDrawer, CartProvider } from "@/modules/cart";
 import { signedOutEvent } from "@/shared/lib/signed-out";
 import { OverlayProvider } from "@/shared/ui/overlay";
+import { PersianLocaleProvider } from "@/shared/ui/persian-locale-provider";
 
 export type StorefrontProvidersProps = {
   children: ReactNode;
@@ -25,18 +25,14 @@ export function StorefrontProviders({ children }: StorefrontProvidersProps) {
     return () => window.removeEventListener(signedOutEvent, refresh);
   }, [router]);
 
-  // React Aria reads direction and number format from this locale: arrow keys
-  // in horizontal radio groups and tabs follow RTL, and its own number output
-  // (progress and slider value text) uses Persian digits. Money and other
-  // display numbers do not use it; they go through the persian formatters.
   return (
-    <I18nProvider locale="fa-IR">
+    <PersianLocaleProvider>
       <OverlayProvider>
         <CartProvider>
           {children}
           <CartDrawer />
         </CartProvider>
       </OverlayProvider>
-    </I18nProvider>
+    </PersianLocaleProvider>
   );
 }

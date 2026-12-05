@@ -8,12 +8,21 @@ type CatalogSort = (typeof catalogSortOptions)[number]["value"];
 
 export type CatalogSortRadiosProps = {
   isDisabled: boolean;
-  onSelect: (sort: CatalogSort) => void;
+  /** The focused choice moved, for example with an arrow key. Not yet a choice. */
+  onChange: (sort: CatalogSort) => void;
+  /** The customer chose a sort: a press on an option, or Enter or Space on the focused one. */
+  onCommit: (sort: CatalogSort) => void;
   value: CatalogSort;
 };
 
-/** The sort choices of the mobile sort sheet. */
-export function CatalogSortRadios({ isDisabled, onSelect, value }: CatalogSortRadiosProps) {
+const commitKeys = new Set(["Enter", " "]);
+
+/**
+ * The sort choices of the mobile sort sheet. Arrow keys move the checked
+ * option without applying it, so a keyboard user can reach any option
+ * before choosing.
+ */
+export function CatalogSortRadios({ isDisabled, onChange, onCommit, value }: CatalogSortRadiosProps) {
   return (
     <RadioGroup
       aria-label="مرتب‌سازی"
@@ -22,12 +31,23 @@ export function CatalogSortRadios({ isDisabled, onSelect, value }: CatalogSortRa
       onChange={(next) => {
         const option = catalogSortOptions.find((item) => item.value === next);
 
-        if (option) onSelect(option.value);
+        if (option) onChange(option.value);
       }}
       value={value}
     >
       {catalogSortOptions.map((option) => (
-        <Radio key={option.value} value={option.value}>
+        <Radio
+          key={option.value}
+          onKeyDown={(event) => {
+            if (isDisabled || !commitKeys.has(event.key)) return;
+            event.preventDefault();
+            onCommit(option.value);
+          }}
+          onPointerUp={() => {
+            if (!isDisabled) onCommit(option.value);
+          }}
+          value={option.value}
+        >
           <Radio.Content className="min-h-control-sm w-full">
             <Radio.Control>
               <Radio.Indicator />

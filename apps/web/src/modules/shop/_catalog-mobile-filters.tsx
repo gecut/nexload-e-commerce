@@ -112,14 +112,18 @@ function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
 function SortDrawer({ close, open, finish }: DrawerLifecycle) {
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
-  const selected = useRef<(typeof catalogSortOptions)[number]["value"] | null>(
+  // The checked option follows arrow keys, but only an explicit choice
+  // (press, Enter or Space) applies it. Dismissing the sheet discards it,
+  // as the filter sheets discard an unapplied draft.
+  const [focused, setFocused] = useState(filters.sort);
+  const chosen = useRef<(typeof catalogSortOptions)[number]["value"] | null>(
     null,
   );
   const complete = (nextOpen: boolean) => {
-    if (!nextOpen && selected.current !== null) {
-      const sort = selected.current;
-      selected.current = null;
-      commit({ type: "sort", sort });
+    if (!nextOpen && chosen.current !== null) {
+      const sort = chosen.current;
+      chosen.current = null;
+      if (sort !== filters.sort) commit({ type: "sort", sort });
     }
     finish(nextOpen);
   };
@@ -135,11 +139,13 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
     >
       <CatalogSortRadios
         isDisabled={pending}
-        onSelect={(sort) => {
-          selected.current = sort;
+        onChange={setFocused}
+        onCommit={(sort) => {
+          setFocused(sort);
+          chosen.current = sort;
           close();
         }}
-        value={filters.sort}
+        value={focused}
       />
     </DrawerSheet>
   );
