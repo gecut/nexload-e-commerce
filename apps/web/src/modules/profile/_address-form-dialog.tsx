@@ -3,6 +3,7 @@
 import type { Key } from "@heroui/react";
 
 import { Button, Form, Modal } from "@heroui/react";
+import { addressBounds } from "@repo/contracts/address-bounds";
 import { useState } from "react";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
@@ -16,6 +17,7 @@ import { StatusRegion } from "@/shared/ui/status-region";
 import { findProvince, IRAN_PROVINCES } from "@nexload-sdk/persian/geo";
 
 import type {
+  AddressFieldErrors,
   AddressFormField,
   AddressFormValues,
   AddressPayload,
@@ -23,6 +25,7 @@ import type {
 import type { Address } from "./_profile-types";
 
 import {
+  addressFormFieldErrors,
   addressFormSchema,
   addressFormValues,
   toAddressPayload,
@@ -36,8 +39,6 @@ export type AddressFormDialogProps = {
   onOpenChange: (open: boolean) => void;
   onSubmit: (payload: AddressPayload) => Promise<void>;
 };
-
-type FieldErrors = Partial<Record<AddressFormField, string>>;
 
 const provinceOptions = IRAN_PROVINCES.map((province) => ({
   id: province.code,
@@ -55,7 +56,7 @@ export function AddressFormDialog({
   const [form, setForm] = useState<AddressFormValues>(() =>
     addressFormValues(address),
   );
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
 
   function update(field: AddressFormField, value: string) {
     const next = field === "recipientPhone" ? sanitizePhoneNumber(value) : value;
@@ -72,13 +73,7 @@ export function AddressFormDialog({
     const result = addressFormSchema.safeParse(form);
 
     if (!result.success) {
-      const errors: FieldErrors = {};
-
-      for (const issue of result.error.issues) {
-        const field = issue.path[0] as AddressFormField;
-        errors[field] ??= issue.message;
-      }
-      setFieldErrors(errors);
+      setFieldErrors(addressFormFieldErrors(result.error));
 
       return;
     }
@@ -99,11 +94,13 @@ export function AddressFormDialog({
               اطلاعات تحویل را دقیق وارد کنید تا سفارش بدون تأخیر ارسال شود.
             </p>
           </Modal.Header>
+          {/* "aria": empty required fields show the schema's Persian message, not the browser's native one. */}
           <Form
             onSubmit={(event) => {
               event.preventDefault();
               submit();
             }}
+            validationBehavior="aria"
           >
             <Modal.Body className="grid gap-4 sm:grid-cols-2">
               <FormField
@@ -113,7 +110,7 @@ export function AddressFormDialog({
                 name="label"
               >
                 <FormInput
-                  maxLength={100}
+                  maxLength={addressBounds.label.maxLength}
                   onChange={(event) => update("label", event.target.value)}
                   placeholder="خانه یا محل کار"
                   value={form.label}

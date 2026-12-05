@@ -4,6 +4,7 @@ import test from "node:test";
 import type { Address } from "./_profile-types";
 
 import {
+  addressFormFieldErrors,
   addressFormSchema,
   addressFormValues,
   toAddressPayload,
@@ -57,6 +58,41 @@ test("an empty first name fails with a Persian message", () => {
     issueMessage({ ...validInput, recipientFirstName: "  " }, "recipientFirstName"),
     "نام گیرنده را وارد کنید.",
   );
+});
+
+test("a 101-character first name fails with the Persian bound message", () => {
+  assert.equal(
+    issueMessage({ ...validInput, recipientFirstName: "ا".repeat(101) }, "recipientFirstName"),
+    "نام گیرنده حداکثر ۱۰۰ نویسه است.",
+  );
+});
+
+test("a 4-character address line fails with the Persian minimum message", () => {
+  assert.equal(
+    issueMessage({ ...validInput, addressLine: "خیاب" }, "addressLine"),
+    "نشانی باید دست‌کم ۵ نویسه باشد.",
+  );
+});
+
+test("a 21-character plaque fails with the Persian bound message", () => {
+  assert.equal(
+    issueMessage({ ...validInput, plaque: "1".repeat(21) }, "plaque"),
+    "پلاک حداکثر ۲۰ نویسه است.",
+  );
+});
+
+test("the field errors keep one message per invalid field", () => {
+  const result = addressFormSchema.safeParse({
+    ...validInput,
+    postalCode: "۱۲۳",
+    recipientFirstName: "",
+  });
+
+  assert.ok(!result.success, "the input is rejected");
+  assert.deepEqual(addressFormFieldErrors(result.error), {
+    postalCode: "کد پستی معتبر نیست.",
+    recipientFirstName: "نام گیرنده را وارد کنید.",
+  });
 });
 
 test("the payload carries both the legacy and the snapshot keys", () => {
