@@ -3,7 +3,7 @@
 import { Button } from "@heroui/react";
 import { useCallback, useState } from "react";
 
-import type { StatusMessageTone } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -12,11 +12,9 @@ import { StatusMessage } from "@/shared/ui/status-message";
 import type { AddressFormValues } from "./_address-form-dialog";
 import type { Address } from "./_profile-types";
 
-import { AddressDeleteDialog } from "./_address-delete-dialog";
-import { AddressFormModal } from "./_address-form-dialog";
+import { ConfirmActionDialog } from "./_account-ui";
+import { AddressFormDialog } from "./_address-form-dialog";
 import { AddressList } from "./_address-list";
-
-type AddressMessage = { text: string; tone: StatusMessageTone };
 
 export function AddressesPage({ initial }: { initial: Address[] }) {
   const [addresses, setAddresses] = useState(initial);
@@ -27,7 +25,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
   const [pendingAddressId, setPendingAddressId] = useState<
     Address["id"] | null
   >(null);
-  const [message, setMessage] = useState<AddressMessage | null>(null);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -127,7 +125,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
         pendingAddressId={pendingAddressId}
       />
 
-      <AddressFormModal
+      <AddressFormDialog
         key={`${modalOpen}-${editingAddress?.id ?? "new"}`}
         address={editingAddress}
         error={message?.tone === "danger" ? message.text : null}
@@ -137,11 +135,16 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
         onSubmit={saveAddress}
       />
 
-      <AddressDeleteDialog
+      <ConfirmActionDialog
+        actionLabel="حذف نشانی"
+        description="این نشانی برای همیشه حذف می‌شود و قابل بازگردانی نیست."
         isOpen={deletingAddress !== null}
         isPending={pendingAddressId !== null}
         onConfirm={removeAddress}
-        onClose={() => setDeletingAddress(null)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingAddress(null);
+        }}
+        title="حذف این نشانی؟"
       />
     </div>
   );

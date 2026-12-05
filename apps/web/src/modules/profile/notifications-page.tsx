@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Card } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { usePagedList } from "@/shared/lib/use-paged-list";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { NotificationsResult } from "./_profile-types";
 
@@ -73,11 +74,7 @@ export function NotificationsPage({ initial }: { initial: NotificationsResult })
       />
 
       {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
+        <StatusMessage tone="danger">{message}</StatusMessage>
       ) : null}
 
       {result.items.length > 0 ? (

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import {
   FormField,
@@ -26,8 +28,7 @@ const initialForm = {
 export function SupplierForm() {
   const [form, setForm] = useState(initialForm);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
 
   function update(key: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [key]: value, }));
@@ -40,11 +41,12 @@ export function SupplierForm() {
     try {
       await api.inquiries.submitSupplierApplication(form);
       setForm(initialForm);
-      setSent(true);
-      setMessage("درخواست همکاری شما ثبت شد. نتیجه بررسی از طریق اطلاعات تماس اعلام می‌شود.");
+      setMessage({
+        text: "درخواست همکاری شما ثبت شد. نتیجه بررسی از طریق اطلاعات تماس اعلام می‌شود.",
+        tone: "success",
+      });
     } catch (error) {
-      setSent(false);
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -62,7 +64,7 @@ export function SupplierForm() {
       <FormField label="ظرفیت تقریبی ماهانه (اختیاری)"><FormInput maxLength={120} onChange={(event) => update("monthlyCapacity", event.target.value)} value={form.monthlyCapacity} /></FormField>
       <FormField className="md:col-span-2" isRequired label="توضیحات همکاری"><FormTextArea className="min-h-40" maxLength={4000} minLength={3} onChange={(event) => update("message", event.target.value)} value={form.message} /></FormField>
       <SubmitButton className="md:col-span-2" isPending={pending} pendingLabel="در حال ارسال…">ثبت درخواست همکاری</SubmitButton>
-      {message ? <StatusMessage className="md:col-span-2" tone={sent ? "success" : "danger"}>{message}</StatusMessage> : null}
+      {message ? <StatusMessage className="md:col-span-2" tone={message.tone}>{message.text}</StatusMessage> : null}
     </form>
   );
 }

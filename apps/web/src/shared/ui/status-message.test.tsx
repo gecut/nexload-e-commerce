@@ -30,3 +30,13 @@ test("the tone sets the alert status the caller passed", () => {
   assert.match(success, /alert--success/);
   assert.match(info, /alert--accent/);
 });
+
+test("a status message shows the title the caller passes above the text", () => {
+  const html = renderToStaticMarkup(
+    <StatusMessage title="بارگذاری انجام نشد" tone="danger">
+      خطای شبکه
+    </StatusMessage>,
+  );
+
+  assert.match(html, /بارگذاری انجام نشد[\s\S]*خطای شبکه/);
+});

@@ -2,7 +2,7 @@
 
 import type { FormEvent } from "react";
 
-import { Alert, Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
+import { Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
 import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
@@ -19,6 +19,7 @@ import { formatNumber } from "@/shared/lib/format";
 import { CodeText } from "@/shared/ui/code-text";
 import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 
 type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
@@ -142,16 +143,12 @@ export function CartOrderSummary({
           </div>
 
           {message ? (
-            <Alert
+            <StatusMessage
               className="mt-3 type-caption"
-              status={
-                quote?.discountResult.status === "applied" ? "success" : "danger"
-              }
+              tone={quote?.discountResult.status === "applied" ? "success" : "danger"}
             >
-              <Alert.Content>
-                <Alert.Description>{message}</Alert.Description>
-              </Alert.Content>
-            </Alert>
+              {message}
+            </StatusMessage>
           ) : null}
         </form>
 

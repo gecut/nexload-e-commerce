@@ -4,6 +4,8 @@ import { Card } from "@heroui/react";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { useCart } from "@/modules/cart";
 import { readableApiError } from "@/shared/lib/api.client";
 import { StatusMessage } from "@/shared/ui/status-message";
@@ -32,8 +34,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const selected = purchase.selectedVariant(product.variants, variantId);
   const [quantity, setQuantity] = useState(1);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [messageKind, setMessageKind] = useState<"danger" | "success">("success");
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
   const { addItem, cart, openCart, pendingItemIds, removeItem, updateQuantity } = useCart();
 
   if (purchase.isOutOfStock(product.variants) || !selected) return <OutOfStock />;
@@ -52,8 +53,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const cartQuantities = new Map(cart?.items.map((item) => [item.variant.id, item.quantity]));
 
   function fail(error: unknown) {
-    setMessageKind("danger");
-    setMessage(readableApiError(error));
+    setMessage({ text: readableApiError(error), tone: "danger" });
   }
 
   async function applyQuantity(target: number) {
@@ -76,8 +76,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     try {
       await removeItem(inCartItem.id, variant.id);
       setQuantity(1);
-      setMessageKind("success");
-      setMessage("محصول از سبد خرید شما حذف شد.");
+      setMessage({ text: "محصول از سبد خرید شما حذف شد.", tone: "success" });
     } catch (error) {
       fail(error);
     }
@@ -95,8 +94,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         variantTitle: variant.title,
         unitPrice,
       });
-      setMessageKind("success");
-      setMessage("محصول با موفقیت به سبد خرید افزوده شد.");
+      setMessage({ text: "محصول با موفقیت به سبد خرید افزوده شد.", tone: "success" });
     } catch (error) {
       fail(error);
     } finally {
@@ -146,7 +144,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             onOpenCart={openCart}
             productId={product.id}
             productTitle={product.title}
-            purchaseMessage={message ? <StatusMessage tone={messageKind}>{message}</StatusMessage> : null}
+            purchaseMessage={message ? <StatusMessage tone={message.tone}>{message.text}</StatusMessage> : null}
           />
         </Card.Content>
       </Card>

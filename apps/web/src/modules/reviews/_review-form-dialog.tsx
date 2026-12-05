@@ -5,6 +5,8 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import {
   FormField,
   FormInput,
@@ -25,7 +27,7 @@ export type ReviewFormDialogProps = {
   body: string;
   isOpen: boolean;
   /** The submit result or validation message; `null` hides the status line. */
-  message: string | null;
+  message: StatusMessageState | null;
   onBodyChange: (body: string) => void;
   onOpenChange: (isOpen: boolean) => void;
   onRatingChange: (rating: number) => void;
@@ -33,7 +35,6 @@ export type ReviewFormDialogProps = {
   onTitleChange: (title: string) => void;
   pending: boolean;
   rating: number;
-  submitFailed: boolean;
   title: string;
 };
 
@@ -48,7 +49,6 @@ export function ReviewFormDialog({
   onTitleChange,
   pending,
   rating,
-  submitFailed,
   title,
 }: ReviewFormDialogProps) {
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
@@ -150,9 +150,7 @@ export function ReviewFormDialog({
               </p>
 
               {message ? (
-                <StatusMessage tone={submitFailed ? "danger" : "success"}>
-                  {message}
-                </StatusMessage>
+                <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
               ) : null}
             </Modal.Body>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Card } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
@@ -15,6 +15,7 @@ import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import { OrderStatusChip } from "./order-status-chip";
 
@@ -38,11 +39,7 @@ export function OrdersPage({ initial }: { initial: Result }) {
         title="سفارش‌های من"
       />
       {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
+        <StatusMessage tone="danger">{message}</StatusMessage>
       ) : null}
       {result.items.length > 0 ? (
         <ul className="grid gap-3">

@@ -5,6 +5,7 @@ import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Li
 
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Ltr } from "@/shared/ui/ltr";
+import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { Address } from "./_profile-types";
 
@@ -31,7 +32,7 @@ export function AddressList({
 }: AddressListProps) {
   return (
     <section className="space-y-4">
-      <h2 className="type-section-title">نشانی‌های ذخیره‌شده</h2>
+      <SectionHeader title="نشانی‌های ذخیره‌شده" />
       {addresses.length > 0 ? (
         <ul className="grid gap-3">
           {addresses.map((address) => (

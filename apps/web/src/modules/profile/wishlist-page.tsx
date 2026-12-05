@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useState } from "react";
 
@@ -9,6 +9,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { LinkButton } from "@/shared/ui/link-button";
 import { PageHeader } from "@/shared/ui/page-header";
 import { ProductCard } from "@/shared/ui/product-card";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { WishlistProduct as Product } from "./_profile-types";
 
@@ -51,11 +52,7 @@ export function WishlistPage({ initial }: { initial: Product[] }) {
       <PageHeader className="pb-2" eyebrow="مدل‌های ذخیره‌شده" title="علاقه‌مندی‌ها" />
 
       {message ? (
-        <Alert status="danger">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
+        <StatusMessage tone="danger">{message}</StatusMessage>
       ) : null}
 
       {products.length > 0 ? (

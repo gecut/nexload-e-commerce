@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import {
   FormField,
@@ -22,8 +24,7 @@ const initialForm = {
 export function ContactForm() {
   const [form, setForm] = useState(initialForm);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,11 +33,12 @@ export function ContactForm() {
     try {
       await api.inquiries.submitContact(form);
       setForm(initialForm);
-      setSent(true);
-      setMessage("پیام شما ثبت شد. همکاران ما پس از بررسی با شما تماس می‌گیرند.");
+      setMessage({
+        text: "پیام شما ثبت شد. همکاران ما پس از بررسی با شما تماس می‌گیرند.",
+        tone: "success",
+      });
     } catch (error) {
-      setSent(false);
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -50,7 +52,7 @@ export function ContactForm() {
       <FormField isRequired label="موضوع"><FormInput maxLength={180} minLength={2} onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value, }))} value={form.subject} /></FormField>
       <FormField className="md:col-span-2" isRequired label="پیام شما"><FormTextArea maxLength={4000} minLength={3} onChange={(event) => setForm((current) => ({ ...current, message: event.target.value, }))} value={form.message} /></FormField>
       <SubmitButton className="md:col-span-2" isPending={pending} pendingLabel="در حال ارسال…">ارسال پیام</SubmitButton>
-      {message ? <StatusMessage className="md:col-span-2" tone={sent ? "success" : "danger"}>{message}</StatusMessage> : null}
+      {message ? <StatusMessage className="md:col-span-2" tone={message.tone}>{message.text}</StatusMessage> : null}
     </form>
   );
 }

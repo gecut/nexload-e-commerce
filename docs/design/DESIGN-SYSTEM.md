@@ -68,7 +68,7 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 | Pending action or caution                                  | `color="warning" variant="soft"`                          |
 | Failed, cancelled, or critical state                       | `color="danger" variant="soft"`                           |
 
-The existing `StatusChip` in `apps/web/src/modules/profile/_account-ui.tsx` is the reference for order-state labels. Product-option swatches and merchandise colors are not status Chips.
+`OrderStatusChip` in `apps/web/src/modules/orders/order-status-chip.tsx` is the reference for order-state labels. Product-option swatches and merchandise colors are not status Chips.
 
 ```tsx
 <Chip color="accent" variant="soft"><Chip.Label>فیلتر انتخاب‌شده</Chip.Label></Chip>
@@ -216,6 +216,23 @@ Do not add another icon library, another Solar style (Bold, Outline, Broken), or
 - One preloaded image per page: the largest image above the fold (the LCP candidate) gets `preload` on `next/image`. No other image on that page is preloaded.
 - Every `fill` image has a `sizes` attribute that matches its rendered width at each breakpoint (for example `sizes="(width >= 48rem) 33vw, 100vw"`). A `fill` image without `sizes` downloads the full-width variant.
 - A decorative image has `alt=""`; a product or content image has a Persian `alt` that describes it.
+
+## Shared primitives
+
+Use these components before building the same thing by hand. Paths are relative to `apps/web/src`.
+
+| Component         | Use it for                                                                                                         | File                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `PageHeader`      | The page `h1` with an optional eyebrow, description and actions; `size="display"` for a landing hero               | `shared/ui/page-header.tsx`            |
+| `SectionHeader`   | A section `h2` inside a page, with an optional eyebrow, description and actions                                    | `shared/ui/section-header.tsx`         |
+| `Breadcrumbs`     | The trail of `next/link` anchors above a page header                                                               | `shared/ui/breadcrumbs.tsx`            |
+| `EmptyState`      | A list or page with nothing to show: title, description, decorative icon and one action                            | `shared/ui/empty-state.tsx`            |
+| `Pagination`      | Page links for a URL-paged list, or page buttons for a state-paged list                                            | `shared/ui/pagination.tsx`             |
+| `LinkButton`      | A navigation link styled as a button: one anchor, never a button inside a link                                     | `shared/ui/link-button.tsx`            |
+| `QuantityStepper` | Increase, decrease or remove a quantity within its minimum and maximum                                             | `shared/ui/quantity-stepper.tsx`       |
+| `StatusMessage`   | Inline feedback; the caller passes the `tone`, and `StatusMessageState` (`{ text, tone }`) holds the pair in state | `shared/ui/status-message.tsx`         |
+| `FormField`       | A labelled text field with hint, error and required mark; put `FormInput` or `FormTextArea` inside it               | `shared/ui/form-controls.tsx`          |
+| `OrderStatusChip` | The label and colour of an order status                                                                            | `modules/orders/order-status-chip.tsx` |
 
 ## Forbidden patterns and the allowed replacement
 

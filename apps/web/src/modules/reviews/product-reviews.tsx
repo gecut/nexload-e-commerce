@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { reviewsPageSize } from "@/shared/config/page-sizes";
 import { api, readableApiError } from "@/shared/lib/api.client";
 
@@ -22,14 +24,13 @@ export function ProductReviews({
   const [reviews, setReviews] = useState<Review[]>(initial?.items ?? []);
   const loadFailed = initial === null;
   const [loadMoreMessage, setLoadMoreMessage] = useState<string | null>(null);
-  const [submitFailed, setSubmitFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(initial?.page ?? 1);
   const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 0);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [rating, setRating] = useState(5);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -66,10 +67,11 @@ export function ProductReviews({
   }
 
   async function submit() {
-    setSubmitFailed(false);
     if (body.trim().length < 3) {
-      setSubmitFailed(true);
-      setMessage("لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ۳ نویسه).");
+      setMessage({
+        text: "لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ۳ نویسه).",
+        tone: "danger",
+      });
 
       return;
     }
@@ -84,13 +86,13 @@ export function ProductReviews({
       });
       setBody("");
       setTitle("");
-      setMessage(
-        "دیدگاه ارزشمند شما با موفقیت ثبت شد و پس از بازبینی منتشر می‌شود.",
-      );
+      setMessage({
+        text: "دیدگاه ارزشمند شما با موفقیت ثبت شد و پس از بازبینی منتشر می‌شود.",
+        tone: "success",
+      });
       setIsFormOpen(false);
     } catch (error) {
-      setSubmitFailed(true);
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -127,7 +129,6 @@ export function ProductReviews({
         onTitleChange={setTitle}
         pending={pending}
         rating={rating}
-        submitFailed={submitFailed}
         title={title}
       />
     </section>

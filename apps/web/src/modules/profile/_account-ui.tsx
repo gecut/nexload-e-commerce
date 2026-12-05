@@ -1,9 +1,10 @@
 "use client";
 
-import { Alert, AlertDialog, Button, Card, Chip, Skeleton } from "@heroui/react";
+import { AlertDialog, Button, Card, Chip, Skeleton } from "@heroui/react";
 import { useState } from "react";
 
 import { AccountAccessState } from "@/shared/ui/account-access-state";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 export function AccountSurface({
   children,
@@ -22,12 +23,9 @@ export function AccountAsyncState({ message }: { message: string | null }) {
 
   if (message) {
     return (
-      <Alert status="danger">
-        <Alert.Content>
-          <Alert.Title>بارگذاری انجام نشد</Alert.Title>
-          <Alert.Description>{message}</Alert.Description>
-        </Alert.Content>
-      </Alert>
+      <StatusMessage title="بارگذاری انجام نشد" tone="danger">
+        {message}
+      </StatusMessage>
     );
   }
 
@@ -88,11 +86,9 @@ export function ConfirmActionDialog({
           <AlertDialog.Body>
             <p className="type-body text-muted">{description}</p>
             {error ? (
-              <Alert className="mt-4" status="danger">
-                <Alert.Content>
-                  <Alert.Description>{error}</Alert.Description>
-                </Alert.Content>
-              </Alert>
+              <StatusMessage className="mt-4" tone="danger">
+                {error}
+              </StatusMessage>
             ) : null}
           </AlertDialog.Body>
           <AlertDialog.Footer>

@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  Button,
-  Form,
-  Input,
-  Label,
-  Modal,
-  TextArea,
-  TextField,
-} from "@heroui/react";
+import { Button, Form, Modal } from "@heroui/react";
 import { useState } from "react";
 
 import { sanitizePhoneNumber } from "@/modules/auth";
+import { FormField, FormInput, FormTextArea } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { Address } from "./_profile-types";
@@ -28,7 +21,7 @@ export type AddressFormValues = {
   unit?: string;
 };
 
-export type AddressFormModalProps = {
+export type AddressFormDialogProps = {
   address?: Address | null;
   error?: string | null;
   isOpen: boolean;
@@ -47,14 +40,14 @@ const emptyForm: AddressFormValues = {
   receiverName: "",
 };
 
-export function AddressFormModal({
+export function AddressFormDialog({
   address,
   error,
   isOpen,
   isPending,
   onOpenChange,
   onSubmit,
-}: AddressFormModalProps) {
+}: AddressFormDialogProps) {
   const [form, setForm] = useState<AddressFormValues>(() =>
     address
       ? {
@@ -97,30 +90,23 @@ export function AddressFormModal({
             }}
           >
             <Modal.Body className="grid gap-4 sm:grid-cols-2">
-              <TextField className="sm:col-span-2" name="label">
-                <Label>عنوان نشانی</Label>
-                <Input
+              <FormField className="sm:col-span-2" label="عنوان نشانی" name="label">
+                <FormInput
                   maxLength={100}
                   onChange={(event) => update("label", event.target.value)}
                   placeholder="خانه یا محل کار"
                   value={form.label}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField isRequired name="receiverName">
-                <Label>نام گیرنده</Label>
-                <Input
+              </FormField>
+              <FormField isRequired label="نام گیرنده" name="receiverName">
+                <FormInput
                   autoComplete="name"
-                  onChange={(event) =>
-                    update("receiverName", event.target.value)
-                  }
+                  onChange={(event) => update("receiverName", event.target.value)}
                   value={form.receiverName}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField isRequired name="phone">
-                <Label>شماره تماس</Label>
-                <Input
+              </FormField>
+              <FormField isRequired label="شماره تماس" name="phone">
+                <FormInput
                   autoComplete="tel"
                   dir="ltr"
                   inputMode="numeric"
@@ -128,28 +114,22 @@ export function AddressFormModal({
                   onChange={(event) => update("phone", event.target.value)}
                   placeholder="09123456789"
                   value={form.phone}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField isRequired name="province">
-                <Label>استان</Label>
-                <Input
+              </FormField>
+              <FormField isRequired label="استان" name="province">
+                <FormInput
                   onChange={(event) => update("province", event.target.value)}
                   value={form.province}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField isRequired name="city">
-                <Label>شهر</Label>
-                <Input
+              </FormField>
+              <FormField isRequired label="شهر" name="city">
+                <FormInput
                   onChange={(event) => update("city", event.target.value)}
                   value={form.city}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField isRequired name="postalCode">
-                <Label>کد پستی</Label>
-                <Input
+              </FormField>
+              <FormField isRequired label="کد پستی" name="postalCode">
+                <FormInput
                   autoComplete="postal-code"
                   dir="ltr"
                   inputMode="numeric"
@@ -158,24 +138,15 @@ export function AddressFormModal({
                     update("postalCode", event.target.value.replace(/\D/gu, ""))
                   }
                   value={form.postalCode}
-                  variant="secondary"
                 />
-              </TextField>
-              <TextField
-                className="sm:col-span-2"
-                isRequired
-                name="fullAddress"
-              >
-                <Label>نشانی کامل</Label>
-                <TextArea
+              </FormField>
+              <FormField className="sm:col-span-2" isRequired label="نشانی کامل" name="fullAddress">
+                <FormTextArea
                   className="min-h-28"
-                  onChange={(event) =>
-                    update("fullAddress", event.target.value)
-                  }
+                  onChange={(event) => update("fullAddress", event.target.value)}
                   value={form.fullAddress}
-                  variant="secondary"
                 />
-              </TextField>
+              </FormField>
               {error ? (
                 <StatusMessage className="sm:col-span-2" tone="danger">
                   {error}

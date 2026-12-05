@@ -6,7 +6,7 @@ export {
 } from "./_account-ui";
 export type { ConfirmActionDialogProps } from "./_account-ui";
 export type {
-  AddressFormModalProps,
+  AddressFormDialogProps,
   AddressFormValues,
 } from "./_address-form-dialog";
 export type { Address } from "./_profile-types";

@@ -1,25 +1,21 @@
 "use client";
 
-import {
-  Alert,
-  AlertDialog,
-  Button,
-  Card,
-  Label,
-  TextArea,
-  TextField,
-} from "@heroui/react";
+import { AlertDialog, Button, Card } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { AccountSurface, StatusChip } from "@/modules/profile";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { CodeText } from "@/shared/ui/code-text";
+import { FormField, FormTextArea } from "@/shared/ui/form-controls";
 import { Ltr } from "@/shared/ui/ltr";
 import { Money } from "@/shared/ui/money";
+import { StatusMessage } from "@/shared/ui/status-message";
 
 import { OrderStatusChip } from "./order-status-chip";
 
@@ -28,7 +24,7 @@ type Order = Awaited<ReturnType<typeof api.orders.detail>>;
 export function OrderDetailPage({ initial }: { initial: Order }) {
   const [order, setOrder] = useState(initial);
   const orderId = initial.id;
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<StatusMessageState | null>(null);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -39,7 +35,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
       setOrder(await api.orders.detail({ orderId }));
       setMessage(null);
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     }
   }, [orderId]);
 
@@ -54,7 +50,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
       });
       window.location.assign(attempt.redirectUrl);
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
       setPending(false);
     }
   }
@@ -67,9 +63,9 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
       setReason("");
       setCancelOpen(false);
       await refresh();
-      setMessage("سفارش لغو شد و موجودی اقلام بازگردانده شد.");
+      setMessage({ text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.", tone: "success" });
     } catch (error) {
-      setMessage(readableApiError(error));
+      setMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -202,11 +198,7 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
         </aside>
       </div>
       {message ? (
-        <Alert status="default">
-          <Alert.Content>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert>
+        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
       <AlertDialog.Backdrop
         isDismissable={false}
@@ -224,16 +216,15 @@ export function OrderDetailPage({ initial }: { initial: Order }) {
               <p className="type-body text-muted">
                 با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.
               </p>
-              <TextField className="mt-4" isRequired name="reason">
-                <Label>دلیل لغو</Label>
-                <TextArea
+              <FormField className="mt-4" isRequired label="دلیل لغو" name="reason">
+                <FormTextArea
                   className="min-h-24"
                   maxLength={500}
                   minLength={3}
                   onChange={(event) => setReason(event.target.value)}
                   value={reason}
                 />
-              </TextField>
+              </FormField>
             </AlertDialog.Body>
             <AlertDialog.Footer>
               <Button slot="close" variant="tertiary">

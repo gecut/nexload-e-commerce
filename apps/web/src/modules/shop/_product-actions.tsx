@@ -14,6 +14,8 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import type { StatusMessageState } from "@/shared/ui/status-message";
+
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { SubmitButton } from "@/shared/ui/form-controls";
 import { StatusMessage } from "@/shared/ui/status-message";
@@ -45,8 +47,7 @@ export function ProductActions({
   purchaseMessage,
 }: ProductActionsProps) {
   const [wishPending, setWishPending] = useState(false);
-  const [wishMessage, setWishMessage] = useState<string | null>(null);
-  const [wishFailed, setWishFailed] = useState(false);
+  const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(null);
   const [wished, setWished] = useState<boolean | null>(null);
   const [, copyToClipboard] = useClipboard();
   const [copied, startCopiedTimer] = useTimeout(2500, { immediate: false });
@@ -58,6 +59,8 @@ export function ProductActions({
       .then((items) => {
         if (active) setWished(items.some((item) => item.id === productId));
       })
+      // A signed-out visitor gets 401 here, which is expected: the heart stays
+      // unknown. The API client already logged the request, so nothing is logged again.
       .catch(() => undefined);
 
     return () => {
@@ -68,18 +71,17 @@ export function ProductActions({
   async function toggleWishlist() {
     setWishPending(true);
     setWishMessage(null);
-    setWishFailed(false);
     try {
       const result = await api.wishlist.toggle({ productId });
       setWished(result.wished);
-      setWishMessage(
-        result.wished
+      setWishMessage({
+        text: result.wished
           ? "محصول به علاقه‌مندی‌ها اضافه شد."
           : "محصول از علاقه‌مندی‌ها حذف شد.",
-      );
+        tone: "info",
+      });
     } catch (error) {
-      setWishFailed(true);
-      setWishMessage(readableApiError(error));
+      setWishMessage({ text: readableApiError(error), tone: "danger" });
     } finally {
       setWishPending(false);
     }
@@ -179,7 +181,7 @@ export function ProductActions({
       {purchaseMessage}
 
       {wishMessage ? (
-        <StatusMessage tone={wishFailed ? "danger" : "info"}>{wishMessage}</StatusMessage>
+        <StatusMessage tone={wishMessage.tone}>{wishMessage.text}</StatusMessage>
       ) : null}
     </div>
   );
