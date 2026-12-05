@@ -16,6 +16,8 @@ import { CdnImage } from "@/shared/ui/cdn-image";
 
 import type { AwaitedProduct } from "./types";
 
+import { galleryImageLabel } from "./_gallery-label";
+
 type Gallery = AwaitedProduct["gallery"];
 
 export type ProductGalleryProps = {
@@ -79,6 +81,9 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             {gallery.map((image, index) => (
               <div
                 key={String(image.id)}
+                aria-label={galleryImageLabel(index, gallery.length)}
+                aria-roledescription="اسلاید"
+                role="group"
                 className="relative size-full min-w-0 flex-[0_0_100%] cursor-zoom-in overflow-hidden"
                 onClick={() => setIsZoomOpen(true)}
               >
@@ -152,8 +157,8 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             return (
               <Button
                 key={String(image.id)}
-                aria-label={`نمایش تصویر ${formatNumber(index + 1)}`}
-                aria-pressed={isSelected}
+                aria-current={isSelected ? "true" : undefined}
+                aria-label={galleryImageLabel(index, gallery.length)}
                 className={`bg-surface relative size-16 min-w-16 sm:size-20 sm:min-w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border-2 p-0 transition ${
                   isSelected
                     ? "border-accent ring-accent/20 shadow-surface ring-2"
@@ -214,7 +219,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                     {gallery.map((img, i) => (
                       <Button
                         key={String(img.id)}
-                        aria-pressed={selected === i}
+                        aria-current={selected === i ? "true" : undefined}
                         className={`relative size-12 min-w-12 shrink-0 overflow-hidden rounded-control border-2 p-0 transition ${
                           selected === i ? "border-accent ring-2 ring-accent/30" : "border-border/60 opacity-60"
                         }`}
@@ -223,7 +228,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
                           api?.scrollTo(i);
                         }}
                         type="button"
-                        aria-label={`نمایش تصویر ${formatNumber(i + 1)}`}
+                        aria-label={galleryImageLabel(i, gallery.length)}
                         isIconOnly
                         variant="ghost"
                       >

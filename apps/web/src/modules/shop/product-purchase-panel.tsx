@@ -8,13 +8,12 @@ import type { StatusMessageState } from "@/shared/ui/status-message";
 import { useCart } from "@/modules/cart";
 import { readableApiError } from "@/shared/lib/api.client";
 import { clampQuantity } from "@/shared/lib/clamp-quantity";
-import { EmptyState } from "@/shared/ui/empty-state";
-import { LinkButton } from "@/shared/ui/link-button";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { AwaitedProduct } from "./types";
 
 import { MobilePurchaseBar } from "./_mobile-purchase-bar";
+import { OutOfStock } from "./_out-of-stock";
 import { ProductActions } from "./_product-actions";
 import * as purchase from "./_purchase-state";
 import { PurchaseSummary } from "./_purchase-summary";
@@ -43,7 +42,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   } = useCart();
 
   if (purchase.isOutOfStock(product.variants) || !selected)
-    return <OutOfStock />;
+    return <OutOfStock productId={product.id} productTitle={product.title} />;
 
   const variant = selected;
   const inCartItem = cart?.items.find((item) => item.variant.id === variant.id);
@@ -162,7 +161,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
           <ProductActions
             isAdding={pending}
-            isInCart={isInCart}
+            mode={isInCart ? "in-cart" : "add"}
             onAdd={() => void addToCart()}
             onOpenCart={openCart}
             productId={product.id}
@@ -190,22 +189,6 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         onRemove={() => void removeFromCart()}
         pending={pending}
         productTitle={product.title}
-      />
-    </section>
-  );
-}
-
-function OutOfStock() {
-  return (
-    <section aria-label="انتخاب مدل و خرید" className="flex flex-col gap-6">
-      <EmptyState
-        action={
-          <LinkButton href="/shop" size="lg">
-            مشاهده سایر محصولات
-          </LinkButton>
-        }
-        description="در حال حاضر موجودی مدل‌های این محصول به پایان رسیده است. می‌توانید سایر محصولات فروشگاه را بررسی فرمایید."
-        title="این محصول فعلاً موجود نیست"
       />
     </section>
   );

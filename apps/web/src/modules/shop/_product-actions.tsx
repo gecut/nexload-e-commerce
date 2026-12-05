@@ -12,6 +12,7 @@ import {
   ShareCircle as ShareIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useEffect, useState } from "react";
+import { match } from "ts-pattern";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
@@ -22,10 +23,15 @@ import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { AwaitedProduct } from "./types";
 
+/**
+ * `add`: the add button. `in-cart`: checkout and view-cart actions with
+ * icon-only wishlist and share. `out-of-stock`: wishlist and share only.
+ */
+export type ProductActionsMode = "add" | "in-cart" | "out-of-stock";
+
 export type ProductActionsProps = {
   isAdding: boolean;
-  /** In the cart: checkout and view-cart actions, icon-only wishlist and share. */
-  isInCart: boolean;
+  mode: ProductActionsMode;
   onAdd: () => void;
   onOpenCart: () => void;
   productId: AwaitedProduct["id"];
@@ -39,7 +45,7 @@ const primaryActionClass =
 /** The command dock: add to cart or checkout, then wishlist and share. */
 export function ProductActions({
   isAdding,
-  isInCart,
+  mode,
   onAdd,
   onOpenCart,
   productId,
@@ -106,6 +112,7 @@ export function ProductActions({
     }
   }
 
+  const isInCart = mode === "in-cart";
   const shape = isInCart
     ? "size-12 sm:size-control-lg shrink-0 active:scale-90"
     : "flex-1 sm:flex-initial sm:size-control-lg min-h-12 gap-2 active:scale-95";
@@ -116,23 +123,27 @@ export function ProductActions({
   return (
     <div className="border-border/70 grid gap-3 border-t pt-4">
       <div className="flex flex-col items-stretch gap-2.5 sm:flex-row">
-        {isInCart ? (
-          <LinkButton className={primaryActionClass} href="/checkout">
-            <BagIcon aria-hidden="true" className="size-5 shrink-0" />
-            <span>تکمیل خرید و تسویه حساب</span>
-          </LinkButton>
-        ) : (
-          <SubmitButton
-            className={primaryActionClass}
-            isPending={isAdding}
-            onPress={onAdd}
-            pendingLabel="در حال افزودن به سبد…"
-            type="button"
-          >
-            <BagIcon className="size-5 shrink-0" />
-            <span>افزودن به سبد خرید</span>
-          </SubmitButton>
-        )}
+        {match(mode)
+          .with("in-cart", () => (
+            <LinkButton className={primaryActionClass} href="/checkout">
+              <BagIcon aria-hidden="true" className="size-5 shrink-0" />
+              <span>تکمیل خرید و تسویه حساب</span>
+            </LinkButton>
+          ))
+          .with("add", () => (
+            <SubmitButton
+              className={primaryActionClass}
+              isPending={isAdding}
+              onPress={onAdd}
+              pendingLabel="در حال افزودن به سبد…"
+              type="button"
+            >
+              <BagIcon className="size-5 shrink-0" />
+              <span>افزودن به سبد خرید</span>
+            </SubmitButton>
+          ))
+          .with("out-of-stock", () => null)
+          .exhaustive()}
 
         {/* Secondary Actions on mobile line 2, unified inline on desktop */}
         <div className="gap-inline flex items-stretch sm:contents">
