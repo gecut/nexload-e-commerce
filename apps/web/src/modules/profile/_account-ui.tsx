@@ -178,7 +178,7 @@ export function ProfilePagination({
     .sort((a, b) => a - b);
 
   return (
-    <nav aria-label="صفحه‌بندی" className="mt-8 flex flex-wrap items-center justify-center gap-2">
+    <nav aria-label="صفحه‌بندی" className="mt-8 flex flex-wrap items-center justify-center gap-inline">
       <Button
         aria-label="صفحه قبل"
         isDisabled={currentPage <= 1}

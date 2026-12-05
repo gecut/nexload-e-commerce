@@ -77,7 +77,7 @@ export function WishlistPage({ initial }: { initial: Product[] }) {
         <AccountEmptyState
           action={
             <Link
-              className="inline-flex items-center rounded-lg bg-accent px-5 py-2.5 type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              className="inline-flex items-center rounded-control bg-accent px-5 py-2.5 type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
               href="/shop"
             >
               مشاهده محصولات

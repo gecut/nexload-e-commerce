@@ -16,7 +16,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-background-secondary/40 pb-20 pt-24 md:pt-28">
+    <div className="bg-background-secondary/40 pb-section pt-24 md:pt-28">
       <div className="site-container grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
         <aside>
           <Card className="p-3">
@@ -33,7 +33,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
                     <Link
                       key={href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`shrink-0 rounded-lg px-3 py-2.5 type-body font-semibold transition-colors ${
+                      className={`shrink-0 rounded-control px-3 py-2.5 type-body font-semibold transition-colors ${
                         isActive
                           ? "bg-accent/10 text-accent"
                           : "text-muted hover:bg-surface-secondary hover:text-foreground"
@@ -48,7 +48,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
 
               <div className="pt-2">
                 <Link
-                  className="block rounded-lg border border-border px-3 py-2.5 text-center type-body font-semibold text-muted transition-colors hover:border-foreground hover:text-foreground"
+                  className="block rounded-control border border-border px-3 py-2.5 text-center type-body font-semibold text-muted transition-colors hover:border-foreground hover:text-foreground"
                   href="/shop"
                 >
                   بازگشت به فروشگاه

@@ -64,19 +64,19 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
           </Card.Header>
           <Card.Content className="space-y-3">
             <Link
-              className="block rounded-lg bg-accent px-4 py-3 text-center type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              className="block rounded-control bg-accent px-4 py-3 text-center type-body font-semibold text-accent-foreground transition-opacity hover:opacity-90"
               href="/shop"
             >
               ادامه خرید
             </Link>
             <Link
-              className="block rounded-lg border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
+              className="block rounded-control border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
               href="/cart"
             >
               مشاهده سبد خرید
             </Link>
             <Link
-              className="block rounded-lg border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
+              className="block rounded-control border border-border px-4 py-3 text-center type-body font-semibold text-foreground transition-colors hover:border-foreground"
               href="/checkout"
             >
               رفتن به تسویه حساب
@@ -123,7 +123,7 @@ export function ProfileOverview({ initial }: { initial: Overview }) {
 
 function SummaryCard({ href, label, value }: { href: string; label: string; value: string }) {
   return (
-    <Link className="block transition-transform hover:-translate-y-0.5" href={href}>
+    <Link className="block transition-transform motion-safe:hover:-translate-y-0.5" href={href}>
       <Card className="h-full">
         <Card.Header className="pb-1">
           <Card.Description>{label}</Card.Description>

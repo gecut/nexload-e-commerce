@@ -182,7 +182,7 @@ export function AddressesPage({ initial }: { initial: Address[] }) {
                       {address.phone} · {address.postalCode}
                     </p>
                   </Card.Content>
-                  <Card.Footer className="flex flex-wrap gap-2">
+                  <Card.Footer className="flex flex-wrap gap-inline">
                     {!address.isDefault ? (
                       <Button
                         isDisabled={pendingAddressId !== null}
