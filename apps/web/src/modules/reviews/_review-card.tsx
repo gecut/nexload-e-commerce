@@ -5,6 +5,7 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { formatNumber } from "@/shared/lib/format";
 
 import type { Review } from "./_review-types";
@@ -25,7 +26,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <strong className="type-label text-foreground">
-                {review.reviewer.displayName ?? "خریدار کلاهتباکس"}
+                {review.reviewer.displayName ?? `خریدار ${BRAND_NAME}`}
               </strong>
               {review.verifiedPurchase ? (
                 <Chip color="success" size="sm" variant="soft">

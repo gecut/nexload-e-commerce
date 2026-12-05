@@ -1,4 +1,3 @@
-import { BRAND_NAME } from "./labels";
 import { assetUrl } from "./static-assets";
 
 export const fallbackNavigation = [
@@ -43,8 +42,6 @@ export const portfolioImages = [
   "1ab7ebf8bfecc8e277232580aefac9098ee00096.png",
   "d984b3fb45a22cb639aacbccaa72be85d57dc553.png",
 ].map((name) => assetUrl(`/kolahatbox/brand-story/${name}`));
-
-export const defaultStoreName = BRAND_NAME;
 
 export const storeDescription =
   "فروشگاه تخصصی کلاه با خرید تکی و قیمت‌گذاری شفاف برای تعداد بالاتر.";

@@ -2,10 +2,8 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import {
-  defaultStoreName,
-  fallbackNavigation,
-} from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { fallbackNavigation } from "@/shared/config/site";
 import { cms } from "@/shared/lib/cms.server";
 import { logWebError } from "@/shared/lib/logging";
 import { safeDecodeSlug } from "@/shared/lib/route-slug";
@@ -46,7 +44,7 @@ export async function getLandingData() {
       featuredProducts: [],
       latestArticles: [],
       navigation: [...fallbackNavigation],
-      storeName: defaultStoreName,
+      storeName: BRAND_NAME,
       supportEmail: null,
       supportPhone: null,
     };

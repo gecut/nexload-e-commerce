@@ -1,6 +1,7 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { LinkButton } from "@/shared/ui/link-button";
@@ -18,8 +19,8 @@ export async function AboutPage() {
       <section className="site-container gap-block rounded-surface bg-surface text-surface-foreground grid items-center p-6 md:p-10 lg:grid-cols-[1.05fr_.95fr]">
         <div>
           <PageHeader
-            description="کلاهت‌باکس یک فروشگاه تخصصی برای خرید کلاه است؛ با تمرکز روی اطلاعات روشن محصول، موجودی واقعی و قیمت تعدادی که پیش از ثبت سفارش قابل مشاهده است."
-            eyebrow="درباره کلاهت‌باکس"
+            description={`${BRAND_NAME} یک فروشگاه تخصصی برای خرید کلاه است؛ با تمرکز روی اطلاعات روشن محصول، موجودی واقعی و قیمت تعدادی که پیش از ثبت سفارش قابل مشاهده است.`}
+            eyebrow={`درباره ${BRAND_NAME}`}
             size="display"
             title="انتخاب کلاه را ساده، شفاف و قابل اعتماد می‌کنیم"
           />
@@ -35,7 +36,7 @@ export async function AboutPage() {
         </div>
         <div className="rounded-card relative min-h-96 overflow-hidden">
           <Image
-            alt="فضای برند کلاهت‌باکس"
+            alt={`فضای برند ${BRAND_NAME}`}
             className="object-cover"
             fill
             preload

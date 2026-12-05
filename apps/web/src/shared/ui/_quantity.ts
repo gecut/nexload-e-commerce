@@ -1,13 +1,6 @@
+import { clampQuantity } from "@/shared/lib/clamp-quantity";
 import { parseQuantityInput } from "@/shared/lib/parse-quantity-input";
 
-/** Clamps a quantity to `[min, max]`; a `null` maximum leaves the top open. */
-export function clampQuantity(
-  value: number,
-  min: number,
-  max: number | null,
-): number {
-  return Math.min(Math.max(value, min), max ?? Number.POSITIVE_INFINITY);
-}
 
 /** What typing `text` into the stepper field does: the text to keep showing and the value to commit. */
 export type TypedQuantity = {
@@ -47,4 +40,25 @@ export function draftAfterValueChange(
   if (draft === null) return null;
 
   return parseQuantityInput(draft) === value ? draft : null;
+}
+
+/** Text the person typed, with the committed value it was typed against. */
+export type QuantityDraft = {
+  text: string;
+  typedAt: number;
+};
+
+/**
+ * The text the field shows for a draft: the draft itself while the committed
+ * value is the one it was typed against, or one the draft reads as; `null`
+ * (show the committed value) once the value changed from outside.
+ */
+export function visibleDraft(
+  draft: QuantityDraft | null,
+  value: number,
+): string | null {
+  if (draft === null) return null;
+  if (draft.typedAt === value) return draft.text;
+
+  return draftAfterValueChange(draft.text, value);
 }

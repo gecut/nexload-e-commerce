@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, cn, Label, Radio, RadioGroup } from "@heroui/react";
+import { cn, Label, Radio, RadioGroup } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { CdnImage } from "@/shared/ui/cdn-image";
+import { TextButton } from "@/shared/ui/text-button";
 
 import type { AwaitedCatalogFacets } from "./types";
 
@@ -49,14 +50,13 @@ export function CatalogCategoryField({
               دسته‌بندی‌ مدنظرتان رو انتخاب کنید
             </Label>
             {current ? (
-              <Button
-                className="text-muted hover:text-accent h-auto cursor-pointer px-0 type-caption transition-colors hover:bg-transparent"
+              <TextButton
+                className="text-muted hover:text-accent cursor-pointer type-caption transition-colors"
                 onPress={() => onChange(null)}
                 type="button"
-                variant="ghost"
               >
                 پاک کردن
-              </Button>
+              </TextButton>
             ) : null}
           </div>
         ) : null}

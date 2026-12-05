@@ -408,6 +408,30 @@
   }
 }
 
+/*
+ * Hit area of a text or icon button whose visible box hugs its content
+ * (`TextButton`). On a coarse pointer, a ::after layer grows the target
+ * evenly on every side to the 44 px control size; the text keeps its size.
+ */
+@utility hit-area {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  --button-bg-hover: transparent;
+  --button-bg-pressed: transparent;
+
+  @media (pointer: coarse) {
+    min-height: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--spacing-control)) / 2));
+      inset-inline: min(0px, calc((100% - var(--spacing-control)) / 2));
+    }
+  }
+}
+
 /* Isolates an LTR run (phone, SKU, order number) inside RTL text. */
 @utility ltr-isolate {
   display: inline-block;

@@ -7,6 +7,8 @@ import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { PurchaseVariant } from "./_purchase-state";
 
+import { LOW_STOCK_THRESHOLD } from "./_purchase-state";
+
 /** At most this many variants render as tiles; more use a select. */
 const maxTileVariants = 6;
 
@@ -132,10 +134,10 @@ export function VariantSelector({
                       </span>
                       <span
                         className={`type-label ${
-                          variant.stockQuantity <= 3 ? "text-warning-soft-foreground" : "text-muted"
+                          variant.stockQuantity <= LOW_STOCK_THRESHOLD ? "text-warning-soft-foreground" : "text-muted"
                         }`}
                       >
-                        {variant.stockQuantity <= 3
+                        {variant.stockQuantity <= LOW_STOCK_THRESHOLD
                           ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
                           : "موجود"}
                       </span>

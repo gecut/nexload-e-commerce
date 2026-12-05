@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { Vazirmatn } from "next/font/google";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import {
-  defaultStoreName,
   storeDescription,
 } from "@/shared/config/site";
 import "@/styles/globals.css";
@@ -22,18 +22,18 @@ export const metadata: Metadata = {
   openGraph: {
     description: storeDescription,
     locale: "fa_IR",
-    siteName: defaultStoreName,
-    title: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
+    siteName: BRAND_NAME,
+    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
     type: "website",
   },
   title: {
-    default: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
-    template: `%s | ${defaultStoreName}`,
+    default: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    template: `%s | ${BRAND_NAME}`,
   },
   twitter: {
     card: "summary",
     description: storeDescription,
-    title: `${defaultStoreName} | فروشگاه تخصصی کلاه`,
+    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
   },
 };
 

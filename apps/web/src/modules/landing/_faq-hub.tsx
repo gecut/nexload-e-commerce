@@ -7,6 +7,7 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { formatPaddedNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { Ltr } from "@/shared/ui/ltr";
@@ -128,7 +129,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
       {/* Sidebar Guide Column */}
       <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <SectionHeader
-          description="پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و خرید تعدادی در کلاهت‌باکس."
+          description={`پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و خرید تعدادی در ${BRAND_NAME}.`}
           id="faq-heading"
           title="پرسش‌های پرتکرار"
         />

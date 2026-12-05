@@ -22,8 +22,19 @@ export function isOutOfStock(variants: readonly PurchaseVariant[]): boolean {
   return availableVariants(variants).length === 0;
 }
 
-export function maxQuantity(variant: PurchaseVariant, policyMax: number): number {
-  return Math.min(variant.stockQuantity, policyMax);
+/**
+ * Stock at or below this count shows the low-stock copy. It matches the
+ * commerce policy default `inventory.lowStockThreshold` (5); the product
+ * contract does not carry the policy value.
+ */
+export const LOW_STOCK_THRESHOLD = 5;
+
+/**
+ * The most a customer can pick: the stock. The product contract does not carry
+ * `cart.maxQuantityPerLine`; the server enforces it.
+ */
+export function maxQuantity(variant: PurchaseVariant): number {
+  return variant.stockQuantity;
 }
 
 /** The variant's tiers, lowest minimum quantity first. */

@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, I18nProvider, Label, Slider } from "@heroui/react";
+import { I18nProvider, Label, Slider } from "@heroui/react";
 import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
 import { FormNumberInput } from "@/shared/ui/form-controls";
+import { TextButton } from "@/shared/ui/text-button";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 import { parseNumber } from "@nexload-sdk/persian/digits";
 
@@ -123,14 +124,13 @@ export function CatalogPriceField({
             <TomanIcon className="size-3.5 text-muted" />
           </Label>
           {isCustomPrice ? (
-            <Button
-              className="h-auto cursor-pointer px-0 type-caption text-muted transition-colors hover:bg-transparent hover:text-accent"
+            <TextButton
+              className="cursor-pointer type-caption text-muted transition-colors hover:text-accent"
               onPress={() => onChange({ max: null, min: null })}
               type="button"
-              variant="ghost"
             >
               ریست قیمت
-            </Button>
+            </TextButton>
           ) : null}
         </div>
       ) : null}

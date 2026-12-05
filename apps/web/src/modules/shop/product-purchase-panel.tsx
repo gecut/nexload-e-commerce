@@ -1,13 +1,15 @@
 "use client";
 
 import { Card } from "@heroui/react";
-import Link from "next/link";
 import { useState } from "react";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { useCart } from "@/modules/cart";
 import { readableApiError } from "@/shared/lib/api.client";
+import { clampQuantity } from "@/shared/lib/clamp-quantity";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkButton } from "@/shared/ui/link-button";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { AwaitedProduct } from "./types";
@@ -19,10 +21,6 @@ import { PurchaseSummary } from "./_purchase-summary";
 import { TierPriceList } from "./_tier-price-list";
 import { VariantSelector } from "./_variant-selector";
 import { ProductTrustFeatures } from "./product-trust-features";
-
-// The product contract does not carry `cart.maxQuantityPerLine`; the server
-// enforces it, so the panel caps the quantity at the stock only.
-const noPolicyMax = Number.POSITIVE_INFINITY;
 
 type ProductPurchasePanelProps = {
   product: AwaitedProduct;
@@ -44,7 +42,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const inCartQuantity = inCartItem?.quantity ?? 0;
   const isInCart = inCartQuantity > 0;
   const isItemPending = pendingItemIds.has(variant.id);
-  const max = purchase.maxQuantity(variant, noPolicyMax);
+  const max = purchase.maxQuantity(variant);
   const currentQuantity = isInCart ? inCartQuantity : quantity;
   const unitPrice = purchase.unitPrice(variant, currentQuantity);
   const lineTotal = inCartItem && isInCart
@@ -69,7 +67,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     }
   }
 
-  const changeQuantity = (next: number) => void applyQuantity(Math.max(1, Math.min(max, next)));
+  const changeQuantity = (next: number) => void applyQuantity(clampQuantity(next, 1, max));
 
   async function removeFromCart() {
     if (!inCartItem) return;
@@ -169,19 +167,15 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 function OutOfStock() {
   return (
     <section aria-label="انتخاب مدل و خرید" className="flex flex-col gap-6">
-      <div className="bg-surface grid justify-items-start gap-4 rounded-card border border-dashed border-border/80 p-7">
-        <h2 className="type-section-title">این محصول فعلاً موجود نیست</h2>
-        <p className="text-muted type-body">
-          در حال حاضر موجودی مدل‌های این محصول به پایان رسیده است. می‌توانید
-          سایر محصولات فروشگاه را بررسی فرمایید.
-        </p>
-        <Link
-          className="rounded-control bg-accent text-accent-foreground inline-flex min-h-12 items-center px-6 type-body font-semibold shadow-surface transition-shadow hover:shadow-raised"
-          href="/shop"
-        >
-          مشاهده سایر محصولات
-        </Link>
-      </div>
+      <EmptyState
+        action={
+          <LinkButton href="/shop" size="lg">
+            مشاهده سایر محصولات
+          </LinkButton>
+        }
+        description="در حال حاضر موجودی مدل‌های این محصول به پایان رسیده است. می‌توانید سایر محصولات فروشگاه را بررسی فرمایید."
+        title="این محصول فعلاً موجود نیست"
+      />
     </section>
   );
 }

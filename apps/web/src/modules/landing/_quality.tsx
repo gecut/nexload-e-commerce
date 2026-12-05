@@ -1,5 +1,6 @@
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { SectionHeader } from "@/shared/ui/section-header";
 
 import { HatScrollSequence } from "./_hat-scroll-sequence";
@@ -27,7 +28,7 @@ export function QualitySection() {
         <div className="w-full flex-1">
           <SectionHeader
             description="چهار معیار ساختاری که تفاوت یک کلاه استاندارد با محصولی بادوام را رقم می‌زنند؛ از دقت الگو تا الیاف طبیعی و تنفس‌پذیر."
-            eyebrow="استانداردهای مهندسی ساخت کلاهت‌باکس"
+            eyebrow={`استانداردهای مهندسی ساخت ${BRAND_NAME}`}
             title="مهندسی کیفیت و ایستایی فرم"
           />
 

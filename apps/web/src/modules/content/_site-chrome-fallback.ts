@@ -1,4 +1,5 @@
-import { defaultStoreName, fallbackNavigation } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { fallbackNavigation } from "@/shared/config/site";
 
 import type { SiteChrome } from "./content-types";
 
@@ -6,7 +7,7 @@ import type { SiteChrome } from "./content-types";
 export const fallbackSiteChrome: SiteChrome = {
   legalLinks: [],
   navigation: [...fallbackNavigation],
-  storeName: defaultStoreName,
+  storeName: BRAND_NAME,
   supportEmail: null,
   supportPhone: null,
   trust: { enamad: null, samandehi: null },

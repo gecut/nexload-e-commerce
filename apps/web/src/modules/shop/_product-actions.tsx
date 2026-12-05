@@ -11,13 +11,13 @@ import {
   CheckCircle as CheckIcon,
   ShareCircle as ShareIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { SubmitButton } from "@/shared/ui/form-controls";
+import { LinkButton } from "@/shared/ui/link-button";
 import { StatusMessage } from "@/shared/ui/status-message";
 
 import type { AwaitedProduct } from "./types";
@@ -111,10 +111,10 @@ export function ProductActions({
     <div className="grid gap-3 border-t border-border/70 pt-4">
       <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
         {isInCart ? (
-          <Link className={`${primaryActionClass} bg-accent text-accent-foreground`} href="/checkout">
-            <BagIcon className="size-5 shrink-0" />
+          <LinkButton className={primaryActionClass} href="/checkout">
+            <BagIcon aria-hidden="true" className="size-5 shrink-0" />
             <span>تکمیل خرید و تسویه حساب</span>
-          </Link>
+          </LinkButton>
         ) : (
           <SubmitButton
             className={primaryActionClass}

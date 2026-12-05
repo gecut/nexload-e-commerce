@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { formatNumber } from "@/shared/lib/format";
 
 type BlogRouteProps = {
@@ -16,9 +17,9 @@ export async function generateMetadata({ searchParams }: BlogRouteProps): Promis
 
   return {
     alternates: { canonical: !filtered && page > 1 ? `/blogs?page=${page}` : "/blogs" },
-    description: "راهنماها و مقاله‌های کلاهت‌باکس برای انتخاب، نگهداری و خرید بهتر کلاه.",
+    description: `راهنماها و مقاله‌های ${BRAND_NAME} برای انتخاب، نگهداری و خرید بهتر کلاه.`,
     robots: filtered ? { follow: true, index: false } : undefined,
-    title: page > 1 ? `مجله کلاهت‌باکس - صفحه ${formatNumber(page)}` : "مجله کلاهت‌باکس",
+    title: page > 1 ? `مجله ${BRAND_NAME} - صفحه ${formatNumber(page)}` : `مجله ${BRAND_NAME}`,
   };
 }
 

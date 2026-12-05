@@ -7,7 +7,7 @@ export type LinkButtonProps = Omit<ComponentProps<typeof Link>, "children" | "hr
   children: ReactNode;
   href: string;
   size?: "lg" | "md";
-  variant?: "ghost" | "primary" | "secondary";
+  variant?: "ghost" | "outline" | "primary" | "secondary";
 };
 
 /** A navigation link with button styling: one anchor, never a button inside a link. */

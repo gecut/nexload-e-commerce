@@ -67,10 +67,9 @@ test("is out of stock when no variant is active with stock", () => {
   assert.equal(isOutOfStock([]), true);
 });
 
-test("caps the quantity at the stock and the policy maximum", () => {
-  assert.equal(maxQuantity(tiered, Number.POSITIVE_INFINITY), 50);
-  assert.equal(maxQuantity(tiered, 30), 30);
-  assert.equal(maxQuantity(plain, Number.POSITIVE_INFINITY), 2);
+test("caps the quantity at the stock", () => {
+  assert.equal(maxQuantity(tiered), 50);
+  assert.equal(maxQuantity(plain), 2);
 });
 
 test("applies the highest tier whose minimum the quantity reaches", () => {

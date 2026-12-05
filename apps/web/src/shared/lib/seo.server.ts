@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import type { SeoEntity, SeoSite } from "@nexload-sdk/seo";
 
-import { defaultStoreName, siteAssets } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { siteAssets } from "@/shared/config/site";
 import { toSeoDocument, toSeoSite } from "@nexload-sdk/seo";
 import "server-only";
 
@@ -51,8 +52,8 @@ export const seoLogger = webLogger("seo");
 export async function getSeoSite(): Promise<SeoSite> {
   return toSeoSite(
     {
-      general: { siteName: defaultStoreName },
-      organization: { logo: { alt: defaultStoreName, url: siteAssets.logo }, name: defaultStoreName },
+      general: { siteName: BRAND_NAME },
+      organization: { logo: { alt: BRAND_NAME, url: siteAssets.logo }, name: BRAND_NAME },
       robots: { aiCrawlers: "allow-all" },
     },
     { url: webEnv.siteUrl },
@@ -99,7 +100,7 @@ function productEntity(product: ProductSeoInput): SeoEntity | undefined {
 }
 
 function productDescription(title: string): string {
-  return `${title} در فروشگاه ${defaultStoreName}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+  return `${title} در فروشگاه ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 }
 
 export function productSeo(product: ProductSeoInput, site: SeoSite): ResolvedPageSeo {

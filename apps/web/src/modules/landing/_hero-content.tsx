@@ -2,13 +2,15 @@ import { buttonVariants } from "@heroui/styles";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { BRAND_NAME } from "@/shared/config/labels";
+
 
 export function HeroContent() {
   return (
     <div className="order-1 flex w-full flex-col items-center text-center md:hero-content-width md:items-start md:text-start">
       <div className="relative mt-4">
         <h1 className="type-display font-semibold tracking-wide text-balance">
-          کلاهت‌باکس
+          {BRAND_NAME}
           <br />
           مدل مناسب را پیدا کن؛
           <br />

@@ -37,14 +37,15 @@ HeroUI maps these variables to Tailwind classes such as `bg-background`, `bg-sur
 
 HeroUI's `secondary` is a component variant backed by neutral `--default`; it is not a second brand hue. Its foreground has an accent tint. Use at most one primary action in a local action group, and make destructive intent explicit.
 
-| Variant     | Use in this storefront                                                      | Avoid                                                       |
-| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `primary`   | Purchase, pay, apply filters, submit an authentication or address form      | Repeating it for every adjacent option                      |
-| `secondary` | Alternative action such as continue shopping, edit a selection, or sign out | Destructive action or a second primary CTA                  |
-| `tertiary`  | Cancel, dismiss, clear, or a low-priority companion to a primary action     | The only visible route to a key task                        |
-| `ghost`     | Compact navigation and low-emphasis icon actions                            | A critical action that needs a visible hit area or boundary |
-| `outline`   | Neutral control whose boundary must remain visible, such as pagination      | Using the border to imply an error                          |
-| `danger`    | Delete, cancel an order, or confirm a destructive dialog                    | Ordinary validation errors or harmless removal of a filter  |
+| Variant       | Use in this storefront                                                      | Avoid                                                       |
+| ------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `primary`     | Purchase, pay, apply filters, submit an authentication or address form      | Repeating it for every adjacent option                      |
+| `secondary`   | Alternative action such as continue shopping, edit a selection, or sign out | Destructive action or a second primary CTA                  |
+| `tertiary`    | Cancel, dismiss, clear, or a low-priority companion to a primary action     | The only visible route to a key task                        |
+| `ghost`       | Compact navigation and low-emphasis icon actions                            | A critical action that needs a visible hit area or boundary |
+| `outline`     | Neutral control whose boundary must remain visible, such as pagination      | Using the border to imply an error                          |
+| `danger`      | Delete, cancel an order, or confirm a destructive dialog                    | Ordinary validation errors or harmless removal of a filter  |
+| `danger-soft` | Remove a cart line in place (the quantity stepper at its minimum)           | Confirming an irreversible action (use `danger`)            |
 
 ```tsx
 <Button onPress={submitOrder} variant="primary">ثبت سفارش</Button>
@@ -52,7 +53,7 @@ HeroUI's `secondary` is a component variant backed by neutral `--default`; it is
 <Button onPress={confirmCancellation} variant="danger">لغو سفارش</Button>
 ```
 
-Use HeroUI `Button` and its `onPress` event for interactive actions. Where a navigation link is styled with HeroUI's `buttonVariants`, keep the same hierarchy. Do not override a semantic variant with a conflicting raw background or foreground utility. The installed 3.2.8 Button also ships `danger-soft`; this guideline does not assign it a role yet. Verify any variant beyond the table against the installed component types before use.
+Use HeroUI `Button` and its `onPress` event for interactive actions. Where a navigation link is styled with HeroUI's `buttonVariants`, keep the same hierarchy. Do not override a semantic variant with a conflicting raw background or foreground utility. Verify any variant beyond the table against the installed component types before use.
 
 A disabled primary button keeps a readable label: background `var(--default)`, text `var(--muted)`, full opacity (`.button--primary:disabled` in `@layer components`).
 
@@ -180,7 +181,7 @@ Layers are `@utility` classes, not theme variables. Never declare `--z-index-*`:
 | `--spacing-control`    | `h-control`, `size-control`       | 2.75rem                                   | Default control height                                             |
 | `--spacing-control-lg` | `min-h-control-lg`, `size-control-lg` | 3.25rem                               | Primary call to action on a purchase, checkout or result surface   |
 
-Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Use the control tokens for height and size; `control-sm` grows to 2.75rem on a coarse pointer by itself. When the visible element must stay smaller (an inline icon), extend its hit area with padding or a pseudo-element to 44 px; do not shrink the hit area below it.
+Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Use the control tokens for height and size; `control-sm` grows to 2.75rem on a coarse pointer by itself. When the visible element must stay smaller (an inline icon), extend its hit area with padding or a pseudo-element to 44 px; do not shrink the hit area below it. For a button drawn as inline text or a bare icon, use `TextButton` (`shared/ui/text-button.tsx`): its `hit-area` utility keeps the visible box on the content and adds a `::after` layer that grows the target to 44 px on a coarse pointer. Do not reset a HeroUI `Button` with `h-auto px-0` or `min-w-0` by hand.
 
 ## Motion
 
@@ -199,7 +200,7 @@ The storefront is RTL-only. Use logical properties only: `ps-*`, `pe-*`, `ms-*`,
 
 When converting existing physical classes, keep the rendering unchanged: in RTL the physical left is the logical end. Outside a `dir="ltr"` subtree, `left`→`inset-e`, `right`→`inset-s`, `pl`→`pe`, `pr`→`ps`, `ml`→`me`, `mr`→`ms`, `text-left`→`text-end`, `text-right`→`text-start`, `border-l`→`border-e`, `border-r`→`border-s`, and the same for `rounded-*`. Inside a `dir="ltr"` subtree (mobile numbers, card numbers, code) use the literal mapping (`pl`→`ps`). Use `inset-s-*` and `inset-e-*`, not `start-*` and `end-*`. Physical gradients (`bg-gradient-to-r`) are not scanned.
 
-To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.tsx`: a `<span dir="ltr">` with the `ltr-isolate` utility) for a mobile number, and `CodeText` (`shared/ui/code-text.tsx`: `Ltr` with tabular digits) for a SKU, an order number, a tracking code or a discount code. Inputs keep their own `dir="ltr"` attribute; `Ltr` is for display only.
+To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.tsx`: a `<span dir="ltr">` with the `ltr-isolate` utility) for a mobile number, and `CodeText` (`shared/ui/code-text.tsx`: `Ltr` with tabular digits) for a SKU, an order number, a tracking code or a discount code. Inputs keep their own `dir="ltr"` attribute; `Ltr` is for display only. `Ltr` and `CodeText` show canonical Latin digits on purpose; every other number goes through `formatNumber` for Persian digits.
 
 ## Icons
 

@@ -5,10 +5,12 @@ import { Suspense } from "react";
 
 import { type CartData, CartSeed } from "@/modules/cart";
 import { getSiteChrome } from "@/modules/content/server";
-import { defaultStoreName, fallbackNavigation, siteAssets } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
+import { fallbackNavigation, siteAssets } from "@/shared/config/site";
 import { serverApi } from "@/shared/lib/api.server";
 import { logWebError, webTraceId } from "@/shared/lib/logging";
 import { forwardedCookieHeader } from "@/shared/lib/session-cookies";
+import { LinkButton } from "@/shared/ui/link-button";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import { HeaderClient } from "./_header-client";
@@ -72,8 +74,8 @@ export function HeaderFallback() {
       <nav aria-label="ناوبری اصلی" className="site-container flex items-center gap-5">
         <span aria-hidden className="grid size-11 place-items-center rounded-control border border-border md:hidden"><MenuIcon aria-hidden="true" className="size-6" /></span>
         <Link className="flex min-h-control-sm shrink-0 items-center gap-2" href="/">
-          <Image alt={defaultStoreName} height={34} src={siteAssets.logo} width={34} />
-          <span className="type-section-title">{defaultStoreName}</span>
+          <Image alt={BRAND_NAME} height={34} src={siteAssets.logo} width={34} />
+          <span className="type-section-title">{BRAND_NAME}</span>
         </Link>
         <div className="hidden flex-1 items-center gap-1 md:flex">
           {fallbackNavigation.map((item) => (
@@ -87,8 +89,8 @@ export function HeaderFallback() {
           ))}
         </div>
         <div className="ms-auto flex items-center gap-inline type-body font-semibold">
-          <Link className="rounded-control border border-border px-3 py-3" href="/auth">ورود</Link>
-          <Link className="rounded-control bg-accent px-3 py-3 text-accent-foreground" href="/cart">سبد خرید</Link>
+          <LinkButton className="rounded-control type-body font-semibold" href="/auth" variant="outline">ورود</LinkButton>
+          <LinkButton className="rounded-control type-body font-semibold" href="/cart">سبد خرید</LinkButton>
         </div>
       </nav>
     </header>

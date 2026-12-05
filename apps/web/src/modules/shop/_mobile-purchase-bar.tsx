@@ -2,9 +2,9 @@
 
 import { Button } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib/format";
+import { LinkButton } from "@/shared/ui/link-button";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
@@ -58,13 +58,13 @@ export function MobilePurchaseBar({
             value={inCartQuantity}
           />
 
-          <Link
-            className="min-h-11 px-4 rounded-control font-semibold shadow-surface bg-accent text-accent-foreground inline-flex items-center justify-center gap-1.5 type-body active:scale-95 transition-transform"
+          <LinkButton
+            className="min-h-11 gap-1.5 rounded-control px-4 type-body font-semibold shadow-surface"
             href="/checkout"
           >
-            <BagIcon className="size-4" />
+            <BagIcon aria-hidden="true" className="size-4" />
             <span>تسویه</span>
-          </Link>
+          </LinkButton>
         </div>
       ) : (
         <Button

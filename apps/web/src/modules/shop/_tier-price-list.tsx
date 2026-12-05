@@ -77,7 +77,7 @@ export function TierPriceList({ activeTier, isInCart, onTierPress, variant }: Ti
                     </span>
                     {discountPercent > 0 ? (
                       <span className="tone-danger rounded-control px-1.5 py-0.5 type-label">
-                        {discountPercent}٪ تخفیف
+                        {formatNumber(discountPercent)}٪ تخفیف
                       </span>
                     ) : null}
                   </span>

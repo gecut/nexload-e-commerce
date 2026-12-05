@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from "react";
 
 import type { LegalLink } from "@/modules/content/client";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
@@ -431,7 +432,7 @@ function LegalConsent({
   return (
     <p className="type-caption text-muted mt-6">
       با ثبت سفارش، <ConsentLink href={termsHref}>قوانین و مقررات</ConsentLink>{" "}
-      و <ConsentLink href={privacyHref}>حریم خصوصی</ConsentLink> کلاهت‌باکس را
+      و <ConsentLink href={privacyHref}>حریم خصوصی</ConsentLink> {BRAND_NAME} را
       می‌پذیرم.
     </p>
   );

@@ -5,10 +5,12 @@ import {
   CloseCircle as CloseIcon,
   DangerTriangle as WarningIcon,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import Link from "next/link";
 import { match } from "ts-pattern";
 
 import { paymentResultCopy, readPaymentResult } from "@/modules/checkout";
+import { LinkButton } from "@/shared/ui/link-button";
+
+const resultActionClass = "min-h-control-lg rounded-control px-6 font-semibold";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },
@@ -36,8 +38,8 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
         <h1 className="mt-7 type-display">{title}</h1>
         <p className="mx-auto mt-4 max-w-xl type-body text-muted">{description}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-inline">
-          {orderId ? <Link className="inline-flex min-h-control-lg items-center rounded-control bg-accent px-6 font-semibold text-background" href={`/profile/orders/${encodeURIComponent(orderId)}`}>مشاهده سفارش</Link> : <Link className="inline-flex min-h-control-lg items-center rounded-control bg-accent px-6 font-semibold text-background" href="/profile/orders">مشاهده سفارش‌ها</Link>}
-          <Link className="inline-flex min-h-control-lg items-center rounded-control border px-6 font-semibold" href="/shop">بازگشت به فروشگاه</Link>
+          {orderId ? <LinkButton className={resultActionClass} href={`/profile/orders/${encodeURIComponent(orderId)}`} size="lg">مشاهده سفارش</LinkButton> : <LinkButton className={resultActionClass} href="/profile/orders" size="lg">مشاهده سفارش‌ها</LinkButton>}
+          <LinkButton className={resultActionClass} href="/shop" size="lg" variant="outline">بازگشت به فروشگاه</LinkButton>
         </div>
       </section>
     </div>

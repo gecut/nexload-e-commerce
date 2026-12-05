@@ -2,15 +2,17 @@
 
 import type { ReactNode } from "react";
 
-import { Button } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatNumber } from "@/shared/lib/format";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
+import { TextButton } from "@/shared/ui/text-button";
 import { TomanIcon } from "@/shared/ui/toman-icon";
 
 import type { PurchaseVariant } from "./_purchase-state";
+
+import { LOW_STOCK_THRESHOLD } from "./_purchase-state";
 
 export type PurchaseSummaryProps = {
   /** Rendered between the price row and the quantity row: the tier list. */
@@ -64,11 +66,11 @@ export function PurchaseSummary({
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 type-label ${
-            variant.stockQuantity <= 5 ? "tone-warning border" : "tone-success border"
+            variant.stockQuantity <= LOW_STOCK_THRESHOLD ? "tone-warning border" : "tone-success border"
           }`}
         >
           <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
-          {variant.stockQuantity <= 5
+          {variant.stockQuantity <= LOW_STOCK_THRESHOLD
             ? `تنها ${formatNumber(variant.stockQuantity)} عدد در انبار باقی مانده`
             : `${formatNumber(variant.stockQuantity)} عدد موجود در انبار`}
         </span>
@@ -131,15 +133,14 @@ export function PurchaseSummary({
               )}
             </div>
           </div>
-          <Button
-            className="type-label text-accent hover:underline shrink-0 cursor-pointer flex h-auto items-center gap-1 px-0 hover:bg-transparent"
+          <TextButton
+            className="type-label text-accent hover:underline shrink-0 cursor-pointer flex items-center gap-1"
             onPress={onOpenCart}
             type="button"
-            variant="ghost"
           >
             <span>مشاهده سبد</span>
             <ArrowLeftIcon aria-hidden="true" className="size-4" />
-          </Button>
+          </TextButton>
         </div>
       ) : null}
     </>

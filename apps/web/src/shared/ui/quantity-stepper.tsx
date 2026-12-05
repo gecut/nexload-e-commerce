@@ -9,12 +9,13 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
+import { clampQuantity } from "@/shared/lib/clamp-quantity";
 import { formatNumber } from "@/shared/lib/format";
 
 import {
-  clampQuantity,
-  draftAfterValueChange,
+  type QuantityDraft,
   readTypedQuantity,
+  visibleDraft,
 } from "./_quantity";
 
 export type QuantityStepperProps = {
@@ -44,15 +45,10 @@ export function QuantityStepper({
   value,
 }: QuantityStepperProps) {
   // Raw text while the person types; `null` shows the committed value.
-  const [draft, setDraft] = useState<string | null>(null);
-  // A new committed value replaces a draft that no longer reads as it
-  // (server cap, button press), so the field cannot show stale text.
-  const [seenValue, setSeenValue] = useState(value);
-
-  if (seenValue !== value) {
-    setSeenValue(value);
-    setDraft(draftAfterValueChange(draft, value));
-  }
+  const [draft, setDraft] = useState<QuantityDraft | null>(null);
+  // A committed value from outside (server cap, button press) replaces a
+  // draft that no longer reads as it, so the field cannot show stale text.
+  const shownDraft = visibleDraft(draft, value);
 
   const isAtMin = value <= min;
   const isAtMax = max !== null && value >= max;
@@ -83,12 +79,14 @@ export function QuantityStepper({
         onBlur={() => setDraft(null)}
         onChange={(event) => {
           const typed = readTypedQuantity(event.target.value, min, max);
-          setDraft(typed.draft);
+          setDraft(
+            typed.draft === null ? null : { text: typed.draft, typedAt: value },
+          );
 
           if (typed.commit !== null) onChange(typed.commit);
         }}
         type="text"
-        value={draft ?? formatNumber(value)}
+        value={shownDraft ?? formatNumber(value)}
       />
 
       <Button

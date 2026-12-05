@@ -3,7 +3,7 @@ import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
-import { defaultStoreName } from "@/shared/config/site";
+import { BRAND_NAME } from "@/shared/config/labels";
 
 type AuthShellProps = {
   children: React.ReactNode;
@@ -28,7 +28,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
               <BagIcon className="size-4.5" />
             </span>
             <span className="type-body font-semibold tracking-tight">
-              {defaultStoreName}
+              {BRAND_NAME}
             </span>
           </Link>
 

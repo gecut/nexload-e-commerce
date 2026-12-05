@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
 import { StaticImage as Image } from "@/shared/ui/static-image";
 
@@ -7,7 +8,7 @@ export function HeroArtwork() {
     <div className="relative isolate order-2 h-58 w-full max-w-90 shrink-0 md:h-120 md:hero-artwork-width md:max-w-130">
       <div className="bg-accent absolute inset-8 z-0 rotate-6 overflow-hidden rounded-surface shadow-raised">
         <Image
-          alt="مدل کلاه کلاهت‌باکس"
+          alt={`مدل کلاه ${BRAND_NAME}`}
           className="-rotate-6 overflow-visible object-cover object-top"
           fill
           preload

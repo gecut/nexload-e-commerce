@@ -1,6 +1,7 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
 import { SectionHeader } from "@/shared/ui/section-header";
 
@@ -16,14 +17,14 @@ export function AboutSection() {
           className="text-accent mt-7 inline-flex items-center gap-2 font-semibold"
           href="/about-us"
         >
-          داستان کلاهت‌باکس
+          داستان {BRAND_NAME}
           <ArrowLeftIcon className="size-5" />
         </Link>
       </div>
 
       <div className="bg-overlay relative aspect-4/3 w-full overflow-hidden rounded-surface lg:w-1/3">
         <video
-          aria-label="ویدیوی معرفی کلاهت‌باکس"
+          aria-label={`ویدیوی معرفی ${BRAND_NAME}`}
           className="h-full w-full object-cover"
           controls
           playsInline

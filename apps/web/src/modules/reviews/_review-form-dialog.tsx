@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
+import { formatNumber } from "@/shared/lib/format";
 import {
   FormField,
   FormInput,
@@ -90,7 +91,7 @@ export function ReviewFormDialog({
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Button
                         key={star}
-                        aria-label={`${star} ستاره`}
+                        aria-label={`${formatNumber(star)} ستاره`}
                         aria-pressed={star === rating}
                         className="size-control-sm min-w-control-sm text-warning-soft-foreground transition-transform motion-safe:hover:scale-125"
                         isIconOnly

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getArticles } from "@/modules/content/server";
+import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
 import { CdnImage } from "@/shared/ui/cdn-image";
@@ -44,7 +45,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
       <div className="relative flex hero-min-height items-center overflow-hidden bg-surface pb-section pt-header-clear text-surface-foreground">
         <div aria-hidden className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem]" />
         <div className="site-container relative grid items-center gap-block md:grid-cols-[1fr_20rem]">
-          <PageHeader description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول." eyebrow="مجله کلاهت‌باکس" size="display" title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه" />
+          <PageHeader description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول." eyebrow={`مجله ${BRAND_NAME}`} size="display" title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه" />
           <div className="relative hidden aspect-square md:block"><Image alt="" className="object-contain" fill sizes="20rem" src={siteAssets.blogHero} /></div>
         </div>
       </div>

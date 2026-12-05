@@ -6,6 +6,7 @@ import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/categor
 import { type ReactNode, useState } from "react";
 
 import { formatNumber } from "@/shared/lib/format";
+import { TextButton } from "@/shared/ui/text-button";
 
 import { CatalogCategoryField } from "./_catalog-category-field";
 import {
@@ -135,15 +136,14 @@ export function CatalogFilters() {
       <div className="border-border/60 flex items-center justify-between border-b pb-3.5">
         <h2 className="text-foreground type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
-          <Button
-            className="text-accent h-auto cursor-pointer px-0 type-label font-semibold transition-colors hover:bg-transparent hover:underline"
+          <TextButton
+            className="text-accent cursor-pointer type-label font-semibold transition-colors hover:underline"
             isDisabled={pending}
             onPress={handleReset}
             type="button"
-            variant="ghost"
           >
             پاک کردن همه
-          </Button>
+          </TextButton>
         ) : null}
       </div>
 

@@ -7,6 +7,7 @@ import type { SiteChrome } from "@/modules/content/server";
 import { TrustBadges } from "@/modules/content";
 import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
+import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets, storeDescription } from "@/shared/config/site";
 import { Ltr } from "@/shared/ui/ltr";
 import { StaticImage as Image } from "@/shared/ui/static-image";
@@ -31,7 +32,7 @@ const columns = [
     ],
   },
   {
-    heading: "کلاهت‌باکس",
+    heading: BRAND_NAME,
     links: [
       ["درباره ما", "/about-us"],
       ["نمونه‌کارها", "/portfolio"],

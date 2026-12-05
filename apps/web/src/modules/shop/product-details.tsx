@@ -4,6 +4,7 @@ import { Card, Chip, Tabs } from "@heroui/react";
 import { InfoCircle as InfoIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { formatNumber } from "@/shared/lib/format";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { CodeText } from "@/shared/ui/code-text";
@@ -64,7 +65,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   <p>
                     توضیحات تکمیلی برای این محصول ثبت نشده است. برای اطلاعات
                     بیشتر درباره مدل‌ها یا جنس پارچه می‌توانید با پشتیبانی
-                    کلاهتباکس در ارتباط باشید.
+                    {BRAND_NAME} در ارتباط باشید.
                   </p>
                 </div>
               )}
@@ -197,7 +198,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                 سایز و ریگلاژ تنظیم
               </h3>
               <p className="text-muted mt-1.5 type-caption">
-                کلاه‌های استاندارد کلاهتباکس دارای سگک یا بند تنظیم در پشت سر
+                کلاه‌های استاندارد {BRAND_NAME} دارای سگک یا بند تنظیم در پشت سر
                 هستند که برای دور سرهای بین ۵۴ تا ۶۲ سانتی‌متر کاملاً ارگونومیک
                 و فیت است.
               </p>

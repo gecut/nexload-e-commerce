@@ -2,22 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  clampQuantity,
   draftAfterValueChange,
   readTypedQuantity,
+  visibleDraft,
 } from "./_quantity";
-
-test("clampQuantity raises a value below the minimum to the minimum", () => {
-  assert.equal(clampQuantity(0, 1, 10), 1);
-});
-
-test("clampQuantity lowers a value above the maximum to the maximum", () => {
-  assert.equal(clampQuantity(11, 1, 10), 10);
-});
-
-test("clampQuantity keeps any value above the minimum when there is no maximum", () => {
-  assert.equal(clampQuantity(5, 1, null), 5);
-});
 
 test("readTypedQuantity keeps typed text and commits each whole number", () => {
   assert.deepEqual(readTypedQuantity("۱", 1, 20), { commit: 1, draft: "۱" });
@@ -50,4 +38,19 @@ test("draftAfterValueChange drops a draft the committed value no longer matches"
   // A button press moves the value away from the typed text.
   assert.equal(draftAfterValueChange("۱۲", 13), null);
   assert.equal(draftAfterValueChange(null, 4), null);
+});
+
+test("visibleDraft keeps a draft typed against the current value, even unreadable text", () => {
+  // The person cleared the field; nothing committed, the value is still 5.
+  assert.equal(visibleDraft({ text: "", typedAt: 5 }, 5), "");
+  assert.equal(visibleDraft(null, 5), null);
+});
+
+test("visibleDraft drops the draft when the value changes from outside", () => {
+  // The field was cleared at 5, then the server or another control moved the value to 6.
+  assert.equal(visibleDraft({ text: "", typedAt: 5 }, 6), null);
+  // The server caps the line at 8 after ۹ was typed.
+  assert.equal(visibleDraft({ text: "۹", typedAt: 3 }, 8), null);
+  // The committed answer to the typed text keeps the text.
+  assert.equal(visibleDraft({ text: "۱۲", typedAt: 1 }, 12), "۱۲");
 });

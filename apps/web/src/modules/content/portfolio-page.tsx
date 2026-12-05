@@ -1,5 +1,6 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 
+import { BRAND_NAME } from "@/shared/config/labels";
 import { portfolioImages } from "@/shared/config/site";
 import { formatNumber } from "@/shared/lib/format";
 import { LinkButton } from "@/shared/ui/link-button";
@@ -12,7 +13,7 @@ export function PortfolioPage() {
     <div className="space-y-block pb-section pt-header-clear">
       <PageHeader
         className="site-container rounded-surface bg-surface py-section text-surface-foreground px-6 md:px-12"
-        description="این گالری بخشی از هویت تصویری کلاهت‌باکس است. برای مشخصات، موجودی و خرید هر مدل، محصولات منتشرشده فروشگاه را ببینید."
+        description={`این گالری بخشی از هویت تصویری ${BRAND_NAME} است. برای مشخصات، موجودی و خرید هر مدل، محصولات منتشرشده فروشگاه را ببینید.`}
         eyebrow="روایت تصویری"
         size="display"
         title="نمونه‌هایی از کلاه‌ها در قاب واقعی"
