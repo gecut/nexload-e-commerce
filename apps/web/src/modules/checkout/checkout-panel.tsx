@@ -3,13 +3,14 @@
 import { Button } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { LegalLink } from "@/modules/content/client";
 
 import { BRAND_NAME } from "@/shared/config/labels";
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
+import { singleFlight } from "@/shared/lib/single-flight";
 import { CdnImage } from "@/shared/ui/cdn-image";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { FormField, FormInput, SubmitButton } from "@/shared/ui/form-controls";
@@ -201,6 +202,19 @@ export function CheckoutPanel({
       setPending(false);
     }
   }
+
+  // One single-flight wrapper per mounted panel, created on the first press: a double
+  // press shares one placeOrder and one createAttempt call. payRef points at the latest pay.
+  const payRef = useRef(pay);
+  useEffect(() => {
+    payRef.current = pay;
+  });
+  const payFlight = useRef<(() => Promise<void>) | null>(null);
+  const payOnce = () => {
+    payFlight.current ??= singleFlight(() => payRef.current());
+
+    return payFlight.current();
+  };
 
   if (loading)
     return (
@@ -408,7 +422,7 @@ export function CheckoutPanel({
           className="mt-6 w-full"
           isDisabled={previewPending || !selectedShippingMethod}
           isPending={pending}
-          onPress={() => void pay()}
+          onPress={() => void payOnce()}
           pendingLabel="در حال انتقال به درگاه…"
           type="button"
         >

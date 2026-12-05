@@ -233,6 +233,7 @@ export function FormTextArea({
 export function SubmitButton({
   children,
   className = "",
+  isDisabled = false,
   isPending = false,
   pendingLabel,
   type = "submit",
@@ -242,7 +243,8 @@ export function SubmitButton({
   return (
     <Button
       className={`w-full font-semibold ${className}`.trim()}
-      isDisabled={isPending}
+      // A caller's isDisabled adds to the pending state; it never re-enables a pending button.
+      isDisabled={isPending || isDisabled}
       isPending={isPending}
       type={type}
       variant={variant}

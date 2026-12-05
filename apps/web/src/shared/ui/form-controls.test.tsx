@@ -10,6 +10,7 @@ import {
   FormNumberInput,
   FormSelect,
   FormTextArea,
+  SubmitButton,
 } from "./form-controls";
 
 type FieldSlots = {
@@ -98,4 +99,16 @@ test("a FormTextArea min-height from the caller replaces the default one", () =>
 
   assert.match(textarea, /\bmin-h-24\b/);
   assert.doesNotMatch(textarea, /\bmin-h-32\b/);
+});
+
+test("a pending submit button stays disabled when the caller passes isDisabled={false}", () => {
+  const html = renderToStaticMarkup(
+    <SubmitButton isDisabled={false} isPending pendingLabel="در حال ارسال…">
+      ارسال
+    </SubmitButton>,
+  );
+  const button = html.match(/<button\b[^>]*>/)?.[0] ?? "";
+
+  assert.match(button, /\sdisabled(="")?[\s/>]/);
+  assert.match(html, /در حال ارسال…/);
 });
