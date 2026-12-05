@@ -1,6 +1,7 @@
 import {
   resolveTraceId,
   TRACE_HEADER,
+  writeWarn,
 } from "@repo/observability";
 
 import type { CMSOperationContract, CMSOperationsTree } from "@nexload-sdk/payload-operations";
@@ -10,7 +11,10 @@ import type {
   CMSOperationHandlers,
 } from "@nexload-sdk/payload-operations/server";
 
+import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
+
 import {
+  currentCmsLogger,
   withCmsTrace,
   writeCmsError,
   writeCmsTrace,
@@ -58,14 +62,19 @@ function wrapOperation<T extends CMSOperationContract> (
 
         return result;
       } catch (error) {
-        writeCmsError(
-          {
-            ...fields,
-            durationMs: Date.now() - startedAt,
-          },
-          error,
-          "CMS operation failed",
-        );
+        const failedFields = { ...fields, durationMs: Date.now() - startedAt, };
+
+        // A declared client error (NOT_FOUND, FORBIDDEN, CONFLICT...) is an expected outcome the
+        // caller handles, so the logger skill puts it at warn; error stays for unexpected failures.
+        if (isDefinedError(error) && error.status < 500) {
+          writeWarn(
+            currentCmsLogger("operation"),
+            { ...failedFields, outcome: "failure", reason: error.code, status: error.status, },
+            "CMS operation rejected",
+          );
+        } else {
+          writeCmsError(failedFields, error, "CMS operation failed");
+        }
         throw error;
       }
     });
