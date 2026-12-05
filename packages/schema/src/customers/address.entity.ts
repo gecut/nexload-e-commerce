@@ -3,16 +3,19 @@ import { z } from "zod";
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { iranianMobileField, postalCodeField } from "../fields/semantic-fields";
+import { addressBounds } from "./address-bounds";
+
+export { addressBounds } from "./address-bounds";
 
 export const addressSnapshotFields = {
-  recipientFirstName: field.text({ required: true, trim: true, }),
-  recipientLastName: field.text({ required: true, trim: true, }),
+  recipientFirstName: field.text({ ...addressBounds.recipientName, required: true, trim: true, }),
+  recipientLastName: field.text({ ...addressBounds.recipientName, required: true, trim: true, }),
   recipientPhone: iranianMobileField({ required: true, }),
   province: field.text({ required: true, trim: true, }),
-  city: field.text({ required: true, trim: true, }),
+  city: field.text({ ...addressBounds.city, required: true, trim: true, }),
   postalCode: postalCodeField({ required: true, }),
-  addressLine: field.textarea({ required: true, trim: true, }),
-  plaque: field.text({ required: true, trim: true, }),
+  addressLine: field.textarea({ ...addressBounds.addressLine, required: true, trim: true, }),
+  plaque: field.text({ ...addressBounds.plaque, required: true, trim: true, }),
   unit: field.text({ nullable: true, trim: true, }),
 } as const;
 
@@ -25,6 +28,7 @@ export const addressEntity = defineEntity({
       required: true,
     }),
     label: field.text({
+      ...addressBounds.label,
       nullable: true,
       payload: { label: "عنوان نشانی", },
       trim: true,

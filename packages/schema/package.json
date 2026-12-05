@@ -13,6 +13,7 @@
     "./checkout/discount-evaluation": "./src/checkout/discount-evaluation.ts",
     "./content/*": "./src/content/*.entity.ts",
     "./customers/*": "./src/customers/*.entity.ts",
+    "./customers/address-bounds": "./src/customers/address-bounds.ts",
     "./integration/*": "./src/integration/*.entity.ts",
     "./inquiries/*": "./src/inquiries/*.entity.ts",
     "./notifications/*": "./src/notifications/*.entity.ts",

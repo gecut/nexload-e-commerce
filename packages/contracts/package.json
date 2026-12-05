@@ -33,6 +33,11 @@
       "types": "./src/refunds/refund-destination.ts",
       "import": "./src/refunds/refund-destination.ts",
       "default": "./src/refunds/refund-destination.js"
+    },
+    "./address-bounds": {
+      "types": "./src/customers/address-bounds.ts",
+      "import": "./src/customers/address-bounds.ts",
+      "default": "./src/customers/address-bounds.js"
     }
   },
   "scripts": {
