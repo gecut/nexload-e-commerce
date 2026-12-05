@@ -422,6 +422,7 @@ export const apiContract = oc
     INTERNAL_SERVER_ERROR: { message: "خطای پیش‌بینی‌نشده‌ای رخ داد.", },
     NOT_FOUND: { message: "مورد درخواستی پیدا نشد.", },
     RATE_LIMITED: { message: "تعداد درخواست‌ها بیش از حد مجاز است.", },
+    SMS_DELIVERY_FAILED: { message: "ارسال پیامک ممکن نشد. کمی بعد دوباره تلاش کنید.", status: 503, },
     UNAUTHORIZED: { message: "ابتدا وارد حساب کاربری شوید.", },
   })
   .router({

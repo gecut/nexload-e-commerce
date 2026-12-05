@@ -369,9 +369,12 @@ export const cmsOperations = defineCMSOperations({
       }),
       output: z.object({
         challengeToken: z.string().min(1),
-        deliveryCode: z.string().regex(/^\d{6}$/u),
+        delivery: z.enum([
+          "failed",
+          "sent",
+          "skipped"
+        ]),
         expiresAt: z.iso.datetime(),
-        phone: canonicalPhone,
       }),
     }),
     revokeSessions: operation({

@@ -19,8 +19,6 @@ const env = createEnv({
     CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
     HOSTNAME: z.string().default("0.0.0.0"),
     NODE_ENV: z.string().default("development"),
-    OTP_DELIVERY_AUTHORIZATION: z.string().default(""),
-    OTP_DELIVERY_URL: z.string().default(""),
     PAYMENT_CALLBACK_URL: z.string().default("http://localhost:3002/rpc/payments/callback/zibal"),
     // A non-numeric PORT falls back to the default instead of failing startup.
     PORT: z.coerce.number().default(3000)
@@ -42,8 +40,6 @@ export const apiEnv = {
   healthcheckToken: env.API_HEALTHCHECK_TOKEN,
   hostname: env.HOSTNAME,
   nodeEnv: env.NODE_ENV,
-  otpDeliveryAuthorization: env.OTP_DELIVERY_AUTHORIZATION,
-  otpDeliveryUrl: env.OTP_DELIVERY_URL,
   paymentCallbackUrl: env.PAYMENT_CALLBACK_URL,
   port: env.PORT,
   publicWebUrl: env.PUBLIC_WEB_URL,

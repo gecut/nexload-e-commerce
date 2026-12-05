@@ -11,6 +11,7 @@ const assertType = <T extends true>(value: T): T => value;
 
 const apiRequestOtpInput = apiContract.auth.requestOtp["~orpc"].inputSchema;
 const cmsRequestOtp = cmsOperations.auth.requestOtp;
+const cmsAuthenticatePassword = cmsOperations.auth.authenticatePassword;
 
 test("api OTP request keeps the phone as the trimmed raw input", () => {
   assert.ok(apiRequestOtpInput);
@@ -26,10 +27,22 @@ test("cms OTP request input keeps the phone as the trimmed raw input", () => {
   );
 });
 
-test("cms canonical phone output accepts only +989XXXXXXXXX unchanged", () => {
-  const output = { challengeToken: "token", deliveryCode: "123456", expiresAt: "2026-12-03T00:00:00.000Z", };
+test("cms OTP request output carries the delivery outcome and drops the phone", () => {
+  const output = { challengeToken: "token", delivery: "sent", expiresAt: "2026-12-03T00:00:00.000Z", };
 
-  assert.equal(cmsRequestOtp.output.parse({ ...output, phone: "+989121234567", }).phone, "+989121234567");
+  assert.deepEqual(cmsRequestOtp.output.parse({ ...output, phone: "+989121234567", }), output);
+  assert.equal(cmsRequestOtp.output.safeParse({ ...output, delivery: "queued", }).success, false);
+});
+
+test("cms canonical phone output accepts only +989XXXXXXXXX unchanged", () => {
+  const output = {
+    displayName: null,
+    profileComplete: true,
+    sessionVersion: 1,
+    userId: 1,
+  };
+
+  assert.equal(cmsAuthenticatePassword.output.parse({ ...output, phone: "+989121234567", }).phone, "+989121234567");
   for (const phone of [
     "09121234567",
     "9121234567",
@@ -37,13 +50,13 @@ test("cms canonical phone output accepts only +989XXXXXXXXX unchanged", () => {
     "+98 912 123 4567",
     "+۹۸۹۱۲۱۲۳۴۵۶۷",
   ]) {
-    assert.equal(cmsRequestOtp.output.safeParse({ ...output, phone, }).success, false, phone);
+    assert.equal(cmsAuthenticatePassword.output.safeParse({ ...output, phone, }).success, false, phone);
   }
 });
 
 test("phone schema types stay plain strings", () => {
-  assertType<Equal<z.input<typeof cmsRequestOtp.output>["phone"], string>>(true);
-  assertType<Equal<z.output<typeof cmsRequestOtp.output>["phone"], string>>(true);
+  assertType<Equal<z.input<typeof cmsAuthenticatePassword.output>["phone"], string>>(true);
+  assertType<Equal<z.output<typeof cmsAuthenticatePassword.output>["phone"], string>>(true);
   assertType<Equal<z.input<typeof cmsRequestOtp.input>["phone"], string>>(true);
   assertType<Equal<z.output<typeof cmsRequestOtp.input>["phone"], string>>(true);
 });

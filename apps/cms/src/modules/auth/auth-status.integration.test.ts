@@ -1,7 +1,7 @@
 import type { Payload, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import test from "node:test";
 
 import { createLocalReq } from "payload";
@@ -106,17 +106,26 @@ if (!payload) {
   });
 
   test("setPassword increases the session version", async () => {
-    const { authHandlers } = await import("./auth.operations");
+    const { authHandlers, challengeCodeHash } = await import("./auth.operations");
     const customer = await createFixtureCustomer(payload);
-    const challenge = await authHandlers.requestOtp({
-      errors: fixtureOperationErrors,
-      input: { phone: customer.phone, purpose: "set-password", },
-      operation,
-      req: await serviceReq(payload),
+    const challengeToken = randomUUID();
+    const code = "123456";
+
+    await payload.create({
+      collection: "auth-challenges",
+      data: {
+        attempts: 0,
+        codeHash: challengeCodeHash(challengeToken, code),
+        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+        phone: customer.phone,
+        purpose: "reset-password",
+        token: challengeToken,
+      },
+      overrideAccess: true,
     });
     const verified = await authHandlers.verifyOtp({
       errors: fixtureOperationErrors,
-      input: { challengeToken: challenge.challengeToken, code: challenge.deliveryCode, phone: customer.phone, },
+      input: { challengeToken, code, phone: customer.phone, },
       operation,
       req: await serviceReq(payload),
     });
@@ -133,5 +142,60 @@ if (!payload) {
 
     assert.deepEqual(result, { sessionVersion: 2, userId: customer.id, });
     assert.equal(stored.sessionVersion, 2);
+  });
+
+  test("requestOtp with SMS off outside production keeps the challenge and never returns the code", async () => {
+    const { authHandlers } = await import("./auth.operations");
+    const phone = uniquePhone();
+
+    await payload.updateGlobal({ data: { enabled: false, }, overrideAccess: true, slug: "sms-settings", });
+    const result = await authHandlers.requestOtp({
+      errors: fixtureOperationErrors,
+      input: { phone, purpose: "login", },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const stored = await payload.count({
+      collection: "auth-challenges",
+      overrideAccess: true,
+      where: { token: { equals: result.challengeToken, }, },
+    });
+
+    assert.deepEqual(Object.keys(result).sort(), ["challengeToken", "delivery", "expiresAt"]);
+    assert.equal(result.delivery, "skipped");
+    assert.equal(stored.totalDocs, 1);
+  });
+
+  test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {
+    const { authHandlers } = await import("./auth.operations");
+    const { readSmsSettings } = await import("../sms/sms-settings");
+    const phone = uniquePhone();
+    const { dailyLimitPerPhone } = await readSmsSettings(await serviceReq(payload));
+
+    // Reset-password challenges count toward the daily limit but not toward the 60-second login limit.
+    for (let index = 0; index < dailyLimitPerPhone; index += 1) {
+      await payload.create({
+        collection: "auth-challenges",
+        data: {
+          attempts: 0,
+          codeHash: "unused",
+          expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+          phone,
+          purpose: "reset-password",
+          token: randomUUID(),
+        },
+        overrideAccess: true,
+      });
+    }
+
+    await assert.rejects(
+      authHandlers.requestOtp({
+        errors: fixtureOperationErrors,
+        input: { phone, purpose: "login", },
+        operation,
+        req: await serviceReq(payload),
+      }),
+      { code: "RATE_LIMITED", },
+    );
   });
 }

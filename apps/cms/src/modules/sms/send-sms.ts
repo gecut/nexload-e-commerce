@@ -1,0 +1,41 @@
+import type { SmsTemplateKey } from "@repo/schema/notifications/sms-template";
+import type { PayloadRequest } from "payload";
+
+import { sendLookup, type SmsSendResult, type SmsTokens } from "./kavenegar-client";
+import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./sms-settings";
+import { buildSmsTokens, type SmsTokenData } from "./sms-tokens";
+
+export type SmsSkipped = { kind: "skipped"; reason: "disabled" | "event-off" | "no-key" | "no-template" };
+
+export type SmsTemplateSendResult = SmsSendResult | SmsSkipped;
+
+/** Resolves the send plan from already-read settings and sends the built tokens. */
+export async function sendPreparedSms(
+  settings: SmsRuntimeSettings,
+  input: { key: SmsTemplateKey; recipient: string; tokens: SmsTokens },
+): Promise<SmsTemplateSendResult> {
+  const plan = resolveSmsSend(settings, input.key);
+
+  if (!plan.send) return { kind: "skipped", reason: plan.reason, };
+
+  return sendLookup({
+    apiKey: plan.apiKey,
+    receptor: input.recipient,
+    template: plan.template,
+    tokens: input.tokens,
+  });
+}
+
+/** Reads the SMS settings, builds the tokens of the message and sends it. */
+export async function sendTemplateSms(
+  req: PayloadRequest,
+  input: { data: SmsTokenData; recipient: string },
+): Promise<SmsTemplateSendResult> {
+  const settings = await readSmsSettings(req);
+
+  return sendPreparedSms(settings, {
+    key: input.data.key,
+    recipient: input.recipient,
+    tokens: buildSmsTokens(input.data),
+  });
+}

@@ -48,7 +48,6 @@ import {
   clientIdentity,
   consumeRateLimit
 } from "./middleware/rate-limit";
-import { deliverOtp } from "./modules/auth/otp-delivery";
 import { createZibalPayment } from "./modules/payments/providers/zibal";
 import { tomanToRial } from "./modules/payments/rial";
 
@@ -325,9 +324,8 @@ const router = base.router({
         phone: input.phone,
         purpose: "login",
       });
-      await deliverOtp(
-        result.phone, result.deliveryCode
-      );
+
+      if (result.delivery === "failed") throw errors.SMS_DELIVERY_FAILED();
 
       return {
         challengeToken: result.challengeToken,
@@ -346,9 +344,8 @@ const router = base.router({
         phone: input.phone,
         purpose: "set-password",
       });
-      await deliverOtp(
-        result.phone, result.deliveryCode
-      );
+
+      if (result.delivery === "failed") throw errors.SMS_DELIVERY_FAILED();
 
       return {
         challengeToken: result.challengeToken,

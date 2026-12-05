@@ -19,6 +19,9 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import { cmsEnv } from "../../lib/env";
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { requireCustomer } from "../customer-assertion";
+import { countSmsToPhoneSince } from "../sms/count-sms-to-phone";
+import { sendTemplateSms } from "../sms/send-sms";
+import { readSmsSettings } from "../sms/sms-settings";
 import {
   normalizeIranianPhone,
 } from "./auth-policy";
@@ -28,6 +31,7 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile";
+import { otpDeliveryOutcome } from "./request-otp";
 import { bumpSessionVersion } from "./session-version";
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
@@ -44,6 +48,11 @@ function digest(value: string): string {
   return createHmac("sha256", cmsEnv.payloadSecret)
     .update(value)
     .digest("base64url");
+}
+
+/** The stored hash of a login code; a challenge matches when `verifyOtp` recomputes the same value. */
+export function challengeCodeHash(challengeToken: string, code: string): string {
+  return digest(`${challengeToken}:${code}`);
 }
 
 function matchesDigest(value: string, expected: string): boolean {
@@ -208,14 +217,20 @@ export const authHandlers: AuthHandlers = {
 
     if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
 
+    const { dailyLimitPerPhone } = await readSmsSettings(req);
+    const sentToday = await countSmsToPhoneSince(req, phone, new Date(Date.now() - 24 * 60 * 60_000));
+
+    if (sentToday >= dailyLimitPerPhone) throw errors.RATE_LIMITED();
+
     const challengeToken = randomUUID();
-    const deliveryCode = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
-    await req.payload.create({
+    // No transaction wraps this create: it commits on its own, so the SMS below is sent after the commit.
+    const challenge = await req.payload.create({
       collection: "auth-challenges",
       data: {
         attempts: 0,
-        codeHash: digest(`${challengeToken}:${deliveryCode}`),
+        codeHash: challengeCodeHash(challengeToken, code),
         expiresAt,
         phone,
         purpose: challengePurpose(input.purpose),
@@ -225,8 +240,17 @@ export const authHandlers: AuthHandlers = {
       req,
       user: req.user,
     });
+    const delivery = otpDeliveryOutcome(
+      await sendTemplateSms(req, { data: { code, key: "otp", }, recipient: phone, }),
+      cmsEnv.nodeEnv,
+    );
 
-    return { challengeToken, deliveryCode, expiresAt, phone };
+    if (delivery === "failed") {
+      // System cleanup of our own challenge; the collection denies delete to every principal.
+      await req.payload.delete({ collection: "auth-challenges", id: challenge.id, overrideAccess: true, req, });
+    }
+
+    return { challengeToken, delivery, expiresAt };
   },
 
   async revokeSessions({ errors, input, req }) {
