@@ -380,8 +380,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 type-label ${
                     selected.stockQuantity <= 5
-                      ? "bg-warning/15 text-warning-foreground border border-warning/30"
-                      : "bg-success/15 text-success-foreground border border-success/30"
+                      ? "bg-warning/15 text-warning-soft-foreground border border-warning/30"
+                      : "bg-success/15 text-success-soft-foreground border border-success/30"
                   }`}
                 >
                   <span className="size-1.5 rounded-full bg-current animate-pulse" />
