@@ -177,7 +177,7 @@ export function CdnImage({
         <span className="type-label opacity-70 truncate max-w-full px-1">{label}</span>
         {allowRetry && activeSrc && (
           <button
-            className="hover:text-foreground text-accent inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 type-label transition-colors focus-visible:outline-2 shrink-0"
+            className="hover:text-foreground text-accent relative hit-area inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 type-label transition-colors focus-visible:outline-2 shrink-0"
             onClick={handleRetry}
             type="button"
           >

@@ -20,6 +20,7 @@ export function BlogCard({ article }: { article: ArticleCard }) {
       <Link className="flex h-full flex-col rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent" href={`/blogs/${article.slug}`}>
         <div className="relative aspect-16/10 overflow-hidden rounded-card bg-surface-secondary shadow-raised">
           <CdnImage
+            allowRetry={false}
             alt={article.featuredImage?.alt ?? article.title}
             className="object-cover transition-transform duration-slow motion-reduce:transition-none motion-safe:group-hover:scale-[1.035]"
             fallbackType="article"

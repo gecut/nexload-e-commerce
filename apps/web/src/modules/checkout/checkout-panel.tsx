@@ -313,6 +313,7 @@ export function CheckoutPanel({
               >
                 <div className="rounded-card bg-overlay relative size-16 shrink-0 overflow-hidden">
                   <CdnImage
+                    allowRetry={false}
                     alt={item.product.image?.alt ?? item.product.title}
                     className="object-contain p-1"
                     fallbackType="product"

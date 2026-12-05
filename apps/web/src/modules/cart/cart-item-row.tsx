@@ -60,6 +60,7 @@ export function CartItemRow({
           href={`/shop/${item.product.slug}`}
         >
           <CdnImage
+            allowRetry={false}
             alt={item.product.image?.alt ?? item.product.title}
             className="duration-base object-contain p-1.5 transition-transform motion-safe:group-hover:scale-105"
             fallbackType="product"

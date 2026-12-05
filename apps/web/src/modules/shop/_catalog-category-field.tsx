@@ -101,6 +101,7 @@ export function CatalogCategoryField({
                 <>
                   <div className="bg-muted/10 rounded-control relative size-8 shrink-0 overflow-hidden">
                     <CdnImage
+                      allowRetry={false}
                       alt={item.image?.alt ?? item.title}
                       className="duration-base object-contain mix-blend-darken transition-transform motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                       fallbackType="generic"
