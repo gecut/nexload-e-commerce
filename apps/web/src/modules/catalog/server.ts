@@ -1,5 +1,7 @@
 import "server-only";
 
-export { categoryPageMetadata } from "./catalog-metadata";
-export { getCatalog, getCatalogFacets, getProduct } from "./catalog.server";
-export type { CatalogQuery } from "./catalog.server";
+export { categoryPageMetadata } from "./metadata.service.server";
+export { ProductPage } from "./product.page.server";
+export { ShopPage } from "./shop.page.server";
+export { getCatalog, getCatalogFacets, getProduct } from "./storefront.service.server";
+export type { CatalogQuery } from "./storefront.service.server";

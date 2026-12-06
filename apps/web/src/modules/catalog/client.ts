@@ -1,4 +1,4 @@
 "use client";
 
-// Client-safe entry point: server-rendered pages stay in the main barrel.
-export { ShopError } from "./shop-error";
+// Client-safe entry point: server-rendered pages are exported from `server.ts`.
+export { ShopError } from "./shop-error.comp.client";

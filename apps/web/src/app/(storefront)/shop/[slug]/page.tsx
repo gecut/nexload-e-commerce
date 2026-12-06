@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
-import { ProductPage } from "@/modules/catalog";
-import { getProduct } from "@/modules/catalog/server";
+import { getProduct, ProductPage } from "@/modules/catalog/server";
 import { getSeoSite, productSeo } from "@/shared/lib/server";
 import { JsonLdScript } from "@/shared/ui/server";
 
