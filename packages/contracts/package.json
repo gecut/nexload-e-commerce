@@ -10,34 +10,34 @@
       "default": "./src/index.js"
     },
     "./cms": {
-      "types": "./src/cms/index.ts",
-      "import": "./src/cms/index.ts",
-      "default": "./src/cms/index.js"
+      "types": "./src/modules/cms/index.ts",
+      "import": "./src/modules/cms/index.ts",
+      "default": "./src/modules/cms/index.js"
     },
     "./cache-tags": {
-      "types": "./src/cache-tags.ts",
-      "import": "./src/cache-tags.ts",
-      "default": "./src/cache-tags.js"
+      "types": "./src/modules/cache/tags.constants.ts",
+      "import": "./src/modules/cache/tags.constants.ts",
+      "default": "./src/modules/cache/tags.constants.js"
     },
     "./api": {
-      "types": "./src/api/index.ts",
-      "import": "./src/api/index.ts",
-      "default": "./src/api/index.js"
+      "types": "./src/modules/api/index.ts",
+      "import": "./src/modules/api/index.ts",
+      "default": "./src/modules/api/index.js"
     },
     "./api/client": {
-      "types": "./src/api/client.ts",
-      "import": "./src/api/client.ts",
-      "default": "./src/api/client.js"
+      "types": "./src/modules/api/browser.contract.ts",
+      "import": "./src/modules/api/browser.contract.ts",
+      "default": "./src/modules/api/browser.contract.js"
     },
     "./refund-destination": {
-      "types": "./src/refunds/refund-destination.ts",
-      "import": "./src/refunds/refund-destination.ts",
-      "default": "./src/refunds/refund-destination.js"
+      "types": "./src/modules/refunds/destination.schema.ts",
+      "import": "./src/modules/refunds/destination.schema.ts",
+      "default": "./src/modules/refunds/destination.schema.js"
     },
     "./address-bounds": {
-      "types": "./src/customers/address-bounds.ts",
-      "import": "./src/customers/address-bounds.ts",
-      "default": "./src/customers/address-bounds.js"
+      "types": "./src/modules/customers/address-bounds.constants.ts",
+      "import": "./src/modules/customers/address-bounds.constants.ts",
+      "default": "./src/modules/customers/address-bounds.constants.js"
     }
   },
   "scripts": {
