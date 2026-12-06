@@ -38,7 +38,7 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 
 ## Quantity-based pricing
 
-`ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/catalog/product-pricing.ts` and recalculated by CMS operations.
+`ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/modules/catalog/product-pricing.service.ts` and recalculated by CMS operations.
 
 Custom-order pricing is separate: catalog quantity tiers must not be reused as a custom quotation or deposit formula. Custom-order pricing and deposit rules are **Planned**, while their exact architecture and formulas remain **TBD**.
 

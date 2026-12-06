@@ -37,7 +37,7 @@ Current flow (implemented with `@nexload-sdk/payload-revalidate` 1.0.0):
 
 Verified end to end on 2026-12-04: a committed variant price update reached `next dev` as a signed `POST /api/revalidate` answered `200` with tags `catalog`, `products`, `product-id:<id>`; a committed product update added `product:<slug>` for the new and previous slug.
 
-The tag map shared by the CMS rules and the Web loaders is `packages/contracts/src/cache-tags.ts` (`@repo/contracts/cache-tags`).
+The tag map shared by the CMS rules and the Web loaders is `packages/contracts/src/modules/cache/tags.constants.ts` (`@repo/contracts/cache-tags`).
 
 Accepted risks:
 

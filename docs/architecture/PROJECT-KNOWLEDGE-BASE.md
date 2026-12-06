@@ -31,18 +31,18 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 
 | Concern | Owner package | Workspace | Status | Running implementation |
 | --- | --- | --- | --- | --- |
-| Logging | `logger` through `@repo/observability` | `packages/observability`, all apps | Adopted | `packages/observability/src/index.ts` |
-| Entity definitions | `payload-schema` | `packages/schema` | Adopted | `packages/schema/src/*/*.entity.ts` |
+| Logging | `logger` through `@repo/observability` | `packages/observability`, all apps | Adopted | `packages/observability/src/modules/logging/logger.service.ts` |
+| Entity definitions | `payload-schema` | `packages/schema` | Adopted | `packages/schema/src/modules/*/*.entity.ts` |
 | Payload field compilation | `payload-schema/payload` | `apps/cms` | Adopted | `payloadFields(entity).all()` in each collection and global |
-| Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/fields/semantic-fields.ts` |
-| CMS operations | `payload-operations` | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` | Adopted | `packages/contracts/src/cms/index.ts`, `apps/cms/src/payload.config.ts` |
+| Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts` |
+| CMS operations | `payload-operations` | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` | Adopted | `packages/contracts/src/modules/cms/cms.contract.ts`, `apps/cms/src/payload.config.ts` |
 | Rich text | `payload-editor` | `apps/cms` | Adopted | `apps/cms/src/lib/rich-text-editor.ts` |
 | Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` |
 | Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/lib/session.ts` |
 | Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
 | Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
-| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/fields/semantic-fields.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
-| Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidator.ts`, `apps/cms/src/modules/integration/revalidation-rules.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/cache-tags.ts` |
+| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
+| Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidator.ts`, `apps/cms/src/modules/integration/revalidation-rules.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/modules/cache/tags.constants.ts` |
 | Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx` |
 | CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |
 | Payload config baseline | `payload-preset` | `apps/cms` | Adopted | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
@@ -93,7 +93,7 @@ CMS content is exposed through server-side CMS operations and cached storefront 
 
 `apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and product/article SEO fields. The custom-order demo is explicitly `noindex`.
 
-CMS hooks send cache tags from the shared map `packages/contracts/src/cache-tags.ts` in one signed batch after each transaction commits. The Web revalidation endpoint validates the HMAC signature and the timestamp before it calls `revalidateTag`. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
+CMS hooks send cache tags from the shared map `packages/contracts/src/modules/cache/tags.constants.ts` in one signed batch after each transaction commits. The Web revalidation endpoint validates the HMAC signature and the timestamp before it calls `revalidateTag`. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
 
 ## Custom Order boundary
 
