@@ -5,7 +5,7 @@ import { smsSettingsEntity } from "@repo/schema/settings/sms-settings";
 import { adminOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { apiKeyAfterRead, apiKeyBeforeChange } from "./sms-settings";
+import { apiKeyAfterRead, apiKeyBeforeChange } from "./settings.service";
 
 // The provider key is write-only: it is stored sealed and read back as a mask.
 function withApiKeyHooks(field: Field): Field {

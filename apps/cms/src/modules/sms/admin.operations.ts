@@ -2,9 +2,9 @@ import { type cmsOperations } from "@repo/contracts/cms";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { fetchCredit } from "./kavenegar-client";
-import { sendTemplateSms } from "./send-sms";
-import { readSmsSettings } from "./sms-settings";
+import { fetchCredit } from "./kavenegar.adapter";
+import { sendTemplateSms } from "./send.service";
+import { readSmsSettings } from "./settings.service";
 
 type SmsHandlers = CMSOperationHandlers<typeof cmsOperations>["sms"];
 

@@ -16,7 +16,7 @@ import {
   settingInteger,
   settingNullableText,
   settingText,
-} from "./_setting-values";
+} from "./value.schema";
 
 const bounds = storeSettingsBounds;
 const defaults = storeSettingsDefaults;

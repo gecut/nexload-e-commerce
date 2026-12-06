@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 
-import { buildSmsTokens, type SmsTokenData } from "./sms-tokens";
+import { buildSmsTokens, type SmsTokenData } from "./tokens.util";
 
 /** Queues one pending SMS delivery with its template key and built tokens; the delivery job sends it. */
 export async function createSmsDelivery(

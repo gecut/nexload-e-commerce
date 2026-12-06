@@ -27,7 +27,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import type { Review } from "../../generated/payload-types";
 
-import { aggregateDelta } from "./review-aggregates";
+import { aggregateDelta } from "./aggregates.util";
 
 type ReviewStatus = NonNullable<Review["status"]>;
 

@@ -19,7 +19,7 @@ import {
 } from "@/modules/settings";
 import { cmsEnv, currentCmsLogger } from "@/shared/lib";
 
-import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box";
+import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box.util";
 
 export type SmsRuntimeSettings = {
   adminPhones: string[];

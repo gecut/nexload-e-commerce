@@ -8,7 +8,7 @@ import test from "node:test";
 import { SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
 import { createLocalReq } from "payload";
 
-import type { SmsRuntimeSettings } from "./sms-settings";
+import type { SmsRuntimeSettings } from "./settings.service";
 
 import { integrationPayload } from "../../../test/integration";
 

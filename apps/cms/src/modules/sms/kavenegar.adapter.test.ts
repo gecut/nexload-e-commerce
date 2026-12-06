@@ -7,7 +7,7 @@ import {
   interpretLookupResponse,
   providerResponseLog,
   sendLookup,
-} from "./kavenegar-client";
+} from "./kavenegar.adapter";
 
 const lookupInput = {
   apiKey: "KEY",

@@ -20,7 +20,7 @@ import {
   settingNullableMoney,
   settingRelationIds,
   settingText,
-} from "./_setting-values";
+} from "./value.schema";
 
 const bounds = commercePolicyBounds;
 const defaults = commercePolicyDefaults;

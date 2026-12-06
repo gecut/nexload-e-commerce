@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { PayloadSDK } from "@payloadcms/sdk";
 import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/aggregates.util";
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./seed/rich-text";
 import { basisPointsForUnitPrice, seedSlug } from "./seed/seed-helpers";
 import { seedShippingRows } from "./seed/shipping-rows";

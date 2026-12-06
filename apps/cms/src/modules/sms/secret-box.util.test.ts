@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box";
+import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box.util";
 
 const KEY_MATERIAL = "test-only-sms-settings-key-material-0001";
 
