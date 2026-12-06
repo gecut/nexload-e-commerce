@@ -25,7 +25,7 @@ async function updateWithConcurrentBump(
   customerId: number,
   update: () => Promise<unknown>,
 ): Promise<void> {
-  const { bumpSessionVersion } = await import("./session-version");
+  const { bumpSessionVersion } = await import("./session-version.service");
   const hooks = database.collections.customers.config.hooks.beforeChange;
   let bumped = false;
   const concurrentBump: CollectionBeforeChangeHook = async ({ data, }) => {

@@ -18,7 +18,7 @@ import type {
   ProductVariant,
 } from "../../generated/payload-types";
 
-import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./cart-merge";
+import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./merge-plan.util";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 

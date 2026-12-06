@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { classifyStockError, StockError, stockOperationError } from "./stock-errors";
+import { classifyStockError, StockError, stockOperationError } from "./stock.errors";
 
 function conflict(options?: { cause?: unknown }) {
   return new CMSOperationError({

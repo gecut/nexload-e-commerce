@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { countSkippedByReason, type MergeVariant, planCartMerge } from "./cart-merge";
+import { countSkippedByReason, type MergeVariant, planCartMerge } from "./merge-plan.util";
 
 const variant = (overrides: Partial<MergeVariant>): MergeVariant => ({ active: true, productPublished: true, stockQuantity: 10, title: "کلاه", variantId: 1, ...overrides });
 

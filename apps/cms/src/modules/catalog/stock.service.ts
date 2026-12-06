@@ -6,9 +6,7 @@ import { productRelationTags, revalidator } from "@/modules/integration";
 import { postgresTransaction } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
-import { StockError } from "./stock-errors";
-
-export { STOCK_ERROR_CODES, StockError, type StockErrorCode } from "./stock-errors";
+import { StockError } from "./stock.errors";
 
 /**
  * The only module that changes `product_variants.stock_quantity`. Every change

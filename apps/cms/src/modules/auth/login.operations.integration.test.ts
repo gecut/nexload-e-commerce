@@ -37,8 +37,8 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("a disabled customer with the correct password gets 401 from authenticatePassword", async () => {
-    const { authHandlers } = await import("./auth.operations");
-    const { hashCustomerPassword } = await import("./customer-credentials");
+    const { authHandlers } = await import("./login.operations");
+    const { hashCustomerPassword } = await import("./customer-credentials.service");
     const phone = uniquePhone();
     const password = "correct-password-1";
 
@@ -66,7 +66,7 @@ if (!payload) {
   });
 
   test("revokeSessions returns version 2 for a new customer and a version 1 assertion then answers 401", async () => {
-    const { authHandlers } = await import("./auth.operations");
+    const { authHandlers } = await import("./login.operations");
     const { customerHandlers } = await import("@/modules/customers");
     const customer = await createFixtureCustomer(payload);
     const versionOne = await customerAssertionHeaders(customer.id, 1);
@@ -106,7 +106,7 @@ if (!payload) {
   });
 
   test("setPassword increases the session version", async () => {
-    const { authHandlers, challengeCodeHash } = await import("./auth.operations");
+    const { authHandlers, challengeCodeHash } = await import("./login.operations");
     const customer = await createFixtureCustomer(payload);
     const challengeToken = randomUUID();
     const code = "123456";
@@ -145,7 +145,7 @@ if (!payload) {
   });
 
   test("requestOtp with SMS off outside production keeps the challenge and never returns the code", async () => {
-    const { authHandlers } = await import("./auth.operations");
+    const { authHandlers } = await import("./login.operations");
     const phone = uniquePhone();
 
     await payload.updateGlobal({ data: { enabled: false, }, overrideAccess: true, slug: "sms-settings", });
@@ -167,7 +167,7 @@ if (!payload) {
   });
 
   test("a login code send that throws deletes the challenge and answers failed", async () => {
-    const { sendLoginCode } = await import("./send-login-code");
+    const { sendLoginCode } = await import("./send-login-code.service");
     const challenge = await payload.create({
       collection: "auth-challenges",
       data: {
@@ -198,7 +198,7 @@ if (!payload) {
   });
 
   test("requestOtp inside an open transaction throws before any challenge is created", async () => {
-    const { authHandlers } = await import("./auth.operations");
+    const { authHandlers } = await import("./login.operations");
     const phone = uniquePhone();
     const req = await serviceReq(payload);
 
@@ -217,7 +217,7 @@ if (!payload) {
   });
 
   test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {
-    const { authHandlers } = await import("./auth.operations");
+    const { authHandlers } = await import("./login.operations");
     const { readSmsSettings } = await import("@/modules/sms");
     const phone = uniquePhone();
     const { dailyLimitPerPhone } = await readSmsSettings(await serviceReq(payload));

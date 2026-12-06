@@ -5,10 +5,8 @@ import { discountProductEntity } from "@repo/schema/checkout/discount-product";
 import { serviceOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import {
-  preventActiveDiscountTargetDelete,
-  validateDiscountTargetChange,
-} from "./discount-scope.hooks";
+import { preventActiveDiscountTargetDelete } from "./_discount-target-delete.service";
+import { validateDiscountTargetChange } from "./_discount-target.before-change";
 
 export const DiscountProducts: CollectionConfig = {
   slug: "discount-products",

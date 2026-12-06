@@ -3,7 +3,7 @@ import test from "node:test";
 
 import type { Media } from "../../generated/payload-types";
 
-import { toMedia } from "./media-projection";
+import { toMedia } from "./media.mapper";
 
 test("projects original and each generated file under the static media origin", () => {
   const media = {

@@ -50,7 +50,7 @@ async function preview(
   database: Payload,
   input: { addressId?: number; customer: Pick<Customer, "id">; shippingMethodId?: number },
 ) {
-  const { checkoutHandlers } = await import("./checkout.operations");
+  const { checkoutHandlers } = await import("./order-placement.operations");
 
   return checkoutHandlers.preview({
     errors: fixtureOperationErrors,
@@ -68,7 +68,7 @@ async function placeOrder(
   database: Payload,
   input: { addressId: number; customer: Pick<Customer, "id">; shippingMethodId: number },
 ) {
-  const { checkoutHandlers } = await import("./checkout.operations");
+  const { checkoutHandlers } = await import("./order-placement.operations");
 
   return checkoutHandlers.placeOrder({
     errors: fixtureOperationErrors,
