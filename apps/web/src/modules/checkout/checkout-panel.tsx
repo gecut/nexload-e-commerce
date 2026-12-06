@@ -23,7 +23,6 @@ import { StatusMessage } from "@/shared/ui/status-message";
 import { TaxLine } from "@/shared/ui/tax-line";
 
 import { CheckoutAddressOptions } from "./_checkout-address-options";
-import { previewFailure } from "./_checkout-preview-failure";
 import { CheckoutShippingOptions } from "./_checkout-shipping-options";
 import {
   type CheckoutAddress,
@@ -136,14 +135,9 @@ export function CheckoutPanel({
       return nextPreview;
     } catch (error) {
       if (requestId === previewRequest.current) {
-        // A new code the preview rejects keeps the last valid preview and marks only the field.
-        const failure = previewFailure(error, {
-          isNewDiscountCode: requireAppliedDiscount && Boolean(nextDiscountCode),
-        });
-        match(failure.target)
-          .with("discount", () => setDiscountError(failure.text))
-          .with("page", () => setMessage(failure.text))
-          .exhaustive();
+        // A failed preview keeps the last valid one. CONFLICT also covers stock and cart state, so the
+        // contract cannot tell a rejected code from those causes; the page message states it, not the field.
+        setMessage(readableApiError(error));
       }
 
       return null;
