@@ -26,6 +26,7 @@ import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../mod
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;
 const CLAIM_LIMIT = 50;
+const INQUIRY_ALERT_WINDOW_MS = 60 * 60_000;
 
 const NOTIFICATION_EVENT_TYPES = notificationOutboxEventSchema.options.map(
   (option) => option.shape.type.value
@@ -309,10 +310,21 @@ async function ensureCustomerNotification(
   return created.id;
 }
 
+/**
+ * A new-inquiry alert goes to each admin phone at most once per hour, so public inquiries cannot flood admin
+ * phones; later inquiries in the same hour stay visible in the admin panel.
+ */
+function adminDeliveryKey(eventId: number, admin: PlannedMessage, now: Date): string {
+  return admin.sms.key === "admin-new-inquiry"
+    ? `inquiry-alert:${Math.floor(now.getTime() / INQUIRY_ALERT_WINDOW_MS)}:${admin.recipient}`
+    : `outbox:${eventId}:sms:admin:${admin.recipient}`;
+}
+
 async function projectEvent(
   req: PayloadRequest,
   eventId: number,
   event: NotificationOutboxEvent,
+  now: Date,
 ): Promise<void> {
   const settings = await readSmsSettings(req);
   const context = await eventContext(req, event, settings);
@@ -330,7 +342,7 @@ async function projectEvent(
         if (sends) await ensureDelivery(req, `outbox:${eventId}:sms:customer`, customer, notificationId);
       })
       .with({ audience: "admin", }, async (admin) => {
-        if (sends) await ensureDelivery(req, `outbox:${eventId}:sms:admin:${admin.recipient}`, admin, null);
+        if (sends) await ensureDelivery(req, adminDeliveryKey(eventId, admin, now), admin, null);
       })
       .exhaustive();
   }
@@ -340,6 +352,7 @@ export async function projectClaimedNotificationEvent(
   req: PayloadRequest,
   eventId: number,
   workerId: string,
+  now = new Date(),
 ): Promise<"delivered" | "failed" | "skipped"> {
   const started = await initTransaction(req);
   let attempts = 1;
@@ -361,7 +374,7 @@ export async function projectClaimedNotificationEvent(
     const parsed = notificationOutboxEventSchema.safeParse({ payload: event.payload, type: event.type, });
 
     if (!parsed.success) throw new Error("NOTIFICATION_EVENT_INVALID");
-    await projectEvent(req, event.id, parsed.data);
+    await projectEvent(req, event.id, parsed.data, now);
     const finalized = await markProjectionDelivered(req, event.id, workerId);
 
     if (!finalized) {
