@@ -4,6 +4,8 @@ Task 2.4. Scope: `apps/web/src/modules/{auth,blog,cart,checkout,content,custom-o
 
 Rules applied: `.client` only when the file holds `"use client"`; `.server` when the file imports `server-only`, a `.server` module, a `*/server` door, or `next/server`. New split files carry `"use client"` and `.client` only when they hold hooks. The folder name is dropped from `<what>` and `<what>` is never equal to it (R-P2-3: `carts/drawer.comp.client.tsx`, not `cart-drawer`; `content/document.page.tsx`, not `content.page`). `carts/cart.page.client.tsx` and `carts/cart.provider.client.tsx` use the singular of `carts`, as the doctrine example `carts/cart.provider.tsx` does; they are not an exact match.
 
+R-P2-14 check: every page or component row in the six folders was checked for a `server-only` import, a `*/server` door, a `.server` file, `next/server` and `next/headers`. The only such rows are `blog-index-page`, `blog-post-page`, `about-page`, `legal-route` and `checkout.server`, and all already carry `.server` and are exported only from `server.ts` (`AboutPage` moves there from `index.ts`). No further row changes. `content-types.ts` imports `cms.server` as a type only, so it stays unmarked.
+
 ## Moves
 
 | current path | new path | role | exported symbols old → new | notes |
@@ -91,7 +93,7 @@ Rules applied: `.client` only when the file holds `"use client"`; `.server` when
 | `apps/web/src/modules/checkout/server.ts` | — | door | — | Door stays. Edit: `./checkout.server`→`./preview.service.server`. |
 | `apps/web/src/modules/content/_site-chrome-fallback.ts` | `apps/web/src/modules/content/site-chrome-fallback.constants.ts` | constants | fallbackSiteChrome (kept) | Constant object. Imported by `cms-reads.service.server.ts` and re-exported by `server.ts`. R-P2-2: `_` dropped because a door re-exports this file. |
 | `apps/web/src/modules/content/about-page.test.tsx` | `apps/web/src/modules/content/about.page.server.test.tsx` | page (test) | — | Stale strings to change: line 22 `mock.module("./content.server", …)` → `"./cms-reads.service.server"` (a stale string mocks nothing) and line 36 `await import("./about-page")` → `await import("./about.page.server")`. Also mocks `server-only` and `next/server`. |
-| `apps/web/src/modules/content/about-page.tsx` | `apps/web/src/modules/content/about.page.server.tsx` | page | AboutPage (kept) | Imports `./content.server` and calls `connection()`, so server-only: `.server`. It then leaves the client-safe `index.ts` and is re-exported from `server.ts`; mount `app/(storefront)/about-us/page.tsx` changes `@/modules/content`→`@/modules/content/server` (see Import fan-out). Import `./content.server`→`./cms-reads.service.server`. |
+| `apps/web/src/modules/content/about-page.tsx` | `apps/web/src/modules/content/about.page.server.tsx` | page | AboutPage (kept) | Imports `./content.server` and calls `connection()`, so server-only: `.server`. It then leaves the client-safe `index.ts` and is re-exported from `server.ts`; R-P2-15: the Phase 5 content lane also edits `apps/web/src/app/(storefront)/about-us/page.tsx:11`, `@/modules/content`→`@/modules/content/server` (specifier only; Task 6.1 rewrites the mount later). Import `./content.server`→`./cms-reads.service.server`. |
 | `apps/web/src/modules/content/client.ts` | — | door | — | Door stays. Edit: `./content-types`→`./site-chrome.types`, `./legal-page-path`→`./legal-page-path.util`. |
 | `apps/web/src/modules/content/content-page.tsx` | `apps/web/src/modules/content/document.page.tsx` | page | ContentPage (kept) | Pure render, no server import; stays in `index.ts`. Used by the `[slug]` mount and by `legal-route.page.server.tsx`. R-P2-3: `<what>` `content` would equal the folder, so it is `document`. |
 | `apps/web/src/modules/content/content-types.ts` | `apps/web/src/modules/content/site-chrome.types.ts` | types | SiteChrome, LegalLink, LegalPageKey (kept) | Types only (the `cms` import is type-only, so no `.server`). Importers: `site-chrome-fallback.constants`, `cms-reads.service.server`, `legal-page-path.util`, `legal-route.page.server`, `trust-badges.comp`, `client.ts`. R-P2-3: `<what>` named after what it types (`site-chrome`), not the folder. |
@@ -202,11 +204,8 @@ None. This scope holds no `app/**` file. The mounts that consume these modules a
 | `docs/architecture/NEXLOAD-SDK-ADOPTION.md:38` | `apps/web/src/modules/auth/_phone-field.tsx` | `apps/web/src/modules/auth/phone-field.comp.client.tsx` |
 | `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:44` | `apps/web/src/modules/auth/_phone-field.tsx` | `apps/web/src/modules/auth/phone-field.comp.client.tsx` |
 | `docs/architecture/SERVICE-BOUNDARIES.md:61` | `apps/web/src/modules/custom-order/` | `apps/web/src/modules/custom-orders/` |
-| `docs/product/REMEDIATION-BACKLOG.md` lines 216, 620, 838, 852, 866, 887, 895, 941, 1111-1113, 1134, 1173, 1180, 1194, 1222 | old module paths and file names (`modules/cart/cart-provider.tsx`, `modules/checkout/checkout-panel.tsx`, `modules/blog/blog-index-page.tsx`, `modules/auth/unified-auth-card.tsx` …) | No edit proposed: these are dated audit evidence. The conductor decides. |
 | `scripts/check-design-tokens.test.mjs` (many lines) | `"src/modules/cart/x.tsx"` | No edit needed: a synthetic fixture path, not a real file. Optional: `src/modules/carts/x.tsx`. |
 | `apps/web/eslint.config.js:29-30` (comment) | `// ❌ import { X } from "@/modules/auth/unified-auth-card"` and `"@/modules/auth/_phone-field"` | `.../unified-auth-card.comp.client` and `"@/modules/auth/_otp-form.comp.client"`. `_phone-field` loses its `_` (R-P2-2), so the line that illustrates a private file names a file that stays private. Comment only; belongs to the web shared lane. |
-| `apps/web/AGENTS.md:113` | `import { useCart } from "@/modules/cart"` | `import { useCart } from "@/modules/carts"` |
-| `apps/web/AGENTS.md:125,128,147,148` (examples) | `@/modules/auth/unified-auth-card`, `@/modules/auth/_phone-field` (lines 128 and 147), `@/modules/blog/blog-card` and the trailing comment `// internal file — use @/modules/blog` (line 148) | `@/modules/auth/unified-auth-card.comp.client`, `@/modules/auth/_otp-form.comp.client` (keeps the "private file" comment true), `@/modules/articles/card.comp` and `// internal file — use @/modules/articles`. Examples of forbidden deep imports; belong to the web shared lane. |
 | root `package.json`, root `AGENTS.md` | — | No reference to these files. |
 
 ## Import fan-out
@@ -215,27 +214,30 @@ All importers are inside `apps/web` (no other app imports them). They sit outsid
 
 **A. D4 folder renames (door specifier changes).**
 
-| file | old specifier | new specifier |
-| --- | --- | --- |
-| `apps/web/src/app/(storefront)/blogs/page.tsx:34` | `@/modules/blog/server` | `@/modules/articles/server` |
-| `apps/web/src/app/(storefront)/blogs/[slug]/page.tsx:5` | `@/modules/blog/server` | `@/modules/articles/server` |
-| `apps/web/src/modules/landing/_articles.tsx:4` | `@/modules/blog` | `@/modules/articles` |
-| `apps/web/src/shared/lib/seo.server.test.ts:171` | `mock.module("@/modules/blog/server", …)` | `mock.module("@/modules/articles/server", …)` |
-| `apps/web/src/app/(storefront)/cart/page.tsx:6` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/shared/layout/_header-client.tsx:17` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/shared/layout/header.tsx:6` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/shared/layout/storefront-providers.tsx:8` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/modules/shop/_product-actions.tsx:19` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/modules/shop/product-purchase-panel.tsx:9` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/modules/shop/_mobile-purchase-bar.tsx:6` | `@/modules/cart` | `@/modules/carts` |
-| `apps/web/src/app/(storefront)/custom-order/demo/page.tsx:1` | `@/modules/custom-order` | `@/modules/custom-orders` |
+| file | old specifier | new specifier | phase owner |
+| --- | --- | --- | --- |
+| `apps/web/src/app/(storefront)/blogs/page.tsx:34` | `@/modules/blog/server` | `@/modules/articles/server` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/app/(storefront)/blogs/[slug]/page.tsx:5` | `@/modules/blog/server` | `@/modules/articles/server` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/modules/landing/_articles.tsx:4` | `@/modules/blog` | `@/modules/articles` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/shared/lib/seo.server.test.ts:171` | `mock.module("@/modules/blog/server", …)` | `mock.module("@/modules/articles/server", …)` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/app/(storefront)/cart/page.tsx:6` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/shared/layout/_header-client.tsx:17` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/shared/layout/header.tsx:6` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/shared/layout/storefront-providers.tsx:8` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/modules/shop/_product-actions.tsx:19` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/modules/shop/product-purchase-panel.tsx:9` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/modules/shop/_mobile-purchase-bar.tsx:6` | `@/modules/cart` | `@/modules/carts` | Task 4.4 (D4 folder-specifier part) |
+| `apps/web/src/app/(storefront)/custom-order/demo/page.tsx:1` | `@/modules/custom-order` | `@/modules/custom-orders` | Task 4.4 (D4 folder-specifier part) |
 
-**B. Deep path or door content that changes with a file move.**
+**B. File renames and door moves (not D4).** Per R-P2-15, the Phase 5 lane that moves a symbol from `index.ts` to `server.ts` or renames a door-exported symbol also edits the `apps/web/src/app/**` import-specifier line (specifier only; Task 6.1 rewrites mounts later).
 
-| file | old | new |
-| --- | --- | --- |
-| `apps/web/src/shared/lib/seo.server.test.ts:158` | `mock.module("@/modules/content/content.server", …)` | `mock.module("@/modules/content/cms-reads.service.server", …)` |
-| `apps/web/src/app/(storefront)/about-us/page.tsx:11` | `export { AboutPage as default } from "@/modules/content";` | `export { AboutPage as default } from "@/modules/content/server";` (AboutPage is now `.server`, so it leaves `index.ts`; the web app/mount lane must list this under its `## Mounts`) |
+| file | old | new | phase owner |
+| --- | --- | --- | --- |
+| `apps/web/src/app/(storefront)/about-us/page.tsx:11` | `export { AboutPage as default } from "@/modules/content";` | `export { AboutPage as default } from "@/modules/content/server";` (`AboutPage` is `.server`, so it leaves `index.ts`) | Phase 5 content lane (R-P2-15) |
+
+No other door-exported symbol is moved between doors or renamed in this scope, so no other `app/**` line is edited for symbols. The D4 `app/**` lines (blogs, cart, custom-order) are in table A, owned by Task 4.4.
+
+**B2. `apps/web/src/shared/lib/seo.server.test.ts`.** Owners per web-shared.md seo test table (ruling R-P2-27: the Phase 5 lane that renames a file edits the seo test lines pointing at it; line 158 → Task 5.6).
 
 **C. Imports from this scope into files other lanes move.** These lines in this scope must take the shared mapper's new specifier (find with `rg -n "@/shared/(config|testing)/" apps/web/src/modules/{auth,blog,cart,checkout,content,custom-order}`): `@/shared/config/labels` and `@/shared/config/site` (in `auth/_auth-shell.tsx`, `blog/blog-index-page.tsx`, `checkout/checkout-panel.tsx`, `content/_site-chrome-fallback.ts`, `content/about-page.tsx`, `content/content.server.ts`, `content/portfolio-page.tsx`, `custom-order/_preview.tsx`); `@/shared/testing/radio-inputs` (in `checkout/_checkout-options.test.tsx`, `checkout/checkout-panel.test.tsx`, `custom-order/_customize.test.tsx`). `@/modules/shop/server` in `blog/blog-post-page.tsx:8` becomes `@/modules/catalog/server` (D4). `@/shared/lib/*` and `@/shared/ui/*` specifiers (`api.client`, `format`, `overlay`, `form-controls` …) follow the shared lane's map when it renames them.
 

@@ -5,7 +5,7 @@ Scope: `apps/web/src/modules/{inquiries,landing,orders,profile,reviews,shop}`, 1
 Conventions applied to every row:
 
 - Name pattern `[_]<what>.<role>[.server|.client][.test].<ext>`; `<what>` drops the folder name (`order-`, `review-`, `catalog-` prefixes) and the old role word.
-- A file holding `"use client"` gets `.client` after the role; a file holding `import "server-only"` gets `.server` (ST-08). Files with neither directive get no marker.
+- A file holding `"use client"` gets `.client` after the role (ST-08). A file gets `.server` when it imports server-only code: a `server-only` import, a `*/server` door, a `.server` file, `next/server` or `next/headers` (R-P2-14); a type-only import (`import type`) does not count. A page or component with `.server` is exported only from its module's `server.ts` door, never from `index.ts`. Files with none of these get no marker.
 - The leading `_` (module-private) is kept where it exists and is not added where it is absent, with one exception (R-P2-2, ST-05): a `_` file that a door (`index.ts`, `server.ts`, `client.ts`) re-exports drops its `_` prefix, together with its test. Affected: `route.util` (orders), `surface.comp`, `async-state.comp`, `status-chip.comp`, `confirm-action-dialog.comp.client`, `address-form-dialog.comp.client`, `address.schema`, `profile.types` (account). No door row targets a `./_` file.
 - Tests repeat the full name of the file they test, then `.test`. In the `role` column a test row reads `<role>.test`.
 - Doors (`index.ts`, `server.ts`, `client.ts`) keep their names. In `catalog` and `account` they move with the folder; their re-export lines follow the renames in the `notes` column.
@@ -23,10 +23,11 @@ Conventions applied to every row:
 | `apps/web/src/modules/inquiries/_contact-subject.test.ts` | `apps/web/src/modules/inquiries/_contact-subject.util.test.ts` | util.test | — | import `./_contact-subject` -> `./_contact-subject.util` |
 | `apps/web/src/modules/inquiries/contact-form.tsx` | `apps/web/src/modules/inquiries/contact-form.comp.client.tsx` | comp | — | `"use client"`; imported by `contact-page.tsx` |
 | `apps/web/src/modules/inquiries/contact-form.test.tsx` | `apps/web/src/modules/inquiries/contact-form.comp.client.test.tsx` | comp.test | — | import `./contact-form` -> `./contact-form.comp.client` |
-| `apps/web/src/modules/inquiries/contact-page.tsx` | `apps/web/src/modules/inquiries/contact.page.tsx` | page | — | async server component; re-exported by `index.ts`; imports `./_contact-subject.util`, `./contact-form.comp.client` |
+| `apps/web/src/modules/inquiries/contact-page.tsx` | `apps/web/src/modules/inquiries/contact.page.server.tsx` | page | — | async server component; imports `getLandingData` from `@/modules/content/server`, so `.server` (R-P2-14); leaves `index.ts` and is re-exported only by the new `server.ts` door; imports `./_contact-subject.util`, `./contact-form.comp.client`. Mount `app/(storefront)/contact/page.tsx:11` follows (see the fan-out section) |
 | `apps/web/src/modules/inquiries/cooperation-page.tsx` | `apps/web/src/modules/inquiries/cooperation.page.tsx` | page | — | re-exported by `index.ts`; imports `./supplier-form.comp.client` |
 | `apps/web/src/modules/inquiries/cooperation-page.test.tsx` | `apps/web/src/modules/inquiries/cooperation.page.test.tsx` | page.test | — | import `./cooperation-page` -> `./cooperation.page` |
-| `apps/web/src/modules/inquiries/index.ts` | — | door | — | door stays; lines become `export { ContactPage } from "./contact.page";` and `export { CooperationPage } from "./cooperation.page";` |
+| `apps/web/src/modules/inquiries/index.ts` | — | door | — | door stays; drops `ContactPage` (moves to the new `server.ts`); the remaining line is `export { CooperationPage } from "./cooperation.page";` |
+| (new) | `apps/web/src/modules/inquiries/server.ts` | door | `ContactPage` (moved from `index.ts`, name unchanged) | new door, created by the lane that owns `inquiries`; content: `import "server-only";` then `export { ContactPage } from "./contact.page.server";`. Not a tracked file today, so it is not counted in the 161 `## Moves` rows |
 | `apps/web/src/modules/inquiries/supplier-form.tsx` | `apps/web/src/modules/inquiries/supplier-form.comp.client.tsx` | comp | — | `"use client"`; imported by `cooperation-page.tsx` |
 | `apps/web/src/modules/landing/_about.tsx` | `apps/web/src/modules/landing/_about.comp.tsx` | comp | — | private |
 | `apps/web/src/modules/landing/_about.test.tsx` | `apps/web/src/modules/landing/_about.comp.test.tsx` | comp.test | — | import `./_about` -> `./_about.comp` |
@@ -53,8 +54,9 @@ Conventions applied to every row:
 | `apps/web/src/modules/landing/_quality-accordion.test.tsx` | `apps/web/src/modules/landing/_quality-accordion.comp.client.test.tsx` | comp.test | — | import `./_quality-accordion` -> `./_quality-accordion.comp.client` |
 | `apps/web/src/modules/landing/_quality.tsx` | `apps/web/src/modules/landing/_quality.comp.tsx` | comp | — | imports `./_hat-scroll-sequence.comp.client`, `./_quality-accordion.comp.client` |
 | `apps/web/src/modules/landing/_types.ts` | `apps/web/src/modules/landing/_data.types.ts` | types | — | `<what>` is `data` because `landing` would repeat the folder; imported by `_articles`, `_categories`, `_faq`, `_faq-hub`, `_products` |
-| `apps/web/src/modules/landing/index.ts` | — | door | — | door stays; line becomes `export { LandingPage } from "./home.page";` |
-| `apps/web/src/modules/landing/page.tsx` | `apps/web/src/modules/landing/home.page.tsx` | page | — | `<what>` is `home` (the module root page; `landing` would repeat the folder); symbol `LandingPage` kept so the mount `app/(storefront)/page.tsx` keeps its import. Imports every `_*.comp` file renamed above |
+| `apps/web/src/modules/landing/index.ts` | — | door | — | door stays; drops `LandingPage` (moves to the new `server.ts`), so the file becomes `export {};` (the module has no client-safe export; the user may delete the file at the gate) |
+| (new) | `apps/web/src/modules/landing/server.ts` | door | `LandingPage` (moved from `index.ts`, name unchanged) | new door, created by the lane that owns `landing`; content: `import "server-only";` then `export { LandingPage } from "./home.page.server";`. Not a tracked file today, so it is not counted in the 161 `## Moves` rows |
+| `apps/web/src/modules/landing/page.tsx` | `apps/web/src/modules/landing/home.page.server.tsx` | page | — | `<what>` is `home` (the module root page; `landing` would repeat the folder); symbol `LandingPage` kept. Imports `getLandingData` from `@/modules/content/server`, so `.server` (R-P2-14); leaves `index.ts` and is re-exported only by the new `server.ts` door. Mount `app/(storefront)/page.tsx:7` follows (see the fan-out section). Imports every `_*.comp` file renamed above |
 | `apps/web/src/modules/orders/_order-breakdown.tsx` | `apps/web/src/modules/orders/_breakdown.comp.tsx` | comp | — | private; also exports type `OrderBreakdownProps` (unchanged) |
 | `apps/web/src/modules/orders/_order-breakdown.test.tsx` | `apps/web/src/modules/orders/_breakdown.comp.test.tsx` | comp.test | — | import `./_order-breakdown` -> `./_breakdown.comp` |
 | `apps/web/src/modules/orders/_order-list-row.tsx` | `apps/web/src/modules/orders/_list-row.comp.tsx` | comp | — | also exports type `OrderListRowProps` (unchanged); imports `@/modules/profile` -> `@/modules/account` |
@@ -165,20 +167,20 @@ Conventions applied to every row:
 | `apps/web/src/modules/shop/_tier-price-list.tsx` | `apps/web/src/modules/catalog/_tier-price-list.comp.client.tsx` | comp | — | `"use client"`; also exports type `TierPriceListProps` (unchanged) |
 | `apps/web/src/modules/shop/_variant-selector.tsx` | `apps/web/src/modules/catalog/_variant-selector.comp.client.tsx` | comp | — | `"use client"`; also exports type `VariantSelectorProps` (unchanged) |
 | `apps/web/src/modules/shop/_variant-selector.test.tsx` | `apps/web/src/modules/catalog/_variant-selector.comp.client.test.tsx` | comp.test | — | imports `./_purchase-state` -> `./_purchase-state.util`, `./_variant-selector` -> `./_variant-selector.comp.client` |
-| `apps/web/src/modules/shop/catalog-metadata.ts` | `apps/web/src/modules/catalog/metadata.service.server.ts` | service | — | `import "server-only"`; async metadata builder for category pages; `<what>` is `metadata` (the folder prefix `catalog-` is dropped); re-exported by `server.ts`; `apps/web/src/shared/lib/seo.server.test.ts` dynamic-imports `@/modules/shop/catalog-metadata` |
-| `apps/web/src/modules/shop/catalog.server.ts` | `apps/web/src/modules/catalog/storefront.service.server.ts` | service | — | `import "server-only"` and `"use cache"` directives; exports `CatalogQuery`, `getCatalog`, `getProduct`, `getCatalogFacets`; `<what>` is `storefront` (reads `cms.operations.catalog.listStorefront*`); `seo.server.test.ts` mocks `@/modules/shop/catalog.server` |
+| `apps/web/src/modules/shop/catalog-metadata.ts` | `apps/web/src/modules/catalog/metadata.service.server.ts` | service | — | `import "server-only"`; async metadata builder for category pages; `<what>` is `metadata` (the folder prefix `catalog-` is dropped); re-exported by `server.ts`; `apps/web/src/shared/lib/seo.server.test.ts` dynamic-imports `@/modules/shop/catalog-metadata` (line 184; Task 5.8 edits it) |
+| `apps/web/src/modules/shop/catalog.server.ts` | `apps/web/src/modules/catalog/storefront.service.server.ts` | service | — | `import "server-only"` and `"use cache"` directives; exports `CatalogQuery`, `getCatalog`, `getProduct`, `getCatalogFacets`; `<what>` is `storefront` (reads `cms.operations.catalog.listStorefront*`); `seo.server.test.ts` mocks `@/modules/shop/catalog.server` (line 146; Task 5.8 edits it) |
 | `apps/web/src/modules/shop/client.ts` | `apps/web/src/modules/catalog/client.ts` | door | — | door moves with the folder to `modules/catalog/client.ts`; `"use client"`; line becomes `export { ShopError } from "./shop-error.comp.client";` |
-| `apps/web/src/modules/shop/index.ts` | `apps/web/src/modules/catalog/index.ts` | door | — | door moves with the folder to `modules/catalog/index.ts`; lines become `./product.page`, `./shop.page`, `./awaited.types` |
+| `apps/web/src/modules/shop/index.ts` | `apps/web/src/modules/catalog/index.ts` | door | — | door moves with the folder to `modules/catalog/index.ts`; drops `ProductPage` and `ShopPage` (they move to `server.ts`); the remaining line is `export type { AwaitedCatalog, AwaitedCatalogFacets, AwaitedProduct } from "./awaited.types";` (types only; `awaited.types.ts` imports its types with `import type` from the `.server` file, which does not load server code) |
 | `apps/web/src/modules/shop/product-details.tsx` | `apps/web/src/modules/catalog/product-details.comp.client.tsx` | comp | — | `"use client"`; also exports type `ProductDetailsProps` (unchanged); 247 lines, 3 lines of headroom: the lane must re-measure after the import rewrites (a split is needed if it passes 250). The coordinator's note named `_mobile-purchase-bar`, which is 86 lines; the 244-line file is `_catalog-mobile-filters` |
 | `apps/web/src/modules/shop/product-gallery.tsx` | `apps/web/src/modules/catalog/product-gallery.comp.client.tsx` | comp | — | 259 lines: SPLIT, see `## Splits`; `"use client"` |
 | `apps/web/src/modules/shop/product-gallery.test.tsx` | `apps/web/src/modules/catalog/product-gallery.comp.client.test.tsx` | comp.test | — | import `./product-gallery` -> `./product-gallery.comp.client` |
 | `apps/web/src/modules/shop/product-grid.tsx` | `apps/web/src/modules/catalog/product-grid.comp.tsx` | comp | — | no `"use client"` |
-| `apps/web/src/modules/shop/product-page.tsx` | `apps/web/src/modules/catalog/product.page.tsx` | page | — | server component; re-exported by `index.ts`; imports `@/modules/reviews` and `@/modules/reviews/server` (unchanged), `./storefront.service.server` and `ProductPageSkeleton` from `./_product.skeleton` only (source line 12; it does not use `ShopPageSkeleton`) |
+| `apps/web/src/modules/shop/product-page.tsx` | `apps/web/src/modules/catalog/product.page.server.tsx` | page | — | imports `loadProductReviews` from `@/modules/reviews/server` and `getCatalog`, `getProduct` from `./storefront.service.server`, so `.server` (R-P2-14); leaves `index.ts` and is re-exported by `server.ts`. Also imports `@/modules/reviews` (unchanged) and `ProductPageSkeleton` from `./_product.skeleton` only (source line 12; it does not use `ShopPageSkeleton`). Mount `app/(storefront)/shop/[slug]/page.tsx:5` follows |
 | `apps/web/src/modules/shop/product-purchase-panel.tsx` | `apps/web/src/modules/catalog/product-purchase-panel.comp.client.tsx` | comp | — | `"use client"`; imports `@/modules/cart` -> `@/modules/carts` (D4, web modules A) |
 | `apps/web/src/modules/shop/product-trust-features.tsx` | `apps/web/src/modules/catalog/product-trust-features.comp.tsx` | comp | — | no `"use client"` |
-| `apps/web/src/modules/shop/server.ts` | `apps/web/src/modules/catalog/server.ts` | door | — | door moves with the folder to `modules/catalog/server.ts`; lines become `export { categoryPageMetadata } from "./metadata.service.server";`, `export { getCatalog, getCatalogFacets, getProduct } from "./storefront.service.server";`, `export type { CatalogQuery } from "./storefront.service.server";` |
+| `apps/web/src/modules/shop/server.ts` | `apps/web/src/modules/catalog/server.ts` | door | — | door moves with the folder to `modules/catalog/server.ts`; lines become `export { categoryPageMetadata } from "./metadata.service.server";`, `export { getCatalog, getCatalogFacets, getProduct } from "./storefront.service.server";`, `export type { CatalogQuery } from "./storefront.service.server";`, plus the added `export { ProductPage } from "./product.page.server";` and `export { ShopPage } from "./shop.page.server";` |
 | `apps/web/src/modules/shop/shop-error.tsx` | `apps/web/src/modules/catalog/shop-error.comp.client.tsx` | comp | — | `"use client"`; the route error UI re-exported by `client.ts`; symbol `ShopError` kept so the mount `app/(storefront)/shop/error.tsx` keeps its import |
-| `apps/web/src/modules/shop/shop-page.tsx` | `apps/web/src/modules/catalog/shop.page.tsx` | page | — | re-exported by `index.ts`; symbol `ShopPage` kept (three mounts import it); imports `ShopPageSkeleton` from `./_shop.skeleton` (source line 16) and the other renamed `_*` files above |
+| `apps/web/src/modules/shop/shop-page.tsx` | `apps/web/src/modules/catalog/shop.page.server.tsx` | page | — | imports `getCatalog`, `getCatalogFacets` from `./storefront.service.server`, so `.server` (R-P2-14); leaves `index.ts` and is re-exported by `server.ts`; symbol `ShopPage` kept (three mounts import it, see the fan-out section); imports `ShopPageSkeleton` from `./_shop.skeleton` (source line 16) and the other renamed `_*` files above |
 | `apps/web/src/modules/shop/types.ts` | `apps/web/src/modules/catalog/awaited.types.ts` | types | — | `AwaitedCatalog`, `AwaitedProduct`, `AwaitedCatalogFacets` re-exported by `index.ts`; imports `./storefront.service.server`; 10 files in the module import `./types` |
 
 ## Module and folder renames
@@ -278,30 +280,55 @@ Not applicable: this map covers `modules/` only. The `app/(storefront)` mounts t
 | `docs/design/DESIGN-SYSTEM.md` | 242 | table cell `modules/orders/order-status-chip.tsx` | table cell `modules/orders/status-chip.comp.tsx` |
 | `apps/web/README.md` (outside the listed globs, flagged) | 11-12 | `@/modules/shop` and `@/modules/shop/client` | `@/modules/catalog` and `@/modules/catalog/client` |
 
-No edit is needed in `scripts/**`, root `package.json` or `AGENTS.md`: `rg` finds no path of these modules there. `docs/product/REMEDIATION-BACKLOG.md` has 22 lines that cite old paths in historical "Area" entries; they describe the code as it was when the backlog was written and are left unchanged.
+No edit is needed in `scripts/**`, root `package.json` or `AGENTS.md`: `rg` finds no path of these modules there.
 
 ## Import fan-out
 
-Only apps/web outside this scope imports these modules; apps/api, apps/cms and packages import none. Imports of `@/modules/inquiries`, `@/modules/landing`, `@/modules/orders` and `@/modules/reviews` (and their `/server` doors) keep their specifiers, because those folders and doors do not change. The specifiers below change with D4; no imported symbol changes.
+Only apps/web outside this scope imports these modules; apps/api, apps/cms and packages import none. Owners follow the plan: Task 4.4 applies every D4 folder specifier (`@/modules/profile` → `@/modules/account`, `@/modules/shop` → `@/modules/catalog`); a Phase 5 lane that moves a door-exported symbol from `index.ts` to `server.ts` also edits the specifier line of each `apps/web/src/app/**` file that imports it (R-P2-15), so its lane gate stays green; Task 6.1 later rewrites the mounts. Line numbers are those of today's files; Task 4.4 changes only the specifier text, so they hold in Phase 5.
 
-| file | line | old specifier | new specifier |
+Final door per moved symbol (web-shared's mount lines follow this table):
+
+| symbol | today | final door | moved by |
 | --- | --- | --- | --- |
-| `apps/web/src/app/(storefront)/profile/addresses/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` |
-| `apps/web/src/app/(storefront)/profile/layout.tsx` | 6 | `@/modules/profile` | `@/modules/account` |
-| `apps/web/src/app/(storefront)/profile/notifications/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` |
-| `apps/web/src/app/(storefront)/profile/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` |
-| `apps/web/src/app/(storefront)/profile/wish-list/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` |
-| `apps/web/src/app/(storefront)/shop/[slug]/page.tsx` | 5, 6 | `@/modules/shop`, `@/modules/shop/server` | `@/modules/catalog`, `@/modules/catalog/server` |
-| `apps/web/src/app/(storefront)/shop/c/[slug]/page.tsx` | 3, 4 | `@/modules/shop`, `@/modules/shop/server` | `@/modules/catalog`, `@/modules/catalog/server` |
-| `apps/web/src/app/(storefront)/shop/c/[slug]/page/[page]/page.tsx` | 3, 4 | `@/modules/shop`, `@/modules/shop/server` | `@/modules/catalog`, `@/modules/catalog/server` |
-| `apps/web/src/app/(storefront)/shop/error.tsx` | 3 | `@/modules/shop/client` | `@/modules/catalog/client` |
-| `apps/web/src/app/(storefront)/shop/page.tsx` | 40 | `@/modules/shop` | `@/modules/catalog` |
-| `apps/web/src/app/sitemap.ts` | 4 | `@/modules/shop/server` | `@/modules/catalog/server` |
-| `apps/web/src/modules/blog/blog-post-page.tsx` | 8 | `@/modules/shop/server` | `@/modules/catalog/server` (web modules A owns the file) |
-| `apps/web/src/shared/lib/seo.server.test.ts` | 146 | `mock.module("@/modules/shop/catalog.server", ...)` | `mock.module("@/modules/catalog/storefront.service.server", ...)` |
-| `apps/web/src/shared/lib/seo.server.test.ts` | 170 | `mock.module("@/modules/shop", ...)` | `mock.module("@/modules/catalog", ...)` |
-| `apps/web/src/shared/lib/seo.server.test.ts` | 184 | `await import("@/modules/shop/catalog-metadata")` | `await import("@/modules/catalog/metadata.service.server")` |
+| `ContactPage` | `@/modules/inquiries` | `@/modules/inquiries/server` (new door) | the lane that owns `inquiries` (Task 5.6) |
+| `CooperationPage` | `@/modules/inquiries` | `@/modules/inquiries` (stays) | none |
+| `LandingPage` | `@/modules/landing` | `@/modules/landing/server` (new door) | the lane that owns `landing` (Task 5.7) |
+| `ProductPage` | `@/modules/shop` | `@/modules/catalog/server` | Task 5.8 |
+| `ShopPage` | `@/modules/shop` | `@/modules/catalog/server` | Task 5.8 |
+| `ShopError` | `@/modules/shop/client` | `@/modules/catalog/client` (stays on `client.ts`) | none |
+| `categoryPageMetadata`, `getCatalog`, `getCatalogFacets`, `getProduct` | `@/modules/shop/server` | `@/modules/catalog/server` (stays) | none |
+| `AddressesPage`, `NotificationsPage`, `ProfileOverview`, `ProfileShell`, `WishlistPage` | `@/modules/profile` | `@/modules/account` (stays) | none |
+| `loadAddresses`, `loadNotifications`, `loadProfileOverview`, `loadWishlist` | `@/modules/profile/server` | `@/modules/account/server` (stays) | none |
+| `OrdersPage`, `OrderDetailPage`, `OrderStatusChip`; `loadOrder`, `loadOrders`, `parseOrderId` | `@/modules/orders`, `@/modules/orders/server` | unchanged | none |
 
-The mock on line 146 targets the file behind the `server.ts` door, so it must follow the file rename or it mocks nothing (Review Focus 4).
+No door-exported symbol is renamed except `StatusChip` → `AccountStatusChip` and `Address` → `AccountAddress`, which no `apps/web/src/app/**` file imports.
 
-Imports of other D4-renamed modules inside the moved files (no file outside the scope changes for these, but the lane edits them with the moves): `landing/_articles.comp.tsx` imports `@/modules/blog`, which becomes `@/modules/articles` (web modules A); `catalog/_mobile-purchase-bar.comp.client.tsx`, `catalog/_product-actions.comp.client.tsx` and `catalog/product-purchase-panel.comp.client.tsx` import `@/modules/cart`, which becomes `@/modules/carts` (web modules A); `orders` files import `@/modules/profile`, which becomes `@/modules/account` (listed per row). `@/modules/auth` and `@/modules/content` keep their names.
+`apps/web/src/app/**` and other files outside the scope:
+
+| file | line | old specifier | Task 4.4 (folder) | Phase 5 lane edit (symbol moves to `server.ts`) |
+| --- | --- | --- | --- | --- |
+| `apps/web/src/app/(storefront)/contact/page.tsx` | 11 | `export { ContactPage as default } from "@/modules/inquiries";` | none | Task 5.6: `from "@/modules/inquiries/server"` |
+| `apps/web/src/app/(storefront)/cooperation/page.tsx` | 11 | `@/modules/inquiries` (`CooperationPage`) | none | none (stays on `index.ts`) |
+| `apps/web/src/app/(storefront)/page.tsx` | 7 | `export { LandingPage as default } from "@/modules/landing";` | none | Task 5.7: `from "@/modules/landing/server"` |
+| `apps/web/src/app/(storefront)/shop/[slug]/page.tsx` | 5, 6 | `import { ProductPage } from "@/modules/shop";` and `import { getProduct } from "@/modules/shop/server";` | `@/modules/catalog`, `@/modules/catalog/server` | Task 5.8: one import `import { getProduct, ProductPage } from "@/modules/catalog/server";` replacing lines 5-6 |
+| `apps/web/src/app/(storefront)/shop/c/[slug]/page.tsx` | 3, 4 | `import { ShopPage } from "@/modules/shop";` and `import { categoryPageMetadata } from "@/modules/shop/server";` | `@/modules/catalog`, `@/modules/catalog/server` | Task 5.8: one import `import { categoryPageMetadata, ShopPage } from "@/modules/catalog/server";` replacing lines 3-4 |
+| `apps/web/src/app/(storefront)/shop/c/[slug]/page/[page]/page.tsx` | 3, 4 | same two imports as the row above | `@/modules/catalog`, `@/modules/catalog/server` | Task 5.8: the same single import replacing lines 3-4 |
+| `apps/web/src/app/(storefront)/shop/page.tsx` | 40 | `export { ShopPage as default } from "@/modules/shop";` | `@/modules/catalog` | Task 5.8: `from "@/modules/catalog/server"` |
+| `apps/web/src/app/(storefront)/shop/error.tsx` | 3 | `@/modules/shop/client` | `@/modules/catalog/client` | none |
+| `apps/web/src/app/(storefront)/profile/addresses/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` | none |
+| `apps/web/src/app/(storefront)/profile/layout.tsx` | 6 | `@/modules/profile` | `@/modules/account` | none |
+| `apps/web/src/app/(storefront)/profile/notifications/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` | none |
+| `apps/web/src/app/(storefront)/profile/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` | none |
+| `apps/web/src/app/(storefront)/profile/wish-list/page.tsx` | 1, 2 | `@/modules/profile`, `@/modules/profile/server` | `@/modules/account`, `@/modules/account/server` | none |
+| `apps/web/src/app/sitemap.ts` | 4 | `@/modules/shop/server` | `@/modules/catalog/server` | none |
+| `apps/web/src/modules/blog/blog-post-page.tsx` | 8 | `@/modules/shop/server` | `@/modules/catalog/server` (web modules A owns the file) | none |
+
+`apps/web/src/shared/lib/seo.server.test.ts`, split by owner (R-P2-16, R-P2-27: the Phase 5 lane that renames a file also edits the test lines that point at it, so no line is stale between Task 5.8 and Task 6.1):
+
+| line | today | Task 4.4 (D4 folder specifier) | Task 5.8 (renames the files; edits the test lines) | Task 6.1 |
+| --- | --- | --- | --- | --- |
+| 146 | `mock.module("@/modules/shop/catalog.server", ...)` | `@/modules/catalog/catalog.server` | `@/modules/catalog/storefront.service.server` | none |
+| 170 | `mock.module("@/modules/shop", () => ({ ProductPage: () => null }))` | `@/modules/catalog` | replace the line with a leaf mock: `const realProductPage = await import("@/modules/catalog/product.page.server"); mock.module("@/modules/catalog/product.page.server", () => ({ ...realProductPage, ProductPage: () => null }));` (`ProductPage` leaves `@/modules/catalog` in 5.8, so the door mock would mock nothing) | owns the test file for any further mount-related mock rewrite (R-PF-7 exception); no edit needed for this line |
+| 184 | `await import("@/modules/shop/catalog-metadata")` | `@/modules/catalog/catalog-metadata` | `@/modules/catalog/metadata.service.server` | none |
+
+Imports of other D4-renamed modules inside the moved files (the lane edits them with the moves): `landing/_articles.comp.tsx` imports `@/modules/blog`, which becomes `@/modules/articles` (web modules A); `catalog/_mobile-purchase-bar.comp.client.tsx`, `catalog/_product-actions.comp.client.tsx` and `catalog/product-purchase-panel.comp.client.tsx` import `@/modules/cart`, which becomes `@/modules/carts` (web modules A); `orders` files import `@/modules/profile`, which becomes `@/modules/account` (listed per row). `@/modules/auth` and `@/modules/content` keep their names.

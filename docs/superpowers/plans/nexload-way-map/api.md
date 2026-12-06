@@ -20,17 +20,17 @@ Layout decisions:
 | `lib/cms-error-codes.ts` | `shared/lib/_cms-error.constants.ts` | constants | `cmsMappedErrorCodes`, `apiOwnedErrorCodes` → unchanged | Only consumer: `shared/lib/procedure.service.ts` (`cmsErrors` middleware). The doc comment names `cms-error-codes.test.ts`: change it to `_cms-error.constants.test.ts`. |
 | `lib/cms-error-codes.test.ts` | `shared/lib/_cms-error.constants.test.ts` | constants (test) | none | Import `./_cms-error.constants`. |
 | `lib/cms.ts` | `shared/lib/cms.adapter.ts` | adapter | `cms` → unchanged | CMS HTTP client. Consumers: every router, `modules/auth/login.service.ts`, payments files. `routes/rpc.test.ts` mocks this file: `mock.module("../shared/lib/cms.adapter", …)`. |
-| `lib/env-secret.ts` | `shared/lib/_secret.util.ts` | util | `DEVELOPMENT_SECRET`, `enforceSecrets`, `secretSchema` → unchanged | Only consumer: `shared/lib/env.constants.ts`. Edit its own header comment, lines 1–2: line 2 `// Tests for all three live in apps/api/src/lib/env-secret.test.ts.` → `// Tests for all three live in apps/api/src/shared/lib/_secret.util.test.ts.`; line 1 names the cms and web copies, whose new paths come from the cms and web maps. Comments in `apps/cms/src/lib/env-secret.ts` and `apps/web/src/shared/lib/env-secret.server.ts` name this path: see Shared-file edits. |
+| `lib/env-secret.ts` | `shared/lib/_secret.util.ts` | util | `DEVELOPMENT_SECRET`, `enforceSecrets`, `secretSchema` → unchanged | Only consumer: `shared/lib/env.constants.ts`. Header comment, lines 1–2 (R-P2-20), exact final text:<br>`// Intentional copy: keep identical to apps/cms/src/shared/lib/_secret.util.ts and apps/web/src/shared/lib/_secret.util.ts.`<br>`// Tests for all three live in apps/api/src/shared/lib/_secret.util.test.ts.` The cms and web copies edit their own headers in their maps. |
 | `lib/env-secret.test.ts` | `shared/lib/_secret.util.test.ts` | util (test) | none | Import `./_secret.util`. |
 | `lib/env.ts` | `shared/lib/env.constants.ts` | constants (unclear, see `## Unclear role`) | `apiEnv` → unchanged | Fixed path in `scripts/check-nexload-adoption.mjs:71` and in docs: see Shared-file edits. Imports `./_secret.util`, `./session-cookie.util`, `./_trusted-proxy.constants`. |
-| `lib/health-routes.ts` | `modules/health/probe.router.ts` | router | `createApiHealthRouteHandlers` → unchanged | Builds the Bun HTTP route table `/health*`. Imports `withApiRequestLogging` from `@/shared/lib`. 219 lines. |
-| `lib/health-routes.test.ts` | `modules/health/probe.router.test.ts` | router (test) | none | Import `./probe.router`. |
+| `lib/health-routes.ts` | `modules/health/probe.endpoint.ts` | endpoint | `createApiHealthRouteHandlers` → unchanged | Builds the Bun HTTP route table `/health*`. Imports `withApiRequestLogging` from `@/shared/lib`. 219 lines. |
+| `lib/health-routes.test.ts` | `modules/health/probe.endpoint.test.ts` | endpoint (test) | none | Import `./probe.endpoint`. |
 | `lib/healthcheck.ts` | `modules/health/manager.service.ts` | service | `default healthCheck` → `apiHealthCheck` (named); `registerApiServerHealthMetrics` → unchanged | Default export removed (see `## Default exports`). Imports `apiEnv` from `@/shared/lib`. Check name strings (`cms.readiness`, service `api`) unchanged. |
 | `lib/logging.test.ts` | `shared/lib/logging.service.test.ts` | service (test) | none | Import `./logging.service`. |
 | `lib/logging.ts` | `shared/lib/logging.service.ts` | service | `currentTraceId`, `currentLogger`, `traceIdFromHeaders`, `withApiRequestLogging`, `withApiJobLogging`, `logApiTrace`, `logApiError` → unchanged | Holds `AsyncLocalStorage` request state, so `util` (pure) does not fit. Log event names unchanged. |
 | `lib/session-cookie-writer.ts` | `shared/lib/cookie-writer.util.ts` | util | `CookieTarget`, `writeCookie`, `clearLegacyCookie`, `clearCookie` → unchanged | Consumers: `shared/lib/procedure.service.ts`, `modules/auth/login.service.ts`, `modules/auth/session.router.ts`. Imports `./env.constants`, `./session-cookie.util`. |
 | `lib/session-cookies.test.ts` | `shared/lib/session-cookie.util.test.ts` | util (test) | none | Import `./session-cookie.util`. |
-| `lib/session-cookies.ts` | `shared/lib/session-cookie.util.ts` | util | `SESSION_COOKIE`, `GUEST_COOKIE`, `LEGACY_SESSION_COOKIE`, `LEGACY_GUEST_COOKIE`, `SESSION_MAX_AGE_SECONDS`, `GUEST_MAX_AGE_SECONDS`, `sessionCookieDomainSchema`, `readSessionToken`, `readGuestId`, `CookieAttributes`, `setCookieHeader`, `clearCookieHeader` → unchanged | Cookie name strings unchanged. Named by `docs/architecture/decisions/2026-12-session-cookies.md:16` and by a comment in `apps/web/src/shared/lib/session-cookies.ts:3`. |
+| `lib/session-cookies.ts` | `shared/lib/session-cookie.util.ts` | util | `SESSION_COOKIE`, `GUEST_COOKIE`, `LEGACY_SESSION_COOKIE`, `LEGACY_GUEST_COOKIE`, `SESSION_MAX_AGE_SECONDS`, `GUEST_MAX_AGE_SECONDS`, `sessionCookieDomainSchema`, `readSessionToken`, `readGuestId`, `CookieAttributes`, `setCookieHeader`, `clearCookieHeader` → unchanged | Cookie name strings unchanged. Named by `docs/architecture/decisions/2026-12-session-cookies.md:16`. `<what>` stays `session-cookie` (R-P2-21). The comment in `apps/web/src/shared/lib/session-cookies.ts:3` is edited by web-shared.md. |
 | `lib/session.test.ts` | `shared/lib/session.util.test.ts` | util (test) | none | Import `./session.util`. |
 | `lib/session.ts` | `shared/lib/session.util.ts` | util | `Session`, `signSession`, `verifySession`, `customerAssertionHeaders`, `CartOwner`, `cartOwnerInput`, `anonymousAssertionHeaders`, `cartOwnerAssertionHeaders` → unchanged | JWT policy strings (`nexload-commerce-web`, `nexload-commerce-api`) unchanged. Consumers: procedures, auth, carts routers, `routes/rpc.test.ts`. |
 | `lib/trusted-proxy-headers.ts` | `shared/lib/_trusted-proxy.constants.ts` | constants | `TRUSTED_PROXY_HEADERS`, `TrustedProxyHeader` → unchanged | Consumers: `shared/lib/env.constants.ts`, `shared/lib/rate-limit.service.ts` only. |
@@ -257,36 +257,27 @@ Root `package.json`, `AGENTS.md`: no api file path. No edit.
 - `docs/architecture/CODING-STANDARDS.md:24`: `` `apps/api/src/lib/env.ts` `` → `` `apps/api/src/shared/lib/<env>` ``.
 - `docs/architecture/CODING-STANDARDS.md:47`: `` (`apps/api/src/modules/payments/rial.ts`, called from `apps/api/src/rpc.ts` and `apps/api/src/modules/payments/complete-gateway-payment.ts`) `` → `` (`apps/api/src/modules/payments/_rial.util.ts`, called from `apps/api/src/modules/payments/payment.router.ts` and `apps/api/src/modules/payments/_gateway-completion.service.ts`) ``.
 - `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:20`: `` `src/rpc.ts`, `src/modules` `` → `` `src/routes/rpc.ts`, `src/modules` ``.
-- `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:40`: `` `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` `` → for api, `` `apps/api/src/modules/health/manager.service.ts`, `apps/api/src/modules/health/probe.router.ts` ``. The cms and web lanes rename their health files too; merge the final glob with their maps.
+- `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:40` (R-P2-18: this map owns the one merged line for all three apps; cms and web maps reference it and do not edit it):
+  - before: `` | Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` | ``
+  - after: `` | Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/modules/health/*manager.service*.ts`, `apps/*/src/modules/health/*.endpoint*.ts` | ``
+  - The globs match `apps/api/src/modules/health/manager.service.ts` + `probe.endpoint.ts`, `apps/cms/src/modules/health/manager.service.ts` + `route.endpoint.ts`, and `apps/web/src/modules/health/[_]manager.service.server.ts` + `route.endpoint.server.ts` (with or without the `_` that web-shared.md settles under R-P2-2).
 - `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:41`: `` `apps/api/src/lib/session.ts` `` → `` `apps/api/src/shared/lib/session.util.ts` ``.
 - `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:42`: `` `apps/api/src/lib/env.ts` `` → `` `apps/api/src/shared/lib/<env>` ``.
 - `docs/architecture/PROJECT-KNOWLEDGE-BASE.md:44`: `` `apps/api/src/modules/payments/rial.ts` `` → `` `apps/api/src/modules/payments/_rial.util.ts` ``.
 - `docs/architecture/NEXLOAD-SDK-ADOPTION.md:26`: `` `apps/api/src/lib/cms.ts` `` → `` `apps/api/src/shared/lib/cms.adapter.ts` ``.
 - `docs/architecture/NEXLOAD-SDK-ADOPTION.md:36`: `` `apps/api/src/modules/payments/rial.ts` `` → `` `apps/api/src/modules/payments/_rial.util.ts` ``.
-- `docs/architecture/NEXLOAD-SDK-ADOPTION.md:40`: `` `apps/api/src/lib/healthcheck.ts`, `apps/api/src/lib/health-routes.ts` `` → `` `apps/api/src/modules/health/manager.service.ts`, `apps/api/src/modules/health/probe.router.ts` ``.
+- `docs/architecture/NEXLOAD-SDK-ADOPTION.md:40`: `` `apps/api/src/lib/healthcheck.ts`, `apps/api/src/lib/health-routes.ts` `` → `` `apps/api/src/modules/health/manager.service.ts`, `apps/api/src/modules/health/probe.endpoint.ts` ``.
 - `docs/architecture/NEXLOAD-SDK-ADOPTION.md:44`: `` `apps/api/src/lib/healthcheck.ts` `` → `` `apps/api/src/modules/health/manager.service.ts` ``.
 - `docs/architecture/NEXLOAD-SDK-ADOPTION.md:46`: `` `apps/api/src/lib/session.ts` `` → `` `apps/api/src/shared/lib/session.util.ts` ``.
 - `docs/architecture/NEXLOAD-SDK-ADOPTION.md:48`: `` `apps/api/src/lib/env.ts` `` → `` `apps/api/src/shared/lib/<env>` ``.
 - `docs/architecture/decisions/2026-12-jwt.md:9`: `` `apps/api/src/lib/session.ts` `` → `` `apps/api/src/shared/lib/session.util.ts` ``.
 - `docs/architecture/decisions/2026-12-session-cookies.md:16`: `` `apps/api/src/lib/session-cookies.ts` `` → `` `apps/api/src/shared/lib/session-cookie.util.ts` ``.
 - `docs/operations/HEALTH-AND-INVALIDATION.md:11`: `` `apps/api/src/lib/healthcheck.ts` `` → `` `apps/api/src/modules/health/manager.service.ts` ``.
-- `docs/operations/HEALTH-AND-INVALIDATION.md:23`: `` `apps/api/src/lib/health-routes.ts` `` → `` `apps/api/src/modules/health/probe.router.ts` ``.
-- `docs/product/REMEDIATION-BACKLOG.md`: the line suffixes are already stale and do not survive the split. Replace each path and name the unit instead of a line:
-  - `:169` (PAY-8): `` `apps/api/src/rpc.ts:481` `` → `` `apps/api/src/modules/payments/payment.router.ts` (`payments.createAttempt`) ``.
-  - `:208` (CART-1): `` `apps/api/src/rpc.ts:151` `` → `` `apps/api/src/modules/auth/login.service.ts` (`syncGuestCartOnLogin`) ``.
-  - `:226`: `` `apps/api/src/lib/env.ts:9,12` `` → `` `apps/api/src/shared/lib/<env>` ``.
-  - `:233`, `:367`: `` `apps/api/src/lib/health-routes.ts:…` `` → `` `apps/api/src/modules/health/probe.router.ts` ``.
-  - `:240` (SEC-3/SEC-6): `` `apps/api/src/lib/session.ts:17` `` → `` `apps/api/src/shared/lib/session.util.ts` ``; `` `apps/api/src/rpc.ts:282-288` `` → `` `apps/api/src/modules/auth/session.router.ts` (`auth.signOut`) ``.
-  - `:248` (SEC-4): `` `apps/api/src/rpc.ts:255-281` `` → `` `apps/api/src/modules/auth/session.router.ts` (`auth.resetPassword`) ``.
-  - `:255` (SEC-5): `` `apps/api/src/middleware/rate-limit.ts:3-32` `` → `` `apps/api/src/shared/lib/rate-limit.service.ts` ``.
-  - Lines 102, 118, 155, 272 name `apps/api/src/index.ts`, which stays. Line 285 names `apps/api/src/modules/auth/otp-delivery.ts`, which does not exist today; leave it.
-- `docs/superpowers/**` (specs and plans) are historical records: no edit.
+- `docs/operations/HEALTH-AND-INVALIDATION.md:23`: `` `apps/api/src/lib/health-routes.ts` `` → `` `apps/api/src/modules/health/probe.endpoint.ts` ``.
+- `docs/superpowers/**` (specs and plans) and `docs/product/REMEDIATION-BACKLOG.md` (R-P2-19) are historical records: no edit.
 
-Comment-only edits in other workspaces (not imports; owned by the cms and web lanes, which also rename these files, so write the final text after all maps are approved):
-
-- `apps/cms/src/lib/env-secret.ts:1-2` and `apps/web/src/shared/lib/env-secret.server.ts:1-2`: `apps/api/src/lib/env-secret.ts` → `apps/api/src/shared/lib/_secret.util.ts`; `apps/api/src/lib/env-secret.test.ts` → `apps/api/src/shared/lib/_secret.util.test.ts`.
-- `apps/web/src/shared/lib/session-cookies.ts:3`: `apps/api/src/lib/session-cookies.ts` → `apps/api/src/shared/lib/session-cookie.util.ts`.
+Comment-only edits in other workspaces: none in this map. The cms and web `_secret.util.ts` headers belong to their own maps (R-P2-20). The comment at `apps/web/src/shared/lib/session-cookies.ts:3` belongs to web-shared.md (R-P2-21).
 
 ## Import fan-out
 
-Empty. `rg` for the old specifiers (`apps/api/src/…`, `api/src/lib`, `api/src/rpc`, `api/src/middleware`, `api/src/modules`) outside `apps/api/` finds no import. The only hits are the comments listed above and `scripts/check-nexload-adoption.mjs:71` (a file path, listed under Shared-file edits). `.github/workflows/publish-containers.yml:34` names `./apps/api/Dockerfile`, which does not change.
+Empty. `rg` for the old specifiers (`apps/api/src/…`, `api/src/lib`, `api/src/rpc`, `api/src/middleware`, `api/src/modules`) outside `apps/api/` finds no import. The only hits are comments in cms and web files (edited by their own maps, R-P2-20, R-P2-21) and `scripts/check-nexload-adoption.mjs:71` (a file path, listed under Shared-file edits). `.github/workflows/publish-containers.yml:34` names `./apps/api/Dockerfile`, which does not change.

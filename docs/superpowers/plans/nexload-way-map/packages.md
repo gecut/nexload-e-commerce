@@ -487,13 +487,7 @@ Root `package.json`, `AGENTS.md`: no package file path. No edit.
 - `docs/operations/HEALTH-AND-INVALIDATION.md:40`: `` `packages/contracts/src/cache-tags.ts` `` → `` `packages/contracts/src/modules/cache/tags.constants.ts` ``.
 - `docs/architecture/CURRENCY-AND-PRICING.md:41`: `` `packages/schema/src/catalog/product-pricing.ts` `` → `` `packages/schema/src/modules/catalog/product-pricing.service.ts` ``.
 - `docs/architecture/decisions/2026-12-admin-localization.md:42`: `` `packages/schema/src` `` stays valid.
-- `docs/product/REMEDIATION-BACKLOG.md` (paths in the "Area" lines; the line suffixes are stale after the split, drop them):
-  - `:193`: `` `packages/contracts/src/cms/index.ts:231-252` `` → `` `packages/contracts/src/modules/customers/projection.schema.ts` ``.
-  - `:272`: `` `packages/schema/src/notifications/notification-delivery-retry.ts` `` → `` `packages/schema/src/modules/notifications/delivery-retry.service.ts` ``.
-  - `:430`: `` `packages/schema/src/checkout/shipping-method.entity.ts` `` → `` `packages/schema/src/modules/checkout/shipping-method.entity.ts` ``.
-  - `:563`: `` `packages/contracts/src/cms/index.ts` `` (`orderDetailSchema`) → `` `packages/contracts/src/modules/orders/projection.schema.ts` ``.
-  - `:627`: `` `packages/schema/src/catalog/product-pricing.ts` `` → `` `packages/schema/src/modules/catalog/product-pricing.service.ts` ``.
-  - `:634`: `` `packages/schema/src/reviews/review.entity.ts` `` → `` `packages/schema/src/modules/reviews/review.entity.ts` ``.
+- `docs/product/REMEDIATION-BACKLOG.md`: historical record (ruling R-P2-19). No edit.
 - `docs/superpowers/plans/2026-12-06-nexload-way-bigbang.md:325,330,341,342,351` (conductor, not this lane): the test names `packages/schema/src/package-exports.test.ts`, `packages/contracts/src/package-exports.test.ts`, `packages/contracts/src/public-surface.test.ts`, `packages/observability/src/package-exports.test.ts`, `packages/observability/src/public-surface.test.ts` → the `shared/lib/*.util.test.ts` paths in the `(new)` rows, once the user decides D7. Other `docs/superpowers/**` files are historical: no edit.
 - `apps/web/AGENTS.md:152` is a "bad" example (`@repo/contracts/src/...`): no edit.
 
