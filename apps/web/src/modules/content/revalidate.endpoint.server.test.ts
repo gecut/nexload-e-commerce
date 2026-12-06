@@ -29,11 +29,7 @@ type RouteHandler = (request: Request) => Promise<Response>;
 const { contentRevalidateHandler } = await import("./revalidate.endpoint.server") as {
   contentRevalidateHandler: RouteHandler;
 };
-// The route mounts the same handler as GET and POST.
-const route: { GET?: RouteHandler; POST?: RouteHandler } = {
-  GET: contentRevalidateHandler,
-  POST: contentRevalidateHandler,
-};
+const route = await import("@/app/api/revalidate/route") as { GET?: RouteHandler; POST?: RouteHandler };
 
 const url = "http://localhost:3000/api/revalidate";
 const body = JSON.stringify({ tags: ["catalog"] });
@@ -77,4 +73,24 @@ test("GET answers 405", async () => {
   const response = await route.GET(new Request(url, { method: "GET" }));
 
   assert.equal(response.status, 405);
+});
+
+test("the revalidate route mounts the content handler as GET and POST", () => {
+  assert.equal(route.GET, contentRevalidateHandler);
+  assert.equal(route.POST, contentRevalidateHandler);
+});
+
+test("importing the handler with an empty secret does not throw until the first request", async () => {
+  const mutableEnv = realEnv.webEnv as { revalidationSecret: string };
+  const original = mutableEnv.revalidationSecret;
+  mutableEnv.revalidationSecret = "";
+  try {
+    // A query string makes a fresh module instance, so its handler cache is empty.
+    const freshSpecifier = "./revalidate.endpoint.server?empty-secret";
+    const fresh = await import(freshSpecifier) as { contentRevalidateHandler: RouteHandler };
+
+    assert.throws(() => fresh.contentRevalidateHandler(new Request(url, { method: "GET" })), TypeError);
+  } finally {
+    mutableEnv.revalidationSecret = original;
+  }
 });
