@@ -6,9 +6,9 @@ import { after, before, test } from "node:test";
 
 import { createLocalReq } from "payload";
 
-import type { SmsSetting } from "../generated/payload-types";
+import type { SmsSetting } from "../../generated/payload-types";
 
-import { integrationPayload } from "../../test/integration";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 
@@ -123,7 +123,7 @@ if (!payload) {
   });
 
   test("three inquiries in one hour queue one new-inquiry alert per admin phone", async () => {
-    const { projectClaimedNotificationEvent } = await import("./notification-projector.task");
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
     const adminPhones = await freshAdminPhones(payload);
     const workerId = randomUUID();
     const now = new Date(Math.floor(Date.now() / HOUR_MS) * HOUR_MS + 60_000);
@@ -140,7 +140,7 @@ if (!payload) {
   });
 
   test("inquiries in two different hours queue one new-inquiry alert per admin phone each", async () => {
-    const { projectClaimedNotificationEvent } = await import("./notification-projector.task");
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
     const adminPhones = await freshAdminPhones(payload);
     const workerId = randomUUID();
     const hourStart = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;

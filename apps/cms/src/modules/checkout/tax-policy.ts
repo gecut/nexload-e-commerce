@@ -1,5 +1,5 @@
-import type { TaxSnapshot } from "../orders/order-tax-snapshot";
-import type { StoreSettings } from "../settings/store-settings";
+import type { TaxSnapshot } from "@/modules/orders";
+import type { StoreSettings } from "@/modules/settings";
 
 export type TaxSettings = StoreSettings["tax"];
 

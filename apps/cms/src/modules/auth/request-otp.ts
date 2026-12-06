@@ -2,7 +2,7 @@ import type { PayloadRequest } from "payload";
 
 import { match } from "ts-pattern";
 
-import type { SmsTemplateSendResult } from "../sms/send-sms";
+import type { SmsTemplateSendResult } from "@/modules/sms";
 
 export type OtpDelivery = "failed" | "sent" | "skipped";
 

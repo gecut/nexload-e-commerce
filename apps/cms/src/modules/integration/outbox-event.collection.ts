@@ -3,9 +3,8 @@ import type { CollectionConfig } from "payload";
 import { outboxEventSchema } from "@repo/contracts/cms";
 import { outboxEventEntity } from "@repo/schema/integration/outbox-event";
 
+import { nobody, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { nobody, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 type OutboxEventInput = {
   payload?: unknown

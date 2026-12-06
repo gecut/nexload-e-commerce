@@ -1,6 +1,6 @@
 import type { HealthManager, HealthScope } from "@nexload-sdk/healthcheck";
 
-import { cmsEnv } from "@/shared/lib/env.constants";
+import { cmsEnv } from "@/shared/lib";
 import "server-only";
 
 import {

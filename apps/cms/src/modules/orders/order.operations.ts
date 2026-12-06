@@ -6,13 +6,8 @@ import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { Order, PaymentRefund } from "../../generated/payload-types";
-import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
-
-import { isAdmin } from "../../shared/lib/principal.access";
-import { relationId } from "../../shared/lib/relation-id.util";
-import { requireCustomer } from "../auth/customer-assertion.service";
-import { stockOperationError } from "../catalog/stock-errors";
+import { requireCustomer } from "@/modules/auth";
+import { stockOperationError } from "@/modules/catalog";
 import {
   awaitsRefundDestination,
   customerOrderRefunds,
@@ -21,8 +16,13 @@ import {
   ordersNeedingRefundDestination,
   refundProjection,
   staffOrderRefunds,
-} from "../refunds/refunds";
-import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
+} from "@/modules/refunds";
+import { type CommercePolicy, readCommercePolicy } from "@/modules/settings";
+import { isAdmin, relationId } from "@/shared/lib";
+
+import type { Order, PaymentRefund } from "../../generated/payload-types";
+import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
+
 import { staffActions } from "./order-lifecycle";
 import { toOrderDetail, toOrderSummary } from "./order-projection";
 import {

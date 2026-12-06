@@ -171,7 +171,7 @@ if (!payload) {
   });
 
   test("an admin settles a pending refund: the payment is refunded and the destination is cleared", async () => {
-    const { paymentHandlers } = await import("../payments/payment.operations");
+    const { paymentHandlers } = await import("@/modules/payments");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
     await payload.update({
@@ -218,8 +218,8 @@ if (!payload) {
   });
 
   test("an employee cannot settle a refund", async () => {
-    const { paymentHandlers } = await import("../payments/payment.operations");
-    const { cmsOperationAccess } = await import("../../shared/lib/operation.access");
+    const { paymentHandlers } = await import("@/modules/payments");
+    const { cmsOperationAccess } = await import("@/shared/lib");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
     const req = await localReq(payload, fixtureStaffUser("employee"));
@@ -238,7 +238,7 @@ if (!payload) {
   });
 
   test("an admin rejects a pending refund: the destination is cleared and no total changes", async () => {
-    const { paymentHandlers } = await import("../payments/payment.operations");
+    const { paymentHandlers } = await import("@/modules/payments");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, 200_000);
     await payload.update({
@@ -265,7 +265,7 @@ if (!payload) {
   });
 
   test("a customer gives a refund destination: it is stored in canonical form", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
@@ -284,7 +284,7 @@ if (!payload) {
   });
 
   test("a customer cannot give a destination for another customer's refund", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const other = await createFixtureCustomer(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
@@ -302,7 +302,7 @@ if (!payload) {
   });
 
   test("a customer cannot give a destination for a refund of another order", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
@@ -322,8 +322,8 @@ if (!payload) {
   });
 
   test("a settled refund takes no destination", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
-    const { paymentHandlers } = await import("../payments/payment.operations");
+    const { orderHandlers } = await import("@/modules/orders");
+    const { paymentHandlers } = await import("@/modules/payments");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
@@ -346,7 +346,7 @@ if (!payload) {
     assert.deepEqual((await storedRefund(payload, refundId)).destination, { cardNumber: null, holderName: null, sheba: null, });
   });
   test("the order detail shows its refunds and asks for a destination until one is given", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const orderId = orderIdOf(payment);
@@ -391,7 +391,7 @@ if (!payload) {
   });
 
   test("the order list asks for a destination only on the order whose pending refund has none", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const customer = await payload.findByID({ collection: "customers", depth: 0, id: customerId, overrideAccess: true, });
@@ -425,7 +425,7 @@ if (!payload) {
   });
 
   test("an empty-string Sheba is no destination: the detail and the list both still ask for one", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const orderId = orderIdOf(payment);

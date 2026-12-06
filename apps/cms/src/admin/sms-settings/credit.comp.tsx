@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 
 import { formatNumber } from "@nexload-sdk/persian/digits";
 
-import { smsOperationsClient } from "./_sms-operations-client";
+import { smsOperationsClient } from "./_operations.adapter";
 
 type CreditState = { credit: number; kind: "known" } | { kind: "loading" } | { kind: "unknown" };
 

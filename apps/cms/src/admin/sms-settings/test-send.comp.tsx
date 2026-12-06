@@ -9,7 +9,7 @@ import { match } from "ts-pattern";
 
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
 
-import { smsOperationsClient } from "./_sms-operations-client";
+import { smsOperationsClient } from "./_operations.adapter";
 
 type SendState =
   | { kind: "error" }

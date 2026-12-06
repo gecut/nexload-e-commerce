@@ -3,16 +3,15 @@ import type { PayloadRequest } from "payload";
 import { orderEntity } from "@repo/schema/orders/order";
 import { match, P } from "ts-pattern";
 
+import type { CommercePolicy } from "@/modules/settings";
+
+import { releaseOrderStock } from "@/modules/catalog";
+import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "@/modules/refunds";
+import { isStaff, lockOrderForUpdate, relationId, writeCmsEvent } from "@/shared/lib";
+
 import type { Order } from "../../generated/payload-types";
-import type { CommercePolicy } from "../settings/commerce-policy";
 import type { SummaryContext } from "./order-projection";
 
-import { writeCmsEvent } from "../../shared/lib/logging.service";
-import { lockOrderForUpdate } from "../../shared/lib/postgres-transaction.service";
-import { isStaff } from "../../shared/lib/principal.access";
-import { relationId } from "../../shared/lib/relation-id.util";
-import { releaseOrderStock } from "../catalog/stock";
-import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../refunds/refunds";
 import {
   type ClosingTarget,
   decideTransition,

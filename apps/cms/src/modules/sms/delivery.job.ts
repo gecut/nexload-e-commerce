@@ -12,23 +12,25 @@ import { smsTokensSchema } from "@repo/schema/notifications/sms-template";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
-import type { NotificationDelivery } from "../generated/payload-types";
-
-import { createSmsDelivery } from "../modules/sms/create-sms-delivery";
-import { sendPreparedSms } from "../modules/sms/send-sms";
-import { isUnderSmsDailyLimit } from "../modules/sms/sms-daily-limit";
-import { deliveryOutcome } from "../modules/sms/sms-delivery-outcome";
-import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
 import {
+  currentCmsLogger,
   logCmsJobItemError,
+  postgresTransaction,
   withCmsJob,
-} from "../shared/lib/job-logging.service";
-import { currentCmsLogger, writeCmsTrace } from "../shared/lib/logging.service";
-import { postgresTransaction } from "../shared/lib/postgres-transaction.service";
+  writeCmsTrace,
+} from "@/shared/lib";
+
+import type { NotificationDelivery } from "../../generated/payload-types";
+
 import {
   commerceQueueBacklogLog,
   readCommerceQueueBacklog,
-} from "./commerce-queue-backlog";
+} from "./_queue-backlog.service";
+import { createSmsDelivery } from "./create-sms-delivery";
+import { sendPreparedSms } from "./send-sms";
+import { isUnderSmsDailyLimit } from "./sms-daily-limit";
+import { deliveryOutcome } from "./sms-delivery-outcome";
+import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./sms-settings";
 
 const CLAIM_LIMIT = 50;
 type SqlFragment = ReturnType<typeof sql>;
@@ -434,7 +436,7 @@ export async function raiseSmsFailingAlert(
   }
 }
 
-export const smsDeliveryTask: TaskConfig<SmsDeliveryTaskContract> = {
+export const smsDeliveryJob: TaskConfig<SmsDeliveryTaskContract> = {
   slug: "deliverNotificationsSms",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications-sms", }],
   handler: async ({ req, }) => withCmsJob(

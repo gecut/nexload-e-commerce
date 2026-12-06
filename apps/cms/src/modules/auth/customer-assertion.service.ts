@@ -2,9 +2,9 @@ import type { PayloadRequest } from "payload";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import type { Customer } from "../../generated/payload-types";
+import { cmsEnv } from "@/shared/lib";
 
-import { cmsEnv } from "../../shared/lib/env.constants";
+import type { Customer } from "../../generated/payload-types";
 
 const MAX_ASSERTION_AGE_SECONDS = 60;
 const SESSION_VERSION_PATTERN = /^[1-9]\d*$/u;

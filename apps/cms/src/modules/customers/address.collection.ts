@@ -2,9 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { addressEntity } from "@repo/schema/customers/address";
 
+import { ownerOrPrivileged } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { ownerOrPrivileged } from "../../shared/lib/principal.access";
 
 export const Addresses: CollectionConfig = {
   slug: "addresses",

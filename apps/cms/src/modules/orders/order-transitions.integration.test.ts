@@ -272,7 +272,7 @@ if (!payload) {
   });
 
   test("the expiry path moves an overdue order to expired and its created attempt to cancelled", async () => {
-    const { expireOrder } = await import("../../jobs/order-expiry.task");
+    const { expireOrder } = await import("./expiry.job");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const order = await createFixtureOrder(payload, {

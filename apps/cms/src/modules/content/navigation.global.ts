@@ -2,11 +2,9 @@ import type { GlobalConfig } from "payload";
 
 import { navigationEntity } from "@repo/schema/content/navigation";
 
+import { navigationTags, revalidator } from "@/modules/integration";
+import { publicRead, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { publicRead, staffOnly } from "../../shared/lib/principal.access";
-import { navigationTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 export const Navigation: GlobalConfig = {
   slug: "navigation",

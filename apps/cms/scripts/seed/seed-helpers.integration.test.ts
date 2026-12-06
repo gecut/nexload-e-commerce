@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 
 import { createFixtureStaff } from "../../test/commerce-fixtures";
 import { integrationPayload } from "../../test/integration";

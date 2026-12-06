@@ -3,11 +3,9 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { productVariantEntity } from "@repo/schema/catalog/product-variant";
 import { APIError } from "payload";
 
+import { productRelationTags, revalidator } from "@/modules/integration";
+import { publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
-import { productRelationTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 type PricingTierInput = {
   minimumQuantity: number

@@ -9,8 +9,6 @@ import {
 } from "@repo/schema/settings/sms-settings";
 import { z } from "zod";
 
-import { cmsEnv } from "../../shared/lib/env.constants";
-import { currentCmsLogger } from "../../shared/lib/logging.service";
 import {
   readSettingsGlobal,
   settingBoolean,
@@ -18,7 +16,9 @@ import {
   settingInteger,
   settingNullableText,
   settingRowList,
-} from "../settings/_setting-values";
+} from "@/modules/settings";
+import { cmsEnv, currentCmsLogger } from "@/shared/lib";
+
 import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box";
 
 export type SmsRuntimeSettings = {

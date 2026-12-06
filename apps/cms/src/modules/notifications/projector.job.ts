@@ -9,19 +9,19 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
 import {
+  createSmsDelivery,
+  readSmsSettings,
+  resolveSmsSend,
+  type SmsRuntimeSettings,
+} from "@/modules/sms";
+import { logCmsJobItemError, postgresTransaction, relationId, withCmsJob } from "@/shared/lib";
+
+import {
   type EventContext,
   notificationCopy,
   planEventMessages,
   type PlannedMessage,
-} from "../modules/notifications/notification-projector";
-import { createSmsDelivery } from "../modules/sms/create-sms-delivery";
-import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
-import {
-  logCmsJobItemError,
-  withCmsJob,
-} from "../shared/lib/job-logging.service";
-import { postgresTransaction } from "../shared/lib/postgres-transaction.service";
-import { relationId } from "../shared/lib/relation-id.util";
+} from "./notification-projector";
 
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;
@@ -403,7 +403,7 @@ export async function projectClaimedNotificationEvent(
   }
 }
 
-export const notificationProjectorTask: TaskConfig<NotificationProjectorTaskContract> = {
+export const notificationProjectorJob: TaskConfig<NotificationProjectorTaskContract> = {
   slug: "projectNotifications",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications", }],
   handler: async ({ req, }) => withCmsJob(

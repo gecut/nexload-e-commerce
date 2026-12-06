@@ -114,6 +114,16 @@ export async function withCmsRequestLogging (
   });
 }
 
+type PayloadRouteArgs = { params: Promise<{ slug?: string[] }> };
+type PayloadRouteHandler = (request: Request, args: PayloadRouteArgs) => Promise<Response>;
+
+export function instrumentPayloadRoute (handler: PayloadRouteHandler): PayloadRouteHandler {
+  return (request, args) => withCmsRequestLogging(
+    request,
+    () => handler(request, args),
+  );
+}
+
 export function writeCmsTrace (
   fields: CmsTraceFields,
   message: string,

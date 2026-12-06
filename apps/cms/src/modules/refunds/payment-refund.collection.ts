@@ -2,9 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { paymentRefundEntity } from "@repo/schema/payments/payment-refund";
 
+import { adminOnly, isAdmin, nobody } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { adminOnly, isAdmin, nobody } from "../../shared/lib/principal.access";
 
 const fields = payloadFields(paymentRefundEntity).all();
 

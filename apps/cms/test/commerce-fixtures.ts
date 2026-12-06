@@ -16,7 +16,7 @@ import type {
   Staff,
 } from "@/generated/payload-types";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 /**
@@ -359,7 +359,7 @@ export function fixtureServiceUser() {
 
 /** Signed customer assertion headers for a session version, as `apps/api` sends them. */
 export async function customerAssertionHeaders(customerId: number, sessionVersion = 1): Promise<Headers> {
-  const { cmsEnv } = await import("@/shared/lib/env.constants");
+  const { cmsEnv } = await import("@/shared/lib");
   const issuedAt = String(Math.floor(Date.now() / 1_000));
   const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
     .update(`${customerId}:${sessionVersion}:${issuedAt}`)
@@ -375,7 +375,7 @@ export async function customerAssertionHeaders(customerId: number, sessionVersio
 
 /** Signed anonymous (guest) assertion headers, as `apps/api` sends them. */
 export async function anonymousAssertionHeaders(anonymousSessionId: string): Promise<Headers> {
-  const { cmsEnv } = await import("@/shared/lib/env.constants");
+  const { cmsEnv } = await import("@/shared/lib");
   const issuedAt = String(Math.floor(Date.now() / 1_000));
   const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
     .update(`anon:${anonymousSessionId}:${issuedAt}`)
@@ -394,7 +394,7 @@ export async function cartMergeAssertionHeaders(
   anonymousSessionId: string,
   sessionVersion = 1,
 ): Promise<Headers> {
-  const { cmsEnv } = await import("@/shared/lib/env.constants");
+  const { cmsEnv } = await import("@/shared/lib");
   const headers = await customerAssertionHeaders(customerId, sessionVersion);
   const issuedAt = headers.get("x-customer-issued-at") ?? "";
 

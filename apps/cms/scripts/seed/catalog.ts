@@ -6,7 +6,7 @@ import type {
   Tag,
 } from "@/generated/payload-types";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost, SourceProduct } from "./source-data";

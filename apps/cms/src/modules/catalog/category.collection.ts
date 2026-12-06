@@ -3,11 +3,9 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { categoryEntity } from "@repo/schema/catalog/category";
 import { APIError } from "payload";
 
+import { categoryTags, revalidator } from "@/modules/integration";
+import { nobody, publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { nobody, publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
-import { categoryTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 const preventCategoryCycle: CollectionBeforeChangeHook = async ({
   data,

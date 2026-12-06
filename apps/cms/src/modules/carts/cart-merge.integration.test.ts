@@ -7,6 +7,8 @@ import test from "node:test";
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
 
+import { lockNewestCartForCustomer, postgresTransaction } from "@/shared/lib";
+
 import type { Customer } from "../../generated/payload-types";
 
 import {
@@ -18,7 +20,6 @@ import {
   fixtureServiceUser,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
-import { lockNewestCartForCustomer, postgresTransaction } from "../../shared/lib/postgres-transaction.service";
 
 const payload = await integrationPayload();
 

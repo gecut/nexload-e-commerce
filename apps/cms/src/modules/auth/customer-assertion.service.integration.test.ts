@@ -45,7 +45,7 @@ if (!payload) {
 } else {
   test("an assertion for the current version passes and the same assertion answers 401 after the version rises", async () => {
     const { bumpSessionVersion } = await import("./session-version");
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const customer = await createFixtureCustomer(payload);
     const headers = await customerAssertionHeaders(customer.id, 1);
     const list = async () => orderHandlers.listForCustomer({
@@ -63,9 +63,9 @@ if (!payload) {
   });
 
   test("a disabled customer answers 401 on carts, checkout and payments", async () => {
-    const { cartHandlers } = await import("../carts/cart.operations");
-    const { checkoutHandlers } = await import("../checkout/checkout.operations");
-    const { paymentHandlers } = await import("../payments/payment.operations");
+    const { cartHandlers } = await import("@/modules/carts");
+    const { checkoutHandlers } = await import("@/modules/checkout");
+    const { paymentHandlers } = await import("@/modules/payments");
     const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const address = await createFixtureAddress(payload, customer);
@@ -114,7 +114,7 @@ if (!payload) {
   });
 
   test("a guest cart call with an anonymous assertion still succeeds", async () => {
-    const { cartHandlers } = await import("../carts/cart.operations");
+    const { cartHandlers } = await import("@/modules/carts");
     const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 3, });
     const anonymousSessionId = randomUUID();
 

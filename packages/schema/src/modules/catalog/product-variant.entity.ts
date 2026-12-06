@@ -15,7 +15,7 @@ export const variantPricingTierFields = {
     minimum: 1,
     payload: {
       label: "درصد تخفیف",
-      admin: { components: { Field: { path: "@/components/payload/percentage-discount-field#PercentageDiscountField", }, }, },
+      admin: { components: { Field: { path: "@/admin/percentage-discount-field.comp#PercentageDiscountField", }, }, },
     },
     required: true,
     safe: true,

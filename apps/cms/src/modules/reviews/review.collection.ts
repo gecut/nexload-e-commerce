@@ -9,16 +9,24 @@ import type {
 import { sql } from "@payloadcms/db-postgres";
 import { reviewEntity } from "@repo/schema/reviews/review";
 
+import { revalidator, reviewTags } from "@/modules/integration";
+import { readCommercePolicy } from "@/modules/settings";
+import {
+  isAdmin,
+  isService,
+  isStaff,
+  nobody,
+  postgresTransaction,
+  publishedOrStaff,
+  relationId,
+  serverOnlyField,
+  staffOnly,
+  staffOnlyField,
+} from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import type { Review } from "../../generated/payload-types";
 
-import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
-import { isAdmin, isService, isStaff, nobody, publishedOrStaff, serverOnlyField, staffOnly, staffOnlyField } from "../../shared/lib/principal.access";
-import { relationId } from "../../shared/lib/relation-id.util";
-import { reviewTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
-import { readCommercePolicy } from "../settings/commerce-policy";
 import { aggregateDelta } from "./review-aggregates";
 
 type ReviewStatus = NonNullable<Review["status"]>;

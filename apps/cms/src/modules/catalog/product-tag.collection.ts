@@ -2,11 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { productTagEntity } from "@repo/schema/catalog/product-tag";
 
+import { productRelationTags, revalidator } from "@/modules/integration";
+import { publicRead, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { publicRead, staffOnly } from "../../shared/lib/principal.access";
-import { productRelationTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 export const ProductTags: CollectionConfig = {
   slug: "product-tags",

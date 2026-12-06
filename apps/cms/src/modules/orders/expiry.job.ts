@@ -3,15 +3,11 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
-import type { TransitionRefusal } from "../modules/orders/order-lifecycle";
+import { lockOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
 
-import { applyOrderTransition, logOrderTransitioned } from "../modules/orders/order-transitions";
-import {
-  logCmsJobItemError,
-  withCmsJob,
-} from "../shared/lib/job-logging.service";
-import { writeCmsEvent } from "../shared/lib/logging.service";
-import { lockOrderForUpdate } from "../shared/lib/postgres-transaction.service";
+import type { TransitionRefusal } from "./order-lifecycle";
+
+import { applyOrderTransition, logOrderTransitioned } from "./order-transitions";
 
 type OrderExpiryTaskContract = {
   input: Record<string, never>
@@ -80,7 +76,7 @@ export async function expireOrder(req: PayloadRequest, id: number): Promise<bool
   }
 }
 
-export const orderExpiryTask: TaskConfig<OrderExpiryTaskContract> = {
+export const orderExpiryJob: TaskConfig<OrderExpiryTaskContract> = {
   slug: "expirePendingOrders",
   schedule: [{ cron: "* * * * *", queue: "commerce-orders", }],
   handler: async ({ req, }) => withCmsJob(

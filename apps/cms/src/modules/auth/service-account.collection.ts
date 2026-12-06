@@ -2,9 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { serviceAccountEntity } from "@repo/schema/auth/service-account";
 
+import { adminOnly, hiddenUnlessAdmin, isAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { adminOnly, hiddenUnlessAdmin, isAdmin } from "../../shared/lib/principal.access";
 
 export const ServiceAccounts: CollectionConfig = {
   slug: "service-accounts",

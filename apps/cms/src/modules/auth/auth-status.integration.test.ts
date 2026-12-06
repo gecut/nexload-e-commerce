@@ -67,7 +67,7 @@ if (!payload) {
 
   test("revokeSessions returns version 2 for a new customer and a version 1 assertion then answers 401", async () => {
     const { authHandlers } = await import("./auth.operations");
-    const { customerHandlers } = await import("../customers/customer.operations");
+    const { customerHandlers } = await import("@/modules/customers");
     const customer = await createFixtureCustomer(payload);
     const versionOne = await customerAssertionHeaders(customer.id, 1);
 
@@ -218,7 +218,7 @@ if (!payload) {
 
   test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {
     const { authHandlers } = await import("./auth.operations");
-    const { readSmsSettings } = await import("../sms/sms-settings");
+    const { readSmsSettings } = await import("@/modules/sms");
     const phone = uniquePhone();
     const { dailyLimitPerPhone } = await readSmsSettings(await serviceReq(payload));
 

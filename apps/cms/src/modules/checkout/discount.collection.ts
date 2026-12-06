@@ -4,9 +4,9 @@ import { discountEntity } from "@repo/schema/checkout/discount";
 import { APIError } from "payload";
 import { match } from "ts-pattern";
 
+import { nobody, serviceOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, serviceOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import { validateDiscountScopeChange } from "./discount-scope.hooks";
 
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {

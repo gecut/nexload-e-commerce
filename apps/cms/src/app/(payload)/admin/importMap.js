@@ -17,8 +17,8 @@ import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1e
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
 import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
-import { PercentageDiscountField as PercentageDiscountField_d8903c4e96346237653fac500f157377 } from '@/components/payload/percentage-discount-field'
-import { OrderActionsPanel as OrderActionsPanel_874e7a09507d8313c5a04caffe0d690d } from '@/components/payload/order-actions/order-actions-panel'
+import { PercentageDiscountField as PercentageDiscountField_692fab6b7e6bd2ba638f6e13b75ebfdc } from '@/admin/percentage-discount-field.comp'
+import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
 import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
 import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -26,8 +26,8 @@ import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b99
 import { InlineCodeFeatureClient as InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { SmsTestSend as SmsTestSend_f3d0a9d699acfe98871b9c0a751a516f } from '@/components/payload/sms-settings/sms-test-send'
-import { SmsCredit as SmsCredit_d48e2432b53f1ec7abecffbc4dabc7b6 } from '@/components/payload/sms-settings/sms-credit'
+import { SmsTestSend as SmsTestSend_6a0a7619ec647432b2ed99c6dc50de43 } from '@/admin/sms-settings/test-send.comp'
+import { SmsCredit as SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656 } from '@/admin/sms-settings/credit.comp'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -51,8 +51,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
   "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
-  "@/components/payload/percentage-discount-field#PercentageDiscountField": PercentageDiscountField_d8903c4e96346237653fac500f157377,
-  "@/components/payload/order-actions/order-actions-panel#OrderActionsPanel": OrderActionsPanel_874e7a09507d8313c5a04caffe0d690d,
+  "@/admin/percentage-discount-field.comp#PercentageDiscountField": PercentageDiscountField_692fab6b7e6bd2ba638f6e13b75ebfdc,
+  "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,
   "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
   "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -60,7 +60,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#InlineCodeFeatureClient": InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#StrikethroughFeatureClient": StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "@/components/payload/sms-settings/sms-test-send#SmsTestSend": SmsTestSend_f3d0a9d699acfe98871b9c0a751a516f,
-  "@/components/payload/sms-settings/sms-credit#SmsCredit": SmsCredit_d48e2432b53f1ec7abecffbc4dabc7b6,
+  "@/admin/sms-settings/test-send.comp#SmsTestSend": SmsTestSend_6a0a7619ec647432b2ed99c6dc50de43,
+  "@/admin/sms-settings/credit.comp#SmsCredit": SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

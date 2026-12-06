@@ -2,13 +2,16 @@ import type { Access, CollectionConfig, Where } from "payload";
 
 import { articleEntity } from "@repo/schema/content/article";
 
+import { articleTags, revalidator } from "@/modules/integration";
+import {
+  configureRichTextEditor,
+  isService,
+  isStaff,
+  staffOnly,
+  storefrontPreview,
+} from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isService, isStaff, staffOnly } from "../../shared/lib/principal.access";
-import { configureRichTextEditor } from "../../shared/lib/rich-text-editor.util";
-import { storefrontPreview } from "../../shared/lib/storefront-preview.util";
-import { articleTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 import { articlePublicationHooks } from "./article-publication.hooks";
 
 const articleFields = payloadFields(articleEntity).all();

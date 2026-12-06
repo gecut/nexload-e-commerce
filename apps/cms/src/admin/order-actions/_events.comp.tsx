@@ -25,10 +25,10 @@ const actorTypeLabels = {
   system: "سیستم",
 } as const satisfies Record<OrderEvent["actorType"], string>;
 
-export type OrderEventsProps = { events: OrderEvent[] };
+export type OrderActionsEventsProps = { events: OrderEvent[] };
 
 /** The event history of the order, oldest first, with the actor and the Jalali time of each event. */
-export const OrderEvents = ({ events, }: OrderEventsProps) => {
+export const OrderActionsEvents = ({ events, }: OrderActionsEventsProps) => {
   if (events.length === 0) return <p>رویدادی ثبت نشده است.</p>;
 
   return (

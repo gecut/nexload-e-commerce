@@ -2,9 +2,9 @@ import type { Field, GlobalConfig } from "payload";
 
 import { smsSettingsEntity } from "@repo/schema/settings/sms-settings";
 
+import { adminOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly } from "../../shared/lib/principal.access";
 import { apiKeyAfterRead, apiKeyBeforeChange } from "./sms-settings";
 
 // The provider key is write-only: it is stored sealed and read back as a mask.
@@ -26,12 +26,12 @@ const uiFields: Field[] = [
   {
     name: "smsTestSend",
     type: "ui",
-    admin: { components: { Field: "@/components/payload/sms-settings/sms-test-send#SmsTestSend", }, },
+    admin: { components: { Field: "@/admin/sms-settings/test-send.comp#SmsTestSend", }, },
   },
   {
     name: "smsCredit",
     type: "ui",
-    admin: { components: { Field: "@/components/payload/sms-settings/sms-credit#SmsCredit", }, },
+    admin: { components: { Field: "@/admin/sms-settings/credit.comp#SmsCredit", }, },
   },
 ];
 

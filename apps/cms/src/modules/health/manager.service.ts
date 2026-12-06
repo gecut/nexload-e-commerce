@@ -3,7 +3,7 @@ import type { Payload } from "payload";
 import { getPayload } from "payload";
 
 import config from "@/payload.config";
-import { cmsEnv } from "@/shared/lib/env.constants";
+import { cmsEnv } from "@/shared/lib";
 import {
   createHealthManager,
   memoryCheck,

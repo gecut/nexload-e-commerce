@@ -8,7 +8,7 @@ import {
 } from "@repo/schema/content/legal-pages";
 import { z } from "zod";
 
-import { writeCmsEvent } from "../../shared/lib/logging.service";
+import { writeCmsEvent } from "@/shared/lib";
 
 type ReportFallback = (field: string,) => void;
 

@@ -2,11 +2,9 @@ import type { GlobalConfig } from "payload";
 
 import { commercePolicyEntity } from "@repo/schema/settings/commerce-policy";
 
+import { globalTags, revalidator } from "@/modules/integration";
+import { adminOnly, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { adminOnly, staffOnly } from "../../shared/lib/principal.access";
-import { globalTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 export const CommercePolicyGlobal: GlobalConfig = {
   slug: "commerce-policy",

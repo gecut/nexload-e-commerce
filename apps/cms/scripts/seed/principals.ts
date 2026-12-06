@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 import type { Customer, Staff } from "@/generated/payload-types";
 
-import { hashCustomerPassword } from "@/modules/auth/customer-credentials";
+import { hashCustomerPassword } from "@/modules/auth";
 
 import { recordSeedAction, upsert } from "./seed-helpers";
 

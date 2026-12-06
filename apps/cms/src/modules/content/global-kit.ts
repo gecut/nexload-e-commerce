@@ -1,8 +1,7 @@
 import type { Field, GlobalConfig, GlobalSlug, Payload } from "payload";
 
-import { publicRead, staffOnly } from "../../shared/lib/principal.access";
-import { globalTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
+import { globalTags, revalidator } from "@/modules/integration";
+import { publicRead, staffOnly } from "@/shared/lib";
 
 type ManagedGlobalInput = {
   access?: GlobalConfig["access"];

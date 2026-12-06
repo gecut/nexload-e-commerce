@@ -8,14 +8,14 @@ import { useState } from "react";
 
 import { parseJalaliDate } from "@nexload-sdk/persian/date";
 
-import { orderOperationsClient } from "./_operations-client";
+import { orderOperationsClient } from "./_operations.adapter";
 
 type StaffRefund = z.output<typeof staffOrderViewSchema>["refunds"][number];
 
 /** Runs one operation, shows its refusal and reloads the view; the panel owns it. */
-export type RunOperation = (call: () => Promise<unknown>) => Promise<void>;
+export type RunOrderOperation = (call: () => Promise<unknown>) => Promise<void>;
 
-type PendingRefundFormsProps = { busy: boolean; refundId: StaffRefund["id"]; run: RunOperation };
+type PendingRefundFormsProps = { busy: boolean; refundId: StaffRefund["id"]; run: RunOrderOperation };
 
 /** The settle and reject forms of one pending refund. */
 export const PendingRefundForms = ({ busy, refundId, run, }: PendingRefundFormsProps) => {

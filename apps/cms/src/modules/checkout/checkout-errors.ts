@@ -1,10 +1,9 @@
 import { Forbidden, NotFound } from "payload";
 import { match } from "ts-pattern";
 
+import { classifyStockError } from "@/modules/catalog";
+import { writeCmsError } from "@/shared/lib";
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
-
-import { writeCmsError } from "../../shared/lib/logging.service";
-import { classifyStockError } from "../catalog/stock-errors";
 
 /** Error messages of checkout that mean the cart, shipping, profile or discount does not allow the request now. */
 export const CHECKOUT_CONFLICT_CODES: readonly string[] = [

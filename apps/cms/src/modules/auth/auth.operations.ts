@@ -16,12 +16,14 @@ import {
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { cmsEnv } from "../../shared/lib/env.constants";
-import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
-import { sendPreparedSms } from "../sms/send-sms";
-import { isUnderSmsDailyLimit } from "../sms/sms-daily-limit";
-import { readSmsSettings } from "../sms/sms-settings";
-import { buildSmsTokens } from "../sms/sms-tokens";
+import {
+  buildSmsTokens,
+  isUnderSmsDailyLimit,
+  readSmsSettings,
+  sendPreparedSms,
+} from "@/modules/sms";
+import { cmsEnv, postgresTransaction } from "@/shared/lib";
+
 import {
   normalizeIranianPhone,
 } from "./auth-policy";

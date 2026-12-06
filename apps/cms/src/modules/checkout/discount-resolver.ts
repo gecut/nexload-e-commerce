@@ -7,10 +7,9 @@ import {
   normalizedDiscountCodeSchema,
 } from "@repo/schema";
 
-import type { Discount } from "../../generated/payload-types";
+import { lockDiscountForUpdate, relationId } from "@/shared/lib";
 
-import { lockDiscountForUpdate } from "../../shared/lib/postgres-transaction.service";
-import { relationId } from "../../shared/lib/relation-id.util";
+import type { Discount } from "../../generated/payload-types";
 
 type DiscountLine = {
   lineTotal: number

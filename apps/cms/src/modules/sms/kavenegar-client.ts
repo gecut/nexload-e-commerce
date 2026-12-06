@@ -3,9 +3,8 @@ import type { SmsTokens } from "@repo/schema/notifications/sms-template";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { currentCmsLogger } from "@/shared/lib";
 import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
-
-import { currentCmsLogger } from "../../shared/lib/logging.service";
 
 export type SmsSendResult =
   | { kind: "sent"; messageId: string }

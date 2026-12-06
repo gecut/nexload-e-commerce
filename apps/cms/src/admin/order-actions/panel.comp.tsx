@@ -9,10 +9,10 @@ import { match } from "ts-pattern";
 
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { orderOperationsClient } from "./_operations-client";
-import { OrderEvents } from "./_order-events";
-import { type RunOperation } from "./_pending-refund-forms";
-import { RefundList } from "./_refund-list";
+import { OrderActionsEvents } from "./_events.comp";
+import { orderOperationsClient } from "./_operations.adapter";
+import { type RunOrderOperation } from "./_pending-refund-forms.comp";
+import { RefundList } from "./_refund-list.comp";
 
 type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = (typeof staffOrderActions)[number];
@@ -70,7 +70,7 @@ const ReadyPanel = ({ orderId, reload, view, }: ReadyPanelProps) => {
   const [trackingCode, setTrackingCode] = useState("");
   const [reason, setReason] = useState("");
 
-  const run: RunOperation = async (call) => {
+  const run: RunOrderOperation = async (call) => {
     setBusy(true);
     setRefusal(null);
     try {
@@ -124,7 +124,7 @@ const ReadyPanel = ({ orderId, reload, view, }: ReadyPanelProps) => {
         {refusal ? <p role="alert">{refusal}</p> : null}
       </div>
       <h4>رویدادهای سفارش</h4>
-      <OrderEvents events={view.events} />
+      <OrderActionsEvents events={view.events} />
       {view.refunds.length > 0 ? <h4>بازپرداخت‌ها</h4> : null}
       <RefundList busy={busy} refunds={view.refunds} run={run} />
     </>

@@ -2,7 +2,7 @@ import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
 import type { LegalPage, Staff } from "@/generated/payload-types";
 
-import { seedGlobalOnce } from "@/modules/content/global-kit";
+import { seedGlobalOnce } from "@/modules/content";
 
 import type { SeedCatalog } from "./catalog";
 import type { SeedRuntime } from "./seed-helpers";

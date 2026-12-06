@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { formatCardNumber, formatSheba } from "@nexload-sdk/persian/bank";
 import { formatMoney, money } from "@nexload-sdk/persian/money";
 
-import { PendingRefundForms, type RunOperation } from "./_pending-refund-forms";
+import { PendingRefundForms, type RunOrderOperation } from "./_pending-refund-forms.comp";
 
 type StaffRefund = z.output<typeof staffOrderViewSchema>["refunds"][number];
 
@@ -40,7 +40,7 @@ const RefundDestination = ({ destination, }: RefundDestinationProps) => {
   );
 };
 
-export type RefundListProps = { busy: boolean; refunds: StaffRefund[]; run: RunOperation };
+export type RefundListProps = { busy: boolean; refunds: StaffRefund[]; run: RunOrderOperation };
 
 /** The refunds of the order; a pending one shows its destination and the settle and reject forms. */
 export const RefundList = ({ busy, refunds, run, }: RefundListProps) => {
