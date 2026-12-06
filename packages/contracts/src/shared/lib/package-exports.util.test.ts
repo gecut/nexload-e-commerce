@@ -15,6 +15,7 @@ test("every exports target resolves to a file", () => {
   const missing: string[] = [];
 
   for (const [specifier, conditions] of Object.entries(manifest.exports)) {
+    // `default` is skipped on purpose: its targets point at `.js` files that do not exist; consumers resolve via `import`/`types`, and changing the manifests needs the user's decision.
     for (const condition of ["types", "import"] as const) {
       const target = conditions[condition];
 

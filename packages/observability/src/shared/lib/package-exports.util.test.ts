@@ -20,6 +20,7 @@ test("every exports target resolves to a file", async () => {
     subpath,
     conditions
   ]) => Object.entries(conditions)
+    // `default` is skipped on purpose: its targets point at `.js` files that do not exist; consumers resolve via `import`/`types`, and changing the manifests needs the user's decision.
     .filter(([condition]) => condition === "types" || condition === "import")
     .map(([
       condition,

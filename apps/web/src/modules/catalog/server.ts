@@ -7,4 +7,3 @@ export { generateProductRouteMetadata, ProductRoutePage } from "./product-route.
 export { ProductPage } from "./product.page.server";
 export { ShopPage } from "./shop.page.server";
 export { getCatalog, getCatalogFacets, getProduct } from "./storefront.service.server";
-export type { CatalogQuery } from "./storefront.service.server";

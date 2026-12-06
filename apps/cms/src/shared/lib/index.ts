@@ -4,7 +4,6 @@ export { logCmsJobItemError, withCmsJob } from "./job-logging.service";
 export {
   currentCmsLogger,
   instrumentPayloadRoute,
-  withCmsRequestLogging,
   writeCmsError,
   writeCmsEvent,
   writeCmsTrace,
