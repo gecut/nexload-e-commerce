@@ -21,7 +21,7 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 - Parse every untrusted input with a Zod schema before use: HTTP bodies, RPC input, provider responses, environment variables, URL state.
 - Canonical field schemas live in `packages/schema`. Transport and operation schemas live in `packages/contracts`. Do not define a second schema for the same field in an app.
 - A CMS operation handler returns the parsed output type of its contract. When a Payload document carries JSON, parse it with the contract schema (example: `pricingSnapshotSchema.parse` in `apps/cms/src/modules/orders/order.operations.ts`).
-- Environment variables are read only in `apps/api/src/shared/lib/env.constants.ts`, `apps/cms/src/shared/lib/env.constants.ts`, `apps/web/src/shared/lib/env.server.ts` and `apps/web/src/shared/lib/env.client.ts` (`NEXT_PUBLIC_*` only), through `createEnv` from `@t3-oss/env-core` or `@t3-oss/env-nextjs`. An import of `@nexload-sdk/env` is an error (**checked**).
+- Environment variables are read only in `apps/api/src/shared/lib/env.constants.ts`, `apps/cms/src/shared/lib/env.constants.ts`, `apps/web/src/shared/lib/env.constants.server.ts` and `apps/web/src/shared/lib/_env.constants.client.ts` (`NEXT_PUBLIC_*` only), through `createEnv` from `@t3-oss/env-core` or `@t3-oss/env-nextjs`. An import of `@nexload-sdk/env` is an error (**checked**).
 
 ## Logging
 
@@ -36,18 +36,18 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 
 - The owner of Persian digit, text, mobile, postal code, national code, money, Jalali date and bank helpers is `@nexload-sdk/persian` (adopted).
 - Do not add a new Persian or Arabic digit table (**checked**; hard error).
-- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/modules/fields/semantic-fields.util.ts`, and the formatters in `apps/web/src/shared/lib/format.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.ts`.
+- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/modules/fields/semantic-fields.util.ts`, and the formatters in `apps/web/src/shared/lib/format.util.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.util.ts`.
 - Store canonical values (Latin digits, `+989XXXXXXXXX` mobile numbers, ISO dates). Convert to Persian digits and Jalali dates only at presentation boundaries.
 
 ## Money helpers
 
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
 - Define a money field with `canonicalMoney` from `packages/schema/src/modules/fields/canonical-money.util.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
-- Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.ts`.
+- Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.util.ts`.
 - Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/_rial.util.ts`, called from `apps/api/src/modules/payments/payment.router.ts` and `apps/api/src/modules/payments/_gateway-completion.service.ts`).
 
 ## Cache invalidation
 
-- `apps/cms` never calls `revalidatePath` or `revalidateTag` (**checked**). It sends cache tags through the revalidator in `apps/cms/src/modules/integration/revalidator.ts` (`@nexload-sdk/payload-revalidate`).
+- `apps/cms` never calls `revalidatePath` or `revalidateTag` (**checked**). It sends cache tags through the revalidator in `apps/cms/src/modules/integration/revalidation.adapter.ts` (`@nexload-sdk/payload-revalidate`).
 - Build every cache tag from `CACHE_TAGS` in `packages/contracts/src/modules/cache/tags.constants.ts`, in the CMS rules and in the Web `cacheTag()` calls.
 - `apps/web/src/app/api/revalidate/route.ts` is the only receiver. It uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`.

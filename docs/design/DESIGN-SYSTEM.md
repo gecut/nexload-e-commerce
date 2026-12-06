@@ -69,7 +69,7 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 | Pending action or caution                                  | `color="warning" variant="soft"`                          |
 | Failed, cancelled, or critical state                       | `color="danger" variant="soft"`                           |
 
-`OrderStatusChip` in `apps/web/src/modules/orders/order-status-chip.tsx` is the reference for order-state labels. Product-option swatches and merchandise colors are not status Chips.
+`OrderStatusChip` in `apps/web/src/modules/orders/status-chip.comp.tsx` is the reference for order-state labels. Product-option swatches and merchandise colors are not status Chips.
 
 ```tsx
 <Chip color="accent" variant="soft"><Chip.Label>فیلتر انتخاب‌شده</Chip.Label></Chip>
@@ -85,7 +85,7 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 - Build fields from the set in `shared/ui/form-controls.tsx`: `FormField` (a HeroUI `TextField` with a visible label, a `description` hint, an `error` text and an `isRequired` mark), `FormSelect`, `FormCheckbox` and `FormNumberInput` (`dir="ltr"`, numeric keyboard). React Aria binds the hint and the error with `aria-describedby`. Native `<input>`, `<select>`, `<textarea>` and `<button>` are allowed only inside `shared/ui`.
 - `Input` and `InputGroup` support `primary` and `secondary` in the installed version. Use `primary` for a white field on an inset background; use `secondary` for a tinted field within a white card, as in the authentication form. Keep one field treatment within each form. Do not use Button variants to describe form fields.
 - Preserve a visible focus indicator. HeroUI state selectors and the global `:focus-visible` rule use `--focus`. Do not remove the ring to achieve a cleaner appearance.
-- Show inline feedback with `StatusMessage` (`shared/ui/status-message.tsx`) and pass its `tone` (`danger`, `info`, `success`, `warning`) from the caller's own state; never choose the tone by searching the message text. `danger` is announced as an alert, the other tones as a polite status. Use text plus color. A plain text warning or success message should use the readable soft-foreground role rather than the bright filled-background color if contrast on white is insufficient.
+- Show inline feedback with `StatusMessage` (`shared/ui/status-message.comp.tsx`) and pass its `tone` (`danger`, `info`, `success`, `warning`) from the caller's own state; never choose the tone by searching the message text. `danger` is announced as an alert, the other tones as a polite status. Use text plus color. A plain text warning or success message should use the readable soft-foreground role rather than the bright filled-background color if contrast on white is insufficient.
 - An inline status message, a status badge or the active state of a status toggle uses one tone utility: `tone-danger`, `tone-success` or `tone-warning`. Each sets a 10% tint of the status colour as background, a 20% tint as border colour and the `*-soft-foreground` text colour. Add `border` when the element is framed. Do not rebuild the treatment from `bg-<status>/<n>`, `text-<status>-soft-foreground` and `border-<status>/<n>`.
 - Keep HeroUI's calculated `*-hover`, `*-soft`, and `*-soft-foreground` tokens unless a measured contrast failure calls for changing a semantic base or a local foreground role. Do not enable `data-vibrant-palette` without a contrast audit.
 - Text must reach WCAG AA 4.5:1 against its actual background; control boundaries and focus indicators must reach 3:1. Check normal, hover, focus, disabled, error, and loading states at supported mobile and desktop widths. Opacity utilities can lower effective contrast even when the base token passes.
@@ -187,7 +187,7 @@ Layers are `@utility` classes, not theme variables. Never declare `--z-index-*`:
 | `--spacing-control`    | `h-control`, `size-control`       | 2.75rem                                   | Default control height                                             |
 | `--spacing-control-lg` | `min-h-control-lg`, `size-control-lg` | 3.25rem                               | Primary call to action on a purchase, checkout or result surface   |
 
-Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Use the control tokens for height and size; `control-sm` grows to 2.75rem on a coarse pointer by itself. When the visible element must stay smaller (an inline icon), extend its hit area with padding or a pseudo-element to 44 px; do not shrink the hit area below it. For a button drawn as inline text or a bare icon, use `TextButton` (`shared/ui/text-button.tsx`): its `hit-area` utility keeps the visible box on the content and adds a `::after` layer that grows the target to 44 px on a coarse pointer. Do not reset a HeroUI `Button` with `h-auto px-0` or `min-w-0` by hand. An icon-only `TextButton` must carry an `aria-label`. Keep at least (44 px − visible size) / 2 of free space around a `TextButton` so neighbouring hit areas do not overlap.
+Every interactive target is at least 44 × 44 px (2.75rem) on a touch device. Use the control tokens for height and size; `control-sm` grows to 2.75rem on a coarse pointer by itself. When the visible element must stay smaller (an inline icon), extend its hit area with padding or a pseudo-element to 44 px; do not shrink the hit area below it. For a button drawn as inline text or a bare icon, use `TextButton` (`shared/ui/text-button.comp.tsx`): its `hit-area` utility keeps the visible box on the content and adds a `::after` layer that grows the target to 44 px on a coarse pointer. Do not reset a HeroUI `Button` with `h-auto px-0` or `min-w-0` by hand. An icon-only `TextButton` must carry an `aria-label`. Keep at least (44 px − visible size) / 2 of free space around a `TextButton` so neighbouring hit areas do not overlap.
 
 ## Motion
 
@@ -206,7 +206,7 @@ The storefront is RTL-only. Use logical properties only: `ps-*`, `pe-*`, `ms-*`,
 
 When converting existing physical classes, keep the rendering unchanged: in RTL the physical left is the logical end. Outside a `dir="ltr"` subtree, `left`→`inset-e`, `right`→`inset-s`, `pl`→`pe`, `pr`→`ps`, `ml`→`me`, `mr`→`ms`, `text-left`→`text-end`, `text-right`→`text-start`, `border-l`→`border-e`, `border-r`→`border-s`, and the same for `rounded-*`. Inside a `dir="ltr"` subtree (mobile numbers, card numbers, code) use the literal mapping (`pl`→`ps`). Use `inset-s-*` and `inset-e-*`, not `start-*` and `end-*`. Physical gradients (`bg-gradient-to-r`) are not scanned.
 
-To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.tsx`: a `<span dir="ltr">` with the `ltr-isolate` utility) for a mobile number, and `CodeText` (`shared/ui/code-text.tsx`: `Ltr` with tabular digits) for a SKU, an order number, a tracking code or a discount code. Inputs keep their own `dir="ltr"` attribute; `Ltr` is for display only. `Ltr` and `CodeText` show canonical Latin digits on purpose; every other number goes through `formatNumber` for Persian digits.
+To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.comp.tsx`: a `<span dir="ltr">` with the `ltr-isolate` utility) for a mobile number, and `CodeText` (`shared/ui/code-text.comp.tsx`: `Ltr` with tabular digits) for a SKU, an order number, a tracking code or a discount code. Inputs keep their own `dir="ltr"` attribute; `Ltr` is for display only. `Ltr` and `CodeText` show canonical Latin digits on purpose; every other number goes through `formatNumber` for Persian digits.
 
 ## Icons
 
@@ -230,16 +230,16 @@ Use these components before building the same thing by hand. Paths are relative 
 
 | Component         | Use it for                                                                                                         | File                                   |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| `PageHeader`      | The page `h1` with an optional eyebrow, description and actions; `size="display"` for a landing hero               | `shared/ui/page-header.tsx`            |
-| `SectionHeader`   | A section `h2` inside a page, with an optional eyebrow, description and actions                                    | `shared/ui/section-header.tsx`         |
-| `Breadcrumbs`     | The trail of `next/link` anchors above a page header                                                               | `shared/ui/breadcrumbs.tsx`            |
-| `EmptyState`      | A list or page with nothing to show: title, description, decorative icon and one action                            | `shared/ui/empty-state.tsx`            |
-| `Pagination`      | Page links for a URL-paged list, or page buttons for a state-paged list                                            | `shared/ui/pagination.tsx`             |
-| `LinkButton`      | A navigation link styled as a button: one anchor, never a button inside a link                                     | `shared/ui/link-button.tsx`            |
-| `QuantityStepper` | Increase, decrease or remove a quantity within its minimum and maximum                                             | `shared/ui/quantity-stepper.tsx`       |
-| `StatusMessage`   | Inline feedback; the caller passes the `tone`, and `StatusMessageState` (`{ text, tone }`) holds the pair in state | `shared/ui/status-message.tsx`         |
-| `FormField`       | A labelled text field with hint, error and required mark; put `FormInput` or `FormTextArea` inside it               | `shared/ui/form-controls.tsx`          |
-| `OrderStatusChip` | The label and colour of an order status                                                                            | `modules/orders/order-status-chip.tsx` |
+| `PageHeader`      | The page `h1` with an optional eyebrow, description and actions; `size="display"` for a landing hero               | `shared/ui/page-header.comp.tsx`            |
+| `SectionHeader`   | A section `h2` inside a page, with an optional eyebrow, description and actions                                    | `shared/ui/section-header.comp.tsx`         |
+| `Breadcrumbs`     | The trail of `next/link` anchors above a page header                                                               | `shared/ui/breadcrumbs.comp.tsx`            |
+| `EmptyState`      | A list or page with nothing to show: title, description, decorative icon and one action                            | `shared/ui/empty-state.comp.tsx`            |
+| `Pagination`      | Page links for a URL-paged list, or page buttons for a state-paged list                                            | `shared/ui/pagination.comp.tsx`             |
+| `LinkButton`      | A navigation link styled as a button: one anchor, never a button inside a link                                     | `shared/ui/link-button.comp.tsx`            |
+| `QuantityStepper` | Increase, decrease or remove a quantity within its minimum and maximum                                             | `shared/ui/quantity-stepper.comp.client.tsx`       |
+| `StatusMessage`   | Inline feedback; the caller passes the `tone`, and `StatusMessageState` (`{ text, tone }`) holds the pair in state | `shared/ui/status-message.comp.tsx`         |
+| `FormField`       | A labelled text field with hint, error and required mark; put `FormInput` or `FormTextArea` inside it               | `shared/ui/form-controls.comp.client.tsx`          |
+| `OrderStatusChip` | The label and colour of an order status                                                                            | `modules/orders/status-chip.comp.tsx` |
 
 ## Forbidden patterns and the allowed replacement
 

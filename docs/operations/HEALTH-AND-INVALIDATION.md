@@ -30,7 +30,7 @@ Not implemented: Prometheus and OpenTelemetry export (`@nexload-sdk/healthcheck-
 
 Current flow (implemented with `@nexload-sdk/payload-revalidate` 1.0.0):
 
-1. Collection and global hooks from the single revalidator in `apps/cms/src/modules/integration/revalidator.ts` (`revalidator.hooks()` and `revalidator.globalHooks()`) compute cache tags with the rules in `apps/cms/src/modules/integration/revalidation-rules.ts`. Drafts and inactive documents produce no tags. Seed and bulk writes pass `context: { skipRevalidate: true }`.
+1. Collection and global hooks from the single revalidator in `apps/cms/src/modules/integration/revalidation.adapter.ts` (`revalidator.hooks()` and `revalidator.globalHooks()`) compute cache tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents produce no tags. Seed and bulk writes pass `context: { skipRevalidate: true }`.
 2. The hooks batch the tags per transaction. `afterCommitPlugin` (installed by `nexloadPreset`) sends the batch once the transaction commits; a rollback discards it.
 3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`. The body is signed with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`.
 4. `apps/web/src/app/api/revalidate/route.ts` uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`. It checks the method, content type, body size, signature and the 60-second timestamp window, then calls `revalidateTag(tag, "max")` for each tag.

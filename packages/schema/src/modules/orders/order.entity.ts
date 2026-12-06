@@ -171,7 +171,7 @@ export const orderEntity = defineEntity({
         // columns nullable in PostgreSQL and skips the required checks while no snapshot is set.
         admin: { condition: (_data, siblingData) => typeof siblingData.taxSnapshot?.rateBasisPoints === "number", },
         // A null write is stored as the empty group, which reads back with a null rate
-        // (order-tax-snapshot.ts): the type admits both.
+        // (tax-snapshot.util.ts): the type admits both.
         typescriptSchema: [({ jsonSchema, }) => ({
           oneOf: [
             { ...jsonSchema, properties: { ...jsonSchema.properties, rateBasisPoints: { type: ["number", "null"], }, }, },

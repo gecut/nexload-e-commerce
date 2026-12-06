@@ -121,10 +121,10 @@ The ESLint rule `no-restricted-imports` in `eslint.config.js` will error on:
 
 ```ts
 // ❌ bypasses module's public API — reaches into internal file
-import { X } from "@/modules/auth/unified-auth-card";
+import { X } from "@/modules/auth/unified-auth-card.comp.client";
 
 // ❌ imports another module's private (_-prefixed) file
-import { sanitizePhoneNumber } from "@/modules/auth/_phone-field";
+import { OtpForm } from "@/modules/auth/_otp-form.comp.client";
 
 // ✅ correct — public entry point
 import { sanitizePhoneNumber } from "@/modules/auth";
@@ -143,8 +143,8 @@ Each module exposes at most three public entry points:
 ### Forbidden patterns
 
 ```ts
-import { x } from "@/modules/auth/_phone-field";  // private file of another module
-import { x } from "@/modules/blog/blog-card";       // internal file — use @/modules/blog
+import { x } from "@/modules/auth/_otp-form.comp.client";  // private file of another module
+import { x } from "@/modules/articles/card.comp";       // internal file — use @/modules/articles
 import { x } from "@/components/...";               // legacy alias — does not exist
 import { x } from "@/libs/...";                     // legacy alias — does not exist
 import { x } from "@/providers/...";                // legacy alias — does not exist

@@ -48,7 +48,7 @@ A prepaid method is free when `discountedSubtotal >= freeAbove` (the method thre
 
 ## Tax (VAT)
 
-Tax is computed in `apps/cms/src/modules/checkout/tax-policy.ts` (`computeTax`) from the store settings group `tax`:
+Tax is computed in `apps/cms/src/modules/checkout/tax-policy.util.ts` (`computeTax`) from the store settings group `tax`:
 
 - `enabled`: when false, no tax applies.
 - `rateBasisPoints`: the VAT rate in basis points (1,000 = 10%). A rate of 0 applies no tax.

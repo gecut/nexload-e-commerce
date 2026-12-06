@@ -70,12 +70,12 @@ const required = [
   ["packages/observability/src/modules/logging/logger.service.ts", "@nexload-sdk/logger"],
   ["apps/api/src/shared/lib/env.constants.ts", "@t3-oss/env-core"],
   ["apps/cms/src/shared/lib/env.constants.ts", "@t3-oss/env-"],
-  ["apps/web/src/shared/lib/env.server.ts", "@t3-oss/env-nextjs"],
+  ["apps/web/src/shared/lib/env.constants.server.ts", "@t3-oss/env-nextjs"],
   ["packages/schema/src/modules/fields/semantic-fields.util.ts", "@nexload-sdk/persian"],
-  ["apps/web/src/shared/lib/format.ts", "@nexload-sdk/persian"],
+  ["apps/web/src/shared/lib/format.util.ts", "@nexload-sdk/persian"],
   ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
   ["apps/web/src/app/robots.ts", "@nexload-sdk/seo"],
-  ["apps/cms/src/modules/integration/revalidator.ts", "@nexload-sdk/payload-revalidate"],
+  ["apps/cms/src/modules/integration/revalidation.adapter.ts", "@nexload-sdk/payload-revalidate"],
   ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
 ];
 
