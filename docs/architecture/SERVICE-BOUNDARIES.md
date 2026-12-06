@@ -58,7 +58,7 @@ Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-ope
 
 Custom Order is a confirmed product domain, but its production implementation is not present yet.
 
-- **Implemented:** `/custom-order/demo` and `apps/web/src/modules/custom-order/` provide a client-only prototype with local React state, illustrative model/material/color/placement fixtures, local logo preview, quantity/contact validation, and a non-persistent demo submission. The route is `noindex`.
+- **Implemented:** `/custom-order/demo` and `apps/web/src/modules/custom-orders/` provide a client-only prototype with local React state, illustrative model/material/color/placement fixtures, local logo preview, quantity/contact validation, and a non-persistent demo submission. The route is `noindex`.
 - **Planned:** a real custom-order domain with production persistence and the confirmed business requirement of deposit followed by final payment.
 - **Approved design (not implemented):** [2026-12-06-custom-order-business-design.md](../superpowers/specs/2026-12-06-custom-order-business-design.md) defines the business model, pricing formula, deposit/balance payment, lifecycle and ownership. It supersedes the 2026-09-22 product spec. Do not infer custom-order rules from the ordinary order/payment model.
 
