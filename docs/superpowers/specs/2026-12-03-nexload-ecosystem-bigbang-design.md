@@ -99,7 +99,7 @@ Option A changes a service contract and a documented invariant ("CMS invalidatio
 ### D8. Logging
 
 - `createServiceLogger` stops passing `service` to `logger.child`, because `configureLogger({ service })` already sets it. This removes the duplicate `service` key.
-- CLI scripts (`seed-production.ts`, `reset-db.ts`, `kolahat-importer.ts`) call `configureServiceLogger("cms-cli")` and log through `createServiceLogger`.
+- CLI scripts (`seed-production.ts`, `reset-db.ts`) call `configureServiceLogger("cms-cli")` and log through `createServiceLogger`.
 - The demo OTP `console.log` in `apps/api/src/modules/auth/otp-delivery.ts` becomes a logger call. It must not log the OTP code: the `logger` skill forbids secrets in logs. The demo code is returned through the existing development path only. `[UNKNOWN]` whether a developer workflow depends on the printed code; listed as an open question.
 
 ### D9. JWT decision record
