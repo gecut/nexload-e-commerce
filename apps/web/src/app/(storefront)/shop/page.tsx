@@ -36,4 +36,4 @@ export async function generateMetadata({
   };
 }
 
-export { ShopPage as default } from "@/modules/catalog";
+export { ShopPage as default } from "@/modules/catalog/server";
