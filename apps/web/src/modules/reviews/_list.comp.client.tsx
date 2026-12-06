@@ -2,8 +2,8 @@
 
 import { Button } from "@heroui/react";
 import {
-  ChatRoundDots as CommentIcon,
-  Pen as PenIcon,
+  ChatRoundDots,
+  Pen,
 } from "@solar-icons/react-perf/category/messages/Linear";
 
 import { EmptyState, StatusMessage } from "@/shared/ui";
@@ -70,12 +70,12 @@ export function ReviewList({
               onPress={onWriteReview}
               variant="primary"
             >
-              <PenIcon className="size-4" />
+              <Pen className="size-4" />
               ثبت اولین دیدگاه
             </Button>
           }
           description="اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید."
-          icon={<CommentIcon className="size-8" />}
+          icon={<ChatRoundDots className="size-8" />}
           title="اولین نفری باشید که نظر می‌دهد!"
           titleAs="h3"
         />

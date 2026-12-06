@@ -1,7 +1,7 @@
 "use client";
 
 import { InputGroup } from "@heroui/react";
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 
 import { FormField } from "@/shared/ui";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
@@ -52,7 +52,7 @@ export function PhoneField({
     >
       <InputGroup variant={variant}>
         <InputGroup.Prefix>
-          <PhoneIcon className="text-muted size-4" />
+          <Phone className="text-muted size-4" />
         </InputGroup.Prefix>
         <InputGroup.Input
           autoComplete="tel"

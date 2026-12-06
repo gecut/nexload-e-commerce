@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { ProductCard, SectionHeader } from "@/shared/ui";
@@ -53,7 +53,7 @@ export function FeaturedProductsSection({
             href="/shop"
           >
             <span>مشاهده همه محصولات فروشگاه</span>
-            <ArrowLeftIcon className="size-5 transition-transform duration-base motion-safe:group-hover:-translate-x-1.5" />
+            <ArrowLeft className="size-5 transition-transform duration-base motion-safe:group-hover:-translate-x-1.5" />
           </Link>
         </div>
       </div>

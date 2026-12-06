@@ -1,4 +1,4 @@
-import { HamburgerMenu as MenuIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { HamburgerMenu } from "@solar-icons/react-perf/category/ui/Linear";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -91,7 +91,7 @@ export function HeaderFallback() {
           aria-hidden
           className="rounded-control border-border grid size-11 place-items-center border xl:hidden"
         >
-          <MenuIcon aria-hidden="true" className="size-6" />
+          <HamburgerMenu aria-hidden="true" className="size-6" />
         </span>
         <Link
           className="min-h-control-sm flex shrink-0 items-center gap-2"

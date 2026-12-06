@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Card } from "@heroui/react";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -140,7 +140,7 @@ export function NotificationsPage({
         </ul>
       ) : (
         <EmptyState
-          icon={<CheckIcon className="size-8" />}
+          icon={<CheckCircle className="size-8" />}
           description="در حال حاضر رویداد جدیدی برای حساب شما ثبت نشده است."
           title="اعلانی برای نمایش وجود ندارد"
         />

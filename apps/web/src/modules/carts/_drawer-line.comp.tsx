@@ -1,5 +1,5 @@
 import { Button } from "@heroui/react";
-import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { TrashBinTrash } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib";
@@ -66,7 +66,7 @@ export function CartDrawerLine({
             isIconOnly
             variant="ghost"
           >
-            <TrashIcon className="size-4" />
+            <TrashBinTrash className="size-4" />
           </Button>
         </div>
 

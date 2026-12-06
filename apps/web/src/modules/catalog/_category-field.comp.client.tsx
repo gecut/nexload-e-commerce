@@ -1,8 +1,8 @@
 "use client";
 
 import { cn, Label, RadioGroup } from "@heroui/react";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { CdnImage, RadioTile, TextButton } from "@/shared/ui";
 
@@ -65,7 +65,7 @@ export function CatalogCategoryField({
             {({ isSelected }) => (
               <>
                 <div className="bg-muted/15 text-muted group-data-[selected=true]:text-accent rounded-control relative flex size-8 shrink-0 items-center justify-center transition-colors">
-                  <BagIcon className="size-4" />
+                  <Bag className="size-4" />
                 </div>
 
                 <span
@@ -81,7 +81,7 @@ export function CatalogCategoryField({
 
                 {isSelected ? (
                   <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
-                    <CheckIcon className="size-2.5" />
+                    <CheckCircle className="size-2.5" />
                   </span>
                 ) : null}
               </>
@@ -123,7 +123,7 @@ export function CatalogCategoryField({
 
                   {isSelected ? (
                     <span className="bg-accent text-accent-foreground shadow-surface ms-auto flex size-4 shrink-0 items-center justify-center rounded-full">
-                      <CheckIcon className="size-2.5" />
+                      <CheckCircle className="size-2.5" />
                     </span>
                   ) : null}
                 </>

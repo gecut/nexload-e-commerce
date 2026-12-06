@@ -1,5 +1,5 @@
 import { cn } from "@heroui/styles";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib";
@@ -79,7 +79,7 @@ export function ProductCard({
               "transition-colors duration-slow",
             )}
           >
-            <BagIcon className="size-5 sm:size-6" />
+            <Bag className="size-5 sm:size-6" />
           </span>
         </div>
       </article>

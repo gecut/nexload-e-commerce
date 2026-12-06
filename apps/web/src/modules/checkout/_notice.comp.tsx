@@ -1,5 +1,5 @@
 import { Button } from "@heroui/react";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 
 import { EmptyState, LinkButton } from "@/shared/ui";
 
@@ -31,7 +31,7 @@ export function CheckoutNotice({
       }
       className="bg-background min-h-112"
       description={message}
-      icon={<BagIcon className="size-7" />}
+      icon={<Bag className="size-7" />}
       title={title}
     />
   );

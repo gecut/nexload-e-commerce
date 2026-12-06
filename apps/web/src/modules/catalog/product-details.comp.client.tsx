@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Tabs } from "@heroui/react";
-import { InfoCircle as InfoIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { InfoCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { BRAND_NAME, formatNumber } from "@/shared/lib";
 import { CmsRichText, CodeText } from "@/shared/ui";
@@ -60,7 +60,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                 </div>
               ) : (
                 <div className="bg-surface-secondary/50 border-border/60 text-muted rounded-card type-caption mt-3.5 flex items-start gap-3 border p-4">
-                  <InfoIcon className="text-accent mt-0.5 size-5 shrink-0" />
+                  <InfoCircle className="text-accent mt-0.5 size-5 shrink-0" />
                   <p>
                     توضیحات تکمیلی برای این محصول ثبت نشده است. برای اطلاعات
                     بیشتر درباره مدل‌ها یا جنس پارچه می‌توانید با پشتیبانی

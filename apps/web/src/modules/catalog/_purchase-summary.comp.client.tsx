@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatNumber } from "@/shared/lib";
 import { QuantityStepper, TextButton, TomanIcon } from "@/shared/ui";
@@ -118,7 +118,7 @@ export function PurchaseSummary({
         <div className="rounded-card bg-accent/10 border-accent/25 type-body text-foreground flex items-center justify-between gap-3 border px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="bg-accent text-accent-foreground type-label flex size-6 shrink-0 items-center justify-center rounded-full">
-              <CheckIcon aria-hidden="true" className="size-4" />
+              <CheckCircle aria-hidden="true" className="size-4" />
             </span>
             <div className="min-w-0">
               <p className="truncate font-semibold">
@@ -142,7 +142,7 @@ export function PurchaseSummary({
             type="button"
           >
             <span>مشاهده سبد</span>
-            <ArrowLeftIcon aria-hidden="true" className="size-4" />
+            <ArrowLeft aria-hidden="true" className="size-4" />
           </TextButton>
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { PageHeader, SectionHeader } from "@/shared/ui";
 
@@ -14,7 +14,7 @@ export function CooperationPage() {
         title="محصول باکیفیت دارید؟ درباره همکاری گفت‌وگو کنیم."
       />
       <div className="site-container grid items-start gap-block lg:grid-cols-[.65fr_1.35fr]">
-        <aside className="rounded-surface border bg-background p-6 lg:sticky lg:top-28"><h2 className="type-section-title">پیش از ارسال</h2><ul className="mt-5 grid gap-4 type-body text-muted">{["اطلاعات تماس معتبر وارد کنید.", "گروه محصولات و ظرفیت را روشن توضیح دهید.", "در صورت وجود، نشانی وب‌سایت یا کاتالوگ را درج کنید.", "پاسخ پس از بررسی داخلی اعلام می‌شود."].map((item) => <li key={item} className="flex gap-3"><CheckIcon className="mt-1 size-5 shrink-0 text-accent" />{item}</li>)}</ul></aside>
+        <aside className="rounded-surface border bg-background p-6 lg:sticky lg:top-28"><h2 className="type-section-title">پیش از ارسال</h2><ul className="mt-5 grid gap-4 type-body text-muted">{["اطلاعات تماس معتبر وارد کنید.", "گروه محصولات و ظرفیت را روشن توضیح دهید.", "در صورت وجود، نشانی وب‌سایت یا کاتالوگ را درج کنید.", "پاسخ پس از بررسی داخلی اعلام می‌شود."].map((item) => <li key={item} className="flex gap-3"><CheckCircle className="mt-1 size-5 shrink-0 text-accent" />{item}</li>)}</ul></aside>
         <div><SectionHeader className="mb-5" title="فرم درخواست همکاری" /><SupplierForm /></div>
       </div>
     </div>

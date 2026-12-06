@@ -1,8 +1,8 @@
 "use client";
 
 import { Button, Card } from "@heroui/react";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 
@@ -90,7 +90,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
         className="type-body text-accent min-h-control-sm inline-flex items-center gap-2 font-semibold"
         href="/profile/orders"
       >
-        <ArrowLeftIcon className="size-4 rotate-180" />
+        <ArrowLeft className="size-4 rotate-180" />
         بازگشت به سفارش‌ها
       </Link>
       <PageHeader
@@ -228,7 +228,7 @@ function OrderPaymentNoteLine({ status }: { status: OrderDetail["status"] }) {
   return (
     <div className="type-caption text-muted flex items-center gap-2">
       {note.paid ? (
-        <CheckIcon className="text-success-soft-foreground size-5" />
+        <CheckCircle className="text-success-soft-foreground size-5" />
       ) : null}
       {note.text}
     </div>

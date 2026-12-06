@@ -1,32 +1,32 @@
-import { VerifiedCheck as PaymentIcon } from "@solar-icons/react-perf/category/money/Linear";
-import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
+import { VerifiedCheck } from "@solar-icons/react-perf/category/money/Linear";
+import { ShieldCheck } from "@solar-icons/react-perf/category/security/Linear";
 import {
-  Delivery as DeliveryIcon,
-  Box as ReturnIcon,
+  Box,
+  Delivery,
 } from "@solar-icons/react-perf/category/ui/Linear";
 
 const TRUST_ITEMS = [
   {
     description: "به تمام نقاط کشور",
-    icon: DeliveryIcon,
+    icon: Delivery,
     id: "delivery",
     title: "ارسال سریع",
   },
   {
     description: "تضمین بالاترین کیفیت",
-    icon: ShieldIcon,
+    icon: ShieldCheck,
     id: "authenticity",
     title: "ضمانت اصالت",
   },
   {
     description: "بی‌قید و شرط تا ۱ هفته",
-    icon: ReturnIcon,
+    icon: Box,
     id: "return",
     title: "۷ روز بازگشت",
   },
   {
     description: "با کلیه کارت‌های شتاب",
-    icon: PaymentIcon,
+    icon: VerifiedCheck,
     id: "payment",
     title: "پرداخت امن",
   },

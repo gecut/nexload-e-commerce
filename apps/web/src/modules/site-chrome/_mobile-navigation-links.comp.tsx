@@ -1,14 +1,14 @@
 import type { ComponentType, MouseEvent } from "react";
 
 import { cn } from "@heroui/styles";
-import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { House as HomeIcon } from "@solar-icons/react-perf/category/building/Linear";
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { HandShake as HandshakeIcon } from "@solar-icons/react-perf/category/hands/Linear";
-import { DocumentText as BlogIcon } from "@solar-icons/react-perf/category/notes/Linear";
-import { Bag as ShopIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import { UsersGroupTwoRounded as AboutIcon } from "@solar-icons/react-perf/category/users/Linear";
-import { Gallery as PortfolioIcon } from "@solar-icons/react-perf/category/video/Linear";
+import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { House } from "@solar-icons/react-perf/category/building/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
+import { HandShake } from "@solar-icons/react-perf/category/hands/Linear";
+import { DocumentText } from "@solar-icons/react-perf/category/notes/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
+import { UsersGroupTwoRounded } from "@solar-icons/react-perf/category/users/Linear";
+import { Gallery } from "@solar-icons/react-perf/category/video/Linear";
 import Link from "next/link";
 
 import type { NavigationItem } from "./_navigation.types";
@@ -24,15 +24,15 @@ export type MobileNavigationLinksProps = {
 };
 
 function getNavigationIcon(url: string): ComponentType<{ className?: string }> {
-  if (url === "/") return HomeIcon;
-  if (url.startsWith("/shop")) return ShopIcon;
-  if (url.startsWith("/blogs")) return BlogIcon;
-  if (url.startsWith("/portfolio")) return PortfolioIcon;
-  if (url.startsWith("/about-us")) return AboutIcon;
-  if (url.startsWith("/contact")) return PhoneIcon;
-  if (url.startsWith("/cooperation")) return HandshakeIcon;
+  if (url === "/") return House;
+  if (url.startsWith("/shop")) return Bag;
+  if (url.startsWith("/blogs")) return DocumentText;
+  if (url.startsWith("/portfolio")) return Gallery;
+  if (url.startsWith("/about-us")) return UsersGroupTwoRounded;
+  if (url.startsWith("/contact")) return Phone;
+  if (url.startsWith("/cooperation")) return HandShake;
 
-  return BlogIcon;
+  return DocumentText;
 }
 
 export function MobileNavigationLinks({
@@ -82,7 +82,7 @@ export function MobileNavigationLinks({
                   <Icon className="size-4.5" />
                 </span>
                 <span className="flex-1 truncate">{item.label}</span>
-                <ArrowLeftIcon
+                <AltArrowLeft
                   aria-hidden="true"
                   className={cn(
                     "size-4 shrink-0 transition-colors",

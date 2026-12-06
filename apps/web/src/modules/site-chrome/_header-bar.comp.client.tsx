@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 
 import { Button } from "@heroui/react";
 import { cn } from "@heroui/styles";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  CloseCircle as CloseIcon,
-  HamburgerMenu as MenuIcon,
+  CloseCircle,
+  HamburgerMenu,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -132,9 +132,9 @@ export function HeaderBar({
           variant="ghost"
         >
           {open ? (
-            <CloseIcon className="size-6" />
+            <CloseCircle className="size-6" />
           ) : (
-            <MenuIcon className="size-6" />
+            <HamburgerMenu className="size-6" />
           )}
         </Button>
 
@@ -175,7 +175,7 @@ export function HeaderBar({
             className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-control border px-3 type-body font-semibold transition-colors"
             href={userName ? "/profile" : "/auth"}
           >
-            <UserIcon className="size-5" />
+            <UserCircle className="size-5" />
             <span className="hidden max-w-24 truncate lg:inline">
               {userName ?? "ورود"}
             </span>
@@ -190,7 +190,7 @@ export function HeaderBar({
             size="lg"
             variant="primary"
           >
-            <BagIcon className="size-5" />
+            <Bag className="size-5" />
             {cartCount > 0 ? (
               <span
                 aria-hidden="true"

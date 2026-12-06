@@ -1,6 +1,6 @@
 import { formatJalali } from "@nexload-sdk/persian/date";
-import { formatNumber as formatPersianNumber } from "@nexload-sdk/persian/digits";
-import { formatMoney as formatPersianMoney, money } from "@nexload-sdk/persian/money";
+import * as persianDigits from "@nexload-sdk/persian/digits";
+import * as persianMoney from "@nexload-sdk/persian/money";
 
 const numberFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
@@ -10,7 +10,7 @@ export function formatMoney(value: number): string {
   // `money` throws for anything but a safe integer. A render must not throw, so other values keep the Intl output.
   if (!Number.isSafeInteger(value) || value < 0) return `${numberFormatter.format(value)} تومان`;
 
-  return formatPersianMoney(money(value, "IRT")) ?? "";
+  return persianMoney.formatMoney(persianMoney.money(value, "IRT")) ?? "";
 }
 
 export function formatNumber(value: number): string {
@@ -20,7 +20,7 @@ export function formatNumber(value: number): string {
 
 /** A number with a fixed count of fraction digits, such as a one-decimal rating average. */
 export function formatDecimal(value: number, fractionDigits: number): string {
-  return formatPersianNumber(value, { fractionDigits });
+  return persianDigits.formatNumber(value, { fractionDigits });
 }
 
 export function formatPaddedNumber(value: number, digits = 2): string {

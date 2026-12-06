@@ -1,5 +1,5 @@
 import { buttonVariants } from "@heroui/styles";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { BRAND_NAME } from "@/shared/lib";
@@ -32,7 +32,7 @@ export function HeroContent() {
           href="/shop"
         >
           مشاهده فروشگاه
-          <ArrowLeftIcon className="size-6" />
+          <ArrowLeft className="size-6" />
         </Link>
 
         <Link

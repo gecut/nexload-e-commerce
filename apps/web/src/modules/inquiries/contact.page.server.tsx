@@ -1,5 +1,5 @@
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
+import { Letter } from "@solar-icons/react-perf/category/messages/Linear";
 import { Suspense } from "react";
 
 import { getLandingData } from "@/modules/content/server";
@@ -40,7 +40,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
                 dir="ltr"
                 href={`tel:${shell.supportPhone}`}
               >
-                <PhoneIcon className="size-5" />
+                <Phone className="size-5" />
                 <Ltr>{shell.supportPhone}</Ltr>
               </a>
             ) : null}
@@ -50,7 +50,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
                 dir="ltr"
                 href={`mailto:${shell.supportEmail}`}
               >
-                <MailIcon className="size-5" />
+                <Letter className="size-5" />
                 {shell.supportEmail}
               </a>
             ) : null}

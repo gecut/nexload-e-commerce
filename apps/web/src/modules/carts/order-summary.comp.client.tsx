@@ -3,15 +3,15 @@
 import type { FormEvent } from "react";
 
 import { Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
-import { ShieldCheck as ShieldIcon } from "@solar-icons/react-perf/category/security/Linear";
-import { CartLarge as CartIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { TagPrice } from "@solar-icons/react-perf/category/money/Linear";
+import { ShieldCheck } from "@solar-icons/react-perf/category/security/Linear";
+import { CartLarge } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  Delivery as DeliveryIcon,
-  Box as ReturnIcon,
+  Box,
+  Delivery,
 } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 
 import type { StatusMessageState } from "@/shared/ui";
 
@@ -60,7 +60,7 @@ export function CartOrderSummary({
         {/* Header */}
         <div className="border-border/50 flex items-center justify-between border-b pb-4">
           <div className="flex items-center gap-2">
-            <CartIcon className="text-accent size-5" />
+            <CartLarge className="text-accent size-5" />
             <h2 className="type-body text-foreground font-semibold">
               خلاصه سفارش
             </h2>
@@ -113,14 +113,14 @@ export function CartOrderSummary({
           onSubmit={applyDiscount}
         >
           <p className="type-label text-foreground mb-2 flex items-center gap-1.5">
-            <TagPriceIcon className="text-muted size-3.5" />
+            <TagPrice className="text-muted size-3.5" />
             <span>کد تخفیف دارید؟</span>
           </p>
           <div className="flex items-center gap-2">
             <TextField aria-label="کد تخفیف" className="flex-1" name="discountCode">
               <InputGroup className="bg-background-secondary border-border/80 rounded-control border">
                 <InputGroup.Prefix className="text-muted ps-3">
-                  <TagPriceIcon className="size-4" />
+                  <TagPrice className="size-4" />
                 </InputGroup.Prefix>
                 <InputGroup.Input
                   className="type-caption py-2 pe-3"
@@ -161,14 +161,14 @@ export function CartOrderSummary({
             size="lg"
           >
             {checkoutHref.startsWith("/auth") ? (
-              <UserIcon className="size-4 shrink-0" />
+              <UserCircle className="size-4 shrink-0" />
             ) : null}
             <span>
               {checkoutHref.startsWith("/auth")
                 ? "ورود و ثبت سفارش"
                 : "تکمیل و انتخاب آدرس ارسال"}
             </span>
-            <ArrowLeftIcon className="size-4 shrink-0" />
+            <ArrowLeft className="size-4 shrink-0" />
           </LinkButton>
           <p className="type-caption text-muted mt-2.5 text-center">
             هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
@@ -178,15 +178,15 @@ export function CartOrderSummary({
         {/* Trust Badges */}
         <div className="border-border/50 mt-6 grid grid-cols-1 gap-2.5 border-t pt-5">
           <div className="type-caption text-muted flex items-center gap-2.5">
-            <ShieldIcon className="text-accent size-4 shrink-0" />
+            <ShieldCheck className="text-accent size-4 shrink-0" />
             <span>پرداخت امن و تضمین اصالت سفارش</span>
           </div>
           <div className="type-caption text-muted flex items-center gap-2.5">
-            <DeliveryIcon className="text-accent size-4 shrink-0" />
+            <Delivery className="text-accent size-4 shrink-0" />
             <span>ارسال سریع با بسته‌بندی ایمن</span>
           </div>
           <div className="type-caption text-muted flex items-center gap-2.5">
-            <ReturnIcon className="text-accent size-4 shrink-0" />
+            <Box className="text-accent size-4 shrink-0" />
             <span>۷ روز ضمانت بازگشت و تعویض کالا</span>
           </div>
         </div>

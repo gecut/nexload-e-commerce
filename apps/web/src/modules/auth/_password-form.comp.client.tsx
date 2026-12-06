@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
+import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
 import { StatusRegion } from "@/shared/ui";
@@ -50,7 +50,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
         isDisabled={isPasswordPending}
         isRequired
         label="رمز عبور"
-        prefixIcon={<LockIcon className="size-4" />}
+        prefixIcon={<Lock className="size-4" />}
       />
 
       <AuthSubmitButton

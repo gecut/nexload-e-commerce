@@ -142,7 +142,7 @@ mock.module("./env.constants.server", () => ({
   webEnv: {
     cmsUrl: "https://cms.kolahat.example",
     nodeEnv: "test",
-    // The content server door builds the revalidation handler at load, which needs a secret.
+    // Keeps webEnv complete, because this mock replaces the whole object.
     revalidationSecret: "s".repeat(32),
     siteUrl: "https://kolahat.example",
   },

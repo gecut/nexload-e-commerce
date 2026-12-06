@@ -1,9 +1,9 @@
 "use client";
 
 import { Button, cn } from "@heroui/react";
-import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
-import { Pen as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { Star } from "@solar-icons/react-perf/category/like/Linear";
+import { Pen } from "@solar-icons/react-perf/category/messages/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatDecimal, formatNumber } from "@/shared/lib";
 import { SectionHeader } from "@/shared/ui";
@@ -34,7 +34,7 @@ export function ReviewSummary({
             onPress={onWriteReview}
             variant="primary"
           >
-            <PenIcon className="size-4" />
+            <Pen className="size-4" />
             ثبت دیدگاه جدید
           </Button>
         }
@@ -56,7 +56,7 @@ export function ReviewSummary({
             </div>
             <div className="text-warning-soft-foreground mt-2 flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
-                <StarIcon
+                <Star
                   key={star}
                   className={`size-5 ${
                     star <= Math.round(rating.average)
@@ -79,7 +79,7 @@ export function ReviewSummary({
           )}
         >
           <div className="type-label text-foreground flex items-center gap-2">
-            <CheckIcon className="text-success-soft-foreground size-4 shrink-0" />
+            <CheckCircle className="text-success-soft-foreground size-4 shrink-0" />
             <span>ضمانت اصالت و تطابق محصول ارسالی با تصاویر و مشخصات</span>
           </div>
           <p className="text-muted type-caption">

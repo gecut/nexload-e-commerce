@@ -1,5 +1,5 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -23,13 +23,13 @@ async function BlogPostContent({ params }: BlogPostProps) {
   return (
     <article className="bg-background pb-section pt-header-clear">
       <div className="site-container">
-        <Link className="inline-flex min-h-11 items-center gap-2 rounded-control border bg-background px-4 type-body font-semibold text-accent" href="/blogs">بازگشت به مجله<ArrowLeftIcon className="size-4 rotate-180" /></Link>
+        <Link className="inline-flex min-h-11 items-center gap-2 rounded-control border bg-background px-4 type-body font-semibold text-accent" href="/blogs">بازگشت به مجله<ArrowLeft className="size-4 rotate-180" /></Link>
         <header className="grid gap-block py-9 md:grid-cols-[1.15fr_.75fr] md:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-3 type-label"><span className="rounded-full bg-accent/8 px-3 py-1.5 text-accent">{article.category.title}</span><time className="text-muted">{formatDate(article.publishedAt)}</time></div>
             <h1 className="mt-5 type-display text-balance">{article.title}</h1>
             <p className="mt-5 max-w-3xl type-body text-muted">{article.excerpt}</p>
-            {article.author ? <div className="mt-6 inline-flex items-center gap-2 type-body font-semibold text-muted"><UserIcon className="size-5 text-accent" /><span>نویسنده:</span><strong className="text-foreground">{article.author.displayName}</strong></div> : null}
+            {article.author ? <div className="mt-6 inline-flex items-center gap-2 type-body font-semibold text-muted"><UserCircle className="size-5 text-accent" /><span>نویسنده:</span><strong className="text-foreground">{article.author.displayName}</strong></div> : null}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-surface bg-overlay shadow-raised">
             <CdnImage

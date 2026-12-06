@@ -1,6 +1,6 @@
 import { Card } from "@heroui/react";
-import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
 import { BRAND_NAME } from "@/shared/lib";
@@ -25,7 +25,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
             href="/"
           >
             <span className="bg-surface-secondary text-accent rounded-control shadow-surface flex size-8 items-center justify-center">
-              <BagIcon className="size-4.5" />
+              <Bag className="size-4.5" />
             </span>
             <span className="type-body font-semibold tracking-tight">
               {BRAND_NAME}
@@ -37,7 +37,7 @@ export function AuthShell({ children, description, title }: AuthShellProps) {
             href="/"
           >
             <span>بازگشت به فروشگاه</span>
-            <ArrowLeftIcon className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-1" />
+            <AltArrowLeft className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-1" />
           </Link>
         </header>
 

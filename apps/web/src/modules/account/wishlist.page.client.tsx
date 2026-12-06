@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useState } from "react";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
@@ -69,7 +69,7 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
         </ul>
       ) : (
         <EmptyState
-          icon={<CheckIcon className="size-8" />}
+          icon={<CheckCircle className="size-8" />}
           action={
             <LinkButton href="/shop" size="lg">
               مشاهده محصولات

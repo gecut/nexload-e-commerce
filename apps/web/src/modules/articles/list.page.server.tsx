@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -105,7 +105,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
                 </p>
                 <span className="text-accent mt-6 inline-flex items-center gap-2 font-semibold">
                   مطالعه مقاله
-                  <ArrowLeftIcon className="size-5" />
+                  <ArrowLeft className="size-5" />
                 </span>
               </div>
             </Link>

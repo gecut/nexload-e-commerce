@@ -1,5 +1,5 @@
 import { Dropdown } from "@heroui/react";
-import { AltArrowDown as ArrowDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { AltArrowDown } from "@solar-icons/react-perf/category/arrows/Linear";
 
 import type { HeaderCategory } from "./_navigation.types";
 
@@ -17,7 +17,7 @@ export function HeaderCategoryMenu({ categories }: HeaderCategoryMenuProps) {
       {/* `@apply inline-block`: Tailwind reads `block` as the `--spacing-block` key there. */}
       <Dropdown.Trigger className="text-muted hover:bg-surface-secondary hover:text-surface-foreground min-h-control-sm rounded-control type-body inline-flex inline-auto shrink-0 items-center gap-1 whitespace-nowrap px-3 font-semibold transition-colors">
         دسته‌بندی‌ها
-        <ArrowDownIcon aria-hidden="true" className="size-4" />
+        <AltArrowDown aria-hidden="true" className="size-4" />
       </Dropdown.Trigger>
       <Dropdown.Popover placement="bottom start">
         <Dropdown.Menu aria-label="دسته‌بندی‌ها">

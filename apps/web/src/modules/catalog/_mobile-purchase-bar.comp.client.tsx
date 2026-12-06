@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 
 import { cartFocusReturnProps } from "@/modules/carts";
 import { formatNumber } from "@/shared/lib";
@@ -64,7 +64,7 @@ export function MobilePurchaseBar({
             {...cartFocusReturnProps("replacement")}
             href="/checkout"
           >
-            <BagIcon aria-hidden="true" className="size-4" />
+            <Bag aria-hidden="true" className="size-4" />
             <span>تسویه</span>
           </LinkButton>
         </div>
@@ -75,7 +75,7 @@ export function MobilePurchaseBar({
           onPress={onAdd}
           variant="primary"
         >
-          <BagIcon className="size-4.5" />
+          <Bag className="size-4.5" />
           افزودن به سبد
         </Button>
       )}

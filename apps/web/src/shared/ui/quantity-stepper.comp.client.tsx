@@ -3,9 +3,9 @@
 import { Button, Input } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import {
-  MinusCircle as MinusIcon,
-  AddCircle as PlusIcon,
-  TrashBinTrash as TrashIcon,
+  AddCircle,
+  MinusCircle,
+  TrashBinTrash,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
@@ -72,7 +72,7 @@ export function QuantityStepper({
         onPress={() => onChange(clampQuantity(value + 1, min, max))}
         variant="ghost"
       >
-        <PlusIcon className="size-4" />
+        <AddCircle className="size-4" />
       </Button>
 
       <Input
@@ -109,9 +109,9 @@ export function QuantityStepper({
         variant={removes ? "danger-soft" : "ghost"}
       >
         {removes ? (
-          <TrashIcon className="size-4" />
+          <TrashBinTrash className="size-4" />
         ) : (
-          <MinusIcon className="size-4" />
+          <MinusCircle className="size-4" />
         )}
       </Button>
     </div>

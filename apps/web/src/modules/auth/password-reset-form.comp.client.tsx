@@ -1,8 +1,8 @@
 "use client";
 
 import { InputOTP } from "@heroui/react";
-import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
+import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -136,7 +136,7 @@ export function PasswordResetForm() {
             isDisabled={pending}
             isRequired
             label="رمز عبور جدید"
-            prefixIcon={<LockIcon className="size-4" />}
+            prefixIcon={<Lock className="size-4" />}
           />
         </>
       ) : null}
@@ -163,7 +163,7 @@ export function PasswordResetForm() {
           }
         >
           <span>بازگشت به صفحه ورود</span>
-          <ArrowLeftIcon className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
+          <AltArrowLeft className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </form>

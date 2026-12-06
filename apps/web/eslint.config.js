@@ -40,7 +40,7 @@ export default [
               //   ✅ import { formatNumber } from "@/shared/lib"
               //   ✅ import { serverApi } from "@/shared/lib/server"
               //   ✅ import { browserApi } from "@/shared/lib/client"
-              //   ❌ import { formatNumber } from "@/shared/lib/format"
+              //   ❌ import { formatNumber } from "@/shared/lib/format.util"
               regex: "^@/shared/(ui|lib)/(?!server$|client$)[^/]+",
               message:
                 "Import shared code through its doors: @/shared/ui, @/shared/ui/server, @/shared/lib, @/shared/lib/server or @/shared/lib/client. Do not import a file of @/shared/ui or @/shared/lib directly.",

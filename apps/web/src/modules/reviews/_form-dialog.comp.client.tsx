@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Form, Modal } from "@heroui/react";
-import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
+import { Star } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -134,7 +134,7 @@ export function ReviewFormDialog({
                         type="button"
                         variant="ghost"
                       >
-                        <StarIcon
+                        <Star
                           className={`size-7 transition-colors ${
                             star <= activeStarCount
                               ? "fill-warning text-warning-soft-foreground"

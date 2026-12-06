@@ -2,11 +2,11 @@
 
 import { Button } from "@heroui/react";
 import {
-  AltArrowLeft as ChevronLeftIcon,
-  AltArrowRight as ChevronRightIcon,
+  AltArrowLeft,
+  AltArrowRight,
 } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Magnifer as ZoomIcon } from "@solar-icons/react-perf/category/search/Linear";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import Fade from "embla-carousel-fade";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
@@ -58,7 +58,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
       <div className="bg-surface text-muted grid aspect-square place-items-center rounded-surface border border-border/80 text-center">
         <div>
           <div className="bg-surface-secondary mx-auto grid size-16 place-items-center rounded-card shadow-surface">
-            <BagIcon className="size-8 opacity-40" />
+            <Bag className="size-8 opacity-40" />
           </div>
           <p className="mt-4 type-body font-semibold">تصویری برای این محصول ثبت نشده است.</p>
         </div>
@@ -118,7 +118,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
             size="sm"
             variant="secondary"
           >
-            <ZoomIcon className="size-4" />
+            <Magnifer className="size-4" />
           </Button>
         </div>
 
@@ -132,7 +132,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
               onPress={() => api?.scrollNext()}
               variant="secondary"
             >
-              <ChevronLeftIcon className="size-5" />
+              <AltArrowLeft className="size-5" />
             </Button>
             <Button
               aria-label="تصویر قبل"
@@ -141,7 +141,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
               onPress={() => api?.scrollPrev()}
               variant="secondary"
             >
-              <ChevronRightIcon className="size-5" />
+              <AltArrowRight className="size-5" />
             </Button>
           </div>
         ) : null}

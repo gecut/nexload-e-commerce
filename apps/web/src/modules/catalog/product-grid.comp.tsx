@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@heroui/react";
-import { Magnifer as SearchIcon } from "@solar-icons/react-perf/category/search/Linear";
+import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 
 import { EmptyState, LinkButton, ProductCard } from "@/shared/ui";
 
@@ -31,7 +31,7 @@ export function ProductGrid({
         }
         className="min-h-80"
         description="فیلترها را تغییر دهید یا عبارت دیگری جست‌وجو کنید."
-        icon={<SearchIcon className="size-8" />}
+        icon={<Magnifer className="size-8" />}
         title="محصولی پیدا نشد"
       />
     );

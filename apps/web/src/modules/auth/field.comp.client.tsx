@@ -4,8 +4,8 @@ import type { InputProps, TextFieldProps } from "@heroui/react";
 
 import { Button, Input, InputGroup } from "@heroui/react";
 import {
-  EyeClosed as EyeClosedIcon,
-  Eye as EyeIcon,
+  Eye,
+  EyeClosed,
 } from "@solar-icons/react-perf/category/security/Linear";
 import { useState } from "react";
 
@@ -67,9 +67,9 @@ export function AuthField({
                 variant="ghost"
               >
                 {isPasswordVisible ? (
-                  <EyeClosedIcon className="size-4" />
+                  <EyeClosed className="size-4" />
                 ) : (
-                  <EyeIcon className="size-4" />
+                  <Eye className="size-4" />
                 )}
               </Button>
             </InputGroup.Suffix>

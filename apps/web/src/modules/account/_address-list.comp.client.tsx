@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Card } from "@heroui/react";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { EmptyState, Ltr, SectionHeader } from "@/shared/ui";
 
@@ -48,7 +48,7 @@ export function AddressList({
                   </div>
                   {address.isDefault ? (
                     <AccountStatusChip status="success">
-                      <CheckIcon className="me-1 inline size-3" />
+                      <CheckCircle className="me-1 inline size-3" />
                       پیش‌فرض
                     </AccountStatusChip>
                   ) : null}
@@ -91,7 +91,7 @@ export function AddressList({
         </ul>
       ) : (
         <EmptyState
-          icon={<CheckIcon className="size-8" />}
+          icon={<CheckCircle className="size-8" />}
           action={
             <Button onPress={onAdd} variant="primary">
               افزودن نشانی

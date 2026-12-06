@@ -3,9 +3,9 @@
 import type { MouseEvent } from "react";
 
 import { CloseButton } from "@heroui/react";
-import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { CloseCircle as CloseIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -94,7 +94,7 @@ export function MobileNavigationDrawer({
               aria-label={CLOSE_MENU_LABEL}
               className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
             >
-              <CloseIcon className="size-6" />
+              <CloseCircle className="size-6" />
             </CloseButton>
           }
         />
@@ -157,7 +157,7 @@ export function MobileNavigationDrawer({
             onClick={(e) => handleNavigate("/profile", e)}
           >
             <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-control">
-              <UserIcon className="size-6" />
+              <UserCircle className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-foreground truncate type-body font-semibold">
@@ -167,7 +167,7 @@ export function MobileNavigationDrawer({
                 مشاهده و مدیریت حساب کاربری
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <AltArrowLeft className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         ) : (
           <Link
@@ -177,7 +177,7 @@ export function MobileNavigationDrawer({
             onClick={(e) => handleNavigate("/auth", e)}
           >
             <div className="bg-accent text-accent-foreground grid size-10 shrink-0 place-items-center rounded-control shadow-surface">
-              <UserIcon className="size-6" />
+              <UserCircle className="size-6" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-foreground truncate type-body font-semibold">
@@ -187,7 +187,7 @@ export function MobileNavigationDrawer({
                 جهت پیگیری سفارش‌ها و خریدهای شما
               </p>
             </div>
-            <ArrowLeftIcon className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
+            <AltArrowLeft className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
           </Link>
         )}
 

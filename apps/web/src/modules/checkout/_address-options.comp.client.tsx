@@ -1,7 +1,7 @@
 "use client";
 
 import { RadioGroup } from "@heroui/react";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { RadioTile } from "@/shared/ui";
 
@@ -44,7 +44,7 @@ export function CheckoutAddressOptions({
               <span className="flex items-center justify-between gap-3">
                 <strong>{address.label || address.receiverName}</strong>
                 {isSelected ? (
-                  <CheckIcon className="text-accent size-5" />
+                  <CheckCircle className="text-accent size-5" />
                 ) : null}
               </span>
               <span className="type-caption text-muted mt-2 block">

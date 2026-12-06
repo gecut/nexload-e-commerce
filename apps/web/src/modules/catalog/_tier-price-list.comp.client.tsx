@@ -1,7 +1,7 @@
 "use client";
 
 import { cn, ToggleButton } from "@heroui/react";
-import { TagPrice as TagPriceIcon } from "@solar-icons/react-perf/category/money/Linear";
+import { TagPrice } from "@solar-icons/react-perf/category/money/Linear";
 
 import { formatNumber } from "@/shared/lib";
 import { TomanIcon } from "@/shared/ui";
@@ -33,7 +33,7 @@ export function TierPriceList({
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="bg-accent/10 text-accent rounded-control grid size-7 place-items-center">
-            <TagPriceIcon className="size-4" />
+            <TagPrice className="size-4" />
           </div>
           <h3 className="type-body text-foreground font-semibold">
             تخفیف پلکانی خرید عمده (پله‌ای)

@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 
 import { BRAND_NAME, formatNumber, portfolioImages } from "@/shared/lib";
 import { LinkButton, PageHeader, SectionHeader, StaticImage } from "@/shared/ui";
@@ -34,7 +34,7 @@ export function PortfolioPage() {
           actions={
             <LinkButton href="/shop" size="lg" variant="secondary">
               ورود به فروشگاه
-              <ArrowLeftIcon className="size-5" />
+              <ArrowLeft className="size-5" />
             </LinkButton>
           }
           align="center"

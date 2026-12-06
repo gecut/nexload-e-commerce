@@ -1,8 +1,8 @@
 "use client";
 
 import { Button, Skeleton } from "@heroui/react";
-import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { TrashBinTrash } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useState } from "react";
 import { match } from "ts-pattern";
@@ -145,7 +145,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
               size="sm"
               variant="secondary"
             >
-              <TrashIcon className="size-4" />
+              <TrashBinTrash className="size-4" />
               <span>خالی کردن سبد</span>
             </Button>
           }
@@ -190,7 +190,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
                 className="inline-flex min-h-control-sm items-center gap-2 type-body font-semibold text-accent hover:underline"
                 href="/shop"
               >
-                <ArrowLeftIcon className="size-4 rotate-180" />
+                <AltArrowLeft className="size-4 rotate-180" />
                 <span>ادامه خرید و مشاهده سایر کالاها</span>
               </Link>
             </div>

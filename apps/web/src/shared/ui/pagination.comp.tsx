@@ -3,8 +3,8 @@ import type { MouseEvent, ReactNode } from "react";
 import { Button } from "@heroui/react";
 import { buttonVariants, cn } from "@heroui/styles";
 import {
-  AltArrowLeft as ChevronLeftIcon,
-  AltArrowRight as ChevronRightIcon,
+  AltArrowLeft,
+  AltArrowRight,
 } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -119,7 +119,7 @@ function PaginationLinks({
 
   return (
     <>
-      {edge(currentPage - 1, <ChevronRightIcon className="size-5" />, previousLabel, currentPage > 1)}
+      {edge(currentPage - 1, <AltArrowRight className="size-5" />, previousLabel, currentPage > 1)}
       {pageWindow(currentPage, totalPages).map((page, index) =>
         page === null ? (
           <PageGap key={`gap-${index}`} />
@@ -129,7 +129,7 @@ function PaginationLinks({
           </Fragment>
         ),
       )}
-      {edge(currentPage + 1, <ChevronLeftIcon className="size-5" />, nextLabel, currentPage < totalPages)}
+      {edge(currentPage + 1, <AltArrowLeft className="size-5" />, nextLabel, currentPage < totalPages)}
     </>
   );
 }
@@ -150,7 +150,7 @@ function PaginationButtons({
         size="sm"
         variant="outline"
       >
-        <ChevronRightIcon className="size-5" />
+        <AltArrowRight className="size-5" />
       </Button>
       {pageWindow(currentPage, totalPages).map((page, index) =>
         page === null ? (
@@ -178,7 +178,7 @@ function PaginationButtons({
         size="sm"
         variant="outline"
       >
-        <ChevronLeftIcon className="size-5" />
+        <AltArrowLeft className="size-5" />
       </Button>
     </>
   );

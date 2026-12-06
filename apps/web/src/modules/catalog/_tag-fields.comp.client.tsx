@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox, CheckboxGroup, Label } from "@heroui/react";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatNumber } from "@/shared/lib";
 
@@ -61,7 +61,7 @@ export function CatalogTagFields({
               {({ isSelected }) => (
                 <>
                   {isSelected ? (
-                    <CheckIcon className="text-accent motion-safe:animate-in fade-in zoom-in-75 size-3 shrink-0 transition-transform duration-fast" />
+                    <CheckCircle className="text-accent motion-safe:animate-in fade-in zoom-in-75 size-3 shrink-0 transition-transform duration-fast" />
                   ) : null}
                   <span className="wrap-anywhere">{tag.title}</span>
                 </>

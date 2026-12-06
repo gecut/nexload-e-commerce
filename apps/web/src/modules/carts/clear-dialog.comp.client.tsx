@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertDialog, Button } from "@heroui/react";
-import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { TrashBinTrash } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { AlertDialogCloseTrigger, StatusRegion } from "@/shared/ui";
 
@@ -54,7 +54,7 @@ export function CartClearDialog({
               onPress={() => void onConfirm()}
               variant="danger"
             >
-              <TrashIcon className="size-4" />
+              <TrashBinTrash className="size-4" />
               <span>{isPending ? "در حال حذف..." : "بله، خالی شود"}</span>
             </Button>
           </AlertDialog.Footer>

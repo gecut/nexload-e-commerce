@@ -2,8 +2,8 @@
 
 import { Card, Chip, ProgressBar } from "@heroui/react";
 import { cn } from "@heroui/styles";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { TrashBinTrash } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib";
@@ -87,7 +87,7 @@ export function CartItemRow({
               onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
             >
-              <TrashIcon className="size-4" />
+              <TrashBinTrash className="size-4" />
             </TextButton>
           </div>
 
@@ -141,7 +141,7 @@ export function CartItemRow({
               onPress={() => onRemoveItem(item.id, item.variant.id)}
               type="button"
             >
-              <TrashIcon className="size-4.5" />
+              <TrashBinTrash className="size-4.5" />
             </TextButton>
           </div>
 
@@ -193,7 +193,7 @@ export function CartItemRow({
               type="button"
             >
               افزودن به حد نصاب ({formatNumber(nextTier.minimumQuantity)} عدد)
-              <ArrowLeftIcon aria-hidden="true" className="size-4" />
+              <ArrowLeft aria-hidden="true" className="size-4" />
             </TextButton>
           </div>
           <ProgressBar

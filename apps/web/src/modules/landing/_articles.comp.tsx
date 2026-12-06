@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { BlogCard } from "@/modules/articles";
@@ -53,7 +53,7 @@ export function LatestArticlesSection({
             href="/blogs"
           >
             <span>مشاهده همه مقاله‌ها و راهنماها</span>
-            <ArrowLeftIcon className="size-4.5 transition-transform duration-base motion-safe:group-hover:-translate-x-1 sm:size-5" />
+            <ArrowLeft className="size-4.5 transition-transform duration-base motion-safe:group-hover:-translate-x-1 sm:size-5" />
           </Link>
         </div>
       </div>

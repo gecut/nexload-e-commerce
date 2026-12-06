@@ -1,6 +1,6 @@
-import { DocumentText as DocumentIcon } from "@solar-icons/react-perf/category/notes/Linear";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import { Gallery as GalleryIcon } from "@solar-icons/react-perf/category/video/Linear";
+import { DocumentText } from "@solar-icons/react-perf/category/notes/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Gallery } from "@solar-icons/react-perf/category/video/Linear";
 import { match } from "ts-pattern";
 
 export type ImageFallbackType = "product" | "article" | "brand" | "generic";
@@ -24,10 +24,10 @@ export function CdnImageFallback({
   fallbackType,
 }: CdnImageFallbackProps) {
   const { Icon, label } = match(fallbackType)
-    .with("product", () => ({ Icon: BagIcon, label: "بدون تصویر محصول" }))
-    .with("article", () => ({ Icon: DocumentIcon, label: "بدون تصویر مقاله" }))
-    .with("brand", () => ({ Icon: GalleryIcon, label: "نشان تجاری" }))
-    .with("generic", () => ({ Icon: GalleryIcon, label: "تصویر در دسترس نیست" }))
+    .with("product", () => ({ Icon: Bag, label: "بدون تصویر محصول" }))
+    .with("article", () => ({ Icon: DocumentText, label: "بدون تصویر مقاله" }))
+    .with("brand", () => ({ Icon: Gallery, label: "نشان تجاری" }))
+    .with("generic", () => ({ Icon: Gallery, label: "تصویر در دسترس نیست" }))
     .exhaustive();
 
   const decorative = alt === "";

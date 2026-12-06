@@ -1,5 +1,5 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -28,7 +28,7 @@ export function AboutPage() {
           <div className="gap-inline mt-8 flex flex-wrap">
             <LinkButton href="/shop" size="lg">
               دیدن محصولات
-              <ArrowLeftIcon className="size-5" />
+              <ArrowLeft className="size-5" />
             </LinkButton>
             <LinkButton href="/contact" size="lg" variant="secondary">
               گفت‌وگو با ما
@@ -68,7 +68,7 @@ export function AboutPage() {
             className="rounded-card bg-background shadow-raised border p-6"
           >
             <span className="rounded-control bg-accent/8 text-accent grid size-11 place-items-center">
-              <CheckIcon className="size-6" />
+              <CheckCircle className="size-6" />
             </span>
             <h2 className="type-section-title mt-5">{title}</h2>
             <p className="type-body text-muted mt-3">{description}</p>

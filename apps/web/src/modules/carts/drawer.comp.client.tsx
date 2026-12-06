@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -91,14 +91,14 @@ export function CartDrawer() {
           variant="primary"
         >
           {isAuthenticated === false ? (
-            <UserIcon className="size-4 shrink-0" />
+            <UserCircle className="size-4 shrink-0" />
           ) : (
-            <CheckIcon className="size-4 shrink-0" />
+            <CheckCircle className="size-4 shrink-0" />
           )}
           <span>
             {isAuthenticated === false ? "ورود و تکمیل خرید" : "تکمیل خرید"}
           </span>
-          <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
+          <ArrowLeft className="size-4 shrink-0 ms-auto" />
         </Button>
         <LinkButton
           className="w-full"
@@ -107,9 +107,9 @@ export function CartDrawer() {
           size="lg"
           variant="secondary"
         >
-          <BagIcon className="size-4 shrink-0" />
+          <Bag className="size-4 shrink-0" />
           <span>مشاهده کامل سبد</span>
-          <ArrowLeftIcon className="size-4 shrink-0 ms-auto" />
+          <ArrowLeft className="size-4 shrink-0 ms-auto" />
         </LinkButton>
       </div>
     </div>
@@ -145,12 +145,12 @@ export function CartDrawer() {
             action={
               <LinkButton href="/shop" onClick={() => closeCart({ isNavigating: true })}>
                 <span>رفتن به فروشگاه</span>
-                <ArrowLeftIcon className="size-4 shrink-0" />
+                <ArrowLeft className="size-4 shrink-0" />
               </LinkButton>
             }
             className="border-none bg-transparent py-10"
             description="محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید."
-            icon={<BagIcon className="size-8" />}
+            icon={<Bag className="size-8" />}
             title="سبد خرید شما خالی است"
             titleAs="h3"
           />

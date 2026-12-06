@@ -1,10 +1,10 @@
 "use client";
 
 import { Button, InputOTP } from "@heroui/react";
-import { Restart as RestartIcon } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { Pen2 as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
-import { ClockCircle as ClockIcon } from "@solar-icons/react-perf/category/time/Linear";
+import { Restart } from "@solar-icons/react-perf/category/arrows/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
+import { Pen2 } from "@solar-icons/react-perf/category/messages/Linear";
+import { ClockCircle } from "@solar-icons/react-perf/category/time/Linear";
 
 import { formatNumber } from "@/shared/lib";
 import { Ltr, StatusRegion } from "@/shared/ui";
@@ -71,7 +71,7 @@ export function OtpForm({ otp }: OtpFormProps) {
     <div className="space-y-5">
       <div className="border-border/50 bg-surface-secondary/50 rounded-card type-body flex items-center justify-between gap-3 border p-3">
         <div className="text-muted flex items-center gap-2">
-          <PhoneIcon className="text-muted size-4 shrink-0" />
+          <Phone className="text-muted size-4 shrink-0" />
           <span className="type-body">کد ارسال شد به:</span>
           <strong className="text-foreground type-label font-mono tracking-wider tabular-nums">
             <Ltr>{phone}</Ltr>
@@ -84,7 +84,7 @@ export function OtpForm({ otp }: OtpFormProps) {
           size="sm"
           variant="ghost"
         >
-          <PenIcon className="size-3.5" />
+          <Pen2 className="size-3.5" />
           <span>ویرایش</span>
         </Button>
       </div>
@@ -116,7 +116,7 @@ export function OtpForm({ otp }: OtpFormProps) {
         <span className="text-muted">کد را دریافت نکردید؟</span>
         {countdown > 0 ? (
           <div className="text-muted flex items-center gap-1.5">
-            <ClockIcon className="text-muted size-3.5" />
+            <ClockCircle className="text-muted size-3.5" />
             <span>ارسال مجدد تا</span>
             <strong className="text-foreground font-mono font-semibold tabular-nums">
               {formatCountdown(countdown)}
@@ -130,7 +130,7 @@ export function OtpForm({ otp }: OtpFormProps) {
             size="sm"
             variant="ghost"
           >
-            <RestartIcon className="size-3.5" />
+            <Restart className="size-3.5" />
             <span>ارسال مجدد کد</span>
           </Button>
         )}

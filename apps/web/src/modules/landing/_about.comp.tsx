@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { BRAND_NAME, siteAssets } from "@/shared/lib";
@@ -17,7 +17,7 @@ export function AboutSection() {
           href="/about-us"
         >
           داستان {BRAND_NAME}
-          <ArrowLeftIcon className="size-5" />
+          <ArrowLeft className="size-5" />
         </Link>
       </div>
 

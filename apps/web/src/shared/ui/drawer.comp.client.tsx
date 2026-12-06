@@ -8,12 +8,12 @@ import type {
   DrawerViewportProps,
 } from "@base-ui/react/drawer";
 
-import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
+import * as BaseDrawer from "@base-ui/react/drawer";
 import { cn } from "@heroui/styles";
 
 function Backdrop({ className, ...props }: DrawerBackdropProps) {
   return (
-    <BaseDrawer.Backdrop
+    <BaseDrawer.Drawer.Backdrop
       {...props}
       className={(state) =>
         cn(
@@ -27,7 +27,7 @@ function Backdrop({ className, ...props }: DrawerBackdropProps) {
 
 function Viewport({ className, ...props }: DrawerViewportProps) {
   return (
-    <BaseDrawer.Viewport
+    <BaseDrawer.Drawer.Viewport
       {...props}
       className={(state) =>
         cn(
@@ -43,7 +43,7 @@ function Viewport({ className, ...props }: DrawerViewportProps) {
 
 function Popup({ className, ...props }: DrawerPopupProps) {
   return (
-    <BaseDrawer.Popup
+    <BaseDrawer.Drawer.Popup
       {...props}
       className={(state) =>
         cn(
@@ -60,7 +60,7 @@ function Popup({ className, ...props }: DrawerPopupProps) {
 
 function Content({ className, ...props }: DrawerContentProps) {
   return (
-    <BaseDrawer.Content
+    <BaseDrawer.Drawer.Content
       {...props}
       className={(state) =>
         cn(
@@ -77,7 +77,7 @@ function Content({ className, ...props }: DrawerContentProps) {
 // context, which already sits at z-header.
 function SwipeArea({ className, ...props }: DrawerSwipeAreaProps) {
   return (
-    <BaseDrawer.SwipeArea
+    <BaseDrawer.Drawer.SwipeArea
       {...props}
       className={(state) =>
         cn(
@@ -90,14 +90,14 @@ function SwipeArea({ className, ...props }: DrawerSwipeAreaProps) {
 }
 
 export const Drawer = {
-  Root: BaseDrawer.Root,
-  Portal: BaseDrawer.Portal,
-  Provider: BaseDrawer.Provider,
-  VirtualKeyboardProvider: BaseDrawer.VirtualKeyboardProvider,
-  Trigger: BaseDrawer.Trigger,
-  Close: BaseDrawer.Close,
-  Title: BaseDrawer.Title,
-  Description: BaseDrawer.Description,
+  Root: BaseDrawer.Drawer.Root,
+  Portal: BaseDrawer.Drawer.Portal,
+  Provider: BaseDrawer.Drawer.Provider,
+  VirtualKeyboardProvider: BaseDrawer.Drawer.VirtualKeyboardProvider,
+  Trigger: BaseDrawer.Drawer.Trigger,
+  Close: BaseDrawer.Drawer.Close,
+  Title: BaseDrawer.Drawer.Title,
+  Description: BaseDrawer.Drawer.Description,
   SwipeArea,
   Backdrop,
   Viewport,

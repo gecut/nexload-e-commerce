@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 
 import { cn, Tabs } from "@heroui/react";
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
+import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 
 export type AuthTabsProps = {
   activeTab: number | string;
@@ -52,13 +52,13 @@ export function AuthTabs({
         >
           <Tabs.Tab id="otp">
             <span className="flex items-center justify-center gap-2">
-              <PhoneIcon className="size-4 shrink-0 max-sm:hidden" />
+              <Phone className="size-4 shrink-0 max-sm:hidden" />
               <span className="whitespace-nowrap">ورود با پیامک</span>
             </span>
           </Tabs.Tab>
           <Tabs.Tab id="password">
             <span className="flex items-center justify-center gap-2">
-              <LockIcon className="size-4 shrink-0 max-sm:hidden" />
+              <Lock className="size-4 shrink-0 max-sm:hidden" />
               <span className="whitespace-nowrap">ورود با رمز عبور</span>
             </span>
           </Tabs.Tab>

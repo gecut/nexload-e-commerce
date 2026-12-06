@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Chip } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import { CloseCircle as CloseIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatNumber } from "@/shared/lib";
 import { TomanIcon } from "@/shared/ui";
@@ -105,7 +105,7 @@ export function CatalogActiveFilters() {
               aria-hidden="true"
               className="flex size-4 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground"
             >
-              <CloseIcon className="size-2.5" />
+              <CloseCircle className="size-2.5" />
             </span>
           </Chip>
         </CatalogActionLink>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { AccountAsyncState } from "@/modules/account";
 import { ordersPageSize } from "@/shared/lib";
@@ -52,7 +52,7 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
               شروع خرید
             </LinkButton>
           }
-          icon={<CheckIcon className="size-8" />}
+          icon={<CheckCircle className="size-8" />}
           description="سفارش‌های ثبت‌شدهٔ شما در اینجا نمایش داده می‌شوند."
           title="هنوز سفارشی ثبت نشده است"
         />

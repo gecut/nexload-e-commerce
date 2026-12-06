@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { formatDate } from "@/shared/lib";
@@ -33,7 +33,7 @@ export function BlogCard({ article }: { article: ArticleCard }) {
           <div className="flex items-center justify-between gap-3 type-label"><span className="rounded-full bg-accent/8 px-3 py-1.5 text-accent">{article.category.title}</span><time className="text-muted">{formatDate(article.publishedAt)}</time></div>
           <h3 className="mt-4 line-clamp-2 type-section-title">{article.title}</h3>
           <p className="mt-2 line-clamp-2 type-body text-muted">{article.excerpt}</p>
-          <span className="mt-auto inline-flex items-center gap-2 pt-5 type-body font-semibold text-accent">مطالعه مقاله<ArrowLeftIcon className="size-4" /></span>
+          <span className="mt-auto inline-flex items-center gap-2 pt-5 type-body font-semibold text-accent">مطالعه مقاله<ArrowLeft className="size-4" /></span>
         </div>
       </Link>
     </article>

@@ -1,5 +1,5 @@
 import { Card } from "@heroui/react";
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { AccountSurface } from "@/modules/account";
@@ -39,7 +39,7 @@ export function OrderListRow({ order }: OrderListRowProps) {
               <Money amount={order.finalAmount} />
             </p>
           </div>
-          <ArrowLeftIcon aria-hidden="true" className="text-accent size-5" />
+          <ArrowLeft aria-hidden="true" className="text-accent size-5" />
         </Card.Content>
       </AccountSurface>
     </Link>

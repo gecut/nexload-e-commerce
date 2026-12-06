@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 import {
-  CheckCircle as CheckIcon,
-  CloseCircle as CloseIcon,
-  DangerTriangle as WarningIcon,
+  CheckCircle,
+  CloseCircle,
+  DangerTriangle,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { match } from "ts-pattern";
 
@@ -30,15 +30,15 @@ export async function PaymentResultRoutePage({
   const { description, title, tone } = paymentResultCopy(result);
   const { icon, iconClass } = match(tone)
     .with("success", () => ({
-      icon: <CheckIcon aria-hidden="true" className="size-12" />,
+      icon: <CheckCircle aria-hidden="true" className="size-12" />,
       iconClass: "text-success",
     }))
     .with("warning", () => ({
-      icon: <WarningIcon aria-hidden="true" className="size-12" />,
+      icon: <DangerTriangle aria-hidden="true" className="size-12" />,
       iconClass: "text-warning",
     }))
     .with("danger", () => ({
-      icon: <CloseIcon aria-hidden="true" className="size-12" />,
+      icon: <CloseCircle aria-hidden="true" className="size-12" />,
       iconClass: "text-danger",
     }))
     .exhaustive();

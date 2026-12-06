@@ -1,7 +1,7 @@
 "use client";
 
 import { useDebounceFn } from "@reactuses/core/useDebounceFn";
-import { AltArrowDown as ChevronDownIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { AltArrowDown } from "@solar-icons/react-perf/category/arrows/Linear";
 import { type ReactNode, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
@@ -51,7 +51,7 @@ function FilterAccordionItem({
               </span>
             ) : null}
           </div>
-          <ChevronDownIcon
+          <AltArrowDown
             className={`text-muted duration-base size-4 transition-transform ${
               open ? "rotate-180" : "rotate-0"
             }`}

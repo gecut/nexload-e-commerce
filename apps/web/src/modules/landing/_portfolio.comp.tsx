@@ -1,4 +1,4 @@
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { formatNumber, portfolioImages } from "@/shared/lib";
@@ -14,7 +14,7 @@ export function PortfolioSection() {
             href="/portfolio"
           >
             همه نمونه‌کارها
-            <ArrowLeftIcon className="size-5" />
+            <ArrowLeft className="size-5" />
           </Link>
         }
         title="کلاه‌ها در قاب واقعی"

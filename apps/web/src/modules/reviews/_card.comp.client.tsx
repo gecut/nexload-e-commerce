@@ -1,9 +1,9 @@
 "use client";
 
 import { Chip } from "@heroui/react";
-import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
-import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
+import { Star } from "@solar-icons/react-perf/category/like/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
+import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 
 import { BRAND_NAME, formatNumber } from "@/shared/lib";
 
@@ -20,7 +20,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <div className="flex items-center gap-2.5">
           <div className="bg-surface-secondary text-accent rounded-control shadow-surface flex size-9 items-center justify-center">
-            <UserIcon className="size-5" />
+            <UserCircle className="size-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -29,7 +29,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
               </strong>
               {review.verifiedPurchase ? (
                 <Chip color="success" size="sm" variant="soft">
-                  <CheckIcon className="me-1 inline size-3" />
+                  <CheckCircle className="me-1 inline size-3" />
                   <Chip.Label>خرید تأییدشده</Chip.Label>
                 </Chip>
               ) : null}
@@ -40,7 +40,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
         {/* Stars */}
         <div className="text-warning-soft-foreground flex items-center gap-1">
           {[1, 2, 3, 4, 5].map((star) => (
-            <StarIcon
+            <Star
               key={star}
               className={`size-3.5 sm:size-4 ${
                 star <= review.rating

@@ -1,14 +1,14 @@
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
-const scrypt = promisify(scryptCallback);
+const scryptAsync = promisify(scrypt);
 const KEY_LENGTH = 64;
 const MAX_PASSWORD_ATTEMPTS = 5;
 const PASSWORD_LOCK_MS = 15 * 60 * 1_000;
 
 export async function hashCustomerPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
-  const derived = await scrypt(
+  const derived = await scryptAsync(
     password, salt, KEY_LENGTH
   ) as Buffer;
 
@@ -32,7 +32,7 @@ export async function verifyCustomerPassword(
   );
 
   if (expected.length !== KEY_LENGTH) return false;
-  const actual = await scrypt(
+  const actual = await scryptAsync(
     password,
     Buffer.from(encodedSalt, "base64url"),
     KEY_LENGTH

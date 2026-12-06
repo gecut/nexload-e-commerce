@@ -1,4 +1,4 @@
-import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
+import { Star } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 
 import { CdnImage, SectionHeader } from "@/shared/ui";
@@ -33,7 +33,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
                 variant="card"
               />
             ) : (
-              <StarIcon className="text-surface-foreground absolute top-1/2 inset-e-1/2 size-16 -translate-x-1/2 -translate-y-1/2" />
+              <Star className="text-surface-foreground absolute top-1/2 inset-e-1/2 size-16 -translate-x-1/2 -translate-y-1/2" />
             )}
             <div className="from-surface/95 text-surface-foreground absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent px-5 pt-16 pb-5">
               <h3 className="font-semibold">{category.title}</h3>

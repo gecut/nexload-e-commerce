@@ -1,5 +1,5 @@
-import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
-import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Linear";
+import { Phone } from "@solar-icons/react-perf/category/call/Linear";
+import { Letter } from "@solar-icons/react-perf/category/messages/Linear";
 
 import { Ltr } from "@/shared/ui";
 
@@ -18,7 +18,7 @@ export function FooterContact({ supportEmail, supportPhone }: FooterContactProps
           dir="ltr"
           href={`tel:${supportPhone}`}
         >
-          <PhoneIcon className="size-5" />
+          <Phone className="size-5" />
           <Ltr>{supportPhone}</Ltr>
         </a>
       ) : null}
@@ -28,7 +28,7 @@ export function FooterContact({ supportEmail, supportPhone }: FooterContactProps
           dir="ltr"
           href={`mailto:${supportEmail}`}
         >
-          <MailIcon className="size-5" />
+          <Letter className="size-5" />
           {supportEmail}
         </a>
       ) : null}

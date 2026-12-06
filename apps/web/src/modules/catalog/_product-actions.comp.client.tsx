@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { Button } from "@heroui/react";
 import { useClipboard } from "@reactuses/core/useClipboard";
 import { useTimeout } from "@reactuses/core/useTimeout";
-import { Heart as HeartIcon } from "@solar-icons/react-perf/category/like/Linear";
-import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
+import { Heart } from "@solar-icons/react-perf/category/like/Linear";
+import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
-  CheckCircle as CheckIcon,
-  ShareCircle as ShareIcon,
+  CheckCircle,
+  ShareCircle,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
@@ -129,7 +129,7 @@ export function ProductActions({
               {...cartFocusReturnProps("replacement")}
               href="/checkout"
             >
-              <BagIcon aria-hidden="true" className="size-5 shrink-0" />
+              <Bag aria-hidden="true" className="size-5 shrink-0" />
               <span>تکمیل خرید و تسویه حساب</span>
             </LinkButton>
           ))
@@ -141,7 +141,7 @@ export function ProductActions({
               pendingLabel="در حال افزودن به سبد…"
               type="button"
             >
-              <BagIcon className="size-5 shrink-0" />
+              <Bag className="size-5 shrink-0" />
               <span>افزودن به سبد خرید</span>
             </SubmitButton>
           ))
@@ -174,7 +174,7 @@ export function ProductActions({
             onPress={() => void toggleWishlist()}
             variant="secondary"
           >
-            <HeartIcon
+            <Heart
               className={`duration-base size-5 transition sm:size-5.5 ${
                 wished ? "fill-danger text-danger scale-110" : "scale-100"
               }`}
@@ -195,9 +195,9 @@ export function ProductActions({
             variant="secondary"
           >
             {copied ? (
-              <CheckIcon className="text-success-soft-foreground size-5 sm:size-5.5" />
+              <CheckCircle className="text-success-soft-foreground size-5 sm:size-5.5" />
             ) : (
-              <ShareIcon className="size-5 sm:size-5.5" />
+              <ShareCircle className="size-5 sm:size-5.5" />
             )}
             {isInCart ? null : (
               <span className="type-label sm:hidden">
