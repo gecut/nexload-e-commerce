@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -42,6 +43,27 @@ export function listSourceFiles(workspace) {
     );
 }
 
+// Keeps the finding lines of one doctrine call, door files excluded. A line it
+// cannot attribute to a checked file, or exit 1 without any attributable
+// line, throws: a finding must never vanish silently.
+export function parseDoctrineOutput(chunk, stdout, status) {
+  const lines = [];
+  let attributed = 0;
+  for (const line of stdout.split("\n")) {
+    if (line === "") continue;
+    const file = chunk.find((candidate) => line.startsWith(`${candidate}: `));
+    if (file === undefined) {
+      throw new Error(`doctrine names printed an unattributable line: ${line}`);
+    }
+    attributed += 1;
+    if (!isDoorFile(file)) lines.push(line);
+  }
+  if (status === 1 && attributed === 0) {
+    throw new Error("doctrine names exited 1 without a finding line");
+  }
+  return lines;
+}
+
 // Returns the doctrine finding lines for `files`, door files excluded.
 function findViolations(files) {
   const lines = [];
@@ -58,12 +80,7 @@ function findViolations(files) {
         `doctrine names failed: ${result.error?.message ?? result.stderr}`,
       );
     }
-    for (const line of result.stdout.split("\n")) {
-      if (line === "") continue;
-      const file = chunk.find((candidate) => line.startsWith(`${candidate}: `));
-      if (file === undefined || isDoorFile(file)) continue;
-      lines.push(line);
-    }
+    lines.push(...parseDoctrineOutput(chunk, result.stdout, result.status));
   }
   return lines;
 }
@@ -101,6 +118,13 @@ function main() {
   process.exitCode = failed ? 1 : 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Compare real paths so a run through a symlink still executes main().
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+}
+
+if (isMainModule()) {
   main();
 }

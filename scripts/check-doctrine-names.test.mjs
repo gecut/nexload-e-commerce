@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import { isDoorFile, listSourceFiles } from "./check-doctrine-names.mjs";
+import {
+  isDoorFile,
+  listSourceFiles,
+  parseDoctrineOutput,
+} from "./check-doctrine-names.mjs";
 
 test("server.ts directly under a module folder is a door file", () => {
   assert.equal(isDoorFile("apps/web/src/modules/catalog/server.ts"), true);
@@ -37,4 +46,47 @@ test("listSourceFiles returns tracked sources and skips generated output", () =>
     files.some((file) => file.includes("/migrations/")),
     false,
   );
+});
+
+test("a --report run through a symlinked path still prints the report", () => {
+  const directory = mkdtempSync(join(tmpdir(), "doctrine-names-"));
+  try {
+    const link = join(directory, "script.mjs");
+    symlinkSync(
+      fileURLToPath(new URL("./check-doctrine-names.mjs", import.meta.url)),
+      link,
+    );
+    const result = spawnSync("node", [link, "--report"], { encoding: "utf8" });
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /^apps\/api files=\d+ bad_files=\d+$/mu);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("exit 1 without an attributable finding line throws", () => {
+  assert.throws(
+    () => parseDoctrineOutput(["a.ts"], "", 1),
+    /without a finding/u,
+  );
+});
+
+test("a finding line for no checked file throws", () => {
+  assert.throws(
+    () => parseDoctrineOutput(["a.ts"], "b.ts: [ST-06] bad\n", 1),
+    /unattributable/u,
+  );
+});
+
+test("a finding on a door file alone is dropped without throwing", () => {
+  const door = "apps/web/src/modules/catalog/server.ts";
+  assert.deepEqual(
+    parseDoctrineOutput([door], `${door}: [ST-06] bad\n`, 1),
+    [],
+  );
+});
+
+test("a finding on a regular file is kept", () => {
+  const line = "a.ts: [ST-06] bad";
+  assert.deepEqual(parseDoctrineOutput(["a.ts"], `${line}\n`, 1), [line]);
 });
