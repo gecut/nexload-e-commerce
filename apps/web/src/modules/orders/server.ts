@@ -1,4 +1,4 @@
 import "server-only";
 
-export { parseOrderId } from "./_order-route";
-export { loadOrder, loadOrders } from "./orders.server";
+export { loadOrder, loadOrders } from "./api.service.server";
+export { parseOrderId } from "./route.util";
