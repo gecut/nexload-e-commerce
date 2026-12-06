@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { type ApiFetchLog, createApiFetch } from "./_api-fetch.adapter";
+import type { ApiFetchLog } from "./_api-fetch.adapter";
+
+type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
+
+// "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
+const bunTestSpecifier = "bun:test";
+const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
+
+mock.module("server-only", () => ({}));
+const { createApiFetch } = await import("./_api-fetch.adapter");
 
 type LoggedCall = { error?: unknown; fields: Record<string, unknown>; kind: "error" | "trace"; message: string };
 
