@@ -1,5 +1,7 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
@@ -11,9 +13,7 @@ import { StaticImage as Image } from "@/shared/ui/static-image";
 
 import { getContentPage } from "./content.server";
 
-export async function AboutPage() {
-  const cmsPage = await getContentPage("about-us");
-
+export function AboutPage() {
   return (
     <div className="space-y-section pb-section pt-header-clear">
       <section className="site-container gap-block rounded-surface bg-surface text-surface-foreground grid items-center p-6 md:p-10 lg:grid-cols-[1.05fr_.95fr]">
@@ -74,14 +74,27 @@ export async function AboutPage() {
         ))}
       </section>
 
-      {cmsPage ? (
-        <section className="site-container border-t pt-12">
-          <SectionHeader title={cmsPage.title} />
-          <div className="rich-text mt-6 max-w-4xl">
-            <CmsRichText data={cmsPage.content} />
-          </div>
-        </section>
-      ) : null}
+      <Suspense fallback={null}>
+        <AboutCmsSection />
+      </Suspense>
     </div>
+  );
+}
+
+// The CMS is read at request time (`connection()`), so `next build` needs no reachable CMS and the
+// static marketing shell holds no CMS copy; `"use cache"` in `getContentPage` still caches the read.
+async function AboutCmsSection() {
+  await connection();
+  const cmsPage = await getContentPage("about-us");
+
+  if (!cmsPage) return null;
+
+  return (
+    <section className="site-container border-t pt-12">
+      <SectionHeader title={cmsPage.title} />
+      <div className="rich-text mt-6 max-w-4xl">
+        <CmsRichText data={cmsPage.content} />
+      </div>
+    </section>
   );
 }
