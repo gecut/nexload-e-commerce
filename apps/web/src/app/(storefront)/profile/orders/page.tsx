@@ -1,9 +1,1 @@
-import { OrdersPage } from "@/modules/orders";
-import { loadOrders } from "@/modules/orders/server";
-import { requireSession } from "@/shared/lib/server";
-
-export default async function ProfileOrdersPage() {
-  await requireSession("/profile/orders");
-
-  return <OrdersPage initial={await loadOrders(1)} />;
-}
+export { OrdersRoutePage as default } from "@/modules/orders/server";

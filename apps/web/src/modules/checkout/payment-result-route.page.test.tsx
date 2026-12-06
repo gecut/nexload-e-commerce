@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import PaymentResultPage from "./page";
+import { PaymentResultRoutePage } from "./payment-result-route.page";
 
 const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
@@ -82,7 +82,7 @@ const rows: {
 
 async function render(query: Record<string, string>) {
   return renderToStaticMarkup(
-    await PaymentResultPage({ searchParams: Promise.resolve(query) }),
+    await PaymentResultRoutePage({ searchParams: Promise.resolve(query) }),
   );
 }
 

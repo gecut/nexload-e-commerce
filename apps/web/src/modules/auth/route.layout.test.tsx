@@ -4,7 +4,7 @@ import test from "node:test";
 import { useLocale } from "react-aria";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import AuthLayout from "./layout";
+import { AuthRouteLayout } from "./route.layout";
 
 function LocaleProbe() {
   const { direction, locale } = useLocale();
@@ -14,9 +14,9 @@ function LocaleProbe() {
 
 test("React Aria widgets on the auth pages read the Persian RTL locale", () => {
   const markup = renderToStaticMarkup(
-    <AuthLayout>
+    <AuthRouteLayout>
       <LocaleProbe />
-    </AuthLayout>,
+    </AuthRouteLayout>,
   );
 
   assert.ok(markup.includes("<output>fa-IR rtl</output>"));

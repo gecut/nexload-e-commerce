@@ -1,11 +1,1 @@
-import type { Metadata } from "next";
-
-import { BRAND_NAME } from "@/shared/lib";
-
-export const metadata: Metadata = {
-  alternates: { canonical: "/cooperation" },
-  description: `ثبت درخواست همکاری تأمین‌کنندگان با ${BRAND_NAME}.`,
-  title: "همکاری با ما",
-};
-
-export { CooperationPage as default } from "@/modules/inquiries";
+export { CooperationPage as default, cooperationRouteMetadata as metadata } from "@/modules/inquiries";

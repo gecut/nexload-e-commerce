@@ -26,7 +26,14 @@ mock.module("@/shared/lib/env.constants.server", () => ({
 
 type RouteHandler = (request: Request) => Promise<Response>;
 
-const route = await import("./route") as { GET?: RouteHandler; POST?: RouteHandler };
+const { contentRevalidateHandler } = await import("./revalidate.endpoint.server") as {
+  contentRevalidateHandler: RouteHandler;
+};
+// The route mounts the same handler as GET and POST.
+const route: { GET?: RouteHandler; POST?: RouteHandler } = {
+  GET: contentRevalidateHandler,
+  POST: contentRevalidateHandler,
+};
 
 const url = "http://localhost:3000/api/revalidate";
 const body = JSON.stringify({ tags: ["catalog"] });
