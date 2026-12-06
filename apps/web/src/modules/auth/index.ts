@@ -1,8 +1,8 @@
-export { AuthField } from "./_auth-field";
-export { AuthShell } from "./_auth-shell";
-export { AuthSubmitButton } from "./_auth-submit-button";
-export { NameFields } from "./_name-fields";
-export { PhoneField, sanitizePhoneNumber } from "./_phone-field";
-export { CompleteProfileForm } from "./complete-profile-form";
-export { PasswordResetForm } from "./password-reset-form";
-export { UnifiedAuthCard } from "./unified-auth-card";
+export { CompleteProfileForm } from "./complete-profile-form.comp.client";
+export { AuthField } from "./field.comp.client";
+export { NameFields } from "./name-fields.comp.client";
+export { PasswordResetForm } from "./password-reset-form.comp.client";
+export { PhoneField, sanitizePhoneNumber } from "./phone-field.comp.client";
+export { AuthShell } from "./shell.layout";
+export { AuthSubmitButton } from "./submit-button.comp.client";
+export { UnifiedAuthCard } from "./unified-auth-card.comp.client";

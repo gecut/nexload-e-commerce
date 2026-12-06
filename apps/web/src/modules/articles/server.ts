@@ -1,4 +1,4 @@
 import "server-only";
 
-export { BlogIndexPage } from "./blog-index-page";
-export { BlogPostPage } from "./blog-post-page";
+export { BlogIndexPage } from "./list.page.server";
+export { BlogPostPage } from "./post.page.server";
