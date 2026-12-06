@@ -46,6 +46,7 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS
 } from "./lib/session-cookies";
+import { phoneRateKey } from "./middleware/phone-rate-key";
 import {
   clientIdentity,
   consumeRateLimit
@@ -303,7 +304,7 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `password-login:${identity}:${input.phone}`, 10, 15 * 60_000
+        `password-login:${identity}:${phoneRateKey(input.phone)}`, 10, 15 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
@@ -334,7 +335,9 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `otp:${identity}:${input.phone}`, 5, 10 * 60_000
+        `otp-client:${identity}`, 20, 10 * 60_000
+      ) || !consumeRateLimit(
+        `otp:${identity}:${phoneRateKey(input.phone)}`, 5, 10 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
@@ -354,7 +357,9 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `password-reset:${identity}:${input.phone}`, 5, 10 * 60_000
+        `password-reset-client:${identity}`, 10, 10 * 60_000
+      ) || !consumeRateLimit(
+        `password-reset:${identity}:${phoneRateKey(input.phone)}`, 5, 10 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
@@ -374,7 +379,7 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `password-reset-verify:${identity}:${input.phone}`, 10, 15 * 60_000
+        `password-reset-verify:${identity}:${phoneRateKey(input.phone)}`, 10, 15 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
@@ -521,7 +526,9 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `contact-inquiry:${identity}:${input.phone}`, 5, 60 * 60_000
+        `contact-client:${identity}`, 10, 60 * 60_000
+      ) || !consumeRateLimit(
+        `contact-inquiry:${identity}:${phoneRateKey(input.phone)}`, 5, 60 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }
@@ -532,7 +539,9 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
-        `supplier-inquiry:${identity}:${input.phone}`, 3, 24 * 60 * 60_000
+        `supplier-client:${identity}`, 5, 24 * 60 * 60_000
+      ) || !consumeRateLimit(
+        `supplier-inquiry:${identity}:${phoneRateKey(input.phone)}`, 3, 24 * 60 * 60_000
       )) {
         throw errors.RATE_LIMITED();
       }

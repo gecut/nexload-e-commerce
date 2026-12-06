@@ -9,11 +9,14 @@ import {
 
 test(
   "expired buckets are removed when a later request arrives", () => {
+    // The bucket map is module state; starting two days ahead also expires buckets that other test files left.
+    const start = Date.now() + 2 * 24 * 60 * 60_000;
+
     for (let index = 0; index < 500; index += 1) consumeRateLimit(
-      `k${index}`, 1, 1_000, 0
+      `k${index}`, 1, 1_000, start
     );
     consumeRateLimit(
-      "late", 1, 1_000, 61_000
+      "late", 1, 1_000, start + 61_000
     );
     assert.equal(
       rateLimitBucketCount(), 1

@@ -31,9 +31,16 @@ mock.module(
   "./lib/cms", () => ({
     cms: {
       operations: {
-        auth: { revokeSessions: cmsOperation("auth.revokeSessions"), },
+        auth: {
+          requestOtp: cmsOperation("auth.requestOtp"),
+          revokeSessions: cmsOperation("auth.revokeSessions"),
+        },
         carts: { get: cmsOperation("carts.get"), },
         customers: { getSessionProfile: cmsOperation("customers.getSessionProfile"), },
+        inquiries: {
+          submitContact: cmsOperation("inquiries.submitContact"),
+          submitSupplierApplication: cmsOperation("inquiries.submitSupplierApplication"),
+        },
         notifications: { unreadCount: cmsOperation("notifications.unreadCount"), },
         orders: { getForCustomer: cmsOperation("orders.getForCustomer"), },
       },
@@ -72,7 +79,7 @@ function cmsUnauthorized () {
 async function call (
   method: string,
   path: string,
-  options: { body?: unknown; cookie?: string } = {}
+  options: { body?: unknown; clientAddress?: string; cookie?: string } = {}
 ): Promise<Response> {
   const headers = new Headers();
 
@@ -89,7 +96,7 @@ async function call (
         headers,
         method,
       }
-    ), { context: { clientAddress: "127.0.0.1", }, prefix: "/rpc", }
+    ), { context: { clientAddress: options.clientAddress ?? "127.0.0.1", }, prefix: "/rpc", }
   );
 
   assert.ok(response);
@@ -351,6 +358,161 @@ test(
 
     assert.equal(
       response.status, 500
+    );
+  }
+);
+
+const otpAnswer = async () => ({
+  challengeToken: "challenge",
+  delivery: "queued",
+  expiresAt: "2026-12-06T10:00:00.000Z",
+});
+const inquiryAnswer = async () => ({ inquiryId: 1, received: true, });
+
+/** Distinct valid mobiles, so only the per-client bucket can stop the run. */
+function mobile (index: number): string {
+  return `0912${String(index).padStart(
+    7, "0"
+  )}`;
+}
+
+/** "ok" for a success, else the declared error code of the answer. */
+async function outcomesFor (
+  count: number, send: (index: number) => Promise<Response>
+): Promise<string[]> {
+  const outcomes: string[] = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const response = await send(index);
+
+    outcomes.push(response.ok ? "ok" : ((await response.json()) as { code: string }).code);
+  }
+
+  return outcomes;
+}
+
+test(
+  "OTP requests that rotate phones from one client stop at 20 per 10 minutes", async () => {
+    cmsStubs.set(
+      "auth.requestOtp", otpAnswer
+    );
+
+    const outcomes = await outcomesFor(
+      21, (index) => call(
+        "POST", "/auth/otp/request", { body: { phone: mobile(index), }, clientAddress: "10.0.0.1", }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes.slice(19), ["ok", "RATE_LIMITED"]
+    );
+  }
+);
+
+test(
+  "OTP requests for two spellings of one phone share one bucket", async () => {
+    cmsStubs.set(
+      "auth.requestOtp", otpAnswer
+    );
+    const spellings = ["09123334444", "+989123334444", "9123334444", "۰۹۱۲۳۳۳۴۴۴۴", "09123334444", "+989123334444"];
+
+    const outcomes = await outcomesFor(
+      spellings.length, (index) => call(
+        "POST", "/auth/otp/request", { body: { phone: spellings[index], }, clientAddress: "10.0.0.2", }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes, ["ok", "ok", "ok", "ok", "ok", "RATE_LIMITED"]
+    );
+  }
+);
+
+test(
+  "password-reset requests that rotate phones from one client stop at 10 per 10 minutes", async () => {
+    cmsStubs.set(
+      "auth.requestOtp", otpAnswer
+    );
+
+    const outcomes = await outcomesFor(
+      11, (index) => call(
+        "POST", "/auth/password/reset/request", { body: { phone: mobile(index), }, clientAddress: "10.0.0.3", }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes.slice(9), ["ok", "RATE_LIMITED"]
+    );
+  }
+);
+
+test(
+  "contact inquiries that rotate phones from one client stop at 10 per hour", async () => {
+    cmsStubs.set(
+      "inquiries.submitContact", inquiryAnswer
+    );
+
+    const outcomes = await outcomesFor(
+      11, (index) => call(
+        "POST", "/inquiries/contact", {
+          body: { fullName: "Sara Ahmadi", message: "Hello there", phone: mobile(index), subject: "Order", },
+          clientAddress: "10.0.0.4",
+        }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes.slice(9), ["ok", "RATE_LIMITED"]
+    );
+  }
+);
+
+test(
+  "contact inquiries for two spellings of one phone share one bucket", async () => {
+    cmsStubs.set(
+      "inquiries.submitContact", inquiryAnswer
+    );
+    const spellings = ["09125556666", "+989125556666", "9125556666", "09125556666", "+989125556666", "9125556666"];
+
+    const outcomes = await outcomesFor(
+      spellings.length, (index) => call(
+        "POST", "/inquiries/contact", {
+          body: { fullName: "Sara Ahmadi", message: "Hello there", phone: spellings[index], subject: "Order", },
+          clientAddress: "10.0.0.5",
+        }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes, ["ok", "ok", "ok", "ok", "ok", "RATE_LIMITED"]
+    );
+  }
+);
+
+test(
+  "supplier applications that rotate phones from one client stop at 5 per day", async () => {
+    cmsStubs.set(
+      "inquiries.submitSupplierApplication", inquiryAnswer
+    );
+
+    const outcomes = await outcomesFor(
+      6, (index) => call(
+        "POST", "/inquiries/supplier", {
+          body: {
+            businessName: "Kolah Co",
+            city: "Tehran",
+            fullName: "Sara Ahmadi",
+            message: "Hello there",
+            phone: mobile(index),
+            productCategories: "Hats",
+          },
+          clientAddress: "10.0.0.6",
+        }
+      )
+    );
+
+    assert.deepEqual(
+      outcomes.slice(4), ["ok", "RATE_LIMITED"]
     );
   }
 );
