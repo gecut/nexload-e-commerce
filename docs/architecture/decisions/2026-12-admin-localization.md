@@ -23,7 +23,7 @@ Source inspection, not the Admin UI. Starting the CMS in dev mode can push schem
 
 The plugin sets no collection, global or field `label`, `labels` or `admin.description`. `payloadFieldsPlugin` adds `beforeOperation` hooks and an endpoint only. It does not change labels.
 
-`admin-localization.ts` supplies only entity-specific text:
+`admin-localization.util.ts` supplies only entity-specific text:
 
 - `entityDescriptions` and `globalDescriptions`: `admin.description` per collection and global slug.
 - `fieldLabels` and `fieldDescriptions`: per field name.
@@ -35,7 +35,7 @@ Overlap: none.
 
 ## Decision
 
-Change nothing in `admin-localization.ts`. Keep every label and description map.
+Change nothing in `admin-localization.util.ts`. Keep every label and description map.
 
 ## Slug uniqueness
 

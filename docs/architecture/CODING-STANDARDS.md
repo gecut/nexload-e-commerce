@@ -2,6 +2,8 @@
 
 These rules apply to every workspace. The agent contract is [AGENTS.md](../../AGENTS.md). Which SDK package is adopted where is in [NEXLOAD-SDK-ADOPTION.md](./NEXLOAD-SDK-ADOPTION.md).
 
+File roles, file names, module layout, helpers and exports follow the `nexload-way` skill (`.claude/skills/nexload-way/`); this file does not restate them.
+
 `pnpm check-nexload-adoption` enforces the rules marked **checked**. Files that are not migrated yet produce warnings; the script lists them.
 
 ## Branching: ts-pattern
@@ -29,7 +31,7 @@ Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in al
 - Never use `console.*` in app or package source (**checked**; hard error). ESLint forbids `console.*` in all six workspaces.
 - Apps do not import `@nexload-sdk/logger`. They use `@repo/observability`:
   - `configureServiceLogger(service)` runs once per runtime: `apps/api/src/index.ts`, and the `register` function in `apps/cms/src/instrumentation.ts` and `apps/web/src/instrumentation.ts`.
-  - `createServiceLogger(service, component)` returns a child logger. Each app wraps it in its `logging.ts` module.
+  - `createServiceLogger(service, component)` returns a child logger. Each app wraps it in its `logging.service.ts` module (`apps/web` splits it into `logging.service.server.ts` and `logging.service.client.ts`).
 - Each log carries stable `service`, `component` and `event` fields. Never log authorization values, cookies, OTPs, passwords, phone numbers, email addresses, request bodies or provider payloads. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
 
 ## Persian helpers

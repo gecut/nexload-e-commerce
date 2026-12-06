@@ -377,8 +377,8 @@ Also: `categoryTags` → `["catalog", "categories", "category:<slug>"]` (old slu
 
 **Files:**
 - Modify: `apps/web/package.json` (add `"@nexload-sdk/payload-revalidate": "1.0.0"`), `apps/web/src/app/api/revalidate/route.ts`
-- Modify: `apps/web/src/modules/content/content.server.ts`, `apps/web/src/modules/shop/catalog.server.ts`, `apps/web/src/modules/blog/server.ts`, and every other file that `rg "cacheTag\(|cacheLife\(" apps/web/src` lists
-- Modify: `apps/web/src/modules/shop/shop-page.tsx:34`, `apps/web/src/modules/blog/blog-index-page.tsx:21`
+- Modify: `apps/web/src/modules/content/cms-reads.service.server.ts`, `apps/web/src/modules/catalog/storefront.service.server.ts`, `apps/web/src/modules/articles/server.ts`, and every other file that `rg "cacheTag\(|cacheLife\(" apps/web/src` lists
+- Modify: `apps/web/src/modules/catalog/shop.page.server.tsx:34`, `apps/web/src/modules/articles/list.page.server.tsx:21`
 - Create: `apps/web/src/app/api/revalidate/route.test.ts`
 
 **Interfaces:**

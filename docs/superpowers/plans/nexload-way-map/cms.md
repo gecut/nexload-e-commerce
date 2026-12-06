@@ -143,7 +143,7 @@ Conventions used in this map:
 | `apps/cms/src/modules/catalog/stock-errors.ts` | `apps/cms/src/modules/catalog/stock.errors.ts` | errors | `STOCK_ERROR_CODES`, `StockErrorCode`, `StockError`, `classifyStockError`, `StockOperationErrors`, `stockOperationError` (unchanged) | 5.1; door exports `StockError`, `classifyStockError`, `stockOperationError` (checkout, orders) |
 | `apps/cms/src/modules/catalog/stock.integration.test.ts` | `apps/cms/src/modules/catalog/stock.service.integration.test.ts` | service (test) | — | 5.1 |
 | `apps/cms/src/modules/catalog/stock.test.ts` | `apps/cms/src/modules/catalog/stock.service.test.ts` | service (test) | — | 5.1 |
-| `apps/cms/src/modules/catalog/stock.ts` | `apps/cms/src/modules/catalog/stock.service.ts` | service | `StockReason`, `StockActor`, `stockChangeTags`, `adjustStock`, `releaseOrderStock` (unchanged); re-export of `STOCK_ERROR_CODES`, `StockError`, `StockErrorCode` kept for in-module callers | 5.1; door exports `adjustStock`, `releaseOrderStock` from here and `StockError` from `stock.errors.ts` only (one source per name) |
+| `apps/cms/src/modules/catalog/stock.ts` | `apps/cms/src/modules/catalog/stock.service.ts` | service | `StockReason`, `StockActor`, `stockChangeTags`, `adjustStock`, `releaseOrderStock` (unchanged); no re-export of `STOCK_ERROR_CODES`, `StockError`, `StockErrorCode` (R-P2-12: in-module callers import them from `stock.errors.ts`) | 5.1; door exports `adjustStock`, `releaseOrderStock` from here and `StockError` from `stock.errors.ts` only (one source per name) |
 | `apps/cms/src/modules/catalog/tag.collection.ts` | — | collection | `Tags` | unchanged |
 | `apps/cms/src/modules/checkout/checkout-errors.test.ts` | `apps/cms/src/modules/checkout/conflict.errors.test.ts` | errors (test) | — | 5.1; R-P2-3; `../catalog/stock-errors` → `@/modules/catalog` |
 | `apps/cms/src/modules/checkout/checkout-errors.ts` | `apps/cms/src/modules/checkout/conflict.errors.ts` | errors | `CHECKOUT_CONFLICT_CODES`, `CheckoutErrorKind`, `classifyCheckoutError`, `CheckoutOperationErrors`, `checkoutOperationError`, `previewOperationError` (unchanged) | 5.1; R-P2-3 (`checkout` = folder): conflict codes and their classification |
@@ -739,6 +739,8 @@ Method (CD-08): move the largest local unit first, measure, repeat until ≤ 250
 | `apps/cms/src/shared/lib/admin-localization.util.ts` (was `modules/admin-localization.ts`, 6.2b) | 394 | 1 | `fieldLabels` table (179) → `apps/cms/src/shared/lib/_admin-field-labels.constants.ts` → `adminFieldLabels` | ≈216 |
 
 All split file names pass `doctrine.mjs names` (checked; see report).
+
+Conductor ruling R-P6-3 (6.2a, accepted): the split added files this map does not list. `apps/cms/src/modules/checkout/_order-snapshot.mapper.ts` (`toOrderData`, `toOrderItemData`) is unmapped; it brings `_place-order.operations.ts` under 250 lines. The type files `apps/cms/src/modules/checkout/order-placement.types.ts` (`CheckoutHandlers`) and `apps/cms/src/modules/catalog/product.types.ts` (`CatalogHandlers`) follow the `payment.types.ts` pattern (no underscore, role `types`).
 
 ## Default exports
 

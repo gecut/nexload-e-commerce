@@ -120,8 +120,8 @@ Phase owners (R-P2-17):
 | `shared/ui/empty-state.tsx` | `shared/ui/empty-state.comp.tsx` | comp | `EmptyState`, `EmptyStateProps` → unchanged | `shared/ui/index.ts`. |
 | `shared/ui/focus-first-invalid-field.test.ts` | `shared/ui/focus-first-invalid-field.util.test.ts` | util (test) | none | Import `./focus-first-invalid-field.util`. |
 | `shared/ui/focus-first-invalid-field.ts` | `shared/ui/focus-first-invalid-field.util.ts` | util | `focusFirstInvalidField`, `invalidFieldSelector` → unchanged | `shared/ui/index.ts` re-exports `focusFirstInvalidField`. |
-| `shared/ui/form-controls.test.tsx` | `shared/ui/form-controls.comp.client.test.tsx` | comp (test) | none | Import `./form-controls.comp.client`; `FormSelect` from `./form-select.comp.client` after the split. |
-| `shared/ui/form-controls.tsx` | `shared/ui/form-controls.comp.client.tsx` | comp | `FormField`, `FormCheckbox`, `FormInput`, `FormNumberInput`, `FormTextArea`, `SubmitButton` → unchanged; `FormSelect` → moves (Splits) | 257 lines: see Splits. `"use client"`. `docs/design/DESIGN-SYSTEM.md:85,241` names it. |
+| `shared/ui/form-controls.test.tsx` | `shared/ui/form-controls.comp.client.test.tsx` | comp (test) | none | Import `./form-controls.comp.client`. R-P6-5: `FormSelect` stays in `form-controls.comp.client.tsx`; the form-select move was dropped. |
+| `shared/ui/form-controls.tsx` | `shared/ui/form-controls.comp.client.tsx` | comp | `FormField`, `FormCheckbox`, `FormInput`, `FormNumberInput`, `FormTextArea`, `SubmitButton`, `FormSelect` → unchanged | 257 lines: see Splits. R-P6-5: `FormSelect` stays in this file (212 lines after the `_field-slots.comp.tsx` split). `"use client"`. `docs/design/DESIGN-SYSTEM.md:85,241` names it. |
 | `shared/ui/hidden-input.tsx` | `shared/ui/hidden-input.comp.tsx` | comp | `HiddenInput`, `HiddenInputProps` → unchanged | `shared/ui/index.ts`. One consumer module (articles). |
 | `shared/ui/json-ld-script.test.tsx` | `shared/ui/json-ld-script.comp.server.test.tsx` | comp (test) | none | `await import("./json-ld-script.comp.server")`; `await import("@/shared/lib/seo.server")` → `await import("@/shared/lib/server")` (it spies on `seoLogger`, the same object). |
 | `shared/ui/json-ld-script.tsx` | `shared/ui/json-ld-script.comp.server.tsx` | comp | `JsonLdScript` → unchanged | `shared/ui/server.ts` (imports `server-only` and `seoLogger` from `@/shared/lib/server`). |
@@ -219,8 +219,8 @@ Phase owners (R-P2-17):
 | (new) | `shared/ui/index.ts` | door (exempt `index.ts`) | see Door contents | Universal door. Owners: Task 4.4 creates it with the file names current then; Task 5.9 sets the targets to the lines in Door contents. |
 | (new) | `shared/ui/server.ts` | door (D2) | see Door contents | Needed for `json-ld-script.comp.server.tsx` (Review Focus 5). Owners: Task 4.4 creates it with the file names current then; Task 5.9 sets the targets to the lines in Door contents. |
 | (new) | `shared/lib/doors.util.test.ts` | util (test; see Unclear role) | none | Task 4.4 door test: "universal and client doors never re-export a server file". Reads `shared/lib/index.ts`, `shared/lib/client.ts`, `shared/ui/index.ts`, every `modules/*/index.ts` and `modules/*/client.ts`. `doors.test.ts` fails `doctrine.mjs names` (no role slot). |
-| (new) | `modules/site-chrome/index.ts` | door (exempt `index.ts`) | `StorefrontProviders`, `RootSkeleton`, `NotFoundPage`, `generateWebManifest` | Owners: Task 4.4 creates it with `export { StorefrontProviders } from "./storefront-providers";` (so `app/(storefront)/layout.tsx` imports a door); Task 5.9 sets that target to `./storefront.provider.client`; Task 6.1 adds the mount-owner lines. |
-| (new) | `modules/site-chrome/server.ts` | door (D2) | `Footer`, `FooterFallback`, `Header`, `HeaderFallback`, `RootLayout`, `rootLayoutMetadata`, `rootLayoutViewport`, `StorefrontLayout`, `generateRobots`, `generateSitemap` | Owners: Task 4.4 creates it with `import "server-only";`, `export { Footer, FooterFallback } from "./footer";` and `export { Header, HeaderFallback } from "./header";`; Task 5.9 sets those targets to `./footer.comp.server` and `./header.comp.server`; Task 6.1 adds the mount-owner lines. |
+| (new) | `modules/site-chrome/index.ts` | door (exempt `index.ts`) | `RootSkeleton`, `NotFoundPage`, `generateWebManifest` | Owners: Task 4.4 created it with `export { StorefrontProviders } from "./storefront-providers";` (so `app/(storefront)/layout.tsx` imported a door); Task 5.9 set that target to `./storefront.provider.client`; Task 6.1 added the mount-owner lines. R-P6-6 (Task 6.6): the `StorefrontProviders` line was pruned after the 6.1 mount move, because `storefront.layout.server.tsx` imports it by relative path and no file outside the module imports it. |
+| (new) | `modules/site-chrome/server.ts` | door (D2) | `Footer`, `Header`, `RootLayout`, `rootLayoutMetadata`, `rootLayoutViewport`, `StorefrontLayout`, `generateRobots`, `generateSitemap` | Owners: Task 4.4 created it with `import "server-only";`, `export { Footer, FooterFallback } from "./footer";` and `export { Header, HeaderFallback } from "./header";`; Task 5.9 set those targets to `./footer.comp.server` and `./header.comp.server`; Task 6.1 added the mount-owner lines. R-P6-6 (Task 6.6): `FooterFallback` and `HeaderFallback` were pruned (no importer outside the module). |
 | (new) | `modules/site-chrome/client.ts` | door (D2) | `GlobalErrorPage` | Owner: Task 6.1 creates it. |
 | (new) | `modules/site-chrome/root.layout.server.tsx` | layout | `RootLayout`, `rootLayoutMetadata`, `rootLayoutViewport` | Mount owner of `app/layout.tsx`. |
 | (new) | `modules/site-chrome/storefront.layout.server.tsx` | layout | `StorefrontLayout` | Mount owner of `app/(storefront)/layout.tsx`. |
@@ -232,7 +232,7 @@ Phase owners (R-P2-17):
 | (new) | `modules/site-chrome/sitemap.service.server.ts` | service | `generateSitemap` | Mount owner of `app/sitemap.ts`. |
 | (new) | `modules/site-chrome/_mobile-navigation-links.comp.tsx` | comp | `MobileNavigationLinks` | Split sibling (Splits). |
 | (new) | `modules/health/server.ts` | door (D2) | `createWebHealthRoute`, `createProtectedWebHealthRoute` | Owner: Task 4.4 creates it with its final target, together with the health move; no later task changes it. No `index.ts`: the module has no universal export. |
-| (new) | `shared/ui/form-select.comp.client.tsx` | comp | `FormSelect` | Split sibling (Splits). |
+| (dropped) | `shared/ui/form-select.comp.client.tsx` | comp | `FormSelect` | R-P6-5: not created. `FormSelect` stays in `shared/ui/form-controls.comp.client.tsx`. |
 | (new) | `shared/ui/_field-slots.comp.tsx` | comp | `FormFieldLabel`, `FormFieldMessages`, `FormFieldSlots` | Split sibling (Splits). |
 | (new) | `modules/content/slug-route.page.server.tsx` | page | `ContentSlugRoutePage`, `generateContentSlugRouteMetadata` | Mount owner. |
 | (new) | `modules/content/route-metadata.constants.ts` | constants | `aboutRouteMetadata`, `portfolioRouteMetadata` | Mount owner. |
@@ -268,6 +268,8 @@ Row counts: 185 rows for existing files (= `git ls-files apps/web/src/shared app
 Owners (R-P2-17): Task 4.4 creates `shared/lib/index.ts`, `shared/lib/server.ts`, `shared/lib/client.ts`, `shared/ui/index.ts` and `shared/ui/server.ts` with the symbols below, each line pointing at the file name current after the Task 4.4 folder moves (for example `./format`, `./labels`, `./session-cookies`, `./drawer`). Task 5.9 renames the files and sets each target to the line shown. The blocks show the final state.
 
 Every door uses named re-exports only, and lists only symbols that a file outside the folder imports today (or after the mount moves). Type-only names use `export type`.
+
+Conductor ruling R-P6-6 (Task 6.6): after the 6.1 mount moves, 28 door names had no importer outside their module and were pruned from the doors. The names were `AddressesPage`, `NotificationsPage`, `ProfileOverview`, `ProfileShell`, `WishlistPage` (`account/index.ts`); `loadAddresses`, `loadNotifications`, `loadProfileOverview`, `loadWishlist` (`account/server.ts`); `AuthShell`, `CompleteProfileForm`, `PasswordResetForm`, `UnifiedAuthCard` (`auth/index.ts`); `CartPage` (`carts/index.ts`); `CheckoutPanel`, `paymentResultCopy`, `readPaymentResult` (`checkout/index.ts`); `loadCheckoutPreview` (`checkout/server.ts`); `ContentPage` (`content/index.ts`); `CustomOrderDemo` (`custom-orders/index.ts`); `OrderDetailPage`, `OrdersPage` (`orders/index.ts`); `loadOrder`, `loadOrders`, `parseOrderId` (`orders/server.ts`); `StorefrontProviders` (`site-chrome/index.ts`); `FooterFallback`, `HeaderFallback` (`site-chrome/server.ts`). The door tables of `web-a.md` and `web-b.md` and the old-mount descriptions in the Mounts table below name some of these as history; the door files at HEAD are the authority. The owners keep their own `export`, because sibling files import them by relative path. Names that were already unused at e194686 stay in the doors (deferred sweep).
 
 `shared/lib/index.ts` (universal; imported by client components, server code, `proxy.ts`):
 
@@ -326,7 +328,7 @@ export { DrawerSide } from "./drawer-side.comp.client";
 export { EmptyState } from "./empty-state.comp";
 export { focusFirstInvalidField } from "./focus-first-invalid-field.util";
 export { FormField, FormInput, FormNumberInput, FormTextArea, SubmitButton } from "./form-controls.comp.client";
-export { FormSelect } from "./form-select.comp.client";
+export { FormSelect } from "./form-controls.comp.client"; // R-P6-5: one line with the other form controls at HEAD
 export { HiddenInput } from "./hidden-input.comp";
 export { LinkButton } from "./link-button.comp";
 export { Ltr } from "./ltr.comp";
@@ -409,10 +411,10 @@ After the move the drawer is about 215 lines (≤ 250). Measure again; if it is 
 
 | unit | new file | symbol | notes |
 |---|---|---|---|
-| `FormSelect` with `FormSelectOption` and `FormSelectProps` (lines 43–52, 137–178; 52 lines) | `shared/ui/form-select.comp.client.tsx` | `FormSelect` | Largest local unit. Public: `shared/ui/index.ts` re-exports it from this file. `"use client"` (it imports HeroUI `Select`, `ListBox`). |
-| `FieldLabel`, `FieldMessages` and type `FormFieldSlots` (lines 26–32, 78–112; about 42 lines) | `shared/ui/_field-slots.comp.tsx` | `FieldLabel` → `FormFieldLabel`, `FieldMessages` → `FormFieldMessages`, `FormFieldSlots` | Needed because `FormSelect` now lives in another file and still renders both. Private to `shared/ui` (not in the door). Names follow NM-05 once exported. No hook, so no `"use client"`. |
+| `FormSelect` with `FormSelectOption` and `FormSelectProps` (lines 43–52, 137–178; 52 lines) | `shared/ui/form-select.comp.client.tsx` | `FormSelect` | **Dropped (R-P6-5):** `FormSelect` stays in `shared/ui/form-controls.comp.client.tsx`, and `shared/ui/index.ts` re-exports it from there. The line limit is met by the `_field-slots.comp.tsx` split alone. Original plan: largest local unit; `"use client"` (it imports HeroUI `Select`, `ListBox`). |
+| `FieldLabel`, `FieldMessages` and type `FormFieldSlots` (lines 26–32, 78–112; about 42 lines) | `shared/ui/_field-slots.comp.tsx` | `FieldLabel` → `FormFieldLabel`, `FieldMessages` → `FormFieldMessages`, `FormFieldSlots` | Split to bring `form-controls.comp.client.tsx` under 250 lines (R-P6-5: `FormSelect` stays in that file and still renders both). Private to `shared/ui` (not in the door). Names follow NM-05 once exported. No hook, so no `"use client"`. |
 
-After both moves `form-controls.comp.client.tsx` is about 170 lines.
+After the `_field-slots.comp.tsx` split `form-controls.comp.client.tsx` is 212 lines (R-P6-5: the form-select move was dropped).
 
 ## Default exports
 
@@ -498,15 +500,15 @@ The phase owner column names who adds each line (R-P2-17). Task 6.1 adds the mou
 | `modules/site-chrome/server.ts` | exists (created by Task 4.4, row below) | Task 6.1 | `export { RootLayout, rootLayoutMetadata, rootLayoutViewport } from "./root.layout.server";`<br>`export { generateRobots } from "./robots.service.server";`<br>`export { generateSitemap } from "./sitemap.service.server";`<br>`export { StorefrontLayout } from "./storefront.layout.server";` |
 | `modules/site-chrome/client.ts` | new | Task 6.1 | `export { GlobalErrorPage } from "./global-error.page.client";` |
 | `modules/health/server.ts` | new (Task 4.4, with the health move) | Task 4.4 | `export { createProtectedWebHealthRoute, createWebHealthRoute } from "./route.endpoint.server";` |
-| `modules/site-chrome/index.ts` | new | Task 4.4, target set by Task 5.9 | `export { StorefrontProviders } from "./storefront.provider.client";` (Task 4.4 writes `"./storefront-providers"`) |
-| `modules/site-chrome/server.ts` | new | Task 4.4, targets set by Task 5.9 | `import "server-only";`<br>`export { Footer, FooterFallback } from "./footer.comp.server";`<br>`export { Header, HeaderFallback } from "./header.comp.server";` (Task 4.4 writes `"./footer"` and `"./header"`) |
+| `modules/site-chrome/index.ts` | new | Task 4.4, target set by Task 5.9 | `export { StorefrontProviders } from "./storefront.provider.client";` (Task 4.4 writes `"./storefront-providers"`). Pruned by R-P6-6: the line is not in the door at HEAD. |
+| `modules/site-chrome/server.ts` | new | Task 4.4, targets set by Task 5.9 | `import "server-only";`<br>`export { Footer, FooterFallback } from "./footer.comp.server";`<br>`export { Header, HeaderFallback } from "./header.comp.server";` (Task 4.4 writes `"./footer"` and `"./header"`). Pruned by R-P6-6: the doors export `Footer` and `Header` only; the `*Fallback` names are not exported at HEAD. |
 
 Check against R-P2-10: the `index.ts` lines point at `route-metadata.constants`, `index-route-metadata.util`, `payment-result-route.page`, `demo-route.page`, the four auth owners, `manifest.service`, `not-found.page`, `root.skeleton` and the Task 4.4 line `storefront.provider.client` (a `"use client"` provider). None of them imports a `.server` file or a `/server` door. The `client.ts` line points at `global-error.page.client`. Every other owner file is `.server` and appears only in a `server.ts` door. Inside a module, an owner imports its siblings by relative path (for example `payment-result-route.page.tsx` imports `./payment-result.util`, not `@/modules/checkout`), so no door imports itself.
 
 Notes for Task 6.1:
 
 - R-P2-14 check against the final-door tables: `AboutPage`, `BlogIndexPage` → `server.ts` (`web-a.md`); `ContactPage`, `ProductPage`, `ShopPage` → `server.ts` (`web-b.md`); `PortfolioPage`, `CooperationPage` → `index.ts`; `createLegalRoute` stays on `content/server.ts`; `ShopError` stays on `catalog/client.ts`. `app/(storefront)/page.tsx` keeps the line Task 5.7 wrote (`@/modules/landing/server`).
-- The `site-chrome` doors keep the `Footer`, `Header` and `StorefrontProviders` lines after the mount: the files have no `_` (R-P2-2), and `storefront.layout.server.tsx` imports them by relative path.
+- The `site-chrome` doors keep the `Footer` and `Header` lines after the mount (R-P6-6 pruned `StorefrontProviders`, `FooterFallback` and `HeaderFallback`): the files have no `_` (R-P2-2), and `storefront.layout.server.tsx` imports them by relative path.
 - `manifest`, `robots` and `sitemap` go to `site-chrome` (site-level files) instead of a new `seo` module; `sitemap.service.server.ts` reads `@/modules/content/server` (`getArticles`) and `@/modules/catalog/server` (`getCatalog`, `getCatalogFacets`) through their doors. Gate question 2.
 - The revalidation receiver goes to `content` because the CMS is its only sender; it also invalidates catalog tags. Gate question 3.
 - Root CSS order: `globals.css` is imported once by `root.layout.server.tsx` and once by `global-error.page.client.tsx`, exactly as today. No other file imports it.
@@ -602,7 +604,7 @@ Other apps: none. R-P2-20: each lane edits only its own `_secret.util.ts` header
 - `docs/operations/HEALTH-AND-INVALIDATION.md:10`: `` `apps/web/src/shared/lib/healthcheck.server.ts` `` → `` `apps/web/src/modules/health/_manager.service.server.ts` ``.
 - `docs/operations/HEALTH-AND-INVALIDATION.md:22`: `` `apps/web/src/shared/lib/health-routes.server.ts` `` → `` `apps/web/src/modules/health/route.endpoint.server.ts` ``.
 - `docs/operations/HEALTH-AND-INVALIDATION.md:36`: `` `apps/web/src/app/api/revalidate/route.ts` uses `` → `` `apps/web/src/modules/content/revalidate.endpoint.server.ts` (mounted at `apps/web/src/app/api/revalidate/route.ts`) uses ``.
-- `docs/design/DESIGN-SYSTEM.md:85,241`: `` `shared/ui/form-controls.tsx` `` → `` `shared/ui/form-controls.comp.client.tsx` `` (line 85 also names `FormSelect`: add `` (`shared/ui/form-select.comp.client.tsx`) ``).
+- `docs/design/DESIGN-SYSTEM.md:85,241`: `` `shared/ui/form-controls.tsx` `` → `` `shared/ui/form-controls.comp.client.tsx` `` (line 85 also names `FormSelect`: it stays in `form-controls.comp.client.tsx` per R-P6-5; no second path).
 - `docs/design/DESIGN-SYSTEM.md:88,240`: `` `shared/ui/status-message.tsx` `` → `` `shared/ui/status-message.comp.tsx` ``.
 - `docs/design/DESIGN-SYSTEM.md:190`: `` `shared/ui/text-button.tsx` `` → `` `shared/ui/text-button.comp.tsx` ``.
 - `docs/design/DESIGN-SYSTEM.md:209`: `` `shared/ui/ltr.tsx` `` → `` `shared/ui/ltr.comp.tsx` ``; `` `shared/ui/code-text.tsx` `` → `` `shared/ui/code-text.comp.tsx` ``.
