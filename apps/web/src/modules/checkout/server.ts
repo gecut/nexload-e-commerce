@@ -1,3 +1,3 @@
 import "server-only";
 
-export { loadCheckoutPreview } from "./checkout.server";
+export { loadCheckoutPreview } from "./preview.service.server";

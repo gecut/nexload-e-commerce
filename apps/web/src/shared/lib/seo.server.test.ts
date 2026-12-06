@@ -155,7 +155,7 @@ mock.module("@/modules/catalog/catalog.server", () => ({
   }),
   getProduct: async (slug: string) => products.get(slug) ?? null,
 }));
-mock.module("@/modules/content/content.server", () => ({
+mock.module("@/modules/content/cms-reads.service.server", () => ({
   getArticle: async (slug: string) => articles.get(slug) ?? null,
   getArticleCategories: async () => [],
   getArticles: async (page: number) => ({

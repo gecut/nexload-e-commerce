@@ -1,2 +1,1 @@
-export { ContactPage } from "./contact-page";
-export { CooperationPage } from "./cooperation-page";
+export { CooperationPage } from "./cooperation.page";
