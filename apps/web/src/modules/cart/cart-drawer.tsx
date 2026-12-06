@@ -22,8 +22,10 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
+import { StatusRegion } from "@/shared/ui/status-region";
 
 import { CartLoadError } from "./_cart-load-error";
+import { useCartRowErrors } from "./_cart-row-errors";
 import { cartView } from "./_cart-view";
 import { useCart } from "./cart-provider";
 
@@ -42,6 +44,7 @@ export function CartDrawer() {
     updateQuantity,
   } = useCart();
   const view = cartView(status, cart?.items.length ?? 0);
+  const rows = useCartRowErrors();
 
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -168,6 +171,7 @@ export function CartDrawer() {
               const isItemPending =
                 pendingItemIds.has(item.variant.id) ||
                 pendingItemIds.has(item.id);
+              const rowError = rows.errorOf(item.id);
 
               return (
                 <li
@@ -206,7 +210,7 @@ export function CartDrawer() {
                         className="text-muted hover:text-danger grid size-control-sm min-w-control-sm shrink-0 place-items-center transition-colors hover:bg-transparent disabled:opacity-30 cursor-pointer"
                         data-base-ui-swipe-ignore
                         isDisabled={isItemPending}
-                        onPress={() => void removeItem(item.id, item.variant.id)}
+                        onPress={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
                         type="button"
                         isIconOnly
                         variant="ghost"
@@ -235,9 +239,9 @@ export function CartDrawer() {
                           isDisabled={isItemPending}
                           label={`تعداد ${item.product.title}`}
                           onChange={(next) =>
-                            void updateQuantity(item.variant.id, next, item.id)
+                            void rows.track(item.id, updateQuantity(item.variant.id, next, item.id))
                           }
-                          onRemove={() => void removeItem(item.id, item.variant.id)}
+                          onRemove={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
                           value={item.quantity}
                         />
                       </div>
@@ -249,6 +253,11 @@ export function CartDrawer() {
                         عدد، تخفیف پلکانی فعال می‌شود.
                       </p>
                     ) : null}
+
+                    <StatusRegion
+                      className={rowError ? "mt-2" : undefined}
+                      message={rowError ? { text: rowError, tone: "danger" } : null}
+                    />
                   </div>
                 </li>
               );

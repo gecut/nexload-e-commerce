@@ -13,7 +13,7 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 
-import type { api } from "@/shared/lib/api.client";
+import type { StatusMessageState } from "@/shared/ui/status-message";
 
 import { formatNumber } from "@/shared/lib/format";
 import { CodeText } from "@/shared/ui/code-text";
@@ -21,17 +21,19 @@ import { LinkButton } from "@/shared/ui/link-button";
 import { Money } from "@/shared/ui/money";
 import { StatusMessage } from "@/shared/ui/status-message";
 
-type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
+import type { CartDiscount } from "./_cart-discount";
 
 export type CartOrderSummaryProps = {
   applyDiscount: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  /** The discount the server quoted for the cart as it is now. */
+  appliedDiscount: CartDiscount["applied"];
   checkoutHref: string;
+  /** The text in the discount field. */
   discountCode: string;
   discountPending: boolean;
-  finalSubtotal: number;
+  /** The answer to the last discount request, in its own tone. */
+  feedback: StatusMessageState | null;
   flushPendingUpdates?: () => Promise<void>;
-  message: string | null;
-  quote: Quote | null;
   setDiscountCode: (value: string) => void;
   subtotal: number;
   totalQuantity: number;
@@ -39,20 +41,18 @@ export type CartOrderSummaryProps = {
 
 export function CartOrderSummary({
   applyDiscount,
+  appliedDiscount,
   checkoutHref,
   discountCode,
   discountPending,
-  finalSubtotal,
+  feedback,
   flushPendingUpdates,
-  message,
-  quote,
   setDiscountCode,
   subtotal,
   totalQuantity,
 }: CartOrderSummaryProps) {
+  const finalSubtotal = appliedDiscount?.discountedSubtotal ?? subtotal;
   const discountAmount = Math.max(0, subtotal - finalSubtotal);
-  const isDiscountApplied =
-    quote?.discountResult.status === "applied" && discountAmount > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,15 +82,13 @@ export function CartOrderSummary({
             </span>
           </div>
 
-          {isDiscountApplied ? (
+          {appliedDiscount && discountAmount > 0 ? (
             <div className="text-success-soft-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-semibold">
                 <span>تخفیف اعمال‌شده</span>
-                {discountCode.trim() ? (
-                  <span className="type-caption">
-                    <CodeText>{discountCode.trim()}</CodeText>
-                  </span>
-                ) : null}
+                <span className="type-caption">
+                  <CodeText>{appliedDiscount.code}</CodeText>
+                </span>
               </span>
               <span className="font-semibold tabular-nums">
                 - <Money amount={discountAmount} />
@@ -146,16 +144,9 @@ export function CartOrderSummary({
             </Button>
           </div>
 
-          {message ? (
-            <StatusMessage
-              className="type-caption mt-3"
-              tone={
-                quote?.discountResult.status === "applied"
-                  ? "success"
-                  : "danger"
-              }
-            >
-              {message}
+          {feedback ? (
+            <StatusMessage className="type-caption mt-3" tone={feedback.tone}>
+              {feedback.text}
             </StatusMessage>
           ) : null}
         </form>

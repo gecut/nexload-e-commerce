@@ -2,11 +2,11 @@
 
 import { Card } from "@heroui/react";
 import { useState } from "react";
+import { match } from "ts-pattern";
 
 import type { StatusMessageState } from "@/shared/ui/status-message";
 
-import { useCart } from "@/modules/cart";
-import { readableApiError } from "@/shared/lib/api.client";
+import { type CartOutcome, useCart } from "@/modules/cart";
 import { clampQuantity } from "@/shared/lib/clamp-quantity";
 import { StatusMessage } from "@/shared/ui/status-message";
 
@@ -60,8 +60,16 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     cart?.items.map((item) => [item.variant.id, item.quantity]),
   );
 
-  function fail(error: unknown) {
-    setMessage({ text: readableApiError(error), tone: "danger" });
+  /** Shows a failed cart change; an accepted one shows `success` when it has one. */
+  function report(outcome: CartOutcome, success?: string) {
+    match(outcome)
+      .with({ ok: true }, () => {
+        if (success) setMessage({ text: success, tone: "success" });
+      })
+      .with({ ok: false }, ({ message: text }) =>
+        setMessage({ text, tone: "danger" }),
+      )
+      .exhaustive();
   }
 
   async function applyQuantity(target: number) {
@@ -70,11 +78,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
       return;
     }
-    try {
-      await updateQuantity(variant.id, target, inCartItem.id);
-    } catch (error) {
-      fail(error);
-    }
+    report(await updateQuantity(variant.id, target, inCartItem.id));
   }
 
   const changeQuantity = (next: number) =>
@@ -82,41 +86,30 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
   async function removeFromCart() {
     if (!inCartItem) return;
-    try {
-      await removeItem(inCartItem.id, variant.id);
-      setQuantity(1);
-      setMessage({ text: "محصول از سبد خرید شما حذف شد.", tone: "success" });
-    } catch (error) {
-      fail(error);
-    }
+    const outcome = await removeItem(inCartItem.id, variant.id);
+
+    if (outcome.ok) setQuantity(1);
+    report(outcome, "محصول از سبد خرید شما حذف شد.");
   }
 
   async function addToCart() {
     setPending(true);
     setMessage(null);
-    try {
-      await addItem({
-        variantId: variant.id,
-        quantity,
-        product: {
-          id: product.id,
-          image: product.image ?? null,
-          slug: product.slug,
-          title: product.title,
-        },
-        productTitle: product.title,
-        variantTitle: variant.title,
-        unitPrice,
-      });
-      setMessage({
-        text: "محصول با موفقیت به سبد خرید افزوده شد.",
-        tone: "success",
-      });
-    } catch (error) {
-      fail(error);
-    } finally {
-      setPending(false);
-    }
+    const outcome = await addItem({
+      variantId: variant.id,
+      quantity,
+      product: {
+        id: product.id,
+        image: product.image ?? null,
+        slug: product.slug,
+        title: product.title,
+      },
+      productTitle: product.title,
+      variantTitle: variant.title,
+      unitPrice,
+    });
+    report(outcome, "محصول با موفقیت به سبد خرید افزوده شد.");
+    setPending(false);
   }
 
   return (

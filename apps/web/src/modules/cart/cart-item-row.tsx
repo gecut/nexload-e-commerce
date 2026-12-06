@@ -11,11 +11,14 @@ import { CdnImage } from "@/shared/ui/cdn-image";
 import { CodeText } from "@/shared/ui/code-text";
 import { Money } from "@/shared/ui/money";
 import { QuantityStepper } from "@/shared/ui/quantity-stepper";
+import { StatusRegion } from "@/shared/ui/status-region";
 import { TextButton } from "@/shared/ui/text-button";
 
 import type { CartItemData } from "./cart-provider";
 
 export type CartItemRowProps = {
+  /** The last failed change of this line, shown under it. */
+  error?: string | null;
   isPending: boolean;
   item: CartItemData;
   onRemoveItem: (
@@ -30,6 +33,7 @@ export type CartItemRowProps = {
 };
 
 export function CartItemRow({
+  error = null,
   isPending,
   item,
   onRemoveItem,
@@ -211,6 +215,11 @@ export function CartItemRow({
           </ProgressBar>
         </div>
       ) : null}
+
+      <StatusRegion
+        className={error ? "mt-3" : undefined}
+        message={error ? { text: error, tone: "danger" } : null}
+      />
     </Card>
   );
 }

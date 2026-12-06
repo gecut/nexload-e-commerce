@@ -17,39 +17,34 @@ import { signedOutEvent } from "@/shared/lib/signed-out";
 
 import { useCartDrawerState } from "./_cart-drawer-state";
 import {
+  type AddItemInput,
+  type CartMutations,
+  type CartOutcome,
+  createCartMutations,
+} from "./_cart-mutations";
+import {
   type CartAction,
   type CartData,
-  type CartItemData,
   type CartItemId,
   cartReducer,
   type CartStatus,
   itemCount as countItems,
   initialCartState,
   pendingVariantIds,
-  quantityOf,
   type VariantId,
   visibleCart,
 } from "./_cart-state";
 import { createLineQueue, type LineQueue } from "./_cart-sync";
 
+export type { AddItemInput, CartOutcome } from "./_cart-mutations";
 export type { CartData, CartItemData, CartItemId, VariantId } from "./_cart-state";
 
-export type AddItemInput = {
-  product?: CartItemData["product"];
-  productTitle?: string;
-  /** The number of units to add to the current quantity. */
-  quantity: number;
-  unitPrice?: number;
-  variantId: VariantId;
-  variantTitle?: string;
-};
-
 type CartContextValue = {
-  addItem: (input: AddItemInput) => Promise<void>;
+  addItem: (input: AddItemInput) => Promise<CartOutcome>;
   cart: CartData | null;
   /** The drawer's `finalFocus`: the opener, or its replacement once it unmounted. */
   cartFinalFocus: () => HTMLElement | true;
-  clearCart: () => Promise<void>;
+  clearCart: () => Promise<CartOutcome>;
   closeCart: (options?: { isNavigating?: boolean }) => void;
   error: string | null;
   flushPendingUpdates: () => Promise<void>;
@@ -60,13 +55,13 @@ type CartContextValue = {
   openCart: () => void;
   pendingItemIds: Set<VariantId | CartItemId | "all">;
   refreshCart: () => Promise<void>;
-  removeItem: (itemId: CartItemId, variantId?: VariantId) => Promise<void>;
+  removeItem: (itemId: CartItemId, variantId?: VariantId) => Promise<CartOutcome>;
   status: CartStatus;
   updateQuantity: (
     variantId: VariantId,
     nextQuantity: number,
     itemId?: CartItemId,
-  ) => Promise<void>;
+  ) => Promise<CartOutcome>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -179,67 +174,45 @@ export function CartProvider({ children }: CartProviderProps) {
     [apply],
   );
 
-  const setLine = useCallback(
-    async (variantId: VariantId, quantity: number) => {
-      sequenceRef.current += 1;
-      const sequence = sequenceRef.current;
-      const target = Math.max(0, quantity);
-      apply({ quantity: target, sequence, type: "quantity-requested", variantId });
+  const mutationsRef = useRef<CartMutations | null>(null);
+  // Created on the first mutation, like the line queue: every dependency reads refs or stable callbacks.
+  const mutations = useCallback(() => {
+    mutationsRef.current ??= createCartMutations({
+      apply,
+      clear: () => api.cart.clear({}),
+      ensureReady,
+      lineQueue,
+      nextSequence: () => (sequenceRef.current += 1),
+      onClearing: setIsClearing,
+      readableError: readableApiError,
+      readState: () => stateRef.current,
+    });
 
-      try {
-        const result = await lineQueue().enqueue(variantId, target, sequence);
-        apply({ cart: result.cart, sequence: result.sequence, type: "server-confirmed", variantId });
-      } catch (err) {
-        apply({ message: readableApiError(err), sequence, type: "request-failed", variantId });
-      }
-    },
-    [apply, lineQueue],
-  );
+    return mutationsRef.current;
+  }, [apply, ensureReady, lineQueue]);
 
   const addItem = useCallback(
-    async (input: AddItemInput) => {
+    (input: AddItemInput) => {
       openCart();
-      if (!(await ensureReady())) return;
-      await setLine(input.variantId, quantityOf(stateRef.current, input.variantId) + input.quantity);
+
+      return mutations().addItem(input);
     },
-    [ensureReady, openCart, setLine],
+    [mutations, openCart],
   );
 
   const updateQuantity = useCallback(
-    async (variantId: VariantId, nextQuantity: number) => {
-      if (!(await ensureReady())) return;
-      await setLine(variantId, nextQuantity);
-    },
-    [ensureReady, setLine],
+    (variantId: VariantId, nextQuantity: number) => mutations().updateQuantity(variantId, nextQuantity),
+    [mutations],
   );
 
   const removeItem = useCallback(
-    async (itemId: CartItemId, variantId?: VariantId) => {
-      const resolvedVariantId =
-        variantId ?? stateRef.current.cart?.items.find((item) => item.id === itemId)?.variant.id;
-
-      if (resolvedVariantId === undefined) return;
-      await setLine(resolvedVariantId, 0);
-    },
-    [setLine],
+    (itemId: CartItemId, variantId?: VariantId) => mutations().removeItem(itemId, variantId),
+    [mutations],
   );
 
+  const clearCart = useCallback(() => mutations().clearCart(), [mutations]);
+
   const flushPendingUpdates = useCallback(() => lineQueue().drain(), [lineQueue]);
-
-  const clearCart = useCallback(async () => {
-    setIsClearing(true);
-
-    try {
-      await lineQueue().drain();
-      const cart = await api.cart.clear({});
-      apply({ cart, type: "replaced" });
-    } catch (err) {
-      // `load-failed` keeps a known cart and only records the error.
-      apply({ message: readableApiError(err), type: "load-failed" });
-    } finally {
-      setIsClearing(false);
-    }
-  }, [apply, lineQueue]);
 
   const cart = useMemo(() => visibleCart(state), [state]);
   const itemCount = useMemo(() => countItems(state), [state]);

@@ -5,6 +5,7 @@ import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/
 import { TrashBinTrash as TrashIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
 import { useState } from "react";
+import { match } from "ts-pattern";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
 import { formatNumber } from "@/shared/lib/format";
@@ -12,15 +13,21 @@ import { loginRedirect } from "@/shared/lib/login-redirect";
 import { type BreadcrumbItem, Breadcrumbs } from "@/shared/ui/breadcrumbs";
 import { PageHeader } from "@/shared/ui/page-header";
 
+import {
+  type CartDiscount,
+  cartQuoteKey,
+  currentDiscount,
+  discountFromError,
+  discountFromQuote,
+} from "./_cart-discount";
 import { CartLoadError } from "./_cart-load-error";
+import { useCartRowErrors } from "./_cart-row-errors";
 import { cartView } from "./_cart-view";
 import { CartClearDialog } from "./cart-clear-dialog";
 import { CartEmptyState, type CartEmptyStateProps } from "./cart-empty-state";
 import { CartItemRow } from "./cart-item-row";
 import { CartOrderSummary } from "./cart-order-summary";
 import { useCart } from "./cart-provider";
-
-type Quote = Awaited<ReturnType<typeof api.cart.quote>>;
 
 const cartTitle = "سبد خرید شما";
 const cartBreadcrumbs: BreadcrumbItem[] = [
@@ -47,41 +54,40 @@ export function CartPage({ categories, initial }: CartPageProps) {
     updateQuantity,
   } = useCart();
 
-  const [quote, setQuote] = useState<Quote | null>(null);
+  const [discount, setDiscount] = useState<CartDiscount | null>(null);
   const [discountCode, setDiscountCode] = useState("");
   const [discountPending, setDiscountPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const rows = useCartRowErrors();
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!cart) return;
+    // The quote belongs to the cart as it is now; a later change of quantities drops it.
+    const cartKey = cartQuoteKey(cart);
+    const code = discountCode.trim();
     setDiscountPending(true);
     try {
       const result = await api.cart.quote({
-        ...(discountCode.trim() ? { discountCode: discountCode.trim() } : {}),
+        ...(code ? { discountCode: code } : {}),
       });
-      setQuote(result);
-      setMessage(
-        result.discountResult.status === "applied"
-          ? "کد تخفیف با موفقیت اعمال شد."
-          : result.discountResult.status === "rejected"
-            ? "این کد تخفیف برای سبد فعلی قابل استفاده نیست."
-            : null,
-      );
+      setDiscount(discountFromQuote(code, result, cartKey));
     } catch (error) {
-      setMessage(readableApiError(error));
+      setDiscount(discountFromError(readableApiError(error), cartKey));
     } finally {
       setDiscountPending(false);
     }
   }
 
   async function handleClearCart() {
-    try {
-      await clearCart();
-      setIsClearDialogOpen(false);
-    } catch (error) {
-      setMessage(readableApiError(error));
-    }
+    match(await clearCart())
+      .with({ ok: true }, () => {
+        setClearError(null);
+        setIsClearDialogOpen(false);
+      })
+      .with({ ok: false }, ({ message }) => setClearError(message))
+      .exhaustive();
   }
 
   const view = cartView(status, cart?.items.length ?? 0);
@@ -123,7 +129,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
     return <CartEmptyState categories={categories} />;
   }
 
-  const finalSubtotal = quote?.discountedSubtotal ?? cart.subtotal;
+  const shownDiscount = currentDiscount(discount, cartQuoteKey(cart));
   const isClearingAll = pendingItemIds.has("all");
   const checkoutHref = initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout");
 
@@ -165,13 +171,17 @@ export function CartPage({ categories, initial }: CartPageProps) {
                 return (
                   <li key={String(item.id)}>
                     <CartItemRow
+                      error={rows.errorOf(item.id)}
                       isPending={isItemPending}
                       item={item}
                       onRemoveItem={(itemId, variantId) =>
-                        removeItem(itemId, variantId)
+                        void rows.track(itemId, removeItem(itemId, variantId))
                       }
                       onUpdateQuantity={(variantId, quantity, itemId) =>
-                        updateQuantity(variantId, quantity, itemId)
+                        void rows.track(
+                          item.id,
+                          updateQuantity(variantId, quantity, itemId),
+                        )
                       }
                     />
                   </li>
@@ -195,13 +205,12 @@ export function CartPage({ categories, initial }: CartPageProps) {
           <div className="lg:sticky lg:top-28 lg:col-span-4">
             <CartOrderSummary
               applyDiscount={applyDiscount}
+              appliedDiscount={shownDiscount?.applied ?? null}
               checkoutHref={checkoutHref}
               discountCode={discountCode}
               discountPending={discountPending}
-              finalSubtotal={finalSubtotal}
+              feedback={shownDiscount?.feedback ?? null}
               flushPendingUpdates={flushPendingUpdates}
-              message={message}
-              quote={quote}
               setDiscountCode={setDiscountCode}
               subtotal={cart.subtotal}
               totalQuantity={itemCount}
@@ -212,10 +221,14 @@ export function CartPage({ categories, initial }: CartPageProps) {
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
       <CartClearDialog
+        error={clearError}
         isOpen={isClearDialogOpen}
         isPending={isClearingAll}
         onConfirm={handleClearCart}
-        onOpenChange={setIsClearDialogOpen}
+        onOpenChange={(isOpen) => {
+          setClearError(null);
+          setIsClearDialogOpen(isOpen);
+        }}
       />
     </div>
   );
