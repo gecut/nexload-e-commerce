@@ -4,7 +4,7 @@ const durationSchema = z.number().int()
   .safe()
   .positive();
 
-export const notificationDeliveryRetryPolicySchema = z.object({
+const notificationDeliveryRetryPolicySchema = z.object({
   initialDelayMs: durationSchema,
   maxAttempts: z.number().int()
     .safe()
@@ -24,7 +24,7 @@ export const notificationDeliveryRetryPolicySchema = z.object({
     }
   });
 
-export type NotificationDeliveryRetryPolicy = z.infer<
+type NotificationDeliveryRetryPolicy = z.infer<
   typeof notificationDeliveryRetryPolicySchema
 >;
 
@@ -36,7 +36,7 @@ export const DEFAULT_NOTIFICATION_DELIVERY_RETRY_POLICY
     staleClaimAfterMs: 5 * 60_000,
   }));
 
-export const notificationDeliveryRetryInputSchema = z.object({
+const notificationDeliveryRetryInputSchema = z.object({
   attempts: z.number().int()
     .safe()
     .positive(),
@@ -49,34 +49,15 @@ export const notificationDeliveryRetryInputSchema = z.object({
   policy: notificationDeliveryRetryPolicySchema.optional(),
 }).strict();
 
-export type NotificationDeliveryRetryInput = z.input<
+type NotificationDeliveryRetryInput = z.input<
   typeof notificationDeliveryRetryInputSchema
 >;
 
-export const notificationDeliveryRetryDecisionSchema = z.discriminatedUnion(
-  "disposition", [
-    z.object({ disposition: z.literal("unchanged"), }).strict(),
-    z.object({
-      disposition: z.literal("retry"),
-      nextAttemptAt: z.iso.datetime(),
-      status: z.literal("pending"),
-    }).strict(),
-    z.object({
-      disposition: z.literal("terminal-failure"),
-      failedAt: z.iso.datetime(),
-      status: z.literal("failed"),
-    }).strict(),
-    z.object({
-      disposition: z.literal("uncertain"),
-      failedAt: z.iso.datetime(),
-      status: z.literal("uncertain"),
-    }).strict()
-  ]
-);
-
-export type NotificationDeliveryRetryDecision = z.infer<
-  typeof notificationDeliveryRetryDecisionSchema
->;
+type NotificationDeliveryRetryDecision =
+  | { disposition: "unchanged" }
+  | { disposition: "retry", nextAttemptAt: string, status: "pending" }
+  | { disposition: "terminal-failure", failedAt: string, status: "failed" }
+  | { disposition: "uncertain", failedAt: string, status: "uncertain" };
 
 function retryDelay (
   attempts: number, policy: NotificationDeliveryRetryPolicy

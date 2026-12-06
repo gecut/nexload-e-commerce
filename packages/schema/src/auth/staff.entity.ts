@@ -5,6 +5,12 @@ import {
   virtualFullNameField
 } from "../fields/semantic-fields";
 
+/** Field access for a value only the server reads or writes (through `overrideAccess: true`). */
+const serverOnly = () => false;
+
+const adminOnly = ({ req, }: { req: { user?: unknown } }) =>
+  (req.user as { role?: string } | null)?.role === "admin";
+
 export const staffEntity = defineEntity({
   name: "Staff",
   fields: {
@@ -14,7 +20,7 @@ export const staffEntity = defineEntity({
       label: "شماره همراه",
       required: true,
       unique: true,
-      access: { read: () => false, update: () => false, },
+      access: { read: serverOnly, update: serverOnly, },
     }),
     firstName: field.text({
       payload: { label: "نام", },
@@ -33,7 +39,7 @@ export const staffEntity = defineEntity({
       payload: {
         index: true,
         label: "نقش",
-        access: { update: ({ req, }) => (req.user as { role?: string } | null)?.role === "admin", },
+        access: { update: adminOnly, },
       },
       values: [
         "admin",
@@ -46,7 +52,7 @@ export const staffEntity = defineEntity({
       payload: {
         index: true,
         label: "وضعیت",
-        access: { update: ({ req, }) => (req.user as { role?: string } | null)?.role === "admin", },
+        access: { update: adminOnly, },
       },
       values: [
         "active",

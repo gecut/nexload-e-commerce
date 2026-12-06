@@ -36,14 +36,3 @@ export const authChallengeEntity = defineEntity({
     consumedAt: field.date({ nullable: true, }),
   },
 });
-
-export const requestAuthChallengeSchema = authChallengeEntity.schema(({ pick, }) => pick([
-  "phone",
-  "purpose"
-]));
-
-export const verifyAuthChallengeSchema = authChallengeEntity.schema(({ fields, z, }) => z.object({
-  code: z.string().regex(/^\d{6}$/u),
-  phone: fields.phone,
-  token: fields.token,
-}));

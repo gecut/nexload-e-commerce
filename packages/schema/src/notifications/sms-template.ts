@@ -57,7 +57,7 @@ export const smsTokensSchema = z.object({
 export type SmsTokens = z.infer<typeof smsTokensSchema>;
 
 /** Every result of one template send: the provider answers plus a send the settings skipped. */
-export const SMS_SEND_RESULT_KINDS = ["sent", "refused", "unreachable", "uncertain", "skipped"] as const;
+const SMS_SEND_RESULT_KINDS = ["sent", "refused", "unreachable", "uncertain", "skipped"] as const;
 
 export type SmsSendResultKind = (typeof SMS_SEND_RESULT_KINDS)[number];
 

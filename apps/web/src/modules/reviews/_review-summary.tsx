@@ -10,7 +10,7 @@ import { SectionHeader } from "@/shared/ui/section-header";
 
 import type { ReviewRating } from "./_review-types";
 
-export type ReviewSummaryProps = {
+type ReviewSummaryProps = {
   /** Opens the review form dialog. */
   onWriteReview: () => void;
   /** The server rating of the product; `null` without approved reviews, and then no rating is shown. */

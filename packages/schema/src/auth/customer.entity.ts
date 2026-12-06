@@ -7,6 +7,9 @@ import {
   virtualFullNameField
 } from "../fields/semantic-fields";
 
+/** Field access for a value only the server reads or writes (through `overrideAccess: true`). */
+const serverOnly = () => false;
+
 export const customerEntity = defineEntity({
   name: "Customer",
   fields: {
@@ -15,7 +18,7 @@ export const customerEntity = defineEntity({
       index: true,
       required: true,
       unique: true,
-      access: { update: () => false, },
+      access: { update: serverOnly, },
     }),
     passwordHash: field.text({
       nullable: true,
@@ -25,7 +28,7 @@ export const customerEntity = defineEntity({
           description: "مقدار امنیتی داخلی است و در پنل نمایش داده نمی‌شود.",
           hidden: true,
         },
-        access: { read: () => false, },
+        access: { read: serverOnly, },
       },
     }),
     passwordFailedAttempts: field.number({
@@ -38,7 +41,7 @@ export const customerEntity = defineEntity({
           description: "برای کنترل قفل موقت ورود با رمز نگهداری می‌شود.",
           hidden: true,
         },
-        access: { read: () => false, },
+        access: { read: serverOnly, },
       },
     }),
     passwordLockUntil: field.date({
@@ -49,7 +52,7 @@ export const customerEntity = defineEntity({
           description: "زمان پایان قفل موقت ورود با رمز است.",
           hidden: true,
         },
-        access: { read: () => false, },
+        access: { read: serverOnly, },
       },
     }),
     passwordChangedAt: canonicalJalaliDate(
@@ -61,7 +64,7 @@ export const customerEntity = defineEntity({
             description: "زمان آخرین تنظیم موفق رمز مشتری است.",
             hidden: true,
           },
-          access: { read: () => false, },
+          access: { read: serverOnly, },
         },
       }
     ),
@@ -76,7 +79,7 @@ export const customerEntity = defineEntity({
           description: "با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.",
           hidden: true,
         },
-        access: { read: () => false, update: () => false, },
+        access: { read: serverOnly, update: serverOnly, },
       },
     }),
     firstName: field.text({
@@ -130,22 +133,3 @@ export const customerEntity = defineEntity({
     ),
   },
 });
-
-export const customerProfileSchema = customerEntity.schema(({ pick, }) => pick(
-  [
-    "firstName",
-    "lastName"
-  ], {
-    optional: [
-      "firstName",
-      "lastName"
-    ],
-  }
-));
-
-export const publicCustomerSchema = customerEntity.schema(({ fields, z, }) => z.object({
-  firstName: fields.firstName,
-  fullName: fields.fullName,
-  id: customerEntity.idSchema,
-  lastName: fields.lastName,
-}));

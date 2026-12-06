@@ -1,8 +1,12 @@
 import Image from "next/image";
 
-import type { TrustBadgeInput, TrustBadgePair } from "./content-types";
+import type { SiteChrome } from "./content-types";
 
-export type TrustBadgeLink = {
+type TrustBadgeInput = SiteChrome["trust"];
+
+type TrustBadgePair = NonNullable<TrustBadgeInput["enamad"]>;
+
+type TrustBadgeLink = {
   alt: string
   href: string
   image: string

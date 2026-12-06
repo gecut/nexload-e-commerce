@@ -10,7 +10,7 @@ import { formatNumber } from "@/shared/lib/format";
 
 import type { Review } from "./_review-types";
 
-export type ReviewCardProps = {
+type ReviewCardProps = {
   review: Review;
 };
 

@@ -25,7 +25,7 @@ const RATING_LABELS: Record<number, string> = {
   5: "عالی، کاملاً پیشنهاد می‌کنم",
 };
 
-export type ReviewFormDialogProps = {
+type ReviewFormDialogProps = {
   body: string;
   isOpen: boolean;
   /** The submit failure message; `null` hides the status line. The dialog checks the body itself. */

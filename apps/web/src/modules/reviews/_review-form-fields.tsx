@@ -2,7 +2,7 @@
 
 import { FormField, FormInput, FormTextArea } from "@/shared/ui/form-controls";
 
-export type ReviewFormFieldsProps = {
+type ReviewFormFieldsProps = {
   body: string;
   /** The body's error; the dialog clears it on change and on close. */
   bodyError: string | undefined;

@@ -9,7 +9,7 @@ import {
 } from "../fields/semantic-fields";
 import { SMS_TEMPLATE_KEYS } from "./sms-template";
 
-export const notificationDeliveryStatusSchema = z.enum([
+const notificationDeliveryStatusSchema = z.enum([
   "pending",
   "processing",
   "sent",

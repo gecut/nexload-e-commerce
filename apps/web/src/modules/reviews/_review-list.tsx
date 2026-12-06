@@ -13,7 +13,7 @@ import type { Review } from "./_review-types";
 
 import { ReviewCard } from "./_review-card";
 
-export type ReviewListProps = {
+type ReviewListProps = {
   hasMore: boolean;
   loadFailed: boolean;
   loadingMore: boolean;

@@ -6,7 +6,3 @@ export type SiteChrome = Awaited<ReturnType<typeof cms.operations.content.getSit
 export type LegalLink = SiteChrome["legalLinks"][number];
 
 export type LegalPageKey = LegalLink["key"];
-
-export type TrustBadgeInput = SiteChrome["trust"];
-
-export type TrustBadgePair = NonNullable<TrustBadgeInput["enamad"]>;
