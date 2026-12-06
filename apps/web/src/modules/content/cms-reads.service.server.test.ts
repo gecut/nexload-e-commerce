@@ -22,13 +22,13 @@ mock.module("next/cache", () => ({
   cacheLife: (profile: string) => { cacheLifeCalls.push(profile); },
   cacheTag: (...tags: string[]) => { cacheTagCalls.push(tags); },
 }));
-const realLogging = await import("@/shared/lib/logging");
+const realLogging = await import("@/shared/lib/logging.service.server");
 
-mock.module("@/shared/lib/logging", () => ({
+mock.module("@/shared/lib/logging.service.server", () => ({
   ...realLogging,
   logWebError: (fields: { durationMs: number; event: string }) => { loggedEvents.push(fields); },
 }));
-mock.module("@/shared/lib/cms.server", () => ({
+mock.module("@/shared/lib/cms.adapter.server", () => ({
   cms: {
     operations: {
       content: {

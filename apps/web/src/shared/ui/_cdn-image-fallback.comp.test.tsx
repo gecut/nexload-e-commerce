@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { CdnImageFallback } from "./_cdn-image-fallback.comp";
+
+test("a decorative image's fallback has no role or name, so it does not leak into a containing control's name", () => {
+  const html = renderToStaticMarkup(
+    <label>
+      <CdnImageFallback alt="" fallbackType="generic" />
+      کلاه
+    </label>,
+  );
+
+  assert.doesNotMatch(html, /role="img"/);
+  assert.doesNotMatch(html, /aria-label=/);
+  assert.match(html, /<span aria-hidden="true"[^>]*>تصویر در دسترس نیست<\/span>/);
+});
+
+test("a described image's fallback stays a named img", () => {
+  const html = renderToStaticMarkup(
+    <CdnImageFallback alt="کلاه بافتنی" fallbackType="product" />,
+  );
+
+  assert.match(html, /<div aria-label="کلاه بافتنی"[^>]*role="img"/);
+});

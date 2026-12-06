@@ -1,0 +1,119 @@
+"use client";
+
+import { Button, Input } from "@heroui/react";
+import { cn } from "@heroui/styles";
+import {
+  MinusCircle as MinusIcon,
+  AddCircle as PlusIcon,
+  TrashBinTrash as TrashIcon,
+} from "@solar-icons/react-perf/category/ui/Linear";
+import { useState } from "react";
+
+import { clampQuantity, formatNumber } from "@/shared/lib";
+
+import {
+  draftForTyped,
+  type QuantityField,
+  readTypedQuantity,
+  reconcileDraft,
+  visibleDraft,
+} from "./_quantity.util";
+
+export type QuantityStepperProps = {
+  /**
+   * Disables the buttons. The field stays editable so focus survives a line
+   * going pending between two typed digits; callers queue or coalesce changes.
+   */
+  isDisabled?: boolean;
+  label: string;
+  max?: number | null;
+  min?: number;
+  onChange(value: number): void;
+  /** When set, the decrease button at `min` removes the line instead of being disabled. */
+  onRemove?: () => void;
+  size?: "md" | "lg";
+  value: number;
+};
+
+export function QuantityStepper({
+  isDisabled = false,
+  label,
+  max = null,
+  min = 1,
+  onChange,
+  onRemove,
+  size = "md",
+  value,
+}: QuantityStepperProps) {
+  // Raw text while the person types, with the committed value it last saw.
+  const [storedField, setField] = useState<QuantityField>({
+    draft: null,
+    value,
+  });
+  // Every change of the committed value (server cap, button press, rollback)
+  // re-checks the draft during render, so the field cannot show stale text.
+  const field = reconcileDraft(storedField, value);
+
+  if (field !== storedField) setField(field);
+  const shownDraft = visibleDraft(field.draft, value);
+
+  const isAtMin = value <= min;
+  const isAtMax = max !== null && value >= max;
+  const removes = isAtMin && onRemove !== undefined;
+  const buttonSize = size === "lg" ? "size-control-lg" : "size-control";
+
+  return (
+    <div className="rounded-control border-border/80 bg-surface inline-flex items-center gap-1 border p-0.5">
+      <Button
+        aria-label="افزایش تعداد"
+        className={buttonSize}
+        isDisabled={isDisabled || isAtMax}
+        isIconOnly
+        onPress={() => onChange(clampQuantity(value + 1, min, max))}
+        variant="ghost"
+      >
+        <PlusIcon className="size-4" />
+      </Button>
+
+      <Input
+        aria-label={label}
+        className={cn(
+          "min-w-0 border-0 bg-transparent text-center font-semibold tabular-nums shadow-none",
+          size === "lg" ? "w-16" : "w-12",
+        )}
+        dir="ltr"
+        inputMode="numeric"
+        onBlur={() => setField({ draft: null, value })}
+        onChange={(event) => {
+          const typed = readTypedQuantity(event.target.value, min, max);
+          setField({ draft: draftForTyped(typed, value), value });
+
+          if (typed.commit !== null) onChange(typed.commit);
+        }}
+        type="text"
+        value={shownDraft ?? formatNumber(value)}
+      />
+
+      <Button
+        aria-label={removes ? "حذف از سبد خرید" : "کاهش تعداد"}
+        className={buttonSize}
+        isDisabled={isDisabled || (isAtMin && !removes)}
+        isIconOnly
+        onPress={() => {
+          if (removes) {
+            onRemove();
+          } else {
+            onChange(clampQuantity(value - 1, min, max));
+          }
+        }}
+        variant={removes ? "danger-soft" : "ghost"}
+      >
+        {removes ? (
+          <TrashIcon className="size-4" />
+        ) : (
+          <MinusIcon className="size-4" />
+        )}
+      </Button>
+    </div>
+  );
+}

@@ -78,7 +78,7 @@ export default [
     },
   },
   {
-    files: ["src/shared/lib/format.ts"],
+    files: ["src/shared/lib/format.util.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

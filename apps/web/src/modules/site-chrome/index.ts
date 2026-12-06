@@ -1,1 +1,1 @@
-export { StorefrontProviders } from "./storefront-providers";
+export { StorefrontProviders } from "./storefront.provider.client";

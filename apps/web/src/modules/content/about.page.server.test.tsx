@@ -15,7 +15,7 @@ const warned: Array<{ event: string }> = [];
 
 mock.module("server-only", () => ({}));
 const realNextServer = await import("next/server");
-const realLogging = await import("@/shared/lib/logging");
+const realLogging = await import("@/shared/lib/logging.service.server");
 
 mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 // Bun module mocks are process-wide: stub every export so later test files still resolve their imports.
@@ -28,7 +28,7 @@ mock.module("./cms-reads.service.server", () => ({
   getSiteChrome: async () => null,
   getContentPage: () => (cmsFailure ? Promise.reject(cmsFailure) : Promise.resolve(cmsPage)),
 }));
-mock.module("@/shared/lib/logging", () => ({
+mock.module("@/shared/lib/logging.service.server", () => ({
   ...realLogging,
   logWebWarn: (fields: { event: string }) => { warned.push(fields); },
 }));
