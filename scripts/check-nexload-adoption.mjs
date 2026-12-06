@@ -62,8 +62,8 @@ await walk(join(root, "packages"));
 // Adopted SDK entry points. A missing needle is an error.
 const required = [
   ["packages/schema/src/fields/semantic-fields.ts", "@nexload-sdk/payload-fields"],
-  ["apps/cms/src/modules/content/rich-text-editor.ts", "@nexload-sdk/payload-editor"],
-  ["apps/cms/src/modules/content/rich-text-editor.ts", "createEditor"],
+  ["apps/cms/src/lib/rich-text-editor.ts", "@nexload-sdk/payload-editor"],
+  ["apps/cms/src/lib/rich-text-editor.ts", "createEditor"],
   ["apps/cms/src/payload.config.ts", "createPayloadEndpoints"],
   ["apps/cms/src/payload.config.ts", "@nexload-sdk/payload-preset"],
   ["apps/web/next.config.ts", "cacheComponents: true"],

@@ -10,8 +10,8 @@ import { APIError } from "payload";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { configureRichTextEditor } from "../../lib/rich-text-editor";
 import { publishedOrStaff, staffOnly } from "../access";
-import { configureRichTextEditor } from "../content/rich-text-editor";
 import { productDocumentTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

@@ -2,9 +2,9 @@ import { legalPagesEntity } from "@repo/schema/content/legal-pages";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { configureRichTextEditor } from "../../lib/rich-text-editor";
 import { adminOnly } from "../access";
 import { managedGlobal } from "./global-kit";
-import { configureRichTextEditor } from "./rich-text-editor";
 
 export const LegalPagesGlobal = managedGlobal({
   access: { update: adminOnly, },

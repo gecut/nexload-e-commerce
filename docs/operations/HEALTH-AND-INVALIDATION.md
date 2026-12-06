@@ -6,7 +6,7 @@ All services use `@nexload-sdk/healthcheck` 5. Each service builds one manager w
 
 | Service | Manager | Runtime adapter | Routes |
 | --- | --- | --- | --- |
-| `apps/cms` | `apps/cms/src/lib/healthcheck.ts` | `nodeRuntimeAdapter()` from `@nexload-sdk/healthcheck-node` | `/api/health`, `/api/health/livez`, `/api/health/readyz`, `/api/health/diagnostics` |
+| `apps/cms` | `apps/cms/src/health/healthcheck.ts` | `nodeRuntimeAdapter()` from `@nexload-sdk/healthcheck-node` | `/api/health`, `/api/health/livez`, `/api/health/readyz`, `/api/health/diagnostics` |
 | `apps/web` | `apps/web/src/shared/lib/healthcheck.server.ts` | `nodeRuntimeAdapter()` | `/api/health/livez`, `/api/health/readyz`, `/api/health/diagnostics` |
 | `apps/api` | `apps/api/src/lib/healthcheck.ts` | `bunRuntimeAdapter()` from `@nexload-sdk/healthcheck-bun` | `/health`, `/health/liveness`, `/health/readiness`, `/health/diagnostics` |
 
@@ -19,7 +19,7 @@ Scopes and profiles:
 
 Route wiring:
 
-- CMS and Web create routes with `createNextHealthRoute` from `@nexload-sdk/healthcheck-next` (`apps/cms/src/lib/health-routes.ts`, `apps/web/src/shared/lib/health-routes.server.ts`). Responses use `cache: "no-store"`.
+- CMS and Web create routes with `createNextHealthRoute` from `@nexload-sdk/healthcheck-next` (`apps/cms/src/health/health-routes.ts`, `apps/web/src/shared/lib/health-routes.server.ts`). Responses use `cache: "no-store"`.
 - API builds its Bun route handlers in `apps/api/src/lib/health-routes.ts` with `statusToHttpStatus` and `toHealthJson` from `@nexload-sdk/healthcheck`.
 - Readiness uses `STRICT_READINESS_HTTP_STATUS_POLICY`.
 - Diagnostics require a bearer token and fail closed: without a configured token the CMS and Web routes return 503 with `HEALTHCHECK_TOKEN_MISSING`. Diagnostics output goes through `toHealthJson` with error messages and stacks removed.

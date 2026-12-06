@@ -1,4 +1,4 @@
-import { createProtectedCmsHealthRoute } from "@/lib/health-routes";
+import { createProtectedCmsHealthRoute } from "@/health/health-routes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

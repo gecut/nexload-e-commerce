@@ -4,10 +4,10 @@ import { faqEntity } from "@repo/schema/content/faq";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { configureRichTextEditor } from "../../lib/rich-text-editor";
 import { publishedOrStaff, staffOnly } from "../access";
 import { faqTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
-import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Faqs: CollectionConfig = {
   slug: "faqs",

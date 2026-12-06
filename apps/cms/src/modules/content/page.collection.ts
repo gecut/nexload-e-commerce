@@ -5,11 +5,11 @@ import { pageEntity } from "@repo/schema/content/page";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { cmsEnv } from "../../lib/env";
+import { configureRichTextEditor } from "../../lib/rich-text-editor";
 import { publishedOrStaff, staffOnly } from "../access";
 import { pageTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { rejectReservedPageSlug } from "./reserved-slugs";
-import { configureRichTextEditor } from "./rich-text-editor";
 
 export const Pages: CollectionConfig = {
   slug: "pages",

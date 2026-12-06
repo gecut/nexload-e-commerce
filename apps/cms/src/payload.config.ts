@@ -13,6 +13,7 @@ import { nexloadPreset } from "@nexload-sdk/payload-preset";
 
 import { jobs } from "./jobs";
 import { cmsEnv } from "./lib/env";
+import { editorFeatures } from "./lib/rich-text-editor";
 import {
   localizeCollection,
   localizeGlobal,
@@ -42,14 +43,12 @@ import { Faqs } from "./modules/content/faq.collection";
 import { LegalPagesGlobal } from "./modules/content/legal-pages.global";
 import { Navigation } from "./modules/content/navigation.global";
 import { Pages } from "./modules/content/page.collection";
-import { editorFeatures } from "./modules/content/rich-text-editor";
 import { StoreSettingsGlobal } from "./modules/content/store-settings.global";
 import { Addresses } from "./modules/customers/address.collection";
 import { Inquiries } from "./modules/inquiries/inquiry.collection";
 import { OutboxEvents } from "./modules/integration/outbox-event.collection";
 import { NotificationDeliveries } from "./modules/notifications/notification-delivery.collection";
 import { Notifications } from "./modules/notifications/notification.collection";
-import { cmsOperationHandlers } from "./modules/operations";
 import { cmsOperationAccess, serviceOperationAccess } from "./modules/operations.access";
 import { OrderEvents } from "./modules/orders/order-event.collection";
 import { OrderItems } from "./modules/orders/order-item.collection";
@@ -62,6 +61,7 @@ import { Reviews } from "./modules/reviews/review.collection";
 import { CommercePolicyGlobal } from "./modules/settings/commerce-policy.global";
 import { SmsSettingsGlobal } from "./modules/sms/sms-settings.global";
 import { WishlistItems } from "./modules/wishlist/wishlist-item.collection";
+import { cmsOperationHandlers } from "./operations";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
