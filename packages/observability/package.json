@@ -10,9 +10,9 @@
       "default": "./src/index.js"
     },
     "./testing": {
-      "types": "./src/testing.ts",
-      "import": "./src/testing.ts",
-      "default": "./src/testing.js"
+      "types": "./src/modules/testing/index.ts",
+      "import": "./src/modules/testing/index.ts",
+      "default": "./src/modules/testing/index.js"
     }
   },
   "scripts": {
