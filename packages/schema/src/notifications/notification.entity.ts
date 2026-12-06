@@ -20,8 +20,6 @@ export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
 export const notificationRouteKeySchema = z.enum(["order-detail"]);
 
-export type NotificationRouteKey = z.infer<typeof notificationRouteKeySchema>;
-
 export const notificationEntity = defineEntity({
   name: "Notification",
   fields: {

@@ -9,8 +9,6 @@ export const faqCategoryValues = [
   "pricing"
 ] as const;
 
-export type FaqCategoryValue = (typeof faqCategoryValues)[number];
-
 export const faqEntity = defineEntity({
   name: "Faq",
   fields: {

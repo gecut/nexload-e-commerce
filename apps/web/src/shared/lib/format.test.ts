@@ -7,7 +7,6 @@ import {
   formatMoney,
   formatNumber,
   formatPaddedNumber,
-  formatRelative,
 } from "./format";
 
 // Expected strings pinned from the output of the earlier Intl("fa-IR") implementation.
@@ -35,12 +34,6 @@ const EXPECTED = {
     undefinedValue: "",
     invalid: "",
   },
-  relative: {
-    fiveMinutesAgo: "۵ دقیقه پیش",
-    nullValue: "",
-    undefinedValue: "",
-    invalid: "",
-  },
 } as const;
 
 test("formatMoney formats numbers with fa-IR digits, U+066C grouping, and تومان suffix", () => {
@@ -62,16 +55,6 @@ test("formatDate formats valid ISO strings in Persian calendar and returns empty
   assert.equal(formatDate(null), EXPECTED.date.nullValue);
   assert.equal(formatDate(undefined), EXPECTED.date.undefinedValue);
   assert.equal(formatDate("not-a-date"), EXPECTED.date.invalid);
-});
-
-test("formatRelative formats relative time with explicit now and returns empty string for empty/invalid inputs", () => {
-  assert.equal(
-    formatRelative("2026-03-21T12:00:00.000Z", "2026-03-21T12:05:00.000Z"),
-    EXPECTED.relative.fiveMinutesAgo,
-  );
-  assert.equal(formatRelative(null), EXPECTED.relative.nullValue);
-  assert.equal(formatRelative(undefined), EXPECTED.relative.undefinedValue);
-  assert.equal(formatRelative("not-a-date"), EXPECTED.relative.invalid);
 });
 
 test("formatMoney never throws for values outside the canonical money range", () => {

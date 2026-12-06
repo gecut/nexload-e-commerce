@@ -17,10 +17,6 @@ export const notificationDeliveryStatusSchema = z.enum([
   "uncertain"
 ]);
 
-export type NotificationDeliveryStatus = z.infer<
-  typeof notificationDeliveryStatusSchema
->;
-
 export const notificationDeliveryEntity = defineEntity({
   name: "NotificationDelivery",
   fields: {

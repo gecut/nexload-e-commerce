@@ -169,10 +169,6 @@ export function requiredSeedValue<T>(value: T | undefined, label: string): T {
   return value;
 }
 
-export function idOf(value: number | { id: number }): number {
-  return typeof value === "number" ? value : value.id;
-}
-
 export function basisPointsForUnitPrice(
   basePrice: number,
   unitPrice: number,

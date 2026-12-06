@@ -1,7 +1,6 @@
 import { formatJalali } from "@nexload-sdk/persian/date";
 import { formatNumber as formatPersianNumber } from "@nexload-sdk/persian/digits";
 import { formatMoney as formatPersianMoney, money } from "@nexload-sdk/persian/money";
-import { formatRelativeTime } from "@nexload-sdk/persian/relative";
 
 const numberFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
@@ -35,13 +34,4 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return "";
 
   return formatJalali(value, { format: "medium" }) ?? "";
-}
-
-export function formatRelative(
-  value: string | null | undefined,
-  now?: string | Date | number,
-): string {
-  if (!value) return "";
-
-  return formatRelativeTime(value, now === undefined ? undefined : { now }) ?? "";
 }

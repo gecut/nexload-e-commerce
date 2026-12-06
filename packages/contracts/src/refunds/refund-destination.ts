@@ -23,5 +23,3 @@ export const refundDestinationInputSchema = z.object({
   (value) => (value.sheba === undefined) !== (value.cardNumber === undefined),
   { message: "یکی از شماره شبا یا شماره کارت را وارد کنید.", path: ["sheba"], },
 );
-
-export type RefundDestinationInput = z.output<typeof refundDestinationInputSchema>;

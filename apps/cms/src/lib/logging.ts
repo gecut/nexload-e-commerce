@@ -38,10 +38,6 @@ export function cmsTraceId (headers: Headers | undefined): string {
   return resolveTraceId(headers?.get(TRACE_HEADER));
 }
 
-export function currentCmsTraceId (): string | undefined {
-  return traceStorage.getStore()?.traceId;
-}
-
 export function currentCmsLogger (component = "runtime"): Logger {
   const state = traceStorage.getStore();
 
