@@ -1,11 +1,11 @@
-export { apiContract } from "./api";
-export type { ApiContract } from "./api";
+export { apiContract } from "./modules/api/index";
+export type { ApiContract } from "./modules/api/index";
 export {
   cmsOperations,
   notificationOutboxEventSchema,
   outboxEventSchema
-} from "./cms";
+} from "./modules/cms/index";
 export type {
   NotificationOutboxEvent,
   OutboxEvent
-} from "./cms";
+} from "./modules/cms/index";

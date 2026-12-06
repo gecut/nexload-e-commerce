@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+/** The runtime keys of each subpath entry, captured before the nexload-way move. They must not change. */
+const expectedKeys = {
+  "@repo/contracts": [
+    "apiContract",
+    "cmsOperations",
+    "notificationOutboxEventSchema",
+    "outboxEventSchema"
+  ],
+  "@repo/contracts/address-bounds": ["addressBounds"],
+  "@repo/contracts/api": ["apiContract"],
+  "@repo/contracts/api/client": ["browserApiContract"],
+  "@repo/contracts/cache-tags": ["CACHE_TAGS"],
+  "@repo/contracts/cms": [
+    "addressOutputSchema",
+    "addressProjectionSchema",
+    "articleCardProjectionSchema",
+    "articleCategoryProjectionSchema",
+    "articleDetailProjectionSchema",
+    "cartProjectionSchema",
+    "cartQuoteSchema",
+    "categoryProjectionSchema",
+    "checkoutPreviewSchema",
+    "cmsOperations",
+    "commerceOperationErrors",
+    "mediaProjectionSchema",
+    "notificationOutboxEventSchema",
+    "notificationProjectionSchema",
+    "orderDetailSchema",
+    "orderSummarySchema",
+    "outboxEventSchema",
+    "paymentRejectionReasonSchema",
+    "paymentResultOutcomeSchema",
+    "paymentResultOutcomes",
+    "pricingSnapshotSchema",
+    "productCardSchema",
+    "productPricingTierProjectionSchema",
+    "productVariantProjectionSchema",
+    "ratingSummarySchema",
+    "reviewProjectionSchema",
+    "skippedCartItemSchema",
+    "staffOrderActions",
+    "staffOrderViewSchema",
+    "tagProjectionSchema",
+    "variantPricingTierProjectionSchema"
+  ],
+  "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],
+} as const;
+
+test("every subpath entry exports the same runtime names", async () => {
+  for (const [specifier, keys] of Object.entries(expectedKeys)) {
+    const entry = await import(specifier) as Record<string, unknown>;
+
+    assert.deepEqual(Object.keys(entry).sort(), [...keys], specifier);
+  }
+});
