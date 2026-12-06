@@ -34,3 +34,13 @@ test("a missing value is rejected", () => {
 test("a path the URL parser cannot read is rejected", () => {
   assert.equal(getSafeReturnUrl("//["), null);
 });
+
+for (const value of ["/.//evil.com", "/..//evil.com", "/%2e//evil.com", "/./\\evil.com"]) {
+  test(`a dot segment that leaves a protocol-relative path is rejected: ${JSON.stringify(value)}`, () => {
+    assert.equal(getSafeReturnUrl(value), null);
+  });
+}
+
+test("a dot segment that stays on a local path is normalized", () => {
+  assert.equal(getSafeReturnUrl("/a/../shop"), "/shop");
+});

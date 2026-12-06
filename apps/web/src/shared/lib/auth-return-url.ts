@@ -27,6 +27,9 @@ export function getSafeReturnUrl(rawUrl: string | null | undefined): string | nu
     return null;
   }
   if (url.origin !== PLACEHOLDER_ORIGIN) return null;
+  // Dot segments resolve away, so "/.//evil.com" parses to the pathname "//evil.com", which a browser reads as another host.
+  // The parser turns a backslash into "/", so this check also covers "/./" followed by a backslash.
+  if (url.pathname.startsWith("//")) return null;
 
   return `${url.pathname}${url.search}${url.hash}`;
 }
