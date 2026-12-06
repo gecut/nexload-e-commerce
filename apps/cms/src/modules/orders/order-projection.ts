@@ -6,10 +6,10 @@ import { z } from "zod";
 import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
 import type { CustomerCancelUntil } from "../settings/commerce-policy";
 
-import { trackingUrl } from "../checkout/shipping-policy";
-import { refundProjection } from "../payments/refunds";
+import { refundProjection } from "../refunds/refunds";
 import { customerActions } from "./order-lifecycle";
 import { readTaxSnapshot } from "./order-tax-snapshot";
+import { trackingUrl } from "./order-tracking";
 
 export type OrderSummary = z.output<typeof orderSummarySchema>;
 export type OrderDetail = z.output<typeof orderDetailSchema>;

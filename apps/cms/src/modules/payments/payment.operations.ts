@@ -29,10 +29,6 @@ import {
   type TransitionRequest,
 } from "../orders/order-transitions";
 import {
-  decidePrepare,
-  VERIFYING_LEASE_MS,
-} from "./payment-verification-policy";
-import {
   CLEARED_DESTINATION,
   lockPayment,
   lockPendingRefund,
@@ -41,7 +37,11 @@ import {
   paymentStatusAfterRefund,
   refundProjection,
   SYSTEM_REFUND_ACTOR,
-} from "./refunds";
+} from "../refunds/refunds";
+import {
+  decidePrepare,
+  VERIFYING_LEASE_MS,
+} from "./payment-verification-policy";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];

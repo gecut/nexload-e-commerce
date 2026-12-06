@@ -1,8 +1,10 @@
 import type { CollectionBeforeOperationHook } from "payload";
+import type { z } from "zod";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
-import type { TaxSnapshot } from "../checkout/tax-policy";
+/** The order's `taxSnapshot` group. The group is nullable, which its inferred type does not show. */
+export type TaxSnapshot = NonNullable<z.output<typeof orderEntity.fields.taxSnapshot.schema>>;
 
 /**
  * `taxSnapshot` is nullable, but Payload stores a group as flat columns and cannot take or return null

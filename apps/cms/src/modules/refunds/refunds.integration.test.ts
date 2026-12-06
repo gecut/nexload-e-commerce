@@ -171,7 +171,7 @@ if (!payload) {
   });
 
   test("an admin settles a pending refund: the payment is refunded and the destination is cleared", async () => {
-    const { paymentHandlers } = await import("./payment.operations");
+    const { paymentHandlers } = await import("../payments/payment.operations");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
     await payload.update({
@@ -218,7 +218,7 @@ if (!payload) {
   });
 
   test("an employee cannot settle a refund", async () => {
-    const { paymentHandlers } = await import("./payment.operations");
+    const { paymentHandlers } = await import("../payments/payment.operations");
     const { cmsOperationAccess } = await import("../operations.access");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
@@ -238,7 +238,7 @@ if (!payload) {
   });
 
   test("an admin rejects a pending refund: the destination is cleared and no total changes", async () => {
-    const { paymentHandlers } = await import("./payment.operations");
+    const { paymentHandlers } = await import("../payments/payment.operations");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, 200_000);
     await payload.update({
@@ -323,7 +323,7 @@ if (!payload) {
 
   test("a settled refund takes no destination", async () => {
     const { orderHandlers } = await import("../orders/order.operations");
-    const { paymentHandlers } = await import("./payment.operations");
+    const { paymentHandlers } = await import("../payments/payment.operations");
     const payment = await paidPayment(payload);
     const customerId = await customerIdOf(payload, payment);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);

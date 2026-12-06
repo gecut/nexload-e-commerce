@@ -1,6 +1,4 @@
-import type { orderEntity } from "@repo/schema/orders/order";
-import type { z } from "zod";
-
+import type { TaxSnapshot } from "../orders/order-tax-snapshot";
 import type { StoreSettings } from "../settings/store-settings";
 
 export type TaxSettings = StoreSettings["tax"];
@@ -18,9 +16,6 @@ export type TaxResult = {
   snapshot: TaxSnapshot | null;
   taxAmount: number;
 };
-
-/** The order's `taxSnapshot` group. The group is nullable, which its inferred type does not show. */
-export type TaxSnapshot = NonNullable<z.output<typeof orderEntity.fields.taxSnapshot.schema>>;
 
 const BASIS_POINTS = 10_000;
 

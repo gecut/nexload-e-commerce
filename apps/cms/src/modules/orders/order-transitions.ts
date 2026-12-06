@@ -12,7 +12,7 @@ import { lockOrderForUpdate } from "../../lib/postgres-transaction";
 import { relationId } from "../../lib/relation-id";
 import { isStaff } from "../access";
 import { releaseOrderStock } from "../catalog/stock";
-import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../payments/refunds";
+import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "../refunds/refunds";
 import {
   type ClosingTarget,
   decideTransition,

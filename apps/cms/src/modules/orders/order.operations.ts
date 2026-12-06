@@ -21,7 +21,7 @@ import {
   ordersNeedingRefundDestination,
   refundProjection,
   staffOrderRefunds,
-} from "../payments/refunds";
+} from "../refunds/refunds";
 import { type CommercePolicy, readCommercePolicy } from "../settings/commerce-policy";
 import { staffActions } from "./order-lifecycle";
 import { toOrderDetail, toOrderSummary } from "./order-projection";

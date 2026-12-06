@@ -19,6 +19,7 @@ import type {
   ProductVariant,
   ShippingMethod,
 } from "../../generated/payload-types";
+import type { TaxSnapshot } from "../orders/order-tax-snapshot";
 
 import { writeCmsEvent } from "../../lib/logging";
 import { isUniqueViolation } from "../../lib/postgres-errors";
@@ -46,7 +47,7 @@ import {
   shippingCost,
   type ShippingRule,
 } from "./shipping-policy";
-import { computeTax, type TaxSnapshot } from "./tax-policy";
+import { computeTax } from "./tax-policy";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 
