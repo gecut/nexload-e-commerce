@@ -5,7 +5,7 @@ import { outboxEventEntity } from "@repo/schema/integration/outbox-event";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../access";
 
 type OutboxEventInput = {
   payload?: unknown
@@ -35,7 +35,7 @@ export const OutboxEvents: CollectionConfig = {
   labels: { plural: "رویدادهای خروجی", singular: "رویداد خروجی", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: serviceOrAdmin,
     update: serviceOrAdmin,
   },

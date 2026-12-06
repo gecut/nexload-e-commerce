@@ -4,14 +4,14 @@ import { authChallengeEntity } from "@repo/schema/auth/auth-challenge";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../access";
 
 export const AuthChallenges: CollectionConfig = {
   slug: "auth-challenges",
   labels: { plural: "چالش‌های احراز هویت", singular: "چالش احراز هویت", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: serviceOrAdmin,
     update: serviceOrAdmin,
   },

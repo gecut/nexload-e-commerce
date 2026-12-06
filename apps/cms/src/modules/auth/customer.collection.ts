@@ -4,7 +4,7 @@ import { customerEntity } from "@repo/schema/auth/customer";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isStaff, ownCustomerRecord, serviceOrStaff } from "../access";
+import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "../access";
 import {
   bumpSessionVersionOnLeavingActive,
   omitSessionVersionOnUpdate,
@@ -18,7 +18,7 @@ export const Customers: CollectionConfig = {
   access: {
     admin: () => false,
     create: serviceOrStaff,
-    delete: () => false,
+    delete: nobody,
     read: ownCustomerRecord,
     update: ownCustomerRecord,
   },
@@ -31,7 +31,7 @@ export const Customers: CollectionConfig = {
       "createdAt",
     ],
     group: "فروش و سفارش",
-    hidden: ({ user }) => !isStaff(user),
+    hidden: hiddenUnlessStaff,
     listSearchableFields: ["firstName", "lastName", "phone"],
     useAsTitle: "phone",
   },

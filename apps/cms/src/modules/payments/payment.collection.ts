@@ -4,14 +4,14 @@ import { paymentEntity } from "@repo/schema/payments/payment";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const Payments: CollectionConfig = {
   slug: "payments",
   labels: { plural: "پرداخت‌ها", singular: "پرداخت", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: ownerThroughOrPrivileged("order.customer"),
     update: serviceOrAdmin,
   },

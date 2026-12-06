@@ -4,7 +4,7 @@ import { orderEntity } from "@repo/schema/orders/order";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../access";
+import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../access";
 import { writeNullTaxSnapshot } from "./order-tax-snapshot";
 
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
@@ -41,7 +41,7 @@ export const Orders: CollectionConfig = {
   defaultSort: "-createdAt",
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: ownerOrPrivileged("customer"),
     update: serviceOrAdmin,
   },

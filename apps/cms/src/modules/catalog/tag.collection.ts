@@ -4,14 +4,14 @@ import { tagEntity } from "@repo/schema/catalog/tag";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { publicRead, staffOnly } from "../access";
+import { nobody, publicRead, staffOnly } from "../access";
 import { tagCollectionTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
 export const Tags: CollectionConfig = {
   slug: "tags",
   labels: { plural: "برچسب‌ها", singular: "برچسب", },
-  access: { create: staffOnly, delete: () => false, read: publicRead, update: staffOnly },
+  access: { create: staffOnly, delete: nobody, read: publicRead, update: staffOnly },
   admin: {
     defaultColumns: ["title", "slug", "updatedAt"],
     group: "فروشگاه",

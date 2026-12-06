@@ -4,14 +4,14 @@ import { orderEventEntity } from "@repo/schema/orders/order-event";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerThroughOrPrivileged, serviceOrStaff } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrStaff } from "../access";
 
 export const OrderEvents: CollectionConfig = {
   slug: "order-events",
   labels: { plural: "رویدادهای سفارش", singular: "رویداد سفارش", },
   access: {
     create: serviceOrStaff,
-    delete: () => false,
+    delete: nobody,
     read: ownerThroughOrPrivileged("order.customer"),
     update: () => false,
   },

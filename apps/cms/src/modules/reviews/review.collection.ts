@@ -3,7 +3,6 @@ import type {
   CollectionAfterChangeHook,
   CollectionBeforeChangeHook,
   CollectionConfig,
-  FieldAccess,
   PayloadRequest,
 } from "payload";
 
@@ -16,7 +15,7 @@ import type { Review } from "../../generated/payload-types";
 
 import { postgresTransaction } from "../../lib/postgres-transaction";
 import { relationId } from "../../lib/relation-id";
-import { isAdmin, isService, isStaff, publishedOrStaff, serverOnlyField, staffOnly } from "../access";
+import { isAdmin, isService, isStaff, nobody, publishedOrStaff, serverOnlyField, staffOnly, staffOnlyField } from "../access";
 import { reviewTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { readCommercePolicy } from "../settings/commerce-policy";
@@ -26,7 +25,6 @@ type ReviewStatus = NonNullable<Review["status"]>;
 
 const createVerifiedReview: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
-const staffField: FieldAccess = ({ req, }) => isStaff(req.user);
 
 /** The status each review had under its row lock, per request, from `beforeChange` to `afterChange`. */
 const lockedStatusesByRequest = new WeakMap<PayloadRequest, Map<number, ReviewStatus>>();
@@ -105,8 +103,8 @@ for (const field of fields) {
   if (["status", "moderatedBy", "moderatedAt"].includes(field.name)) {
     Object.assign(field, { access: {
       ...access,
-      create: staffField,
-      update: staffField,
+      create: staffOnlyField,
+      update: staffOnlyField,
     }, });
   }
 }
@@ -122,7 +120,7 @@ export const Reviews: CollectionConfig = {
   defaultSort: "-createdAt",
   access: {
     create: createVerifiedReview,
-    delete: () => false,
+    delete: nobody,
     read: publishedOrStaff("status", "approved"),
     update: staffOnly,
   },

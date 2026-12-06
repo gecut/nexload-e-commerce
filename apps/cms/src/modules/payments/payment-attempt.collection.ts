@@ -4,14 +4,14 @@ import { paymentAttemptEntity } from "@repo/schema/payments/payment-attempt";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const PaymentAttempts: CollectionConfig = {
   slug: "payment-attempts",
   labels: { plural: "تلاش‌های پرداخت", singular: "تلاش پرداخت", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: ownerThroughOrPrivileged("payment.order.customer"),
     update: serviceOrAdmin,
   },

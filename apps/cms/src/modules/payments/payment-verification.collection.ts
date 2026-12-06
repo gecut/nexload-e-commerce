@@ -4,14 +4,14 @@ import { paymentVerificationEntity } from "@repo/schema/payments/payment-verific
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../access";
 
 export const PaymentVerifications: CollectionConfig = {
   slug: "payment-verifications",
   labels: { plural: "نتایج راستی‌آزمایی پرداخت", singular: "نتیجه راستی‌آزمایی پرداخت", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: serviceOrAdmin,
     update: () => false,
   },

@@ -10,7 +10,7 @@ import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isAdmin, isStaff, staffOnly } from "../access";
+import { isAdmin, isStaff, nobody, staffOnly } from "../access";
 
 export function syncStaffPhoneIdentity({
   data,
@@ -81,7 +81,7 @@ export const Staff: CollectionConfig = {
   access: {
     admin: ({ req }) => isStaff(req.user),
     create: adminOrFirstStaff,
-    delete: () => false,
+    delete: nobody,
     read: staffOnly,
     update: ({ req }) => {
       if (isAdmin(req.user)) return true;

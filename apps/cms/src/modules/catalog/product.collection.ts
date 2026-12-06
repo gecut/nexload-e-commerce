@@ -12,7 +12,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { configureRichTextEditor } from "../../lib/rich-text-editor";
 import { storefrontPreview } from "../../lib/storefront-preview";
-import { publishedOrStaff, staffOnly } from "../access";
+import { nobody, publishedOrStaff, staffOnly } from "../access";
 import { productDocumentTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
@@ -136,7 +136,7 @@ export const Products: CollectionConfig = {
   defaultSort: "-updatedAt",
   access: {
     create: staffOnly,
-    delete: () => false,
+    delete: nobody,
     read: publishedOrStaff("status", "published"),
     update: staffOnly,
   },

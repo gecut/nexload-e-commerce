@@ -5,7 +5,7 @@ import { APIError } from "payload";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { publishedOrStaff, staffOnly } from "../access";
+import { nobody, publishedOrStaff, staffOnly } from "../access";
 import { categoryTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 
@@ -47,7 +47,7 @@ export const Categories: CollectionConfig = {
   defaultSort: "title",
   access: {
     create: staffOnly,
-    delete: () => false,
+    delete: nobody,
     read: publishedOrStaff("active", true),
     update: staffOnly,
   },

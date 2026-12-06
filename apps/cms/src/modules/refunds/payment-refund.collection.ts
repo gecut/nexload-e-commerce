@@ -4,7 +4,7 @@ import { paymentRefundEntity } from "@repo/schema/payments/payment-refund";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly, isAdmin } from "../access";
+import { adminOnly, isAdmin, nobody } from "../access";
 
 const fields = payloadFields(paymentRefundEntity).all();
 
@@ -25,7 +25,7 @@ export const PaymentRefunds: CollectionConfig = {
   // Rows change only through the refund operations.
   access: {
     create: () => false,
-    delete: () => false,
+    delete: nobody,
     read: adminOnly,
     update: () => false,
   },

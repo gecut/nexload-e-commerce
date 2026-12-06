@@ -8,7 +8,7 @@ import { APIError } from "payload";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { publicRead, staffOnly } from "../access";
+import { nobody, publicRead, staffOnly } from "../access";
 
 const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
 
@@ -42,7 +42,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   access: {
     create: staffOnly,
-    delete: () => false,
+    delete: nobody,
     read: publicRead,
     update: staffOnly,
   },

@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrStaff, staffOnly } from "../access";
+import { nobody, serviceOrStaff, staffOnly } from "../access";
 import { validateDiscountScopeChange } from "./discount-scope.hooks";
 
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {
@@ -46,7 +46,7 @@ export const Discounts: CollectionConfig = {
   defaultSort: "-createdAt",
   access: {
     create: staffOnly,
-    delete: () => false,
+    delete: nobody,
     read: serviceOrStaff,
     update: staffOnly,
   },

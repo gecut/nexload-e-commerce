@@ -4,7 +4,7 @@ import { serviceAccountEntity } from "@repo/schema/auth/service-account";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly, isAdmin } from "../access";
+import { adminOnly, hiddenUnlessAdmin, isAdmin } from "../access";
 
 export const ServiceAccounts: CollectionConfig = {
   slug: "service-accounts",
@@ -23,7 +23,7 @@ export const ServiceAccounts: CollectionConfig = {
   admin: {
     defaultColumns: ["name", "identifier", "active", "updatedAt"],
     group: "مدیریت",
-    hidden: ({ user }) => !isAdmin(user),
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "name",
   },
   fields: payloadFields(serviceAccountEntity).all(),

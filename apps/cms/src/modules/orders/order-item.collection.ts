@@ -4,14 +4,14 @@ import { orderItemEntity } from "@repo/schema/orders/order-item";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const OrderItems: CollectionConfig = {
   slug: "order-items",
   labels: { plural: "اقلام سفارش", singular: "قلم سفارش", },
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: ownerThroughOrPrivileged("order.customer"),
     update: () => false,
   },

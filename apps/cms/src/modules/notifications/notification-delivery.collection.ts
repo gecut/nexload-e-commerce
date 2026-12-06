@@ -4,7 +4,7 @@ import { notificationDeliveryEntity } from "@repo/schema/notifications/notificat
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isAdmin, isService } from "../access";
+import { isAdmin, isService, nobody } from "../access";
 
 const notificationDeliveryAccess: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");
@@ -15,7 +15,7 @@ export const NotificationDeliveries: CollectionConfig = {
   defaultSort: "-createdAt",
   access: {
     create: notificationDeliveryAccess,
-    delete: () => false,
+    delete: nobody,
     read: notificationDeliveryAccess,
     update: notificationDeliveryAccess,
   },

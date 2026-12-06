@@ -50,8 +50,16 @@ export const publicRead: Access = () => true;
 export const authenticated: Access = ({ req }) => Boolean(principal(req.user));
 export const adminOnly: Access = ({ req }) => isAdmin(req.user);
 export const staffOnly: Access = ({ req }) => isStaff(req.user);
+/** Denies every request, including admins: the record is immutable once written, or is only changed through `overrideAccess: true`. */
+export const nobody: Access = () => false;
+/** Field access for a value only staff may write. */
+export const staffOnlyField: FieldAccess = ({ req }) => isStaff(req.user);
 /** Field access for a value only the server writes (through `overrideAccess: true` or a hook). */
 export const serverOnlyField: FieldAccess = () => false;
+/** Admin sidebar visibility: hides a collection from everyone who is not staff. */
+export const hiddenUnlessStaff = ({ user }: { user: unknown }): boolean => !isStaff(user);
+/** Admin sidebar visibility: hides a collection from everyone who is not an admin. */
+export const hiddenUnlessAdmin = ({ user }: { user: unknown }): boolean => !isAdmin(user);
 export const serviceOrAdmin: Access = ({ req }) =>
   isAdmin(req.user) || isService(req.user);
 export const serviceOrStaff: Access = ({ req }) =>

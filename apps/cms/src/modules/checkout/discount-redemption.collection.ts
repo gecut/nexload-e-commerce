@@ -4,13 +4,13 @@ import { discountRedemptionEntity } from "@repo/schema/checkout/discount-redempt
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../access";
 
 export const DiscountRedemptions: CollectionConfig = {
   slug: "discount-redemptions",
   access: {
     create: serviceOrAdmin,
-    delete: () => false,
+    delete: nobody,
     read: serviceOrAdmin,
     update: () => false,
   },
