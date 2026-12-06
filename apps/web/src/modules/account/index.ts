@@ -1,13 +1,8 @@
 export type { AddressFormDialogProps } from "./address-form-dialog.comp.client";
 export type { AddressFormValues, AddressPayload } from "./address.schema";
-export { AddressesPage } from "./addresses.page.client";
 export { AccountAsyncState } from "./async-state.comp";
 export { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 export type { ConfirmActionDialogProps } from "./confirm-action-dialog.comp.client";
-export { NotificationsPage } from "./notifications.page.client";
-export { ProfileOverview } from "./overview.page.client";
 export type { AccountAddress } from "./profile.types";
-export { ProfileShell } from "./shell.layout.client";
 export { AccountStatusChip } from "./status-chip.comp";
 export { AccountSurface } from "./surface.comp";
-export { WishlistPage } from "./wishlist.page.client";

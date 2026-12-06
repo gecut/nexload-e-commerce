@@ -1,12 +1,8 @@
-export { CompleteProfileForm } from "./complete-profile-form.comp.client";
 export { CompleteProfileRoutePage } from "./complete-profile-route.page";
 export { AuthField } from "./field.comp.client";
 export { NameFields } from "./name-fields.comp.client";
-export { PasswordResetForm } from "./password-reset-form.comp.client";
 export { PhoneField, sanitizePhoneNumber } from "./phone-field.comp.client";
 export { ResetPasswordRoutePage } from "./reset-password-route.page";
 export { AuthRouteLayout, authRouteMetadata } from "./route.layout";
-export { AuthShell } from "./shell.layout";
 export { SignInRoutePage } from "./sign-in-route.page";
 export { AuthSubmitButton } from "./submit-button.comp.client";
-export { UnifiedAuthCard } from "./unified-auth-card.comp.client";
