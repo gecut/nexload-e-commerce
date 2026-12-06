@@ -74,7 +74,8 @@ const auth = {
       password: z.string().min(8)
         .max(128),
       phone: z.string().trim()
-        .min(1),
+        .min(1)
+        .max(32),
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
@@ -95,7 +96,8 @@ const auth = {
   requestOtp: oc.route({ method: "POST", path: "/auth/otp/request", })
     .input(z.object({
       phone: z.string().trim()
-        .min(1),
+        .min(1)
+        .max(32),
     }))
     .output(z.object({
       challengeToken: z.string().min(1),
@@ -104,7 +106,8 @@ const auth = {
   requestPasswordReset: oc.route({ method: "POST", path: "/auth/password/reset/request", })
     .input(z.object({
       phone: z.string().trim()
-        .min(1),
+        .min(1)
+        .max(32),
     }))
     .output(z.object({
       challengeToken: z.string().min(1),
@@ -117,7 +120,8 @@ const auth = {
       password: z.string().min(8)
         .max(128),
       phone: z.string().trim()
-        .min(1),
+        .min(1)
+        .max(32),
     }))
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
@@ -132,7 +136,8 @@ const auth = {
       challengeToken: z.string().min(1),
       code: z.string().regex(/^\d{6}$/u),
       phone: z.string().trim()
-        .min(1),
+        .min(1)
+        .max(32),
     }))
     .output(z.object({
       isNewCustomer: z.boolean(),

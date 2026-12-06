@@ -60,3 +60,20 @@ test("phone schema types stay plain strings", () => {
   assertType<Equal<z.input<typeof cmsRequestOtp.input>["phone"], string>>(true);
   assertType<Equal<z.output<typeof cmsRequestOtp.input>["phone"], string>>(true);
 });
+
+test("every api auth input refuses a phone longer than 32 characters", () => {
+  const body = { challengeToken: "challenge", code: "123456", password: "a-long-password", };
+  const inputs = [
+    apiContract.auth.loginWithPassword,
+    apiContract.auth.requestOtp,
+    apiContract.auth.requestPasswordReset,
+    apiContract.auth.resetPassword,
+    apiContract.auth.verifyOtp,
+  ].map((procedure) => procedure["~orpc"].inputSchema);
+
+  for (const input of inputs) {
+    assert.ok(input);
+    assert.equal(input.safeParse({ ...body, phone: "9".repeat(32), }).success, true);
+    assert.equal(input.safeParse({ ...body, phone: "9".repeat(33), }).success, false);
+  }
+});

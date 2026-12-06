@@ -304,6 +304,8 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
+        `password-login-client:${identity}`, 30, 15 * 60_000
+      ) || !consumeRateLimit(
         `password-login:${identity}:${phoneRateKey(input.phone)}`, 10, 15 * 60_000
       )) {
         throw errors.RATE_LIMITED();
@@ -379,6 +381,8 @@ const router = base.router({
       const identity = identityOf(context);
 
       if (!consumeRateLimit(
+        `password-reset-verify-client:${identity}`, 20, 15 * 60_000
+      ) || !consumeRateLimit(
         `password-reset-verify:${identity}:${phoneRateKey(input.phone)}`, 10, 15 * 60_000
       )) {
         throw errors.RATE_LIMITED();

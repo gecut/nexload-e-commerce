@@ -32,8 +32,10 @@ mock.module(
     cms: {
       operations: {
         auth: {
+          authenticatePassword: cmsOperation("auth.authenticatePassword"),
           requestOtp: cmsOperation("auth.requestOtp"),
           revokeSessions: cmsOperation("auth.revokeSessions"),
+          verifyOtp: cmsOperation("auth.verifyOtp"),
         },
         carts: { get: cmsOperation("carts.get"), },
         customers: { getSessionProfile: cmsOperation("customers.getSessionProfile"), },
@@ -514,5 +516,50 @@ test(
     assert.deepEqual(
       outcomes.slice(4), ["ok", "RATE_LIMITED"]
     );
+  }
+);
+
+/** The CMS refuses every guess, so only the API's own bucket can turn an answer into RATE_LIMITED. */
+const refusedGuess = async () => { throw cmsUnauthorized(); };
+
+test(
+  "password logins that rotate phones from one client stop at 30 per 15 minutes", async () => {
+    cmsStubs.set(
+      "auth.authenticatePassword", refusedGuess
+    );
+
+    const outcomes = await outcomesFor(
+      31, (index) => call(
+        "POST", "/auth/password/login", {
+          body: { password: "wrong-password", phone: mobile(index), },
+          clientAddress: "10.0.0.7",
+        }
+      )
+    );
+
+    assert.equal(outcomes.slice(0, 30).includes("RATE_LIMITED"), false);
+    assert.equal(outcomes[30], "RATE_LIMITED");
+    assert.equal(cmsCalls.length, 30);
+  }
+);
+
+test(
+  "password-reset verifications that rotate phones from one client stop at 20 per 15 minutes", async () => {
+    cmsStubs.set(
+      "auth.verifyOtp", refusedGuess
+    );
+
+    const outcomes = await outcomesFor(
+      21, (index) => call(
+        "POST", "/auth/password/reset", {
+          body: { challengeToken: "challenge", code: "123456", password: "a-new-password", phone: mobile(index), },
+          clientAddress: "10.0.0.8",
+        }
+      )
+    );
+
+    assert.equal(outcomes.slice(0, 20).includes("RATE_LIMITED"), false);
+    assert.equal(outcomes[20], "RATE_LIMITED");
+    assert.equal(cmsCalls.length, 20);
   }
 );
