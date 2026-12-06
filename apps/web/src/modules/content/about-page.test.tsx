@@ -18,7 +18,14 @@ const realNextServer = await import("next/server");
 const realLogging = await import("@/shared/lib/logging");
 
 mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
+// Bun module mocks are process-wide: stub every export so later test files still resolve their imports.
 mock.module("./content.server", () => ({
+  getArticle: async () => null,
+  getArticleCategories: async () => [],
+  getArticles: async () => ({ items: [], totalPages: 0 }),
+  getLandingData: async () => null,
+  getLegalPage: async () => null,
+  getSiteChrome: async () => null,
   getContentPage: () => (cmsFailure ? Promise.reject(cmsFailure) : Promise.resolve(cmsPage)),
 }));
 mock.module("@/shared/lib/logging", () => ({

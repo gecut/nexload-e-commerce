@@ -157,6 +157,7 @@ mock.module("@/modules/shop/catalog.server", () => ({
 }));
 mock.module("@/modules/content/content.server", () => ({
   getArticle: async (slug: string) => articles.get(slug) ?? null,
+  getArticleCategories: async () => [],
   getArticles: async (page: number) => ({
     items: page === 1 ? [articleWithSeo, articleWithoutSeo] : [],
     totalPages: 1,
