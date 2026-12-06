@@ -5,13 +5,14 @@ import {
   writeWarn
 } from "@repo/observability";
 
-import { apiEnv } from "./lib/env";
-import { createApiHealthRouteHandlers } from "./lib/health-routes";
-import healthCheck, { registerApiServerHealthMetrics } from "./lib/healthcheck";
-import { logApiError, withApiRequestLogging } from "./lib/logging";
-import { startVerificationReconciler } from "./modules/payments/verification-reconciler";
-import { handleZibalCallback } from "./modules/payments/zibal-callback";
-import { rpcHandler } from "./rpc";
+import {
+  apiHealthCheck,
+  createApiHealthRouteHandlers,
+  registerApiServerHealthMetrics
+} from "./modules/health";
+import { handleZibalCallback, startVerificationReconciler } from "./modules/payments";
+import { rpcHandler } from "./routes/rpc";
+import { apiEnv, logApiError, withApiRequestLogging } from "./shared/lib";
 
 configureServiceLogger("api");
 
@@ -33,7 +34,7 @@ function resolvePort (port: number | string | undefined): number {
 }
 
 const healthRoutes = createApiHealthRouteHandlers({
-  manager: healthCheck,
+  manager: apiHealthCheck,
   token: apiEnv.healthcheckToken,
 });
 
@@ -78,7 +79,7 @@ const verificationReconciler = startVerificationReconciler({ intervalMs: 60_000,
 
 async function shutdown (signal: string) {
   const startedAt = Date.now();
-  healthCheck.setShutdownState(
+  apiHealthCheck.setShutdownState(
     true, signal
   );
   writeWarn(

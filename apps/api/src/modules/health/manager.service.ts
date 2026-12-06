@@ -1,0 +1,52 @@
+import { apiEnv } from "@/shared/lib";
+import {
+  createHealthManager,
+  httpCheck,
+  shutdownCheck,
+  timerLagCheck
+} from "@nexload-sdk/healthcheck";
+import {
+  bunRuntimeAdapter,
+  bunRuntimeInfoCheck,
+  type BunServerLike,
+  bunServerMetricsCheck
+} from "@nexload-sdk/healthcheck-bun";
+
+export const apiHealthCheck = createHealthManager({
+  checks: [
+    shutdownCheck(),
+    timerLagCheck({ critical: false, scopes: ["diagnostics"], }),
+    bunRuntimeInfoCheck({ scopes: ["diagnostics"], }),
+    httpCheck(
+      "cms.readiness", new URL(
+        "/api/health/readyz", apiEnv.cmsUrl
+      ), {
+        expectedStatus: 200,
+        scopes: [
+          "readiness",
+          "diagnostics"
+        ],
+        timeoutMs: 1_000,
+      }
+    )
+  ],
+  defaults: {
+    concurrency: 4,
+    profile: "summary",
+    timeoutMs: 1_000,
+  },
+  profiles: {
+    diagnostics: "diagnostics",
+    liveness: "probe",
+    readiness: "summary",
+  },
+  runtime: bunRuntimeAdapter(),
+  service: {
+    environment: apiEnv.nodeEnv,
+    name: "api",
+  },
+});
+
+export function registerApiServerHealthMetrics (server: BunServerLike) {
+  apiHealthCheck.register(bunServerMetricsCheck(server));
+}
