@@ -19,8 +19,8 @@ Kolahatbox is a Persian/RTL hat commerce product with two business domains: cata
 | `apps/web` | Next.js storefront, routes, rendering, URL state, browser interaction | route files and `src/modules` |
 | `apps/api` | Bun/oRPC BFF, sessions, browser commands, payment gateways (no SMS) | `src/rpc.ts`, `src/modules` |
 | `apps/cms` | Payload/PostgreSQL, authorization, persistence, transactions, jobs, admin | `src/payload.config.ts`, `src/modules` |
-| `packages/schema` | framework-independent entity fields and domain helpers | `src/*/*.entity.ts` |
-| `packages/contracts` | CMS/API input-output contracts and projections | `src/api/index.ts`, `src/cms/index.ts` |
+| `packages/schema` | framework-independent entity fields and domain helpers | `src/modules/*/*.entity.ts` |
+| `packages/contracts` | CMS/API input-output contracts and projections | `src/modules/api/api.contract.ts`, `src/modules/cms/cms.contract.ts` |
 | `packages/observability` | shared logging/tracing/error primitives | `src` |
 
 Allowed runtime graph: `Browser → API → CMS → PostgreSQL`; public server reads may use `Web → CMS`. Only CMS may initialize Payload or access PostgreSQL. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md).

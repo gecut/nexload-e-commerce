@@ -157,7 +157,7 @@ const router = apiBase.router({
 export const rpcHandler = new OpenAPIHandler(router, { /* plugins: byte-identical to rpc.ts lines 650–673 */ });
 ```
 
-- The root keys and their order are identical to `rpc.ts` and to `apiContract.router({...})` in `packages/contracts/src/api/index.ts:453–466`.
+- The root keys and their order are identical to `rpc.ts` and to `apiContract.router({...})` in `packages/contracts/src/modules/api/api.contract.ts:28–39`.
 - Each module router is a plain object literal of the same `<builder>.<key>.<procedure>.handler(...)` calls, for example `export const cartRouter = { clear: cartProcedures.cart.clear.handler(...), … };`. `apiBase.router(...)` type-checks the whole tree against `apiContract`, so a missing or renamed procedure fails `pnpm check-types`.
 - Every router imports `publicProcedures` / `protectedProcedures` / `cartProcedures` from the single `shared/lib/procedure.service.ts` instance. The middleware order (`requestLogging` → `cmsErrors` → `authenticated` | `cartSession`) is unchanged.
 
