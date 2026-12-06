@@ -5,65 +5,19 @@ import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { catalogHandlers, toMedia } from "@/modules/catalog";
+import { catalogHandlers } from "@/modules/catalog";
 import { readStoreSettings, type StoreSettings } from "@/modules/settings";
 
-import type {
-  Article,
-  ArticleCategory,
-} from "../../generated/payload-types";
-
+import {
+  articleCardProjection,
+  articleCategoryProjection,
+  articleDetailProjection,
+} from "./_article.mapper";
 import { readLegalPages } from "./legal-pages.service";
 import { isEmptyRichText } from "./managed-global.service";
 import { readNavigation } from "./navigation.service";
 
 type ContentHandlers = CMSOperationHandlers<typeof cmsOperations>["content"];
-
-function populatedCategory(value: Article["category"]): ArticleCategory {
-  if (typeof value === "number") {
-    throw new TypeError("Article category was not populated.");
-  }
-
-  return value;
-}
-
-function articleCategoryProjection(category: ArticleCategory) {
-  return {
-    description: category.description ?? null,
-    id: category.id,
-    slug: category.slug,
-    title: category.title,
-  };
-}
-
-function articleCardProjection(article: Article, requestURL?: string) {
-  return {
-    category: articleCategoryProjection(populatedCategory(article.category)),
-    excerpt: article.excerpt,
-    featuredImage: toMedia(article.featuredImage, requestURL),
-    id: article.id,
-    publishedAt: article.publishedAt ?? null,
-    slug: article.slug,
-    title: article.title,
-  };
-}
-
-function articleDetailProjection(article: Article, requestURL?: string) {
-  const author = article.author;
-
-  return {
-    ...articleCardProjection(article, requestURL),
-    author: !author || typeof author === "number"
-      ? null
-      : {
-        displayName: `${author.firstName} ${author.lastName}`.trim(),
-        id: author.id,
-      },
-    content: article.content,
-    seoDescription: article.seoDescription ?? null,
-    seoTitle: article.seoTitle ?? null,
-  };
-}
 
 // A badge is shown only when both its id and its code are set.
 function trustBadge(id: string | null, code: string | null,) {

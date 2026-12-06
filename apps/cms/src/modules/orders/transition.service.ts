@@ -3,15 +3,13 @@ import type { PayloadRequest } from "payload";
 import { orderEntity } from "@repo/schema/orders/order";
 import { match, P } from "ts-pattern";
 
-import type { CommercePolicy } from "@/modules/settings";
-
 import { releaseOrderStock } from "@/modules/catalog";
-import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, SYSTEM_REFUND_ACTOR } from "@/modules/refunds";
-import { isStaff, lockOrderForUpdate, relationId, writeCmsEvent } from "@/shared/lib";
+import { logRefundMilestone } from "@/modules/refunds";
+import { isStaff, lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
-import type { SummaryContext } from "./order.mapper";
 
+import { openCancellationRefund, type OpenedRefund } from "./_cancellation-refund.service";
 import {
   type ClosingTarget,
   decideTransition,
@@ -21,6 +19,7 @@ import {
   type TransitionRefusal,
   type TransitionTarget,
 } from "./lifecycle.service";
+import { hasVerifyingAttempt } from "./summary-context.service";
 
 export type TransitionRequest = {
   orderId: number;
@@ -33,59 +32,6 @@ export type TransitionRequest = {
 };
 
 type StaffUser = { firstName?: string | null; id: number | string; lastName?: string | null; role: "admin" | "employee" };
-
-export function orderSummaryContext(
-  policy: CommercePolicy,
-  state: { needsRefundDestination: boolean; verifying: boolean },
-): SummaryContext {
-  return {
-    customerCancelUntil: policy.cancellation.customerCancelUntil,
-    hasVerifyingAttempt: state.verifying,
-    needsRefundDestination: state.needsRefundDestination,
-  };
-}
-
-/** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */
-export async function hasVerifyingAttempt(req: PayloadRequest, orderId: number): Promise<boolean> {
-  const verifying = await req.payload.count({
-    collection: "payment-attempts",
-    // The lifecycle also runs in the scheduled expiry job, which has no user; the invariant must see every attempt.
-    overrideAccess: true,
-    req,
-    where: {
-      and: [
-        { "payment.order": { equals: orderId, }, },
-        { status: { equals: "verifying", }, }
-      ],
-    },
-  });
-
-  return verifying.totalDocs > 0;
-}
-
-/** The orders among `orderIds` that have a verifying attempt, in one query. */
-export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[]): Promise<Set<number>> {
-  if (orderIds.length === 0) return new Set();
-  const attempts = await req.payload.find({
-    collection: "payment-attempts",
-    depth: 1,
-    overrideAccess: false,
-    pagination: false,
-    req,
-    where: {
-      and: [
-        { "payment.order": { in: orderIds, }, },
-        { status: { equals: "verifying", }, }
-      ],
-    },
-  });
-
-  return new Set(attempts.docs.flatMap((attempt) => (
-    typeof attempt.payment === "number"
-      ? []
-      : [relationId(attempt.payment.order)]
-  )));
-}
 
 /** An active staff user: `isStaff` checks the collection, the role and the status. */
 function isStaffUser(user: unknown): user is StaffUser {
@@ -143,55 +89,6 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
   });
 }
 
-/** A staff transition carries its `staffActor`; a customer or system cancel opens the refund as the system. */
-function refundActor(request: TransitionRequest): RefundActor {
-  return match(request)
-    .with({ actor: { kind: "staff", }, actorId: P.string, }, ({ actorId, actorName }) => ({
-      actor: { kind: "staff", } as const,
-      actorId,
-      actorName,
-    }))
-    // `runStaffTransition` always sets the staff actorId; a staff request without one names no staff user.
-    .with({ actor: { kind: "staff", }, actorId: P.nullish, }, () => SYSTEM_REFUND_ACTOR)
-    .with({ actor: { kind: P.union("customer", "system"), }, }, () => SYSTEM_REFUND_ACTOR)
-    .exhaustive();
-}
-
-type OpenedRefund = { paymentId: number; refundId: number };
-
-/**
- * Opens a refund of what the order's payment still has refundable. The order is locked by the caller;
- * `remainingRefundable` locks the payment. An order with no payment, or nothing left to refund, opens none.
- */
-async function openCancellationRefund(req: PayloadRequest, request: TransitionRequest): Promise<OpenedRefund | null> {
-  const payments = await req.payload.find({
-    collection: "payments",
-    depth: 0,
-    // `payments.order` is unique: an order has at most one payment.
-    limit: 1,
-    // The lifecycle decision authorized the cancel; the payment read must see the order's payment for any actor.
-    overrideAccess: true,
-    req,
-    where: { order: { equals: request.orderId, }, },
-  });
-  const payment = payments.docs[0];
-
-  if (!payment) return null;
-  const amount = await remainingRefundable(req, payment.id);
-
-  if (amount <= 0) return null;
-  const { refundId } = await openRefund(req, {
-    actor: refundActor(request),
-    amount,
-    cause: "order-cancelled",
-    orderId: request.orderId,
-    paymentId: payment.id,
-    reasonText: request.reason ?? "لغو سفارش",
-  });
-
-  return { paymentId: payment.id, refundId, };
-}
-
 /** The order fields a transition writes besides the status: the cancel reason and the shipment times and code. */
 function transitionData(request: TransitionRequest, now: string): Partial<Order> {
   return match(request.to)
@@ -204,60 +101,6 @@ function transitionData(request: TransitionRequest, now: string): Partial<Order>
     .with("delivered", (status) => ({ deliveredAt: now, status, }))
     .with(P.union("paid", "processing", "expired"), (status) => ({ status, }))
     .exhaustive();
-}
-
-export type TrackingCodeRefusal = "conflict" | "not-found";
-
-/**
- * Sets or corrects the tracking code of a `processing` or `shipped` order in the caller's transaction.
- * A correction of a shipped order writes a `shipped` order event and no outbox row, so no second SMS is sent.
- */
-export async function applyTrackingCode(
-  req: PayloadRequest,
-  request: { actor: NonNullable<ReturnType<typeof staffActor>>; orderId: number; trackingCode: string },
-): Promise<{ correction: boolean; order: Order } | { refused: TrackingCodeRefusal }> {
-  const locked = await lockOrderForUpdate(req, request.orderId);
-
-  if (!locked) return { refused: "not-found", };
-  const write = match(orderEntity.fields.status.schema.parse(locked.status))
-    .with("processing", () => ({ correction: false, }))
-    .with("shipped", () => ({ correction: true, }))
-    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => ({ refused: "conflict" as const, }))
-    .exhaustive();
-
-  if ("refused" in write) return write;
-  const { correction, } = write;
-  const order = await req.payload.update({
-    collection: "orders",
-    data: { trackingCode: request.trackingCode, },
-    id: request.orderId,
-    // `trackingCode` is locked for panel edits; the staff check of the caller is the authorization.
-    overrideAccess: true,
-    req,
-  });
-
-  if (correction) {
-    await req.payload.create({
-      collection: "order-events",
-      data: {
-        actorId: request.actor.actorId,
-        actorName: request.actor.actorName,
-        actorType: request.actor.actor.kind,
-        metadata: { correction: true, trackingCode: request.trackingCode, },
-        order: request.orderId,
-        type: "shipped",
-      },
-      overrideAccess: true,
-      req,
-    });
-  }
-
-  return { correction, order, };
-}
-
-/** The milestone log of a tracking code write. Call it after the caller's transaction commits; the code is not logged. */
-export function logTrackingCodeSet(orderId: number, correction: boolean): void {
-  writeCmsEvent("success", { correction, event: "order.tracking-code.set", orderId, }, "Order tracking code set");
 }
 
 /** The milestone logs of a transition. Call it after the caller's transaction commits. */

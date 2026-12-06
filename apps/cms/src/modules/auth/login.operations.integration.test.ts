@@ -106,7 +106,8 @@ if (!payload) {
   });
 
   test("setPassword increases the session version", async () => {
-    const { authHandlers, challengeCodeHash } = await import("./login.operations");
+    const { authHandlers } = await import("./login.operations");
+    const { challengeCodeHash } = await import("./_challenge.service");
     const customer = await createFixtureCustomer(payload);
     const challengeToken = randomUUID();
     const code = "123456";
