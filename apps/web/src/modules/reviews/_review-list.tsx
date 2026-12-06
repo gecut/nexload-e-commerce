@@ -6,8 +6,7 @@ import {
   Pen as PenIcon,
 } from "@solar-icons/react-perf/category/messages/Linear";
 
-import { EmptyState } from "@/shared/ui/empty-state";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { EmptyState, StatusMessage } from "@/shared/ui";
 
 import type { Review } from "./_review-types";
 

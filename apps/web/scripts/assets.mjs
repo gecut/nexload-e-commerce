@@ -8,7 +8,7 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = path.join(root, "assets/source");
 const outputRoot = path.join(root, "public/_assets");
-const manifestPath = path.join(root, "src/shared/config/assets-manifest.json");
+const manifestPath = path.join(root, "src/shared/lib/assets-manifest.json");
 const check = process.argv.includes("--check");
 
 async function files(directory) {

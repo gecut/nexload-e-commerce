@@ -3,9 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { authReturnParam, getSafeReturnUrl } from "@/shared/lib/auth-return-url";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { StatusMessage } from "@/shared/ui";
 
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { NameFields } from "./_name-fields";
@@ -26,7 +26,7 @@ export function CompleteProfileForm() {
     setPending(true);
 
     try {
-      await api.customers.completeProfile({ firstName, lastName });
+      await browserApi.customers.completeProfile({ firstName, lastName });
       router.push(returnUrl ?? "/profile");
       router.refresh();
     } catch (error) {

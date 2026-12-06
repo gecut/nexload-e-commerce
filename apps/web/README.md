@@ -8,8 +8,8 @@ Persian RTL Next.js storefront.
 - Cache Components is the sole shared-cache model.
 - Signed semantic invalidation maps CMS events to Web cache tags.
 
-Shop UI keeps its server pages in `@/modules/shop` and its client-only error
-boundary in the public `@/modules/shop/client` entrypoint. Client routes must
+Shop UI keeps its server pages in `@/modules/catalog` and its client-only error
+boundary in the public `@/modules/catalog/client` entrypoint. Client routes must
 use the latter to avoid importing catalog readers into the browser graph.
 Catalog controls submit GET forms; the URL remains the applied state. Blank
 price fields are omitted by the form, while explicit zero values are retained.

@@ -6,13 +6,15 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { formatNumber } from "@/shared/lib/format";
-import { ModalCloseTrigger } from "@/shared/ui/dialog-close-trigger";
-import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
-import { SubmitButton } from "@/shared/ui/form-controls";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { formatNumber } from "@/shared/lib";
+import {
+  focusFirstInvalidField,
+  ModalCloseTrigger,
+  StatusMessage,
+  SubmitButton,
+} from "@/shared/ui";
 
 import { reviewBodyError } from "./_review-body-error";
 import { ReviewFormFields } from "./_review-form-fields";

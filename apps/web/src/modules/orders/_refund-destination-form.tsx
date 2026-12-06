@@ -5,13 +5,11 @@ import { refundDestinationInputSchema } from "@repo/contracts/refund-destination
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { AccountSurface } from "@/modules/profile";
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { focusFirstInvalidField } from "@/shared/ui/focus-first-invalid-field";
-import { FormField, FormInput } from "@/shared/ui/form-controls";
-import { StatusRegion } from "@/shared/ui/status-region";
+import { AccountSurface } from "@/modules/account";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { focusFirstInvalidField, FormField, FormInput, StatusRegion } from "@/shared/ui";
 
 import type { RefundDestinationFieldErrors } from "./_refund-destination-errors";
 import type { OrderRefund } from "./_refund-list";
@@ -32,7 +30,7 @@ export function RefundDestinationForm({
   refunds,
 }: {
   onSubmitted: () => Promise<void>;
-  orderId: Awaited<ReturnType<typeof api.orders.detail>>["id"];
+  orderId: Awaited<ReturnType<typeof browserApi.orders.detail>>["id"];
   refunds: OrderRefund[];
 }) {
   const [kind, setKind] = useState<DestinationKind>("sheba");
@@ -66,7 +64,7 @@ export function RefundDestinationForm({
     setMessage(null);
     setPending(true);
     try {
-      await api.orders.submitRefundDestination({
+      await browserApi.orders.submitRefundDestination({
         ...parsed.data,
         orderId,
         refundId,

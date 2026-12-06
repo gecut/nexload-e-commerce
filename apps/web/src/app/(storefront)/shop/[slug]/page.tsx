@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
-import { ProductPage } from "@/modules/shop";
-import { getProduct } from "@/modules/shop/server";
-import { getSeoSite, productSeo } from "@/shared/lib/seo.server";
-import { JsonLdScript } from "@/shared/ui/json-ld-script";
+import { ProductPage } from "@/modules/catalog";
+import { getProduct } from "@/modules/catalog/server";
+import { getSeoSite, productSeo } from "@/shared/lib/server";
+import { JsonLdScript } from "@/shared/ui/server";
 
 type ProductRouteProps = { params: Promise<{ slug: string }> };
 

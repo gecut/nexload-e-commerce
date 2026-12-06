@@ -1,6 +1,5 @@
-import { BRAND_NAME } from "@/shared/config/labels";
-import { siteAssets } from "@/shared/config/site";
-import { StaticImage as Image } from "@/shared/ui/static-image";
+import { BRAND_NAME, siteAssets } from "@/shared/lib";
+import { StaticImage as Image } from "@/shared/ui";
 
 export function HeroArtwork() {
   return (

@@ -2,11 +2,8 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { fallbackNavigation } from "@/shared/config/site";
-import { cms } from "@/shared/lib/cms.server";
-import { logWebError } from "@/shared/lib/logging";
-import { safeDecodeSlug } from "@/shared/lib/route-slug";
+import { BRAND_NAME, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
+import { cms, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import type { LegalPageKey, SiteChrome } from "./content-types";

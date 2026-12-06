@@ -1,7 +1,7 @@
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { BRAND_NAME } from "@/shared/lib";
+import { SectionHeader } from "@/shared/ui";
 
 import { HatScrollSequence } from "./_hat-scroll-sequence";
 import { QualityAccordion } from "./_quality-accordion";

@@ -3,9 +3,7 @@
 import { RadioGroup } from "@heroui/react";
 import { match } from "ts-pattern";
 
-import { RadioTile } from "@/shared/ui/radio-tile";
-import { ShippingAmount } from "@/shared/ui/shipping-amount";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { RadioTile, ShippingAmount, StatusMessage } from "@/shared/ui";
 
 import type { CheckoutPreview } from "./_checkout-state";
 

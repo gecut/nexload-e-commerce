@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getSeoSite } from "@/shared/lib/seo.server";
+import { getSeoSite } from "@/shared/lib/server";
 import { createRobots } from "@nexload-sdk/seo/next";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

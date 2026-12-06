@@ -1,9 +1,6 @@
 
-import { brandLogos } from "@/shared/config/site";
-import { Marquee } from "@/shared/ui/marquee";
-import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
-import { SectionHeader } from "@/shared/ui/section-header";
-import { StaticImage as Image } from "@/shared/ui/static-image";
+import { brandLogos } from "@/shared/lib";
+import { StaticImage as Image, Marquee, ProgressiveBlur, SectionHeader } from "@/shared/ui";
 
 function BrandCard({ src }: { src: string }) {
   return (

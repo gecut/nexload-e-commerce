@@ -1,4 +1,4 @@
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
 import type { Review } from "./_review-types";
 

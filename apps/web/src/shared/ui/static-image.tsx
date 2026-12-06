@@ -4,7 +4,7 @@ import type { ImageProps } from "next/image";
 
 import Image from "next/image";
 
-import { assetVariants } from "@/shared/config/static-assets";
+import { assetVariants } from "@/shared/lib";
 
 export function StaticImage(props: ImageProps) {
   const variants = typeof props.src === "string" ? assetVariants(props.src) : undefined;

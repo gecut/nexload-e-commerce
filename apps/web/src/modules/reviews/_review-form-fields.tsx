@@ -1,6 +1,6 @@
 "use client";
 
-import { FormField, FormInput, FormTextArea } from "@/shared/ui/form-controls";
+import { FormField, FormInput, FormTextArea } from "@/shared/ui";
 
 type ReviewFormFieldsProps = {
   body: string;

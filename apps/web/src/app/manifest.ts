@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { BRAND_NAME } from "@/shared/config/labels";
+import { BRAND_NAME } from "@/shared/lib";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

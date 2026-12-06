@@ -1,10 +1,8 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { portfolioImages } from "@/shared/config/site";
-import { formatNumber } from "@/shared/lib/format";
-import { SectionHeader } from "@/shared/ui/section-header";
-import { StaticImage as Image } from "@/shared/ui/static-image";
+import { formatNumber, portfolioImages } from "@/shared/lib";
+import { StaticImage as Image, SectionHeader } from "@/shared/ui";
 
 export function PortfolioSection() {
   return (

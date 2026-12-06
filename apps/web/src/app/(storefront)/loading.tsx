@@ -1,4 +1,4 @@
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { RouteLoading } from "@/shared/ui";
 
 export default function Loading() {
   return <RouteLoading />;

@@ -17,7 +17,7 @@ const warnings: Array<{ event: string }> = [];
 mock.module("server-only", () => ({}));
 
 // The real module is spied on, not replaced: a `mock.module` of it lasts for the whole Bun process and hides its other exports from later test files.
-const { seoLogger } = await import("@/shared/lib/seo.server");
+const { seoLogger } = await import("@/shared/lib/server");
 spyOn(seoLogger, "warn").mockImplementation((fields: { event: string }) => { warnings.push(fields); });
 
 const { JsonLdScript } = await import("./json-ld-script");

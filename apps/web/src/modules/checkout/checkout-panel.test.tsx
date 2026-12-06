@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { radioInputs } from "@/shared/testing/radio-inputs";
+import { radioInputs } from "@/shared/lib";
 
 import type { CheckoutState } from "./_checkout-state";
 

@@ -5,8 +5,7 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { formatNumber } from "@/shared/lib/format";
+import { BRAND_NAME, formatNumber } from "@/shared/lib";
 
 import type { Review } from "./_review-types";
 

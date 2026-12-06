@@ -8,19 +8,21 @@ import { match, P } from "ts-pattern";
 
 import type { LegalLink } from "@/modules/content/client";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatNumber } from "@/shared/lib/format";
-import { singleFlight } from "@/shared/lib/single-flight";
-import { CdnImage } from "@/shared/ui/cdn-image";
-import { EmptyState } from "@/shared/ui/empty-state";
-import { FormField, FormInput, SubmitButton } from "@/shared/ui/form-controls";
-import { LinkButton } from "@/shared/ui/link-button";
-import { Money } from "@/shared/ui/money";
-import { SectionHeader } from "@/shared/ui/section-header";
-import { ShippingAmount } from "@/shared/ui/shipping-amount";
-import { StatusMessage } from "@/shared/ui/status-message";
-import { TaxLine } from "@/shared/ui/tax-line";
+import { BRAND_NAME, formatNumber, singleFlight } from "@/shared/lib";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import {
+  CdnImage,
+  EmptyState,
+  FormField,
+  FormInput,
+  LinkButton,
+  Money,
+  SectionHeader,
+  ShippingAmount,
+  StatusMessage,
+  SubmitButton,
+  TaxLine,
+} from "@/shared/ui";
 
 import { CheckoutAddressOptions } from "./_checkout-address-options";
 import { previewFailure } from "./_checkout-preview-failure";
@@ -88,7 +90,7 @@ export function CheckoutPanel({
     setLoading(true);
     setMessage(null);
     try {
-      applyCheckoutState(await resolveCheckoutState(api));
+      applyCheckoutState(await resolveCheckoutState(browserApi));
     } catch (error) {
       setMessage(readableApiError(error));
     } finally {
@@ -119,7 +121,7 @@ export function CheckoutPanel({
       const knownShipping = preview?.availableShippingMethods.find(
         (item) => String(item.id) === nextShippingId,
       );
-      const nextPreview = await api.checkout.preview({
+      const nextPreview = await browserApi.checkout.preview({
         addressId: selectedAddress.id,
         ...(nextDiscountCode ? { discountCode: nextDiscountCode } : {}),
         ...(knownShipping ? { shippingMethodId: knownShipping.id } : {}),
@@ -196,7 +198,7 @@ export function CheckoutPanel({
       orderKey.current ??= crypto.randomUUID();
       paymentKey.current ??= crypto.randomUUID();
       if (placedOrderId.current === null) {
-        const order = await api.checkout.placeOrder({
+        const order = await browserApi.checkout.placeOrder({
           addressId: selectedAddress.id,
           ...(appliedDiscountCode ? { discountCode: appliedDiscountCode } : {}),
           idempotencyKey: orderKey.current,
@@ -204,7 +206,7 @@ export function CheckoutPanel({
         });
         placedOrderId.current = order.id;
       }
-      const attempt = await api.payments.createAttempt({
+      const attempt = await browserApi.payments.createAttempt({
         idempotencyKey: paymentKey.current,
         orderId: placedOrderId.current,
       });

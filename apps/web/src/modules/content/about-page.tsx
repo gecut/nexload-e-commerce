@@ -3,14 +3,15 @@ import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Li
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { siteAssets } from "@/shared/config/site";
-import { logWebWarn } from "@/shared/lib/logging";
-import { CmsRichText } from "@/shared/ui/cms-rich-text";
-import { LinkButton } from "@/shared/ui/link-button";
-import { PageHeader } from "@/shared/ui/page-header";
-import { SectionHeader } from "@/shared/ui/section-header";
-import { StaticImage as Image } from "@/shared/ui/static-image";
+import { BRAND_NAME, siteAssets } from "@/shared/lib";
+import { logWebWarn } from "@/shared/lib/server";
+import {
+  CmsRichText,
+  StaticImage as Image,
+  LinkButton,
+  PageHeader,
+  SectionHeader,
+} from "@/shared/ui";
 
 import { getContentPage } from "./content.server";
 

@@ -2,16 +2,10 @@
 
 import { useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
-import {
-  FormField,
-  FormInput,
-  FormTextArea,
-  SubmitButton,
-} from "@/shared/ui/form-controls";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { FormField, FormInput, FormTextArea, StatusMessage, SubmitButton } from "@/shared/ui";
 import {
   MOBILE_ERROR_MESSAGES_FA,
   validateIranMobile,
@@ -55,7 +49,7 @@ export function SupplierForm() {
     setPhoneError(null);
     setPending(true);
     try {
-      await api.inquiries.submitSupplierApplication({
+      await browserApi.inquiries.submitSupplierApplication({
         ...form,
         phone: mobile.value,
       });

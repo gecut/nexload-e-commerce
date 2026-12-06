@@ -1,6 +1,6 @@
-import { AddressesPage } from "@/modules/profile";
-import { loadAddresses } from "@/modules/profile/server";
-import { requireSession } from "@/shared/lib/session.server";
+import { AddressesPage } from "@/modules/account";
+import { loadAddresses } from "@/modules/account/server";
+import { requireSession } from "@/shared/lib/server";
 
 export default async function ProfileAddressesPage() {
   await requireSession("/profile/addresses");

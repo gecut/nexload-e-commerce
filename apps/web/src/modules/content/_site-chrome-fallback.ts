@@ -1,5 +1,4 @@
-import { BRAND_NAME } from "@/shared/config/labels";
-import { fallbackNavigation } from "@/shared/config/site";
+import { BRAND_NAME, fallbackNavigation } from "@/shared/lib";
 
 import type { SiteChrome } from "./content-types";
 

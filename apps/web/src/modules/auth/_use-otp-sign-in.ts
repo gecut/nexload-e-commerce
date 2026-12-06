@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
+import { browserApi, readableApiError } from "@/shared/lib/client";
 import {
   MOBILE_ERROR_MESSAGES_FA,
   validateIranMobile,
@@ -65,7 +65,7 @@ export function useOtpSignIn({
     setIsOtpPending(true);
 
     try {
-      const result = await api.auth.requestOtp({ phone });
+      const result = await browserApi.auth.requestOtp({ phone });
       setChallengeToken(result.challengeToken);
       setCode("");
       setCountdown(OTP_COUNTDOWN_SECONDS);
@@ -87,7 +87,7 @@ export function useOtpSignIn({
       setIsOtpPending(true);
 
       try {
-        const result = await api.auth.verifyOtp({
+        const result = await browserApi.auth.verifyOtp({
           challengeToken,
           code: codeToVerify,
           phone,

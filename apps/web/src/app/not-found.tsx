@@ -1,4 +1,4 @@
-import { LinkButton } from "@/shared/ui/link-button";
+import { LinkButton } from "@/shared/ui";
 
 export default function NotFound() {
   return (

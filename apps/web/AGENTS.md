@@ -87,9 +87,8 @@ Reusable cross-feature logic belongs in `src/shared`.
 
 Runtime boundaries:
 
-- `src/shared/lib/client.ts` → client-only
-- `src/shared/lib/env.ts` → server-only
-- `src/shared/lib/payload.ts` → server-only
+- `src/shared/lib/client.ts`, `src/shared/ui/index.ts`, `src/shared/lib/index.ts` → never re-export a `.server` file
+- `src/shared/lib/server.ts`, `src/shared/ui/server.ts` → server-only
 
 Never expose server-only code through client-consumed barrels.
 
@@ -110,9 +109,9 @@ modules/A → modules/B (public entry point only)
 |---|---|---|
 | Local (same directory) | Relative | `import { ProductPrice } from "./product-price"` |
 | Within same module | Relative | `import { calculatePrice } from "../model/calculate-price"` |
-| Another module | `@/modules/<name>` | `import { useCart } from "@/modules/cart"` |
+| Another module | `@/modules/<name>` | `import { useCart } from "@/modules/carts"` |
 | Another module (server) | `@/modules/<name>/server` | `import { getSession } from "@/modules/auth/server"` |
-| Shared primitives | `@/shared/<area>/...` | `import { Button } from "@/shared/ui/button"` |
+| Shared primitives | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"` |
 | Workspace package | package name via `exports` | `import { productSchema } from "@repo/contracts/api"` |
 | Private intra-package path | `#...` via `package.json#imports` | `import { normalize } from "#internal/normalize"` |
 

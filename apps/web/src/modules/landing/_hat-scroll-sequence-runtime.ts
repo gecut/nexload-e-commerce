@@ -1,4 +1,4 @@
-import { assetUrl } from "@/shared/config/static-assets";
+import { assetUrl } from "@/shared/lib";
 
 export const FRAME_COUNT = 108;
 export const LAST_FRAME = FRAME_COUNT - 1;

@@ -33,6 +33,19 @@ export default [
                 "Cross-module imports must use the public entry point: @/modules/<name>, @/modules/<name>/server, or @/modules/<name>/client. Do not import internal files of another module.",
             },
             {
+              // Shared code is reached only through its doors.
+              //
+              //   ✅ import { LinkButton } from "@/shared/ui"
+              //   ✅ import { JsonLdScript } from "@/shared/ui/server"
+              //   ✅ import { formatNumber } from "@/shared/lib"
+              //   ✅ import { serverApi } from "@/shared/lib/server"
+              //   ✅ import { browserApi } from "@/shared/lib/client"
+              //   ❌ import { formatNumber } from "@/shared/lib/format"
+              regex: "^@/shared/(ui|lib)/(?!server$|client$)[^/]+",
+              message:
+                "Import shared code through its doors: @/shared/ui, @/shared/ui/server, @/shared/lib, @/shared/lib/server or @/shared/lib/client. Do not import a file of @/shared/ui or @/shared/lib directly.",
+            },
+            {
               // Forbid reaching into shared's private (_-prefixed) files.
               //   ❌ import { X } from "@/shared/ui/_private"
               regex: "^@/shared/.+/_[^/]+",
@@ -46,15 +59,15 @@ export default [
         "error",
         {
           selector: "NewExpression[callee.object.name='Intl']",
-          message: "Use @/shared/lib/format.",
+          message: "Use the format helpers from @/shared/lib.",
         },
         {
           selector: "CallExpression[callee.object.name='Intl']",
-          message: "Use @/shared/lib/format.",
+          message: "Use the format helpers from @/shared/lib.",
         },
         {
           selector: "CallExpression[callee.property.name=/^toLocale(String|DateString|TimeString)$/]",
-          message: "Use @/shared/lib/format.",
+          message: "Use the format helpers from @/shared/lib.",
         },
         {
           selector: "SwitchStatement",

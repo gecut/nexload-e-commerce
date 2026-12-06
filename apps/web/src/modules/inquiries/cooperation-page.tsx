@@ -1,7 +1,6 @@
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { PageHeader } from "@/shared/ui/page-header";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { PageHeader, SectionHeader } from "@/shared/ui";
 
 import { SupplierForm } from "./supplier-form";
 

@@ -1,4 +1,4 @@
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney } from "@/shared/lib";
 
 export type MoneyProps = {
   amount: number;

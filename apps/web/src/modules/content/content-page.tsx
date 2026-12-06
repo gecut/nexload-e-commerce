@@ -1,5 +1,5 @@
-import { formatDate } from "@/shared/lib/format";
-import { CmsRichText } from "@/shared/ui/cms-rich-text";
+import { formatDate } from "@/shared/lib";
+import { CmsRichText } from "@/shared/ui";
 
 type ContentPageProps = {
   content: unknown

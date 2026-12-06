@@ -5,8 +5,8 @@ import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
-import { formatNumber } from "@/shared/lib/format";
-import { ProgressiveBlur } from "@/shared/ui/progressive-blur";
+import { formatNumber } from "@/shared/lib";
+import { ProgressiveBlur } from "@/shared/ui";
 
 // The slides arrive as server-rendered `<li>` elements, so every card is in the HTML before the carousel hydrates.
 export type BleedCarouselProps = {

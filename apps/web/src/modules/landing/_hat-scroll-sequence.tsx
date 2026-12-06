@@ -3,7 +3,7 @@
 import { useReducedMotion } from "@reactuses/core/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 
-import { formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib";
 
 import {
   createHatScrollSequence,

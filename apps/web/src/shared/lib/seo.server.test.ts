@@ -143,7 +143,7 @@ mock.module("@/shared/lib/env.server", () => ({
     siteUrl: "https://kolahat.example",
   },
 }));
-mock.module("@/modules/shop/catalog.server", () => ({
+mock.module("@/modules/catalog/catalog.server", () => ({
   getCatalog: async ({ page = 1 }: { page?: number }) => ({
     items: catalogPages[page - 1] ?? [],
     totalPages: catalogPages.length,
@@ -167,8 +167,8 @@ mock.module("@/modules/content/content.server", () => ({
   getLegalPage: async () => null,
   getSiteChrome: async () => null,
 }));
-mock.module("@/modules/shop", () => ({ ProductPage: () => null }));
-mock.module("@/modules/blog/server", () => ({ BlogPostPage: () => null }));
+mock.module("@/modules/catalog", () => ({ ProductPage: () => null }));
+mock.module("@/modules/articles/server", () => ({ BlogPostPage: () => null }));
 
 type GenerateMetadata = (props: {
   params: Promise<{ slug: string }>;
@@ -181,7 +181,7 @@ const blogRoute = (await import("@/app/(storefront)/blogs/[slug]/page")) as {
   generateMetadata: GenerateMetadata;
 };
 const { categoryPageMetadata } =
-  await import("@/modules/shop/catalog-metadata");
+  await import("@/modules/catalog/catalog-metadata");
 const { default: sitemap } = await import("@/app/sitemap");
 const { default: robots } = await import("@/app/robots");
 

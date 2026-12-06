@@ -8,9 +8,7 @@ import {
 import { match } from "ts-pattern";
 
 import { paymentResultCopy, readPaymentResult } from "@/modules/checkout";
-import { LinkButton } from "@/shared/ui/link-button";
-import { PageHeader } from "@/shared/ui/page-header";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { LinkButton, PageHeader, StatusMessage } from "@/shared/ui";
 
 const resultActionClass = "min-h-control-lg px-6 font-semibold";
 

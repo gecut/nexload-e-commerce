@@ -16,8 +16,12 @@ const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
 const secret = "s".repeat(32);
 
 mock.module("server-only", () => ({}));
+const realEnv = await import("@/shared/lib/env.server");
+
+// The server door also loads the CMS client, which reads `webEnv.cmsUrl`: keep the real values and override the secret.
 mock.module("@/shared/lib/env.server", () => ({
-  webEnv: { revalidationSecret: secret },
+  ...realEnv,
+  webEnv: { ...realEnv.webEnv, revalidationSecret: secret },
 }));
 
 type RouteHandler = (request: Request) => Promise<Response>;

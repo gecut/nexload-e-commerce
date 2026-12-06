@@ -1,7 +1,4 @@
-import { CodeText } from "@/shared/ui/code-text";
-import { Money } from "@/shared/ui/money";
-import { ShippingAmount } from "@/shared/ui/shipping-amount";
-import { TaxLine } from "@/shared/ui/tax-line";
+import { CodeText, Money, ShippingAmount, TaxLine } from "@/shared/ui";
 
 import type { OrderDetail } from "./_order-types";
 

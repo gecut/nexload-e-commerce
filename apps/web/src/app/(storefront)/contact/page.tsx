@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME } from "@/shared/config/labels";
+import { BRAND_NAME } from "@/shared/lib";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },

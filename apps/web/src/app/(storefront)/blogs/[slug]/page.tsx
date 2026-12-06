@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
-import { BlogPostPage } from "@/modules/blog/server";
+import { BlogPostPage } from "@/modules/articles/server";
 import { getArticle } from "@/modules/content/server";
-import { articleSeo, getSeoSite } from "@/shared/lib/seo.server";
-import { JsonLdScript } from "@/shared/ui/json-ld-script";
+import { articleSeo, getSeoSite } from "@/shared/lib/server";
+import { JsonLdScript } from "@/shared/ui/server";
 
 type BlogRouteProps = { params: Promise<{ slug: string }> };
 

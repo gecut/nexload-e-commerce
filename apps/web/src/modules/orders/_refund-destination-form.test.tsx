@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { checkedRadioValues, radioInputs } from "@/shared/testing/radio-inputs";
+import { checkedRadioValues, radioInputs } from "@/shared/lib";
 
 import type { OrderRefund } from "./_refund-list";
 

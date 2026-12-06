@@ -4,7 +4,7 @@ import type { SkippedCartItem } from "@repo/contracts/cms";
 
 import { Button } from "@heroui/react";
 
-import { StatusMessage } from "@/shared/ui/status-message";
+import { StatusMessage } from "@/shared/ui";
 
 export type SkippedCartNoticeProps = {
   items: readonly SkippedCartItem[];

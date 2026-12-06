@@ -1,9 +1,8 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { siteAssets } from "@/shared/config/site";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { BRAND_NAME, siteAssets } from "@/shared/lib";
+import { SectionHeader } from "@/shared/ui";
 
 export function AboutSection() {
   return (

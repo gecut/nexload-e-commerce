@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Footer, FooterFallback } from "@/shared/layout/footer";
-import { Header, HeaderFallback } from "@/shared/layout/header";
-import { StorefrontProviders } from "@/shared/layout/storefront-providers";
+import { StorefrontProviders } from "@/modules/site-chrome";
+import { Footer, FooterFallback, Header, HeaderFallback } from "@/modules/site-chrome/server";
 
 export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
   return (

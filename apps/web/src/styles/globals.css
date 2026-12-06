@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
-@import "../shared/ui/drawer/drawer.css";
+@import "../shared/ui/drawer.css";
 
 /* -------------------------------------------------------------------------- */
 /* Tailwind CSS v4 Theme Tokens & Animations                                 */

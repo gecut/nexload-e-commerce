@@ -3,7 +3,7 @@
 import { RadioGroup } from "@heroui/react";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { RadioTile } from "@/shared/ui/radio-tile";
+import { RadioTile } from "@/shared/ui";
 
 import type { CheckoutAddress } from "./_checkout-state";
 

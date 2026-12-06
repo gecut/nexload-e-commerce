@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PersianLocaleProvider } from "@/shared/ui/persian-locale-provider";
+import { PersianLocaleProvider } from "@/shared/ui";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

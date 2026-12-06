@@ -3,9 +3,7 @@ import { Letter as MailIcon } from "@solar-icons/react-perf/category/messages/Li
 import { Suspense } from "react";
 
 import { getLandingData } from "@/modules/content/server";
-import { Ltr } from "@/shared/ui/ltr";
-import { PageHeader } from "@/shared/ui/page-header";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { Ltr, PageHeader, SectionHeader } from "@/shared/ui";
 
 import { contactSubjectFromSearch } from "./_contact-subject";
 import { ContactForm } from "./contact-form";

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 
-import { StatusMessage } from "@/shared/ui/status-message";
+import { StatusMessage } from "@/shared/ui";
 
 const SAVED_TITLE = "اطلاعات حساب ثبت شد";
 

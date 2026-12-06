@@ -1,4 +1,4 @@
-import { CustomOrderDemo } from "@/modules/custom-order";
+import { CustomOrderDemo } from "@/modules/custom-orders";
 
 export const metadata = {
   title: "استودیو سفارش اختصاصی",

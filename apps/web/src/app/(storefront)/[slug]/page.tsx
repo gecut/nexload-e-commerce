@@ -5,8 +5,8 @@ import { Suspense } from "react";
 
 import { ContentPage } from "@/modules/content";
 import { getContentPage } from "@/modules/content/server";
-import { contentPageSeo, getSeoSite } from "@/shared/lib/seo.server";
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { contentPageSeo, getSeoSite } from "@/shared/lib/server";
+import { RouteLoading } from "@/shared/ui";
 
 type ContentRouteProps = { params: Promise<{ slug: string }> };
 
