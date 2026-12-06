@@ -1,6 +1,8 @@
 import type { ContractRouterClient, InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
+import { ORPCError } from "@orpc/client";
+
 type ApiOutputs = InferContractRouterOutputs<ApiContract>;
 type ApiClient = ContractRouterClient<ApiContract>;
 
@@ -8,11 +10,15 @@ export type CheckoutAddress = ApiOutputs["checkout"]["preview"]["addresses"][num
 export type CheckoutCart = ApiOutputs["cart"]["get"];
 export type CheckoutPreview = ApiOutputs["checkout"]["preview"];
 
+/** Why there is no preview: a conflict (stock, a changed cart) sends the shopper to the cart; any other failure can retry. */
+export type CheckoutPreviewFailure = { kind: "conflict" | "failed"; message: string };
+
 export type CheckoutState = {
   addressId: string
   addresses: CheckoutAddress[]
   cart: CheckoutCart
   preview: CheckoutPreview | null
+  previewFailure: CheckoutPreviewFailure | null
   shippingMethodId: string
 };
 
@@ -29,18 +35,33 @@ export function checkoutStateFrom(cart: CheckoutCart, preview: CheckoutPreview):
     addresses: preview.addresses,
     cart,
     preview,
+    previewFailure: null,
     shippingMethodId: String(preview.selectedShippingMethodId ?? ""),
   };
 }
 
-/** The cart and one preview with the server's default address and first shipping method. */
+function withoutPreview(cart: CheckoutCart, previewFailure: CheckoutPreviewFailure | null): CheckoutState {
+  return { addressId: "", addresses: [], cart, preview: null, previewFailure, shippingMethodId: "" };
+}
+
+/**
+ * The cart and one preview with the server's default address and first shipping method. A defined API error of the
+ * preview becomes `previewFailure`, so the panel explains it; an undefined one (network, a bug) still rejects.
+ */
 export async function resolveCheckoutState(client: CheckoutClient): Promise<CheckoutState> {
   const cart = await client.cart.get({});
 
   // The preview rejects an empty cart, so the panel shows the empty state without one.
-  if (cart.items.length === 0) {
-    return { addressId: "", addresses: [], cart, preview: null, shippingMethodId: "", };
-  }
+  if (cart.items.length === 0) return withoutPreview(cart, null);
 
-  return checkoutStateFrom(cart, await client.checkout.preview({}));
+  try {
+    return checkoutStateFrom(cart, await client.checkout.preview({}));
+  } catch (error) {
+    if (!(error instanceof ORPCError) || !error.defined) throw error;
+
+    return withoutPreview(cart, {
+      kind: error.code === "CONFLICT" ? "conflict" : "failed",
+      message: error.message,
+    });
+  }
 }

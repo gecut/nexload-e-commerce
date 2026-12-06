@@ -57,6 +57,7 @@ function state(options: {
       taxAmount: 0,
       taxIncludedInPrices: false,
     },
+    previewFailure: null,
     shippingMethodId: options.shippingMethodId,
   } as unknown as CheckoutState;
 }
@@ -141,4 +142,20 @@ test("the section header links to addresses and to the cart are a control tall",
 
     assert.match(link, /\bmin-h-control-sm\b/, href);
   }
+});
+
+test("a conflicting first preview explains itself and links back to the cart", () => {
+  const initial: CheckoutState = {
+    ...state({ methods: [], shippingAmount: 0, shippingMethodId: "" }),
+    addressId: "",
+    addresses: [],
+    preview: null,
+    previewFailure: { kind: "conflict", message: "درخواست با وضعیت فعلی سازگار نیست." },
+  };
+  const html = renderToStaticMarkup(<CheckoutPanel initial={initial} legalLinks={[]} />);
+
+  assert.ok(html.includes("پیش‌نمایش سفارش آماده نشد"));
+  assert.ok(html.includes("درخواست با وضعیت فعلی سازگار نیست."));
+  assert.match(html, /<a[^>]*href="\/cart"[^>]*>[\s\S]*بازگشت به سبد خرید/);
+  assert.ok(!html.includes("نشانی تحویل ثبت نشده است"));
 });

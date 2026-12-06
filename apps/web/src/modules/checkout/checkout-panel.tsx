@@ -4,7 +4,7 @@ import { Button } from "@heroui/react";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import type { LegalLink } from "@/modules/content/client";
 
@@ -49,6 +49,7 @@ export function CheckoutPanel({
   const [preview, setPreview] = useState<CheckoutPreview | null>(
     initial.preview,
   );
+  const [loadFailure, setLoadFailure] = useState(initial.previewFailure);
   const [addressId, setAddressId] = useState(initial.addressId);
   const [shippingMethodId, setShippingMethodId] = useState(
     initial.shippingMethodId,
@@ -79,6 +80,7 @@ export function CheckoutPanel({
     setAddresses(state.addresses);
     setCart(state.cart);
     setPreview(state.preview);
+    setLoadFailure(state.previewFailure);
     setShippingMethodId(state.shippingMethodId);
   }, []);
 
@@ -239,6 +241,26 @@ export function CheckoutPanel({
         title="سبد خرید شما خالی است"
       />
     );
+  // A failed preview carries no addresses, so it is explained before the missing-address notice.
+  if (!preview)
+    return match(loadFailure)
+      .with({ kind: "conflict" }, (failure) => (
+        <CheckoutNotice
+          actionHref="/cart"
+          actionLabel="بازگشت به سبد خرید"
+          message={failure.message}
+          title="پیش‌نمایش سفارش آماده نشد"
+        />
+      ))
+      .with(P.union(null, { kind: "failed" }), (failure) => (
+        <CheckoutNotice
+          actionLabel="تلاش دوباره"
+          message={message ?? failure?.message ?? null}
+          onAction={() => void load()}
+          title="پیش‌نمایش سفارش آماده نشد"
+        />
+      ))
+      .exhaustive();
   if (addresses.length === 0)
     return (
       <CheckoutNotice
@@ -246,15 +268,6 @@ export function CheckoutPanel({
         actionLabel="افزودن نشانی"
         message="برای محاسبه ارسال و ثبت سفارش، ابتدا یک نشانی به حساب خود اضافه کنید."
         title="نشانی تحویل ثبت نشده است"
-      />
-    );
-  if (!preview)
-    return (
-      <CheckoutNotice
-        actionLabel="تلاش دوباره"
-        message={message}
-        onAction={() => void load()}
-        title="پیش‌نمایش سفارش آماده نشد"
       />
     );
   // Zero methods for the chosen address leave this undefined: the shipping section shows why, and
