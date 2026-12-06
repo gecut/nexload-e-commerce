@@ -136,10 +136,14 @@ const articles = new Map<string, unknown>([
 const catalogPages = [[productWithSeo], [productWithoutSeo]];
 
 mock.module("server-only", () => ({}));
+// The robots and sitemap mounts load the site-chrome server door, whose root layout calls the Next.js font loader.
+mock.module("next/font/google", () => ({ Vazirmatn: () => ({ variable: "" }) }));
 mock.module("./env.constants.server", () => ({
   webEnv: {
     cmsUrl: "https://cms.kolahat.example",
     nodeEnv: "test",
+    // The content server door builds the revalidation handler at load, which needs a secret.
+    revalidationSecret: "s".repeat(32),
     siteUrl: "https://kolahat.example",
   },
 }));
@@ -172,7 +176,11 @@ mock.module("@/modules/catalog/product.page.server", () => ({
   ...realProductPage,
   ProductPage: () => null,
 }));
-mock.module("@/modules/articles/server", () => ({ BlogPostPage: () => null }));
+const realPostPage = await import("@/modules/articles/post.page.server");
+mock.module("@/modules/articles/post.page.server", () => ({
+  ...realPostPage,
+  BlogPostPage: () => null,
+}));
 
 type GenerateMetadata = (props: {
   params: Promise<{ slug: string }>;
