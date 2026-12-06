@@ -1,9 +1,11 @@
+export { OrderEvents } from "./event.collection";
 export { expireOrder, orderExpiryJob } from "./expiry.job";
-export { OrderEvents } from "./order-event.collection";
-export { OrderItems } from "./order-item.collection";
-export { type OrderStatus } from "./order-lifecycle";
-export { toOrderSummary } from "./order-projection";
-export { type TaxSnapshot } from "./order-tax-snapshot";
+export { OrderItems } from "./item.collection";
+export { type OrderStatus } from "./lifecycle.service";
+export { Orders } from "./order.collection";
+export { toOrderSummary } from "./order.mapper";
+export { orderHandlers } from "./order.operations";
+export { type TaxSnapshot } from "./tax-snapshot.util";
 export {
   applyOrderTransition,
   hasVerifyingAttempt,
@@ -11,6 +13,4 @@ export {
   orderSummaryContext,
   staffActor,
   type TransitionRequest,
-} from "./order-transitions";
-export { Orders } from "./order.collection";
-export { orderHandlers } from "./order.operations";
+} from "./transition.service";

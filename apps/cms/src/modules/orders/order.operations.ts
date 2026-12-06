@@ -21,10 +21,10 @@ import { type CommercePolicy, readCommercePolicy } from "@/modules/settings";
 import { isAdmin, relationId } from "@/shared/lib";
 
 import type { Order, PaymentRefund } from "../../generated/payload-types";
-import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
+import type { TransitionRefusal, TransitionTarget } from "./lifecycle.service";
 
-import { staffActions } from "./order-lifecycle";
-import { toOrderDetail, toOrderSummary } from "./order-projection";
+import { staffActions } from "./lifecycle.service";
+import { toOrderDetail, toOrderSummary } from "./order.mapper";
 import {
   applyOrderTransition,
   applyTrackingCode,
@@ -35,7 +35,7 @@ import {
   staffActor,
   type TransitionRequest,
   verifyingOrderIds,
-} from "./order-transitions";
+} from "./transition.service";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 

@@ -10,7 +10,7 @@ import { logRefundMilestone, openRefund, type RefundActor, remainingRefundable, 
 import { isStaff, lockOrderForUpdate, relationId, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
-import type { SummaryContext } from "./order-projection";
+import type { SummaryContext } from "./order.mapper";
 
 import {
   type ClosingTarget,
@@ -20,7 +20,7 @@ import {
   type OrderStatus,
   type TransitionRefusal,
   type TransitionTarget,
-} from "./order-lifecycle";
+} from "./lifecycle.service";
 
 export type TransitionRequest = {
   orderId: number;

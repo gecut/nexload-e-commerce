@@ -3,7 +3,7 @@ import test from "node:test";
 
 import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
 
-import { toOrderDetail } from "./order-projection";
+import { toOrderDetail } from "./order.mapper";
 
 const context = {
   customerCancelUntil: "paid",

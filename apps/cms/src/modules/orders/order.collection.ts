@@ -5,7 +5,7 @@ import { orderEntity } from "@repo/schema/orders/order";
 import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { writeNullTaxSnapshot } from "./order-tax-snapshot";
+import { writeNullTaxSnapshot } from "./tax-snapshot.util";
 
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
 const lockedFieldNames: (keyof typeof orderEntity.fields)[] = [

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customerActions, decideTransition, type LifecycleActor, staffActions, type TransitionTarget } from "./order-lifecycle";
+import { customerActions, decideTransition, type LifecycleActor, staffActions, type TransitionTarget } from "./lifecycle.service";
 
 const base = {
   hasVerifyingAttempt: false,
