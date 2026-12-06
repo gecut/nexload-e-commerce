@@ -1,5 +1,7 @@
 # مشخصات محصول: استودیو سفارش اختصاصی کلاه
 
+> **منسوخ (Superseded) — ۲۰۲۶-۱۲-۰۶.** مدل کسب‌وکار این سند کنار گذاشته شده است. طراحی معتبر: [2026-12-06-custom-order-business-design.md](./2026-12-06-custom-order-business-design.md). این سند فقط برای توضیح دمو فعلی (`/custom-order/demo`) نگه داشته شده و نباید مبنای پیاده‌سازی باشد.
+
 > وضعیت سند: **Planned product domain / Prototype UI only**. واقعیت فعلی را source در `apps/web/src/modules/custom-order/` تعیین می‌کند؛ این سند اثباتی برای وجود persistence، quotation یا payment نیست. نیازهای قطعی و تصمیم‌های فنی حل‌نشده عمداً جدا شده‌اند.
 
 ## خلاصه

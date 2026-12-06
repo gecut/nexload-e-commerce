@@ -97,7 +97,7 @@ CMS hooks send cache tags from the shared map `packages/contracts/src/modules/ca
 
 ## Custom Order boundary
 
-- **Confirmed / Planned domain:** organizations can request custom hats with configurable model/material/color, quantity, logo and production review; the target business payment requirement is deposit followed by final payment.
+- **Confirmed / Planned domain:** customers configure model, fabric, quantity, colors, sizes and decoration, see an instant price computed from admin-defined fabric bolts and discounts, pay a deposit online, and pay the balance online when the order is ready. Approved design: [2026-12-06-custom-order-business-design.md](../superpowers/specs/2026-12-06-custom-order-business-design.md).
 - **Prototype / Demo implemented:** `/custom-order/demo` uses local fixtures and local React state, accepts PNG/JPEG/WebP logo files up to 5 MB for preview, validates quantity/contact fields, preserves data while moving through start → customize → details → review, and ends in a clearly non-persistent submitted state.
 - **Not implemented:** persistence, upload storage, API/CMS contracts, quotation, revision history, staff workflow, real submission, order conversion, deposit, final payment, fulfillment linkage and custom-order notifications.
 - **TBD:** exact entities, state machine, production constraints, pricing/quotation formula, deposit amount/timing, approval semantics, file retention, roles, SLA and notification policy.

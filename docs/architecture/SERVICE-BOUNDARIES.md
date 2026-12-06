@@ -60,6 +60,6 @@ Custom Order is a confirmed product domain, but its production implementation is
 
 - **Implemented:** `/custom-order/demo` and `apps/web/src/modules/custom-order/` provide a client-only prototype with local React state, illustrative model/material/color/placement fixtures, local logo preview, quantity/contact validation, and a non-persistent demo submission. The route is `noindex`.
 - **Planned:** a real custom-order domain with production persistence and the confirmed business requirement of deposit followed by final payment.
-- **TBD:** custom-order entities, quotation and revision model, state machine, payment API, deposit formula/timing, staff permissions, file storage/retention, notifications, and the point at which a custom request becomes an `Order`. Do not infer these from the ordinary order/payment model.
+- **Approved design (not implemented):** [2026-12-06-custom-order-business-design.md](../superpowers/specs/2026-12-06-custom-order-business-design.md) defines the business model, pricing formula, deposit/balance payment, lifecycle and ownership. It supersedes the 2026-09-22 product spec. Do not infer custom-order rules from the ordinary order/payment model.
 
 The prototype is not a production order, quotation, payment, deposit, or manufacturing specification.
