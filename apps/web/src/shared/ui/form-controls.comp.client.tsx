@@ -12,10 +12,7 @@ import type {
 import {
   Button,
   Checkbox,
-  Description,
-  FieldError,
   Input,
-  Label,
   ListBox,
   Select,
   TextArea,
@@ -23,13 +20,7 @@ import {
 } from "@heroui/react";
 import { cn } from "@heroui/styles";
 
-/** The label, hint, error and required mark every field in the set shares. */
-type FormFieldSlots = {
-  description?: string;
-  error?: string;
-  isRequired?: boolean;
-  label: string;
-};
+import { FormFieldLabel, FormFieldMessages, type FormFieldSlots } from "./_field-slots.comp";
 
 type FormFieldProps = Omit<
   TextFieldProps,
@@ -75,42 +66,6 @@ type SubmitButtonProps = Omit<
   children: React.ReactNode;
 };
 
-/**
- * The label with its required mark. The star is decoration; screen readers
- * hear «الزامی» instead. HeroUI's own CSS star is turned off so it shows once.
- */
-function FieldLabel({
-  isRequired,
-  label,
-}: Pick<FormFieldSlots, "isRequired" | "label">) {
-  return (
-    <Label className="after:content-none">
-      {label}
-      {isRequired ? (
-        <>
-          <span aria-hidden="true" className="text-danger ms-0.5">
-            *
-          </span>
-          <span className="sr-only">الزامی</span>
-        </>
-      ) : null}
-    </Label>
-  );
-}
-
-/** The hint and the error text; React Aria binds both with aria-describedby. */
-function FieldMessages({
-  description,
-  error,
-}: Pick<FormFieldSlots, "description" | "error">) {
-  return (
-    <>
-      {description ? <Description>{description}</Description> : null}
-      {error ? <FieldError>{error}</FieldError> : null}
-    </>
-  );
-}
-
 export function FormField({
   children,
   className = "",
@@ -127,9 +82,9 @@ export function FormField({
       isRequired={isRequired}
       {...props}
     >
-      <FieldLabel isRequired={isRequired} label={label} />
+      <FormFieldLabel isRequired={isRequired} label={label} />
       {children}
-      <FieldMessages description={description} error={error} />
+      <FormFieldMessages description={description} error={error} />
     </TextField>
   );
 }
@@ -153,12 +108,12 @@ export function FormSelect({
       variant={variant}
       {...props}
     >
-      <FieldLabel isRequired={isRequired} label={label} />
+      <FormFieldLabel isRequired={isRequired} label={label} />
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
-      <FieldMessages description={description} error={error} />
+      <FormFieldMessages description={description} error={error} />
       <Select.Popover>
         <ListBox>
           {options.map((option) => (
@@ -196,9 +151,9 @@ export function FormCheckbox({
         <Checkbox.Control>
           <Checkbox.Indicator />
         </Checkbox.Control>
-        <FieldLabel isRequired={isRequired} label={label} />
+        <FormFieldLabel isRequired={isRequired} label={label} />
       </Checkbox.Content>
-      <FieldMessages description={description} error={error} />
+      <FormFieldMessages description={description} error={error} />
     </Checkbox>
   );
 }

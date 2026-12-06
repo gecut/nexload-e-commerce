@@ -3,28 +3,16 @@
 import { Button } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
-import {
-  CheckCircle as CheckIcon,
-  TrashBinTrash as TrashIcon,
-} from "@solar-icons/react-perf/category/ui/Linear";
+import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle as UserIcon } from "@solar-icons/react-perf/category/users/Linear";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { formatNumber, loginRedirect } from "@/shared/lib";
 import { browserApi } from "@/shared/lib/client";
-import {
-  CdnImage,
-  CodeText,
-  DrawerSheet,
-  EmptyState,
-  LinkButton,
-  Money,
-  QuantityStepper,
-  StatusRegion,
-} from "@/shared/ui";
+import { DrawerSheet, EmptyState, LinkButton, Money } from "@/shared/ui";
 
+import { CartDrawerLine } from "./_drawer-line.comp";
 import { CartLoadError } from "./_load-error.comp";
 import { useCartRowErrors } from "./_row-errors.hook";
 import { cartView } from "./_view.util";
@@ -175,92 +163,17 @@ export function CartDrawer() {
               const rowError = rows.errorOf(item.id);
 
               return (
-                <li
+                <CartDrawerLine
                   key={String(item.id)}
-                  className={`grid grid-cols-[4.5rem_1fr] items-center gap-3 py-3 transition-opacity ${
-                    isItemPending ? "opacity-60" : ""
-                  }`}
-                >
-                  <Link
-                    className="bg-overlay/60 border-border/40 relative aspect-square size-18 shrink-0 overflow-hidden rounded-control border block group"
-                    href={`/shop/${item.product.slug}`}
-                    onClick={() => closeCart({ isNavigating: true })}
-                  >
-                    <CdnImage
-                      alt={item.product.image?.alt ?? item.product.title}
-                      className="object-contain p-1.5 transition-transform duration-base motion-safe:group-hover:scale-105"
-                      fallbackType="product"
-                      fill
-                      media={item.product.image}
-                      sizes="72px"
-                      variant="thumbnail"
-                    />
-                  </Link>
-
-                  <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-inline">
-                      <Link
-                        className="hover:text-accent min-h-control-sm flex min-w-0 items-center type-label"
-                        href={`/shop/${item.product.slug}`}
-                        onClick={() => closeCart({ isNavigating: true })}
-                      >
-                        <span className="truncate">{item.product.title}</span>
-                      </Link>
-                      <Button
-                        aria-label="حذف از سبد"
-                        className="text-muted hover:text-danger grid size-control-sm min-w-control-sm shrink-0 place-items-center transition-colors hover:bg-transparent disabled:opacity-30 cursor-pointer"
-                        data-base-ui-swipe-ignore
-                        isDisabled={isItemPending}
-                        onPress={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
-                        type="button"
-                        isIconOnly
-                        variant="ghost"
-                      >
-                        <TrashIcon className="size-4" />
-                      </Button>
-                    </div>
-
-                    <p className="text-muted mt-0.5 type-caption">
-                      {item.variant.title}
-                      {item.variant.sku ? (
-                        <>
-                          {" · "}
-                          <CodeText>{item.variant.sku}</CodeText>
-                        </>
-                      ) : null}
-                    </p>
-
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="type-label">
-                        <Money amount={item.lineTotal} />
-                      </span>
-
-                      <div data-base-ui-swipe-ignore>
-                        <QuantityStepper
-                          isDisabled={isItemPending}
-                          label={`تعداد ${item.product.title}`}
-                          onChange={(next) =>
-                            void rows.track(item.id, updateQuantity(item.variant.id, next, item.id))
-                          }
-                          onRemove={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
-                          value={item.quantity}
-                        />
-                      </div>
-                    </div>
-
-                    {item.nextTier ? (
-                      <p className="text-accent mt-1 type-label">
-                        با خرید {formatNumber(item.nextTier.minimumQuantity)}{" "}
-                        عدد، تخفیف پلکانی فعال می‌شود.
-                      </p>
-                    ) : null}
-
-                    <StatusRegion
-                      className={rowError ? "mt-2" : undefined}
-                      message={rowError ? { text: rowError, tone: "danger" } : null}
-                    />
-                  </div>
-                </li>
+                  isPending={isItemPending}
+                  item={item}
+                  onNavigate={() => closeCart({ isNavigating: true })}
+                  onQuantityChange={(next) =>
+                    void rows.track(item.id, updateQuantity(item.variant.id, next, item.id))
+                  }
+                  onRemove={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
+                  rowError={rowError}
+                />
               );
             })}
           </ul>
