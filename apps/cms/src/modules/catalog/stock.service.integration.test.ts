@@ -46,7 +46,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("two parallel decrements of the last unit: one succeeds, one is refused, stock is 0", async () => {
-    const { adjustStock } = await import("./stock");
+    const { adjustStock } = await import("./stock.service");
     const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
 
     const results = await Promise.allSettled(
@@ -66,7 +66,7 @@ if (!payload) {
   });
 
   test("a decrement on an inactive variant is refused", async () => {
-    const { adjustStock } = await import("./stock");
+    const { adjustStock } = await import("./stock.service");
     const variant = await createFixtureVariant(payload, { active: false, stockQuantity: 5, });
 
     await assert.rejects(
@@ -81,7 +81,7 @@ if (!payload) {
   });
 
   test("releasing an order restores both item quantities and sets stockReleasedAt", async () => {
-    const { releaseOrderStock } = await import("./stock");
+    const { releaseOrderStock } = await import("./stock.service");
     const first = await createFixtureVariant(payload, { stockQuantity: 3, });
     const second = await createFixtureVariant(payload, { stockQuantity: 0, });
     const customer = await createFixtureCustomer(payload);
@@ -108,7 +108,7 @@ if (!payload) {
   });
 
   test("a second release of the same order is refused", async () => {
-    const { releaseOrderStock } = await import("./stock");
+    const { releaseOrderStock } = await import("./stock.service");
     const variant = await createFixtureVariant(payload, { stockQuantity: 0, });
     const customer = await createFixtureCustomer(payload);
     const order = await createFixtureOrder(payload, {

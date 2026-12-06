@@ -6,7 +6,7 @@ import { NotFound } from "payload";
 import { StockError } from "@/modules/catalog";
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { classifyCheckoutError, previewOperationError } from "./checkout-errors";
+import { classifyCheckoutError, previewOperationError } from "./conflict.errors";
 
 // An unknown preview error is logged at error level; keep the test output quiet.
 process.env.LOG_LEVEL ??= "fatal";

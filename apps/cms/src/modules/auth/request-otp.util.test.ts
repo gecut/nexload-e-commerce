@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { assertOutsideTransaction, otpDeliveryOutcome } from "./request-otp";
+import { assertOutsideTransaction, otpDeliveryOutcome } from "./request-otp.util";
 
 test("a sent login code is sent", () => {
   assert.equal(otpDeliveryOutcome({ kind: "sent", messageId: "1", }, "production"), "sent");

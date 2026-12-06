@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { computeTax, } from "./tax-policy";
+import { computeTax, } from "./tax-policy.util";
 
 const exclusive = { enabled: true, pricesIncludeTax: false, rateBasisPoints: 1_000, };
 const inclusive = { enabled: true, pricesIncludeTax: true, rateBasisPoints: 1_000, };

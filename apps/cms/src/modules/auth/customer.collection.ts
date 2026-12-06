@@ -9,7 +9,7 @@ import {
   bumpSessionVersionOnLeavingActive,
   omitSessionVersionOnUpdate,
   withSessionVersionValidation,
-} from "./session-version";
+} from "./session-version.service";
 
 export const Customers: CollectionConfig = {
   slug: "customers",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isCustomerProfileComplete } from "./customer-profile";
+import { isCustomerProfileComplete } from "./customer-profile.util";
 
 test("requires both customer name fields for a complete profile", () => {
   assert.equal(isCustomerProfileComplete({}), false);

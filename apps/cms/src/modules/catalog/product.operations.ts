@@ -16,12 +16,10 @@ import type {
   Tag,
 } from "../../generated/payload-types";
 
-import { toMedia } from "./media-projection";
-import { toProductCard } from "./product-card-projection";
+import { toMedia } from "./media.mapper";
+import { toProductCard } from "./product-card.mapper";
 
 type CatalogHandlers = CMSOperationHandlers<typeof cmsOperations>["catalog"];
-
-export { toMedia } from "./media-projection";
 
 function toCategory(category: Category, requestURL?: string) {
   return {

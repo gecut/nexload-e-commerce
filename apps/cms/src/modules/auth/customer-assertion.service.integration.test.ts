@@ -44,7 +44,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("an assertion for the current version passes and the same assertion answers 401 after the version rises", async () => {
-    const { bumpSessionVersion } = await import("./session-version");
+    const { bumpSessionVersion } = await import("./session-version.service");
     const { orderHandlers } = await import("@/modules/orders");
     const customer = await createFixtureCustomer(payload);
     const headers = await customerAssertionHeaders(customer.id, 1);

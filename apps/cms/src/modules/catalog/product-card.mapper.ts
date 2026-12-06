@@ -4,7 +4,7 @@ import { ratingSummary } from "@/modules/reviews";
 
 import type { Media, Product, ProductVariant } from "../../generated/payload-types";
 
-import { toMedia } from "./media-projection";
+import { toMedia } from "./media.mapper";
 
 export function toProductCard(
   product: Product,

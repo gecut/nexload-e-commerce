@@ -48,7 +48,7 @@ async function placeOrder(
   database: Payload,
   input: { addressId: number; customer: Pick<Customer, "id">; idempotencyKey: string; shippingMethodId: number },
 ) {
-  const { checkoutHandlers } = await import("./checkout.operations");
+  const { checkoutHandlers } = await import("./order-placement.operations");
 
   return checkoutHandlers.placeOrder({
     errors: fixtureOperationErrors,

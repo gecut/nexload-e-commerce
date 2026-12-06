@@ -34,8 +34,8 @@ import type {
   ShippingMethod,
 } from "../../generated/payload-types";
 
-import { checkoutOperationError, previewOperationError } from "./checkout-errors";
-import { resolveDiscountEvaluation } from "./discount-resolver";
+import { checkoutOperationError, previewOperationError } from "./conflict.errors";
+import { resolveDiscountEvaluation } from "./discount.service";
 import {
   availableShippingMethods,
   freeShippingGap,
@@ -43,8 +43,8 @@ import {
   type ShippingContext,
   shippingCost,
   type ShippingRule,
-} from "./shipping-policy";
-import { computeTax } from "./tax-policy";
+} from "./shipping-policy.util";
+import { computeTax } from "./tax-policy.util";
 
 type CheckoutHandlers = CMSOperationHandlers<typeof cmsOperations>["checkout"];
 

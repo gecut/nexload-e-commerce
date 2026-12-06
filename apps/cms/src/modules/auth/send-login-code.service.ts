@@ -4,7 +4,7 @@ import type { SmsTemplateSendResult } from "@/modules/sms";
 
 import { writeCmsError } from "@/shared/lib";
 
-import { type OtpDelivery, otpDeliveryOutcome } from "./request-otp";
+import { type OtpDelivery, otpDeliveryOutcome } from "./request-otp.util";
 
 async function deleteChallenge(req: PayloadRequest, challengeId: number): Promise<void> {
   // System cleanup of our own challenge; the collection denies delete to every principal.

@@ -7,6 +7,7 @@ import {
 
 import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
+import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 import {
   commitTransaction,
   initTransaction,
@@ -24,19 +25,16 @@ import {
 } from "@/modules/sms";
 import { cmsEnv, postgresTransaction } from "@/shared/lib";
 
-import {
-  normalizeIranianPhone,
-} from "./auth-policy";
 import { requireCustomer } from "./customer-assertion.service";
 import {
   hashCustomerPassword,
   passwordAttemptState,
   verifyCustomerPassword,
-} from "./customer-credentials";
-import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile";
-import { assertOutsideTransaction } from "./request-otp";
-import { sendLoginCode } from "./send-login-code";
-import { bumpSessionVersion } from "./session-version";
+} from "./customer-credentials.service";
+import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile.util";
+import { assertOutsideTransaction } from "./request-otp.util";
+import { sendLoginCode } from "./send-login-code.service";
+import { bumpSessionVersion } from "./session-version.service";
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
 
@@ -128,7 +126,7 @@ export const authHandlers: AuthHandlers = {
     let phone: string;
 
     try {
-      phone = normalizeIranianPhone(input.phone);
+      phone = normalizeIranianMobile(input.phone);
     } catch (error) {
       throw errors.BAD_REQUEST({ cause: error });
     }
@@ -199,7 +197,7 @@ export const authHandlers: AuthHandlers = {
     let phone: string;
 
     try {
-      phone = normalizeIranianPhone(input.phone);
+      phone = normalizeIranianMobile(input.phone);
     } catch (error) {
       throw errors.BAD_REQUEST({ cause: error });
     }
@@ -306,7 +304,7 @@ export const authHandlers: AuthHandlers = {
     let phone: string;
 
     try {
-      phone = normalizeIranianPhone(input.phone);
+      phone = normalizeIranianMobile(input.phone);
     } catch (error) {
       throw errors.BAD_REQUEST({ cause: error });
     }

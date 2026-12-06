@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { leavesActiveStatus } from "./session-version";
+import { leavesActiveStatus } from "./session-version.service";
 
 test("an active customer that is disabled or locked leaves active", () => {
   assert.equal(leavesActiveStatus("active", "disabled"), true);
