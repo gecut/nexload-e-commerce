@@ -5,9 +5,9 @@ import { match, P } from "ts-pattern";
 
 import { lockOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
 
-import type { TransitionRefusal } from "./order-lifecycle";
+import type { TransitionRefusal } from "./lifecycle.service";
 
-import { applyOrderTransition, logOrderTransitioned } from "./order-transitions";
+import { applyOrderTransition, logOrderTransitioned } from "./transition.service";
 
 type OrderExpiryTaskContract = {
   input: Record<string, never>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { decidePrepare } from "./payment-verification-policy";
+import { decidePrepare } from "./verification-policy.service";
 
 const now = Date.parse("2026-12-04T10:00:00.000Z");
 const attempt = {

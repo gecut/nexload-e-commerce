@@ -9,9 +9,9 @@ import { refundProjection } from "@/modules/refunds";
 
 import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
 
-import { customerActions } from "./order-lifecycle";
-import { readTaxSnapshot } from "./order-tax-snapshot";
-import { trackingUrl } from "./order-tracking";
+import { customerActions } from "./lifecycle.service";
+import { readTaxSnapshot } from "./tax-snapshot.util";
+import { trackingUrl } from "./tracking.util";
 
 export type OrderSummary = z.output<typeof orderSummarySchema>;
 export type OrderDetail = z.output<typeof orderDetailSchema>;

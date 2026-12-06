@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { paymentStatusAfterRefund, refundableAmount } from "./refunds";
+import { paymentStatusAfterRefund, refundableAmount } from "./refund.service";
 
 test("the refundable amount is what was paid minus refunded and pending amounts", () => {
   assert.equal(refundableAmount({ paidAmount: 500_000, refundedAmount: 100_000 }, [150_000]), 250_000);

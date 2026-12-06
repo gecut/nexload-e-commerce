@@ -1,4 +1,4 @@
-export { PaymentAttempts } from "./payment-attempt.collection";
-export { PaymentVerifications } from "./payment-verification.collection";
+export { PaymentAttempts } from "./attempt.collection";
 export { Payments } from "./payment.collection";
 export { paymentHandlers } from "./payment.operations";
+export { PaymentVerifications } from "./verification.collection";

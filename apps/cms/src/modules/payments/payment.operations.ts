@@ -43,7 +43,7 @@ import type { PaymentAttempt } from "../../generated/payload-types";
 import {
   decidePrepare,
   VERIFYING_LEASE_MS,
-} from "./payment-verification-policy";
+} from "./verification-policy.service";
 
 type PaymentHandlers = CMSOperationHandlers<typeof cmsOperations>["payments"];
 type PaymentErrors = Parameters<PaymentHandlers["prepareVerification"]>[0]["errors"];

@@ -13,7 +13,7 @@ import {
   createFixtureVariant
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
-import { readTaxSnapshot } from "./order-tax-snapshot";
+import { readTaxSnapshot } from "./tax-snapshot.util";
 
 const payload = await integrationPayload();
 const context = { skipRevalidate: true, } as const;

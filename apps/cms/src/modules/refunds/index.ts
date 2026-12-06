@@ -16,4 +16,4 @@ export {
   remainingRefundable,
   staffOrderRefunds,
   SYSTEM_REFUND_ACTOR,
-} from "./refunds";
+} from "./refund.service";
