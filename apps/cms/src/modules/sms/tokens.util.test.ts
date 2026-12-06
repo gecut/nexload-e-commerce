@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildSmsTokens, sanitizeToken } from "./sms-tokens";
+import { buildSmsTokens, sanitizeToken } from "./tokens.util";
 
 const ZWNJ = "‌";
 

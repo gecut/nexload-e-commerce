@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 
-import type { SmsTemplateSendResult } from "./send-sms";
+import type { SmsTemplateSendResult } from "./send.service";
 
 export type SmsDeliveryOutcome =
   | { lastError: string; next: "failed" | "uncertain"; providerStatus: string | null }

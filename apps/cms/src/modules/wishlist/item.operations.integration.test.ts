@@ -76,7 +76,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   const database = payload;
-  const { wishlistHandlers } = await import("./wishlist.operations");
+  const { wishlistHandlers } = await import("./item.operations");
 
   async function toggle(customerId: number, product: number) {
     return wishlistHandlers.toggle({

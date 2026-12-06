@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { deliveryOutcome } from "./sms-delivery-outcome";
+import { deliveryOutcome } from "./delivery-outcome.util";
 
 test("a sent result marks the delivery sent with the provider message id", () => {
   assert.deepEqual(deliveryOutcome({ kind: "sent", messageId: "1", }), {

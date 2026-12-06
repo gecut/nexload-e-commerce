@@ -26,11 +26,11 @@ import {
   commerceQueueBacklogLog,
   readCommerceQueueBacklog,
 } from "./_queue-backlog.service";
-import { createSmsDelivery } from "./create-sms-delivery";
-import { sendPreparedSms } from "./send-sms";
-import { isUnderSmsDailyLimit } from "./sms-daily-limit";
-import { deliveryOutcome } from "./sms-delivery-outcome";
-import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./sms-settings";
+import { isUnderSmsDailyLimit } from "./daily-limit.service";
+import { deliveryOutcome } from "./delivery-outcome.util";
+import { createSmsDelivery } from "./delivery.service";
+import { sendPreparedSms } from "./send.service";
+import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./settings.service";
 
 const CLAIM_LIMIT = 50;
 type SqlFragment = ReturnType<typeof sql>;

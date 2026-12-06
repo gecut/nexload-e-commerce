@@ -1,2 +1,2 @@
-export { WishlistItems } from "./wishlist-item.collection";
-export { wishlistHandlers } from "./wishlist.operations";
+export { WishlistItems } from "./item.collection";
+export { wishlistHandlers } from "./item.operations";

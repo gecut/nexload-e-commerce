@@ -1,9 +1,9 @@
 import type { SmsTemplateKey, SmsTokens } from "@repo/schema/notifications/sms-template";
 import type { PayloadRequest } from "payload";
 
-import { sendLookup, type SmsSendResult } from "./kavenegar-client";
-import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings, type SmsSendPlan } from "./sms-settings";
-import { buildSmsTokens, type SmsTokenData } from "./sms-tokens";
+import { sendLookup, type SmsSendResult } from "./kavenegar.adapter";
+import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings, type SmsSendPlan } from "./settings.service";
+import { buildSmsTokens, type SmsTokenData } from "./tokens.util";
 
 export type SmsSkipped = { kind: "skipped"; reason: Extract<SmsSendPlan, { send: false }>["reason"] };
 

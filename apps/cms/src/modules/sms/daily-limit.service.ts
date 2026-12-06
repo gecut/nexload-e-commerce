@@ -1,8 +1,8 @@
 import type { PayloadRequest } from "payload";
 
-import type { SmsRuntimeSettings } from "./sms-settings";
+import type { SmsRuntimeSettings } from "./settings.service";
 
-import { countSmsToPhoneSince } from "./count-sms-to-phone";
+import { countSmsToPhoneSince } from "./phone-count.service";
 
 const DAY_MS = 24 * 60 * 60_000;
 

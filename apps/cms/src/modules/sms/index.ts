@@ -1,8 +1,8 @@
-export { createSmsDelivery } from "./create-sms-delivery";
+export { smsHandlers } from "./admin.operations";
+export { isUnderSmsDailyLimit } from "./daily-limit.service";
 export { smsDeliveryJob } from "./delivery.job";
-export { sendPreparedSms, type SmsTemplateSendResult } from "./send-sms";
-export { isUnderSmsDailyLimit } from "./sms-daily-limit";
-export { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./sms-settings";
-export { SmsSettingsGlobal } from "./sms-settings.global";
-export { buildSmsTokens, type SmsTokenData } from "./sms-tokens";
-export { smsHandlers } from "./sms.operations";
+export { createSmsDelivery } from "./delivery.service";
+export { sendPreparedSms, type SmsTemplateSendResult } from "./send.service";
+export { SmsSettingsGlobal } from "./settings.global";
+export { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "./settings.service";
+export { buildSmsTokens, type SmsTokenData } from "./tokens.util";

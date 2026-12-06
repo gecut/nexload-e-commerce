@@ -7,14 +7,14 @@ import { SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
 
 import { cmsEnv } from "@/shared/lib";
 
-import { maskSecret, openSecret, sealSecret } from "./secret-box";
+import { maskSecret, openSecret, sealSecret } from "./secret-box.util";
 import {
   apiKeyAfterRead,
   apiKeyBeforeChange,
   readSmsSettings,
   resolveSmsSend,
   type SmsRuntimeSettings,
-} from "./sms-settings";
+} from "./settings.service";
 
 const KEY = "kavenegar-test-key-1234";
 const keyMaterial = cmsEnv.smsSettingsEncryptionKey;

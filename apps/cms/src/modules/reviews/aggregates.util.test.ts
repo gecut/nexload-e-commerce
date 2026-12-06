@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { aggregateDelta, ratingSummary } from "./review-aggregates";
+import { aggregateDelta, ratingSummary } from "./aggregates.util";
 
 test("approving a pending review adds it to the aggregate", () => {
   assert.deepEqual(aggregateDelta("pending", "approved", 4), { count: 1, sum: 4, });

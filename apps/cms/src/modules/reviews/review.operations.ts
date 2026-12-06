@@ -7,7 +7,7 @@ import { requireCustomer } from "@/modules/auth";
 import { readCommercePolicy } from "@/modules/settings";
 import { isStaff, isUniqueViolation, relationId } from "@/shared/lib";
 
-import { ratingSummary } from "./review-aggregates";
+import { ratingSummary } from "./aggregates.util";
 
 type ReviewHandlers = CMSOperationHandlers<typeof cmsOperations>["reviews"];
 

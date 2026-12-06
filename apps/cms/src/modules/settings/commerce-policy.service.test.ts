@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseCommercePolicy } from "./commerce-policy";
-import { parseStoreSettings } from "./store-settings";
+import { parseCommercePolicy } from "./commerce-policy.service";
+import { parseStoreSettings } from "./store-settings.service";
 
 test("an empty policy document reads a 7 day return window", () => {
   assert.equal(parseCommercePolicy({},).returns.windowDays, 7,);
