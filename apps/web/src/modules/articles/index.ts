@@ -1,1 +1,1 @@
-export { BlogCard } from "./blog-card";
+export { BlogCard } from "./card.comp";
