@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { EventContext } from "./notification-projector";
+import type { EventContext } from "./message-plan.util";
 
-import { notificationCopy, planEventMessages } from "./notification-projector";
+import { notificationCopy, planEventMessages } from "./message-plan.util";
 
 const ORDER = {
   carrier: "پست پیشتاز",

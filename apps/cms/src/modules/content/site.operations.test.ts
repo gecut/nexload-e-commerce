@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
-import { contentHandlers } from "./content.operations";
+import { contentHandlers } from "./site.operations";
 
 type Globals = Partial<Record<"legal-pages" | "navigation" | "store-settings", unknown>>;
 

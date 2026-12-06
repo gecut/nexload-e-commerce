@@ -1,10 +1,10 @@
 export { ArticleCategories } from "./article-category.collection";
-export { articlePublicationHooks } from "./article-publication.hooks";
+export { articlePublicationHooks } from "./article-publication.before-change";
 export { Articles } from "./article.collection";
-export { contentHandlers } from "./content.operations";
 export { Faqs } from "./faq.collection";
-export { seedGlobalOnce } from "./global-kit";
 export { LegalPagesGlobal } from "./legal-pages.global";
+export { seedGlobalOnce } from "./managed-global.service";
 export { Navigation } from "./navigation.global";
 export { Pages } from "./page.collection";
+export { contentHandlers } from "./site.operations";
 export { StoreSettingsGlobal } from "./store-settings.global";

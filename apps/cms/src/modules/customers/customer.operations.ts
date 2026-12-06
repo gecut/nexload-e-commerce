@@ -5,7 +5,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { customerDisplayName, isCustomerProfileComplete, requireCustomer } from "@/modules/auth";
 
-import { toAddress } from "./address-projection";
+import { toAddress } from "./address.mapper";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
 

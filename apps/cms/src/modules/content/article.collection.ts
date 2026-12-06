@@ -12,7 +12,7 @@ import {
 } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { articlePublicationHooks } from "./article-publication.hooks";
+import { articlePublicationHooks } from "./article-publication.before-change";
 
 const articleFields = payloadFields(articleEntity).all();
 

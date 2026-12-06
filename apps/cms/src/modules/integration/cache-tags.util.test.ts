@@ -15,7 +15,7 @@ import {
   shippingMethodTags,
   storeSettingsTags,
   tagCollectionTags,
-} from "./revalidation-rules";
+} from "./cache-tags.util";
 
 test("a renamed product invalidates the old and the new slug", () => {
   assert.deepEqual(

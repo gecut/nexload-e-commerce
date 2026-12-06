@@ -5,7 +5,7 @@ import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
 import type { writeCmsEvent } from "@/shared/lib";
 
-import { parseLegalPages, readLegalPages } from "./legal-pages";
+import { parseLegalPages, readLegalPages } from "./legal-pages.service";
 
 test("a never saved global reads every title as the seeded one without a fallback report", () => {
   const { fallbacks, pages, } = parseLegalPages({},);
