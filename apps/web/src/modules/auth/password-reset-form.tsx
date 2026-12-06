@@ -10,13 +10,13 @@ import { useState } from "react";
 import type { StatusMessageTone } from "@/shared/ui/status-message";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { authReturnParam, getSafeReturnUrl } from "@/shared/lib/auth-return-url";
 import { formatNumber } from "@/shared/lib/format";
 import { StatusMessage } from "@/shared/ui/status-message";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { authDestination } from "./_auth-destination";
 import { AuthField } from "./_auth-field";
-import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { OTP_LENGTH } from "./_otp-length";
 import { OtpSlots } from "./_otp-slots";

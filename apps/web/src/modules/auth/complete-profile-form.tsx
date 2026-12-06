@@ -4,9 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { api, readableApiError } from "@/shared/lib/api.client";
+import { authReturnParam, getSafeReturnUrl } from "@/shared/lib/auth-return-url";
 import { StatusMessage } from "@/shared/ui/status-message";
 
-import { authReturnParam, getSafeReturnUrl } from "./_auth-return-url";
 import { AuthSubmitButton } from "./_auth-submit-button";
 import { NameFields } from "./_name-fields";
 

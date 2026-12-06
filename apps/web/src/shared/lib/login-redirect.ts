@@ -1,4 +1,4 @@
-import { authReturnParam, getSafeReturnUrl } from "@/modules/auth/server";
+import { authReturnParam, getSafeReturnUrl } from "./auth-return-url";
 
 /** An auth page URL that returns to `returnTo` afterwards; a path that is not local becomes `/`. Safe on server and client. */
 export function withAuthReturn(authPath: string, returnTo: string): string {
