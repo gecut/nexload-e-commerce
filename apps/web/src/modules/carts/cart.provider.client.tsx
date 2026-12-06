@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
 
-import { signedOutEvent } from "@/shared/lib";
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
 import { useCartDrawerState } from "./_drawer-state.hook.client";
@@ -22,6 +11,7 @@ import {
   type CartOutcome,
   createCartMutations,
 } from "./_mutations.service";
+import { useCartServerSync } from "./_server-sync.hook.client";
 import {
   type CartAction,
   type CartData,
@@ -34,7 +24,6 @@ import {
   initialCartState,
   visibleCart,
 } from "./_state.service";
-import { type CartLineQueue, createCartLineQueue } from "./_sync.service";
 
 export type { CartAddItemInput, CartOutcome } from "./_mutations.service";
 export type { CartData, CartItemData, CartItemId, CartVariantId } from "./_state.service";
@@ -79,7 +68,6 @@ export function CartProvider({ children }: CartProviderProps) {
   // The newest cart the API returned; `send` reads line ids from it, ahead of the reducer.
   const serverCartRef = useRef<CartData | null>(null);
   const sequenceRef = useRef(0);
-  const loadingRef = useRef<Promise<boolean> | null>(null);
   const [isClearing, setIsClearing] = useState(false);
   const { cartFinalFocus, closeCart, isOpen, openCart } = useCartDrawerState();
 
@@ -93,86 +81,7 @@ export function CartProvider({ children }: CartProviderProps) {
     dispatch(action);
   }, []);
 
-  const queueRef = useRef<CartLineQueue | null>(null);
-
-  // `cart.setItem` keeps its absolute-quantity contract; quantity 0 removes the confirmed line.
-  const send = useCallback(async (variantId: CartVariantId, quantity: number): Promise<CartData> => {
-    const known = serverCartRef.current ?? stateRef.current.cart ?? { id: "", items: [], subtotal: 0 };
-    let result: CartData;
-
-    if (quantity > 0) {
-      result = await browserApi.cart.setItem({ quantity, variantId });
-    } else {
-      const line = known.items.find((item) => item.variant.id === variantId);
-
-      // The line was never confirmed by the server, so there is nothing to remove.
-      if (!line) return known;
-      result = await browserApi.cart.removeItem({ itemId: line.id });
-    }
-
-    serverCartRef.current = result;
-
-    return result;
-  }, []);
-
-  const lineQueue = useCallback(() => {
-    queueRef.current ??= createCartLineQueue(send);
-
-    return queueRef.current;
-  }, [send]);
-
-  const loadCart = useCallback((): Promise<boolean> => {
-    loadingRef.current ??= browserApi.cart
-      .get({})
-      .then((cart) => {
-        apply({ cart, type: "replaced" });
-
-        return true;
-      })
-      .catch((err: unknown) => {
-        apply({ message: readableApiError(err), type: "load-failed" });
-
-        return false;
-      })
-      .finally(() => {
-        loadingRef.current = null;
-      });
-
-    return loadingRef.current;
-  }, [apply]);
-
-  const refreshCart = useCallback(async () => {
-    await loadCart();
-  }, [loadCart]);
-
-  // A member cart outlives its session in this tab: forget it and load the visitor's cart again. A 401 from that
-  // load fires the event while `loadCart` is still in flight, so it joins the same load instead of looping.
-  useEffect(() => {
-    const forgetCart = () => {
-      serverCartRef.current = null;
-      apply({ type: "reset" });
-      void loadCart();
-    };
-    window.addEventListener(signedOutEvent, forgetCart);
-
-    return () => window.removeEventListener(signedOutEvent, forgetCart);
-  }, [apply, loadCart]);
-
-  // An absolute quantity computed from an unknown server cart would overwrite its lines, so load it first.
-  const ensureReady = useCallback(
-    async () => stateRef.current.status === "ready" || loadCart(),
-    [loadCart],
-  );
-
-  const seed = useCallback(
-    (cart: CartData | null) => {
-      // A seed that streams in after the cart became ready is stale; its cart or its error would overwrite newer state.
-      if (stateRef.current.status === "ready") return;
-      // A `null` seed carries no error, so it takes the generic API failure copy.
-      apply(cart ? { cart, type: "hydrated" } : { message: readableApiError(null), type: "load-failed" });
-    },
-    [apply],
-  );
+  const { ensureReady, lineQueue, refreshCart, seed } = useCartServerSync({ apply, serverCartRef, stateRef });
 
   const mutationsRef = useRef<CartMutations | null>(null);
   // Created on the first mutation, like the line queue: every dependency reads refs or stable callbacks.

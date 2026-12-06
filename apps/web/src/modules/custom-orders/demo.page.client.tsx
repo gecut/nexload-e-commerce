@@ -12,6 +12,7 @@ import type { StudioStage } from "./studio.constants";
 
 import { CustomOrderCustomize } from "./_customize.comp.client";
 import { CustomOrderDetails } from "./_details.comp.client";
+import { useCustomOrderLogoUpload } from "./_logo-upload.hook.client";
 import { CustomOrderPreview } from "./_preview.comp.client";
 import { CustomOrderReview } from "./_review.comp.client";
 import { CustomOrderStageActions } from "./_stage-actions.comp.client";
@@ -134,51 +135,7 @@ export function CustomOrderDemo() {
     if (previousStage) setStage(previousStage.id);
   }
 
-  const uploadRevision = useRef(0);
-  useEffect(
-    () => () => {
-      uploadRevision.current += 1;
-    },
-    [],
-  );
-  async function uploadLogo(file: File | undefined) {
-    if (!file) return;
-    const revision = ++uploadRevision.current;
-
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setError("یک فایل تصویری معتبر انتخاب کنید.");
-
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("برای دمو تصویری کوچک‌تر از ۵ مگابایت انتخاب کنید.");
-
-      return;
-    }
-    const url = URL.createObjectURL(file);
-
-    try {
-      const image = new window.Image();
-      image.src = url;
-      await image.decode();
-      if (revision !== uploadRevision.current) {
-        URL.revokeObjectURL(url);
-
-        return;
-      }
-      setError("");
-      setForm((current) => ({
-        ...current,
-        logoFile: file,
-        logoName: file.name,
-        logoUrl: url,
-      }));
-    } catch {
-      URL.revokeObjectURL(url);
-      if (revision === uploadRevision.current)
-        setError("تصویر خوانده نشد؛ فایل سالم دیگری انتخاب کنید.");
-    }
-  }
+  const uploadLogo = useCustomOrderLogoUpload({ setError, setForm });
 
   return (
     <div className="bg-background min-h-svh pt-header-clear pb-section">
