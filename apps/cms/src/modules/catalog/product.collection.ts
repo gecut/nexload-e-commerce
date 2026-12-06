@@ -11,6 +11,7 @@ import { APIError } from "payload";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { configureRichTextEditor } from "../../lib/rich-text-editor";
+import { storefrontPreview } from "../../lib/storefront-preview";
 import { publishedOrStaff, staffOnly } from "../access";
 import { productDocumentTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
@@ -143,7 +144,7 @@ export const Products: CollectionConfig = {
     defaultColumns: ["title", "status", "slug", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
-    preview: (doc) => (doc.slug ? `http://localhost:3000/shop/${doc.slug}` : null),
+    preview: storefrontPreview("/shop"),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

@@ -5,6 +5,7 @@ import { articleEntity } from "@repo/schema/content/article";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { configureRichTextEditor } from "../../lib/rich-text-editor";
+import { storefrontPreview } from "../../lib/storefront-preview";
 import { isService, isStaff, staffOnly } from "../access";
 import { articleTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
@@ -42,7 +43,7 @@ export const Articles: CollectionConfig = {
     defaultColumns: ["title", "category", "_status", "publishedAt", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug", "excerpt"],
-    preview: (doc) => (doc.slug ? `http://localhost:3000/blogs/${doc.slug}` : null),
+    preview: storefrontPreview("/blogs"),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(

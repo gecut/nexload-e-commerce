@@ -4,8 +4,8 @@ import { pageEntity } from "@repo/schema/content/page";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { cmsEnv } from "../../lib/env";
 import { configureRichTextEditor } from "../../lib/rich-text-editor";
+import { storefrontPreview } from "../../lib/storefront-preview";
 import { publishedOrStaff, staffOnly } from "../access";
 import { pageTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
@@ -25,7 +25,7 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     group: "محتوا",
     listSearchableFields: ["title", "slug"],
-    preview: (doc) => (doc.slug ? new URL(`/${doc.slug}`, cmsEnv.webUrl,).toString() : null),
+    preview: storefrontPreview(""),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
