@@ -4,9 +4,9 @@ import { pageEntity } from "@repo/schema/content/page";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { storefrontPreview } from "../../lib/storefront-preview";
-import { publishedOrStaff, staffOnly } from "../access";
+import { publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
+import { configureRichTextEditor } from "../../shared/lib/rich-text-editor.util";
+import { storefrontPreview } from "../../shared/lib/storefront-preview.util";
 import { pageTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { rejectReservedPageSlug } from "./reserved-slugs";

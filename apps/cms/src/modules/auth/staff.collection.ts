@@ -10,7 +10,7 @@ import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isAdmin, isStaff, nobody, staffOnly } from "../access";
+import { isAdmin, isStaff, nobody, staffOnly } from "../../shared/lib/principal.access";
 
 export function syncStaffPhoneIdentity({
   data,

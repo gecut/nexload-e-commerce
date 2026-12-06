@@ -8,7 +8,7 @@ import { createLocalReq } from "payload";
 
 import type { SmsSetting } from "../generated/payload-types";
 
-import { integrationPayload } from "../test/integration";
+import { integrationPayload } from "../../test/integration";
 
 const payload = await integrationPayload();
 

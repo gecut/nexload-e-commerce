@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { writeCmsError } from "../../lib/logging";
+import { writeCmsError } from "../../shared/lib/logging.service";
 import { classifyStockError } from "../catalog/stock-errors";
 
 /** Error messages of checkout that mean the cart, shipping, profile or discount does not allow the request now. */

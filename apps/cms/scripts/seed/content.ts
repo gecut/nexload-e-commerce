@@ -1,11 +1,13 @@
 import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
-import type { LegalPage, Staff } from "../generated/payload-types";
+import type { LegalPage, Staff } from "@/generated/payload-types";
+
+import { seedGlobalOnce } from "@/modules/content/global-kit";
+
 import type { SeedCatalog } from "./catalog";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
 
-import { seedGlobalOnce } from "../modules/content/global-kit";
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
 import { recordSeedAction, SEED_CONTEXT, seedSlug, upsert } from "./seed-helpers";
 

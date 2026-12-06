@@ -1,4 +1,4 @@
-import { cmsEnv } from "./env";
+import { cmsEnv } from "./env.constants";
 
 /**
  * The admin preview link of a storefront document: `${pathPrefix}/${slug}` on the storefront URL

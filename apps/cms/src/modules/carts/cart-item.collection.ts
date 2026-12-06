@@ -4,7 +4,7 @@ import { cartItemEntity } from "@repo/schema/carts/cart-item";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { ownerThroughOrPrivileged, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 export const CartItems: CollectionConfig = {
   slug: "cart-items",

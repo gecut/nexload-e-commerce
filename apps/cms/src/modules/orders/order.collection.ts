@@ -4,7 +4,7 @@ import { orderEntity } from "@repo/schema/orders/order";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../access";
+import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../../shared/lib/principal.access";
 import { writeNullTaxSnapshot } from "./order-tax-snapshot";
 
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.

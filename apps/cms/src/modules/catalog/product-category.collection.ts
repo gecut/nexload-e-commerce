@@ -4,7 +4,7 @@ import { productCategoryEntity } from "@repo/schema/catalog/product-category";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { publicRead, staffOnly } from "../access";
+import { publicRead, staffOnly } from "../../shared/lib/principal.access";
 import { productRelationTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

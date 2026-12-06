@@ -13,9 +13,9 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import type { Review } from "../../generated/payload-types";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
-import { isAdmin, isService, isStaff, nobody, publishedOrStaff, serverOnlyField, staffOnly, staffOnlyField } from "../access";
+import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
+import { isAdmin, isService, isStaff, nobody, publishedOrStaff, serverOnlyField, staffOnly, staffOnlyField } from "../../shared/lib/principal.access";
+import { relationId } from "../../shared/lib/relation-id.util";
 import { reviewTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { readCommercePolicy } from "../settings/commerce-policy";

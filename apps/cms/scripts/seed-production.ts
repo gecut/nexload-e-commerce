@@ -5,10 +5,10 @@ import { fileURLToPath } from "node:url";
 import { PayloadSDK } from "@payloadcms/sdk";
 import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
 
-import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
-import { richTextFromBlogBlocks, richTextFromParagraphs } from "../seed/rich-text";
-import { basisPointsForUnitPrice, seedSlug } from "../seed/seed-helpers";
-import { seedShippingRows } from "../seed/shipping-rows";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { richTextFromBlogBlocks, richTextFromParagraphs } from "./seed/rich-text";
+import { basisPointsForUnitPrice, seedSlug } from "./seed/seed-helpers";
+import { seedShippingRows } from "./seed/shipping-rows";
 import {
   loadSourceData,
   seedAssetFilename,
@@ -16,7 +16,7 @@ import {
   sourceAssetPaths,
   type SourceBlogPost,
   type SourceProduct,
-} from "../seed/source-data";
+} from "./seed/source-data";
 
 configureServiceLogger("cms-cli");
 const logger = createServiceLogger("cms-cli", "seed-production");

@@ -4,7 +4,7 @@ import { paymentRefundEntity } from "@repo/schema/payments/payment-refund";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly, isAdmin, nobody } from "../access";
+import { adminOnly, isAdmin, nobody } from "../../shared/lib/principal.access";
 
 const fields = payloadFields(paymentRefundEntity).all();
 

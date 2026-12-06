@@ -1,4 +1,5 @@
-import type { Article, Product } from "../generated/payload-types";
+import type { Article, Product } from "@/generated/payload-types";
+
 import type { SourceBlogBlock } from "./source-data";
 
 type RichTextDocument = NonNullable<Product["description"]>;

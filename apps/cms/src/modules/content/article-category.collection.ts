@@ -4,7 +4,7 @@ import { articleCategoryEntity } from "@repo/schema/content/article-category";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { publishedOrStaff, staffOnly } from "../access";
+import { publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import { articleCategoryTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

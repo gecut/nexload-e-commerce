@@ -5,7 +5,7 @@ import type {
   CMSOperationAccessOverrides,
 } from "@nexload-sdk/payload-operations/server";
 
-import { isAdmin, isService, isStaff } from "./access";
+import { isAdmin, isService, isStaff } from "./principal.access";
 
 export const commerceOperationAccess: CMSOperationAccess = ({ req }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");

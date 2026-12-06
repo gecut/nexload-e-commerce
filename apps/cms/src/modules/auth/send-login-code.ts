@@ -2,7 +2,7 @@ import type { PayloadRequest } from "payload";
 
 import type { SmsTemplateSendResult } from "../sms/send-sms";
 
-import { writeCmsError } from "../../lib/logging";
+import { writeCmsError } from "../../shared/lib/logging.service";
 import { type OtpDelivery, otpDeliveryOutcome } from "./request-otp";
 
 async function deleteChallenge(req: PayloadRequest, challengeId: number): Promise<void> {

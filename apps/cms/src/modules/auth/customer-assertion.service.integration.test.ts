@@ -16,8 +16,8 @@ import {
   customerAssertionHeaders,
   fixtureOperationErrors,
   fixtureServiceUser,
-} from "../test/commerce-fixtures";
-import { integrationPayload } from "../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 
@@ -44,8 +44,8 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("an assertion for the current version passes and the same assertion answers 401 after the version rises", async () => {
-    const { bumpSessionVersion } = await import("./auth/session-version");
-    const { orderHandlers } = await import("./orders/order.operations");
+    const { bumpSessionVersion } = await import("./session-version");
+    const { orderHandlers } = await import("../orders/order.operations");
     const customer = await createFixtureCustomer(payload);
     const headers = await customerAssertionHeaders(customer.id, 1);
     const list = async () => orderHandlers.listForCustomer({
@@ -63,9 +63,9 @@ if (!payload) {
   });
 
   test("a disabled customer answers 401 on carts, checkout and payments", async () => {
-    const { cartHandlers } = await import("./carts/cart.operations");
-    const { checkoutHandlers } = await import("./checkout/checkout.operations");
-    const { paymentHandlers } = await import("./payments/payment.operations");
+    const { cartHandlers } = await import("../carts/cart.operations");
+    const { checkoutHandlers } = await import("../checkout/checkout.operations");
+    const { paymentHandlers } = await import("../payments/payment.operations");
     const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const address = await createFixtureAddress(payload, customer);
@@ -114,7 +114,7 @@ if (!payload) {
   });
 
   test("a guest cart call with an anonymous assertion still succeeds", async () => {
-    const { cartHandlers } = await import("./carts/cart.operations");
+    const { cartHandlers } = await import("../carts/cart.operations");
     const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 3, });
     const anonymousSessionId = randomUUID();
 

@@ -4,7 +4,7 @@ import { orderItemEntity } from "@repo/schema/orders/order-item";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 export const OrderItems: CollectionConfig = {
   slug: "order-items",

@@ -5,7 +5,7 @@ import { outboxEventEntity } from "@repo/schema/integration/outbox-event";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 type OutboxEventInput = {
   payload?: unknown

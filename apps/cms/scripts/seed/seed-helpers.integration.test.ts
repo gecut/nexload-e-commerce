@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
-import { createFixtureStaff } from "../test/commerce-fixtures";
-import { integrationPayload } from "../test/integration";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+
+import { createFixtureStaff } from "../../test/commerce-fixtures";
+import { integrationPayload } from "../../test/integration";
 import { upsert } from "./seed-helpers";
 
 const payload = await integrationPayload();

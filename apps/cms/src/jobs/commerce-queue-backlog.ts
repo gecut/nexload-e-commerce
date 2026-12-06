@@ -3,7 +3,7 @@ import type { PayloadRequest } from "payload";
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { postgresTransaction } from "../lib/postgres-transaction";
+import { postgresTransaction } from "../shared/lib/postgres-transaction.service";
 
 export type CommerceQueueBacklog = {
   notificationDeliveryFailed: number

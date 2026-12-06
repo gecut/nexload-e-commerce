@@ -12,15 +12,15 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import type { PaymentAttempt } from "../../generated/payload-types";
 import type { OrderStatus } from "../orders/order-lifecycle";
 
-import { writeCmsError, writeCmsEvent } from "../../lib/logging";
+import { writeCmsError, writeCmsEvent } from "../../shared/lib/logging.service";
 import {
   lockOrderForUpdate,
   lockPaymentAttemptForUpdate,
   postgresTransaction,
-} from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
-import { isAdmin } from "../access";
-import { requireCustomer } from "../customer-assertion";
+} from "../../shared/lib/postgres-transaction.service";
+import { isAdmin } from "../../shared/lib/principal.access";
+import { relationId } from "../../shared/lib/relation-id.util";
+import { requireCustomer } from "../auth/customer-assertion.service";
 import {
   applyOrderTransition,
   hasVerifyingAttempt,

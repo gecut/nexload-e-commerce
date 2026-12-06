@@ -11,8 +11,8 @@ import {
   createFixtureOrder,
   createFixtureStaff,
   createFixtureVariant
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 import { readTaxSnapshot } from "./order-tax-snapshot";
 
 const payload = await integrationPayload();

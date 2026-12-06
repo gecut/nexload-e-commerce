@@ -21,8 +21,8 @@ import {
   fixtureOperationErrors,
   fixtureServiceUser,
   fixtureStaffUser,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 
@@ -219,7 +219,7 @@ if (!payload) {
 
   test("an employee cannot settle a refund", async () => {
     const { paymentHandlers } = await import("../payments/payment.operations");
-    const { cmsOperationAccess } = await import("../operations.access");
+    const { cmsOperationAccess } = await import("../../shared/lib/operation.access");
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
     const req = await localReq(payload, fixtureStaffUser("employee"));

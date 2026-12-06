@@ -16,9 +16,8 @@ import {
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { cmsEnv } from "../../lib/env";
-import { postgresTransaction } from "../../lib/postgres-transaction";
-import { requireCustomer } from "../customer-assertion";
+import { cmsEnv } from "../../shared/lib/env.constants";
+import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
 import { sendPreparedSms } from "../sms/send-sms";
 import { isUnderSmsDailyLimit } from "../sms/sms-daily-limit";
 import { readSmsSettings } from "../sms/sms-settings";
@@ -26,6 +25,7 @@ import { buildSmsTokens } from "../sms/sms-tokens";
 import {
   normalizeIranianPhone,
 } from "./auth-policy";
+import { requireCustomer } from "./customer-assertion.service";
 import {
   hashCustomerPassword,
   passwordAttemptState,

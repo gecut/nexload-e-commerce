@@ -5,7 +5,7 @@ import { captureLogs } from "@repo/observability/testing";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { instrumentCmsOperationHandlers } from "./operation-logging";
+import { instrumentCmsOperationHandlers } from "./operation-logging.service";
 
 type Handlers = Parameters<typeof instrumentCmsOperationHandlers>[0];
 

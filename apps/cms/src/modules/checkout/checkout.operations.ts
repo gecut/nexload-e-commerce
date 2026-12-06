@@ -21,17 +21,17 @@ import type {
 } from "../../generated/payload-types";
 import type { TaxSnapshot } from "../orders/order-tax-snapshot";
 
-import { writeCmsEvent } from "../../lib/logging";
-import { isUniqueViolation } from "../../lib/postgres-errors";
+import { writeCmsEvent } from "../../shared/lib/logging.service";
+import { isUniqueViolation } from "../../shared/lib/postgres-errors.util";
 import {
   lockNewestCartForCustomer,
   lockProductsForPricing,
   postgresTransaction,
-} from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
+} from "../../shared/lib/postgres-transaction.service";
+import { relationId } from "../../shared/lib/relation-id.util";
+import { requireCustomer } from "../auth/customer-assertion.service";
 import { quotePricingItems } from "../catalog/pricing-resolver";
 import { adjustStock, StockError } from "../catalog/stock";
-import { requireCustomer } from "../customer-assertion";
 import { toAddress } from "../customers/address-projection";
 import { toOrderSummary } from "../orders/order-projection";
 import { orderSummaryContext } from "../orders/order-transitions";

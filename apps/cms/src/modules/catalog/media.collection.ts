@@ -8,7 +8,7 @@ import { APIError } from "payload";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, publicRead, staffOnly } from "../access";
+import { nobody, publicRead, staffOnly } from "../../shared/lib/principal.access";
 
 const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
 

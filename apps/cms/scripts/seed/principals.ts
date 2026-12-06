@@ -2,9 +2,10 @@ import type { Payload } from "payload";
 
 import { createHash } from "node:crypto";
 
-import type { Customer, Staff } from "../generated/payload-types";
+import type { Customer, Staff } from "@/generated/payload-types";
 
-import { hashCustomerPassword } from "../modules/auth/customer-credentials";
+import { hashCustomerPassword } from "@/modules/auth/customer-credentials";
+
 import { recordSeedAction, upsert } from "./seed-helpers";
 
 export type SeedPrincipals = {

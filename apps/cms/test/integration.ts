@@ -5,7 +5,7 @@ let payloadPromise: Promise<Payload> | null = null;
 async function startPayload(databaseUrl: string): Promise<Payload> {
   process.env.DATABASE_URL = databaseUrl;
   const [{ default: config }, { getPayload }] = await Promise.all([
-    import("../payload.config"),
+    import("../src/payload.config"),
     import("payload"),
   ]);
   const payload = await getPayload({ config });

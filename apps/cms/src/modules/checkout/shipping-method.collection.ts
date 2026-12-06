@@ -4,7 +4,7 @@ import { shippingMethodEntity } from "@repo/schema/checkout/shipping-method";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, publishedOrStaff, staffOnly } from "../access";
+import { nobody, publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import { shippingMethodTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

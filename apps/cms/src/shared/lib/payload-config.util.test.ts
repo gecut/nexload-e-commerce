@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import configPromise from "./payload.config";
+import configPromise from "../../payload.config";
 
 test("payload config installs nexload preset plugins with Tehran timezone and fa fallback", async () => {
   const config = await configPromise;

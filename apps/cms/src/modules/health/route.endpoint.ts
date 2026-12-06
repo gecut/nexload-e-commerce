@@ -1,6 +1,6 @@
 import type { HealthManager, HealthScope } from "@nexload-sdk/healthcheck";
 
-import { cmsEnv } from "@/lib/env";
+import { cmsEnv } from "@/shared/lib/env.constants";
 import "server-only";
 
 import {
@@ -9,7 +9,7 @@ import {
 } from "@nexload-sdk/healthcheck";
 import { createNextHealthRoute } from "@nexload-sdk/healthcheck-next";
 
-import healthCheck from "./healthcheck";
+import { cmsHealthCheck } from "./manager.service";
 
 const protectedRouteHeaders = {
   "cache-control": "no-store, max-age=0",
@@ -32,9 +32,9 @@ function missingTokenResponse(head = false) {
 }
 
 const sanitizedHealthCheck: HealthManager = {
-  ...healthCheck,
+  ...cmsHealthCheck,
   async run(scope, options) {
-    const report = await healthCheck.run(scope, options);
+    const report = await cmsHealthCheck.run(scope, options);
 
     return toHealthJson(report, {
       includeDetails: true,
@@ -47,7 +47,7 @@ const sanitizedHealthCheck: HealthManager = {
 };
 
 export function createCmsHealthRoute(scope: HealthScope) {
-  return createNextHealthRoute(healthCheck, {
+  return createNextHealthRoute(cmsHealthCheck, {
     scope,
     format: "summary",
     httpStatus:

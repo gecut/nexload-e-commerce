@@ -2,8 +2,8 @@ import type { Payload } from "payload";
 
 import { getPayload } from "payload";
 
-import { cmsEnv } from "@/lib/env";
 import config from "@/payload.config";
+import { cmsEnv } from "@/shared/lib/env.constants";
 import {
   createHealthManager,
   memoryCheck,
@@ -25,7 +25,7 @@ const payloadClient: Pick<Payload, "find"> = {
   },
 };
 
-const healthCheck = createHealthManager({
+export const cmsHealthCheck = createHealthManager({
   service: {
     name: "cms",
     environment: cmsEnv.nodeEnv,
@@ -56,5 +56,3 @@ const healthCheck = createHealthManager({
     }),
   ],
 });
-
-export default healthCheck;

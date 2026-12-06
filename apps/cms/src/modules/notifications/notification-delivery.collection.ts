@@ -4,7 +4,7 @@ import { notificationDeliveryEntity } from "@repo/schema/notifications/notificat
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { isAdmin, isService, nobody } from "../access";
+import { isAdmin, isService, nobody } from "../../shared/lib/principal.access";
 
 const notificationDeliveryAccess: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");

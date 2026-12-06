@@ -4,7 +4,7 @@ import { orderEventEntity } from "@repo/schema/orders/order-event";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, ownerThroughOrPrivileged, serviceOrStaff } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrStaff } from "../../shared/lib/principal.access";
 
 export const OrderEvents: CollectionConfig = {
   slug: "order-events",

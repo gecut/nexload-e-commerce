@@ -10,7 +10,7 @@ import { createLocalReq } from "payload";
 
 import type { SmsRuntimeSettings } from "../modules/sms/sms-settings";
 
-import { integrationPayload } from "../test/integration";
+import { integrationPayload } from "../../test/integration";
 
 const payload = await integrationPayload();
 

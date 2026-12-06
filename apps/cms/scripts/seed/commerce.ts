@@ -11,7 +11,8 @@ import type {
   Product,
   ProductVariant,
   ShippingMethod,
-} from "../generated/payload-types";
+} from "@/generated/payload-types";
+
 import type { SeedCatalog } from "./catalog";
 import type { SeedPrincipals } from "./principals";
 import type { SeedRuntime } from "./seed-helpers";

@@ -4,7 +4,7 @@ import { authChallengeEntity } from "@repo/schema/auth/auth-challenge";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, serviceOrAdmin } from "../access";
+import { nobody, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 export const AuthChallenges: CollectionConfig = {
   slug: "auth-challenges",

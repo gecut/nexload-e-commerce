@@ -4,7 +4,7 @@ import { storeSettingsEntity } from "@repo/schema/content/store-settings";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly, publicRead } from "../access";
+import { adminOnly, publicRead } from "../../shared/lib/principal.access";
 import { storeSettingsTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { validateTrustBadgePairs } from "./store-settings.hooks";

@@ -9,7 +9,7 @@ import {
   withCmsTrace,
   writeCmsError,
   writeCmsTrace,
-} from "./logging";
+} from "./logging.service";
 
 const SUMMARY_KEYS = new Set([
   "delivered",

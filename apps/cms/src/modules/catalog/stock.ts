@@ -4,7 +4,7 @@ import { sql } from "@payloadcms/db-postgres";
 
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
+import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
 import { productRelationTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 import { StockError } from "./stock-errors";

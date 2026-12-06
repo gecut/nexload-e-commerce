@@ -1,7 +1,7 @@
 import { createRevalidator } from "@nexload-sdk/payload-revalidate";
 
-import { cmsEnv } from "../../lib/env";
-import { currentCmsLogger } from "../../lib/logging";
+import { cmsEnv } from "../../shared/lib/env.constants";
+import { currentCmsLogger } from "../../shared/lib/logging.service";
 
 /**
  * The single CMS revalidator. Hooks enqueue tags per transaction and post the

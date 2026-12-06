@@ -4,7 +4,7 @@ import { paymentAttemptEntity } from "@repo/schema/payments/payment-attempt";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../../shared/lib/principal.access";
 
 export const PaymentAttempts: CollectionConfig = {
   slug: "payment-attempts",

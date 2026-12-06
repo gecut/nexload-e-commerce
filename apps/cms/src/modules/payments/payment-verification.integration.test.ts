@@ -16,8 +16,8 @@ import {
   customerAssertionHeaders,
   fixtureOperationErrors,
   fixtureServiceUser,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 // This file must run serially: one test mutates the shared `payment-attempts` hooks array and restores it in `finally`.
 const payload = await integrationPayload();

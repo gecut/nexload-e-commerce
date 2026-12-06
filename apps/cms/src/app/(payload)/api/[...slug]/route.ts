@@ -8,8 +8,8 @@ import {
   REST_PUT,
 } from "@payloadcms/next/routes";
 
-import { withCmsRequestLogging } from "@/lib/logging";
 import config from "@/payload.config";
+import { withCmsRequestLogging } from "@/shared/lib/logging.service";
 
 type RouteArgs = { params: Promise<{ slug?: string[] }> };
 type RouteHandler = (request: Request, args: RouteArgs) => Promise<Response>;

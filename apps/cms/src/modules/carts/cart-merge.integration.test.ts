@@ -9,7 +9,6 @@ import { commitTransaction, createLocalReq, initTransaction, killTransaction } f
 
 import type { Customer } from "../../generated/payload-types";
 
-import { lockNewestCartForCustomer, postgresTransaction } from "../../lib/postgres-transaction";
 import {
   cartMergeAssertionHeaders,
   createFixtureCart,
@@ -17,8 +16,9 @@ import {
   createFixtureVariant,
   fixtureOperationErrors,
   fixtureServiceUser,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
+import { lockNewestCartForCustomer, postgresTransaction } from "../../shared/lib/postgres-transaction.service";
 
 const payload = await integrationPayload();
 

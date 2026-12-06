@@ -5,9 +5,9 @@ import { refundProjectionSchema } from "@repo/schema";
 
 import type { PaymentRefund } from "../../generated/payload-types";
 
-import { writeCmsEvent } from "../../lib/logging";
-import { lockOrderForUpdate, postgresTransaction } from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
+import { writeCmsEvent } from "../../shared/lib/logging.service";
+import { lockOrderForUpdate, postgresTransaction } from "../../shared/lib/postgres-transaction.service";
+import { relationId } from "../../shared/lib/relation-id.util";
 
 export type RefundCause = "order-cancelled" | "return" | "verification-incident" | "other";
 

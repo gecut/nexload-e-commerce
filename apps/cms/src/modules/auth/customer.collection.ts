@@ -4,7 +4,7 @@ import { customerEntity } from "@repo/schema/auth/customer";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "../access";
+import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "../../shared/lib/principal.access";
 import {
   bumpSessionVersionOnLeavingActive,
   omitSessionVersionOnUpdate,

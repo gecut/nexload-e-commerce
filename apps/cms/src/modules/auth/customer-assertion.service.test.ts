@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
 
-import { readCustomerAssertion } from "./customer-assertion";
+import { readCustomerAssertion } from "./customer-assertion.service";
 
 const SECRET = "unit-test-customer-assertion-secret";
 const NOW = Date.UTC(2026, 11, 4, 12, 0, 0);

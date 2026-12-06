@@ -1,7 +1,7 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-import { enforceSecrets, secretSchema } from "./env-secret";
+import { enforceSecrets, secretSchema } from "./_secret.util";
 
 const enforce = enforceSecrets(process.env);
 

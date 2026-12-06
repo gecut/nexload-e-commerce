@@ -14,8 +14,8 @@ import type {
   Tag,
 } from "../../generated/payload-types";
 
-import { relationId } from "../../lib/relation-id";
-import { isStaff } from "../access";
+import { isStaff } from "../../shared/lib/principal.access";
+import { relationId } from "../../shared/lib/relation-id.util";
 import { EMPTY_REVIEW_AGGREGATES } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
 import { toProductCard } from "./product-card-projection";

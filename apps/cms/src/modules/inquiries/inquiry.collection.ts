@@ -4,7 +4,7 @@ import { inquiryEntity } from "@repo/schema/inquiries/inquiry";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrStaff, staffOnly } from "../access";
+import { serviceOrStaff, staffOnly } from "../../shared/lib/principal.access";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",

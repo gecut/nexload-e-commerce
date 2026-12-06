@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, serviceOrStaff, staffOnly } from "../access";
+import { nobody, serviceOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import { validateDiscountScopeChange } from "./discount-scope.hooks";
 
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {

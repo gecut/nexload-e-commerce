@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cmsEnv } from "./env";
-import { storefrontPreview } from "./storefront-preview";
+import { cmsEnv } from "./env.constants";
+import { storefrontPreview } from "./storefront-preview.util";
 
 function withWebUrl(webUrl: string, run: () => void): void {
   const original = cmsEnv.webUrl;

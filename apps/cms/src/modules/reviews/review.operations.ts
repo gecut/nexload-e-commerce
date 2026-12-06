@@ -3,10 +3,10 @@ import { commitTransaction, initTransaction, killTransaction, type PayloadReques
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { isUniqueViolation } from "../../lib/postgres-errors";
-import { relationId } from "../../lib/relation-id";
-import { isStaff } from "../access";
-import { requireCustomer } from "../customer-assertion";
+import { isUniqueViolation } from "../../shared/lib/postgres-errors.util";
+import { isStaff } from "../../shared/lib/principal.access";
+import { relationId } from "../../shared/lib/relation-id.util";
+import { requireCustomer } from "../auth/customer-assertion.service";
 import { readCommercePolicy } from "../settings/commerce-policy";
 import { ratingSummary } from "./review-aggregates";
 

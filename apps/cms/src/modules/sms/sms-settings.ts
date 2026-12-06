@@ -9,8 +9,8 @@ import {
 } from "@repo/schema/settings/sms-settings";
 import { z } from "zod";
 
-import { cmsEnv } from "../../lib/env";
-import { currentCmsLogger } from "../../lib/logging";
+import { cmsEnv } from "../../shared/lib/env.constants";
+import { currentCmsLogger } from "../../shared/lib/logging.service";
 import {
   readSettingsGlobal,
   settingBoolean,

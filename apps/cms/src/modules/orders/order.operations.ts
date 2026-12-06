@@ -9,10 +9,10 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 import type { Order, PaymentRefund } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./order-lifecycle";
 
-import { relationId } from "../../lib/relation-id";
-import { isAdmin } from "../access";
+import { isAdmin } from "../../shared/lib/principal.access";
+import { relationId } from "../../shared/lib/relation-id.util";
+import { requireCustomer } from "../auth/customer-assertion.service";
 import { stockOperationError } from "../catalog/stock-errors";
-import { requireCustomer } from "../customer-assertion";
 import {
   awaitsRefundDestination,
   customerOrderRefunds,

@@ -4,11 +4,13 @@ import type {
   Product,
   ProductVariant,
   Tag,
-} from "../generated/payload-types";
+} from "@/generated/payload-types";
+
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost, SourceProduct } from "./source-data";
 
-import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
 import { richTextFromParagraphs } from "./rich-text";
 import {
   basisPointsForUnitPrice,

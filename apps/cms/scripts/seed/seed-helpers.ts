@@ -9,9 +9,9 @@ import type {
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { formatSlug } from "@nexload-sdk/payload-fields";
+import type { Media, Staff } from "@/generated/payload-types";
 
-import type { Media, Staff } from "../generated/payload-types";
+import { formatSlug } from "@nexload-sdk/payload-fields";
 
 export type SeedAction = "created" | "updated";
 

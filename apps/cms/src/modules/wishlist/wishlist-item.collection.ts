@@ -4,7 +4,7 @@ import { wishlistItemEntity } from "@repo/schema/wishlist/wishlist-item";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { ownerOrPrivileged } from "../access";
+import { ownerOrPrivileged } from "../../shared/lib/principal.access";
 
 export const WishlistItems: CollectionConfig = {
   slug: "wishlist-items",

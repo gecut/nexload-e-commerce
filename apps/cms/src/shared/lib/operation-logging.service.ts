@@ -18,7 +18,7 @@ import {
   withCmsTrace,
   writeCmsError,
   writeCmsTrace,
-} from "./logging";
+} from "./logging.service";
 
 type HandlerTree<T extends CMSOperationsTree> = {
   [TKey in keyof T]: T[TKey] extends CMSOperationContract

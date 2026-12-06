@@ -5,7 +5,7 @@ import { APIError } from "payload";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, publishedOrStaff, staffOnly } from "../access";
+import { nobody, publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import { categoryTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

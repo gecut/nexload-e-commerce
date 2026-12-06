@@ -4,7 +4,7 @@ import { tagEntity } from "@repo/schema/catalog/tag";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, publicRead, staffOnly } from "../access";
+import { nobody, publicRead, staffOnly } from "../../shared/lib/principal.access";
 import { tagCollectionTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

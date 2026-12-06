@@ -14,17 +14,17 @@ import { match, P } from "ts-pattern";
 
 import type { NotificationDelivery } from "../generated/payload-types";
 
-import {
-  logCmsJobItemError,
-  withCmsJob,
-} from "../lib/job-logging";
-import { currentCmsLogger, writeCmsTrace } from "../lib/logging";
-import { postgresTransaction } from "../lib/postgres-transaction";
 import { createSmsDelivery } from "../modules/sms/create-sms-delivery";
 import { sendPreparedSms } from "../modules/sms/send-sms";
 import { isUnderSmsDailyLimit } from "../modules/sms/sms-daily-limit";
 import { deliveryOutcome } from "../modules/sms/sms-delivery-outcome";
 import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings } from "../modules/sms/sms-settings";
+import {
+  logCmsJobItemError,
+  withCmsJob,
+} from "../shared/lib/job-logging.service";
+import { currentCmsLogger, writeCmsTrace } from "../shared/lib/logging.service";
+import { postgresTransaction } from "../shared/lib/postgres-transaction.service";
 import {
   commerceQueueBacklogLog,
   readCommerceQueueBacklog,

@@ -9,8 +9,8 @@ import {
 
 import type { Discount } from "../../generated/payload-types";
 
-import { lockDiscountForUpdate } from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
+import { lockDiscountForUpdate } from "../../shared/lib/postgres-transaction.service";
+import { relationId } from "../../shared/lib/relation-id.util";
 
 type DiscountLine = {
   lineTotal: number

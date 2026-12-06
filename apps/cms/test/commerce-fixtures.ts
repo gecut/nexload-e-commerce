@@ -4,8 +4,6 @@ import { createHmac, randomInt, randomUUID } from "node:crypto";
 
 import { commerceOperationErrors } from "@repo/contracts/cms";
 
-import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
-
 import type {
   Address,
   Cart,
@@ -16,9 +14,10 @@ import type {
   ProductVariant,
   ShippingMethod,
   Staff,
-} from "../generated/payload-types";
+} from "@/generated/payload-types";
 
-import { EMPTY_REVIEW_AGGREGATES } from "../modules/reviews/review-aggregates";
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/review-aggregates";
+import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 /**
  * Test-only commerce fixtures for `*.integration.test.ts` files that share one
@@ -360,7 +359,7 @@ export function fixtureServiceUser() {
 
 /** Signed customer assertion headers for a session version, as `apps/api` sends them. */
 export async function customerAssertionHeaders(customerId: number, sessionVersion = 1): Promise<Headers> {
-  const { cmsEnv } = await import("../lib/env");
+  const { cmsEnv } = await import("@/shared/lib/env.constants");
   const issuedAt = String(Math.floor(Date.now() / 1_000));
   const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
     .update(`${customerId}:${sessionVersion}:${issuedAt}`)
@@ -376,7 +375,7 @@ export async function customerAssertionHeaders(customerId: number, sessionVersio
 
 /** Signed anonymous (guest) assertion headers, as `apps/api` sends them. */
 export async function anonymousAssertionHeaders(anonymousSessionId: string): Promise<Headers> {
-  const { cmsEnv } = await import("../lib/env");
+  const { cmsEnv } = await import("@/shared/lib/env.constants");
   const issuedAt = String(Math.floor(Date.now() / 1_000));
   const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
     .update(`anon:${anonymousSessionId}:${issuedAt}`)
@@ -395,7 +394,7 @@ export async function cartMergeAssertionHeaders(
   anonymousSessionId: string,
   sessionVersion = 1,
 ): Promise<Headers> {
-  const { cmsEnv } = await import("../lib/env");
+  const { cmsEnv } = await import("@/shared/lib/env.constants");
   const headers = await customerAssertionHeaders(customerId, sessionVersion);
   const issuedAt = headers.get("x-customer-issued-at") ?? "";
 

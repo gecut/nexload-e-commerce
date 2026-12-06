@@ -12,7 +12,7 @@ import { number } from "payload/shared";
 
 import type { Customer } from "../../generated/payload-types";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
+import { postgresTransaction } from "../../shared/lib/postgres-transaction.service";
 
 type CustomerStatus = NonNullable<Customer["status"]>;
 

@@ -2,9 +2,10 @@ import type { CollectionSlug, GlobalSlug } from "payload";
 
 import { getPayload } from "payload";
 
+import config, { commerceCollections, commerceGlobals } from "@/payload.config";
+
 import type { SeedSummary } from "./seed-helpers";
 
-import config, { commerceCollections, commerceGlobals } from "../payload.config";
 import { seedCatalog } from "./catalog";
 import { seedCommerce } from "./commerce";
 import { seedContent } from "./content";

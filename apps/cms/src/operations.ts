@@ -2,7 +2,6 @@ import { type cmsOperations } from "@repo/contracts/cms";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { instrumentCmsOperationHandlers } from "./lib/operation-logging";
 import { authHandlers } from "./modules/auth/auth.operations";
 import { cartHandlers } from "./modules/carts/cart.operations";
 import { catalogHandlers } from "./modules/catalog/catalog.operations";
@@ -16,6 +15,7 @@ import { paymentHandlers } from "./modules/payments/payment.operations";
 import { reviewHandlers } from "./modules/reviews/review.operations";
 import { smsHandlers } from "./modules/sms/sms.operations";
 import { wishlistHandlers } from "./modules/wishlist/wishlist.operations";
+import { instrumentCmsOperationHandlers } from "./shared/lib/operation-logging.service";
 
 const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   auth: {

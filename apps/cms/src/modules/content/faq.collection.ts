@@ -4,8 +4,8 @@ import { faqEntity } from "@repo/schema/content/faq";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { publishedOrStaff, staffOnly } from "../access";
+import { publishedOrStaff, staffOnly } from "../../shared/lib/principal.access";
+import { configureRichTextEditor } from "../../shared/lib/rich-text-editor.util";
 import { faqTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

@@ -3,10 +3,10 @@ import type { CollectionConfig } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cmsEnv } from "../lib/env";
-import { Products } from "./catalog/product.collection";
-import { Articles } from "./content/article.collection";
-import { Pages } from "./content/page.collection";
+import { cmsEnv } from "../../shared/lib/env.constants";
+import { Products } from "../catalog/product.collection";
+import { Articles } from "./article.collection";
+import { Pages } from "./page.collection";
 
 function previewOf(collection: CollectionConfig, slug: string): unknown {
   const preview = collection.admin?.preview;

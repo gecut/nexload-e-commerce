@@ -5,13 +5,13 @@ import { match, P } from "ts-pattern";
 
 import type { TransitionRefusal } from "../modules/orders/order-lifecycle";
 
+import { applyOrderTransition, logOrderTransitioned } from "../modules/orders/order-transitions";
 import {
   logCmsJobItemError,
   withCmsJob,
-} from "../lib/job-logging";
-import { writeCmsEvent } from "../lib/logging";
-import { lockOrderForUpdate } from "../lib/postgres-transaction";
-import { applyOrderTransition, logOrderTransitioned } from "../modules/orders/order-transitions";
+} from "../shared/lib/job-logging.service";
+import { writeCmsEvent } from "../shared/lib/logging.service";
+import { lockOrderForUpdate } from "../shared/lib/postgres-transaction.service";
 
 type OrderExpiryTaskContract = {
   input: Record<string, never>

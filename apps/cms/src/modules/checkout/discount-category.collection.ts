@@ -4,7 +4,7 @@ import { discountCategoryEntity } from "@repo/schema/checkout/discount-category"
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrStaff, staffOnly } from "../access";
+import { serviceOrStaff, staffOnly } from "../../shared/lib/principal.access";
 import {
   preventActiveDiscountTargetDelete,
   validateDiscountTargetChange,

@@ -5,7 +5,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import type { Notification } from "../../generated/payload-types";
 
-import { requireCustomer } from "../customer-assertion";
+import { requireCustomer } from "../auth/customer-assertion.service";
 
 type NotificationHandlers = CMSOperationHandlers<typeof cmsOperations>["notifications"];
 

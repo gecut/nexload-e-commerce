@@ -4,7 +4,7 @@ import { commercePolicyEntity } from "@repo/schema/settings/commerce-policy";
 
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { adminOnly, staffOnly } from "../access";
+import { adminOnly, staffOnly } from "../../shared/lib/principal.access";
 import { globalTags } from "../integration/revalidation-rules";
 import { revalidator } from "../integration/revalidator";
 

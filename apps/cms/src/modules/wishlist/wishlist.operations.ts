@@ -2,9 +2,9 @@ import { type cmsOperations } from "@repo/contracts/cms";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { relationId } from "../../lib/relation-id";
+import { relationId } from "../../shared/lib/relation-id.util";
+import { requireCustomer } from "../auth/customer-assertion.service";
 import { toProductCard } from "../catalog/product-card-projection";
-import { requireCustomer } from "../customer-assertion";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
 

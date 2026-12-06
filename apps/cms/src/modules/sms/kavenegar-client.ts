@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
 
-import { currentCmsLogger } from "../../lib/logging";
+import { currentCmsLogger } from "../../shared/lib/logging.service";
 
 export type SmsSendResult =
   | { kind: "sent"; messageId: string }

@@ -3,8 +3,8 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { requireCustomer } from "../auth/customer-assertion.service";
 import { customerDisplayName, isCustomerProfileComplete } from "../auth/customer-profile";
-import { requireCustomer } from "../customer-assertion";
 import { toAddress } from "./address-projection";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
