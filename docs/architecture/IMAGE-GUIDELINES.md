@@ -25,7 +25,7 @@ Keep the old files and variants at least one year; watch volume usage.
 UI source images live in `apps/web/assets/source/kolahatbox`. Run
 `pnpm --filter web assets:build` after adding or editing a source. Commit the
 source, `apps/web/public/_assets` output, and
-`apps/web/src/shared/config/assets-manifest.json`. The generator uses the
+`apps/web/src/shared/lib/assets-manifest.json`. The generator uses the
 CMS-matched Sharp version, WebP quality 82, no enlargement, and a 16-digit
 SHA-256 digest of each output's bytes in the filename. Animated WebP frames
 are copied byte-for-byte. It never removes old hashed outputs.

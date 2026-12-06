@@ -6,7 +6,7 @@ Accepted, 2026-12-03.
 
 ## Context
 
-`apps/cms/src/payload.config.ts` installs `nexloadPreset()` from `@nexload-sdk/payload-preset` (`1.1.0`). The preset installs `persianPlugin()`. The same config wraps every collection in `localizeCollection` and every global in `localizeGlobal` from `apps/cms/src/modules/admin-localization.ts`. Design D3 asked whether the plugin and the label maps supply the same text.
+`apps/cms/src/payload.config.ts` installs `nexloadPreset()` from `@nexload-sdk/payload-preset` (`1.1.0`). The preset installs `persianPlugin()`. The same config wraps every collection in `localizeCollection` and every global in `localizeGlobal` from `apps/cms/src/shared/lib/admin-localization.util.ts`. Design D3 asked whether the plugin and the label maps supply the same text.
 
 ## Method
 

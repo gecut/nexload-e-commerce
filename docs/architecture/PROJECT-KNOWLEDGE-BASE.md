@@ -17,7 +17,7 @@ Kolahatbox is a Persian/RTL hat commerce product with two business domains: cata
 | Area | Responsibility | Source of truth |
 | --- | --- | --- |
 | `apps/web` | Next.js storefront, routes, rendering, URL state, browser interaction | route files and `src/modules` |
-| `apps/api` | Bun/oRPC BFF, sessions, browser commands, payment gateways (no SMS) | `src/rpc.ts`, `src/modules` |
+| `apps/api` | Bun/oRPC BFF, sessions, browser commands, payment gateways (no SMS) | `src/routes/rpc.ts`, `src/modules` |
 | `apps/cms` | Payload/PostgreSQL, authorization, persistence, transactions, jobs, admin | `src/payload.config.ts`, `src/modules` |
 | `packages/schema` | framework-independent entity fields and domain helpers | `src/modules/*/*.entity.ts` |
 | `packages/contracts` | CMS/API input-output contracts and projections | `src/modules/api/api.contract.ts`, `src/modules/cms/cms.contract.ts` |
@@ -36,12 +36,12 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 | Payload field compilation | `payload-schema/payload` | `apps/cms` | Adopted | `payloadFields(entity).all()` in each collection and global |
 | Money, Jalali date and slug fields | `payload-fields` | `packages/schema` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts` |
 | CMS operations | `payload-operations` | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` | Adopted | `packages/contracts/src/modules/cms/cms.contract.ts`, `apps/cms/src/payload.config.ts` |
-| Rich text | `payload-editor` | `apps/cms` | Adopted | `apps/cms/src/lib/rich-text-editor.ts` |
-| Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/**/healthcheck*.ts`, `health-routes*.ts` |
-| Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/lib/session.ts` |
-| Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/lib/env.ts`, `apps/cms/src/lib/env.ts`, `apps/web/src/shared/lib/env.server.ts` |
+| Rich text | `payload-editor` | `apps/cms` | Adopted | `apps/cms/src/shared/lib/rich-text-editor.util.ts` |
+| Health endpoints | `healthcheck` and its adapters | all apps | Adopted | `apps/*/src/modules/health/*manager.service*.ts`, `apps/*/src/modules/health/*.endpoint*.ts` |
+| Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/shared/lib/session.util.ts` |
+| Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/shared/lib/env.constants.ts`, `apps/cms/src/shared/lib/env.constants.ts`, `apps/web/src/shared/lib/env.server.ts` |
 | Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
-| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts`, `apps/api/src/modules/payments/rial.ts`, `apps/cms/src/components/payload/percentage-discount-field.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
+| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts`, `apps/api/src/modules/payments/_rial.util.ts`, `apps/cms/src/admin/percentage-discount-field.comp.tsx`, `apps/cms/src/modules/notifications/notification-projector.ts`, `apps/web/src/shared/lib/format.ts`, `apps/web/src/modules/auth/_phone-field.tsx` |
 | Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidator.ts`, `apps/cms/src/modules/integration/revalidation-rules.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/modules/cache/tags.constants.ts` |
 | Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.tsx` |
 | CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |

@@ -62,14 +62,14 @@ await walk(join(root, "packages"));
 // Adopted SDK entry points. A missing needle is an error.
 const required = [
   ["packages/schema/src/modules/fields/semantic-fields.util.ts", "@nexload-sdk/payload-fields"],
-  ["apps/cms/src/lib/rich-text-editor.ts", "@nexload-sdk/payload-editor"],
-  ["apps/cms/src/lib/rich-text-editor.ts", "createEditor"],
+  ["apps/cms/src/shared/lib/rich-text-editor.util.ts", "@nexload-sdk/payload-editor"],
+  ["apps/cms/src/shared/lib/rich-text-editor.util.ts", "createEditor"],
   ["apps/cms/src/payload.config.ts", "createPayloadEndpoints"],
   ["apps/cms/src/payload.config.ts", "@nexload-sdk/payload-preset"],
   ["apps/web/next.config.ts", "cacheComponents: true"],
   ["packages/observability/src/modules/logging/logger.service.ts", "@nexload-sdk/logger"],
-  ["apps/api/src/lib/env.ts", "@t3-oss/env-core"],
-  ["apps/cms/src/lib/env.ts", "@t3-oss/env-"],
+  ["apps/api/src/shared/lib/env.constants.ts", "@t3-oss/env-core"],
+  ["apps/cms/src/shared/lib/env.constants.ts", "@t3-oss/env-"],
   ["apps/web/src/shared/lib/env.server.ts", "@t3-oss/env-nextjs"],
   ["packages/schema/src/modules/fields/semantic-fields.util.ts", "@nexload-sdk/persian"],
   ["apps/web/src/shared/lib/format.ts", "@nexload-sdk/persian"],
