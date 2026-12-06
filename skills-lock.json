@@ -247,23 +247,17 @@
       "skillPath": "skills/logger/SKILL.md",
       "computedHash": "4178e3ab5b182d00198290d9b0c51d16557da36614b459612b411f1a153575c3"
     },
-    "nexload-code": {
-      "source": "gecut/nexload-sdk",
-      "sourceType": "github",
-      "skillPath": "skills/nexload/code/SKILL.md",
-      "computedHash": "72c01eec8d77c7dc590941c6eee224fd28b6689b2b8459f9f0b1fe269b633c6a"
-    },
     "nexload-cto-review": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/cto-review/SKILL.md",
-      "computedHash": "c7d1d17fe93c9f1cdaa7114730f4ce672c962604ee8b6e7e52acea1a654b6a3c"
+      "computedHash": "ce8c7c49da827a12de211b225a3c5ba3c30a46b6c7e6868f4a62da35336ec03f"
     },
     "nexload-design": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/design/SKILL.md",
-      "computedHash": "54f314ea4eea530e734764fdc2f2d8c912839a3e3eac3fc310c2b0cda70fead9"
+      "computedHash": "4f7832edbc43f7704a1f4bdd2e040e8e2fe6aea8099379143652a136e6d19454"
     },
     "nexload-design-context": {
       "source": "gecut/nexload-sdk",
@@ -275,13 +269,7 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/package/SKILL.md",
-      "computedHash": "9af18d54d191fad0602fd5d3f9f7469564513db7b88d14463e84dc519275ae82"
-    },
-    "nexload-react": {
-      "source": "gecut/nexload-sdk",
-      "sourceType": "github",
-      "skillPath": "skills/nexload/react/SKILL.md",
-      "computedHash": "9737e2ae1564bc0bf68f8a974d523a7efbeef0ed51356188079d2d1183f8697c"
+      "computedHash": "f2f45296793e086604bd677821fb447f815b8d2773c00b60fbe702f921ad7dea"
     },
     "nexload-reasoning": {
       "source": "gecut/nexload-sdk",
@@ -324,6 +312,12 @@
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-investigation/SKILL.md",
       "computedHash": "753159b70c1814ffd250b6f74143a9fdbf9437e8240e85f8b2dba0095b5f4682"
+    },
+    "nexload-way": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/nexload/way/SKILL.md",
+      "computedHash": "623e77a6d9d2e16a299d360ba51f439afdc2ce066215897894b7a522b46c29e0"
     },
     "nginx-cdn": {
       "source": "gecut/containers",

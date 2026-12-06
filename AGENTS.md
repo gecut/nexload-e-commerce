@@ -32,9 +32,8 @@ Load the skill before the work starts. Load only the skills whose scope matches 
 | CMS operations and their clients | `payload-operations-core`, `payload-operations-server`, `payload-operations-client` |
 | Rich text | `payload-editor-core`, `payload-editor-presets`, `payload-editor-extensions` |
 | Health endpoints and checks | `healthcheck-core`, `healthcheck-payload`, `healthcheck-nextjs-routes`, `healthcheck-custom-checks`, `healthcheck-container-resources`, `healthcheck-monitoring-exporters`, `healthcheck-diagnostics-security` |
-| TypeScript, modules, trust boundaries | `nexload-code` |
+| TypeScript and React: file roles and names, module layout, helpers, exports, trust boundaries, components, hooks, Server/Client boundaries | `nexload-way` |
 | Package boundaries, exports, dependencies | `nexload-package` |
-| React components, hooks, Server/Client boundaries | `nexload-react` |
 | Visual system, tokens, layout, RTL, CSS | `nexload-design`; `nexload-design-context` before a new surface |
 | Explicit architecture or code review | `nexload-cto-review` (review only, no implementation) |
 | Complex, ambiguous or high-stakes reasoning | `nexload-reasoning`, then the specialist it selects: `nexload-reasoning-discovery`, `nexload-reasoning-investigation`, `nexload-reasoning-ideation`, `nexload-reasoning-design`, `nexload-reasoning-evaluation`, `nexload-reasoning-execution` |

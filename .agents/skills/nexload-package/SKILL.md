@@ -1,6 +1,6 @@
 ---
 name: nexload-package
-description: "Use when the primary task changes or evaluates the shipped contract of a publishable Nexload TypeScript package: ownership, public exports and subpaths, entrypoint runtime isolation, core/adapter direction where shared policy exists, metadata, dependencies or peers, packed artifacts, package-scoped compatibility, or README/API alignment. Do not use for internal-only code, React behavior, visual styling, repository-wide runtime standards, or release execution."
+description: "Use when the primary task changes or evaluates the shipped contract of a publishable Nexload package: public exports and subpaths, entrypoint runtime isolation, core/adapter direction, metadata, dependencies and peers, packed artifacts, compatibility, or README/API alignment. Not for internal-only code, React behavior, styling or releases."
 ---
 
 # Nexload Package Engineering
@@ -12,7 +12,7 @@ Design small publishable packages whose ownership, public surface, runtime bound
 ## Trigger boundary
 
 - Use for package creation, ownership, entrypoints, exports, dependency classification, public types, runtime separation, packed artifacts, or compatibility review.
-- Compose with `nexload-code` for implementation quality, `nexload-react` for component behavior, and `nexload-design` for visual systems.
+- Compose with `nexload-way` for implementation structure and component behavior, and `nexload-design` for visual systems.
 - Use installed specialists for detailed module-format behavior, errors, contracts, security, testing strategy, documentation/release execution, Payload, and Next.js policy. Otherwise decide only package-contract evidence and compatibility impact, then report the deferred domain work.
 
 ## Source of truth
