@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
-
 import { createFixtureStaff } from "../../test/commerce-fixtures";
 import { integrationPayload } from "../../test/integration";
 import { upsert } from "./seed-helpers";
@@ -14,6 +12,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("a product upsert starts with empty review aggregates and keeps the counts on a reseed", async () => {
+    const { EMPTY_REVIEW_AGGREGATES } = await import("@/modules/reviews");
     const admin = await createFixtureStaff(payload, "admin");
     const runtime = { admin, payload, summary: {}, };
     const slug = `seed-${randomUUID()}`;

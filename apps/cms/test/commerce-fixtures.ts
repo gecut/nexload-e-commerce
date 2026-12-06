@@ -16,7 +16,6 @@ import type {
   Staff,
 } from "@/generated/payload-types";
 
-import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 /**
@@ -32,6 +31,7 @@ export async function createFixtureVariant(
   payload: Payload,
   input: { active?: boolean; published?: boolean; stockQuantity: number },
 ): Promise<ProductVariant> {
+  const { EMPTY_REVIEW_AGGREGATES } = await import("@/modules/reviews");
   const suffix = randomUUID();
   const product = await payload.create({
     collection: "products",

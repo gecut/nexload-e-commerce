@@ -7,8 +7,6 @@ import test from "node:test";
 import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
 
-import { lockNewestCartForCustomer, postgresTransaction } from "@/shared/lib";
-
 import type { Customer } from "../../generated/payload-types";
 
 import {
@@ -149,6 +147,8 @@ if (!payload) {
 
     // A concurrent placeOrder holds the customer cart lock and converts the cart.
     const checkoutReq = await createLocalReq({ context: { skipRevalidate: true, }, }, payload);
+
+    const { lockNewestCartForCustomer, postgresTransaction } = await import("@/shared/lib");
 
     await initTransaction(checkoutReq);
     let merging: ReturnType<typeof mergeCarts> | undefined;
