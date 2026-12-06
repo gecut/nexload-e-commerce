@@ -14,6 +14,9 @@ const payload = await integrationPayload();
 
 const HOUR_MS = 60 * 60_000;
 
+/** Every admin phone a test configured, so `after()` can remove the alerts queued for them. */
+const testPhones: string[] = [];
+
 function uniquePhone(): string {
   return `+9893${String(randomInt(0, 100_000_000)).padStart(8, "0")}`;
 }
@@ -25,6 +28,8 @@ async function jobReq(database: Payload): Promise<PayloadRequest> {
 /** Turns the new-inquiry alert on for two fresh admin phones, so each test counts only its own alerts. */
 async function freshAdminPhones(database: Payload): Promise<[string, string]> {
   const phones: [string, string] = [uniquePhone(), uniquePhone()];
+
+  testPhones.push(...phones);
 
   await database.updateGlobal({
     data: {
@@ -89,9 +94,13 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   let previous: SmsSetting;
+  // The provider key reads back as a mask through the Local API, which cannot restore it; the database
+  // adapter holds the stored (sealed) value and writes it back without field hooks.
+  let previousStoredKey: unknown;
 
   before(async () => {
     previous = await payload.findGlobal({ depth: 0, overrideAccess: true, slug: "sms-settings", });
+    previousStoredKey = (await payload.db.findGlobal({ req: await jobReq(payload), slug: "sms-settings", })).apiKey ?? null;
   });
 
   after(async () => {
@@ -99,6 +108,17 @@ if (!payload) {
       data: { adminPhones: previous.adminPhones, enabled: previous.enabled, events: previous.events, },
       overrideAccess: true,
       slug: "sms-settings",
+    });
+    await payload.db.updateGlobal({
+      data: { apiKey: previousStoredKey, },
+      req: await jobReq(payload),
+      slug: "sms-settings",
+    });
+    // The queued alerts are due now: left behind, a delivery run with a real key would text these numbers.
+    await payload.delete({
+      collection: "notification-deliveries",
+      overrideAccess: true,
+      where: { recipient: { in: testPhones, }, },
     });
   });
 
