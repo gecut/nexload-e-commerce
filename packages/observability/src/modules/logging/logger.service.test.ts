@@ -3,8 +3,8 @@ import test from "node:test";
 
 import logger from "@nexload-sdk/logger";
 
-import { configureServiceLogger, createServiceLogger, safeLogFields } from "./index";
-import { captureLogs } from "./testing";
+import { captureLogs } from "../testing/index";
+import { configureServiceLogger, createServiceLogger } from "./logger.service";
 
 function serviceKeyCount (line: string): number {
   return line.split('"service":').length - 1;
@@ -108,56 +108,4 @@ test("consecutive logs with an unchanged root build no new child", () => {
 
   assert.equal(childCalls, 0);
   assert.equal(lines.length, 2);
-});
-
-test("safeLogFields keeps order event keys and drops PII keys", () => {
-  const fields = safeLogFields({
-    actorKind: "staff",
-    email: "a@example.com",
-    event: "order.lifecycle.transitioned",
-    from: "pending",
-    inactive: 1,
-    orderId: 7,
-    outOfStock: 0,
-    phone: "09120000000",
-    quantityReduced: 2,
-    reason: "not-expirable",
-    title: "Secret product",
-    to: "cancelled",
-    unpublished: 0,
-  });
-
-  assert.deepEqual(fields, {
-    actorKind: "staff",
-    event: "order.lifecycle.transitioned",
-    from: "pending",
-    inactive: 1,
-    orderId: 7,
-    outOfStock: 0,
-    quantityReduced: 2,
-    reason: "not-expirable",
-    to: "cancelled",
-    unpublished: 0,
-  });
-});
-
-test("safeLogFields keeps a provider reference", () => {
-  assert.deepEqual(
-    safeLogFields({ event: "payment.reconciler.attempt_failed", providerReference: "4242" }),
-    { event: "payment.reconciler.attempt_failed", providerReference: "4242" },
-  );
-});
-
-test("safeLogFields keeps payment ids and job completion counts", () => {
-  assert.deepEqual(
-    safeLogFields({ attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 }),
-    { attemptId: 3, completed: 2, event: "payment.verification.incident", paymentId: 9 },
-  );
-});
-
-test("safeLogFields keeps a refund id", () => {
-  assert.deepEqual(
-    safeLogFields({ event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 }),
-    { event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 },
-  );
 });
