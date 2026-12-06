@@ -73,10 +73,10 @@ const required = [
   ["apps/web/src/shared/lib/env.constants.server.ts", "@t3-oss/env-nextjs"],
   ["packages/schema/src/modules/fields/semantic-fields.util.ts", "@nexload-sdk/persian"],
   ["apps/web/src/shared/lib/format.util.ts", "@nexload-sdk/persian"],
-  ["apps/web/src/app/sitemap.ts", "@nexload-sdk/seo"],
-  ["apps/web/src/app/robots.ts", "@nexload-sdk/seo"],
+  ["apps/web/src/modules/site-chrome/sitemap.service.server.ts", "@nexload-sdk/seo"],
+  ["apps/web/src/modules/site-chrome/robots.service.server.ts", "@nexload-sdk/seo"],
   ["apps/cms/src/modules/integration/revalidation.adapter.ts", "@nexload-sdk/payload-revalidate"],
-  ["apps/web/src/app/api/revalidate/route.ts", "@nexload-sdk/payload-revalidate/next"],
+  ["apps/web/src/modules/content/revalidate.endpoint.server.ts", "@nexload-sdk/payload-revalidate/next"],
 ];
 
 // Planned SDK entry points. A missing needle is a warning until the ecosystem

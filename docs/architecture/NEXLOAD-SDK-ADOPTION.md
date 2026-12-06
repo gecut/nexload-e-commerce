@@ -29,8 +29,8 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 | `payload-hooks` (3.1.0, installed) | `apps/cms` | Adopted (via `@nexload-sdk/payload-preset`) | `apps/cms/src/payload.config.ts` | Payload suite |
 | `payload-preset` (1.1.0) | `apps/cms` | Adopted | `apps/cms/src/payload.config.ts` | Payload suite |
 | `payload-revalidate` | `apps/cms` | Adopted (1.0.0) | `apps/cms/src/modules/integration/revalidation.adapter.ts` | Payload suite |
-| `payload-revalidate/next` | `apps/web` | Adopted (1.0.0) | `apps/web/src/app/api/revalidate/route.ts` | Payload suite |
-| `seo`, `seo/next` (1.0.0) | `apps/web` | Adopted (stage 1) | `apps/web/src/shared/lib/seo.service.server.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/app/robots.ts`, `apps/web/src/shared/ui/json-ld-script.comp.server.tsx`, product and article detail pages | SEO |
+| `payload-revalidate/next` | `apps/web` | Adopted (1.0.0) | `apps/web/src/modules/content/revalidate.endpoint.server.ts` | Payload suite |
+| `seo`, `seo/next` (1.0.0) | `apps/web` | Adopted (stage 1) | `apps/web/src/shared/lib/seo.service.server.ts`, `apps/web/src/modules/site-chrome/sitemap.service.server.ts`, `apps/web/src/modules/site-chrome/robots.service.server.ts`, `apps/web/src/shared/ui/json-ld-script.comp.server.tsx`, product and article detail pages | SEO |
 | `seo/payload` (not installed) | `apps/cms` | Planned | `apps/cms/src/payload.config.ts` | SEO |
 | `persian` (1.1.0) | `packages/schema` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts` | Core primitives |
 | `persian` (1.1.0) | `apps/api` | Adopted | `apps/api/src/modules/payments/_rial.util.ts` | Core primitives |

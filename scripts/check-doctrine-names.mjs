@@ -18,7 +18,14 @@ const doorFilePattern =
   /(?:^|\/)src\/(?:modules\/[^/]+|shared\/(?:ui|lib))\/(?:server|client)\.ts$/u;
 
 // Integrate tasks append a workspace here once its file names are clean.
-export const enforcedWorkspaces = ["packages/schema", "packages/contracts", "packages/observability", "apps/api"];
+export const enforcedWorkspaces = [
+  "packages/schema",
+  "packages/contracts",
+  "packages/observability",
+  "apps/api",
+  "apps/cms",
+  "apps/web",
+];
 
 // Door files (decision D2): `server.ts` and `client.ts` directly under a
 // module, `shared/ui` or `shared/lib` folder are public entrypoints.
