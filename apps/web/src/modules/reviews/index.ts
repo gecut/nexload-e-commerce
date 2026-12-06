@@ -1,1 +1,1 @@
-export { ProductReviews } from "./product-reviews";
+export { ProductReviews } from "./product-reviews.comp.client";

@@ -1,3 +1,3 @@
 import "server-only";
 
-export { loadProductReviews } from "./reviews.server";
+export { loadProductReviews } from "./product-reviews.service.server";

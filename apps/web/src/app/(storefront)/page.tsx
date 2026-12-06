@@ -4,4 +4,4 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export { LandingPage as default } from "@/modules/landing";
+export { LandingPage as default } from "@/modules/landing/server";
