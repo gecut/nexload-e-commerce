@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { BRAND_NAME } from "@/shared/config/labels";
 import { siteAssets } from "@/shared/config/site";
+import { logWebWarn } from "@/shared/lib/logging";
 import { CmsRichText } from "@/shared/ui/cms-rich-text";
 import { LinkButton } from "@/shared/ui/link-button";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -83,9 +84,31 @@ export function AboutPage() {
 
 // The CMS is read at request time (`connection()`), so `next build` needs no reachable CMS and the
 // static marketing shell holds no CMS copy; `"use cache"` in `getContentPage` still caches the read.
+// The section is optional: a CMS failure is caught here, outside the cached reader (which still throws, so
+// the failure is never cached), and the static part of the page stays.
+async function readAboutCmsPage() {
+  const startedAt = performance.now();
+
+  try {
+    return await getContentPage("about-us");
+  } catch (error) {
+    logWebWarn(
+      {
+        component: "content",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "content.about_section.failed",
+      },
+      error,
+      "About page CMS section unavailable; rendering the static part only",
+    );
+
+    return null;
+  }
+}
+
 async function AboutCmsSection() {
   await connection();
-  const cmsPage = await getContentPage("about-us");
+  const cmsPage = await readAboutCmsPage();
 
   if (!cmsPage) return null;
 
