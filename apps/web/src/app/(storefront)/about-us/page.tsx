@@ -8,4 +8,4 @@ export const metadata: Metadata = {
   title: "درباره ما",
 };
 
-export { AboutPage as default } from "@/modules/content";
+export { AboutPage as default } from "@/modules/content/server";

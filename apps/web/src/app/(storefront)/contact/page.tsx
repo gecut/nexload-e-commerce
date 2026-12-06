@@ -8,4 +8,4 @@ export const metadata: Metadata = {
   title: "تماس با ما",
 };
 
-export { ContactPage as default } from "@/modules/inquiries";
+export { ContactPage as default } from "@/modules/inquiries/server";

@@ -1,1 +1,1 @@
-export { CustomOrderDemo } from "./custom-order-demo";
+export { CustomOrderDemo } from "./demo.page.client";
