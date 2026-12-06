@@ -10,9 +10,9 @@ import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { number } from "payload/shared";
 
-import type { Customer } from "../../generated/payload-types";
+import { postgresTransaction } from "@/shared/lib";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
+import type { Customer } from "../../generated/payload-types";
 
 type CustomerStatus = NonNullable<Customer["status"]>;
 

@@ -1,8 +1,9 @@
 import { minimumVariantTierPrice } from "@repo/schema";
 
+import { ratingSummary } from "@/modules/reviews";
+
 import type { Media, Product, ProductVariant } from "../../generated/payload-types";
 
-import { ratingSummary } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
 
 export function toProductCard(

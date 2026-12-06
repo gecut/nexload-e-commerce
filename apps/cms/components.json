@@ -11,9 +11,9 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "lib": "@/lib",
+    "components": "@/admin",
+    "utils": "@/shared/lib/class-names.util",
+    "lib": "@/shared/lib",
     "hooks": "@/hooks"
   },
   "iconLibrary": "lucide"

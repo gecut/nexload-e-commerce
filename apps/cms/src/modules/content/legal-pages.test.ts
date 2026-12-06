@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
-import type { writeCmsEvent } from "../../lib/logging";
+import type { writeCmsEvent } from "@/shared/lib";
 
 import { parseLegalPages, readLegalPages } from "./legal-pages";
 

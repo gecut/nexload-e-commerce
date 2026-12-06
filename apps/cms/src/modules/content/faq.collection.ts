@@ -2,12 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { faqEntity } from "@repo/schema/content/faq";
 
+import { faqTags, revalidator } from "@/modules/integration";
+import { configureRichTextEditor, publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { publishedOrStaff, staffOnly } from "../access";
-import { faqTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 export const Faqs: CollectionConfig = {
   slug: "faqs",

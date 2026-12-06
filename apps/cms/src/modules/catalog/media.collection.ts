@@ -6,9 +6,8 @@ import { isDeepStrictEqual } from "node:util";
 import { mediaEntity } from "@repo/schema/catalog/media";
 import { APIError } from "payload";
 
+import { nobody, publicRead, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { nobody, publicRead, staffOnly } from "../access";
 
 const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
 

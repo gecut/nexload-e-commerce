@@ -2,9 +2,8 @@ import type { Access, CollectionConfig } from "payload";
 
 import { notificationEntity } from "@repo/schema/notifications/notification";
 
+import { isAdmin, isCustomer, isService, isStaff, nobody } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { isAdmin, isCustomer, isService, isStaff, nobody } from "../access";
 
 const notificationStorageAccess: Access = ({ req, }) =>
   isAdmin(req.user) || isService(req.user, "commerce:write");

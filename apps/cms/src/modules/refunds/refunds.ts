@@ -3,11 +3,9 @@ import type { PayloadRequest } from "payload";
 import { sql } from "@payloadcms/db-postgres";
 import { refundProjectionSchema } from "@repo/schema";
 
-import type { PaymentRefund } from "../../generated/payload-types";
+import { lockOrderForUpdate, postgresTransaction, relationId, writeCmsEvent } from "@/shared/lib";
 
-import { writeCmsEvent } from "../../lib/logging";
-import { lockOrderForUpdate, postgresTransaction } from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
+import type { PaymentRefund } from "../../generated/payload-types";
 
 export type RefundCause = "order-cancelled" | "return" | "verification-incident" | "other";
 

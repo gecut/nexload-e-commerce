@@ -2,7 +2,7 @@ import type { PaymentAttemptStatus, PaymentRejectionReason } from "@repo/schema/
 
 import { match, P } from "ts-pattern";
 
-import type { OrderStatus } from "../orders/order-lifecycle";
+import type { OrderStatus } from "@/modules/orders";
 
 export type PrepareDecision =
   | { kind: "verify" }

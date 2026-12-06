@@ -3,23 +3,28 @@ import type { CollectionConfig, GlobalConfig } from "payload";
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
-import { Categories } from "../catalog/category.collection";
-import { ProductCategories } from "../catalog/product-category.collection";
-import { ProductMedia } from "../catalog/product-media.collection";
-import { ProductTags } from "../catalog/product-tag.collection";
-import { ProductVariants } from "../catalog/product-variant.collection";
-import { Products } from "../catalog/product.collection";
-import { Tags } from "../catalog/tag.collection";
-import { ShippingMethods } from "../checkout/shipping-method.collection";
-import { ArticleCategories } from "../content/article-category.collection";
-import { articlePublicationHooks } from "../content/article-publication.hooks";
-import { Articles } from "../content/article.collection";
-import { Faqs } from "../content/faq.collection";
-import { Navigation } from "../content/navigation.global";
-import { Pages } from "../content/page.collection";
-import { StoreSettingsGlobal } from "../content/store-settings.global";
-import { Reviews } from "../reviews/review.collection";
-import { CommercePolicyGlobal } from "../settings/commerce-policy.global";
+import {
+  Categories,
+  ProductCategories,
+  ProductMedia,
+  Products,
+  ProductTags,
+  ProductVariants,
+  Tags,
+} from "@/modules/catalog";
+import { ShippingMethods } from "@/modules/checkout";
+import {
+  ArticleCategories,
+  articlePublicationHooks,
+  Articles,
+  Faqs,
+  Navigation,
+  Pages,
+  StoreSettingsGlobal,
+} from "@/modules/content";
+import { Reviews } from "@/modules/reviews";
+import { CommercePolicyGlobal } from "@/modules/settings";
+
 import { revalidator } from "./revalidator";
 
 const collections: Record<string, CollectionConfig> = {

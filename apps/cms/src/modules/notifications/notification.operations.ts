@@ -3,9 +3,9 @@ import { notificationTypeSchema } from "@repo/schema";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { Notification } from "../../generated/payload-types";
+import { requireCustomer } from "@/modules/auth";
 
-import { requireCustomer } from "../customer-assertion";
+import type { Notification } from "../../generated/payload-types";
 
 type NotificationHandlers = CMSOperationHandlers<typeof cmsOperations>["notifications"];
 

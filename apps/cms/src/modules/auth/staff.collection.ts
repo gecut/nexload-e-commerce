@@ -8,9 +8,8 @@ import type {
 import { staffEntity } from "@repo/schema/auth/staff";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 
+import { isAdmin, isStaff, nobody, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { isAdmin, isStaff, nobody, staffOnly } from "../access";
 
 export function syncStaffPhoneIdentity({
   data,

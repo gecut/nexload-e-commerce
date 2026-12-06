@@ -1,0 +1,74 @@
+import type { CollectionSlug, GlobalSlug } from "payload";
+
+import { getPayload } from "payload";
+
+import config, { commerceCollections, commerceGlobals } from "@/payload.config";
+
+import type { SeedSummary } from "./seed-helpers";
+
+import { seedCatalog } from "./catalog";
+import { seedCommerce } from "./commerce";
+import { seedContent } from "./content";
+import { seedPrincipals } from "./principals";
+import { loadSourceData } from "./source-data";
+
+if (
+  process.env.NODE_ENV === "production"
+  && process.env.CMS_SEED_ALLOW_PRODUCTION !== "true"
+) {
+  throw new Error(
+    "CMS seed is disabled in production. Set CMS_SEED_ALLOW_PRODUCTION=true only for an intentional production seed.",
+  );
+}
+
+const payload = await getPayload({ config, });
+const summary: SeedSummary = {};
+
+try {
+  payload.logger.info("Starting complete KolahatBox CMS seed...");
+  const principals = await seedPrincipals(payload, summary);
+  const runtime = { admin: principals.admin, payload, summary, };
+  const source = await loadSourceData();
+  const catalog = await seedCatalog(runtime, source.products, source.posts);
+  await seedContent(
+    runtime,
+    source.posts,
+    catalog,
+    principals.staffByDisplayName,
+  );
+  await seedCommerce(runtime, principals, catalog);
+  await verifySeedCoverage();
+
+  for (const [collection, counts] of Object.entries(summary).sort(([left], [right]) =>
+    left.localeCompare(right))) {
+    payload.logger.info(
+      `${collection}: ${counts.created} created, ${counts.updated} updated`,
+    );
+  }
+  payload.logger.info("Complete KolahatBox CMS seed finished successfully.");
+} finally {
+  await payload.destroy();
+}
+
+async function verifySeedCoverage(): Promise<void> {
+  const emptyCollections: string[] = [];
+
+  for (const collection of commerceCollections) {
+    const count = await payload.count({
+      collection: collection.slug as CollectionSlug,
+      overrideAccess: true,
+    });
+
+    if (count.totalDocs === 0) emptyCollections.push(collection.slug);
+  }
+  for (const global of commerceGlobals) {
+    await payload.findGlobal({
+      depth: 0,
+      overrideAccess: true,
+      slug: global.slug as GlobalSlug,
+    });
+  }
+  if (emptyCollections.length > 0) {
+    throw new Error(`Seed coverage failed for: ${emptyCollections.join(", ")}`);
+  }
+}

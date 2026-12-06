@@ -4,7 +4,7 @@ import type { orderCustomerActions, orderStatuses } from "@repo/schema/orders/or
 
 import { match, P } from "ts-pattern";
 
-import type { CustomerCancelUntil } from "../settings/commerce-policy";
+import type { CustomerCancelUntil } from "@/modules/settings";
 
 export type OrderStatus = (typeof orderStatuses)[number];
 

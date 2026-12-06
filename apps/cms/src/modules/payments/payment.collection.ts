@@ -2,9 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { paymentEntity } from "@repo/schema/payments/payment";
 
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const Payments: CollectionConfig = {
   slug: "payments",

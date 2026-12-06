@@ -4,66 +4,104 @@ import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { fa } from "@payloadcms/translations/languages/fa";
 import { cmsOperations } from "@repo/contracts/cms";
-import { buildConfig } from "payload";
+import { buildConfig, type JobsConfig } from "payload";
 import sharp from "sharp";
 
-import { createEditor } from "@nexload-sdk/payload-editor";
-import { createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
-import { nexloadPreset } from "@nexload-sdk/payload-preset";
-
-import { jobs } from "./jobs";
-import { cmsEnv } from "./lib/env";
-import { editorFeatures } from "./lib/rich-text-editor";
+import { AuthChallenges, authHandlers, Customers, ServiceAccounts, Staff } from "@/modules/auth";
+import { cartHandlers, CartItems, Carts } from "@/modules/carts";
 import {
+  catalogHandlers,
+  Categories,
+  Media,
+  ProductCategories,
+  ProductMedia,
+  Products,
+  ProductTags,
+  ProductVariants,
+  Tags,
+} from "@/modules/catalog";
+import {
+  checkoutHandlers,
+  DiscountCategories,
+  DiscountProducts,
+  DiscountRedemptions,
+  Discounts,
+  ShippingMethods,
+} from "@/modules/checkout";
+import {
+  ArticleCategories,
+  Articles,
+  contentHandlers,
+  Faqs,
+  LegalPagesGlobal,
+  Navigation,
+  Pages,
+  StoreSettingsGlobal,
+} from "@/modules/content";
+import { Addresses, customerHandlers } from "@/modules/customers";
+import { Inquiries, inquiryHandlers } from "@/modules/inquiries";
+import { OutboxEvents } from "@/modules/integration";
+import {
+  NotificationDeliveries,
+  notificationHandlers,
+  notificationProjectorJob,
+  Notifications,
+} from "@/modules/notifications";
+import { OrderEvents, orderExpiryJob, orderHandlers, OrderItems, Orders } from "@/modules/orders";
+import { PaymentAttempts, paymentHandlers, Payments, PaymentVerifications } from "@/modules/payments";
+import { PaymentRefunds } from "@/modules/refunds";
+import { reviewHandlers, Reviews } from "@/modules/reviews";
+import { CommercePolicyGlobal } from "@/modules/settings";
+import { smsDeliveryJob, smsHandlers, SmsSettingsGlobal } from "@/modules/sms";
+import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
+import {
+  cmsEnv,
+  cmsOperationAccess,
+  editorFeatures,
+  instrumentCmsOperationHandlers,
   localizeCollection,
   localizeGlobal,
-} from "./modules/admin-localization";
-import { AuthChallenges } from "./modules/auth/auth-challenge.collection";
-import { Customers } from "./modules/auth/customer.collection";
-import { ServiceAccounts } from "./modules/auth/service-account.collection";
-import { Staff } from "./modules/auth/staff.collection";
-import { CartItems } from "./modules/carts/cart-item.collection";
-import { Carts } from "./modules/carts/cart.collection";
-import { Categories } from "./modules/catalog/category.collection";
-import { Media } from "./modules/catalog/media.collection";
-import { ProductCategories } from "./modules/catalog/product-category.collection";
-import { ProductMedia } from "./modules/catalog/product-media.collection";
-import { ProductTags } from "./modules/catalog/product-tag.collection";
-import { ProductVariants } from "./modules/catalog/product-variant.collection";
-import { Products } from "./modules/catalog/product.collection";
-import { Tags } from "./modules/catalog/tag.collection";
-import { DiscountCategories } from "./modules/checkout/discount-category.collection";
-import { DiscountProducts } from "./modules/checkout/discount-product.collection";
-import { DiscountRedemptions } from "./modules/checkout/discount-redemption.collection";
-import { Discounts } from "./modules/checkout/discount.collection";
-import { ShippingMethods } from "./modules/checkout/shipping-method.collection";
-import { ArticleCategories } from "./modules/content/article-category.collection";
-import { Articles } from "./modules/content/article.collection";
-import { Faqs } from "./modules/content/faq.collection";
-import { LegalPagesGlobal } from "./modules/content/legal-pages.global";
-import { Navigation } from "./modules/content/navigation.global";
-import { Pages } from "./modules/content/page.collection";
-import { StoreSettingsGlobal } from "./modules/content/store-settings.global";
-import { Addresses } from "./modules/customers/address.collection";
-import { Inquiries } from "./modules/inquiries/inquiry.collection";
-import { OutboxEvents } from "./modules/integration/outbox-event.collection";
-import { NotificationDeliveries } from "./modules/notifications/notification-delivery.collection";
-import { Notifications } from "./modules/notifications/notification.collection";
-import { cmsOperationAccess, serviceOperationAccess } from "./modules/operations.access";
-import { OrderEvents } from "./modules/orders/order-event.collection";
-import { OrderItems } from "./modules/orders/order-item.collection";
-import { Orders } from "./modules/orders/order.collection";
-import { PaymentAttempts } from "./modules/payments/payment-attempt.collection";
-import { PaymentVerifications } from "./modules/payments/payment-verification.collection";
-import { Payments } from "./modules/payments/payment.collection";
-import { PaymentRefunds } from "./modules/refunds/payment-refund.collection";
-import { Reviews } from "./modules/reviews/review.collection";
-import { CommercePolicyGlobal } from "./modules/settings/commerce-policy.global";
-import { SmsSettingsGlobal } from "./modules/sms/sms-settings.global";
-import { WishlistItems } from "./modules/wishlist/wishlist-item.collection";
-import { cmsOperationHandlers } from "./operations";
+  serviceOperationAccess,
+} from "@/shared/lib";
+import { createEditor } from "@nexload-sdk/payload-editor";
+import { type CMSOperationHandlers, createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
+import { nexloadPreset } from "@nexload-sdk/payload-preset";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
+
+const jobs: JobsConfig = {
+  autoRun: [
+    { queue: "default", },
+    { queue: "commerce-orders", },
+    { queue: "commerce-notifications", },
+    { queue: "commerce-notifications-sms", }
+  ],
+  tasks: [
+    orderExpiryJob,
+    notificationProjectorJob,
+    smsDeliveryJob
+  ],
+};
+
+const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
+  auth: { ...authHandlers, },
+  carts: { ...cartHandlers, },
+  catalog: { ...catalogHandlers, },
+  checkout: { ...checkoutHandlers, },
+  content: { ...contentHandlers, },
+  customers: { ...customerHandlers, },
+  inquiries: { ...inquiryHandlers, },
+  notifications: { ...notificationHandlers, },
+  orders: { ...orderHandlers, },
+  payments: { ...paymentHandlers, },
+  reviews: { ...reviewHandlers, },
+  sms: { ...smsHandlers, },
+  wishlist: { ...wishlistHandlers, },
+};
+
+const cmsOperationHandlers = instrumentCmsOperationHandlers(
+  operationHandlers,
+);
 
 export const commerceCollections = [
   Staff,

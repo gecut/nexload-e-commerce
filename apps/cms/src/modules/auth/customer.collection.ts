@@ -2,9 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { customerEntity } from "@repo/schema/auth/customer";
 
+import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "../access";
 import {
   bumpSessionVersionOnLeavingActive,
   omitSessionVersionOnUpdate,

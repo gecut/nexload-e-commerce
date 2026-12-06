@@ -3,10 +3,12 @@ import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
 import { z } from "zod";
 
-import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
-import type { CustomerCancelUntil } from "../settings/commerce-policy";
+import type { CustomerCancelUntil } from "@/modules/settings";
 
-import { refundProjection } from "../refunds/refunds";
+import { refundProjection } from "@/modules/refunds";
+
+import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
+
 import { customerActions } from "./order-lifecycle";
 import { readTaxSnapshot } from "./order-tax-snapshot";
 import { trackingUrl } from "./order-tracking";

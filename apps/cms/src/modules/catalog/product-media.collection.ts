@@ -3,11 +3,9 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { productMediaEntity } from "@repo/schema/catalog/product-media";
 import { APIError } from "payload";
 
+import { productRelationTags, revalidator } from "@/modules/integration";
+import { publicRead, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { publicRead, staffOnly } from "../access";
-import { productRelationTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 const primarySyncContext = "product-media-primary-sync";
 

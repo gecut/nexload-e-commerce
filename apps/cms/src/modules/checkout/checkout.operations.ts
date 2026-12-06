@@ -8,6 +8,20 @@ import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { requireCustomer } from "@/modules/auth";
+import { adjustStock, quotePricingItems, StockError } from "@/modules/catalog";
+import { toAddress } from "@/modules/customers";
+import { orderSummaryContext, type TaxSnapshot, toOrderSummary } from "@/modules/orders";
+import { readCommercePolicy, readStoreSettings, type StoreSettings } from "@/modules/settings";
+import {
+  isUniqueViolation,
+  lockNewestCartForCustomer,
+  lockProductsForPricing,
+  postgresTransaction,
+  relationId,
+  writeCmsEvent,
+} from "@/shared/lib";
+
 import type {
   Address,
   Cart,
@@ -19,24 +33,7 @@ import type {
   ProductVariant,
   ShippingMethod,
 } from "../../generated/payload-types";
-import type { TaxSnapshot } from "../orders/order-tax-snapshot";
 
-import { writeCmsEvent } from "../../lib/logging";
-import { isUniqueViolation } from "../../lib/postgres-errors";
-import {
-  lockNewestCartForCustomer,
-  lockProductsForPricing,
-  postgresTransaction,
-} from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
-import { quotePricingItems } from "../catalog/pricing-resolver";
-import { adjustStock, StockError } from "../catalog/stock";
-import { requireCustomer } from "../customer-assertion";
-import { toAddress } from "../customers/address-projection";
-import { toOrderSummary } from "../orders/order-projection";
-import { orderSummaryContext } from "../orders/order-transitions";
-import { readCommercePolicy } from "../settings/commerce-policy";
-import { readStoreSettings, type StoreSettings } from "../settings/store-settings";
 import { checkoutOperationError, previewOperationError } from "./checkout-errors";
 import { resolveDiscountEvaluation } from "./discount-resolver";
 import {

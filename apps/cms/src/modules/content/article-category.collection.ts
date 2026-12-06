@@ -2,11 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 
+import { articleCategoryTags, revalidator } from "@/modules/integration";
+import { publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { publishedOrStaff, staffOnly } from "../access";
-import { articleCategoryTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 export const ArticleCategories: CollectionConfig = {
   slug: "article-categories",

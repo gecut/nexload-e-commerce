@@ -2,9 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { discountProductEntity } from "@repo/schema/checkout/discount-product";
 
+import { serviceOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { serviceOrStaff, staffOnly } from "../access";
 import {
   preventActiveDiscountTargetDelete,
   validateDiscountTargetChange,

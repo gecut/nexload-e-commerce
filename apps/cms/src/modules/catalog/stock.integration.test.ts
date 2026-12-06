@@ -9,8 +9,8 @@ import {
   createFixtureCustomer,
   createFixtureOrder,
   createFixtureVariant,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 

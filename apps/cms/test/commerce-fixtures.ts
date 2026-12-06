@@ -1,0 +1,425 @@
+import type { Payload } from "payload";
+
+import { createHmac, randomInt, randomUUID } from "node:crypto";
+
+import { commerceOperationErrors } from "@repo/contracts/cms";
+
+import type {
+  Address,
+  Cart,
+  Customer,
+  Order,
+  Payment,
+  PaymentAttempt,
+  ProductVariant,
+  ShippingMethod,
+  Staff,
+} from "@/generated/payload-types";
+
+import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
+
+/**
+ * Test-only commerce fixtures for `*.integration.test.ts` files that share one
+ * test database. Unique values carry a random suffix so files never collide.
+ * Writes skip revalidation: no storefront receives them.
+ */
+
+const FIXTURE_CONTEXT = { skipRevalidate: true, } as const;
+
+/** A variant of a new product; `published` also files the product in a new category and publishes it. */
+export async function createFixtureVariant(
+  payload: Payload,
+  input: { active?: boolean; published?: boolean; stockQuantity: number },
+): Promise<ProductVariant> {
+  const { EMPTY_REVIEW_AGGREGATES } = await import("@/modules/reviews");
+  const suffix = randomUUID();
+  const product = await payload.create({
+    collection: "products",
+    context: FIXTURE_CONTEXT,
+    data: {
+      ...EMPTY_REVIEW_AGGREGATES,
+      slug: `fixture-${suffix}`,
+      slugLock: false,
+      status: "draft",
+      title: "محصول آزمایشی",
+    },
+    overrideAccess: true,
+  });
+  const variant = await payload.create({
+    collection: "product-variants",
+    context: FIXTURE_CONTEXT,
+    data: {
+      active: input.active ?? true,
+      price: 100_000,
+      product: product.id,
+      sku: `FIXTURE-${suffix}`,
+      stockQuantity: input.stockQuantity,
+      title: "پیش‌فرض",
+    },
+    overrideAccess: true,
+  });
+
+  if (!input.published) return variant;
+  const category = await payload.create({
+    collection: "categories",
+    context: FIXTURE_CONTEXT,
+    data: { slug: `fixture-${suffix}`, slugLock: false, title: "دسته آزمایشی", },
+    overrideAccess: true,
+  });
+
+  await payload.create({
+    collection: "product-categories",
+    context: FIXTURE_CONTEXT,
+    data: { category: category.id, product: product.id, },
+    overrideAccess: true,
+  });
+  await payload.update({
+    collection: "products",
+    context: FIXTURE_CONTEXT,
+    data: { status: "published", },
+    id: product.id,
+    overrideAccess: true,
+  });
+
+  return variant;
+}
+
+export async function createFixtureCustomer(payload: Payload): Promise<Customer> {
+  return payload.create({
+    collection: "customers",
+    context: FIXTURE_CONTEXT,
+    data: {
+      firstName: "مشتری",
+      lastName: "آزمایشی",
+      phone: `+9891${String(randomInt(0, 100_000_000)).padStart(8, "0")}`,
+      sessionVersion: 1,
+    },
+    overrideAccess: true,
+  });
+}
+
+export async function createFixtureAddress(
+  payload: Payload,
+  customer: Customer,
+  input: { isDefault?: boolean } = {},
+): Promise<Address> {
+  return payload.create({
+    collection: "addresses",
+    context: FIXTURE_CONTEXT,
+    data: {
+      addressLine: "خیابان آزمایش",
+      city: "تهران",
+      customer: customer.id,
+      isDefault: input.isDefault ?? false,
+      plaque: "1",
+      postalCode: "1234567890",
+      province: "تهران",
+      recipientFirstName: "مشتری",
+      recipientLastName: "آزمایشی",
+      recipientPhone: customer.phone,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** An active prepaid post method for every province at 50,000 Toman; `input` overrides any rule. */
+export async function createFixtureShippingMethod(
+  payload: Payload,
+  input: Partial<Pick<
+    ShippingMethod,
+    "freeAbove" | "maximumOrderAmount" | "minimumItemCount" | "minimumOrderAmount" | "paymentMode" | "price" | "provider" | "provinces"
+  >> = {},
+): Promise<ShippingMethod> {
+  return payload.create({
+    collection: "shipping-methods",
+    context: FIXTURE_CONTEXT,
+    data: {
+      active: true,
+      code: `fixture-${randomUUID()}`,
+      deliveryEstimate: "۳ روز",
+      paymentMode: "prepaid",
+      price: 50_000,
+      provider: "post",
+      title: "پست",
+      ...input,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** An active cart holding the given lines, owned by a customer or by an anonymous session. */
+export async function createFixtureCart(
+  payload: Payload,
+  input: ({ customer: Customer } | { anonymousSessionId: string }) & { items: Array<{ quantity: number; variant: ProductVariant }> },
+): Promise<Cart> {
+  const cart = await payload.create({
+    collection: "carts",
+    context: FIXTURE_CONTEXT,
+    data: "customer" in input
+      ? { customer: input.customer.id, status: "active", }
+      : { anonymousSessionId: input.anonymousSessionId, status: "active", },
+    overrideAccess: true,
+  });
+
+  for (const item of input.items) {
+    await payload.create({
+      collection: "cart-items",
+      context: FIXTURE_CONTEXT,
+      data: { cart: cart.id, quantity: item.quantity, variant: item.variant.id, },
+      overrideAccess: true,
+    });
+  }
+
+  return cart;
+}
+
+export async function createFixtureOrder(
+  payload: Payload,
+  input: {
+    customer: Customer;
+    finalAmount?: number;
+    items: Array<{ quantity: number; variant: ProductVariant }>;
+    paymentDeadline?: string;
+    paymentMode?: Order["shippingMethodSnapshot"]["paymentMode"];
+    shippingProvider?: Order["shippingMethodSnapshot"]["provider"];
+    status?: "pending-payment" | "paid" | "processing" | "shipped";
+    taxSnapshot?: Order["taxSnapshot"];
+  },
+): Promise<Order> {
+  const suffix = randomUUID();
+  const order = await payload.create({
+    collection: "orders",
+    context: FIXTURE_CONTEXT,
+    data: {
+      customer: input.customer.id,
+      customerSnapshot: { firstName: "مشتری", lastName: "آزمایشی", phone: input.customer.phone, },
+      discountAmount: 0,
+      finalAmount: input.finalAmount ?? 0,
+      idempotencyKey: suffix,
+      number: `FIX-${suffix}`,
+      paymentDeadline: input.paymentDeadline ?? new Date(Date.now() + 15 * 60_000).toISOString(),
+      shippingAddressSnapshot: {
+        addressLine: "خیابان آزمایش",
+        city: "تهران",
+        plaque: "1",
+        postalCode: "1234567890",
+        province: "تهران",
+        recipientFirstName: "مشتری",
+        recipientLastName: "آزمایشی",
+        recipientPhone: input.customer.phone,
+      },
+      shippingAmount: 0,
+      shippingMethodSnapshot: {
+        code: "post",
+        deliveryEstimate: "۳ روز",
+        price: 0,
+        title: "پست",
+        // Unset by default: the snapshot keeps a null provider, as on orders placed before phase 09.
+        ...(input.paymentMode === undefined ? {} : { paymentMode: input.paymentMode, }),
+        ...(input.shippingProvider === undefined ? {} : { provider: input.shippingProvider, }),
+      },
+      status: input.status ?? "pending-payment",
+      subtotal: 0,
+      taxAmount: 0,
+      ...("taxSnapshot" in input ? { taxSnapshot: input.taxSnapshot, } : {}),
+    },
+    overrideAccess: true,
+  });
+
+  for (const item of input.items) {
+    const productId = typeof item.variant.product === "number"
+      ? item.variant.product
+      : item.variant.product.id;
+    await payload.create({
+      collection: "order-items",
+      context: FIXTURE_CONTEXT,
+      data: {
+        lineTotal: item.variant.price * item.quantity,
+        order: order.id,
+        pricingSnapshot: {
+          baseUnitPrice: item.variant.price,
+          effectiveUnitPrice: item.variant.price,
+          source: "base",
+        },
+        product: productId,
+        productSnapshot: {
+          productId: String(productId),
+          sku: item.variant.sku,
+          slug: `fixture-${productId}`,
+          title: "محصول آزمایشی",
+          variantId: String(item.variant.id),
+          variantTitle: item.variant.title,
+        },
+        quantity: item.quantity,
+        unitPrice: item.variant.price,
+        variant: item.variant.id,
+      },
+      overrideAccess: true,
+    });
+  }
+
+  return order;
+}
+
+/** A payment of the order's `finalAmount` and one attempt of it; the attempt amount defaults to the payment amount. */
+export async function createFixturePaymentAttempt(
+  payload: Payload,
+  input: {
+    amount?: number;
+    authority?: string;
+    expiresAt?: string;
+    order: Order;
+    provider?: string;
+    status: NonNullable<PaymentAttempt["status"]>;
+    verifyingUntil?: string;
+  },
+): Promise<PaymentAttempt> {
+  const payment = await payload.create({
+    collection: "payments",
+    context: FIXTURE_CONTEXT,
+    data: { amount: input.order.finalAmount, order: input.order.id, paidAmount: 0, refundedAmount: 0, status: "pending", },
+    overrideAccess: true,
+  });
+
+  return payload.create({
+    collection: "payment-attempts",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: input.amount ?? payment.amount,
+      authority: input.authority ?? null,
+      expiresAt: input.expiresAt ?? new Date(Date.now() + 15 * 60_000).toISOString(),
+      idempotencyKey: randomUUID(),
+      payment: payment.id,
+      provider: input.provider ?? "fixture",
+      status: input.status,
+      verifyingUntil: input.verifyingUntil ?? null,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A `paid` payment of the order that captured `paidAmount`. */
+export async function createFixturePaidPayment(
+  payload: Payload,
+  input: { order: Order; paidAmount: number },
+): Promise<Payment> {
+  return payload.create({
+    collection: "payments",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: input.order.finalAmount,
+      order: input.order.id,
+      paidAmount: input.paidAmount,
+      paidAt: new Date().toISOString(),
+      refundedAmount: 0,
+      status: "paid",
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A stored staff row, for writes that reference the acting staff user. */
+export async function createFixtureStaff(payload: Payload, role: "admin" | "employee"): Promise<Staff> {
+  return payload.create({
+    collection: "staff",
+    context: FIXTURE_CONTEXT,
+    data: {
+      firstName: "کارمند",
+      lastName: "آزمایشی",
+      password: randomUUID(),
+      role,
+      status: "active",
+      username: `0912${String(randomInt(0, 10_000_000)).padStart(7, "0")}`,
+    },
+    overrideAccess: true,
+  });
+}
+
+/** A staff principal as Payload authentication places it on `req.user`. */
+export function fixtureStaffUser(role: "admin" | "employee") {
+  return {
+    collection: "staff",
+    firstName: "کارمند",
+    id: randomInt(1, 1_000_000),
+    lastName: "آزمایشی",
+    role,
+    status: "active",
+  } as const;
+}
+
+/** The `apps/api` service principal as Payload authentication places it on `req.user`. */
+export function fixtureServiceUser() {
+  return {
+    active: true,
+    collection: "service-accounts",
+    id: randomInt(1, 1_000_000),
+    scopes: ["commerce:write"],
+  } as const;
+}
+
+/** Signed customer assertion headers for a session version, as `apps/api` sends them. */
+export async function customerAssertionHeaders(customerId: number, sessionVersion = 1): Promise<Headers> {
+  const { cmsEnv } = await import("@/shared/lib");
+  const issuedAt = String(Math.floor(Date.now() / 1_000));
+  const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
+    .update(`${customerId}:${sessionVersion}:${issuedAt}`)
+    .digest("base64url");
+
+  return new Headers({
+    "x-customer-id": String(customerId),
+    "x-customer-issued-at": issuedAt,
+    "x-customer-session-version": String(sessionVersion),
+    "x-customer-signature": signature,
+  });
+}
+
+/** Signed anonymous (guest) assertion headers, as `apps/api` sends them. */
+export async function anonymousAssertionHeaders(anonymousSessionId: string): Promise<Headers> {
+  const { cmsEnv } = await import("@/shared/lib");
+  const issuedAt = String(Math.floor(Date.now() / 1_000));
+  const signature = createHmac("sha256", cmsEnv.customerAssertionSecret)
+    .update(`anon:${anonymousSessionId}:${issuedAt}`)
+    .digest("base64url");
+
+  return new Headers({
+    "x-anonymous-session-id": anonymousSessionId,
+    "x-anonymous-signature": signature,
+    "x-customer-issued-at": issuedAt,
+  });
+}
+
+/** Signed customer and anonymous assertion headers together, as `apps/api` sends them for a cart merge. */
+export async function cartMergeAssertionHeaders(
+  customerId: number,
+  anonymousSessionId: string,
+  sessionVersion = 1,
+): Promise<Headers> {
+  const { cmsEnv } = await import("@/shared/lib");
+  const headers = await customerAssertionHeaders(customerId, sessionVersion);
+  const issuedAt = headers.get("x-customer-issued-at") ?? "";
+
+  headers.set("x-anonymous-session-id", anonymousSessionId);
+  headers.set(
+    "x-anonymous-signature",
+    createHmac("sha256", cmsEnv.customerAssertionSecret).update(`anon:${anonymousSessionId}:${issuedAt}`)
+      .digest("base64url"),
+  );
+
+  return headers;
+}
+
+type CommerceErrorCode = keyof typeof commerceOperationErrors;
+
+/** The defined-error factories a handler receives for an operation that declares `commerceOperationErrors`. */
+export const fixtureOperationErrors = Object.fromEntries(
+  Object.entries(commerceOperationErrors).map(([code, definition]) => [
+    code,
+    (options?: { cause?: unknown }) => new CMSOperationError({
+      cause: options?.cause,
+      code,
+      defined: true,
+      message: definition.message,
+      status: definition.status,
+    }),
+  ]),
+) as { [TCode in CommerceErrorCode]: (options?: { cause?: unknown }) => CMSOperationError<TCode, undefined, true> };

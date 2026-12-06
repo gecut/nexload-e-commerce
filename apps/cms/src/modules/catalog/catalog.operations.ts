@@ -6,6 +6,8 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
+import { isStaff, relationId } from "@/shared/lib";
 import { formatSlug } from "@nexload-sdk/payload-fields";
 
 import type {
@@ -14,9 +16,6 @@ import type {
   Tag,
 } from "../../generated/payload-types";
 
-import { relationId } from "../../lib/relation-id";
-import { isStaff } from "../access";
-import { EMPTY_REVIEW_AGGREGATES } from "../reviews/review-aggregates";
 import { toMedia } from "./media-projection";
 import { toProductCard } from "./product-card-projection";
 

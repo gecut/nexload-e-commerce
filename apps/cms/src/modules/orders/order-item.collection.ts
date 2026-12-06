@@ -2,9 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { orderItemEntity } from "@repo/schema/orders/order-item";
 
+import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "../access";
 
 export const OrderItems: CollectionConfig = {
   slug: "order-items",

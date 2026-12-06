@@ -5,7 +5,8 @@ import test from "node:test";
 
 import { SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
 
-import { cmsEnv } from "../../lib/env";
+import { cmsEnv } from "@/shared/lib";
+
 import { maskSecret, openSecret, sealSecret } from "./secret-box";
 import {
   apiKeyAfterRead,

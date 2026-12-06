@@ -1,6 +1,6 @@
-import type { Media } from "../../generated/payload-types";
+import { cmsEnv } from "@/shared/lib";
 
-import { cmsEnv } from "../../lib/env";
+import type { Media } from "../../generated/payload-types";
 
 function mediaFileUrl(filename: string, requestURL?: string): string;
 function mediaFileUrl(filename: string | null | undefined, requestURL?: string): string | null;

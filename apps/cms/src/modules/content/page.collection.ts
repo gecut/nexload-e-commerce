@@ -2,13 +2,15 @@ import type { CollectionConfig } from "payload";
 
 import { pageEntity } from "@repo/schema/content/page";
 
+import { pageTags, revalidator } from "@/modules/integration";
+import {
+  configureRichTextEditor,
+  publishedOrStaff,
+  staffOnly,
+  storefrontPreview,
+} from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { storefrontPreview } from "../../lib/storefront-preview";
-import { publishedOrStaff, staffOnly } from "../access";
-import { pageTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 import { rejectReservedPageSlug } from "./reserved-slugs";
 
 export const Pages: CollectionConfig = {

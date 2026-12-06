@@ -9,25 +9,15 @@ import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import type { PaymentAttempt } from "../../generated/payload-types";
-import type { OrderStatus } from "../orders/order-lifecycle";
-
-import { writeCmsError, writeCmsEvent } from "../../lib/logging";
-import {
-  lockOrderForUpdate,
-  lockPaymentAttemptForUpdate,
-  postgresTransaction,
-} from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
-import { isAdmin } from "../access";
-import { requireCustomer } from "../customer-assertion";
+import { requireCustomer } from "@/modules/auth";
 import {
   applyOrderTransition,
   hasVerifyingAttempt,
   logOrderTransitioned,
+  type OrderStatus,
   staffActor,
   type TransitionRequest,
-} from "../orders/order-transitions";
+} from "@/modules/orders";
 import {
   CLEARED_DESTINATION,
   lockPayment,
@@ -37,7 +27,19 @@ import {
   paymentStatusAfterRefund,
   refundProjection,
   SYSTEM_REFUND_ACTOR,
-} from "../refunds/refunds";
+} from "@/modules/refunds";
+import {
+  isAdmin,
+  lockOrderForUpdate,
+  lockPaymentAttemptForUpdate,
+  postgresTransaction,
+  relationId,
+  writeCmsError,
+  writeCmsEvent,
+} from "@/shared/lib";
+
+import type { PaymentAttempt } from "../../generated/payload-types";
+
 import {
   decidePrepare,
   VERIFYING_LEASE_MS,

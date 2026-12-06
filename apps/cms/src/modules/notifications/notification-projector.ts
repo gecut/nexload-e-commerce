@@ -3,7 +3,7 @@ import type { NotificationType } from "@repo/schema";
 
 import { match } from "ts-pattern";
 
-import type { SmsTokenData } from "../sms/sms-tokens";
+import type { SmsTokenData } from "@/modules/sms";
 
 export type EventContext = {
   adminPhones: string[];

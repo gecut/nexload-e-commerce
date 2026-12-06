@@ -5,14 +5,14 @@ import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { catalogHandlers, toMedia } from "@/modules/catalog";
+import { readStoreSettings, type StoreSettings } from "@/modules/settings";
+
 import type {
   Article,
   ArticleCategory,
 } from "../../generated/payload-types";
 
-import { catalogHandlers } from "../catalog/catalog.operations";
-import { toMedia } from "../catalog/media-projection";
-import { readStoreSettings, type StoreSettings } from "../settings/store-settings";
 import { isEmptyRichText } from "./global-kit";
 import { readLegalPages } from "./legal-pages";
 import { readNavigation } from "./navigation";

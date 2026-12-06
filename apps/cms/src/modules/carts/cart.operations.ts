@@ -5,6 +5,12 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
+import { type CartOwner, requireCartOwner } from "@/modules/auth";
+import { quotePricingItems, toMedia } from "@/modules/catalog";
+import { resolveDiscountEvaluation } from "@/modules/checkout";
+import { readCommercePolicy } from "@/modules/settings";
+import { lockCartsForUpdate, relationId, writeCmsEvent } from "@/shared/lib";
+
 import type {
   Cart,
   CartItem,
@@ -12,14 +18,6 @@ import type {
   ProductVariant,
 } from "../../generated/payload-types";
 
-import { writeCmsEvent } from "../../lib/logging";
-import { lockCartsForUpdate } from "../../lib/postgres-transaction";
-import { relationId } from "../../lib/relation-id";
-import { toMedia } from "../catalog/catalog.operations";
-import { quotePricingItems } from "../catalog/pricing-resolver";
-import { resolveDiscountEvaluation } from "../checkout/discount-resolver";
-import { type CartOwner, requireCartOwner } from "../customer-assertion";
-import { readCommercePolicy } from "../settings/commerce-policy";
 import { countSkippedByReason, type MergeLine, type MergeVariant, planCartMerge } from "./cart-merge";
 
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];

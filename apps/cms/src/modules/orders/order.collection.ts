@@ -2,9 +2,9 @@ import type { CollectionConfig } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
+import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "../access";
 import { writeNullTaxSnapshot } from "./order-tax-snapshot";
 
 // Order lifecycle writers pass `overrideAccess: true`; every other caller cannot change these fields.
@@ -55,7 +55,7 @@ export const Orders: CollectionConfig = {
     {
       name: "orderActions",
       type: "ui",
-      admin: { components: { Field: "@/components/payload/order-actions/order-actions-panel#OrderActionsPanel", }, },
+      admin: { components: { Field: "@/admin/order-actions/panel.comp#OrderActionsPanel", }, },
     },
     ...fields
   ],

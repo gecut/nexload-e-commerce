@@ -1,9 +1,8 @@
 import { legalPagesEntity } from "@repo/schema/content/legal-pages";
 
+import { adminOnly, configureRichTextEditor } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { adminOnly } from "../access";
 import { managedGlobal } from "./global-kit";
 
 export const LegalPagesGlobal = managedGlobal({

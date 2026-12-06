@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
 
-import { integrationPayload } from "../../test/integration";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 

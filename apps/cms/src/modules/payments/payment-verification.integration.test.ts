@@ -16,8 +16,8 @@ import {
   customerAssertionHeaders,
   fixtureOperationErrors,
   fixtureServiceUser,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 // This file must run serially: one test mutates the shared `payment-attempts` hooks array and restores it in `finally`.
 const payload = await integrationPayload();
@@ -140,7 +140,7 @@ if (!payload) {
   });
 
   test("prepare on an order the expiry job expired rejects it as expired and writes one payment-rejected event", async () => {
-    const { expireOrder } = await import("../../jobs/order-expiry.task");
+    const { expireOrder } = await import("@/modules/orders");
     const { paymentHandlers } = await import("./payment.operations");
     const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
     const authority = `fixture-${randomUUID()}`;
@@ -189,7 +189,7 @@ if (!payload) {
   });
 
   test("the expiry job skips an overdue order with a verifying attempt", async () => {
-    const { expireOrder } = await import("../../jobs/order-expiry.task");
+    const { expireOrder } = await import("@/modules/orders");
     const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
     await createFixturePaymentAttempt(payload, {
       authority: `fixture-${randomUUID()}`,
@@ -206,7 +206,7 @@ if (!payload) {
   });
 
   test("a customer cancel of an order with a verifying attempt answers 409", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
@@ -229,7 +229,7 @@ if (!payload) {
   });
 
   test("the customer summary of an order with a verifying attempt offers no action", async () => {
-    const { orderHandlers } = await import("../orders/order.operations");
+    const { orderHandlers } = await import("@/modules/orders");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });

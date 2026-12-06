@@ -3,9 +3,9 @@ import test from "node:test";
 
 import { NotFound } from "payload";
 
+import { StockError } from "@/modules/catalog";
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { StockError } from "../catalog/stock-errors";
 import { classifyCheckoutError, previewOperationError } from "./checkout-errors";
 
 // An unknown preview error is logged at error level; keep the test output quiet.

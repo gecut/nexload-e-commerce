@@ -5,8 +5,8 @@ import test from "node:test";
 
 import { createLocalReq } from "payload";
 
-import { createFixtureCustomer } from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+import { createFixtureCustomer } from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 

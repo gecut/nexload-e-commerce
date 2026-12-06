@@ -2,11 +2,10 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 
+import { productRelationTags, revalidator } from "@/modules/integration";
+import { postgresTransaction } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
-import { postgresTransaction } from "../../lib/postgres-transaction";
-import { productRelationTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 import { StockError } from "./stock-errors";
 
 export { STOCK_ERROR_CODES, StockError, type StockErrorCode } from "./stock-errors";

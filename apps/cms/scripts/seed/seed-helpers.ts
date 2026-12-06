@@ -1,0 +1,182 @@
+import type {
+  CollectionSlug,
+  DataFromCollectionSlug,
+  Payload,
+  RequiredDataFromCollectionSlug,
+  Where,
+} from "payload";
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import type { Media, Staff } from "@/generated/payload-types";
+
+import { formatSlug } from "@nexload-sdk/payload-fields";
+
+export type SeedAction = "created" | "updated";
+
+export type SeedSummary = Record<string, { created: number; updated: number }>;
+
+export type SeedRuntime = {
+  admin: Staff
+  payload: Payload
+  summary: SeedSummary
+};
+
+/**
+ * Context for seed writes to collections and globals that carry revalidation
+ * hooks: it marks the write as a seed and keeps the revalidator silent.
+ */
+export const SEED_CONTEXT = { seed: true, skipRevalidate: true, } as const;
+
+type SeedUpdate = <TSlug extends CollectionSlug>(options: {
+  collection: TSlug
+  context: typeof SEED_CONTEXT
+  data: RequiredDataFromCollectionSlug<TSlug>
+  id: DataFromCollectionSlug<TSlug>["id"]
+  overrideAccess: true
+  user: Staff
+}) => Promise<DataFromCollectionSlug<TSlug>>;
+
+export function seedSlug(value: string): string {
+  return formatSlug(value);
+}
+
+export function recordSeedAction(
+  summary: SeedSummary,
+  collection: string,
+  action: SeedAction,
+): void {
+  const current = summary[collection] ?? { created: 0, updated: 0, };
+  current[action] += 1;
+  summary[collection] = current;
+}
+
+/**
+ * Creates the document, or updates the one `where` finds. `createOnly` holds
+ * required fields that only a create writes, so a reseed keeps what they count.
+ */
+export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends keyof RequiredDataFromCollectionSlug<TSlug> = never>(
+  runtime: SeedRuntime,
+  collection: TSlug,
+  where: Where,
+  data: Omit<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
+  createOnly?: Pick<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
+): Promise<DataFromCollectionSlug<TSlug>> {
+  const existing = await runtime.payload.find({
+    collection,
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where,
+  });
+  const document = existing.docs[0];
+
+  if (document) {
+    // Payload's generic update overload cannot infer a single-document result
+    // while the collection slug itself is generic, so narrow it for this helper.
+    const updateDocument = runtime.payload.update.bind(runtime.payload) as unknown as SeedUpdate;
+    const updated = await updateDocument({
+      collection,
+      context: SEED_CONTEXT,
+      // A create-only field is absent from the update, which Payload treats as untouched.
+      data: data as RequiredDataFromCollectionSlug<TSlug>,
+      id: document.id,
+      overrideAccess: true,
+      user: runtime.admin,
+    });
+    recordSeedAction(runtime.summary, collection, "updated");
+
+    return updated;
+  }
+
+  const created = await runtime.payload.create({
+    collection,
+    context: SEED_CONTEXT,
+    data: { ...data, ...createOnly, } as RequiredDataFromCollectionSlug<TSlug>,
+    overrideAccess: true,
+    user: runtime.admin,
+  });
+  recordSeedAction(runtime.summary, collection, "created");
+
+  return created;
+}
+
+export async function upsertMedia(
+  runtime: SeedRuntime,
+  input: {
+    alt: string
+    caption?: string
+    filePath: string
+    filename: string
+  },
+): Promise<Media> {
+  const existing = await runtime.payload.find({
+    collection: "media",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: { filename: { equals: input.filename, }, },
+  });
+  const document = existing.docs[0];
+
+  if (document) {
+    const updated = await runtime.payload.update({
+      collection: "media",
+      context: { seed: true, },
+      data: { alt: input.alt, caption: input.caption ?? null, },
+      id: document.id,
+      overrideAccess: true,
+      user: runtime.admin,
+    });
+    recordSeedAction(runtime.summary, "media", "updated");
+
+    return updated;
+  }
+
+  const data = await readFile(input.filePath);
+  const created = await runtime.payload.create({
+    collection: "media",
+    context: { seed: true, },
+    data: { alt: input.alt, caption: input.caption ?? null, },
+    file: {
+      data,
+      mimetype: mimeType(input.filePath),
+      name: input.filename,
+      size: data.byteLength,
+    },
+    overrideAccess: true,
+    user: runtime.admin,
+  });
+  recordSeedAction(runtime.summary, "media", "created");
+
+  return created;
+}
+
+function mimeType(filePath: string): string {
+  const extension = path.extname(filePath).toLowerCase();
+
+  if (extension === ".jpg" || extension === ".jpeg") return "image/jpeg";
+  if (extension === ".png") return "image/png";
+  if (extension === ".webp") return "image/webp";
+  if (extension === ".svg") return "image/svg+xml";
+  throw new Error(`Unsupported seed asset type: ${extension}`);
+}
+
+export function requiredSeedValue<T>(value: T | undefined, label: string): T {
+  if (value === undefined) throw new Error(`Seed data is missing ${label}.`);
+
+  return value;
+}
+
+export function basisPointsForUnitPrice(
+  basePrice: number,
+  unitPrice: number,
+): number {
+  if (basePrice <= 0 || unitPrice >= basePrice) return 1;
+
+  return Math.max(
+    1,
+    Math.min(10_000, Math.round(((basePrice - unitPrice) / basePrice) * 10_000)),
+  );
+}

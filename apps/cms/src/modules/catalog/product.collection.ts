@@ -8,13 +8,15 @@ import type {
 import { productEntity } from "@repo/schema/catalog/product";
 import { APIError } from "payload";
 
+import { productDocumentTags, revalidator } from "@/modules/integration";
+import {
+  configureRichTextEditor,
+  nobody,
+  publishedOrStaff,
+  staffOnly,
+  storefrontPreview,
+} from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
-import { configureRichTextEditor } from "../../lib/rich-text-editor";
-import { storefrontPreview } from "../../lib/storefront-preview";
-import { nobody, publishedOrStaff, staffOnly } from "../access";
-import { productDocumentTags } from "../integration/revalidation-rules";
-import { revalidator } from "../integration/revalidator";
 
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   data,

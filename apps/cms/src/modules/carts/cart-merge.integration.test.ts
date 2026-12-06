@@ -9,7 +9,6 @@ import { commitTransaction, createLocalReq, initTransaction, killTransaction } f
 
 import type { Customer } from "../../generated/payload-types";
 
-import { lockNewestCartForCustomer, postgresTransaction } from "../../lib/postgres-transaction";
 import {
   cartMergeAssertionHeaders,
   createFixtureCart,
@@ -17,8 +16,8 @@ import {
   createFixtureVariant,
   fixtureOperationErrors,
   fixtureServiceUser,
-} from "../../test/commerce-fixtures";
-import { integrationPayload } from "../../test/integration";
+} from "../../../test/commerce-fixtures";
+import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
 
@@ -148,6 +147,8 @@ if (!payload) {
 
     // A concurrent placeOrder holds the customer cart lock and converts the cart.
     const checkoutReq = await createLocalReq({ context: { skipRevalidate: true, }, }, payload);
+
+    const { lockNewestCartForCustomer, postgresTransaction } = await import("@/shared/lib");
 
     await initTransaction(checkoutReq);
     let merging: ReturnType<typeof mergeCarts> | undefined;
