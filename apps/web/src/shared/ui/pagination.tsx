@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import { Fragment } from "react";
 
-import { formatNumber } from "@/shared/lib/format";
+import { formatNumber } from "@/shared/lib";
 
 import { pageLinkClick, pageWindow } from "./_pagination";
 

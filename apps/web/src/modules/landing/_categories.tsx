@@ -1,8 +1,7 @@
 import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 
-import { CdnImage } from "@/shared/ui/cdn-image";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { CdnImage, SectionHeader } from "@/shared/ui";
 
 import type { LandingData } from "./_types";
 

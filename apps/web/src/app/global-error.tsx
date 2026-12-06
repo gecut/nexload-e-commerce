@@ -1,7 +1,7 @@
 "use client";
 
 import "@/styles/globals.css";
-import { RouteError, type RouteErrorProps } from "@/shared/ui/route-error";
+import { RouteError, type RouteErrorProps } from "@/shared/ui";
 
 // Replaces the root layout, so it renders its own document and uses no provider.
 export default function GlobalError({ error, retry }: RouteErrorProps) {

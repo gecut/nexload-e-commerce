@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 
-import { CartPage } from "@/modules/cart";
+import { CartPage } from "@/modules/carts";
 import { getSiteChrome } from "@/modules/content/server";
-import { hasSessionCookie } from "@/shared/lib/session-cookies";
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { hasSessionCookie } from "@/shared/lib";
+import { RouteLoading } from "@/shared/ui";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

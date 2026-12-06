@@ -1,12 +1,7 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { portfolioImages } from "@/shared/config/site";
-import { formatNumber } from "@/shared/lib/format";
-import { LinkButton } from "@/shared/ui/link-button";
-import { PageHeader } from "@/shared/ui/page-header";
-import { SectionHeader } from "@/shared/ui/section-header";
-import { StaticImage as Image } from "@/shared/ui/static-image";
+import { BRAND_NAME, formatNumber, portfolioImages } from "@/shared/lib";
+import { StaticImage as Image, LinkButton, PageHeader, SectionHeader } from "@/shared/ui";
 
 export function PortfolioPage() {
   return (

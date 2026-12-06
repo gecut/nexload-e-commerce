@@ -2,9 +2,8 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { reviewsPageSize } from "@/shared/config/page-sizes";
-import { cms } from "@/shared/lib/cms.server";
-import { logWebError } from "@/shared/lib/logging";
+import { reviewsPageSize } from "@/shared/lib";
+import { cms, logWebError } from "@/shared/lib/server";
 
 import type { ReviewPage } from "./_review-types";
 

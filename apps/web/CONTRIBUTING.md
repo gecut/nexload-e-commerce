@@ -49,7 +49,7 @@ Allowed:
 
 - `@/modules/<feature>`
 - `@/modules/<feature>/server` from server code only
-- `@/shared/...`
+- `@/shared/ui`, `@/shared/lib`, `@/shared/ui/server`, `@/shared/lib/server`, `@/shared/lib/client`
 
 Forbidden:
 

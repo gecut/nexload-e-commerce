@@ -6,18 +6,21 @@ import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Li
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { AccountSurface, StatusChip } from "@/modules/profile";
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { formatDate, formatNumber } from "@/shared/lib/format";
-import { CodeText } from "@/shared/ui/code-text";
-import { AlertDialogCloseTrigger } from "@/shared/ui/dialog-close-trigger";
-import { FormField, FormTextArea } from "@/shared/ui/form-controls";
-import { Ltr } from "@/shared/ui/ltr";
-import { Money } from "@/shared/ui/money";
-import { PageHeader } from "@/shared/ui/page-header";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { AccountSurface, StatusChip } from "@/modules/account";
+import { formatDate, formatNumber } from "@/shared/lib";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import {
+  AlertDialogCloseTrigger,
+  CodeText,
+  FormField,
+  FormTextArea,
+  Ltr,
+  Money,
+  PageHeader,
+  StatusMessage,
+} from "@/shared/ui";
 
 import type { OrderDetail } from "./_order-types";
 
@@ -41,7 +44,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
 
   const refresh = useCallback(async () => {
     try {
-      setOrder(await api.orders.detail({ orderId }));
+      setOrder(await browserApi.orders.detail({ orderId }));
       setMessage(null);
     } catch (error) {
       setMessage({ text: readableApiError(error), tone: "danger" });
@@ -53,7 +56,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
     setMessage(null);
     try {
       paymentKey.current ??= crypto.randomUUID();
-      const attempt = await api.payments.createAttempt({
+      const attempt = await browserApi.payments.createAttempt({
         idempotencyKey: paymentKey.current,
         orderId: order.id,
       });
@@ -68,7 +71,7 @@ export function OrderDetailPage({ initial }: { initial: OrderDetail }) {
     setPending(true);
     setMessage(null);
     try {
-      await api.orders.cancel({ orderId: order.id, reason });
+      await browserApi.orders.cancel({ orderId: order.id, reason });
       setReason("");
       setCancelOpen(false);
       await refresh();

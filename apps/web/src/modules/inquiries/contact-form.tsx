@@ -2,16 +2,10 @@
 
 import { useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
-import {
-  FormField,
-  FormInput,
-  FormTextArea,
-  SubmitButton,
-} from "@/shared/ui/form-controls";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { FormField, FormInput, FormTextArea, StatusMessage, SubmitButton } from "@/shared/ui";
 import {
   MOBILE_ERROR_MESSAGES_FA,
   validateIranMobile,
@@ -47,7 +41,7 @@ export function ContactForm({ initialSubject }: { initialSubject: string }) {
     setPhoneError(null);
     setPending(true);
     try {
-      await api.inquiries.submitContact({ ...form, phone: mobile.value });
+      await browserApi.inquiries.submitContact({ ...form, phone: mobile.value });
       setForm(initialForm);
       setMessage({
         text: "پیام شما ثبت شد. همکاران ما پس از بررسی با شما تماس می‌گیرند.",

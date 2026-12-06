@@ -1,6 +1,6 @@
 import "server-only";
 
-import { seoLogger } from "@/shared/lib/seo.server";
+import { seoLogger } from "@/shared/lib/server";
 
 type JsonLdScriptProps<Input> = {
   /** Request data such as `params`. It is awaited outside the failure handler: Next.js rejects it once the prerender is complete, and that rejection belongs to the framework. */

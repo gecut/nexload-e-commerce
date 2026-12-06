@@ -6,7 +6,7 @@ import { Leaf } from "@solar-icons/react-perf/category/nature/Linear";
 import { ShieldCheck } from "@solar-icons/react-perf/category/security/Linear";
 import { Wind } from "@solar-icons/react-perf/category/weather/Linear";
 
-import { formatPaddedNumber } from "@/shared/lib/format";
+import { formatPaddedNumber } from "@/shared/lib";
 
 interface QualitySpec {
   readonly id: string;

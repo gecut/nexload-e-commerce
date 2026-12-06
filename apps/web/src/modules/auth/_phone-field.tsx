@@ -3,7 +3,7 @@
 import { InputGroup } from "@heroui/react";
 import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear";
 
-import { FormField } from "@/shared/ui/form-controls";
+import { FormField } from "@/shared/ui";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
 export function sanitizePhoneNumber(input: string): string {

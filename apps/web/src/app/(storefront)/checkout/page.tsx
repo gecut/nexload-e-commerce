@@ -5,9 +5,8 @@ import { Suspense } from "react";
 import { CheckoutPanel } from "@/modules/checkout";
 import { loadCheckoutPreview } from "@/modules/checkout/server";
 import { getSiteChrome } from "@/modules/content/server";
-import { requireSession } from "@/shared/lib/session.server";
-import { PageHeader } from "@/shared/ui/page-header";
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { requireSession } from "@/shared/lib/server";
+import { PageHeader, RouteLoading } from "@/shared/ui";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

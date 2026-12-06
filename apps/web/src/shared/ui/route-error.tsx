@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { logBrowserError } from "@/shared/lib/logging.browser";
+import { logBrowserError } from "@/shared/lib/client";
 
 export type RouteErrorProps = {
   error: Error & { digest?: string };

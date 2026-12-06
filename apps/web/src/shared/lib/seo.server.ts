@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 
 import type { SeoEntity, SeoSite } from "@nexload-sdk/seo";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { siteAssets } from "@/shared/config/site";
 import { toSeoDocument, toSeoSite } from "@nexload-sdk/seo";
-import "server-only";
-
 import { resolveSeo } from "@nexload-sdk/seo/next";
 
 import { webEnv } from "./env.server";
+import "server-only";
+
+import { BRAND_NAME } from "./labels";
 import { webLogger } from "./logging";
+import { siteAssets } from "./site";
 
 type SeoImageInput = { alt: string; url: string } | null;
 

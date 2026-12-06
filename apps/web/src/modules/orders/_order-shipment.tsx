@@ -1,7 +1,7 @@
 import { Card } from "@heroui/react";
 
-import { AccountSurface } from "@/modules/profile";
-import { CodeText } from "@/shared/ui/code-text";
+import { AccountSurface } from "@/modules/account";
+import { CodeText } from "@/shared/ui";
 
 import type { OrderDetail } from "./_order-types";
 

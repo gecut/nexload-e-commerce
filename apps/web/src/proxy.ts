@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { loginRedirect } from "@/shared/lib/login-redirect";
-import { hasSessionCookie } from "@/shared/lib/session-cookies";
+import { hasSessionCookie, loginRedirect } from "@/shared/lib";
 
 /**
  * Sends a visitor without a session cookie to the login page with a 307 before any rendering.

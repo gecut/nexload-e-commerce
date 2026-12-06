@@ -2,15 +2,10 @@
 
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { AccountAsyncState } from "@/modules/profile";
-import { ordersPageSize } from "@/shared/config/page-sizes";
-import { api } from "@/shared/lib/api.client";
-import { usePagedList } from "@/shared/lib/use-paged-list";
-import { EmptyState } from "@/shared/ui/empty-state";
-import { LinkButton } from "@/shared/ui/link-button";
-import { PageHeader } from "@/shared/ui/page-header";
-import { Pagination } from "@/shared/ui/pagination";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { AccountAsyncState } from "@/modules/account";
+import { ordersPageSize } from "@/shared/lib";
+import { browserApi, usePagedList } from "@/shared/lib/client";
+import { EmptyState, LinkButton, PageHeader, Pagination, StatusMessage } from "@/shared/ui";
 
 import type { OrderPage } from "./_order-types";
 
@@ -20,7 +15,7 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
   // Page 1 comes from the server.
   const { focusRefFor, message, page, result, showPage } = usePagedList(
     initial,
-    (nextPage) => api.orders.list({ page: nextPage, pageSize: ordersPageSize }),
+    (nextPage) => browserApi.orders.list({ page: nextPage, pageSize: ordersPageSize }),
   );
 
   if (!result) {

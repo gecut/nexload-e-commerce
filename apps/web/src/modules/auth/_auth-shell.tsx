@@ -3,7 +3,7 @@ import { AltArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
-import { BRAND_NAME } from "@/shared/config/labels";
+import { BRAND_NAME } from "@/shared/lib";
 
 type AuthShellProps = {
   children: React.ReactNode;

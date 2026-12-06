@@ -5,8 +5,8 @@ import { Star as StarIcon } from "@solar-icons/react-perf/category/like/Linear";
 import { Pen as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import { CheckCircle as CheckIcon } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { formatDecimal, formatNumber } from "@/shared/lib/format";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { formatDecimal, formatNumber } from "@/shared/lib";
+import { SectionHeader } from "@/shared/ui";
 
 import type { ReviewRating } from "./_review-types";
 

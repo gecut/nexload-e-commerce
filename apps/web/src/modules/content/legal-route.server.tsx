@@ -6,8 +6,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { contentPageSeo, getSeoSite } from "@/shared/lib/seo.server";
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { contentPageSeo, getSeoSite } from "@/shared/lib/server";
+import { RouteLoading } from "@/shared/ui";
 
 import type { LegalPageKey } from "./content-types";
 

@@ -9,7 +9,7 @@ import {
 } from "@solar-icons/react-perf/category/security/Linear";
 import { useState } from "react";
 
-import { FormField } from "@/shared/ui/form-controls";
+import { FormField } from "@/shared/ui";
 
 type AuthFieldProps = Omit<
   TextFieldProps,

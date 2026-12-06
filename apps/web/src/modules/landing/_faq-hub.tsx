@@ -7,11 +7,8 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { formatPaddedNumber } from "@/shared/lib/format";
-import { CmsRichText } from "@/shared/ui/cms-rich-text";
-import { Ltr } from "@/shared/ui/ltr";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { BRAND_NAME, formatPaddedNumber } from "@/shared/lib";
+import { CmsRichText, Ltr, SectionHeader } from "@/shared/ui";
 
 import type { LandingData } from "./_types";
 

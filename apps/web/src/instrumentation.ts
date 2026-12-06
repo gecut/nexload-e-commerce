@@ -3,13 +3,9 @@ import type { Instrumentation } from "next";
 import {
   configureServiceLogger,
   resolveTraceId,
+  safePath,
   TRACE_HEADER,
 } from "@repo/observability";
-
-import {
-  logWebError,
-  safePath,
-} from "@/shared/lib/logging";
 
 type OnRequestError = Instrumentation.onRequestError;
 
@@ -22,6 +18,7 @@ export const onRequestError: OnRequestError = async (
   request,
   context,
 ) => {
+  const { logWebError } = await import("@/shared/lib/server");
   const rawHeader = request.headers[TRACE_HEADER];
   const rawTraceId = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
   logWebError(

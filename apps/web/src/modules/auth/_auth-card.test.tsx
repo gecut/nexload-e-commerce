@@ -4,7 +4,7 @@ import test from "node:test";
 import { ORPCError } from "@orpc/client";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { readableApiError } from "@/shared/lib/api.client";
+import { readableApiError } from "@/shared/lib/client";
 
 import type { OtpSignIn } from "./_use-otp-sign-in";
 import type { PasswordSignIn } from "./_use-password-sign-in";

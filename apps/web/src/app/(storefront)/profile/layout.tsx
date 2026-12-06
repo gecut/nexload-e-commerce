@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 
 import { Suspense } from "react";
 
-import { ProfileShell } from "@/modules/profile";
-import { requireSession } from "@/shared/lib/session.server";
-import { RouteLoading } from "@/shared/ui/route-loading";
+import { ProfileShell } from "@/modules/account";
+import { requireSession } from "@/shared/lib/server";
+import { RouteLoading } from "@/shared/ui";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false, },

@@ -1,9 +1,9 @@
 import { Card } from "@heroui/react";
 import { match } from "ts-pattern";
 
-import { AccountSurface, StatusChip } from "@/modules/profile";
-import { formatDate } from "@/shared/lib/format";
-import { Money } from "@/shared/ui/money";
+import { AccountSurface, StatusChip } from "@/modules/account";
+import { formatDate } from "@/shared/lib";
+import { Money } from "@/shared/ui";
 
 import type { OrderDetail } from "./_order-types";
 

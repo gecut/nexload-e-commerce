@@ -2,11 +2,11 @@ import { cn } from "@heroui/styles";
 import { Bag as BagIcon } from "@solar-icons/react-perf/category/shopping/Linear";
 import Link from "next/link";
 
-import { formatNumber } from "@/shared/lib/format";
-import { CdnImage, type MediaLike } from "@/shared/ui/cdn-image";
-import { TomanIcon } from "@/shared/ui/toman-icon";
+import { formatNumber } from "@/shared/lib";
 
 import { cardPrice } from "./_card-price";
+import { CdnImage, type MediaLike } from "./cdn-image";
+import { TomanIcon } from "./toman-icon";
 
 export type ProductCardProduct = {
   hasTierPricing: boolean;

@@ -9,8 +9,7 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
-import { clampQuantity } from "@/shared/lib/clamp-quantity";
-import { formatNumber } from "@/shared/lib/format";
+import { clampQuantity, formatNumber } from "@/shared/lib";
 
 import {
   draftForTyped,

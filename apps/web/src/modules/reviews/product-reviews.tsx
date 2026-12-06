@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui/status-message";
+import type { StatusMessageState } from "@/shared/ui";
 
-import { reviewsPageSize } from "@/shared/config/page-sizes";
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { StatusRegion } from "@/shared/ui/status-region";
+import { reviewsPageSize } from "@/shared/lib";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { StatusRegion } from "@/shared/ui";
 
 import type { Review, ReviewPage } from "./_review-types";
 
@@ -49,7 +49,7 @@ export function ProductReviews({
     setLoadingMore(true);
     setLoadMoreMessage(null);
     try {
-      const result = await api.reviews.list({
+      const result = await browserApi.reviews.list({
         page: page + 1,
         pageSize: reviewsPageSize,
         productId,
@@ -77,7 +77,7 @@ export function ProductReviews({
    */
   async function refreshFirstPage(): Promise<ReviewPage | null> {
     try {
-      const result = await api.reviews.list({
+      const result = await browserApi.reviews.list({
         page: 1,
         pageSize: reviewsPageSize,
         productId,
@@ -100,7 +100,7 @@ export function ProductReviews({
     setMessage(null);
     setResultMessage(null);
     try {
-      const submitted = await api.reviews.submit({
+      const submitted = await browserApi.reviews.submit({
         body: body.trim(),
         productId,
         rating,

@@ -6,9 +6,8 @@ import { Phone as PhoneIcon } from "@solar-icons/react-perf/category/call/Linear
 import { Pen2 as PenIcon } from "@solar-icons/react-perf/category/messages/Linear";
 import { ClockCircle as ClockIcon } from "@solar-icons/react-perf/category/time/Linear";
 
-import { formatNumber } from "@/shared/lib/format";
-import { Ltr } from "@/shared/ui/ltr";
-import { StatusRegion } from "@/shared/ui/status-region";
+import { formatNumber } from "@/shared/lib";
+import { Ltr, StatusRegion } from "@/shared/ui";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { OtpSignIn } from "./_use-otp-sign-in";

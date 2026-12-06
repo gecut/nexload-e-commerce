@@ -7,12 +7,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import type { StatusMessageTone } from "@/shared/ui/status-message";
+import type { StatusMessageTone } from "@/shared/ui";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
-import { authReturnParam, getSafeReturnUrl } from "@/shared/lib/auth-return-url";
-import { formatNumber } from "@/shared/lib/format";
-import { StatusMessage } from "@/shared/ui/status-message";
+import { authReturnParam, formatNumber, getSafeReturnUrl } from "@/shared/lib";
+import { browserApi, readableApiError } from "@/shared/lib/client";
+import { StatusMessage } from "@/shared/ui";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { authDestination } from "./_auth-destination";
@@ -55,7 +54,7 @@ export function PasswordResetForm() {
           return;
         }
 
-        const result = await api.auth.requestPasswordReset({ phone });
+        const result = await browserApi.auth.requestPasswordReset({ phone });
         setChallengeToken(result.challengeToken);
         setMessage({
           text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.",
@@ -66,7 +65,7 @@ export function PasswordResetForm() {
         return;
       }
 
-      const result = await api.auth.resetPassword({
+      const result = await browserApi.auth.resetPassword({
         challengeToken,
         code,
         password,

@@ -2,10 +2,9 @@ import { Card } from "@heroui/react";
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { AccountSurface } from "@/modules/profile";
-import { formatDate } from "@/shared/lib/format";
-import { CodeText } from "@/shared/ui/code-text";
-import { Money } from "@/shared/ui/money";
+import { AccountSurface } from "@/modules/account";
+import { formatDate } from "@/shared/lib";
+import { CodeText, Money } from "@/shared/ui";
 
 import type { OrderSummary } from "./_order-types";
 

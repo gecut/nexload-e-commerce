@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { api, readableApiError } from "@/shared/lib/api.client";
+import { browserApi, readableApiError } from "@/shared/lib/client";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { SignInCompletion } from "./_use-sign-in-completion";
@@ -42,7 +42,7 @@ export function usePasswordSignIn({
     setIsPasswordPending(true);
 
     try {
-      const result = await api.auth.loginWithPassword({
+      const result = await browserApi.auth.loginWithPassword({
         password,
         phone: passwordPhone,
       });

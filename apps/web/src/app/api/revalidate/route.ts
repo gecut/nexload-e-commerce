@@ -1,5 +1,4 @@
-import { webEnv } from "@/shared/lib/env.server";
-import { webLogger } from "@/shared/lib/logging";
+import { webEnv, webLogger } from "@/shared/lib/server";
 import { createRevalidateHandler } from "@nexload-sdk/payload-revalidate/next";
 
 const handler = createRevalidateHandler({

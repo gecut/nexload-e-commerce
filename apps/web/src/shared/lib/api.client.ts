@@ -7,14 +7,14 @@ import { createORPCClient, ORPCError } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { browserApiContract } from "@repo/contracts/api/client";
 
-import { clientEnv } from "@/shared/lib/env.client";
+import { clientEnv } from "./env.client";
 import {
   browserTraceId,
   logBrowserError,
   logBrowserTrace,
   safePath,
-} from "@/shared/lib/logging.browser";
-import { announceSignedOut } from "@/shared/lib/signed-out";
+} from "./logging.browser";
+import { announceSignedOut } from "./signed-out";
 
 const link = new OpenAPILink(browserApiContract, {
   fetch: async (request, init, _options, path) => {
@@ -87,7 +87,7 @@ const link = new OpenAPILink(browserApiContract, {
   url: clientEnv.apiUrl,
 });
 
-export const api = createORPCClient<ContractRouterClient<ApiContract>>(link);
+export const browserApi = createORPCClient<ContractRouterClient<ApiContract>>(link);
 
 export function readableApiError(error: unknown): string {
   if (error instanceof ORPCError && error.defined) return error.message;

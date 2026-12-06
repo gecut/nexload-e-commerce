@@ -3,7 +3,7 @@
 import { Lock as LockIcon } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
-import { StatusRegion } from "@/shared/ui/status-region";
+import { StatusRegion } from "@/shared/ui";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { PasswordSignIn } from "./_use-password-sign-in";

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
+import { getCatalog, getCatalogFacets } from "@/modules/catalog/server";
 import { getArticles } from "@/modules/content/server";
-import { getCatalog, getCatalogFacets } from "@/modules/shop/server";
-import { getSeoSite, seoLogger } from "@/shared/lib/seo.server";
+import { getSeoSite, seoLogger } from "@/shared/lib/server";
 import { toSeoDocument } from "@nexload-sdk/seo";
 import { createSitemap } from "@nexload-sdk/seo/next";
 

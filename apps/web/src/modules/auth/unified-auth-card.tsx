@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { authReturnParam, getSafeReturnUrl } from "@/shared/lib/auth-return-url";
+import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
 
 import { AuthTabs } from "./_auth-tabs";
 import { OtpForm } from "./_otp-form";

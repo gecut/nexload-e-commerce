@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { formatNumber } from "@/shared/lib/format";
+import { BRAND_NAME, formatNumber } from "@/shared/lib";
 
 type BlogRouteProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -31,4 +30,4 @@ export async function generateMetadata({
   };
 }
 
-export { BlogIndexPage as default } from "@/modules/blog/server";
+export { BlogIndexPage as default } from "@/modules/articles/server";

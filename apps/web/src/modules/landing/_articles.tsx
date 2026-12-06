@@ -1,8 +1,8 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
-import { BlogCard } from "@/modules/blog";
-import { SectionHeader } from "@/shared/ui/section-header";
+import { BlogCard } from "@/modules/articles";
+import { SectionHeader } from "@/shared/ui";
 
 import type { LandingData } from "./_types";
 

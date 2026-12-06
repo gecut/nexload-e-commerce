@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 
 import { Spinner } from "@heroui/react";
 
-import { SubmitButton } from "@/shared/ui/form-controls";
+import { SubmitButton } from "@/shared/ui";
 
 type AuthSubmitButtonProps = Omit<
   ComponentProps<typeof SubmitButton>,

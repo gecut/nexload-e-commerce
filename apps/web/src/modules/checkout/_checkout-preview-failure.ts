@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/client";
 
-import { readableApiError } from "@/shared/lib/api.client";
+import { readableApiError } from "@/shared/lib/client";
 
 /** Where a failed preview's text goes: under the discount field or into the page message. */
 export type PreviewFailure = { target: "discount" | "page"; text: string };

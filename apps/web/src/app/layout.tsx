@@ -2,10 +2,9 @@ import type { Metadata, Viewport } from "next";
 
 import { Vazirmatn } from "next/font/google";
 
-import { BRAND_NAME } from "@/shared/config/labels";
-import { storeDescription } from "@/shared/config/site";
+import { BRAND_NAME, storeDescription } from "@/shared/lib";
 import "@/styles/globals.css";
-import { webEnv } from "@/shared/lib/env.server";
+import { webEnv } from "@/shared/lib/server";
 
 const vazirmatn = Vazirmatn({
   display: "swap",

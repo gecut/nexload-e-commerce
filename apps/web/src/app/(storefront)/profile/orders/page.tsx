@@ -1,6 +1,6 @@
 import { OrdersPage } from "@/modules/orders";
 import { loadOrders } from "@/modules/orders/server";
-import { requireSession } from "@/shared/lib/session.server";
+import { requireSession } from "@/shared/lib/server";
 
 export default async function ProfileOrdersPage() {
   await requireSession("/profile/orders");
