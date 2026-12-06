@@ -2,7 +2,7 @@ import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arr
 import Link from "next/link";
 
 import { formatNumber, portfolioImages } from "@/shared/lib";
-import { StaticImage as Image, SectionHeader } from "@/shared/ui";
+import { SectionHeader, StaticImage } from "@/shared/ui";
 
 export function PortfolioSection() {
   return (
@@ -25,7 +25,7 @@ export function PortfolioSection() {
             key={src}
             className={`bg-overlay relative overflow-hidden rounded-card ${index === 0 || index === 5 ? "row-span-2 aspect-[3/5]" : "aspect-square"}`}
           >
-            <Image
+            <StaticImage
               alt={`نمونه کلاه ${formatNumber(index + 1)}`}
               className="object-cover grayscale transition duration-slow hover:grayscale-0"
               fill

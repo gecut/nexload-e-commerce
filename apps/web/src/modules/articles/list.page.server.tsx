@@ -6,10 +6,10 @@ import { getArticleCategories, getArticles } from "@/modules/content/server";
 import { BRAND_NAME, formatNumber, siteAssets } from "@/shared/lib";
 import {
   CdnImage,
-  StaticImage as Image,
   PageHeader,
   Pagination,
   SectionHeader,
+  StaticImage,
 } from "@/shared/ui";
 
 import { BlogEmptyState } from "./_empty-state.comp";
@@ -60,7 +60,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
             <BlogFilters activeCategory={category} categories={categories} query={q} />
           </div>
           <div className="relative hidden aspect-square md:block">
-            <Image
+            <StaticImage
               alt=""
               className="object-contain"
               fill

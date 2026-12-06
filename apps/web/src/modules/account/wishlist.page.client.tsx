@@ -7,13 +7,13 @@ import { useCallback, useState } from "react";
 import { browserApi, readableApiError } from "@/shared/lib/client";
 import { EmptyState, LinkButton, PageHeader, ProductCard, StatusMessage } from "@/shared/ui";
 
-import type { WishlistProduct as Product } from "./profile.types";
+import type { WishlistProduct } from "./profile.types";
 
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
-export function WishlistPage({ initial }: { initial: Product[] }) {
+export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
   const [products, setProducts] = useState(initial);
-  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<WishlistProduct | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 

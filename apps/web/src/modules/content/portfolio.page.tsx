@@ -1,7 +1,7 @@
 import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 
 import { BRAND_NAME, formatNumber, portfolioImages } from "@/shared/lib";
-import { StaticImage as Image, LinkButton, PageHeader, SectionHeader } from "@/shared/ui";
+import { LinkButton, PageHeader, SectionHeader, StaticImage } from "@/shared/ui";
 
 export function PortfolioPage() {
   return (
@@ -18,7 +18,7 @@ export function PortfolioPage() {
             key={src}
             className="rounded-card bg-overlay mb-4 break-inside-avoid overflow-hidden"
           >
-            <Image
+            <StaticImage
               alt={`نمونه کلاه ${formatNumber(index + 1)}`}
               className="duration-slow h-auto w-full grayscale transition hover:grayscale-0"
               height={index % 3 === 0 ? 900 : 600}

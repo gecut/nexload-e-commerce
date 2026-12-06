@@ -1,11 +1,11 @@
 import { BRAND_NAME, siteAssets } from "@/shared/lib";
-import { StaticImage as Image } from "@/shared/ui";
+import { StaticImage } from "@/shared/ui";
 
 export function HeroArtwork() {
   return (
     <div className="md:hero-artwork-width relative isolate order-2 h-58 w-full max-w-90 shrink-0 md:h-120 md:max-w-130">
       <div className="bg-accent rounded-surface shadow-raised absolute inset-8 z-0 rotate-6 overflow-hidden">
-        <Image
+        <StaticImage
           alt={`مدل کلاه ${BRAND_NAME}`}
           className="-rotate-6 overflow-visible object-cover object-top"
           fill
@@ -16,7 +16,7 @@ export function HeroArtwork() {
       </div>
 
       <div className="md:hero-hat-overhang-start absolute inset-s-2 top-4 z-10 w-24 -rotate-16 drop-shadow-2xl sm:w-28 md:top-8 md:w-48">
-        <Image
+        <StaticImage
           alt="کلاه طوسی"
           className="size-full object-contain"
           height={540}
@@ -27,7 +27,7 @@ export function HeroArtwork() {
       </div>
 
       <div className="md:hero-hat-overhang-end absolute inset-e-2 bottom-4 z-10 w-28 rotate-12 drop-shadow-2xl sm:w-32 md:bottom-12 md:w-56">
-        <Image
+        <StaticImage
           alt="کلاه نارنجی"
           className="size-full object-contain"
           height={500}

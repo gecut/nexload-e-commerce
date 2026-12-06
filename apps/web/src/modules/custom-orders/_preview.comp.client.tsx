@@ -3,7 +3,7 @@
 import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 
 import { formatNumber, siteAssets } from "@/shared/lib";
-import { StaticImage as Image } from "@/shared/ui";
+import { StaticImage } from "@/shared/ui";
 
 import type { CustomOrderFormState } from "./_form.types";
 export function CustomOrderPreview({
@@ -150,7 +150,7 @@ export function CustomOrderPreview({
       </p>
       <details className="border-border text-muted mt-4 rounded-card border p-3 type-caption">
         <summary className="cursor-pointer">عکس مرجع موجود سایت</summary>
-        <Image
+        <StaticImage
           alt="عکس مرجع سایت؛ مستقل از طراحی شما"
           className="mx-auto h-32 w-32 object-contain"
           height={128}

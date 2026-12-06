@@ -25,12 +25,12 @@ import {
 import {
   type CartAction,
   type CartData,
+  cartItemCount,
   type CartItemId,
   cartPendingVariantIds,
   cartReducer,
   type CartStatus,
   type CartVariantId,
-  cartItemCount as countItems,
   initialCartState,
   visibleCart,
 } from "./_state.service";
@@ -215,7 +215,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const flushPendingUpdates = useCallback(() => lineQueue().drain(), [lineQueue]);
 
   const cart = useMemo(() => visibleCart(state), [state]);
-  const itemCount = useMemo(() => countItems(state), [state]);
+  const itemCount = useMemo(() => cartItemCount(state), [state]);
   // The reducer's pending requests are the one source; "all" marks a running `clearCart`.
   const pendingItemIds = useMemo(
     () => new Set<CartVariantId | CartItemId | "all">([...cartPendingVariantIds(state), ...(isClearing ? ["all" as const] : [])]),

@@ -7,10 +7,10 @@ import { BRAND_NAME, siteAssets } from "@/shared/lib";
 import { logWebWarn } from "@/shared/lib/server";
 import {
   CmsRichText,
-  StaticImage as Image,
   LinkButton,
   PageHeader,
   SectionHeader,
+  StaticImage,
 } from "@/shared/ui";
 
 import { getContentPage } from "./cms-reads.service.server";
@@ -36,7 +36,7 @@ export function AboutPage() {
           </div>
         </div>
         <div className="rounded-card relative min-h-96 overflow-hidden">
-          <Image
+          <StaticImage
             alt={`فضای برند ${BRAND_NAME}`}
             className="object-cover"
             fill
