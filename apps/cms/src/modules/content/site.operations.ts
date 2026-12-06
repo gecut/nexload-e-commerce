@@ -13,9 +13,9 @@ import type {
   ArticleCategory,
 } from "../../generated/payload-types";
 
-import { isEmptyRichText } from "./global-kit";
-import { readLegalPages } from "./legal-pages";
-import { readNavigation } from "./navigation";
+import { readLegalPages } from "./legal-pages.service";
+import { isEmptyRichText } from "./managed-global.service";
+import { readNavigation } from "./navigation.service";
 
 type ContentHandlers = CMSOperationHandlers<typeof cmsOperations>["content"];
 

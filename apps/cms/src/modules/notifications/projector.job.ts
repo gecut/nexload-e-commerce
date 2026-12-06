@@ -21,7 +21,7 @@ import {
   notificationCopy,
   planEventMessages,
   type PlannedMessage,
-} from "./notification-projector";
+} from "./message-plan.util";
 
 const MAX_PROJECTION_ATTEMPTS = 10;
 const PROJECTION_CLAIM_TIMEOUT_MS = 10 * 60_000;

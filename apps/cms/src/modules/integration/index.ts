@@ -1,4 +1,3 @@
-export { OutboxEvents } from "./outbox-event.collection";
 export {
   articleCategoryTags,
   articleTags,
@@ -13,5 +12,6 @@ export {
   shippingMethodTags,
   storeSettingsTags,
   tagCollectionTags,
-} from "./revalidation-rules";
-export { revalidator } from "./revalidator";
+} from "./cache-tags.util";
+export { OutboxEvents } from "./outbox-event.collection";
+export { revalidator } from "./revalidation.adapter";

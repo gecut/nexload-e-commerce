@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
-import { isReservedPageSlug } from "./reserved-slugs";
+import { isReservedPageSlug } from "./_reserved-slug.before-validate";
 
 test("a static route slug is reserved", () => {
   assert.equal(isReservedPageSlug("terms",), true,);

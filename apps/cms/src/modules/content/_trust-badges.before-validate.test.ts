@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { APIError } from "payload";
 
-import { mergedTrust, validateTrustBadgePairs } from "./store-settings.hooks";
+import { mergedTrust, validateTrustBadgePairs } from "./_trust-badges.before-validate";
 
 type HookArgs = Parameters<typeof validateTrustBadgePairs>[0];
 

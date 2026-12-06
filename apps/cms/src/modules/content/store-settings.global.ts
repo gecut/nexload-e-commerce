@@ -6,7 +6,7 @@ import { revalidator, storeSettingsTags } from "@/modules/integration";
 import { adminOnly, publicRead } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { validateTrustBadgePairs } from "./store-settings.hooks";
+import { validateTrustBadgePairs } from "./_trust-badges.before-validate";
 
 export const StoreSettingsGlobal: GlobalConfig = {
   slug: "store-settings",

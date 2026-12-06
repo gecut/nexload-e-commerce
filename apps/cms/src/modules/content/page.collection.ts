@@ -11,7 +11,7 @@ import {
 } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-import { rejectReservedPageSlug } from "./reserved-slugs";
+import { rejectReservedPageSlug } from "./_reserved-slug.before-validate";
 
 export const Pages: CollectionConfig = {
   slug: "pages",

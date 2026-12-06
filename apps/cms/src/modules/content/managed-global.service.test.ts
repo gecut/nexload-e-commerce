@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isEmptyRichText } from "./global-kit";
+import { isEmptyRichText } from "./managed-global.service";
 
 function paragraphRoot(text: string,): unknown {
   return {

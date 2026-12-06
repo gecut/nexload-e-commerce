@@ -25,7 +25,7 @@ import {
 import { Reviews } from "@/modules/reviews";
 import { CommercePolicyGlobal } from "@/modules/settings";
 
-import { revalidator } from "./revalidator";
+import { revalidator } from "./revalidation.adapter";
 
 const collections: Record<string, CollectionConfig> = {
   articleCategories: ArticleCategories,
