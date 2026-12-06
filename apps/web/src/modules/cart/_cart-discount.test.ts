@@ -3,7 +3,14 @@ import test from "node:test";
 
 import type { CartData } from "./_cart-state";
 
-import { type CartQuote, cartQuoteKey, currentDiscount, discountFromError, discountFromQuote } from "./_cart-discount";
+import {
+  type CartQuote,
+  cartQuoteKey,
+  currentDiscount,
+  discountFromError,
+  discountFromQuote,
+  requestDiscount,
+} from "./_cart-discount";
 
 // Literal fixtures with only the fields the helpers read; the casts stand in for the full contract output.
 function cart(subtotal: number, quantities: Array<[number, number]>): CartData {
@@ -14,8 +21,11 @@ function cart(subtotal: number, quantities: Array<[number, number]>): CartData {
   } as unknown as CartData;
 }
 
-function quote(status: "applied" | "not-applied" | "rejected", discountedSubtotal: number): CartQuote {
-  return { discountedSubtotal, discountResult: { status } } as unknown as CartQuote;
+const pricedCart = cart(1_000_000, [[7, 1]]);
+const pricedKey = cartQuoteKey(pricedCart);
+
+function quote(status: "applied" | "not-applied" | "rejected", discountedSubtotal: number, priced: CartData = pricedCart): CartQuote {
+  return { ...priced, discountedSubtotal, discountResult: { status } } as unknown as CartQuote;
 }
 
 test("the quote key changes with a line quantity", () => {
@@ -27,17 +37,17 @@ test("the quote key changes with the subtotal", () => {
 });
 
 test("an applied quote keeps the code it was requested with", () => {
-  assert.deepEqual(discountFromQuote("OFF10", quote("applied", 900_000), "k1"), {
+  assert.deepEqual(discountFromQuote("OFF10", quote("applied", 900_000)), {
     applied: { code: "OFF10", discountedSubtotal: 900_000 },
-    cartKey: "k1",
+    cartKey: pricedKey,
     feedback: { text: "کد تخفیف با موفقیت اعمال شد.", tone: "success" },
   });
 });
 
 test("a rejected quote applies nothing and answers in the danger tone", () => {
-  assert.deepEqual(discountFromQuote("OFF10", quote("rejected", 1_000_000), "k1"), {
+  assert.deepEqual(discountFromQuote("OFF10", quote("rejected", 1_000_000)), {
     applied: null,
-    cartKey: "k1",
+    cartKey: pricedKey,
     feedback: { text: "این کد تخفیف برای سبد فعلی قابل استفاده نیست.", tone: "danger" },
   });
 });
@@ -51,13 +61,67 @@ test("a failed quote request drops the applied discount and answers in the dange
 });
 
 test("a quote for another cart is not shown", () => {
-  const discount = discountFromQuote("OFF10", quote("applied", 900_000), "k1");
+  const discount = discountFromQuote("OFF10", quote("applied", 900_000));
 
-  assert.equal(currentDiscount(discount, "k2"), null);
+  assert.equal(currentDiscount(discount, cartQuoteKey(cart(1_000_000, [[7, 2]]))), null);
 });
 
 test("a quote for the same cart is shown", () => {
-  const discount = discountFromQuote("OFF10", quote("applied", 900_000), "k1");
+  const discount = discountFromQuote("OFF10", quote("applied", 900_000));
 
-  assert.equal(currentDiscount(discount, "k1"), discount);
+  assert.equal(currentDiscount(discount, pricedKey), discount);
+});
+
+test("a pending line change reaches the server before the quote is requested", async () => {
+  // The shopper changed the line from 1 to 3; the optimistic cart shows 3 before the server confirms it.
+  const visible = cart(3_000_000, [[7, 3]]);
+  const calls: string[] = [];
+  let serverCart = cart(1_000_000, [[7, 1]]);
+
+  const discount = await requestDiscount("OFF10", cartQuoteKey(visible), {
+    flushPendingUpdates: async () => {
+      calls.push("flush");
+      serverCart = visible;
+    },
+    quote: async () => {
+      calls.push("quote");
+
+      return quote("applied", 2_700_000, serverCart);
+    },
+    readableError: () => "خطا",
+  });
+
+  assert.deepEqual(calls, ["flush", "quote"]);
+  assert.equal(currentDiscount(discount, cartQuoteKey(visible))?.applied?.discountedSubtotal, 2_700_000);
+});
+
+test("a quote of the old quantities is not shown for the optimistic cart", async () => {
+  const visible = cart(3_000_000, [[7, 3]]);
+
+  // The line request has not changed the server cart, so the server prices quantity 1.
+  const discount = await requestDiscount("OFF10", cartQuoteKey(visible), {
+    flushPendingUpdates: async () => {},
+    quote: async () => quote("applied", 900_000, cart(1_000_000, [[7, 1]])),
+    readableError: () => "خطا",
+  });
+
+  assert.equal(currentDiscount(discount, cartQuoteKey(visible)), null);
+});
+
+test("a failed flush or quote answers in the danger tone for the visible cart", async () => {
+  const visible = cart(3_000_000, [[7, 3]]);
+
+  const discount = await requestDiscount("OFF10", cartQuoteKey(visible), {
+    flushPendingUpdates: async () => {},
+    quote: async () => {
+      throw new Error("offline");
+    },
+    readableError: () => "اتصال برقرار نشد.",
+  });
+
+  assert.deepEqual(currentDiscount(discount, cartQuoteKey(visible)), {
+    applied: null,
+    cartKey: cartQuoteKey(visible),
+    feedback: { text: "اتصال برقرار نشد.", tone: "danger" },
+  });
 });

@@ -17,8 +17,7 @@ import {
   type CartDiscount,
   cartQuoteKey,
   currentDiscount,
-  discountFromError,
-  discountFromQuote,
+  requestDiscount,
 } from "./_cart-discount";
 import { CartLoadError } from "./_cart-load-error";
 import { useCartRowErrors } from "./_cart-row-errors";
@@ -64,17 +63,16 @@ export function CartPage({ categories, initial }: CartPageProps) {
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!cart) return;
-    // The quote belongs to the cart as it is now; a later change of quantities drops it.
-    const cartKey = cartQuoteKey(cart);
     const code = discountCode.trim();
     setDiscountPending(true);
     try {
-      const result = await api.cart.quote({
-        ...(code ? { discountCode: code } : {}),
-      });
-      setDiscount(discountFromQuote(code, result, cartKey));
-    } catch (error) {
-      setDiscount(discountFromError(readableApiError(error), cartKey));
+      setDiscount(
+        await requestDiscount(code, cartQuoteKey(cart), {
+          flushPendingUpdates,
+          quote: (value) => api.cart.quote(value ? { discountCode: value } : {}),
+          readableError: readableApiError,
+        }),
+      );
     } finally {
       setDiscountPending(false);
     }

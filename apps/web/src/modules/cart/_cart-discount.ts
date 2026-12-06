@@ -13,19 +13,22 @@ export type CartQuote = InferContractRouterOutputs<ApiContract>["cart"]["quote"]
 export type CartDiscount = {
   /** The code the server applied and the subtotal it quoted, apart from the input text. */
   applied: { code: string; discountedSubtotal: number } | null;
-  /** `cartQuoteKey` of the cart at request time. */
+  /** `cartQuoteKey` of the cart the server priced, or of the visible cart when the request failed. */
   cartKey: string;
   feedback: StatusMessageState | null;
 };
 
 /** Identifies the cart a quote was made for: its subtotal and each line's quantity. */
-export function cartQuoteKey(cart: CartData): string {
+export function cartQuoteKey(cart: Pick<CartData, "items" | "subtotal">): string {
   const lines = cart.items.map((item) => `${String(item.variant.id)}x${String(item.quantity)}`);
 
   return `${String(cart.subtotal)}|${lines.join(",")}`;
 }
 
-export function discountFromQuote(code: string, quote: CartQuote, cartKey: string): CartDiscount {
+/** Keys the quote to the cart the server priced, not to the optimistic cart on screen. */
+export function discountFromQuote(code: string, quote: CartQuote): CartDiscount {
+  const cartKey = cartQuoteKey(quote);
+
   return match(quote.discountResult)
     .with({ status: "applied" }, () => ({
       applied: { code, discountedSubtotal: quote.discountedSubtotal },
@@ -49,4 +52,25 @@ export function discountFromError(message: string, cartKey: string): CartDiscoun
 /** The discount to show for the cart now; a quote made for another subtotal or other quantities is dropped. */
 export function currentDiscount(discount: CartDiscount | null, cartKey: string): CartDiscount | null {
   return discount?.cartKey === cartKey ? discount : null;
+}
+
+export type DiscountRequestDeps = {
+  /** Settles every queued line change, so the server prices the quantities the shopper chose. */
+  flushPendingUpdates: () => Promise<void>;
+  quote: (code: string) => Promise<CartQuote>;
+  readableError: (error: unknown) => string;
+};
+
+/**
+ * Asks the server for a quote after the queued line changes reach it. `visibleCartKey`
+ * keys only a failure; a quote is keyed to the cart it priced.
+ */
+export async function requestDiscount(code: string, visibleCartKey: string, deps: DiscountRequestDeps): Promise<CartDiscount> {
+  try {
+    await deps.flushPendingUpdates();
+
+    return discountFromQuote(code, await deps.quote(code));
+  } catch (error) {
+    return discountFromError(deps.readableError(error), visibleCartKey);
+  }
 }
