@@ -54,7 +54,7 @@ Phase owners (R-P2-17):
 | `shared/layout/storefront-providers.tsx` | `modules/site-chrome/storefront.provider.client.tsx` | provider | `StorefrontProviders`, `StorefrontProvidersProps` → unchanged | Public through `modules/site-chrome/index.ts` (see the footer row). `"use client"`. Imports `@/modules/carts` (`CartDrawer`, `CartProvider`), `@/shared/lib` (`signedOutEvent`), `@/shared/ui` (`OverlayProvider`, `PersianLocaleProvider`). |
 | `shared/lib/api-fetch.test.ts` | `shared/lib/_api-fetch.adapter.test.ts` | adapter (test) | none | Import `./_api-fetch.adapter`. |
 | `shared/lib/api-fetch.ts` | `shared/lib/_api-fetch.adapter.ts` | adapter | `createApiFetch`, `ApiFetchLog` → unchanged | Private: only `api.adapter.server.ts` imports it. Imports `./logging.service.server`. |
-| `shared/lib/api.client.ts` | `shared/lib/api.adapter.client.ts` | adapter | `api`, `readableApiError` → unchanged | `shared/lib/client.ts`. `"use client"`. Its absolute self-imports become relative: `./_env.constants.client`, `./logging.service.client`, `./signed-out.util`. `safePath` comes from `@repo/observability` (see `logging.service.client.ts`). `api` is generic but unique in apps/web; it stays here. Renaming it `api` → `browserApi` (NM-05, mirrors `serverApi`) is gate question 6, not applied. |
+| `shared/lib/api.client.ts` | `shared/lib/api.adapter.client.ts` | adapter | `api` → `browserApi` (user ruling D7-11); `readableApiError` → unchanged | Task 4.4 renames the declaration and every use in this file, in the current `api.client.ts`, before the role rename (R-P2-30); each importer line is in `### browserApi importers`. `shared/lib/client.ts`. `"use client"`. Its absolute self-imports become relative: `./_env.constants.client`, `./logging.service.client`, `./signed-out.util`. `safePath` comes from `@repo/observability` (see `logging.service.client.ts`). `api` is generic but unique in apps/web; it stays here. Renaming it `api` → `browserApi` (NM-05, mirrors `serverApi`) is gate question 6, not applied. |
 | `shared/lib/api.server.ts` | `shared/lib/api.adapter.server.ts` | adapter | `serverApi` → unchanged | `shared/lib/server.ts`. Imports `./_api-fetch.adapter`, `./env.constants.server`, `./logging.service.server`, `./session-cookie.util`, `./_upstream-timeout.constants`. |
 | `shared/lib/auth-return-url.test.ts` | `shared/lib/auth-return-url.util.test.ts` | util (test) | none | Import `./auth-return-url.util`. |
 | `shared/lib/auth-return-url.ts` | `shared/lib/auth-return-url.util.ts` | util | `authReturnParam`, `getSafeReturnUrl` → unchanged | `shared/lib/index.ts`. |
@@ -303,7 +303,7 @@ export { requireSession } from "./session.service.server";
 `shared/lib/client.ts` (browser code only; no `.server` file):
 
 ```ts
-export { api, readableApiError } from "./api.adapter.client";
+export { browserApi, readableApiError } from "./api.adapter.client";
 export { logBrowserError } from "./logging.service.client";
 export { usePagedList } from "./paged-list.hook.client";
 ```
@@ -384,12 +384,12 @@ The mount owners go into the D4 module folders `catalog`, `account`, `articles`,
 
 | path | why no role fits | proposed role and path |
 |---|---|---|
-| `shared/lib/env.server.ts`, `shared/lib/env.client.ts` | They validate `process.env` with `createEnv` and export the parsed objects `webEnv` / `clientEnv`. No `env` or `config` role exists; `schema` would claim a Zod schema export. `api.md` asks the same for `apps/api/src/lib/env.ts`: decide once for all three apps. | `shared/lib/env.constants.server.ts` and `shared/lib/_env.constants.client.ts` (role `constants`: a load-time constant). Alternative: an `env` role → `shared/lib/web.env.server.ts`, `shared/lib/_web.env.client.ts`. Either way update `scripts/check-nexload-adoption.mjs:73` and the docs (Shared-file edits). |
-| `shared/lib/logging.ts`, `shared/lib/logging.browser.ts` | Loggers with module state (`rootLogger`, the browser dedupe `Map`). `util` claims purity; no `logger` role exists. | `shared/lib/logging.service.server.ts` and `shared/lib/logging.service.client.ts` (role `service`), matching `apps/api/src/shared/lib/logging.service.ts` in `api.md`. |
-| `shared/lib/health-routes.server.ts` → `modules/health/route.endpoint.server.ts`; (new) `modules/content/revalidate.endpoint.server.ts` | They build Next.js route handlers (`GET`, `HEAD`, `POST`). `roles.md` describes `endpoint` as "Custom endpoint" without naming Payload, and `router` registers RPC/HTTP routes; neither names Next.js route handlers. | Ruled by R-P2-18: role `endpoint` in all three apps, at the paths shown. |
-| (new) `shared/lib/doors.util.test.ts` | Task 4.4's door test reads the text of door files; there is no `doors.util.ts` source, and `doors.test.ts` fails the name check (no role slot). | `shared/lib/doors.util.test.ts`. Alternative: allow a role-less `*.test.ts` for repo-structure tests. |
-| `shared/lib/api.client.ts` → `shared/lib/api.adapter.client.ts` (symbol `api`) | Not a role question: NM-05 asks for names readable without their path, and `api` beside `serverApi` reads poorly. Renaming touches 24 importers in other lanes. | Gate question 6: rename `api` → `browserApi`. Not applied in this map; `api` stays. |
-| `shared/config/assets-manifest.json`, `shared/ui/drawer/drawer.css` | Not TypeScript; `roles.md` has no data or stylesheet role and `doctrine.mjs names` does not check them. | Keep the base names: `shared/lib/assets-manifest.json` (generated by `apps/web/scripts/assets.mjs`; `src/generated/` is the alternative), `shared/ui/drawer.css`. |
+| `shared/lib/env.server.ts`, `shared/lib/env.client.ts` | They validate `process.env` with `createEnv` and export the parsed objects `webEnv` / `clientEnv`. No `env` or `config` role exists; `schema` would claim a Zod schema export. `api.md` asks the same for `apps/api/src/lib/env.ts`: decide once for all three apps. | `shared/lib/env.constants.server.ts` and `shared/lib/_env.constants.client.ts` (role `constants`: a load-time constant). Alternative: an `env` role → `shared/lib/web.env.server.ts`, `shared/lib/_web.env.client.ts`. Either way update `scripts/check-nexload-adoption.mjs:73` and the docs (Shared-file edits). Approved by user (D7). |
+| `shared/lib/logging.ts`, `shared/lib/logging.browser.ts` | Loggers with module state (`rootLogger`, the browser dedupe `Map`). `util` claims purity; no `logger` role exists. | `shared/lib/logging.service.server.ts` and `shared/lib/logging.service.client.ts` (role `service`), matching `apps/api/src/shared/lib/logging.service.ts` in `api.md`. Approved by user (D7). |
+| `shared/lib/health-routes.server.ts` → `modules/health/route.endpoint.server.ts`; (new) `modules/content/revalidate.endpoint.server.ts` | They build Next.js route handlers (`GET`, `HEAD`, `POST`). `roles.md` describes `endpoint` as "Custom endpoint" without naming Payload, and `router` registers RPC/HTTP routes; neither names Next.js route handlers. | Ruled by R-P2-18: role `endpoint` in all three apps, at the paths shown. Approved by user (D7). |
+| (new) `shared/lib/doors.util.test.ts` | Task 4.4's door test reads the text of door files; there is no `doors.util.ts` source, and `doors.test.ts` fails the name check (no role slot). | `shared/lib/doors.util.test.ts`. Alternative: allow a role-less `*.test.ts` for repo-structure tests. Approved by user (D7). |
+| `shared/lib/api.client.ts` → `shared/lib/api.adapter.client.ts` (symbol `api`) | Not a role question: NM-05 asks for names readable without their path, and `api` beside `serverApi` reads poorly. Renaming touches 24 importers in other lanes. | Approved by user (D7): rename `api` → `browserApi` (ruling D7-11). Applied in this map: see `### browserApi importers`. |
+| `shared/config/assets-manifest.json`, `shared/ui/drawer/drawer.css` | Not TypeScript; `roles.md` has no data or stylesheet role and `doctrine.mjs names` does not check them. | Keep the base names: `shared/lib/assets-manifest.json` (generated by `apps/web/scripts/assets.mjs`; `src/generated/` is the alternative), `shared/ui/drawer.css`. Approved by user (D7). |
 
 ## Splits
 
@@ -656,6 +656,36 @@ Task 4.4 rewrites every import of these specifiers in `apps/web/src/**`, includi
 Count check: 4 config + 3 layout + 20 lib + 1 testing + 35 ui = 63.
 
 Files by module that import these specifiers today (Task 4.4 edits; counts are files, tests included): `modules/auth` 13, `modules/blog` 5, `modules/cart` 11, `modules/checkout` 7, `modules/content` 9, `modules/custom-order` 9, `modules/inquiries` 4, `modules/landing` 14, `modules/orders` 10, `modules/profile` 10, `modules/reviews` 8, `modules/shop` 30; plus `app/**`, `instrumentation.ts`, `proxy.ts`, and the moved `shared/**` files. Regenerate the exact list with `rg -l '"@/shared/' apps/web/src`.
+
+### browserApi importers (user ruling D7-11)
+
+Symbol rename only: no behavior change. Every file below imports `api` from `@/shared/lib/api.client` today. R-P2-30: Task 4.4 applies the whole rename in one commit: the declaration in the current `api.client.ts`, the `shared/lib/client.ts` door line, and the import binding and every `api.` use in each file below, at its then-current path (no `as` alias). Phase 5 lanes only carry the `browserApi` name forward when they move these files. The name `browserApi` does not occur in `apps/web/src` today (`browserApiContract` in `api.client.ts` is a different identifier).
+
+| importer (today) | import line | phase owner |
+|---|---|---|
+| `modules/auth/_use-otp-sign-in.ts` | 5 | Task 4.4 |
+| `modules/auth/_use-password-sign-in.ts` | 5 | Task 4.4 |
+| `modules/auth/complete-profile-form.tsx` | 6 | Task 4.4 |
+| `modules/auth/password-reset-form.tsx` | 12 | Task 4.4 |
+| `modules/cart/cart-drawer.tsx` | 15 | Task 4.4 |
+| `modules/cart/cart-page.tsx` | 10 | Task 4.4 |
+| `modules/cart/cart-provider.tsx` | 15 | Task 4.4 |
+| `modules/checkout/checkout-panel.tsx` | 12 | Task 4.4 |
+| `modules/inquiries/contact-form.tsx` | 7 | Task 4.4 |
+| `modules/inquiries/supplier-form.tsx` | 7 | Task 4.4 |
+| `modules/orders/_refund-destination-form.tsx` | 11 | Task 4.4 |
+| `modules/orders/order-detail-page.tsx` | 12 | Task 4.4 |
+| `modules/orders/orders-page.tsx` | 7 | Task 4.4 |
+| `modules/profile/_profile-name-form.tsx` | 9 | Task 4.4 |
+| `modules/profile/addresses-page.tsx` | 8 | Task 4.4 |
+| `modules/profile/notifications-page.tsx` | 9 | Task 4.4 |
+| `modules/profile/profile-overview.tsx` | 10 | Task 4.4 |
+| `modules/profile/wishlist-page.tsx` | 7 | Task 4.4 |
+| `modules/reviews/product-reviews.tsx` | 8 | Task 4.4 |
+| `modules/shop/_product-actions.tsx` | 20 | Task 4.4 |
+| `shared/layout/_header-client.tsx` | 19 | Task 4.4 |
+
+Count: 21 files import `api` (auth 4, cart 3, checkout 1, inquiries 2, orders 3, profile 5, reviews 1, shop 1, shared/layout 1). Four more files import only `readableApiError` from the same module and need no symbol edit: `modules/auth/_auth-card.test.tsx`, `modules/cart/_cart-mutations.test.ts`, `modules/checkout/_checkout-preview-failure.ts`, `shared/lib/use-paged-list.ts`. No test mocks `api.client`. One owner, one commit: ruling R-P2-30.
 
 ### Mock paths (Review Focus 4)
 
