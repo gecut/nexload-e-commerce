@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { planNotificationDeliveryRetry } from "./notification-delivery-retry";
+import {
+  type NotificationDeliveryRetryDecision,
+  type NotificationDeliveryRetryInput,
+  planNotificationDeliveryRetry,
+} from "./notification-delivery-retry";
 
 const CLAIMED_AT = "2026-12-05T10:00:00.000Z";
 
@@ -30,4 +34,13 @@ test("a failed attempt below the limit is retried", () => {
     }),
     { disposition: "retry", nextAttemptAt: "2026-12-05T10:02:00.000Z", status: "pending" },
   );
+});
+
+test("callers can name the input and the decision of the plan", () => {
+  const input: NotificationDeliveryRetryInput = {
+    attempts: 1, claimedAt: CLAIMED_AT, failure: "stale-claim", now: "2026-12-05T10:00:00.000Z",
+  };
+  const decision: NotificationDeliveryRetryDecision = planNotificationDeliveryRetry(input);
+
+  assert.equal(decision.disposition, "unchanged");
 });

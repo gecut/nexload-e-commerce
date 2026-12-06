@@ -49,11 +49,11 @@ const notificationDeliveryRetryInputSchema = z.object({
   policy: notificationDeliveryRetryPolicySchema.optional(),
 }).strict();
 
-type NotificationDeliveryRetryInput = z.input<
+export type NotificationDeliveryRetryInput = z.input<
   typeof notificationDeliveryRetryInputSchema
 >;
 
-type NotificationDeliveryRetryDecision =
+export type NotificationDeliveryRetryDecision =
   | { disposition: "unchanged" }
   | { disposition: "retry", nextAttemptAt: string, status: "pending" }
   | { disposition: "terminal-failure", failedAt: string, status: "failed" }
