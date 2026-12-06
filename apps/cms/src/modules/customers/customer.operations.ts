@@ -5,59 +5,10 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { customerDisplayName, isCustomerProfileComplete, requireCustomer } from "@/modules/auth";
 
+import { toAddressData } from "./_address-input.mapper";
 import { toAddress } from "./address.mapper";
 
 type CustomerHandlers = CMSOperationHandlers<typeof cmsOperations>["customers"];
-
-function recipientNames(
-  receiverName: string,
-  firstName?: string,
-  lastName?: string,
-) {
-  if (firstName && lastName) return { firstName, lastName, };
-  const [legacyFirstName, ...legacyLastName] = receiverName.trim().split(/\s+/u);
-
-  return {
-    firstName: firstName ?? legacyFirstName ?? "نامشخص",
-    lastName: lastName ?? (legacyLastName.join(" ") || "نامشخص"),
-  };
-}
-
-function addressData(input: {
-  addressLine?: string
-  fullAddress?: string
-  phone?: string | null
-  plaque?: string
-  recipientFirstName?: string
-  recipientLastName?: string
-  recipientPhone?: string | null
-  receiverName?: string
-  unit?: string | null
-}) {
-  const recipientPhone = input.recipientPhone ?? input.phone ?? undefined;
-  const receiverName = input.receiverName ?? [
-    input.recipientFirstName,
-    input.recipientLastName
-  ].filter(Boolean).join(" ");
-  const names = recipientNames(
-    receiverName || "نامشخص",
-    input.recipientFirstName,
-    input.recipientLastName,
-  );
-
-  return {
-    ...(input.addressLine || input.fullAddress
-      ? { addressLine: input.addressLine ?? input.fullAddress, }
-      : {}),
-    ...(input.plaque || input.fullAddress ? { plaque: input.plaque ?? "نامشخص", } : {}),
-    ...(recipientPhone ? { recipientPhone, } : {}),
-    ...(receiverName ? {
-      recipientFirstName: names.firstName,
-      recipientLastName: names.lastName,
-    } : {}),
-    ...(input.unit !== undefined ? { unit: input.unit, } : {}),
-  };
-}
 
 export const customerHandlers: CustomerHandlers = {
   async completeProfile({ errors, input, req, }) {
@@ -93,7 +44,7 @@ export const customerHandlers: CustomerHandlers = {
 
   async createAddress({ errors, input, req, }) {
     await requireCustomer(req, errors, input.customer);
-    const mapped = addressData(input);
+    const mapped = toAddressData(input);
 
     if (
       !mapped.addressLine
@@ -235,7 +186,7 @@ export const customerHandlers: CustomerHandlers = {
     const updated = await req.payload.update({
       collection: "addresses",
       data: {
-        ...addressData(input.data),
+        ...toAddressData(input.data),
         ...(input.data.city !== undefined ? { city: input.data.city, } : {}),
         ...(input.data.label !== undefined ? { label: input.data.label, } : {}),
         ...(input.data.postalCode != null ? { postalCode: input.data.postalCode, } : {}),

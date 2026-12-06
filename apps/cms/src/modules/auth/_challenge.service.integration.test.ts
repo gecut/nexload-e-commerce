@@ -12,7 +12,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("parallel code attempts stop at five and the stored count is five", async () => {
-    const { consumeChallengeAttempt } = await import("./login.operations");
+    const { consumeChallengeAttempt } = await import("./_challenge.service");
     const challenge = await payload.create({
       collection: "auth-challenges",
       data: {

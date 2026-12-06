@@ -1,3 +1,4 @@
+export { openRefund, remainingRefundable } from "./opening.service";
 export { PaymentRefunds } from "./payment-refund.collection";
 export {
   awaitsRefundDestination,
@@ -8,12 +9,10 @@ export {
   lockPendingRefund,
   logRefundMilestone,
   needsRefundDestination,
-  openRefund,
   ordersNeedingRefundDestination,
   paymentStatusAfterRefund,
   type RefundActor,
   refundProjection,
-  remainingRefundable,
   staffOrderRefunds,
   SYSTEM_REFUND_ACTOR,
 } from "./refund.service";

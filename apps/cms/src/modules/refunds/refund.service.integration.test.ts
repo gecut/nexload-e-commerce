@@ -10,7 +10,7 @@ import { commitTransaction, createLocalReq, initTransaction, killTransaction } f
 import { z } from "zod";
 
 import type { Payment } from "../../generated/payload-types";
-import type { RefundCause } from "./refund.service";
+import type { RefundCause } from "./opening.service";
 
 import {
   createFixtureCustomer,
@@ -72,7 +72,8 @@ function orderIdOf(payment: Payment): number {
 
 /** `openRefund` runs in its caller's transaction; this test caller owns one per call. */
 async function openInTransaction(database: Payload, payment: Payment, amount: number, cause: RefundCause = "order-cancelled") {
-  const { openRefund, SYSTEM_REFUND_ACTOR } = await import("./refund.service");
+  const { openRefund } = await import("./opening.service");
+  const { SYSTEM_REFUND_ACTOR } = await import("./refund.service");
   const req = await localReq(database);
   const started = await initTransaction(req);
 

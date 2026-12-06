@@ -130,7 +130,7 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   test("a provider answer with message id 1 marks the delivery sent with provider reference 1", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
     const provider = providerAnswer(PROVIDER_SENT);
@@ -145,7 +145,7 @@ if (!payload) {
   });
 
   test("a sent answer whose write fails ends uncertain and is never sent again", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
     const provider = providerAnswerThen(PROVIDER_SENT, () => failNextWrites(payload, 1));
@@ -160,7 +160,8 @@ if (!payload) {
   });
 
   test("a provider answer whose writes all fail stays claimed and the stale claim ends uncertain", async () => {
-    const { processClaimedSmsDelivery, recoverStaleSmsDeliveries } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
+    const { recoverStaleSmsDeliveries } = await import("./delivery.job");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
     const provider = providerAnswerThen(PROVIDER_SENT, () => failNextWrites(payload, 2));
@@ -178,7 +179,7 @@ if (!payload) {
   });
 
   test("a provider refusal fails the delivery with the provider code", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
     const provider = providerAnswer(JSON.stringify({ return: { status: 424, }, }), 400);
@@ -192,7 +193,7 @@ if (!payload) {
   });
 
   test("a row without a template key fails as a legacy delivery and calls no provider", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: null, });
     const provider = providerAnswer(PROVIDER_SENT);
@@ -206,7 +207,7 @@ if (!payload) {
   });
 
   test("a disabled master switch fails the delivery as skipped and calls no provider", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const workerId = randomUUID();
     const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
     const provider = providerAnswer(PROVIDER_SENT);
@@ -222,7 +223,7 @@ if (!payload) {
   });
 
   test("a phone at the daily limit fails the delivery with SMS_DAILY_LIMIT", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const phone = uniquePhone();
     const first = randomUUID();
     const firstId = await claimedDelivery(payload, first, { recipient: phone, templateKey: "order-placed", });
@@ -245,7 +246,7 @@ if (!payload) {
   });
 
   test("an admin phone is exempt from the daily limit", async () => {
-    const { processClaimedSmsDelivery } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
     const phone = uniquePhone();
     const settings = smsSettings({ adminPhones: [phone], dailyLimitPerPhone: 1, });
     const first = randomUUID();
@@ -263,7 +264,8 @@ if (!payload) {
   });
 
   test("five recent failures queue one admin-sms-failing delivery per admin phone, once per window", async () => {
-    const { processClaimedSmsDelivery, raiseSmsFailingAlert } = await import("./delivery.job");
+    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
+    const { raiseSmsFailingAlert } = await import("./_failing-alert.service");
     const settings = smsSettings({ adminPhones: [uniquePhone(), uniquePhone()], });
 
     for (let index = 0; index < 5; index += 1) {

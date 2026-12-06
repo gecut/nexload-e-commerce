@@ -1,129 +1,29 @@
 import type { cmsOperations } from "@repo/contracts/cms";
 
-import { orderEventEntity } from "@repo/schema/orders/order-event";
 import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { requireCustomer } from "@/modules/auth";
-import { stockOperationError } from "@/modules/catalog";
 import {
   awaitsRefundDestination,
   customerOrderRefunds,
   lockOrderRefundStatus,
-  needsRefundDestination,
   ordersNeedingRefundDestination,
   refundProjection,
-  staffOrderRefunds,
 } from "@/modules/refunds";
-import { type CommercePolicy, readCommercePolicy } from "@/modules/settings";
-import { isAdmin, relationId } from "@/shared/lib";
+import { readCommercePolicy } from "@/modules/settings";
+import { relationId } from "@/shared/lib";
 
-import type { Order, PaymentRefund } from "../../generated/payload-types";
-import type { TransitionRefusal, TransitionTarget } from "./lifecycle.service";
-
-import { staffActions } from "./lifecycle.service";
+import { getStaffViewHandler } from "./_staff-view.operations";
+import { applyTrackingCode, logTrackingCodeSet } from "./_tracking-code.service";
+import { runStaffTransition, runTransition, writeOrderInTransaction } from "./_transition-runner.service";
 import { toOrderDetail, toOrderSummary } from "./order.mapper";
-import {
-  applyOrderTransition,
-  applyTrackingCode,
-  hasVerifyingAttempt,
-  logOrderTransitioned,
-  logTrackingCodeSet,
-  orderSummaryContext,
-  staffActor,
-  type TransitionRequest,
-  verifyingOrderIds,
-} from "./transition.service";
+import { hasVerifyingAttempt, orderSummaryContext, verifyingOrderIds } from "./summary-context.service";
+import { staffActor } from "./transition.service";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
-
-type TransitionErrors = Parameters<OrderHandlers["transition"]>[0]["errors"];
-
-function refusalError(errors: TransitionErrors, refusal: TransitionRefusal): Error {
-  return match(refusal)
-    .with("forbidden", () => errors.FORBIDDEN())
-    .with(P.union("invalid-transition", "payment-in-progress", "policy", "tracking-required"), () => errors.CONFLICT())
-    .exhaustive();
-}
-
-/**
- * Runs one order write in its own transaction and returns the customer summary of the written order.
- * `apply` throws to refuse; `log` runs after the commit; `toError` maps what the transaction threw.
- */
-async function writeOrderInTransaction<T extends { order: Order }>(
-  req: PayloadRequest,
-  policy: CommercePolicy,
-  steps: { apply: () => Promise<T>; log: (result: T) => void; toError: (error: unknown) => unknown },
-) {
-  const started = await initTransaction(req);
-
-  try {
-    const result = await steps.apply();
-    const verifying = await hasVerifyingAttempt(req, result.order.id);
-    const needsDestination = await needsRefundDestination(req, result.order.id);
-
-    if (started) await commitTransaction(req);
-    steps.log(result);
-
-    return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
-  } catch (error) {
-    if (started) await killTransaction(req);
-
-    throw steps.toError(error);
-  }
-}
-
-/** Applies one transition in its own transaction and returns the customer summary of the result. */
-function runTransition(
-  req: PayloadRequest,
-  errors: TransitionErrors,
-  policy: CommercePolicy,
-  request: TransitionRequest,
-) {
-  return writeOrderInTransaction(req, policy, {
-    async apply() {
-      const result = await applyOrderTransition(req, request);
-
-      if ("refused" in result) throw refusalError(errors, result.refused);
-
-      return result;
-    },
-    log: (result) => logOrderTransitioned(request, result.from, result.openedRefund),
-    toError: (error) => stockOperationError(errors, error),
-  });
-}
-
-/** Applies one transition for the staff user of the request; a non-staff caller is refused. */
-async function runStaffTransition(
-  req: PayloadRequest,
-  orderId: string | number,
-  to: TransitionTarget,
-  input: { errors: TransitionErrors; reason?: string; trackingCode?: string },
-) {
-  const staff = staffActor(req.user);
-
-  if (!staff) throw input.errors.FORBIDDEN();
-  const order = await req.payload.findByID({
-    collection: "orders",
-    depth: 0,
-    disableErrors: true,
-    id: orderId,
-    overrideAccess: false,
-    req,
-  });
-
-  if (!order) throw input.errors.NOT_FOUND();
-
-  return runTransition(req, input.errors, await readCommercePolicy(req), {
-    ...staff,
-    orderId: order.id,
-    reason: input.reason,
-    to,
-    trackingCode: input.trackingCode,
-  });
-}
 
 async function findCustomerOrder(
   customerId: string | number,
@@ -140,47 +40,6 @@ async function findCustomerOrder(
   });
 
   return order && relationId(order.customer) === Number(customerId) ? order : null;
-}
-
-/** A refund as staff see it; the destination is given only for a pending refund, the one still to be paid. */
-function staffRefund(refund: PaymentRefund) {
-  const destination = refund.destination;
-
-  return {
-    ...refundProjection(refund),
-    destination: refund.status === "pending"
-      ? {
-        cardNumber: destination?.cardNumber ?? null,
-        holderName: destination?.holderName ?? null,
-        sheba: destination?.sheba ?? null,
-      }
-      : null,
-  };
-}
-
-/** The event history of an order, oldest first, read with the staff member's own access. */
-async function staffEvents(req: PayloadRequest, orderId: number) {
-  const events = await req.payload.find({
-    collection: "order-events",
-    depth: 0,
-    overrideAccess: false,
-    pagination: false,
-    req,
-    // The id breaks ties: the events of one transaction may share a timestamp.
-    sort: ["createdAt", "id"],
-    where: { order: { equals: orderId, }, },
-  });
-
-  const fields = orderEventEntity.fields;
-
-  // Every writer sets the type and the actor type; a row without them fails the parse as a data integrity error.
-  return events.docs.map((event) => ({
-    actorName: event.actorName,
-    actorType: fields.actorType.schema.parse(event.actorType),
-    createdAt: event.createdAt,
-    metadata: fields.metadata.schema.parse(event.metadata ?? {}),
-    type: fields.type.schema.parse(event.type),
-  }));
 }
 
 export const orderHandlers: OrderHandlers = {
@@ -233,44 +92,7 @@ export const orderHandlers: OrderHandlers = {
     });
   },
 
-  async getStaffView({ errors, input, req, }) {
-    const order = await req.payload.findByID({
-      collection: "orders",
-      depth: 0,
-      disableErrors: true,
-      id: input.orderId,
-      overrideAccess: false,
-      req,
-    });
-
-    if (!order) throw errors.NOT_FOUND();
-    const policy = await readCommercePolicy(req);
-    const verifying = await hasVerifyingAttempt(req, order.id);
-    const admin = isAdmin(req.user);
-    // Refund reads are admin-only (spec U-14): an employee's view reads none.
-    const refunds = admin ? await staffOrderRefunds(req, order.id) : [];
-    const status = order.status ?? "pending-payment";
-    const { actions, trackingRequired, } = staffActions({
-      hasVerifyingAttempt: verifying,
-      role: admin ? "admin" : "employee",
-      shippingProvider: order.shippingMethodSnapshot.provider ?? null,
-      status,
-    });
-
-    return {
-      actions,
-      events: await staffEvents(req, order.id),
-      order: {
-        ...toOrderSummary(order, orderSummaryContext(policy, {
-          needsRefundDestination: awaitsRefundDestination(refunds),
-          verifying,
-        })),
-        trackingCode: order.trackingCode ?? null,
-      },
-      refunds: refunds.map(staffRefund),
-      trackingRequired,
-    };
-  },
+  getStaffView: getStaffViewHandler,
 
   async listForCustomer({ errors, input, req, }) {
     await requireCustomer(req, errors, input.customerId);
