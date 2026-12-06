@@ -27,6 +27,7 @@
     "secrets:scan": "command -v gitleaks >/dev/null 2>&1 && gitleaks detect --redact --source . || (echo 'gitleaks is not installed. Install gitleaks to run secret scanning locally.' >&2; exit 127)",
     "check-boundaries": "node scripts/check-boundaries.mjs",
     "check-design-tokens": "node scripts/check-design-tokens.mjs",
+    "check-doctrine-names": "node scripts/check-doctrine-names.mjs",
     "check-nexload-adoption": "node scripts/check-nexload-adoption.mjs",
     "check-payload-schema-coverage": "node scripts/check-payload-schema-coverage.mjs",
     "check-workspace-boundaries": "node scripts/check-boundaries.mjs",

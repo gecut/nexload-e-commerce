@@ -145,6 +145,7 @@ pnpm check-workspace-boundaries
 pnpm check-cycles
 pnpm check-payload-schema-coverage
 pnpm check-nexload-adoption
+pnpm check-doctrine-names
 pnpm build:ci
 ```
 

@@ -1,0 +1,106 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const doctrineCli = ".claude/skills/nexload-way/scripts/doctrine.mjs";
+const allWorkspaces = [
+  "apps/api",
+  "apps/cms",
+  "apps/web",
+  "packages/contracts",
+  "packages/observability",
+  "packages/schema",
+];
+// Files per doctrine call; keeps each argv far below the OS limit.
+const chunkSize = 200;
+const doorFilePattern =
+  /(?:^|\/)src\/(?:modules\/[^/]+|shared\/(?:ui|lib))\/(?:server|client)\.ts$/u;
+
+// Integrate tasks append a workspace here once its file names are clean.
+export const enforcedWorkspaces = [];
+
+// Door files (decision D2): `server.ts` and `client.ts` directly under a
+// module, `shared/ui` or `shared/lib` folder are public entrypoints.
+export function isDoorFile(path) {
+  return doorFilePattern.test(path);
+}
+
+export function listSourceFiles(workspace) {
+  const result = spawnSync("git", ["ls-files", "--", `${workspace}/src`], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.status !== 0) {
+    throw new Error(`git ls-files failed for ${workspace}: ${result.stderr}`);
+  }
+  return result.stdout
+    .split("\n")
+    .filter((file) => /\.tsx?$/u.test(file))
+    .filter(
+      (file) => !file.includes("/generated/") && !file.includes("/migrations/"),
+    );
+}
+
+// Returns the doctrine finding lines for `files`, door files excluded.
+function findViolations(files) {
+  const lines = [];
+  for (let start = 0; start < files.length; start += chunkSize) {
+    const chunk = files.slice(start, start + chunkSize);
+    const result = spawnSync("node", [doctrineCli, "names", ...chunk], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    // Exit 0 is clean and 1 means findings; anything else is a tool failure.
+    if (result.error || (result.status !== 0 && result.status !== 1)) {
+      throw new Error(
+        `doctrine names failed: ${result.error?.message ?? result.stderr}`,
+      );
+    }
+    for (const line of result.stdout.split("\n")) {
+      if (line === "") continue;
+      const file = chunk.find((candidate) => line.startsWith(`${candidate}: `));
+      if (file === undefined || isDoorFile(file)) continue;
+      lines.push(line);
+    }
+  }
+  return lines;
+}
+
+export function checkWorkspace(workspace) {
+  const files = listSourceFiles(workspace);
+  const violations = findViolations(files);
+  const badFiles = new Set(
+    violations.map((line) => line.slice(0, line.indexOf(": "))),
+  );
+  return {
+    workspace,
+    files: files.length,
+    badFiles: badFiles.size,
+    violations,
+  };
+}
+
+function main() {
+  const report = process.argv.includes("--report");
+  const workspaces = report ? allWorkspaces : enforcedWorkspaces;
+  let failed = false;
+  for (const workspace of workspaces) {
+    const result = checkWorkspace(workspace);
+    console.log(
+      `${result.workspace} files=${result.files} bad_files=${result.badFiles}`,
+    );
+    if (report) continue;
+    for (const line of result.violations) console.error(line);
+    if (result.badFiles > 0) failed = true;
+  }
+  if (!report && workspaces.length === 0) {
+    console.log("No workspace enforces doctrine file names yet.");
+  }
+  process.exitCode = failed ? 1 : 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main();
+}
