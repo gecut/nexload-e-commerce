@@ -1,9 +1,9 @@
 import {
+  customerEntity,
   orderBounds,
   orderEntity,
   paymentRefundEntity,
-  refundProjectionSchema,
-  customerEntity as userEntity
+  refundProjectionSchema
 } from "@repo/schema";
 import { z } from "zod";
 
@@ -28,7 +28,7 @@ export const ordersCmsContract = {
   cancel: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       orderId: orderEntity.idSchema,
       reason: z.string().trim()
         .max(orderBounds.cancellationReason.maxLength)
@@ -49,7 +49,7 @@ export const ordersCmsContract = {
   getForCustomer: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       orderId: orderEntity.idSchema,
     }),
     output: orderDetailSchema,
@@ -61,7 +61,7 @@ export const ordersCmsContract = {
   }),
   listForCustomer: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, page: pageNumberSchema, pageSize: pageSizeSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, page: pageNumberSchema, pageSize: pageSizeSchema, }),
     output: z.object({
       items: z.array(orderSummarySchema),
       page: z.number().int()
@@ -75,7 +75,7 @@ export const ordersCmsContract = {
   submitRefundDestination: operation({
     errors: commerceOperationErrors,
     input: refundDestinationInputSchema.extend({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       orderId: orderEntity.idSchema,
       refundId: paymentRefundEntity.idSchema,
     }),

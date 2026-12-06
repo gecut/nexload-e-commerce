@@ -1,4 +1,4 @@
-import { productEntity, customerEntity as userEntity } from "@repo/schema";
+import { customerEntity, productEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -9,13 +9,13 @@ import { productCardSchema } from "../catalog/index";
 export const wishlistCmsContract = {
   list: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.array(productCardSchema),
   }),
   toggle: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       productId: productEntity.idSchema,
     }),
     output: z.object({ wished: z.boolean(), }),

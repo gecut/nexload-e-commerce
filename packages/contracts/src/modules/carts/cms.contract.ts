@@ -1,4 +1,4 @@
-import { cartItemEntity, discountEntity, productVariantEntity, customerEntity as userEntity } from "@repo/schema";
+import { cartItemEntity, customerEntity, discountEntity, productVariantEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -12,7 +12,7 @@ export const cartsCmsContract = {
     input: z.object({
       anonymousSessionId: z.string().min(1)
         .optional(),
-      customerId: userEntity.idSchema.optional(),
+      customerId: customerEntity.idSchema.optional(),
     }),
     output: cartProjectionSchema,
   }),
@@ -21,7 +21,7 @@ export const cartsCmsContract = {
     input: z.object({
       anonymousSessionId: z.string().min(1)
         .optional(),
-      customerId: userEntity.idSchema.optional(),
+      customerId: customerEntity.idSchema.optional(),
     }),
     output: cartProjectionSchema,
   }),
@@ -29,7 +29,7 @@ export const cartsCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       anonymousSessionId: z.string().min(1),
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
     }),
     output: cartProjectionSchema.extend({ skippedItems: z.array(skippedCartItemSchema), }),
   }),
@@ -38,7 +38,7 @@ export const cartsCmsContract = {
     input: z.object({
       anonymousSessionId: z.string().min(1)
         .optional(),
-      customerId: userEntity.idSchema.optional(),
+      customerId: customerEntity.idSchema.optional(),
       discountCode: discountEntity.fields.code.schema.optional(),
     }),
     output: cartQuoteSchema,
@@ -48,7 +48,7 @@ export const cartsCmsContract = {
     input: z.object({
       anonymousSessionId: z.string().min(1)
         .optional(),
-      customerId: userEntity.idSchema.optional(),
+      customerId: customerEntity.idSchema.optional(),
       itemId: cartItemEntity.idSchema,
     }),
     output: cartProjectionSchema,
@@ -58,7 +58,7 @@ export const cartsCmsContract = {
     input: z.object({
       anonymousSessionId: z.string().min(1)
         .optional(),
-      customerId: userEntity.idSchema.optional(),
+      customerId: customerEntity.idSchema.optional(),
       quantity: cartItemEntity.fields.quantity.schema,
       variantId: productVariantEntity.idSchema,
     }),

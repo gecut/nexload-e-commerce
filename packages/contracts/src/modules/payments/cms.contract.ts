@@ -1,11 +1,11 @@
 import {
+  customerEntity,
   orderEntity,
   paymentAttemptEntity,
   paymentEntity,
   paymentRefundEntity,
   paymentRejectionReasonSchema,
-  refundProjectionSchema,
-  customerEntity as userEntity
+  refundProjectionSchema
 } from "@repo/schema";
 import { z } from "zod";
 
@@ -25,7 +25,7 @@ export const paymentsCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       attemptId: paymentAttemptEntity.idSchema,
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       gatewayToken: z.string().min(1),
     }),
     output: z.object({
@@ -37,7 +37,7 @@ export const paymentsCmsContract = {
   createAttempt: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       idempotencyKey: z.uuid(),
       orderId: orderEntity.idSchema,
       provider: z.string().trim()

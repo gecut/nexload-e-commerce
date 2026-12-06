@@ -1,5 +1,5 @@
 import { oc } from "@orpc/contract";
-import { addressEntity, customerEntity as userEntity } from "@repo/schema";
+import { addressEntity, customerEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { emptyInputSchema } from "../../shared/lib/index";
@@ -15,7 +15,7 @@ const profileNameInputSchema = z.object({
 });
 
 const profileNameOutputSchema = z.object({
-  customerId: userEntity.idSchema,
+  customerId: customerEntity.idSchema,
   fullName: z.string().trim()
     .min(1),
 });

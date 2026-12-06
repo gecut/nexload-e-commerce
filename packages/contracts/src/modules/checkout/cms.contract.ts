@@ -1,4 +1,4 @@
-import { addressEntity, discountEntity, shippingMethodEntity, customerEntity as userEntity } from "@repo/schema";
+import { addressEntity, customerEntity, discountEntity, shippingMethodEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -12,7 +12,7 @@ export const checkoutCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       addressId: addressEntity.idSchema,
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       discountCode: discountEntity.fields.code.schema.optional(),
       idempotencyKey: z.uuid(),
       shippingMethodId: shippingMethodEntity.idSchema,
@@ -24,7 +24,7 @@ export const checkoutCmsContract = {
     input: z.object({
       /** Absent: the default address, else the newest. */
       addressId: addressEntity.idSchema.optional(),
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       discountCode: discountEntity.fields.code.schema.optional(),
       shippingMethodId: shippingMethodEntity.idSchema.optional(),
     }),

@@ -1,4 +1,4 @@
-import { notificationEntity, customerEntity as userEntity } from "@repo/schema";
+import { customerEntity, notificationEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -9,7 +9,7 @@ import { notificationProjectionSchema } from "./projection.schema";
 export const notificationsCmsContract = {
   listForCustomer: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, page: pageNumberSchema, pageSize: pageSizeSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, page: pageNumberSchema, pageSize: pageSizeSchema, }),
     output: z.object({
       items: z.array(notificationProjectionSchema),
       page: z.number().int()
@@ -24,7 +24,7 @@ export const notificationsCmsContract = {
   }),
   markAllRead: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.object({
       updatedCount: z.number().int()
         .nonnegative(),
@@ -33,14 +33,14 @@ export const notificationsCmsContract = {
   markRead: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       notificationId: notificationEntity.idSchema,
     }),
     output: notificationProjectionSchema,
   }),
   unreadCount: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.object({
       count: z.number().int()
         .nonnegative(),

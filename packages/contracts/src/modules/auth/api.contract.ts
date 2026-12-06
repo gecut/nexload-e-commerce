@@ -1,5 +1,5 @@
 import { oc } from "@orpc/contract";
-import { customerEntity as userEntity } from "@repo/schema";
+import { customerEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { emptyInputSchema } from "../../shared/lib/index";
@@ -20,7 +20,7 @@ export const authApiContract = {
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
       ...loginCartOutput,
-      userId: userEntity.idSchema,
+      userId: customerEntity.idSchema,
     })),
   me: oc.route({ method: "GET", path: "/auth/me", })
     .input(emptyInputSchema)
@@ -28,7 +28,7 @@ export const authApiContract = {
       displayName: z.string().trim()
         .min(1)
         .nullable(),
-      id: userEntity.idSchema,
+      id: customerEntity.idSchema,
       phone: z.string().trim()
         .min(1),
       requiresProfileCompletion: z.boolean(),
@@ -66,7 +66,7 @@ export const authApiContract = {
     .output(z.object({
       requiresProfileCompletion: z.boolean(),
       ...loginCartOutput,
-      userId: userEntity.idSchema,
+      userId: customerEntity.idSchema,
     })),
   signOut: oc.route({ method: "POST", path: "/auth/sign-out", })
     .input(emptyInputSchema)
@@ -83,6 +83,6 @@ export const authApiContract = {
       isNewCustomer: z.boolean(),
       requiresProfileCompletion: z.boolean(),
       ...loginCartOutput,
-      userId: userEntity.idSchema,
+      userId: customerEntity.idSchema,
     })),
 };

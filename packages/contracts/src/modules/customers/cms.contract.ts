@@ -1,4 +1,4 @@
-import { addressEntity, createAddressInput, updateAddressInput, customerEntity as userEntity } from "@repo/schema";
+import { addressEntity, createAddressInput, customerEntity, updateAddressInput } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -10,7 +10,7 @@ export const customersCmsContract = {
   completeProfile: operation({
     errors: commerceOperationErrors,
     input: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       firstName: z.string().trim()
         .min(1)
         .max(100),
@@ -19,7 +19,7 @@ export const customersCmsContract = {
         .max(100),
     }),
     output: z.object({
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       fullName: z.string().trim()
         .min(1),
     }),
@@ -31,26 +31,26 @@ export const customersCmsContract = {
   }),
   getSessionProfile: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.object({
       displayName: z.string().trim()
         .min(1)
         .nullable(),
       phone: canonicalPhoneSchema,
       profileComplete: z.boolean(),
-      userId: userEntity.idSchema,
+      userId: customerEntity.idSchema,
     }),
   }),
   listAddresses: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.array(addressOutputSchema),
   }),
   removeAddress: operation({
     errors: commerceOperationErrors,
     input: z.object({
       addressId: addressEntity.idSchema,
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
     }),
     output: z.object({ removed: z.literal(true), }),
   }),
@@ -58,7 +58,7 @@ export const customersCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       addressId: addressEntity.idSchema,
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
     }),
     output: z.object({ addressId: addressEntity.idSchema, }),
   }),
@@ -66,7 +66,7 @@ export const customersCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       addressId: addressEntity.idSchema,
-      customerId: userEntity.idSchema,
+      customerId: customerEntity.idSchema,
       data: updateAddressInput,
     }),
     output: addressOutputSchema,

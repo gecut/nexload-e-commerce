@@ -1,4 +1,4 @@
-import { customerEntity as userEntity } from "@repo/schema";
+import { customerEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
@@ -20,8 +20,8 @@ export const authCmsContract = {
         .nullable(),
       phone: canonicalPhoneSchema,
       profileComplete: z.boolean(),
-      sessionVersion: userEntity.fields.sessionVersion.schema,
-      userId: userEntity.idSchema,
+      sessionVersion: customerEntity.fields.sessionVersion.schema,
+      userId: customerEntity.idSchema,
     }),
   }),
   requestOtp: operation({
@@ -46,9 +46,9 @@ export const authCmsContract = {
   }),
   revokeSessions: operation({
     errors: commerceOperationErrors,
-    input: z.object({ customerId: userEntity.idSchema, }),
+    input: z.object({ customerId: customerEntity.idSchema, }),
     output: z.object({
-      sessionVersion: userEntity.fields.sessionVersion.schema,
+      sessionVersion: customerEntity.fields.sessionVersion.schema,
     }),
   }),
   setPassword: operation({
@@ -59,8 +59,8 @@ export const authCmsContract = {
       verificationToken: z.string().min(1),
     }),
     output: z.object({
-      sessionVersion: userEntity.fields.sessionVersion.schema,
-      userId: userEntity.idSchema,
+      sessionVersion: customerEntity.fields.sessionVersion.schema,
+      userId: customerEntity.idSchema,
     }),
   }),
   verifyOtp: operation({
@@ -78,8 +78,8 @@ export const authCmsContract = {
       isNewCustomer: z.boolean(),
       phone: canonicalPhoneSchema,
       profileComplete: z.boolean(),
-      sessionVersion: userEntity.fields.sessionVersion.schema,
-      userId: userEntity.idSchema,
+      sessionVersion: customerEntity.fields.sessionVersion.schema,
+      userId: customerEntity.idSchema,
       verificationToken: z.string().min(1),
     }),
   }),

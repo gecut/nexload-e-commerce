@@ -15,7 +15,7 @@ import {
 } from "@nexload-sdk/payload-fields";
 import { field } from "@nexload-sdk/payload-schema";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
-import { normalizePostalCode as normalizeSdkPostalCode } from "@nexload-sdk/persian/identity";
+import * as persianIdentity from "@nexload-sdk/persian/identity";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
 import { stripInvisible } from "@nexload-sdk/persian/text";
 import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";
@@ -59,7 +59,7 @@ export function normalizeIranianMobile (input: string): string {
 }
 
 export function normalizePostalCode (input: string): string {
-  const normalized = normalizeSdkPostalCode(input);
+  const normalized = persianIdentity.normalizePostalCode(input);
 
   if (!normalized) {
     throw new Error(INVALID_POSTAL_CODE_MESSAGE);
