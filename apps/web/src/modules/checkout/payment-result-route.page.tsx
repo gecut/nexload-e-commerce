@@ -45,12 +45,20 @@ function outcomeMark(tone: "danger" | "success" | "warning") {
 /** The result itself; exported for tests, which render it without the Suspense shell. */
 export async function PaymentResult({ searchParams }: PaymentResultPageProps) {
   const result = readPaymentResult(await searchParams);
-  const { orderId } = result;
   const { description, title, tone } = paymentResultCopy(result);
   const mark = outcomeMark(tone);
-  const orderHref = orderId
-    ? `/profile/orders/${encodeURIComponent(orderId)}`
-    : "/profile/orders";
+  const orderAction = match(result.target)
+    .with({ target: "order" }, ({ orderId }) => ({
+      href: orderId ? `/profile/orders/${encodeURIComponent(orderId)}` : "/profile/orders",
+      label: orderId ? "مشاهده سفارش" : "مشاهده سفارش‌ها",
+    }))
+    .with({ target: "custom-order" }, ({ customOrderId }) => ({
+      href: customOrderId
+        ? `/profile/custom-orders/${encodeURIComponent(customOrderId)}`
+        : "/profile/custom-orders",
+      label: customOrderId ? "مشاهدهٔ سفارش" : "مشاهدهٔ سفارش‌های اختصاصی",
+    }))
+    .exhaustive();
 
   return (
     <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
@@ -73,8 +81,8 @@ export async function PaymentResult({ searchParams }: PaymentResultPageProps) {
           </p>
         </div>
         <div className="grid w-full gap-3 sm:flex sm:w-auto sm:justify-center">
-          <LinkButton href={orderHref} size="lg">
-            {orderId ? "مشاهده سفارش" : "مشاهده سفارش‌ها"}
+          <LinkButton href={orderAction.href} size="lg">
+            {orderAction.label}
           </LinkButton>
           <LinkButton href="/shop" size="lg" variant="outline">
             بازگشت به فروشگاه

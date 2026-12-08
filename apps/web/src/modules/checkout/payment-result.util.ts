@@ -9,11 +9,28 @@ import { z } from "zod";
 
 type QueryValue = string | string[] | undefined;
 
+const idSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
+const customOrderPurposeSchema = z.enum(["deposit", "balance"]).catch("deposit");
+
+export const paymentResultTargetSchema = z.discriminatedUnion("target", [
+  z.object({
+    orderId: idSchema,
+    target: z.literal("order"),
+  }),
+  z.object({
+    customOrderId: idSchema,
+    purpose: customOrderPurposeSchema,
+    target: z.literal("custom-order"),
+  }),
+]);
+
+export type PaymentResultTarget = z.infer<typeof paymentResultTargetSchema>;
+
 /** The parsed `/payment/result` redirect query; the API's `PaymentResult` is a different type. */
 export type PaymentResultQuery = {
-  orderId: null | string;
   outcome: PaymentResultOutcome;
   reason: null | PaymentRejectionReason;
+  target: PaymentResultTarget;
 };
 
 export type PaymentResultCopy = {
@@ -25,7 +42,6 @@ export type PaymentResultCopy = {
 const refundNotice = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
 const outcomeSchema = paymentResultOutcomeSchema.catch("error");
-const orderIdSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
 
 function first(value: QueryValue): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -34,11 +50,19 @@ function first(value: QueryValue): string | undefined {
 /** The redirect query is untrusted input: anything unknown becomes `error` or `null`. */
 export function readPaymentResult(query: Record<string, QueryValue>): PaymentResultQuery {
   const outcome = outcomeSchema.parse(first(query.outcome));
-  const orderId = orderIdSchema.parse(first(query.orderId) ?? null);
   const parsedReason = paymentRejectionReasonSchema.safeParse(first(query.reason));
   const reason = outcome === "rejected" && parsedReason.success ? parsedReason.data : null;
+  const parsedTarget = paymentResultTargetSchema.safeParse({
+    customOrderId: first(query.customOrderId) ?? null,
+    orderId: first(query.orderId) ?? null,
+    purpose: first(query.purpose),
+    target: first(query.target) ?? "order",
+  });
+  const target: PaymentResultTarget = parsedTarget.success
+    ? parsedTarget.data
+    : { orderId: null, target: "order" };
 
-  return { orderId, outcome, reason };
+  return { outcome, reason, target };
 }
 
 function rejectionSentence(reason: null | PaymentRejectionReason): string {
@@ -53,18 +77,38 @@ function rejectionSentence(reason: null | PaymentRejectionReason): string {
 
 export function paymentResultCopy(result: PaymentResultQuery): PaymentResultCopy {
   return match<PaymentResultOutcome, PaymentResultCopy>(result.outcome)
-    .with("succeeded", () => ({
-      description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
-      title: "پرداخت با موفقیت تأیید شد",
-      tone: "success",
-    }))
+    .with("succeeded", () =>
+      match(result.target)
+        .with({ target: "order" }, () => ({
+          description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
+          title: "پرداخت با موفقیت تأیید شد",
+          tone: "success" as const,
+        }))
+        .with({ purpose: "deposit", target: "custom-order" }, () => ({
+          description: "بیعانهٔ سفارش پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود.",
+          title: "پرداخت با موفقیت تأیید شد",
+          tone: "success" as const,
+        }))
+        .with({ purpose: "balance", target: "custom-order" }, () => ({
+          description: "باقی‌ماندهٔ سفارش پرداخت شد؛ سفارش برای ارسال آماده می‌شود.",
+          title: "پرداخت با موفقیت تأیید شد",
+          tone: "success" as const,
+        }))
+        .exhaustive(),
+    )
     .with("cancelled", () => ({
-      description: "پرداخت لغو شد یا در درگاه کامل نشد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+      description: match(result.target)
+        .with({ target: "order" }, () => "پرداخت لغو شد یا در درگاه کامل نشد. از صفحه سفارش می‌توانید دوباره تلاش کنید.")
+        .with({ target: "custom-order" }, () => "پرداخت انجام نشد؛ می‌توانید از صفحهٔ سفارش دوباره پرداخت کنید.")
+        .exhaustive(),
       title: "پرداخت انجام نشد",
       tone: "danger",
     }))
     .with("failed", () => ({
-      description: "درگاه پرداخت این تراکنش را تأیید نکرد. از صفحه سفارش می‌توانید دوباره تلاش کنید.",
+      description: match(result.target)
+        .with({ target: "order" }, () => "درگاه پرداخت این تراکنش را تأیید نکرد. از صفحه سفارش می‌توانید دوباره تلاش کنید.")
+        .with({ target: "custom-order" }, () => "پرداخت انجام نشد؛ می‌توانید از صفحهٔ سفارش دوباره پرداخت کنید.")
+        .exhaustive(),
       title: "پرداخت تأیید نشد",
       tone: "danger",
     }))
