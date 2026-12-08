@@ -1,4 +1,5 @@
 export { customOrdersApiContract } from "./api.contract";
+
 export { customOrdersCmsContract } from "./cms.contract";
 export {
   type CreateCustomOrderInput,
@@ -18,3 +19,7 @@ export {
   customOrderSummarySchema,
   staffCustomOrderActions
 } from "./custom-order.schema";
+export {
+  type CustomOrderPricingInput,
+  quoteCustomOrder
+} from "@repo/schema/custom-orders/pricing";

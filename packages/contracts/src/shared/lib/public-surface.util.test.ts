@@ -46,6 +46,20 @@ const expectedKeys = {
     "tagProjectionSchema",
     "variantPricingTierProjectionSchema"
   ],
+  "@repo/contracts/custom-orders": [
+    "createCustomOrderInputSchema",
+    "customOrderCatalogSchema",
+    "customOrderConflictSchema",
+    "customOrderCustomerActions",
+    "customOrderDetailSchema",
+    "customOrderQuoteSchema",
+    "customOrderStaffViewSchema",
+    "customOrderSummarySchema",
+    "customOrdersApiContract",
+    "customOrdersCmsContract",
+    "quoteCustomOrder",
+    "staffCustomOrderActions"
+  ],
   "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],
 } as const;
 

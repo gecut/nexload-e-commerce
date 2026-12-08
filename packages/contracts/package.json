@@ -38,6 +38,11 @@
       "types": "./src/modules/customers/address-bounds.constants.ts",
       "import": "./src/modules/customers/address-bounds.constants.ts",
       "default": "./src/modules/customers/address-bounds.constants.js"
+    },
+    "./custom-orders": {
+      "types": "./src/modules/custom-orders/index.ts",
+      "import": "./src/modules/custom-orders/index.ts",
+      "default": "./src/modules/custom-orders/index.js"
     }
   },
   "scripts": {
