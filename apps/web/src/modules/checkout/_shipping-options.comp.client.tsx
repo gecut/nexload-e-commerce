@@ -1,24 +1,29 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 import { RadioGroup } from "@heroui/react";
 import { match } from "ts-pattern";
 
 import { RadioTile, ShippingAmount, StatusMessage } from "@/shared/ui";
 
-import type { CheckoutPreview } from "./_state.service";
+type ShippingPaymentMode = NonNullable<
+  ComponentProps<typeof ShippingAmount>["paymentMode"]
+>;
+
+/** A shipping method as plain data, so the checkout and the custom-order review share the tiles. */
+export type CheckoutShippingOption = {
+  deliveryEstimate: string;
+  description?: null | string;
+  id: number | string;
+  paymentMode: ShippingPaymentMode;
+  /** Integer Toman. */
+  price: number;
+  title: string;
+};
 
 export type CheckoutShippingOptionsProps = {
-  methods: ReadonlyArray<
-    Pick<
-      CheckoutPreview["availableShippingMethods"][number],
-      | "deliveryEstimate"
-      | "description"
-      | "id"
-      | "paymentMode"
-      | "price"
-      | "title"
-    >
-  >;
+  methods: ReadonlyArray<CheckoutShippingOption>;
   onChange: (shippingMethodId: string) => void;
   value: string;
 };

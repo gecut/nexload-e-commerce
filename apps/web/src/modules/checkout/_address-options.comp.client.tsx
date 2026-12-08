@@ -5,15 +5,18 @@ import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { RadioTile } from "@/shared/ui";
 
-import type { CheckoutAddress } from "./_state.service";
+/** A saved address as plain data, so the checkout and the custom-order review share the tiles. */
+export type CheckoutAddressOption = {
+  city: string;
+  fullAddress: string;
+  id: number | string;
+  label?: null | string;
+  province: string;
+  receiverName: string;
+};
 
 export type CheckoutAddressOptionsProps = {
-  addresses: ReadonlyArray<
-    Pick<
-      CheckoutAddress,
-      "city" | "fullAddress" | "id" | "label" | "province" | "receiverName"
-    >
-  >;
+  addresses: ReadonlyArray<CheckoutAddressOption>;
   onChange: (addressId: string) => void;
   value: string;
 };
