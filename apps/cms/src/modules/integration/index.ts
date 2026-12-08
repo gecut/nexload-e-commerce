@@ -2,6 +2,7 @@ export {
   articleCategoryTags,
   articleTags,
   categoryTags,
+  customOrderCatalogTags,
   faqTags,
   globalTags,
   navigationTags,

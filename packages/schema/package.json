@@ -15,6 +15,7 @@
     "./checkout/discount-evaluation": "./src/modules/checkout/discount-evaluation.service.ts",
     "./checkout/tax-policy": "./src/modules/checkout/tax-policy.service.ts",
     "./content/*": "./src/modules/content/*.entity.ts",
+    "./custom-orders/*": "./src/modules/custom-orders/*.entity.ts",
     "./custom-orders/pricing": "./src/modules/custom-orders/pricing.service.ts",
     "./customers/*": "./src/modules/customers/*.entity.ts",
     "./customers/address-bounds": "./src/modules/customers/address-bounds.constants.ts",

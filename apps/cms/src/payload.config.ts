@@ -38,6 +38,13 @@ import {
   Pages,
   StoreSettingsGlobal,
 } from "@/modules/content";
+import {
+  CustomOrderSettingsGlobal,
+  DecorationMethods,
+  Fabrics,
+  HatModels,
+  HatSizes,
+} from "@/modules/custom-orders";
 import { Addresses, customerHandlers } from "@/modules/customers";
 import { Inquiries, inquiryHandlers } from "@/modules/inquiries";
 import { OutboxEvents } from "@/modules/integration";
@@ -140,6 +147,10 @@ export const commerceCollections = [
   Pages,
   Faqs,
   Inquiries,
+  HatModels,
+  Fabrics,
+  HatSizes,
+  DecorationMethods,
   OutboxEvents,
 ].map(localizeCollection);
 
@@ -149,6 +160,7 @@ export const commerceGlobals = [
   CommercePolicyGlobal,
   SmsSettingsGlobal,
   LegalPagesGlobal,
+  CustomOrderSettingsGlobal,
 ].map(localizeGlobal);
 
 export default buildConfig({

@@ -105,6 +105,10 @@ export interface Config {
     pages: Page;
     faqs: Faq;
     inquiries: Inquiry;
+    'hat-models': HatModel;
+    fabrics: Fabric;
+    'hat-sizes': HatSize;
+    'decoration-methods': DecorationMethod;
     'outbox-events': OutboxEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -183,6 +187,10 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    'hat-models': HatModelsSelect<false> | HatModelsSelect<true>;
+    fabrics: FabricsSelect<false> | FabricsSelect<true>;
+    'hat-sizes': HatSizesSelect<false> | HatSizesSelect<true>;
+    'decoration-methods': DecorationMethodsSelect<false> | DecorationMethodsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -200,6 +208,7 @@ export interface Config {
     'commerce-policy': CommercePolicy;
     'sms-settings': SmsSetting;
     'legal-pages': LegalPage;
+    'custom-order-settings': CustomOrderSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -208,6 +217,7 @@ export interface Config {
     'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
+    'custom-order-settings': CustomOrderSettingsSelect<false> | CustomOrderSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -1456,6 +1466,96 @@ export interface Inquiry {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-models".
+ */
+export interface HatModel {
+  id: number;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  description?: string | null;
+  image: number | Media;
+  consumptionCm: number;
+  laborPrice: number;
+  minimumOrderQuantity: number;
+  allowedFabrics: (number | Fabric)[];
+  allowedSizes: (number | HatSize)[];
+  placements?:
+    | {
+        /**
+         * کد یکتای جایگاه به حروف لاتین؛ مثلاً front یا back
+         */
+        code: string;
+        title: string;
+        allowedMethods: (number | DecorationMethod)[];
+        id?: string | null;
+      }[]
+    | null;
+  active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fabrics".
+ */
+export interface Fabric {
+  id: number;
+  title: string;
+  boltLengthCm: number;
+  boltPrice: number;
+  colors: {
+    /**
+     * کد یکتای رنگ به حروف لاتین؛ مثلاً black
+     */
+    code: string;
+    title: string;
+    /**
+     * کد هگز رنگ؛ مثلاً #1A1A1A
+     */
+    hex: string;
+    available?: boolean | null;
+    id?: string | null;
+  }[];
+  active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-sizes".
+ */
+export interface HatSize {
+  id: number;
+  title: string;
+  sortOrder?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "decoration-methods".
+ */
+export interface DecorationMethod {
+  id: number;
+  title: string;
+  unitPrice: number;
+  active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1755,6 +1855,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
+      } | null)
+    | ({
+        relationTo: 'hat-models';
+        value: number | HatModel;
+      } | null)
+    | ({
+        relationTo: 'fabrics';
+        value: number | Fabric;
+      } | null)
+    | ({
+        relationTo: 'hat-sizes';
+        value: number | HatSize;
+      } | null)
+    | ({
+        relationTo: 'decoration-methods';
+        value: number | DecorationMethod;
       } | null)
     | ({
         relationTo: 'outbox-events';
@@ -2521,6 +2637,79 @@ export interface InquiriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-models_select".
+ */
+export interface HatModelsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  description?: T;
+  image?: T;
+  consumptionCm?: T;
+  laborPrice?: T;
+  minimumOrderQuantity?: T;
+  allowedFabrics?: T;
+  allowedSizes?: T;
+  placements?:
+    | T
+    | {
+        code?: T;
+        title?: T;
+        allowedMethods?: T;
+        id?: T;
+      };
+  active?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fabrics_select".
+ */
+export interface FabricsSelect<T extends boolean = true> {
+  title?: T;
+  boltLengthCm?: T;
+  boltPrice?: T;
+  colors?:
+    | T
+    | {
+        code?: T;
+        title?: T;
+        hex?: T;
+        available?: T;
+        id?: T;
+      };
+  active?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-sizes_select".
+ */
+export interface HatSizesSelect<T extends boolean = true> {
+  title?: T;
+  sortOrder?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "decoration-methods_select".
+ */
+export interface DecorationMethodsSelect<T extends boolean = true> {
+  title?: T;
+  unitPrice?: T;
+  active?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "outbox-events_select".
  */
 export interface OutboxEventsSelect<T extends boolean = true> {
@@ -2948,6 +3137,36 @@ export interface LegalPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-settings".
+ */
+export interface CustomOrderSetting {
+  id: number;
+  quantityTiers?:
+    | {
+        minimumQuantity: number;
+        /**
+         * درصد را به‌صورت معمولی وارد کنید؛ مثلاً ۱۵ برای ۱۵٪. این مقدار در سیستم با دقت یک‌صدم درصد ذخیره می‌شود.
+         */
+        discountBasisPoints: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * تخفیف تکمیل طاقه بر پایه صدم درصد؛ مثلاً ۵۰۰ یعنی ۵ درصد.
+   */
+  fullBoltDiscountBasisPoints: number;
+  /**
+   * نرخ بیعانه بر پایه صدم درصد؛ مثلاً ۳۰۰۰ یعنی ۳۰ درصد.
+   */
+  depositRateBasisPoints: number;
+  depositTimeoutHours: number;
+  allowedFileExtensions: ('png' | 'jpeg' | 'pdf' | 'ai' | 'svg' | 'eps')[];
+  maxFileSizeMb: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -3221,6 +3440,27 @@ export interface LegalPagesSelect<T extends boolean = true> {
         seoDescription?: T;
         seoTitle?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-settings_select".
+ */
+export interface CustomOrderSettingsSelect<T extends boolean = true> {
+  quantityTiers?:
+    | T
+    | {
+        minimumQuantity?: T;
+        discountBasisPoints?: T;
+        id?: T;
+      };
+  fullBoltDiscountBasisPoints?: T;
+  depositRateBasisPoints?: T;
+  depositTimeoutHours?: T;
+  allowedFileExtensions?: T;
+  maxFileSizeMb?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
