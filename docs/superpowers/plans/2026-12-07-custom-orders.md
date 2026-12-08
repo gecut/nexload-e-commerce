@@ -744,3 +744,11 @@ pnpm check-doctrine-names
 ## Out of scope (spec §1)
 
 Visual hat mockup / 2D-3D editor, quotation or approval loops, customer self-cancel, online refunds, disputes, storefront discount codes on custom orders.
+
+## Execution log
+
+| Task | Tier | Escalations / notes | Commit |
+| --- | --- | --- | --- |
+| 0 | T1 Codex `gpt-6.1-terra` | Director fixed 4 stale «تصمیم باز» / cancel-by-staff lines Codex left in §2.2, §2.7, §3 | `c4157e5` |
+| 1 | T1 Codex `gpt-6.1-terra` | none | `8ac41f72` |
+| 2 | T2 agy Hydrogen Medium | first run refused (location), second `PERMISSION_DENIED` (shell); one fix-up for 2 lint warnings; added `checkout/index.ts` re-export for the import boundary | `37b0fd47` |
