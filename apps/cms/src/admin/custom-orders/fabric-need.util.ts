@@ -31,12 +31,9 @@ export type ColorSizeSheet = { columns: SizeColumn[]; lines: ColorFabricLine[] }
 
 type SheetSnapshot = Pick<CustomOrderConfigurationSnapshot, "colors" | "fabric" | "model">;
 
-function formatLength(lengthCm: number): string {
-  if (lengthCm % 100 === 0) {
-    return `${formatNumber(lengthCm / 100)} متر`;
-  }
-
-  return `${formatNumber(lengthCm)} سانتی‌متر`;
+/** A length in metres with Persian digits and at most two decimals, e.g. «۱۲٫۳۵ متر»; never centimetres. */
+export function formatMetres(lengthCm: number): string {
+  return `${formatNumber(Math.round(lengthCm) / 100)} متر`;
 }
 
 /** Formats one colour's fabric requirement in Persian (e.g. «۲ طاقه کامل» or «۱ طاقه + ۱۲ متر»). */
@@ -47,10 +44,10 @@ export function formatFabricNeed(input: FabricNeedInput): string {
     return `${formatNumber(fullBolts)} طاقه کامل`;
   }
   if (fullBolts > 0) {
-    return `${formatNumber(fullBolts)} طاقه + ${formatLength(extraCm)}`;
+    return `${formatNumber(fullBolts)} طاقه + ${formatMetres(extraCm)}`;
   }
 
-  return formatLength(extraCm);
+  return formatMetres(extraCm);
 }
 
 /** The size columns of the colour × size table: every size of every colour once, in first-seen order. */
@@ -77,7 +74,7 @@ export function colorSizeSheet(snapshot: SheetSnapshot): ColorSizeSheet {
         bolts: formatFabricNeed(need),
         code: color.code,
         hex: color.hex,
-        metres: formatLength(fabricNeed(need).totalCm),
+        metres: formatMetres(fabricNeed(need).totalCm),
         quantitiesBySize: new Map(color.sizes.map((size) => [String(size.sizeId), size.quantity])),
         quantity: color.quantity,
         title: color.title,

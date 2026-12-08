@@ -5,7 +5,7 @@ import {
   paymentResultOutcomeSchema,
 } from "@repo/contracts/cms";
 import { customOrderPaymentPurposeSchema } from "@repo/contracts/custom-orders";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { z } from "zod";
 
 type QueryValue = string | string[] | undefined;
@@ -19,7 +19,8 @@ export const paymentResultTargetSchema = z.discriminatedUnion("target", [
   }),
   z.object({
     customOrderId: idSchema,
-    purpose: customOrderPaymentPurposeSchema,
+    // A missing or malformed purpose keeps the custom-order target: the copy names no purpose, the link still works.
+    purpose: customOrderPaymentPurposeSchema.nullable().catch(null),
     target: z.literal("custom-order"),
   }),
 ]);
@@ -85,7 +86,7 @@ export function paymentResultCopy(
     .with("succeeded", () => ({
       description: match(result.target)
         .with(
-          { target: "order" },
+          P.union({ target: "order" }, { purpose: null, target: "custom-order" }),
           () => "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
         )
         .with(

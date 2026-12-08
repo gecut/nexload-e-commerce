@@ -1,9 +1,7 @@
 import type { CustomOrderConfigurationSnapshot } from "@repo/schema/custom-orders/configuration-snapshot";
 
-import { formatNumber } from "@nexload-sdk/persian/digits";
-
 import { ColorSizeTable } from "./_color-size-table.comp";
-import { colorSizeSheet } from "./fabric-need.util";
+import { colorSizeSheet, formatMetres } from "./fabric-need.util";
 
 export type FabricNeedSectionProps = {
   snapshot: CustomOrderConfigurationSnapshot;
@@ -19,8 +17,8 @@ export const FabricNeedSection = ({ snapshot, totalQuantity }: FabricNeedSection
       {" — "}
       <strong>پارچه:</strong> {snapshot.fabric.title}
       {" (هر طاقه "}
-      {formatNumber(snapshot.fabric.boltLengthCm / 100)}
-      {" متر)"}
+      {formatMetres(snapshot.fabric.boltLengthCm)}
+      {")"}
     </p>
     <ColorSizeTable
       borderColor="var(--theme-border-color)"

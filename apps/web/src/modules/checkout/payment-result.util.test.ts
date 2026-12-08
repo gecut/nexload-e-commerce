@@ -34,17 +34,31 @@ test("readPaymentResult parses custom-order target with purpose", () => {
   );
 });
 
-test("readPaymentResult falls back to target-less order when custom-order purpose is missing or malformed", () => {
-  for (const purpose of [undefined, "", "invalid", "DEPOSIT"]) {
+test("readPaymentResult keeps the custom-order target without a purpose when the purpose is missing or malformed", () => {
+  for (const purpose of [undefined, "", "invalid", "DEPOSIT", "full"]) {
     assert.deepEqual(
       readPaymentResult({ customOrderId: "99", outcome: "succeeded", purpose, target: "custom-order" }),
       {
         outcome: "succeeded",
         reason: null,
-        target: { orderId: null, target: "order" },
+        target: { customOrderId: "99", purpose: null, target: "custom-order" },
       },
     );
   }
+});
+
+test("paymentResultCopy for a custom order without a purpose names no purpose", () => {
+  assert.deepEqual(
+    paymentResultCopy(
+      { outcome: "succeeded", reason: null, target: { customOrderId: "99", purpose: null, target: "custom-order" } },
+      "NXC-00000099",
+    ),
+    {
+      description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
+      title: "پرداخت با موفقیت تأیید شد",
+      tone: "success",
+    },
+  );
 });
 
 test("readPaymentResult reads the first value of a repeated parameter", () => {

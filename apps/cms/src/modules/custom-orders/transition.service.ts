@@ -6,7 +6,7 @@ import { isStaff, lockCustomOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { CustomOrder } from "../../generated/payload-types";
 
-import { capturedDeposit, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
+import { capturedAmount, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
 import {
   type CustomOrderActor,
   type CustomOrderRefusal,
@@ -139,7 +139,7 @@ export async function applyCustomOrderTransition(
     req,
   });
   const from = locked.status;
-  const balance = customOrderBalance(locked, capturedDeposit(await customOrderPayments(req, locked.id)));
+  const balance = customOrderBalance(locked, capturedAmount(await customOrderPayments(req, locked.id), "deposit"));
   const decision = decideCustomOrderTransition({
     actor: request.actor,
     balance,

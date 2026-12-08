@@ -13,6 +13,7 @@ import { z } from "zod";
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
 
 import { commerceOperationErrors, moneyAmountSchema } from "../../shared/lib/index";
+import { customOrderPaymentPurposeSchema } from "../custom-orders/index";
 import { paymentTargetSchema } from "./result.schema";
 
 /** Why `createAttempt` refused: the target is not payable now, owes nothing, is being verified, or the replayed attempt is closed. */
@@ -63,7 +64,7 @@ export const paymentsCmsContract = {
       z.object({
         ...attemptCommonInput,
         customOrderId: customOrderEntity.idSchema,
-        purpose: z.enum(["deposit", "balance"]),
+        purpose: customOrderPaymentPurposeSchema,
         targetType: z.literal("custom-order"),
       })
     ]),

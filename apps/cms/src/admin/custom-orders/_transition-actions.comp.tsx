@@ -23,14 +23,14 @@ const transitionLabels = {
 
 export type CustomOrderTransitionActionsProps = {
   busy: boolean;
-  customOrderId: CustomOrderStaffView["order"]["id"];
   refusal: string | null;
   run: RunCustomOrderOperation;
   view: CustomOrderStaffView;
 };
 
 /** The lifecycle moves the staff member may make now, the tracking code, the cancel with reason and the last refusal. */
-export const CustomOrderTransitionActions = ({ busy, customOrderId, refusal, run, view }: CustomOrderTransitionActionsProps) => {
+export const CustomOrderTransitionActions = ({ busy, refusal, run, view }: CustomOrderTransitionActionsProps) => {
+  const customOrderId = view.order.id;
   const [trackingCode, setTrackingCode] = useState(view.order.trackingCode ?? "");
   const [cancelReason, setCancelReason] = useState("");
   const operations = () => customOrderOperationsClient().customOrders;

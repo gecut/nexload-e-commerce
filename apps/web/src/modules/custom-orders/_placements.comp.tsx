@@ -3,23 +3,24 @@ import type { CustomOrderDetail } from "@repo/contracts/custom-orders";
 import { buttonVariants } from "@heroui/styles";
 import { Download as DownloadIcon } from "@solar-icons/react-perf/category/arrows-action/Linear";
 
-import { clientEnv } from "@/shared/lib/client";
 import { SectionHeader } from "@/shared/ui";
 
 type SnapshotPlacement = CustomOrderDetail["configurationSnapshot"]["placements"][number];
 type OrderFile = CustomOrderDetail["files"][number];
 
 export type CustomOrderPlacementsProps = {
+  /** The public API origin and path the browser downloads artwork from, e.g. `https://api.example.com/rpc`. */
+  downloadBaseUrl: string;
   files: readonly OrderFile[];
   placements: readonly SnapshotPlacement[];
 };
 
-function artworkDownloadUrl(fileId: number | string): string {
-  return `${clientEnv.apiUrl.replace(/\/$/, "")}/custom-orders/files/${encodeURIComponent(String(fileId))}`;
+function artworkDownloadUrl(downloadBaseUrl: string, fileId: OrderFile["id"]): string {
+  return `${downloadBaseUrl.replace(/\/$/, "")}/custom-orders/files/${encodeURIComponent(String(fileId))}`;
 }
 
 /** Active artwork file per placement; placements without an active file show «فایلی ثبت نشده». */
-export function CustomOrderPlacements({ files, placements }: CustomOrderPlacementsProps) {
+export function CustomOrderPlacements({ downloadBaseUrl, files, placements }: CustomOrderPlacementsProps) {
   return (
     <section className="grid gap-4">
       <SectionHeader title="فایل‌های طرح" />
@@ -45,7 +46,7 @@ export function CustomOrderPlacements({ files, placements }: CustomOrderPlacemen
                   <a
                     className={buttonVariants({ size: "md", variant: "secondary" })}
                     download
-                    href={artworkDownloadUrl(file.id)}
+                    href={artworkDownloadUrl(downloadBaseUrl, file.id)}
                     rel="noopener noreferrer"
                   >
                     <DownloadIcon aria-hidden="true" className="size-4" />

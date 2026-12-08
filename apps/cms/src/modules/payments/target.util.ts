@@ -1,10 +1,11 @@
+import { type CustomOrderPaymentPurpose, customOrderPaymentPurposeSchema } from "@repo/contracts/custom-orders";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
 /** What a payment pays for. Each target type allows only its own purposes and names only its own relation. */
 export type PaymentTarget =
   | { targetType: "order"; orderId: number; purpose: "full" }
-  | { targetType: "custom-order"; customOrderId: number; purpose: "deposit" | "balance" };
+  | { targetType: "custom-order"; customOrderId: number; purpose: CustomOrderPaymentPurpose };
 
 /** The stored target fields of a payment; a relation is an id (`depth: 0`) or a populated document. */
 export type PaymentTargetFields = {
@@ -30,7 +31,7 @@ const paymentTargetFieldsSchema = z.discriminatedUnion("targetType", [
   z.object({
     customOrder: relationIdSchema,
     order: absentRelationSchema,
-    purpose: z.enum(["deposit", "balance"]),
+    purpose: customOrderPaymentPurposeSchema,
     targetType: z.literal("custom-order"),
   }),
 ]);

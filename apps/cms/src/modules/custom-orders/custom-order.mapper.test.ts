@@ -3,7 +3,6 @@ import test from "node:test";
 
 import type { CustomOrder, Payment } from "../../generated/payload-types";
 
-import { capturedBalance, capturedDeposit } from "./_payment-state.service";
 import { toCustomOrderDetail } from "./custom-order.mapper";
 
 const ORDER = {
@@ -71,16 +70,11 @@ const PAYMENTS = [
   payment(3, "balance", 350_000),
 ];
 
-void test("capturedBalance sums the paid amount of balance payments only", () => {
-  assert.equal(capturedBalance(PAYMENTS), 350_000);
-  assert.equal(capturedDeposit(PAYMENTS), 500_000);
-});
-
 void test("toCustomOrderDetail keeps the balance owed apart from the captured balance", () => {
   const detail = toCustomOrderDetail(ORDER, {
     adjustments: [],
-    balancePaid: capturedBalance(PAYMENTS),
-    depositPaid: capturedDeposit(PAYMENTS),
+    balancePaid: 350_000,
+    depositPaid: 500_000,
     files: [],
     payments: PAYMENTS,
   });

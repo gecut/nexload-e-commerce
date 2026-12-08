@@ -8,7 +8,7 @@ import type { CustomOrderHandlers } from "./custom-order.types";
 
 import { createCustomOrder } from "./_create.operations";
 import { readArtworkFile } from "./_file.service";
-import { capturedBalance, capturedDeposit, customOrderPayments } from "./_payment-state.service";
+import { capturedAmount, customOrderPayments } from "./_payment-state.service";
 import { toCustomOrderDetail, toCustomOrderSummary } from "./custom-order.mapper";
 
 type CustomerHandlers = Pick<CustomOrderHandlers, "create" | "downloadFile" | "getForCustomer" | "listForCustomer">;
@@ -103,8 +103,8 @@ export const customerHandlers: CustomerHandlers = {
 
     return toCustomOrderDetail(customOrder, {
       adjustments: adjustments.docs,
-      balancePaid: capturedBalance(payments),
-      depositPaid: capturedDeposit(payments),
+      balancePaid: capturedAmount(payments, "balance"),
+      depositPaid: capturedAmount(payments, "deposit"),
       files,
       payments,
     });

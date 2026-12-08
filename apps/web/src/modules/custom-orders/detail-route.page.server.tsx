@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { parseOrderId } from "@/shared/lib";
-import { requireSession } from "@/shared/lib/server";
+import { clientEnv, requireSession } from "@/shared/lib/server";
 
 import { loadCustomOrder } from "./api.service.server";
 import { CustomOrderDetailPage } from "./detail.page";
@@ -27,5 +27,5 @@ export async function CustomOrderDetailRoutePage({
 
   if (order === null) notFound();
 
-  return <CustomOrderDetailPage initial={order} />;
+  return <CustomOrderDetailPage downloadBaseUrl={clientEnv.apiUrl} initial={order} />;
 }

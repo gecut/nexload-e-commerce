@@ -86,7 +86,6 @@ void test("panel hides adjustment form for employee (no add-adjustment action)",
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -113,7 +112,6 @@ void test("panel shows adjustment form for admin when add-adjustment action is p
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -143,7 +141,6 @@ void test("panel renders paid balance payment with purpose and formatted amount"
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -164,7 +161,6 @@ void test("panel renders empty payments message when no payments exist", () => {
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -206,7 +202,6 @@ void test("panel renders tracking-code event labels and tracking code", () => {
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -226,7 +221,6 @@ void test("panel shows the balance owed, the balance paid and the remainder from
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{}}
       onDownloadFile={noop}
       refusal={null}
@@ -263,7 +257,6 @@ void test("print card shows a thumbnail, a filename badge or «بدون فایل
   const html = renderToStaticMarkup(
     <CustomOrderPanelView
       busy={false}
-      customOrderId={1}
       filePreviews={{ 1: { contentBase64: "iVBORw0KGgo=", filename: "logo.png", mimeType: "image/png" } }}
       onDownloadFile={noop}
       refusal={null}

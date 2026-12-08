@@ -70,6 +70,8 @@ const printStyles = `
   }
 `;
 
+const headingStyle = { fontSize: "13pt", margin: "0 0 4px" } as const;
+
 const badgeStyle = {
   border: "1px solid #000000",
   display: "inline-block",
@@ -131,12 +133,12 @@ export const WorkshopPrintCard = ({ filePreviews, view }: WorkshopPrintCardProps
       </header>
 
       <section style={{ marginBottom: "12px" }}>
-        <h2 style={{ fontSize: "13pt", margin: "0 0 4px" }}>جدول رنگ × سایز و نیاز پارچه</h2>
+        <h2 style={headingStyle}>جدول رنگ × سایز و نیاز پارچه</h2>
         <ColorSizeTable borderColor="#000000" sheet={colorSizeSheet(snapshot)} totalQuantity={order.totalQuantity} />
       </section>
 
       <section style={{ marginBottom: "12px" }}>
-        <h2 style={{ fontSize: "13pt", margin: "0 0 4px" }}>تزئینات و فایل‌ها</h2>
+        <h2 style={headingStyle}>تزئینات و فایل‌ها</h2>
         {snapshot.placements.length === 0 ? (
           <p style={{ margin: 0 }}>بدون تزئین</p>
         ) : (
@@ -163,13 +165,13 @@ export const WorkshopPrintCard = ({ filePreviews, view }: WorkshopPrintCardProps
 
       {notes ? (
         <section style={{ marginBottom: "12px" }}>
-          <h2 style={{ fontSize: "13pt", margin: "0 0 4px" }}>یادداشت مشتری</h2>
+          <h2 style={headingStyle}>یادداشت مشتری</h2>
           <p style={{ border: "1px solid #000000", margin: 0, padding: "6px 8px", whiteSpace: "pre-wrap" }}>{notes}</p>
         </section>
       ) : null}
 
       <section className="custom-order-print-card__unbroken">
-        <h2 style={{ fontSize: "13pt", margin: "0 0 6px" }}>مراحل کنترل کارگاه</h2>
+        <h2 style={headingStyle}>مراحل کنترل کارگاه</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
           {workshopStages.map((stage) => (
             <label key={stage} style={{ alignItems: "center", display: "inline-flex", gap: "6px" }}>

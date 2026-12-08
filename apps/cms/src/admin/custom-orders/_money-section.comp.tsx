@@ -4,11 +4,10 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { match } from "ts-pattern";
 
-import { formatMoney, money } from "@nexload-sdk/persian/money";
-
 import type { RunCustomOrderOperation } from "./_panel.types";
 
 import { CustomOrderAdjustmentForm } from "./_adjustment-form.comp";
+import { formatToman } from "./_money.util";
 import { formatAdminTimestamp } from "./_timestamp.util";
 
 type CustomOrderPayment = CustomOrderStaffView["payments"][number];
@@ -29,10 +28,6 @@ function paymentStatusLabel(status: CustomOrderPayment["status"]): string {
     .with("partially-refunded", () => "بازپرداخت جزئی")
     .with("refunded", () => "بازپرداخت‌شده")
     .exhaustive();
-}
-
-function formatToman(amount: number): string {
-  return formatMoney(money(amount, "IRT")) ?? String(amount);
 }
 
 function formatSignedToman(amount: number): string {
@@ -73,13 +68,12 @@ const PaymentsTable = ({ payments }: PaymentsTableProps) => (
 
 export type CustomOrderMoneySectionProps = {
   busy: boolean;
-  customOrderId: CustomOrderStaffView["order"]["id"];
   run: RunCustomOrderOperation;
   view: CustomOrderStaffView;
 };
 
 /** Totals, deposit, balance owed, balance paid and what remains, then the payments, adjustments and adjustment form. */
-export const CustomOrderMoneySection = ({ busy, customOrderId, run, view }: CustomOrderMoneySectionProps) => (
+export const CustomOrderMoneySection = ({ busy, run, view }: CustomOrderMoneySectionProps) => (
   <div className="custom-order-actions__finance" style={{ display: "grid", gap: "6px" }}>
     <h4>مبالغ، بیعانه و تعدیل‌ها</h4>
     <p style={{ margin: 0 }}>
@@ -127,7 +121,7 @@ export const CustomOrderMoneySection = ({ busy, customOrderId, run, view }: Cust
     ) : null}
 
     {view.actions.includes("add-adjustment")
-      ? <CustomOrderAdjustmentForm busy={busy} customOrderId={customOrderId} run={run} />
+      ? <CustomOrderAdjustmentForm busy={busy} customOrderId={view.order.id} run={run} />
       : null}
   </div>
 );

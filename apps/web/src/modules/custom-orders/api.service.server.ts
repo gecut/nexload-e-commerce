@@ -14,7 +14,7 @@ export async function loadCustomOrders(
   return (await serverApi()).customOrders.listMine({ page, pageSize: ordersPageSize });
 }
 
-/** The custom order, or `null` when the API answers `NOT_FOUND`; every other error reaches the route error boundary. */
+/** The custom order, or `null` when the API answers `NOT_FOUND`; every other error reaches the caller (the detail route lets it reach the error boundary). */
 export async function loadCustomOrder(
   customOrderId: number,
 ): Promise<ApiOutputs["customOrders"]["getMine"] | null> {

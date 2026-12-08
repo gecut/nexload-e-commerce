@@ -118,7 +118,7 @@ function makeOrder(status: CustomOrderStatus, overrides: Partial<CustomOrderDeta
 function renderDetail(order: CustomOrderDetail) {
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
-      <CustomOrderDetailPage initial={order} />
+      <CustomOrderDetailPage downloadBaseUrl="https://api.example.test/rpc/" initial={order} />
     </AppRouterContext.Provider>,
   );
 }
@@ -214,7 +214,8 @@ test("detail lists only active files per placement and shows فایلی ثبت �
   );
 
   assert.doesNotMatch(replacedHtml, /custom-orders\/files\/55/);
-  assert.match(replacedHtml, /custom-orders\/files\/77/);
+  // The route passes the download base: the link joins it without a doubled slash.
+  assert.match(replacedHtml, /href="https:\/\/api\.example\.test\/rpc\/custom-orders\/files\/77"/);
 });
 
 test("cancelled and expired details replace progress with danger StatusMessage", () => {

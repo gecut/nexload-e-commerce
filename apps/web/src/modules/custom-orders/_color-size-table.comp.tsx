@@ -4,13 +4,14 @@ import { formatNumber } from "@/shared/lib";
 import { SectionHeader } from "@/shared/ui";
 
 type SnapshotColor = CustomOrderDetail["configurationSnapshot"]["colors"][number];
+type SnapshotSize = SnapshotColor["sizes"][number];
 
 export type CustomOrderColorSizeTableProps = {
   colors: readonly SnapshotColor[];
 };
 
 function collectSizes(colors: readonly SnapshotColor[]) {
-  const seen = new Map<string, { id: number | string; title: string }>();
+  const seen = new Map<string, { id: SnapshotSize["sizeId"]; title: string }>();
 
   for (const color of colors) {
     for (const size of color.sizes) {

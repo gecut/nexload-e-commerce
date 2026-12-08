@@ -8,8 +8,9 @@ import {
 import { Suspense } from "react";
 import { match } from "ts-pattern";
 
-import { isNotFoundError, parseOrderId } from "@/shared/lib";
-import { getSession, isUnauthorizedError, serverApi } from "@/shared/lib/server";
+import { loadCustomOrder } from "@/modules/custom-orders/server";
+import { parseOrderId } from "@/shared/lib";
+import { getSession, logWebWarn } from "@/shared/lib/server";
 import { LinkButton, RouteLoading } from "@/shared/ui";
 
 import { paymentResultCopy, readPaymentResult } from "./payment-result.util";
@@ -19,23 +20,45 @@ export const paymentResultRouteMetadata: Metadata = {
   title: "نتیجه پرداخت",
 };
 
+type LoadCustomOrderNumber = (customOrderId: number) => Promise<string | null>;
+
 type PaymentResultPageProps = {
-  loadCustomOrderNumber?: (customOrderId: number) => Promise<string | null>;
+  loadCustomOrderNumber?: LoadCustomOrderNumber;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+/** The number of the signed-in customer's custom order; `null` when signed out or not found. */
 async function loadCustomOrderNumberFromSession(customOrderId: number): Promise<string | null> {
-  const session = await getSession();
+  if ((await getSession()) === null) return null;
 
-  if (session === null) return null;
+  return (await loadCustomOrder(customOrderId))?.number ?? null;
+}
+
+/**
+ * The number only names the order in the copy, so any failure falls back to the copy without it: the success
+ * page never errors because of it. The failure is handled here, so it is logged here, once.
+ */
+async function customOrderNumberOrNull(
+  load: LoadCustomOrderNumber,
+  customOrderId: number,
+): Promise<string | null> {
+  const startedAt = performance.now();
 
   try {
-    const order = await (await serverApi()).customOrders.getMine({ customOrderId });
-
-    return order.number;
+    return await load(customOrderId);
   } catch (error) {
-    if (isNotFoundError(error) || isUnauthorizedError(error)) return null;
-    throw error;
+    logWebWarn(
+      {
+        component: "checkout",
+        customOrderId,
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "custom-order.number_lookup.failed",
+      },
+      error,
+      "Custom-order number unavailable; rendering the payment result without it",
+    );
+
+    return null;
   }
 }
 
@@ -66,12 +89,16 @@ export async function PaymentResult({
   searchParams,
 }: PaymentResultPageProps) {
   const result = readPaymentResult(await searchParams);
-  const customOrderId = result.target.target === "custom-order" && result.target.customOrderId
+  // Only the succeeded copy of a known purpose names the order, so only that case reads the number.
+  const customOrderId = result.outcome === "succeeded"
+    && result.target.target === "custom-order"
+    && result.target.purpose !== null
+    && result.target.customOrderId
     ? parseOrderId(result.target.customOrderId)
     : null;
-  const customOrderNumber = result.outcome === "succeeded" && customOrderId !== null
-    ? await loadCustomOrderNumber(customOrderId)
-    : null;
+  const customOrderNumber = customOrderId === null
+    ? null
+    : await customOrderNumberOrNull(loadCustomOrderNumber, customOrderId);
   const { description, title, tone } = paymentResultCopy(result, customOrderNumber);
   const mark = outcomeMark(tone);
   const orderAction = match(result.target)

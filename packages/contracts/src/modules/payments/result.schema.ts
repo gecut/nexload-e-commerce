@@ -2,6 +2,8 @@ import { orderEntity } from "@repo/schema";
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
 
+import { customOrderPaymentPurposeSchema } from "../custom-orders/index";
+
 /**
  * The `outcome` query value of the API -> web `/payment/result` redirect: the API writes it, the web reads it.
  * A callback that cannot be tied to a payment at all is reported as `error`.
@@ -24,7 +26,7 @@ export const paymentTargetSchema = z.discriminatedUnion("targetType", [
   }),
   z.object({
     customOrderId: customOrderEntity.idSchema,
-    purpose: z.enum(["deposit", "balance"]),
+    purpose: customOrderPaymentPurposeSchema,
     targetType: z.literal("custom-order"),
   })
 ]);

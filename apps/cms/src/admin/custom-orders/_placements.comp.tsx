@@ -4,8 +4,7 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { useState } from "react";
 
-import { formatMoney, money } from "@nexload-sdk/persian/money";
-
+import { formatToman } from "./_money.util";
 import { formatAdminTimestamp } from "./_timestamp.util";
 
 type Placement = CustomOrderStaffView["configurationSnapshot"]["placements"][number];
@@ -95,7 +94,7 @@ const PlacementRow = ({
         {" — "}
         {placement.methodTitle}
         {" ("}
-        {formatMoney(money(placement.unitPrice, "IRT"))}
+        {formatToman(placement.unitPrice)}
         {" برای هر عدد)"}
       </p>
 

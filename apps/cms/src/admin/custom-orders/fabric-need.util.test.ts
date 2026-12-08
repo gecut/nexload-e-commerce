@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { colorSizeSheet, formatFabricNeed } from "./fabric-need.util";
+import { colorSizeSheet, formatFabricNeed, formatMetres } from "./fabric-need.util";
 
 test("formatFabricNeed formats 4500cm with 4000cm bolt as one bolt plus five meters", () => {
   assert.equal(
@@ -21,6 +21,29 @@ test("formatFabricNeed formats less than one bolt without bolt count", () => {
   assert.equal(
     formatFabricNeed({ boltLengthCm: 4_000, consumptionCm: 100, quantity: 12 }),
     "۱۲ متر",
+  );
+});
+
+test("formatMetres shows metres with up to two decimals, never centimetres", () => {
+  assert.equal(formatMetres(4_500), "۴۵ متر");
+  assert.equal(formatMetres(1_250), "۱۲٫۵ متر");
+  assert.equal(formatMetres(1_235), "۱۲٫۳۵ متر");
+  assert.equal(formatMetres(35), "۰٫۳۵ متر");
+  assert.equal(formatMetres(150_000), "۱٬۵۰۰ متر");
+});
+
+test("formatFabricNeed shows a part-metre extra in metres", () => {
+  assert.equal(
+    formatFabricNeed({ boltLengthCm: 4_000, consumptionCm: 45, quantity: 100 }),
+    "۱ طاقه + ۵ متر",
+  );
+  assert.equal(
+    formatFabricNeed({ boltLengthCm: 4_000, consumptionCm: 33, quantity: 125 }),
+    "۱ طاقه + ۱٫۲۵ متر",
+  );
+  assert.equal(
+    formatFabricNeed({ boltLengthCm: 4_000, consumptionCm: 35, quantity: 1 }),
+    "۰٫۳۵ متر",
   );
 });
 

@@ -14,10 +14,13 @@ import { type DownloadedFilePreview, previewFileIds } from "./_file-preview.util
 import { customOrderOperationsClient } from "./_operations.adapter";
 import { CustomOrderPanelView } from "./_panel-view.comp";
 
-type CustomOrderId = string | number;
+type CustomOrderId = CustomOrderStaffView["order"]["id"];
 type FileId = CustomOrderStaffView["files"][number]["id"];
 
 type ViewState = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: CustomOrderStaffView };
+
+/** The staff action in flight: none, one running, or the last one refused with its message. */
+type ActionState = { status: "busy" } | { status: "idle" } | { message: string; status: "refused" };
 
 async function readView(customOrderId: CustomOrderId): Promise<ViewState> {
   try {
@@ -57,8 +60,7 @@ type LoadedPanelProps = { customOrderId: CustomOrderId };
 
 const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
   const [state, setState] = useState<ViewState>({ kind: "loading" });
-  const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const [action, setAction] = useState<ActionState>({ status: "idle" });
   const [filePreviews, setFilePreviews] = useState<Record<string, DownloadedFilePreview>>({});
 
   useEffect(() => {
@@ -114,28 +116,28 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
   }, [customOrderId]);
 
   const run: RunCustomOrderOperation = async (call) => {
-    setBusy(true);
-    setRefusal(null);
+    setAction({ status: "busy" });
+    let next: ActionState = { status: "idle" };
+
     try {
       await call();
     } catch (error) {
-      setRefusal(refusalMessage(error));
+      next = { message: refusalMessage(error), status: "refused" };
     }
     await reload();
-    setBusy(false);
+    setAction(next);
   };
 
   const downloadFile = async (fileId: FileId) => {
-    setBusy(true);
-    setRefusal(null);
+    setAction({ status: "busy" });
     try {
       const downloaded = await customOrderOperationsClient().customOrders.downloadFile({ fileId });
 
       triggerBrowserDownload(downloaded);
+      setAction({ status: "idle" });
     } catch (error) {
-      setRefusal(refusalMessage(error));
+      setAction({ message: refusalMessage(error), status: "refused" });
     }
-    setBusy(false);
   };
 
   return (
@@ -146,11 +148,10 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
         .with({ kind: "failed" }, () => <p role="alert">دریافت اطلاعات سفارش اختصاصی ناموفق بود.</p>)
         .with({ kind: "ready" }, ({ view }) => (
           <CustomOrderPanelView
-            busy={busy}
-            customOrderId={customOrderId}
+            busy={action.status === "busy"}
             filePreviews={filePreviews}
             onDownloadFile={downloadFile}
-            refusal={refusal}
+            refusal={action.status === "refused" ? action.message : null}
             run={run}
             view={view}
           />

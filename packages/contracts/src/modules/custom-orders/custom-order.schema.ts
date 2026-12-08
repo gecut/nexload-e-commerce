@@ -1,4 +1,4 @@
-import { addressEntity, customerEntity, paymentEntity, shippingMethodEntity } from "@repo/schema";
+import { addressEntity, customerEntity, paymentEntity, paymentPurposes, shippingMethodEntity } from "@repo/schema";
 import { shippingPaymentModes, shippingProviders } from "@repo/schema/checkout/shipping-method";
 import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configuration-snapshot";
 import { customOrderBounds, customOrderEntity } from "@repo/schema/custom-orders/custom-order";
@@ -261,8 +261,8 @@ const customOrderAdjustmentSummarySchema = z.object({
   reason: z.string().min(1),
 });
 
-/** What a custom-order payment pays for: the deposit at placement or the balance before shipping. */
-export const customOrderPaymentPurposeSchema = z.enum(["deposit", "balance"]);
+/** What a custom-order payment pays for: the deposit at placement or the balance before shipping; `full` is an order's. */
+export const customOrderPaymentPurposeSchema = z.enum(paymentPurposes).exclude(["full"]);
 
 export type CustomOrderPaymentPurpose = z.infer<typeof customOrderPaymentPurposeSchema>;
 

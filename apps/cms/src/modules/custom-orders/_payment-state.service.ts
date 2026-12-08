@@ -1,3 +1,4 @@
+import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PayloadRequest } from "payload";
 
 import { computeBalance } from "@repo/schema/custom-orders/pricing";
@@ -39,17 +40,10 @@ export async function customOrderPayments(req: PayloadRequest, customOrderId: nu
   return payments.docs;
 }
 
-/** The deposit money captured so far: the paid amount of every deposit payment. */
-export function capturedDeposit(payments: Payment[]): number {
+/** The money captured so far for one purpose: the paid amount of every payment of that purpose. */
+export function capturedAmount(payments: Payment[], purpose: CustomOrderPaymentPurpose): number {
   return payments
-    .filter((payment) => payment.purpose === "deposit")
-    .reduce((sum, payment) => sum + payment.paidAmount, 0);
-}
-
-/** The balance money captured so far: the paid amount of every balance payment. */
-export function capturedBalance(payments: Payment[]): number {
-  return payments
-    .filter((payment) => payment.purpose === "balance")
+    .filter((payment) => payment.purpose === purpose)
     .reduce((sum, payment) => sum + payment.paidAmount, 0);
 }
 

@@ -15,11 +15,13 @@ import { SignedMoney } from "./_signed-money.comp";
 import { CustomOrderStatusChip } from "./status-chip.comp";
 
 export type CustomOrderDetailPageProps = {
+  /** The public API base the artwork download links point at; read on the server by the route. */
+  downloadBaseUrl: string;
   initial: CustomOrderDetail;
 };
 
 /** `/profile/custom-orders/[id]`: read-only custom-order detail; only the pay trigger is client-side. */
-export function CustomOrderDetailPage({ initial: order }: CustomOrderDetailPageProps) {
+export function CustomOrderDetailPage({ downloadBaseUrl, initial: order }: CustomOrderDetailPageProps) {
   const { fabric, model, placements } = order.configurationSnapshot;
 
   return (
@@ -69,7 +71,7 @@ export function CustomOrderDetailPage({ initial: order }: CustomOrderDetailPageP
           </section>
 
           <CustomOrderColorSizeTable colors={order.configurationSnapshot.colors} />
-          <CustomOrderPlacements files={order.files} placements={placements} />
+          <CustomOrderPlacements downloadBaseUrl={downloadBaseUrl} files={order.files} placements={placements} />
 
           {order.adjustments.length > 0 ? (
             <section className="grid gap-4">

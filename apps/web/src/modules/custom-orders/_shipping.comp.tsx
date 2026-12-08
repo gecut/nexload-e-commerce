@@ -48,7 +48,8 @@ export function CustomOrderShipping({
             {address.province}، {address.city}، {address.fullAddress}
           </p>
           <p className="type-caption text-muted">
-            <Ltr>{address.phone}</Ltr> · <Ltr>{address.postalCode}</Ltr>
+            {/* A Persian comma, not a middle dot: `·` next to a Persian digit reads as the zero «۰». */}
+            <Ltr>{address.phone}</Ltr>، <Ltr>{address.postalCode}</Ltr>
           </p>
         </div>
       </div>

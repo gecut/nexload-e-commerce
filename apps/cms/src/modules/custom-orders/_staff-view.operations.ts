@@ -9,7 +9,7 @@ import { relationId } from "@/shared/lib";
 import type { CustomOrderFile } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
-import { capturedBalance, capturedDeposit, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
+import { capturedAmount, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
 import { findStaffCustomOrder, requireStaff } from "./_staff-write.service";
 import {
   customOrderShippingMethod,
@@ -120,7 +120,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
     hasVerifyingCustomOrderAttempt(req, order.id),
   ]);
   const status = order.status ?? "awaiting-deposit";
-  const depositPaid = capturedDeposit(payments);
+  const depositPaid = capturedAmount(payments, "deposit");
   const shipped = decideCustomOrderTransition({
     actor: staff.actor,
     balance: 0,
@@ -140,7 +140,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
     })),
     adjustmentTotal: order.adjustmentTotal,
     balanceAmount: customOrderBalance(order, depositPaid),
-    balancePaid: capturedBalance(payments),
+    balancePaid: capturedAmount(payments, "balance"),
     configurationSnapshot: configurationSnapshotSchema.parse(order.configurationSnapshot),
     customer: {
       fullName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),

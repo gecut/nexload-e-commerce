@@ -28,7 +28,6 @@ const statusLabels = {
 
 export type CustomOrderPanelViewProps = {
   busy: boolean;
-  customOrderId: CustomOrderStaffView["order"]["id"];
   filePreviews: Record<string, DownloadedFilePreview>;
   onDownloadFile: (fileId: CustomOrderStaffView["files"][number]["id"]) => Promise<void>;
   refusal: string | null;
@@ -39,7 +38,6 @@ export type CustomOrderPanelViewProps = {
 /** Full staff view of a custom order: actions, fabric need, placements, money, events and print card. */
 export const CustomOrderPanelView = ({
   busy,
-  customOrderId,
   filePreviews,
   onDownloadFile,
   refusal,
@@ -48,7 +46,7 @@ export const CustomOrderPanelView = ({
 }: CustomOrderPanelViewProps) => {
   const handleReplaceFile = async (payload: ReplaceFilePayload) => {
     await run(() => customOrderOperationsClient().customOrders.replaceFile({
-      customOrderId,
+      customOrderId: view.order.id,
       file: {
         contentBase64: payload.contentBase64,
         filename: payload.filename,
@@ -72,7 +70,7 @@ export const CustomOrderPanelView = ({
         </button>
       </div>
 
-      <CustomOrderTransitionActions busy={busy} customOrderId={customOrderId} refusal={refusal} run={run} view={view} />
+      <CustomOrderTransitionActions busy={busy} refusal={refusal} run={run} view={view} />
 
       <FabricNeedSection snapshot={view.configurationSnapshot} totalQuantity={view.order.totalQuantity} />
 
@@ -85,7 +83,7 @@ export const CustomOrderPanelView = ({
         placements={view.configurationSnapshot.placements}
       />
 
-      <CustomOrderMoneySection busy={busy} customOrderId={customOrderId} run={run} view={view} />
+      <CustomOrderMoneySection busy={busy} run={run} view={view} />
 
       {view.notes ? (
         <div>

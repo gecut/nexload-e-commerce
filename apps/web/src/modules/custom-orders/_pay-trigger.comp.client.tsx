@@ -1,6 +1,6 @@
 "use client";
 
-import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
+import type { CustomOrderDetail, CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { ReactNode } from "react";
 
 import { Button } from "@heroui/react";
@@ -14,9 +14,12 @@ export type CustomOrderPayTriggerProps = {
   amountLabel: string;
   buttonLabel: string;
   children: ReactNode;
-  orderId: number | string;
+  orderId: CustomOrderDetail["id"];
   purpose: CustomOrderPaymentPurpose;
 };
+
+/** The payment request: not sent, sent and waiting for the gateway redirect, or refused with its message. */
+type PayState = { message: string; status: "refused" } | { status: "idle" } | { status: "pending" };
 
 type PayButtonProps = {
   className?: string;
@@ -49,13 +52,12 @@ export function CustomOrderPayTrigger({
   orderId,
   purpose,
 }: CustomOrderPayTriggerProps) {
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [payState, setPayState] = useState<PayState>({ status: "idle" });
+  const pending = payState.status === "pending";
   const paymentKey = useRef<{ key: string; purpose: CustomOrderPaymentPurpose } | null>(null);
 
   async function pay() {
-    setPending(true);
-    setMessage(null);
+    setPayState({ status: "pending" });
     try {
       if (paymentKey.current?.purpose !== purpose) {
         paymentKey.current = { key: crypto.randomUUID(), purpose };
@@ -69,8 +71,7 @@ export function CustomOrderPayTrigger({
 
       window.location.assign(attempt.redirectUrl);
     } catch (error) {
-      setMessage(readableApiError(error));
-      setPending(false);
+      setPayState({ message: readableApiError(error), status: "refused" });
     }
   }
 
@@ -81,9 +82,9 @@ export function CustomOrderPayTrigger({
         <div className="mt-5">
           <PayButton className="w-full" label={buttonLabel} onPress={() => void pay()} pending={pending} />
         </div>
-        {message ? (
+        {payState.status === "refused" ? (
           <StatusMessage className="mt-4" tone="danger">
-            {message}
+            {payState.message}
           </StatusMessage>
         ) : null}
       </section>
