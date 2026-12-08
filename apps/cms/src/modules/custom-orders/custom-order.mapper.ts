@@ -1,3 +1,5 @@
+import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
+
 import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configuration-snapshot";
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { match } from "ts-pattern";
@@ -114,7 +116,7 @@ function shippingAddress(order: CustomOrder) {
   };
 }
 
-function paymentPurpose(payment: Payment): "deposit" | "balance" | null {
+function paymentPurpose(payment: Payment): CustomOrderPaymentPurpose | null {
   return match(payment.purpose)
     .with("deposit", "balance", (purpose) => purpose)
     .with("full", () => null)

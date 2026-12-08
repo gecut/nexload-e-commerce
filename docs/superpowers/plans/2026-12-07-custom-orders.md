@@ -794,6 +794,19 @@ pnpm check-doctrine-names
 
 Visual hat mockup / 2D-3D editor, quotation or approval loops, customer self-cancel, online refunds, disputes, storefront discount codes on custom orders.
 
+### Task 19a: review fixes for 18c and 19
+
+Routed: T3 (director). From the /code-review of `c220761b..56384909`.
+
+- [ ] The CMS payment services and the custom-order mapper use the contract `CustomOrderPaymentPurpose` instead of a hand-written `"deposit" | "balance"` (`_payable-target.service.ts`, `_attempt-lock.service.ts`, `_prepare-verification.operations.ts`, `custom-order.mapper.ts`).
+- [ ] `_custom-order-band.comp.tsx`: `p-block` only (no `px-6` override), `text-accent-foreground` and `focus-on-accent` like the hero, the button drawn `bg-accent-foreground text-accent`, a doc comment.
+- [ ] Remove the plan reference from the comment in `seo.service.server.test.ts`.
+- [ ] `docs/operations/PAYMENTS.md`: a balance attempt is accepted by status; a zero remaining balance is refused as `nothing-to-pay`.
+
+Not changed (accepted): the print-card heading margin 6px → 4px (one shared h2 style, logged in 18c); the band as a third accent block (DESIGN-SKILLS §6 names it as the custom-order band, Task 19 asks for it); `clientEnv` also through `shared/lib/server` (public URL only); the UNAUTHORIZED lookup now logs at warn (Task 18c asks any failure to log once); the duplicated test mock block and the profile noindex assertions living in `wizard-route.page.server.test.ts` (test setup, one place for the custom-order route metadata).
+
+Commit: `fix(custom-orders): review fixes for the second pass and docs`
+
 ## Execution log
 
 | Task | Tier | Escalations / notes | Commit |
@@ -824,3 +837,5 @@ Visual hat mockup / 2D-3D editor, quotation or approval loops, customer self-can
 | repair | director | `dc1dcbbc` (Task 7) had carried the owner's staged deletion of `landing/_quality*` while `home.page.server.tsx` still imported it (HEAD did not build clean); `c220761b` commits only the owner's two removal lines | `c220761b` |
 | 18c | T3 Opus | no fix-up. The executor ran one `git mv` by mistake (the rename was part of the task). Decisions: purpose schema `z.enum(paymentPurposes).exclude(["full"])`, used by payments contracts and `target.util.ts`; any lookup failure logs `custom-order.number_lookup.failed` at warn and falls back; malformed purpose → `null` purpose, custom-order link kept; `checkout/index.ts` removed (a module index may not re-export `.server`), the page is exported from `checkout/server.ts`; the download base URL is passed from the route (`clientEnv` through `shared/lib/server`) | `7b895322` |
 | 19 | T1 Codex → T2 agy → director | Codex did the sitemap entry, metadata and band but stayed partial after its fix-up (no docs, tests that read source text) → escalated: agy wrote the docs (SERVICE-BOUNDARIES, CURRENCY-AND-PRICING, PROJECT-KNOWLEDGE-BASE, SMS, PAYMENTS, REMEDIATION-BACKLOG) and behavioural tests (agy could not read the scratch packet: inlined) → director: 5 lint errors (module/shared doors, import order), removed the stale `customOrderRouteMetadata`, made the sitemap test's module mocks keep every real export (bun mocks are process-wide), and added `/custom-order` to the recorded sitemap list in `seo.service.server.test.ts` (the task adds that URL). Band uses className overrides for white-on-accent (LinkButton has no such variant). SMS doc templates checked against `tokens.util.ts` | — |
+| review 18c–19 | Standards + Spec subagents | no hard violations, no spec gaps; findings routed as Task 19a | — |
+| 19a | T3 director | purpose type from contracts in 4 CMS files; band padding/colour/focus tokens; PAYMENTS.md wording; tests and gates green (web#lint fails only on owner WIP) | — |

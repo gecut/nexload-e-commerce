@@ -1,3 +1,4 @@
+import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
@@ -20,7 +21,7 @@ type CustomOrderAttemptInput = Extract<CreateAttemptInput, { targetType: "custom
 /** The payment fields that name one target and purpose; a payment row and an attempt filter use the same pair. */
 export type TargetPaymentKey =
   | { order: number; purpose: "full"; targetType: "order" }
-  | { customOrder: number; purpose: "deposit" | "balance"; targetType: "custom-order" };
+  | { customOrder: number; purpose: CustomOrderPaymentPurpose; targetType: "custom-order" };
 
 /** What every target path hands to the shared attempt steps once the target is locked and payable. */
 export type PayableTarget = {
@@ -89,7 +90,7 @@ export async function payableOrder(
 }
 
 /** Whether a custom order in this status takes a payment of this purpose now. */
-function acceptsPurpose(status: string, purpose: "deposit" | "balance", depositDeadline: string): boolean {
+function acceptsPurpose(status: string, purpose: CustomOrderPaymentPurpose, depositDeadline: string): boolean {
   return match(purpose)
     .with("deposit", () => status === "awaiting-deposit" && Date.parse(depositDeadline) > Date.now())
     .with("balance", () => status === "awaiting-balance")

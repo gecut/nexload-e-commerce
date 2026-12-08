@@ -1,3 +1,4 @@
+import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PayloadRequest } from "payload";
 
 import { computeBalance } from "@repo/schema/custom-orders/pricing";
@@ -23,7 +24,7 @@ type LockedOrder = NonNullable<Awaited<ReturnType<typeof lockOrderForUpdate>>>;
 /** The locked row of a payment target: the order of an order payment, the custom order of a custom-order payment. */
 export type LockedTarget =
   | { targetType: "order"; order: LockedOrder }
-  | { targetType: "custom-order"; customOrder: LockedCustomOrder; purpose: "deposit" | "balance" };
+  | { targetType: "custom-order"; customOrder: LockedCustomOrder; purpose: CustomOrderPaymentPurpose };
 
 /** The balance of a custom order: its total, adjustments and prepaid shipping, less the captured deposit. */
 async function customOrderBalance(req: PayloadRequest, customOrder: LockedCustomOrder): Promise<number> {
@@ -56,7 +57,7 @@ async function customOrderBalance(req: PayloadRequest, customOrder: LockedCustom
 export function customOrderAmountDue(
   req: PayloadRequest,
   customOrder: LockedCustomOrder,
-  purpose: "deposit" | "balance",
+  purpose: CustomOrderPaymentPurpose,
 ): Promise<number> {
   return match(purpose)
     .with("deposit", () => Promise.resolve(customOrder.depositAmount))

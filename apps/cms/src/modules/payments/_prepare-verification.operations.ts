@@ -1,3 +1,4 @@
+import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PaymentAttemptStatus, PaymentRejectionReason } from "@repo/schema/payments/payment-attempt";
 import type { PayloadRequest } from "payload";
 
@@ -24,7 +25,7 @@ type CustomOrderStatus = LockedCustomOrder["status"];
  * The order lifecycle the prepare policy reads, for a custom order paying one purpose: the status that takes
  * this payment is `pending-payment`; a closed order keeps its cause; a later status already received it.
  */
-function payableStatusOf(status: CustomOrderStatus, purpose: "deposit" | "balance"): OrderStatus {
+function payableStatusOf(status: CustomOrderStatus, purpose: CustomOrderPaymentPurpose): OrderStatus {
   return match({ purpose, status, })
     .with({ status: "expired", }, () => "expired" as const)
     .with({ status: "cancelled", }, () => "cancelled" as const)

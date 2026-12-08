@@ -178,7 +178,7 @@ The destination is cleared (Sheba, card number and holder name set to null) when
 ### Eligibility and expiry (`payableCustomOrder`)
 
 - **Deposit (`purpose: "deposit"`):** accepted only while `status === "awaiting-deposit"` and `depositDeadline > now`. The attempt `expiresAt` is `depositDeadline`. The amount due is `depositAmount`.
-- **Balance (`purpose: "balance"`):** accepted only while `status === "awaiting-balance"` and `customOrderBalance > 0`. The attempt `expiresAt` uses `StoreSettings.paymentTimeoutMinutes`.
+- **Balance (`purpose: "balance"`):** accepted only while `status === "awaiting-balance"`; a zero remaining balance is then refused as `nothing-to-pay`. The attempt `expiresAt` uses `StoreSettings.paymentTimeoutMinutes`.
 - A running `verifying` attempt blocks new attempts (`payment-in-progress`), `expireCustomOrderDeposits`, and admin cancellation.
 
 ### Verification and incident handling
