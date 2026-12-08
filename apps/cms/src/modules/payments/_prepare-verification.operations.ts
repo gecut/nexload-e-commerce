@@ -7,12 +7,12 @@ import { match, P } from "ts-pattern";
 
 import type { OrderStatus } from "@/modules/orders";
 
-import { writeCmsEvent } from "@/shared/lib";
+import { type LockedCustomOrder, writeCmsEvent } from "@/shared/lib";
 
 import type { PaymentHandlers } from "./payment.types";
 import type { PaymentTarget } from "./target.util";
 
-import { customOrderAmountDue, lockAttemptByReference, type LockedCustomOrder, type LockedTarget } from "./_attempt-lock.service";
+import { customOrderAmountDue, lockAttemptByReference, type LockedTarget } from "./_attempt-lock.service";
 import {
   decidePrepare,
   VERIFYING_LEASE_MS,

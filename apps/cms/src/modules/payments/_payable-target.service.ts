@@ -5,11 +5,11 @@ import { match } from "ts-pattern";
 
 import { hasVerifyingAttempt } from "@/modules/orders";
 import { readStoreSettings } from "@/modules/settings";
-import { postgresTransaction, relationId } from "@/shared/lib";
+import { lockCustomOrderForUpdate, postgresTransaction, relationId } from "@/shared/lib";
 
 import type { PaymentHandlers } from "./payment.types";
 
-import { customOrderAmountDue, lockCustomOrderForUpdate } from "./_attempt-lock.service";
+import { customOrderAmountDue } from "./_attempt-lock.service";
 
 type CreateAttemptArgs = Parameters<PaymentHandlers["createAttempt"]>[0];
 type CreateAttemptErrors = CreateAttemptArgs["errors"];

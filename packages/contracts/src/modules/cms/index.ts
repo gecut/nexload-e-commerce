@@ -13,6 +13,7 @@ export {
 } from "../catalog/index";
 export { checkoutPreviewSchema } from "../checkout/index";
 export { articleCardProjectionSchema, articleCategoryProjectionSchema, articleDetailProjectionSchema } from "../content/index";
+export type { customOrdersCmsContract } from "../custom-orders/index";
 export { addressOutputSchema, addressProjectionSchema } from "../customers/index";
 export { type NotificationOutboxEvent, notificationOutboxEventSchema, type OutboxEvent, outboxEventSchema } from "../integration/index";
 export { notificationProjectionSchema } from "../notifications/index";

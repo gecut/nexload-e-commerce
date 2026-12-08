@@ -2,12 +2,14 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { cartEntity, type cartStatuses } from "@repo/schema/carts/cart";
+import { customOrderStatuses } from "@repo/schema/custom-orders/custom-order";
 import {
   paymentAttemptEntity,
   type PaymentAttemptStatus,
   type PaymentRejectionReason,
   paymentRejectionReasonSchema
 } from "@repo/schema/payments/payment-attempt";
+import { z } from "zod";
 
 type QueryResult<Row> = { rows: Row[] };
 
@@ -200,4 +202,59 @@ export async function lockDiscountForUpdate(
     WHERE id = ${discountId}
     FOR UPDATE
   `);
+}
+
+export type LockedCustomOrder = {
+  adjustmentTotal: number
+  depositAmount: number
+  depositDeadline: string
+  id: number
+  orderTotal: number
+  shippingAmount: number
+  status: (typeof customOrderStatuses)[number]
+};
+
+const customOrderStatusSchema = z.enum(customOrderStatuses);
+
+/** Locks a custom order row in the caller's transaction and reads its money; null when there is no such row. */
+export async function lockCustomOrderForUpdate(req: PayloadRequest, customOrderId: number): Promise<LockedCustomOrder | null> {
+  const result = await postgresTransaction(req).execute<{
+    adjustment_total: number | string
+    deposit_amount: number | string
+    deposit_deadline: string | Date
+    id: number
+    order_total: number | string
+    shipping_amount: number | string
+    status: unknown
+  }>(sql`
+    SELECT id, status, deposit_deadline, deposit_amount, order_total, shipping_amount, adjustment_total
+    FROM custom_orders
+    WHERE id = ${customOrderId}
+    FOR UPDATE
+  `);
+  const row = result.rows[0];
+
+  if (!row) return null;
+
+  return {
+    adjustmentTotal: Number(row.adjustment_total),
+    depositAmount: Number(row.deposit_amount),
+    depositDeadline: new Date(row.deposit_deadline).toISOString(),
+    id: row.id,
+    orderTotal: Number(row.order_total),
+    shippingAmount: Number(row.shipping_amount),
+    status: customOrderStatusSchema.parse(row.status),
+  };
+}
+
+/** The next custom-order number from its own sequence in the caller's transaction: `NXC-` and eight digits. */
+export async function nextCustomOrderNumber(req: PayloadRequest): Promise<string> {
+  const sequence = await postgresTransaction(req).execute<{ value: unknown }>(sql`
+    SELECT nextval('commerce_custom_order_number_seq')::text AS value
+  `);
+  const value = sequence.rows[0]?.value;
+
+  if (typeof value !== "string") throw new Error("CUSTOM_ORDER_SEQUENCE_UNAVAILABLE");
+
+  return `NXC-${value.padStart(8, "0")}`;
 }

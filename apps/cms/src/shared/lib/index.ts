@@ -13,11 +13,14 @@ export { cmsOperationAccess, serviceOperationAccess } from "./operation.access";
 export { isUniqueViolation } from "./postgres-errors.util";
 export {
   lockCartsForUpdate,
+  lockCustomOrderForUpdate,
   lockDiscountForUpdate,
+  type LockedCustomOrder,
   lockNewestCartForCustomer,
   lockOrderForUpdate,
   lockPaymentAttemptForUpdate,
   lockProductsForPricing,
+  nextCustomOrderNumber,
   postgresTransaction,
 } from "./postgres-transaction.service";
 export {

@@ -13,7 +13,7 @@ import { isShippingMethodAvailableFor } from "./shipping-scope.util";
 import { computeTax } from "./tax-policy.util";
 
 /** The checkout rule of a stored method; nullable columns read as "no limit". */
-function toShippingOption(method: ShippingMethod): ShippingOption {
+export function toShippingOption(method: ShippingMethod): ShippingOption {
   return {
     active: method.active !== false,
     freeAbove: method.freeAbove ?? null,

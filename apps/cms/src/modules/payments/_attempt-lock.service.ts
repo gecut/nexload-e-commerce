@@ -1,15 +1,13 @@
 import type { PayloadRequest } from "payload";
 
-import { sql } from "@payloadcms/db-postgres";
-import { customOrderStatuses } from "@repo/schema/custom-orders/custom-order";
 import { computeBalance } from "@repo/schema/custom-orders/pricing";
 import { match } from "ts-pattern";
-import { z } from "zod";
 
 import {
+  lockCustomOrderForUpdate,
+  type LockedCustomOrder,
   lockOrderForUpdate,
   lockPaymentAttemptForUpdate,
-  postgresTransaction,
 } from "@/shared/lib";
 
 import type { PaymentErrors } from "./payment.types";
@@ -22,53 +20,10 @@ type LockErrors = Pick<PaymentErrors, "NOT_FOUND">;
 
 type LockedOrder = NonNullable<Awaited<ReturnType<typeof lockOrderForUpdate>>>;
 
-export type LockedCustomOrder = {
-  adjustmentTotal: number
-  depositAmount: number
-  depositDeadline: string
-  id: number
-  orderTotal: number
-  shippingAmount: number
-  status: (typeof customOrderStatuses)[number]
-};
-
 /** The locked row of a payment target: the order of an order payment, the custom order of a custom-order payment. */
 export type LockedTarget =
   | { targetType: "order"; order: LockedOrder }
   | { targetType: "custom-order"; customOrder: LockedCustomOrder; purpose: "deposit" | "balance" };
-
-const customOrderStatusSchema = z.enum(customOrderStatuses);
-
-/** Locks a custom order row in the caller's transaction and reads its money; null when there is no such row. */
-export async function lockCustomOrderForUpdate(req: PayloadRequest, customOrderId: number): Promise<LockedCustomOrder | null> {
-  const result = await postgresTransaction(req).execute<{
-    adjustment_total: number | string
-    deposit_amount: number | string
-    deposit_deadline: string | Date
-    id: number
-    order_total: number | string
-    shipping_amount: number | string
-    status: unknown
-  }>(sql`
-    SELECT id, status, deposit_deadline, deposit_amount, order_total, shipping_amount, adjustment_total
-    FROM custom_orders
-    WHERE id = ${customOrderId}
-    FOR UPDATE
-  `);
-  const row = result.rows[0];
-
-  if (!row) return null;
-
-  return {
-    adjustmentTotal: Number(row.adjustment_total),
-    depositAmount: Number(row.deposit_amount),
-    depositDeadline: new Date(row.deposit_deadline).toISOString(),
-    id: row.id,
-    orderTotal: Number(row.order_total),
-    shippingAmount: Number(row.shipping_amount),
-    status: customOrderStatusSchema.parse(row.status),
-  };
-}
 
 /** The balance of a custom order: its total, adjustments and prepaid shipping, less the captured deposit. */
 async function customOrderBalance(req: PayloadRequest, customOrder: LockedCustomOrder): Promise<number> {
