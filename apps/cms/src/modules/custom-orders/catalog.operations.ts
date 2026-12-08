@@ -20,6 +20,7 @@ import type {
   Media,
   ShippingMethod,
 } from "../../generated/payload-types";
+import type { ArtworkRules } from "./_file.service";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
 const settingsSchema = z.object({
@@ -162,6 +163,13 @@ export async function readCustomOrderCatalog(req: PayloadRequest): Promise<Resol
     settings: { ...settings, tax: store.tax, },
     shippingMethods: shippingMethods.docs.filter((method) => isShippingMethodAvailableFor(method, "custom-order")),
   };
+}
+
+/** The artwork rules of the custom-order settings: the allowed extensions and the size limit of one file. */
+export async function readArtworkRules(req: PayloadRequest): Promise<ArtworkRules> {
+  const settings = await readSettingsGlobal(req, "custom-order-settings", (raw) => settingsSchema.parse(raw));
+
+  return { allowedFileExtensions: settings.allowedFileExtensions, maxFileSizeMb: settings.maxFileSizeMb, };
 }
 
 function uniqueById<Doc extends { id: number }>(docs: Doc[]): Doc[] {

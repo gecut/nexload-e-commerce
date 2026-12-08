@@ -263,10 +263,19 @@ export async function createFixtureOrder(
   return order;
 }
 
-/** An `awaiting-deposit` custom order of one plain hat (no placements), with a valid configuration snapshot. */
+/**
+ * A custom order of one plain hat (no placements), with a valid configuration snapshot; `awaiting-deposit` with a
+ * deadline a day ahead unless the input says otherwise.
+ */
 export async function createFixtureCustomOrder(
   payload: Payload,
-  input: { customer: Customer; depositAmount?: number; orderTotal?: number },
+  input: {
+    customer: Customer;
+    depositAmount?: number;
+    depositDeadline?: string;
+    orderTotal?: number;
+    status?: NonNullable<CustomOrder["status"]>;
+  },
 ): Promise<CustomOrder> {
   const orderTotal = input.orderTotal ?? 1_000_000;
 
@@ -294,7 +303,7 @@ export async function createFixtureCustomOrder(
       customer: input.customer.id,
       customerSnapshot: { firstName: "مشتری", lastName: "آزمایشی", phone: input.customer.phone, },
       depositAmount: input.depositAmount ?? orderTotal / 2,
-      depositDeadline: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
+      depositDeadline: input.depositDeadline ?? new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
       depositRateBasisPoints: 5_000,
       goodsTotal: orderTotal,
       idempotencyKey: randomUUID(),
@@ -312,6 +321,7 @@ export async function createFixtureCustomOrder(
       },
       shippingAmount: 0,
       shippingMethodSnapshot: { code: "post", deliveryEstimate: "۳ روز", price: 0, title: "پست", },
+      status: input.status ?? "awaiting-deposit",
       taxAddedToTotal: 0,
       taxAmount: 0,
       taxSnapshot: null,
@@ -364,6 +374,57 @@ export async function createFixturePaymentAttempt(
     },
     overrideAccess: true,
   });
+}
+
+/**
+ * A payment of one purpose of the custom order and, when `attempt` is given, one attempt of it. The payment amount
+ * defaults to the deposit; `paidAmount` above zero makes it a `paid` payment.
+ */
+export async function createFixtureCustomOrderPayment(
+  payload: Payload,
+  input: {
+    amount?: number;
+    attempt?: { authority?: string; status: NonNullable<PaymentAttempt["status"]>; verifyingUntil?: string };
+    customOrder: CustomOrder;
+    paidAmount?: number;
+    purpose: "deposit" | "balance";
+  },
+): Promise<{ attempt: PaymentAttempt | null; payment: Payment }> {
+  const paidAmount = input.paidAmount ?? 0;
+  const payment = await payload.create({
+    collection: "payments",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: input.amount ?? input.customOrder.depositAmount,
+      customOrder: input.customOrder.id,
+      paidAmount,
+      paidAt: paidAmount > 0 ? new Date().toISOString() : null,
+      purpose: input.purpose,
+      refundedAmount: 0,
+      status: paidAmount > 0 ? "paid" : "pending",
+      targetType: "custom-order",
+    },
+    overrideAccess: true,
+  });
+
+  if (!input.attempt) return { attempt: null, payment, };
+  const attempt = await payload.create({
+    collection: "payment-attempts",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: payment.amount,
+      authority: input.attempt.authority ?? null,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      idempotencyKey: randomUUID(),
+      payment: payment.id,
+      provider: "fixture",
+      status: input.attempt.status,
+      verifyingUntil: input.attempt.verifyingUntil ?? null,
+    },
+    overrideAccess: true,
+  });
+
+  return { attempt, payment, };
 }
 
 /** A `paid` payment of the order that captured `paidAmount`. */

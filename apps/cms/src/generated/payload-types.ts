@@ -242,6 +242,7 @@ export interface Config {
   jobs: {
     tasks: {
       expirePendingOrders: TaskExpirePendingOrders;
+      expireCustomOrderDeposits: TaskExpireCustomOrderDeposits;
       projectNotifications: TaskProjectNotifications;
       deliverNotificationsSms: TaskDeliverNotificationsSms;
       schedulePublish: TaskSchedulePublish;
@@ -1046,7 +1047,7 @@ export interface CustomOrderFile {
   active?: boolean | null;
   uploadedBy: {
     type: 'customer' | 'staff';
-    id: string;
+    actorId: string;
     name: string;
   };
   replacementReason?: string | null;
@@ -1908,7 +1909,12 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          'inline' | 'expirePendingOrders' | 'projectNotifications' | 'deliverNotificationsSms' | 'schedulePublish';
+          | 'inline'
+          | 'expirePendingOrders'
+          | 'expireCustomOrderDeposits'
+          | 'projectNotifications'
+          | 'deliverNotificationsSms'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1942,7 +1948,15 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    ('inline' | 'expirePendingOrders' | 'projectNotifications' | 'deliverNotificationsSms' | 'schedulePublish') | null;
+    | (
+        | 'inline'
+        | 'expirePendingOrders'
+        | 'expireCustomOrderDeposits'
+        | 'projectNotifications'
+        | 'deliverNotificationsSms'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -3065,7 +3079,7 @@ export interface CustomOrderFilesSelect<T extends boolean = true> {
     | T
     | {
         type?: T;
-        id?: T;
+        actorId?: T;
         name?: T;
       };
   replacementReason?: T;
@@ -3922,6 +3936,16 @@ export interface CollectionsWidget {
  * via the `definition` "TaskExpirePendingOrders".
  */
 export interface TaskExpirePendingOrders {
+  input?: unknown;
+  output: {
+    expired: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExpireCustomOrderDeposits".
+ */
+export interface TaskExpireCustomOrderDeposits {
   input?: unknown;
   output: {
     expired: number;

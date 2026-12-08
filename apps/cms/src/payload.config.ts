@@ -41,7 +41,9 @@ import {
 import {
   CustomOrderAdjustments,
   CustomOrderEvents,
+  customOrderExpiryJob,
   CustomOrderFiles,
+  customOrderHandlers,
   CustomOrders,
   CustomOrderSettingsGlobal,
   DecorationMethods,
@@ -66,6 +68,8 @@ import { CommercePolicyGlobal } from "@/modules/settings";
 import { smsDeliveryJob, smsHandlers, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
+  ARTWORK_OPERATION_MAX_BODY_BYTES,
+  artworkOperationAccess,
   cmsEnv,
   cmsOperationAccess,
   editorFeatures,
@@ -89,6 +93,7 @@ const jobs: JobsConfig = {
   ],
   tasks: [
     orderExpiryJob,
+    customOrderExpiryJob,
     notificationProjectorJob,
     smsDeliveryJob
   ],
@@ -100,6 +105,7 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   catalog: { ...catalogHandlers, },
   checkout: { ...checkoutHandlers, },
   content: { ...contentHandlers, },
+  customOrders: { ...customOrderHandlers, },
   customers: { ...customerHandlers, },
   inquiries: { ...inquiryHandlers, },
   notifications: { ...notificationHandlers, },
@@ -113,6 +119,43 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
 const cmsOperationHandlers = instrumentCmsOperationHandlers(
   operationHandlers,
 );
+
+/*
+ * The operations that carry artwork bytes take a larger body than the 1 MB default, and one endpoint set has one
+ * body limit, so they are mounted as their own set on the same base path.
+ */
+const {
+  create: createCustomOrderOperation,
+  replaceFile: replaceCustomOrderFileOperation,
+  ...customOrderOperations
+} = cmsOperations.customOrders;
+const {
+  create: createCustomOrderHandler,
+  replaceFile: replaceCustomOrderFileHandler,
+  ...customOrderOperationHandlers
+} = cmsOperationHandlers.customOrders;
+
+const operationEndpoints = [
+  ...createPayloadEndpoints({
+    access: {
+      default: serviceOperationAccess,
+      overrides: cmsOperationAccess,
+    },
+    basePath: "/commerce",
+    handlers: { ...cmsOperationHandlers, customOrders: customOrderOperationHandlers, },
+    operations: { ...cmsOperations, customOrders: customOrderOperations, },
+  }),
+  ...createPayloadEndpoints({
+    access: {
+      default: serviceOperationAccess,
+      overrides: artworkOperationAccess,
+    },
+    basePath: "/commerce",
+    handlers: { customOrders: { create: createCustomOrderHandler, replaceFile: replaceCustomOrderFileHandler, }, },
+    maxBodyBytes: ARTWORK_OPERATION_MAX_BODY_BYTES,
+    operations: { customOrders: { create: createCustomOrderOperation, replaceFile: replaceCustomOrderFileOperation, }, },
+  }),
+];
 
 export const commerceCollections = [
   Staff,
@@ -181,15 +224,7 @@ export default buildConfig({
     pool: { connectionString: cmsEnv.databaseUrl },
     push: false,
   }),
-  endpoints: createPayloadEndpoints({
-    access: {
-      default: serviceOperationAccess,
-      overrides: cmsOperationAccess,
-    },
-    basePath: "/commerce",
-    handlers: cmsOperationHandlers,
-    operations: cmsOperations,
-  }),
+  endpoints: operationEndpoints,
   editor: createEditor({ preset: "standard", features: editorFeatures, }),
   globals: commerceGlobals,
   i18n: {

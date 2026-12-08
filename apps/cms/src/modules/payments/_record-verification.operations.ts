@@ -4,11 +4,11 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
 import {
-  applyOrderTransition,
-  logOrderTransitioned,
-  type OrderStatus,
-  type TransitionRequest,
-} from "@/modules/orders";
+  applyCustomOrderTransition,
+  type CustomOrderTransitionRequest,
+  logCustomOrderTransitioned,
+} from "@/modules/custom-orders";
+import { applyOrderTransition, logOrderTransitioned, type TransitionRequest } from "@/modules/orders";
 import {
   lockPayment,
   logRefundMilestone,
@@ -27,9 +27,12 @@ type RecordVerificationErrors = Parameters<PaymentHandlers["recordVerification"]
 type OrderTarget = Extract<PaymentTarget, { targetType: "order" }>;
 type CustomOrderTarget = Extract<PaymentTarget, { targetType: "custom-order" }>;
 
-/** What applying a captured payment did to its target; `applied: false` leaves the money as an incident or for later. */
+/**
+ * What applying a captured payment did to its target; `applied: false` leaves the money as an incident or for later.
+ * `logTransition` writes the milestone log of the target's transition once the transaction commits.
+ */
 type PaymentApplication =
-  | { applied: true; transitioned: { from: OrderStatus; request: TransitionRequest } | null }
+  | { applied: true; logTransition: () => void }
   | { applied: false };
 
 /** The stored result of an earlier verification with the same provider reference; null when there is none. */
@@ -90,15 +93,34 @@ async function applyOrderPayment(req: PayloadRequest, target: OrderTarget, provi
 
   if ("refused" in transition) return { applied: false, };
 
-  return { applied: true, transitioned: { from: transition.from, request, }, };
+  return { applied: true, logTransition: () => logOrderTransitioned(request, transition.from), };
 }
 
 /**
- * The custom-order hook. The custom-order lifecycle does not take payments yet: the captured payment is
- * recorded and the custom order stays as it is.
+ * The custom-order hook: a captured deposit moves the custom order to `deposit-paid`, a captured balance to
+ * `ready-to-ship`. A refused move (the deposit deadline passed and the order expired, or it was cancelled) leaves the
+ * capture recorded; custom-order refunds happen outside the site.
  */
-function applyCustomOrderPayment(_target: CustomOrderTarget): Promise<PaymentApplication> {
-  return Promise.resolve({ applied: false, });
+async function applyCustomOrderPayment(
+  req: PayloadRequest,
+  target: CustomOrderTarget,
+  provider: string,
+): Promise<PaymentApplication> {
+  const request: CustomOrderTransitionRequest = {
+    actor: { kind: "system", },
+    actorId: null,
+    actorName: provider,
+    customOrderId: target.customOrderId,
+    to: match(target.purpose)
+      .with("deposit", () => "deposit-paid" as const)
+      .with("balance", () => "ready-to-ship" as const)
+      .exhaustive(),
+  };
+  const transition = await applyCustomOrderTransition(req, request);
+
+  if ("refused" in transition) return { applied: false, };
+
+  return { applied: true, logTransition: () => logCustomOrderTransitioned(request, transition), };
 }
 
 /** Opens the refund of a capture its order could not take; null for a custom order, whose refunds happen outside the site. */
@@ -162,15 +184,15 @@ function targetLogFields(target: PaymentTarget) {
 
 type Settlement = {
   incident: boolean
+  logTransition: (() => void) | null
   openedRefund: { orderId: number; refundId: number } | null
-  transitioned: { from: OrderStatus; request: TransitionRequest } | null
 };
 
-const noSettlement: Settlement = { incident: false, openedRefund: null, transitioned: null, };
+const noSettlement: Settlement = { incident: false, logTransition: null, openedRefund: null, };
 
 /**
  * Settles a captured payment on its target: an applied capture pays the payment; a mismatched capture, or one the
- * order could not take, is an incident with a refund; a custom-order capture is recorded until its lifecycle takes it.
+ * order could not take, is an incident with a refund; a custom-order capture its lifecycle refused is recorded.
  */
 async function settleCapture(
   req: PayloadRequest,
@@ -196,14 +218,14 @@ async function settleCapture(
     ? null
     : await match(target)
       .with({ targetType: "order", }, (orderTarget) => applyOrderPayment(req, orderTarget, capture.provider))
-      .with({ targetType: "custom-order", }, (customOrderTarget) => applyCustomOrderPayment(customOrderTarget))
+      .with({ targetType: "custom-order", }, (customOrderTarget) => applyCustomOrderPayment(req, customOrderTarget, capture.provider))
       .exhaustive();
 
   return match({ application, target, })
     .with({ application: { applied: true, }, }, async ({ application: applied, }): Promise<Settlement> => {
       await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
 
-      return { ...noSettlement, transitioned: applied.transitioned, };
+      return { ...noSettlement, logTransition: applied.logTransition, };
     })
     .with({ application: P.nullish, }, { target: { targetType: "order", }, }, async (): Promise<Settlement> => {
       await updateCapturedPayment(req, paymentId, {
@@ -219,7 +241,7 @@ async function settleCapture(
       };
     })
     .with({ target: { targetType: "custom-order", }, }, async (): Promise<Settlement> => {
-      // The custom-order lifecycle does not take the payment yet: the capture is recorded, nothing else.
+      // The custom-order lifecycle refused the payment: the capture is recorded, nothing else.
       await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
 
       return noSettlement;
@@ -291,7 +313,7 @@ export const recordVerificationHandler: PaymentHandlers["recordVerification"] = 
     if (!settlement.incident) await recordVerifiedOutbox(req, target, { now, paymentId, succeeded, });
 
     if (started) await commitTransaction(req);
-    if (settlement.transitioned) logOrderTransitioned(settlement.transitioned.request, settlement.transitioned.from);
+    settlement.logTransition?.();
     if (settlement.incident) {
       writeCmsError(
         {

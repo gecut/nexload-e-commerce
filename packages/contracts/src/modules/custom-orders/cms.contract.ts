@@ -25,6 +25,20 @@ const trackingCodeSchema = z.string().trim()
   .max(customOrderBounds.trackingCode.maxLength)
   .regex(customOrderBounds.trackingCode.pattern);
 
+/**
+ * One artwork file as the API service forwards it to the CMS: the bytes travel base64-encoded in the JSON body.
+ * The CMS decodes them and checks the extension and size against the custom-order settings.
+ */
+const artworkFileSchema = z.object({
+  contentBase64: z.base64().min(1),
+  filename: z.string().trim()
+    .min(1)
+    .max(255),
+  placementCode: z.string().trim()
+    .min(1)
+    .max(64),
+});
+
 export const customOrdersCmsContract = {
   addAdjustment: operation({
     errors: commerceOperationErrors,
@@ -59,6 +73,7 @@ export const customOrdersCmsContract = {
     },
     input: createCustomOrderInputSchema.extend({
       customerId: customerEntity.idSchema,
+      files: z.array(artworkFileSchema),
     }),
     output: customOrderSummarySchema,
   }),
@@ -69,9 +84,9 @@ export const customOrdersCmsContract = {
       fileId: customOrderFileEntity.idSchema,
     }),
     output: z.object({
+      contentBase64: z.base64(),
       filename: z.string().min(1),
       mimeType: z.string().min(1),
-      url: z.url(),
     }),
   }),
   getCatalog: operation({
@@ -115,6 +130,7 @@ export const customOrdersCmsContract = {
     errors: commerceOperationErrors,
     input: z.object({
       customOrderId: customOrderEntity.idSchema,
+      file: artworkFileSchema,
       fileId: customOrderFileEntity.idSchema,
       reason: z.string().trim()
         .min(1)

@@ -2,7 +2,7 @@ import type { customOrderFileExtensions } from "@repo/schema/custom-orders/setti
 import type { PayloadRequest } from "payload";
 
 import { randomUUID } from "node:crypto";
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 import { match } from "ts-pattern";
@@ -92,7 +92,7 @@ export function stageArtworkFile(
       active: true,
       customOrder: input.customOrderId,
       placementCode: input.upload.placementCode,
-      uploadedBy: input.uploadedBy,
+      uploadedBy: { actorId: input.uploadedBy.id, name: input.uploadedBy.name, type: input.uploadedBy.type, },
     },
     file: {
       data: Buffer.from(input.upload.data),
@@ -126,4 +126,11 @@ export async function cleanupStagedFiles(staged: StagedFiles): Promise<void> {
     failed[0]?.reason,
     "Custom-order artwork files of a rolled-back create were not all deleted",
   );
+}
+
+/** The stored bytes of one artwork file. The stored name is generated on write, so only its base name is used. */
+export async function readArtworkFile(req: PayloadRequest, file: CustomOrderFile): Promise<Uint8Array> {
+  if (!file.filename) throw new Error("CUSTOM_ORDER_FILE_MISSING");
+
+  return readFile(path.join(stagedFiles(req).directory, path.basename(file.filename)));
 }

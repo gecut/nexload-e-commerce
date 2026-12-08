@@ -9,7 +9,12 @@ export {
   writeCmsTrace,
 } from "./logging.service";
 export { instrumentCmsOperationHandlers } from "./operation-logging.service";
-export { cmsOperationAccess, serviceOperationAccess } from "./operation.access";
+export {
+  ARTWORK_OPERATION_MAX_BODY_BYTES,
+  artworkOperationAccess,
+  cmsOperationAccess,
+  serviceOperationAccess,
+} from "./operation.access";
 export { isUniqueViolation } from "./postgres-errors.util";
 export {
   lockCartsForUpdate,

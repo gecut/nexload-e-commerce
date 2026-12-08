@@ -5,6 +5,7 @@ import { cartsCmsContract } from "../carts/index";
 import { catalogCmsContract } from "../catalog/index";
 import { checkoutCmsContract } from "../checkout/index";
 import { contentCmsContract } from "../content/index";
+import { customOrdersCmsContract } from "../custom-orders/index";
 import { customersCmsContract } from "../customers/index";
 import { inquiriesCmsContract } from "../inquiries/index";
 import { notificationsCmsContract } from "../notifications/index";
@@ -20,6 +21,7 @@ export const cmsOperations = defineCMSOperations({
   catalog: catalogCmsContract,
   checkout: checkoutCmsContract,
   content: contentCmsContract,
+  customOrders: customOrdersCmsContract,
   customers: customersCmsContract,
   inquiries: inquiriesCmsContract,
   orders: ordersCmsContract,

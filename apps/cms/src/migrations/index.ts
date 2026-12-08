@@ -19,6 +19,7 @@ import * as migration_20261208_123450_shipping_method_available_in from './20261
 import * as migration_20261208_124159_custom_orders from './20261208_124159_custom_orders';
 import * as migration_20261208_125145_payment_targets from './20261208_125145_payment_targets';
 import * as migration_20261208_132943_custom_order_notifications from './20261208_132943_custom_order_notifications';
+import * as migration_20261208_135005_custom_order_expiry_and_file_actor from './20261208_135005_custom_order_expiry_and_file_actor';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261208_132943_custom_order_notifications.up,
     down: migration_20261208_132943_custom_order_notifications.down,
-    name: '20261208_132943_custom_order_notifications'
+    name: '20261208_132943_custom_order_notifications',
+  },
+  {
+    up: migration_20261208_135005_custom_order_expiry_and_file_actor.up,
+    down: migration_20261208_135005_custom_order_expiry_and_file_actor.down,
+    name: '20261208_135005_custom_order_expiry_and_file_actor'
   },
 ];

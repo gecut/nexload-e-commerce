@@ -179,6 +179,35 @@ export function canAddAdjustment(status: CustomOrderStatus, actor: CustomOrderAc
     .exhaustive();
 }
 
+/** Whether staff may replace an artwork file in the given status: until production ends, never on a closed order. */
+export function acceptsFileReplacement(status: CustomOrderStatus): boolean {
+  return match(status)
+    .with(P.union("awaiting-deposit", "deposit-paid", "design-review", "in-production"), () => true)
+    .with(P.union("awaiting-balance", "ready-to-ship", "shipped", "delivered", "cancelled", "expired"), () => false)
+    .exhaustive();
+}
+
+/** Whether staff may set the tracking code in the given status; on a shipped order the write is a correction. */
+export function trackingCodeWrite(status: CustomOrderStatus): { correction: boolean } | null {
+  return match(status)
+    .with("ready-to-ship", () => ({ correction: false }))
+    .with("shipped", () => ({ correction: true }))
+    .with(
+      P.union(
+        "awaiting-deposit",
+        "deposit-paid",
+        "design-review",
+        "in-production",
+        "awaiting-balance",
+        "delivered",
+        "cancelled",
+        "expired",
+      ),
+      () => null,
+    )
+    .exhaustive();
+}
+
 const STAFF_TARGETS: readonly CustomOrderTarget[] = [
   "design-review",
   "in-production",

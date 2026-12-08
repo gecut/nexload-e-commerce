@@ -6,7 +6,8 @@ import type { CustomOrderHandlers } from "./custom-order.types";
 
 import { type ArtworkExtension, artworkExtension, type ArtworkUpload } from "./_file.service";
 
-type CreateInput = Parameters<CustomOrderHandlers["create"]>[0]["input"];
+/** The order the customer chose; the artwork bytes arrive separately as `ArtworkUpload`s. */
+type CreateInput = Omit<Parameters<CustomOrderHandlers["create"]>[0]["input"], "files">;
 
 /** A selection the current catalog, settings or files do not allow; answered as BAD_REQUEST. */
 export class CustomOrderSelectionError extends Error {

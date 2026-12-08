@@ -55,7 +55,7 @@ export async function createCustomOrder({
   files,
   input,
   req,
-}: Pick<CreateArgs, "errors" | "input" | "req"> & { files: ArtworkUpload[] }) {
+}: Pick<CreateArgs, "errors" | "req"> & { files: ArtworkUpload[]; input: Omit<CreateArgs["input"], "files"> }) {
   const customer = await requireCustomer(req, errors, input.customerId);
   const customerId = customer.id;
   const firstName = customer.firstName?.trim() ?? "";

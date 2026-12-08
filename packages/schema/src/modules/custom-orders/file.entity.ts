@@ -30,7 +30,8 @@ export const customOrderFileEntity = defineEntity({
           required: true,
           values: ["customer", "staff"] as const,
         }),
-        id: ltrTextField({
+        // Not `id`: the Postgres adapter drops a field named `id` at any depth, so it would never be stored.
+        actorId: ltrTextField({
           label: "شناسه بارگذار",
           required: true,
         }),

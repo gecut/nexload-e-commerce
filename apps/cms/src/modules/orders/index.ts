@@ -7,6 +7,7 @@ export { toOrderSummary } from "./order.mapper";
 export { orderHandlers } from "./order.operations";
 export { hasVerifyingAttempt, orderSummaryContext } from "./summary-context.service";
 export { type TaxSnapshot } from "./tax-snapshot.util";
+export { trackingUrl } from "./tracking.util";
 export {
   applyOrderTransition,
   logOrderTransitioned,
