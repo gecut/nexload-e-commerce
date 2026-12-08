@@ -58,12 +58,19 @@ export const CustomOrders: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: {
-    defaultColumns: ["number", "customer", "status", "orderTotal", "createdAt"],
+    defaultColumns: ["number", "customer", "status", "totalQuantity", "orderTotal", "createdAt"],
     group: "سفارش اختصاصی",
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },
-  fields,
+  fields: [
+    {
+      name: "customOrderActions",
+      type: "ui",
+      admin: { components: { Field: "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel" } },
+    },
+    ...fields,
+  ],
   hooks: {
     beforeOperation: [writeNullTaxSnapshot],
   },

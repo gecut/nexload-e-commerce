@@ -15,6 +15,7 @@ import {
   customOrderTrackingUrl,
   projectCustomOrderAdjustment,
   projectCustomOrderFile,
+  projectCustomOrderPayment,
   toCustomOrderSummary,
 } from "./custom-order.mapper";
 import {
@@ -145,6 +146,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
       trackingCode: order.trackingCode ?? null,
       trackingUrl: customOrderTrackingUrl(order),
     },
+    payments: payments.map(projectCustomOrderPayment),
     shippingAmount: order.shippingAmount,
     shippingMethod: customOrderShippingMethod(order),
     trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",

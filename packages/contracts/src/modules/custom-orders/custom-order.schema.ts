@@ -261,6 +261,14 @@ const customOrderAdjustmentSummarySchema = z.object({
   reason: z.string().min(1),
 });
 
+const customOrderPaymentSummarySchema = z.object({
+  amount: moneyAmountSchema,
+  createdAt: isoTimestampSchema,
+  id: paymentEntity.idSchema,
+  purpose: z.enum(["deposit", "balance"]).nullable(),
+  status: paymentEntity.fields.status.schema,
+});
+
 export const customOrderDetailSchema = customOrderSummarySchema.extend({
   address: addressOutputSchema.omit({ id: true, isDefault: true, label: true, }),
   adjustments: z.array(customOrderAdjustmentSummarySchema),
@@ -283,13 +291,7 @@ export const customOrderDetailSchema = customOrderSummarySchema.extend({
   })),
   goodsTotal: moneyAmountSchema,
   notes: z.string().nullable(),
-  payments: z.array(z.object({
-    amount: moneyAmountSchema,
-    createdAt: isoTimestampSchema,
-    id: paymentEntity.idSchema,
-    purpose: z.enum(["deposit", "balance"]).nullable(),
-    status: paymentEntity.fields.status.schema,
-  })),
+  payments: z.array(customOrderPaymentSummarySchema),
   shippedAt: isoTimestampSchema.nullable(),
   shippingAmount: moneyAmountSchema,
   shippingMethod: customOrderShippingMethodSchema,
@@ -357,6 +359,7 @@ export const customOrderStaffViewSchema = z.object({
     trackingCode: z.string().nullable(),
     trackingUrl: z.url().nullable(),
   }),
+  payments: z.array(customOrderPaymentSummarySchema),
   shippingAmount: moneyAmountSchema,
   shippingMethod: customOrderShippingMethodSchema,
   trackingRequired: z.boolean(),

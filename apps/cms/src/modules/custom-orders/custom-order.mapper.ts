@@ -121,6 +121,17 @@ function paymentPurpose(payment: Payment): "deposit" | "balance" | null {
     .exhaustive();
 }
 
+/** One payment of a custom order as both the customer and the staff see it. */
+export function projectCustomOrderPayment(payment: Payment) {
+  return {
+    amount: payment.amount,
+    createdAt: payment.createdAt,
+    id: payment.id,
+    purpose: paymentPurpose(payment),
+    status: payment.status ?? "pending",
+  };
+}
+
 /** The customer-facing detail of a custom order: the summary plus its address, amounts, files, adjustments and payments. */
 export function toCustomOrderDetail(
   order: CustomOrder,
@@ -141,13 +152,7 @@ export function toCustomOrderDetail(
     files: parts.files.map(projectCustomOrderFile),
     goodsTotal: order.goodsTotal,
     notes: order.notes ?? null,
-    payments: parts.payments.map((payment) => ({
-      amount: payment.amount,
-      createdAt: payment.createdAt,
-      id: payment.id,
-      purpose: paymentPurpose(payment),
-      status: payment.status ?? "pending",
-    })),
+    payments: parts.payments.map(projectCustomOrderPayment),
     shippedAt: order.shippedAt ?? null,
     shippingAmount: order.shippingAmount,
     shippingMethod: customOrderShippingMethod(order),
