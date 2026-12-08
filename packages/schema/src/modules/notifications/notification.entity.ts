@@ -33,6 +33,11 @@ export const notificationEntity = defineEntity({
       payload: { index: true, label: "سفارش", },
       relationTo: "orders",
     }),
+    customOrder: field.relationship({
+      nullable: true,
+      payload: { index: true, label: "سفارش اختصاصی", },
+      relationTo: "custom-orders",
+    }),
     type: field.select({
       labels: {
         "order-placed": "ثبت سفارش",

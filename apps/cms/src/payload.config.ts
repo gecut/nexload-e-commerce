@@ -39,6 +39,10 @@ import {
   StoreSettingsGlobal,
 } from "@/modules/content";
 import {
+  CustomOrderAdjustments,
+  CustomOrderEvents,
+  CustomOrderFiles,
+  CustomOrders,
   CustomOrderSettingsGlobal,
   DecorationMethods,
   Fabrics,
@@ -151,6 +155,10 @@ export const commerceCollections = [
   Fabrics,
   HatSizes,
   DecorationMethods,
+  CustomOrders,
+  CustomOrderFiles,
+  CustomOrderAdjustments,
+  CustomOrderEvents,
   OutboxEvents,
 ].map(localizeCollection);
 

@@ -16,6 +16,7 @@ import * as migration_20261206_223501_product_search_key from './20261206_223501
 import * as migration_20261207_190524_product_page_copy from './20261207_190524_product_page_copy';
 import * as migration_20261208_122922_custom_order_catalog from './20261208_122922_custom_order_catalog';
 import * as migration_20261208_123450_shipping_method_available_in from './20261208_123450_shipping_method_available_in';
+import * as migration_20261208_124159_custom_orders from './20261208_124159_custom_orders';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261208_123450_shipping_method_available_in.up,
     down: migration_20261208_123450_shipping_method_available_in.down,
-    name: '20261208_123450_shipping_method_available_in'
+    name: '20261208_123450_shipping_method_available_in',
+  },
+  {
+    up: migration_20261208_124159_custom_orders.up,
+    down: migration_20261208_124159_custom_orders.down,
+    name: '20261208_124159_custom_orders'
   },
 ];

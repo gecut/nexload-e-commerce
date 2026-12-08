@@ -109,6 +109,10 @@ export interface Config {
     fabrics: Fabric;
     'hat-sizes': HatSize;
     'decoration-methods': DecorationMethod;
+    'custom-orders': CustomOrder;
+    'custom-order-files': CustomOrderFile;
+    'custom-order-adjustments': CustomOrderAdjustment;
+    'custom-order-events': CustomOrderEvent;
     'outbox-events': OutboxEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -148,6 +152,11 @@ export interface Config {
     };
     'payment-attempts': {
       verifications: 'payment-verifications';
+    };
+    'custom-orders': {
+      files: 'custom-order-files';
+      adjustments: 'custom-order-adjustments';
+      events: 'custom-order-events';
     };
   };
   collectionsSelect: {
@@ -191,6 +200,10 @@ export interface Config {
     fabrics: FabricsSelect<false> | FabricsSelect<true>;
     'hat-sizes': HatSizesSelect<false> | HatSizesSelect<true>;
     'decoration-methods': DecorationMethodsSelect<false> | DecorationMethodsSelect<true>;
+    'custom-orders': CustomOrdersSelect<false> | CustomOrdersSelect<true>;
+    'custom-order-files': CustomOrderFilesSelect<false> | CustomOrderFilesSelect<true>;
+    'custom-order-adjustments': CustomOrderAdjustmentsSelect<false> | CustomOrderAdjustmentsSelect<true>;
+    'custom-order-events': CustomOrderEventsSelect<false> | CustomOrderEventsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -1215,6 +1228,7 @@ export interface Notification {
   id: number;
   customer: number | Customer;
   order?: (number | null) | Order;
+  customOrder?: (number | null) | CustomOrder;
   type:
     | 'order-placed'
     | 'payment-confirmed'
@@ -1231,6 +1245,229 @@ export interface Notification {
   routeKey?: 'order-detail' | null;
   eventKey: string;
   readAt?: string | null;
+  metadata:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-orders".
+ */
+export interface CustomOrder {
+  id: number;
+  number: string;
+  customer: number | Customer;
+  /**
+   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
+   */
+  idempotencyKey: string;
+  status?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  depositDeadline: string;
+  totalQuantity: number;
+  goodsTotal: number;
+  taxAmount: number;
+  taxAddedToTotal: number;
+  orderTotal: number;
+  depositRateBasisPoints: number;
+  depositAmount: number;
+  shippingAmount: number;
+  adjustmentTotal: number;
+  taxSnapshot?: {
+    rateBasisPoints: number | null;
+    pricesIncludeTax: boolean;
+  } | null;
+  customerSnapshot: {
+    firstName: string;
+    lastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    phone: string;
+  };
+  shippingAddressSnapshot: {
+    recipientFirstName: string;
+    recipientLastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    recipientPhone: string;
+    province: string;
+    city: string;
+    /**
+     * کدپستی ۱۰ رقمی
+     */
+    postalCode: string;
+    addressLine: string;
+    plaque: string;
+    unit?: string | null;
+  };
+  shippingMethodSnapshot: {
+    code: string;
+    deliveryEstimate: string;
+    freeAbove?: number | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
+    /**
+     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+     */
+    price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
+    title: string;
+    /**
+     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
+     */
+    trackingUrlTemplate?: string | null;
+  };
+  configurationSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  notes?: string | null;
+  trackingCode?: string | null;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  files?: {
+    docs?: (number | CustomOrderFile)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  adjustments?: {
+    docs?: (number | CustomOrderAdjustment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  events?: {
+    docs?: (number | CustomOrderEvent)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-files".
+ */
+export interface CustomOrderFile {
+  id: number;
+  customOrder: number | CustomOrder;
+  placementCode: string;
+  active?: boolean | null;
+  uploadedBy: {
+    type: 'customer' | 'staff';
+    id: string;
+    name: string;
+  };
+  replacementReason?: string | null;
+  replacedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-adjustments".
+ */
+export interface CustomOrderAdjustment {
+  id: number;
+  customOrder: number | CustomOrder;
+  amount: number;
+  reason: string;
+  actorId: string;
+  actorName: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-events".
+ */
+export interface CustomOrderEvent {
+  id: number;
+  customOrder: number | CustomOrder;
+  type:
+    | 'placed'
+    | 'deposit-attempted'
+    | 'deposit-rejected'
+    | 'deposit-paid'
+    | 'design-review'
+    | 'in-production'
+    | 'awaiting-balance'
+    | 'balance-attempted'
+    | 'balance-rejected'
+    | 'ready-to-ship'
+    | 'shipped'
+    | 'delivered'
+    | 'cancelled'
+    | 'expired'
+    | 'file-replaced'
+    | 'adjustment-added'
+    | 'refunded';
+  fromStatus?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  toStatus?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  actor: 'customer' | 'staff' | 'system';
+  actorId?: string | null;
+  actorName: string;
+  note?: string | null;
   metadata:
     | {
         [k: string]: unknown;
@@ -1872,6 +2109,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'decoration-methods';
         value: number | DecorationMethod;
+      } | null)
+    | ({
+        relationTo: 'custom-orders';
+        value: number | CustomOrder;
+      } | null)
+    | ({
+        relationTo: 'custom-order-files';
+        value: number | CustomOrderFile;
+      } | null)
+    | ({
+        relationTo: 'custom-order-adjustments';
+        value: number | CustomOrderAdjustment;
+      } | null)
+    | ({
+        relationTo: 'custom-order-events';
+        value: number | CustomOrderEvent;
       } | null)
     | ({
         relationTo: 'outbox-events';
@@ -2518,6 +2771,7 @@ export interface ReviewsSelect<T extends boolean = true> {
 export interface NotificationsSelect<T extends boolean = true> {
   customer?: T;
   order?: T;
+  customOrder?: T;
   type?: T;
   title?: T;
   body?: T;
@@ -2707,6 +2961,133 @@ export interface DecorationMethodsSelect<T extends boolean = true> {
   unitPrice?: T;
   active?: T;
   sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-orders_select".
+ */
+export interface CustomOrdersSelect<T extends boolean = true> {
+  number?: T;
+  customer?: T;
+  idempotencyKey?: T;
+  status?: T;
+  depositDeadline?: T;
+  totalQuantity?: T;
+  goodsTotal?: T;
+  taxAmount?: T;
+  taxAddedToTotal?: T;
+  orderTotal?: T;
+  depositRateBasisPoints?: T;
+  depositAmount?: T;
+  shippingAmount?: T;
+  adjustmentTotal?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  customerSnapshot?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        phone?: T;
+      };
+  shippingAddressSnapshot?:
+    | T
+    | {
+        recipientFirstName?: T;
+        recipientLastName?: T;
+        recipientPhone?: T;
+        province?: T;
+        city?: T;
+        postalCode?: T;
+        addressLine?: T;
+        plaque?: T;
+        unit?: T;
+      };
+  shippingMethodSnapshot?:
+    | T
+    | {
+        code?: T;
+        deliveryEstimate?: T;
+        freeAbove?: T;
+        paymentMode?: T;
+        price?: T;
+        provider?: T;
+        title?: T;
+        trackingUrlTemplate?: T;
+      };
+  configurationSnapshot?: T;
+  notes?: T;
+  trackingCode?: T;
+  cancellationReason?: T;
+  cancelledAt?: T;
+  shippedAt?: T;
+  deliveredAt?: T;
+  files?: T;
+  adjustments?: T;
+  events?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-files_select".
+ */
+export interface CustomOrderFilesSelect<T extends boolean = true> {
+  customOrder?: T;
+  placementCode?: T;
+  active?: T;
+  uploadedBy?:
+    | T
+    | {
+        type?: T;
+        id?: T;
+        name?: T;
+      };
+  replacementReason?: T;
+  replacedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-adjustments_select".
+ */
+export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
+  customOrder?: T;
+  amount?: T;
+  reason?: T;
+  actorId?: T;
+  actorName?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-events_select".
+ */
+export interface CustomOrderEventsSelect<T extends boolean = true> {
+  customOrder?: T;
+  type?: T;
+  fromStatus?: T;
+  toStatus?: T;
+  actor?: T;
+  actorId?: T;
+  actorName?: T;
+  note?: T;
+  metadata?: T;
   updatedAt?: T;
   createdAt?: T;
 }

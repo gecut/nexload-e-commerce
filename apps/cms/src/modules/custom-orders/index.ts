@@ -1,5 +1,9 @@
+export { CustomOrderAdjustments } from "./adjustment.collection";
+export { CustomOrders } from "./custom-order.collection";
 export { DecorationMethods } from "./decoration-method.collection";
+export { CustomOrderEvents } from "./event.collection";
 export { Fabrics } from "./fabric.collection";
+export { CustomOrderFiles } from "./file.collection";
 export { HatModels } from "./hat-model.collection";
 export { HatSizes } from "./hat-size.collection";
 export { CustomOrderSettingsGlobal } from "./settings.global";
