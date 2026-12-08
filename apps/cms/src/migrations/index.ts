@@ -18,6 +18,7 @@ import * as migration_20261208_122922_custom_order_catalog from './20261208_1229
 import * as migration_20261208_123450_shipping_method_available_in from './20261208_123450_shipping_method_available_in';
 import * as migration_20261208_124159_custom_orders from './20261208_124159_custom_orders';
 import * as migration_20261208_125145_payment_targets from './20261208_125145_payment_targets';
+import * as migration_20261208_132943_custom_order_notifications from './20261208_132943_custom_order_notifications';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261208_125145_payment_targets.up,
     down: migration_20261208_125145_payment_targets.down,
-    name: '20261208_125145_payment_targets'
+    name: '20261208_125145_payment_targets',
+  },
+  {
+    up: migration_20261208_132943_custom_order_notifications.up,
+    down: migration_20261208_132943_custom_order_notifications.down,
+    name: '20261208_132943_custom_order_notifications'
   },
 ];

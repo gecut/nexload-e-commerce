@@ -1470,11 +1470,14 @@ export interface Notification {
     | 'order-cancelled'
     | 'order-expired'
     | 'payment-not-accepted'
-    | 'refund-issued';
+    | 'refund-issued'
+    | 'custom-order-deposit-paid'
+    | 'custom-order-balance-ready'
+    | 'custom-order-shipped';
   title: string;
   body: string;
   actionUrl?: string | null;
-  routeKey?: 'order-detail' | null;
+  routeKey?: ('order-detail' | 'custom-order-detail') | null;
   eventKey: string;
   readAt?: string | null;
   metadata:
@@ -1515,6 +1518,9 @@ export interface NotificationDelivery {
         | 'order-expired'
         | 'payment-not-accepted'
         | 'refund-issued'
+        | 'custom-order-deposit-paid'
+        | 'custom-order-balance-ready'
+        | 'custom-order-shipped'
         | 'admin-new-order'
         | 'admin-order-cancelled'
         | 'admin-refund-required'
@@ -3429,6 +3435,18 @@ export interface SmsSetting {
       enabled?: boolean | null;
       templateName?: string | null;
     };
+    customOrderDepositPaid?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    customOrderBalanceReady?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
+    customOrderShipped?: {
+      enabled?: boolean | null;
+      templateName?: string | null;
+    };
     adminNewOrder?: {
       enabled?: boolean | null;
       templateName?: string | null;
@@ -3758,6 +3776,24 @@ export interface SmsSettingsSelect<T extends boolean = true> {
               templateName?: T;
             };
         refundIssued?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        customOrderDepositPaid?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        customOrderBalanceReady?:
+          | T
+          | {
+              enabled?: T;
+              templateName?: T;
+            };
+        customOrderShipped?:
           | T
           | {
               enabled?: T;
