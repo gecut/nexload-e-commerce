@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { fallbackNavigation } from "@/shared/lib";
 
-import { headerNavigation } from "./_header-navigation.util";
+import { desktopNavigation, headerNavigation } from "./_header-navigation.util";
 
 test("only the storefront paths the header supports are kept", () => {
   assert.deepEqual(
@@ -21,7 +21,22 @@ test("only the storefront paths the header supports are kept", () => {
 
 test("the fallback navigation is used when no item is kept", () => {
   assert.deepEqual(
-    headerNavigation([{ label: "بیرونی", newTab: true, url: "https://example.com" }]),
+    headerNavigation([
+      { label: "بیرونی", newTab: true, url: "https://example.com" },
+    ]),
     [...fallbackNavigation],
+  );
+});
+
+test("desktopNavigation keeps only shop and blogs", () => {
+  const items = [
+    ...fallbackNavigation,
+    { label: "همکاری", newTab: false, url: "/cooperation" },
+  ];
+
+  assert.equal(items.length, 7);
+  assert.deepEqual(
+    desktopNavigation(items).map((item) => item.url),
+    ["/shop", "/blogs"],
   );
 });

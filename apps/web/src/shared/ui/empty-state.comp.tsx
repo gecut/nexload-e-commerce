@@ -24,21 +24,27 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "bg-surface rounded-card grid content-center justify-items-center gap-3 border border-dashed p-block text-center",
+        "bg-surface rounded-card p-block grid content-center justify-items-center gap-3 text-center",
         className,
       )}
     >
       {icon ? (
         <span
           aria-hidden="true"
-          className="bg-accent/10 text-accent mb-1 grid size-16 place-items-center rounded-full"
+          className="bg-accent/10 text-accent rounded-soft-lg mb-1 grid size-16 place-items-center"
         >
           {icon}
         </span>
       ) : null}
       <Title className="type-section-title text-balance">{title}</Title>
-      {description ? <p className="type-body text-muted max-w-md">{description}</p> : null}
-      {action ? <div className="mt-3 flex max-w-full flex-wrap justify-center gap-inline">{action}</div> : null}
+      {description ? (
+        <p className="type-body text-muted max-w-md">{description}</p>
+      ) : null}
+      {action ? (
+        <div className="gap-inline mt-3 flex max-w-full flex-wrap justify-center">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

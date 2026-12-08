@@ -5,7 +5,13 @@ import { useState } from "react";
 import type { StatusMessageState } from "@/shared/ui";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
-import { FormField, FormInput, FormTextArea, StatusMessage, SubmitButton } from "@/shared/ui";
+import {
+  FormField,
+  FormInput,
+  FormTextArea,
+  StatusMessage,
+  SubmitButton,
+} from "@/shared/ui";
 import {
   MOBILE_ERROR_MESSAGES_FA,
   validateIranMobile,
@@ -41,7 +47,10 @@ export function ContactForm({ initialSubject }: { initialSubject: string }) {
     setPhoneError(null);
     setPending(true);
     try {
-      await browserApi.inquiries.submitContact({ ...form, phone: mobile.value });
+      await browserApi.inquiries.submitContact({
+        ...form,
+        phone: mobile.value,
+      });
       setForm(initialForm);
       setMessage({
         text: "پیام شما ثبت شد. همکاران ما پس از بررسی با شما تماس می‌گیرند.",
@@ -56,7 +65,7 @@ export function ContactForm({ initialSubject }: { initialSubject: string }) {
 
   return (
     <form
-      className="rounded-surface bg-surface shadow-surface md:p-block grid gap-5 border p-5 md:grid-cols-2"
+      className="form-card rounded-surface bg-surface-secondary md:p-block grid gap-5 p-5 md:grid-cols-2"
       onSubmit={(event) => void submit(event)}
     >
       <FormField isRequired label="نام و نام خانوادگی">

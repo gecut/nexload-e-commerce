@@ -5,7 +5,7 @@ import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { catalogHandlers } from "@/modules/catalog";
+import { catalogHandlers, toMedia } from "@/modules/catalog";
 import { readStoreSettings, type StoreSettings } from "@/modules/settings";
 
 import {
@@ -29,6 +29,11 @@ function trustBadges(trust: StoreSettings["trust"],) {
     enamad: trustBadge(trust.enamadId, trust.enamadCode,),
     samandehi: trustBadge(trust.samandehiId, trust.samandehiCode,),
   };
+}
+
+// One entry per non-empty line, trimmed; null reads as no lines.
+function textLines(text: string | null,): string[] {
+  return (text ?? "").split(/\r?\n/u,).map((line,) => line.trim(),).filter((line,) => line !== "",);
 }
 
 async function listPublishedArticles(
@@ -191,7 +196,7 @@ export const contentHandlers: ContentHandlers = {
     const [categories, navigation, pages, settings] = await Promise.all([
       req.payload.find({
         collection: "categories",
-        depth: 0,
+        depth: 1,
         overrideAccess: false,
         pagination: false,
         req,
@@ -204,11 +209,20 @@ export const contentHandlers: ContentHandlers = {
     ],);
 
     return {
-      categories: categories.docs.map(({ id, slug, title, },) => ({ id, slug, title, }),),
+      categories: categories.docs.map(({ id, image, slug, title, },) => ({
+        id,
+        image: toMedia(image, req.url,),
+        slug,
+        title,
+      }),),
       legalLinks: legalPageKeys
         .filter((key,) => !isEmptyRichText(pages[key].content,),)
         .map((key,) => ({ key, title: pages[key].title, }),),
       navigation,
+      productPage: {
+        careGuide: textLines(settings.productPage.careGuide,),
+        purchaseNotes: textLines(settings.productPage.purchaseNotes,),
+      },
       storeName: settings.storeName,
       supportEmail: settings.supportEmail,
       supportPhone: settings.supportPhone,

@@ -1,12 +1,8 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import {
-  ChatRoundDots,
-  Pen,
-} from "@solar-icons/react-perf/category/messages/Linear";
 
-import { EmptyState, StatusMessage } from "@/shared/ui";
+import { StatusMessage } from "@/shared/ui";
 
 import type { ReviewItem } from "./_api.types";
 
@@ -18,7 +14,6 @@ type ReviewListProps = {
   loadingMore: boolean;
   loadMoreMessage: string | null;
   onLoadMore: () => void;
-  onWriteReview: () => void;
   reviews: ReviewItem[];
 };
 
@@ -28,9 +23,11 @@ export function ReviewList({
   loadingMore,
   loadMoreMessage,
   onLoadMore,
-  onWriteReview,
   reviews,
 }: ReviewListProps) {
+  // No reviews: the summary line says so and holds the one write action.
+  if (!loadFailed && reviews.length === 0) return null;
+
   return (
     <div className="grid gap-3.5">
       {loadFailed ? (
@@ -47,7 +44,7 @@ export function ReviewList({
           {hasMore ? (
             <div className="flex justify-center pt-2">
               <Button
-                className="rounded-control type-body min-h-11 px-5 font-semibold"
+                className="rounded-soft type-body min-h-11 px-5 font-semibold"
                 isPending={loadingMore}
                 onPress={onLoadMore}
                 variant="secondary"
@@ -61,25 +58,7 @@ export function ReviewList({
             <StatusMessage tone="danger">{loadMoreMessage}</StatusMessage>
           ) : null}
         </div>
-      ) : (
-        /* Empty State */
-        <EmptyState
-          action={
-            <Button
-              className="rounded-control shadow-surface font-semibold"
-              onPress={onWriteReview}
-              variant="primary"
-            >
-              <Pen className="size-4" />
-              ثبت اولین دیدگاه
-            </Button>
-          }
-          description="اگر این کلاه را خریده‌اید، با ثبت تجربیات خود به سایر خریداران در انتخاب بهتر کمک کنید."
-          icon={<ChatRoundDots className="size-8" />}
-          title="اولین نفری باشید که نظر می‌دهد!"
-          titleAs="h3"
-        />
-      )}
+      ) : null}
     </div>
   );
 }

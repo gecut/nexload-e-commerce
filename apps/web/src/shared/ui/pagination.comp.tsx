@@ -46,10 +46,6 @@ function pageLabel(page: number): string {
   return `صفحه ${formatNumber(page)}`;
 }
 
-function pageVariant(isCurrent: boolean) {
-  return isCurrent ? "primary" : "outline";
-}
-
 export function Pagination(props: PaginationProps) {
   const { className, totalPages } = props;
 
@@ -58,9 +54,16 @@ export function Pagination(props: PaginationProps) {
   return (
     <nav
       aria-label="صفحه‌بندی"
-      className={cn("gap-inline flex flex-wrap items-center justify-center", className)}
+      className={cn(
+        "gap-inline flex flex-wrap items-center justify-center",
+        className,
+      )}
     >
-      {"hrefFor" in props ? <PaginationLinks {...props} /> : <PaginationButtons {...props} />}
+      {"hrefFor" in props ? (
+        <PaginationLinks {...props} />
+      ) : (
+        <PaginationButtons {...props} />
+      )}
     </nav>
   );
 }
@@ -79,7 +82,10 @@ function PaginationLinks({
   const clickHandler =
     onNavigate || isDisabled
       ? (page: number) => (event: MouseEvent<HTMLAnchorElement>) => {
-          const action = pageLinkClick(event, { hasNavigate: Boolean(onNavigate), isDisabled });
+          const action = pageLinkClick(event, {
+            hasNavigate: Boolean(onNavigate),
+            isDisabled,
+          });
 
           if (action === "native") return;
           event.preventDefault();
@@ -87,13 +93,22 @@ function PaginationLinks({
         }
       : undefined;
 
-  function pageLink(page: number, content: ReactNode, label: string, isCurrent = false) {
+  function pageLink(
+    page: number,
+    content: ReactNode,
+    label: string,
+    isCurrent = false,
+  ) {
     return (
       <Link
         aria-current={isCurrent ? "page" : undefined}
         aria-disabled={isDisabled || undefined}
         aria-label={label}
-        className={buttonVariants({ isIconOnly: true, size: "sm", variant: pageVariant(isCurrent) })}
+        className={buttonVariants({
+          isIconOnly: true,
+          size: "sm",
+          variant: isCurrent ? "primary" : "outline",
+        })}
         href={hrefFor(page)}
         onClick={clickHandler?.(page)}
       >
@@ -102,14 +117,23 @@ function PaginationLinks({
     );
   }
 
-  function edge(page: number, content: ReactNode, label: string, isAvailable: boolean) {
+  function edge(
+    page: number,
+    content: ReactNode,
+    label: string,
+    isAvailable: boolean,
+  ) {
     return isAvailable ? (
       pageLink(page, content, label)
     ) : (
       <span
         aria-disabled="true"
         aria-label={label}
-        className={buttonVariants({ isIconOnly: true, size: "sm", variant: "outline" })}
+        className={buttonVariants({
+          isIconOnly: true,
+          size: "sm",
+          variant: "outline",
+        })}
         role="link"
       >
         {content}
@@ -119,17 +143,32 @@ function PaginationLinks({
 
   return (
     <>
-      {edge(currentPage - 1, <AltArrowRight className="size-5" />, previousLabel, currentPage > 1)}
+      {edge(
+        currentPage - 1,
+        <AltArrowRight className="size-5" />,
+        previousLabel,
+        currentPage > 1,
+      )}
       {pageWindow(currentPage, totalPages).map((page, index) =>
         page === null ? (
           <PageGap key={`gap-${index}`} />
         ) : (
           <Fragment key={page}>
-            {pageLink(page, formatNumber(page), pageLabel(page), page === currentPage)}
+            {pageLink(
+              page,
+              formatNumber(page),
+              pageLabel(page),
+              page === currentPage,
+            )}
           </Fragment>
         ),
       )}
-      {edge(currentPage + 1, <AltArrowLeft className="size-5" />, nextLabel, currentPage < totalPages)}
+      {edge(
+        currentPage + 1,
+        <AltArrowLeft className="size-5" />,
+        nextLabel,
+        currentPage < totalPages,
+      )}
     </>
   );
 }
@@ -164,7 +203,7 @@ function PaginationButtons({
             isIconOnly
             onPress={() => onPageChange(page)}
             size="sm"
-            variant={pageVariant(page === currentPage)}
+            variant={page === currentPage ? "primary" : "outline"}
           >
             {formatNumber(page)}
           </Button>

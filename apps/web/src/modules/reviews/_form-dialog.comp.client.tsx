@@ -85,9 +85,10 @@ export function ReviewFormDialog({
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={changeOpen} variant="blur">
       <Modal.Container placement="center" scroll="inside" size="lg">
-        <Modal.Dialog className="bg-background rounded-surface border-border/80 shadow-overlay max-w-lg overflow-hidden border p-0">
+        {/* flat-exception: floating layer. */}
+        <Modal.Dialog className="bg-background rounded-surface shadow-overlay max-w-lg overflow-hidden p-0">
           <ModalCloseTrigger />
-          <Modal.Header className="border-border/60 border-b px-6 pt-5 pb-4">
+          <Modal.Header className="px-6 pt-5 pb-4">
             <Modal.Heading className="text-foreground type-body font-semibold">
               ثبت تجربه خرید و دیدگاه
             </Modal.Heading>
@@ -111,7 +112,7 @@ export function ReviewFormDialog({
           >
             <Modal.Body className="grid gap-4.5 p-6">
               {/* Interactive Star Rating */}
-              <div className="bg-surface-secondary/50 rounded-card border-border/60 border p-4">
+              <div className="bg-surface-secondary rounded-card p-4">
                 <span className="text-foreground type-label mb-2 block">
                   امتیاز شما به کیفیت کالا:
                 </span>
@@ -144,7 +145,7 @@ export function ReviewFormDialog({
                       </Button>
                     ))}
                   </div>
-                  <span className="text-accent bg-accent/10 rounded-control type-label px-2.5 py-1">
+                  <span className="text-accent bg-accent/10 rounded-soft-sm type-label px-2.5 py-1">
                     {RATING_LABELS[activeStarCount] ?? ""}
                   </span>
                 </div>
@@ -179,16 +180,16 @@ export function ReviewFormDialog({
               ) : null}
             </Modal.Body>
 
-            <Modal.Footer className="border-border/60 gap-inline flex items-center justify-end border-t px-6 py-4">
+            <Modal.Footer className="gap-inline flex items-center justify-end px-6 py-4">
               <Button
-                className="rounded-control"
+                className="rounded-soft"
                 onPress={() => changeOpen(false)}
                 variant="secondary"
               >
                 انصراف
               </Button>
               <SubmitButton
-                className="rounded-control px-5 font-semibold"
+                className="rounded-soft px-5 font-semibold"
                 isPending={pending}
                 pendingLabel="در حال ثبت…"
               >

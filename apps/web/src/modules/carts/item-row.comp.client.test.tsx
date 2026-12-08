@@ -14,7 +14,12 @@ const item: CartItemData = {
   lineTotal: 189000,
   nextTier: null,
   pricingSource: "base",
-  product: { id: 1, image: null, slug: "autumn-beanie", title: "کلاه تریکو پاییزی" },
+  product: {
+    id: 1,
+    image: null,
+    slug: "autumn-beanie",
+    title: "کلاه تریکو پاییزی",
+  },
   quantity: 1,
   savingsAmount: 0,
   unitPrice: 189000,
@@ -23,11 +28,22 @@ const item: CartItemData = {
 
 test("the product title link is a control tall and clamps the title inside it", () => {
   const markup = renderToStaticMarkup(
-    <CartItemRow isPending={false} item={item} onRemoveItem={() => {}} onUpdateQuantity={() => {}} />,
+    <CartItemRow
+      isPending={false}
+      item={item}
+      onRemoveItem={() => {}}
+      onUpdateQuantity={() => {}}
+    />,
   );
-  const links = [...markup.matchAll(/<a class="([^"]*)" href="\/shop\/autumn-beanie">(.*?)<\/a>/g)];
+  const links = [
+    ...markup.matchAll(
+      /<a class="([^"]*)" href="\/shop\/autumn-beanie">(.*?)<\/a>/g,
+    ),
+  ];
   // The thumbnail link holds the image frame; the title link holds only text.
-  const titleLink = links.find(([, , inner]) => !(inner ?? "").includes("<div"));
+  const titleLink = links.find(
+    ([, , inner]) => !(inner ?? "").includes("<div"),
+  );
 
   assert.ok(titleLink);
   assert.match(titleLink[1] ?? "", /\bmin-h-control-sm\b/);

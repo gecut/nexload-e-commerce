@@ -9,7 +9,7 @@ import {
 } from "@repo/schema";
 import { z } from "zod";
 
-import { moneyAmountSchema } from "../../shared/lib/index";
+import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { ratingSummarySchema } from "../reviews/index";
 
 export const variantPricingTierProjectionSchema = z.object({
@@ -51,13 +51,22 @@ export const mediaProjectionSchema = z.object({
     .nullable(),
 });
 
+/** The lowest unit price a product reaches from `minimumQuantity` units on, across its active variants. */
+const productQuantityPriceSchema = z.object({
+  minimumQuantity: variantPricingTierFields.minimumQuantity.schema,
+  unitPrice: moneyAmountSchema,
+});
+
 export const productCardSchema = z.object({
+  createdAt: isoTimestampSchema,
   hasTierPricing: z.boolean(),
+  hoverImage: mediaProjectionSchema.nullable(),
   id: productEntity.idSchema,
   image: mediaProjectionSchema.nullable(),
   maximumPrice: moneyAmountSchema,
   minimumPrice: moneyAmountSchema,
   minimumTierPrice: moneyAmountSchema.nullable(),
+  quantityPrices: z.array(productQuantityPriceSchema),
   rating: ratingSummarySchema.nullable(),
   slug: productEntity.fields.slug.schema,
   title: productEntity.fields.title.schema,

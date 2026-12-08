@@ -30,20 +30,20 @@ importers:
   apps/api:
     dependencies:
       '@nexload-sdk/healthcheck':
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^5.1.0
+        version: 5.1.0
       '@nexload-sdk/healthcheck-bun':
-        specifier: ^3.0.1
-        version: 3.0.1
+        specifier: ^3.1.0
+        version: 3.1.0
       '@nexload-sdk/jwt':
         specifier: 1.1.0
         version: 1.1.0
       '@nexload-sdk/payload-operations':
-        specifier: 2.0.1
-        version: 2.0.1(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 2.1.0
+        version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/persian':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.2.0
+        version: 1.2.0(zod@4.6.7)
       '@orpc/openapi':
         specifier: ^1.17.3
         version: 1.17.3(ws@8.21.0)
@@ -70,8 +70,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -94,41 +94,41 @@ importers:
         specifier: 3.0.0
         version: 3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@nexload-sdk/healthcheck':
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^5.1.0
+        version: 5.1.0
       '@nexload-sdk/healthcheck-next':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@nexload-sdk/healthcheck-node':
         specifier: ^3.1.0
         version: 3.1.0
-      '@nexload-sdk/healthcheck-node':
-        specifier: ^3.0.1
-        version: 3.0.1
       '@nexload-sdk/healthcheck-payload':
-        specifier: ^3.0.1
-        version: 3.0.1(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
-      '@nexload-sdk/payload-editor':
-        specifier: 2.0.0
-        version: 2.0.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
-      '@nexload-sdk/payload-fields':
-        specifier: 4.1.0
-        version: 4.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@nexload-sdk/payload-hooks':
-        specifier: 3.1.0
+        specifier: ^3.1.0
         version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/payload-editor':
+        specifier: 2.1.0
+        version: 2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/payload-fields':
+        specifier: 4.2.0
+        version: 4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@nexload-sdk/payload-hooks':
+        specifier: 3.2.0
+        version: 3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
       '@nexload-sdk/payload-operations':
-        specifier: 2.0.1
-        version: 2.0.1(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 2.1.0
+        version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payload-preset':
-        specifier: 1.1.0
-        version: 1.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: 1.2.0
+        version: 1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/payload-revalidate':
-        specifier: 1.0.0
-        version: 1.0.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
-      '@nexload-sdk/payload-schema':
-        specifier: 3.0.0
-        version: 3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
-      '@nexload-sdk/persian':
         specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        version: 1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/payload-schema':
+        specifier: 3.1.0
+        version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+      '@nexload-sdk/persian':
+        specifier: 1.2.0
+        version: 1.2.0(zod@4.6.7)
       '@payloadcms/db-postgres':
         specifier: 3.94.2
         version: 3.94.2(bun-types@1.4.5)(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
@@ -182,7 +182,7 @@ importers:
         version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
       next:
         specifier: 16.5.0
-        version: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+        version: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
       payload:
         specifier: 3.94.2
         version: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
@@ -212,8 +212,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -260,26 +260,26 @@ importers:
         specifier: ^3.12.4
         version: 3.12.4
       '@nexload-sdk/healthcheck':
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^5.1.0
+        version: 5.1.0
       '@nexload-sdk/healthcheck-next':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@nexload-sdk/healthcheck-node':
         specifier: ^3.1.0
         version: 3.1.0
-      '@nexload-sdk/healthcheck-node':
-        specifier: ^3.0.1
-        version: 3.0.1
       '@nexload-sdk/payload-operations':
-        specifier: 2.0.1
-        version: 2.0.1(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 2.1.0
+        version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payload-revalidate':
-        specifier: 1.0.0
-        version: 1.0.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
-      '@nexload-sdk/persian':
         specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        version: 1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/persian':
+        specifier: 1.2.0
+        version: 1.2.0(zod@4.6.7)
       '@nexload-sdk/seo':
-        specifier: 1.0.0
-        version: 1.0.0(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 1.1.0
+        version: 1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@orpc/client':
         specifier: ^1.17.3
         version: 1.17.3
@@ -342,10 +342,10 @@ importers:
         version: 4.19.5(react@19.3.1)
       next:
         specifier: 16.5.0
-        version: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+        version: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
       nuqs:
         specifier: ^2.10.3
-        version: 2.10.3(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(react@19.3.1)
+        version: 2.10.3(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -369,8 +369,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -435,11 +435,11 @@ importers:
   packages/contracts:
     dependencies:
       '@nexload-sdk/payload-operations':
-        specifier: 2.0.1
-        version: 2.0.1(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 2.1.0
+        version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/persian':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.2.0
+        version: 1.2.0(zod@4.6.7)
       '@orpc/contract':
         specifier: ^1.17.3
         version: 1.17.3
@@ -454,8 +454,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -472,12 +472,12 @@ importers:
   packages/observability:
     dependencies:
       '@nexload-sdk/logger':
-        specifier: 5.0.1
-        version: 5.0.1
+        specifier: 5.1.0
+        version: 5.1.0
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -491,14 +491,14 @@ importers:
   packages/schema:
     dependencies:
       '@nexload-sdk/payload-fields':
-        specifier: 4.1.0
-        version: 4.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: 4.2.0
+        version: 4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/payload-schema':
-        specifier: 3.0.0
-        version: 3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+        specifier: 3.1.0
+        version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/persian':
-        specifier: 1.1.0
-        version: 1.1.0(zod@4.6.7)
+        specifier: 1.2.0
+        version: 1.2.0(zod@4.6.7)
       payload:
         specifier: 3.94.2
         version: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
@@ -510,8 +510,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@nexload-sdk/eslint-config':
-        specifier: ^9.39.3
-        version: 9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
+        specifier: ^9.40.0
+        version: 9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)
       '@nexload-sdk/typescript-config':
         specifier: ^5.9.3
         version: 5.9.3
@@ -1700,48 +1700,49 @@ packages:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@nexload-sdk/eslint-config@9.39.3':
-    resolution: {integrity: sha512-Se7u0zIrcTisA6lhPUW5MgQWE0dz6qJ2dm58e7wixrvEgwc8uX7MqD0yiS6cTXWSVuoKTSxQn5+hqsMG8EWQLA==}
+  '@nexload-sdk/eslint-config@9.40.0':
+    resolution: {integrity: sha512-uZHuHjJfqu/2NWhGoyd8b17zdnmBjdfU/IIBrxIglI9Seg9tZIcv18/Eo7DmsDpYc5x27hf08rvbNbzVh/9Jcw==}
+    hasBin: true
     peerDependencies:
       eslint: ^9.39.2
 
-  '@nexload-sdk/healthcheck-bun@3.0.1':
-    resolution: {integrity: sha512-CJnY7Ws0vYmIgYenROhL7EtPMC8Evz42QaDFrXuLrpqa/XgzDs3zryftp4MASCZYE+jY+MpJK/c7xZi6CBFfPA==}
+  '@nexload-sdk/healthcheck-bun@3.1.0':
+    resolution: {integrity: sha512-pAc/0LWj4H7sHopui3IxMMOxzMoQNr8BW5eahlj7+V6BtMuSpqhUVka2rVnj1SZkUJ8l5Le6rkkjp9L7xOD4QA==}
 
-  '@nexload-sdk/healthcheck-next@3.1.0':
-    resolution: {integrity: sha512-F3oLKP6QvCGHT8AdhNxWeau2gN9QcJZqljO1TYooAK7rtUVkgLCJnGI9QqQfXxYvFS4k7CklBM30l6ZI2rMp6A==}
+  '@nexload-sdk/healthcheck-next@3.2.0':
+    resolution: {integrity: sha512-shLETfuZZj94J7yDsWQyxMVhaA/StOkUMR3Yq1lLCp+ahfY656Qz1Vq8cEHtaS7YJT43iuPsz/fkAEoO/zlUNw==}
 
-  '@nexload-sdk/healthcheck-node@3.0.1':
-    resolution: {integrity: sha512-MTXu4rRUM0jfLCvGoyQrHvoxJ5w1rbq5fhqvDJBq6QosPpDit2rmOQuqs4dze+433MnWobc75JFSK66NP5+y/A==}
+  '@nexload-sdk/healthcheck-node@3.1.0':
+    resolution: {integrity: sha512-JPVhiUBIQSTZvkygz7PkPwFHUISyoYmW9D3mBbyeM1gAroWS0lW9l2JwUOuYbof8ORtNSvStzzii5pIVoaQ7iQ==}
 
-  '@nexload-sdk/healthcheck-payload@3.0.1':
-    resolution: {integrity: sha512-ccKOqgEbJmGGjRpjQk01SH6DstfX57mT2h7bFnIMJfouQw4BWzpBi133bqgR16WDyKQwUPmKzJuEiuhQwf7H5A==}
+  '@nexload-sdk/healthcheck-payload@3.1.0':
+    resolution: {integrity: sha512-YRTtcyuYCzWAnTw/XyxGeCWqG0J1eOpjd0+YqdJKkGbG2NX9iBC6trSZ7Jm6B8DH216sAMvObNCShchTWg4WRQ==}
     peerDependencies:
       payload: '>=3'
     peerDependenciesMeta:
       payload:
         optional: true
 
-  '@nexload-sdk/healthcheck-prometheus@3.0.1':
-    resolution: {integrity: sha512-IS1PWFebCd86E1iOMrXHMG30umbYPcBmSuMMtKShQfsw5pvaSPTSmRz4ryCAbZ+vIelcobksTA7dR1T0KKySsQ==}
+  '@nexload-sdk/healthcheck-prometheus@3.1.0':
+    resolution: {integrity: sha512-chIXpv6hjzaEdeMmoZH18YMdnPF/EEw2WcUTo/PeD/PLeJN6/ZYs16+J0rnAIIm/FONBdSR9hm+1Q1Pqt+So7g==}
 
-  '@nexload-sdk/healthcheck@5.0.0':
-    resolution: {integrity: sha512-qbbFEmyUPH0u4+FeOaf0QkCra02XULiC8mZPJK/33BxvmM0VwBPV0gMLUyPXIvmxJ2iixgAgOqyUpUNVqSpSDw==}
+  '@nexload-sdk/healthcheck@5.1.0':
+    resolution: {integrity: sha512-TsLsGe0c66Rq3trCb60R6dXUmqge4YfCU5rjdPgIHU/rHDdJGeoqe+kJlXf2A72d32Zdpn+QlRMIuD2c7BVX0Q==}
 
   '@nexload-sdk/jwt@1.1.0':
     resolution: {integrity: sha512-6R4DXM6tnHPYPLWDtmVC1pVDf9uY6MWlfIEfxFzsztrt5LOvcAXQmsnxi4oiGolCXBhEYTQgNZ2K3u/EOl7w5Q==}
 
-  '@nexload-sdk/logger@5.0.1':
-    resolution: {integrity: sha512-JJ/F/txX9A9TYXR2Xmhi/dF6+ZdSfjtmf720vWmYoTN/DPPRgrPi80WITICOx76CVlX+3+V13EMAy/ayDkMcPQ==}
+  '@nexload-sdk/logger@5.1.0':
+    resolution: {integrity: sha512-J/cLMlGEHyp8wmf+y2g5zsZMNqrfgYuevdb3piBahKUkemZ4+BCOYrWvMZV9rMNNh60pwBB1CMXfsKkXrahRfw==}
 
-  '@nexload-sdk/payload-editor@2.0.0':
-    resolution: {integrity: sha512-rs2mR5fA8dTCdLsA0Yxv0aRdAQsOrPcsBk2sawql8bILWnj/2FczfsoL9kbSFhI1r+NhJNp5d/jZMLyjRLyT/g==}
+  '@nexload-sdk/payload-editor@2.1.0':
+    resolution: {integrity: sha512-NUpRn1+FHDGPlo/4q4dRISD3WCWXoeMRx2JAoRgEKdJDmWRuPQE9irNTPrKaBnRHV2RZHnODnv9BGWLyJHz3iw==}
     peerDependencies:
       '@payloadcms/richtext-lexical': '>=3.68.5 <4'
       payload: '>=3.68.5 <4'
 
-  '@nexload-sdk/payload-fields@4.1.0':
-    resolution: {integrity: sha512-5lV1A5bS6HJsi/g0USM5Yme29fU2fjBvN3BjAnL3MJbWcEySmPzQbI0BmijxPb153vVL8zeUPX5Tmioq5tpzsA==}
+  '@nexload-sdk/payload-fields@4.2.0':
+    resolution: {integrity: sha512-3uCA219obb1N8NF90z3N8dYA4TPpjIxaQAU7OwjnnS4f8Re4IuPYvxXnFDZ56hzncnWwQRF2OFNqzP46Fddr2Q==}
     peerDependencies:
       '@nexload-sdk/payload-schema': '>=3.0.0'
       '@payloadcms/ui': '>=3.85.0 <4.0.0'
@@ -1755,13 +1756,13 @@ packages:
       zod:
         optional: true
 
-  '@nexload-sdk/payload-hooks@3.1.0':
-    resolution: {integrity: sha512-uh8q8WHc8yW0EQ9QhSIM1BqGvPEwxeAQfDZ3/UZCxWxWsE73Yy7wbJSVfDVS6hj/kSNNaFKAWc4jji6wmWsvAw==}
+  '@nexload-sdk/payload-hooks@3.2.0':
+    resolution: {integrity: sha512-lobrsALRHfyoqaTwM35aVNlQ5zhVQCMTrEa/zkXMnJHEn2A6E3TTVC3ur51ZK64DxD7v8RISVVzGnI0J6Dvj2w==}
     peerDependencies:
       payload: '>=3.85.0 <4.0.0'
 
-  '@nexload-sdk/payload-operations@2.0.1':
-    resolution: {integrity: sha512-fD2eP5bVdMmQzWjIV9W+gPIms0uysy5PPJZ95zYenVoJFHKS+AlWm3ahE01+WUKeTqOvd25y+2YRAUt2qrAzNw==}
+  '@nexload-sdk/payload-operations@2.1.0':
+    resolution: {integrity: sha512-i+alHGVp3qfVwqSFPb/OZhXRXXiLEDvhmjsGLTZ/wdC+GMRZ5Npm3UhlDSrXg8faxOViQ9wPGoBYYgKGmNtIdg==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@payloadcms/sdk': '>=3.85.0 <4.0.0'
@@ -1771,8 +1772,8 @@ packages:
       '@payloadcms/sdk':
         optional: true
 
-  '@nexload-sdk/payload-preset@1.1.0':
-    resolution: {integrity: sha512-jhbczQzM6Q3x8vGod7Up5Jje6Vs4vjoAvROkoqDqEpeDcHwGPLnxplWaojwDmgHBhiTJZYpwnu0WukAuJYl0+g==}
+  '@nexload-sdk/payload-preset@1.2.0':
+    resolution: {integrity: sha512-J6C57K9jhvlL/XvAfKX8rVwelhAkdKv+iQhJBAhMr5q/Vrsnj/nz+020t3/nD4iPPvJAOyzA8VYk7mNhWASgQA==}
     peerDependencies:
       '@payloadcms/translations': '>=3.85.0 <4.0.0'
       '@payloadcms/ui': '>=3.85.0 <4.0.0'
@@ -1780,8 +1781,8 @@ packages:
       react: ^19.0.1 || ^19.1.2 || ^19.2.1
       react-dom: ^19.0.1 || ^19.1.2 || ^19.2.1
 
-  '@nexload-sdk/payload-revalidate@1.0.0':
-    resolution: {integrity: sha512-G0XMTTrHVIIWOvwX0e/CezQiLctNikDDQ00+maWyiTMSgBbLpZ99mCrTyNR3IvvWQjnC3Zz5C9OXuBeNUFSSDQ==}
+  '@nexload-sdk/payload-revalidate@1.1.0':
+    resolution: {integrity: sha512-LjJf8b3LtOO6LngETbD0TpLeCe89YeT0UQGqXhqsuuVcWsqgSA/l3Zz/7+Q3OBqcRTIpX0BBASXPz8tZvjLdgQ==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       next: '>=16.0.0 <17'
@@ -1790,15 +1791,15 @@ packages:
       next:
         optional: true
 
-  '@nexload-sdk/payload-schema@3.0.0':
-    resolution: {integrity: sha512-Vn92LezKEM09pvxEpCHusiegV++D4XsBsUoKzm/ydHC28VX0tgxGggUtlvQBL6XYScf7kBrUujk7fHV4NH50Qw==}
+  '@nexload-sdk/payload-schema@3.1.0':
+    resolution: {integrity: sha512-/+yTkUwJFAyLKmDWmkPwITFH2qAO8Hd5hLMOSzEKwKqwMYlBFWfuhd2POi4V92bOGWK6wZC1ZqB4VCCOj0CpXg==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       payload: '>=3.85.0 <4.0.0'
       zod: '>=4.1.0 <5.0.0'
 
-  '@nexload-sdk/persian@1.1.0':
-    resolution: {integrity: sha512-J1pdE9fKTk4ErSyvf9C31SBAfcZV3WQEzFo/rNiGnC8EpbT2vaIhWGhvvCZFKQ/XS7KeaY1gPLMUM7sCFqvMYA==}
+  '@nexload-sdk/persian@1.2.0':
+    resolution: {integrity: sha512-SGO/8njYGP3FqZnt7FoQq4lBYFExDTsxR4r8Em/xxtvivqxX5wsjAxauDNXT0evDhKceTBevZrBZJOfiNglMlg==}
     engines: {node: '>=20'}
     peerDependencies:
       zod: '>=4.1.0 <5.0.0'
@@ -1806,8 +1807,8 @@ packages:
       zod:
         optional: true
 
-  '@nexload-sdk/seo@1.0.0':
-    resolution: {integrity: sha512-Wi3guttTsEhBoqUeMyqw1wBPdV13aCMtRk5LOj+xrtI1mc0JNh4yqB3T/EfaS9SUl+FAmqSB9UcOPB9YxzgG2Q==}
+  '@nexload-sdk/seo@1.1.0':
+    resolution: {integrity: sha512-7jp0O6G3f6m09ED3dBhxoUI02UZ8TDZnntLS9uUtBRh5jhTF576cPHN8P+FE8xn8ToH9dy0lDkW0ugFNL+gvaQ==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@payloadcms/plugin-seo': '>=3.85.0 <4.0.0'
@@ -6530,7 +6531,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@nexload-sdk/eslint-config@9.39.3(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)':
+  '@nexload-sdk/eslint-config@9.40.0(eslint@9.39.5(jiti@2.7.0))(turbo@2.11.13)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 9.39.5
       '@next/eslint-plugin-next': 16.2.6
@@ -6552,74 +6553,74 @@ snapshots:
       - turbo
       - typescript
 
-  '@nexload-sdk/healthcheck-bun@3.0.1':
+  '@nexload-sdk/healthcheck-bun@3.1.0':
     dependencies:
-      '@nexload-sdk/healthcheck': 5.0.0
+      '@nexload-sdk/healthcheck': 5.1.0
 
-  '@nexload-sdk/healthcheck-next@3.1.0':
+  '@nexload-sdk/healthcheck-next@3.2.0':
     dependencies:
-      '@nexload-sdk/healthcheck': 5.0.0
-      '@nexload-sdk/healthcheck-prometheus': 3.0.1
+      '@nexload-sdk/healthcheck': 5.1.0
+      '@nexload-sdk/healthcheck-prometheus': 3.1.0
 
-  '@nexload-sdk/healthcheck-node@3.0.1':
+  '@nexload-sdk/healthcheck-node@3.1.0':
     dependencies:
-      '@nexload-sdk/healthcheck': 5.0.0
+      '@nexload-sdk/healthcheck': 5.1.0
 
-  '@nexload-sdk/healthcheck-payload@3.0.1(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
+  '@nexload-sdk/healthcheck-payload@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
     dependencies:
-      '@nexload-sdk/healthcheck': 5.0.0
+      '@nexload-sdk/healthcheck': 5.1.0
     optionalDependencies:
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
 
-  '@nexload-sdk/healthcheck-prometheus@3.0.1':
+  '@nexload-sdk/healthcheck-prometheus@3.1.0':
     dependencies:
-      '@nexload-sdk/healthcheck': 5.0.0
+      '@nexload-sdk/healthcheck': 5.1.0
 
-  '@nexload-sdk/healthcheck@5.0.0': {}
+  '@nexload-sdk/healthcheck@5.1.0': {}
 
   '@nexload-sdk/jwt@1.1.0':
     dependencies:
       jsonwebtoken: 9.0.3
 
-  '@nexload-sdk/logger@5.0.1':
+  '@nexload-sdk/logger@5.1.0':
     dependencies:
       pino: 10.4.0
 
-  '@nexload-sdk/payload-editor@2.0.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
+  '@nexload-sdk/payload-editor@2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
     dependencies:
       '@payloadcms/richtext-lexical': 3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27)
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
 
-  '@nexload-sdk/payload-fields@4.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/payload-fields@4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@nexload-sdk/persian': 1.1.0(zod@4.6.7)
+      '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
       '@payloadcms/ui': 3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       react: 19.3.1
       react-day-picker: 9.14.0(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@nexload-sdk/payload-schema': 3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
+      '@nexload-sdk/payload-schema': 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       zod: 4.6.7
 
-  '@nexload-sdk/payload-hooks@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
+  '@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
     dependencies:
-      '@nexload-sdk/logger': 5.0.1
+      '@nexload-sdk/logger': 5.1.0
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
 
-  '@nexload-sdk/payload-operations@2.0.1(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
+  '@nexload-sdk/payload-operations@2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
     dependencies:
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       zod: 4.6.7
     optionalDependencies:
       '@payloadcms/sdk': 3.94.2(graphql@16.12.0)(typescript@6.0.3)
 
-  '@nexload-sdk/payload-preset@1.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/payload-preset@1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@nexload-sdk/logger': 5.0.1
-      '@nexload-sdk/payload-fields': 4.1.0(@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@nexload-sdk/payload-hooks': 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
-      '@nexload-sdk/persian': 1.1.0(zod@4.6.7)
+      '@nexload-sdk/logger': 5.1.0
+      '@nexload-sdk/payload-fields': 4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@nexload-sdk/payload-hooks': 3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
       '@payloadcms/translations': 3.94.2
       '@payloadcms/ui': 3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
@@ -6629,29 +6630,29 @@ snapshots:
       - '@nexload-sdk/payload-schema'
       - zod
 
-  '@nexload-sdk/payload-revalidate@1.0.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
+  '@nexload-sdk/payload-revalidate@1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
     dependencies:
-      '@nexload-sdk/logger': 5.0.1
-      '@nexload-sdk/payload-hooks': 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+      '@nexload-sdk/logger': 5.1.0
+      '@nexload-sdk/payload-hooks': 3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
     optionalDependencies:
-      next: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+      next: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
 
-  '@nexload-sdk/payload-schema@3.0.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
+  '@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
     dependencies:
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       zod: 4.6.7
 
-  '@nexload-sdk/persian@1.1.0(zod@4.6.7)':
+  '@nexload-sdk/persian@1.2.0(zod@4.6.7)':
     optionalDependencies:
       zod: 4.6.7
 
-  '@nexload-sdk/seo@1.0.0(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
+  '@nexload-sdk/seo@1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)':
     dependencies:
-      '@nexload-sdk/logger': 5.0.1
-      '@nexload-sdk/persian': 1.1.0(zod@4.6.7)
+      '@nexload-sdk/logger': 5.1.0
+      '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
     optionalDependencies:
-      next: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+      next: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - zod
@@ -7078,7 +7079,7 @@ snapshots:
       graphql-http: 1.22.4(graphql@16.12.0)
       graphql-playground-html: 1.6.30
       http-status: 2.1.0
-      next: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+      next: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
       path-to-regexp: 6.3.0
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       qs-esm: 8.0.1
@@ -7169,7 +7170,7 @@ snapshots:
       date-fns: 4.1.0
       dequal: 2.0.3
       md5: 2.3.0
-      next: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+      next: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
       object-to-formdata: 4.5.1
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       qs-esm: 8.0.1
@@ -9620,7 +9621,7 @@ snapshots:
 
   natural-orderby@5.0.0: {}
 
-  next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1):
+  next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1):
     dependencies:
       '@next/env': 16.5.0
       '@next/safe-image-optimization': 0.0.5
@@ -9630,7 +9631,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      styled-jsx: 5.1.6(@babel/core@7.29.7)(react@19.3.1)
+      styled-jsx: 5.1.6(react@19.3.1)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.5.0
       '@next/swc-darwin-x64': 16.5.0
@@ -9669,12 +9670,12 @@ snapshots:
 
   normalize-path@3.0.0: {}
 
-  nuqs@2.10.3(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(react@19.3.1):
+  nuqs@2.10.3(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(react@19.3.1):
     dependencies:
       '@standard-schema/spec': 1.1.0
       react: 19.3.1
     optionalDependencies:
-      next: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
+      next: 16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
 
   object-assign@4.1.1: {}
 
@@ -10545,12 +10546,10 @@ snapshots:
     dependencies:
       '@tokenizer/token': 0.3.0
 
-  styled-jsx@5.1.6(@babel/core@7.29.7)(react@19.3.1):
+  styled-jsx@5.1.6(react@19.3.1):
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
-    optionalDependencies:
-      '@babel/core': 7.29.7
 
   stylis@4.2.0: {}
 

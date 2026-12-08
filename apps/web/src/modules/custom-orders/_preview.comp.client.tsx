@@ -31,12 +31,12 @@ export function CustomOrderPreview({
   return (
     <aside
       aria-label="پیش‌نمایش طرح"
-      className="focus-visible:ring-focus lg:sticky lg:top-28 lg:sticky-aside-max-height lg:overflow-y-auto focus-visible:ring-2 focus-visible:outline-none"
+      className="focus-visible:ring-focus lg:sticky-aside-max-height focus-visible:ring-2 focus-visible:outline-none lg:sticky lg:top-28 lg:overflow-y-auto"
       role="region"
       tabIndex={isDesktop ? 0 : undefined}
     >
-      <div className="border-border bg-surface overflow-hidden rounded-surface border">
-        <div className="border-border flex items-center justify-between border-b p-5">
+      <div className="bg-surface-secondary rounded-surface overflow-hidden">
+        <div className="flex items-center justify-between p-5">
           <div>
             <p className="text-muted type-caption">طرح شماتیک • نمایشی</p>
             <h2 className="mt-1 font-semibold">{model}</h2>
@@ -129,7 +129,7 @@ export function CustomOrderPreview({
             )}
           </svg>
         </div>
-        <div className="border-border grid gap-3 border-t p-5 type-body">
+        <div className="type-body grid gap-3 p-5">
           <div className="flex justify-between">
             <span>جای لوگو</span>
             <b>{placement}</b>
@@ -144,11 +144,11 @@ export function CustomOrderPreview({
           </div>
         </div>
       </div>
-      <p className="text-muted mt-3 type-caption">
+      <p className="text-muted type-caption mt-3">
         رنگ و شکل تقریبی است؛ این تصویر فایل فنی تولید نیست. حداقل تعداد و امکان
         ساخت را تیم تولید تعیین می‌کند.
       </p>
-      <details className="border-border text-muted mt-4 rounded-card border p-3 type-caption">
+      <details className="bg-surface-secondary text-muted rounded-card type-caption mt-4 p-3">
         <summary className="cursor-pointer">عکس مرجع موجود سایت</summary>
         <StaticImage
           alt="عکس مرجع سایت؛ مستقل از طراحی شما"

@@ -1,3 +1,4 @@
+import { doctrineConfig } from "@nexload-sdk/eslint-config/doctrine";
 import nextJsConfig from "@nexload-sdk/eslint-config/nextjs.js";
 
 export default [
@@ -29,5 +30,18 @@ export default [
         },
       ],
     },
+  },
+  // nexload-way doctrine: file roles, import boundaries, unit size, no default
+  // exports and no `switch` in src/. Last, so it wins inside src/.
+  ...doctrineConfig,
+  {
+    // Deferred: oversized units predate the doctrine; split them in their own changes.
+    files: ["**/src/**/*.{ts,tsx}"],
+    rules: { "nexload/local-unit-size": "off" },
+  },
+  {
+    // Tests check public surfaces end to end and may reach across layers.
+    files: ["**/src/**/*.test.{ts,tsx}"],
+    rules: { "nexload/import-boundary": "off" },
   },
 ];

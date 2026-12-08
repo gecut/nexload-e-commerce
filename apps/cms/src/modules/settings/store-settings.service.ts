@@ -59,6 +59,10 @@ const storeSettingsSchema = settingGroup({
     rateBasisPoints: settingInteger(bounds.tax.rateBasisPoints, storeSettingsTaxDefaults.rateBasisPoints,),
     pricesIncludeTax: settingBoolean(storeSettingsTaxDefaults.pricesIncludeTax,),
   },),
+  productPage: settingGroup({
+    purchaseNotes: settingNullableText(),
+    careGuide: settingNullableText(),
+  },),
   trust: settingGroup({
     enamadId: settingTrustCode(),
     enamadCode: settingTrustCode(),

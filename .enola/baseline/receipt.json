@@ -1,0 +1,159 @@
+{
+  "snapshot_id": "sha256:bf61d3ace5f6c0fd172dfe3619469f15733b22c00199e18eaa4e2e7e8576347f",
+  "format_version": 1,
+  "enola_version": "0.5.3",
+  "extractor_version": "v650",
+  "generated_at": "2026-12-06T08:41:55Z",
+  "duration": "11.015713167s",
+  "repo_path": "/Users/mm25zamanian/Codes/nexload-e-commerce",
+  "git": {
+    "ref": "main",
+    "commit": "11bcf74d05b6d3775316e569fc2550ff049fc41c",
+    "dirty": true,
+    "remote": "github.com/gecut/nexload-e-commerce"
+  },
+  "extractors": [
+    "manifests",
+    "mdintent",
+    "python",
+    "typescript"
+  ],
+  "explainers": [
+    "cycles",
+    "layers",
+    "crossrepo",
+    "coverage",
+    "unused-routes",
+    "domain",
+    "query-loops",
+    "dead-methods",
+    "entry-points",
+    "messaging-coverage",
+    "god-class",
+    "hotspots",
+    "dependency-depth",
+    "exported-surface",
+    "complexity-outliers",
+    "intent",
+    "constraints",
+    "vendored-candidates",
+    "import-closure",
+    "package-metrics",
+    "dead-code",
+    "performance",
+    "packwerk",
+    "final-inheritance"
+  ],
+  "renderers": [
+    "llm_context",
+    "flows",
+    "docs"
+  ],
+  "config_hash": "sha256:0f67a3f7d2a43702071c35dbd9fd348b26e11b8d896fdbc0a9c2a3846c8471ba",
+  "ignore_glob_hash": "sha256:83dbf7e109a97f4fbe4c6255c5ea1648b57ede0e31e953295664e95171114a16",
+  "output_hashes": {
+    "docs.jsonl": "sha256:c064fccd347505dd2dc0fcac3d0f0ce6f3312b686e2a55a8cacd27e2dfb535d2",
+    "facts.jsonl": "sha256:43bbff05a5f3abbc73a5218d2dbaabff019221d990ebe10a6082fee4557dc090",
+    "flows.json": "sha256:65650aa727d22374a3f46ad8bff8637f0a0ae931cf7ddba721ca2c5598f455bf",
+    "insights.json": "sha256:b1e3492de9337c9c4d04fa5b4851b59298373de07f9863393b0f4ddb454be795",
+    "llm_context.md": "sha256:873781c30841d5f01671be7994a0432eecfb051ca470cca041aabbd560f4b4e6"
+  },
+  "fact_count": 33480,
+  "insight_count": 178,
+  "quality": {
+    "files_seen": 14657,
+    "files_parsed": 2946,
+    "files_skipped": 270,
+    "dirs_skipped": 27,
+    "skipped_sample": [
+      ".agents/skills/nexload-cto-review/evals/fixtures/approved-clean-package/test/cache.test.ts (glob: **/*.test.ts)",
+      ".agents/skills/nexload-cto-review/evals/fixtures/change-with-existing-debt/target/ (glob: **/target/**)",
+      ".agents/skills/nexload-design-context/scripts/test_validate.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ambient_motion.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ansi_display_width.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_catalog_refresh.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_catalog_summary_line_endings.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_cjk_search_aliases.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_core.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_core_data_quality.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_data_contracts.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_mode.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_preview.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_stack.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_tokens.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_detect_page_type.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_form_error_handling.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ime_composition.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_guidance.py (glob: **/test_*.py)",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_product_types.py (glob: **/test_*.py)"
+    ],
+    "parse_errors": 0,
+    "heuristic_insights": 176,
+    "coverage": {
+      "services_total": 0,
+      "coverage_gaps": 0,
+      "unresolved_edges": 0,
+      "extractors_reporting": 2,
+      "extraction_unresolved": 6473
+    },
+    "census": {
+      "files_walked": 14927,
+      "parsed": 2946,
+      "excluded_by_ignore": 270,
+      "excluded_by_kind": 11155,
+      "excluded_kinds": {
+        "(no extension)": 23,
+        ".cjs": 9,
+        ".css": 178,
+        ".diff": 1,
+        ".dockerignore": 1,
+        ".dot": 2,
+        ".ds_store": 2,
+        ".env": 3,
+        ".example": 4,
+        ".gitignore": 7,
+        ".graphify_python": 1,
+        ".graphify_root": 1,
+        ".graphifyignore": 1,
+        ".ico": 2,
+        ".jpg": 195,
+        ".json": 577,
+        ".lock": 2,
+        ".log": 46,
+        ".mdx": 30,
+        ".mp4": 1,
+        ".npmrc": 1,
+        ".pid": 1,
+        ".png": 237,
+        ".prettierignore": 1,
+        ".scss": 1,
+        ".sh": 16,
+        ".sig": 1,
+        ".svg": 1920,
+        ".tsbuildinfo": 2,
+        ".txt": 12,
+        ".webp": 7868,
+        ".woff2": 9
+      },
+      "skipped_with_cause": 556,
+      "top_skip_causes": [
+        {
+          "cause": "claimed by typescript, no facts emitted",
+          "count": 274
+        },
+        {
+          "cause": "claimed by dbt, which did not run this snapshot",
+          "count": 252
+        },
+        {
+          "cause": "claimed by manifests, no facts emitted",
+          "count": 28
+        },
+        {
+          "cause": "claimed by python, no facts emitted",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

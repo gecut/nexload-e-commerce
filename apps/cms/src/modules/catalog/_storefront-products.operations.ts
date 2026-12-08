@@ -5,6 +5,7 @@ import { relationId } from "@/shared/lib";
 import type { ProductVariant } from "../../generated/payload-types";
 import type { CatalogHandlers } from "./product.types";
 
+import { searchFilters } from "./_search-query.util";
 import { toProductCard } from "./product-card.mapper";
 
 export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProducts"] = async ({ input, req, }) => {
@@ -12,7 +13,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     { status: { equals: "published", }, }
   ];
 
-  if (input.query) filters.push({ title: { contains: input.query, }, });
+  filters.push(...searchFilters(input.query));
   const constrainedProductIds: number[][] = [];
 
   if (input.category) {
@@ -182,9 +183,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     items: pageProducts.map((product) => toProductCard(
       product,
       variantsResult.docs.filter((variant) => relationId(variant.product) === product.id),
-      mediaResult.docs.find((item) => (
-        relationId(item.product) === product.id && item.isPrimary === true
-      ))?.media,
+      mediaResult.docs.filter((item) => relationId(item.product) === product.id),
       req.url,
     )),
     page: input.page,

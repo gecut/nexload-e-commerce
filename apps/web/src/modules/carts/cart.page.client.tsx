@@ -1,16 +1,16 @@
 "use client";
 
-import { Button, Skeleton } from "@heroui/react";
-import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { TrashBinTrash } from "@solar-icons/react-perf/category/ui/Linear";
+import { Skeleton } from "@heroui/react";
+import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { formatNumber, loginRedirect } from "@/shared/lib";
 import { browserApi, readableApiError } from "@/shared/lib/client";
-import { type BreadcrumbItem, Breadcrumbs, PageHeader } from "@/shared/ui";
+import { TextButton } from "@/shared/ui";
 
+import { CartCheckoutBar } from "./_checkout-bar.comp.client";
 import {
   type CartDiscount,
   cartQuoteKey,
@@ -26,19 +26,21 @@ import { CartEmptyState, type CartEmptyStateProps } from "./empty-state.comp";
 import { CartItemRow } from "./item-row.comp.client";
 import { CartOrderSummary } from "./order-summary.comp.client";
 
-const cartTitle = "سبد خرید شما";
-const cartBreadcrumbs: BreadcrumbItem[] = [
-  { label: "خانه", href: "/" },
-  { label: "فروشگاه", href: "/shop" },
-  { label: "سبد خرید" },
-];
+const cartTitle = "سبد خرید";
+const titleClass = "type-section-title lg:type-page-title text-foreground";
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
   initial: { isAuthenticated: boolean };
+  /** Store-wide purchase terms from the CMS, shown under the checkout action. */
+  notes: readonly string[];
 };
 
-export function CartPage({ categories, initial }: CartPageProps) {
+/**
+ * The cart page, flat like the product page: a title with one muted line, the lines on white
+ * beside a soft summary panel that sticks on large screens, and a sticky bar below them.
+ */
+export function CartPage({ categories, initial, notes }: CartPageProps) {
   const {
     cart,
     clearCart,
@@ -67,7 +69,8 @@ export function CartPage({ categories, initial }: CartPageProps) {
       setDiscount(
         await requestCartDiscount(code, cartQuoteKey(cart), {
           flushPendingUpdates,
-          quote: (value) => browserApi.cart.quote(value ? { discountCode: value } : {}),
+          quote: (value) =>
+            browserApi.cart.quote(value ? { discountCode: value } : {}),
           readableError: readableApiError,
         }),
       );
@@ -90,21 +93,31 @@ export function CartPage({ categories, initial }: CartPageProps) {
 
   if (view === "loading") {
     return (
-      <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
-        {/* Mirrors the loaded page (breadcrumbs, header, grid) so the title does not shift in. */}
+      <div className="page-state-min-height pt-header-clear pb-section">
+        {/* Mirrors the loaded page (title, lines, summary) so nothing shifts when the cart arrives. */}
         <div className="site-container">
-          <Breadcrumbs className="mb-6" items={cartBreadcrumbs} />
-          <header className="mb-8">
-            <Skeleton className="h-5 w-24 rounded-control" />
-            <h1 className="type-page-title text-balance mt-1">{cartTitle}</h1>
+          <header className="mb-8 grid gap-1">
+            <h1 className={titleClass}>{cartTitle}</h1>
+            <Skeleton className="rounded-soft-sm h-5 w-40" />
           </header>
-          <div className="grid items-start gap-block lg:grid-cols-12">
-            <div className="lg:col-span-8 flex flex-col gap-4">
-              <Skeleton className="h-32 rounded-card" />
-              <Skeleton className="h-32 rounded-card" />
+          <div className="gap-block grid items-start lg:grid-cols-12">
+            <div className="grid gap-8 lg:col-span-8">
+              {[0, 1].map((index) => (
+                <div
+                  key={index}
+                  className="grid grid-cols-[5.5rem_1fr] gap-x-4 sm:grid-cols-[7rem_1fr] sm:gap-x-5"
+                >
+                  <Skeleton className="rounded-card aspect-square" />
+                  <div className="grid content-start gap-2">
+                    <Skeleton className="rounded-soft-sm h-6 w-3/4" />
+                    <Skeleton className="rounded-soft-sm h-4 w-1/2" />
+                    <Skeleton className="rounded-soft mt-3 h-11 w-36" />
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="lg:col-span-4">
-              <Skeleton className="h-96 rounded-card" />
+              <Skeleton className="rounded-surface h-96" />
             </div>
           </div>
         </div>
@@ -115,7 +128,7 @@ export function CartPage({ categories, initial }: CartPageProps) {
   if (view === "error") {
     return (
       <CartLoadError
-        className="site-container flex page-state-min-height flex-col items-center justify-center gap-4 pt-header-clear pb-section text-center"
+        className="site-container page-state-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
         onRetry={() => void refreshCart()}
       />
     );
@@ -127,38 +140,41 @@ export function CartPage({ categories, initial }: CartPageProps) {
 
   const shownDiscount = currentCartDiscount(discount, cartQuoteKey(cart));
   const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout");
+  const checkoutHref = initial.isAuthenticated
+    ? "/checkout"
+    : loginRedirect("/checkout");
+  const tierSavings = cart.items.reduce(
+    (sum, item) => sum + item.savingsAmount,
+    0,
+  );
+  const payable = shownDiscount?.applied?.discountedSubtotal ?? cart.subtotal;
 
   return (
-    <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
+    <div className="page-state-min-height pt-header-clear pb-section">
       <div className="site-container">
-        {/* Navigation Breadcrumbs */}
-        <Breadcrumbs className="mb-6" items={cartBreadcrumbs} />
-
-        {/* Page Header */}
-        <PageHeader
-          actions={
-            <Button
-              className="text-danger hover:bg-danger/10 hover:text-danger rounded-control type-label cursor-pointer gap-2"
+        <header className="mb-8 grid gap-1">
+          <h1 className={titleClass}>{cartTitle}</h1>
+          <p className="text-muted type-caption flex flex-wrap items-center gap-x-2">
+            <span>
+              {formatNumber(cart.items.length)} کالا، {formatNumber(itemCount)}{" "}
+              عدد
+            </span>
+            <span aria-hidden="true">·</span>
+            <TextButton
+              className="pointer-fine:hover:text-danger min-h-control-sm duration-fast ease-standard inline-flex cursor-pointer items-center transition-colors"
               isDisabled={isClearingAll}
               onPress={() => setIsClearDialogOpen(true)}
-              size="sm"
-              variant="secondary"
+              type="button"
             >
-              <TrashBinTrash className="size-4" />
-              <span>خالی کردن سبد</span>
-            </Button>
-          }
-          className="mb-8"
-          eyebrow={`${formatNumber(itemCount)} قلم کالا`}
-          title={cartTitle}
-        />
+              خالی کردن سبد
+            </TextButton>
+          </p>
+        </header>
 
-        {/* Main 12-Column Responsive Layout */}
-        <div className="grid items-start gap-block lg:grid-cols-12">
-          {/* Cart Items List Column (8 Columns) */}
-          <div className="lg:col-span-8 flex flex-col gap-4">
-            <ul className="flex flex-col gap-4">
+        <div className="gap-block grid items-start lg:grid-cols-12">
+          <div className="grid gap-6 lg:col-span-8">
+            {/* Flat language: space separates the lines, not cards or hairlines. */}
+            <ul aria-label="کالاهای سبد" className="grid gap-8">
               {cart.items.map((item) => {
                 const isItemPending =
                   pendingItemIds.has(item.variant.id) ||
@@ -185,19 +201,16 @@ export function CartPage({ categories, initial }: CartPageProps) {
               })}
             </ul>
 
-            <div className="pt-2">
-              <Link
-                className="inline-flex min-h-control-sm items-center gap-2 type-body font-semibold text-accent hover:underline"
-                href="/shop"
-              >
-                <AltArrowLeft className="size-4 rotate-180" />
-                <span>ادامه خرید و مشاهده سایر کالاها</span>
-              </Link>
-            </div>
+            <Link
+              className="text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard inline-flex items-center gap-1.5 justify-self-start font-semibold transition-colors"
+              href="/shop"
+            >
+              <ArrowRight aria-hidden="true" className="size-4" />
+              <span>ادامه خرید در فروشگاه</span>
+            </Link>
           </div>
 
-          {/* Sticky Order Summary Column (4 Columns): the column itself sticks, because */}
-          {/* a sticky child of a column only as tall as the child never moves. */}
+          {/* The column itself sticks: a sticky child of a column only as tall as the child never moves. */}
           <div className="lg:sticky lg:top-28 lg:col-span-4">
             <CartOrderSummary
               applyDiscount={applyDiscount}
@@ -207,13 +220,21 @@ export function CartPage({ categories, initial }: CartPageProps) {
               discountPending={discountPending}
               feedback={shownDiscount?.feedback ?? null}
               flushPendingUpdates={flushPendingUpdates}
+              notes={notes}
               setDiscountCode={setDiscountCode}
               subtotal={cart.subtotal}
+              tierSavings={tierSavings}
               totalQuantity={itemCount}
             />
           </div>
         </div>
       </div>
+
+      <CartCheckoutBar
+        checkoutHref={checkoutHref}
+        flushPendingUpdates={flushPendingUpdates}
+        payable={payable}
+      />
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
       <CartClearDialog

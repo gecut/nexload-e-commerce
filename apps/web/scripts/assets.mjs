@@ -13,7 +13,9 @@ const check = process.argv.includes("--check");
 
 async function files(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
-  const nested = await Promise.all(entries.map(async (entry) => {
+  // Dot entries (.DS_Store, tool folders such as .enola) are never source assets.
+  const visible = entries.filter((entry) => !entry.name.startsWith("."));
+  const nested = await Promise.all(visible.map(async (entry) => {
     const absolute = path.join(directory, entry.name);
     return entry.isDirectory() ? files(absolute) : [absolute];
   }));

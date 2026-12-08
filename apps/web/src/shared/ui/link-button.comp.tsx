@@ -10,6 +10,7 @@ export type LinkButtonProps = Omit<
   children: ReactNode;
   href: string;
   size?: "lg" | "md";
+  /** HeroUI's `.button--outline` class renders as the flat soft style (a fill, no edge line; globals.css). */
   variant?: "ghost" | "outline" | "primary" | "secondary";
 };
 

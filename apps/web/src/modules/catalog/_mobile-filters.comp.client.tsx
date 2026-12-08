@@ -3,14 +3,13 @@
 import { Button } from "@heroui/react";
 import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
+import { SortVertical } from "@solar-icons/react-perf/category/arrows/Linear";
+import { Tuning2 } from "@solar-icons/react-perf/category/settings/Linear";
 import { useRef, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
 import { DrawerSheet, useOverlay } from "@/shared/ui";
 
-import type { CatalogDraftScope } from "./_draft.util";
-
-import { CatalogCategoryField } from "./_category-field.comp.client";
 import {
   useCatalogCommands,
   useCatalogData,
@@ -22,24 +21,23 @@ import {
 } from "./_filter-draft.provider.client";
 import { CatalogPriceField } from "./_price-field.comp.client";
 import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
-import { type CatalogSort, catalogSortOptions } from "./_sort-options.constants";
+import {
+  type CatalogSort,
+  catalogSortOptions,
+} from "./_sort-options.constants";
 import { CatalogSortRadios } from "./_sort-radios.comp.client";
 import { CatalogTagFields } from "./_tag-fields.comp.client";
 
-type Kind = "category" | "price" | "tags" | "sort";
+type Kind = "filters" | "sort";
 type DrawerLifecycle = {
   open: boolean;
   close: () => void;
   finish: (open: boolean) => void;
 };
-type FilterDrawerProps = DrawerLifecycle & { kind: Exclude<Kind, "sort"> };
-const titles = {
-  category: "دسته‌بندی",
-  price: "بازه قیمت",
-  tags: "ویژگی‌ها",
-  sort: "مرتب‌سازی",
-};
-function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
+const titles = { filters: "فیلترها", sort: "مرتب‌سازی" };
+
+/** Price and features in one sheet; the categories stay in the rail above the grid. */
+function FilterDrawer({ close, open, finish }: DrawerLifecycle) {
   const { facets } = useCatalogData();
   const { pending } = useCatalogStatus();
   const { draft, update, clear, apply } = useCatalogDraft();
@@ -77,17 +75,9 @@ function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
       }}
       onOpenChangeComplete={complete}
       open={open}
-      title={titles[kind]}
+      title={titles.filters}
     >
-      {kind === "category" ? (
-        <CatalogCategoryField
-          categories={facets.categories}
-          category={draft.category}
-          disabled={pending}
-          onChange={(category) => update({ category })}
-        />
-      ) : null}
-      {kind === "price" ? (
+      <div className="grid gap-8">
         <CatalogPriceField
           disabled={pending}
           maximumAvailablePrice={facets.priceRange?.maximumPrice}
@@ -96,15 +86,13 @@ function FilterDrawer({ kind, close, open, finish }: FilterDrawerProps) {
           minimumPrice={draft.min}
           onChange={update}
         />
-      ) : null}
-      {kind === "tags" ? (
         <CatalogTagFields
           disabled={pending}
           onChange={(tag) => update({ tag })}
           selectedTags={draft.tag}
           tags={facets.tags}
         />
-      ) : null}
+      </div>
     </DrawerSheet>
   );
 }
@@ -150,7 +138,6 @@ function SortDrawer({ close, open, finish }: DrawerLifecycle) {
 function MobileControls() {
   const { activeOverlay, closeOverlay, isOpen, openOverlay } = useOverlay();
   const [active, setActive] = useState<Kind | null>(null);
-  const { facets } = useCatalogData();
   const { filters, pending, identity } = useCatalogStatus();
 
   useUpdateEffect(() => {
@@ -186,53 +173,57 @@ function MobileControls() {
       ? isOpen("sort-sheet")
       : Boolean(active && isOpen("filter-sheet"));
 
-  const summary = {
-    category: facets.categories.find((item) => item.slug === filters.category)
-      ?.title,
-    price: filters.min !== null || filters.max !== null ? "فعال" : undefined,
-    tags: filters.tag.length ? formatNumber(filters.tag.length) : undefined,
-    sort: catalogSortOptions.find((item) => item.value === filters.sort)?.label,
+  const activeFilters =
+    (filters.min !== null || filters.max !== null ? 1 : 0) + filters.tag.length;
+  const sortLabel = catalogSortOptions.find(
+    (item) => item.value === filters.sort,
+  )?.label;
+  const press = (kind: Kind) => {
+    if (pending) return;
+    setActive(kind);
+    openOverlay(kind === "sort" ? "sort-sheet" : "filter-sheet");
   };
 
   return (
     <div className="lg:hidden">
-      <div className="flex gap-2 overflow-x-auto py-2">
-        {(["category", "price", "tags", "sort"] as const).map((kind) => (
-          <Button
-            key={kind}
-            aria-haspopup="dialog"
-            // aria-disabled, not isDisabled: a disabled button drops keyboard focus to the body while the update is pending.
-            aria-disabled={pending}
-            className="min-h-11 shrink-0"
-            onPress={() => {
-              if (pending) return;
-              setActive(kind);
-              if (kind === "sort") {
-                openOverlay("sort-sheet");
-              } else {
-                openOverlay("filter-sheet");
-              }
-            }}
-            variant={summary[kind] ? "secondary" : "ghost"}
-          >
-            {titles[kind]}
-            {summary[kind] ? `: ${summary[kind]}` : ""}
-          </Button>
-        ))}
+      {/* Floats in the thumb zone, so filtering never needs a scroll back to the top. */}
+      {/* flat-exception: floating layer. The bar floats over the grid, so it takes shadow-overlay and no edge line. */}
+      <div
+        data-mobile-filter-bar=""
+        className="z-sticky-bar bg-surface shadow-overlay rounded-soft-lg mobile-filter-bar-safe-offset fixed inset-x-6 mx-auto flex max-w-sm overflow-hidden"
+      >
+        <Button
+          aria-disabled={pending}
+          aria-haspopup="dialog"
+          className="type-body min-h-12 flex-1 rounded-none font-semibold"
+          onPress={() => press("filters")}
+          variant="ghost"
+        >
+          <Tuning2 aria-hidden="true" className="size-5" />
+          فیلترها
+          {activeFilters > 0 ? (
+            <span className="bg-accent text-accent-foreground type-label grid min-w-5 place-items-center rounded-full px-1.5 tabular-nums">
+              {formatNumber(activeFilters)}
+            </span>
+          ) : null}
+        </Button>
+        {/* Flat language: the two halves of the bar need no divider; each label centres in its half. */}
+        <Button
+          aria-disabled={pending}
+          aria-haspopup="dialog"
+          className="type-body min-h-12 flex-1 rounded-none font-semibold"
+          onPress={() => press("sort")}
+          variant="ghost"
+        >
+          <SortVertical aria-hidden="true" className="size-5" />
+          {sortLabel}
+        </Button>
       </div>
       {active === "sort" ? (
         <SortDrawer close={close} finish={finish} open={open} />
       ) : active ? (
-        <CatalogFilterDraftProvider
-          resetOnNavigation={false}
-          scope={active satisfies CatalogDraftScope}
-        >
-          <FilterDrawer
-            close={close}
-            finish={finish}
-            kind={active}
-            open={open}
-          />
+        <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
+          <FilterDrawer close={close} finish={finish} open={open} />
         </CatalogFilterDraftProvider>
       ) : null}
     </div>

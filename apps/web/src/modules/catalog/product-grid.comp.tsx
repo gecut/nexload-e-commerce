@@ -7,15 +7,20 @@ import { EmptyState, LinkButton, ProductCard } from "@/shared/ui";
 
 import type { AwaitedCatalog } from "./awaited.types";
 
+/** The widest grid row: these cards sit in the first viewport, and one of their photos is the LCP. */
+const preloadedCardCount = 4;
 
 type ProductGridProps = {
   products: AwaitedCatalog["items"];
+  /** The units the visitor plans to buy; the cards price that quantity. */
+  quantity?: number;
   resetHref?: string;
   resetControl?: ReactNode;
 };
 
 export function ProductGrid({
   products,
+  quantity,
   resetHref = "/shop",
   resetControl,
 }: ProductGridProps) {
@@ -40,13 +45,19 @@ export function ProductGrid({
   return (
     <ul
       className={cn(
-        "grid grid-cols-1 gap-2 @md:gap-4 @xl:gap-6",
-        "@sm:grid-cols-2 @2xl:grid-cols-3",
+        // The cards carry their own surface, so one even gap draws the grid; no extra row gap.
+        "grid grid-cols-2 gap-3 @xl:gap-4",
+        "@2xl:grid-cols-3 @4xl:grid-cols-4",
       )}
     >
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={String(product.id)} className="min-w-0">
-          <ProductCard product={product} titleAs="h3" />
+          <ProductCard
+            imagePreload={index < preloadedCardCount}
+            product={product}
+            quantity={quantity}
+            titleAs="h3"
+          />
         </li>
       ))}
     </ul>

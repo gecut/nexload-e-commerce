@@ -17,8 +17,9 @@ function Backdrop({ className, ...props }: DrawerBackdropProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-backdrop fixed inset-0 z-drawer",
-          typeof className === "function" ? className(state) : className
+          // Position and inset live in drawer.css: iOS needs an absolute backdrop there.
+          "nexload-drawer-backdrop z-drawer",
+          typeof className === "function" ? className(state) : className,
         )
       }
     />
@@ -31,10 +32,10 @@ function Viewport({ className, ...props }: DrawerViewportProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-viewport fixed inset-0 z-drawer flex touch-none",
+          "nexload-drawer-viewport z-drawer fixed inset-0 flex touch-none",
           typeof className === "function"
             ? className(state)
-            : className || "items-end justify-center"
+            : className || "items-end justify-center",
         )
       }
     />
@@ -47,11 +48,13 @@ function Popup({ className, ...props }: DrawerPopupProps) {
       {...props}
       className={(state) =>
         cn(
-          "nexload-drawer-popup font-sans type-body bg-surface text-foreground border-border relative flex min-h-0 flex-col shadow-overlay outline-none",
+          // A floating layer: shadow-overlay gives its depth, with no edge line (spec §1.3).
+          /* flat-exception: floating layer. */
+          "nexload-drawer-popup type-body bg-surface text-foreground shadow-overlay relative flex min-h-0 flex-col font-sans outline-none",
           state.swipeDirection === "right" || state.swipeDirection === "left"
-            ? "h-dvh max-h-dvh border-s"
-            : "w-full max-w-lg rounded-t-surface border-x border-t",
-          typeof className === "function" ? className(state) : className
+            ? "h-dvh max-h-dvh"
+            : "rounded-t-surface w-full max-w-lg",
+          typeof className === "function" ? className(state) : className,
         )
       }
     />
@@ -65,24 +68,22 @@ function Content({ className, ...props }: DrawerContentProps) {
       className={(state) =>
         cn(
           "min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-4 py-5 sm:px-6",
-          typeof className === "function" ? className(state) : className
+          typeof className === "function" ? className(state) : className,
         )
       }
     />
   );
 }
 
-// z-10 is a local order, not a layer role (R-17): the only swipe area renders
-// inside the fixed, transformed header, so it paints in the header's stacking
-// context, which already sits at z-header.
+// The caller places the swipe area and picks its layer: it sits over the page.
 function SwipeArea({ className, ...props }: DrawerSwipeAreaProps) {
   return (
     <BaseDrawer.Drawer.SwipeArea
       {...props}
       className={(state) =>
         cn(
-          "fixed z-10 touch-pan-y",
-          typeof className === "function" ? className(state) : className
+          "fixed touch-pan-y",
+          typeof className === "function" ? className(state) : className,
         )
       }
     />
@@ -104,4 +105,3 @@ export const Drawer = {
   Popup,
   Content,
 };
-

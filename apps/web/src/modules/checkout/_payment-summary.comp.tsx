@@ -45,11 +45,10 @@ export function CheckoutPaymentSummary({
   preview: CheckoutPreview;
   previewPending: boolean;
   selectedShippingMethod:
-    | CheckoutPreview["availableShippingMethods"][number]
-    | undefined;
+    CheckoutPreview["availableShippingMethods"][number] | undefined;
 }) {
   return (
-    <aside className="rounded-surface bg-surface text-surface-foreground shadow-raised p-5 md:p-7 lg:sticky lg:top-28">
+    <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-28">
       <SectionHeader title="خلاصه پرداخت" />
       <dl
         aria-busy={previewPending}
@@ -82,7 +81,7 @@ export function CheckoutPaymentSummary({
           taxAmount={preview.taxAmount}
           taxIncludedInPrices={preview.taxIncludedInPrices}
         />
-        <div className="border-border type-body mt-2 flex justify-between border-t pt-4">
+        <div className="type-body mt-2 flex justify-between pt-4">
           <dt className="font-semibold">مبلغ قابل پرداخت</dt>
           <dd className="font-semibold">
             <Money amount={preview.finalAmount} />

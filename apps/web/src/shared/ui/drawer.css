@@ -1,33 +1,88 @@
 @layer components {
+  /* One tint, in the background: an inset box-shadow only paints a band 100vmax deep, which a */
+  /* page-tall iOS backdrop outgrows. 24.56% and 52.44% are the old 18% + 8% and 42% + 18% layers */
+  /* composited (1 - (1 - a)(1 - b)), so the dim on screen is unchanged. */
   .nexload-drawer-backdrop {
-    background-color: color-mix(in oklab, var(--color-black) 18%, transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--color-black) 24.56%,
+      transparent
+    );
     backdrop-filter: blur(var(--blur-xs));
-    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-black) 8%, transparent);
     opacity: 1;
     /* 450ms keeps the backdrop in step with the sheet's own transform. */
-    transition: opacity 450ms var(--ease-standard), backdrop-filter 450ms var(--ease-standard), background-color 450ms var(--ease-standard), box-shadow 450ms var(--ease-standard);
+    transition:
+      opacity 450ms var(--ease-standard),
+      backdrop-filter 450ms var(--ease-standard),
+      background-color 450ms var(--ease-standard);
+  }
+  .nexload-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+  }
+  /* iOS 26+ Safari shows the page through its toolbar, but a fixed layer stops above that */
+  /* toolbar, so the bottom of the page stayed undimmed. An absolute backdrop sized by a positioned */
+  /* <body> covers the whole page, so it reaches under the toolbar at any scroll position (Base UI's */
+  /* documented fix: mui/base-ui#2799, quick start "iOS 26 Safari"). <body> is positioned only on */
+  /* iOS and only while a backdrop is mounted: a positioned <body> moves React Aria popovers that */
+  /* open above their trigger, because they measure `bottom` from the viewport. */
+  @supports (-webkit-touch-callout: none) {
+    body:has(.nexload-drawer-backdrop) {
+      position: relative;
+    }
+    .nexload-drawer-backdrop {
+      position: absolute;
+      min-height: 100dvh;
+    }
   }
   .nexload-drawer-backdrop[data-expanded] {
-    background-color: color-mix(in oklab, var(--color-black) 42%, transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--color-black) 52.44%,
+      transparent
+    );
     backdrop-filter: blur(var(--blur-md));
-    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--color-black) 18%, transparent);
   }
   .nexload-drawer-backdrop[data-starting-style],
-  .nexload-drawer-backdrop[data-ending-style] { opacity: 0; backdrop-filter: blur(0); }
+  .nexload-drawer-backdrop[data-ending-style] {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
   /* Bottom Sheet (Default or swipeDirection="down") */
-  .nexload-drawer-popup:not([data-swipe-direction="right"]):not([data-swipe-direction="left"]),
+  .nexload-drawer-popup:not([data-swipe-direction="right"]):not(
+      [data-swipe-direction="left"]
+    ),
   .nexload-drawer-popup[data-swipe-direction="down"] {
     --drawer-top-margin: max(0.75rem, env(safe-area-inset-top, 0px));
     box-sizing: border-box;
     height: min(80dvh, calc(100dvh - var(--drawer-top-margin)));
     max-height: min(80dvh, calc(100dvh - var(--drawer-top-margin)));
-    padding-bottom: max(0px, calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
-    transform: translate3d(0, calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)), 0);
+    padding-bottom: max(
+      0px,
+      calc(
+        var(--drawer-snap-point-offset, 0px) +
+          var(--drawer-swipe-movement-y, 0px)
+      )
+    );
+    transform: translate3d(
+      0,
+      calc(
+        var(--drawer-snap-point-offset, 0px) +
+          var(--drawer-swipe-movement-y, 0px)
+      ),
+      0
+    );
     transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
   }
-  .nexload-drawer-popup:not([data-swipe-direction="right"]):not([data-swipe-direction="left"])[data-starting-style],
-  .nexload-drawer-popup:not([data-swipe-direction="right"]):not([data-swipe-direction="left"])[data-ending-style],
-  .nexload-drawer-popup:not([data-swipe-direction="right"]):not([data-swipe-direction="left"])[data-closed],
+  .nexload-drawer-popup:not([data-swipe-direction="right"]):not(
+      [data-swipe-direction="left"]
+    )[data-starting-style],
+  .nexload-drawer-popup:not([data-swipe-direction="right"]):not(
+      [data-swipe-direction="left"]
+    )[data-ending-style],
+  .nexload-drawer-popup:not([data-swipe-direction="right"]):not(
+      [data-swipe-direction="left"]
+    )[data-closed],
   .nexload-drawer-popup[data-swipe-direction="down"][data-starting-style],
   .nexload-drawer-popup[data-swipe-direction="down"][data-ending-style],
   .nexload-drawer-popup[data-swipe-direction="down"][data-closed] {
@@ -35,11 +90,11 @@
     padding-bottom: 0;
   }
 
-  /* Right Side Drawer (swipeDirection="right") */
+  /* Right Side Drawer (swipeDirection="right"): the mobile menu. */
   .nexload-drawer-popup[data-swipe-direction="right"] {
     box-sizing: border-box;
-    width: min(82vw, 320px);
-    max-width: min(82vw, 320px);
+    width: min(86vw, 22.5rem);
+    max-width: min(86vw, 22.5rem);
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
@@ -72,9 +127,13 @@
     transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
   }
   .nexload-drawer-popup[data-swiping],
-  .nexload-drawer-backdrop[data-swiping] { transition-duration: 0ms; }
+  .nexload-drawer-backdrop[data-swiping] {
+    transition-duration: 0ms;
+  }
   @media (prefers-reduced-motion: reduce) {
     .nexload-drawer-popup,
-    .nexload-drawer-backdrop { transition-duration: 0ms; }
+    .nexload-drawer-backdrop {
+      transition-duration: 0ms;
+    }
   }
 }

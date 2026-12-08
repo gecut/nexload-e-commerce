@@ -12,7 +12,10 @@ export type SkippedCartNoticeProps = {
 };
 
 /** Shown after sign-in when the guest cart merge skipped or reduced lines; navigation waits for «ادامه». */
-export function SkippedCartNotice({ items, onContinue }: SkippedCartNoticeProps) {
+export function SkippedCartNotice({
+  items,
+  onContinue,
+}: SkippedCartNoticeProps) {
   return (
     <div className="space-y-4">
       <StatusMessage tone="info">

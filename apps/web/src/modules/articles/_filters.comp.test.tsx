@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { BlogFilters } from "./_filters.comp";
+import { BlogCategoryStep, BlogSearch } from "./_filters.comp";
 
 const categories = [
   { slug: "hats", title: "کلاه" },
@@ -15,34 +15,54 @@ function links(html: string): string[] {
 }
 
 test("each category links to its filter, and only the active one has aria-current", () => {
-  const html = renderToStaticMarkup(<BlogFilters activeCategory="hats" categories={categories} />);
+  const html = renderToStaticMarkup(
+    <BlogCategoryStep activeCategory="hats" categories={categories} />,
+  );
   const anchors = links(html);
 
   assert.ok(anchors.some((link) => link.includes('href="/blogs"')));
-  assert.ok(anchors.some((link) => link.includes('href="/blogs?category=care%20tips"')));
-  const current = anchors.filter((link) => link.includes('aria-current="true"'));
+  assert.ok(
+    anchors.some((link) => link.includes('href="/blogs?category=care%20tips"')),
+  );
+  const current = anchors.filter((link) =>
+    link.includes('aria-current="true"'),
+  );
 
   assert.equal(current.length, 1);
   assert.match(current[0] ?? "", /href="\/blogs\?category=hats"/);
-  for (const link of anchors) assert.match(link, /class="[^"]*\bmin-h-control-sm\b/);
+  for (const link of anchors)
+    assert.match(link, /class="[^"]*\bmin-h-control-sm\b/);
 });
 
 test("the all link is current when no category is chosen", () => {
-  const html = renderToStaticMarkup(<BlogFilters categories={categories} />);
-  const current = links(html).filter((link) => link.includes('aria-current="true"'));
+  const html = renderToStaticMarkup(
+    <BlogCategoryStep categories={categories} />,
+  );
+  const current = links(html).filter((link) =>
+    link.includes('aria-current="true"'),
+  );
 
   assert.equal(current.length, 1);
   assert.match(current[0] ?? "", /href="\/blogs"/);
 });
 
-test("no category list is rendered without categories", () => {
-  const html = renderToStaticMarkup(<BlogFilters categories={[]} />);
+test("the category links are named by the step's question", () => {
+  const html = renderToStaticMarkup(
+    <BlogCategoryStep categories={categories} />,
+  );
 
-  assert.equal(links(html).length, 0);
+  assert.match(html, /id="blog-category-label"[^>]*>درباره چه چیزی بخوانید؟</);
+  assert.match(html, /<nav aria-labelledby="blog-category-label"/);
+});
+
+test("no category list is rendered without categories", () => {
+  const html = renderToStaticMarkup(<BlogCategoryStep categories={[]} />);
+
+  assert.equal(html, "");
 });
 
 test("the search is a GET form to /blogs with the q field and its current value", () => {
-  const html = renderToStaticMarkup(<BlogFilters categories={categories} query="نمد" />);
+  const html = renderToStaticMarkup(<BlogSearch query="نمد" />);
   const form = /<form[^>]*>/.exec(html)?.[0] ?? "";
   const inputs = html.match(/<input[^>]*>/g) ?? [];
 
@@ -58,8 +78,10 @@ test("the search is a GET form to /blogs with the q field and its current value"
 });
 
 test("the search keeps the active category in a hidden field", () => {
-  const html = renderToStaticMarkup(<BlogFilters activeCategory="hats" categories={categories} />);
-  const hidden = (html.match(/<input[^>]*>/g) ?? []).filter((input) => input.includes('type="hidden"'));
+  const html = renderToStaticMarkup(<BlogSearch activeCategory="hats" />);
+  const hidden = (html.match(/<input[^>]*>/g) ?? []).filter((input) =>
+    input.includes('type="hidden"'),
+  );
 
   assert.equal(hidden.length, 1);
   assert.match(hidden[0] ?? "", /name="category"/);

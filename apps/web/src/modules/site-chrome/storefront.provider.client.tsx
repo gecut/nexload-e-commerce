@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { RouterProvider } from "react-aria-components";
 
 import { CartDrawer, CartProvider } from "@/modules/carts";
 import { signedOutEvent } from "@/shared/lib";
@@ -24,14 +25,18 @@ export function StorefrontProviders({ children }: StorefrontProvidersProps) {
     return () => window.removeEventListener(signedOutEvent, refresh);
   }, [router]);
 
+  // React Aria links (the search suggestions, menu items) navigate through the Next.js router
+  // instead of reloading the document.
   return (
-    <PersianLocaleProvider>
-      <OverlayProvider>
-        <CartProvider>
-          {children}
-          <CartDrawer />
-        </CartProvider>
-      </OverlayProvider>
-    </PersianLocaleProvider>
+    <RouterProvider navigate={router.push} useHref={(href) => href}>
+      <PersianLocaleProvider>
+        <OverlayProvider>
+          <CartProvider>
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </OverlayProvider>
+      </PersianLocaleProvider>
+    </RouterProvider>
   );
 }

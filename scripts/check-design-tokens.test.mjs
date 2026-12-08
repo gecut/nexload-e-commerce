@@ -277,3 +277,79 @@ test("--update writes file paths and rule names in sorted order", () => {
     ].join("\n"),
   );
 });
+
+test("a resting shadow is reported and the overlay shadow passes", () => {
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="shadow-surface"'), ["resting-shadow"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="shadow-raised"'), ["resting-shadow"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="drop-shadow-xl"'), ["resting-shadow"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="shadow"'), ["resting-shadow"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="shadow-overlay shadow-none"'), []);
+});
+
+test("a border that draws a line is reported; a colour alone is not", () => {
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="border"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="border-t"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="border-b-2"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="divide-y"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="ring-2"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="border-border/60 border-accent border-0 border-none"'), []);
+});
+
+test("focus rings and focus borders pass", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", 'className="focus-visible:ring-2 focus:border data-[focus-visible=true]:ring-2"'),
+    [],
+  );
+});
+
+test("every inset and small resting shadow is reported; inset-shadow-none passes", () => {
+  for (const token of ["shadow-2xs", "shadow-xs", "shadow-inner", "inset-shadow-sm"]) {
+    assert.deepEqual(rulesOf("src/modules/cart/x.tsx", `className="${token}"`), ["resting-shadow"]);
+  }
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="inset-shadow-none"'), []);
+});
+
+test("any focus variant exempts a border; hover and breakpoint variants do not", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", 'className="group-focus-within:border peer-focus:ring-2"'),
+    [],
+  );
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="hover:border"'), ["decorative-border"]);
+  assert.deepEqual(rulesOf("src/modules/cart/x.tsx", 'className="md:border"'), ["decorative-border"]);
+});
+
+test("the HeroUI variant prop value outline passes: it renders the soft style", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", '<Button variant="outline">'),
+    [],
+  );
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", '<Button variant={"outline"}>'),
+    [],
+  );
+});
+
+test("the outline variant passes in an object and in a ternary", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", 'buttonVariants({ size: "sm", variant: "outline" })'),
+    [],
+  );
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", 'variant={page === currentPage ? "primary" : "outline"}'),
+    [],
+  );
+});
+
+test("an outline class after a variant attribute is still reported", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", '<Button variant="primary" className="outline">'),
+    ["decorative-border"],
+  );
+});
+
+test("outline as a class is still a decorative line", () => {
+  assert.deepEqual(
+    rulesOf("src/modules/cart/x.tsx", 'className="outline"'),
+    ["decorative-border"],
+  );
+});

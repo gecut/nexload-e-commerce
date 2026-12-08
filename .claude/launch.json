@@ -1,0 +1,99 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "web",
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-local-cms",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CMS_URL=http://localhost:3001",
+        "pnpm",
+        "--filter",
+        "web",
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-prod-test-secret",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "WEB_REVALIDATION_SECRET=$(openssl rand -hex 32) exec pnpm --filter web start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "cms-prod",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "cms",
+        "start"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "web-dev-local-cms",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CMS_URL=http://localhost:3001",
+        "pnpm",
+        "--filter",
+        "web",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "cms-local-seed",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PAYLOAD_SECRET=$(openssl rand -hex 32) CUSTOMER_ASSERTION_SECRET=$(openssl rand -hex 32) SMS_SETTINGS_ENCRYPTION_KEY=$(openssl rand -hex 32) CDN_URL=http://localhost:3003 exec pnpm --filter cms dev"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "cms-media-local",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3003",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/private/tmp/claude-501/s/389779717850/scratchpad/media-root"
+      ],
+      "port": 3003
+    },
+    {
+      "name": "cms-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . /private/tmp/claude-501/s/389779717850/scratchpad/lean-secrets.env; set +a; cd apps/cms && { [ -f .next/BUILD_ID ] && [ -z \"$(find src package.json ../../packages -newer .next/BUILD_ID -type f -not -path '*/node_modules/*' -not -path '*/dist/*' | head -1)\" ] || nice -n 10 pnpm build; } && CDN_URL=http://localhost:3003 NODE_OPTIONS=--max-old-space-size=512 exec nice -n 10 pnpm start"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "api-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . /private/tmp/claude-501/s/389779717850/scratchpad/lean-secrets.env; set +a; cd apps/api && nice -n 10 bun run build && exec nice -n 10 bun --smol --env-file=.env dist/index.js"
+      ],
+      "port": 3002
+    }
+  ]
+}

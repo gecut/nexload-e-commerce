@@ -16,7 +16,10 @@ import {
 function cart(subtotal: number, quantities: Array<[number, number]>): CartData {
   return {
     id: "cart-1",
-    items: quantities.map(([variantId, quantity]) => ({ quantity, variant: { id: variantId } })),
+    items: quantities.map(([variantId, quantity]) => ({
+      quantity,
+      variant: { id: variantId },
+    })),
     subtotal,
   } as unknown as CartData;
 }
@@ -24,16 +27,30 @@ function cart(subtotal: number, quantities: Array<[number, number]>): CartData {
 const pricedCart = cart(1_000_000, [[7, 1]]);
 const pricedKey = cartQuoteKey(pricedCart);
 
-function quote(status: "applied" | "not-applied" | "rejected", discountedSubtotal: number, priced: CartData = pricedCart): CartQuote {
-  return { ...priced, discountedSubtotal, discountResult: { status } } as unknown as CartQuote;
+function quote(
+  status: "applied" | "not-applied" | "rejected",
+  discountedSubtotal: number,
+  priced: CartData = pricedCart,
+): CartQuote {
+  return {
+    ...priced,
+    discountedSubtotal,
+    discountResult: { status },
+  } as unknown as CartQuote;
 }
 
 test("the quote key changes with a line quantity", () => {
-  assert.notEqual(cartQuoteKey(cart(1_000_000, [[7, 1]])), cartQuoteKey(cart(1_000_000, [[7, 2]])));
+  assert.notEqual(
+    cartQuoteKey(cart(1_000_000, [[7, 1]])),
+    cartQuoteKey(cart(1_000_000, [[7, 2]])),
+  );
 });
 
 test("the quote key changes with the subtotal", () => {
-  assert.notEqual(cartQuoteKey(cart(1_000_000, [[7, 1]])), cartQuoteKey(cart(1_100_000, [[7, 1]])));
+  assert.notEqual(
+    cartQuoteKey(cart(1_000_000, [[7, 1]])),
+    cartQuoteKey(cart(1_100_000, [[7, 1]])),
+  );
 });
 
 test("an applied quote keeps the code it was requested with", () => {
@@ -45,11 +62,17 @@ test("an applied quote keeps the code it was requested with", () => {
 });
 
 test("a rejected quote applies nothing and answers in the danger tone", () => {
-  assert.deepEqual(cartDiscountFromQuote("OFF10", quote("rejected", 1_000_000)), {
-    applied: null,
-    cartKey: pricedKey,
-    feedback: { text: "این کد تخفیف برای سبد فعلی قابل استفاده نیست.", tone: "danger" },
-  });
+  assert.deepEqual(
+    cartDiscountFromQuote("OFF10", quote("rejected", 1_000_000)),
+    {
+      applied: null,
+      cartKey: pricedKey,
+      feedback: {
+        text: "این کد تخفیف برای سبد فعلی قابل استفاده نیست.",
+        tone: "danger",
+      },
+    },
+  );
 });
 
 test("a failed quote request drops the applied discount and answers in the danger tone", () => {
@@ -63,7 +86,10 @@ test("a failed quote request drops the applied discount and answers in the dange
 test("a quote for another cart is not shown", () => {
   const discount = cartDiscountFromQuote("OFF10", quote("applied", 900_000));
 
-  assert.equal(currentCartDiscount(discount, cartQuoteKey(cart(1_000_000, [[7, 2]]))), null);
+  assert.equal(
+    currentCartDiscount(discount, cartQuoteKey(cart(1_000_000, [[7, 2]]))),
+    null,
+  );
 });
 
 test("a quote for the same cart is shown", () => {
@@ -92,7 +118,11 @@ test("a pending line change reaches the server before the quote is requested", a
   });
 
   assert.deepEqual(calls, ["flush", "quote"]);
-  assert.equal(currentCartDiscount(discount, cartQuoteKey(visible))?.applied?.discountedSubtotal, 2_700_000);
+  assert.equal(
+    currentCartDiscount(discount, cartQuoteKey(visible))?.applied
+      ?.discountedSubtotal,
+    2_700_000,
+  );
 });
 
 test("a quote of the old quantities is not shown for the optimistic cart", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from "@heroui/react";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
@@ -14,18 +14,42 @@ import type { AwaitedProduct } from "./awaited.types";
 
 import { MobilePurchaseBar } from "./_mobile-purchase-bar.comp.client";
 import { OutOfStock } from "./_out-of-stock.comp.client";
+import { PriceBlock } from "./_price-block.comp.client";
 import { ProductActions } from "./_product-actions.comp.client";
 import * as purchase from "./_purchase-state.util";
 import { PurchaseSummary } from "./_purchase-summary.comp.client";
-import { TierPriceList } from "./_tier-price-list.comp.client";
+import { TierRuler } from "./_tier-ruler.comp.client";
 import { VariantSelector } from "./_variant-selector.comp.client";
-import { ProductTrustFeatures } from "./product-trust-features.comp";
 
 type ProductPurchasePanelProps = {
+  /** Store-wide notes shown in one quiet line under the actions: shipping, returns, payment. */
+  notes: readonly string[];
   product: AwaitedProduct;
 };
 
-export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
+/** Store-wide notes in quiet wrapping text; each note leads with a small check, so a wrap never strands a separator. */
+function PurchaseNotes({ notes }: { notes: readonly string[] }) {
+  if (notes.length === 0) return null;
+
+  return (
+    <ul
+      aria-label="شرایط خرید"
+      className="text-muted type-caption flex flex-wrap gap-x-4 gap-y-1.5"
+    >
+      {notes.map((note) => (
+        <li key={note} className="inline-flex items-center gap-1.5">
+          <CheckCircle aria-hidden="true" className="size-3.5 shrink-0" />
+          {note}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ProductPurchasePanel({
+  notes,
+  product,
+}: ProductPurchasePanelProps) {
   const available = purchase.availableVariants(product.variants);
   const [variantId, setVariantId] = useState(String(available[0]?.id ?? ""));
   const selected = purchase.selectedVariant(product.variants, variantId);
@@ -42,7 +66,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   } = useCart();
 
   if (purchase.isOutOfStock(product.variants) || !selected)
-    return <OutOfStock productId={product.id} productTitle={product.title} />;
+    return <OutOfStock productId={product.id} />;
 
   const variant = selected;
   const inCartItem = cart?.items.find((item) => item.variant.id === variant.id);
@@ -113,52 +137,44 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   }
 
   return (
-    <section aria-label="انتخاب مدل و خرید" className="flex flex-col gap-6">
-      <Card
-        className="bg-surface rounded-card border-border/80 shadow-surface border"
-        variant="secondary"
-      >
-        <Card.Content className="grid gap-6 p-5 sm:p-7">
-          <VariantSelector
-            cartQuantities={cartQuantities}
-            onSelect={(id) => {
-              setVariantId(id);
-              setQuantity(1);
-            }}
-            selected={variant}
-            selectedId={variantId}
-            variants={available}
-          />
+    // Flat language: the purchase controls stand in space on the white page, with no card frame.
+    <section aria-label="انتخاب مدل و خرید" className="grid gap-6">
+      <PriceBlock unitPrice={unitPrice} variant={variant} />
 
-          <PurchaseSummary
-            currentQuantity={currentQuantity}
-            inCartQuantity={inCartQuantity}
-            isItemPending={isItemPending}
-            lineTotal={lineTotal}
-            max={max}
-            onOpenCart={openCart}
-            onQuantityChange={changeQuantity}
-            onRemove={() => void removeFromCart()}
-            unitPrice={unitPrice}
-            variant={variant}
-          >
-            <TierPriceList
-              activeTier={purchase.activeTier(variant, currentQuantity)}
-              isInCart={isInCart}
-              onTierPress={(minimum) =>
-                void applyQuantity(Math.min(max, minimum))
-              }
-              variant={variant}
-            />
-          </PurchaseSummary>
+      <VariantSelector
+        cartQuantities={cartQuantities}
+        onSelect={(id) => {
+          setVariantId(id);
+          setQuantity(1);
+        }}
+        selected={variant}
+        selectedId={variantId}
+        variants={available}
+      />
 
+      <TierRuler
+        max={max}
+        onQuantityChange={(next) => void applyQuantity(next)}
+        quantity={currentQuantity}
+        variant={variant}
+      />
+
+      <div className="grid gap-4">
+        <PurchaseSummary
+          currentQuantity={currentQuantity}
+          inCartQuantity={inCartQuantity}
+          isItemPending={isItemPending}
+          lineTotal={lineTotal}
+          max={max}
+          onOpenCart={openCart}
+          onQuantityChange={changeQuantity}
+          onRemove={() => void removeFromCart()}
+        >
           <ProductActions
             isAdding={pending}
             mode={isInCart ? "in-cart" : "add"}
             onAdd={() => void addToCart()}
-            onOpenCart={openCart}
             productId={product.id}
-            productTitle={product.title}
             purchaseMessage={
               message ? (
                 <StatusMessage tone={message.tone}>
@@ -167,10 +183,10 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               ) : null
             }
           />
-        </Card.Content>
-      </Card>
+        </PurchaseSummary>
 
-      <ProductTrustFeatures />
+        <PurchaseNotes notes={notes} />
+      </div>
 
       <MobilePurchaseBar
         inCartQuantity={inCartQuantity}

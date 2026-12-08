@@ -10,7 +10,9 @@ import { BlogPostPage } from "./post.page.server";
 
 type BlogRouteProps = { params: Promise<{ slug: string }> };
 
-export async function generateArticleDetailRouteMetadata({ params }: BlogRouteProps): Promise<Metadata> {
+export async function generateArticleDetailRouteMetadata({
+  params,
+}: BlogRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug).catch(() => null);
 
@@ -25,7 +27,9 @@ export function ArticleDetailRoutePage(props: BlogRouteProps) {
       <Suspense fallback={null}>
         <JsonLdScript
           input={props.params}
-          load={async ({ slug }) => articleSeo(await getArticle(slug), await getSeoSite()).jsonLd}
+          load={async ({ slug }) =>
+            articleSeo(await getArticle(slug), await getSeoSite()).jsonLd
+          }
         />
       </Suspense>
       <BlogPostPage {...props} />

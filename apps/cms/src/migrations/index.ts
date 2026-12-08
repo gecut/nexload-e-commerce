@@ -12,6 +12,8 @@ import * as migration_20261205_003618_sms_settings from './20261205_003618_sms_s
 import * as migration_20261205_004913_sms_deliveries from './20261205_004913_sms_deliveries';
 import * as migration_20261205_015248_shipping_and_tax from './20261205_015248_shipping_and_tax';
 import * as migration_20261205_025704_review_aggregates from './20261205_025704_review_aggregates';
+import * as migration_20261206_223501_product_search_key from './20261206_223501_product_search_key';
+import * as migration_20261207_190524_product_page_copy from './20261207_190524_product_page_copy';
 
 export const migrations = [
   {
@@ -82,6 +84,16 @@ export const migrations = [
   {
     up: migration_20261205_025704_review_aggregates.up,
     down: migration_20261205_025704_review_aggregates.down,
-    name: '20261205_025704_review_aggregates'
+    name: '20261205_025704_review_aggregates',
+  },
+  {
+    up: migration_20261206_223501_product_search_key.up,
+    down: migration_20261206_223501_product_search_key.down,
+    name: '20261206_223501_product_search_key',
+  },
+  {
+    up: migration_20261207_190524_product_page_copy.up,
+    down: migration_20261207_190524_product_page_copy.down,
+    name: '20261207_190524_product_page_copy'
   },
 ];

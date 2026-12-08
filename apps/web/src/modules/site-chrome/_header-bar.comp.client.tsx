@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@heroui/react";
 import { cn } from "@heroui/styles";
+import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import {
   CloseCircle,
@@ -15,15 +16,17 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { cartFocusReturnProps, useCart } from "@/modules/carts";
-import { formatNumber, signedOutEvent, siteAssets } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
+import { DesktopSearch, MobileSearchSheet } from "@/modules/search/client";
+import { brandAssets, formatNumber, signedOutEvent } from "@/shared/lib";
+import { fetchCurrentUser } from "@/shared/lib/client";
 import { CLOSE_MENU_LABEL, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
 import { formatCartLabel } from "./_cart-label.util";
-import { HeaderCategoryMenu } from "./_header-category-menu.comp";
-import { HeaderSearch } from "./_header-search.comp";
+import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
+import { desktopNavigation } from "./_header-navigation.util";
+import { isHeaderOnHero } from "./_header-on-hero.util";
 import { MobileNavigationDrawer } from "./_mobile-navigation-drawer.comp.client";
 
 type HeaderBarProps = {
@@ -34,7 +37,7 @@ type HeaderBarProps = {
 };
 
 async function fetchAccountSnapshot() {
-  const user = await browserApi.auth.me({});
+  const user = await fetchCurrentUser();
 
   return {
     userName: user.displayName ?? "حساب من",
@@ -51,13 +54,17 @@ export function HeaderBar({
   navigation,
   storeName,
 }: HeaderBarProps) {
-
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [userName, setUserName] = useState<string | null>(null);
 
   const { itemCount: cartCount, openCart } = useCart();
-  const { closeOverlay, isOpen: isOverlayOpen, openOverlay } = useOverlay();
+  const {
+    activeOverlay,
+    closeOverlay,
+    isOpen: isOverlayOpen,
+    openOverlay,
+  } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
   const isHomePath = pathname === "/";
 
@@ -101,118 +108,176 @@ export function HeaderBar({
     };
   }, [isHomePath]);
 
-
-  const elevated = !isHomePath || scrolled || open;
+  // Transparent with white content over the blue home hero; the white surface with dark content
+  // everywhere else, after a scroll, and while any menu, sheet or drawer is open.
+  const onHero = isHeaderOnHero({
+    isHomePath,
+    overlayOpen: activeOverlay !== null,
+    scrolled,
+  });
+  const desktopItems = desktopNavigation(navigation);
   const cartLabel = formatCartLabel(cartCount);
 
+  // The header never leaves the top. The transparent home header floats 1.25rem down only from lg.
+  const offset = onHero ? "translate-y-0 lg:translate-y-5" : "translate-y-0";
+
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-header flex h-20 items-center px-4 sm:px-6 will-change-transform",
-        "transition-[background-color,box-shadow,translate] duration-base motion-reduce:transition-none",
-        elevated
-          ? "translate-y-0 bg-surface/90 shadow-overlay backdrop-blur-md"
-          : "translate-y-5 bg-transparent shadow-none",
-      )}
-    >
-      <nav
-        aria-label="ناوبری اصلی"
-        className="site-container text-surface-foreground flex items-center gap-5"
+    <>
+      <header
+        className={cn(
+          "group/header z-header fixed inset-x-0 top-0 will-change-transform sm:px-6 lg:h-20",
+          "header-tone",
+          // Flat: a solid white surface once it scrolls, with no hairline, blur or shadow. Over the
+          // hero every focus indicator turns white, since the accent one would vanish on the blue.
+          // flat-exception: focus ring. focus-on-accent only recolours the focus indicator; it adds no line.
+          onHero ? "focus-on-accent bg-transparent" : "bg-surface",
+          offset,
+        )}
+        data-on-hero={onHero || undefined}
       >
-        {/* Below lg the drawer holds the navigation; below xl it also holds the only */}
-        {/* product search (the header search needs xl), so the trigger stays until xl. */}
-        <Button
-          aria-controls="mobile-navigation"
-          aria-expanded={open}
-          aria-label={open ? CLOSE_MENU_LABEL : "باز کردن منو"}
-          className="border-border hover:bg-surface-secondary inline-flex size-11 min-w-11 shrink-0 items-center justify-center rounded-control border transition-colors xl:hidden cursor-pointer"
-          onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
-          type="button"
-          isIconOnly
-          variant="ghost"
-        >
-          {open ? (
-            <CloseCircle className="size-6" />
-          ) : (
-            <HamburgerMenu className="size-6" />
+        <nav
+          aria-label="ناوبری اصلی"
+          className={cn(
+            "header-tone site-container relative flex h-14 items-center gap-5 lg:h-full",
+            onHero ? "text-accent-foreground" : "text-surface-foreground",
           )}
-        </Button>
-
-        {children}
-
-        <div className="hidden min-w-0 flex-1 items-center gap-1 lg:flex lg:flex-none">
-          <HeaderCategoryMenu categories={categories} />
-          {navigation.map((item) => {
-            const isCurrent = isDesktopNavigationItemCurrent(
-              pathname,
-              item.url,
-            );
-
-            return (
-              <Link
-                key={`${item.url}-${item.label}`}
-                aria-current={isCurrent ? "page" : undefined}
-                className={cn(
-                  "text-muted hover:bg-surface-secondary hover:text-surface-foreground rounded-control px-3 py-2 type-body font-semibold transition-colors",
-                  isCurrent &&
-                    "aria-[current=page]:bg-surface-secondary aria-[current=page]:text-surface-foreground",
-                )}
-                href={item.url}
-                rel={item.newTab ? "noreferrer" : undefined}
-                target={item.newTab ? "_blank" : undefined}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        <HeaderSearch className="hidden w-full max-w-xs xl:block" />
-
-        <div className="ms-auto flex items-center gap-inline">
-          <Link
-            aria-label={userName ?? "ورود به حساب کاربری"}
-            className="border-border hover:bg-surface-secondary inline-flex min-h-11 items-center gap-2 rounded-control border px-3 type-body font-semibold transition-colors"
-            href={userName ? "/profile" : "/auth"}
-          >
-            <UserCircle className="size-5" />
-            <span className="hidden max-w-24 truncate lg:inline">
-              {userName ?? "ورود"}
-            </span>
-          </Link>
+        >
+          {/* Below lg the drawer holds the navigation and the second row the search; from lg the bar shows both. */}
           <Button
-            aria-label={cartLabel}
-            className="relative"
-            {...cartFocusReturnProps("trigger")}
-            onPress={() => openCart()}
+            aria-controls="mobile-navigation"
+            aria-expanded={open}
+            aria-label={open ? CLOSE_MENU_LABEL : "باز کردن منو"}
+            // Flat: a soft pill on the white bar, transparent over the hero; no edge line (spec §1.3).
+            className={cn(
+              "rounded-soft header-tone inline-flex size-11 min-w-11 shrink-0 cursor-pointer items-center justify-center lg:hidden",
+              onHero
+                ? "text-accent-foreground pointer-fine:hover:bg-white/15"
+                : "bg-surface-secondary text-surface-foreground pointer-fine:hover:bg-surface-tertiary",
+            )}
+            onPress={() => (open ? closeOverlay() : openOverlay("mobile-menu"))}
             type="button"
             isIconOnly
-            size="lg"
-            variant="primary"
+            variant="ghost"
           >
-            <Bag className="size-5" />
-            {cartCount > 0 ? (
-              <span
-                aria-hidden="true"
-                className="bg-accent text-accent-foreground absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1 type-label"
-              >
-                {formatNumber(cartCount)}
-              </span>
-            ) : null}
+            {open ? (
+              <CloseCircle className="size-6" />
+            ) : (
+              <HamburgerMenu className="size-6" />
+            )}
           </Button>
-        </div>
-      </nav>
 
+          {/* Below lg the brand sits in the exact middle of the screen (the container's padding is
+              symmetric); from lg it takes its place in the row. */}
+          <div className="absolute inset-x-0 mx-auto w-fit lg:static lg:mx-0">
+            {children}
+          </div>
+
+          <div className="hidden min-w-0 flex-1 items-center gap-2 lg:flex lg:flex-none">
+            <HeaderCategoryMenu categories={categories} />
+            {desktopItems.map((item) => {
+              const isCurrent = isDesktopNavigationItemCurrent(
+                pathname,
+                item.url,
+              );
+
+              return (
+                <Link
+                  key={`${item.url}-${item.label}`}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={cn(
+                    "min-h-control-sm rounded-soft type-body header-tone inline-flex items-center px-3 py-2 font-semibold",
+                    onHero
+                      ? "text-accent-foreground pointer-fine:hover:bg-white/15"
+                      : "text-muted pointer-fine:hover:bg-surface-secondary pointer-fine:hover:text-surface-foreground",
+                    isCurrent &&
+                      (onHero
+                        ? "aria-[current=page]:bg-white/15"
+                        : "aria-[current=page]:bg-surface-secondary aria-[current=page]:text-surface-foreground"),
+                  )}
+                  href={item.url}
+                  rel={item.newTab ? "noreferrer" : undefined}
+                  target={item.newTab ? "_blank" : undefined}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* From lg the search sits compact beside the account and cart controls, all three one control tall. */}
+          {/* gap-2 below lg: the centred brand needs the room beside the search and cart buttons. */}
+          <div className="lg:gap-inline ms-auto flex shrink-0 items-center gap-2">
+            <DesktopSearch categories={categories} />
+            {/* Below lg: opens the full-screen search sheet (`data-search-trigger`) and its keyboard. */}
+            <button
+              aria-haspopup="dialog"
+              aria-label="جست‌وجو در محصولات"
+              className={cn(
+                "header-tone size-control min-w-control rounded-soft focus-visible:ring-focus inline-flex shrink-0 cursor-pointer items-center justify-center outline-none focus-visible:ring-2 active:scale-[0.97] lg:hidden",
+                onHero
+                  ? "text-accent-foreground pointer-fine:hover:bg-white/15"
+                  : "bg-surface-secondary text-surface-foreground pointer-fine:hover:bg-surface-tertiary",
+              )}
+              data-search-trigger=""
+              type="button"
+            >
+              <Magnifer className="size-5" />
+            </button>
+            <Link
+              aria-label={userName ?? "ورود به حساب کاربری"}
+              className={cn(
+                "h-control min-w-control rounded-soft type-body header-tone hidden items-center justify-center gap-2 px-3 font-semibold lg:inline-flex",
+                onHero
+                  ? "text-accent-foreground pointer-fine:hover:bg-white/15"
+                  : "bg-surface-secondary text-surface-foreground pointer-fine:hover:bg-surface-tertiary",
+              )}
+              href={userName ? "/profile" : "/auth"}
+            >
+              <UserCircle className="size-5" />
+              <span className="max-w-24 truncate">{userName ?? "ورود"}</span>
+            </Link>
+            <Button
+              aria-label={cartLabel}
+              // On the blue hero the filled button is white with accent text (owner rule for accent ground).
+              className={cn(
+                "header-tone size-control min-w-control relative",
+                onHero &&
+                  "text-accent bg-white active:bg-white/92 pointer-fine:hover:bg-white/95",
+              )}
+              {...cartFocusReturnProps("trigger")}
+              onPress={() => openCart()}
+              type="button"
+              isIconOnly
+              variant="primary"
+            >
+              <Bag className="size-5" />
+              {cartCount > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-accent text-accent-foreground type-label absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1"
+                >
+                  {formatNumber(cartCount)}
+                </span>
+              ) : null}
+            </Button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Outside the header: its transform would make the header the containing block of the drawer's fixed layers. */}
       <MobileNavigationDrawer
         categories={categories}
-        logo={siteAssets.logo}
+        logo={brandAssets.microMark}
         navigation={navigation}
         onClose={(options) => closeOverlay(options)}
+        onOpen={() => openOverlay("mobile-menu")}
         open={open}
         storeName={storeName}
         userName={userName}
       />
-    </header>
 
+      {/* Opens from the header's search button (`data-search-trigger`); portalled to <body> after hydration. */}
+      <MobileSearchSheet categories={categories} />
+    </>
   );
 }

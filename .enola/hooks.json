@@ -1,0 +1,19 @@
+{
+  "installed_at": "0001-01-01T00:00:00Z",
+  "events": {
+    "session-start": {
+      "first_fired": "2026-12-03T14:03:40Z",
+      "last_fired": "2026-12-08T12:08:12Z",
+      "count": 23,
+      "last_outcome": "skipped"
+    },
+    "stop": {
+      "first_fired": "2026-12-03T15:51:32Z",
+      "last_fired": "2026-12-08T12:10:10Z",
+      "count": 340,
+      "last_outcome": "declined",
+      "last_reason": "ignore_globs,version_mismatch",
+      "last_session": "a4a16804-19a2-4f12-9e81-53217709710d"
+    }
+  }
+}

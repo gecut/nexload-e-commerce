@@ -36,8 +36,9 @@ export function CartClearDialog({
           </AlertDialog.Header>
           <AlertDialog.Body>
             <p className="text-muted type-body">
-              آیا از حذف تمام اقلام موجود در سبد خرید خود اطمینان دارید؟ با تأیید
-              این عملیات، کلیه کالاهای انتخابی شما از سبد خرید پاک خواهند شد.
+              آیا از حذف تمام اقلام موجود در سبد خرید خود اطمینان دارید؟ با
+              تأیید این عملیات، کلیه کالاهای انتخابی شما از سبد خرید پاک خواهند
+              شد.
             </p>
             <StatusRegion
               className={error ? "mt-3" : undefined}
@@ -49,7 +50,7 @@ export function CartClearDialog({
               انصراف
             </Button>
             <Button
-              className="gap-2 cursor-pointer font-semibold"
+              className="cursor-pointer gap-2 font-semibold"
               isDisabled={isPending}
               onPress={() => void onConfirm()}
               variant="danger"

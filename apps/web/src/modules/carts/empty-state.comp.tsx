@@ -16,7 +16,7 @@ export function CartEmptyState({ categories }: CartEmptyStateProps) {
   const chips = categories.slice(0, MAX_CATEGORY_CHIPS);
 
   return (
-    <div className="bg-background-secondary page-state-min-height pt-header-clear pb-section">
+    <div className="page-state-min-height pt-header-clear pb-section">
       <div className="site-container flex flex-col items-center justify-center">
         <EmptyState
           action={
@@ -26,9 +26,9 @@ export function CartEmptyState({ categories }: CartEmptyStateProps) {
                 <ArrowLeft className="size-4" />
               </LinkButton>
               {chips.length > 0 ? (
-                <div className="border-border/50 mt-7 w-full border-t pt-8">
-                  <p className="type-label text-muted mb-4">
-                    یا دسته‌بندی‌های محبوب را مرور کنید:
+                <div className="mt-6 w-full">
+                  <p className="type-caption text-muted mb-3">
+                    دسته‌بندی‌های محبوب
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {chips.map((category) => (
@@ -38,7 +38,7 @@ export function CartEmptyState({ categories }: CartEmptyStateProps) {
                         href={`/shop/c/${category.slug}`}
                       >
                         <Chip
-                          className="hover:border-accent/40 type-label cursor-pointer px-3 py-1 transition-colors"
+                          className="type-label cursor-pointer px-3 py-1 transition-colors"
                           variant="soft"
                         >
                           {category.title}
@@ -50,10 +50,10 @@ export function CartEmptyState({ categories }: CartEmptyStateProps) {
               ) : null}
             </>
           }
-          className="shadow-surface w-full max-w-xl sm:p-12"
-          description="هنوز محصولی به سبد خرید خود اضافه نکرده‌اید. برای کشف جدیدترین مدل‌ها و استایل‌های منتخب، می‌توانید از کاتالوگ فروشگاه دیدن کنید."
+          className="w-full max-w-xl sm:p-12"
+          description="هنوز محصولی به سبد اضافه نکرده‌اید. از فروشگاه شروع کنید، یا یکی از دسته‌ها را باز کنید."
           icon={<Bag className="size-8" />}
-          title="سبد خرید شما در حال حاضر خالی است"
+          title="سبد خرید خالی است"
           titleAs="h1"
         />
       </div>

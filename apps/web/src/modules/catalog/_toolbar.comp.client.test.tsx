@@ -18,6 +18,7 @@ function renderPendingToolbar() {
       <CatalogDataContext
         value={{
           facets: { categories: [], priceRange: null, tags: [] },
+          quantityOptions: [{ quantity: 6, savingPercent: 10 }],
           resultPage: 1,
           totalItems: 3,
           totalPages: 1,
@@ -32,6 +33,7 @@ function renderPendingToolbar() {
               min: null,
               page: 1,
               q: "",
+              qty: 1,
               sort: "newest",
               tag: [],
             },
@@ -55,11 +57,11 @@ function buttons(html: string) {
   return html.match(/<button\b[^>]*>/g) ?? [];
 }
 
-test("a pending update keeps the sort buttons and the mobile filter triggers focusable", () => {
+test("a pending update keeps the sort and mobile filter buttons focusable", () => {
   const found = buttons(renderPendingToolbar());
 
-  // Three desktop sort buttons and four mobile triggers (category, price, tags, sort).
-  assert.equal(found.length, 7);
+  // Three desktop sort buttons and two mobile triggers (filters, sort).
+  assert.equal(found.length, 5);
   for (const button of found) {
     assert.doesNotMatch(button, /\sdisabled(="")?[\s/>]/);
     assert.match(button, /aria-disabled="true"/);

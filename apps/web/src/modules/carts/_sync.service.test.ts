@@ -5,7 +5,12 @@ import type { CartData, CartVariantId } from "./_state.service";
 
 import { createCartLineQueue } from "./_sync.service";
 
-type Call = { quantity: number; reject: (error: unknown) => void; resolve: (cart: CartData) => void; variantId: CartVariantId };
+type Call = {
+  quantity: number;
+  reject: (error: unknown) => void;
+  resolve: (cart: CartData) => void;
+  variantId: CartVariantId;
+};
 
 function controlledSend() {
   const calls: Call[] = [];
@@ -30,10 +35,16 @@ test("a newer request replaces the waiting one, so only the last quantity is sen
   const second = queue.enqueue(7, 3, 2);
   const third = queue.enqueue(7, 4, 3);
   await settle();
-  assert.deepEqual(calls.map((call) => call.quantity), [2]);
+  assert.deepEqual(
+    calls.map((call) => call.quantity),
+    [2],
+  );
   calls[0]?.resolve(cart("a"));
   await settle();
-  assert.deepEqual(calls.map((call) => call.quantity), [2, 4]);
+  assert.deepEqual(
+    calls.map((call) => call.quantity),
+    [2, 4],
+  );
   calls[1]?.resolve(cart("b"));
   assert.deepEqual(await first, { cart: cart("a"), sequence: 1 });
   assert.deepEqual(await second, { cart: cart("b"), sequence: 3 });
@@ -48,13 +59,22 @@ test("calls run one at a time across variants, in arrival order", async () => {
   void queue.enqueue(8, 1, 2);
   void queue.enqueue(9, 1, 3);
   await settle();
-  assert.deepEqual(calls.map((call) => call.variantId), [7]);
+  assert.deepEqual(
+    calls.map((call) => call.variantId),
+    [7],
+  );
   calls[0]?.resolve(cart("a"));
   await settle();
-  assert.deepEqual(calls.map((call) => call.variantId), [7, 8]);
+  assert.deepEqual(
+    calls.map((call) => call.variantId),
+    [7, 8],
+  );
   calls[1]?.resolve(cart("b"));
   await settle();
-  assert.deepEqual(calls.map((call) => call.variantId), [7, 8, 9]);
+  assert.deepEqual(
+    calls.map((call) => call.variantId),
+    [7, 8, 9],
+  );
 });
 
 test("a failed call rejects its requests and the queue keeps going", async () => {

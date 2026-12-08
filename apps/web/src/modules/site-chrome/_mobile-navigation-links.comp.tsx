@@ -1,15 +1,18 @@
-import type { ComponentType, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { cn } from "@heroui/styles";
-import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { House } from "@solar-icons/react-perf/category/building/Linear";
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { HandShake } from "@solar-icons/react-perf/category/hands/Linear";
-import { DocumentText } from "@solar-icons/react-perf/category/notes/Linear";
-import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
-import { UsersGroupTwoRounded } from "@solar-icons/react-perf/category/users/Linear";
-import { Gallery } from "@solar-icons/react-perf/category/video/Linear";
+import { Notebook } from "@solar-icons/react-perf/category/notes/Linear";
+import { Shop } from "@solar-icons/react-perf/category/shopping/Linear";
+import {
+  GalleryWide,
+  Home2,
+  InfoCircle,
+} from "@solar-icons/react-perf/category/style/Linear";
+import { Link as LinkIcon } from "@solar-icons/react-perf/category/text-formatting/Linear";
 import Link from "next/link";
+import { match } from "ts-pattern";
 
 import type { NavigationItem } from "./_navigation.types";
 
@@ -23,72 +26,60 @@ export type MobileNavigationLinksProps = {
   pathname: string;
 };
 
-function getNavigationIcon(url: string): ComponentType<{ className?: string }> {
-  if (url === "/") return House;
-  if (url.startsWith("/shop")) return Bag;
-  if (url.startsWith("/blogs")) return DocumentText;
-  if (url.startsWith("/portfolio")) return Gallery;
-  if (url.startsWith("/about-us")) return UsersGroupTwoRounded;
-  if (url.startsWith("/contact")) return Phone;
-  if (url.startsWith("/cooperation")) return HandShake;
-
-  return DocumentText;
+function isCurrentPage(pathname: string, url: string) {
+  return url === "/"
+    ? pathname === "/"
+    : pathname === url || pathname.startsWith(`${url}/`);
 }
 
+// One icon per storefront page; the CMS can name any URL, so an unknown one gets a plain link icon.
+function iconFor(url: string) {
+  return match(url)
+    .with("/", () => Home2)
+    .with("/shop", () => Shop)
+    .with("/blogs", () => Notebook)
+    .with("/portfolio", () => GalleryWide)
+    .with("/about-us", () => InfoCircle)
+    .with("/contact", () => Phone)
+    .with("/cooperation", () => HandShake)
+    .otherwise(() => LinkIcon);
+}
+
+/** Every CMS page as an icon row: the drawer's main list, under the account and above the categories. */
 export function MobileNavigationLinks({
   navigation,
   onNavigate,
   pathname,
 }: MobileNavigationLinksProps) {
   return (
-    <nav
-      aria-label="ناوبری موبایل"
-      className="mt-2"
-      data-base-ui-swipe-ignore
-    >
-      <ul className="grid gap-1">
+    <nav aria-label="صفحه‌ها" data-base-ui-swipe-ignore>
+      <ul className="grid">
         {navigation.map((item) => {
-          const isCurrent =
-            item.url === "/"
-              ? pathname === "/"
-              : pathname === item.url || pathname.startsWith(`${item.url}/`);
-          const Icon = getNavigationIcon(item.url);
+          const isCurrent = isCurrentPage(pathname, item.url);
+          const Icon = iconFor(item.url);
 
           return (
             <li key={`${item.url}-${item.label}`}>
               <Link
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3.5 rounded-card px-3.5 py-3 type-body font-semibold transition-colors select-none",
-                  isCurrent
-                    ? "bg-accent/10 text-accent font-semibold shadow-surface"
-                    : "text-foreground hover:bg-surface-secondary hover:text-foreground",
+                  "type-body min-h-control rounded-soft duration-fast ease-standard flex items-center gap-3 px-3 transition-transform select-none",
+                  "pointer-fine:hover:bg-surface-secondary active:scale-[0.98] motion-reduce:active:scale-100",
+                  isCurrent ? "text-accent font-semibold" : "text-foreground",
                 )}
-                data-base-ui-swipe-ignore
                 href={item.url}
-                onClick={(e) => onNavigate(item.url, e, item.newTab)}
+                onClick={(event) => onNavigate(item.url, event, item.newTab)}
                 rel={item.newTab ? "noreferrer" : undefined}
                 target={item.newTab ? "_blank" : undefined}
               >
-                <span
+                <Icon
                   aria-hidden="true"
                   className={cn(
-                    "grid size-8 shrink-0 place-items-center rounded-control transition-colors",
-                    isCurrent
-                      ? "bg-accent/15 text-accent"
-                      : "bg-surface-secondary text-muted",
-                  )}
-                >
-                  <Icon className="size-4.5" />
-                </span>
-                <span className="flex-1 truncate">{item.label}</span>
-                <AltArrowLeft
-                  aria-hidden="true"
-                  className={cn(
-                    "size-4 shrink-0 transition-colors",
+                    "size-6 shrink-0",
                     isCurrent ? "text-accent" : "text-muted",
                   )}
                 />
+                <span className="truncate">{item.label}</span>
               </Link>
             </li>
           );

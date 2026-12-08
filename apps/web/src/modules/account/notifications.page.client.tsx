@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { formatDate, notificationsPageSize } from "@/shared/lib";
-import { browserApi, readableApiError, usePagedList } from "@/shared/lib/client";
+import {
+  browserApi,
+  readableApiError,
+  usePagedList,
+} from "@/shared/lib/client";
 import { EmptyState, PageHeader, Pagination, StatusMessage } from "@/shared/ui";
 
 import type { NotificationsResult } from "./profile.types";
@@ -22,14 +26,13 @@ export function NotificationsPage({
   initial: NotificationsResult;
 }) {
   // Page 1 comes from the server.
-  const { focusRefFor, message, page, refresh, result, setMessage, showPage } = usePagedList(
-    initial,
-    (nextPage) =>
+  const { focusRefFor, message, page, refresh, result, setMessage, showPage } =
+    usePagedList(initial, (nextPage) =>
       browserApi.notifications.list({
         page: nextPage,
         pageSize: notificationsPageSize,
       }),
-  );
+    );
   const [pending, setPending] = useState(false);
 
   async function markRead(notificationId: Notification["id"]) {
@@ -57,7 +60,9 @@ export function NotificationsPage({
   }
 
   if (!result) {
-    return <AccountAsyncState focusRef={focusRefFor("status")} message={message} />;
+    return (
+      <AccountAsyncState focusRef={focusRefFor("status")} message={message} />
+    );
   }
   const hasUnread = result.items.some((item) => !item.readAt);
 
@@ -76,7 +81,6 @@ export function NotificationsPage({
             </Button>
           ) : null
         }
-        eyebrow="رویدادهای حساب"
         title="اعلان‌ها"
         titleRef={focusRefFor("heading")}
       />
@@ -98,7 +102,7 @@ export function NotificationsPage({
             return (
               <li key={String(item.id)}>
                 <AccountSurface
-                  className={!item.readAt ? "border-accent/40" : "opacity-75"}
+                  className={!item.readAt ? "bg-accent/10" : "opacity-75"}
                 >
                   <Card.Header>
                     <Card.Title className="break-words">

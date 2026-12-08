@@ -57,17 +57,21 @@ function submitButton(html: string): string {
 
 const DISABLED = /\sdisabled(="")?[\s/>]/;
 
-test("the auth card is at most 28rem wide, uses p-block and keeps the title opaque", () => {
+test("the auth form sits in one flat two-tone card: the accent brand panel beside the form", () => {
   const html = renderToStaticMarkup(
-    <AuthShell title="ورود">
+    <AuthShell heading={{ title: "ورود" }}>
       <p>محتوا</p>
     </AuthShell>,
   );
+  const card = /<div class="([^"]*\bform-card\b[^"]*)"/.exec(html)?.[1] ?? "";
+  const panel = /<aside class="([^"]*)"/.exec(html)?.[1] ?? "";
 
-  assert.match(html, /\bmax-w-md\b/);
-  assert.match(html, /\bp-block\b/);
-  assert.doesNotMatch(html, /\bp-6\b/);
-  assert.doesNotMatch(html, /\bopacity-80\b[^"]*">ورود/);
+  assert.match(card, /\bmax-w-md\b/);
+  assert.match(card, /\blg:grid-cols-/);
+  assert.match(panel, /\bbg-accent\b/);
+  assert.match(html, /\bbg-surface-secondary\b/);
+  assert.doesNotMatch(`${card} ${panel}`, /\b(border|shadow)\b/);
+  assert.match(html, /<h1[^>]*>ورود<\/h1>/);
 });
 
 test("the phone field shows the Persian placeholder inside a FormField", () => {
@@ -78,13 +82,13 @@ test("the phone field shows the Persian placeholder inside a FormField", () => {
   assert.match(html, /الزامی/);
 });
 
-test("an invalid phone renders a disabled primary submit button", () => {
+test("an invalid phone keeps the primary submit button enabled, so the press explains what is missing", () => {
   const button = submitButton(
     renderToStaticMarkup(<OtpForm otp={otpState({ phone: "0912" })} />),
   );
 
   assert.match(button, /button--primary/);
-  assert.match(button, DISABLED);
+  assert.doesNotMatch(button, DISABLED);
 });
 
 test("a pending request renders a disabled primary submit button with its label", () => {
@@ -109,7 +113,10 @@ test("a valid phone renders an enabled submit button", () => {
 test("readableApiError returns the SMS_DELIVERY_FAILED contract message", () => {
   assert.equal(
     readableApiError(
-      new ORPCError("SMS_DELIVERY_FAILED", { defined: true, message: SMS_FAILED }),
+      new ORPCError("SMS_DELIVERY_FAILED", {
+        defined: true,
+        message: SMS_FAILED,
+      }),
     ),
     SMS_FAILED,
   );
@@ -143,8 +150,36 @@ test("the forgot-password link reaches the coarse-pointer control height", () =>
   const html = renderToStaticMarkup(
     <PasswordForm passwordSignIn={passwordState()} returnUrl={null} />,
   );
-  const link = /<a class="([^"]*)" href="\/auth\/reset-password"/.exec(html)?.[1] ?? "";
+  const link =
+    /<a class="([^"]*)" href="\/auth\/reset-password"/.exec(html)?.[1] ?? "";
 
   assert.match(link, /\bmin-h-control-sm\b/);
   assert.match(link, /\binline-flex\b/);
+});
+
+test("the code step counts down in Persian digits and offers no resend until it ends", () => {
+  const html = renderToStaticMarkup(
+    <OtpForm
+      otp={otpState({
+        countdown: 119,
+        otpStep: "verify",
+        phone: "09121234567",
+      })}
+    />,
+  );
+
+  assert.match(html, /ارسال دوباره کد تا/);
+  assert.match(html, /۰۱:۵۹/);
+  assert.doesNotMatch(html, /ارسال دوباره<\/button>/);
+});
+
+test("the code step offers the resend once the countdown ends", () => {
+  const html = renderToStaticMarkup(
+    <OtpForm
+      otp={otpState({ countdown: 0, otpStep: "verify", phone: "09121234567" })}
+    />,
+  );
+
+  assert.match(html, /کد نرسید؟/);
+  assert.match(html, /ارسال دوباره/);
 });

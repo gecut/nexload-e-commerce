@@ -8,7 +8,13 @@ export type BlogSearchParams = {
   q?: string;
 };
 
-const categorySchema = z.string().trim().min(1).max(200).optional().catch(undefined);
+const categorySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .optional()
+  .catch(undefined);
 const searchSchema = z.string().trim().max(200).optional().catch(undefined);
 const pageSchema = z.coerce.number().int().min(1).catch(1);
 
@@ -17,7 +23,9 @@ function first(value: QueryValue): string | undefined {
 }
 
 /** The blog query is untrusted input: an invalid or blank value means no filter, and an invalid page is the first one. */
-export function readBlogSearchParams(query: Record<string, QueryValue>): BlogSearchParams {
+export function readBlogSearchParams(
+  query: Record<string, QueryValue>,
+): BlogSearchParams {
   const category = categorySchema.parse(first(query.category));
   const q = searchSchema.parse(first(query.q));
 

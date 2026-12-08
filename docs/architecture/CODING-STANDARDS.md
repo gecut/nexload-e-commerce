@@ -18,6 +18,8 @@ File roles, file names, module layout, helpers and exports follow the `nexload-w
 
 Closed unions use `match().exhaustive()`. ESLint forbids `SwitchStatement` in all six workspaces.
 
+All six workspaces also load `doctrineConfig` from `@nexload-sdk/eslint-config/doctrine` (no default exports outside framework mounts, file roles, import boundaries). The rules turned off per workspace, and why, are listed in `NEXLOAD-SDK-ADOPTION.md`.
+
 ## Zod at trust boundaries
 
 - Parse every untrusted input with a Zod schema before use: HTTP bodies, RPC input, provider responses, environment variables, URL state.

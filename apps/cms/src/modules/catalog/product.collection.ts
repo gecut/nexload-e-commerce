@@ -105,6 +105,7 @@ const productFormFields: Field[] = [
           "title",
           "slug",
           "slugLock",
+          "searchKey",
           "description",
         ]),
       },

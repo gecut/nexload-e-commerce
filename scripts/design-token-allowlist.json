@@ -1,1 +1,24 @@
-{}
+{
+  "apps/web/src/modules/carts/order-summary.comp.client.tsx": {
+    "decorative-border": 1
+  },
+  "apps/web/src/modules/custom-orders/_customize.comp.client.tsx": {
+    "decorative-border": 1
+  },
+  "apps/web/src/modules/landing/_hat-scroll-sequence.comp.client.tsx": {
+    "decorative-border": 1,
+    "resting-shadow": 1
+  },
+  "apps/web/src/modules/orders/_breakdown.comp.tsx": {
+    "decorative-border": 1
+  },
+  "apps/web/src/shared/ui/link-button.comp.tsx": {
+    "decorative-border": 1
+  },
+  "apps/web/src/shared/ui/quantity-stepper.comp.client.tsx": {
+    "decorative-border": 1
+  },
+  "apps/web/src/styles/globals.css": {
+    "decorative-border": 2
+  }
+}

@@ -56,7 +56,7 @@ export function CheckoutShippingOptions({
       {methods.map((method) => (
         <RadioTile
           key={String(method.id)}
-          className="data-[selected=true]:bg-accent/5 flex items-center justify-between gap-5 p-4"
+          className="bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 flex items-center justify-between gap-5 p-4"
           radius="card"
           value={String(method.id)}
         >
@@ -80,7 +80,10 @@ export function CheckoutShippingOptions({
               .exhaustive()}
           </span>
           <span className="type-body text-accent shrink-0 font-semibold">
-            <ShippingAmount amount={method.price} paymentMode={method.paymentMode} />
+            <ShippingAmount
+              amount={method.price}
+              paymentMode={method.paymentMode}
+            />
           </span>
         </RadioTile>
       ))}

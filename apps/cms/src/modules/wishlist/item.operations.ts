@@ -56,9 +56,7 @@ export const wishlistHandlers: WishlistHandlers = {
     return products.map((product) => toProductCard(
       product,
       variants.docs.filter((variant) => relationId(variant.product) === product.id),
-      media.docs.find((item) => (
-        relationId(item.product) === product.id && item.isPrimary === true
-      ))?.media,
+      media.docs.filter((item) => relationId(item.product) === product.id),
       req.url,
     ));
   },

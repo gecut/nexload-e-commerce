@@ -9,7 +9,10 @@ import { useEffect, useState } from "react";
 import { CLOSE_MENU_LABEL } from "./close-labels.constants";
 import { Drawer } from "./drawer.comp.client";
 
-export type DrawerSideProps = Omit<DrawerRootProps, "children" | "defaultOpen" | "open"> & {
+export type DrawerSideProps = Omit<
+  DrawerRootProps,
+  "children" | "defaultOpen" | "open"
+> & {
   open: boolean;
   title?: ReactNode;
   description?: ReactNode;
@@ -52,12 +55,8 @@ export function DrawerSide({
   const defaultSwipeAreaPos = side === "right" ? "inset-s-0" : "inset-e-0";
 
   return (
-    <Drawer.Root
-      swipeDirection={swipeDir}
-      {...props}
-      open={mounted && open}
-    >
-      {/* z-10 orders the swipe area inside the header stacking context (R-17). */}
+    <Drawer.Root swipeDirection={swipeDir} {...props} open={mounted && open}>
+      {/* The default strip runs the full height of the edge; z-10 is a local order over the page. */}
       {showSwipeArea ? (
         <Drawer.SwipeArea
           className={
@@ -70,7 +69,7 @@ export function DrawerSide({
         <Drawer.Portal>
           <Drawer.Backdrop />
           <Drawer.Viewport
-            className={`fixed inset-0 z-drawer flex touch-none items-stretch ${
+            className={`z-drawer fixed inset-0 flex touch-none items-stretch ${
               side === "right" ? "justify-start" : "justify-end"
             }`}
             dir="rtl"
@@ -84,7 +83,7 @@ export function DrawerSide({
                 <header
                   className={
                     headerClassName ??
-                    "border-separator shrink-0 touch-none border-b px-4 py-4 select-none sm:px-6 flex items-center justify-between"
+                    "flex shrink-0 touch-none items-center justify-between px-6 py-4 select-none"
                   }
                 >
                   <div className="min-w-0 flex-1">
@@ -92,7 +91,7 @@ export function DrawerSide({
                       {title}
                     </Drawer.Title>
                     {description ? (
-                      <Drawer.Description className="text-muted mt-0.5 type-caption">
+                      <Drawer.Description className="text-muted type-caption mt-0.5">
                         {description}
                       </Drawer.Description>
                     ) : null}
@@ -116,7 +115,7 @@ export function DrawerSide({
               {/* the on-screen keyboard (see globals.css). */}
               {footer ? (
                 <footer
-                  className="border-separator shrink-0 border-t px-4 pt-3 drawer-footer-safe-padding sm:px-6"
+                  className="drawer-footer-safe-padding shrink-0 px-6 pt-3"
                   data-base-ui-swipe-ignore
                 >
                   {footer}

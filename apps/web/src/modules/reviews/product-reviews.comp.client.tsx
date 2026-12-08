@@ -39,8 +39,9 @@ export function ProductReviews({
   // The moderation or published copy after a successful submit. The dialog
   // closes on success, so this lives on the page, in a live region that
   // stays mounted, and outlives the dialog.
-  const [resultMessage, setResultMessage] =
-    useState<StatusMessageState | null>(null);
+  const [resultMessage, setResultMessage] = useState<StatusMessageState | null>(
+    null,
+  );
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -126,7 +127,7 @@ export function ProductReviews({
   }
 
   return (
-    <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
+    <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
       {/* A block wrapper, so the empty live region adds no flex gap. */}
       <div>
         <ReviewSummary
@@ -147,7 +148,6 @@ export function ProductReviews({
         loadingMore={loadingMore}
         loadMoreMessage={loadMoreMessage}
         onLoadMore={() => void loadMore()}
-        onWriteReview={openForm}
         reviews={reviews}
       />
 

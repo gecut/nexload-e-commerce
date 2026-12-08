@@ -10,7 +10,7 @@ import "server-only";
 
 import { BRAND_NAME } from "./labels.constants";
 import { webLogger } from "./logging.service.server";
-import { siteAssets } from "./site.constants";
+import { brandAssets } from "./site.constants";
 
 type SeoImageInput = { alt: string; url: string } | null;
 
@@ -58,7 +58,7 @@ export async function getSeoSite(): Promise<SeoSite> {
     {
       general: { siteName: BRAND_NAME },
       organization: {
-        logo: { alt: BRAND_NAME, url: siteAssets.logo },
+        logo: { alt: BRAND_NAME, url: brandAssets.organizationLogo },
         name: BRAND_NAME,
       },
       robots: { aiCrawlers: "allow-all" },

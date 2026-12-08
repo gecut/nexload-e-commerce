@@ -484,6 +484,7 @@ export interface Product {
    * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
    */
   slugLock?: boolean | null;
+  searchKey?: string | null;
   description?: {
     root: {
       type: string;
@@ -1979,6 +1980,7 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   slugLock?: T;
+  searchKey?: T;
   description?: T;
   categories?: T;
   tags?: T;
@@ -2660,6 +2662,16 @@ export interface StoreSetting {
      */
     pricesIncludeTax?: boolean | null;
   };
+  productPage?: {
+    /**
+     * ادعاهایی که برای همه محصولات درست است، مثل روش ارسال یا مهلت بازگشت؛ هر خط یک یادداشت. زیر دکمه خرید در یک خط نمایش داده می‌شود.
+     */
+    purchaseNotes?: string | null;
+    /**
+     * راهنمایی که برای همه محصولات درست است؛ هر خط یک بند. در پایین صفحه محصول نمایش داده می‌شود.
+     */
+    careGuide?: string | null;
+  };
   trust?: {
     /**
      * شناسه نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.
@@ -2988,6 +3000,12 @@ export interface StoreSettingsSelect<T extends boolean = true> {
         enabled?: T;
         rateBasisPoints?: T;
         pricesIncludeTax?: T;
+      };
+  productPage?:
+    | T
+    | {
+        purchaseNotes?: T;
+        careGuide?: T;
       };
   trust?:
     | T

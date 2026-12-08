@@ -1,7 +1,7 @@
 "use client";
 
 import { InputOTP } from "@heroui/react";
-import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -65,6 +65,16 @@ export function PasswordResetForm() {
         return;
       }
 
+      if (code.length !== OTP_LENGTH || password.length < 8) {
+        setMessage({
+          text: "کد پیامک‌شده و رمز جدید (دست‌کم ۸ کاراکتر) را وارد کنید.",
+          tone: "danger",
+        });
+        setPending(false);
+
+        return;
+      }
+
       const result = await browserApi.auth.resetPassword({
         challengeToken,
         code,
@@ -84,14 +94,10 @@ export function PasswordResetForm() {
     }
   }
 
-  const canSubmit = challengeToken
-    ? code.length === OTP_LENGTH && password.length >= 8
-    : isValidIranMobile(phone);
-
   if (skippedCartNotice) return skippedCartNotice;
 
   return (
-    <form className="space-y-5" onSubmit={(event) => void submit(event)}>
+    <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
       <PhoneField
         disabled={Boolean(challengeToken) || pending}
         label="شماره موبایل"
@@ -101,9 +107,9 @@ export function PasswordResetForm() {
 
       {challengeToken ? (
         <>
-          <div className="space-y-2">
+          <div className="grid gap-2">
             <label
-              className="type-body text-foreground block font-semibold"
+              className="type-caption text-muted block font-semibold"
               htmlFor="reset-otp-input"
             >
               کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
@@ -141,29 +147,28 @@ export function PasswordResetForm() {
         </>
       ) : null}
 
-      <AuthSubmitButton
-        isDisabled={!canSubmit}
-        isPending={pending}
-        pendingLabel="در حال پردازش…"
-      >
-        {challengeToken ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
-      </AuthSubmitButton>
-
       {message ? (
         <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
 
-      <div className="flex justify-center pt-2">
+      <AuthSubmitButton isPending={pending} pendingLabel="در حال پردازش…">
+        {challengeToken ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
+      </AuthSubmitButton>
+
+      <div className="flex justify-center">
         <Link
-          className="group type-label text-muted hover:text-foreground min-h-control-sm flex items-center gap-1.5 transition-colors"
+          className="group type-caption text-muted pointer-fine:hover:text-foreground min-h-control-sm duration-fast ease-standard flex items-center gap-1.5 font-semibold transition-colors"
           href={
             returnUrl
               ? `/auth?return=${encodeURIComponent(returnUrl)}`
               : "/auth"
           }
         >
+          <ArrowRight
+            aria-hidden="true"
+            className="duration-base ease-standard size-4 transition-transform motion-safe:pointer-fine:group-hover:translate-x-0.5"
+          />
           <span>بازگشت به صفحه ورود</span>
-          <AltArrowLeft className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </form>

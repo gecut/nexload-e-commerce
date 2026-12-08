@@ -22,10 +22,10 @@
     "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
-    "@nexload-sdk/logger": "5.0.1"
+    "@nexload-sdk/logger": "5.1.0"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^9.39.3",
+    "@nexload-sdk/eslint-config": "^9.40.0",
     "@nexload-sdk/typescript-config": "^5.9.3",
     "eslint": "^9.39.5",
     "typescript": "6.0.3"

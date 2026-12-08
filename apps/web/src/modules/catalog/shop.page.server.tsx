@@ -6,9 +6,12 @@ import { Breadcrumbs } from "@/shared/ui";
 
 import { CatalogActionLink } from "./_action-link.comp.client";
 import { CatalogActiveFilters } from "./_active-filters.comp.client";
+import { CatalogCategoryRail } from "./_category-rail.comp.client";
 import { CatalogFilters } from "./_filters.comp.client";
 import { CatalogProvider } from "./_listing.provider.client";
 import { CatalogPagination } from "./_pagination.comp.client";
+import { quantityOptions } from "./_quantity-options.util";
+import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
 import { CatalogResults } from "./_results.comp.client";
 import { CatalogSearch } from "./_search.comp.client";
 import { ShopPageSkeleton } from "./_shop.skeleton";
@@ -77,77 +80,95 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
   if (normalizedCategorySlug && !selectedCategory) notFound();
 
+  const options = quantityOptions(catalog.items);
+
   return (
     <CatalogProvider
       applied={applied}
       categorySlug={selectedCategory?.slug ?? normalizedCategorySlug}
       facets={facets}
+      quantityOptions={options}
       resultPage={catalog.page}
       totalItems={catalog.totalItems}
       totalPages={catalog.totalPages}
     >
-      <div className="pt-header-clear pb-section">
-        <section className="site-container">
-          <Breadcrumbs
-            className="mb-6"
-            items={
-              selectedCategory
-                ? [
-                    { label: "خانه", href: "/" },
-                    { label: "فروشگاه", href: "/shop" },
-                    { label: selectedCategory.title },
-                  ]
-                : [{ label: "خانه", href: "/" }, { label: "فروشگاه" }]
-            }
-          />
-
-          <header className="grid items-end gap-block pb-7 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pb-10">
-            <div className="min-w-0">
-              <h1 className="type-page-title wrap-anywhere">
-                {selectedCategory?.title ?? "فروشگاه کلاه"}
-              </h1>
-              <p className="text-muted mt-2 max-w-2xl type-body">
-                {selectedCategory?.description ??
-                  "کلاه دلخواهتان را پیدا کنید؛ برای خرید تکی یا تعدادی."}
-              </p>
-            </div>
-
-            <CatalogSearch />
-          </header>
-
-          <div className="grid items-start gap-block lg:grid-cols-[20rem_minmax(0,1fr)]">
-            {/* The sticky filter panel scrolls inside the viewport below its */}
-            {/* lg:top-28 offset (sticky-aside-max-height). */}
-            <aside
-              aria-label="فیلتر محصولات"
-              className="bg-surface hidden rounded-card border p-5 lg:block lg:sticky lg:top-28 lg:self-start lg:sticky-aside-max-height lg:overflow-y-auto lg:overscroll-contain"
-            >
-              <CatalogFilters />
-            </aside>
-
-            <section aria-label="نتایج محصولات" className="min-w-0">
-              <CatalogToolbar />
-
-              <CatalogActiveFilters />
-              <CatalogResults>
-                <div className="@container min-h-128 pt-6">
-                  <ProductGrid
-                    products={catalog.items}
-                    resetControl={
-                      <CatalogActionLink
-                        action={{ type: "reset" }}
-                        className={buttonVariants({ size: "lg", variant: "primary" })}
-                      >
-                        مشاهده همه محصولات
-                      </CatalogActionLink>
-                    }
-                  />
-                </div>
-                <CatalogPagination />
-              </CatalogResults>
-            </section>
+      <div className="site-container pt-header-clear pb-section">
+        {/* Two steps in the quantity ruler's language (a question label, one control), then the results. */}
+        <header className="flex flex-col gap-8">
+          <div className="min-w-0">
+            <Breadcrumbs
+              items={
+                selectedCategory
+                  ? [
+                      { label: "خانه", href: "/" },
+                      { label: "فروشگاه", href: "/shop" },
+                      { label: selectedCategory.title },
+                    ]
+                  : [{ label: "خانه", href: "/" }, { label: "فروشگاه" }]
+              }
+            />
+            {/* The whole shop's name repeats the navigation, so it stays for SEO and screen readers only; a category's name says where the visitor is. */}
+            {selectedCategory ? (
+              <>
+                <h1 className="type-section-title mt-3 font-semibold text-balance wrap-anywhere">
+                  {selectedCategory.title}
+                </h1>
+                {selectedCategory.description ? (
+                  <p className="text-muted type-caption mt-1 max-w-xl">
+                    {selectedCategory.description}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <h1 className="sr-only">فروشگاه کلاه</h1>
+            )}
           </div>
-        </section>
+          <CatalogQuantityRuler />
+          <CatalogCategoryRail />
+        </header>
+
+        <div className="mt-8 grid items-start gap-x-12 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          {/* The sticky filter panel scrolls inside the viewport below its */}
+          {/* lg:top-28 offset (sticky-aside-max-height). */}
+          <aside
+            aria-label="فیلتر محصولات"
+            className="lg:sticky-aside-max-height hidden lg:sticky lg:top-28 lg:block lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+          >
+            <CatalogFilters />
+          </aside>
+
+          <section aria-label="نتایج محصولات" className="min-w-0">
+            <CatalogToolbar />
+            {/* The site header searches the whole shop; on a category page this one searches inside it. */}
+            {selectedCategory ? (
+              <CatalogSearch
+                className="mt-4"
+                placeholder={`جست‌وجو در ${selectedCategory.title}…`}
+              />
+            ) : null}
+            <CatalogActiveFilters />
+            <CatalogResults>
+              <div className="@container pt-6">
+                <ProductGrid
+                  products={catalog.items}
+                  quantity={applied.qty}
+                  resetControl={
+                    <CatalogActionLink
+                      action={{ type: "reset" }}
+                      className={buttonVariants({
+                        size: "lg",
+                        variant: "primary",
+                      })}
+                    >
+                      مشاهده همه محصولات
+                    </CatalogActionLink>
+                  }
+                />
+              </div>
+              <CatalogPagination />
+            </CatalogResults>
+          </section>
+        </div>
       </div>
     </CatalogProvider>
   );

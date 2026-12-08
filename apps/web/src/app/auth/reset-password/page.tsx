@@ -1,1 +1,4 @@
-export { ResetPasswordRoutePage as default } from "@/modules/auth";
+export {
+  ResetPasswordRoutePage as default,
+  resetPasswordRouteMetadata as metadata,
+} from "@/modules/auth";

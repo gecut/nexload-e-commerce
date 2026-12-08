@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { PaymentResultRoutePage } from "./payment-result-route.page";
+import { PaymentResult } from "./payment-result-route.page";
 
 const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
@@ -82,7 +82,7 @@ const rows: {
 
 async function render(query: Record<string, string>) {
   return renderToStaticMarkup(
-    await PaymentResultRoutePage({ searchParams: Promise.resolve(query) }),
+    await PaymentResult({ searchParams: Promise.resolve(query) }),
   );
 }
 
@@ -94,9 +94,14 @@ for (const row of rows) {
     assert.ok(html.includes(`>${row.title}</h1>`), row.title);
     assert.ok(html.includes(row.description), row.description);
     assert.match(html, new RegExp(`role="${row.role}"`));
-    assert.doesNotMatch(html, /\btone-(success|warning|danger)\b/);
   });
 }
+
+test("a paid order takes the filled event mark; a failed one its status tint", async () => {
+  assert.match(await render({ outcome: "succeeded" }), /\bbg-event\b/);
+  assert.match(await render({ outcome: "failed" }), /\btone-danger\b/);
+  assert.doesNotMatch(await render({ outcome: "failed" }), /\bbg-event\b/);
+});
 
 test("a known order links to that order, an unknown one to the order list", async () => {
   const known = await render({ orderId: "42", outcome: "succeeded" });

@@ -1,14 +1,10 @@
 "use client";
 
-import { Button, InputOTP } from "@heroui/react";
-import { Restart } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Phone } from "@solar-icons/react-perf/category/call/Linear";
-import { Pen2 } from "@solar-icons/react-perf/category/messages/Linear";
-import { ClockCircle } from "@solar-icons/react-perf/category/time/Linear";
+import { InputOTP } from "@heroui/react";
 
 import { formatNumber } from "@/shared/lib";
-import { Ltr, StatusRegion } from "@/shared/ui";
-import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
+import { StatusRegion, TextButton } from "@/shared/ui";
+import { toPersianDigits } from "@nexload-sdk/persian/digits";
 
 import type { OtpSignIn } from "./_otp-sign-in.hook.client";
 
@@ -21,20 +17,22 @@ function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
 
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return toPersianDigits(
+    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
+  );
 }
 
 export type OtpFormProps = {
-  /** The OTP state from `useOtpSignIn`; the card owns it. */
+  /** The OTP state from `useOtpSignIn`; the card owns it and renders the step title. */
   otp: OtpSignIn;
 };
 
+/** The two OTP steps: the phone number, then the code, which verifies itself once complete. */
 export function OtpForm({ otp }: OtpFormProps) {
   const {
     code,
     countdown,
     handleCodeChange,
-    handleEditPhone,
     handleRequestOtp,
     handleResendOtp,
     handleVerifyOtp,
@@ -44,58 +42,40 @@ export function OtpForm({ otp }: OtpFormProps) {
     phone,
     setPhone,
   } = otp;
+  const message = otpMessage
+    ? { text: otpMessage, tone: "danger" as const }
+    : null;
 
   return otpStep === "phone" ? (
-    <form className="space-y-5" onSubmit={(e) => void handleRequestOtp(e)}>
-      <PhoneField
-        disabled={isOtpPending}
-        label="شماره موبایل"
-        onChange={setPhone}
-        value={phone}
-      />
+    <form className="grid gap-5" onSubmit={(e) => void handleRequestOtp(e)}>
+      {/* The field and its error share one block: an empty live region adds no gap. */}
+      <div className="grid">
+        <PhoneField
+          disabled={isOtpPending}
+          label="شماره موبایل"
+          onChange={setPhone}
+          value={phone}
+        />
+        <StatusRegion
+          className={message ? "mt-3" : undefined}
+          message={message}
+        />
+      </div>
+
       <AuthSubmitButton
-        isDisabled={!isValidIranMobile(phone)}
         isPending={isOtpPending}
         pendingLabel="در حال ارسال کد…"
       >
         دریافت کد تأیید
       </AuthSubmitButton>
-      <StatusRegion
-        message={otpMessage ? { text: otpMessage, tone: "danger" } : null}
-      />
-      <p className="text-muted type-caption text-center">
-        اگر حسابی نداشته باشید، با همین شماره حساب کاربری شما ساخته خواهد شد.
-      </p>
     </form>
   ) : (
-    <div className="space-y-5">
-      <div className="border-border/50 bg-surface-secondary/50 rounded-card type-body flex items-center justify-between gap-3 border p-3">
-        <div className="text-muted flex items-center gap-2">
-          <Phone className="text-muted size-4 shrink-0" />
-          <span className="type-body">کد ارسال شد به:</span>
-          <strong className="text-foreground type-label font-mono tracking-wider tabular-nums">
-            <Ltr>{phone}</Ltr>
-          </strong>
-        </div>
-        <Button
-          className="text-muted hover:text-foreground type-caption gap-1"
-          isDisabled={isOtpPending}
-          onPress={handleEditPhone}
-          size="sm"
-          variant="ghost"
-        >
-          <Pen2 className="size-3.5" />
-          <span>ویرایش</span>
-        </Button>
-      </div>
-
-      <div className="space-y-2">
-        <label
-          className="text-foreground type-body block text-center font-semibold"
-          htmlFor="otp-input"
-        >
-          کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده را وارد کنید
+    <div className="grid gap-5">
+      <div className="grid gap-3">
+        <label className="sr-only" htmlFor="otp-input">
+          کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
         </label>
+        {/* The slots read left to right, as the digits arrive in the SMS. */}
         <div className="flex justify-center" dir="ltr">
           <InputOTP
             autoFocus
@@ -110,44 +90,46 @@ export function OtpForm({ otp }: OtpFormProps) {
             <OtpSlots />
           </InputOTP>
         </div>
-      </div>
-
-      <div className="bg-surface-secondary/40 rounded-card type-caption flex items-center justify-between px-3 py-2">
-        <span className="text-muted">کد را دریافت نکردید؟</span>
-        {countdown > 0 ? (
-          <div className="text-muted flex items-center gap-1.5">
-            <ClockCircle className="text-muted size-3.5" />
-            <span>ارسال مجدد تا</span>
-            <strong className="text-foreground font-mono font-semibold tabular-nums">
-              {formatCountdown(countdown)}
-            </strong>
-          </div>
-        ) : (
-          <Button
-            className="text-accent type-caption gap-1.5"
-            isDisabled={isOtpPending}
-            onPress={() => void handleResendOtp()}
-            size="sm"
-            variant="ghost"
+        <div className="grid">
+          <p
+            aria-live="polite"
+            className="type-caption text-muted min-h-control-sm flex items-center justify-center gap-1.5"
           >
-            <Restart className="size-3.5" />
-            <span>ارسال مجدد کد</span>
-          </Button>
-        )}
+            {countdown > 0 ? (
+              <>
+                ارسال دوباره کد تا{" "}
+                <span className="text-foreground font-semibold tabular-nums">
+                  {formatCountdown(countdown)}
+                </span>
+              </>
+            ) : (
+              <>
+                کد نرسید؟
+                <TextButton
+                  className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
+                  isDisabled={isOtpPending}
+                  onPress={() => void handleResendOtp()}
+                  type="button"
+                >
+                  ارسال دوباره
+                </TextButton>
+              </>
+            )}
+          </p>
+          <StatusRegion
+            className={message ? "mt-2" : undefined}
+            message={message}
+          />
+        </div>
       </div>
 
       <AuthSubmitButton
-        isDisabled={code.length !== OTP_LENGTH}
         isPending={isOtpPending}
         onPress={() => void handleVerifyOtp(code)}
         pendingLabel="در حال بررسی کد…"
       >
         تأیید و ادامه
       </AuthSubmitButton>
-
-      <StatusRegion
-        message={otpMessage ? { text: otpMessage, tone: "danger" } : null}
-      />
     </div>
   );
 }

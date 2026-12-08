@@ -37,9 +37,13 @@ export function MobilePurchaseBar({
     // purchase-bar-safe-padding keeps the bar above the device safe area
     // (see globals.css). The data attribute lets globals.css reserve
     // the bar's height after the footer.
-    <div data-mobile-purchase-bar="" className="z-sticky-bar bg-background/95 border-border/80 shadow-raised fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t px-4 pt-3 purchase-bar-safe-padding backdrop-blur-md lg:hidden">
-      <div className="min-w-0">
-        <span className="text-muted type-caption line-clamp-1 block">
+    // flat-exception: floating layer. The bar floats over the page, so it takes shadow-overlay and no edge line.
+    <div
+      data-mobile-purchase-bar=""
+      className="z-sticky-bar bg-background/95 shadow-overlay purchase-bar-safe-padding fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 px-6 pt-3 backdrop-blur-md lg:hidden"
+    >
+      <div className="min-w-0 flex-1">
+        <span className="text-muted type-caption block truncate">
           {productTitle}{" "}
           {isInCart ? `(در سبد: ${formatNumber(inCartQuantity)})` : ""}
         </span>
@@ -60,7 +64,7 @@ export function MobilePurchaseBar({
           />
 
           <LinkButton
-            className="rounded-control type-body shadow-surface min-h-11 gap-1.5 px-4 font-semibold"
+            className="type-body rounded-soft min-h-11 gap-1.5 px-4 font-semibold"
             {...cartFocusReturnProps("replacement")}
             href="/checkout"
           >
@@ -70,7 +74,7 @@ export function MobilePurchaseBar({
         </div>
       ) : (
         <Button
-          className="rounded-control shadow-surface min-h-11 px-5 font-semibold"
+          className="rounded-soft min-h-11 px-5 font-semibold"
           isPending={pending}
           onPress={onAdd}
           variant="primary"

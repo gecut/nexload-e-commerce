@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalSlug, inverseJoinField } from "../fields/index";
+import { canonicalSlug, inverseJoinField, searchKeyFromField } from "../fields/index";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",
@@ -63,6 +63,7 @@ export const productEntity = defineEntity({
     title: field.text({ required: true, trim: true, }),
     slug,
     slugLock,
+    searchKey: searchKeyFromField("title"),
     description: field.richText({
       nullable: true,
       schema: lexicalDocumentSchema,

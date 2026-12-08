@@ -10,7 +10,8 @@ import { PortfolioSection } from "./_portfolio.comp";
 import { FeaturedProductsSection } from "./_products.comp";
 import { QualitySection } from "./_quality.comp";
 
-const discoveryEnabled: boolean = false;
+// The portfolio stays hidden until the landing admin global owns section visibility (REMEDIATION-BACKLOG CAT-7, LND-4).
+const portfolioEnabled: boolean = false;
 
 export async function LandingPage() {
   const landing = await getLandingData();
@@ -21,13 +22,9 @@ export async function LandingPage() {
       <AboutSection />
       <QualitySection />
       <BrandsSection />
-      {discoveryEnabled && (
-        <>
-          <CategoriesSection categories={landing.categories} />
-          <PortfolioSection />
-        </>
-      )}
+      <CategoriesSection categories={landing.categories} />
       <FeaturedProductsSection products={landing.featuredProducts} />
+      {portfolioEnabled && <PortfolioSection />}
       <LatestArticlesSection articles={landing.latestArticles} />
       <FaqSection
         faqs={landing.faqs}

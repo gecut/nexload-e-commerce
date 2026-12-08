@@ -1,22 +1,15 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 
-import { Button, Card, InputGroup, Separator, TextField } from "@heroui/react";
+import { Button, InputGroup, TextField } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { TagPrice } from "@solar-icons/react-perf/category/money/Linear";
-import { ShieldCheck } from "@solar-icons/react-perf/category/security/Linear";
-import { CartLarge } from "@solar-icons/react-perf/category/shopping/Linear";
-import {
-  Box,
-  Delivery,
-} from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
+import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import type { StatusMessageState } from "@/shared/ui";
 
 import { formatNumber } from "@/shared/lib";
-import { CodeText, LinkButton, Money, StatusMessage } from "@/shared/ui";
+import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
 
 import type { CartDiscount } from "./_discount.service";
 
@@ -31,11 +24,61 @@ export type CartOrderSummaryProps = {
   /** The answer to the last discount request, in its own tone. */
   feedback: StatusMessageState | null;
   flushPendingUpdates?: () => Promise<void>;
+  /** Store-wide purchase terms from the CMS, one per entry; empty hides the list. */
+  notes?: readonly string[];
   setDiscountCode: (value: string) => void;
   subtotal: number;
+  /** What the quantity tiers already take off the base prices of the lines. */
+  tierSavings?: number;
   totalQuantity: number;
 };
 
+/** Whether the checkout link first sends the visitor to sign in. */
+function isSignInCheckout(checkoutHref: string): boolean {
+  return checkoutHref.startsWith("/auth");
+}
+
+type AmountProps = { amount: number; className?: string };
+
+function Amount({ amount, className }: AmountProps) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 tabular-nums ${className ?? ""}`}
+    >
+      {formatNumber(amount)}
+      <TomanIcon aria-label="تومان" className="text-muted size-3.5" />
+    </span>
+  );
+}
+
+type RowProps = {
+  children: ReactNode;
+  label: ReactNode;
+  tone?: "default" | "saving";
+};
+
+function Row({ children, label, tone = "default" }: RowProps) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className={tone === "saving" ? "text-accent" : "text-muted"}>
+        {label}
+      </dt>
+      <dd
+        className={
+          tone === "saving" ? "text-accent font-semibold" : "text-foreground"
+        }
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * The order summary: base prices, what the tiers and a code take off, and the payable amount,
+ * then the code field folded behind its question, the one accent action and the store's terms.
+ * One soft panel, no icons in the heading and no edge lines.
+ */
 export function CartOrderSummary({
   applyDiscount,
   appliedDiscount,
@@ -44,153 +87,143 @@ export function CartOrderSummary({
   discountPending,
   feedback,
   flushPendingUpdates,
+  notes = [],
   setDiscountCode,
   subtotal,
+  tierSavings = 0,
   totalQuantity,
 }: CartOrderSummaryProps) {
-  const finalSubtotal = appliedDiscount?.discountedSubtotal ?? subtotal;
-  const discountAmount = Math.max(0, subtotal - finalSubtotal);
+  const payable = appliedDiscount?.discountedSubtotal ?? subtotal;
+  const codeSavings = Math.max(0, subtotal - payable);
+  const totalSavings = tierSavings + codeSavings;
+  // Open while a code is applied, typed or answered, so the visitor never loses sight of it.
+  const isCodeOpen =
+    appliedDiscount !== null || feedback !== null || discountCode.trim() !== "";
+  const signIn = isSignInCheckout(checkoutHref);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card
-        className="border-border/60 shadow-surface bg-surface border p-5 sm:p-6"
-        variant="secondary"
+    <section
+      aria-labelledby="cart-summary-title"
+      className="form-card bg-surface-secondary/60 rounded-surface grid gap-5 p-5 sm:p-6"
+    >
+      <h2
+        className="type-body text-foreground font-semibold"
+        id="cart-summary-title"
       >
-        {/* Header */}
-        <div className="border-border/50 flex items-center justify-between border-b pb-4">
-          <div className="flex items-center gap-2">
-            <CartLarge className="text-accent size-5" />
-            <h2 className="type-body text-foreground font-semibold">
-              خلاصه سفارش
-            </h2>
-          </div>
-          <span className="type-label text-muted bg-overlay/60 rounded-control px-2 py-0.5">
-            {formatNumber(totalQuantity)} کالا
-          </span>
-        </div>
+        خلاصه سفارش
+      </h2>
 
-        {/* Cost Breakdown */}
-        <div className="type-body flex flex-col gap-3 py-4">
-          <div className="flex items-center justify-between">
-            <span className="text-muted">قیمت کالاها</span>
-            <span className="text-foreground font-semibold tabular-nums">
-              <Money amount={subtotal} />
-            </span>
-          </div>
-
-          {appliedDiscount && discountAmount > 0 ? (
-            <div className="text-success-soft-foreground flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-semibold">
-                <span>تخفیف اعمال‌شده</span>
+      <dl className="type-body grid gap-2.5">
+        <Row label={`قیمت کالاها (${formatNumber(totalQuantity)} عدد)`}>
+          <Amount amount={subtotal + tierSavings} />
+        </Row>
+        {tierSavings > 0 ? (
+          <Row label="تخفیف تعداد" tone="saving">
+            <span aria-hidden="true">− </span>
+            <Amount amount={tierSavings} />
+          </Row>
+        ) : null}
+        {appliedDiscount && codeSavings > 0 ? (
+          <Row
+            label={
+              <span className="inline-flex items-center gap-1.5">
+                کد تخفیف
                 <span className="type-caption">
                   <CodeText>{appliedDiscount.code}</CodeText>
                 </span>
               </span>
-              <span className="font-semibold tabular-nums">
-                - <Money amount={discountAmount} />
-              </span>
-            </div>
-          ) : null}
-
-          <Separator className="border-border/40 my-1" />
-
-          <div className="flex items-center justify-between pt-1">
-            <span className="type-body text-foreground font-semibold">
-              مبلغ قابل پرداخت
-            </span>
-            <div className="text-end">
-              <span className="type-section-title text-foreground tabular-nums">
-                <Money amount={finalSubtotal} />
-              </span>
-            </div>
-          </div>
+            }
+            tone="saving"
+          >
+            <span aria-hidden="true">− </span>
+            <Amount amount={codeSavings} />
+          </Row>
+        ) : null}
+        <div className="mt-1.5 flex items-end justify-between gap-3">
+          <dt className="text-foreground font-semibold">مبلغ قابل پرداخت</dt>
+          <dd className="type-section-title text-foreground font-semibold">
+            <Amount amount={payable} />
+          </dd>
         </div>
-
-        {/* Discount Code Form */}
-        <form
-          className="border-border/50 mt-2 border-t pt-4"
-          onSubmit={applyDiscount}
-        >
-          <p className="type-label text-foreground mb-2 flex items-center gap-1.5">
-            <TagPrice className="text-muted size-3.5" />
-            <span>کد تخفیف دارید؟</span>
+        {totalSavings > 0 ? (
+          <p className="type-caption text-accent text-end font-semibold">
+            سود شما از این خرید: {formatNumber(totalSavings)} تومان
           </p>
+        ) : null}
+      </dl>
+
+      <details className="group" open={isCodeOpen}>
+        <summary className="type-caption text-accent min-h-control-sm inline-flex cursor-pointer list-none items-center font-semibold [&::-webkit-details-marker]:hidden">
+          کد تخفیف دارید؟
+        </summary>
+        <form className="mt-2 grid gap-2" onSubmit={applyDiscount}>
           <div className="flex items-center gap-2">
-            <TextField aria-label="کد تخفیف" className="flex-1" name="discountCode">
-              <InputGroup className="bg-background-secondary border-border/80 rounded-control border">
-                <InputGroup.Prefix className="text-muted ps-3">
-                  <TagPrice className="size-4" />
-                </InputGroup.Prefix>
+            <TextField
+              aria-label="کد تخفیف"
+              className="flex-1"
+              name="discountCode"
+            >
+              <InputGroup className="rounded-field">
                 <InputGroup.Input
-                  className="type-caption py-2 pe-3"
+                  className="type-body px-3 py-2"
                   dir="ltr"
-                  onChange={(e) => setDiscountCode(e.target.value)}
+                  onChange={(event) => setDiscountCode(event.target.value)}
                   placeholder="مثلاً: OFF20"
                   value={discountCode}
                 />
               </InputGroup>
             </TextField>
             <Button
-              className="type-label rounded-control h-10 min-w-20 shrink-0 cursor-pointer"
-              isDisabled={discountPending || !discountCode.trim()}
+              className="type-label rounded-soft h-control min-w-20 shrink-0 cursor-pointer"
+              isDisabled={!discountCode.trim()}
+              isPending={discountPending}
               type="submit"
               variant="secondary"
             >
-              {discountPending ? "..." : "اعمال"}
+              اعمال
             </Button>
           </div>
-
           {feedback ? (
-            <StatusMessage className="type-caption mt-3" tone={feedback.tone}>
+            <StatusMessage className="type-caption" tone={feedback.tone}>
               {feedback.text}
             </StatusMessage>
           ) : null}
         </form>
+      </details>
 
-        {/* Main Checkout CTA */}
-        <div className="mt-6">
-          <LinkButton
-            className="shadow-raised w-full"
-            href={checkoutHref}
-            onClick={async () => {
-              if (flushPendingUpdates) {
-                await flushPendingUpdates();
-              }
-            }}
-            size="lg"
-          >
-            {checkoutHref.startsWith("/auth") ? (
-              <UserCircle className="size-4 shrink-0" />
-            ) : null}
-            <span>
-              {checkoutHref.startsWith("/auth")
-                ? "ورود و ثبت سفارش"
-                : "تکمیل و انتخاب آدرس ارسال"}
-            </span>
-            <ArrowLeft className="size-4 shrink-0" />
-          </LinkButton>
-          <p className="type-caption text-muted mt-2.5 text-center">
-            هزینه ارسال و زمان تحویل در گام بعد محاسبه خواهد شد.
-          </p>
-        </div>
+      <div className="grid gap-2.5">
+        <LinkButton
+          className="w-full"
+          href={checkoutHref}
+          onClick={async () => {
+            if (flushPendingUpdates) await flushPendingUpdates();
+          }}
+          size="lg"
+        >
+          <span>{signIn ? "ورود و ادامه خرید" : "ادامه و انتخاب آدرس"}</span>
+          <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+        </LinkButton>
+        <p className="type-caption text-muted text-center">
+          هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.
+        </p>
+      </div>
 
-        {/* Trust Badges */}
-        <div className="border-border/50 mt-6 grid grid-cols-1 gap-2.5 border-t pt-5">
-          <div className="type-caption text-muted flex items-center gap-2.5">
-            <ShieldCheck className="text-accent size-4 shrink-0" />
-            <span>پرداخت امن و تضمین اصالت سفارش</span>
-          </div>
-          <div className="type-caption text-muted flex items-center gap-2.5">
-            <Delivery className="text-accent size-4 shrink-0" />
-            <span>ارسال سریع با بسته‌بندی ایمن</span>
-          </div>
-          <div className="type-caption text-muted flex items-center gap-2.5">
-            <Box className="text-accent size-4 shrink-0" />
-            <span>۷ روز ضمانت بازگشت و تعویض کالا</span>
-          </div>
-        </div>
-      </Card>
-    </div>
+      {notes.length > 0 ? (
+        <ul
+          aria-label="شرایط خرید"
+          className="text-muted type-caption grid gap-1.5"
+        >
+          {notes.map((note) => (
+            <li key={note} className="flex items-start gap-1.5">
+              <CheckCircle
+                aria-hidden="true"
+                className="mt-0.5 size-3.5 shrink-0"
+              />
+              {note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

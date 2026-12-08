@@ -3,9 +3,18 @@
 import { Button, cn, Label, Radio, RadioGroup } from "@heroui/react";
 import { FileTrigger } from "react-aria-components";
 
-import { FormField, FormNumberInput, FormSelect, RadioTile, SectionHeader } from "@/shared/ui";
+import {
+  FormField,
+  FormNumberInput,
+  FormSelect,
+  RadioTile,
+  SectionHeader,
+} from "@/shared/ui";
 
-import type { CustomOrderFieldSetter, CustomOrderFormState } from "./_form.types";
+import type {
+  CustomOrderFieldSetter,
+  CustomOrderFormState,
+} from "./_form.types";
 
 import { CustomOrderDemoSlider } from "./_demo-slider.comp.client";
 import {
@@ -41,10 +50,13 @@ export function CustomOrderCustomize({
         className="mb-5"
         label="متریال"
         onChange={(value) => {
-          if (value !== null && isCustomOrderMaterial(value)) set("material", value);
+          if (value !== null && isCustomOrderMaterial(value))
+            set("material", value);
         }}
         options={customOrderMaterials
-          .filter((m) => customOrderDemoOptions[form.model]?.materials.includes(m))
+          .filter((m) =>
+            customOrderDemoOptions[form.model]?.materials.includes(m),
+          )
           .map((item) => ({ id: item, label: item }))}
         value={form.material}
       />
@@ -59,7 +71,9 @@ export function CustomOrderCustomize({
         <Label className="type-body font-semibold">رنگ</Label>
         <div className="mt-2 flex flex-wrap gap-2">
           {customOrderColors
-            .filter((c) => customOrderDemoOptions[form.model]?.colors.includes(c.id))
+            .filter((c) =>
+              customOrderDemoOptions[form.model]?.colors.includes(c.id),
+            )
             .map((item) => (
               <Radio
                 key={item.id}
@@ -70,9 +84,10 @@ export function CustomOrderCustomize({
                 <Radio.Content
                   className={({ isFocusVisible, isSelected }) =>
                     cn(
-                      "size-control-sm m-0 cursor-pointer rounded-full border-4 outline-none",
+                      "size-control-sm m-0 cursor-pointer rounded-full transition-transform outline-none",
+                      /* flat-exception: focus ring. */
                       isFocusVisible && "ring-accent ring-2",
-                      isSelected ? "border-accent" : "border-transparent",
+                      isSelected && "scale-125",
                     )
                   }
                   style={{ backgroundColor: item.value }}
@@ -106,7 +121,9 @@ export function CustomOrderCustomize({
         <Label className="type-body font-semibold">جایگاه لوگو</Label>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {customOrderPlacements
-            .filter((p) => customOrderDemoOptions[form.model]?.placements.includes(p.id))
+            .filter((p) =>
+              customOrderDemoOptions[form.model]?.placements.includes(p.id),
+            )
             .map((item) => (
               <RadioTile
                 key={item.id}
@@ -114,7 +131,9 @@ export function CustomOrderCustomize({
                 value={item.id}
               >
                 <b className="block">{item.title}</b>
-                <small className="text-muted type-caption">{item.description}</small>
+                <small className="text-muted type-caption">
+                  {item.description}
+                </small>
               </RadioTile>
             ))}
         </div>

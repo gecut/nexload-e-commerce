@@ -11,26 +11,36 @@ export type RouteErrorProps = {
 };
 
 /** Route-level error state; logs once per mounted error and retries the failed segment. */
-export function RouteError({ error, retry, title = "مشکلی پیش آمد" }: RouteErrorProps) {
+export function RouteError({
+  error,
+  retry,
+  title = "مشکلی پیش آمد",
+}: RouteErrorProps) {
   const loggedError = useRef<Error | null>(null);
 
   useEffect(() => {
     if (loggedError.current === error) return;
     loggedError.current = error;
     logBrowserError(
-      { component: "route-error", digest: error.digest, event: "web.route.failed" },
+      {
+        component: "route-error",
+        digest: error.digest,
+        event: "web.route.failed",
+      },
       error,
       "Route rendering failed",
     );
   }, [error]);
 
   return (
-    <div className="site-container grid page-state-min-height place-items-center pb-section pt-header-clear">
-      <section className="max-w-xl rounded-surface border border-border bg-background p-block text-center shadow-raised">
+    <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
+      <section className="rounded-surface bg-surface-secondary p-block max-w-xl text-center">
         <h1 className="type-page-title">{title}</h1>
-        <p className="mt-4 type-body text-muted">صفحه بارگذاری نشد. دوباره تلاش کنید.</p>
+        <p className="type-body text-muted mt-4">
+          صفحه بارگذاری نشد. دوباره تلاش کنید.
+        </p>
         <button
-          className="mt-7 min-h-12 rounded-control bg-accent px-5 font-semibold text-accent-foreground"
+          className="rounded-soft bg-accent text-accent-foreground mt-7 min-h-12 px-5 font-semibold"
           onClick={retry}
           type="button"
         >

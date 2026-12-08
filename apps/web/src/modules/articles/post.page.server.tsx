@@ -1,4 +1,3 @@
-import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +6,13 @@ import { Suspense } from "react";
 import { getCatalog } from "@/modules/catalog/server";
 import { getArticle } from "@/modules/content/server";
 import { formatDate } from "@/shared/lib";
-import { CdnImage, CmsRichText, ProductCard, SectionHeader } from "@/shared/ui";
+import {
+  Breadcrumbs,
+  CdnImage,
+  CmsRichText,
+  ProductCard,
+  SectionHeader,
+} from "@/shared/ui";
 
 type BlogPostProps = { params: Promise<{ slug: string }> };
 
@@ -15,7 +20,9 @@ async function BlogPostContent({ params }: BlogPostProps) {
   const { slug } = await params;
   const [article, products] = await Promise.all([
     getArticle(slug).catch(() => null),
-    getCatalog({ page: 1, pageSize: 4 }).then((result) => result.items).catch(() => []),
+    getCatalog({ page: 1, pageSize: 4 })
+      .then((result) => result.items)
+      .catch(() => []),
   ]);
 
   if (!article) notFound();
@@ -23,15 +30,53 @@ async function BlogPostContent({ params }: BlogPostProps) {
   return (
     <article className="bg-background pb-section pt-header-clear">
       <div className="site-container">
-        <Link className="inline-flex min-h-11 items-center gap-2 rounded-control border bg-background px-4 type-body font-semibold text-accent" href="/blogs">بازگشت به مجله<ArrowLeft className="size-4 rotate-180" /></Link>
-        <header className="grid gap-block py-9 md:grid-cols-[1.15fr_.75fr] md:items-center">
+        <Breadcrumbs
+          items={[
+            { label: "خانه", href: "/" },
+            { label: "مجله", href: "/blogs" },
+            ...(article.category.slug
+              ? [
+                  {
+                    label: article.category.title,
+                    href: `/blogs?category=${encodeURIComponent(article.category.slug)}`,
+                  },
+                ]
+              : []),
+            { label: article.title },
+          ]}
+        />
+        <header className="gap-block grid py-9 md:grid-cols-[1.15fr_.75fr] md:items-center">
           <div>
-            <div className="flex flex-wrap items-center gap-3 type-label"><span className="rounded-full bg-accent/8 px-3 py-1.5 text-accent">{article.category.title}</span><time className="text-muted">{formatDate(article.publishedAt)}</time></div>
-            <h1 className="mt-5 type-display text-balance">{article.title}</h1>
-            <p className="mt-5 max-w-3xl type-body text-muted">{article.excerpt}</p>
-            {article.author ? <div className="mt-6 inline-flex items-center gap-2 type-body font-semibold text-muted"><UserCircle className="size-5 text-accent" /><span>نویسنده:</span><strong className="text-foreground">{article.author.displayName}</strong></div> : null}
+            <p className="type-label text-muted flex flex-wrap items-center gap-x-2">
+              <span className="text-accent font-semibold">
+                {article.category.title}
+              </span>
+              {article.publishedAt ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <time dateTime={article.publishedAt}>
+                    {formatDate(article.publishedAt)}
+                  </time>
+                </>
+              ) : null}
+            </p>
+            <h1 className="type-page-title mt-4 font-semibold text-balance">
+              {article.title}
+            </h1>
+            <p className="type-body text-muted mt-5 max-w-3xl">
+              {article.excerpt}
+            </p>
+            {article.author ? (
+              <div className="type-body text-muted mt-6 inline-flex items-center gap-2 font-semibold">
+                <UserCircle className="text-accent size-5" />
+                <span>نویسنده:</span>
+                <strong className="text-foreground">
+                  {article.author.displayName}
+                </strong>
+              </div>
+            ) : null}
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-surface bg-overlay shadow-raised">
+          <div className="rounded-surface bg-overlay relative aspect-[4/3] overflow-hidden">
             <CdnImage
               alt={article.featuredImage?.alt ?? article.title}
               className="object-cover"
@@ -45,10 +90,34 @@ async function BlogPostContent({ params }: BlogPostProps) {
           </div>
         </header>
 
-        <div className="border-t py-section"><div className="rich-text mx-auto max-w-176 type-body"><CmsRichText data={article.content} /></div></div>
+        <div className="py-section">
+          <div className="rich-text type-body mx-auto max-w-176">
+            <CmsRichText data={article.content} />
+          </div>
+        </div>
 
         {products.length > 0 ? (
-          <section className="mt-10 border-t pt-12"><SectionHeader actions={<Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/shop">همه محصولات</Link>} className="mb-8" eyebrow="از فروشگاه" title="محصولات تازه" /><div className="hide-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">{products.map((product) => <div key={String(product.id)} className="relative carousel-slide-width max-w-80 shrink-0 md:w-auto md:max-w-none"><ProductCard product={product} titleAs="h3" /></div>)}</div></section>
+          <section className="mt-10 pt-12">
+            <SectionHeader
+              actions={
+                <Link
+                  className="text-accent inline-flex min-h-11 items-center font-semibold"
+                  href="/shop"
+                >
+                  همه محصولات
+                </Link>
+              }
+              className="mb-8"
+              title="محصولات تازه"
+            />
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {products.map((product) => (
+                <li key={String(product.id)}>
+                  <ProductCard product={product} titleAs="h3" />
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </div>
     </article>
@@ -56,5 +125,15 @@ async function BlogPostContent({ params }: BlogPostProps) {
 }
 
 export function BlogPostPage(props: BlogPostProps) {
-  return <Suspense fallback={<div className="site-container page-state-min-height pt-header-clear"><div className="h-96 motion-safe:animate-pulse rounded-surface bg-overlay" /></div>}><BlogPostContent {...props} /></Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <div className="site-container page-state-min-height pt-header-clear">
+          <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
+        </div>
+      }
+    >
+      <BlogPostContent {...props} />
+    </Suspense>
+  );
 }

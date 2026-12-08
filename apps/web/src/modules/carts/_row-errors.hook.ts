@@ -7,7 +7,11 @@ import type { CartItemId } from "./_state.service";
 /** The last failure of each cart row, keyed by its line id. */
 export type CartRowErrors = Readonly<Record<string, string>>;
 
-export function cartRowErrorsAfter(errors: CartRowErrors, itemId: CartItemId, outcome: CartOutcome): CartRowErrors {
+export function cartRowErrorsAfter(
+  errors: CartRowErrors,
+  itemId: CartItemId,
+  outcome: CartOutcome,
+): CartRowErrors {
   const key = String(itemId);
 
   return match(outcome)
@@ -24,10 +28,16 @@ export function cartRowErrorsAfter(errors: CartRowErrors, itemId: CartItemId, ou
 export function useCartRowErrors() {
   const [errors, setErrors] = useState<CartRowErrors>({});
 
-  const track = useCallback(async (itemId: CartItemId, change: Promise<CartOutcome>) => {
-    const outcome = await change;
-    setErrors((current) => cartRowErrorsAfter(current, itemId, outcome));
-  }, []);
+  const track = useCallback(
+    async (itemId: CartItemId, change: Promise<CartOutcome>) => {
+      const outcome = await change;
+      setErrors((current) => cartRowErrorsAfter(current, itemId, outcome));
+    },
+    [],
+  );
 
-  return { errorOf: (itemId: CartItemId) => errors[String(itemId)] ?? null, track };
+  return {
+    errorOf: (itemId: CartItemId) => errors[String(itemId)] ?? null,
+    track,
+  };
 }

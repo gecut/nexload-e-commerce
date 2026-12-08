@@ -3,11 +3,13 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
+type ModuleMocker = {
+  module: (specifier: string, factory: () => Record<string, unknown>) => void;
+};
 
 // "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
 const bunTestSpecifier = "bun:test";
-const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
+const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
 // `server-only` throws outside a Server Component; the footer reads server modules.
 mock.module("server-only", () => ({}));
@@ -26,4 +28,9 @@ test("every footer column title is an h2 with the label type step", () => {
 test("no footer column title starts with a slash", () => {
   assert.ok(headings.length >= 3);
   for (const [, , text] of headings) assert.ok(!(text ?? "").startsWith("/"));
+});
+
+test("the footer is flat: no checker-grid pattern layer and no hairline above the legal row", () => {
+  assert.doesNotMatch(markup, /linear-gradient/);
+  assert.doesNotMatch(markup, /\bborder-t\b/);
 });

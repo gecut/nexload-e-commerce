@@ -11,11 +11,11 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@nexload-sdk/healthcheck": "^5.0.0",
-    "@nexload-sdk/healthcheck-bun": "^3.0.1",
+    "@nexload-sdk/healthcheck": "^5.1.0",
+    "@nexload-sdk/healthcheck-bun": "^3.1.0",
     "@nexload-sdk/jwt": "1.1.0",
-    "@nexload-sdk/payload-operations": "2.0.1",
-    "@nexload-sdk/persian": "1.1.0",
+    "@nexload-sdk/payload-operations": "2.1.0",
+    "@nexload-sdk/persian": "1.2.0",
     "@orpc/openapi": "^1.17.3",
     "@orpc/server": "^1.17.3",
     "@payloadcms/sdk": "3.94.2",
@@ -26,7 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^9.39.3",
+    "@nexload-sdk/eslint-config": "^9.40.0",
     "@nexload-sdk/typescript-config": "^5.9.3",
     "@types/bun": "^1.4.5",
     "@types/node": "^25.9.12",

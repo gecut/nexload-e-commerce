@@ -22,9 +22,12 @@ export function useCartDrawerState() {
     openOverlay(cartDrawerOverlay);
   }, [openOverlay]);
 
-  const closeCart = useCallback((options?: { isNavigating?: boolean }) => {
-    closeOverlay(options);
-  }, [closeOverlay]);
+  const closeCart = useCallback(
+    (options?: { isNavigating?: boolean }) => {
+      closeOverlay(options);
+    },
+    [closeOverlay],
+  );
 
   const cartFinalFocus = useCallback(
     (): HTMLElement | true =>

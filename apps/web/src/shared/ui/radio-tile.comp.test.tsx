@@ -33,3 +33,18 @@ test("the tile fills its column-flex radio wrapper, so tiles in one grid row sha
 
   assert.match(tile, /class="[^"]*\bflex-1\b/);
 });
+
+test("the default tile is flat: a soft fill with no edge line, and selection is a soft accent fill", () => {
+  const html = renderToStaticMarkup(
+    <RadioGroup aria-label="جایگاه لوگو" defaultValue="front">
+      <RadioTile value="front">روبه‌رو</RadioTile>
+    </RadioGroup>,
+  );
+  const tile =
+    html.match(/<label [^>]*data-slot="radio-content"[^>]*>/)?.[0] ?? "";
+
+  assert.doesNotMatch(tile, /class="[^"]*(?<![\w:-])border(?![\w-])/);
+  assert.match(tile, /class="[^"]*\bbg-surface-secondary\b/);
+  assert.match(tile, /class="[^"]*data-\[selected=true\]:bg-accent\/10/);
+  assert.match(tile, /class="[^"]*data-\[selected=true\]:text-accent\b/);
+});

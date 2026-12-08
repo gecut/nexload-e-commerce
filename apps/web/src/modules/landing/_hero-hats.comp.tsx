@@ -1,0 +1,102 @@
+import { match } from "ts-pattern";
+
+import { siteAssets } from "@/shared/lib";
+import { StaticImage } from "@/shared/ui";
+
+export type HeroHat = {
+  alt: string;
+  size: "lg" | "md" | "sm";
+  /** Where the hat floats; each slot is one place in the composition, so two hats never share one. */
+  slot: 1 | 2 | 3 | 4 | 5 | 6;
+  src: string;
+};
+
+/**
+ * The hats floating on the hero. The layout has six slots, so a new cutout only needs an entry
+ * here. Slots 1 and 2 are composed to read as a finished pair while only two cutouts exist.
+ */
+export const heroHats: readonly HeroHat[] = [
+  { alt: "کلاه طوسی", size: "lg", slot: 1, src: siteAssets.grayHat },
+  { alt: "کلاه نارنجی", size: "md", slot: 2, src: siteAssets.orangeHat },
+];
+
+type HatSize = {
+  /** Rendered widths, never above 260px, so the 500–540px sources stay sharp on 2× screens. */
+  className: string;
+  sizes: string;
+};
+
+function hatSize(size: HeroHat["size"]): HatSize {
+  return match(size)
+    .with("lg", () => ({
+      className: "w-44 lg:w-52 xl:w-64",
+      sizes: "(min-width: 1280px) 256px, (min-width: 1024px) 208px, 176px",
+    }))
+    .with("md", () => ({
+      className: "w-24 lg:w-36 xl:w-44",
+      sizes: "(min-width: 1280px) 176px, (min-width: 1024px) 144px, 96px",
+    }))
+    .with("sm", () => ({
+      className: "w-20 lg:w-28 xl:w-32",
+      sizes: "(min-width: 1280px) 128px, (min-width: 1024px) 112px, 80px",
+    }))
+    .exhaustive();
+}
+
+/**
+ * Place, tilt and float timing of each slot. Below lg every slot sits in the band above the curve
+ * that the copy leaves free (its bottom padding), so no hat covers the headline; from lg the hats
+ * sit beside the centred copy, end-side slots on the end side and start-side slots on the start
+ * side. Slots 1 and 2 are composed as if tossed: the large hat high on the end side, tilted one
+ * way; the small one low on the start side, tilted the other way. Each slot drifts on its own
+ * period and starts mid-drift (a negative delay), so the hats never move in step.
+ */
+function hatSlot(slot: HeroHat["slot"]): string {
+  return match(slot)
+    .with(1, () => "bottom-16 -inset-e-8 -rotate-12 lg:top-1/5 lg:bottom-auto lg:-inset-e-6 xl:inset-e-[4%] [animation-duration:9s]")
+    .with(2, () => "bottom-2 inset-s-6 rotate-12 lg:bottom-1/4 lg:inset-s-[3%] xl:inset-s-[8%] [animation-delay:-4s] [animation-duration:7s]")
+    .with(3, () => "bottom-32 inset-e-1/4 rotate-12 md:top-1/3 md:bottom-auto md:inset-e-1/3 [animation-delay:-2s] [animation-duration:10s]")
+    .with(4, () => "bottom-6 inset-s-4 -rotate-6 md:top-1/2 md:bottom-auto md:inset-s-auto md:inset-e-0 [animation-delay:-6s] [animation-duration:8s]")
+    .with(5, () => "bottom-36 inset-e-4 rotate-3 md:top-1/6 md:bottom-auto md:inset-e-2/5 [animation-delay:-1s] [animation-duration:9.5s]")
+    .with(6, () => "bottom-28 inset-s-1/4 -rotate-3 md:bottom-1/6 md:inset-s-auto md:inset-e-1/2 [animation-delay:-5s] [animation-duration:6.5s]")
+    .exhaustive();
+}
+
+/** Which side a slot's hat slides in from on load (`.hero-hat-enter` in globals.css). */
+const enterSide = (slot: HeroHat["slot"]) => (slot % 2 === 1 ? "end" : "start");
+
+/**
+ * The hat cutouts floating freely on the blue, behind the copy and the curve. Flat: no shadow.
+ * Each slides in from its own side on load; the float runs on the inner element.
+ */
+export function HeroHats() {
+  return (
+    <div className="pointer-events-none absolute inset-0 select-none">
+      {heroHats.map((hat) => {
+        const size = hatSize(hat.size);
+
+        return (
+          <div
+            key={hat.slot}
+            className={`absolute ${hatSlot(hat.slot)} ${size.className} hero-hat-enter`}
+            data-enter={enterSide(hat.slot)}
+            data-hero-hat=""
+          >
+            <div className="motion-safe:animate-hat-float [animation-delay:inherit] [animation-duration:inherit]">
+            {/* Every cutout is square, so one intrinsic size reserves the right box for each. */}
+            <StaticImage
+              alt={hat.alt}
+              className="h-auto w-full"
+              height={540}
+              preload={hat.size === "lg"}
+              sizes={size.sizes}
+              src={hat.src}
+              width={540}
+            />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

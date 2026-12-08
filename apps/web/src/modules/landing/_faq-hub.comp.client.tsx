@@ -1,6 +1,6 @@
 "use client";
 
-import { Accordion, Button, Card, cn } from "@heroui/react";
+import { Accordion, Button, cn } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
@@ -47,22 +47,21 @@ function SupportCard({
   const router = useRouter();
 
   return (
-    <Card className={cn("p-4 md:p-6", className)} variant="secondary">
-      <Card.Header className="flex flex-row items-start gap-3.5 p-0">
-        <div className="bg-accent/10 text-accent rounded-control flex size-10 shrink-0 items-center justify-center">
-          <ChatRoundDots className="size-5" />
-        </div>
+    // Spacing, not a hairline, sets the support block apart (spec §1.3).
+    <div className={cn("pt-6", className)}>
+      <div className="flex items-start gap-3">
+        <ChatRoundDots className="text-accent mt-1 size-5 shrink-0" />
         <div className="min-w-0">
-          <Card.Title className="text-foreground type-body font-semibold">
-            پاسخ سوال خود را نیافتید؟
-          </Card.Title>
-          <Card.Description className="text-muted type-body mt-1">
-            تیم پشتیبانی ما آماده پاسخگویی و راهنمایی شما در انتخاب و خرید است.
-          </Card.Description>
+          <h3 className="text-foreground type-body font-semibold">
+            پاسخ سؤالتان را پیدا نکردید؟
+          </h3>
+          <p className="text-muted type-body mt-1">
+            پشتیبانی در انتخاب مدل و خرید راهنمایی‌تان می‌کند.
+          </p>
         </div>
-      </Card.Header>
+      </div>
 
-      <Card.Footer className="mt-4 flex flex-wrap items-center gap-2.5 p-0 pt-1">
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <Button
           className="type-label gap-2"
           onPress={() => router.push("/contact")}
@@ -98,8 +97,8 @@ function SupportCard({
             <span>{supportEmail}</span>
           </Button>
         ) : null}
-      </Card.Footer>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -123,7 +122,6 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
 
   return (
     <div className="gap-block grid grid-cols-1 lg:grid-cols-12">
-      {/* Sidebar Guide Column */}
       <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <SectionHeader
           description={`پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و خرید تعدادی در ${BRAND_NAME}.`}
@@ -139,7 +137,6 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
           />
         ) : null}
 
-        {/* Support Card (Desktop) */}
         <SupportCard
           className="hidden lg:block"
           supportEmail={supportEmail}
@@ -147,24 +144,20 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
         />
       </div>
 
-      {/* Accordion Column */}
       <div className="flex flex-col lg:col-span-7">
         <Accordion
           allowsMultipleExpanded={false}
-          className="flex flex-col gap-3"
+          // Flat: the questions stand in space; spacing, not hairlines, separates them.
+          className="flex flex-col gap-1"
           hideSeparator
         >
           {filteredFaqs.map((faq, index) => {
             const formattedIndex = formatPaddedNumber(index + 1, 2);
 
             return (
-              <Accordion.Item
-                key={String(faq.id)}
-                className="border-border/80 bg-background hover:border-border rounded-card duration-base border px-5 transition-colors md:px-6"
-                id={String(faq.id)}
-              >
+              <Accordion.Item key={String(faq.id)} id={String(faq.id)}>
                 <Accordion.Heading>
-                  <Accordion.Trigger className="rounded-card type-section-title flex w-full cursor-pointer items-center justify-between gap-4 py-4.5 text-start">
+                  <Accordion.Trigger className="rounded-soft type-body flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-start font-semibold">
                     <div className="flex items-center gap-3">
                       <span className="text-muted type-label tabular-nums">
                         {formattedIndex}
@@ -176,7 +169,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
                   </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
-                  <Accordion.Body className="border-border/60 border-t pt-3.5 pb-5">
+                  <Accordion.Body className="pt-0 pb-5">
                     <div className="rich-text type-body">
                       <CmsRichText data={faq.answer} />
                     </div>
@@ -187,9 +180,8 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
           })}
         </Accordion>
 
-        {/* Support Card (Mobile) */}
         <SupportCard
-          className="mt-6 block lg:hidden"
+          className="mt-8 block lg:hidden"
           supportEmail={supportEmail}
           supportPhone={supportPhone}
         />

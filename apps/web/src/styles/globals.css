@@ -12,6 +12,14 @@
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
   --animate-catalog-sweep: catalog-sweep 1.4s cubic-bezier(0.45, 0, 0.55, 1)
     infinite;
+  /* Home hero: the hats drift a few pixels up and back, very slowly. Each */
+  /* slot sets its own duration and a negative delay, so they never move in */
+  /* step and are already mid-drift on the first frame. */
+  --animate-hat-float: hat-float 8s var(--ease-standard) infinite alternate;
+  /* Home hero: the arrow at the end of the hero nudges down once after load, */
+  /* then stays still. */
+  --animate-hero-arrow-nudge: hero-arrow-nudge 900ms var(--ease-standard) 1.2s 1
+    both;
 
   @keyframes marquee {
     from {
@@ -28,6 +36,25 @@
     }
     to {
       transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes hat-float {
+    from {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate3d(0, -0.625rem, 0) rotate(1.5deg);
+    }
+  }
+
+  @keyframes hero-arrow-nudge {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    40% {
+      transform: translate3d(0, 0.375rem, 0);
     }
   }
 
@@ -86,12 +113,26 @@
   --radius-card: 1rem;
   --radius-surface: 1.5rem;
 
+  /* Soft radius of pressables and small round things: about 38% of the element's */
+  /* height, one step short of a full pill, so corners feel soft but never fully */
+  /* round. Pick the step by the element's height: soft-sm for ~24–36px (chips, */
+  /* tags, small icon wells), soft for ~40–48px (buttons, fields, icon buttons), */
+  /* soft-lg for ~52–64px (large buttons, floating bars, large icon wells). */
+  --radius-soft-sm: 0.625rem;
+  --radius-soft: 1rem;
+  --radius-soft-lg: 1.25rem;
+
   /* Elevation: --shadow-surface and --shadow-overlay come from HeroUI */
-  /* (@heroui/styles themes/shared/theme.css). Only the raised step is ours. */
-  --shadow-raised: 0 12px 40px rgb(20 28 105 / 0.1);
+  /* (@heroui/styles themes/shared/theme.css). */
 
   /* Motion */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Event colour: moments only (tier price, discount, added, new, saved). */
+  /* Never a button, a surface or a section. docs/design/DESIGN-SKILLS.md §5 */
+  --color-event: var(--event);
+  --color-event-foreground: var(--event-foreground);
+  --color-event-soft-foreground: var(--event-soft-foreground);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -106,15 +147,23 @@
     /* Storefront light theme */
     --accent: oklch(55% 0.22 264);
     --accent-foreground: oklch(99.11% 0 0);
-    --background: #f7f9fc;
+    /* Owner rule: the page is pure white in every state (DESIGN-SKILLS.md §1.1). */
+    --background: #ffffff;
+    --background-secondary: #ffffff;
     --border: #dce3ec;
     --danger: #c8292e;
+    --event: oklch(68% 0.19 42);
+    --event-foreground: oklch(99.11% 0 0);
+    --event-soft-foreground: oklch(50% 0.16 40);
     --danger-foreground: oklch(99.11% 0 0);
     --default: #e9edf4;
     --default-foreground: #202638;
     --field-background: #ffffff;
     --field-border: #8490a2;
     --field-border-width: 1px;
+    /* Flat language: a field shows its edge with --field-border, not a */
+    /* shadow. This is HeroUI's own shadow-free value (its dark theme). */
+    --field-shadow: 0 0 0 0 transparent inset;
     --field-foreground: #202638;
     --field-placeholder: #6b7689;
     --focus: oklch(55% 0.22 264);
@@ -142,6 +191,8 @@
 
     /* Border Radius */
     --radius: 0.5rem;
+    /* Soft radius of a button: this share of its own height (one step short of a pill). */
+    --soft-radius-ratio: 0.38;
     --field-radius: 0.75rem;
 
     /* Motion durations, for use in CSS (utilities: duration-fast|base|slow) */
@@ -152,9 +203,6 @@
     /* Font Family */
     --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   }
-
-  /* --background-secondary (alternate page band) comes from HeroUI */
-  /* (@heroui/styles themes/default/variables.css). */
 
   @media (width >= 48rem) {
     :root {
@@ -190,6 +238,16 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+  }
+
+  /* The floating catalog filter bar is 3rem tall and floats 1rem up: */
+  /* reserve 5rem so the pagination and the footer are never under it. */
+  body:has([data-mobile-filter-bar]) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+
+    @media (width >= 64rem) {
+      padding-bottom: 0;
+    }
   }
 
   /* The fixed mobile purchase bar of the product page covers the end of the */
@@ -246,13 +304,132 @@
 /* Component Layer Styles                                                     */
 /* -------------------------------------------------------------------------- */
 @layer components {
-  /* Radius roles for HeroUI primitives (HeroUI derives them from --radius). */
+  /*
+   * Radius families for HeroUI primitives (HeroUI derives them from --radius).
+   * Spec: docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md §1.1
+   * A pressable is soft, not a pill: its radius is about 38% of its height, one
+   * step short of fully round. A button reads its own minimum height, so every
+   * size keeps the same proportion.
+   */
+  .button:not(.button--icon-only) {
+    border-radius: calc(var(--button-min-height) * var(--soft-radius-ratio));
+  }
+
+  .button--icon-only {
+    border-radius: calc(var(--button-min-height) * var(--soft-radius-ratio));
+  }
+
+  .tabs__tab,
+  .toggle-button {
+    border-radius: var(--radius-soft);
+  }
+
+  /*
+   * Button sizes (spec §1.2): generous padding so every button is easy to hit.
+   * HeroUI's fixed heights become minimum heights, so a long label wraps instead
+   * of overflowing. sm is 40px, md 44px and lg 52px at rest; on a coarse pointer
+   * nothing is under 44px. Icon-only buttons are squares of the same height.
+   */
   .button {
+    --button-min-height: var(--spacing-control);
+    padding-inline: 1.25rem;
+  }
+
+  .button--sm {
+    --button-min-height: 2.5rem;
+    padding-inline: 1rem;
+  }
+
+  .button--lg {
+    --button-min-height: var(--spacing-control-lg);
+    padding-inline: 1.5rem;
+  }
+
+  .button:not(.button--icon-only) {
+    height: auto;
+    min-height: var(--button-min-height);
+    padding-block: 0.5rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .button.button--icon-only {
+    width: var(--button-min-height);
+    height: var(--button-min-height);
+    padding: 0;
+  }
+
+  /*
+   * Single-line fields take the soft radius too. They set HeroUI's field radius
+   * variable instead of border-radius, so the inner input of an input group, its
+   * autofill clip and the field's focus indicator follow the same shape.
+   * Fields keep their 1px --field-border edge: it is the form-field exception
+   * of the flat rule (WCAG 1.4.11 needs a 3:1 boundary on the white page).
+   */
+  .input,
+  .input-group,
+  .select__trigger,
+  .search-field__group,
+  .autocomplete__trigger {
+    --field-radius: var(--radius-soft);
+    border-radius: var(--radius-soft);
+  }
+
+  /*
+   * A form on a card (.form-card): the card's soft fill is the boundary, so fields drop every
+   * line. White fields with no edge, no divider beside a prefix icon, and the accent focus indicator only
+   * while focused. A pending submit keeps the brand colour, faded, instead of going grey.
+   */
+  .form-card {
+    & .input,
+    & .input-group,
+    & .textarea,
+    & .input-otp__slot {
+      border-width: 0;
+      background-color: var(--surface);
+      box-shadow: none;
+    }
+
+    & .input-group__prefix,
+    & .input-group__suffix {
+      border-width: 0;
+    }
+
+    & .textarea:focus-visible,
+    & .input:focus-visible,
+    & .input-group:focus-within,
+    & .input-otp__slot[data-active="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+    }
+
+    & .button--primary:disabled,
+    & .button--primary[aria-disabled="true"],
+    & .button--primary[data-disabled="true"] {
+      background: color-mix(in oklch, var(--accent) 38%, var(--surface));
+      color: var(--accent-foreground);
+    }
+  }
+
+  /* A multi-line field is pressable but not single-line: it keeps the control radius. */
+  .textarea,
+  .input-group:has([data-slot="input-group-textarea"]) {
+    --field-radius: var(--radius-control);
     border-radius: var(--radius-control);
   }
 
+  /* Cards are flat: a colour plane, no resting box-shadow and no edge line (spec §1.3). */
+  /* A card is a soft plane on the white page: the fill frames it, never an edge or a shadow. */
   .card {
     border-radius: var(--radius-card);
+    border: none;
+    box-shadow: none;
+    background-color: var(--surface-secondary);
+  }
+
+  /* The tab indicator is a white block on the grey track; colour shows the selection. */
+  .tabs__indicator {
+    box-shadow: none;
   }
 
   /* A disabled primary button keeps a readable label at full opacity. */
@@ -264,8 +441,111 @@
     opacity: 1;
   }
 
+  /*
+   * The .button--outline variant is the soft style of the flat language: no edge, a
+   * surface-secondary fill, one step darker on hover (fine pointer only) and
+   * on press. It stays distinct from ghost, which is transparent at rest.
+   * Its 1px border-width stays, made transparent, so the box keeps its size.
+   */
   .button--outline {
-    border-color: var(--field-border);
+    --button-bg: var(--surface-secondary);
+    --button-bg-hover: var(--surface-secondary);
+    --button-bg-pressed: var(--surface-tertiary);
+    border-color: transparent;
+
+    @media (hover: hover) and (pointer: fine) {
+      --button-bg-hover: var(--surface-tertiary);
+    }
+  }
+
+  /* Catalog quantity ruler: HeroUI ToggleButtonGroup as a segmented control. */
+  /* The segments stay transparent in every state; the one moving surface is */
+  /* React Aria's SelectionIndicator (.quantity-ruler__indicator), so selection */
+  /* reads as a single block sliding over a neutral track. */
+  /* The track publishes its radius and padding, so the two-line segments and */
+  /* the indicator inside it take the nested radius (spec §1.1 nesting rule). */
+  .quantity-ruler.toggle-button-group {
+    --outer-radius: var(--radius-card);
+    --outer-padding: 0.25rem;
+
+    gap: 0.25rem;
+    border-radius: var(--outer-radius);
+    background: var(--surface-secondary);
+    padding: var(--outer-padding);
+  }
+
+  .quantity-ruler.toggle-button-group.toggle-button-group--horizontal
+    .toggle-button {
+    --toggle-button-bg: transparent;
+    --toggle-button-bg-hover: transparent;
+    --toggle-button-bg-pressed: transparent;
+    --toggle-button-bg-selected: transparent;
+    --toggle-button-bg-selected-hover: transparent;
+    --toggle-button-bg-selected-pressed: transparent;
+    --toggle-button-fg: var(--muted);
+    --toggle-button-fg-selected: var(--accent);
+
+    height: auto;
+    min-height: 3.5rem;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    border-radius: max(0.5rem, var(--outer-radius) - var(--outer-padding));
+    padding: 0.5rem 0.25rem;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      transform 160ms var(--ease-standard);
+
+    @media (hover: hover) {
+      &:not([data-selected="true"]):hover {
+        color: var(--foreground);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+  }
+
+  .quantity-ruler__indicator {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: max(0.5rem, var(--outer-radius) - var(--outer-padding));
+    /* Flat: the white block on the grey track is the selection, no shadow. */
+    background: var(--surface);
+    transition:
+      translate var(--duration-base) var(--ease-standard),
+      width var(--duration-base) var(--ease-standard);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /* Product page: a new unit price fades up into place when the quantity or */
+  /* the variant changes it. The span is keyed by its value, so each price is */
+  /* a fresh element; under reduced motion it only fades. */
+  .price-swap {
+    display: inline-block;
+    animation: price-swap 180ms var(--ease-standard) both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: price-swap-fade;
+    }
+  }
+
+  @keyframes price-swap {
+    from {
+      opacity: 0;
+      transform: translateY(0.25rem);
+    }
+  }
+
+  @keyframes price-swap-fade {
+    from {
+      opacity: 0;
+    }
   }
 
   /* Catalog Price Slider Polish & RTL Support */
@@ -289,9 +569,9 @@
       border-radius: 9999px !important;
       border: 2.5px solid var(--accent) !important;
       background-color: var(--surface) !important;
-      box-shadow:
-        0 1px 3px 0 rgba(0, 0, 0, 0.2),
-        0 1px 2px -1px rgba(0, 0, 0, 0.1) !important;
+      /* Flat at rest; the accent halo below appears only while dragging, */
+      /* as state feedback, not elevation. */
+      box-shadow: none !important;
       cursor: grab !important;
       top: 50% !important;
       transform: translate(-50%, -50%) !important;
@@ -363,14 +643,19 @@
       text-decoration: underline;
     }
 
+    /* Flat language: the quote is a surface-secondary block, not a start bar. */
     & blockquote {
-      border-inline-start: 4px solid var(--accent);
       margin-block: 1.5rem;
-      padding-inline-start: 1rem;
+      border-radius: var(--radius-card);
+      background: var(--surface-secondary);
+      padding: 1rem 1.25rem;
+      color: var(--accent);
       font-weight: 700;
     }
   }
 
+  /* With a prefix, the inner input keeps a flat start edge against the prefix; */
+  /* its end corners follow the soft radius through --field-radius. */
   .input-group:has([data-slot="input-group-prefix"]) .input-group__input {
     padding-inline-end: calc(var(--spacing) * 2);
 
@@ -379,14 +664,26 @@
     border-end-start-radius: 0;
   }
 
-  /* Touch targets: HeroUI controls reach the 44 px control size on coarse pointers. */
+  /*
+   * Touch targets: HeroUI controls reach the 44 px control size on coarse pointers,
+   * through min-height and min-width, never a fixed height (spec §1.2).
+   * Chips are not pressable by themselves: a pressable chip sits in a link or a
+   * button that carries min-h-control-sm (44 px on a coarse pointer).
+   */
   @media (pointer: coarse) {
+    .button--sm {
+      --button-min-height: var(--spacing-control);
+    }
+
     .button,
     .select__trigger,
     .input,
     .input-group,
     .input-group__input,
-    .tabs__tab {
+    .search-field__group,
+    .autocomplete__trigger,
+    .tabs__tab,
+    .toggle-button {
       min-height: var(--spacing-control);
     }
 
@@ -399,18 +696,298 @@
       min-height: var(--spacing-control);
     }
   }
+
+  /*
+   * Header search panel (desktop). It stays mounted and toggles `data-open`, so its motion is a
+   * transition that can reverse midway: in 180ms, out 120ms, out of the field (origin top).
+   * `visibility` waits for the exit, then hides the closed panel from pointers, focus and screen
+   * readers. `data-instant` (opened from the keyboard: `/`, ⌘K, Ctrl+K, Tab, typing) removes the
+   * motion both ways. Spec: docs/superpowers/specs/2026-12-07-header-search-design.md §5.7
+   */
+  .search-panel {
+    max-height: calc(100dvh - 7rem);
+    transform-origin: top;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    visibility: hidden;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard),
+      visibility 0s linear var(--duration-fast);
+
+    &[data-open] {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      transition-duration: 180ms, 180ms, 0s;
+      transition-delay: 0s;
+    }
+
+    &[data-instant] {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
+  }
+
+  /*
+   * Header search field (desktop). Compact beside the account and cart controls; focused, it widens
+   * toward the middle of the bar, then the panel opens under it. The form is always laid out at the
+   * wide width and anchored to the slot's inline end, so the widening is a clip of the field plus a
+   * shift of its icon and text: no layout runs while it moves. Open: widen 200ms, panel follows
+   * 120ms later. Close: panel fades 120ms, the field narrows 80ms later. `data-instant` (keyboard)
+   * removes the motion, as for the panel.
+   * Motion exception: clip-path is animated besides transform and opacity; it is composited and the
+   * only way to widen a rounded field without a reflow or a stretched radius.
+   */
+  .header-search {
+    --search-compact: 14rem;
+    --search-wide: 28rem;
+    --search-delta: calc(var(--search-wide) - var(--search-compact));
+    /* Inline start is the physical right in RTL: the clip and the shift both work from that side. */
+    --search-clip: inset(0 var(--search-delta) 0 0 round var(--radius-soft));
+    --search-shift: translateX(calc(var(--search-delta) * -1));
+    inline-size: var(--search-compact);
+
+    &:dir(ltr) {
+      --search-clip: inset(0 0 0 var(--search-delta) round var(--radius-soft));
+      --search-shift: translateX(var(--search-delta));
+    }
+
+    @media (min-width: 80rem) {
+      --search-compact: 16rem;
+      --search-wide: 36rem;
+    }
+
+    & form {
+      inline-size: var(--search-wide);
+    }
+  }
+
+  .header-search__field {
+    clip-path: var(--search-clip);
+    transition:
+      clip-path 200ms var(--ease-standard) 80ms,
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .header-search__shift {
+    transform: var(--search-shift);
+    transition: transform 200ms var(--ease-standard) 80ms;
+  }
+
+  .header-search form:focus-within {
+    & .header-search__field {
+      /* Only the inline start moves: the top and bottom never change, so the height does not jump. */
+      clip-path: inset(0 0 0 0 round var(--radius-soft));
+      transition-delay: 0s;
+    }
+
+    & .header-search__shift {
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    & .search-panel[data-open]:not([data-instant]) {
+      transition-delay: 120ms, 120ms, 0s;
+    }
+  }
+
+  .header-search
+    form[data-instant]
+    :is(.header-search__field, .header-search__shift) {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-search :is(.header-search__field, .header-search__shift) {
+      transition: none;
+    }
+  }
+
+  /*
+   * Home hero hats: on load each one slides in from its own side of the screen (`data-enter`:
+   * the inline end or start) and settles, 900ms on the strong ease-out, the second 120ms behind
+   * the first. `translate`, not `transform`: the float keyframes own `transform` on the inner
+   * element, and the tilt classes own `rotate`. Reduced motion: a fade only.
+   */
+  .hero-hat-enter {
+    --hat-enter: 0;
+    transition:
+      translate 900ms var(--ease-standard),
+      opacity 500ms var(--ease-standard);
+
+    @starting-style {
+      opacity: 0;
+      translate: var(--hat-enter) 0;
+    }
+
+    /* Inline end is the physical left in RTL. */
+    &[data-enter="end"] {
+      --hat-enter: -60vw;
+    }
+
+    &[data-enter="start"] {
+      --hat-enter: 60vw;
+      transition-delay: 120ms;
+    }
+
+    &:dir(ltr)[data-enter="end"] {
+      --hat-enter: 60vw;
+    }
+
+    &:dir(ltr)[data-enter="start"] {
+      --hat-enter: -60vw;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      --hat-enter: 0 !important;
+    }
+  }
+
+  /* Idle (recent searches, categories) ↔ results: the incoming view fades in, no movement. */
+  .search-panel__view {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .search-panel[data-instant] .search-panel__view {
+    transition: none;
+  }
+
+  /*
+   * Mobile search sheet. It stays mounted, so its motion is a transition on `data-open` that can
+   * reverse midway. It grows out of the header button that opened it (`--sheet-origin`, set on
+   * open): in, scale 0.9 → 1 and fade over 320ms on a drawer curve; out, back towards the button
+   * in 160ms. The field row (`__lift`) follows 60ms behind the sheet, the body 120ms behind it, so
+   * the screen fills in from the top. On the way out both stay put and leave with the sheet, then
+   * reset once it is invisible (the delayed 0s transitions).
+   * Spec: docs/superpowers/specs/2026-12-07-header-search-design.md §5.5, §5.7
+   */
+  .search-sheet {
+    padding-top: env(safe-area-inset-top);
+    transform-origin: var(--sheet-origin, 50% 0);
+    opacity: 0;
+    transform: scale(0.9);
+    transition:
+      opacity 160ms var(--ease-standard),
+      transform 160ms var(--ease-standard);
+
+    &[data-open] {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 200ms var(--ease-standard),
+        transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+
+  .search-sheet__lift {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0s linear 160ms,
+      transform 0s linear 160ms;
+
+    .search-sheet[data-open] & {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 220ms var(--ease-standard) 60ms,
+        transform 280ms var(--ease-standard) 60ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-sheet,
+    .search-sheet[data-open],
+    .search-sheet .search-sheet__lift {
+      transform: none;
+    }
+  }
+
+  /*
+   * The body (recent searches, categories, results) mounts as the sheet opens and enters once as
+   * one group, 120ms after the sheet: no row-by-row stagger. It leaves with the sheet, not on its own.
+   */
+  .search-sheet__body {
+    padding-bottom: env(safe-area-inset-bottom);
+    transition:
+      opacity var(--duration-base) var(--ease-standard) 120ms,
+      transform 280ms var(--ease-standard) 120ms;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-delay: 0s;
+
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
+
+  /* Idle ↔ results inside an open sheet: the incoming view fades in, no movement. */
+  .search-sheet__view[data-swapped] {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * Header category popover: React Aria's data-entering/data-exiting as transition end states
+   * instead of HeroUI's keyframes, so a quick reopen reverses smoothly. In 160ms, out 120ms.
+   */
+  .header-popover.popover {
+    transform-origin: var(--trigger-anchor-point);
+    transition:
+      opacity 160ms var(--ease-standard),
+      transform 160ms var(--ease-standard);
+
+    &[data-entering="true"],
+    &[data-entering="true"][data-placement],
+    &[data-exiting="true"],
+    &[data-exiting="true"][data-placement] {
+      animation: none;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    &[data-exiting="true"],
+    &[data-exiting="true"][data-placement] {
+      transition-duration: var(--duration-fast);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-entering="true"],
+      &[data-entering="true"][data-placement],
+      &[data-exiting="true"],
+      &[data-exiting="true"][data-placement] {
+        transform: none;
+      }
+    }
+  }
 }
 
 /* -------------------------------------------------------------------------- */
 /* Tailwind Utilities Layer                                                   */
 /* -------------------------------------------------------------------------- */
+/* The page gutter is 1.5rem (Tailwind 6) on each side at every width; components that bleed to */
+/* the screen edge on a phone (scroll rows, sheets, bars) use the same 6-unit inset. */
 @utility site-container {
   margin-inline: auto;
-  width: min(100% - 2rem, 80rem);
-
-  @media (width >= 40rem) {
-    width: min(100% - 2.5rem, 80rem);
-  }
+  width: min(100% - 3rem, 80rem);
 }
 
 @utility hide-scrollbar {
@@ -455,23 +1032,34 @@
   animation: var(--animate-catalog-sweep);
 }
 
-/* Home hero: the copy and the artwork (person card and two hats) form one */
-/* composition. Their shares of the hero row and the hats' overhang belong */
-/* to this artwork only, so they are named here instead of scale tokens. */
-@utility hero-content-width {
-  width: 53%;
+/* Home hero: a full accent-blue scene at least 90% of the viewport tall. */
+/* svh, so the mobile browser bar never hides the curve at its foot. */
+@utility landing-hero-min-height {
+  min-height: 90svh;
 }
 
-@utility hero-artwork-width {
-  width: 48%;
+/* On accent-blue ground an accent focus indicator would vanish, so every */
+/* focus indicator inside (HeroUI's and the global one) turns white. */
+/*
+ * Header tone: the header and every item in it change colour (and the header its offset) when it
+ * leaves or reaches the blue home hero. One timing for all of them, so the bar changes as one piece,
+ * both ways: scroll 0 → down and back. Children that only inherit the colour carry no transition of
+ * their own, so they follow the parent's colour frame by frame instead of chasing it.
+ */
+@utility header-tone {
+  /* translate: Tailwind 4 writes translate-y-* to the translate property, not transform. */
+  transition-property:
+    color, background-color, border-color, opacity, transform, translate, scale;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, border-color, opacity;
+  }
 }
 
-@utility hero-hat-overhang-start {
-  inset-inline-start: -4%;
-}
-
-@utility hero-hat-overhang-end {
-  inset-inline-end: -4%;
+@utility focus-on-accent {
+  --focus: var(--accent-foreground);
 }
 
 /* Type steps: mirror Tailwind's text-<size> output, under a prefix that */
@@ -549,34 +1137,42 @@
 }
 
 /* Status tones: the soft danger, success and warning treatment of an inline */
-/* message or badge. Add `border` for a framed message; the tone sets its */
-/* colour. */
+/* message or badge: a tinted fill and soft-foreground text. Flat language: */
+/* a tone never carries an edge line; the fill alone frames the message. */
 @utility tone-danger {
   background-color: --alpha(var(--color-danger) / 10%);
-  border-color: --alpha(var(--color-danger) / 20%);
   color: var(--color-danger-soft-foreground);
 }
 
 @utility tone-success {
   background-color: --alpha(var(--color-success) / 10%);
-  border-color: --alpha(var(--color-success) / 20%);
   color: var(--color-success-soft-foreground);
 }
 
 @utility tone-warning {
   background-color: --alpha(var(--color-warning) / 10%);
-  border-color: --alpha(var(--color-warning) / 20%);
   color: var(--color-warning-soft-foreground);
 }
 
-/* Page geometry. The site header is fixed and h-20 (5rem) tall, so every */
-/* page wrapper starts below it with this padding (header plus the first */
-/* gap). Change the header height here, not in each page. */
+/* Page geometry. The site header is fixed: below 64rem one h-14 (3.5rem) */
+/* row, from 64rem one h-20 (5rem) row. Every page wrapper starts below it with this padding */
+/* (header plus the first gap). Change the header height here, not in each */
+/* page. */
 @utility pt-header-clear {
-  padding-top: 7rem;
+  padding-top: 5.25rem;
 
-  @media (width >= 48rem) {
+  @media (width >= 64rem) {
     padding-top: 8rem;
+  }
+}
+
+/* An in-page anchor target (the home hero's arrow lands on #about) stops */
+/* exactly below the fixed header: the header heights above, without the gap. */
+@utility scroll-mt-header {
+  scroll-margin-top: 3.5rem;
+
+  @media (width >= 64rem) {
+    scroll-margin-top: 5rem;
   }
 }
 
@@ -607,11 +1203,62 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
+/* The floating mobile filter bar of the catalog: 1rem above the bottom edge, */
+/* or above the home indicator on a phone that has one. */
+@utility mobile-filter-bar-safe-offset {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
 /* Bottom padding of a drawer footer (sheet and side drawer): at least 1rem, */
 /* more for the safe area or the on-screen keyboard (--drawer-keyboard-inset), */
 /* so the footer actions stay visible above both. */
 @utility drawer-footer-safe-padding {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom), var(--drawer-keyboard-inset, 0px));
+  padding-bottom: max(
+    1rem,
+    env(safe-area-inset-bottom),
+    var(--drawer-keyboard-inset, 0px)
+  );
+}
+
+/*
+ * Nested radius: a rounded element inside a rounded container with padding p
+ * uses max(0.5rem, outer radius - p), so the two curves stay concentric.
+ * The container sets --outer-radius and --outer-padding; the child adds this
+ * class and computes nothing by hand.
+ * Spec: docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md §1.1
+ */
+@utility radius-nested {
+  border-radius: max(0.5rem, var(--outer-radius) - var(--outer-padding));
+}
+
+/*
+ * Card geometry from the card's own width, not the viewport: the parent is an
+ * inline-size container (`@container`), and padding and radii scale with cqi
+ * between a compact floor and the wide ceiling (reached at about 333px).
+ * The inner radius goes on the media frame (`radius-inner`); the card's corner
+ * is the inner radius plus half the padding, which keeps both curves visually
+ * alike (full concentric math left the inner corner looking sharp).
+ * `radius-outer` gives an overlay (the stretched link's focus layer) the card's corner.
+ */
+@utility card-fluid {
+  --outer-padding: clamp(0.625rem, 6cqi, 1.25rem);
+  --inner-radius: clamp(0.75rem, 6cqi, 1.25rem);
+  --outer-radius: calc(var(--inner-radius) + var(--outer-padding) / 2);
+  padding: var(--outer-padding);
+  border-radius: var(--outer-radius);
+}
+
+/* Space between the media frame and the text, scaled with the card padding. */
+@utility card-fluid-gap {
+  padding-top: calc(var(--outer-padding) * 0.8);
+}
+
+@utility radius-inner {
+  border-radius: var(--inner-radius);
+}
+
+@utility radius-outer {
+  border-radius: var(--outer-radius);
 }
 
 /* Takes the parent's border radius, so a placeholder or skeleton layer */

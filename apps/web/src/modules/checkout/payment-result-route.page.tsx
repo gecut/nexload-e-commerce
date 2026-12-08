@@ -5,13 +5,12 @@ import {
   CloseCircle,
   DangerTriangle,
 } from "@solar-icons/react-perf/category/ui/Linear";
+import { Suspense } from "react";
 import { match } from "ts-pattern";
 
-import { LinkButton, PageHeader, StatusMessage } from "@/shared/ui";
+import { LinkButton, RouteLoading } from "@/shared/ui";
 
 import { paymentResultCopy, readPaymentResult } from "./payment-result.util";
-
-const resultActionClass = "min-h-control-lg px-6 font-semibold";
 
 export const paymentResultRouteMetadata: Metadata = {
   robots: { follow: false, index: false },
@@ -22,64 +21,75 @@ type PaymentResultPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function PaymentResultRoutePage({
-  searchParams,
-}: PaymentResultPageProps) {
+/**
+ * The outcome mark. A paid order is the store's biggest moment, so it takes the filled event
+ * colour; a pending or failed payment takes its status tint, quiet and clear.
+ */
+function outcomeMark(tone: "danger" | "success" | "warning") {
+  return match(tone)
+    .with("success", () => ({
+      className: "bg-event text-event-foreground",
+      icon: <CheckCircle aria-hidden="true" className="size-9" />,
+    }))
+    .with("warning", () => ({
+      className: "tone-warning",
+      icon: <DangerTriangle aria-hidden="true" className="size-9" />,
+    }))
+    .with("danger", () => ({
+      className: "tone-danger",
+      icon: <CloseCircle aria-hidden="true" className="size-9" />,
+    }))
+    .exhaustive();
+}
+
+/** The result itself; exported for tests, which render it without the Suspense shell. */
+export async function PaymentResult({ searchParams }: PaymentResultPageProps) {
   const result = readPaymentResult(await searchParams);
   const { orderId } = result;
   const { description, title, tone } = paymentResultCopy(result);
-  const { icon, iconClass } = match(tone)
-    .with("success", () => ({
-      icon: <CheckCircle aria-hidden="true" className="size-12" />,
-      iconClass: "text-success",
-    }))
-    .with("warning", () => ({
-      icon: <DangerTriangle aria-hidden="true" className="size-12" />,
-      iconClass: "text-warning",
-    }))
-    .with("danger", () => ({
-      icon: <CloseCircle aria-hidden="true" className="size-12" />,
-      iconClass: "text-danger",
-    }))
-    .exhaustive();
+  const mark = outcomeMark(tone);
+  const orderHref = orderId
+    ? `/profile/orders/${encodeURIComponent(orderId)}`
+    : "/profile/orders";
 
   return (
     <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
-      <section className="rounded-surface bg-background shadow-raised grid w-full max-w-2xl justify-items-center gap-6 border p-7 text-center md:p-12">
-        <span className={iconClass}>{icon}</span>
-        <PageHeader className="justify-center text-center" title={title} />
-        {/* Mounted with the page: the live role may not be announced, the h1 carries the result. */}
-        <StatusMessage className="w-full max-w-xl text-start" tone={tone}>
-          {description}
-        </StatusMessage>
-        <div className="gap-inline flex flex-wrap justify-center">
-          {orderId ? (
-            <LinkButton
-              className={resultActionClass}
-              href={`/profile/orders/${encodeURIComponent(orderId)}`}
-              size="lg"
-            >
-              مشاهده سفارش
-            </LinkButton>
-          ) : (
-            <LinkButton
-              className={resultActionClass}
-              href="/profile/orders"
-              size="lg"
-            >
-              مشاهده سفارش‌ها
-            </LinkButton>
-          )}
-          <LinkButton
-            className={resultActionClass}
-            href="/shop"
-            size="lg"
-            variant="outline"
+      {/* One flat card: the mark, the result as the h1, one muted line, then the next steps. */}
+      <section className="rounded-surface bg-surface-secondary grid w-full max-w-xl justify-items-center gap-6 px-6 py-10 text-center sm:px-10 sm:py-14">
+        <span
+          aria-hidden="true"
+          className={`grid size-18 place-items-center rounded-full ${mark.className}`}
+        >
+          {mark.icon}
+        </span>
+        <div className="grid gap-2">
+          <h1 className="type-page-title text-balance">{title}</h1>
+          {/* A failure interrupts as an alert; the other outcomes are a polite status. */}
+          <p
+            className="type-body text-muted mx-auto max-w-md text-pretty"
+            role={tone === "danger" ? "alert" : "status"}
           >
+            {description}
+          </p>
+        </div>
+        <div className="grid w-full gap-3 sm:flex sm:w-auto sm:justify-center">
+          <LinkButton href={orderHref} size="lg">
+            {orderId ? "مشاهده سفارش" : "مشاهده سفارش‌ها"}
+          </LinkButton>
+          <LinkButton href="/shop" size="lg" variant="outline">
             بازگشت به فروشگاه
           </LinkButton>
         </div>
       </section>
     </div>
+  );
+}
+
+/** The result reads the redirect query, so it streams inside Suspense and the shell prerenders. */
+export function PaymentResultRoutePage(props: PaymentResultPageProps) {
+  return (
+    <Suspense fallback={<RouteLoading />}>
+      <PaymentResult {...props} />
+    </Suspense>
   );
 }

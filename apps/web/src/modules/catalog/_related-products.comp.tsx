@@ -15,12 +15,12 @@ export function RelatedProducts({ category, products }: RelatedProductsProps) {
   return (
     <section
       aria-labelledby="related-products-title"
-      className="mt-12 grid gap-6 border-t border-border/80 pt-10 md:mt-16 md:pt-14"
+      className="mt-section grid gap-6"
     >
       <SectionHeader
         actions={
           <Link
-            className="text-accent inline-flex min-h-11 items-center type-body font-semibold"
+            className="text-accent type-body inline-flex min-h-11 items-center font-semibold"
             href={category ? `/shop/c/${category.slug}` : "/shop"}
           >
             مشاهده همه
@@ -29,11 +29,11 @@ export function RelatedProducts({ category, products }: RelatedProductsProps) {
         id="related-products-title"
         title="محصولات مرتبط"
       />
-      <ul className="-mx-4 flex snap-x snap-proximity gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 xl:grid-cols-4">
+      <ul className="-mx-6 flex snap-x snap-proximity scroll-px-6 gap-4 overflow-x-auto px-6 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 xl:grid-cols-4">
         {products.map((product) => (
           <li
             key={String(product.id)}
-            className="relative carousel-slide-width max-w-80 min-w-0 shrink-0 snap-start sm:w-auto sm:max-w-none"
+            className="carousel-slide-width relative max-w-80 min-w-0 shrink-0 snap-start sm:w-auto sm:max-w-none"
           >
             <ProductCard product={product} titleAs="h3" />
           </li>

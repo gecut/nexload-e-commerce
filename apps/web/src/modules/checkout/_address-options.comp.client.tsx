@@ -35,7 +35,7 @@ export function CheckoutAddressOptions({
       {addresses.map((address) => (
         <RadioTile
           key={String(address.id)}
-          className="data-[selected=true]:bg-accent/5 block p-4"
+          className="bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 block p-4"
           radius="card"
           value={String(address.id)}
         >

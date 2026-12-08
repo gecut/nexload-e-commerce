@@ -78,12 +78,17 @@ export const contentCmsContract = {
   getSiteChrome: operation({
     input: z.object({}),
     output: z.object({
-      categories: z.array(categoryProjectionSchema.pick({ id: true, slug: true, title: true, })),
+      categories: z.array(categoryProjectionSchema.pick({ id: true, image: true, slug: true, title: true, })),
       legalLinks: z.array(z.object({
         key: legalPageKeySchema,
         title: legalPageFields.title.schema,
       })),
       navigation: z.array(navigationItemSchema),
+      // Copy every product page shares: one entry per non-empty line of the store settings text.
+      productPage: z.object({
+        careGuide: z.array(z.string().min(1,),),
+        purchaseNotes: z.array(z.string().min(1,),),
+      }),
       storeName: z.string().min(1),
       supportEmail: z.string().nullable(),
       supportPhone: z.string().nullable(),

@@ -22,41 +22,34 @@ export function FeaturedProductsSection({
       className="bg-accent text-accent-foreground space-y-block py-section"
       id="products"
     >
-      {/* Centered Minimal Header */}
       <div className="site-container">
         <SectionHeader
-          align="center"
-          description="مجموعه‌ای از محبوب‌ترین کلاه‌ها با کیفیت دوخت بالا و طراحی استاندارد، مناسب استایل روزمره و سفارش تکی یا تعدادی."
+          actions={
+            <Link
+              className="min-h-control-sm inline-flex items-center gap-2 font-semibold"
+              href="/shop"
+            >
+              همه محصولات
+              <ArrowLeft className="size-5" />
+            </Link>
+          }
+          description="تازه‌ترین مدل‌های فروشگاه، با قیمت تکی و قیمت هر پلهٔ تعداد."
           id="featured-products-heading"
-          title="محصولات منتخب"
+          title="چه مدل‌هایی تازه رسیده؟"
           tone="inverse"
         />
       </div>
 
-      {/* Full-width Carousel with Edge Progressive Blur */}
       <ProductsCarousel>
         {products.map((product) => (
           <li
             key={product.id}
-            className="text-foreground me-4 carousel-slide-width shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84 xl:w-88"
+            className="text-foreground carousel-slide-width me-4 shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84"
           >
-            <ProductCard product={product} titleAs="h3" />
+            <ProductCard product={product} surface="raised" titleAs="h3" />
           </li>
         ))}
       </ProductsCarousel>
-
-      {/* Smooth and Inviting CTA to Shop */}
-      <div className="site-container">
-        <div className="flex justify-center">
-          <Link
-            className="group bg-accent-foreground text-accent inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 type-body font-semibold shadow-surface transition duration-base motion-safe:hover:scale-[1.02] hover:bg-accent-foreground/95 hover:shadow-raised active:scale-[0.98]"
-            href="/shop"
-          >
-            <span>مشاهده همه محصولات فروشگاه</span>
-            <ArrowLeft className="size-5 transition-transform duration-base motion-safe:group-hover:-translate-x-1.5" />
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }

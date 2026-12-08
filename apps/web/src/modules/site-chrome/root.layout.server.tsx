@@ -14,7 +14,13 @@ const vazirmatn = Vazirmatn({
 
 export const rootLayoutMetadata: Metadata = {
   description: storeDescription,
-  icons: { icon: "/favicon.ico" },
+  icons: {
+    apple: "/apple-touch-icon.png",
+    icon: [
+      { sizes: "any", url: "/favicon.ico" },
+      { type: "image/svg+xml", url: "/icon.svg" },
+    ],
+  },
   metadataBase: new URL(webEnv.siteUrl),
   openGraph: {
     description: storeDescription,
@@ -40,11 +46,7 @@ export const rootLayoutViewport: Viewport = {
   viewportFit: "cover",
 };
 
-export function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       className={`${vazirmatn.variable} light overflow-x-clip`}

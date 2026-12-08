@@ -4,7 +4,6 @@ import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
 import { StatusRegion } from "@/shared/ui";
-import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { PasswordSignIn } from "./_password-sign-in.hook.client";
 
@@ -30,7 +29,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
   } = passwordSignIn;
 
   return (
-    <form className="space-y-4" onSubmit={(e) => void handlePasswordLogin(e)}>
+    <form className="grid gap-5" onSubmit={(e) => void handlePasswordLogin(e)}>
       <PhoneField
         disabled={isPasswordPending}
         label="شماره موبایل"
@@ -38,43 +37,46 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
         value={passwordPhone}
       />
 
-      <AuthField
-        inputProps={{
-          autoComplete: "current-password",
-          dir: "ltr",
-          minLength: 8,
-          onChange: (e) => setPassword(e.target.value),
-          type: "password",
-          value: password,
-        }}
-        isDisabled={isPasswordPending}
-        isRequired
-        label="رمز عبور"
-        prefixIcon={<Lock className="size-4" />}
-      />
+      <div className="grid">
+        <AuthField
+          inputProps={{
+            autoComplete: "current-password",
+            dir: "ltr",
+            minLength: 8,
+            onChange: (e) => setPassword(e.target.value),
+            type: "password",
+            value: password,
+          }}
+          isDisabled={isPasswordPending}
+          isRequired
+          label="رمز عبور"
+          prefixIcon={<Lock className="size-4" />}
+        />
+        <StatusRegion
+          className={passwordMessage ? "mt-3" : undefined}
+          message={
+            passwordMessage ? { text: passwordMessage, tone: "danger" } : null
+          }
+        />
+      </div>
 
       <AuthSubmitButton
-        isDisabled={!isValidIranMobile(passwordPhone) || password.length < 8}
         isPending={isPasswordPending}
         pendingLabel="در حال ورود…"
       >
         ورود به حساب
       </AuthSubmitButton>
 
-      <StatusRegion
-        message={passwordMessage ? { text: passwordMessage, tone: "danger" } : null}
-      />
-
-      <div className="flex justify-center pt-2">
+      <div className="flex justify-center">
         <Link
-          className="text-accent type-label min-h-control-sm inline-flex items-center transition-colors hover:underline"
+          className="text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard inline-flex items-center font-semibold transition-colors"
           href={
             returnUrl
               ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
               : "/auth/reset-password"
           }
         >
-          رمز عبور را فراموش کرده‌ام
+          رمز را فراموش کرده‌اید؟
         </Link>
       </div>
     </form>

@@ -3,24 +3,23 @@
 import type { MouseEvent } from "react";
 
 import { CloseButton } from "@heroui/react";
-import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { CLOSE_MENU_LABEL, Drawer, DrawerSide, StaticImage } from "@/shared/ui";
+import { CLOSE_MENU_LABEL, Drawer, DrawerSide } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
-import { HeaderSearch } from "./_header-search.comp";
-import { MobileNavigationLinks } from "./_mobile-navigation-links.comp";
+import { MobileNavigationBody } from "./_mobile-navigation-body.comp";
 
 type MobileNavigationDrawerProps = {
   categories: HeaderCategory[];
   logo: string;
   navigation: NavigationItem[];
   onClose: (options?: { isNavigating?: boolean }) => void;
+  onOpen: () => void;
   open: boolean;
   storeName: string;
   userName: string | null;
@@ -31,6 +30,7 @@ export function MobileNavigationDrawer({
   logo,
   navigation,
   onClose,
+  onOpen,
   open,
   storeName,
   userName,
@@ -60,28 +60,24 @@ export function MobileNavigationDrawer({
 
   return (
     <DrawerSide
-      contentClassName="flex flex-col flex-1 p-4 overflow-y-auto overscroll-contain"
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
-      }}
+      contentClassName="flex flex-col flex-1 px-3 py-4 overflow-y-auto overscroll-contain"
+      // A swipe from the edge opens the drawer; it only works when the overlay opens with it.
+      onOpenChange={(nextOpen) => (nextOpen ? onOpen() : onClose())}
       open={open}
       side="right"
+      // Swipe to open only from the edge of the header's first row, over its 1rem padding: a
+      // full-height strip took taps and horizontal swipes from cards and carousels on that edge.
+      swipeAreaClassName="z-header fixed inset-s-0 top-0 h-14 w-4 touch-pan-y md:hidden"
     >
-      {/* 1. Header: Logo + Name + Close Button */}
-      <header className="border-border/60 -mx-4 -mt-4 mb-2 flex items-center justify-between border-b px-4 py-3.5">
+      {/* Flat: spacing, not a hairline, sets the drawer head apart (spec §1.3). */}
+      <header className="-mx-3 -mt-4 mb-4 flex items-center justify-between px-6 py-2">
         <Link
-          className="flex min-h-control-sm items-center gap-2.5 select-none"
+          className="min-h-control flex items-center gap-2.5 select-none"
           data-base-ui-swipe-ignore
           href="/"
           onClick={(e) => handleNavigate("/", e)}
         >
-          <StaticImage
-            alt={storeName}
-            className="size-8 object-contain"
-            height={32}
-            src={logo}
-            width={32}
-          />
+          <Image alt="" height={32} src={logo} unoptimized width={32} />
           <span className="text-foreground type-body font-semibold tracking-tight">
             {storeName}
           </span>
@@ -92,7 +88,7 @@ export function MobileNavigationDrawer({
           render={
             <CloseButton
               aria-label={CLOSE_MENU_LABEL}
-              className="text-muted hover:text-foreground hover:bg-surface-secondary grid size-control-sm place-items-center rounded-control transition-colors cursor-pointer"
+              className="text-muted pointer-fine:hover:text-foreground pointer-fine:hover:bg-surface-secondary rounded-soft size-control duration-fast ease-standard grid cursor-pointer place-items-center transition-transform active:scale-[0.97] motion-reduce:active:scale-100"
             >
               <CloseCircle className="size-6" />
             </CloseButton>
@@ -100,105 +96,13 @@ export function MobileNavigationDrawer({
         />
       </header>
 
-      {/* 2. Navigation Items with Solar Icons */}
-      <MobileNavigationLinks
+      <MobileNavigationBody
+        categories={categories}
         navigation={navigation}
         onNavigate={handleNavigate}
         pathname={pathname}
+        userName={userName}
       />
-
-      {categories.length > 0 ? (
-        <nav
-          aria-label="دسته‌بندی‌ها"
-          className="mt-4 min-w-0"
-          data-base-ui-swipe-ignore
-        >
-          <p className="text-muted type-label px-3.5 pb-1 font-semibold">
-            دسته‌بندی‌ها
-          </p>
-          <ul className="grid gap-1">
-            {categories.map((category) => {
-              const url = `/shop/c/${category.slug}`;
-
-              return (
-                <li key={category.id}>
-                  <Link
-                    aria-current={pathname === url ? "page" : undefined}
-                    className="text-foreground hover:bg-surface-secondary min-h-control-sm flex min-w-0 items-center rounded-card px-3.5 type-body transition-colors select-none aria-[current=page]:text-accent"
-                    data-base-ui-swipe-ignore
-                    href={url}
-                    onClick={(e) => handleNavigate(url, e)}
-                  >
-                    <span className="truncate">{category.title}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
-
-      {/* 3. Spacer */}
-      <div className="min-h-6 flex-1" />
-
-      {/* Bottom Stack: Search + User Card + Footer */}
-      <div className="grid gap-2.5 pt-4">
-        {/* 4. Search: the same GET form as the desktop header */}
-        <div className="min-w-0" data-base-ui-swipe-ignore>
-          <HeaderSearch />
-        </div>
-
-        {/* 5. User Status Card */}
-        {userName ? (
-          <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
-            data-base-ui-swipe-ignore
-            href="/profile"
-            onClick={(e) => handleNavigate("/profile", e)}
-          >
-            <div className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-control">
-              <UserCircle className="size-6" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate type-body font-semibold">
-                {userName}
-              </p>
-              <p className="text-muted truncate type-caption">
-                مشاهده و مدیریت حساب کاربری
-              </p>
-            </div>
-            <AltArrowLeft className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
-          </Link>
-        ) : (
-          <Link
-            className="border-border/80 bg-surface-secondary/50 hover:bg-surface-secondary/90 group flex min-w-0 items-center gap-3 rounded-card border p-3 transition-colors"
-            data-base-ui-swipe-ignore
-            href="/auth"
-            onClick={(e) => handleNavigate("/auth", e)}
-          >
-            <div className="bg-accent text-accent-foreground grid size-10 shrink-0 place-items-center rounded-control shadow-surface">
-              <UserCircle className="size-6" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate type-body font-semibold">
-                ورود به حساب کاربری
-              </p>
-              <p className="text-muted truncate type-caption">
-                جهت پیگیری سفارش‌ها و خریدهای شما
-              </p>
-            </div>
-            <AltArrowLeft className="text-muted group-hover:text-accent size-4 shrink-0 transition-colors" />
-          </Link>
-        )}
-
-        {/* 6. Footer Signature */}
-        <div className="flex items-center justify-center pt-2 text-center select-none">
-          <span className="text-muted type-label tracking-wider">
-            Powered by GecutWeb
-          </span>
-        </div>
-      </div>
     </DrawerSide>
   );
 }
-

@@ -2,11 +2,14 @@
 
 import { createContext, useContext } from "react";
 
+import type { QuantityOption } from "./_quantity-options.util";
 import type { CatalogAction, CatalogState } from "./_state.util";
 import type { AwaitedCatalogFacets } from "./awaited.types";
 
 export type CatalogData = {
   facets: AwaitedCatalogFacets;
+  /** The quantity thresholds of the listed products, ascending, without 1. */
+  quantityOptions: QuantityOption[];
   totalItems: number;
   totalPages: number;
   resultPage: number;
@@ -24,7 +27,9 @@ export type CatalogCommands = {
 };
 export const CatalogDataContext = createContext<CatalogData | null>(null);
 export const CatalogStatusContext = createContext<CatalogStatus | null>(null);
-export const CatalogCommandsContext = createContext<CatalogCommands | null>(null);
+export const CatalogCommandsContext = createContext<CatalogCommands | null>(
+  null,
+);
 
 export function useCatalogData() {
   const value = useContext(CatalogDataContext);

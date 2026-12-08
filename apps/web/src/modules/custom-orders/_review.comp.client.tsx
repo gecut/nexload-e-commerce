@@ -27,38 +27,37 @@ export function CustomOrderReview({
         description="اطلاعات را بررسی کنید. با «ارسال درخواست» فرم تماس باز می‌شود؛ جزئیات این پیش‌نمایش به آن منتقل نمی‌شود و باید در پیام خود بنویسید."
         title="بازبینی درخواست"
       />
-      <dl className="grid gap-3 type-body">
-        {([
-          ["نام", form.fullName],
-          ["موبایل", <Ltr key="phone">{form.phone}</Ltr>],
-          ["لوگو", form.logoName || "بدون لوگو"],
-          ["اندازهٔ نسبی", Math.round(form.logoScale * 100) + "%"],
+      <dl className="type-body grid gap-3">
+        {(
           [
-            "موقعیت نسبی",
-            form.logoOffset.toFixed(2) + " / " + form.logoY.toFixed(2),
-          ],
-          ["مدل", model],
-          ["متریال", material],
-          ["رنگ", color],
-          ["جای لوگو", placement],
-          ["تعداد", `${formatNumber(form.quantity)} عدد`],
-          ["سازمان", form.business || "وارد نشده"],
-        ] satisfies [string, ReactNode][]).map(([term, value]) => (
-          <div
-            key={term}
-            className="border-border flex justify-between gap-4 border-b pb-3"
-          >
+            ["نام", form.fullName],
+            ["موبایل", <Ltr key="phone">{form.phone}</Ltr>],
+            ["لوگو", form.logoName || "بدون لوگو"],
+            ["اندازهٔ نسبی", Math.round(form.logoScale * 100) + "%"],
+            [
+              "موقعیت نسبی",
+              form.logoOffset.toFixed(2) + " / " + form.logoY.toFixed(2),
+            ],
+            ["مدل", model],
+            ["متریال", material],
+            ["رنگ", color],
+            ["جای لوگو", placement],
+            ["تعداد", `${formatNumber(form.quantity)} عدد`],
+            ["سازمان", form.business || "وارد نشده"],
+          ] satisfies [string, ReactNode][]
+        ).map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-4 pb-3">
             <dt className="text-muted">{term}</dt>
             <dd className="text-end font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
       {form.notes ? (
-        <p className="bg-background mt-4 rounded-card p-3 type-body">
+        <p className="bg-background rounded-card type-body mt-4 p-3">
           یادداشت: {form.notes}
         </p>
       ) : null}
-      <div className="tone-warning mt-5 rounded-card p-4 type-body">
+      <div className="tone-warning rounded-card type-body mt-5 p-4">
         قیمت، زمان تولید و امکان ساخت پس از بررسی تیم تولید مشخص می‌شود. این
         پیش‌نمایش هیچ سفارش یا پرداختی ثبت نمی‌کند.
       </div>

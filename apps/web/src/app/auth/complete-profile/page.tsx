@@ -1,1 +1,4 @@
-export { CompleteProfileRoutePage as default } from "@/modules/auth";
+export {
+  CompleteProfileRoutePage as default,
+  completeProfileRouteMetadata as metadata,
+} from "@/modules/auth";

@@ -9,7 +9,12 @@ import type { StatusMessageState } from "@/shared/ui";
 
 import { AccountSurface } from "@/modules/account";
 import { browserApi, readableApiError } from "@/shared/lib/client";
-import { focusFirstInvalidField, FormField, FormInput, StatusRegion } from "@/shared/ui";
+import {
+  focusFirstInvalidField,
+  FormField,
+  FormInput,
+  StatusRegion,
+} from "@/shared/ui";
 
 import type { RefundDestinationFieldErrors } from "./_refund-destination-errors.util";
 import type { OrderRefund } from "./_refund-list.comp";
@@ -17,7 +22,6 @@ import type { OrderRefund } from "./_refund-list.comp";
 import { refundDestinationFieldErrors } from "./_refund-destination-errors.util";
 
 type DestinationKind = "sheba" | "cardNumber";
-
 
 function isDestinationKind(value: string): value is DestinationKind {
   return value === "sheba" || value === "cardNumber";
@@ -55,7 +59,9 @@ export function RefundDestinationForm({
     if (!parsed.success) {
       // Commit the errors, then focus the first invalid field so a screen
       // reader announces it with its error text.
-      flushSync(() => setErrors(refundDestinationFieldErrors(parsed.error.issues)));
+      flushSync(() =>
+        setErrors(refundDestinationFieldErrors(parsed.error.issues)),
+      );
       focusFirstInvalidField(formRef.current);
 
       return;
@@ -78,7 +84,7 @@ export function RefundDestinationForm({
   }
 
   return (
-    <AccountSurface>
+    <AccountSurface className="form-card">
       <Card.Header>
         <Card.Title>اطلاعات حساب برای بازگشت وجه</Card.Title>
       </Card.Header>

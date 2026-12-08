@@ -15,11 +15,11 @@ type ReviewCardProps = {
 
 export function ReviewCard({ review }: ReviewCardProps) {
   return (
-    <article className="bg-surface rounded-card border-border/80 shadow-surface hover:border-border border p-4 transition-colors sm:p-5">
+    <article className="bg-surface-secondary rounded-card p-4 sm:p-5">
       {/* Header: User & Rating */}
-      <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="bg-surface-secondary text-accent rounded-control shadow-surface flex size-9 items-center justify-center">
+          <div className="bg-surface text-accent rounded-soft-sm flex size-9 items-center justify-center">
             <UserCircle className="size-5" />
           </div>
           <div>

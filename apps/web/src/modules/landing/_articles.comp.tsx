@@ -20,43 +20,36 @@ export function LatestArticlesSection({
   return (
     <section
       aria-labelledby="latest-articles-heading"
-      className="bg-surface-secondary/35 border-border/50 border-y space-y-block py-section"
+      className="space-y-block py-section"
       id="articles"
     >
-      {/* Editorial Header (Minimal, Balanced, Centered, No Badge) */}
       <div className="site-container">
         <SectionHeader
-          align="center"
-          description="راهنمای کاربردی انتخاب فرم کلاه، هماهنگی با فرم صورت و نکات نگهداری برای داشتن استایلی متناسب و ماندگار."
+          actions={
+            <Link
+              className="text-accent min-h-control-sm inline-flex items-center gap-2 font-semibold"
+              href="/blogs"
+            >
+              همه مقاله‌ها
+              <ArrowLeft className="size-5" />
+            </Link>
+          }
+          description="فرم کلاه مناسب صورت، انتخاب جنس و نکته‌های نگهداری."
           id="latest-articles-heading"
-          title="خواندنی‌ها و راهنمای استایل"
+          title="چطور کلاه مناسب را انتخاب و نگهداری کنیم؟"
         />
       </div>
 
-      {/* Full-width Carousel with Edge Progressive Blur */}
       <ArticlesCarousel>
         {articles.map((article) => (
           <li
             key={article.id}
-            className="me-5 carousel-slide-width shrink-0 sm:me-6 sm:w-86 md:me-7 md:w-94 lg:w-102 xl:w-108"
+            className="carousel-slide-width me-5 shrink-0 sm:me-6 sm:w-86 md:me-7 md:w-94 lg:w-102 xl:w-108"
           >
             <BlogCard article={article} />
           </li>
         ))}
       </ArticlesCarousel>
-
-      {/* Editorial Understated CTA to Blog */}
-      <div className="site-container">
-        <div className="flex justify-center">
-          <Link
-            className="group border-border bg-surface text-foreground hover:border-foreground/20 hover:bg-surface-secondary shadow-surface inline-flex items-center gap-2.5 rounded-full border px-8 py-3.5 type-body font-semibold transition duration-base hover:shadow-raised active:scale-[0.98]"
-            href="/blogs"
-          >
-            <span>مشاهده همه مقاله‌ها و راهنماها</span>
-            <ArrowLeft className="size-4.5 transition-transform duration-base motion-safe:group-hover:-translate-x-1 sm:size-5" />
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }

@@ -6,14 +6,17 @@ import { SectionHeader } from "@/shared/ui";
 
 export function AboutSection() {
   return (
-    <section className="site-container gap-block py-section flex flex-col-reverse items-center lg:flex-row">
+    <section
+      className="site-container gap-block py-section scroll-mt-header flex flex-col-reverse items-center lg:flex-row"
+      id="about"
+    >
       <div className="flex-1">
         <SectionHeader
           description="ما جزئیات محصول، موجودی و قیمت هر پله را کنار هم می‌گذاریم تا پیش از خرید بدانید دقیقاً چه چیزی و با چه مبلغی دریافت می‌کنید."
           title="جایی برای انتخاب مطمئن کلاه، از یک عدد تا خرید تعداد بالا"
         />
         <Link
-          className="text-accent mt-7 inline-flex min-h-control-sm items-center gap-2 font-semibold"
+          className="text-accent min-h-control-sm mt-7 inline-flex items-center gap-2 font-semibold"
           href="/about-us"
         >
           داستان {BRAND_NAME}
@@ -28,7 +31,7 @@ export function AboutSection() {
           controls
           playsInline
           poster={siteAssets.aboutPoster}
-          preload="metadata"
+          preload="none"
         >
           <source
             src="https://stream.mux.com/maVbJv2GSYNRgS02kPXOOGdJMWGU1mkA019ZUjYE7VU7k"

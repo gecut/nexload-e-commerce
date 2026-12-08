@@ -86,3 +86,14 @@ test("shipped tax rate is 1000 basis points", () => {
 test("shipped payment timeout is 15 minutes", () => {
   assert.equal(storeSettingsDefaults.paymentTimeoutMinutes, 15);
 });
+
+test("store settings product page group accepts notes and trims text", () => {
+  assert.deepEqual(
+    storeSettingsEntity.fields.productPage.schema.parse({ purchaseNotes: "ارسال به سراسر کشور", careGuide: "  ", }),
+    { purchaseNotes: "ارسال به سراسر کشور", careGuide: "", },
+  );
+});
+
+test("store settings product page group rejects purchase notes above 400 characters", () => {
+  assert.throws(() => storeSettingsEntity.fields.productPage.schema.parse({ purchaseNotes: "a".repeat(401), }));
+});

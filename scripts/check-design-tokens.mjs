@@ -64,7 +64,40 @@ const classRules = [
       return !variants.split(":").includes("motion-safe");
     },
   },
+  {
+    // A resting surface is flat. Only the floating-layer shadow is allowed.
+    rule: "resting-shadow",
+    test: (base) =>
+      /^shadow(-(2xs|xs|sm|md|lg|xl|2xl|inner|surface|raised))?$/.test(base) ||
+      /^inset-shadow-(?!none$).+$/.test(base) ||
+      /^drop-shadow(-.+)?$/.test(base),
+  },
+  {
+    // A border, divider, ring or outline that draws a line is decorative,
+    // except as a focus indicator. A width of 0 and a colour alone pass.
+    rule: "decorative-border",
+    test: (base, variants) => {
+      const draws =
+        /^border(-[xytbse])?(-[1-9]\d*)?$/.test(base) ||
+        /^divide-[xy](-[1-9]\d*)?$/.test(base) ||
+        /^ring(-[1-9]\d*)?$/.test(base) ||
+        /^outline(-[1-9]\d*)?$/.test(base);
+      if (!draws) return false;
+      // Any focus variant counts: focus:, focus-visible:, group-focus-within:,
+      // peer-focus:, data-[focus-visible=true]:.
+      return !variants.split(":").some((variant) => variant.includes("focus"));
+    },
+  },
 ];
+
+// HeroUI's `outline` variant value names the soft button style, which draws no
+// line (globals.css), so the class scan skips it: `variant="outline"`,
+// `variant={"outline"}`, `variant: "outline"` and a ternary such as
+// `variant={isCurrent ? "primary" : "outline"}`. The value must follow the
+// variant key with no other attribute (` name=`) in between, so a later
+// className is still scanned.
+const outlineVariantProp =
+  /\bvariant(\s*[:=](?:(?!\s[\w-]+=)[^,;}])*?)(["'`])outline\2/g;
 
 const cssPhysicalDeclaration =
   /^\s*((padding|margin)-(left|right)|left|right)\s*:/;
@@ -120,7 +153,8 @@ export function scanSource(path, source) {
   const violations = [];
   source.split("\n").forEach((content, index) => {
     const line = index + 1;
-    for (const token of content.split(/[\s"'`{}(),]+/)) {
+    const classText = content.replace(outlineVariantProp, "variant$1");
+    for (const token of classText.split(/[\s"'`{}(),]+/)) {
       if (!token) continue;
       const { variants, base } = splitToken(token);
       for (const { rule, test } of classRules) {

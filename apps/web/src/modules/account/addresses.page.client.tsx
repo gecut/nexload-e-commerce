@@ -17,8 +17,12 @@ import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
   const [addresses, setAddresses] = useState(initial);
-  const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(null);
-  const [deletingAddress, setDeletingAddress] = useState<AccountAddress | null>(null);
+  const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(
+    null,
+  );
+  const [deletingAddress, setDeletingAddress] = useState<AccountAddress | null>(
+    null,
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [pendingAddressId, setPendingAddressId] = useState<
@@ -63,7 +67,9 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
     setPendingAddressId(deletingAddress.id);
     setMessage(null);
     try {
-      await browserApi.customers.removeAddress({ addressId: deletingAddress.id });
+      await browserApi.customers.removeAddress({
+        addressId: deletingAddress.id,
+      });
       setDeletingAddress(null);
       await refresh();
       setMessage({ text: "نشانی حذف شد.", tone: "success" });
@@ -104,7 +110,6 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
           </Button>
         }
         description="نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود."
-        eyebrow="تحویل سفارش"
         title="نشانی‌های من"
       />
 

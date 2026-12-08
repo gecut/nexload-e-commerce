@@ -22,34 +22,61 @@ If a skill is unavailable, state it briefly and continue with the best fallback.
 
 ### Registry
 
-| Skill                           | Purpose                               |
-| ------------------------------- | ------------------------------------- |
-| `accessibility`                 | WCAG 2.2 audits/fixes                 |
-| `api-and-interface-design`      | API/module boundary design            |
-| `best-practices`                | Security, compatibility, code quality |
-| `building-components`           | Accessible composable UI              |
-| `code-review-and-quality`       | Pre-merge code review                 |
-| `code-simplification`           | Behavior-preserving simplification    |
-| `context-engineering`           | Context/rule quality                  |
-| `core-web-vitals`               | LCP/INP/CLS optimization              |
-| `frontend-ui-engineering`       | Production UI engineering             |
-| `heroui-migration`              | HeroUI v2 → v3 migration              |
-| `heroui-react`                  | HeroUI v3 patterns                    |
-| `idea-refine`                   | Idea refinement                       |
-| `next-best-practices`           | Next.js architecture/runtime          |
-| `next-cache-components`         | Next.js 16 cache patterns             |
-| `next-upgrade`                  | Next.js upgrades                      |
-| `payload`                       | Payload CMS                           |
-| `performance`                   | General web performance               |
-| `performance-optimization`      | Profile-driven optimization           |
-| `planning-and-task-breakdown`   | Implementation planning               |
-| `seo`                           | SEO and metadata                      |
-| `source-driven-development`     | Official-doc-driven implementation    |
-| `vercel-composition-patterns`   | React composition patterns            |
-| `vercel-react-best-practices`   | React/Next performance                |
-| `vercel-react-view-transitions` | View Transition API                   |
-| `web-design-guidelines`         | UI guideline review                   |
-| `web-quality-audit`             | Perf/a11y/SEO/best-practice audit     |
+Only installed skills are listed. Design skills run in the order given in
+[`docs/design/DESIGN-SKILLS.md`](../../docs/design/DESIGN-SKILLS.md).
+
+**Design and interaction**
+
+| Skill                           | Purpose                                                            |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `nexload-design-context`        | Validated context before a new surface or redesign                 |
+| `impeccable`                    | `PRODUCT.md`, `DESIGN.md`, shape, critique, audit, polish          |
+| `frontend-design`               | Visual decisions inside the committed system                       |
+| `nexload-design`                | Tokens, spacing, radius, surfaces, RTL, CSS-system rules           |
+| `heroui-react`                  | HeroUI v3 patterns                                                 |
+| `heroui-migration`              | HeroUI v2 → v3 migration                                           |
+| `emil-design-eng`               | Press, hover, popover and transition polish                        |
+| `animate`                       | Building one animation                                             |
+| `choreograph`                   | A group of elements that move together                             |
+| `review-animations`             | Gate for every diff that adds or changes motion                    |
+| `mobile-native`                 | Phone feel: tap highlight, `100dvh`, input zoom, safe areas        |
+| `break-ui`                      | Worst-case Persian data before merge                               |
+| `fix-layout-shift`              | CLS on load and after interaction                                  |
+| `learn-taste`                   | Owner design corrections into rules in `DESIGN.md`                 |
+| `prototype`                     | Competing variants behind a dev-only picker; explicit request only |
+| `vercel-react-view-transitions` | View Transition API                                                |
+| `persian`                       | Persian digits, text, money and dates                              |
+
+**Quality and review**
+
+| Skill                      | Purpose                               |
+| -------------------------- | ------------------------------------- |
+| `web-design-guidelines`    | UI guideline review                   |
+| `accessibility`            | WCAG 2.2 audits/fixes                 |
+| `web-quality-audit`        | Perf/a11y/SEO/best-practice audit     |
+| `core-web-vitals`          | LCP/INP/CLS optimization              |
+| `performance`              | General web performance               |
+| `performance-optimization` | Profile-driven optimization           |
+| `best-practices`           | Security, compatibility, code quality |
+| `code-review-and-quality`  | Pre-merge code review                 |
+| `seo`                      | SEO and metadata                      |
+
+**Engineering**
+
+| Skill                         | Purpose                                      |
+| ----------------------------- | -------------------------------------------- |
+| `nexload-way`                 | File roles, names, module layout, boundaries |
+| `building-components`         | Accessible composable UI                     |
+| `frontend-ui-engineering`     | Production UI engineering                    |
+| `vercel-composition-patterns` | React composition patterns                   |
+| `vercel-react-best-practices` | React/Next performance                       |
+| `api-and-interface-design`    | API/module boundary design                   |
+| `code-simplification`         | Behavior-preserving simplification           |
+| `source-driven-development`   | Official-doc-driven implementation           |
+| `planning-and-task-breakdown` | Implementation planning                      |
+| `idea-refine`                 | Idea refinement                              |
+| `context-engineering`         | Context/rule quality                         |
+| `payload`                     | Payload CMS                                  |
 
 Skill path:
 
@@ -105,15 +132,15 @@ modules/A → modules/B (public entry point only)
 
 ### Import style rules
 
-| Scope | Style | Example |
-|---|---|---|
-| Local (same directory) | Relative | `import { ProductPrice } from "./product-price"` |
-| Within same module | Relative | `import { calculatePrice } from "../model/calculate-price"` |
-| Another module | `@/modules/<name>` | `import { useCart } from "@/modules/carts"` |
-| Another module (server) | `@/modules/<name>/server` | `import { getSession } from "@/modules/auth/server"` |
-| Shared primitives | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"` |
-| Workspace package | package name via `exports` | `import { productSchema } from "@repo/contracts/api"` |
-| Private intra-package path | `#...` via `package.json#imports` | `import { normalize } from "#internal/normalize"` |
+| Scope                      | Style                                                               | Example                                                     |
+| -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Local (same directory)     | Relative                                                            | `import { ProductPrice } from "./product-price"`            |
+| Within same module         | Relative                                                            | `import { calculatePrice } from "../model/calculate-price"` |
+| Another module             | `@/modules/<name>`                                                  | `import { useCart } from "@/modules/carts"`                 |
+| Another module (server)    | `@/modules/<name>/server`                                           | `import { getSession } from "@/modules/auth/server"`        |
+| Shared primitives          | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"`                  |
+| Workspace package          | package name via `exports`                                          | `import { productSchema } from "@repo/contracts/api"`       |
+| Private intra-package path | `#...` via `package.json#imports`                                   | `import { normalize } from "#internal/normalize"`           |
 
 ### Enforced invariants (ESLint)
 
@@ -143,12 +170,12 @@ Each module exposes at most three public entry points:
 ### Forbidden patterns
 
 ```ts
-import { x } from "@/modules/auth/_otp-form.comp.client";  // private file of another module
-import { x } from "@/modules/articles/card.comp";       // internal file — use @/modules/articles
-import { x } from "@/components/...";               // legacy alias — does not exist
-import { x } from "@/libs/...";                     // legacy alias — does not exist
-import { x } from "@/providers/...";                // legacy alias — does not exist
-import { x } from "@repo/contracts/src/...";        // direct src import — use package exports
+import { x } from "@/modules/auth/_otp-form.comp.client"; // private file of another module
+import { x } from "@/modules/articles/card.comp"; // internal file — use @/modules/articles
+import { x } from "@/components/..."; // legacy alias — does not exist
+import { x } from "@/libs/..."; // legacy alias — does not exist
+import { x } from "@/providers/..."; // legacy alias — does not exist
+import { x } from "@repo/contracts/src/..."; // direct src import — use package exports
 ```
 
 ## Naming
@@ -173,6 +200,8 @@ Do not introduce another general-purpose component system without explicit justi
 For storefront color, type, space, radius, elevation, layer, control and motion tokens,
 light-theme behavior, Button/Chip variant choices, RTL, icons and images,
 follow the [KolahatBox Web Design System](../../docs/design/DESIGN-SYSTEM.md).
+For design, redesign and motion work, follow the skill order and rules in
+[Design Skills](../../docs/design/DESIGN-SKILLS.md).
 
 ### ReactUse Hooks
 
@@ -259,3 +288,21 @@ When uncertain:
 - Cross-feature reusable logic → `src/shared`
 - Feature-specific logic → owning `src/modules/<feature>`
 - Generic React/browser behavior → check `@reactuses/core` before creating new abstractions
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

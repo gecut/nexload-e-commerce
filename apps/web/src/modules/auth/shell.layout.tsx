@@ -1,62 +1,64 @@
-import { Card } from "@heroui/react";
-import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
+import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
+import Image from "next/image";
 import Link from "next/link";
 
-import { BRAND_NAME } from "@/shared/lib";
+import { BRAND_NAME, brandAssets } from "@/shared/lib";
+
+import { AuthBrandPanel } from "./_brand-panel.comp";
+import { AuthHeading, type AuthHeadingProps } from "./_heading.comp";
 
 type AuthShellProps = {
   children: React.ReactNode;
-  description?: string;
-  title?: string;
+  /** The page heading; a page whose heading follows its steps renders `AuthHeading` itself. */
+  heading?: AuthHeadingProps;
 };
 
-export function AuthShell({ children, description, title }: AuthShellProps) {
+/**
+ * The page around every auth step: the white page, the brand mark home, a quiet way back to the
+ * store, and one card that holds the whole form, so the eye knows where to rest. The card is two
+ * flat fills, the accent brand panel and the soft form half, with no edge and no depth, and its fields
+ * drop every line (`.form-card` in globals.css).
+ */
+export function AuthShell({ children, heading }: AuthShellProps) {
   return (
-    <main
-      className="bg-surface-tertiary grid min-h-svh place-items-center px-4 py-8"
-      id="main-content"
-    >
-      <div className="w-full max-w-md space-y-6">
-        <header className="gap-inline flex items-center justify-between px-1">
-          <Link
-            aria-label="بازگشت به صفحه اصلی"
-            className="group text-foreground min-h-control-sm flex items-center gap-2 transition-opacity hover:opacity-80"
-            href="/"
-          >
-            <span className="bg-surface-secondary text-accent rounded-control shadow-surface flex size-8 items-center justify-center">
-              <Bag className="size-4.5" />
-            </span>
-            <span className="type-body font-semibold tracking-tight">
-              {BRAND_NAME}
-            </span>
-          </Link>
+    <main className="grid min-h-svh grid-rows-[auto_1fr]" id="main-content">
+      <header className="site-container flex items-center justify-between gap-4 py-5">
+        <Link
+          className="min-h-control-sm flex shrink-0 items-center gap-2"
+          href="/"
+        >
+          <Image
+            alt=""
+            height={30}
+            src={brandAssets.brandmark}
+            unoptimized
+            width={40}
+          />
+          <span className="type-body font-semibold">{BRAND_NAME}</span>
+        </Link>
+        <Link
+          className="group text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard flex items-center gap-1.5 font-semibold transition-colors"
+          href="/"
+        >
+          <ArrowRight
+            aria-hidden="true"
+            className="duration-base ease-standard size-4 transition-transform motion-safe:pointer-fine:group-hover:translate-x-0.5"
+          />
+          <span>بازگشت به فروشگاه</span>
+        </Link>
+      </header>
 
-          <Link
-            className="group text-muted hover:text-foreground min-h-control-sm type-label flex items-center gap-1.5 transition-colors"
-            href="/"
-          >
-            <span>بازگشت به فروشگاه</span>
-            <AltArrowLeft className="duration-base size-4 transition-transform motion-safe:group-hover:-translate-x-1" />
-          </Link>
-        </header>
-
-        <Card className="p-block">
-          {title || description ? (
-            <Card.Header className="space-y-2 pb-2">
-              {title ? (
-                <Card.Title className="type-section-title">
-                  {title}
-                </Card.Title>
-              ) : null}
-
-              {description ? (
-                <Card.Description>{description}</Card.Description>
-              ) : null}
-            </Card.Header>
-          ) : null}
-          <Card.Content>{children}</Card.Content>
-        </Card>
+      {/* Top-aligned on a phone, so the keyboard never pushes the field out of view; centred above. */}
+      <div className="site-container pb-section grid content-start pt-8 sm:content-center sm:pt-0">
+        <div className="form-card rounded-surface mx-auto grid w-full max-w-md overflow-hidden lg:max-w-5xl lg:grid-cols-[5fr_6fr]">
+          <AuthBrandPanel />
+          <div className="bg-surface-secondary grid content-center p-6 sm:p-8 lg:p-14">
+            <div className="mx-auto grid w-full max-w-sm gap-8">
+              {heading ? <AuthHeading {...heading} /> : null}
+              {children}
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -7,7 +7,10 @@ import { formatNumber } from "@/shared/lib";
 import { StatusMessage } from "@/shared/ui";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
-import type { CustomOrderFieldSetter, CustomOrderFormState } from "./_form.types";
+import type {
+  CustomOrderFieldSetter,
+  CustomOrderFormState,
+} from "./_form.types";
 import type { StudioStage } from "./studio.constants";
 
 import { CustomOrderCustomize } from "./_customize.comp.client";
@@ -68,10 +71,15 @@ export function CustomOrderDemo() {
     [form.logoUrl],
   );
 
-  const model = customOrderModels.find((item) => item.id === form.model) ?? customOrderModels[0];
-  const color = customOrderColors.find((item) => item.id === form.color) ?? customOrderColors[0];
+  const model =
+    customOrderModels.find((item) => item.id === form.model) ??
+    customOrderModels[0];
+  const color =
+    customOrderColors.find((item) => item.id === form.color) ??
+    customOrderColors[0];
   const placement =
-    customOrderPlacements.find((item) => item.id === form.placement) ?? customOrderPlacements[0];
+    customOrderPlacements.find((item) => item.id === form.placement) ??
+    customOrderPlacements[0];
   const canContinue =
     stage === "start"
       ? Boolean(form.model)
@@ -138,20 +146,20 @@ export function CustomOrderDemo() {
   const uploadLogo = useCustomOrderLogoUpload({ setError, setForm });
 
   return (
-    <div className="bg-background min-h-svh pt-header-clear pb-section">
+    <div className="bg-background pt-header-clear pb-section min-h-svh">
       <div className="site-container space-y-block">
         <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-accent type-body font-semibold">دموی تجربهٔ محصول</p>
-            <h1 className="mt-2 type-display">
-              استودیو سفارش اختصاصی
-            </h1>
-            <p className="text-muted mt-3 max-w-2xl type-body">
+            <p className="text-accent type-body font-semibold">
+              دموی تجربهٔ محصول
+            </p>
+            <h1 className="type-display mt-2">استودیو سفارش اختصاصی</h1>
+            <p className="text-muted type-body mt-3 max-w-2xl">
               طرح سازمانتان را بسازید؛ مسیر درخواست تولید را بدون ارسال واقعی
               تجربه کنید.
             </p>
           </div>
-          <span className="tone-warning rounded-full px-4 py-2 type-label">
+          <span className="tone-warning rounded-soft-sm type-label px-4 py-2">
             قیمت نهایی پس از بررسی تولید
           </span>
         </header>
@@ -162,17 +170,15 @@ export function CustomOrderDemo() {
 
         <nav
           aria-label="مراحل سفارش"
-          className="border-border bg-surface grid grid-cols-4 gap-2 rounded-card border p-2"
+          className="bg-surface-secondary rounded-soft-lg grid grid-cols-4 gap-2 p-2"
         >
           {stages.map((item, index) => (
             <div
               key={item.id}
               aria-current={stage === item.id ? "step" : undefined}
-              className={`rounded-control px-2 py-3 text-center type-label ${index <= stageIndex ? "bg-accent text-accent-foreground" : "text-muted"}`}
+              className={`rounded-soft type-label px-2 py-3 text-center ${index <= stageIndex ? "bg-accent text-accent-foreground" : "text-muted"}`}
             >
-              <span className="me-1">
-                {formatNumber(index + 1)}
-              </span>
+              <span className="me-1">{formatNumber(index + 1)}</span>
               {item.title}
             </div>
           ))}
@@ -186,8 +192,10 @@ export function CustomOrderDemo() {
               model={model.title}
               placement={placement?.title ?? ""}
             />
-            <section className="border-border bg-surface rounded-surface border p-5 shadow-surface md:p-7">
-              {stage === "start" ? <CustomOrderStart form={form} set={set} /> : null}
+            <section className="form-card bg-surface-secondary rounded-surface p-5 md:p-7">
+              {stage === "start" ? (
+                <CustomOrderStart form={form} set={set} />
+              ) : null}
               {stage === "customize" ? (
                 <CustomOrderCustomize
                   form={form}
@@ -197,7 +205,9 @@ export function CustomOrderDemo() {
                   set={set}
                 />
               ) : null}
-              {stage === "details" ? <CustomOrderDetails form={form} set={set} /> : null}
+              {stage === "details" ? (
+                <CustomOrderDetails form={form} set={set} />
+              ) : null}
               {stage === "review" ? (
                 <CustomOrderReview
                   color={color.title}

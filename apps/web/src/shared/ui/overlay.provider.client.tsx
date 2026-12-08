@@ -13,7 +13,13 @@ import {
   useState,
 } from "react";
 
-export type OverlayId = "mobile-menu" | "cart-drawer" | "filter-sheet" | "sort-sheet" | (string & {});
+export type OverlayId =
+  | "mobile-menu"
+  | "cart-drawer"
+  | "filter-sheet"
+  | "search"
+  | "sort-sheet"
+  | (string & {});
 
 export type CloseOverlayOptions = {
   isNavigating?: boolean;
@@ -43,7 +49,6 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
     setPrevPathname(pathname);
     setActiveOverlay(null);
   }
-
 
   useEffect(() => {
     historyPushedRef.current = false;
@@ -118,9 +123,7 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
   );
 
   return (
-    <OverlayContext.Provider value={value}>
-      {children}
-    </OverlayContext.Provider>
+    <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
   );
 }
 

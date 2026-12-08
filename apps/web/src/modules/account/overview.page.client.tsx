@@ -38,16 +38,20 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
         }
         className="pb-2"
         description={<Ltr>{data.user.phone}</Ltr>}
-        eyebrow="خوش آمدید"
         title={data.user.displayName ?? "حساب من"}
       />
 
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
           href="/profile/orders"
+          isFeatured
           label="آخرین سفارش"
           value={
-            data.latestOrder ? <Money amount={data.latestOrder.finalAmount} /> : "بدون سفارش"
+            data.latestOrder ? (
+              <Money amount={data.latestOrder.finalAmount} />
+            ) : (
+              "بدون سفارش"
+            )
           }
         />
         <SummaryCard
@@ -71,10 +75,20 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
             <LinkButton className="w-full" href="/shop" size="lg">
               ادامه خرید
             </LinkButton>
-            <LinkButton className="w-full" href="/cart" size="lg" variant="secondary">
+            <LinkButton
+              className="w-full"
+              href="/cart"
+              size="lg"
+              variant="secondary"
+            >
               مشاهده سبد خرید
             </LinkButton>
-            <LinkButton className="w-full" href="/checkout" size="lg" variant="secondary">
+            <LinkButton
+              className="w-full"
+              href="/checkout"
+              size="lg"
+              variant="secondary"
+            >
               رفتن به تسویه حساب
             </LinkButton>
           </Card.Content>
@@ -91,7 +105,7 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
                 : "هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید."}
             </p>
             <Link
-              className="inline-flex min-h-control-sm items-center type-body font-semibold text-accent transition-colors hover:underline"
+              className="min-h-control-sm type-body text-accent inline-flex items-center font-semibold transition-colors hover:underline"
               href="/profile/wish-list"
             >
               مشاهده فهرست علاقه‌مندی‌ها
@@ -99,7 +113,7 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
           </Card.Content>
         </AccountSurface>
 
-        <AccountSurface className="md:col-span-2">
+        <AccountSurface className="form-card md:col-span-2">
           <Card.Header>
             <Card.Title>ویرایش نام</Card.Title>
           </Card.Header>
@@ -107,7 +121,10 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
             <ProfileNameForm
               currentName={data.user.displayName ?? null}
               onUpdated={(fullName) =>
-                setData((previous) => ({ ...previous, user: { ...previous.user, displayName: fullName } }))
+                setData((previous) => ({
+                  ...previous,
+                  user: { ...previous.user, displayName: fullName },
+                }))
               }
             />
           </Card.Content>
@@ -117,15 +134,35 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
   );
 }
 
-function SummaryCard({ href, label, value }: { href: string; label: string; value: ReactNode }) {
+type SummaryCardProps = {
+  href: string;
+  /** The page's one emphasised figure takes the accent fill; the rest stay soft. */
+  isFeatured?: boolean;
+  label: string;
+  value: ReactNode;
+};
+
+function SummaryCard({
+  href,
+  isFeatured = false,
+  label,
+  value,
+}: SummaryCardProps) {
   return (
-    <Link className="block transition-transform motion-safe:hover:-translate-y-0.5" href={href}>
-      <Card className="h-full">
-        <Card.Header className="pb-1">
-          <Card.Description>{label}</Card.Description>
-          <Card.Title className="mt-1 type-section-title">{value}</Card.Title>
-        </Card.Header>
-      </Card>
+    <Link
+      className={`rounded-card duration-fast ease-standard grid h-full content-between gap-3 p-5 transition-colors ${
+        isFeatured
+          ? "bg-accent text-accent-foreground focus-on-accent pointer-fine:hover:bg-accent/90"
+          : "bg-surface-secondary pointer-fine:hover:bg-surface-tertiary"
+      }`}
+      href={href}
+    >
+      <span
+        className={`type-caption font-semibold ${isFeatured ? "" : "text-muted"}`}
+      >
+        {label}
+      </span>
+      <span className="type-section-title">{value}</span>
     </Link>
   );
 }

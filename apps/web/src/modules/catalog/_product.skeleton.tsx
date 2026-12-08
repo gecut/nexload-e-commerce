@@ -10,55 +10,35 @@ export function ProductPageSkeleton() {
       </span>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         {/* Breadcrumb Skeleton */}
-        <div className="bg-surface-secondary mb-6 h-5 w-52 rounded-control" />
+        <div className="bg-surface-secondary rounded-card mb-6 h-5 w-52" />
 
-        {/* 12-Column Showcase */}
-        <div className="grid items-start gap-block lg:grid-cols-12">
-          {/* Gallery Skeleton - 5 cols */}
-          <div className="min-w-0 lg:col-span-5">
-            <div className="bg-surface-secondary aspect-square w-full rounded-surface border border-border/60" />
-            <div className="mt-3 flex gap-2">
-              <div className="bg-surface-secondary size-16 rounded-card sm:size-18" />
-              <div className="bg-surface-secondary size-16 rounded-card sm:size-18" />
-              <div className="bg-surface-secondary size-16 rounded-card sm:size-18" />
-            </div>
+        {/* 12-Column Showcase: the same 6/6 split as the page */}
+        <div className="gap-block grid items-start lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-6">
+            <div className="bg-surface-secondary rounded-surface aspect-square" />
           </div>
 
-          {/* Identity & Purchase Panel Skeleton - 7 cols */}
-          <div className="min-w-0 lg:col-span-7">
-            <div className="mb-6 grid gap-3">
-              <div className="flex gap-2">
-                <div className="bg-surface-secondary h-6 w-20 rounded-full" />
-                <div className="bg-surface-secondary h-6 w-28 rounded-full" />
-              </div>
-              <div className="bg-surface-secondary h-10 w-3/4 rounded-control" />
+          <div className="grid min-w-0 gap-6 lg:col-span-6">
+            <div className="grid gap-2">
+              <div className="bg-surface-secondary rounded-card h-10 w-3/4" />
+              <div className="bg-surface-secondary rounded-soft-sm h-4 w-32" />
             </div>
-
-            <div className="bg-surface rounded-card border border-border/70 p-6 grid gap-6">
-              <div className="bg-surface-secondary h-12 rounded-control" />
-              <div className="bg-surface-secondary h-16 rounded-card" />
-              <div className="bg-surface-secondary h-24 rounded-card" />
-              <div className="bg-surface-secondary h-12 rounded-control" />
+            <div className="bg-surface-secondary rounded-soft h-12 w-48" />
+            <div className="flex gap-2">
+              <div className="bg-surface-secondary h-9 w-28 rounded-full" />
+              <div className="bg-surface-secondary h-9 w-28 rounded-full" />
             </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="bg-surface-secondary h-14 rounded-control" />
-              <div className="bg-surface-secondary h-14 rounded-control" />
-            </div>
+            <div className="bg-surface-secondary rounded-card h-16" />
+            <div className="bg-surface-secondary rounded-soft h-13" />
           </div>
         </div>
 
-        {/* Tabs Skeleton */}
-        <div className="mt-16 border-t border-border/60 pt-10">
-          <div className="flex gap-3 mb-6">
-            <div className="bg-surface-secondary h-10 w-36 rounded-control" />
-            <div className="bg-surface-secondary h-10 w-36 rounded-control" />
-            <div className="bg-surface-secondary h-10 w-36 rounded-control" />
-          </div>
-          <div className="bg-surface-secondary h-44 rounded-surface" />
+        {/* Description skeleton */}
+        <div className="mt-section grid gap-3 lg:w-1/2">
+          <div className="bg-surface-secondary rounded-soft h-7 w-32" />
+          <div className="bg-surface-secondary rounded-card h-32" />
         </div>
       </div>
     </div>
   );
 }
-

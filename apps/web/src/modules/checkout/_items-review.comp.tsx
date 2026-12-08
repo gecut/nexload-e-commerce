@@ -7,7 +7,7 @@ import type { CheckoutCart } from "./_state.service";
 
 export function CheckoutItemsReview({ cart }: { cart: CheckoutCart }) {
   return (
-    <section className="rounded-surface bg-background shadow-raised border p-5 md:p-7">
+    <section className="rounded-surface bg-surface-secondary p-5 md:p-7">
       <SectionHeader
         actions={
           <Link
@@ -17,16 +17,16 @@ export function CheckoutItemsReview({ cart }: { cart: CheckoutCart }) {
             ویرایش سبد
           </Link>
         }
-        eyebrow="مرحله ۳"
+        step={3}
         title="مرور اقلام"
       />
-      <ul className="mt-5 divide-y">
+      <ul className="mt-5">
         {cart.items.map((item) => (
           <li
             key={String(item.id)}
             className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"
           >
-            <div className="rounded-card bg-overlay relative size-16 shrink-0 overflow-hidden">
+            <div className="rounded-card bg-surface relative size-16 shrink-0 overflow-hidden">
               <CdnImage
                 alt={item.product.image?.alt ?? item.product.title}
                 className="object-contain p-1"

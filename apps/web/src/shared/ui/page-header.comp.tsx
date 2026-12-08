@@ -7,7 +7,6 @@ export type PageHeaderProps = {
   actions?: ReactNode;
   className?: string;
   description?: ReactNode;
-  eyebrow?: string;
   id?: string;
   /** `display` is the hero headline of a landing surface; at most one per page. */
   size?: "display" | "page";
@@ -20,7 +19,6 @@ export function PageHeader({
   actions,
   className,
   description,
-  eyebrow,
   id,
   size = "page",
   title,
@@ -32,18 +30,24 @@ export function PageHeader({
     .exhaustive();
 
   return (
-    <header className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
-      <div className="min-w-0 max-w-3xl">
-        {eyebrow ? <p className="type-label text-accent">{eyebrow}</p> : null}
+    <header
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-4",
+        className,
+      )}
+    >
+      <div className="max-w-3xl min-w-0">
         <h1
-          className={cn(titleClass, "text-balance", eyebrow && "mt-1")}
+          className={cn(titleClass, "text-balance")}
           id={id}
           ref={titleRef}
           tabIndex={titleRef ? -1 : undefined}
         >
           {title}
         </h1>
-        {description ? <p className="type-body text-muted mt-2 max-w-2xl">{description}</p> : null}
+        {description ? (
+          <p className="type-body text-muted mt-2 max-w-2xl">{description}</p>
+        ) : null}
       </div>
       {actions}
     </header>

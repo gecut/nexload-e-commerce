@@ -1,12 +1,26 @@
+import type { Metadata } from "next";
+
 import { Suspense } from "react";
 
+import { AuthFormSkeleton } from "./_form.skeleton";
 import { PasswordResetForm } from "./password-reset-form.comp.client";
 import { AuthShell } from "./shell.layout";
 
+export const resetPasswordRouteMetadata: Metadata = {
+  robots: { follow: false, index: false },
+  title: "ساختن رمز عبور",
+};
+
 export function ResetPasswordRoutePage() {
   return (
-    <AuthShell description="پس از تأیید شماره موبایل، رمز جدید ذخیره می‌شود." title="تنظیم رمز عبور">
-      <Suspense fallback={<div className="h-48 motion-safe:animate-pulse rounded-control bg-surface-secondary/40" />}>
+    <AuthShell
+      heading={{
+        description:
+          "کد تأیید به شماره‌تان پیامک می‌شود؛ بعد رمز جدید را می‌سازید.",
+        title: "ساختن رمز عبور",
+      }}
+    >
+      <Suspense fallback={<AuthFormSkeleton />}>
         <PasswordResetForm />
       </Suspense>
     </AuthShell>

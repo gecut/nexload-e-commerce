@@ -7,13 +7,10 @@ import { useCatalogCommands, useCatalogStatus } from "./_context.hook.client";
 
 type CatalogSearchProps = {
   className?: string;
+  placeholder: string;
 };
 
-type SearchFormProps = {
-  className?: string;
-};
-
-function SearchForm({ className }: SearchFormProps) {
+function SearchForm({ className, placeholder }: CatalogSearchProps) {
   const { filters, pending } = useCatalogStatus();
   const { commit } = useCatalogCommands();
   const [query, setQuery] = useState(filters.q);
@@ -51,10 +48,11 @@ function SearchForm({ className }: SearchFormProps) {
         onSubmit={handleSearch}
         value={query}
       >
-        <SearchField.Group className="rounded-field border-border/80 bg-surface/80 hover:border-border focus-within:border-accent focus-within:ring-accent/20 h-10 min-h-control-sm border shadow-surface backdrop-blur-xs transition-colors focus-within:ring-2">
+        {/* flat-exception: form field. HeroUI's search field draws the --field-border edge itself (3:1 on white). */}
+        <SearchField.Group className="bg-field focus-within:border-accent focus-within:ring-accent/20 min-h-control-sm rounded-soft h-10 shadow-none transition-colors focus-within:ring-2">
           <Button
             aria-label="جست‌وجو"
-            className="text-muted hover:text-foreground focus-visible:ring-focus ms-1 inline-flex size-control-sm min-w-control-sm shrink-0 items-center justify-center rounded-xs transition-colors hover:bg-transparent focus-visible:ring-1 focus-visible:outline-none"
+            className="text-muted hover:text-foreground focus-visible:ring-focus size-control-sm min-w-control-sm ms-1 inline-flex shrink-0 items-center justify-center rounded-xs transition-colors hover:bg-transparent focus-visible:ring-1 focus-visible:outline-none"
             isDisabled={pending}
             type="submit"
             isIconOnly
@@ -66,7 +64,7 @@ function SearchForm({ className }: SearchFormProps) {
 
           <SearchField.Input
             className="placeholder:text-muted type-body"
-            placeholder="جست‌وجو در محصولات..."
+            placeholder={placeholder}
           />
 
           {pending ? (
@@ -79,10 +77,10 @@ function SearchForm({ className }: SearchFormProps) {
             <>
               <SearchField.ClearButton
                 aria-label="پاک کردن جست‌وجو"
-                className="me-1.5 size-control-sm rounded-control sm:me-0"
+                className="size-control-sm rounded-soft me-1.5 sm:me-0"
               />
               <Kbd
-                className="border-border/60 bg-muted/10 text-muted me-3 hidden size-6 rounded-control type-label select-none sm:inline-flex"
+                className="bg-surface-tertiary text-muted rounded-card type-label me-3 hidden size-6 select-none sm:inline-flex"
                 title="کلید اینتر برای جست‌وجو"
               >
                 <Kbd.Abbr keyValue="enter" />
@@ -95,8 +93,8 @@ function SearchForm({ className }: SearchFormProps) {
   );
 }
 
-export function CatalogSearch({ className }: CatalogSearchProps) {
+export function CatalogSearch(props: CatalogSearchProps) {
   const { identity } = useCatalogStatus();
 
-  return <SearchForm key={identity} className={className} />;
+  return <SearchForm key={identity} {...props} />;
 }

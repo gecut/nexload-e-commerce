@@ -80,8 +80,13 @@ export function useOtpSignIn({
   // Verify OTP Handler
   const handleVerifyOtp = useCallback(
     async (codeToVerify: string) => {
-      if (!challengeToken || codeToVerify.length !== OTP_LENGTH || isOtpPending)
+      if (!challengeToken || isOtpPending) return;
+
+      if (codeToVerify.length !== OTP_LENGTH) {
+        setOtpMessage("کد پیامک‌شده را کامل وارد کنید.");
+
         return;
+      }
 
       setOtpMessage(null);
       setIsOtpPending(true);

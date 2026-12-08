@@ -1,13 +1,18 @@
-
 import { brandLogos } from "@/shared/lib";
-import { Marquee, ProgressiveBlur, SectionHeader, StaticImage } from "@/shared/ui";
+import {
+  Marquee,
+  ProgressiveBlur,
+  SectionHeader,
+  StaticImage,
+} from "@/shared/ui";
 
 function BrandCard({ src }: { src: string }) {
   return (
-    <div className="group/brand bg-surface/50 border-border/70 hover:border-accent/40 hover:bg-surface flex h-20 w-44 shrink-0 items-center justify-center rounded-card border p-4 transition duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-raised">
+    // Flat: the logo stands in space, with no card edge line around it (spec §1.3).
+    <div className="group/brand flex h-20 w-44 shrink-0 items-center justify-center p-4">
       <StaticImage
         alt="نشان برند همکار"
-        className="max-h-10 w-auto object-contain opacity-70 grayscale transition duration-base motion-safe:group-hover/brand:scale-105 group-hover/brand:opacity-100 group-hover/brand:grayscale-0"
+        className="max-h-10 w-auto object-contain"
         height={48}
         src={src}
         width={140}
@@ -24,7 +29,7 @@ export function BrandsSection() {
   return (
     <section
       aria-labelledby="brands-heading"
-      className="space-y-block overflow-hidden py-section"
+      className="space-y-block py-section overflow-hidden"
     >
       <div className="site-container">
         <SectionHeader
@@ -36,7 +41,6 @@ export function BrandsSection() {
       </div>
 
       <div className="relative isolate flex flex-col gap-3.5 overflow-hidden">
-        {/* Soft edge blur fade */}
         <ProgressiveBlur
           className="max-w-20 sm:max-w-28 md:max-w-36"
           position="sides"

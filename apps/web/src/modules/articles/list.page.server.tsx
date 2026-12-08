@@ -1,19 +1,11 @@
-import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { getArticleCategories, getArticles } from "@/modules/content/server";
-import { BRAND_NAME, formatNumber, siteAssets } from "@/shared/lib";
-import {
-  CdnImage,
-  PageHeader,
-  Pagination,
-  SectionHeader,
-  StaticImage,
-} from "@/shared/ui";
+import { formatNumber } from "@/shared/lib";
+import { Breadcrumbs, Pagination } from "@/shared/ui";
 
 import { BlogEmptyState } from "./_empty-state.comp";
-import { BlogFilters } from "./_filters.comp";
+import { BlogCategoryStep, BlogSearch } from "./_filters.comp";
 import { readBlogSearchParams } from "./_search-params.util";
 import { BlogCard } from "./card.comp";
 
@@ -43,110 +35,94 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
   if (category) query.set("category", category);
   if (q) query.set("q", q);
 
+  const activeCategory = categories.find((item) => item.slug === category);
+  // The editor's pick leads only the unfiltered first page; anywhere else every article is an equal cell.
+  const leadsWithFeatured =
+    featured !== undefined &&
+    result.page === 1 &&
+    category === undefined &&
+    q === undefined;
+  const gridArticles = leadsWithFeatured
+    ? articles
+    : featured
+      ? [featured, ...articles]
+      : [];
+
   return (
-    <div className="pb-20">
-      <div className="hero-min-height bg-surface pb-section pt-header-clear text-surface-foreground relative flex items-center overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0 [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:2rem_2rem] opacity-[0.045]"
-        />
-        <div className="site-container gap-block relative grid items-center md:grid-cols-[1fr_20rem]">
-          <div className="gap-block grid min-w-0">
-            <PageHeader
-              description="مقاله‌های کاربردی فروشگاه از محتوای منتشرشده در CMS؛ برای انتخاب آگاهانه‌تر و استفاده بهتر از محصول."
-              eyebrow={`مجله ${BRAND_NAME}`}
-              title="راهنمای انتخاب، نگهداری و شناخت بهتر کلاه"
-            />
-            <BlogFilters activeCategory={category} categories={categories} query={q} />
-          </div>
-          <div className="relative hidden aspect-square md:block">
-            <StaticImage
-              alt=""
-              className="object-contain"
-              fill
-              sizes="20rem"
-              src={siteAssets.blogHero}
-            />
-          </div>
+    <div className="site-container pt-header-clear pb-section">
+      {/* The listing-header pattern (docs/design/DESIGN-SYSTEM.md): breadcrumb, one question step, then the results. */}
+      <header className="flex flex-col gap-8">
+        <div className="min-w-0">
+          <Breadcrumbs
+            items={
+              activeCategory
+                ? [
+                    { label: "خانه", href: "/" },
+                    { label: "مجله", href: "/blogs" },
+                    { label: activeCategory.title },
+                  ]
+                : [{ label: "خانه", href: "/" }, { label: "مجله" }]
+            }
+          />
+          {/* The magazine's name repeats the navigation, so it stays for SEO and screen readers only; a category's name says where the reader is. */}
+          {activeCategory ? (
+            <h1 className="type-section-title mt-3 font-semibold text-balance wrap-anywhere">
+              {activeCategory.title}
+            </h1>
+          ) : (
+            <h1 className="sr-only">مجله کلاهت‌باکس</h1>
+          )}
         </div>
-      </div>
+        <BlogCategoryStep activeCategory={category} categories={categories} />
+      </header>
 
-      <div className="site-container relative -mt-16">
-        {featured ? (
-          <article className="group rounded-card bg-background shadow-raised overflow-hidden border p-4">
-            <Link
-              className="grid gap-6 md:grid-cols-[minmax(18rem,.9fr)_1.1fr] md:items-center"
-              href={`/blogs/${featured.slug}`}
-            >
-              <div className="rounded-card bg-overlay relative aspect-[16/10] overflow-hidden">
-                <CdnImage
-                  alt={featured.featuredImage?.alt ?? featured.title}
-                  className="duration-slow object-cover transition-transform motion-safe:group-hover:scale-[1.025]"
-                  fallbackType="article"
-                  fill
-                  media={featured.featuredImage}
-                  preload
-                  sizes="(max-width: 767px) 100vw, 45vw"
-                  variant="large"
-                />
-              </div>
-              <div className="px-2 pb-3 md:pe-8">
-                <div className="type-label flex flex-wrap gap-2">
-                  <span className="bg-surface text-surface-foreground rounded-full px-3 py-1.5">
-                    پیشنهاد سردبیر
-                  </span>
-                  <span className="bg-accent/8 text-accent rounded-full px-3 py-1.5">
-                    {featured.category.title}
-                  </span>
-                </div>
-                <h2 className="type-page-title mt-5">{featured.title}</h2>
-                <p className="type-body text-muted mt-3 line-clamp-3">
-                  {featured.excerpt}
-                </p>
-                <span className="text-accent mt-6 inline-flex items-center gap-2 font-semibold">
-                  مطالعه مقاله
-                  <ArrowLeft className="size-5" />
-                </span>
-              </div>
-            </Link>
-          </article>
+      <section aria-labelledby="blog-results-heading" className="mt-8">
+        <div className="flex flex-col gap-4 pb-6 md:flex-row md:items-center md:justify-between">
+          <h2
+            className="type-body min-w-0 tabular-nums"
+            id="blog-results-heading"
+          >
+            <span className="font-semibold">
+              {formatNumber(result.totalItems)} مقاله
+            </span>
+            <span className="text-muted">
+              {" "}
+              · {q ? `نتیجهٔ «${q}»` : (activeCategory?.title ?? "همه")}
+            </span>
+          </h2>
+          <BlogSearch activeCategory={category} className="md:w-80" query={q} />
+        </div>
+
+        {result.items.length === 0 ? (
+          <BlogEmptyState
+            filtered={category !== undefined || q !== undefined}
+          />
         ) : (
-          <BlogEmptyState filtered={category !== undefined || q !== undefined} />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {leadsWithFeatured ? (
+              <div className="md:col-span-2 xl:col-span-3">
+                <BlogCard article={featured} featured titleAs="h3" />
+              </div>
+            ) : null}
+            {gridArticles.map((article) => (
+              <BlogCard key={String(article.id)} article={article} />
+            ))}
+          </div>
         )}
-
-        {articles.length > 0 ? (
-          <section aria-labelledby="latest-articles" className="mt-16">
-            <SectionHeader
-              actions={
-                <span className="type-caption text-muted">
-                  {formatNumber(result.totalItems)} مقاله
-                </span>
-              }
-              className="mb-8 border-b pb-4"
-              id="latest-articles"
-              title="تازه‌ترین مقاله‌ها"
-            />
-            <div className="gap-y-block grid gap-x-7 md:grid-cols-2 xl:grid-cols-3">
-              {articles.map((article) => (
-                <BlogCard key={String(article.id)} article={article} />
-              ))}
-            </div>
-          </section>
-        ) : null}
         <Pagination
           className="mt-10"
           currentPage={result.page}
           hrefFor={(page) => blogPageHref(query, page)}
           totalPages={result.totalPages}
         />
-      </div>
+      </section>
     </div>
   );
 }
 
 export function BlogIndexPage(props: BlogIndexProps) {
   return (
-    <Suspense fallback={<div className="page-state-min-height bg-surface" />}>
+    <Suspense fallback={<div className="page-state-min-height" />}>
       <BlogIndexContent {...props} />
     </Suspense>
   );

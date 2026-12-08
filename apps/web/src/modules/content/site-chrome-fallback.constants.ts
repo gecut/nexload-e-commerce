@@ -7,6 +7,7 @@ export const fallbackSiteChrome: SiteChrome = {
   categories: [],
   legalLinks: [],
   navigation: [...fallbackNavigation],
+  productPage: { careGuide: [], purchaseNotes: [] },
   storeName: BRAND_NAME,
   supportEmail: null,
   supportPhone: null,

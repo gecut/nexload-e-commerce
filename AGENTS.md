@@ -18,31 +18,38 @@ Never treat a graph, generated context, an assumption or a previous implementati
 
 Load the skill before the work starts. Load only the skills whose scope matches the task.
 
-| Task domain | Skills |
-| --- | --- |
-| Logs, `catch` blocks, jobs, outbound calls | `logger` |
-| Persian digits, text, mobile, national code, bank, money, Jalali dates | `persian` |
-| Metadata, JSON-LD, sitemap, robots | `seo` |
-| Payload config, plugins, admin language | `payload-preset` |
-| Side effects after a transaction commits, audit | `payload-hooks` |
-| Cache invalidation from Payload to Next.js | `payload-revalidate` |
-| Collection and relationship design | `payload-collection-design`, `payload` |
-| Payload field factories | `payload-fields-core`, `payload-fields-slug`, `payload-fields-money`, `payload-fields-jalali-date`, `payload-fields-iranian-fields` |
-| Entities in `packages/schema` | `payload-schema-use` |
-| CMS operations and their clients | `payload-operations-core`, `payload-operations-server`, `payload-operations-client` |
-| Rich text | `payload-editor-core`, `payload-editor-presets`, `payload-editor-extensions` |
-| Health endpoints and checks | `healthcheck-core`, `healthcheck-payload`, `healthcheck-nextjs-routes`, `healthcheck-custom-checks`, `healthcheck-container-resources`, `healthcheck-monitoring-exporters`, `healthcheck-diagnostics-security` |
-| TypeScript and React: file roles and names, module layout, helpers, exports, trust boundaries, components, hooks, Server/Client boundaries | `nexload-way` |
-| Package boundaries, exports, dependencies | `nexload-package` |
-| Visual system, tokens, layout, RTL, CSS | `nexload-design`; `nexload-design-context` before a new surface |
-| Explicit architecture or code review | `nexload-cto-review` (review only, no implementation) |
-| Complex, ambiguous or high-stakes reasoning | `nexload-reasoning`, then the specialist it selects: `nexload-reasoning-discovery`, `nexload-reasoning-investigation`, `nexload-reasoning-ideation`, `nexload-reasoning-design`, `nexload-reasoning-evaluation`, `nexload-reasoning-execution` |
-| Branching over unions, statuses, variants | `ts-pattern` |
-| Validation schemas | `zod` |
-| New behavior or a bug fix | `tdd` |
-| Multi-step work before code | `writing-plans` |
-| A bug, a test failure, unexpected behavior | `systematic-debugging` |
-| Before any claim that work is complete | `verification-before-completion` |
+| Task domain                                                                                                                                | Skills                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logs, `catch` blocks, jobs, outbound calls                                                                                                 | `logger`                                                                                                                                                                                                                                       |
+| Persian digits, text, mobile, national code, bank, money, Jalali dates                                                                     | `persian`                                                                                                                                                                                                                                      |
+| Metadata, JSON-LD, sitemap, robots                                                                                                         | `seo`                                                                                                                                                                                                                                          |
+| Payload config, plugins, admin language                                                                                                    | `payload-preset`                                                                                                                                                                                                                               |
+| Side effects after a transaction commits, audit                                                                                            | `payload-hooks`                                                                                                                                                                                                                                |
+| Cache invalidation from Payload to Next.js                                                                                                 | `payload-revalidate`                                                                                                                                                                                                                           |
+| Collection and relationship design                                                                                                         | `payload-collection-design`, `payload`                                                                                                                                                                                                         |
+| Payload field factories                                                                                                                    | `payload-fields-core`, `payload-fields-slug`, `payload-fields-money`, `payload-fields-jalali-date`, `payload-fields-iranian-fields`                                                                                                            |
+| Entities in `packages/schema`                                                                                                              | `payload-schema-use`                                                                                                                                                                                                                           |
+| CMS operations and their clients                                                                                                           | `payload-operations-core`, `payload-operations-server`, `payload-operations-client`                                                                                                                                                            |
+| Rich text                                                                                                                                  | `payload-editor-core`, `payload-editor-presets`, `payload-editor-extensions`                                                                                                                                                                   |
+| Health endpoints and checks                                                                                                                | `healthcheck-core`, `healthcheck-payload`, `healthcheck-nextjs-routes`, `healthcheck-custom-checks`, `healthcheck-container-resources`, `healthcheck-monitoring-exporters`, `healthcheck-diagnostics-security`                                 |
+| TypeScript and React: file roles and names, module layout, helpers, exports, trust boundaries, components, hooks, Server/Client boundaries | `nexload-way`                                                                                                                                                                                                                                  |
+| Package boundaries, exports, dependencies                                                                                                  | `nexload-package`                                                                                                                                                                                                                              |
+| Visual system, tokens, layout, RTL, CSS                                                                                                    | `nexload-design`; `nexload-design-context` before a new surface                                                                                                                                                                                |
+| Storefront design, redesign, critique, polish, `PRODUCT.md`/`DESIGN.md`                                                                    | `impeccable`, then `frontend-design` for visual decisions inside the system                                                                                                                                                                    |
+| Interaction polish: press, hover, popover, transition                                                                                      | `emil-design-eng`                                                                                                                                                                                                                              |
+| Building motion: one animation, or a group that moves together                                                                             | `animate`, `choreograph`; `review-animations` on every motion diff                                                                                                                                                                             |
+| Phone feel, worst-case data, layout shift                                                                                                  | `mobile-native`, `break-ui`, `fix-layout-shift`                                                                                                                                                                                                |
+| Owner design corrections into rules; competing variants                                                                                    | `learn-taste`; `prototype` (only on explicit request)                                                                                                                                                                                          |
+| Explicit architecture or code review                                                                                                       | `nexload-cto-review` (review only, no implementation)                                                                                                                                                                                          |
+| Complex, ambiguous or high-stakes reasoning                                                                                                | `nexload-reasoning`, then the specialist it selects: `nexload-reasoning-discovery`, `nexload-reasoning-investigation`, `nexload-reasoning-ideation`, `nexload-reasoning-design`, `nexload-reasoning-evaluation`, `nexload-reasoning-execution` |
+| Branching over unions, statuses, variants                                                                                                  | `ts-pattern`                                                                                                                                                                                                                                   |
+| Validation schemas                                                                                                                         | `zod`                                                                                                                                                                                                                                          |
+| New behavior or a bug fix                                                                                                                  | `tdd`                                                                                                                                                                                                                                          |
+| Multi-step work before code                                                                                                                | `writing-plans`                                                                                                                                                                                                                                |
+| A bug, a test failure, unexpected behavior                                                                                                 | `systematic-debugging`                                                                                                                                                                                                                         |
+| Before any claim that work is complete                                                                                                     | `verification-before-completion`                                                                                                                                                                                                               |
+
+The order of the design skills, what each one decides and the rules they enforce are in `docs/design/DESIGN-SKILLS.md`.
 
 There is no Nexload skill for Next.js, oRPC, security, performance, accessibility or CI/CD. For these domains use the installed third-party skill if one matches, plus `docs/` and the source.
 
@@ -62,18 +69,26 @@ In this repository, apps reach `@nexload-sdk/logger` through `@repo/observabilit
 - Use `isMatching(pattern)` at a trust boundary only after a Zod parse. ts-pattern does not replace Zod.
 - Do not use `match` for a single boolean `if`.
 
+### Storefront colour — fixed owner rules
+
+- The page background of `apps/web` is pure white, `#ffffff`, in every state. No tinted canvas and no alternating section bands.
+- There is no dark mode: one light theme, no theme switch, no `dark:` styles.
+- The palette keeps the site alive: one saturated brand accent and one event colour for moments.
+
+Detail: `docs/design/DESIGN-SKILLS.md` §1.1 and §5.
+
 ### SDK ownership
 
 Each concern below has one owner package. The current adoption status of each package is in `docs/architecture/NEXLOAD-SDK-ADOPTION.md`. Do not add new hand-written code for a concern that has an owner; when the package is not adopted yet, follow the adoption plan instead of extending the local implementation.
 
-| Concern | Owner |
-| --- | --- |
-| Persian digits, text, mobile, identity, bank, money, Jalali dates | `@nexload-sdk/persian` |
-| Cache invalidation from Payload to Next.js | `@nexload-sdk/payload-revalidate` |
-| Metadata, JSON-LD, sitemap, robots | `@nexload-sdk/seo` |
-| Side effects after a transaction commits | `@nexload-sdk/payload-hooks` |
-| Payload config baseline | `@nexload-sdk/payload-preset` |
-| Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs`. `@nexload-sdk/env` is forbidden. |
+| Concern                                                           | Owner                                                                      |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Persian digits, text, mobile, identity, bank, money, Jalali dates | `@nexload-sdk/persian`                                                     |
+| Cache invalidation from Payload to Next.js                        | `@nexload-sdk/payload-revalidate`                                          |
+| Metadata, JSON-LD, sitemap, robots                                | `@nexload-sdk/seo`                                                         |
+| Side effects after a transaction commits                          | `@nexload-sdk/payload-hooks`                                               |
+| Payload config baseline                                           | `@nexload-sdk/payload-preset`                                              |
+| Environment variables                                             | `@t3-oss/env-core`, `@t3-oss/env-nextjs`. `@nexload-sdk/env` is forbidden. |
 
 More rules: `docs/architecture/CODING-STANDARDS.md`.
 

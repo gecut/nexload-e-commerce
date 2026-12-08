@@ -5,7 +5,13 @@ import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { AccountAsyncState } from "@/modules/account";
 import { ordersPageSize } from "@/shared/lib";
 import { browserApi, usePagedList } from "@/shared/lib/client";
-import { EmptyState, LinkButton, PageHeader, Pagination, StatusMessage } from "@/shared/ui";
+import {
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  Pagination,
+  StatusMessage,
+} from "@/shared/ui";
 
 import type { OrderPage } from "./_api.types";
 
@@ -15,11 +21,14 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
   // Page 1 comes from the server.
   const { focusRefFor, message, page, result, showPage } = usePagedList(
     initial,
-    (nextPage) => browserApi.orders.list({ page: nextPage, pageSize: ordersPageSize }),
+    (nextPage) =>
+      browserApi.orders.list({ page: nextPage, pageSize: ordersPageSize }),
   );
 
   if (!result) {
-    return <AccountAsyncState focusRef={focusRefFor("status")} message={message} />;
+    return (
+      <AccountAsyncState focusRef={focusRefFor("status")} message={message} />
+    );
   }
 
   return (
@@ -27,7 +36,6 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
       <PageHeader
         className="pb-2"
         description="وضعیت هر سفارش از سیستم اصلی فروشگاه خوانده می‌شود."
-        eyebrow="تاریخچه خرید"
         title="سفارش‌های من"
         titleRef={focusRefFor("heading")}
       />

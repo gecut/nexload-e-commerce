@@ -12,7 +12,10 @@ type SkippedCart = { destination: string; items: SkippedCartItem[] };
 
 export type SignInCompletion = {
   /** Navigates to `destination`, or first shows the skipped-cart notice when the guest cart merge skipped lines. */
-  completeSignIn: (destination: string, skippedCartItems: SkippedCartItem[] | undefined) => void;
+  completeSignIn: (
+    destination: string,
+    skippedCartItems: SkippedCartItem[] | undefined,
+  ) => void;
   /** The notice to render in place of the form, or `null` while there is nothing to show. */
   skippedCartNotice: ReactNode;
 };
@@ -43,7 +46,10 @@ export function useSignInCompletion(): SignInCompletion {
   );
 
   const skippedCartNotice = skippedCart ? (
-    <SkippedCartNotice items={skippedCart.items} onContinue={() => goTo(skippedCart.destination)} />
+    <SkippedCartNotice
+      items={skippedCart.items}
+      onContinue={() => goTo(skippedCart.destination)}
+    />
   ) : null;
 
   return { completeSignIn, skippedCartNotice };

@@ -39,17 +39,35 @@ export function createCartMutations(deps: CartMutationDeps) {
   const ok: CartOutcome = { ok: true };
 
   function notReady(): CartOutcome {
-    return { message: deps.readState().error ?? deps.readableError(null), ok: false };
+    return {
+      message: deps.readState().error ?? deps.readableError(null),
+      ok: false,
+    };
   }
 
-  async function setLine(variantId: CartVariantId, quantity: number): Promise<CartOutcome> {
+  async function setLine(
+    variantId: CartVariantId,
+    quantity: number,
+  ): Promise<CartOutcome> {
     const sequence = deps.nextSequence();
     const target = Math.max(0, quantity);
-    deps.apply({ quantity: target, sequence, type: "quantity-requested", variantId });
+    deps.apply({
+      quantity: target,
+      sequence,
+      type: "quantity-requested",
+      variantId,
+    });
 
     try {
-      const result = await deps.lineQueue().enqueue(variantId, target, sequence);
-      deps.apply({ cart: result.cart, sequence: result.sequence, type: "server-confirmed", variantId });
+      const result = await deps
+        .lineQueue()
+        .enqueue(variantId, target, sequence);
+      deps.apply({
+        cart: result.cart,
+        sequence: result.sequence,
+        type: "server-confirmed",
+        variantId,
+      });
 
       return ok;
     } catch (error) {
@@ -64,7 +82,10 @@ export function createCartMutations(deps: CartMutationDeps) {
     async addItem(input: CartAddItemInput): Promise<CartOutcome> {
       if (!(await deps.ensureReady())) return notReady();
 
-      return setLine(input.variantId, cartQuantityOf(deps.readState(), input.variantId) + input.quantity);
+      return setLine(
+        input.variantId,
+        cartQuantityOf(deps.readState(), input.variantId) + input.quantity,
+      );
     },
     async clearCart(): Promise<CartOutcome> {
       deps.onClearing(true);
@@ -84,16 +105,24 @@ export function createCartMutations(deps: CartMutationDeps) {
         deps.onClearing(false);
       }
     },
-    async removeItem(itemId: CartItemId, variantId?: CartVariantId): Promise<CartOutcome> {
+    async removeItem(
+      itemId: CartItemId,
+      variantId?: CartVariantId,
+    ): Promise<CartOutcome> {
       const resolvedVariantId =
-        variantId ?? deps.readState().cart?.items.find((item) => item.id === itemId)?.variant.id;
+        variantId ??
+        deps.readState().cart?.items.find((item) => item.id === itemId)?.variant
+          .id;
 
       // The line is gone already, so there is nothing to remove.
       if (resolvedVariantId === undefined) return ok;
 
       return setLine(resolvedVariantId, 0);
     },
-    async updateQuantity(variantId: CartVariantId, nextQuantity: number): Promise<CartOutcome> {
+    async updateQuantity(
+      variantId: CartVariantId,
+      nextQuantity: number,
+    ): Promise<CartOutcome> {
       if (!(await deps.ensureReady())) return notReady();
 
       return setLine(variantId, nextQuantity);

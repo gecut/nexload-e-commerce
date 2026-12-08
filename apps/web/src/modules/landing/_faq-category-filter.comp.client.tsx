@@ -36,9 +36,10 @@ export function FaqCategoryFilter({
         <ToggleButton
           key={cat.id}
           className={cn(
-            "border-border/80 bg-surface text-muted type-label duration-fast min-h-control-sm h-auto w-auto shrink-0 rounded-full border px-4 py-2 transition",
-            "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:text-foreground",
-            "data-[selected=true]:border-accent data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[selected=true]:shadow-surface",
+            // Soft chips (spec §1.3): a surface-secondary fill, one step darker on hover; the selected chip is accent.
+            "bg-surface-secondary text-muted type-label duration-fast min-h-control-sm rounded-soft h-auto w-auto shrink-0 px-4 py-2 transition",
+            "data-[hovered=true]:not-data-[selected=true]:bg-surface-tertiary data-[hovered=true]:not-data-[selected=true]:text-foreground",
+            "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
           )}
           id={cat.id}
         >

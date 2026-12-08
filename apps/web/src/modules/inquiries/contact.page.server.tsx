@@ -3,7 +3,7 @@ import { Letter } from "@solar-icons/react-perf/category/messages/Linear";
 import { Suspense } from "react";
 
 import { getLandingData } from "@/modules/content/server";
-import { Ltr, PageHeader, SectionHeader } from "@/shared/ui";
+import { Ltr, SectionHeader } from "@/shared/ui";
 
 import { contactSubjectFromSearch } from "./_contact-subject.util";
 import { ContactForm } from "./contact-form.comp.client";
@@ -25,18 +25,24 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
   const shell = await getLandingData();
 
   return (
-    <div className="bg-background-secondary pb-section pt-header-clear">
+    <div className="pb-section pt-header-clear">
       <div className="site-container gap-block grid items-start lg:grid-cols-[.75fr_1.25fr]">
-        <div className="rounded-surface bg-surface text-surface-foreground md:p-block p-6 lg:sticky lg:top-28">
-          <PageHeader
-            description="پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری را با جزئیات بنویسید. پیام شما در سامانه فروشگاه ذخیره می‌شود تا تیم پشتیبانی آن را پیگیری کند."
-            eyebrow="تماس با ما"
-            title="پیامتان مستقیم ثبت می‌شود"
-          />
-          <div className="type-body mt-8 grid gap-3">
+        <div className="rounded-surface bg-accent text-accent-foreground focus-on-accent md:p-block grid gap-8 p-6 lg:sticky lg:top-28">
+          {/* On the accent panel the header text inherits white; the line under the title stays white. */}
+          <header className="grid gap-2">
+            <h1 className="type-page-title text-balance">
+              پیامتان مستقیم ثبت می‌شود
+            </h1>
+            <p className="type-body">
+              پرسش درباره محصول، سفارش، پرداخت یا حساب کاربری را با جزئیات
+              بنویسید. پیام شما در سامانه فروشگاه ذخیره می‌شود تا تیم پشتیبانی
+              آن را پیگیری کند.
+            </p>
+          </header>
+          <div className="type-body grid gap-3">
             {shell.supportPhone ? (
               <a
-                className="rounded-control bg-surface-secondary inline-flex items-center gap-3 p-4 font-semibold"
+                className="rounded-soft duration-fast ease-standard inline-flex items-center gap-3 bg-white/15 p-4 font-semibold transition-colors pointer-fine:hover:bg-white/25"
                 dir="ltr"
                 href={`tel:${shell.supportPhone}`}
               >
@@ -46,7 +52,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
             ) : null}
             {shell.supportEmail ? (
               <a
-                className="rounded-control bg-surface-secondary inline-flex items-center gap-3 p-4 font-semibold"
+                className="rounded-soft duration-fast ease-standard inline-flex items-center gap-3 bg-white/15 p-4 font-semibold transition-colors pointer-fine:hover:bg-white/25"
                 dir="ltr"
                 href={`mailto:${shell.supportEmail}`}
               >

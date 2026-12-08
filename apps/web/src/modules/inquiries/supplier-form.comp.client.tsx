@@ -5,7 +5,13 @@ import { useState } from "react";
 import type { StatusMessageState } from "@/shared/ui";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
-import { FormField, FormInput, FormTextArea, StatusMessage, SubmitButton } from "@/shared/ui";
+import {
+  FormField,
+  FormInput,
+  FormTextArea,
+  StatusMessage,
+  SubmitButton,
+} from "@/shared/ui";
 import {
   MOBILE_ERROR_MESSAGES_FA,
   validateIranMobile,
@@ -67,7 +73,7 @@ export function SupplierForm() {
 
   return (
     <form
-      className="rounded-surface bg-background shadow-raised md:p-block grid gap-4 border p-5 md:grid-cols-2"
+      className="form-card rounded-surface bg-surface-secondary md:p-block grid gap-4 p-5 md:grid-cols-2"
       onSubmit={(event) => void submit(event)}
     >
       <FormField isRequired label="نام و نام خانوادگی">

@@ -1,0 +1,12 @@
+{
+  "installed_at": "0001-01-01T00:00:00Z",
+  "events": {
+    "stop": {
+      "first_fired": "2026-12-06T21:20:56Z",
+      "last_fired": "2026-12-06T21:20:56Z",
+      "count": 1,
+      "last_outcome": "unavailable",
+      "last_session": "69234ce4-926a-45b0-b0ca-b4a0ad77e228"
+    }
+  }
+}

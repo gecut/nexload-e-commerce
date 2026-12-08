@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { formatNumber, loginRedirect } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
+import { fetchCurrentUser } from "@/shared/lib/client";
 import { DrawerSheet, EmptyState, LinkButton, Money } from "@/shared/ui";
 
 import { CartDrawerLine } from "./_drawer-line.comp";
@@ -41,8 +41,7 @@ export function CartDrawer() {
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    browserApi.auth
-      .me({})
+    fetchCurrentUser()
       .then(() => {
         if (active) setIsAuthenticated(true);
       })
@@ -62,7 +61,7 @@ export function CartDrawer() {
 
     if (authed === null) {
       try {
-        await browserApi.auth.me({});
+        await fetchCurrentUser();
         authed = true;
       } catch {
         authed = false;
@@ -76,44 +75,45 @@ export function CartDrawer() {
   const description =
     itemCount > 0 ? `${formatNumber(itemCount)} کالا در سبد شما` : undefined;
 
-  const footer = view !== "items" ? null : (
-    <div className="grid gap-3.5">
-      <div className="flex items-center justify-between type-body">
-        <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
-        <span className="text-foreground type-body font-semibold">
-          <Money amount={cart?.subtotal ?? 0} />
-        </span>
-      </div>
-      <div className="flex flex-col gap-2 pt-1">
-        <Button
-          className="w-full min-h-12 type-body font-semibold cursor-pointer shadow-surface flex items-center justify-center gap-2"
-          onPress={handleProceedToCheckout}
-          variant="primary"
-        >
-          {isAuthenticated === false ? (
-            <UserCircle className="size-4 shrink-0" />
-          ) : (
-            <CheckCircle className="size-4 shrink-0" />
-          )}
-          <span>
-            {isAuthenticated === false ? "ورود و تکمیل خرید" : "تکمیل خرید"}
+  const footer =
+    view !== "items" ? null : (
+      <div className="grid gap-3.5">
+        <div className="type-body flex items-center justify-between">
+          <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
+          <span className="text-foreground type-body font-semibold">
+            <Money amount={cart?.subtotal ?? 0} />
           </span>
-          <ArrowLeft className="size-4 shrink-0 ms-auto" />
-        </Button>
-        <LinkButton
-          className="w-full"
-          href="/cart"
-          onClick={() => closeCart({ isNavigating: true })}
-          size="lg"
-          variant="secondary"
-        >
-          <Bag className="size-4 shrink-0" />
-          <span>مشاهده کامل سبد</span>
-          <ArrowLeft className="size-4 shrink-0 ms-auto" />
-        </LinkButton>
+        </div>
+        <div className="flex flex-col gap-2 pt-1">
+          <Button
+            className="type-body flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 font-semibold"
+            onPress={handleProceedToCheckout}
+            variant="primary"
+          >
+            {isAuthenticated === false ? (
+              <UserCircle className="size-4 shrink-0" />
+            ) : (
+              <CheckCircle className="size-4 shrink-0" />
+            )}
+            <span>
+              {isAuthenticated === false ? "ورود و تکمیل خرید" : "تکمیل خرید"}
+            </span>
+            <ArrowLeft className="ms-auto size-4 shrink-0" />
+          </Button>
+          <LinkButton
+            className="w-full"
+            href="/cart"
+            onClick={() => closeCart({ isNavigating: true })}
+            size="lg"
+            variant="secondary"
+          >
+            <Bag className="size-4 shrink-0" />
+            <span>مشاهده کامل سبد</span>
+            <ArrowLeft className="ms-auto size-4 shrink-0" />
+          </LinkButton>
+        </div>
       </div>
-    </div>
-  );
+    );
 
   return (
     <DrawerSheet
@@ -132,8 +132,8 @@ export function CartDrawer() {
       <div className="min-h-48 px-1 py-2">
         {view === "loading" ? (
           <div className="grid gap-3">
-            <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
-            <div className="bg-overlay h-20 motion-safe:animate-pulse rounded-card" />
+            <div className="bg-overlay rounded-card h-20 motion-safe:animate-pulse" />
+            <div className="bg-overlay rounded-card h-20 motion-safe:animate-pulse" />
           </div>
         ) : view === "error" ? (
           <CartLoadError
@@ -143,19 +143,22 @@ export function CartDrawer() {
         ) : view === "empty" ? (
           <EmptyState
             action={
-              <LinkButton href="/shop" onClick={() => closeCart({ isNavigating: true })}>
+              <LinkButton
+                href="/shop"
+                onClick={() => closeCart({ isNavigating: true })}
+              >
                 <span>رفتن به فروشگاه</span>
                 <ArrowLeft className="size-4 shrink-0" />
               </LinkButton>
             }
-            className="border-none bg-transparent py-10"
+            className="bg-transparent py-10"
             description="محصولات فروشگاه را بررسی کنید و مدل دلخواه خود را اضافه کنید."
             icon={<Bag className="size-8" />}
             title="سبد خرید شما خالی است"
             titleAs="h3"
           />
         ) : (
-          <ul className="divide-border/60 grid divide-y">
+          <ul className="grid gap-1">
             {cart?.items.map((item) => {
               const isItemPending =
                 pendingItemIds.has(item.variant.id) ||
@@ -169,9 +172,17 @@ export function CartDrawer() {
                   item={item}
                   onNavigate={() => closeCart({ isNavigating: true })}
                   onQuantityChange={(next) =>
-                    void rows.track(item.id, updateQuantity(item.variant.id, next, item.id))
+                    void rows.track(
+                      item.id,
+                      updateQuantity(item.variant.id, next, item.id),
+                    )
                   }
-                  onRemove={() => void rows.track(item.id, removeItem(item.id, item.variant.id))}
+                  onRemove={() =>
+                    void rows.track(
+                      item.id,
+                      removeItem(item.id, item.variant.id),
+                    )
+                  }
                   rowError={rowError}
                 />
               );

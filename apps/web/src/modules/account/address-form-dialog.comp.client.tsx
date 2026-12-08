@@ -50,7 +50,8 @@ export function AddressFormDialog({
   const formRef = useRef<HTMLFormElement>(null);
 
   function update(field: AddressFormField, value: string) {
-    const next = field === "recipientPhone" ? sanitizePhoneNumber(value) : value;
+    const next =
+      field === "recipientPhone" ? sanitizePhoneNumber(value) : value;
 
     setForm((current) => ({ ...current, [field]: next }));
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
@@ -78,7 +79,7 @@ export function AddressFormDialog({
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
       <Modal.Container placement="auto" scroll="inside" size="lg">
-        <Modal.Dialog>
+        <Modal.Dialog className="form-card bg-surface-secondary">
           <ModalCloseTrigger />
           <Modal.Header>
             <Modal.Heading>

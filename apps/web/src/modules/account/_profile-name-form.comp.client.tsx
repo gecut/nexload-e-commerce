@@ -24,8 +24,17 @@ export function ProfileNameForm({
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<StatusMessageState | null>(null);
 
+  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canSubmit) {
+      setMessage({ text: "نام و نام خانوادگی را وارد کنید.", tone: "danger" });
+
+      return;
+    }
+
     setMessage(null);
     setPending(true);
 
@@ -47,8 +56,6 @@ export function ProfileNameForm({
     }
   }
 
-  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
-
   return (
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       {currentName ? (
@@ -62,11 +69,7 @@ export function ProfileNameForm({
         onLastNameChange={setLastName}
       />
 
-      <AuthSubmitButton
-        isDisabled={!canSubmit}
-        isPending={pending}
-        pendingLabel="در حال ذخیره…"
-      >
+      <AuthSubmitButton isPending={pending} pendingLabel="در حال ذخیره…">
         ذخیره نام
       </AuthSubmitButton>
 

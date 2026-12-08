@@ -6,11 +6,11 @@ import useEmblaCarousel from "embla-carousel-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { ProgressiveBlur } from "@/shared/ui";
 
 // The slides arrive as server-rendered `<li>` elements, so every card is in the HTML before the carousel hydrates.
 export type BleedCarouselProps = {
   ariaLabel: string;
+  /** Autoplay is off unless a delay is given: a moving row interrupts reading. */
   autoplayDelay?: number;
   children: ReactNode;
   counterClassName?: string;
@@ -21,7 +21,7 @@ export type BleedCarouselProps = {
 
 export function BleedCarousel({
   ariaLabel,
-  autoplayDelay = 4000,
+  autoplayDelay,
   children,
   counterClassName,
   loop = true,
@@ -31,7 +31,7 @@ export function BleedCarousel({
   const prefersReducedMotion = useReducedMotion(false);
 
   const autoplayPlugin = useMemo(() => {
-    if (prefersReducedMotion) return null;
+    if (prefersReducedMotion || autoplayDelay === undefined) return null;
 
     return Autoplay({
       delay: autoplayDelay,
@@ -81,17 +81,10 @@ export function BleedCarousel({
 
   return (
     <div className="relative w-full overflow-hidden">
-      {/* Side Progressive Blur Fades */}
-      <ProgressiveBlur
-        className="max-w-16 sm:max-w-24 md:max-w-36"
-        position="sides"
-        width="8%"
-      />
-
       <div
         ref={emblaRef}
         aria-label={ariaLabel}
-        className="w-full cursor-grab select-none overflow-hidden active:cursor-grabbing"
+        className="w-full cursor-grab overflow-hidden select-none active:cursor-grabbing"
       >
         <ul className="flex">{children}</ul>
       </div>
@@ -100,7 +93,7 @@ export function BleedCarousel({
         <div className="site-container mt-6 flex justify-center">
           <div
             aria-label={`اسلاید ${selectedIndex + 1} از ${snapCount}`}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 type-label font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-muted"}`}
+            className={`rounded-soft-sm type-label flex items-center gap-1.5 px-3 py-1 font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-muted"}`}
           >
             <span className="font-semibold">
               {formatNumber(selectedIndex + 1)}

@@ -22,7 +22,7 @@ type FilterChip = {
 };
 
 export function CatalogActiveFilters() {
-  const { filters, routeCategory } = useCatalogStatus();
+  const { filters } = useCatalogStatus();
   const { facets } = useCatalogData();
   const chips: FilterChip[] = [];
 
@@ -33,17 +33,6 @@ export function CatalogActiveFilters() {
       ariaLabel: `حذف ${qLabel}`,
       key: "q",
       label: qLabel,
-    });
-  }
-  const activeCategory = filters.category ?? routeCategory;
-
-  if (activeCategory) {
-    const catLabel = facets.categories.find((item) => item.slug === activeCategory)?.title ?? activeCategory;
-    chips.push({
-      action: { type: "filters", patch: { category: null } },
-      ariaLabel: `حذف دسته ${catLabel}`,
-      key: "category",
-      label: catLabel,
     });
   }
   if (filters.min !== null) {
@@ -75,9 +64,13 @@ export function CatalogActiveFilters() {
     });
   }
   for (const tag of filters.tag) {
-    const tagLabel = facets.tags.find((item) => item.slug === tag)?.title ?? tag;
+    const tagLabel =
+      facets.tags.find((item) => item.slug === tag)?.title ?? tag;
     chips.push({
-      action: { type: "filters", patch: { tag: filters.tag.filter((item) => item !== tag) } },
+      action: {
+        type: "filters",
+        patch: { tag: filters.tag.filter((item) => item !== tag) },
+      },
       ariaLabel: `حذف برچسب ${tagLabel}`,
       key: `tag:${tag}`,
       label: tagLabel,
@@ -87,23 +80,28 @@ export function CatalogActiveFilters() {
   if (!chips.length && filters.sort === "newest") return null;
 
   return (
-    <nav aria-label="فیلترهای فعال" className="flex flex-wrap items-center gap-2 py-4">
+    <nav
+      aria-label="فیلترهای فعال"
+      className="flex flex-wrap items-center gap-2 py-4"
+    >
       {chips.map((chip) => (
         <CatalogActionLink
           key={chip.key}
           action={chip.action}
           aria-label={chip.ariaLabel}
-          className="group inline-flex min-h-control-sm max-w-full items-center aria-disabled:opacity-50"
+          className="group min-h-control-sm inline-flex max-w-full items-center aria-disabled:opacity-50"
         >
           <Chip
-            className="h-control-sm max-w-full gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 type-label text-accent transition-colors duration-fast group-hover:bg-accent/20 group-hover:border-accent/50"
+            className="h-control-sm rounded-soft bg-accent/10 type-label text-accent duration-fast pointer-fine:group-hover:bg-accent/20 max-w-full gap-2 px-3 py-1 transition-colors"
             color="accent"
             variant="soft"
           >
-            <span className="min-w-0 wrap-anywhere whitespace-normal">{chip.label}</span>
+            <span className="min-w-0 wrap-anywhere whitespace-normal">
+              {chip.label}
+            </span>
             <span
               aria-hidden="true"
-              className="flex size-4 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground"
+              className="bg-accent/20 text-accent group-hover:bg-accent group-hover:text-accent-foreground flex size-4 shrink-0 items-center justify-center rounded-full transition-colors"
             >
               <CloseCircle className="size-2.5" />
             </span>
@@ -115,7 +113,8 @@ export function CatalogActiveFilters() {
         <CatalogActionLink
           action={{ type: "reset" }}
           className={buttonVariants({
-            className: "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
+            className:
+              "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
             size: "sm",
             variant: "tertiary",
           })}

@@ -4,10 +4,19 @@ import { Button } from "@heroui/react";
 
 import { SectionHeader } from "@/shared/ui";
 
-import type { CustomOrderFieldSetter, CustomOrderFormState } from "./_form.types";
+import type {
+  CustomOrderFieldSetter,
+  CustomOrderFormState,
+} from "./_form.types";
 
 import { customOrderModels, customOrderTemplates } from "./studio.constants";
-export function CustomOrderStart({ form, set }: { form: CustomOrderFormState; set: CustomOrderFieldSetter }) {
+export function CustomOrderStart({
+  form,
+  set,
+}: {
+  form: CustomOrderFormState;
+  set: CustomOrderFieldSetter;
+}) {
   return (
     <div>
       <SectionHeader
@@ -20,7 +29,7 @@ export function CustomOrderStart({ form, set }: { form: CustomOrderFormState; se
           <Button
             key={item.id}
             aria-pressed={form.template === item.id}
-            className="border-border hover:border-accent flex h-auto w-full items-center justify-start gap-3 rounded-control border p-3 text-start whitespace-normal transition"
+            className="bg-surface pointer-fine:hover:bg-surface/70 rounded-card flex h-auto w-full items-center justify-start gap-3 p-3 text-start whitespace-normal transition"
             onPress={() => {
               set("template", item.id);
               set(
@@ -45,24 +54,26 @@ export function CustomOrderStart({ form, set }: { form: CustomOrderFormState; se
           >
             <span
               aria-hidden="true"
-              className="size-12 shrink-0 rounded-t-full rounded-b-control border-b-8 border-black/15"
+              className="rounded-b-control size-12 shrink-0 rounded-t-full"
               style={{ backgroundColor: item.tone }}
             />
             <span>
               <b className="block">{item.title}</b>
-              <small className="text-muted type-caption">{item.description}</small>
+              <small className="text-muted type-caption">
+                {item.description}
+              </small>
             </span>
             <span className="text-accent ms-auto">›</span>
           </Button>
         ))}
       </div>
-      <p className="mt-6 mb-3 type-body font-semibold">شروع از مدل خام</p>
+      <p className="type-body mt-6 mb-3 font-semibold">شروع از مدل خام</p>
       <div className="grid grid-cols-3 gap-2">
         {customOrderModels.map((item) => (
           <Button
             key={item.id}
             aria-pressed={form.template === null && form.model === item.id}
-            className={`block h-auto w-full rounded-control border p-3 type-label whitespace-normal ${form.model === item.id ? "border-accent bg-accent/10 text-accent" : "border-border"}`}
+            className={`rounded-card type-label block h-auto w-full p-3 whitespace-normal ${form.model === item.id ? "bg-accent text-accent-foreground" : "bg-surface"}`}
             onPress={() => {
               set("template", null);
               set("model", item.id);

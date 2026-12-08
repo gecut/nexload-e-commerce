@@ -13,7 +13,7 @@ function richText(text: string,) {
 
 const emptyRichText = richText("   ",);
 
-type CategoryDoc = { active: boolean; id: number; slug: string; title: string };
+type CategoryDoc = { active: boolean; id: number; image?: unknown; slug: string; title: string };
 
 type FindArgs = { collection: string; sort?: string; where?: { active?: { equals?: boolean } } };
 
@@ -34,6 +34,7 @@ function findServing(categories: CategoryDoc[],) {
 // A request whose payload serves the given globals and categories; an unlisted global reads as never saved.
 function requestServing(globals: Globals, categories: CategoryDoc[] = [],) {
   return {
+    url: "https://cms.test/api/x",
     payload: {
       find: findServing(categories,),
       findGlobal: ({ slug, }: { slug: keyof Globals },) => Promise.resolve(globals[slug] ?? {},),
@@ -141,9 +142,23 @@ test("the site chrome lists only active categories, sorted by title", async () =
   ],);
 
   assert.deepEqual(chrome.categories, [
-    { id: 1, slug: "bags", title: "اکسسوری", },
-    { id: 3, slug: "hats", title: "کلاه", },
+    { id: 1, image: null, slug: "bags", title: "اکسسوری", },
+    { id: 3, image: null, slug: "hats", title: "کلاه", },
   ],);
+},);
+
+test("getSiteChrome returns category images", async () => {
+  const chrome = await siteChrome({}, [
+    {
+      active: true,
+      id: 3,
+      image: { alt: "کلاه", filename: "hat.webp", height: 10, id: 9, width: 20, },
+      slug: "hats",
+      title: "کلاه",
+    },
+  ],);
+
+  assert.ok(chrome.categories[0]?.image?.url,);
 },);
 
 type RecordedFind = Record<string, unknown>;
@@ -221,4 +236,14 @@ test("no search query adds no title filter", async () => {
       { "category.active": { equals: true, }, },
     ],
   },);
+},);
+
+test("the product page copy is split into trimmed non-empty lines", async () => {
+  const chrome = await siteChrome({
+    "store-settings": {
+      productPage: { careGuide: null, purchaseNotes: " ارسال به سراسر کشور \n\n۷ روز بازگشت\r\n", },
+    },
+  },);
+
+  assert.deepEqual(chrome.productPage, { careGuide: [], purchaseNotes: ["ارسال به سراسر کشور", "۷ روز بازگشت",], },);
 },);

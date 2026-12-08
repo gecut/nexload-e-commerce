@@ -5,42 +5,46 @@ import { CdnImage, SectionHeader } from "@/shared/ui";
 
 import type { LandingData } from "./_data.types";
 
-const categoryColors = ["bg-surface-secondary"] as const;
-
 type CategoriesSectionProps = { categories: LandingData["categories"] };
 
 export function CategoriesSection({ categories }: CategoriesSectionProps) {
   if (categories.length === 0) return null;
 
   return (
-    <section className="site-container">
-      <SectionHeader title="انتخاب بر اساس سبک" />
-      <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {categories.slice(0, 10).map((category, index) => (
-          <Link
-            key={String(category.id)}
-            className={`group shadow-surface relative aspect-square overflow-hidden rounded-card p-4 ${categoryColors[index % categoryColors.length]}`}
-            href={`/shop/c/${category.slug}`}
-          >
-            {category.image ? (
-              <CdnImage
-                alt={category.image.alt}
-                className="object-contain p-7 transition-transform duration-base motion-safe:group-hover:scale-110"
-                fallbackType="generic"
-                fill
-                media={category.image}
-                sizes="(max-width: 767px) 50vw, 20vw"
-                variant="card"
-              />
-            ) : (
-              <Star className="text-surface-foreground absolute top-1/2 inset-e-1/2 size-16 -translate-x-1/2 -translate-y-1/2" />
-            )}
-            <div className="from-surface/95 text-surface-foreground absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent px-5 pt-16 pb-5">
-              <h3 className="font-semibold">{category.title}</h3>
-            </div>
-          </Link>
+    <section
+      aria-labelledby="categories-heading"
+      className="site-container py-section"
+    >
+      <SectionHeader id="categories-heading" title="دسته‌بندی‌های ما" />
+      <ul className="mt-block grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+        {categories.slice(0, 10).map((category) => (
+          <li key={String(category.id)}>
+            <Link
+              className="group focus-visible:outline-accent rounded-card block focus-visible:outline-2 focus-visible:outline-offset-4"
+              href={`/shop/c/${category.slug}`}
+            >
+              <div className="bg-surface-secondary rounded-card relative flex aspect-square items-center justify-center overflow-hidden">
+                {category.image ? (
+                  <CdnImage
+                    alt={category.image.alt}
+                    className="object-cover"
+                    fallbackType="generic"
+                    fill
+                    media={category.image}
+                    sizes="(max-width: 639px) 33vw, (max-width: 767px) 25vw, (max-width: 1023px) 17vw, 12vw"
+                    variant="card"
+                  />
+                ) : (
+                  <Star className="text-muted size-8" />
+                )}
+              </div>
+              <h3 className="type-label group-hover:text-accent duration-fast mt-2 text-center font-semibold transition-colors">
+                {category.title}
+              </h3>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

@@ -2,29 +2,24 @@
 
 import type { ReactNode } from "react";
 
-import { Button } from "@heroui/react";
-import { useClipboard } from "@reactuses/core/useClipboard";
-import { useTimeout } from "@reactuses/core/useTimeout";
+import { Button, cn } from "@heroui/react";
 import { Heart } from "@solar-icons/react-perf/category/like/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
-import {
-  CheckCircle,
-  ShareCircle,
-} from "@solar-icons/react-perf/category/ui/Linear";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { match } from "ts-pattern";
 
 import type { StatusMessageState } from "@/shared/ui";
 
 import { cartFocusReturnProps } from "@/modules/carts";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { loginRedirect } from "@/shared/lib";
+import { readableApiError, useWishlist } from "@/shared/lib/client";
 import { LinkButton, StatusMessage, SubmitButton } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
 /**
- * `add`: the add button. `in-cart`: checkout and view-cart actions with
- * icon-only wishlist and share. `out-of-stock`: wishlist and share only.
+ * `add`: the add button and the wishlist heart. `in-cart`: checkout and the heart.
+ * `out-of-stock`: the wishlist alone, with its label, so the visitor can still keep the product.
  */
 export type ProductActionsMode = "add" | "in-cart" | "out-of-stock";
 
@@ -32,59 +27,46 @@ export type ProductActionsProps = {
   isAdding: boolean;
   mode: ProductActionsMode;
   onAdd: () => void;
-  onOpenCart: () => void;
   productId: AwaitedProduct["id"];
-  productTitle: string;
   purchaseMessage: ReactNode;
 };
 
 const primaryActionClass =
-  "w-full sm:flex-1 min-h-12 sm:min-h-control-lg rounded-control type-body font-semibold shadow-surface hover:shadow-raised active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer";
+  "min-h-control-lg min-w-0 flex-1 whitespace-nowrap rounded-soft type-body font-semibold flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.97] transition-transform duration-fast ease-standard";
 
-/** The command dock: add to cart or checkout, then wishlist and share. */
+/** The command row: one accent action and the wishlist heart beside it. */
 export function ProductActions({
   isAdding,
   mode,
   onAdd,
-  onOpenCart,
   productId,
-  productTitle,
   purchaseMessage,
 }: ProductActionsProps) {
   const [wishPending, setWishPending] = useState(false);
   const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(
     null,
   );
-  const [wished, setWished] = useState<boolean | null>(null);
-  const [, copyToClipboard] = useClipboard();
-  const [copied, startCopiedTimer] = useTimeout(2500, { immediate: false });
-
-  useEffect(() => {
-    let active = true;
-    void browserApi.wishlist
-      .list({})
-      .then((items) => {
-        if (active) setWished(items.some((item) => item.id === productId));
-      })
-      // A signed-out visitor gets 401 here, which is expected: the heart stays
-      // unknown. The API client already logged the request, so nothing is logged again.
-      .catch(() => undefined);
-
-    return () => {
-      active = false;
-    };
-  }, [productId]);
+  const { toggle, wished } = useWishlist(productId);
+  const isOutOfStock = mode === "out-of-stock";
 
   async function toggleWishlist() {
     setWishPending(true);
     setWishMessage(null);
     try {
-      const result = await browserApi.wishlist.toggle({ productId });
-      setWished(result.wished);
+      const result = await toggle();
+
+      if (result === "signed-out") {
+        window.location.assign(
+          loginRedirect(`${window.location.pathname}${window.location.search}`),
+        );
+
+        return;
+      }
       setWishMessage({
-        text: result.wished
-          ? "محصول به علاقه‌مندی‌ها اضافه شد."
-          : "محصول از علاقه‌مندی‌ها حذف شد.",
+        text:
+          result === "added"
+            ? "محصول به علاقه‌مندی‌ها اضافه شد."
+            : "محصول از علاقه‌مندی‌ها حذف شد.",
         tone: "info",
       });
     } catch (error) {
@@ -94,34 +76,11 @@ export function ProductActions({
     }
   }
 
-  async function handleShare() {
-    if (typeof window === "undefined") return;
-    try {
-      if ("share" in navigator) {
-        await navigator.share({
-          title: productTitle,
-          url: window.location.href,
-        });
-      } else {
-        await copyToClipboard(window.location.href);
-        startCopiedTimer();
-      }
-    } catch {
-      // Ignored if cancelled
-    }
-  }
-
-  const isInCart = mode === "in-cart";
-  const shape = isInCart
-    ? "size-12 sm:size-control-lg shrink-0 active:scale-90"
-    : "flex-1 sm:flex-initial sm:size-control-lg min-h-12 gap-2 active:scale-95";
-  const base = `${shape} rounded-control border transition duration-base cursor-pointer flex items-center justify-center`;
-  const idle =
-    "bg-surface-secondary/50 border-border/80 text-muted hover:border-border hover:bg-surface-secondary";
+  const wishLabel = wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
 
   return (
-    <div className="border-border/70 grid gap-3 border-t pt-4">
-      <div className="flex flex-col items-stretch gap-2.5 sm:flex-row">
+    <div className="grid gap-3">
+      <div className="flex items-stretch gap-2">
         {match(mode)
           .with("in-cart", () => (
             <LinkButton
@@ -130,7 +89,7 @@ export function ProductActions({
               href="/checkout"
             >
               <Bag aria-hidden="true" className="size-5 shrink-0" />
-              <span>تکمیل خرید و تسویه حساب</span>
+              <span>تکمیل خرید</span>
             </LinkButton>
           ))
           .with("add", () => (
@@ -138,74 +97,39 @@ export function ProductActions({
               className={primaryActionClass}
               isPending={isAdding}
               onPress={onAdd}
-              pendingLabel="در حال افزودن به سبد…"
+              pendingLabel="در حال افزودن…"
               type="button"
             >
-              <Bag className="size-5 shrink-0" />
-              <span>افزودن به سبد خرید</span>
+              <Bag aria-hidden="true" className="size-5 shrink-0" />
+              <span>افزودن به سبد</span>
             </SubmitButton>
           ))
           .with("out-of-stock", () => null)
           .exhaustive()}
 
-        {/* Secondary Actions on mobile line 2, unified inline on desktop */}
-        <div className="gap-inline flex items-stretch sm:contents">
-          {isInCart ? (
-            <Button
-              className="sm:min-h-control-lg rounded-control type-body border-border/80 hover:bg-surface-secondary flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 border px-4 font-semibold transition active:scale-[0.98] sm:flex-initial sm:px-5"
-              onPress={onOpenCart}
-              variant="secondary"
-            >
-              <span>مشاهده سبد</span>
-            </Button>
+        {/* Flat language: a soft surface-secondary square, one step darker on a fine-pointer hover. */}
+        <Button
+          aria-label={isOutOfStock ? undefined : wishLabel}
+          aria-pressed={wished ?? false}
+          className={cn(
+            "min-h-control-lg rounded-soft duration-fast ease-standard flex shrink-0 cursor-pointer items-center justify-center gap-2 transition-[background-color,color,scale] active:scale-[0.97]",
+            isOutOfStock ? "flex-1 px-4" : "min-w-control-lg",
+            wished
+              ? "tone-danger pointer-fine:hover:bg-danger/20"
+              : "bg-surface-secondary text-muted pointer-fine:hover:bg-surface-tertiary pointer-fine:hover:text-danger",
+          )}
+          isPending={wishPending}
+          onPress={() => void toggleWishlist()}
+          variant="secondary"
+        >
+          <Heart
+            aria-hidden="true"
+            className={cn("size-5.5", wished && "fill-danger text-danger")}
+          />
+          {isOutOfStock ? (
+            <span className="type-body font-semibold">{wishLabel}</span>
           ) : null}
-
-          <Button
-            aria-label={
-              wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
-            }
-            aria-pressed={wished ?? false}
-            className={`${base} ${
-              wished
-                ? "tone-danger shadow-surface hover:bg-danger/20"
-                : `${idle} hover:text-danger`
-            }`}
-            isPending={wishPending}
-            onPress={() => void toggleWishlist()}
-            variant="secondary"
-          >
-            <Heart
-              className={`duration-base size-5 transition sm:size-5.5 ${
-                wished ? "fill-danger text-danger scale-110" : "scale-100"
-              }`}
-            />
-            {isInCart ? null : (
-              <span className="type-label sm:hidden">علاقه‌مندی</span>
-            )}
-          </Button>
-
-          <Button
-            aria-label={copied ? "لینک محصول کپی شد" : "اشتراک‌گذاری محصول"}
-            className={`${base} ${
-              copied
-                ? "tone-success shadow-surface"
-                : `${idle} hover:text-foreground`
-            }`}
-            onPress={handleShare}
-            variant="secondary"
-          >
-            {copied ? (
-              <CheckCircle className="text-success-soft-foreground size-5 sm:size-5.5" />
-            ) : (
-              <ShareCircle className="size-5 sm:size-5.5" />
-            )}
-            {isInCart ? null : (
-              <span className="type-label sm:hidden">
-                {copied ? "کپی شد" : "اشتراک‌گذاری"}
-              </span>
-            )}
-          </Button>
-        </div>
+        </Button>
       </div>
 
       {purchaseMessage}

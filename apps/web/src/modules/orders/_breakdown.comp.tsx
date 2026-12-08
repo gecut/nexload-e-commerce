@@ -53,8 +53,9 @@ export function OrderBreakdown({ order }: OrderBreakdownProps) {
         taxAmount={order.taxAmount}
         taxIncludedInPrices={order.taxIncludedInPrices}
       />
-      <div className="border-border mt-2 flex justify-between gap-3 border-t pt-4">
-        <dt className="font-semibold">مبلغ نهایی</dt>
+      {/* Flat: the payable total stands apart by space and size, not a rule above it. */}
+      <div className="type-section-title mt-3 flex items-end justify-between gap-3">
+        <dt className="type-body font-semibold">مبلغ نهایی</dt>
         <dd className="font-semibold">
           <Money amount={order.finalAmount} />
         </dd>

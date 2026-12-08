@@ -11,14 +11,28 @@ export const fallbackNavigation = [
 
 export const siteAssets = {
   aboutPoster: assetUrl("/kolahatbox/about-poster.jpg"),
-  blogHero: assetUrl("/kolahatbox/blog-hero.webp"),
   grayHat: assetUrl("/kolahatbox/gray-hat.png"),
   heroBackground: assetUrl("/kolahatbox/hero-bg.png"),
-  heroPerson: assetUrl("/kolahatbox/hero-person.png"),
-  logo: assetUrl("/kolahatbox/logo.png"),
   orangeHat: assetUrl("/kolahatbox/orange-hat.png"),
   outlineWave: assetUrl("/kolahatbox/outline-wave.svg"),
   star: assetUrl("/kolahatbox/star.png"),
+} as const;
+
+/**
+ * The KolahatBox identity package, served as-is from `public/brand/`. The marks are vectors, so they skip the
+ * raster pipeline in `assets/source/`; `public/brand/README.md` lists every variant and when to use it.
+ */
+export const brandAssets = {
+  /** The bare cap-and-box mark in orange: the header logo on the white page. */
+  brandmark: "/brand/svg/kolahatbox-brandmark-color.svg",
+  /** The bare cap-and-box mark in carbon, for quiet placeholders. */
+  brandmarkBlack: "/brand/svg/kolahatbox-brandmark-black.svg",
+  /** The bare cap-and-box mark in white: the header logo over the blue home hero, where orange reads weakly. */
+  brandmarkWhite: "/brand/svg/kolahatbox-brandmark-white.svg",
+  /** The orange rounded tile with the white mark: the site's logo in the menu and the footer. */
+  microMark: "/brand/svg/kolahatbox-micro-mark-color.svg",
+  /** A 1024px raster of the micro-mark for structured data, which wants a bitmap logo. */
+  organizationLogo: "/brand/png/kolahatbox-micro-mark-color.png",
 } as const;
 
 // No partner logo is shown until the owner confirms the partnership.

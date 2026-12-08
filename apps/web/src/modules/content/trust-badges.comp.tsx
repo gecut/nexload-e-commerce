@@ -7,10 +7,10 @@ type TrustBadgeInput = SiteChrome["trust"];
 type TrustBadgePair = NonNullable<TrustBadgeInput["enamad"]>;
 
 type TrustBadgeLink = {
-  alt: string
-  href: string
-  image: string
-  key: "enamad" | "samandehi"
+  alt: string;
+  href: string;
+  image: string;
+  key: "enamad" | "samandehi";
 };
 
 // Operator check: compare these forms with the snippet each registry gives the store owner.
@@ -54,13 +54,20 @@ export function TrustBadges({ trust }: { trust: TrustBadgeInput }) {
         <li key={badge.key}>
           {/* The registries verify the badge by the referrer, so it is sent as the origin. */}
           <a
-            className="block rounded-control bg-background p-1"
+            className="rounded-card bg-background block p-1"
             href={badge.href}
             referrerPolicy="origin"
             rel="noopener"
             target="_blank"
           >
-            <Image alt={badge.alt} height={80} referrerPolicy="origin" src={badge.image} unoptimized width={80} />
+            <Image
+              alt={badge.alt}
+              height={80}
+              referrerPolicy="origin"
+              src={badge.image}
+              unoptimized
+              width={80}
+            />
           </a>
         </li>
       ))}

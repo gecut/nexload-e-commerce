@@ -49,12 +49,12 @@ const nextConfig: NextConfig = {
     return [
       { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
       ...[
-        "/favicon.ico", "/favicon-16x16.png", "/apple-touch-icon.png",
+        "/favicon.ico", "/icon.svg", "/apple-touch-icon.png", "/brand/:path*",
         "/icon-192.png", "/icon-192-maskable.png", "/icon-512.png",
         "/icon-512-maskable.png", "/manifest.webmanifest", "/og-image.png",
         "/images/:path*", "/fonts/:path*", "/about-us-intro.mp4",
         "/background-idea-section.png", "/gecut-typography.webp",
-        "/logo.webp", "/peson.png",
+        "/peson.png",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: stable }] })),
     ];
   },

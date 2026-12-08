@@ -10,18 +10,22 @@ import { RouteLoading } from "@/shared/ui";
 import { CartPage } from "./cart.page.client";
 
 export const cartRouteMetadata: Metadata = {
-  robots: { follow: false, index: false, },
+  robots: { follow: false, index: false },
   title: "سبد خرید",
 };
 
 // Cookie presence only, no `auth.me`: the cart must render while the CMS is down, and `/checkout` verifies the session.
-// `getSiteChrome` falls back on a CMS failure, so the empty cart's category chips never block the page.
+// `getSiteChrome` falls back on a CMS failure, so the empty cart's category chips and the purchase notes never block the page.
 async function CartWithSessionState() {
-  const [cookieStore, { categories }] = await Promise.all([cookies(), getSiteChrome()]);
+  const [cookieStore, { categories, productPage }] = await Promise.all([
+    cookies(),
+    getSiteChrome(),
+  ]);
 
   return (
     <CartPage
       categories={categories}
+      notes={productPage.purchaseNotes}
       initial={{ isAuthenticated: hasSessionCookie(cookieStore.getAll()) }}
     />
   );

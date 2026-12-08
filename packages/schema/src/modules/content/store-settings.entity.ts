@@ -22,6 +22,12 @@ export const storeSettingsBounds = {
   tax: { rateBasisPoints: { minimum: 0, maximum: 10_000, }, },
 } as const;
 
+// The product page copy every product shares. One line of text is one note or one paragraph.
+export const storeSettingsProductPageBounds = {
+  careGuide: { maxLength: 2000, },
+  purchaseNotes: { maxLength: 400, },
+} as const;
+
 // The pattern and length every trust badge value must match; the CMS reader applies the same constants.
 export const storeSettingsTrustCode = {
   maxLength: 64,
@@ -117,6 +123,31 @@ export const storeSettingsEntity = defineEntity({
           payload: {
             label: "قیمت‌ها شامل مالیات است",
             admin: { description: "اگر روشن باشد، مالیات داخل قیمت کالا حساب شده و به مبلغ سفارش اضافه نمی‌شود.", },
+          },
+        }),
+      },
+    }),
+    productPage: field.group({
+      payload: { label: "صفحه محصول", },
+      fields: {
+        purchaseNotes: field.textarea({
+          ...storeSettingsProductPageBounds.purchaseNotes,
+          nullable: true,
+          trim: true,
+          payload: {
+            label: "یادداشت‌های خرید",
+            admin: {
+              description: "ادعاهایی که برای همه محصولات درست است، مثل روش ارسال یا مهلت بازگشت؛ هر خط یک یادداشت. زیر دکمه خرید در یک خط نمایش داده می‌شود.",
+            },
+          },
+        }),
+        careGuide: field.textarea({
+          ...storeSettingsProductPageBounds.careGuide,
+          nullable: true,
+          trim: true,
+          payload: {
+            label: "راهنمای سایز و نگهداری",
+            admin: { description: "راهنمایی که برای همه محصولات درست است؛ هر خط یک بند. در پایین صفحه محصول نمایش داده می‌شود.", },
           },
         }),
       },

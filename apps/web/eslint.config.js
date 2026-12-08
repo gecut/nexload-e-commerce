@@ -1,3 +1,4 @@
+import { doctrineConfig } from "@nexload-sdk/eslint-config/doctrine";
 import nextJsConfig from "@nexload-sdk/eslint-config/nextjs.js";
 
 export default [
@@ -55,20 +56,29 @@ export default [
           ],
         },
       ],
-      "no-restricted-syntax": [
+      // `no-restricted-properties`, not `no-restricted-syntax`: the doctrine
+      // block below owns `no-restricted-syntax` in src/ and would replace these.
+      "no-restricted-properties": [
         "error",
         {
-          selector: "NewExpression[callee.object.name='Intl']",
+          object: "Intl",
           message: "Use the format helpers from @/shared/lib.",
         },
         {
-          selector: "CallExpression[callee.object.name='Intl']",
+          property: "toLocaleString",
           message: "Use the format helpers from @/shared/lib.",
         },
         {
-          selector: "CallExpression[callee.property.name=/^toLocale(String|DateString|TimeString)$/]",
+          property: "toLocaleDateString",
           message: "Use the format helpers from @/shared/lib.",
         },
+        {
+          property: "toLocaleTimeString",
+          message: "Use the format helpers from @/shared/lib.",
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
         {
           selector: "SwitchStatement",
           message:
@@ -79,16 +89,30 @@ export default [
   },
   {
     files: ["src/shared/lib/format.util.ts"],
+    rules: { "no-restricted-properties": "off" },
+  },
+  // nexload-way doctrine: file roles, import boundaries, unit size, no default
+  // exports and no `switch` in src/. Last, so it wins inside src/.
+  ...doctrineConfig,
+  {
+    // Deferred: oversized units predate the doctrine; split them in their own changes.
+    files: ["**/src/**/*.{ts,tsx}"],
+    rules: { "nexload/local-unit-size": "off" },
+  },
+  {
+    // Tests check public surfaces end to end and may reach across layers.
+    files: ["**/src/**/*.test.{ts,tsx}"],
+    rules: { "nexload/import-boundary": "off" },
+  },
+  {
+    // Decision D2: `server.ts` and `client.ts` are module and shared doors next
+    // to `index.ts`, to keep the Server/Client split. The doctrine knows only
+    // `index.ts`; `@/modules` and `@/shared` boundaries are enforced by
+    // `no-restricted-imports` above.
+    files: ["**/src/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "SwitchStatement",
-          message:
-            "Use ts-pattern match().exhaustive(). See docs/architecture/CODING-STANDARDS.md.",
-        },
-      ],
+      "nexload/file-role": "off",
+      "nexload/import-boundary": "off",
     },
   },
 ];
-

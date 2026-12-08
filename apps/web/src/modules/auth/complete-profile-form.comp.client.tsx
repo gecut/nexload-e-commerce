@@ -20,8 +20,17 @@ export function CompleteProfileForm() {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canSubmit) {
+      setMessage("نام و نام خانوادگی را وارد کنید.");
+
+      return;
+    }
+
     setMessage(null);
     setPending(true);
 
@@ -35,10 +44,8 @@ export function CompleteProfileForm() {
     }
   }
 
-  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
-
   return (
-    <form className="space-y-5" onSubmit={(event) => void submit(event)}>
+    <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
       <NameFields
         firstName={firstName}
         isDisabled={pending}
@@ -47,15 +54,11 @@ export function CompleteProfileForm() {
         onLastNameChange={setLastName}
       />
 
-      <AuthSubmitButton
-        isDisabled={!canSubmit}
-        isPending={pending}
-        pendingLabel="در حال ذخیره اطلاعات…"
-      >
-        تکمیل حساب و ورود به فروشگاه
-      </AuthSubmitButton>
-
       {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
+
+      <AuthSubmitButton isPending={pending} pendingLabel="در حال ذخیره…">
+        ذخیره و ادامه
+      </AuthSubmitButton>
     </form>
   );
 }

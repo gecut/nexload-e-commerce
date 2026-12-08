@@ -55,7 +55,7 @@ and deployments.
 Example probe (replace paths with deployed files):
 
 ```bash
-curl -fsS -D /tmp/cdn-headers -o /tmp/cdn-body 'https://kolahatbox.ir/_assets/kolahatbox/logo-32-57c06af03ba67f86.webp'
+curl -fsS -D /tmp/cdn-headers -o /tmp/cdn-body 'https://kolahatbox.ir/_assets/kolahatbox/logo-32-a34b7752df1493f9.webp'
 rg -i '^(HTTP/|cache-control:|vary:|mc-cache-status:|content-type:)' /tmp/cdn-headers
 shasum -a 256 /tmp/cdn-body
 ```

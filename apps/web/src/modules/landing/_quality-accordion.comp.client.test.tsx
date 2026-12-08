@@ -8,12 +8,7 @@ import { QualityAccordion } from "./_quality-accordion.comp.client";
 const markup = renderToStaticMarkup(<QualityAccordion />);
 
 test("the quality list renders its four titles", () => {
-  for (const title of [
-    "اسکلت چهار‌پنله تاج",
-    "نقاب پلیمر حافظه‌دار",
-    "نوار عرق‌گیر کتان",
-    "دوخت صنعتی و روزنه‌های هوا",
-  ])
+  for (const title of ["تاج", "نقاب", "نوار داخلی", "دوخت و روزنه‌ها"])
     assert.ok(markup.includes(title), title);
 });
 

@@ -63,7 +63,9 @@ export function QuantityStepper({
   const buttonSize = size === "lg" ? "size-control-lg" : "size-control";
 
   return (
-    <div className="rounded-control border-border/80 bg-surface inline-flex items-center gap-1 border p-0.5">
+    // A single-line control, so a pill. It holds a text field, so it keeps the 3:1 field edge.
+    /* flat-exception: form field. */
+    <div className="border-field-border bg-field rounded-soft inline-flex items-center gap-1 border p-0.5">
       <Button
         aria-label="افزایش تعداد"
         className={buttonSize}

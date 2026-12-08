@@ -94,7 +94,7 @@ export const getProductPageHandler: CatalogHandlers["getProductPage"] = async ({
   const card = toProductCard(
     product,
     variantsResult.docs,
-    mediaResult.docs.find((item) => item.isPrimary === true)?.media,
+    mediaResult.docs,
     req.url,
   );
 

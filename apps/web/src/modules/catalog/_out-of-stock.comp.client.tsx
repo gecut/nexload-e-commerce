@@ -1,52 +1,40 @@
 "use client";
 
-import { Card } from "@heroui/react";
-
 import { LinkButton, StatusMessage } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
 import { ProductActions } from "./_product-actions.comp.client";
-import { ProductTrustFeatures } from "./product-trust-features.comp";
 
 type OutOfStockProps = {
   productId: AwaitedProduct["id"];
-  productTitle: string;
 };
 
 /**
  * No variant has stock: no selector, stepper, tier list, add button or mobile
- * bar. Wishlist and share stay so the visitor can still keep the product.
+ * bar. The wishlist stays so the visitor can still keep the product; share sits beside the title.
  */
-export function OutOfStock({ productId, productTitle }: OutOfStockProps) {
+export function OutOfStock({ productId }: OutOfStockProps) {
   return (
     <section aria-label="انتخاب مدل و خرید" className="flex flex-col gap-6">
-      <Card
-        className="bg-surface rounded-card border-border/80 shadow-surface border"
-        variant="secondary"
-      >
-        <Card.Content className="grid gap-6 p-5 sm:p-7">
-          <StatusMessage tone="warning">
-            این کالا در حال حاضر موجود نیست.
-          </StatusMessage>
+      {/* Flat language: the purchase controls stand in space on the white page, with no card frame. */}
+      <div className="grid gap-6">
+        <StatusMessage tone="warning">
+          این کالا در حال حاضر موجود نیست.
+        </StatusMessage>
 
-          <ProductActions
-            isAdding={false}
-            mode="out-of-stock"
-            onAdd={() => {}}
-            onOpenCart={() => {}}
-            productId={productId}
-            productTitle={productTitle}
-            purchaseMessage={null}
-          />
+        <ProductActions
+          isAdding={false}
+          mode="out-of-stock"
+          onAdd={() => {}}
+          productId={productId}
+          purchaseMessage={null}
+        />
 
-          <LinkButton href="/shop" size="lg" variant="secondary">
-            مشاهده سایر محصولات
-          </LinkButton>
-        </Card.Content>
-      </Card>
-
-      <ProductTrustFeatures />
+        <LinkButton href="/shop" size="lg" variant="secondary">
+          مشاهده سایر محصولات
+        </LinkButton>
+      </div>
     </section>
   );
 }

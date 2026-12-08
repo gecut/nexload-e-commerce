@@ -5,7 +5,13 @@ import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { useCallback, useState } from "react";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
-import { EmptyState, LinkButton, PageHeader, ProductCard, StatusMessage } from "@/shared/ui";
+import {
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  ProductCard,
+  StatusMessage,
+} from "@/shared/ui";
 
 import type { WishlistProduct } from "./profile.types";
 
@@ -13,7 +19,8 @@ import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
   const [products, setProducts] = useState(initial);
-  const [deletingProduct, setDeletingProduct] = useState<WishlistProduct | null>(null);
+  const [deletingProduct, setDeletingProduct] =
+    useState<WishlistProduct | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -43,11 +50,7 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        className="pb-2"
-        eyebrow="مدل‌های ذخیره‌شده"
-        title="علاقه‌مندی‌ها"
-      />
+      <PageHeader className="pb-2" title="علاقه‌مندی‌ها" />
 
       {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 

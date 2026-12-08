@@ -21,7 +21,7 @@ export type OrderListRowProps = {
 export function OrderListRow({ order }: OrderListRowProps) {
   return (
     <Link href={`/profile/orders/${order.id}`}>
-      <AccountSurface className="hover:border-accent transition-colors">
+      <AccountSurface className="pointer-fine:hover:bg-surface-secondary transition-colors">
         <Card.Content className="grid gap-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center">
           <div>
             <p className="type-caption text-muted">شماره سفارش</p>

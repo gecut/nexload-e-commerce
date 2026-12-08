@@ -9,7 +9,7 @@ import type { StudioStage } from "./studio.constants";
 const INQUIRY_SUBJECT = "درخواست سفارش اختصاصی";
 const INQUIRY_HREF = `/contact?subject=${encodeURIComponent(INQUIRY_SUBJECT)}`;
 
-const actionClass = "min-h-12 flex-1 rounded-control px-4 font-semibold";
+const actionClass = "min-h-12 flex-1 rounded-soft px-4 font-semibold";
 
 /** The back and forward controls of the demo; the last step leaves for the inquiry form. */
 export function CustomOrderStageActions({
@@ -29,7 +29,7 @@ export function CustomOrderStageActions({
     <div className="mt-7 flex gap-3">
       {showBack ? (
         <Button
-          className={`border-border border ${actionClass}`}
+          className={`bg-surface ${actionClass}`}
           onPress={onBack}
           type="button"
         >

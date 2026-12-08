@@ -1,6 +1,15 @@
 "use client";
 
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
@@ -26,7 +35,12 @@ import {
 } from "./_state.service";
 
 export type { CartAddItemInput, CartOutcome } from "./_mutations.service";
-export type { CartData, CartItemData, CartItemId, CartVariantId } from "./_state.service";
+export type {
+  CartData,
+  CartItemData,
+  CartItemId,
+  CartVariantId,
+} from "./_state.service";
 
 type CartContextValue = {
   addItem: (input: CartAddItemInput) => Promise<CartOutcome>;
@@ -44,7 +58,10 @@ type CartContextValue = {
   openCart: () => void;
   pendingItemIds: Set<CartVariantId | CartItemId | "all">;
   refreshCart: () => Promise<void>;
-  removeItem: (itemId: CartItemId, variantId?: CartVariantId) => Promise<CartOutcome>;
+  removeItem: (
+    itemId: CartItemId,
+    variantId?: CartVariantId,
+  ) => Promise<CartOutcome>;
   status: CartStatus;
   updateQuantity: (
     variantId: CartVariantId,
@@ -54,7 +71,9 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const CartSeedContext = createContext<((cart: CartData | null) => void) | null>(null);
+const CartSeedContext = createContext<((cart: CartData | null) => void) | null>(
+  null,
+);
 
 export type CartProviderProps = {
   children: ReactNode;
@@ -75,13 +94,20 @@ export function CartProvider({ children }: CartProviderProps) {
     const previous = stateRef.current;
     stateRef.current = cartReducer(previous, action);
     // The reducer ignores a late seed; the server-cart reference must ignore it too.
-    if (action.type === "replaced" || (action.type === "hydrated" && stateRef.current !== previous)) {
+    if (
+      action.type === "replaced" ||
+      (action.type === "hydrated" && stateRef.current !== previous)
+    ) {
       serverCartRef.current = action.cart;
     }
     dispatch(action);
   }, []);
 
-  const { ensureReady, lineQueue, refreshCart, seed } = useCartServerSync({ apply, serverCartRef, stateRef });
+  const { ensureReady, lineQueue, refreshCart, seed } = useCartServerSync({
+    apply,
+    serverCartRef,
+    stateRef,
+  });
 
   const mutationsRef = useRef<CartMutations | null>(null);
   // Created on the first mutation, like the line queue: every dependency reads refs or stable callbacks.
@@ -110,24 +136,33 @@ export function CartProvider({ children }: CartProviderProps) {
   );
 
   const updateQuantity = useCallback(
-    (variantId: CartVariantId, nextQuantity: number) => mutations().updateQuantity(variantId, nextQuantity),
+    (variantId: CartVariantId, nextQuantity: number) =>
+      mutations().updateQuantity(variantId, nextQuantity),
     [mutations],
   );
 
   const removeItem = useCallback(
-    (itemId: CartItemId, variantId?: CartVariantId) => mutations().removeItem(itemId, variantId),
+    (itemId: CartItemId, variantId?: CartVariantId) =>
+      mutations().removeItem(itemId, variantId),
     [mutations],
   );
 
   const clearCart = useCallback(() => mutations().clearCart(), [mutations]);
 
-  const flushPendingUpdates = useCallback(() => lineQueue().drain(), [lineQueue]);
+  const flushPendingUpdates = useCallback(
+    () => lineQueue().drain(),
+    [lineQueue],
+  );
 
   const cart = useMemo(() => visibleCart(state), [state]);
   const itemCount = useMemo(() => cartItemCount(state), [state]);
   // The reducer's pending requests are the one source; "all" marks a running `clearCart`.
   const pendingItemIds = useMemo(
-    () => new Set<CartVariantId | CartItemId | "all">([...cartPendingVariantIds(state), ...(isClearing ? ["all" as const] : [])]),
+    () =>
+      new Set<CartVariantId | CartItemId | "all">([
+        ...cartPendingVariantIds(state),
+        ...(isClearing ? ["all" as const] : []),
+      ]),
     [isClearing, state],
   );
 

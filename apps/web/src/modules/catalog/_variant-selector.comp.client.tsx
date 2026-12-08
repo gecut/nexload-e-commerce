@@ -1,13 +1,11 @@
 "use client";
 
-import { cn, Label, ListBox, RadioGroup, Select } from "@heroui/react";
+import { Label, ListBox, RadioGroup, Select } from "@heroui/react";
 
 import { formatNumber } from "@/shared/lib";
 import { RadioTile, TomanIcon } from "@/shared/ui";
 
 import type { PurchaseVariant } from "./_purchase-state.util";
-
-import { LOW_STOCK_THRESHOLD } from "./_purchase-state.util";
 
 /** At most this many variants render as tiles; more use a select. */
 const maxTileVariants = 6;
@@ -39,7 +37,7 @@ export function VariantSelector({
         variant="secondary"
       >
         <Label>انتخاب مدل</Label>
-        <Select.Trigger className="rounded-control min-h-12">
+        <Select.Trigger className="rounded-soft min-h-12">
           <Select.Value />
           <Select.Indicator />
         </Select.Trigger>
@@ -78,22 +76,20 @@ export function VariantSelector({
     );
   }
 
+  // A variant's price shows on its chip only when the variants are not all one price.
+  const hasPriceSpread =
+    new Set(variants.map((variant) => variant.price)).size > 1;
+
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between">
-        <span className="type-label text-foreground">
-          مدل و طرح انتخابی:
-          <span className="text-accent ms-1.5 font-semibold">
-            {selected.title}
-          </span>
-        </span>
-        <span className="text-muted type-caption">
-          {formatNumber(variants.length)} گزینه موجود
-        </span>
-      </div>
+    <div className="grid gap-2.5">
+      <p className="text-muted type-caption" id="variant-label">
+        مدل:{" "}
+        <span className="text-foreground font-semibold">{selected.title}</span>
+      </p>
       <RadioGroup
-        aria-label="انتخاب مدل"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
+        aria-labelledby="variant-label"
+        // The radio wrapper is full width by default; chips take their own width and wrap.
+        className="flex flex-row flex-wrap gap-2 *:w-auto"
         name="variant"
         onChange={onSelect}
         value={selectedId}
@@ -104,50 +100,25 @@ export function VariantSelector({
           return (
             <RadioTile
               key={String(variant.id)}
-              className={cn(
-                "group flex flex-col items-stretch justify-between gap-0 p-3",
-                "border-border/70 bg-surface-secondary/40 text-foreground",
-                "data-[hovered=true]:not-data-[selected=true]:border-border data-[hovered=true]:not-data-[selected=true]:bg-surface-secondary/80",
-                "data-[selected=true]:text-accent data-[selected=true]:shadow-surface data-[selected=true]:ring-accent/20 data-[selected=true]:ring-2",
-              )}
+              // RadioTile owns the flat fill and the soft accent selection; a chip is a pill.
+              className="type-label min-h-control-sm text-foreground inline-flex items-center gap-1.5 rounded-full px-4"
               value={String(variant.id)}
             >
-              {({ isSelected }) => (
-                <>
-                  <span className="flex w-full items-center justify-between gap-1.5">
-                    <span className="type-label line-clamp-1">
-                      {variant.title}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {inCart > 0 ? (
-                        <span className="type-label text-accent bg-accent/15 rounded-full px-1.5 py-0.5">
-                          در سبد ({formatNumber(inCart)})
-                        </span>
-                      ) : null}
-                      {isSelected ? (
-                        <span className="bg-accent size-2 shrink-0 rounded-full" />
-                      ) : null}
-                    </span>
-                  </span>
-                  <span className="type-caption mt-2.5 flex items-center justify-between gap-1">
-                    <span className="text-muted group-hover:text-foreground inline-flex items-center gap-0.5">
-                      {formatNumber(variant.price)}
-                      <TomanIcon className="size-2.5 opacity-60" />
-                    </span>
-                    <span
-                      className={`type-label ${
-                        variant.stockQuantity <= LOW_STOCK_THRESHOLD
-                          ? "text-warning-soft-foreground"
-                          : "text-muted"
-                      }`}
-                    >
-                      {variant.stockQuantity <= LOW_STOCK_THRESHOLD
-                        ? `${formatNumber(variant.stockQuantity)} عدد مانده!`
-                        : "موجود"}
-                    </span>
-                  </span>
-                </>
-              )}
+              <span className="max-w-48 truncate">{variant.title}</span>
+              {hasPriceSpread ? (
+                <span className="text-muted inline-flex items-center gap-0.5 tabular-nums">
+                  {formatNumber(variant.price)}
+                  <TomanIcon className="size-3" />
+                </span>
+              ) : null}
+              {inCart > 0 ? (
+                <span
+                  aria-label={`${formatNumber(inCart)} عدد در سبد`}
+                  className="bg-accent text-accent-foreground type-label grid min-w-5 place-items-center rounded-full px-1 tabular-nums"
+                >
+                  {formatNumber(inCart)}
+                </span>
+              ) : null}
             </RadioTile>
           );
         })}

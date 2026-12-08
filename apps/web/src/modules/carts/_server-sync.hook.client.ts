@@ -5,7 +5,12 @@ import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { signedOutEvent } from "@/shared/lib";
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
-import type { CartAction, CartData, CartState, CartVariantId } from "./_state.service";
+import type {
+  CartAction,
+  CartData,
+  CartState,
+  CartVariantId,
+} from "./_state.service";
 
 import { type CartLineQueue, createCartLineQueue } from "./_sync.service";
 
@@ -18,29 +23,37 @@ export type CartServerSyncInput = {
 };
 
 /** Server sync of the cart: the line queue, the load, the signed-out reset and the seed. */
-export function useCartServerSync({ apply, serverCartRef, stateRef }: CartServerSyncInput) {
+export function useCartServerSync({
+  apply,
+  serverCartRef,
+  stateRef,
+}: CartServerSyncInput) {
   const loadingRef = useRef<Promise<boolean> | null>(null);
   const queueRef = useRef<CartLineQueue | null>(null);
 
   // `cart.setItem` keeps its absolute-quantity contract; quantity 0 removes the confirmed line.
-  const send = useCallback(async (variantId: CartVariantId, quantity: number): Promise<CartData> => {
-    const known = serverCartRef.current ?? stateRef.current.cart ?? { id: "", items: [], subtotal: 0 };
-    let result: CartData;
+  const send = useCallback(
+    async (variantId: CartVariantId, quantity: number): Promise<CartData> => {
+      const known = serverCartRef.current ??
+        stateRef.current.cart ?? { id: "", items: [], subtotal: 0 };
+      let result: CartData;
 
-    if (quantity > 0) {
-      result = await browserApi.cart.setItem({ quantity, variantId });
-    } else {
-      const line = known.items.find((item) => item.variant.id === variantId);
+      if (quantity > 0) {
+        result = await browserApi.cart.setItem({ quantity, variantId });
+      } else {
+        const line = known.items.find((item) => item.variant.id === variantId);
 
-      // The line was never confirmed by the server, so there is nothing to remove.
-      if (!line) return known;
-      result = await browserApi.cart.removeItem({ itemId: line.id });
-    }
+        // The line was never confirmed by the server, so there is nothing to remove.
+        if (!line) return known;
+        result = await browserApi.cart.removeItem({ itemId: line.id });
+      }
 
-    serverCartRef.current = result;
+      serverCartRef.current = result;
 
-    return result;
-  }, [serverCartRef, stateRef]);
+      return result;
+    },
+    [serverCartRef, stateRef],
+  );
 
   const lineQueue = useCallback(() => {
     queueRef.current ??= createCartLineQueue(send);
@@ -96,7 +109,11 @@ export function useCartServerSync({ apply, serverCartRef, stateRef }: CartServer
       // A seed that streams in after the cart became ready is stale; its cart or its error would overwrite newer state.
       if (stateRef.current.status === "ready") return;
       // A `null` seed carries no error, so it takes the generic API failure copy.
-      apply(cart ? { cart, type: "hydrated" } : { message: readableApiError(null), type: "load-failed" });
+      apply(
+        cart
+          ? { cart, type: "hydrated" }
+          : { message: readableApiError(null), type: "load-failed" },
+      );
     },
     [apply, stateRef],
   );
