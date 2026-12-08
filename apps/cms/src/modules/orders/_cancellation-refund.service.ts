@@ -30,7 +30,7 @@ export async function openCancellationRefund(req: PayloadRequest, request: Trans
   const payments = await req.payload.find({
     collection: "payments",
     depth: 0,
-    // `payments.order` is unique: an order has at most one payment.
+    // `(order, purpose)` is unique and an order payment is always `full`: an order has at most one payment.
     limit: 1,
     // The lifecycle decision authorized the cancel; the payment read must see the order's payment for any actor.
     overrideAccess: true,

@@ -145,7 +145,7 @@ export async function ordersNeedingRefundDestination(req: PayloadRequest, orderI
   });
 
   return new Set(refunds.docs.flatMap((refund) => (
-    typeof refund.payment === "number"
+    typeof refund.payment === "number" || !refund.payment.order
       ? []
       : [relationId(refund.payment.order)]
   )));
@@ -193,7 +193,8 @@ export async function lockPendingRefund(req: PayloadRequest, errors: PendingRefu
     req,
   });
 
-  if (!found || typeof found.payment === "number") throw errors.NOT_FOUND();
+  // A custom-order payment has no order: this order-scoped lock does not serve it.
+  if (!found || typeof found.payment === "number" || !found.payment.order) throw errors.NOT_FOUND();
   const lockedRefundId = found.id;
   const paymentId = found.payment.id;
   const orderId = relationId(found.payment.order);

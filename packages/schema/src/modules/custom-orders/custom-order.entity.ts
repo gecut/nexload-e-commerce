@@ -202,5 +202,6 @@ export const customOrderEntity = defineEntity({
     files: inverseJoinField("custom-order-files", "customOrder"),
     adjustments: inverseJoinField("custom-order-adjustments", "customOrder"),
     events: inverseJoinField("custom-order-events", "customOrder"),
+    payments: inverseJoinField("payments", "customOrder"),
   },
 });

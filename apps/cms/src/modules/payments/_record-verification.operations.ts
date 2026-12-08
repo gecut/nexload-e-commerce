@@ -41,6 +41,9 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
   if (!previous || typeof previous.attempt === "number" || typeof previous.attempt.payment === "number") return null;
   const previousPayment = previous.attempt.payment;
 
+  // Only order payments exist until custom-order attempts are routed by target (Task 8).
+  if (previousPayment.order === null || previousPayment.order === undefined) return null;
+
   return {
     orderId: relationId(previousPayment.order),
     paymentId: previousPayment.id,

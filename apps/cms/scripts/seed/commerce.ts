@@ -649,8 +649,10 @@ async function seedPayment(
       order: order.id,
       paidAmount: succeeded ? amount : 0,
       paidAt: succeeded ? "2026-08-26T10:05:00.000Z" : null,
+      purpose: "full",
       refundedAmount: 0,
       status: paymentStatus,
+      targetType: "order",
     },
   );
   const attempt = await upsert(

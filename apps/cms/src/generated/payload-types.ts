@@ -157,6 +157,7 @@ export interface Config {
       files: 'custom-order-files';
       adjustments: 'custom-order-adjustments';
       events: 'custom-order-events';
+      payments: 'payments';
     };
   };
   collectionsSelect: {
@@ -893,7 +894,10 @@ export interface OrderEvent {
  */
 export interface Payment {
   id: number;
-  order: number | Order;
+  targetType: 'order' | 'custom-order';
+  purpose: 'full' | 'deposit' | 'balance';
+  order?: (number | null) | Order;
+  customOrder?: (number | null) | CustomOrder;
   amount: number;
   paidAmount: number;
   refundedAmount: number;
@@ -909,6 +913,234 @@ export interface Payment {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-orders".
+ */
+export interface CustomOrder {
+  id: number;
+  number: string;
+  customer: number | Customer;
+  /**
+   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
+   */
+  idempotencyKey: string;
+  status?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  depositDeadline: string;
+  totalQuantity: number;
+  goodsTotal: number;
+  taxAmount: number;
+  taxAddedToTotal: number;
+  orderTotal: number;
+  depositRateBasisPoints: number;
+  depositAmount: number;
+  shippingAmount: number;
+  adjustmentTotal: number;
+  taxSnapshot?: {
+    rateBasisPoints: number | null;
+    pricesIncludeTax: boolean;
+  } | null;
+  customerSnapshot: {
+    firstName: string;
+    lastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    phone: string;
+  };
+  shippingAddressSnapshot: {
+    recipientFirstName: string;
+    recipientLastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    recipientPhone: string;
+    province: string;
+    city: string;
+    /**
+     * کدپستی ۱۰ رقمی
+     */
+    postalCode: string;
+    addressLine: string;
+    plaque: string;
+    unit?: string | null;
+  };
+  shippingMethodSnapshot: {
+    code: string;
+    deliveryEstimate: string;
+    freeAbove?: number | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
+    /**
+     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+     */
+    price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
+    title: string;
+    /**
+     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
+     */
+    trackingUrlTemplate?: string | null;
+  };
+  configurationSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  notes?: string | null;
+  trackingCode?: string | null;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  files?: {
+    docs?: (number | CustomOrderFile)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  adjustments?: {
+    docs?: (number | CustomOrderAdjustment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  events?: {
+    docs?: (number | CustomOrderEvent)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  payments?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-files".
+ */
+export interface CustomOrderFile {
+  id: number;
+  customOrder: number | CustomOrder;
+  placementCode: string;
+  active?: boolean | null;
+  uploadedBy: {
+    type: 'customer' | 'staff';
+    id: string;
+    name: string;
+  };
+  replacementReason?: string | null;
+  replacedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-adjustments".
+ */
+export interface CustomOrderAdjustment {
+  id: number;
+  customOrder: number | CustomOrder;
+  amount: number;
+  reason: string;
+  actorId: string;
+  actorName: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-events".
+ */
+export interface CustomOrderEvent {
+  id: number;
+  customOrder: number | CustomOrder;
+  type:
+    | 'placed'
+    | 'deposit-attempted'
+    | 'deposit-rejected'
+    | 'deposit-paid'
+    | 'design-review'
+    | 'in-production'
+    | 'awaiting-balance'
+    | 'balance-attempted'
+    | 'balance-rejected'
+    | 'ready-to-ship'
+    | 'shipped'
+    | 'delivered'
+    | 'cancelled'
+    | 'expired'
+    | 'file-replaced'
+    | 'adjustment-added'
+    | 'refunded';
+  fromStatus?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  toStatus?:
+    | (
+        | 'awaiting-deposit'
+        | 'deposit-paid'
+        | 'design-review'
+        | 'in-production'
+        | 'awaiting-balance'
+        | 'ready-to-ship'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+      )
+    | null;
+  actor: 'customer' | 'staff' | 'system';
+  actorId?: string | null;
+  actorName: string;
+  note?: string | null;
+  metadata:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1245,229 +1477,6 @@ export interface Notification {
   routeKey?: 'order-detail' | null;
   eventKey: string;
   readAt?: string | null;
-  metadata:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-orders".
- */
-export interface CustomOrder {
-  id: number;
-  number: string;
-  customer: number | Customer;
-  /**
-   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
-   */
-  idempotencyKey: string;
-  status?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  depositDeadline: string;
-  totalQuantity: number;
-  goodsTotal: number;
-  taxAmount: number;
-  taxAddedToTotal: number;
-  orderTotal: number;
-  depositRateBasisPoints: number;
-  depositAmount: number;
-  shippingAmount: number;
-  adjustmentTotal: number;
-  taxSnapshot?: {
-    rateBasisPoints: number | null;
-    pricesIncludeTax: boolean;
-  } | null;
-  customerSnapshot: {
-    firstName: string;
-    lastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    phone: string;
-  };
-  shippingAddressSnapshot: {
-    recipientFirstName: string;
-    recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    recipientPhone: string;
-    province: string;
-    city: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
-    postalCode: string;
-    addressLine: string;
-    plaque: string;
-    unit?: string | null;
-  };
-  shippingMethodSnapshot: {
-    code: string;
-    deliveryEstimate: string;
-    freeAbove?: number | null;
-    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    /**
-     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-     */
-    price: number;
-    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
-    title: string;
-    /**
-     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
-     */
-    trackingUrlTemplate?: string | null;
-  };
-  configurationSnapshot:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  notes?: string | null;
-  trackingCode?: string | null;
-  cancellationReason?: string | null;
-  cancelledAt?: string | null;
-  shippedAt?: string | null;
-  deliveredAt?: string | null;
-  files?: {
-    docs?: (number | CustomOrderFile)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  adjustments?: {
-    docs?: (number | CustomOrderAdjustment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  events?: {
-    docs?: (number | CustomOrderEvent)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-files".
- */
-export interface CustomOrderFile {
-  id: number;
-  customOrder: number | CustomOrder;
-  placementCode: string;
-  active?: boolean | null;
-  uploadedBy: {
-    type: 'customer' | 'staff';
-    id: string;
-    name: string;
-  };
-  replacementReason?: string | null;
-  replacedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-adjustments".
- */
-export interface CustomOrderAdjustment {
-  id: number;
-  customOrder: number | CustomOrder;
-  amount: number;
-  reason: string;
-  actorId: string;
-  actorName: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-events".
- */
-export interface CustomOrderEvent {
-  id: number;
-  customOrder: number | CustomOrder;
-  type:
-    | 'placed'
-    | 'deposit-attempted'
-    | 'deposit-rejected'
-    | 'deposit-paid'
-    | 'design-review'
-    | 'in-production'
-    | 'awaiting-balance'
-    | 'balance-attempted'
-    | 'balance-rejected'
-    | 'ready-to-ship'
-    | 'shipped'
-    | 'delivered'
-    | 'cancelled'
-    | 'expired'
-    | 'file-replaced'
-    | 'adjustment-added'
-    | 'refunded';
-  fromStatus?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  toStatus?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  actor: 'customer' | 'staff' | 'system';
-  actorId?: string | null;
-  actorName: string;
-  note?: string | null;
   metadata:
     | {
         [k: string]: unknown;
@@ -2675,7 +2684,10 @@ export interface OrderEventsSelect<T extends boolean = true> {
  * via the `definition` "payments_select".
  */
 export interface PaymentsSelect<T extends boolean = true> {
+  targetType?: T;
+  purpose?: T;
   order?: T;
+  customOrder?: T;
   amount?: T;
   paidAmount?: T;
   refundedAmount?: T;
@@ -3031,6 +3043,7 @@ export interface CustomOrdersSelect<T extends boolean = true> {
   files?: T;
   adjustments?: T;
   events?: T;
+  payments?: T;
   updatedAt?: T;
   createdAt?: T;
 }

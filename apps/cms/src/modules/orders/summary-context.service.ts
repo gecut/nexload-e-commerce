@@ -53,7 +53,7 @@ export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[])
   });
 
   return new Set(attempts.docs.flatMap((attempt) => (
-    typeof attempt.payment === "number"
+    typeof attempt.payment === "number" || !attempt.payment.order
       ? []
       : [relationId(attempt.payment.order)]
   )));

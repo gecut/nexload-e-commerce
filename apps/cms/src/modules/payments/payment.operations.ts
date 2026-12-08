@@ -28,6 +28,8 @@ export const paymentHandlers: PaymentHandlers = {
 
       if (
         typeof attempt.payment === "number"
+        // A custom-order payment has no order: this handler serves order payments only.
+        || !attempt.payment.order
         || typeof attempt.payment.order === "number"
         || relationId(attempt.payment.order.customer) !== Number(input.customerId)
       ) {

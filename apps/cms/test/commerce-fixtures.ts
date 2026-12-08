@@ -8,6 +8,7 @@ import type {
   Address,
   Cart,
   Customer,
+  CustomOrder,
   Order,
   Payment,
   PaymentAttempt,
@@ -262,6 +263,64 @@ export async function createFixtureOrder(
   return order;
 }
 
+/** An `awaiting-deposit` custom order of one plain hat (no placements), with a valid configuration snapshot. */
+export async function createFixtureCustomOrder(
+  payload: Payload,
+  input: { customer: Customer; depositAmount?: number; orderTotal?: number },
+): Promise<CustomOrder> {
+  const orderTotal = input.orderTotal ?? 1_000_000;
+
+  return payload.create({
+    collection: "custom-orders",
+    context: FIXTURE_CONTEXT,
+    data: {
+      configurationSnapshot: {
+        appliedTier: null,
+        colors: [{
+          code: "black",
+          fullBolts: false,
+          hex: "#000000",
+          lineTotal: orderTotal,
+          quantity: 1,
+          sizes: [{ quantity: 1, sizeId: 1, title: "استاندارد", }],
+          title: "مشکی",
+        }],
+        fabric: { boltLengthCm: 1_000, boltPrice: 0, capacity: 10, id: 1, title: "پارچه آزمایشی", },
+        fullBoltDiscountBasisPoints: 0,
+        model: { consumptionCm: 100, id: 1, laborPrice: 0, title: "مدل آزمایشی", },
+        placements: [],
+      },
+      adjustmentTotal: 0,
+      customer: input.customer.id,
+      customerSnapshot: { firstName: "مشتری", lastName: "آزمایشی", phone: input.customer.phone, },
+      depositAmount: input.depositAmount ?? orderTotal / 2,
+      depositDeadline: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
+      depositRateBasisPoints: 5_000,
+      goodsTotal: orderTotal,
+      idempotencyKey: randomUUID(),
+      number: `NXC-${String(randomInt(0, 100_000_000)).padStart(8, "0")}`,
+      orderTotal,
+      shippingAddressSnapshot: {
+        addressLine: "خیابان آزمایش",
+        city: "تهران",
+        plaque: "1",
+        postalCode: "1234567890",
+        province: "تهران",
+        recipientFirstName: "مشتری",
+        recipientLastName: "آزمایشی",
+        recipientPhone: input.customer.phone,
+      },
+      shippingAmount: 0,
+      shippingMethodSnapshot: { code: "post", deliveryEstimate: "۳ روز", price: 0, title: "پست", },
+      taxAddedToTotal: 0,
+      taxAmount: 0,
+      taxSnapshot: null,
+      totalQuantity: 1,
+    },
+    overrideAccess: true,
+  });
+}
+
 /** A payment of the order's `finalAmount` and one attempt of it; the attempt amount defaults to the payment amount. */
 export async function createFixturePaymentAttempt(
   payload: Payload,
@@ -278,7 +337,15 @@ export async function createFixturePaymentAttempt(
   const payment = await payload.create({
     collection: "payments",
     context: FIXTURE_CONTEXT,
-    data: { amount: input.order.finalAmount, order: input.order.id, paidAmount: 0, refundedAmount: 0, status: "pending", },
+    data: {
+      amount: input.order.finalAmount,
+      order: input.order.id,
+      paidAmount: 0,
+      purpose: "full",
+      refundedAmount: 0,
+      status: "pending",
+      targetType: "order",
+    },
     overrideAccess: true,
   });
 
@@ -312,8 +379,10 @@ export async function createFixturePaidPayment(
       order: input.order.id,
       paidAmount: input.paidAmount,
       paidAt: new Date().toISOString(),
+      purpose: "full",
       refundedAmount: 0,
       status: "paid",
+      targetType: "order",
     },
     overrideAccess: true,
   });

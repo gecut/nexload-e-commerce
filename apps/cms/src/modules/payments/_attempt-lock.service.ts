@@ -27,7 +27,8 @@ async function findAttemptByReference(req: PayloadRequest, reference: Verificati
   });
   const attempt = attempts.docs[0];
 
-  if (!attempt || typeof attempt.payment === "number") return null;
+  // A custom-order payment has no order: the order lock path does not serve it.
+  if (!attempt || typeof attempt.payment === "number" || !attempt.payment.order) return null;
 
   return { attemptId: attempt.id, orderId: relationId(attempt.payment.order), paymentId: attempt.payment.id, };
 }

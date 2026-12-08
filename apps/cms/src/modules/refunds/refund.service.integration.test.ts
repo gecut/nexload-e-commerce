@@ -67,6 +67,8 @@ async function customerIdOf(database: Payload, payment: Payment): Promise<number
 }
 
 function orderIdOf(payment: Payment): number {
+  if (!payment.order) throw new Error("The fixture payment has no order.");
+
   return typeof payment.order === "number" ? payment.order : payment.order.id;
 }
 
