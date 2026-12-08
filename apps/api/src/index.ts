@@ -5,6 +5,7 @@ import {
   writeWarn
 } from "@repo/observability";
 
+import { ARTWORK_DOWNLOAD_PATH, handleArtworkDownload } from "./modules/custom-orders";
 import {
   apiHealthCheck,
   createApiHealthRouteHandlers,
@@ -47,6 +48,13 @@ const server = Bun.serve({
       if (request.method === "GET" && url.pathname === "/rpc/payments/callback/zibal") {
         return handleZibalCallback(
           request, clientAddress
+        );
+      }
+      const artworkDownload = request.method === "GET" ? ARTWORK_DOWNLOAD_PATH.exec(url.pathname) : null;
+
+      if (artworkDownload) {
+        return handleArtworkDownload(
+          request, Number(artworkDownload[1])
         );
       }
       const { matched, response, } = await rpcHandler.handle(

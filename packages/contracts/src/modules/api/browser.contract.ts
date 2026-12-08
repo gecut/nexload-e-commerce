@@ -82,6 +82,20 @@ export const browserApiContract = {
       "GET", "/content/articles"
     ),
   },
+  customOrders: {
+    create: procedure(
+      "POST", "/custom-orders"
+    ),
+    getCatalog: procedure(
+      "GET", "/custom-orders/catalog"
+    ),
+    getMine: procedure(
+      "GET", "/custom-orders/{customOrderId}"
+    ),
+    listMine: procedure(
+      "GET", "/custom-orders"
+    ),
+  },
   customers: {
     completeProfile: procedure(
       "POST", "/customers/profile"

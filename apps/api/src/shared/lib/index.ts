@@ -19,6 +19,7 @@ export {
   LEGACY_GUEST_COOKIE,
   LEGACY_SESSION_COOKIE,
   readGuestId,
+  readSessionToken,
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS
 } from "./session-cookie.util";
@@ -27,5 +28,6 @@ export {
   anonymousAssertionHeaders,
   cartOwnerInput,
   customerAssertionHeaders,
-  signSession
+  signSession,
+  verifySession
 } from "./session.util";

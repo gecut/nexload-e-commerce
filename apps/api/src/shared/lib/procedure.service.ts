@@ -79,8 +79,12 @@ const requestLogging = apiBase.middleware(async ({ next, path, }) => {
     throw error;
   }
 });
-/** A declared CMS error whose code the API contract also declares answers with that code; every other error passes unchanged. */
-const cmsErrors = apiBase.middleware(async ({ errors, next, }) => {
+/**
+ * A declared CMS error whose code the API contract also declares answers with that code; every other error passes
+ * unchanged. The CMS error data reaches the client only when the procedure declares a data schema for that code,
+ * and oRPC checks it against that schema.
+ */
+const cmsErrors = apiBase.middleware(async ({ errors, next, procedure, }) => {
   try {
     return await next();
   } catch (error) {
@@ -90,7 +94,14 @@ const cmsErrors = apiBase.middleware(async ({ errors, next, }) => {
     return match(error.code)
       .with(
         P.union(...cmsMappedErrorCodes),
-        (code) => { throw errors[code]({ cause: error, }); }
+        (code) => {
+          const declaresData = procedure["~orpc"].errorMap[code]?.data !== undefined;
+          // Safe: the data type of each constructor is only known per procedure, and oRPC validates the data
+          // against the declared schema before it answers; data that fails turns the error into an undefined one.
+          const construct = errors[code] as (options: { cause: unknown; data?: unknown }) => Error;
+
+          throw construct(declaresData ? { cause: error, data: error.data, } : { cause: error, });
+        }
       )
       .otherwise(() => { throw error; });
   }
