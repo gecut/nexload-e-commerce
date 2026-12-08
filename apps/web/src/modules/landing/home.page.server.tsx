@@ -8,7 +8,6 @@ import { FaqSection } from "./_faq.comp";
 import { HeroSection } from "./_hero.comp";
 import { PortfolioSection } from "./_portfolio.comp";
 import { FeaturedProductsSection } from "./_products.comp";
-import { QualitySection } from "./_quality.comp";
 
 // The portfolio stays hidden until the landing admin global owns section visibility (REMEDIATION-BACKLOG CAT-7, LND-4).
 const portfolioEnabled: boolean = false;
@@ -20,7 +19,6 @@ export async function LandingPage() {
     <div className="flex flex-col">
       <HeroSection />
       <AboutSection />
-      <QualitySection />
       <BrandsSection />
       <CategoriesSection categories={landing.categories} />
       <FeaturedProductsSection products={landing.featuredProducts} />
