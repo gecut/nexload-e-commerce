@@ -14,6 +14,7 @@ const baseView: CustomOrderStaffView = {
   adjustments: [],
   adjustmentTotal: 0,
   balanceAmount: 2_500_000,
+  balancePaid: 0,
   configurationSnapshot: {
     appliedTier: null,
     colors: [
@@ -96,7 +97,9 @@ void test("panel hides adjustment form for employee (no add-adjustment action)",
 
   assert.equal(html.includes("custom-order-adjustment-amount"), false);
   assert.equal(html.includes("ثبت تعدیل"), false);
-  assert.equal(html.includes("مشکی: ۲ طاقه کامل"), true);
+  assert.equal(html.includes("مشکی"), true);
+  assert.equal(html.includes("۸۰ متر"), true);
+  assert.equal(html.includes("۲ طاقه کامل"), true);
   assert.equal(html.includes("بدون تزئین"), true);
   assert.equal(html.includes("چاپ کارت کارگاه"), true);
 });
@@ -216,4 +219,62 @@ void test("panel renders tracking-code event labels and tracking code", () => {
   assert.equal(html.includes("TRK-1001"), true);
   assert.equal(html.includes("اصلاح کد رهگیری"), true);
   assert.equal(html.includes("TRK-1002"), true);
+});
+
+void test("panel shows the balance owed, the balance paid and the remainder from both", () => {
+  const partlyPaid: CustomOrderStaffView = { ...baseView, balanceAmount: 2_500_000, balancePaid: 1_000_000 };
+  const html = renderToStaticMarkup(
+    <CustomOrderPanelView
+      busy={false}
+      customOrderId={1}
+      filePreviews={{}}
+      onDownloadFile={noop}
+      refusal={null}
+      run={noop}
+      view={partlyPaid}
+    />,
+  );
+  const toman = (amount: number) => formatMoney(money(amount, "IRT")) ?? "";
+
+  assert.equal(html.includes(`مبلغ تسویه:</strong> ${toman(2_500_000)}`), true);
+  assert.equal(html.includes(`تسویهٔ پرداخت‌شده:</strong> ${toman(1_000_000)}`), true);
+  assert.equal(html.includes(`مانده:</strong> ${toman(1_500_000)}`), true);
+});
+
+void test("print card shows a thumbnail, a filename badge or «بدون فایل», never «فایل ثبت‌شده»", () => {
+  const placement = { code: "", methodId: 1, methodTitle: "گلدوزی", title: "", unitPrice: 10_000 };
+  const uploader = { id: "1", name: "مشتری", type: "customer" as const };
+  const withFiles: CustomOrderStaffView = {
+    ...baseView,
+    configurationSnapshot: {
+      ...baseView.configurationSnapshot,
+      placements: [
+        { ...placement, code: "front", title: "جلو" },
+        { ...placement, code: "side", title: "کنار" },
+        { ...placement, code: "back", title: "پشت" },
+      ],
+    },
+    files: [
+      { active: true, filename: "logo.png", id: 1, mimeType: "image/png", placementCode: "front", replacedAt: null, replacementReason: null, uploadedBy: uploader },
+      { active: true, filename: "badge.pdf", id: 2, mimeType: "application/pdf", placementCode: "side", replacedAt: null, replacementReason: null, uploadedBy: uploader },
+      { active: false, filename: "old.png", id: 3, mimeType: "image/png", placementCode: "back", replacedAt: "2026-12-02T10:00:00.000Z", replacementReason: "کیفیت پایین", uploadedBy: uploader },
+    ],
+  };
+  const html = renderToStaticMarkup(
+    <CustomOrderPanelView
+      busy={false}
+      customOrderId={1}
+      filePreviews={{ 1: { contentBase64: "iVBORw0KGgo=", filename: "logo.png", mimeType: "image/png" } }}
+      onDownloadFile={noop}
+      refusal={null}
+      run={noop}
+      view={withFiles}
+    />,
+  );
+
+  assert.equal(html.includes("data:image/png;base64,iVBORw0KGgo="), true);
+  assert.equal(html.includes("PDF — <bdi dir=\"ltr\">badge.pdf</bdi>"), true);
+  assert.equal(html.includes("بدون فایل"), true);
+  assert.equal(html.includes("فایل ثبت‌شده"), false);
+  assert.equal(/position:\s*fixed/.test(html), false);
 });

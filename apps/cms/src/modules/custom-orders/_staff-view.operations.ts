@@ -6,9 +6,10 @@ import { match, P } from "ts-pattern";
 
 import { relationId } from "@/shared/lib";
 
+import type { CustomOrderFile } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
-import { capturedDeposit, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
+import { capturedBalance, capturedDeposit, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
 import { findStaffCustomOrder, requireStaff } from "./_staff-write.service";
 import {
   customOrderShippingMethod,
@@ -50,6 +51,18 @@ function staffActions(status: CustomOrderStatus, actor: StaffActor, verifying: b
     ...(acceptsFileReplacement(status) ? ["replace-file" as const] : []),
     ...(trackingCodeWrite(status) ? ["set-tracking-code" as const] : []),
   ];
+}
+
+/**
+ * The stored name and MIME type of an artwork file, so the panel previews only raster images. The upload
+ * collection sets both on every row; a row without them is a data integrity error.
+ */
+function uploadMetadata(file: CustomOrderFile): { filename: string; mimeType: string } {
+  if (!file.filename || !file.mimeType) {
+    throw new Error(`Custom-order file ${String(file.id)} has no stored filename or MIME type.`);
+  }
+
+  return { filename: file.filename, mimeType: file.mimeType, };
 }
 
 /** The event history of a custom order, oldest first, read with the staff member's own access. */
@@ -127,6 +140,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
     })),
     adjustmentTotal: order.adjustmentTotal,
     balanceAmount: customOrderBalance(order, depositPaid),
+    balancePaid: capturedBalance(payments),
     configurationSnapshot: configurationSnapshotSchema.parse(order.configurationSnapshot),
     customer: {
       fullName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
@@ -137,6 +151,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
     events,
     files: files.docs.map((file) => ({
       ...projectCustomOrderFile(file),
+      ...uploadMetadata(file),
       uploadedBy: { id: file.uploadedBy.actorId, name: file.uploadedBy.name, type: file.uploadedBy.type, },
     })),
     goodsTotal: order.goodsTotal,

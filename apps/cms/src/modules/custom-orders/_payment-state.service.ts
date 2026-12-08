@@ -46,6 +46,13 @@ export function capturedDeposit(payments: Payment[]): number {
     .reduce((sum, payment) => sum + payment.paidAmount, 0);
 }
 
+/** The balance money captured so far: the paid amount of every balance payment. */
+export function capturedBalance(payments: Payment[]): number {
+  return payments
+    .filter((payment) => payment.purpose === "balance")
+    .reduce((sum, payment) => sum + payment.paidAmount, 0);
+}
+
 /** The balance a custom order owes now; zero or negative when the deposit already covers it. */
 export function customOrderBalance(
   customOrder: { adjustmentTotal: number; orderTotal: number; shippingAmount: number },

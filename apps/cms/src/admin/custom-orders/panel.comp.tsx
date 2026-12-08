@@ -8,9 +8,11 @@ import { match } from "ts-pattern";
 
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
+import type { RunCustomOrderOperation } from "./_panel.types";
+
+import { type DownloadedFilePreview, previewFileIds } from "./_file-preview.util";
 import { customOrderOperationsClient } from "./_operations.adapter";
-import { CustomOrderPanelView, type RunCustomOrderOperation } from "./_panel-view.comp";
-import { type DownloadedFilePreview } from "./print-card.comp";
+import { CustomOrderPanelView } from "./_panel-view.comp";
 
 type CustomOrderId = string | number;
 type FileId = CustomOrderStaffView["files"][number]["id"];
@@ -24,6 +26,8 @@ async function readView(customOrderId: CustomOrderId): Promise<ViewState> {
       view: await customOrderOperationsClient().customOrders.getStaffView({ customOrderId }),
     };
   } catch {
+    // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
+    // browser log transport. The CMS operation logs its own failure there; the panel only shows the state.
     return { kind: "failed" };
   }
 }
@@ -69,15 +73,14 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
     };
   }, [customOrderId]);
 
-  const activeFileIdsKey = state.kind === "ready"
-    ? state.view.files.filter((file) => file.active).map((file) => String(file.id))
-      .join(",")
-    : "";
+  // Only active PNG and JPEG files are downloaded, for the print card thumbnails; other artwork prints its filename.
+  const previewIdsKey = state.kind === "ready" ? previewFileIds(state.view.files).join(",") : "";
 
   useEffect(() => {
-    if (activeFileIdsKey === "") return;
+    // A stale preview of a replaced file is harmless: the print card looks previews up by the active file id.
+    if (previewIdsKey === "") return;
     let active = true;
-    const ids = activeFileIdsKey.split(",");
+    const ids = previewIdsKey.split(",");
 
     void Promise.all(
       ids.map(async (id) => {
@@ -86,6 +89,8 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
 
           return [id, downloaded] as const;
         } catch {
+          // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
+          // browser log transport. The CMS operation logs its own failure there; the card prints the filename.
           return null;
         }
       }),
@@ -102,7 +107,7 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
     return () => {
       active = false;
     };
-  }, [activeFileIdsKey]);
+  }, [previewIdsKey]);
 
   const reload = useCallback(async () => {
     setState(await readView(customOrderId));

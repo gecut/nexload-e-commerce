@@ -11,6 +11,8 @@ export {
   customOrderCustomerActions,
   type CustomOrderDetail,
   customOrderDetailSchema,
+  type CustomOrderPaymentPurpose,
+  customOrderPaymentPurposeSchema,
   type CustomOrderQuote,
   customOrderQuoteSchema,
   type CustomOrderStaffView,

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createCustomOrderInputSchema, customOrderConflictSchema } from "./custom-order.schema";
+import {
+  createCustomOrderInputSchema,
+  customOrderConflictSchema,
+  customOrderPaymentPurposeSchema,
+} from "./custom-order.schema";
 
 const validInput = {
   addressId: 1,
@@ -113,4 +117,10 @@ test("customOrderConflictSchema accepts price-changed quote conflict", () => {
   });
 
   assert.equal(result.success, true);
+});
+
+test("customOrderPaymentPurposeSchema accepts deposit and balance only", () => {
+  assert.equal(customOrderPaymentPurposeSchema.safeParse("deposit").success, true);
+  assert.equal(customOrderPaymentPurposeSchema.safeParse("balance").success, true);
+  assert.equal(customOrderPaymentPurposeSchema.safeParse("full").success, false);
 });

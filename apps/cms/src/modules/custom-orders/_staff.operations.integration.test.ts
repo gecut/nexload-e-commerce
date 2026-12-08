@@ -265,4 +265,28 @@ if (!payload) {
     assert.equal(Buffer.from(own.contentBase64, "base64").toString(), PDF_BYTES.toString());
     assert.equal(own.mimeType, "application/pdf");
   });
+
+  test("getStaffView carries the captured balance apart from the balance owed, and the file metadata", async () => {
+    const { getStaffViewHandler } = await import("./_staff-view.operations");
+    const { customOrder, } = await customOrderIn(payload, "awaiting-balance");
+
+    await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: customOrder.depositAmount, purpose: "deposit", });
+    await createFixtureCustomOrderPayment(payload, { amount: 200_000, customOrder, paidAmount: 200_000, purpose: "balance", });
+    const file = await createFixtureFile(payload, customOrder);
+    const view = await getStaffViewHandler({
+      errors: fixtureOperationErrors,
+      input: { customOrderId: customOrder.id, },
+      operation,
+      req: await staffReq(payload, "employee"),
+    });
+
+    assert.equal(view.depositPaid, customOrder.depositAmount);
+    assert.equal(view.balancePaid, 200_000);
+    // The balance owed keeps its meaning: total − captured deposit.
+    assert.equal(view.balanceAmount, customOrder.orderTotal - customOrder.depositAmount);
+    assert.deepEqual(
+      view.files.map(({ filename, id, mimeType, }) => ({ filename, id, mimeType, })),
+      [{ filename: file.filename, id: file.id, mimeType: "application/pdf", }],
+    );
+  });
 }

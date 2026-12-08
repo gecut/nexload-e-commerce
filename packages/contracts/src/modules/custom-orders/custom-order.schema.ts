@@ -261,11 +261,16 @@ const customOrderAdjustmentSummarySchema = z.object({
   reason: z.string().min(1),
 });
 
+/** What a custom-order payment pays for: the deposit at placement or the balance before shipping. */
+export const customOrderPaymentPurposeSchema = z.enum(["deposit", "balance"]);
+
+export type CustomOrderPaymentPurpose = z.infer<typeof customOrderPaymentPurposeSchema>;
+
 const customOrderPaymentSummarySchema = z.object({
   amount: moneyAmountSchema,
   createdAt: isoTimestampSchema,
   id: paymentEntity.idSchema,
-  purpose: z.enum(["deposit", "balance"]).nullable(),
+  purpose: customOrderPaymentPurposeSchema.nullable(),
   status: paymentEntity.fields.status.schema,
 });
 
@@ -274,6 +279,8 @@ export const customOrderDetailSchema = customOrderSummarySchema.extend({
   adjustments: z.array(customOrderAdjustmentSummarySchema),
   adjustmentTotal: z.number().int(),
   balanceAmount: z.number().int(),
+  /** The balance money captured so far: the paid amount of every balance payment. */
+  balancePaid: moneyAmountSchema,
   cancellationReason: z.string().nullable(),
   cancelledAt: isoTimestampSchema.nullable(),
   configurationSnapshot: configurationSnapshotSchema,
@@ -324,6 +331,8 @@ export const customOrderStaffViewSchema = z.object({
   })),
   adjustmentTotal: z.number().int(),
   balanceAmount: z.number().int(),
+  /** The balance money captured so far: the paid amount of every balance payment. */
+  balancePaid: moneyAmountSchema,
   configurationSnapshot: configurationSnapshotSchema,
   customer: z.object({
     fullName: z.string(),
@@ -343,7 +352,9 @@ export const customOrderStaffViewSchema = z.object({
   })),
   files: z.array(z.object({
     active: z.boolean(),
+    filename: z.string().min(1),
     id: customOrderFileEntity.idSchema,
+    mimeType: z.string().min(1),
     placementCode: z.string().min(1),
     replacedAt: isoTimestampSchema.nullable(),
     replacementReason: z.string().nullable(),

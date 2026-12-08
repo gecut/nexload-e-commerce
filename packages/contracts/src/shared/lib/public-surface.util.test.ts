@@ -52,6 +52,7 @@ const expectedKeys = {
     "customOrderConflictSchema",
     "customOrderCustomerActions",
     "customOrderDetailSchema",
+    "customOrderPaymentPurposeSchema",
     "customOrderQuoteSchema",
     "customOrderStaffViewSchema",
     "customOrderSummarySchema",

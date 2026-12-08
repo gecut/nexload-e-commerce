@@ -33,6 +33,7 @@ function makeOrder(status: CustomOrderStatus, overrides: Partial<CustomOrderDeta
     adjustmentTotal: 0,
     availableActions: [],
     balanceAmount: 14_000_000,
+    balancePaid: 0,
     cancellationReason: null,
     cancelledAt: null,
     configurationSnapshot: {

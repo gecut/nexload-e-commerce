@@ -4,8 +4,9 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { useState } from "react";
 
-import { formatJalali } from "@nexload-sdk/persian/date";
 import { formatMoney, money } from "@nexload-sdk/persian/money";
+
+import { formatAdminTimestamp } from "./_timestamp.util";
 
 type Placement = CustomOrderStaffView["configurationSnapshot"]["placements"][number];
 type StaffFile = CustomOrderStaffView["files"][number];
@@ -100,7 +101,11 @@ const PlacementRow = ({
 
       {activeFile ? (
         <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          <span>فایل فعال — آپلودکننده: {activeFile.uploadedBy.name}</span>
+          <span>
+            فایل فعال: <bdi dir="ltr">{activeFile.filename}</bdi>
+            {" — آپلودکننده: "}
+            {activeFile.uploadedBy.name}
+          </span>
           <button
             className="btn btn--style-secondary btn--size-small"
             disabled={busy}
@@ -152,7 +157,7 @@ const PlacementRow = ({
               <li key={String(item.id)}>
                 {item.replacementReason ?? "جایگزین‌شده"}
                 {item.replacedAt
-                  ? ` — ${formatJalali(item.replacedAt, { format: "short", time: "short", timeZone: "Asia/Tehran" })}`
+                  ? ` — ${formatAdminTimestamp(item.replacedAt)}`
                   : null}
                 {" — "}
                 {item.uploadedBy.name}

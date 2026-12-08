@@ -2,7 +2,7 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { match } from "ts-pattern";
 
-import { formatJalali } from "@nexload-sdk/persian/date";
+import { formatAdminTimestamp } from "./_timestamp.util";
 
 type CustomOrderEvent = CustomOrderStaffView["events"][number];
 
@@ -74,7 +74,7 @@ export const CustomOrderEvents = ({ events }: CustomOrderEventsProps) => {
             {actorTypeLabel(event.actor)}: {event.actorName}
             {" — "}
             <time dateTime={event.createdAt}>
-              {formatJalali(event.createdAt, { format: "short", time: "short", timeZone: "Asia/Tehran" })}
+              {formatAdminTimestamp(event.createdAt)}
             </time>
             {event.note ? <span> — {event.note}</span> : null}
           </li>

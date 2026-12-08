@@ -135,7 +135,13 @@ export function projectCustomOrderPayment(payment: Payment) {
 /** The customer-facing detail of a custom order: the summary plus its address, amounts, files, adjustments and payments. */
 export function toCustomOrderDetail(
   order: CustomOrder,
-  parts: { adjustments: CustomOrderAdjustment[]; depositPaid: number; files: CustomOrderFile[]; payments: Payment[] },
+  parts: {
+    adjustments: CustomOrderAdjustment[];
+    balancePaid: number;
+    depositPaid: number;
+    files: CustomOrderFile[];
+    payments: Payment[];
+  },
 ): CustomOrderDetail {
   return {
     ...toCustomOrderSummary(order),
@@ -143,6 +149,7 @@ export function toCustomOrderDetail(
     adjustments: parts.adjustments.map(projectCustomOrderAdjustment),
     adjustmentTotal: order.adjustmentTotal,
     balanceAmount: customOrderBalance(order, parts.depositPaid),
+    balancePaid: parts.balancePaid,
     cancellationReason: order.cancellationReason ?? null,
     cancelledAt: order.cancelledAt ?? null,
     configurationSnapshot: configurationSnapshotSchema.parse(order.configurationSnapshot),
