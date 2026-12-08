@@ -13,6 +13,7 @@
     "./catalog/product-pricing": "./src/modules/catalog/product-pricing.service.ts",
     "./checkout/*": "./src/modules/checkout/*.entity.ts",
     "./checkout/discount-evaluation": "./src/modules/checkout/discount-evaluation.service.ts",
+    "./checkout/tax-policy": "./src/modules/checkout/tax-policy.service.ts",
     "./content/*": "./src/modules/content/*.entity.ts",
     "./customers/*": "./src/modules/customers/*.entity.ts",
     "./customers/address-bounds": "./src/modules/customers/address-bounds.constants.ts",
