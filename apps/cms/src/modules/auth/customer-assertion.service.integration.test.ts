@@ -105,7 +105,7 @@ if (!payload) {
     await assert.rejects(
       paymentHandlers.createAttempt({
         errors: fixtureOperationErrors,
-        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
         operation,
         req: await serviceReq(payload, headers),
       }),

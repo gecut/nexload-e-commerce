@@ -1,9 +1,23 @@
-import type { CollectionConfig } from "payload";
+import type { Access, CollectionConfig, Where } from "payload";
 
 import { paymentAttemptEntity } from "@repo/schema/payments/payment-attempt";
 
-import { nobody, ownerThroughOrPrivileged, serviceOrAdmin } from "@/shared/lib";
+import { isCustomer, isService, isStaff, nobody, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+
+/** A customer reads an attempt of a payment of their own order or of their own custom order. */
+const ownerOfPaymentTargetOrPrivileged: Access = ({ req }) => {
+  if (isStaff(req.user) || isService(req.user)) return true;
+  if (!req.user || !isCustomer(req.user)) return false;
+  const customerId = req.user.id;
+
+  const ownedTargets: Where[] = [
+    { "payment.order.customer": { equals: customerId, }, },
+    { "payment.customOrder.customer": { equals: customerId, }, }
+  ];
+
+  return { or: ownedTargets, };
+};
 
 export const PaymentAttempts: CollectionConfig = {
   slug: "payment-attempts",
@@ -11,7 +25,7 @@ export const PaymentAttempts: CollectionConfig = {
   access: {
     create: serviceOrAdmin,
     delete: nobody,
-    read: ownerThroughOrPrivileged("payment.order.customer"),
+    read: ownerOfPaymentTargetOrPrivileged,
     update: serviceOrAdmin,
   },
   admin: { hidden: true, },

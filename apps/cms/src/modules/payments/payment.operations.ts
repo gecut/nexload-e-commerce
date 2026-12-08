@@ -3,14 +3,23 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { requireCustomer } from "@/modules/auth";
 import { relationId } from "@/shared/lib";
 
+import type { Payment } from "../../generated/payload-types";
 import type { PaymentHandlers } from "./payment.types";
 
-import { lockAttemptByReference, lockOrderThenAttempt } from "./_attempt-lock.service";
+import { lockAttemptByReference, lockTargetThenAttempt } from "./_attempt-lock.service";
 import { toPaymentAttemptProjection } from "./_attempt.mapper";
 import { createAttemptHandler } from "./_create-attempt.operations";
 import { prepareVerificationHandler } from "./_prepare-verification.operations";
 import { recordVerificationHandler } from "./_record-verification.operations";
 import { rejectRefundHandler, settleRefundHandler } from "./_refund.operations";
+import { paymentTargetOf } from "./target.util";
+
+/** The customer who owns a payment's target (order or custom order, read at `depth: 2`); null when it is not populated. */
+function payingCustomerId(payment: Payment): number | null {
+  const owner = payment.order ?? payment.customOrder;
+
+  return owner && typeof owner === "object" ? relationId(owner.customer) : null;
+}
 
 export const paymentHandlers: PaymentHandlers = {
   async attachGatewayToken({ errors, input, req, }) {
@@ -26,20 +35,14 @@ export const paymentHandlers: PaymentHandlers = {
         req,
       });
 
-      if (
-        typeof attempt.payment === "number"
-        // A custom-order payment has no order: this handler serves order payments only.
-        || !attempt.payment.order
-        || typeof attempt.payment.order === "number"
-        || relationId(attempt.payment.order.customer) !== Number(input.customerId)
-      ) {
+      if (typeof attempt.payment === "number" || payingCustomerId(attempt.payment) !== Number(input.customerId)) {
         throw errors.FORBIDDEN();
       }
       // PAY-3: a concurrent createAttempt may expire this attempt; decide on the locked row.
-      const { attempt: locked, } = await lockOrderThenAttempt(
+      const { attempt: locked, } = await lockTargetThenAttempt(
         req,
         errors,
-        { attemptId: attempt.id, orderId: attempt.payment.order.id, },
+        { attemptId: attempt.id, target: paymentTargetOf(attempt.payment), },
       );
 
       if (locked.authority !== null && locked.authority !== input.gatewayToken) throw errors.CONFLICT();
@@ -97,7 +100,7 @@ export const paymentHandlers: PaymentHandlers = {
     const started = await initTransaction(req);
 
     try {
-      const { attempt, attemptId, orderId, } = await lockAttemptByReference(req, errors, input);
+      const { attempt, attemptId, target, } = await lockAttemptByReference(req, errors, input);
 
       // Only an attempt waiting at the gateway can fail there; any other status is already decided.
       if (attempt.status === "redirected") {
@@ -112,7 +115,7 @@ export const paymentHandlers: PaymentHandlers = {
       }
       if (started) await commitTransaction(req);
 
-      return { orderId, };
+      return { target, };
     } catch (error) {
       if (started) await killTransaction(req);
       throw error;

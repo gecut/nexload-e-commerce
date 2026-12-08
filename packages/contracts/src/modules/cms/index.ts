@@ -17,7 +17,7 @@ export { addressOutputSchema, addressProjectionSchema } from "../customers/index
 export { type NotificationOutboxEvent, notificationOutboxEventSchema, type OutboxEvent, outboxEventSchema } from "../integration/index";
 export { notificationProjectionSchema } from "../notifications/index";
 export { orderDetailSchema, orderSummarySchema, staffOrderActions, staffOrderViewSchema } from "../orders/index";
-export { type PaymentResultOutcome, paymentResultOutcomes, paymentResultOutcomeSchema } from "../payments/index";
+export { type PaymentResultOutcome, paymentResultOutcomes, paymentResultOutcomeSchema, type PaymentTarget } from "../payments/index";
 export { ratingSummarySchema, reviewProjectionSchema } from "../reviews/index";
 export { cmsOperations } from "./cms.contract";
 export { type PaymentRejectionReason, paymentRejectionReasonSchema } from "@repo/schema";

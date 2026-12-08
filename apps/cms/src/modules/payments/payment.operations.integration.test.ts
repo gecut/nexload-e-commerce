@@ -50,6 +50,10 @@ async function pendingOrder(database: Payload, paymentDeadline?: string): Promis
   });
 }
 
+function orderTarget(order: Order) {
+  return { orderId: order.id, purpose: "full", targetType: "order", } as const;
+}
+
 function paymentOf(database: Payload, attempt: { payment: number | { id: number } }) {
   return database.findByID({
     collection: "payments",
@@ -119,7 +123,7 @@ if (!payload) {
     });
     const stored = await storedAttempt(payload, attempt.id);
 
-    assert.deepEqual(result, { amount: ORDER_AMOUNT, decision: "verify", orderId: order.id, outcome: null, reason: null, });
+    assert.deepEqual(result, { amount: ORDER_AMOUNT, decision: "verify", outcome: null, reason: null, target: orderTarget(order), });
     assert.equal(stored.status, "verifying");
     assert.ok(stored.verifyingUntil && Date.parse(stored.verifyingUntil) > Date.now());
   });
@@ -139,7 +143,7 @@ if (!payload) {
       req: await localReq(payload),
     });
 
-    assert.deepEqual(second, { amount: null, decision: "in-progress", orderId: order.id, outcome: null, reason: null, });
+    assert.deepEqual(second, { amount: null, decision: "in-progress", outcome: null, reason: null, target: orderTarget(order), });
   });
 
   test("prepare on an order the expiry job expired rejects it as expired and writes one payment-rejected event", async () => {
@@ -162,9 +166,9 @@ if (!payload) {
     assert.deepEqual(result, {
       amount: null,
       decision: "reject",
-      orderId: order.id,
       outcome: null,
       reason: "order-expired",
+      target: orderTarget(order),
     });
     assert.equal(stored.status, "rejected");
     assert.equal(stored.rejectionReason, "order-expired");
@@ -284,7 +288,7 @@ if (!payload) {
     const outbox = await outboxOf(payload, payment.id);
 
     assert.equal(result.status, "succeeded");
-    assert.equal(result.orderId, order.id);
+    assert.deepEqual(result.target, orderTarget(order));
     assert.equal(stored.status, "paid");
     assert.deepEqual(await orderEventTypes(payload, order.id), ["paid"]);
     assert.equal((await storedAttempt(payload, attempt.id)).status, "verified");
@@ -351,9 +355,9 @@ if (!payload) {
     assert.deepEqual(result, {
       amount: null,
       decision: "reject",
-      orderId: order.id,
       outcome: null,
       reason: "amount-mismatch",
+      target: orderTarget(order),
     });
     assert.equal(stored.status, "rejected");
     assert.equal(stored.rejectionReason, "amount-mismatch");
@@ -604,7 +608,7 @@ if (!payload) {
     for (let index = 0; index < 2; index += 1) {
       await paymentHandlers.createAttempt({
         errors: fixtureOperationErrors,
-        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
         operation,
         req: await localReq(payload, headers),
       });
@@ -628,7 +632,7 @@ if (!payload) {
     const headers = await customerAssertionHeaders(customer.id);
     const create = async () => paymentHandlers.createAttempt({
       errors: fixtureOperationErrors,
-      input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+      input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
       operation,
       req: await localReq(payload, headers),
     });
@@ -676,7 +680,7 @@ if (!payload) {
     await assert.rejects(
       paymentHandlers.createAttempt({
         errors: fixtureOperationErrors,
-        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
         operation,
         req: await localReq(payload, await customerAssertionHeaders(customer.id)),
       }),
@@ -693,7 +697,7 @@ if (!payload) {
     const firstKey = randomUUID();
     const create = async (idempotencyKey: string) => paymentHandlers.createAttempt({
       errors: fixtureOperationErrors,
-      input: { customerId: customer.id, idempotencyKey, orderId: order.id, provider: "fixture", },
+      input: { customerId: customer.id, idempotencyKey, orderId: order.id, provider: "fixture", targetType: "order", },
       operation,
       req: await localReq(payload, headers),
     });
@@ -702,6 +706,105 @@ if (!payload) {
     await create(randomUUID());
 
     await assert.rejects(create(firstKey), { status: 409, });
+  });
+
+  test("createAttempt for a custom-order deposit opens an attempt of the deposit amount", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, depositAmount: 400_000, orderTotal: 1_000_000, });
+
+    const result = await paymentHandlers.createAttempt({
+      errors: fixtureOperationErrors,
+      input: {
+        customerId: customer.id,
+        customOrderId: customOrder.id,
+        idempotencyKey: randomUUID(),
+        provider: "fixture",
+        purpose: "deposit",
+        targetType: "custom-order",
+      },
+      operation,
+      req: await localReq(payload, await customerAssertionHeaders(customer.id)),
+    });
+    const attempt = await storedAttempt(payload, Number(result.attemptId));
+    const payment = await paymentOf(payload, attempt);
+
+    assert.equal(result.amount, 400_000);
+    assert.equal(attempt.status, "created");
+    assert.deepEqual(
+      { amount: payment.amount, customOrder: payment.customOrder, purpose: payment.purpose, targetType: payment.targetType, },
+      { amount: 400_000, customOrder: customOrder.id, purpose: "deposit", targetType: "custom-order", },
+    );
+  });
+
+  test("createAttempt refuses a custom-order balance while the deposit is awaited as not-payable", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, });
+
+    await assert.rejects(
+      paymentHandlers.createAttempt({
+        errors: fixtureOperationErrors,
+        input: {
+          customerId: customer.id,
+          customOrderId: customOrder.id,
+          idempotencyKey: randomUUID(),
+          provider: "fixture",
+          purpose: "balance",
+          targetType: "custom-order",
+        },
+        operation,
+        req: await localReq(payload, await customerAssertionHeaders(customer.id)),
+      }),
+      { data: { reason: "not-payable", }, status: 409, },
+    );
+  });
+
+  test("createAttempt refuses balance <= 0", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, depositAmount: 500_000, orderTotal: 1_000_000, });
+
+    // The captured deposit covers the whole total: the balance is 1_000_000 + 0 + 0 - 1_000_000 = 0.
+    await payload.create({
+      collection: "payments",
+      context: { skipRevalidate: true, },
+      data: {
+        amount: 500_000,
+        customOrder: customOrder.id,
+        paidAmount: 1_000_000,
+        paidAt: new Date().toISOString(),
+        purpose: "deposit",
+        refundedAmount: 0,
+        status: "paid",
+        targetType: "custom-order",
+      },
+      overrideAccess: true,
+    });
+    await payload.update({
+      collection: "custom-orders",
+      context: { skipRevalidate: true, },
+      data: { status: "awaiting-balance", },
+      id: customOrder.id,
+      overrideAccess: true,
+    });
+
+    await assert.rejects(
+      paymentHandlers.createAttempt({
+        errors: fixtureOperationErrors,
+        input: {
+          customerId: customer.id,
+          customOrderId: customOrder.id,
+          idempotencyKey: randomUUID(),
+          provider: "fixture",
+          purpose: "balance",
+          targetType: "custom-order",
+        },
+        operation,
+        req: await localReq(payload, await customerAssertionHeaders(customer.id)),
+      }),
+      { data: { reason: "nothing-to-pay", }, status: 409, },
+    );
   });
 
   test("attachGatewayToken on an attempt a later createAttempt expired answers 409 and keeps it expired", async () => {
@@ -713,7 +816,7 @@ if (!payload) {
     const headers = await customerAssertionHeaders(customerId);
     const create = async () => paymentHandlers.createAttempt({
       errors: fixtureOperationErrors,
-      input: { customerId, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", },
+      input: { customerId, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
       operation,
       req: await localReq(payload, headers),
     });
@@ -746,7 +849,7 @@ if (!payload) {
       req: await localReq(payload),
     });
 
-    assert.deepEqual(result, { orderId: order.id, });
+    assert.deepEqual(result, { target: orderTarget(order), });
     assert.equal((await storedAttempt(payload, attempt.id)).status, "failed");
   });
 

@@ -480,16 +480,20 @@ export async function cartMergeAssertionHeaders(
 
 type CommerceErrorCode = keyof typeof commerceOperationErrors;
 
-/** The defined-error factories a handler receives for an operation that declares `commerceOperationErrors`. */
+/**
+ * The defined-error factories a handler receives for an operation that declares `commerceOperationErrors`.
+ * A factory keeps the `data` an operation declares for its code (e.g. the `createAttempt` CONFLICT reason).
+ */
 export const fixtureOperationErrors = Object.fromEntries(
   Object.entries(commerceOperationErrors).map(([code, definition]) => [
     code,
-    (options?: { cause?: unknown }) => new CMSOperationError({
+    (options?: { cause?: unknown; data?: unknown }) => new CMSOperationError({
       cause: options?.cause,
       code,
+      data: options?.data,
       defined: true,
       message: definition.message,
       status: definition.status,
     }),
   ]),
-) as { [TCode in CommerceErrorCode]: (options?: { cause?: unknown }) => CMSOperationError<TCode, undefined, true> };
+) as { [TCode in CommerceErrorCode]: (options?: { cause?: unknown; data?: unknown }) => CMSOperationError<TCode, never, true> };

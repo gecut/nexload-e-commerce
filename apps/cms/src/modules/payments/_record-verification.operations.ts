@@ -1,6 +1,7 @@
 import type { PayloadRequest } from "payload";
 
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { match, P } from "ts-pattern";
 
 import {
   applyOrderTransition,
@@ -15,11 +16,21 @@ import {
   paymentStatusAfterRefund,
   SYSTEM_REFUND_ACTOR,
 } from "@/modules/refunds";
-import { relationId, writeCmsError } from "@/shared/lib";
+import { writeCmsError } from "@/shared/lib";
 
 import type { PaymentHandlers } from "./payment.types";
 
 import { lockAttemptByReference, type VerificationReference } from "./_attempt-lock.service";
+import { type PaymentTarget, paymentTargetOf } from "./target.util";
+
+type RecordVerificationErrors = Parameters<PaymentHandlers["recordVerification"]>[0]["errors"];
+type OrderTarget = Extract<PaymentTarget, { targetType: "order" }>;
+type CustomOrderTarget = Extract<PaymentTarget, { targetType: "custom-order" }>;
+
+/** What applying a captured payment did to its target; `applied: false` leaves the money as an incident or for later. */
+type PaymentApplication =
+  | { applied: true; transitioned: { from: OrderStatus; request: TransitionRequest } | null }
+  | { applied: false };
 
 /** The stored result of an earlier verification with the same provider reference; null when there is none. */
 async function storedVerificationResult(req: PayloadRequest, reference: VerificationReference) {
@@ -41,16 +52,13 @@ async function storedVerificationResult(req: PayloadRequest, reference: Verifica
   if (!previous || typeof previous.attempt === "number" || typeof previous.attempt.payment === "number") return null;
   const previousPayment = previous.attempt.payment;
 
-  // Only order payments exist until custom-order attempts are routed by target (Task 8).
-  if (previousPayment.order === null || previousPayment.order === undefined) return null;
-
   return {
-    orderId: relationId(previousPayment.order),
     paymentId: previousPayment.id,
     // A captured verification whose attempt was rejected (amount mismatch) is an incident, not a success.
     status: previous.outcome === "succeeded" && previous.attempt.status === "verified"
       ? "succeeded" as const
       : "failed" as const,
+    target: paymentTargetOf(previousPayment),
   };
 }
 
@@ -69,6 +77,156 @@ function updateCapturedPayment(
   });
 }
 
+/** The order hook: a captured order payment moves the order to `paid`; a refused move leaves an incident. */
+async function applyOrderPayment(req: PayloadRequest, target: OrderTarget, provider: string): Promise<PaymentApplication> {
+  const request: TransitionRequest = {
+    actor: { kind: "system", },
+    actorId: null,
+    actorName: provider,
+    orderId: target.orderId,
+    to: "paid",
+  };
+  const transition = await applyOrderTransition(req, request);
+
+  if ("refused" in transition) return { applied: false, };
+
+  return { applied: true, transitioned: { from: transition.from, request, }, };
+}
+
+/**
+ * The custom-order hook. The custom-order lifecycle does not take payments yet: the captured payment is
+ * recorded and the custom order stays as it is.
+ */
+function applyCustomOrderPayment(_target: CustomOrderTarget): Promise<PaymentApplication> {
+  return Promise.resolve({ applied: false, });
+}
+
+/** Opens the refund of a capture its order could not take; null for a custom order, whose refunds happen outside the site. */
+function openIncidentRefund(
+  req: PayloadRequest,
+  target: PaymentTarget,
+  capture: { amount: number; paymentId: number },
+): Promise<{ orderId: number; refundId: number } | null> {
+  return match(target)
+    .with({ targetType: "order", }, async ({ orderId, }) => {
+      const { refundId, } = await openRefund(req, {
+        amount: capture.amount,
+        cause: "verification-incident",
+        orderId,
+        paymentId: capture.paymentId,
+        reasonText: "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.",
+        actor: SYSTEM_REFUND_ACTOR,
+      });
+
+      return { orderId, refundId, };
+    })
+    .with({ targetType: "custom-order", }, () => Promise.resolve(null))
+    .exhaustive();
+}
+
+/** The `payment.verified` notification reads an order; a custom order is notified by its own lifecycle events. */
+async function recordVerifiedOutbox(
+  req: PayloadRequest,
+  target: PaymentTarget,
+  details: { now: string; paymentId: number; succeeded: boolean },
+): Promise<void> {
+  await match(target)
+    .with({ targetType: "order", }, ({ orderId, }) => req.payload.create({
+      collection: "outbox-events",
+      data: {
+        aggregate: "payment",
+        aggregateId: String(details.paymentId),
+        nextAttemptAt: details.now,
+        payload: { orderId, paymentId: details.paymentId, succeeded: details.succeeded, },
+        status: "pending",
+        type: "payment.verified",
+      },
+      overrideAccess: false,
+      req,
+      user: req.user,
+    }))
+    .with({ targetType: "custom-order", }, () => Promise.resolve(null))
+    .exhaustive();
+}
+
+function targetLogFields(target: PaymentTarget) {
+  return match(target)
+    .with({ targetType: "order", }, ({ orderId, }) => ({ orderId, targetType: target.targetType, }))
+    .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }) => ({
+      customOrderId,
+      purpose,
+      targetType: target.targetType,
+    }))
+    .exhaustive();
+}
+
+type Settlement = {
+  incident: boolean
+  openedRefund: { orderId: number; refundId: number } | null
+  transitioned: { from: OrderStatus; request: TransitionRequest } | null
+};
+
+const noSettlement: Settlement = { incident: false, openedRefund: null, transitioned: null, };
+
+/**
+ * Settles a captured payment on its target: an applied capture pays the payment; a mismatched capture, or one the
+ * order could not take, is an incident with a refund; a custom-order capture is recorded until its lifecycle takes it.
+ */
+async function settleCapture(
+  req: PayloadRequest,
+  errors: Pick<RecordVerificationErrors, "NOT_FOUND">,
+  capture: {
+    amountMismatch: boolean
+    now: string
+    paymentId: number
+    provider: string
+    target: PaymentTarget
+    verifiedAmount: number
+  },
+): Promise<Settlement> {
+  const { paymentId, target, } = capture;
+  // The target and the attempt are locked by the caller: the payment lock comes last (target -> attempt -> payment).
+  const payment = await lockPayment(req, paymentId);
+
+  if (!payment) throw errors.NOT_FOUND();
+  // Captured money is cumulative: a second capture on the same payment never overwrites the first.
+  const paidAmount = payment.paidAmount + capture.verifiedAmount;
+  const paidAt = payment.paidAt ?? capture.now;
+  const application = capture.amountMismatch
+    ? null
+    : await match(target)
+      .with({ targetType: "order", }, (orderTarget) => applyOrderPayment(req, orderTarget, capture.provider))
+      .with({ targetType: "custom-order", }, (customOrderTarget) => applyCustomOrderPayment(customOrderTarget))
+      .exhaustive();
+
+  return match({ application, target, })
+    .with({ application: { applied: true, }, }, async ({ application: applied, }): Promise<Settlement> => {
+      await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
+
+      return { ...noSettlement, transitioned: applied.transitioned, };
+    })
+    .with({ application: P.nullish, }, { target: { targetType: "order", }, }, async (): Promise<Settlement> => {
+      await updateCapturedPayment(req, paymentId, {
+        paidAmount,
+        paidAt,
+        status: paymentStatusAfterRefund(paidAmount, payment.refundedAmount),
+      });
+
+      return {
+        ...noSettlement,
+        incident: true,
+        openedRefund: await openIncidentRefund(req, target, { amount: capture.verifiedAmount, paymentId, }),
+      };
+    })
+    .with({ target: { targetType: "custom-order", }, }, async (): Promise<Settlement> => {
+      // The custom-order lifecycle does not take the payment yet: the capture is recorded, nothing else.
+      await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
+
+      return noSettlement;
+    })
+    .exhaustive();
+}
+
 export const recordVerificationHandler: PaymentHandlers["recordVerification"] = async ({ errors, input, req, }) => {
   const startedAt = Date.now();
   const started = await initTransaction(req);
@@ -82,7 +240,7 @@ export const recordVerificationHandler: PaymentHandlers["recordVerification"] = 
       return stored;
     }
 
-    const { attempt, attemptId, orderId, paymentId, } = await lockAttemptByReference(req, errors, input);
+    const { attempt, attemptId, paymentId, target, } = await lockAttemptByReference(req, errors, input);
 
     if (attempt.status !== "verifying") {
       // A concurrent call may have recorded this reference while this one waited for the locks.
@@ -125,83 +283,33 @@ export const recordVerificationHandler: PaymentHandlers["recordVerification"] = 
       user: req.user,
     });
 
-    const transitionRequest: TransitionRequest = {
-      actor: { kind: "system", },
-      actorId: null,
-      actorName: input.provider,
-      orderId,
-      to: "paid",
-    };
-    let transitionedFrom: OrderStatus | null = null;
-    let openedRefundId: number | null = null;
+    const settlement = succeeded
+      ? await settleCapture(req, errors, { amountMismatch, now, paymentId, provider: input.provider, target, verifiedAmount: input.verifiedAmount, })
+      : noSettlement;
 
-    if (succeeded) {
-      // The order and the attempt are locked above: the payment lock comes last (order -> attempt -> payment).
-      const payment = await lockPayment(req, paymentId);
-
-      if (!payment) throw errors.NOT_FOUND();
-      // Captured money is cumulative: a second capture on the same payment never overwrites the first.
-      const paidAmount = payment.paidAmount + input.verifiedAmount;
-      const paidAt = payment.paidAt ?? now;
-      const transition = amountMismatch ? null : await applyOrderTransition(req, transitionRequest);
-
-      if (transition && !("refused" in transition)) {
-        transitionedFrom = transition.from;
-        await updateCapturedPayment(req, paymentId, { paidAmount, paidAt, status: "paid", });
-      } else {
-        await updateCapturedPayment(req, paymentId, {
-          paidAmount,
-          paidAt,
-          status: paymentStatusAfterRefund(paidAmount, payment.refundedAmount),
-        });
-        ({ refundId: openedRefundId } = await openRefund(req, {
-          amount: input.verifiedAmount,
-          cause: "verification-incident",
-          orderId,
-          paymentId,
-          reasonText: "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.",
-          actor: SYSTEM_REFUND_ACTOR,
-        }));
-      }
-    }
     // An incident writes no payment event: the refund.opened row of openRefund carries the admin alert.
-    if (openedRefundId === null) {
-      await req.payload.create({
-        collection: "outbox-events",
-        data: {
-          aggregate: "payment",
-          aggregateId: String(paymentId),
-          nextAttemptAt: now,
-          payload: { orderId, paymentId, succeeded, },
-          status: "pending",
-          type: "payment.verified",
-        },
-        overrideAccess: false,
-        req,
-        user: req.user,
-      });
-    }
+    if (!settlement.incident) await recordVerifiedOutbox(req, target, { now, paymentId, succeeded, });
 
     if (started) await commitTransaction(req);
-    if (transitionedFrom) logOrderTransitioned(transitionRequest, transitionedFrom);
-    if (openedRefundId !== null) {
+    if (settlement.transitioned) logOrderTransitioned(settlement.transitioned.request, settlement.transitioned.from);
+    if (settlement.incident) {
       writeCmsError(
         {
           durationMs: Date.now() - startedAt,
           event: "payment.verification.incident",
-          orderId,
           paymentId,
+          ...targetLogFields(target),
         },
         new Error("PAYMENT_VERIFICATION_INCIDENT"),
-        "Payment captured for an order that cannot be paid",
+        "Payment captured for a target that cannot be paid",
       );
-      logRefundMilestone("opened", { orderId, paymentId, refundId: openedRefundId, });
     }
+    if (settlement.openedRefund) logRefundMilestone("opened", { ...settlement.openedRefund, paymentId, });
 
     return {
-      orderId,
       paymentId,
       status: succeeded && !amountMismatch ? "succeeded" : "failed",
+      target,
     };
   } catch (error) {
     if (started) await killTransaction(req);

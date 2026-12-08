@@ -7,6 +7,7 @@ import { captureLogs } from "@repo/observability/testing";
 import { createZibalCallbackHandler, type ZibalCallbackDeps } from "./zibal-callback.endpoint";
 
 const BASE = "https://shop.test";
+const orderTarget = { orderId: 7, purpose: "full", targetType: "order", } as const;
 
 function setup (overrides: Partial<ZibalCallbackDeps> = {}) {
   const calls: string[] = [];
@@ -15,7 +16,7 @@ function setup (overrides: Partial<ZibalCallbackDeps> = {}) {
     complete: async (trackId) => {
       calls.push(`complete:${trackId}`);
 
-      return { orderId: 7, outcome: "succeeded", reason: null, };
+      return { outcome: "succeeded", reason: null, target: orderTarget, };
     },
     recordGatewayFailure: async (input) => {
       calls.push(`failure:${input.providerReference}`);
@@ -54,9 +55,9 @@ test("every outcome the callback emits is one the web result page reads", async 
     ["?trackId=55&success=1", { allow: () => false, }],
     ["?trackId=55&success=0", {}],
     ["?trackId=55&success=1", {}],
-    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "failed" as const, reason: null, }), }],
-    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "pending" as const, reason: null, }), }],
-    ["?trackId=55&success=1", { complete: async () => ({ orderId: 7, outcome: "rejected" as const, reason: "order-expired" as const, }), }],
+    ["?trackId=55&success=1", { complete: async () => ({ outcome: "failed" as const, reason: null, target: orderTarget, }), }],
+    ["?trackId=55&success=1", { complete: async () => ({ outcome: "pending" as const, reason: null, target: orderTarget, }), }],
+    ["?trackId=55&success=1", { complete: async () => ({ outcome: "rejected" as const, reason: "order-expired" as const, target: orderTarget, }), }],
     ["?trackId=55&success=1", { complete: async () => { throw new Error("CMS unavailable"); }, }],
   ] as const) {
     captureLogs("api");
@@ -108,6 +109,7 @@ test("success=1 goes to the completer whatever the status", async () => {
     const target = location(await handle(callback(query), undefined));
 
     assert.equal(target.searchParams.get("outcome"), "succeeded");
+    assert.equal(target.searchParams.get("target"), "order");
     assert.equal(target.searchParams.get("orderId"), "7");
     assert.deepEqual(calls, ["complete:55"]);
   }
@@ -115,7 +117,7 @@ test("success=1 goes to the completer whatever the status", async () => {
 
 test("a refused payment carries its reason to the result page", async () => {
   const { handle, } = setup({
-    complete: async () => ({ orderId: 7, outcome: "rejected", reason: "order-expired", }),
+    complete: async () => ({ outcome: "rejected", reason: "order-expired", target: orderTarget, }),
   });
   const target = location(await handle(callback("?trackId=55&success=1"), undefined));
 
@@ -131,4 +133,18 @@ test("a completer that throws redirects as error and is logged once", async () =
   assert.equal(target.searchParams.get("outcome"), "error");
   assert.equal(capture.records().length, 1);
   assert.equal(capture.records()[0]?.event, "api.payment-callback");
+});
+
+test("a custom-order payment redirects with its custom order and purpose", async () => {
+  const { handle, } = setup({
+    complete: async () => ({
+      outcome: "succeeded",
+      reason: null,
+      target: { customOrderId: 12, purpose: "deposit", targetType: "custom-order", },
+    }),
+  });
+  const target = location(await handle(callback("?trackId=55&success=1"), undefined));
+
+  assert.equal(target.pathname, "/payment/result");
+  assert.equal(target.search, "?outcome=succeeded&target=custom-order&customOrderId=12&purpose=deposit");
 });

@@ -7,11 +7,23 @@ import {
   paymentRejectionReasonSchema,
   refundProjectionSchema
 } from "@repo/schema";
+import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
 
 import { commerceOperationErrors, moneyAmountSchema } from "../../shared/lib/index";
+import { paymentTargetSchema } from "./result.schema";
+
+/** Why `createAttempt` refused: the target is not payable now, owes nothing, is being verified, or the replayed attempt is closed. */
+const paymentAttemptConflictReasons = ["not-payable", "nothing-to-pay", "payment-in-progress", "attempt-closed"] as const;
+
+const attemptCommonInput = {
+  customerId: customerEntity.idSchema,
+  idempotencyKey: z.uuid(),
+  provider: z.string().trim()
+    .min(1),
+};
 
 /** A gateway callback names its attempt by provider and the provider's reference. */
 const verificationReferenceInput = z.object({
@@ -35,14 +47,26 @@ export const paymentsCmsContract = {
     }),
   }),
   createAttempt: operation({
-    errors: commerceOperationErrors,
-    input: z.object({
-      customerId: customerEntity.idSchema,
-      idempotencyKey: z.uuid(),
-      orderId: orderEntity.idSchema,
-      provider: z.string().trim()
-        .min(1),
-    }),
+    errors: {
+      ...commerceOperationErrors,
+      CONFLICT: {
+        ...commerceOperationErrors.CONFLICT,
+        data: z.object({ reason: z.enum(paymentAttemptConflictReasons), }),
+      },
+    },
+    input: z.discriminatedUnion("targetType", [
+      z.object({
+        ...attemptCommonInput,
+        orderId: orderEntity.idSchema,
+        targetType: z.literal("order"),
+      }),
+      z.object({
+        ...attemptCommonInput,
+        customOrderId: customOrderEntity.idSchema,
+        purpose: z.enum(["deposit", "balance"]),
+        targetType: z.literal("custom-order"),
+      })
+    ]),
     output: z.object({
       amount: moneyAmountSchema,
       attemptId: paymentAttemptEntity.idSchema,
@@ -74,19 +98,19 @@ export const paymentsCmsContract = {
         "already-recorded",
         "reject"
       ]),
-      orderId: orderEntity.idSchema,
       outcome: z.enum([
         "succeeded",
         "failed",
         "rejected"
       ]).nullable(),
       reason: paymentRejectionReasonSchema.nullable(),
+      target: paymentTargetSchema,
     }),
   }),
   recordGatewayFailure: operation({
     errors: commerceOperationErrors,
     input: verificationReferenceInput,
-    output: z.object({ orderId: orderEntity.idSchema, }),
+    output: z.object({ target: paymentTargetSchema, }),
   }),
   recordVerification: operation({
     errors: commerceOperationErrors,
@@ -100,12 +124,12 @@ export const paymentsCmsContract = {
       verifiedAmount: moneyAmountSchema,
     }),
     output: z.object({
-      orderId: orderEntity.idSchema,
       paymentId: paymentEntity.idSchema,
       status: z.enum([
         "failed",
         "succeeded"
       ]),
+      target: paymentTargetSchema,
     }),
   }),
   rejectRefund: operation({

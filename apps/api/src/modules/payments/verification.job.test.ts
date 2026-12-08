@@ -16,7 +16,7 @@ test("the reconciler completes every stale attempt and counts failures", async (
       completed.push(reference);
       if (reference === "3") throw new Error("CMS unavailable");
 
-      return { orderId: Number(reference), outcome: reference === "1" ? "succeeded" : "pending", reason: null, };
+      return { outcome: reference === "1" ? "succeeded" : "pending", reason: null, target: { orderId: Number(reference), purpose: "full", targetType: "order", }, };
     },
     listStale: async () => [
       { provider: "zibal", providerReference: "1", },
@@ -61,7 +61,7 @@ test("stop waits for the tick in flight", async () => {
   const state = { finished: false, started: false, };
   const reconciler = startVerificationReconciler({
     deps: {
-      complete: async () => ({ orderId: 1, outcome: "succeeded", reason: null, }),
+      complete: async () => ({ outcome: "succeeded", reason: null, target: { orderId: 1, purpose: "full", targetType: "order", }, }),
       listStale: async () => {
         state.started = true;
         await gate;
@@ -89,7 +89,7 @@ test("stop with no tick running resolves at once and ends the schedule", async (
   let calls = 0;
   const reconciler = startVerificationReconciler({
     deps: {
-      complete: async () => ({ orderId: 1, outcome: "succeeded", reason: null, }),
+      complete: async () => ({ outcome: "succeeded", reason: null, target: { orderId: 1, purpose: "full", targetType: "order", }, }),
       listStale: async () => {
         calls += 1;
 

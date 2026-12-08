@@ -11,7 +11,7 @@ import {
 
 import type { PaymentResult } from "./_gateway-completion.service";
 
-import { completeZibalPayment } from "./_gateway-completion.service";
+import { completeZibalPayment, paymentResultQuery } from "./_gateway-completion.service";
 
 export type ZibalCallbackDeps = {
   allow(request: Request, clientAddress: string | undefined): boolean
@@ -23,20 +23,14 @@ export type ZibalCallbackDeps = {
 function paymentResultResponse (
   baseUrl: string,
   outcome: PaymentResultOutcome,
-  details: { orderId?: number | string | null, reason?: string | null } = {}
+  details: Pick<PaymentResult, "reason" | "target"> | null = null
 ): Response {
   const location = new URL(
     "/payment/result", baseUrl
   );
-  location.searchParams.set(
-    "outcome", outcome
-  );
-  if (details.orderId !== undefined && details.orderId !== null) location.searchParams.set(
-    "orderId", String(details.orderId)
-  );
-  if (details.reason) location.searchParams.set(
-    "reason", details.reason
-  );
+  location.search = paymentResultQuery(
+    outcome, details ?? {}
+  ).toString();
 
   return new Response(
     null, {
@@ -115,7 +109,7 @@ export function createZibalCallbackHandler (deps: ZibalCallbackDeps): (request: 
       const result = await deps.complete(trackId);
 
       return paymentResultResponse(
-        deps.resultBaseUrl, result.outcome, { orderId: result.orderId, reason: result.reason, }
+        deps.resultBaseUrl, result.outcome, result
       );
     } catch (error) {
       logApiError(

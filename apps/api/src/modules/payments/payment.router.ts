@@ -1,3 +1,5 @@
+import { match } from "ts-pattern";
+
 import { cms, customerCmsOptions, protectedProcedures } from "@/shared/lib";
 
 import { tomanToRial } from "./_rial.util";
@@ -19,7 +21,11 @@ export const paymentRouter = {
     const amountInRials = tomanToRial(attempt.amount);
     const gateway = await createZibalPayment({
       amount: amountInRials,
-      orderId: input.orderId,
+      // The merchant reference Zibal shows with the transaction: the order id, or the custom order id and purpose.
+      orderId: match(input)
+        .with({ targetType: "order", }, ({ orderId, }) => String(orderId))
+        .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }) => `custom-order-${customOrderId}-${purpose}`)
+        .exhaustive(),
     });
     await cms.operations.payments.attachGatewayToken(
       {
