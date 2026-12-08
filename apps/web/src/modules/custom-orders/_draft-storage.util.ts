@@ -48,6 +48,11 @@ export function saveDraft(storage: Storage, draft: WizardDraft): void {
   storage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
 }
 
+/** Forgets the stored draft once the order is placed. */
+export function clearDraft(storage: Storage): void {
+  storage.removeItem(DRAFT_STORAGE_KEY);
+}
+
 export function loadDraft(
   storage: Storage,
   catalog: CustomOrderCatalog,
