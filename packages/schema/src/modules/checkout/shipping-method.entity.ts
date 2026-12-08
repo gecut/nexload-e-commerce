@@ -6,6 +6,10 @@ import { canonicalMoney, ltrTextField } from "../fields/index";
 // The carriers and payment modes a method declares; the order snapshot, the contracts and the lifecycle use the same tuples.
 export const shippingProviders = ["post", "tipax", "courier", "freight", "pickup", "other"] as const;
 
+export const shippingAvailabilities = ["storefront", "custom-order", "both"] as const;
+
+export type ShippingAvailability = (typeof shippingAvailabilities)[number];
+
 export const shippingPaymentModes = ["prepaid", "pay-on-delivery"] as const;
 
 export const shippingProviderLabels = {
@@ -78,6 +82,13 @@ export const shippingMethodEntity = defineEntity({
       payload: { label: "شیوه پرداخت هزینه ارسال", },
       required: true,
       values: shippingPaymentModes,
+    }),
+    availableIn: field.select({
+      defaultValue: "storefront",
+      labels: { storefront: "فروشگاه", "custom-order": "سفارش اختصاصی", both: "هر دو" },
+      payload: { index: true, label: "کانال فروش" },
+      required: true,
+      values: shippingAvailabilities,
     }),
     trackingUrlTemplate: trackingUrlTemplateField(),
     provinces: field.select({

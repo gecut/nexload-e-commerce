@@ -750,7 +750,7 @@ async function main() {
   for (const s of shippingRows) {
     const existingId = shippingByCode.get(s.code);
     if (!existingId) {
-      await sdk.create({ collection: "shipping-methods", data: { active: true, ...s } });
+      await sdk.create({ collection: "shipping-methods", data: { active: true, availableIn: "storefront", ...s } });
     } else {
       await sdk.update({ collection: "shipping-methods", id: existingId, data: { active: true, ...s } });
     }

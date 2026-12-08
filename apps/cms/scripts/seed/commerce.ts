@@ -210,7 +210,7 @@ async function seedShipping(
       runtime,
       "shipping-methods",
       { code: { equals: row.code, }, },
-      { active: true, ...row, },
+      { active: true, availableIn: "storefront", ...row, },
     );
     result.set(row.code, shipping);
   }
@@ -255,7 +255,7 @@ async function seedInactiveShipping(runtime: SeedRuntime): Promise<void> {
     await runtime.payload.create({
       collection: "shipping-methods",
       context: SEED_CONTEXT,
-      data: { active: false, price: 0, ...row, },
+      data: { active: false, availableIn: "storefront", price: 0, ...row, },
       overrideAccess: true,
       user: runtime.admin,
     });

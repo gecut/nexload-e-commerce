@@ -135,6 +135,7 @@ export async function createFixtureShippingMethod(
     context: FIXTURE_CONTEXT,
     data: {
       active: true,
+      availableIn: "storefront",
       code: `fixture-${randomUUID()}`,
       deliveryEstimate: "۳ روز",
       paymentMode: "prepaid",

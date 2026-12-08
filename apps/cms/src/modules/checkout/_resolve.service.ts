@@ -9,6 +9,7 @@ import type { ResolveCheckoutOptions, ResolvedCheckout, ResolvedItem, ShippingOp
 
 import { resolveDiscountEvaluation } from "./discount.service";
 import { availableShippingMethods, resolveProvinceCode, type ShippingContext, shippingCost } from "./shipping-policy.util";
+import { isShippingMethodAvailableFor } from "./shipping-scope.util";
 import { computeTax } from "./tax-policy.util";
 
 /** The checkout rule of a stored method; nullable columns read as "no limit". */
@@ -221,7 +222,10 @@ export async function resolveCheckout(
   };
   // Without an address no method can be offered.
   const shippingOptions = address
-    ? availableShippingMethods(shippingMethods.docs.map(toShippingOption), shippingContext)
+    ? availableShippingMethods(
+      shippingMethods.docs.filter((method) => isShippingMethodAvailableFor(method, "storefront")).map(toShippingOption),
+      shippingContext,
+    )
     : [];
   const tax = computeTax({ discountedSubtotal, tax: settings.tax, });
 

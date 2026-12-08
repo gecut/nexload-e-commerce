@@ -121,3 +121,12 @@ test("the order snapshot keeps provider, payment mode and tracking template, nul
   assert.equal(shippingMethodSnapshotFields.trackingUrlTemplate.schema.safeParse(null).success, true);
   assert.equal(shippingMethodSnapshotFields.trackingUrlTemplate.schema.safeParse("http://x/{code}").success, false);
 });
+
+test("shipping availability defaults to storefront and is indexed", () => {
+  const schema = shippingMethodEntity.fields.availableIn.schema;
+
+  for (const value of ["storefront", "custom-order", "both"]) assert.equal(schema.safeParse(value).success, true);
+  assert.equal(schema.safeParse("other").success, false);
+  assert.equal(compiled("availableIn").defaultValue, "storefront");
+  assert.equal((compiled("availableIn") as CompiledField & { index?: boolean }).index, true);
+});

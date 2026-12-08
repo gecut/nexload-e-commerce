@@ -1081,6 +1081,7 @@ export interface ShippingMethod {
   provider: 'post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other';
   description?: string | null;
   paymentMode: 'prepaid' | 'pay-on-delivery';
+  availableIn: 'storefront' | 'custom-order' | 'both';
   /**
    * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
    */
@@ -2236,6 +2237,7 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
   provider?: T;
   description?: T;
   paymentMode?: T;
+  availableIn?: T;
   trackingUrlTemplate?: T;
   provinces?: T;
   price?: T;
