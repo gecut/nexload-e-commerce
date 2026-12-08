@@ -4,6 +4,7 @@ import { AboutSection } from "./_about.comp";
 import { LatestArticlesSection } from "./_articles.comp";
 import { BrandsSection } from "./_brands.comp";
 import { CategoriesSection } from "./_categories.comp";
+import { CustomOrderBand } from "./_custom-order-band.comp";
 import { FaqSection } from "./_faq.comp";
 import { HeroSection } from "./_hero.comp";
 import { PortfolioSection } from "./_portfolio.comp";
@@ -29,6 +30,7 @@ export async function LandingPage() {
         supportEmail={landing.supportEmail}
         supportPhone={landing.supportPhone}
       />
+      <CustomOrderBand />
     </div>
   );
 }

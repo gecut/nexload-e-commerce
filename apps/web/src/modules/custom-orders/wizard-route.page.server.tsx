@@ -1,18 +1,22 @@
-import type { Metadata } from "next";
-
 import { Suspense } from "react";
 
 import { getSiteChrome } from "@/modules/content/server";
+import { contentPageSeo, getSeoSite } from "@/shared/lib/server";
 import { EmptyState, LinkButton, PageHeader } from "@/shared/ui";
 
 import { CustomOrderWizardSkeleton } from "./_wizard.skeleton";
 import { loadCustomOrderCatalog } from "./catalog.service.server";
 import { CustomOrderWizard } from "./wizard.page.client";
 
-// Filled in Task 19 (indexable metadata, canonical, JSON-LD).
-export const customOrderRouteMetadata: Metadata = {
-  title: "سفارش اختصاصی کلاه",
-};
+/** Indexable metadata of the custom-order wizard: Persian title and description, canonical `/custom-order`. */
+export async function generateCustomOrderRouteMetadata() {
+  return contentPageSeo({
+    id: "custom-order",
+    path: "/custom-order",
+    title: "سفارش اختصاصی کلاه با طرح شما",
+    seoDescription: "مدل، پارچه و رنگ را انتخاب کنید و قیمت را همان لحظه ببینید.",
+  }, await getSeoSite());
+}
 
 async function CatalogWizard() {
   const [catalog, { legalLinks }] = await Promise.all([loadCustomOrderCatalog(), getSiteChrome()]);

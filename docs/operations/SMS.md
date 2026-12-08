@@ -197,6 +197,9 @@ The texts are drafts; the provider must approve each one. Variables are `%token`
 | `order-expired` | Payment deadline passed | `token` = order number | کلاهت‌باکس\nمهلت پرداخت سفارش %token تمام شد و سفارش لغو شد. |
 | `payment-not-accepted` | The callback refused to verify a payment (replaces the type `payment-late-confirmed`) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
 | `refund-issued` | Refund recorded | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
+| `custom-order-deposit-paid` | Custom-order deposit verified | `token` = custom-order number | کلاهت‌باکس\nسفارش اختصاصی %token ثبت شد. |
+| `custom-order-balance-ready` | Custom order ready for balance payment | `token` = custom-order number, `token2` = balance in Toman | کلاهت‌باکس\nسفارش اختصاصی %token آماده است. باقی‌مانده: %token2 تومان |
+| `custom-order-shipped` | Custom order handed to the carrier | `token` = custom-order number, `token2` = tracking code, `token10` = carrier | کلاهت‌باکس\nسفارش اختصاصی %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
 
 `order-shipped` sends the order tracking code as `token2`. An order without a code (a carrier that needs none, such as pickup, or an order shipped before phase 09) sends `-`.
 
@@ -211,7 +214,7 @@ The texts are drafts; the provider must approve each one. Variables are `%token`
 | `admin-sms-failing` | Repeated delivery failures | `token` = failed count | ارسال %token پیامک ناموفق بود. تنظیمات پیامک را بررسی کنید. |
 | `admin-new-inquiry` | Contact or supplier form submitted | `token10` = sender name | پیام جدید از %token10 در فرم سایت ثبت شد. |
 
-Not in the list: custom-order events, marketing messages and back-in-stock messages.
+Not in the list: marketing messages and back-in-stock messages.
 
 ## 12. Creating the templates at the provider
 

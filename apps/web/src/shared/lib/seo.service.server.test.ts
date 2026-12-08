@@ -369,6 +369,8 @@ test("filtered category metadata matches the recorded snapshot", async () => {
 const expectedSitemapUrls = [
   "https://kolahat.example/",
   "https://kolahat.example/shop",
+  // Added with the custom-order flow (custom-orders plan, Task 19); every other row is the recorded list.
+  "https://kolahat.example/custom-order",
   "https://kolahat.example/blogs",
   "https://kolahat.example/portfolio",
   "https://kolahat.example/about-us",

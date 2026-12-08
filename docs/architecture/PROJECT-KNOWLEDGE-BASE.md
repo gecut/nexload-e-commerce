@@ -12,7 +12,7 @@ This document is the compact cross-domain map for an LLM. Field-level truth rema
 
 ## Product and repository
 
-Kolahatbox is a Persian/RTL hat commerce product with two business domains: catalog commerce (implemented) and custom hat ordering (confirmed product domain, planned production implementation). The repository is a pnpm/Turborepo workspace with three apps and shared packages:
+Kolahatbox is a Persian/RTL hat commerce product with two implemented business domains: catalog commerce and custom hat ordering. The repository is a pnpm/Turborepo workspace with three apps and shared packages:
 
 | Area | Responsibility | Source of truth |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Canonical entities are defined under `packages/schema/src` and materialized by P
 - **Catalog:** `Product` (`draft | published | retired`), `ProductVariant` (SKU, base price, compare-at price, stock, active flag, quantity tiers), `Category`, `Tag`, `Media`, and join entities for product relations.
 - **Cart/checkout:** `Cart`, `CartItem`, `ShippingMethod`, `Discount`, product/category discount scopes, and `DiscountRedemption`. CMS revalidates publication, active variant, stock, quantity, price tiers, discount eligibility, address and shipping at quote/place-order time.
 - **Orders:** `Order`, `OrderItem`, and `OrderEvent`. Orders snapshot customer, address, shipping, discount, product, quantity, unit price, and pricing tier data. Current statuses are `pending-payment`, `paid`, `processing`, `shipped`, `delivered`, `cancelled`, `expired`.
-- **Payments:** one `Payment` belongs to one order and tracks amount, paid/refunded amounts and status. `PaymentAttempt`, `PaymentVerification`, and `PaymentRefund` provide provider attempts, verification evidence and refunds. The current flow is full-order payment; custom-order deposit payment is not implemented.
+- **Payments:** one `Payment` belongs to one `Order` (`purpose: "full"`) or one `CustomOrder` (`purpose: "deposit" | "balance"`) and tracks amount, paid/refunded amounts and status. `PaymentAttempt`, `PaymentVerification`, and `PaymentRefund` provide provider attempts, verification evidence and manual refunds (ordinary orders only; custom-order refunds happen outside the site).
 - **Customer features:** `Address`, `WishlistItem`, `Review`, `Notification` and delivery records. Reviews submitted by authenticated customers require moderation; public reads expose approved reviews only.
 - **Content/inquiries:** `Article`, `ArticleCategory`, `Page`, `FAQ`, `Navigation`, `StoreSettings`, and `Inquiry` (`contact | supplier`). The supplier/cooperation flow is implemented as an inquiry, not a custom-order persistence model.
 - **Integration:** `OutboxEvent` drives the notification delivery jobs. Notification and SMS projection/delivery are asynchronous CMS jobs. Cache invalidation does not use the outbox.
@@ -85,21 +85,20 @@ An authenticated customer may submit a review only for a qualifying paid/process
 
 ## Frontend routes and content
 
-Storefront routes are under `apps/web/src/app/(storefront)`: landing `/`, shop listing/category/pagination, product `/shop/[slug]`, cart, checkout, payment result, auth, profile, blogs, portfolio, about, contact, cooperation and the custom-order demo. Shop filter state is URL-backed and supports desktop sidebar filters plus compact mobile controls. `apps/web/src/modules` owns feature UI; `src/shared` owns layout, API client, formatting and reusable UI. The site is Persian/RTL and uses HeroUI 3 with Solar Icons and Peyda assets.
+Storefront routes are under `apps/web/src/app/(storefront)`: landing `/`, shop listing/category/pagination, product `/shop/[slug]`, cart, checkout, payment result, auth, profile (including `/profile/custom-orders` and `/profile/custom-orders/[id]`), blogs, portfolio, about, contact, cooperation and `/custom-order` (`/custom-order/demo` is removed). Shop filter state is URL-backed and supports desktop sidebar filters plus compact mobile controls. `apps/web/src/modules` owns feature UI; `src/shared` owns layout, API client, formatting and reusable UI. The site is Persian/RTL and uses HeroUI 3 with Solar Icons and Peyda assets.
 
 CMS content is exposed through server-side CMS operations and cached storefront reads. Payload Admin is staff-authenticated and localized to Persian; collection access is separate from public read access.
 
 ## SEO, caching and invalidation
 
-`apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and product/article SEO fields. The custom-order demo is explicitly `noindex`.
+`apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and product/article SEO fields. `/custom-order` is indexable with Persian metadata and included in `sitemap.xml`; `/profile/custom-orders` and `/profile/custom-orders/[id]` are `noindex`.
 
 CMS hooks send cache tags from the shared map `packages/contracts/src/modules/cache/tags.constants.ts` in one signed batch after each transaction commits. The Web revalidation endpoint validates the HMAC signature and the timestamp before it calls `revalidateTag`. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
 
-## Custom Order boundary
+## Custom orders
 
-- **Confirmed / Planned domain:** customers configure model, fabric, quantity, colors, sizes and decoration, see an instant price computed from admin-defined fabric bolts and discounts, pay a deposit online, and pay the balance online when the order is ready. Approved design: [2026-12-06-custom-order-business-design.md](../superpowers/specs/2026-12-06-custom-order-business-design.md).
-- **Prototype / Demo implemented:** `/custom-order/demo` uses local fixtures and local React state, accepts PNG/JPEG/WebP logo files up to 5 MB for preview, validates quantity/contact fields, preserves data while moving through start → customize → details → review, and ends in a clearly non-persistent submitted state.
-- **Not implemented:** persistence, upload storage, API/CMS contracts, quotation, revision history, staff workflow, real submission, order conversion, deposit, final payment, fulfillment linkage and custom-order notifications.
-- **TBD:** exact entities, state machine, production constraints, pricing/quotation formula, deposit amount/timing, approval semantics, file retention, roles, SLA and notification policy.
-
-Do not describe the prototype as a production order or derive custom-order schemas from ordinary `Order`/`Payment` entities until the target design is approved and implemented. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md) and the product spec under `docs/superpowers/specs/`.
+- **Implemented domain:** customers configure hat model, fabric, color, size breakdown, and optional decoration placements at `/custom-order`, see an instant quote (`quoteCustomOrder`), upload one artwork file per selected placement, submit the order (`awaiting-deposit`), pay the deposit online (`purpose: "deposit"`), track progress under `/profile/custom-orders`, and pay the remaining balance (`purpose: "balance"`) when the order reaches `awaiting-balance`.
+- **Entities and pricing:** `packages/schema/src/modules/custom-orders/` defines `HatModel`, `HatSize`, `Fabric`, `DecorationMethod`, `CustomOrder`, `CustomOrderFile`, `CustomOrderAdjustment`, `CustomOrderEvent`, `CustomOrderSettings`, and `pricing.service.ts` (multiplicative global quantity tiers and full-bolt discounts, shared `computeVat`, deposit rate, and `computeBalance`).
+- **Lifecycle and jobs:** `apps/cms/src/modules/custom-orders/lifecycle.service.ts` (`decideCustomOrderTransition`) governs `awaiting-deposit → deposit-paid → design-review → in-production → awaiting-balance → ready-to-ship → shipped → delivered` plus `cancelled` (admin-only) and `expired` (system `expireCustomOrderDeposits` job when `depositDeadline` passes).
+- **Files and staff panel:** artwork files (`png`, `jpeg`, `pdf`, `ai`, `svg`, `eps`, max 20 MB by default) are validated in `apps/api`, stored in private `custom-order-files` in `apps/cms`, and downloaded by owners through `GET /rpc/custom-orders/files/:fileId` on `apps/api`. Staff manage status transitions, tracking codes, artwork replacement, and admin-only adjustments/cancellations in Payload Admin.
+- **Notifications:** `custom-order.deposit-paid`, `custom-order.balance-ready`, and `custom-order.shipped` outbox events project in-app notifications and SMS. See [SERVICE-BOUNDARIES.md](./SERVICE-BOUNDARIES.md) and [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).

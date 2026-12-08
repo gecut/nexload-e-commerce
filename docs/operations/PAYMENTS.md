@@ -168,3 +168,30 @@ The destination is cleared (Sheba, card number and holder name set to null) when
 
 `refund.opened` and `refund.settled` rows are written `pending` and wait for phase 08, which maps them to customer notifications. Until then the notification projector ignores them and they count in the `outboxPending` backlog.
 
+## 4. Custom-order payments (deposit and balance)
+
+`payments.createAttempt` and the verification pipeline support two targets (`TargetPaymentKey`):
+
+- `targetType: "order"` with `purpose: "full"` (gateway `orderId`: `<orderId>`).
+- `targetType: "custom-order"` with `purpose: "deposit" | "balance"` (gateway `orderId`: `custom-order-<customOrderId>-<purpose>`).
+
+### Eligibility and expiry (`payableCustomOrder`)
+
+- **Deposit (`purpose: "deposit"`):** accepted only while `status === "awaiting-deposit"` and `depositDeadline > now`. The attempt `expiresAt` is `depositDeadline`. The amount due is `depositAmount`.
+- **Balance (`purpose: "balance"`):** accepted only while `status === "awaiting-balance"` and `customOrderBalance > 0`. The attempt `expiresAt` uses `StoreSettings.paymentTimeoutMinutes`.
+- A running `verifying` attempt blocks new attempts (`payment-in-progress`), `expireCustomOrderDeposits`, and admin cancellation.
+
+### Verification and incident handling
+
+- `prepareVerification` maps the custom order's status and purpose to the prepare policy (`awaiting-deposit` + `deposit` and `awaiting-balance` + `balance` map to `pending-payment`; later statuses map to `paid`; `expired`/`cancelled` keep their cause). Rejected attempts record `deposit-rejected` or `balance-rejected` in `custom-order-events`.
+- `recordVerification` transitions the custom order via `applyCustomOrderTransition` (`system` actor): `deposit` → `deposit-paid`, `balance` → `ready-to-ship`.
+- A custom-order payment writes no `payment.verified` or `payment.rejected` outbox row (custom orders notify via `custom-order.deposit-paid` and `custom-order.balance-ready`).
+- If a captured custom-order payment is refused by the lifecycle or fails amount matching, `paidAmount` is recorded, but `openIncidentRefund` opens no `payment-refunds` row (`null`): custom-order refunds are handled outside the site.
+
+### Result redirect query (`paymentResultQuery`)
+
+The API → web `/payment/result` 303 redirect includes `outcome` (and `reason` when present) plus the target query:
+
+- Order: `target=order&orderId=<id>`
+- Custom order: `target=custom-order&customOrderId=<id>&purpose=<deposit|balance>`
+

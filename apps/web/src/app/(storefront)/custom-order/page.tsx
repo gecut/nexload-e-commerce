@@ -1,1 +1,1 @@
-export { CustomOrderRoutePage as default, customOrderRouteMetadata as metadata } from "@/modules/custom-orders/server";
+export { CustomOrderRoutePage as default, generateCustomOrderRouteMetadata as generateMetadata } from "@/modules/custom-orders/server";

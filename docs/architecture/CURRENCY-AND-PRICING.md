@@ -40,7 +40,17 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 
 `ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/modules/catalog/product-pricing.service.ts` and recalculated by CMS operations.
 
-Custom-order pricing is separate: catalog quantity tiers must not be reused as a custom quotation or deposit formula. Custom-order pricing and deposit rules are **Planned**; the approved formula is in [2026-12-06-custom-order-business-design.md](../superpowers/specs/2026-12-06-custom-order-business-design.md).
+Custom-order pricing is implemented in `packages/schema/src/modules/custom-orders/pricing.service.ts` and recalculated authoritatively by `apps/cms` on order creation:
+
+- **Bolt capacity and minimum:** `capacity = floor(boltLengthCm / consumptionCm)` (must be at least 1). If `totalQuantity < model.minimumOrderQuantity`, `quoteCustomOrder` returns `below-minimum`.
+- **Global quantity tiers:** `custom-order-settings.quantityTiers` defines global tiers (strictly increasing `minimumQuantity`, `discountBasisPoints` `1..10,000`). The highest tier with `minimumQuantity <= totalQuantity` applies to all color lines.
+- **Full-bolt discount:** `custom-order-settings.fullBoltDiscountBasisPoints` (`0..10,000`) applies to each color line whose `quantity % capacity === 0`.
+- **Multiplicative line total:** Tier and full-bolt discounts are multiplicative with no cap, computed in BigInt and rounded half-up to whole Toman:
+  - `baseNumerator = boltPrice × consumptionCm + boltLengthCm × (laborPrice + sum(placementUnitPrices))`
+  - `lineTotal = roundHalfUp(quantity × baseNumerator × (10,000 − tierBps) × (10,000 − boltBps) / (boltLengthCm × 10,000 × 10,000))`
+- **VAT:** `goodsTotal = sum(lineTotal)`. VAT is computed on `goodsTotal` using the shared `computeVat` (`packages/schema/src/modules/checkout/tax-policy.service.ts`) and `StoreSettings.tax`; shipping is never taxed. `orderTotal = goodsTotal + taxAddedToTotal`.
+- **Deposit:** `depositAmount = ceil(orderTotal × depositRateBasisPoints / 10,000)` (`depositRateBasisPoints` `1..10,000`, default `3,000` = 30%).
+- **Shipping and balance:** `shippingAmount` is computed from `availableShippingMethods` / `shippingCost` using `goodsTotal` and `totalQuantity`. The remaining balance (`computeBalance`) is `orderTotal + adjustmentTotal + shippingAmount − depositPaid`, where `adjustmentTotal` is the sum of admin-recorded `custom-order-adjustments`.
 
 ## Free-shipping thresholds
 
@@ -48,7 +58,7 @@ A prepaid method is free when `discountedSubtotal >= freeAbove` (the method thre
 
 ## Tax (VAT)
 
-Tax is computed in `apps/cms/src/modules/checkout/tax-policy.util.ts` (`computeTax`) from the store settings group `tax`:
+Tax is computed using the shared `computeVat` (`packages/schema/src/modules/checkout/tax-policy.service.ts`, wrapped by `apps/cms/src/modules/checkout/tax-policy.util.ts` as `computeTax`) from the store settings group `tax`:
 
 - `enabled`: when false, no tax applies.
 - `rateBasisPoints`: the VAT rate in basis points (1,000 = 10%). A rate of 0 applies no tax.

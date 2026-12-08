@@ -25,7 +25,7 @@ Owner decisions, 2026-12-04:
 | ID | Decision |
 | --- | --- |
 | D-1 | Price tiers are set per variant. The admin sets the tiers of each variant freely. |
-| D-2 | Custom order (F-1) stays open. Separate documents will be supplied. It is out of the first release until then. |
+| D-2 | Custom order (F-1) — **Implemented.** Spec and owner decisions (2026-12-06, 2026-12-07) supplied the design and the real custom-order flow is now built. |
 | D-3 | Superseded by D-15. |
 | D-4 | VAT settings live in the store-settings admin global. |
 | D-5 | No wholesale accounts and no price list per customer group. Quantity pricing per variant is enough. |
@@ -50,7 +50,7 @@ Owner decisions, 2026-12-04:
 | D-24 | SEO plugin | Author decision that follows P-SEO-2: no `nexloadSeo` plugin step. Only the projection fields of F-2 / P-SEO-2 are built. |
 | D-25 | Product reviews | Owner, 2026-12-04: reviews under a product are a formality of low importance. Keep the smallest form: rating and text from a logged-in customer, staff approval, a plain list. No photos, no verified-buyer mark, no questions and answers, no voting, no replies. Do not add review features. |
 | D-26 | Ideas kept for later | Owner, 2026-12-04: W-3 (minimum order and pack rules), W-6 (quote request) and O-2 (plain sales report) stay as later work. W-7, W-8, R-6, R-8, R-12, R-13, O-5, O-6, O-7, F-4 and F-11 are not built. |
-| D-27 | Public custom-order demo (CT-3) | Owner, 2026-12-04: the demo stays, marked as a preview, and ends in the inquiry form. |
+| D-27 | Public custom-order demo (CT-3) | **Closed (replaced by real flow).** Superseded by F-1: `/custom-order/demo` is deleted (404) and replaced by `/custom-order` and the home-page custom-order band. |
 | D-28 | Review request SMS (P-RET-2) and shop reviews (F-18) | Owner, 2026-12-04: P-RET-2 is withdrawn (it was approved earlier). F-18 stays in its smallest form: the product review form without a product, with manager approval; it feeds the landing review section. |
 
 Author defaults where the business requirements document (BRD) is silent. A plan may apply each unless the owner objects. There is no A-3 in the sources.
@@ -1255,12 +1255,9 @@ Order follows the money path. "Seen" states whether the source author saw the pa
 - **Proposed solution:** Route browser errors through the split browser logger (W-D7). The exact source of the prints is not recorded in the sources.
 
 ### CT-3 — Public custom-order demo
-- **Priority / release:** With the web page work (D-27).
-- **Area:** `/custom-order/demo`.
-- **Problem:** The demo is public and labelled as a demo.
-- **Need:** Decide whether visitors see it before the real flow exists (D-2).
-- **Proposed solution:** Not recorded in the sources.
-- **Decision (D-27):** The demo stays public. Mark it clearly as a preview. Its final button opens the inquiry form, so the request becomes a lead (CRM-F). It records no order and takes no payment until the custom-order track (F-1) is built.
+- **Status:** **Closed (replaced by the real custom-order flow, F-1).**
+- **Area:** `/custom-order/demo` (deleted; returns 404 with no redirect).
+- **Resolution:** Replaced by the production `/custom-order` configurator (`apps/web/src/modules/custom-orders/`) and the home-page custom-order band.
 
 ## 4.17 Landing and fixed pages from admin globals
 
@@ -1370,13 +1367,9 @@ Current state: globals `navigation` and `store-settings`; collections `pages` (t
 These blocks wait for an owner decision or for documents. Do not start them.
 
 ### F-1 — Custom order production domain
-- **Priority / release:** BRD core of the business. Highest product priority after P0, but out of release 1 (D-2). Separate track.
-- **Area:** `/custom-order/demo` (client-only demo). Spec: `docs/superpowers/specs/2026-09-22-custom-hat-studio-product-spec.md`.
-- **Problem:** No entity, operation or API route.
-- **Need:** BRD: choose model, colour and material; upload a logo; preview on the product; set quantity; pay a deposit; follow the order; pay the balance (in cash, per BRD).
-- **Proposed solution:** Own plan. Entities for request, logo file, preview, deposit payment and balance. The plan must define how staff record the cash balance.
-- **Missing:** The custom-order documents (D-2).
-- **Needs approval before work:** schema change, contracts.
+- **Status:** **Implemented** (per `docs/superpowers/specs/2026-12-06-custom-order-business-design.md` and owner decisions 2026-12-07).
+- **Area:** `/custom-order`, `/profile/custom-orders`, `/profile/custom-orders/[id]`; `packages/schema/src/modules/custom-orders/`; `packages/contracts/src/modules/custom-orders/`; `apps/api/src/modules/custom-orders/`; `apps/cms/src/modules/custom-orders/`.
+- **Current state:** Customers configure hat model, fabric, color, sizes, and optional placements with live pricing (`quoteCustomOrder`, global quantity tiers, full-bolt discount, shared `computeVat`), upload artwork per placement, place an order (`awaiting-deposit` with `depositDeadline`), pay deposit and balance online via Zibal (`purpose: "deposit" | "balance"`), and receive `custom-order-deposit-paid`, `custom-order-balance-ready`, and `custom-order-shipped` notifications/SMS. Staff manage lifecycle transitions, tracking codes, artwork replacement, and admin-only adjustments/cancellations in Payload Admin. `/custom-order/demo` is deleted.
 
 ### P-INV-3 — Pre-order and made-to-order stock
 - **Priority / release:** Verdict Later, tied to D-2. Effort M (author estimate).
@@ -1387,20 +1380,14 @@ These blocks wait for an owner decision or for documents. Do not start them.
 - **Missing:** Custom-order documents (D-2).
 
 ### CO-1 — File upload with validation and storage
-- **Priority / release:** Not set.
-- **Area:** Shared upload service.
-- **Problem:** None exists.
-- **Need:** Used later by review photos, bank-transfer receipts and logo upload (F-1).
-- **Proposed solution:** Keep it out until the custom-order documents arrive; its shape depends on the flow.
-- **Missing:** Custom-order documents (D-2).
+- **Status:** **Implemented for custom-order artwork.**
+- **Area:** `apps/api/src/modules/custom-orders/_file-validation.util.ts` and `file-download.endpoint.ts`; `apps/cms/src/modules/custom-orders/_file.service.ts` and `file.collection.ts`.
+- **Current state:** `apps/api` validates extension (`png`, `jpeg`, `pdf`, `ai`, `svg`, `eps` per `custom-order-settings`), size (default max 20 MB), magic-byte signatures, and SVG safety. `apps/cms` stores files in private `custom-order-files` storage with transaction-rollback cleanup and serves downloads only to the owning customer (`GET /rpc/custom-orders/files/:fileId`) or staff. Review photos and bank-transfer receipts remain unbuilt.
 
 ### CO-2 — Manual payment record by staff
-- **Priority / release:** Not set.
-- **Area:** Payments.
-- **Problem:** None exists beyond refunds.
-- **Need:** Used by refunds (F-3) and later by deposit and balance (F-1).
-- **Proposed solution:** Keep it out until the documents arrive.
-- **Missing:** Custom-order documents (D-2).
+- **Status:** **Superseded for custom orders; manual offline payment remains unbuilt for ordinary orders.**
+- **Area:** `apps/cms/src/modules/payments/`, `apps/cms/src/modules/custom-orders/_staff.operations.ts`.
+- **Current state:** Custom-order deposit and balance are paid online through Zibal (`targetType: "custom-order"`, `purpose: "deposit" | "balance"`). Admins can record price adjustments (`custom-order-adjustments`) that change the balance due (`computeBalance`). Custom-order refunds are handled outside the site.
 
 ### W-10 — Logo and branding on bulk orders
 - **Priority / release:** Not set.
