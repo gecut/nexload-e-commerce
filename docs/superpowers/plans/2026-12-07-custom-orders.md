@@ -752,3 +752,7 @@ Visual hat mockup / 2D-3D editor, quotation or approval loops, customer self-can
 | 0 | T1 Codex `gpt-6.1-terra` | Director fixed 4 stale «تصمیم باز» / cancel-by-staff lines Codex left in §2.2, §2.7, §3 | `c4157e5` |
 | 1 | T1 Codex `gpt-6.1-terra` | none | `8ac41f72` |
 | 2 | T2 agy Hydrogen Medium | first run refused (location), second `PERMISSION_DENIED` (shell); one fix-up for 2 lint warnings; added `checkout/index.ts` re-export for the import boundary | `37b0fd47` |
+| 3 | T2 agy → T3 director | agy fix-up for reserved `minRows` inside `payload: {}` and a catch-all `cacheTagsFor` (replaced by `customOrderCatalogTags()`); still red (cms lint, schema coverage) → director: effect `setState`, split entity import, test renamed `catalog.collection.test.ts` (plan name broke ST-06), Persian settings errors | `b91ffbaf` |
+| 4 | T1 Codex `gpt-6.1-terra` | director: simplified `_resolve.service.ts` wiring after `generate:types`; added `availableIn` to seeds and `test/commerce-fixtures.ts` (required field broke create types); migration backfills via `DEFAULT 'storefront' NOT NULL` | `52f61ff2` |
+| 5 | T2 agy | none; director hand-added `commerce_custom_order_number_seq` to the migration and `/apps/cms/private/` to `.gitignore` | `38c8e657` |
+| 6 | T2 agy | none | `dc1dcbbc` |
