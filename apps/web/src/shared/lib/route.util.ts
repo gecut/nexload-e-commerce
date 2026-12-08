@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/client";
 
-/** The order id of a `/profile/orders/[id]` segment, or `null` when it is not a positive safe integer. */
+/** The numeric id of an account order or custom-order `[id]` segment, or `null` when it is not a positive safe integer. */
 export function parseOrderId(raw: string): number | null {
   if (!/^[1-9]\d*$/.test(raw)) return null;
   const id = Number(raw);

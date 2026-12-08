@@ -8,6 +8,8 @@ import {
 import { Suspense } from "react";
 import { match } from "ts-pattern";
 
+import { isNotFoundError, parseOrderId } from "@/shared/lib";
+import { getSession, isUnauthorizedError, serverApi } from "@/shared/lib/server";
 import { LinkButton, RouteLoading } from "@/shared/ui";
 
 import { paymentResultCopy, readPaymentResult } from "./payment-result.util";
@@ -18,8 +20,24 @@ export const paymentResultRouteMetadata: Metadata = {
 };
 
 type PaymentResultPageProps = {
+  loadCustomOrderNumber?: (customOrderId: number) => Promise<string | null>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+async function loadCustomOrderNumberFromSession(customOrderId: number): Promise<string | null> {
+  const session = await getSession();
+
+  if (session === null) return null;
+
+  try {
+    const order = await (await serverApi()).customOrders.getMine({ customOrderId });
+
+    return order.number;
+  } catch (error) {
+    if (isNotFoundError(error) || isUnauthorizedError(error)) return null;
+    throw error;
+  }
+}
 
 /**
  * The outcome mark. A paid order is the store's biggest moment, so it takes the filled event
@@ -43,20 +61,29 @@ function outcomeMark(tone: "danger" | "success" | "warning") {
 }
 
 /** The result itself; exported for tests, which render it without the Suspense shell. */
-export async function PaymentResult({ searchParams }: PaymentResultPageProps) {
+export async function PaymentResult({
+  loadCustomOrderNumber = loadCustomOrderNumberFromSession,
+  searchParams,
+}: PaymentResultPageProps) {
   const result = readPaymentResult(await searchParams);
-  const { description, title, tone } = paymentResultCopy(result);
+  const customOrderId = result.target.target === "custom-order" && result.target.customOrderId
+    ? parseOrderId(result.target.customOrderId)
+    : null;
+  const customOrderNumber = result.outcome === "succeeded" && customOrderId !== null
+    ? await loadCustomOrderNumber(customOrderId)
+    : null;
+  const { description, title, tone } = paymentResultCopy(result, customOrderNumber);
   const mark = outcomeMark(tone);
   const orderAction = match(result.target)
     .with({ target: "order" }, ({ orderId }) => ({
       href: orderId ? `/profile/orders/${encodeURIComponent(orderId)}` : "/profile/orders",
       label: orderId ? "مشاهده سفارش" : "مشاهده سفارش‌ها",
     }))
-    .with({ target: "custom-order" }, ({ customOrderId }) => ({
-      href: customOrderId
-        ? `/profile/custom-orders/${encodeURIComponent(customOrderId)}`
+    .with({ target: "custom-order" }, ({ customOrderId: rawId }) => ({
+      href: rawId
+        ? `/profile/custom-orders/${encodeURIComponent(rawId)}`
         : "/profile/custom-orders",
-      label: customOrderId ? "مشاهدهٔ سفارش" : "مشاهدهٔ سفارش‌های اختصاصی",
+      label: rawId ? "مشاهدهٔ سفارش" : "مشاهدهٔ سفارش‌های اختصاصی",
     }))
     .exhaustive();
 

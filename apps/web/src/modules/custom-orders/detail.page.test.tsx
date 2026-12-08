@@ -6,7 +6,7 @@ import test from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CustomOrderDetailPage } from "./detail.page.client";
+import { CustomOrderDetailPage } from "./detail.page";
 import { type CustomOrderStatus, customOrderStatusLabels } from "./status.util";
 
 const router = {
@@ -151,16 +151,89 @@ test("detail shows pay-deposit only in awaiting-deposit and pay-balance only in 
   assert.doesNotMatch(productionHtml, />پرداخت باقی‌مانده<\/button>/);
 });
 
-test("cancelled detail replaces progress with danger StatusMessage carrying the reason", () => {
-  const html = renderDetail(makeOrder("cancelled", { cancellationReason: "درخواست مشتری" }));
+test("detail subtracts balancePaid from balanceAmount, shows تسویهٔ پرداخت‌شده when > 0, and hides pay when remainder is 0", () => {
+  const unpaidHtml = renderDetail(makeOrder("awaiting-balance", { balanceAmount: 14_000_000, balancePaid: 0 }));
 
-  assert.match(html, /tone-danger|role="alert"/);
-  assert.match(html, /درخواست مشتری/);
+  assert.doesNotMatch(unpaidHtml, /تسویهٔ پرداخت‌شده/);
+
+  const partialHtml = renderDetail(
+    makeOrder("awaiting-balance", { balanceAmount: 14_000_000, balancePaid: 4_000_000 }),
+  );
+
+  assert.match(partialHtml, /تسویهٔ پرداخت‌شده/);
+  assert.match(partialHtml, /۴٬۰۰۰٬۰۰۰ تومان/);
+  assert.match(partialHtml, /<dt>باقی‌مانده<\/dt><dd[^>]*>۱۰٬۰۰۰٬۰۰۰ تومان/);
+  assert.match(partialHtml, />پرداخت باقی‌مانده<\/button>/);
+
+  const settledHtml = renderDetail(
+    makeOrder("awaiting-balance", { balanceAmount: 14_000_000, balancePaid: 14_000_000 }),
+  );
+
+  assert.match(settledHtml, /تسویهٔ پرداخت‌شده/);
+  assert.doesNotMatch(settledHtml, />پرداخت باقی‌مانده<\/button>/);
 });
 
-test("detail renders static title and shows order number once in description", () => {
+test("detail lists only active files per placement and shows فایلی ثبت نشده when none is active", () => {
+  const inactiveOnlyHtml = renderDetail(
+    makeOrder("deposit-paid", {
+      files: [
+        {
+          active: false,
+          id: 55,
+          placementCode: "front",
+          replacedAt: "2026-12-01T12:00:00.000Z",
+          replacementReason: "low dpi",
+        },
+      ],
+    }),
+  );
+
+  assert.doesNotMatch(inactiveOnlyHtml, /custom-orders\/files\/55/);
+  assert.doesNotMatch(inactiveOnlyHtml, /دانلود فایل/);
+  assert.match(inactiveOnlyHtml, /فایلی ثبت نشده/);
+
+  const replacedHtml = renderDetail(
+    makeOrder("deposit-paid", {
+      files: [
+        {
+          active: false,
+          id: 55,
+          placementCode: "front",
+          replacedAt: "2026-12-01T12:00:00.000Z",
+          replacementReason: "low dpi",
+        },
+        {
+          active: true,
+          id: 77,
+          placementCode: "front",
+          replacedAt: null,
+          replacementReason: null,
+        },
+      ],
+    }),
+  );
+
+  assert.doesNotMatch(replacedHtml, /custom-orders\/files\/55/);
+  assert.match(replacedHtml, /custom-orders\/files\/77/);
+});
+
+test("cancelled and expired details replace progress with danger StatusMessage", () => {
+  const cancelledHtml = renderDetail(makeOrder("cancelled", { cancellationReason: "درخواست مشتری" }));
+
+  assert.match(cancelledHtml, /tone-danger|role="alert"/);
+  assert.match(cancelledHtml, /درخواست مشتری/);
+
+  const expiredHtml = renderDetail(makeOrder("expired"));
+
+  assert.match(expiredHtml, /tone-danger|role="alert"/);
+  assert.match(expiredHtml, /مهلت پرداخت بیعانهٔ این سفارش به پایان رسیده است/);
+});
+
+test("detail renders static title, shows order number once in description, and uses «،» before the date", () => {
   const html = renderDetail(makeOrder("awaiting-deposit"));
 
   assert.match(html, />جزئیات سفارش اختصاصی<\/h1>/);
   assert.equal(html.match(/NXC-00000042/g)?.length, 1);
+  assert.match(html, /NXC-00000042<\/span><\/span>، /);
+  assert.doesNotMatch(html, /NXC-00000042<\/code>\s*·/);
 });

@@ -17,6 +17,7 @@ export {
 export { parseQuantityInput } from "./parse-quantity-input.util";
 export { checkedRadioValues, radioInputs } from "./radio-inputs.util";
 export { safeDecodeSlug } from "./route-slug.util";
+export { isNotFoundError, parseOrderId } from "./route.util";
 export { forwardedCookieHeader, hasSessionCookie } from "./session-cookie.util";
 export { announceSignedOut, signedOutEvent } from "./signed-out.util";
 export { singleFlight } from "./single-flight.util";

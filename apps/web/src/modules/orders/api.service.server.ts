@@ -3,10 +3,8 @@ import "server-only";
 import type { InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
-import { ordersPageSize } from "@/shared/lib";
+import { isNotFoundError, ordersPageSize } from "@/shared/lib";
 import { serverApi } from "@/shared/lib/server";
-
-import { isNotFoundError } from "./route.util";
 
 type ApiOutputs = InferContractRouterOutputs<ApiContract>;
 

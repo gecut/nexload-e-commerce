@@ -3,7 +3,18 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { PaymentResult } from "./payment-result-route.page";
+type ModuleMocker = {
+  module: (specifier: string, factory: () => Record<string, unknown>) => void;
+};
+
+// "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
+const bunTestSpecifier = "bun:test";
+const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
+
+// The page reads the custom-order number with the server session; the tests inject the loader instead.
+mock.module("server-only", () => ({}));
+
+const { PaymentResult } = await import("./payment-result-route.page");
 
 const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
@@ -80,9 +91,12 @@ const rows: {
   },
 ];
 
-async function render(query: Record<string, string>) {
+async function render(
+  query: Record<string, string>,
+  loadCustomOrderNumber?: (customOrderId: number) => Promise<string | null>,
+) {
   return renderToStaticMarkup(
-    await PaymentResult({ searchParams: Promise.resolve(query) }),
+    await PaymentResult({ loadCustomOrderNumber, searchParams: Promise.resolve(query) }),
   );
 }
 
@@ -113,4 +127,22 @@ test("a known order links to that order, an unknown one to the order list", asyn
   assert.match(unknown, /مشاهده سفارش‌ها/);
   assert.match(known, /href="\/shop"/);
   assert.match(known, /بازگشت به فروشگاه/);
+});
+
+test("custom-order succeeded shows the order number when available and falls back without it when signed out or not found", async () => {
+  const withNumber = await render(
+    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
+    async (id) => (id === 42 ? "NXC-00000042" : null),
+  );
+
+  assert.ok(withNumber.includes("بیعانهٔ سفارش NXC-00000042 پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
+  assert.match(withNumber, /href="\/profile\/custom-orders\/42"/);
+
+  const withoutNumber = await render(
+    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
+    async () => null,
+  );
+
+  assert.ok(withoutNumber.includes("بیعانهٔ سفارش پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
+  assert.doesNotMatch(withoutNumber, /NXC-00000042/);
 });

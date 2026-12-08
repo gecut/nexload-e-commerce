@@ -4,13 +4,13 @@ import {
   type PaymentResultOutcome,
   paymentResultOutcomeSchema,
 } from "@repo/contracts/cms";
+import { customOrderPaymentPurposeSchema } from "@repo/contracts/custom-orders";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
 type QueryValue = string | string[] | undefined;
 
 const idSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
-const customOrderPurposeSchema = z.enum(["deposit", "balance"]).catch("deposit");
 
 export const paymentResultTargetSchema = z.discriminatedUnion("target", [
   z.object({
@@ -19,7 +19,7 @@ export const paymentResultTargetSchema = z.discriminatedUnion("target", [
   }),
   z.object({
     customOrderId: idSchema,
-    purpose: customOrderPurposeSchema,
+    purpose: customOrderPaymentPurposeSchema,
     target: z.literal("custom-order"),
   }),
 ]);
@@ -75,27 +75,31 @@ function rejectionSentence(reason: null | PaymentRejectionReason): string {
     .exhaustive();
 }
 
-export function paymentResultCopy(result: PaymentResultQuery): PaymentResultCopy {
+export function paymentResultCopy(
+  result: PaymentResultQuery,
+  customOrderNumber: string | null = null,
+): PaymentResultCopy {
+  const orderRef = customOrderNumber ? ` ${customOrderNumber}` : "";
+
   return match<PaymentResultOutcome, PaymentResultCopy>(result.outcome)
-    .with("succeeded", () =>
-      match(result.target)
-        .with({ target: "order" }, () => ({
-          description: "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
-          title: "پرداخت با موفقیت تأیید شد",
-          tone: "success" as const,
-        }))
-        .with({ purpose: "deposit", target: "custom-order" }, () => ({
-          description: "بیعانهٔ سفارش پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود.",
-          title: "پرداخت با موفقیت تأیید شد",
-          tone: "success" as const,
-        }))
-        .with({ purpose: "balance", target: "custom-order" }, () => ({
-          description: "باقی‌ماندهٔ سفارش پرداخت شد؛ سفارش برای ارسال آماده می‌شود.",
-          title: "پرداخت با موفقیت تأیید شد",
-          tone: "success" as const,
-        }))
+    .with("succeeded", () => ({
+      description: match(result.target)
+        .with(
+          { target: "order" },
+          () => "سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد.",
+        )
+        .with(
+          { purpose: "deposit", target: "custom-order" },
+          () => `بیعانهٔ سفارش${orderRef} پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود.`,
+        )
+        .with(
+          { purpose: "balance", target: "custom-order" },
+          () => `باقی‌ماندهٔ سفارش${orderRef} پرداخت شد؛ سفارش برای ارسال آماده می‌شود.`,
+        )
         .exhaustive(),
-    )
+      title: "پرداخت با موفقیت تأیید شد",
+      tone: "success",
+    }))
     .with("cancelled", () => ({
       description: match(result.target)
         .with({ target: "order" }, () => "پرداخت لغو شد یا در درگاه کامل نشد. از صفحه سفارش می‌توانید دوباره تلاش کنید.")

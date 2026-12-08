@@ -34,6 +34,19 @@ test("readPaymentResult parses custom-order target with purpose", () => {
   );
 });
 
+test("readPaymentResult falls back to target-less order when custom-order purpose is missing or malformed", () => {
+  for (const purpose of [undefined, "", "invalid", "DEPOSIT"]) {
+    assert.deepEqual(
+      readPaymentResult({ customOrderId: "99", outcome: "succeeded", purpose, target: "custom-order" }),
+      {
+        outcome: "succeeded",
+        reason: null,
+        target: { orderId: null, target: "order" },
+      },
+    );
+  }
+});
+
 test("readPaymentResult reads the first value of a repeated parameter", () => {
   assert.equal(readPaymentResult({ outcome: ["succeeded", "x"] }).outcome, "succeeded");
 });
@@ -166,6 +179,36 @@ test("paymentResultCopy for custom-order uses purpose copy", () => {
       description: "پرداخت انجام نشد؛ می‌توانید از صفحهٔ سفارش دوباره پرداخت کنید.",
       title: "پرداخت تأیید نشد",
       tone: "danger",
+    },
+  );
+  assert.deepEqual(
+    paymentResultCopy(
+      {
+        outcome: "succeeded",
+        reason: null,
+        target: { customOrderId: "99", purpose: "deposit", target: "custom-order" },
+      },
+      "NXC-00000099",
+    ),
+    {
+      description: "بیعانهٔ سفارش NXC-00000099 پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود.",
+      title: "پرداخت با موفقیت تأیید شد",
+      tone: "success",
+    },
+  );
+  assert.deepEqual(
+    paymentResultCopy(
+      {
+        outcome: "succeeded",
+        reason: null,
+        target: { customOrderId: "99", purpose: "balance", target: "custom-order" },
+      },
+      "NXC-00000099",
+    ),
+    {
+      description: "باقی‌ماندهٔ سفارش NXC-00000099 پرداخت شد؛ سفارش برای ارسال آماده می‌شود.",
+      title: "پرداخت با موفقیت تأیید شد",
+      tone: "success",
     },
   );
 });

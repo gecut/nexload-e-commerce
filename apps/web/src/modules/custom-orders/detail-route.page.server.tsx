@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
 
+import { parseOrderId } from "@/shared/lib";
 import { requireSession } from "@/shared/lib/server";
 
-import { loadCustomOrder, parseCustomOrderId } from "./api.service.server";
-import { CustomOrderDetailPage } from "./detail.page.client";
+import { loadCustomOrder } from "./api.service.server";
+import { CustomOrderDetailPage } from "./detail.page";
 
 export const customOrderDetailRouteMetadata: Metadata = {
   robots: { follow: false, index: false },
@@ -18,7 +19,7 @@ export async function CustomOrderDetailRoutePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const customOrderId = parseCustomOrderId(id);
+  const customOrderId = parseOrderId(id);
 
   if (customOrderId === null) notFound();
   await requireSession(`/profile/custom-orders/${customOrderId}`);
