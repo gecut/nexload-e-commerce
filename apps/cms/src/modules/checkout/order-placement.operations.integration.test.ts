@@ -130,7 +130,8 @@ if (!payload) {
 
     await payload.updateGlobal({
       context: { skipRevalidate: true, },
-      data: { tax: { enabled: true, pricesIncludeTax: false, rateBasisPoints: 1_000, }, },
+      // A fresh test database has no store-settings row yet, and its store name is required.
+      data: { storeName: prior.storeName || "فروشگاه آزمایشی", tax: { enabled: true, pricesIncludeTax: false, rateBasisPoints: 1_000, }, },
       overrideAccess: true,
       slug: "store-settings",
     });
