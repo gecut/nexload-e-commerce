@@ -13,18 +13,19 @@ function richText(text: string,) {
 
 const emptyRichText = richText("   ",);
 
-type CategoryDoc = { active: boolean; id: number; image?: unknown; slug: string; title: string };
+type CategoryDoc = { active: boolean; id: number; image?: unknown; parent?: number; slug: string; sortOrder?: number; title: string };
 
-type FindArgs = { collection: string; sort?: string; where?: { active?: { equals?: boolean } } };
+type FindArgs = { collection: string; sort?: string | string[]; where?: { active?: { equals?: boolean } } };
 
-// Serves the category docs as Payload would for the given query: the `active` filter and the `title` sort are applied only when asked for.
+// Serves the category docs as Payload would for the given query: the `active` filter and the `sortOrder`, `title` sort are applied only when asked for.
 function findServing(categories: CategoryDoc[],) {
   return (args: FindArgs,) => {
     const filtered = args.where?.active?.equals === undefined
       ? categories
       : categories.filter((category,) => category.active === args.where?.active?.equals,);
-    const docs = args.sort === "title"
-      ? [...filtered,].sort((left, right,) => left.title.localeCompare(right.title, "fa",),)
+    const docs = Array.isArray(args.sort,) && args.sort.join() === "sortOrder,title"
+      ? [...filtered,].sort((left, right,) =>
+        (left.sortOrder ?? 0) - (right.sortOrder ?? 0) || left.title.localeCompare(right.title, "fa",),)
       : filtered;
 
     return Promise.resolve({ docs, },);
@@ -134,16 +135,16 @@ test("the site chrome of never saved globals has no links, no menu and no badges
   assert.deepEqual(chrome.trust, { enamad: null, samandehi: null, },);
 },);
 
-test("the site chrome lists only active categories, sorted by title", async () => {
+test("the site chrome lists only active categories, sorted by order then title, with their parent", async () => {
   const chrome = await siteChrome({}, [
-    { active: true, id: 3, slug: "hats", title: "کلاه", },
-    { active: false, id: 2, slug: "old", title: "آرشیو", },
-    { active: true, id: 1, slug: "bags", title: "اکسسوری", },
+    { active: true, id: 3, parent: 1, slug: "hats", sortOrder: 0, title: "کلاه", },
+    { active: false, id: 2, slug: "old", sortOrder: 0, title: "آرشیو", },
+    { active: true, id: 1, slug: "bags", sortOrder: 0, title: "اکسسوری", },
   ],);
 
   assert.deepEqual(chrome.categories, [
-    { id: 1, image: null, slug: "bags", title: "اکسسوری", },
-    { id: 3, image: null, slug: "hats", title: "کلاه", },
+    { id: 1, image: null, parentId: null, slug: "bags", title: "اکسسوری", },
+    { id: 3, image: null, parentId: 1, slug: "hats", title: "کلاه", },
   ],);
 },);
 

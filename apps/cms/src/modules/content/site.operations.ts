@@ -7,6 +7,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { catalogHandlers, toMedia } from "@/modules/catalog";
 import { readStoreSettings, type StoreSettings } from "@/modules/settings";
+import { relationId } from "@/shared/lib";
 
 import {
   articleCardProjection,
@@ -133,7 +134,7 @@ export const contentHandlers: ContentHandlers = {
     ]);
 
     return {
-      categories: facets.categories,
+      categories: facets.categories.filter((category) => category.showOnHome),
       faqs: faqs.docs.map((faq) => ({
         answer: faq.answer,
         category: faq.category,
@@ -200,7 +201,7 @@ export const contentHandlers: ContentHandlers = {
         overrideAccess: false,
         pagination: false,
         req,
-        sort: "title",
+        sort: ["sortOrder", "title"],
         where: { active: { equals: true, }, },
       },),
       readNavigation(req,),
@@ -209,9 +210,10 @@ export const contentHandlers: ContentHandlers = {
     ],);
 
     return {
-      categories: categories.docs.map(({ id, image, slug, title, },) => ({
+      categories: categories.docs.map(({ id, image, parent, slug, title, },) => ({
         id,
         image: toMedia(image, req.url,),
+        parentId: parent == null ? null : relationId(parent,),
         slug,
         title,
       }),),

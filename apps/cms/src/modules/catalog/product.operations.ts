@@ -88,7 +88,7 @@ export const catalogHandlers: CatalogHandlers = {
         overrideAccess: false,
         pagination: false,
         req,
-        sort: "title",
+        sort: ["sortOrder", "title"],
         where: { active: { equals: true, }, },
       }),
       req.payload.find({

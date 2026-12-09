@@ -11,7 +11,7 @@ export const Tags: CollectionConfig = {
   labels: { plural: "برچسب‌ها", singular: "برچسب", },
   access: { create: staffOnly, delete: nobody, read: publicRead, update: staffOnly },
   admin: {
-    defaultColumns: ["title", "slug", "updatedAt"],
+    defaultColumns: ["title", "group", "slug", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",

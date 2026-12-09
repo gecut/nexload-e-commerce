@@ -76,11 +76,15 @@ export const categoryProjectionSchema = z.object({
   description: categoryEntity.fields.description.schema,
   id: categoryEntity.idSchema,
   image: mediaProjectionSchema.nullable(),
+  // Null for a top-level category; the storefront builds the two-level tree from it.
+  parentId: categoryEntity.idSchema.nullable(),
+  showOnHome: z.boolean(),
   slug: categoryEntity.fields.slug.schema,
   title: categoryEntity.fields.title.schema,
 });
 
 export const tagProjectionSchema = z.object({
+  group: tagEntity.fields.group.schema,
   id: tagEntity.idSchema,
   slug: tagEntity.fields.slug.schema,
   title: tagEntity.fields.title.schema,

@@ -597,6 +597,8 @@ export interface Category {
   image?: (number | null) | Media;
   parent?: (number | null) | Category;
   active?: boolean | null;
+  showOnHome?: boolean | null;
+  sortOrder?: number | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
   children?: {
@@ -690,6 +692,7 @@ export interface Tag {
    * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
    */
   slugLock?: boolean | null;
+  group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
   updatedAt: string;
   createdAt: string;
 }
@@ -2361,6 +2364,8 @@ export interface CategoriesSelect<T extends boolean = true> {
   image?: T;
   parent?: T;
   active?: T;
+  showOnHome?: T;
+  sortOrder?: T;
   seoTitle?: T;
   seoDescription?: T;
   children?: T;
@@ -2443,6 +2448,7 @@ export interface TagsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   slugLock?: T;
+  group?: T;
   updatedAt?: T;
   createdAt?: T;
 }

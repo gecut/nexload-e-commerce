@@ -42,7 +42,7 @@ const preventCategoryCycle: CollectionBeforeChangeHook = async ({
 export const Categories: CollectionConfig = {
   slug: "categories",
   labels: { plural: "دسته‌بندی‌ها", singular: "دسته‌بندی", },
-  defaultSort: "title",
+  defaultSort: "sortOrder",
   access: {
     create: staffOnly,
     delete: nobody,
@@ -50,7 +50,7 @@ export const Categories: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "parent", "active", "slug", "updatedAt"],
+    defaultColumns: ["title", "parent", "sortOrder", "showOnHome", "active", "updatedAt"],
     group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",

@@ -78,7 +78,7 @@ export const contentCmsContract = {
   getSiteChrome: operation({
     input: z.object({}),
     output: z.object({
-      categories: z.array(categoryProjectionSchema.pick({ id: true, image: true, slug: true, title: true, })),
+      categories: z.array(categoryProjectionSchema.pick({ id: true, image: true, parentId: true, slug: true, title: true, })),
       legalLinks: z.array(z.object({
         key: legalPageKeySchema,
         title: legalPageFields.title.schema,

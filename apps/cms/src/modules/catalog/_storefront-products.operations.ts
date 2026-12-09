@@ -30,13 +30,22 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     if (!category) {
       return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
     }
+    // A parent category also lists the products filed only under its children.
+    const children = await req.payload.find({
+      collection: "categories",
+      depth: 0,
+      overrideAccess: false,
+      pagination: false,
+      req,
+      where: { parent: { equals: category.id, }, },
+    });
     const links = await req.payload.find({
       collection: "product-categories",
       depth: 0,
       overrideAccess: false,
       pagination: false,
       req,
-      where: { category: { equals: category.id, }, },
+      where: { category: { in: [category.id, ...children.docs.map((child) => child.id)], }, },
     });
     constrainedProductIds.push(links.docs.map((link) => relationId(link.product)));
   }
