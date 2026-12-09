@@ -74,7 +74,7 @@ export function SearchSheetField({
             className="placeholder:text-muted h-full min-w-0 px-3 text-base"
             enterKeyHint="search"
             inputMode="search"
-            placeholder="جست‌وجو در کلاه‌ها…"
+            placeholder="جست‌وجو در محصولات"
             tabIndex={open ? undefined : -1}
           />
           {/* React Aria already keeps the clear button out of the Tab order. */}

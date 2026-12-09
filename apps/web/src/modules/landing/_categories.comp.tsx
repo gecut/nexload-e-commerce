@@ -1,6 +1,7 @@
 import { Star } from "@solar-icons/react-perf/category/like/Linear";
 import Link from "next/link";
 
+import { categoryTree } from "@/shared/lib";
 import { CdnImage, SectionHeader } from "@/shared/ui";
 
 import type { LandingData } from "./_data.types";
@@ -10,6 +11,10 @@ type CategoriesSectionProps = { categories: LandingData["categories"] };
 export function CategoriesSection({ categories }: CategoriesSectionProps) {
   if (categories.length === 0) return null;
 
+  // Only the categories ticked «نمایش در صفحه اصلی» arrive here; each family reads in order,
+  // the parent and then its children.
+  const ordered = categoryTree(categories).flatMap(({ children, ...root }) => [root, ...children]);
+
   return (
     <section
       aria-labelledby="categories-heading"
@@ -17,7 +22,7 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
     >
       <SectionHeader id="categories-heading" title="دسته‌بندی‌های ما" />
       <ul className="mt-block grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-        {categories.slice(0, 10).map((category) => (
+        {ordered.slice(0, 10).map((category) => (
           <li key={String(category.id)}>
             <Link
               className="group focus-visible:outline-accent rounded-card block focus-visible:outline-2 focus-visible:outline-offset-4"

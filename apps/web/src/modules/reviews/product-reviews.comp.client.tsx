@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { StatusMessageState } from "@/shared/ui";
 
 import { reviewsPageSize } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi, fetchCurrentUser, readableApiError, useAccountGate } from "@/shared/lib/client";
 import { StatusRegion } from "@/shared/ui";
 
 import type { ReviewItem, ReviewPage } from "./_api.types";
@@ -44,6 +44,7 @@ export function ProductReviews({
   );
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const openAccountGate = useAccountGate();
 
   async function loadMore() {
     if (loadingMore || page >= totalPages) return;
@@ -126,12 +127,24 @@ export function ProductReviews({
     setIsFormOpen(true);
   }
 
+  // A guest meets the account gate first; signing in there opens the form and submits nothing.
+  async function writeReview() {
+    try {
+      await fetchCurrentUser();
+    } catch {
+      openAccountGate({ onSignedIn: openForm, reason: "review" });
+
+      return;
+    }
+    openForm();
+  }
+
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
       {/* A block wrapper, so the empty live region adds no flex gap. */}
       <div>
         <ReviewSummary
-          onWriteReview={openForm}
+          onWriteReview={() => void writeReview()}
           rating={productRating}
           totalItems={totalItems}
         />

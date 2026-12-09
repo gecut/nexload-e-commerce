@@ -8,9 +8,10 @@ export type RadioTileProps = {
    * `soft` (default): a flat tile on a surface-secondary fill, one step darker
    * on hover; selection is a soft accent fill with accent text. `plain`: no
    * fill at rest; hover and selection tint the background (dense lists such
-   * as the catalog categories).
+   * as the catalog categories). `option`: the builder look shared with its
+   * chips (`option-surface`): solid accent once selected.
    */
-  appearance?: "soft" | "plain";
+  appearance?: "option" | "plain" | "soft";
   /** Accessible name when the tile has no text of its own. */
   "aria-label"?: string;
   /** The tile content; a function receives the selection state. */
@@ -29,7 +30,10 @@ export type RadioTileProps = {
 
 const tileBaseClassName = cn(
   // The HeroUI radio wrapper is a column flex box that a grid row stretches; `flex-1` lets the tile fill it, so tiles in one row share a height.
-  "relative m-0 w-full flex-1 cursor-pointer text-start font-normal transition outline-none",
+  "relative m-0 w-full flex-1 cursor-pointer text-start font-normal outline-none",
+  // Selection is a colour change on the strong ease-out; a press settles the tile slightly, so the
+  // interface answers before the selection lands. A big tile moves less than a button (0.98).
+  "transition-[background-color,color,scale] duration-fast ease-standard motion-safe:active:scale-[0.98]",
   // `outline-none` clears the outline-style property; the focus variants below set it back to solid, or their width and colour draw nothing.
   /* flat-exception: focus ring. */
   "data-[focus-visible=true]:outline-solid data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-2 data-[focus-visible=true]:outline-accent",
@@ -58,6 +62,7 @@ export function RadioTile({
         "data-[selected=true]:bg-accent/10 data-[selected=true]:text-accent",
       ),
     )
+    .with("option", () => "option-surface")
     .with(
       "plain",
       () =>

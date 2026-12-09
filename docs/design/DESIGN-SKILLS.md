@@ -214,6 +214,10 @@ visitor finishes a job: cart, checkout, sign-in, profile forms, contact.
 - **One card per form.** Wrap the form in `.form-card` (`globals.css`) on `surface-secondary`, at
   `rounded-surface`, `p-6 sm:p-8`. `.form-card` strips every field edge, prefix separator and field
   shadow, fills fields white and gives focus a 2px accent outline. Never nest a second card inside.
+- **Exception: a multi-step builder.** The custom order (`modules/custom-orders`) is not wrapped in a
+  card: it sits on the page; its options and fields carry the surface (`.form-open` fills fields with
+  `surface-secondary`, no edge), and its summary panel stays a panel. Spec:
+  `docs/superpowers/specs/2026-12-09-custom-order-open-flow-design.md`.
 - **Brand panel for gateway forms.** A form that is a door into the store (sign-in, sign-up) is a
   two-tone card: a solid accent panel with what the visitor gains and the brand's real cutouts
   beside the form half (`modules/auth/_brand-panel.comp.tsx`). Below lg the panel folds into a short

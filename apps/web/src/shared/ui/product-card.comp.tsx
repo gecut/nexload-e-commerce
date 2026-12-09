@@ -1,3 +1,4 @@
+import { ArrowLeftUp } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib";
@@ -116,26 +117,35 @@ export function ProductCard({
           </Title>
 
           <div className="mt-auto pt-2">
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="inline-flex items-center gap-1">
-                {price.prefix ? (
-                  <span className="text-muted type-caption">
-                    {price.prefix}
+            <div className="flex items-center gap-2">
+              <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                <span className="inline-flex items-center gap-1">
+                  {price.prefix ? (
+                    <span className="text-muted type-caption">
+                      {price.prefix}
+                    </span>
+                  ) : null}
+                  <span className="type-section-title leading-8 font-semibold">
+                    {formatNumber(price.amount)}
                   </span>
-                ) : null}
-                <span className="type-section-title leading-8 font-semibold">
-                  {formatNumber(price.amount)}
+                  <span className="sr-only">تومان</span>
+                  <TomanIcon className="text-muted size-4" />
                 </span>
-                <span className="sr-only">تومان</span>
-                <TomanIcon className="text-muted size-4" />
+                {price.baseAmount === null ? null : (
+                  <s className="text-muted type-caption">
+                    <span className="sr-only">قیمت تکی </span>
+                    {formatNumber(price.baseAmount)}
+                  </s>
+                )}
+              </p>
+              {/* A quiet "view" cue, decorative: the title link already covers the card. Low contrast at rest; it wakes on card hover. */}
+              <span
+                aria-hidden="true"
+                className={`${tone.frame} text-muted pointer-fine:group-hover:text-accent duration-fast ease-standard rounded-soft-sm grid size-8 shrink-0 place-items-center transition-colors @3xs:size-9`}
+              >
+                <ArrowLeftUp className="duration-fast ease-standard size-4 transition-transform @3xs:size-5 motion-safe:pointer-fine:group-hover:-translate-x-0.5 motion-safe:pointer-fine:group-hover:-translate-y-0.5" />
               </span>
-              {price.baseAmount === null ? null : (
-                <s className="text-muted type-caption">
-                  <span className="sr-only">قیمت تکی </span>
-                  {formatNumber(price.baseAmount)}
-                </s>
-              )}
-            </p>
+            </div>
             {price.tier ? (
               <p className="text-muted type-caption">
                 هر عدد، از {formatNumber(price.tier.minimumQuantity)} عدد به

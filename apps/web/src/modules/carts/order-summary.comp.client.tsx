@@ -18,6 +18,8 @@ export type CartOrderSummaryProps = {
   /** The discount the server quoted for the cart as it is now. */
   appliedDiscount: CartDiscount["applied"];
   checkoutHref: string;
+  /** A guest's checkout press: opens the account gate instead of following the sign-in href (kept as the no-script fallback). */
+  onSignInCheckout?: () => void;
   /** The text in the discount field. */
   discountCode: string;
   discountPending: boolean;
@@ -83,6 +85,7 @@ export function CartOrderSummary({
   applyDiscount,
   appliedDiscount,
   checkoutHref,
+  onSignInCheckout,
   discountCode,
   discountPending,
   feedback,
@@ -195,7 +198,13 @@ export function CartOrderSummary({
         <LinkButton
           className="w-full"
           href={checkoutHref}
-          onClick={async () => {
+          onClick={async (event) => {
+            if (signIn && onSignInCheckout) {
+              event.preventDefault();
+              onSignInCheckout();
+
+              return;
+            }
             if (flushPendingUpdates) await flushPendingUpdates();
           }}
           size="lg"

@@ -5,11 +5,12 @@ import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { SortVertical } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Tuning2 } from "@solar-icons/react-perf/category/settings/Linear";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
 import { DrawerSheet, useOverlay } from "@/shared/ui";
 
+import { CatalogCategoryFields } from "./_category-fields.comp.client";
 import {
   useCatalogCommands,
   useCatalogData,
@@ -36,7 +37,16 @@ type DrawerLifecycle = {
 };
 const titles = { filters: "فیلترها", sort: "مرتب‌سازی" };
 
-/** Price and features in one sheet; the categories stay in the rail above the grid. */
+function SheetCard({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <section className="form-card bg-surface-secondary rounded-card grid gap-3 p-4">
+      <h3 className="text-muted type-label">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Category, price and features in one sheet (owner decision 2026-12-08: no category rail above the grid). */
 function FilterDrawer({ close, open, finish }: DrawerLifecycle) {
   const { facets } = useCatalogData();
   const { pending } = useCatalogStatus();
@@ -63,7 +73,7 @@ function FilterDrawer({ close, open, finish }: DrawerLifecycle) {
             }}
             variant="primary"
           >
-            اعمال
+            نمایش نتایج
           </Button>
           <Button isDisabled={pending} onPress={clear} variant="tertiary">
             پاک کردن
@@ -75,23 +85,42 @@ function FilterDrawer({ close, open, finish }: DrawerLifecycle) {
       }}
       onOpenChangeComplete={complete}
       open={open}
+      // Nearly full height, so the feature groups are not squeezed into half the screen.
+      defaultSnapPoint={0.8}
       title={titles.filters}
     >
-      <div className="grid gap-8">
-        <CatalogPriceField
-          disabled={pending}
-          maximumAvailablePrice={facets.priceRange?.maximumPrice}
-          maximumPrice={draft.max}
-          minimumAvailablePrice={facets.priceRange?.minimumPrice}
-          minimumPrice={draft.min}
-          onChange={update}
-        />
-        <CatalogTagFields
-          disabled={pending}
-          onChange={(tag) => update({ tag })}
-          selectedTags={draft.tag}
-          tags={facets.tags}
-        />
+      {/* Owner decision 2026-12-09: a white sheet, each section on a grey card with no lines. */}
+      <div className="grid gap-3">
+        {facets.categories.length > 0 ? (
+          <SheetCard title="دسته‌بندی">
+            <CatalogCategoryFields
+              categories={facets.categories}
+              disabled={pending}
+              onChange={(category) => update({ category })}
+              value={draft.category}
+            />
+          </SheetCard>
+        ) : null}
+        <SheetCard title="قیمت هر عدد (تومان)">
+          <CatalogPriceField
+            disabled={pending}
+            hideHeader
+            maximumAvailablePrice={facets.priceRange?.maximumPrice}
+            maximumPrice={draft.max}
+            minimumAvailablePrice={facets.priceRange?.minimumPrice}
+            minimumPrice={draft.min}
+            onChange={update}
+          />
+        </SheetCard>
+        <SheetCard title="ویژگی‌ها">
+          <CatalogTagFields
+            disabled={pending}
+            onCard
+            onChange={(tag) => update({ tag })}
+            selectedTags={draft.tag}
+            tags={facets.tags}
+          />
+        </SheetCard>
       </div>
     </DrawerSheet>
   );
@@ -174,7 +203,9 @@ function MobileControls() {
       : Boolean(active && isOpen("filter-sheet"));
 
   const activeFilters =
-    (filters.min !== null || filters.max !== null ? 1 : 0) + filters.tag.length;
+    (filters.category ? 1 : 0) +
+    (filters.min !== null || filters.max !== null ? 1 : 0) +
+    filters.tag.length;
   const sortLabel = catalogSortOptions.find(
     (item) => item.value === filters.sort,
   )?.label;

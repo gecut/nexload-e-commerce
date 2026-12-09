@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { announceSignedIn } from "@/shared/lib";
+
 import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
 
 type SkippedCart = { destination: string; items: SkippedCartItem[] };
@@ -27,6 +29,8 @@ export function useSignInCompletion(): SignInCompletion {
 
   const goTo = useCallback(
     (destination: string) => {
+      // The wishlist keeps module state across client navigation; this event makes it load the member's list.
+      announceSignedIn();
       router.push(destination);
       router.refresh();
     },

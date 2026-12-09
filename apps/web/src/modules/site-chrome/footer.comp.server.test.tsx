@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
 type ModuleMocker = {
@@ -16,7 +17,22 @@ mock.module("server-only", () => ({}));
 
 const { FooterFallback } = await import("./footer.comp.server");
 
-const markup = renderToStaticMarkup(<FooterFallback />);
+const router = {
+  back: () => {},
+  bfcacheId: "0",
+  forward: () => {},
+  prefetch: () => {},
+  push: () => {},
+  refresh: () => {},
+  replace: () => {},
+};
+
+// The member-page links read the router, as they do inside the storefront layout.
+const markup = renderToStaticMarkup(
+  <AppRouterContext.Provider value={router}>
+    <FooterFallback />
+  </AppRouterContext.Provider>,
+);
 const headings = [...markup.matchAll(/<h2 class="([^"]*)">([^<]*)<\/h2>/g)];
 
 test("every footer column title is an h2 with the label type step", () => {

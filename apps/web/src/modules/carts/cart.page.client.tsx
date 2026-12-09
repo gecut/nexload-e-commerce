@@ -3,11 +3,12 @@
 import { Skeleton } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { formatNumber, loginRedirect } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/client";
 import { TextButton } from "@/shared/ui";
 
 import { CartCheckoutBar } from "./_checkout-bar.comp.client";
@@ -59,6 +60,8 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
   const rows = useCartRowErrors();
+  const router = useRouter();
+  const openAccountGate = useAccountGate();
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -143,6 +146,16 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   const checkoutHref = initial.isAuthenticated
     ? "/checkout"
     : loginRedirect("/checkout");
+
+  // A guest signs in inside the account gate, then goes on to the checkout with the cart flushed.
+  function guestCheckout() {
+    openAccountGate({
+      onSignedIn: () => {
+        void flushPendingUpdates().then(() => router.push("/checkout"));
+      },
+      reason: "checkout",
+    });
+  }
   const tierSavings = cart.items.reduce(
     (sum, item) => sum + item.savingsAmount,
     0,
@@ -221,6 +234,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
               feedback={shownDiscount?.feedback ?? null}
               flushPendingUpdates={flushPendingUpdates}
               notes={notes}
+              onSignInCheckout={guestCheckout}
               setDiscountCode={setDiscountCode}
               subtotal={cart.subtotal}
               tierSavings={tierSavings}
@@ -233,6 +247,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
       <CartCheckoutBar
         checkoutHref={checkoutHref}
         flushPendingUpdates={flushPendingUpdates}
+        onSignInCheckout={guestCheckout}
         payable={payable}
       />
 

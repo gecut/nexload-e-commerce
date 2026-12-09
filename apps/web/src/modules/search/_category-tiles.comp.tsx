@@ -20,7 +20,7 @@ export type SearchCategoryTilesProps = {
   /** Runs when a tile is followed, so an overlay that holds the tiles can close itself. */
   onNavigate?: (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
   /**
-   * `panel`: a four-column grid of 56px photos. `sheet`: one horizontal row of 80px tiles, the shop's category rail.
+   * `panel`: a four-column grid of 56px photos. `sheet`: one horizontal row of 80px tiles.
    */
   variant: "panel" | "sheet";
 };
@@ -34,7 +34,7 @@ type Layout = {
   thumbnail: boolean;
 };
 
-// Same tile language as the shop's category rail (`catalog/_category-rail.comp.client.tsx`).
+// The category tile language, shared by the search panel and the mobile search sheet.
 // Flat language: no edge line at rest, on hover or for the current tile. Keyboard focus keeps
 // its accent outline; the current tile shows accent text and a small accent dot under it.
 const frameClassName =

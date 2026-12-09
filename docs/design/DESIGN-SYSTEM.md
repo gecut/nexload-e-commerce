@@ -10,7 +10,7 @@ All tokens live in `apps/web/src/styles/globals.css`. The tables below document 
 
 - Owner rule (2026-12-06, `docs/design/DESIGN-SKILLS.md` §1.1): the page background is pure white `#ffffff` in every state, and there is no dark mode. Both `--background` and `--background-secondary` are `#ffffff`. The one approved coloured band is the accent-filled featured-products section on the home page.
 - Web has one light theme. Set `class="light"`, `data-theme="light"`, and `color-scheme: light` at the document root. Do not add a dark switch, system-theme listener, or a second page-level palette.
-- Keep `--accent: oklch(55% 0.22 264)`, `--accent-foreground: oklch(99.11% 0 0)`, and `--focus: oklch(55% 0.22 264)` unchanged. Keep the browser and manifest `theme_color` at `#191f67`. These are existing brand decisions with different roles.
+- Keep `--accent: lab(13 18 -46.96)` (a deep navy; owner decision 2026-12-08, replacing `oklch(55% 0.22 264)`), `--accent-foreground: oklch(99.11% 0 0)`, and `--focus: lab(13 18 -46.96)` unchanged. Keep the browser and manifest `theme_color` at `#191f67`. These are existing brand decisions with different roles.
 - Use the cool-neutral palette for the canvas, content surfaces, controls, and separators.
 - Product colors in the custom-order demo are selectable merchandise data. Do not replace them with theme tokens.
 
@@ -60,7 +60,7 @@ Use HeroUI `Button` and its `onPress` event for interactive actions. Where a nav
 
 A disabled primary button keeps a readable label: background `var(--default)`, text `var(--muted)`, full opacity (`.button--primary:disabled` in `@layer components`).
 
-Every button has the soft radius, about 38% of its height (set on `.button` in `@layer components`). Sizes: `sm` 40px, `md` 44px, `lg` 52px minimum height with 1rem / 1.25rem / 1.5rem inline padding; on a coarse pointer nothing is under 44px. The flat language has no outlined button: `.button--outline` renders as the **soft style**, a transparent 1px border, a `--surface-secondary` fill, and `--surface-tertiary` on hover (fine pointer only) and on press. Ghost stays transparent at rest, so the two remain distinct.
+Every button has the soft radius, about 32% of its height (set on `.button` in `@layer components`). Sizes: `sm` 40px, `md` 44px, `lg` 52px minimum height with 1rem / 1.25rem / 1.5rem inline padding; on a coarse pointer nothing is under 44px. The flat language has no outlined button: `.button--outline` renders as the **soft style**, a transparent 1px border, a `--surface-secondary` fill, and `--surface-tertiary` on hover (fine pointer only) and on press. Ghost stays transparent at rest, so the two remain distinct.
 
 **White on accent:** the accent is the only filled button colour, with one exception decided by the owner on 2026-12-07: on accent-coloured ground (the home hero) a button is white with accent text. The exception applies only on accent ground.
 
@@ -160,35 +160,41 @@ A value that no scale token can express (a `max(…, env(safe-area-inset-bottom)
 | Token              | Class             | Value    | Role                                                                                                       |
 | ------------------ | ----------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
 | `--radius`         | (HeroUI base)     | 0.5rem   | HeroUI derives its component radii from it; do not use directly                                            |
-| `--radius-soft-sm` | `rounded-soft-sm` | 0.625rem | Pressables and round things about 24–36px tall: chips, tags, small icon wells, count labels                |
-| `--radius-soft`    | `rounded-soft`    | 1rem     | Pressables about 40–48px tall: buttons, single-line fields, the search bar, icon buttons, tabs, nav links  |
-| `--radius-soft-lg` | `rounded-soft-lg` | 1.25rem  | Pressables and round things about 52–64px tall: large buttons, floating bars, tab tracks, large icon wells |
-| `--radius-control` | `rounded-control` | 0.75rem  | Multi-line pressables only: textareas and other pressable boxes that wrap to several lines                 |
-| `--radius-card`    | `rounded-card`    | 1rem     | Small and medium containers: thumbnails, cards, product tiles, popovers, menus                             |
-| `--radius-surface` | `rounded-surface` | 1.5rem   | Large containers: panels, sheets, drawers, section-sized blocks                                            |
+| `--radius-soft-sm` | `rounded-soft-sm` | 0.5rem   | Pressables and round things about 24–36px tall: chips, tags, small icon wells, count labels                |
+| `--radius-soft`    | `rounded-soft`    | 0.875rem | Pressables about 40–48px tall: buttons, single-line fields, the search bar, icon buttons, tabs, nav links  |
+| `--radius-soft-lg` | `rounded-soft-lg` | 1.125rem | Pressables and round things about 52–64px tall: large buttons, floating bars, tab tracks, large icon wells |
+| `--radius-control` | `rounded-control` | 0.625rem | Multi-line pressables only: textareas and other pressable boxes that wrap to several lines                 |
+| `--radius-card`    | `rounded-card`    | 0.875rem | Small and medium containers: thumbnails, cards, product tiles, popovers, menus                             |
+| `--radius-surface` | `rounded-surface` | 1.25rem  | Large containers: panels, sheets, drawers, section-sized blocks                                            |
 
-Radius has two families, chosen by what an element _is_ (spec `docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md` §1.1). A pressable is soft, not a pill: its radius is about 38% of its height, one step short of fully round, so it feels soft without becoming a capsule. Pick the soft step by the element's height. A HeroUI `.button` computes it from its own minimum height (`calc(var(--button-min-height) * var(--soft-radius-ratio))`), so every button size keeps the same proportion. A container takes the card or surface role by size. A thing that is not pressable never uses `rounded-control`; it moves to `rounded-card`.
+Owner decision 2026-12-08: every radius was cut by about 15%, rounded to the 2px grid (soft ratio 0.38 → 0.32, `--radius` 0.5 → 0.375rem, the card's inner radius `clamp(0.625rem, 5cqi, 1.0625rem)`).
+
+Radius has two families, chosen by what an element _is_ (spec `docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md` §1.1). A pressable is soft, not a pill: its radius is about 32% of its height, one step short of fully round, so it feels soft without becoming a capsule. Pick the soft step by the element's height. A HeroUI `.button` computes it from its own minimum height (`calc(var(--button-min-height) * var(--soft-radius-ratio))`), so every button size keeps the same proportion. A container takes the card or surface role by size. A thing that is not pressable never uses `rounded-control`; it moves to `rounded-card`.
 
 **Nesting:** a rounded element inside a rounded container with padding `p` uses `max(0.5rem, outer − p)`, so the two curves stay concentric. The container sets `--outer-radius` and `--outer-padding`; the child adds the `radius-nested` utility and computes no number by hand. The catalog quantity ruler is the reference: its 1rem track with 0.25rem padding gives its two-line segments and their indicator 0.75rem (its CSS in `globals.css` uses the same formula on HeroUI's own classes).
 
-`@layer components` gives HeroUI's `.button` its proportional soft radius, `.tabs__tab`, `.toggle-button` and the single-line fields (`.input`, `.input-group`, `.select__trigger`, `.search-field__group`, `.autocomplete__trigger`) `--radius-soft`, and `.card` `--radius-card`. The fields set `--field-radius: var(--radius-soft)` on themselves, so an input group's inner input, its autofill clip and its focus ring follow the same outline; `.textarea` sets it back to `--radius-control`. The global `--field-radius` (0.75rem) stays HeroUI's default. `rounded-full` is kept only for things that are truly round: dots, progress bars, slider tracks and thumbs, the drawer handle, colour swatches and tiny count badges.
+`@layer components` gives HeroUI's `.button` its proportional soft radius, `.tabs__tab`, `.toggle-button` and the single-line fields (`.input`, `.input-group`, `.select__trigger`, `.search-field__group`, `.autocomplete__trigger`) `--radius-soft`, and `.card` `--radius-card`. The fields set `--field-radius: var(--radius-soft)` on themselves, so an input group's inner input, its autofill clip and its focus ring follow the same outline; `.textarea` sets it back to `--radius-control`. The global `--field-radius` (0.625rem) stays HeroUI's default. `rounded-full` is kept only for things that are truly round: dots, progress bars, slider tracks and thumbs, the drawer handle, colour swatches and tiny count badges.
+
+**Page container.** `site-container` steps like Tailwind's standard `container mx-auto px-6` (owner decision 2026-12-08, matching the choobino storefront): content is `100% - 3rem` below `sm`, then 37 / 45 / 61 / 77 / 93rem at `sm` / `md` / `lg` / `xl` / `2xl`. It is written as a width, not padding, so a filled band that pads itself keeps its own inset.
 
 ## Card geometry
 
 A card's padding and radii come from **the card's own width, not the viewport** (owner decision 2026-12-08). The same card sits in a dense two-column phone grid, a four-column desktop grid and a wide carousel slide; a breakpoint cannot tell those apart, a container query can.
 
 - The card's wrapper is an inline-size container (`@container`); the card carries `card-fluid`.
-- `--outer-padding` = `clamp(0.625rem, 6cqi, 1.25rem)` and `--inner-radius` = `clamp(0.75rem, 6cqi, 1.25rem)`. Both reach their ceiling at about 333px of card width.
+- `--outer-padding` = `clamp(0.625rem, 6cqi, 1.25rem)` and `--inner-radius` = `clamp(0.625rem, 5cqi, 1.0625rem)`. Both reach their ceiling at about 340px of card width.
 - The card's corner is `inner radius + padding / 2`, not `inner + padding`. Strict concentric math left the inner corner looking sharp beside the outer one (12px inside 32px); half the padding keeps the two curves visually alike. `radius-nested` stays the rule for controls (the quantity ruler), where the padding is small.
 
 | Card width               | Padding | Card corner | Media corner |
 | ------------------------ | ------- | ----------- | ------------ |
-| ~158px (phone grid)      | 10px    | 17px        | 12px         |
-| 336px (landing carousel) | 20px    | 30px        | 20px         |
+| ~158px (phone grid)      | 10px    | 15px        | 10px         |
+| 336px (landing carousel) | 20px    | ~27px       | ~17px        |
 
 **Surface.** A card on the white page is `muted`: `surface-secondary` at 40% at rest, full `surface-secondary` on pointer hover, white media frame. A card on a coloured band (the landing products band) is `raised`: opaque white, `surface-secondary` media frame; a translucent fill would turn into a tint of the band. No resting shadow in either case (see Elevation).
 
 **Content.** The title is `type-body`, one line with an ellipsis, at every width; the price is the emphasis. The title link stretches over the card (`after:absolute after:inset-0 after:radius-outer`) so in-card buttons (wishlist) stay real buttons.
+
+**View cue.** The price row ends in a small icon well (`rounded-soft-sm`, `size-8`, `@3xs:size-9`) with Solar Linear `ArrowLeftUp` in `text-muted`, filled with the photo frame's colour so it reads on both surfaces. It is decorative (`aria-hidden`): the stretched link is the action. On pointer hover the arrow turns accent and nudges 2px toward its point (colour only under reduced motion). No add-to-cart on the card: products have variants, chosen on the product page.
 
 `ProductCard` (`shared/ui/product-card.comp.tsx`, `surface="muted" | "raised"`) is the reference. A new card (article, category, order) uses the same utilities rather than its own padding and radius.
 

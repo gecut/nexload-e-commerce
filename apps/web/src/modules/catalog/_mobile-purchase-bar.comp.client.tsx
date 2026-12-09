@@ -3,9 +3,9 @@
 import { Button } from "@heroui/react";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 
-import { cartFocusReturnProps } from "@/modules/carts";
+import { cartFocusReturnProps, CheckoutLink } from "@/modules/carts";
 import { formatNumber } from "@/shared/lib";
-import { LinkButton, QuantityStepper, TomanIcon } from "@/shared/ui";
+import { QuantityStepper, TomanIcon } from "@/shared/ui";
 
 export type MobilePurchaseBarProps = {
   inCartQuantity: number;
@@ -63,14 +63,13 @@ export function MobilePurchaseBar({
             value={inCartQuantity}
           />
 
-          <LinkButton
+          <CheckoutLink
             className="type-body rounded-soft min-h-11 gap-1.5 px-4 font-semibold"
             {...cartFocusReturnProps("replacement")}
-            href="/checkout"
           >
             <Bag aria-hidden="true" className="size-4" />
             <span>تسویه</span>
-          </LinkButton>
+          </CheckoutLink>
         </div>
       ) : (
         <Button

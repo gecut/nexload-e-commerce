@@ -3,21 +3,23 @@
 import { Heart } from "@solar-icons/react-perf/category/like/Linear";
 import { useState } from "react";
 
-import { loginRedirect } from "@/shared/lib";
-import { useWishlist } from "@/shared/lib/client";
+import { useAccountGate, useWishlist } from "@/shared/lib/client";
 
 type CardWishlistProps = { productId: number | string; productTitle: string };
 
 /** The heart on a product card. It sits above the card's stretched link, so it is its own control. */
 export function CardWishlist({ productId, productTitle }: CardWishlistProps) {
-  const { toggle, wished } = useWishlist(productId);
+  const { toggle, wish, wished } = useWishlist(productId);
   const [pending, setPending] = useState(false);
+  const openAccountGate = useAccountGate();
 
-  async function press() {
+  // `run` is `toggle` for a press, and `wish` after a sign-in: that one only adds, so a product the
+  // member already wished elsewhere is not taken off the list.
+  async function press(run: typeof toggle = toggle) {
     if (pending) return;
     setPending(true);
     try {
-      if ((await toggle()) === "signed-out") window.location.assign(loginRedirect(`${window.location.pathname}${window.location.search}`));
+      if ((await run()) === "signed-out") openAccountGate({ onSignedIn: () => void press(wish), reason: "wishlist" });
     } catch {
       // The API client logged the failure; the heart keeps its last known state.
     } finally {

@@ -10,10 +10,9 @@ import { match } from "ts-pattern";
 
 import type { StatusMessageState } from "@/shared/ui";
 
-import { cartFocusReturnProps } from "@/modules/carts";
-import { loginRedirect } from "@/shared/lib";
-import { readableApiError, useWishlist } from "@/shared/lib/client";
-import { LinkButton, StatusMessage, SubmitButton } from "@/shared/ui";
+import { cartFocusReturnProps, CheckoutLink } from "@/modules/carts";
+import { readableApiError, useAccountGate, useWishlist } from "@/shared/lib/client";
+import { StatusMessage, SubmitButton } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
@@ -46,19 +45,20 @@ export function ProductActions({
   const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(
     null,
   );
-  const { toggle, wished } = useWishlist(productId);
+  const { toggle, wish, wished } = useWishlist(productId);
+  const openAccountGate = useAccountGate();
   const isOutOfStock = mode === "out-of-stock";
 
-  async function toggleWishlist() {
+  // `run` is `toggle` for a press, and `wish` after a sign-in: that one only adds, so a product the
+  // member already wished elsewhere is not taken off the list.
+  async function toggleWishlist(run: typeof toggle = toggle) {
     setWishPending(true);
     setWishMessage(null);
     try {
-      const result = await toggle();
+      const result = await run();
 
       if (result === "signed-out") {
-        window.location.assign(
-          loginRedirect(`${window.location.pathname}${window.location.search}`),
-        );
+        openAccountGate({ onSignedIn: () => void toggleWishlist(wish), reason: "wishlist" });
 
         return;
       }
@@ -83,14 +83,13 @@ export function ProductActions({
       <div className="flex items-stretch gap-2">
         {match(mode)
           .with("in-cart", () => (
-            <LinkButton
+            <CheckoutLink
               className={primaryActionClass}
               {...cartFocusReturnProps("replacement")}
-              href="/checkout"
             >
               <Bag aria-hidden="true" className="size-5 shrink-0" />
               <span>تکمیل خرید</span>
-            </LinkButton>
+            </CheckoutLink>
           ))
           .with("add", () => (
             <SubmitButton

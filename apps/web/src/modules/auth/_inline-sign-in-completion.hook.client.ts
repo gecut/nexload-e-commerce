@@ -5,6 +5,8 @@ import type { SkippedCartItem } from "@repo/contracts/cms";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { announceSignedIn } from "@/shared/lib";
+
 import type { SignInCompletion } from "./_sign-in-completion.hook.client";
 
 import { authDestination } from "./_destination.util";
@@ -37,6 +39,8 @@ export function useInlineSignInCompletion({
   const [stage, setStage] = useState<InlineSignInStage>({ kind: "otp" });
 
   const finish = useCallback(() => {
+    // Client state outlives this sign-in (nothing navigates): the header, cart and wishlist reload on this event.
+    announceSignedIn();
     router.refresh();
     onSignedIn();
   }, [router, onSignedIn]);

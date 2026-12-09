@@ -31,7 +31,7 @@ export function TierRuler({ max, onQuantityChange, quantity, variant }: TierRule
   return (
     <div className="grid gap-2">
       <p className="text-muted type-caption" id="tier-ruler-label">
-        قیمت هر عدد برای خرید بیشتر
+        قیمت هر عدد بر اساس تعداد خرید
       </p>
       <ToggleButtonGroup
         aria-labelledby="tier-ruler-label"

@@ -23,6 +23,8 @@ export type CheckoutShippingOption = {
 };
 
 export type CheckoutShippingOptionsProps = {
+  /** As `CheckoutAddressOptions`: `soft` in the checkout card, `option` on the open builder page. */
+  appearance?: "option" | "soft";
   methods: ReadonlyArray<CheckoutShippingOption>;
   onChange: (shippingMethodId: string) => void;
   value: string;
@@ -34,6 +36,7 @@ export type CheckoutShippingOptionsProps = {
  * above stays usable so the customer can choose another address.
  */
 export function CheckoutShippingOptions({
+  appearance = "soft",
   methods,
   onChange,
   value,
@@ -53,7 +56,7 @@ export function CheckoutShippingOptions({
   return (
     <RadioGroup
       aria-label="روش ارسال"
-      className="mt-5 grid gap-3"
+      className={`${appearance === "option" ? "mt-3" : "mt-5"} grid gap-3`}
       name="shipping"
       onChange={onChange}
       value={value}
@@ -61,7 +64,12 @@ export function CheckoutShippingOptions({
       {methods.map((method) => (
         <RadioTile
           key={String(method.id)}
-          className="bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 flex items-center justify-between gap-5 p-4"
+          appearance={appearance}
+          className={
+            appearance === "option"
+              ? "flex items-center justify-between gap-5 p-4"
+              : "bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 flex items-center justify-between gap-5 p-4"
+          }
           radius="card"
           value={String(method.id)}
         >

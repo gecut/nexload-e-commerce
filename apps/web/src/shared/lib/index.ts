@@ -1,4 +1,5 @@
 export { authReturnParam, getSafeReturnUrl } from "./auth-return-url.util";
+export { type CategoryBranch, categoryTree } from "./category-tree.util";
 export { clampQuantity } from "./clamp-quantity.util";
 export {
   formatDate,
@@ -19,6 +20,7 @@ export { checkedRadioValues, radioInputs } from "./radio-inputs.util";
 export { safeDecodeSlug } from "./route-slug.util";
 export { isNotFoundError, parseOrderId } from "./route.util";
 export { forwardedCookieHeader, hasSessionCookie } from "./session-cookie.util";
+export { announceSignedIn, signedInEvent } from "./signed-in.util";
 export { announceSignedOut, signedOutEvent } from "./signed-out.util";
 export { singleFlight } from "./single-flight.util";
 export {

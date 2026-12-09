@@ -8,7 +8,9 @@ import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { BRAND_NAME, brandAssets, storeDescription } from "@/shared/lib";
 
+import { AccountLink } from "./_account-link.comp.client";
 import { FooterContact } from "./_footer-contact.comp";
+import { FooterCurve } from "./_footer-curve.comp";
 
 type FooterViewProps = {
   chrome: SiteChrome;
@@ -49,6 +51,9 @@ const columns = [
   },
 ] as const satisfies ReadonlyArray<FooterColumn>;
 
+const footerLinkClassName =
+  "pointer-fine:hover:opacity-100 duration-fast ease-standard min-h-control-sm min-w-control-sm inline-flex items-center opacity-80 transition-opacity";
+
 /** Reads the cached site chrome itself, so the layout never waits for content. */
 export async function Footer() {
   return <FooterView chrome={await getSiteChrome()} />;
@@ -75,9 +80,11 @@ function FooterView({ chrome }: FooterViewProps) {
   const footerColumns: FooterColumn[] = [...columns, ...legalColumn];
 
   return (
-    // Flat: the footer is the white page itself, with no pattern layer (spec §1.3).
-    <footer className="bg-surface text-surface-foreground">
-      <div className="site-container space-y-block py-section">
+    // The hero's look (owner decision 2026-12-08): full accent blue with white text, opened by the
+    // hero's arc turned over. focus-on-accent keeps keyboard focus visible on the blue.
+    <footer className="bg-accent text-accent-foreground focus-on-accent">
+      <FooterCurve />
+      <div className="site-container space-y-block pt-section pb-section">
         <div className="gap-block grid lg:grid-cols-[1.2fr_2fr]">
           <div>
             <Link
@@ -93,7 +100,7 @@ function FooterView({ chrome }: FooterViewProps) {
               />
               <span className="type-page-title">{storeName}</span>
             </Link>
-            <p className="text-muted type-body mt-5 max-w-md">
+            <p className="type-body mt-5 max-w-md opacity-80">
               {storeDescription}
             </p>
             <FooterContact
@@ -106,18 +113,26 @@ function FooterView({ chrome }: FooterViewProps) {
           <div className="gap-x-inline gap-y-block grid grid-cols-2 xl:grid-cols-4">
             {footerColumns.map((column) => (
               <div key={column.heading}>
-                <h2 className="text-muted type-label font-semibold">
+                <h2 className="type-label font-semibold opacity-70">
                   {column.heading}
                 </h2>
                 <ul className="type-body mt-3 grid">
                   {column.links.map(([label, href]) => (
                     <li key={href}>
-                      <Link
-                        className="text-muted hover:text-surface-foreground min-h-control-sm min-w-control-sm inline-flex items-center transition-colors"
-                        href={href}
-                      >
-                        {label}
-                      </Link>
+                      {/* A member page goes through the account gate for a guest; every other link is plain. */}
+                      {href.startsWith("/profile") ? (
+                        <AccountLink
+                          className={footerLinkClassName}
+                          href={href}
+                          reason={href === "/profile/wish-list" ? "wishlist" : "account"}
+                        >
+                          {label}
+                        </AccountLink>
+                      ) : (
+                        <Link className={footerLinkClassName} href={href}>
+                          {label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -127,7 +142,7 @@ function FooterView({ chrome }: FooterViewProps) {
         </div>
 
         {/* Spacing, not a hairline, sets the legal row apart from the columns. */}
-        <div className="text-muted type-caption flex flex-col gap-3 pt-7 text-center sm:flex-row sm:justify-between sm:text-start">
+        <div className="type-caption flex flex-col gap-3 pt-7 text-center opacity-70 sm:flex-row sm:justify-between sm:text-start">
           <span>© {storeName}. همه حقوق محفوظ است.</span>
           <span>قیمت و موجودی نهایی در سبد خرید محاسبه می‌شود.</span>
         </div>

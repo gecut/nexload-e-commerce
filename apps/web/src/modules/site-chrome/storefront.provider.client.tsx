@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { RouterProvider } from "react-aria-components";
 
+import { AccountGateProvider } from "@/modules/auth/client";
 import { CartDrawer, CartProvider } from "@/modules/carts";
 import { signedOutEvent } from "@/shared/lib";
 import { OverlayProvider, PersianLocaleProvider } from "@/shared/ui";
@@ -31,10 +32,13 @@ export function StorefrontProviders({ children }: StorefrontProvidersProps) {
     <RouterProvider navigate={router.push} useHref={(href) => href}>
       <PersianLocaleProvider>
         <OverlayProvider>
-          <CartProvider>
-            {children}
-            <CartDrawer />
-          </CartProvider>
+          {/* The account gate sits outside the cart, so the cart drawer can open it for a guest's checkout. */}
+          <AccountGateProvider>
+            <CartProvider>
+              {children}
+              <CartDrawer />
+            </CartProvider>
+          </AccountGateProvider>
         </OverlayProvider>
       </PersianLocaleProvider>
     </RouterProvider>

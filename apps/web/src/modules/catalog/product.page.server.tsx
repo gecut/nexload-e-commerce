@@ -10,7 +10,6 @@ import { Breadcrumbs } from "@/shared/ui";
 
 import { ProductPageSkeleton } from "./_product.skeleton";
 import { RelatedProducts } from "./_related-products.comp";
-import { ShareLink } from "./_share-link.comp.client";
 import { ProductDetails } from "./product-details.comp";
 import { ProductGallery } from "./product-gallery.comp.client";
 import { ProductPurchasePanel } from "./product-purchase-panel.comp.client";
@@ -78,9 +77,10 @@ async function ProductContent({ params }: ProductPageProps) {
           ]}
         />
 
-        {/* Gallery and buy column share the twelve columns evenly; the gallery stays in view. */}
+        {/* The gallery takes about 40% of the row, capped at max-w-xl so it never dominates a wide */}
+        {/* screen; the buy column is a filled card beside it (owner decision 2026-12-08). */}
         <div className="gap-block grid items-start lg:grid-cols-12">
-          <div className="min-w-0 lg:sticky lg:top-28 lg:col-span-6">
+          <div className="mx-auto w-full max-w-xl min-w-0 lg:sticky lg:top-28 lg:col-span-5 lg:mx-0">
             <ProductGallery
               key={String(product.id)}
               gallery={product.gallery}
@@ -88,14 +88,15 @@ async function ProductContent({ params }: ProductPageProps) {
             />
           </div>
 
-          <div className="grid min-w-0 gap-6 lg:col-span-6">
-            <header className="grid gap-2">
-              <h1 className="type-section-title lg:type-page-title text-foreground wrap-anywhere">
-                {product.title}
-              </h1>
-              <div className="text-muted type-caption flex flex-wrap items-center gap-x-3 gap-y-1">
+          {/* tone-on-soft lifts the chips, stepper and tier track to white on the grey card. */}
+          <div className="bg-surface-secondary rounded-surface min-w-0 lg:col-span-7">
+            <div className="tone-on-soft grid gap-6 p-5 lg:p-8">
+              <header className="grid gap-2">
+                <h1 className="type-section-title lg:type-page-title text-foreground wrap-anywhere">
+                  {product.title}
+                </h1>
                 {product.categories.length > 0 ? (
-                  <p>
+                  <p className="text-muted type-caption">
                     {product.categories.map((item, index) => (
                       <Fragment key={String(item.id)}>
                         {index > 0 ? "، " : null}
@@ -109,15 +110,14 @@ async function ProductContent({ params }: ProductPageProps) {
                     ))}
                   </p>
                 ) : null}
-                <ShareLink productTitle={product.title} />
-              </div>
-            </header>
+              </header>
 
-            <ProductPurchasePanel
-              key={String(product.id)}
-              notes={chrome.productPage.purchaseNotes}
-              product={product}
-            />
+              <ProductPurchasePanel
+                key={String(product.id)}
+                notes={chrome.productPage.purchaseNotes}
+                product={product}
+              />
+            </div>
           </div>
         </div>
 

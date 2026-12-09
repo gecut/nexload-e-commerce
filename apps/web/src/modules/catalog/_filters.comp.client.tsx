@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { TextButton } from "@/shared/ui";
 
+import { CatalogCategoryFields } from "./_category-fields.comp.client";
 import {
   useCatalogCommands,
   useCatalogData,
@@ -20,7 +21,7 @@ type FilterSectionProps = {
   title: string;
 };
 
-/** One filter group: a small heading, then the control. Space separates the groups: no box, no hairline, no fold. */
+/** One filter group: a small heading, then the control. Space separates the groups: no hairline. */
 function FilterSection({ children, title }: FilterSectionProps) {
   return (
     <section className="py-5">
@@ -75,8 +76,13 @@ export function CatalogFilters() {
   );
 
   return (
-    <div className="flex flex-col">
-      <div className="min-h-control flex items-center justify-between gap-3 pb-3">
+    // The panel takes the brand navy (owner decision 2026-12-08). tone-on-accent turns the semantic
+    // colours over inside it, so the radios, chips, fields and slider keep their contrast; the
+    // same controls stay white-page in the mobile sheet.
+    <div className="bg-accent rounded-surface focus-on-accent">
+      {/* Generous inset (owner request 2026-12-09): the navy panel needs room to breathe around its controls. */}
+      <div className="tone-on-accent flex flex-col p-6">
+      <div className="min-h-control flex items-center justify-between gap-3">
         <h2 className="type-body font-semibold">فیلترها</h2>
         {hasActiveFilters ? (
           <TextButton
@@ -89,6 +95,17 @@ export function CatalogFilters() {
           </TextButton>
         ) : null}
       </div>
+
+      {facets.categories.length > 0 ? (
+        <FilterSection title="دسته‌بندی">
+          <CatalogCategoryFields
+            categories={facets.categories}
+            disabled={pending}
+            onChange={(category) => commit({ patch: { category }, type: "filters" })}
+            value={filters.category}
+          />
+        </FilterSection>
+      ) : null}
 
       <FilterSection title="قیمت هر عدد (تومان)">
         <CatalogPriceField
@@ -105,12 +122,12 @@ export function CatalogFilters() {
       <FilterSection title="ویژگی‌ها">
         <CatalogTagFields
           disabled={pending}
-          hideHeader
           onChange={(tag) => commit({ patch: { tag }, type: "filters" })}
           selectedTags={filters.tag}
           tags={facets.tags}
         />
       </FilterSection>
+      </div>
     </div>
   );
 }

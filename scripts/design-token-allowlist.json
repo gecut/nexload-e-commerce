@@ -5,10 +5,6 @@
   "apps/web/src/modules/custom-orders/_customize.comp.client.tsx": {
     "decorative-border": 1
   },
-  "apps/web/src/modules/landing/_hat-scroll-sequence.comp.client.tsx": {
-    "decorative-border": 1,
-    "resting-shadow": 1
-  },
   "apps/web/src/modules/orders/_breakdown.comp.tsx": {
     "decorative-border": 1
   },
@@ -19,6 +15,7 @@
     "decorative-border": 1
   },
   "apps/web/src/styles/globals.css": {
-    "decorative-border": 2
+    "decorative-border": 2,
+    "resting-shadow": 2
   }
 }

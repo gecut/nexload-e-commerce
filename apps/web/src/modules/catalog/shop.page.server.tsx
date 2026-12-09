@@ -6,12 +6,13 @@ import { Breadcrumbs } from "@/shared/ui";
 
 import { CatalogActionLink } from "./_action-link.comp.client";
 import { CatalogActiveFilters } from "./_active-filters.comp.client";
-import { CatalogCategoryRail } from "./_category-rail.comp.client";
 import { CatalogFilters } from "./_filters.comp.client";
 import { CatalogProvider } from "./_listing.provider.client";
 import { CatalogPagination } from "./_pagination.comp.client";
+import { CatalogPromoChips } from "./_promo-chips.comp.client";
 import { quantityOptions } from "./_quantity-options.util";
-import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
+// Hidden for now (owner decision 2026-12-08); the owner will bring it back later.
+// import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
 import { CatalogResults } from "./_results.comp.client";
 import { CatalogSearch } from "./_search.comp.client";
 import { ShopPageSkeleton } from "./_shop.skeleton";
@@ -93,7 +94,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
       totalPages={catalog.totalPages}
     >
       <div className="site-container pt-header-clear pb-section">
-        {/* Two steps in the quantity ruler's language (a question label, one control), then the results. */}
+        {/* The categories moved into the filters (owner decision 2026-12-08), so the header is the breadcrumbs and the title. */}
         <header className="flex flex-col gap-8">
           <div className="min-w-0">
             <Breadcrumbs
@@ -123,11 +124,11 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
               <h1 className="sr-only">فروشگاه کلاه</h1>
             )}
           </div>
-          <CatalogQuantityRuler />
-          <CatalogCategoryRail />
+          {/* «قیمت‌ها را برای خرید چند عدد ببینم؟» is hidden for now (owner decision 2026-12-08). */}
+          {/* <CatalogQuantityRuler /> */}
         </header>
 
-        <div className="mt-8 grid items-start gap-x-12 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="mt-8 grid items-start gap-x-12 gap-y-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
           {/* The sticky filter panel scrolls inside the viewport below its */}
           {/* lg:top-28 offset (sticky-aside-max-height). */}
           <aside
@@ -139,6 +140,8 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
           <section aria-label="نتایج محصولات" className="min-w-0">
             <CatalogToolbar />
+            {/* Promotional tags are collections, not features: quick chips by the results (owner decision 2026-12-09). */}
+            <CatalogPromoChips />
             {/* The site header searches the whole shop; on a category page this one searches inside it. */}
             {selectedCategory ? (
               <CatalogSearch

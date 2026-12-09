@@ -8,6 +8,8 @@ import { LinkButton, TomanIcon } from "@/shared/ui";
 export type CartCheckoutBarProps = {
   checkoutHref: string;
   flushPendingUpdates?: () => Promise<void>;
+  /** A guest's checkout press: opens the account gate instead of following the sign-in href. */
+  onSignInCheckout?: () => void;
   payable: number;
 };
 
@@ -18,6 +20,7 @@ export type CartCheckoutBarProps = {
 export function CartCheckoutBar({
   checkoutHref,
   flushPendingUpdates,
+  onSignInCheckout,
   payable,
 }: CartCheckoutBarProps) {
   return (
@@ -38,7 +41,13 @@ export function CartCheckoutBar({
       <LinkButton
         className="type-body rounded-soft min-h-11 shrink-0 gap-1.5 px-5 font-semibold"
         href={checkoutHref}
-        onClick={async () => {
+        onClick={async (event) => {
+          if (onSignInCheckout && checkoutHref.startsWith("/auth")) {
+            event.preventDefault();
+            onSignInCheckout();
+
+            return;
+          }
           if (flushPendingUpdates) await flushPendingUpdates();
         }}
       >

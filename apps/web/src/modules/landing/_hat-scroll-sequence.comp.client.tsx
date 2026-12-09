@@ -54,12 +54,24 @@ export function HatScrollSequence() {
   const strokeDashoffset = circumference * (1 - progress / 100);
 
   return (
-    <div className="bg-surface-secondary aspect-square w-full rounded-surface relative overflow-hidden flex items-center justify-center border border-border/80 shadow-surface">
-      {/* 360-degree interactive sequence canvas (only displayed once fully loaded) */}
+    // No box: the hat stands on the white page. The halo spills past the stage and the floor
+    // shade sits under the brim; neither has an edge, so nothing frames the hat.
+    <div className="relative isolate flex aspect-square w-full items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="hat-stage-halo pointer-events-none -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="hat-stage-floor pointer-events-none -z-10"
+      />
+
+      {/* 360-degree interactive sequence canvas (only displayed once fully loaded). The frames */}
+      {/* are opaque white; multiply drops that white into the halo, so no square shows. */}
       <canvas
         ref={canvasRef}
         aria-label="نمای چرخشی ساختار کلاه"
-        className={`size-full transition-opacity duration-slow ease-standard ${
+        className={`size-full mix-blend-multiply transition-opacity duration-slow ease-standard ${
           isLoaded ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         role="img"

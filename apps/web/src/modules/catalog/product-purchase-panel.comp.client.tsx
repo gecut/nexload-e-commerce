@@ -14,7 +14,6 @@ import type { AwaitedProduct } from "./awaited.types";
 
 import { MobilePurchaseBar } from "./_mobile-purchase-bar.comp.client";
 import { OutOfStock } from "./_out-of-stock.comp.client";
-import { PriceBlock } from "./_price-block.comp.client";
 import { ProductActions } from "./_product-actions.comp.client";
 import * as purchase from "./_purchase-state.util";
 import { PurchaseSummary } from "./_purchase-summary.comp.client";
@@ -137,9 +136,16 @@ export function ProductPurchasePanel({
   }
 
   return (
-    // Flat language: the purchase controls stand in space on the white page, with no card frame.
+    // The reading order follows how the price is set (owner decision 2026-12-08): first the
+    // quantity tier that fixes the unit price, then the model, then one block with the unit price
+    // and the total beside the stepper and the add button.
     <section aria-label="انتخاب مدل و خرید" className="grid gap-6">
-      <PriceBlock unitPrice={unitPrice} variant={variant} />
+      <TierRuler
+        max={max}
+        onQuantityChange={(next) => void applyQuantity(next)}
+        quantity={currentQuantity}
+        variant={variant}
+      />
 
       <VariantSelector
         cartQuantities={cartQuantities}
@@ -152,13 +158,6 @@ export function ProductPurchasePanel({
         variants={available}
       />
 
-      <TierRuler
-        max={max}
-        onQuantityChange={(next) => void applyQuantity(next)}
-        quantity={currentQuantity}
-        variant={variant}
-      />
-
       <div className="grid gap-4">
         <PurchaseSummary
           currentQuantity={currentQuantity}
@@ -169,6 +168,8 @@ export function ProductPurchasePanel({
           onOpenCart={openCart}
           onQuantityChange={changeQuantity}
           onRemove={() => void removeFromCart()}
+          unitPrice={unitPrice}
+          variant={variant}
         >
           <ProductActions
             isAdding={pending}

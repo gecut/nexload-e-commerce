@@ -17,6 +17,11 @@ export type CheckoutAddressOption = {
 
 export type CheckoutAddressOptionsProps = {
   addresses: ReadonlyArray<CheckoutAddressOption>;
+  /**
+   * `soft` (default): white tiles inside the checkout's grey form card. `option`: the open-page
+   * builder look (`RadioTile` `option`), solid accent once selected.
+   */
+  appearance?: "option" | "soft";
   onChange: (addressId: string) => void;
   value: string;
 };
@@ -24,13 +29,14 @@ export type CheckoutAddressOptionsProps = {
 /** One selectable tile per saved address. */
 export function CheckoutAddressOptions({
   addresses,
+  appearance = "soft",
   onChange,
   value,
 }: CheckoutAddressOptionsProps) {
   return (
     <RadioGroup
       aria-label="نشانی تحویل"
-      className="mt-5 grid gap-3 sm:grid-cols-2"
+      className={`${appearance === "option" ? "mt-3" : "mt-5"} grid gap-3 sm:grid-cols-2`}
       name="address"
       onChange={onChange}
       value={value}
@@ -38,7 +44,12 @@ export function CheckoutAddressOptions({
       {addresses.map((address) => (
         <RadioTile
           key={String(address.id)}
-          className="bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 block p-4"
+          appearance={appearance}
+          className={
+            appearance === "option"
+              ? "block p-4"
+              : "bg-surface data-[hovered=true]:not-data-[selected=true]:bg-surface/70 block p-4"
+          }
           radius="card"
           value={String(address.id)}
         >
@@ -47,7 +58,9 @@ export function CheckoutAddressOptions({
               <span className="flex items-center justify-between gap-3">
                 <strong>{address.label || address.receiverName}</strong>
                 {isSelected ? (
-                  <CheckCircle className="text-accent size-5" />
+                  <CheckCircle
+                    className={`${appearance === "option" ? "text-current" : "text-accent"} size-5`}
+                  />
                 ) : null}
               </span>
               <span className="type-caption text-muted mt-2 block">

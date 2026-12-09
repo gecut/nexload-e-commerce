@@ -2,7 +2,7 @@
 
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 
-import { signedOutEvent } from "@/shared/lib";
+import { signedInEvent, signedOutEvent } from "@/shared/lib";
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
 import type {
@@ -97,6 +97,19 @@ export function useCartServerSync({
 
     return () => window.removeEventListener(signedOutEvent, forgetCart);
   }, [apply, loadCart, serverCartRef]);
+
+  // A sign-in merged the guest cart into the member cart on the server: its line ids changed, so the
+  // guest copy must not drive another absolute-quantity write. Load the merged cart over it; no reset,
+  // so the lines do not flash empty.
+  useEffect(() => {
+    const loadMemberCart = () => {
+      serverCartRef.current = null;
+      void loadCart();
+    };
+    window.addEventListener(signedInEvent, loadMemberCart);
+
+    return () => window.removeEventListener(signedInEvent, loadMemberCart);
+  }, [loadCart, serverCartRef]);
 
   // An absolute quantity computed from an unknown server cart would overwrite its lines, so load it first.
   const ensureReady = useCallback(

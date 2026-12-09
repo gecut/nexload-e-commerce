@@ -42,7 +42,7 @@ test("the field is a collapsed combobox with the product search label and placeh
   assert.match(input, /role="combobox"/);
   assert.match(input, /aria-expanded="false"/);
   assert.match(input, /aria-label="جست‌وجو در محصولات"/);
-  assert.match(input, /placeholder="جست‌وجو در کلاه‌ها…"/);
+  assert.match(input, /placeholder="جست‌وجو در محصولات"/);
 });
 
 test("the polite live region exists before anything is typed", () => {

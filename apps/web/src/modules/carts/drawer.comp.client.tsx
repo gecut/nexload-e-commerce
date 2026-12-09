@@ -8,8 +8,8 @@ import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { formatNumber, loginRedirect } from "@/shared/lib";
-import { fetchCurrentUser } from "@/shared/lib/client";
+import { formatNumber } from "@/shared/lib";
+import { fetchCurrentUser, useAccountGate } from "@/shared/lib/client";
 import { DrawerSheet, EmptyState, LinkButton, Money } from "@/shared/ui";
 
 import { CartDrawerLine } from "./_drawer-line.comp";
@@ -36,6 +36,7 @@ export function CartDrawer() {
   const rows = useCartRowErrors();
 
   const router = useRouter();
+  const openAccountGate = useAccountGate();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -67,8 +68,13 @@ export function CartDrawer() {
         authed = false;
       }
     }
-    const target = authed ? "/checkout" : loginRedirect("/checkout");
-    router.push(target);
+    if (authed) {
+      router.push("/checkout");
+
+      return;
+    }
+    // The drawer is already closed, so the gate never stacks on it; sign-in there leads on to the checkout.
+    openAccountGate({ onSignedIn: () => router.push("/checkout"), reason: "checkout" });
   }
 
   const title = "سبد خرید";

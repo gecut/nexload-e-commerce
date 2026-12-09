@@ -1,19 +1,40 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
+
+import { CartProvider } from "@/modules/carts";
+import { OverlayProvider } from "@/shared/ui";
 
 import { ProductActions } from "./_product-actions.comp.client";
 
+const router = {
+  back: () => {},
+  bfcacheId: "0",
+  forward: () => {},
+  prefetch: () => {},
+  push: () => {},
+  refresh: () => {},
+  replace: () => {},
+};
+
+// The checkout link reads the router and the cart, as it does inside the storefront layout.
 function render(mode: "add" | "in-cart" | "out-of-stock") {
   return renderToStaticMarkup(
-    <ProductActions
-      isAdding={false}
-      mode={mode}
-      onAdd={() => {}}
-      productId={7}
-      purchaseMessage={null}
-    />,
+    <AppRouterContext.Provider value={router}>
+      <OverlayProvider>
+        <CartProvider>
+        <ProductActions
+          isAdding={false}
+          mode={mode}
+          onAdd={() => {}}
+          productId={7}
+          purchaseMessage={null}
+        />
+        </CartProvider>
+      </OverlayProvider>
+    </AppRouterContext.Provider>,
   );
 }
 

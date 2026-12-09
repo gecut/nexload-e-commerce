@@ -15,6 +15,8 @@ export type SectionHeaderProps = {
   /** A numbered step of a task page (checkout): drawn as a filled accent mark before the title. */
   step?: number;
   title: string;
+  /** `large` steps the title up one type step from lg, for a section that leads the page. */
+  size?: "default" | "large";
   /** `inverse` sits on a filled band: the text inherits the band's foreground. */
   tone?: "default" | "inverse";
 };
@@ -25,6 +27,7 @@ export function SectionHeader({
   className,
   description,
   id,
+  size = "default",
   step,
   title,
   tone = "default",
@@ -42,7 +45,10 @@ export function SectionHeader({
     <div className={cn("flex flex-wrap gap-4", layoutClass, className)}>
       <div className="max-w-2xl min-w-0">
         <h2
-          className="type-section-title flex items-center gap-3 text-balance"
+          className={cn(
+            "type-section-title flex items-center gap-3 text-balance",
+            size === "large" && "lg:type-page-title",
+          )}
           id={id}
         >
           {step === undefined ? null : (

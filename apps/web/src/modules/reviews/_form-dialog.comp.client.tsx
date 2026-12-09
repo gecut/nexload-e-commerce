@@ -2,7 +2,6 @@
 
 import { Button, Form, Modal } from "@heroui/react";
 import { Star } from "@solar-icons/react-perf/category/like/Linear";
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -163,14 +162,7 @@ export function ReviewFormDialog({
               />
 
               <p className="text-muted type-caption">
-                تنها خریداران کالا پس از{" "}
-                <Link
-                  className="text-accent font-semibold underline"
-                  href="/auth"
-                >
-                  ورود به حساب کاربری
-                </Link>{" "}
-                مجاز به ثبت نظر معتبر هستند.
+                تنها خریداران کالا مجاز به ثبت نظر معتبر هستند.
               </p>
 
               {message ? (

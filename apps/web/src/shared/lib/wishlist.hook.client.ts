@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { browserApi } from "./api.adapter.client";
 import { fetchCurrentUser } from "./current-user.service.client";
+import { signedInEvent } from "./signed-in.util";
 import { signedOutEvent } from "./signed-out.util";
 import { singleFlight } from "./single-flight.util";
 
@@ -42,6 +43,10 @@ if (typeof window !== "undefined") {
     wishedIds = null;
     emit();
   });
+  // A guest's hearts were never loaded; the member's list replaces them as soon as the session starts.
+  window.addEventListener(signedInEvent, () => {
+    void load();
+  });
 }
 
 export type WishlistToggleResult = "added" | "removed" | "signed-out";
@@ -74,5 +79,17 @@ export function useWishlist(productId: number | string) {
     }
   }
 
-  return { toggle, wished: ids ? ids.has(productId) : null };
+  /**
+   * Adds the product and never removes it: the action to repeat after a sign-in. The API only
+   * toggles, and the member may have wished this product on another device, so the list is
+   * loaded first and a product already on it stays.
+   */
+  async function wish(): Promise<WishlistToggleResult> {
+    await load();
+    if (wishedIds?.has(productId)) return "added";
+
+    return toggle();
+  }
+
+  return { toggle, wish, wished: ids ? ids.has(productId) : null };
 }

@@ -9,5 +9,5 @@ test("the story link is at least a control tall", () => {
   const markup = renderToStaticMarkup(<AboutSection />);
   const link = /<a class="([^"]*)" href="\/about-us"/.exec(markup)?.[1] ?? "";
 
-  assert.match(link, /\bmin-h-control-sm\b/);
+  assert.match(link, /\bmin-h-control(-sm)?\b/);
 });

@@ -17,7 +17,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { cartFocusReturnProps, useCart } from "@/modules/carts";
 import { DesktopSearch, MobileSearchSheet } from "@/modules/search/client";
-import { brandAssets, formatNumber, signedOutEvent } from "@/shared/lib";
+import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
 import { fetchCurrentUser } from "@/shared/lib/client";
 import { CLOSE_MENU_LABEL, useOverlay } from "@/shared/ui";
 
@@ -85,9 +85,14 @@ export function HeaderBar({
   useEffect(() => {
     const clearAccount = () => setUserName(null);
     window.addEventListener(signedOutEvent, clearAccount);
+    // An inline sign-in (the account gate) keeps this header mounted, so it reads the new account itself.
+    window.addEventListener(signedInEvent, refreshAccount);
 
-    return () => window.removeEventListener(signedOutEvent, clearAccount);
-  }, []);
+    return () => {
+      window.removeEventListener(signedOutEvent, clearAccount);
+      window.removeEventListener(signedInEvent, refreshAccount);
+    };
+  }, [refreshAccount]);
 
   useEffect(() => {
     if (!isHomePath) return;
@@ -185,7 +190,7 @@ export function HeaderBar({
                   key={`${item.url}-${item.label}`}
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
-                    "min-h-control-sm rounded-soft type-body header-tone inline-flex items-center px-3 py-2 font-semibold",
+                    "h-control rounded-soft type-body header-tone inline-flex items-center px-3 font-semibold",
                     onHero
                       ? "text-accent-foreground pointer-fine:hover:bg-white/15"
                       : "text-muted pointer-fine:hover:bg-surface-secondary pointer-fine:hover:text-surface-foreground",
@@ -227,8 +232,9 @@ export function HeaderBar({
               aria-label={userName ?? "ورود به حساب کاربری"}
               className={cn(
                 "h-control min-w-control rounded-soft type-body header-tone hidden items-center justify-center gap-2 px-3 font-semibold lg:inline-flex",
+                // Over the hero: the same faint glass as the search field beside it.
                 onHero
-                  ? "text-accent-foreground pointer-fine:hover:bg-white/15"
+                  ? "text-accent-foreground bg-white/10 backdrop-blur-md pointer-fine:hover:bg-white/15"
                   : "bg-surface-secondary text-surface-foreground pointer-fine:hover:bg-surface-tertiary",
               )}
               href={userName ? "/profile" : "/auth"}

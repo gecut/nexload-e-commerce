@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MobileNavigationBody } from "./_mobile-navigation-body.comp";
 
 const categories = [
-  { id: 1, image: null, slug: "hats", title: "کلاه" },
-  { id: 2, image: null, slug: "scarves", title: "شال" },
+  { id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" },
+  { id: 2, image: null, parentId: null, slug: "scarves", title: "شال" },
 ];
 const navigation = [
   { label: "فروشگاه", newTab: false, url: "/shop" },

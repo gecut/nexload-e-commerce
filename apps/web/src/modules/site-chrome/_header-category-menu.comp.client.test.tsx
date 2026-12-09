@@ -11,7 +11,7 @@ test("the category menu renders nothing without categories", () => {
 
 test("the category menu renders its trigger when categories exist", () => {
   const html = renderToStaticMarkup(
-    <HeaderCategoryMenu categories={[{ id: 1, image: null, slug: "hats", title: "کلاه" }]} />,
+    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} />,
   );
 
   assert.match(html, /<button[^>]*aria-expanded="false"[^>]*>/);
@@ -20,7 +20,7 @@ test("the category menu renders its trigger when categories exist", () => {
 
 test("the category trigger keeps its label width beside the nav links", () => {
   const html = renderToStaticMarkup(
-    <HeaderCategoryMenu categories={[{ id: 1, image: null, slug: "hats", title: "کلاه" }]} />,
+    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} />,
   );
   const trigger = /<button[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
 

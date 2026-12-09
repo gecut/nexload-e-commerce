@@ -109,18 +109,19 @@
   --spacing-control-lg: 3.25rem;
 
   /* Radius roles */
-  --radius-control: 0.75rem;
-  --radius-card: 1rem;
-  --radius-surface: 1.5rem;
+  /* Owner decision 2026-12-08: every radius ~15% smaller, rounded to the 2px grid. */
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+  --radius-surface: 1.25rem;
 
-  /* Soft radius of pressables and small round things: about 38% of the element's */
+  /* Soft radius of pressables and small round things: about 32% of the element's */
   /* height, one step short of a full pill, so corners feel soft but never fully */
   /* round. Pick the step by the element's height: soft-sm for ~24–36px (chips, */
   /* tags, small icon wells), soft for ~40–48px (buttons, fields, icon buttons), */
   /* soft-lg for ~52–64px (large buttons, floating bars, large icon wells). */
-  --radius-soft-sm: 0.625rem;
-  --radius-soft: 1rem;
-  --radius-soft-lg: 1.25rem;
+  --radius-soft-sm: 0.5rem;
+  --radius-soft: 0.875rem;
+  --radius-soft-lg: 1.125rem;
 
   /* Elevation: --shadow-surface and --shadow-overlay come from HeroUI */
   /* (@heroui/styles themes/shared/theme.css). */
@@ -145,7 +146,10 @@
     color-scheme: light;
 
     /* Storefront light theme */
-    --accent: oklch(55% 0.22 264);
+    /* The brand navy has its own name so a subtree that turns the accent white (tone-on-accent) */
+    /* can still paint with it. */
+    --brand: lab(13 18 -46.96);
+    --accent: var(--brand);
     --accent-foreground: oklch(99.11% 0 0);
     /* Owner rule: the page is pure white in every state (DESIGN-SKILLS.md §1.1). */
     --background: #ffffff;
@@ -166,7 +170,7 @@
     --field-shadow: 0 0 0 0 transparent inset;
     --field-foreground: #202638;
     --field-placeholder: #6b7689;
-    --focus: oklch(55% 0.22 264);
+    --focus: var(--brand);
     --foreground: #202638;
     --muted: #596477;
     --overlay: #ffffff;
@@ -190,10 +194,10 @@
     --warning-soft-foreground: #795525;
 
     /* Border Radius */
-    --radius: 0.5rem;
+    --radius: 0.375rem;
     /* Soft radius of a button: this share of its own height (one step short of a pill). */
-    --soft-radius-ratio: 0.38;
-    --field-radius: 0.75rem;
+    --soft-radius-ratio: 0.32;
+    --field-radius: 0.625rem;
 
     /* Motion durations, for use in CSS (utilities: duration-fast|base|slow) */
     --duration-fast: 120ms;
@@ -307,7 +311,7 @@
   /*
    * Radius families for HeroUI primitives (HeroUI derives them from --radius).
    * Spec: docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md §1.1
-   * A pressable is soft, not a pill: its radius is about 38% of its height, one
+   * A pressable is soft, not a pill: its radius is about 32% of its height, one
    * step short of fully round. A button reads its own minimum height, so every
    * size keeps the same proportion.
    */
@@ -411,6 +415,57 @@
     }
   }
 
+  /*
+   * A form on the open page (.form-open): the custom-order builder, the one exception to one card
+   * per form (DESIGN-SKILLS, forms and task pages). Fields are the flat field of .form-card one
+   * plane lower: the surface-secondary fill on white, no edge, the accent focus indicator.
+   */
+  .form-open {
+    & .input,
+    & .input-group,
+    & .textarea,
+    & .input-otp__slot {
+      border-width: 0;
+      background-color: var(--surface-secondary);
+      box-shadow: none;
+    }
+
+    & .input-group__prefix,
+    & .input-group__suffix {
+      border-width: 0;
+    }
+
+    /* A field's label is a question of the step, as heavy as the option groups' titles. */
+    & .text-field > .label {
+      font-weight: 600;
+    }
+
+    & .textarea:focus-visible,
+    & .input:focus-visible,
+    & .input-group:focus-within,
+    & .input-otp__slot[data-active="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+    }
+    /*
+     * A message is a tinted plane in its tone on the open page, not HeroUI's white card with a
+     * shadow: an error reads red where it stands, a note reads in the accent.
+     */
+    & .alert {
+      box-shadow: none;
+      background-color: color-mix(in oklch, var(--accent) 8%, transparent);
+    }
+
+    & .alert--danger {
+      background-color: color-mix(in oklch, var(--danger) 8%, transparent);
+
+      & .alert__title,
+      & .alert__description {
+        color: var(--danger);
+      }
+    }
+  }
+
   /* A multi-line field is pressable but not single-line: it keeps the control radius. */
   .textarea,
   .input-group:has([data-slot="input-group-textarea"]) {
@@ -507,6 +562,16 @@
     }
   }
 
+  /* On the product page's soft card (tone-on-soft) the track turns white, so the selected stop */
+  /* is the accent fill with white text instead of a white block. */
+  .tone-on-soft .quantity-ruler.toggle-button-group.toggle-button-group--horizontal .toggle-button {
+    --toggle-button-fg-selected: var(--accent-foreground);
+  }
+
+  .tone-on-soft .quantity-ruler__indicator {
+    background: var(--accent);
+  }
+
   .quantity-ruler__indicator {
     position: absolute;
     inset: 0;
@@ -535,6 +600,81 @@
     }
   }
 
+  /*
+   * Something the visitor's choice just revealed (a summary, a table row, a field): it settles in
+   * 4px from above the place it holds, on the strong ease-out. A transition, not keyframes, so a
+   * choice undone mid-entry retargets. Under reduced motion it only fades.
+   */
+  .reveal-in {
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      translate var(--duration-base) var(--ease-standard);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        translate: none;
+      }
+    }
+  }
+
+  /*
+   * A wizard step arriving: forward steps come from the inline end, a step back from the inline
+   * start, so the motion says which way the visitor went. No direction (the first render) means
+   * no motion. Under reduced motion it only fades.
+   */
+  .step-enter {
+    --step-shift: 0.75rem;
+
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      translate var(--duration-base) var(--ease-standard);
+
+    &:dir(rtl) {
+      --step-shift: -0.75rem;
+    }
+
+    &[data-direction="forward"] {
+      @starting-style {
+        opacity: 0;
+        translate: var(--step-shift) 0;
+      }
+    }
+
+    &[data-direction="back"] {
+      @starting-style {
+        opacity: 0;
+        translate: calc(var(--step-shift) * -1) 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-direction] {
+        @starting-style {
+          translate: none;
+        }
+      }
+    }
+  }
+
+  /* A stepper bar fills from the inline start when its step is reached and empties going back. */
+  .stepper-fill {
+    transform-origin: left;
+    transition: scale var(--duration-slow) var(--ease-standard);
+
+    &:dir(rtl) {
+      transform-origin: right;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+  }
+
   @keyframes price-swap {
     from {
       opacity: 0;
@@ -550,13 +690,15 @@
 
   /* Catalog Price Slider Polish & RTL Support */
   .catalog-price-slider {
+    /* Flat like the rest of the system: a soft track, an accent fill, and a solid accent disc */
+    /* with a small centre dot as the thumb. No edge line; a soft halo shows only while dragging. */
     & .slider__track {
-      height: 0.375rem !important;
+      height: 0.5rem !important;
       border: none !important;
       border-radius: 9999px !important;
       background-color: color-mix(
         in oklch,
-        var(--muted) 80%,
+        var(--foreground) 12%,
         transparent
       ) !important;
       padding: 0 !important;
@@ -564,33 +706,38 @@
     }
 
     & .slider__thumb {
-      width: 1.25rem !important;
-      height: 1.25rem !important;
+      width: 1.375rem !important;
+      height: 1.375rem !important;
       border-radius: 9999px !important;
-      border: 2.5px solid var(--accent) !important;
-      background-color: var(--surface) !important;
-      /* Flat at rest; the accent halo below appears only while dragging, */
-      /* as state feedback, not elevation. */
+      border: none !important;
+      background: radial-gradient(
+        circle,
+        var(--accent-foreground) 0 22%,
+        var(--accent) 24%
+      ) !important;
       box-shadow: none !important;
       cursor: grab !important;
       top: 50% !important;
       transform: translate(-50%, -50%) !important;
       transition:
         transform var(--duration-fast) var(--ease-standard),
-        box-shadow var(--duration-fast) var(--ease-standard),
-        border-color var(--duration-fast) var(--ease-standard) !important;
+        box-shadow var(--duration-fast) var(--ease-standard) !important;
 
       &:hover {
-        transform: translate(-50%, -50%) scale(1.15) !important;
-        border-color: var(--accent) !important;
+        transform: translate(-50%, -50%) scale(1.12) !important;
       }
 
       &[data-dragging="true"],
       &:active {
         cursor: grabbing !important;
-        transform: translate(-50%, -50%) scale(1.08) !important;
-        box-shadow: 0 0 0 4px
-          color-mix(in oklch, var(--accent) 25%, transparent) !important;
+        transform: translate(-50%, -50%) scale(1.06) !important;
+        box-shadow: 0 0 0 6px
+          color-mix(in oklch, var(--accent) 22%, transparent) !important;
+      }
+
+      &[data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 3px !important;
       }
 
       &::after {
@@ -985,9 +1132,29 @@
 /* -------------------------------------------------------------------------- */
 /* The page gutter is 1.5rem (Tailwind 6) on each side at every width; components that bleed to */
 /* the screen edge on a phone (scroll rows, sheets, bars) use the same 6-unit inset. */
+/* Stepped like Tailwind's standard `container mx-auto px-6` (owner decision 2026-12-08): the box */
+/* is the current breakpoint's width minus the 1.5rem gutters, so content widths are */
+/* 37 / 45 / 61 / 77 / 93rem at sm / md / lg / xl / 2xl, and fluid below sm. Written as a width */
+/* rather than padding, so an element that pads itself (a filled band) keeps its own inset. */
 @utility site-container {
   margin-inline: auto;
-  width: min(100% - 3rem, 80rem);
+  width: calc(100% - 3rem);
+
+  @media (width >= 40rem) {
+    width: 37rem;
+  }
+  @media (width >= 48rem) {
+    width: 45rem;
+  }
+  @media (width >= 64rem) {
+    width: 61rem;
+  }
+  @media (width >= 80rem) {
+    width: 77rem;
+  }
+  @media (width >= 96rem) {
+    width: 93rem;
+  }
 }
 
 @utility hide-scrollbar {
@@ -999,10 +1166,65 @@
 }
 
 /*
+ * flat-exception: content legibility. A catalog colour swatch light enough to vanish on white
+ * (`isLightColor` in the custom-order module) takes a faint inset edge, so a white hat colour
+ * stays visible. It marks the colour, not the layout.
+ */
+@utility swatch-light-edge {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+/* flat-exception: the same legibility edge, light, for a dark swatch on a selected accent chip. */
+@utility swatch-accent-edge {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+
+/*
  * Hit area of a text or icon button whose visible box hugs its content
  * (`TextButton`). On a coarse pointer, a ::after layer grows the target
  * evenly on every side to the 44 px control size; the text keeps its size.
  */
+/*
+ * One look for every choice in a builder (tiles, chips, toggles): a surface-secondary fill at
+ * rest, one step darker under a fine pointer, and the solid accent with its foreground once
+ * selected; muted text inside a selected option is tinted from the foreground, not grey. A press
+ * settles it slightly. Selection is the fill, never a line (flat, §1.3).
+ */
+@utility option-surface {
+  background-color: var(--surface-secondary);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-fast) var(--ease-standard);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:hover, [data-hovered="true"]):not([data-selected="true"]) {
+      background-color: var(--surface-tertiary);
+    }
+  }
+
+  &[data-selected="true"] {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &[data-selected="true"] .text-muted {
+    color: color-mix(in oklch, var(--accent-foreground) 75%, transparent);
+  }
+
+  &[data-selected="true"] .text-accent {
+    color: var(--accent-foreground);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.98;
+    }
+  }
+}
+
 @utility hit-area {
   width: auto;
   height: auto;
@@ -1058,8 +1280,75 @@
   }
 }
 
+/* A soft white halo behind each hero hat cutout, so it glows on the blue (owner decision */
+/* 2026-12-08). Artwork, not elevation: it follows the cutout's alpha and never sits on UI. */
+@utility hero-hat-glow {
+  filter: drop-shadow(0 0 1.5rem rgb(255 255 255 / 0.28))
+    drop-shadow(0 0.5rem 3rem rgb(255 255 255 / 0.14));
+}
+
+/* The landing hat turns on the white page with no box (owner decision 2026-12-08). The hat */
+/* is white too, so a faint accent halo sits behind it and a soft floor shade sits under it: */
+/* both are gradients that fade to nothing, so no edge ever closes the hat in. */
+@utility hat-stage-halo {
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--accent) 11%, transparent) 0%,
+    color-mix(in oklab, var(--accent) 5%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+@utility hat-stage-floor {
+  position: absolute;
+  inset-inline: 12%;
+  bottom: 6%;
+  height: 14%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--accent) 16%, transparent) 0%,
+    transparent 100%
+  );
+}
+
 @utility focus-on-accent {
   --focus: var(--accent-foreground);
+}
+
+/* A subtree that sits on a surface-secondary card (the product page's purchase card): the soft */
+/* fills inside it step up to white so chips, the stepper and the tier ruler stay visible on the */
+/* grey. The grey fill itself belongs to the parent. */
+@utility tone-on-soft {
+  --surface-secondary: var(--background);
+  --field-border: transparent;
+}
+
+/* A subtree that sits on the brand navy (for example the shop filter panel): the semantic colours */
+/* turn over, so radios, chips, fields and the price slider keep their contrast with no forked */
+/* styles. The navy fill itself belongs to the parent (bg-accent), because --accent turns white here. */
+@utility tone-on-accent {
+  color: var(--foreground);
+  --foreground: #ffffff;
+  --muted: color-mix(in oklch, #ffffff 74%, transparent);
+  --accent: #ffffff;
+  --accent-foreground: var(--brand);
+  --focus: #ffffff;
+  --border: color-mix(in oklch, #ffffff 28%, transparent);
+  --separator: color-mix(in oklch, #ffffff 16%, transparent);
+  --default: color-mix(in oklch, #ffffff 12%, transparent);
+  --default-foreground: #ffffff;
+  --surface: color-mix(in oklch, #ffffff 8%, transparent);
+  --surface-foreground: #ffffff;
+  --surface-secondary: color-mix(in oklch, #ffffff 10%, transparent);
+  --surface-secondary-foreground: #ffffff;
+  --surface-tertiary: color-mix(in oklch, #ffffff 17%, transparent);
+  --surface-tertiary-foreground: #ffffff;
+  --field-background: color-mix(in oklch, #ffffff 10%, transparent);
+  --field-foreground: #ffffff;
+  --field-placeholder: color-mix(in oklch, #ffffff 62%, transparent);
+  --field-border: color-mix(in oklch, #ffffff 45%, transparent);
 }
 
 /* Type steps: mirror Tailwind's text-<size> output, under a prefix that */
@@ -1242,7 +1531,7 @@
  */
 @utility card-fluid {
   --outer-padding: clamp(0.625rem, 6cqi, 1.25rem);
-  --inner-radius: clamp(0.75rem, 6cqi, 1.25rem);
+  --inner-radius: clamp(0.625rem, 5cqi, 1.0625rem);
   --outer-radius: calc(var(--inner-radius) + var(--outer-padding) / 2);
   padding: var(--outer-padding);
   border-radius: var(--outer-radius);
