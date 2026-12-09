@@ -119,6 +119,7 @@ test("stageErrors(matrix) validates color selection and matrix sum", () => {
 
   const partialMatrix: WizardDraft = {
     ...noColor,
+    sizeIds: [1, 2],
     colors: [
       { code: "black", sizes: { 1: 100 } },
       { code: "white", sizes: { 2: 60 } },
@@ -132,6 +133,7 @@ test("stageErrors(matrix) validates color selection and matrix sum", () => {
 test("stageErrors(placements) requires file for active placements and allows zero placements", () => {
   const missingFile: WizardDraft = {
     ...emptyDraft,
+    decoration: "custom",
     fabricId: 2,
     modelId: 1,
     placements: [{ code: "front", methodId: 10 }],
@@ -143,6 +145,7 @@ test("stageErrors(placements) requires file for active placements and allows zer
 
   const zeroPlacements: WizardDraft = {
     ...emptyDraft,
+    decoration: "none",
     fabricId: 2,
     modelId: 1,
     placements: [],
@@ -151,7 +154,7 @@ test("stageErrors(placements) requires file for active placements and allows zer
   assert.deepEqual(stageErrors("placements", zeroPlacements, catalogFixture, {}), {});
 });
 
-test("stageErrors(notes) rejects notes longer than 4000 characters", () => {
+test("stageErrors(placements) rejects notes longer than 4000 characters", () => {
   const longNotes: WizardDraft = {
     ...emptyDraft,
     fabricId: 2,
@@ -159,8 +162,22 @@ test("stageErrors(notes) rejects notes longer than 4000 characters", () => {
     notes: "آ".repeat(4001),
     totalQuantity: 100,
   };
-  const errors = stageErrors("notes", longNotes, catalogFixture, {});
+  const errors = stageErrors("placements", longNotes, catalogFixture, {});
   assert.ok(typeof errors.notes === "string" && errors.notes.length > 0);
+});
+
+test("long notes with a valid order send the visitor back to the artwork step", () => {
+  const draft: WizardDraft = {
+    ...emptyDraft,
+    colors: [{ code: "black", sizes: { 1: 100 } }],
+    fabricId: 2,
+    modelId: 1,
+    notes: "آ".repeat(4001),
+    sizeIds: [1],
+    totalQuantity: 100,
+  };
+
+  assert.equal(firstInvalidStage(draft, catalogFixture, {}), "placements");
 });
 
 test("toPricingInput returns one color for base and row sums for matrix", () => {
@@ -169,10 +186,12 @@ test("toPricingInput returns one color for base and row sums for matrix", () => 
       { code: "black", sizes: { 1: 100, 2: 40 } },
       { code: "white", sizes: { 2: 60 } },
     ],
+    decoration: "custom",
     fabricId: 2,
     modelId: 1,
     notes: "",
     placements: [{ code: "front", methodId: 10 }],
+    sizeIds: [1, 2],
     totalQuantity: 200,
   };
 
@@ -189,13 +208,52 @@ test("toPricingInput returns one color for base and row sums for matrix", () => 
   ]);
 });
 
+test("toPricingInput prices the total as one colour while the split is incomplete", () => {
+  const draft: WizardDraft = {
+    colors: [{ code: "white", sizes: { 1: 160 } }],
+    decoration: "none",
+    fabricId: 2,
+    modelId: 1,
+    notes: "",
+    placements: [],
+    sizeIds: [1],
+    totalQuantity: 200,
+  };
+
+  const input = toPricingInput("matrix", draft, catalogFixture);
+  assert.ok(input);
+  assert.deepEqual(input.colors, [{ colorCode: "white", quantity: 200 }]);
+});
+
+test("toPricingInput prices the total when the split is over the total", () => {
+  const draft: WizardDraft = {
+    colors: [
+      { code: "black", sizes: { 1: 80 } },
+      { code: "white", sizes: { 2: 40 } },
+    ],
+    decoration: "none",
+    fabricId: 2,
+    modelId: 1,
+    notes: "",
+    placements: [],
+    sizeIds: [1, 2],
+    totalQuantity: 100,
+  };
+
+  const input = toPricingInput("review", draft, catalogFixture);
+  assert.ok(input);
+  assert.deepEqual(input.colors, [{ colorCode: "black", quantity: 100 }]);
+});
+
 test("firstInvalidStage and toCreateInput handle valid and invalid drafts", () => {
   const validDraft: WizardDraft = {
     colors: [{ code: "black", sizes: { 1: 60, 2: 40 } }],
+    decoration: "custom",
     fabricId: 2,
     modelId: 1,
     notes: "توضیح تست",
     placements: [{ code: "front", methodId: 10 }],
+    sizeIds: [1, 2],
     totalQuantity: 100,
   };
   const files = { front: makePick() };
@@ -231,4 +289,55 @@ test("firstInvalidStage and toCreateInput handle valid and invalid drafts", () =
     placements: [{ code: "front", methodId: 10 }],
     shippingMethodId: 5,
   });
+});
+
+test("matrix needs a size", () => {
+  const draft: WizardDraft = {
+    ...emptyDraft,
+    colors: [{ code: "black", sizes: {} }],
+    fabricId: 2,
+    modelId: 1,
+    totalQuantity: 100,
+  };
+
+  assert.equal(stageErrors("matrix", draft, catalogFixture, {}).sizes, "حداقل یک سایز انتخاب کنید");
+});
+
+test("an over split names how many hats are over", () => {
+  const draft: WizardDraft = {
+    ...emptyDraft,
+    colors: [{ code: "black", sizes: { 1: 100, 2: 80 } }, { code: "white", sizes: { 1: 0, 2: 0 } }],
+    fabricId: 2,
+    modelId: 1,
+    sizeIds: [1, 2],
+    totalQuantity: 150,
+  };
+
+  assert.deepEqual(stageErrors("matrix", draft, catalogFixture, {}), { matrix: "۳۰ عدد بیشتر از تعداد کل" });
+});
+
+test("the artwork step asks to choose with or without a design", () => {
+  const draft: WizardDraft = { ...emptyDraft, fabricId: 2, modelId: 1, totalQuantity: 100 };
+
+  assert.deepEqual(stageErrors("placements", draft, catalogFixture, {}), { decoration: "یکی را انتخاب کنید" });
+  assert.deepEqual(stageErrors("placements", { ...draft, decoration: "none" }, catalogFixture, {}), {});
+});
+
+test("with a design, at least one placement is needed", () => {
+  const draft: WizardDraft = { ...emptyDraft, decoration: "custom", fabricId: 2, modelId: 1, totalQuantity: 100 };
+
+  assert.deepEqual(stageErrors("placements", draft, catalogFixture, {}), { decoration: "حداقل یک جایگاه را انتخاب کنید" });
+});
+
+test("a chosen colour with no hats is named, not silently dropped", () => {
+  const draft: WizardDraft = {
+    ...emptyDraft,
+    colors: [{ code: "black", sizes: { 1: 150 } }, { code: "white", sizes: { 1: 0 } }],
+    fabricId: 2,
+    modelId: 1,
+    sizeIds: [1],
+    totalQuantity: 150,
+  };
+
+  assert.deepEqual(stageErrors("matrix", draft, catalogFixture, {}), { matrix: "برای رنگ سفید تعدادی ننوشته‌اید" });
 });

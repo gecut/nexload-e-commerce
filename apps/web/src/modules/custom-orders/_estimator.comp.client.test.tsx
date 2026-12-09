@@ -75,7 +75,7 @@ test("one colour of 320 hats shows the goods total, the order total, the deposit
   assert.match(html, /۷۶٬۶۰۸٬۰۰۰/);
   assert.match(html, /۸۴٬۲۶۸٬۸۰۰/);
   assert.match(html, /۲۵٬۲۸۰٬۶۴۰/);
-  assert.match(html, /تخفیف طاقهٔ کامل — مشکی/);
+  assert.match(html, /تخفیف پارچهٔ کامل — مشکی/);
   // The discount rows add up to the goods total: 89,600,000 − 8,960,000 − 4,032,000.
   assert.match(html, /۲۸۰٬۰۰۰/);
   assert.match(html, /تخفیف تعداد \(۱۰٪\)/);
@@ -89,6 +89,21 @@ test("50 hats ask for the minimum instead of a price", () => {
   const html = render("base", { ...base, totalQuantity: 50 });
 
   assert.match(html, /برای دیدن قیمت، حداقل ۱۰۰ عدد انتخاب کنید/);
-  assert.doesNotMatch(html, /تخفیف طاقهٔ کامل/);
+  assert.doesNotMatch(html, /تخفیف پارچهٔ کامل/);
   assert.match(html, /برآورد برای یک رنگ؛ تقسیم رنگ‌ها ممکن است قیمت را تغییر دهد/);
+});
+
+test("an incomplete split names no colour on the full-bolt row", () => {
+  // 320 hats fill two bolts as one colour, but only 10 are split, all of them white.
+  const html = render("matrix", {
+    ...base,
+    colors: [
+      { code: "white", sizes: { 1: 10 } },
+      { code: "black", sizes: {} },
+    ],
+    totalQuantity: 320,
+  });
+
+  assert.match(html, /تخفیف پارچهٔ کامل/);
+  assert.doesNotMatch(html, /تخفیف پارچهٔ کامل — سفید/);
 });

@@ -44,16 +44,18 @@ function Checkout({
   return (
     <div className="grid gap-8">
       <section aria-labelledby="custom-order-address">
-        <h3 className="type-section-title" id="custom-order-address">نشانی تحویل</h3>
+        <h3 className="font-semibold" id="custom-order-address">نشانی تحویل</h3>
         <CheckoutAddressOptions
           addresses={addresses}
+          appearance="option"
           onChange={onAddressChange}
           value={choice.address ? String(choice.address.id) : ""}
         />
       </section>
       <section aria-labelledby="custom-order-shipping">
-        <h3 className="type-section-title" id="custom-order-shipping">روش ارسال</h3>
+        <h3 className="font-semibold" id="custom-order-shipping">روش ارسال</h3>
         <CheckoutShippingOptions
+          appearance="option"
           methods={choice.shippingMethods}
           onChange={onShippingChange}
           value={choice.method ? String(choice.method.id) : ""}
@@ -100,14 +102,14 @@ export function CustomOrderReviewAccount(props: CustomOrderReviewAccountProps) {
         {notice}
         <div aria-busy="true" className="grid gap-3 motion-safe:animate-pulse" role="status">
           <span className="sr-only">در حال آماده‌سازی…</span>
-          <div aria-hidden="true" className="bg-surface rounded-card h-24" />
-          <div aria-hidden="true" className="bg-surface rounded-card h-24" />
+          <div aria-hidden="true" className="bg-surface-secondary rounded-card h-24" />
+          <div aria-hidden="true" className="bg-surface-secondary rounded-card h-24" />
         </div>
       </>
     ))
     .with({ status: "signed-out" }, () => (
       <section aria-labelledby="custom-order-sign-in" className="grid gap-4">
-        <h3 className="type-section-title" id="custom-order-sign-in">برای ثبت سفارش وارد شوید</h3>
+        <h3 className="font-semibold" id="custom-order-sign-in">برای ثبت سفارش وارد شوید</h3>
         {notice}
         <InlineSignIn onSignedIn={props.onSignedIn} />
       </section>

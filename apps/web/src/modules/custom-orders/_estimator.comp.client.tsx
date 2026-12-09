@@ -88,7 +88,7 @@ export function CustomOrderEstimator({
             <Row
               key={saving.colorCode}
               className="text-event-soft-foreground"
-              label={saving.title ? `تخفیف طاقهٔ کامل — ${saving.title}` : "تخفیف طاقهٔ کامل"}
+              label={saving.title ? `تخفیف پارچهٔ کامل — ${saving.title}` : "تخفیف پارچهٔ کامل"}
             >
               − <Money amount={saving.amount} />
             </Row>

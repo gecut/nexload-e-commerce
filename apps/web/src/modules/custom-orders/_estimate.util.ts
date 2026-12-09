@@ -2,6 +2,7 @@ import { type CustomOrderQuote, quoteCustomOrder } from "@repo/contracts/custom-
 
 import {
   type CustomOrderCatalog,
+  isSplitComplete,
   toPricingInput,
   type WizardDraft,
   type WizardStage,
@@ -74,8 +75,9 @@ export function estimateFor(
 
     if (!line.fullBolts || withoutBolt <= line.lineTotal) return [];
 
-    // The first step prices one colour on the hat's behalf, so it names none.
-    const title = stage === "base"
+    // Step 1, and a split that does not yet match the total, price one colour on the order's
+    // behalf, so they name none.
+    const title = stage === "base" || !isSplitComplete(draft)
       ? null
       : (fabric?.colors.find((color) => color.code === line.colorCode)?.title ?? null);
 

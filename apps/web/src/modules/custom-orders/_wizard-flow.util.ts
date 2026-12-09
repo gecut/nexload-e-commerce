@@ -6,6 +6,7 @@ import { formatDecimal, formatNumber } from "@/shared/lib";
 
 import type { ReviewAccount } from "./_review-account.hook.client";
 
+import { withAutoLastCell } from "./_split.util";
 import {
   type ArtworkPick,
   type CustomOrderCatalog,
@@ -82,7 +83,7 @@ export function reduceWizard(catalog: CustomOrderCatalog, state: WizardState, ac
     })
     .with({ type: "edit" }, ({ draft }) => {
       // A new draft is a new price question: the refused quote no longer answers it.
-      const next = { ...state, draft, serverQuote: null };
+      const next = { ...state, draft: withAutoLastCell(draft), serverQuote: null };
 
       return { ...next, errors: refreshErrors(catalog, next) };
     })
@@ -102,13 +103,11 @@ export function reduceWizard(catalog: CustomOrderCatalog, state: WizardState, ac
 
       return { ...next, errors: refreshErrors(catalog, next) };
     })
-    .with({ type: "restore" }, ({ draft, filesDropped }) => ({
-      ...state,
-      draft,
-      errors: {},
-      filesDropped,
-      stage: firstInvalidStage(draft, catalog, state.files) ?? "review",
-    }))
+    .with({ type: "restore" }, ({ draft: stored, filesDropped }) => {
+      const draft = withAutoLastCell(stored);
+
+      return { ...state, draft, errors: {}, filesDropped, stage: firstInvalidStage(draft, catalog, state.files) ?? "review" };
+    })
     .with({ type: "reveal-invalid" }, () => {
       const stage = firstInvalidStage(state.draft, catalog, state.files);
 
@@ -119,9 +118,66 @@ export function reduceWizard(catalog: CustomOrderCatalog, state: WizardState, ac
     .exhaustive();
 }
 
+type QuantityTier = { discountBasisPoints: number; minimumQuantity: number };
+
+const QUANTITY_CHOICE_LIMIT = 4;
+
+/**
+ * The quantity chips of step 1: the model's minimum, then each quantity tier above it, so the tier
+ * discounts read as choices. At most four.
+ */
+export function quantityChoices(
+  minimum: number,
+  tiers: ReadonlyArray<QuantityTier>,
+): Array<{ discountBasisPoints: number | null; quantity: number }> {
+  const above = [...tiers]
+    .filter((tier) => tier.minimumQuantity > minimum)
+    .sort((a, b) => a.minimumQuantity - b.minimumQuantity)
+    .map((tier) => ({ discountBasisPoints: tier.discountBasisPoints, quantity: tier.minimumQuantity }));
+
+  return [{ discountBasisPoints: null, quantity: minimum }, ...above].slice(0, QUANTITY_CHOICE_LIMIT);
+}
+
+const LIGHT_LUMINANCE = 0.6;
+
+function channel(hex: string): number {
+  const value = Number.parseInt(hex, 16) / 255;
+
+  return value <= 0.039_28 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+/** Whether a catalog swatch is light enough to fade into white: relative luminance above 0.6. */
+export function isLightColor(hex: string): boolean {
+  const match6 = /^#?([\da-f]{6}|[\da-f]{3})$/i.exec(hex.trim());
+
+  if (!match6?.[1]) return false;
+
+  const digits = match6[1].length === 3 ? [...match6[1]].map((digit) => digit + digit).join("") : match6[1];
+  const luminance = 0.2126 * channel(digits.slice(0, 2))
+    + 0.7152 * channel(digits.slice(2, 4))
+    + 0.0722 * channel(digits.slice(4, 6));
+
+  return luminance > LIGHT_LUMINANCE;
+}
+
 /** The sum of one colour's sizes. */
 export function colorTotal(sizes: Record<number, number>): number {
   return Object.values(sizes).reduce((sum, quantity) => sum + quantity, 0);
+}
+
+/** A nudge toward a full fabric reaches only a colour this close to one: a tenth of its quantity. */
+const BOLT_NUDGE_SHARE = 0.1;
+
+/**
+ * The hats a colour misses to its next full fabric («پارچهٔ کامل»), when it is close enough to be
+ * worth saying: at most a tenth of its quantity (at least 1). Otherwise, or when it is full, null.
+ */
+export function boltNudge(quantity: number, capacity: number): number | null {
+  if (capacity <= 0 || quantity <= 0 || quantity % capacity === 0) return null;
+
+  const missing = capacity - (quantity % capacity);
+
+  return missing <= Math.max(1, Math.floor(quantity * BOLT_NUDGE_SHARE)) ? missing : null;
 }
 
 /**

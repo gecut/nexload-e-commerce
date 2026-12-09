@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { loadDraft, saveDraft } from "./_draft-storage.util";
-import { type CustomOrderCatalog, type WizardDraft } from "./_wizard-state.util";
+import { type CustomOrderCatalog, emptyDraft, type WizardDraft } from "./_wizard-state.util";
 
 const catalogFixture: CustomOrderCatalog = {
   decorationMethods: [{ id: 10, title: "گلدوزی", unitPrice: 80_000 }],
@@ -78,10 +78,12 @@ test("saveDraft and loadDraft round-trip excludes files and flags droppedFiles w
   const storage = createMemoryStorage();
   const draft: WizardDraft = {
     colors: [{ code: "black", sizes: { 1: 60, 2: 40 } }],
+    decoration: "custom",
     fabricId: 2,
     modelId: 1,
     notes: "توضیح",
     placements: [{ code: "front", methodId: 10 }],
+    sizeIds: [1, 2],
     totalQuantity: 100,
   };
 
@@ -106,10 +108,12 @@ test("loadDraft returns null for stale modelId or corrupt JSON and strips stale 
 
   const staleModel: WizardDraft = {
     colors: [],
+    decoration: "none",
     fabricId: 2,
     modelId: 999,
     notes: "",
     placements: [],
+    sizeIds: [],
     totalQuantity: 100,
   };
   saveDraft(storage, staleModel);
@@ -120,6 +124,7 @@ test("loadDraft returns null for stale modelId or corrupt JSON and strips stale 
       { code: "black", sizes: { 1: 50, 99: 20 } },
       { code: "navy", sizes: { 1: 30 } },
     ],
+    decoration: "custom",
     fabricId: 2,
     modelId: 1,
     notes: "",
@@ -127,18 +132,83 @@ test("loadDraft returns null for stale modelId or corrupt JSON and strips stale 
       { code: "front", methodId: 10 },
       { code: "back", methodId: 10 },
     ],
+    sizeIds: [1, 99],
     totalQuantity: 100,
   };
   saveDraft(storage, staleChildren);
   assert.deepEqual(loadDraft(storage, catalogFixture), {
     draft: {
       colors: [{ code: "black", sizes: { 1: 50 } }],
+      decoration: "custom",
       fabricId: 2,
       modelId: 1,
       notes: "",
       placements: [{ code: "front", methodId: 10 }],
+      sizeIds: [1],
       totalQuantity: 100,
     },
     droppedFiles: true,
   });
+});
+
+test("an older draft without sizeIds restores them from the sizes that hold hats, in the model's order", () => {
+  const storage = createMemoryStorage();
+
+  storage.setItem("nexload.custom-order.draft.v1", JSON.stringify({
+    colors: [{ code: "black", sizes: { 2: 60, 1: 40 } }],
+    fabricId: 2,
+    modelId: 1,
+    notes: "",
+    placements: [],
+    totalQuantity: 100,
+  }));
+
+  assert.deepEqual(loadDraft(storage, catalogFixture)?.draft.sizeIds, [1, 2]);
+});
+
+test("stored sizeIds come back in the model's order without sizes the model lost", () => {
+  const storage = createMemoryStorage();
+
+  storage.setItem("nexload.custom-order.draft.v1", JSON.stringify({
+    colors: [{ code: "black", sizes: { 1: 100 } }],
+    fabricId: 2,
+    modelId: 1,
+    notes: "",
+    placements: [],
+    sizeIds: [2, 9, 1],
+    totalQuantity: 100,
+  }));
+
+  assert.deepEqual(loadDraft(storage, catalogFixture)?.draft.sizeIds, [1, 2]);
+});
+
+function storeOlderDraft(storage: Storage, placements: { code: string; methodId: number }[]) {
+  storage.setItem("nexload.custom-order.draft.v1", JSON.stringify({
+    colors: [{ code: "black", sizes: { 1: 100 } }],
+    fabricId: 2,
+    modelId: 1,
+    notes: "",
+    placements,
+    totalQuantity: 100,
+  }));
+}
+
+test("an older draft with placements restores as «با طرح شما», without as «بدون طرح»", () => {
+  const storage = createMemoryStorage();
+
+  storeOlderDraft(storage, [{ code: "front", methodId: 10 }]);
+  assert.equal(loadDraft(storage, catalogFixture)?.draft.decoration, "custom");
+
+  storeOlderDraft(storage, []);
+  assert.equal(loadDraft(storage, catalogFixture)?.draft.decoration, "none");
+});
+
+test("a stored decoration choice is kept, an unanswered one too", () => {
+  const storage = createMemoryStorage();
+
+  saveDraft(storage, { ...emptyDraft, decoration: null, fabricId: 2, modelId: 1, totalQuantity: 100 });
+  assert.equal(loadDraft(storage, catalogFixture)?.draft.decoration, null);
+
+  saveDraft(storage, { ...emptyDraft, decoration: "custom", fabricId: 2, modelId: 1, totalQuantity: 100 });
+  assert.equal(loadDraft(storage, catalogFixture)?.draft.decoration, "custom");
 });

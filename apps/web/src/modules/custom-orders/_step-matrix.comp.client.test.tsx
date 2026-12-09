@@ -3,8 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withAutoLastCell } from "./_split.util";
 import { CustomOrderStepMatrix } from "./_step-matrix.comp.client";
-import { addToColor, colorTotal } from "./_wizard-flow.util";
 import { type CustomOrderCatalog, emptyDraft, type WizardDraft } from "./_wizard-state.util";
 
 // One model (25 cm a hat) on one fabric (4,000 cm a bolt): 160 hats fill a bolt.
@@ -58,50 +58,100 @@ function render(draft: WizardDraft) {
   return renderToStaticMarkup(<CustomOrderStepMatrix catalog={catalog} draft={draft} errors={{}} onChange={() => {}} />);
 }
 
-test("160 of 200 hats placed shows «باقی‌مانده: ۴۰» in the warning tone", () => {
-  const html = render({
-    ...emptyDraft,
-    colors: [
-      { code: "black", sizes: { 1: 100 } },
-      { code: "white", sizes: { 2: 60 } },
-    ],
-    fabricId: 2,
-    modelId: 1,
-    totalQuantity: 200,
-  });
-
-  assert.match(html, /class="[^"]*tone-warning[^"]*">باقی‌مانده: ۴۰</);
-  assert.doesNotMatch(html, /tone-success/);
-  // Only available colours are offered.
-  assert.doesNotMatch(html, /قرمز/);
+const twoByTwo: WizardDraft = withAutoLastCell({
+  ...emptyDraft,
+  colors: [
+    { code: "black", sizes: { 1: 40, 2: 50 } },
+    { code: "white", sizes: { 1: 20 } },
+  ],
+  fabricId: 2,
+  modelId: 1,
+  sizeIds: [1, 2],
+  totalQuantity: 150,
 });
 
-test("a balanced matrix shows the remainder in the success tone", () => {
-  const html = render({ ...emptyDraft, colors: [{ code: "black", sizes: { 1: 100 } }], fabricId: 2, modelId: 1, totalQuantity: 100 });
+function inputCount(html: string): number {
+  return html.match(/<input/g)?.length ?? 0;
+}
 
-  assert.match(html, /class="[^"]*tone-success[^"]*">باقی‌مانده: ۰</);
-});
-
-test("«افزودن ۲۰ عدد» on a 140-of-160 colour raises that colour and the total by 20", () => {
-  const draft: WizardDraft = {
+test("one colour and one size show a sentence and no quantity input", () => {
+  const html = render(withAutoLastCell({
     ...emptyDraft,
-    colors: [
-      { code: "black", sizes: { 1: 100, 2: 40 } },
-      { code: "white", sizes: { 2: 60 } },
-    ],
+    colors: [{ code: "black", sizes: {} }],
     fabricId: 2,
     modelId: 1,
-    totalQuantity: 200,
-  };
+    sizeIds: [2],
+    totalQuantity: 150,
+  }));
 
-  assert.match(render(draft), /۱۴۰ از ۱۶۰ — ۲۰ عدد تا تخفیف طاقهٔ کامل/);
-  assert.match(render(draft), /افزودن ۲۰ عدد/);
+  assert.match(html, /۱۵۰ عدد مشکی، سایز M/);
+  assert.equal(inputCount(html), 0);
+});
 
-  const next = addToColor(draft, "black", 20, 1);
+test("the last cell is a value captioned «خودکار», not an input", () => {
+  const html = render(twoByTwo);
 
-  assert.equal(colorTotal(next.colors[0]?.sizes ?? {}), 160);
-  assert.deepEqual(next.colors[0]?.sizes, { 1: 120, 2: 40 });
-  assert.deepEqual(next.colors[1], draft.colors[1]);
-  assert.equal(next.totalQuantity, 220);
-  assert.match(render(next), /۱ طاقهٔ کامل/);
+  assert.equal(inputCount(html), 3);
+  assert.match(html, /<output[^>]*>(?:(?!<\/output>).)*۴۰/s);
+  assert.match(html, /خودکار/);
+});
+
+test("only chosen sizes become columns", () => {
+  const html = render(withAutoLastCell({ ...twoByTwo, sizeIds: [2] }));
+
+  assert.doesNotMatch(html, /سایز S<\/span>|<label[^>]*>سایز S/);
+  assert.equal(inputCount(html), 1);
+});
+
+test("an over split shows «۳۰ عدد بیشتر از تعداد کل»", () => {
+  const html = render(withAutoLastCell({
+    ...twoByTwo,
+    colors: [{ code: "black", sizes: { 1: 100, 2: 80 } }, { code: "white", sizes: { 1: 0 } }],
+  }));
+
+  assert.match(html, /۳۰ عدد بیشتر از تعداد کل/);
+});
+
+test("the total reads «۱۵۰ عدد» with «تغییر»", () => {
+  const html = render(twoByTwo);
+
+  assert.match(html, /تعداد کل[^<]*(<[^>]*>)*[^<]*۱۵۰ عدد/);
+  assert.match(html, /<button[^>]*>(?:(?!<\/button>).)*تغییر/s);
+});
+
+test("a white swatch gets the light edge", () => {
+  const html = render({ ...emptyDraft, colors: [{ code: "white", sizes: { 1: 100 } }], fabricId: 2, modelId: 1, sizeIds: [1], totalQuantity: 100 });
+
+  assert.match(html, /swatch-light-edge/);
+});
+
+test("a colour 10 hats short of a full fabric is nudged; one far from it is not", () => {
+  const near = render(withAutoLastCell({ ...emptyDraft, colors: [{ code: "black", sizes: {} }], fabricId: 2, modelId: 1, sizeIds: [1], totalQuantity: 150 }));
+
+  assert.match(near, /با ۱۰ عدد دیگر از این رنگ، ۵٪ تخفیف پارچهٔ کامل/);
+  assert.match(near, /افزودن ۱۰ عدد/);
+
+  const far = render(withAutoLastCell({ ...emptyDraft, colors: [{ code: "black", sizes: {} }], fabricId: 2, modelId: 1, sizeIds: [1], totalQuantity: 100 }));
+
+  assert.doesNotMatch(far, /پارچهٔ کامل/);
+
+  const full = render(withAutoLastCell({ ...emptyDraft, colors: [{ code: "black", sizes: {} }], fabricId: 2, modelId: 1, sizeIds: [1], totalQuantity: 160 }));
+
+  assert.match(full, /پارچهٔ کامل — ۵٪ تخفیف/);
+});
+
+test("the size chips offer the model's sizes", () => {
+  const html = render(twoByTwo);
+
+  assert.match(html, /aria-label="سایزها"/);
+  assert.equal(html.match(/aria-pressed="true"/g)?.length, 4);
+});
+
+test("the auto cell keeps its value in its accessible name and does not announce on every key", () => {
+  const html = render(twoByTwo);
+  const output = html.match(/<output[^>]*>(?:(?!<\/output>).)*<\/output>/s)?.[0] ?? "";
+
+  assert.doesNotMatch(output, /aria-label=/);
+  assert.match(output, /aria-live="off"/);
+  assert.match(output, /سفید — سایز M/);
 });

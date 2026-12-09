@@ -3,6 +3,8 @@ import type { CustomOrderDetail } from "@repo/contracts/custom-orders";
 import { formatNumber } from "@/shared/lib";
 import { SectionHeader } from "@/shared/ui";
 
+import { isLightColor } from "./_wizard-flow.util";
+
 type SnapshotColor = CustomOrderDetail["configurationSnapshot"]["colors"][number];
 type SnapshotSize = SnapshotColor["sizes"][number];
 
@@ -52,13 +54,13 @@ export function CustomOrderColorSizeTable({ colors }: CustomOrderColorSizeTableP
                   <span className="inline-flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="size-3.5 shrink-0 rounded-full"
+                      className={`size-3.5 shrink-0 rounded-full${isLightColor(color.hex) ? " swatch-light-edge" : ""}`}
                       style={{ backgroundColor: color.hex }}
                     />
                     <span>{color.title}</span>
                     {color.fullBolts ? (
                       <span className="type-caption text-event-soft-foreground">
-                        (طاقهٔ کامل)
+                        (پارچهٔ کامل)
                       </span>
                     ) : null}
                   </span>

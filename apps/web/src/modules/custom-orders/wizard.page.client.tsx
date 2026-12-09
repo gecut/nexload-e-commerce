@@ -17,7 +17,6 @@ import { useReviewAccount } from "./_review-account.hook.client";
 import { CustomOrderStepBase } from "./_step-base.comp.client";
 import { customOrderStageCopy, CustomOrderStepList } from "./_step-list.comp.client";
 import { CustomOrderStepMatrix } from "./_step-matrix.comp.client";
-import { CustomOrderStepNotes } from "./_step-notes.comp.client";
 import { CustomOrderStepPlacements } from "./_step-placements.comp.client";
 import { CustomOrderStepReview } from "./_step-review.comp.client";
 import { useCustomOrderSubmit } from "./_submit.hook.client";
@@ -38,6 +37,7 @@ import {
   stageErrors,
   type WizardDraft,
   type WizardStage,
+  wizardStages,
 } from "./_wizard-state.util";
 
 export type CustomOrderWizardProps = {
@@ -47,7 +47,7 @@ export type CustomOrderWizardProps = {
 
 const DRAFT_SAVE_DELAY_MS = 300;
 
-/** `/custom-order`: five steps in one card, the live estimate beside it (in the bottom bar on a phone). */
+/** `/custom-order`: four steps on the open page, the live estimate beside them (in the bottom bar on a phone). */
 export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProps) {
   const [state, dispatch] = useReducer(
     (current: WizardState, action: WizardAction) => reduceWizard(catalog, current, action),
@@ -56,6 +56,9 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   );
   const [picked, setPicked] = useState({ addressId: "", shippingMethodId: "" });
   const [payNotice, setPayNotice] = useState<string | null>(null);
+  // Which way the visitor last moved, so the arriving step enters from that side. Null on the
+  // first render and after a restore: a step that was already there does not move.
+  const [direction, setDirection] = useState<"back" | "forward" | null>(null);
   // A focus move waits for the render that shows its target; `seq` repeats a move to the same target.
   const [focusRequest, setFocusRequest] = useState<{ seq: number; target: WizardFocusTarget } | null>(null);
   const cardRef = useRef<HTMLElement>(null);
@@ -108,11 +111,13 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const continueStep = () => {
     const hasErrors = Object.keys(stageErrors(stage, draft, catalog, state.files)).length > 0;
 
+    setDirection("forward");
     dispatch({ type: "continue" });
     focusAfterRender(hasErrors ? "invalid" : "heading");
   };
 
   const goTo = (next: WizardStage) => {
+    setDirection(wizardStages.indexOf(next) < wizardStages.indexOf(stage) ? "back" : "forward");
     dispatch({ stage: next, type: "go-to" });
     focusAfterRender("heading");
   };
@@ -120,6 +125,7 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const pay = () => {
     setPayNotice(null);
     if (firstInvalidStage(draft, catalog, state.files) !== null) {
+      setDirection("back");
       dispatch({ type: "reveal-invalid" });
       focusAfterRender("invalid");
 
@@ -148,20 +154,19 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
       پرداخت بیعانه
     </Button>
   ) : (
-    <Button className="font-semibold" onPress={continueStep} variant="primary">ادامه</Button>
+    <Button className="font-semibold sm:min-w-40" onPress={continueStep} variant="primary">ادامه</Button>
   );
   const copy = customOrderStageCopy[stage];
 
   return (
     <div className="gap-block grid items-start lg:grid-cols-3">
-      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-card bg-surface-secondary rounded-surface scroll-mt-header min-w-0 p-6 sm:p-8 lg:col-span-2">
+      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-open scroll-mt-header min-w-0 lg:col-span-2">
         <CustomOrderStepList current={stage} onGoTo={goTo} />
-        <div key={stage} className="ease-standard duration-base mt-8 grid gap-8 transition-[opacity,translate] starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0">
+        <div key={stage} className="step-enter mt-8 grid gap-8" data-direction={direction ?? undefined}>
           <header>
             <h2 ref={headingRef} className="type-section-title outline-none" id="custom-order-step-title" tabIndex={-1}>
-              {copy.title}
+              {copy.question}
             </h2>
-            <p className="text-muted type-body mt-1">{copy.description}</p>
           </header>
           {match(stage)
             .with("base", () => <CustomOrderStepBase catalog={catalog} draft={draft} errors={state.errors} estimate={estimate} onChange={edit} />)
@@ -179,7 +184,6 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
                 rejections={state.rejections}
               />
             ))
-            .with("notes", () => <CustomOrderStepNotes draft={draft} errors={state.errors} onChange={edit} />)
             .with("review", () => (
               <CustomOrderStepReview
                 account={account}
@@ -199,9 +203,10 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
               />
             ))
             .exhaustive()}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* More space above the step's buttons than between its questions: they close the step. */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
             {stage === "base" ? <span /> : (
-              <Button onPress={() => goTo(previousStage(stage))} variant="secondary">مرحله قبل</Button>
+              <Button className="sm:min-w-32" onPress={() => goTo(previousStage(stage))} variant="secondary">مرحله قبل</Button>
             )}
             {stage === "review" ? null : primary}
           </div>

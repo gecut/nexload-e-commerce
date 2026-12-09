@@ -21,9 +21,9 @@ type BlockProps = { children: ReactNode; onEdit: () => void; title: string };
 
 function Block({ children, onEdit, title }: BlockProps) {
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="type-label text-muted">{title}</h3>
+        <h3 className="font-semibold">{title}</h3>
         <TextButton className="text-accent min-h-control-sm cursor-pointer font-semibold" onPress={onEdit} type="button">
           ویرایش
         </TextButton>
@@ -33,18 +33,21 @@ function Block({ children, onEdit, title }: BlockProps) {
   );
 }
 
-/** Step 5: the order read back, then sign-in or address, shipping and the deposit payment. */
+/** Step 4: the order read back, then sign-in or address, shipping and the deposit payment. */
 export function CustomOrderStepReview(props: CustomOrderStepReviewProps) {
   const { catalog, draft, files, onEdit } = props;
   const model = catalog.models.find((item) => item.id === draft.modelId);
   const fabric = catalog.fabrics.find((item) => item.id === draft.fabricId);
-  const sizes = (model?.allowedSizeIds ?? []).flatMap((id) => catalog.sizes.filter((size) => size.id === id));
+  // Only the chosen sizes, in the model's order: a column of zeros reads as a mistake.
+  const sizes = (model?.allowedSizeIds ?? [])
+    .filter((id) => draft.sizeIds.includes(Number(id)))
+    .flatMap((id) => catalog.sizes.filter((size) => size.id === id));
 
   return (
     <div className="grid gap-10">
       <div className="grid gap-8">
-        <Block onEdit={() => onEdit("base")} title="مدل و پارچه">
-          <p className="font-semibold break-words">{model?.title}</p>
+        <Block onEdit={() => onEdit("base")} title="کلاه">
+          <p className="break-words">{model?.title}</p>
           <p className="text-muted break-words">
             {fabric?.title} — {formatNumber(draft.totalQuantity)} عدد
           </p>
@@ -82,7 +85,7 @@ export function CustomOrderStepReview(props: CustomOrderStepReviewProps) {
         </Block>
         <Block onEdit={() => onEdit("placements")} title="طرح">
           {draft.placements.length === 0 ? (
-            <p>بدون تزئین</p>
+            <p>بدون طرح</p>
           ) : (
             <ul className="grid gap-2">
               {draft.placements.map((placement) => (
@@ -102,8 +105,12 @@ export function CustomOrderStepReview(props: CustomOrderStepReviewProps) {
             </ul>
           )}
         </Block>
-        <Block onEdit={() => onEdit("notes")} title="توضیحات">
-          <p className="break-words whitespace-pre-line">{draft.notes.trim() === "" ? "—" : draft.notes}</p>
+        <Block onEdit={() => onEdit("placements")} title="توضیح برای کارگاه">
+          {draft.notes.trim() === "" ? (
+            <p className="text-muted">توضیحی ننوشته‌اید.</p>
+          ) : (
+            <p className="break-words whitespace-pre-line">{draft.notes}</p>
+          )}
         </Block>
       </div>
       {/* The pay press moves here when sign-in, an address or a shipping method is still missing. */}

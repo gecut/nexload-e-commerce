@@ -9,6 +9,8 @@ const wizardDraftSchema = z.object({
     code: z.string().min(1),
     sizes: z.record(z.string(), z.number().int().nonnegative()),
   })),
+  // Drafts saved before the with-or-without-design choice have no field; it is derived on load.
+  decoration: z.enum(["custom", "none"]).nullable().optional(),
   fabricId: z.number().int().positive().nullable(),
   modelId: z.number().int().positive().nullable(),
   notes: z.string(),
@@ -16,6 +18,8 @@ const wizardDraftSchema = z.object({
     code: z.string().min(1),
     methodId: z.number().int().positive(),
   })),
+  // Drafts saved before sizes were chosen on their own have no list; it is derived on load.
+  sizeIds: z.array(z.number().int().positive()).optional(),
   totalQuantity: z.number().int().nonnegative(),
 });
 
@@ -38,10 +42,12 @@ function toNumericId(id: string | number | null | undefined): number | null {
 export function saveDraft(storage: Storage, draft: WizardDraft): void {
   const payload: WizardDraft = {
     colors: draft.colors,
+    decoration: draft.decoration,
     fabricId: draft.fabricId,
     modelId: draft.modelId,
     notes: draft.notes,
     placements: draft.placements,
+    sizeIds: draft.sizeIds,
     totalQuantity: draft.totalQuantity,
   };
 
@@ -97,6 +103,10 @@ export function loadDraft(
       })
     : [];
 
+  const modelSizeIds = model?.allowedSizeIds.map(toNumericId).filter((id): id is number => id !== null) ?? [];
+  const wanted = new Set(data.sizeIds ?? colors.flatMap((c) => Object.keys(c.sizes).map(Number)));
+  const sizeIds = modelSizeIds.filter((id) => wanted.has(id));
+
   const validMethods = new Set(catalog.decorationMethods.map((m) => toNumericId(m.id)).filter((id): id is number => id !== null));
   const placements = model
     ? data.placements.filter((p) => {
@@ -109,10 +119,12 @@ export function loadDraft(
   return {
     draft: {
       colors,
+      decoration: data.decoration === undefined ? (placements.length > 0 ? "custom" : "none") : data.decoration,
       fabricId: toNumericId(fabric?.id),
       modelId: toNumericId(model?.id),
       notes: data.notes,
       placements,
+      sizeIds,
       totalQuantity: data.totalQuantity,
     },
     droppedFiles: placements.length > 0,

@@ -74,9 +74,11 @@ const catalog: CustomOrderCatalog = {
 const completeDraft: WizardDraft = {
   ...emptyDraft,
   colors: [{ code: "black", sizes: { 1: 320 } }],
+  decoration: "custom",
   fabricId: 2,
   modelId: 1,
   placements: [{ code: "front", methodId: 10 }],
+  sizeIds: [1],
   totalQuantity: 320,
 };
 
@@ -269,7 +271,7 @@ test("a block whose controls are hidden takes focus itself", () => {
   assert.equal(block.tabIndex, -1);
 });
 
-test("the placement switch is named by its title inside one <label>", () => {
+test("a placement is a pressable option named by its title", () => {
   const draft = { ...completeDraft, placements: [] };
   const html = renderToStaticMarkup(
     <CustomOrderStepPlacements
@@ -285,8 +287,7 @@ test("the placement switch is named by its title inside one <label>", () => {
     />,
   );
 
-  assert.match(html, /<span class="[^"]*" data-slot="label">جلو<\/span>/);
-  assert.equal(html.match(/<label/g)?.length, 1);
+  assert.match(html, /<button[^>]*aria-pressed="false"[^>]*>جلو<\/button>/);
 });
 
 test("pay while signed out explains why and points at the inline sign-in", () => {

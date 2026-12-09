@@ -6,7 +6,7 @@ import { formatNumber } from "@/shared/lib";
 
 export type { CustomOrderCatalog } from "@repo/contracts/custom-orders";
 
-export const wizardStages = ["base", "matrix", "placements", "notes", "review"] as const;
+export const wizardStages = ["base", "matrix", "placements", "review"] as const;
 export type WizardStage = (typeof wizardStages)[number];
 
 export type WizardDraft = {
@@ -14,7 +14,11 @@ export type WizardDraft = {
   fabricId: number | null;
   totalQuantity: number;
   colors: { code: string; sizes: Record<number, number> }[];
+  /** The chosen sizes, in the model's size order; every chosen colour gets each of them. */
+  sizeIds: number[];
   placements: { code: string; methodId: number }[];
+  /** «بدون طرح» or «با طرح شما»; null until the visitor answers. */
+  decoration: "custom" | "none" | null;
   notes: string;
 };
 
@@ -22,10 +26,12 @@ export type ArtworkPick = { file: File; previewUrl: string | null };
 
 export const emptyDraft: WizardDraft = {
   colors: [],
+  decoration: null,
   fabricId: null,
   modelId: null,
   notes: "",
   placements: [],
+  sizeIds: [],
   totalQuantity: 0,
 };
 
@@ -90,6 +96,8 @@ function matrixErrors(draft: WizardDraft, catalog: CustomOrderCatalog): Record<s
     errors.totalQuantity = `حداقل ${formatNumber(model.minimumOrderQuantity)} عدد`;
   }
 
+  if (draft.sizeIds.length === 0) errors.sizes = "حداقل یک سایز انتخاب کنید";
+
   if (draft.colors.length === 0) {
     errors.colors = "حداقل یک رنگ انتخاب کنید";
 
@@ -118,14 +126,19 @@ function matrixErrors(draft: WizardDraft, catalog: CustomOrderCatalog): Record<s
     matrixSum += row.total;
   }
 
-  if (matrixSum < draft.totalQuantity) {
+  // A chosen colour the split left at zero would vanish from the order without a word.
+  const empty = draft.colors.find((color) => sumColorSizes(color.sizes).total === 0);
+
+  if (empty && matrixSum <= draft.totalQuantity) {
+    const title = fabric?.colors.find((c) => c.code === empty.code)?.title ?? empty.code;
+
+    errors.matrix = `برای رنگ ${title} تعدادی ننوشته‌اید`;
+  } else if (matrixSum < draft.totalQuantity) {
     const remaining = draft.totalQuantity - matrixSum;
 
     errors.matrix = `جمع جدول باید ${formatNumber(draft.totalQuantity)} باشد؛ ${formatNumber(remaining)} عدد مانده`;
   } else if (matrixSum > draft.totalQuantity) {
-    const excess = matrixSum - draft.totalQuantity;
-
-    errors.matrix = `جمع جدول باید ${formatNumber(draft.totalQuantity)} باشد؛ ${formatNumber(excess)} عدد اضافه است`;
+    errors.matrix = `${formatNumber(matrixSum - draft.totalQuantity)} عدد بیشتر از تعداد کل`;
   }
 
   return errors;
@@ -157,6 +170,12 @@ function placementErrors(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   const model = findModel(catalog, draft.modelId);
+
+  if (draft.decoration === null) {
+    errors.decoration = "یکی را انتخاب کنید";
+  } else if (draft.decoration === "custom" && draft.placements.length === 0) {
+    errors.decoration = "حداقل یک جایگاه را انتخاب کنید";
+  }
 
   for (const placement of draft.placements) {
     const def = model?.placements.find((p) => p.code === placement.code);
@@ -195,8 +214,8 @@ export function stageErrors(
   return match(stage)
     .with("base", () => baseErrors(draft, catalog))
     .with("matrix", () => matrixErrors(draft, catalog))
-    .with("placements", () => placementErrors(draft, catalog, files))
-    .with("notes", () => notesErrors(draft))
+    // The notes field sits at the end of the artwork step.
+    .with("placements", () => ({ ...placementErrors(draft, catalog, files), ...notesErrors(draft) }))
     .with("review", () => ({
       ...baseErrors(draft, catalog),
       ...matrixErrors(draft, catalog),
@@ -220,6 +239,13 @@ export function firstInvalidStage(
   return null;
 }
 
+/** Whether the colour × size table holds exactly the total: only then is the split priced. */
+export function isSplitComplete(draft: WizardDraft): boolean {
+  const placed = draft.colors.reduce((sum, color) => sum + sumColorSizes(color.sizes).total, 0);
+
+  return placed === draft.totalQuantity;
+}
+
 export function toPricingInput(
   stage: WizardStage,
   draft: WizardDraft,
@@ -236,16 +262,24 @@ export function toPricingInput(
     return method ? [method.unitPrice] : [];
   });
 
-  const colors = match(stage)
-    .with("base", () => {
-      if (!Number.isSafeInteger(draft.totalQuantity) || draft.totalQuantity < 1) return [];
+  // The total as one colour: step 1's price, kept until the split matches the total so the price
+  // does not jump while the visitor types into the colour × size table.
+  const wholeOrder = (colorCode: string | undefined) => {
+    if (!Number.isSafeInteger(draft.totalQuantity) || draft.totalQuantity < 1) return [];
 
-      return [{ colorCode: fabric.colors[0]?.code ?? "default", quantity: draft.totalQuantity }];
-    })
-    .with("matrix", "placements", "notes", "review", () =>
-      draft.colors
+    return [{ colorCode: colorCode ?? "default", quantity: draft.totalQuantity }];
+  };
+  const colors = match(stage)
+    .with("base", () => wholeOrder(fabric.colors[0]?.code))
+    .with("matrix", "placements", "review", () => {
+      const split = draft.colors
         .map((color) => ({ colorCode: color.code, quantity: sumColorSizes(color.sizes).total }))
-        .filter((color) => color.quantity > 0))
+        .filter((color) => color.quantity > 0);
+
+      if (isSplitComplete(draft)) return split;
+
+      return wholeOrder(draft.colors[0]?.code ?? fabric.colors[0]?.code);
+    })
     .exhaustive();
 
   if (colors.length === 0) return null;
