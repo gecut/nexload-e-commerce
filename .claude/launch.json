@@ -94,6 +94,30 @@
         "set -a; . /private/tmp/claude-501/s/389779717850/scratchpad/lean-secrets.env; set +a; cd apps/api && nice -n 10 bun run build && exec nice -n 10 bun --smol --env-file=.env dist/index.js"
       ],
       "port": 3002
+    },
+    {
+      "name": "co-cms-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/465372767095/scratchpad/run-cms-preview.sh"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "co-api-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/465372767095/scratchpad/run-api-preview.sh"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "co-web-dev",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/465372767095/scratchpad/run-web-dev.sh"
+      ],
+      "port": 3000
     }
   ]
 }
