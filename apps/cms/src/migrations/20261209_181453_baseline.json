@@ -323,6 +323,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "session_version": {
+          "name": "session_version",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "first_name": {
           "name": "first_name",
           "type": "varchar",
@@ -1187,6 +1194,20 @@
           "notNull": false,
           "default": true
         },
+        "show_on_home": {
+          "name": "show_on_home",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
         "seo_title": {
           "name": "seo_title",
           "type": "varchar",
@@ -1265,6 +1286,36 @@
           "columns": [
             {
               "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "categories_show_on_home_idx": {
+          "name": "categories_show_on_home_idx",
+          "columns": [
+            {
+              "expression": "show_on_home",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "categories_sort_order_idx": {
+          "name": "categories_sort_order_idx",
+          "columns": [
+            {
+              "expression": "sort_order",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1358,6 +1409,20 @@
           "notNull": false,
           "default": "'draft'"
         },
+        "review_count": {
+          "name": "review_count",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "rating_sum": {
+          "name": "rating_sum",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "title": {
           "name": "title",
           "type": "varchar",
@@ -1376,6 +1441,12 @@
           "primaryKey": false,
           "notNull": false,
           "default": true
+        },
+        "search_key": {
+          "name": "search_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "description": {
           "name": "description",
@@ -1437,6 +1508,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "products_search_key_idx": {
+          "name": "products_search_key_idx",
+          "columns": [
+            {
+              "expression": "search_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2122,6 +2208,14 @@
           "notNull": false,
           "default": true
         },
+        "group": {
+          "name": "group",
+          "type": "enum_tags_group",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'other'"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -2149,6 +2243,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "tags_group_idx": {
+          "name": "tags_group_idx",
+          "columns": [
+            {
+              "expression": "group",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3004,6 +3113,89 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.shipping_methods_provinces": {
+      "name": "shipping_methods_provinces",
+      "schema": "",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "enum_shipping_methods_provinces",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "shipping_methods_provinces_order_idx": {
+          "name": "shipping_methods_provinces_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shipping_methods_provinces_parent_idx": {
+          "name": "shipping_methods_provinces_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shipping_methods_provinces_parent_fk": {
+          "name": "shipping_methods_provinces_parent_fk",
+          "tableFrom": "shipping_methods_provinces",
+          "tableTo": "shipping_methods",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.shipping_methods": {
       "name": "shipping_methods",
       "schema": "",
@@ -3026,6 +3218,42 @@
           "primaryKey": false,
           "notNull": true
         },
+        "provider": {
+          "name": "provider",
+          "type": "enum_shipping_methods_provider",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'other'"
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payment_mode": {
+          "name": "payment_mode",
+          "type": "enum_shipping_methods_payment_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'prepaid'"
+        },
+        "available_in": {
+          "name": "available_in",
+          "type": "enum_shipping_methods_available_in",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'storefront'"
+        },
+        "tracking_url_template": {
+          "name": "tracking_url_template",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "price": {
           "name": "price",
           "type": "numeric",
@@ -3034,6 +3262,24 @@
         },
         "free_above": {
           "name": "free_above",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "minimum_order_amount": {
+          "name": "minimum_order_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "maximum_order_amount": {
+          "name": "maximum_order_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "minimum_item_count": {
+          "name": "minimum_item_count",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
@@ -3085,6 +3331,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shipping_methods_available_in_idx": {
+          "name": "shipping_methods_available_in_idx",
+          "columns": [
+            {
+              "expression": "available_in",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3940,6 +4201,24 @@
           "notNull": false,
           "default": "'pending-payment'"
         },
+        "tracking_code": {
+          "name": "tracking_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipped_at": {
+          "name": "shipped_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivered_at": {
+          "name": "delivered_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "subtotal": {
           "name": "subtotal",
           "type": "numeric",
@@ -3958,11 +4237,31 @@
           "primaryKey": false,
           "notNull": true
         },
+        "tax_amount": {
+          "name": "tax_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "final_amount": {
           "name": "final_amount",
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
+        },
+        "tax_snapshot_rate_basis_points": {
+          "name": "tax_snapshot_rate_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tax_snapshot_prices_include_tax": {
+          "name": "tax_snapshot_prices_include_tax",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "customer_snapshot_first_name": {
           "name": "customer_snapshot_first_name",
@@ -4054,17 +4353,37 @@
           "primaryKey": false,
           "notNull": false
         },
+        "shipping_method_snapshot_payment_mode": {
+          "name": "shipping_method_snapshot_payment_mode",
+          "type": "enum_orders_shipping_method_snapshot_payment_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "shipping_method_snapshot_price": {
           "name": "shipping_method_snapshot_price",
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
         },
+        "shipping_method_snapshot_provider": {
+          "name": "shipping_method_snapshot_provider",
+          "type": "enum_orders_shipping_method_snapshot_provider",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "shipping_method_snapshot_title": {
           "name": "shipping_method_snapshot_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "shipping_method_snapshot_tracking_url_template": {
+          "name": "shipping_method_snapshot_tracking_url_template",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "discount_snapshot": {
           "name": "discount_snapshot",
@@ -4183,6 +4502,21 @@
           "columns": [
             {
               "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "orders_tracking_code_idx": {
+          "name": "orders_tracking_code_idx",
+          "columns": [
+            {
+              "expression": "tracking_code",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4687,11 +5021,33 @@
           "primaryKey": true,
           "notNull": true
         },
+        "target_type": {
+          "name": "target_type",
+          "type": "enum_payments_target_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'order'"
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "enum_payments_purpose",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'full'"
+        },
         "order_id": {
           "name": "order_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "custom_order_id": {
+          "name": "custom_order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         },
         "amount": {
           "name": "amount",
@@ -4741,6 +5097,36 @@
         }
       },
       "indexes": {
+        "payments_target_type_idx": {
+          "name": "payments_target_type_idx",
+          "columns": [
+            {
+              "expression": "target_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_purpose_idx": {
+          "name": "payments_purpose_idx",
+          "columns": [
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payments_order_idx": {
           "name": "payments_order_idx",
           "columns": [
@@ -4751,7 +5137,22 @@
               "nulls": "last"
             }
           ],
-          "isUnique": true,
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_custom_order_idx": {
+          "name": "payments_custom_order_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -4800,6 +5201,48 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "order_purpose_idx": {
+          "name": "order_purpose_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "customOrder_purpose_idx": {
+          "name": "customOrder_purpose_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -4809,6 +5252,19 @@
           "tableTo": "orders",
           "columnsFrom": [
             "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "payments_custom_order_id_custom_orders_id_fk": {
+          "name": "payments_custom_order_id_custom_orders_id_fk",
+          "tableFrom": "payments",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_order_id"
           ],
           "columnsTo": [
             "id"
@@ -5317,11 +5773,69 @@
           "primaryKey": false,
           "notNull": true
         },
+        "status": {
+          "name": "status",
+          "type": "enum_payment_refunds_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'pending'"
+        },
+        "cause": {
+          "name": "cause",
+          "type": "enum_payment_refunds_cause",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'other'"
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "destination_sheba": {
+          "name": "destination_sheba",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_card_number": {
+          "name": "destination_card_number",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_holder_name": {
+          "name": "destination_holder_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "provider_reference": {
           "name": "provider_reference",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "transferred_at": {
+          "name": "transferred_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requested_by_id": {
+          "name": "requested_by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rejection_note": {
+          "name": "rejection_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "outcome": {
           "name": "outcome",
@@ -5329,12 +5843,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "reason": {
-          "name": "reason",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
         },
         "restock": {
           "name": "restock",
@@ -5347,13 +5855,13 @@
           "name": "recorded_by_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "recorded_at": {
           "name": "recorded_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -5386,6 +5894,36 @@
           "method": "btree",
           "with": {}
         },
+        "payment_refunds_status_idx": {
+          "name": "payment_refunds_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_refunds_cause_idx": {
+          "name": "payment_refunds_cause_idx",
+          "columns": [
+            {
+              "expression": "cause",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payment_refunds_provider_reference_idx": {
           "name": "payment_refunds_provider_reference_idx",
           "columns": [
@@ -5397,6 +5935,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_refunds_requested_by_idx": {
+          "name": "payment_refunds_requested_by_idx",
+          "columns": [
+            {
+              "expression": "requested_by_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -5476,6 +6029,19 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "payment_refunds_requested_by_id_staff_id_fk": {
+          "name": "payment_refunds_requested_by_id_staff_id_fk",
+          "tableFrom": "payment_refunds",
+          "tableTo": "staff",
+          "columnsFrom": [
+            "requested_by_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "payment_refunds_recorded_by_id_staff_id_fk": {
           "name": "payment_refunds_recorded_by_id_staff_id_fk",
           "tableFrom": "payment_refunds",
@@ -5522,7 +6088,7 @@
           "name": "order_item_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "verified_purchase": {
           "name": "verified_purchase",
@@ -5794,6 +6360,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "custom_order_id": {
+          "name": "custom_order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "type": {
           "name": "type",
           "type": "enum_notifications_type",
@@ -5816,6 +6388,13 @@
         "action_url": {
           "name": "action_url",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "route_key": {
+          "name": "route_key",
+          "type": "enum_notifications_route_key",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -5874,6 +6453,21 @@
           "columns": [
             {
               "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notifications_custom_order_idx": {
+          "name": "notifications_custom_order_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5986,6 +6580,19 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "notifications_custom_order_id_custom_orders_id_fk": {
+          "name": "notifications_custom_order_id_custom_orders_id_fk",
+          "tableFrom": "notifications",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -6008,7 +6615,7 @@
           "name": "notification_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "channel": {
           "name": "channel",
@@ -6024,11 +6631,26 @@
           "primaryKey": false,
           "notNull": true
         },
+        "template_key": {
+          "name": "template_key",
+          "type": "enum_notification_deliveries_template_key",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tokens": {
+          "name": "tokens",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
         "provider": {
           "name": "provider",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'kavenegar'"
         },
         "status": {
           "name": "status",
@@ -6071,6 +6693,12 @@
         },
         "provider_reference": {
           "name": "provider_reference",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_status": {
+          "name": "provider_status",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -6144,6 +6772,21 @@
           "columns": [
             {
               "expression": "recipient",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notification_deliveries_template_key_idx": {
+          "name": "notification_deliveries_template_key_idx",
+          "columns": [
+            {
+              "expression": "template_key",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -7876,6 +8519,1931 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.hat_models_placements": {
+      "name": "hat_models_placements",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "hat_models_placements_order_idx": {
+          "name": "hat_models_placements_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_placements_parent_id_idx": {
+          "name": "hat_models_placements_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "hat_models_placements_parent_id_fk": {
+          "name": "hat_models_placements_parent_id_fk",
+          "tableFrom": "hat_models_placements",
+          "tableTo": "hat_models",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hat_models": {
+      "name": "hat_models",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug_lock": {
+          "name": "slug_lock",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumption_cm": {
+          "name": "consumption_cm",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labor_price": {
+          "name": "labor_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minimum_order_quantity": {
+          "name": "minimum_order_quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "hat_models_slug_idx": {
+          "name": "hat_models_slug_idx",
+          "columns": [
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_image_idx": {
+          "name": "hat_models_image_idx",
+          "columns": [
+            {
+              "expression": "image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_active_idx": {
+          "name": "hat_models_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_sort_order_idx": {
+          "name": "hat_models_sort_order_idx",
+          "columns": [
+            {
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_updated_at_idx": {
+          "name": "hat_models_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_created_at_idx": {
+          "name": "hat_models_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "hat_models_image_id_media_id_fk": {
+          "name": "hat_models_image_id_media_id_fk",
+          "tableFrom": "hat_models",
+          "tableTo": "media",
+          "columnsFrom": [
+            "image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hat_models_rels": {
+      "name": "hat_models_rels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fabrics_id": {
+          "name": "fabrics_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hat_sizes_id": {
+          "name": "hat_sizes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decoration_methods_id": {
+          "name": "decoration_methods_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "hat_models_rels_order_idx": {
+          "name": "hat_models_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_rels_parent_idx": {
+          "name": "hat_models_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_rels_path_idx": {
+          "name": "hat_models_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_rels_fabrics_id_idx": {
+          "name": "hat_models_rels_fabrics_id_idx",
+          "columns": [
+            {
+              "expression": "fabrics_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_rels_hat_sizes_id_idx": {
+          "name": "hat_models_rels_hat_sizes_id_idx",
+          "columns": [
+            {
+              "expression": "hat_sizes_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_models_rels_decoration_methods_id_idx": {
+          "name": "hat_models_rels_decoration_methods_id_idx",
+          "columns": [
+            {
+              "expression": "decoration_methods_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "hat_models_rels_parent_fk": {
+          "name": "hat_models_rels_parent_fk",
+          "tableFrom": "hat_models_rels",
+          "tableTo": "hat_models",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hat_models_rels_fabrics_fk": {
+          "name": "hat_models_rels_fabrics_fk",
+          "tableFrom": "hat_models_rels",
+          "tableTo": "fabrics",
+          "columnsFrom": [
+            "fabrics_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hat_models_rels_hat_sizes_fk": {
+          "name": "hat_models_rels_hat_sizes_fk",
+          "tableFrom": "hat_models_rels",
+          "tableTo": "hat_sizes",
+          "columnsFrom": [
+            "hat_sizes_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hat_models_rels_decoration_methods_fk": {
+          "name": "hat_models_rels_decoration_methods_fk",
+          "tableFrom": "hat_models_rels",
+          "tableTo": "decoration_methods",
+          "columnsFrom": [
+            "decoration_methods_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.fabrics_colors": {
+      "name": "fabrics_colors",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hex": {
+          "name": "hex",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "available": {
+          "name": "available",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "fabrics_colors_order_idx": {
+          "name": "fabrics_colors_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fabrics_colors_parent_id_idx": {
+          "name": "fabrics_colors_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fabrics_colors_parent_id_fk": {
+          "name": "fabrics_colors_parent_id_fk",
+          "tableFrom": "fabrics_colors",
+          "tableTo": "fabrics",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.fabrics": {
+      "name": "fabrics",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bolt_length_cm": {
+          "name": "bolt_length_cm",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bolt_price": {
+          "name": "bolt_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "fabrics_active_idx": {
+          "name": "fabrics_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fabrics_sort_order_idx": {
+          "name": "fabrics_sort_order_idx",
+          "columns": [
+            {
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fabrics_updated_at_idx": {
+          "name": "fabrics_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fabrics_created_at_idx": {
+          "name": "fabrics_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hat_sizes": {
+      "name": "hat_sizes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "hat_sizes_sort_order_idx": {
+          "name": "hat_sizes_sort_order_idx",
+          "columns": [
+            {
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_sizes_active_idx": {
+          "name": "hat_sizes_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_sizes_updated_at_idx": {
+          "name": "hat_sizes_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "hat_sizes_created_at_idx": {
+          "name": "hat_sizes_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.decoration_methods": {
+      "name": "decoration_methods",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit_price": {
+          "name": "unit_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "decoration_methods_active_idx": {
+          "name": "decoration_methods_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "decoration_methods_sort_order_idx": {
+          "name": "decoration_methods_sort_order_idx",
+          "columns": [
+            {
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "decoration_methods_updated_at_idx": {
+          "name": "decoration_methods_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "decoration_methods_created_at_idx": {
+          "name": "decoration_methods_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_orders": {
+      "name": "custom_orders",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "enum_custom_orders_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'awaiting-deposit'"
+        },
+        "deposit_deadline": {
+          "name": "deposit_deadline",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_quantity": {
+          "name": "total_quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "goods_total": {
+          "name": "goods_total",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tax_amount": {
+          "name": "tax_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "tax_added_to_total": {
+          "name": "tax_added_to_total",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "order_total": {
+          "name": "order_total",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deposit_rate_basis_points": {
+          "name": "deposit_rate_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deposit_amount": {
+          "name": "deposit_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_amount": {
+          "name": "shipping_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "adjustment_total": {
+          "name": "adjustment_total",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "tax_snapshot_rate_basis_points": {
+          "name": "tax_snapshot_rate_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tax_snapshot_prices_include_tax": {
+          "name": "tax_snapshot_prices_include_tax",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "customer_snapshot_first_name": {
+          "name": "customer_snapshot_first_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_snapshot_last_name": {
+          "name": "customer_snapshot_last_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_snapshot_phone": {
+          "name": "customer_snapshot_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_recipient_first_name": {
+          "name": "shipping_address_snapshot_recipient_first_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_recipient_last_name": {
+          "name": "shipping_address_snapshot_recipient_last_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_recipient_phone": {
+          "name": "shipping_address_snapshot_recipient_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_province": {
+          "name": "shipping_address_snapshot_province",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_city": {
+          "name": "shipping_address_snapshot_city",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_postal_code": {
+          "name": "shipping_address_snapshot_postal_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_address_line": {
+          "name": "shipping_address_snapshot_address_line",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_plaque": {
+          "name": "shipping_address_snapshot_plaque",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_address_snapshot_unit": {
+          "name": "shipping_address_snapshot_unit",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_method_snapshot_code": {
+          "name": "shipping_method_snapshot_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_method_snapshot_delivery_estimate": {
+          "name": "shipping_method_snapshot_delivery_estimate",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_method_snapshot_free_above": {
+          "name": "shipping_method_snapshot_free_above",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_method_snapshot_payment_mode": {
+          "name": "shipping_method_snapshot_payment_mode",
+          "type": "enum_custom_orders_shipping_method_snapshot_payment_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_method_snapshot_price": {
+          "name": "shipping_method_snapshot_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_method_snapshot_provider": {
+          "name": "shipping_method_snapshot_provider",
+          "type": "enum_custom_orders_shipping_method_snapshot_provider",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_method_snapshot_title": {
+          "name": "shipping_method_snapshot_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipping_method_snapshot_tracking_url_template": {
+          "name": "shipping_method_snapshot_tracking_url_template",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "configuration_snapshot": {
+          "name": "configuration_snapshot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tracking_code": {
+          "name": "tracking_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancellation_reason": {
+          "name": "cancellation_reason",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipped_at": {
+          "name": "shipped_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivered_at": {
+          "name": "delivered_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "custom_orders_number_idx": {
+          "name": "custom_orders_number_idx",
+          "columns": [
+            {
+              "expression": "number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_customer_idx": {
+          "name": "custom_orders_customer_idx",
+          "columns": [
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_idempotency_key_idx": {
+          "name": "custom_orders_idempotency_key_idx",
+          "columns": [
+            {
+              "expression": "idempotency_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_status_idx": {
+          "name": "custom_orders_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_deposit_deadline_idx": {
+          "name": "custom_orders_deposit_deadline_idx",
+          "columns": [
+            {
+              "expression": "deposit_deadline",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_tracking_code_idx": {
+          "name": "custom_orders_tracking_code_idx",
+          "columns": [
+            {
+              "expression": "tracking_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_updated_at_idx": {
+          "name": "custom_orders_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_orders_created_at_idx": {
+          "name": "custom_orders_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "customer_idempotencyKey_1_idx": {
+          "name": "customer_idempotencyKey_1_idx",
+          "columns": [
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "idempotency_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_orders_customer_id_customers_id_fk": {
+          "name": "custom_orders_customer_id_customers_id_fk",
+          "tableFrom": "custom_orders",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "customer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_files": {
+      "name": "custom_order_files",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "custom_order_id": {
+          "name": "custom_order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "placement_code": {
+          "name": "placement_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "uploaded_by_type": {
+          "name": "uploaded_by_type",
+          "type": "enum_custom_order_files_uploaded_by_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uploaded_by_actor_id": {
+          "name": "uploaded_by_actor_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uploaded_by_name": {
+          "name": "uploaded_by_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "replacement_reason": {
+          "name": "replacement_reason",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "replaced_at": {
+          "name": "replaced_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "thumbnail_u_r_l": {
+          "name": "thumbnail_u_r_l",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filename": {
+          "name": "filename",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filesize": {
+          "name": "filesize",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width": {
+          "name": "width",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height": {
+          "name": "height",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "custom_order_files_custom_order_idx": {
+          "name": "custom_order_files_custom_order_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_files_placement_code_idx": {
+          "name": "custom_order_files_placement_code_idx",
+          "columns": [
+            {
+              "expression": "placement_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_files_active_idx": {
+          "name": "custom_order_files_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_files_updated_at_idx": {
+          "name": "custom_order_files_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_files_created_at_idx": {
+          "name": "custom_order_files_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_files_filename_idx": {
+          "name": "custom_order_files_filename_idx",
+          "columns": [
+            {
+              "expression": "filename",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_order_files_custom_order_id_custom_orders_id_fk": {
+          "name": "custom_order_files_custom_order_id_custom_orders_id_fk",
+          "tableFrom": "custom_order_files",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_adjustments": {
+      "name": "custom_order_adjustments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "custom_order_id": {
+          "name": "custom_order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_name": {
+          "name": "actor_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "custom_order_adjustments_custom_order_idx": {
+          "name": "custom_order_adjustments_custom_order_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_adjustments_updated_at_idx": {
+          "name": "custom_order_adjustments_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_adjustments_created_at_idx": {
+          "name": "custom_order_adjustments_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_order_adjustments_custom_order_id_custom_orders_id_fk": {
+          "name": "custom_order_adjustments_custom_order_id_custom_orders_id_fk",
+          "tableFrom": "custom_order_adjustments",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_events": {
+      "name": "custom_order_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "custom_order_id": {
+          "name": "custom_order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "enum_custom_order_events_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_status": {
+          "name": "from_status",
+          "type": "enum_custom_order_events_from_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to_status": {
+          "name": "to_status",
+          "type": "enum_custom_order_events_to_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "enum_custom_order_events_actor",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor_name": {
+          "name": "actor_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "custom_order_events_custom_order_idx": {
+          "name": "custom_order_events_custom_order_idx",
+          "columns": [
+            {
+              "expression": "custom_order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_events_type_idx": {
+          "name": "custom_order_events_type_idx",
+          "columns": [
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_events_updated_at_idx": {
+          "name": "custom_order_events_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_events_created_at_idx": {
+          "name": "custom_order_events_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_order_events_custom_order_id_custom_orders_id_fk": {
+          "name": "custom_order_events_custom_order_id_custom_orders_id_fk",
+          "tableFrom": "custom_order_events",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.outbox_events": {
       "name": "outbox_events",
       "schema": "",
@@ -8820,6 +11388,54 @@
           "primaryKey": false,
           "notNull": false
         },
+        "hat_models_id": {
+          "name": "hat_models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fabrics_id": {
+          "name": "fabrics_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hat_sizes_id": {
+          "name": "hat_sizes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decoration_methods_id": {
+          "name": "decoration_methods_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "custom_orders_id": {
+          "name": "custom_orders_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "custom_order_files_id": {
+          "name": "custom_order_files_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "custom_order_adjustments_id": {
+          "name": "custom_order_adjustments_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "custom_order_events_id": {
+          "name": "custom_order_events_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "outbox_events_id": {
           "name": "outbox_events_id",
           "type": "integer",
@@ -9413,6 +12029,126 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_hat_models_id_idx": {
+          "name": "payload_locked_documents_rels_hat_models_id_idx",
+          "columns": [
+            {
+              "expression": "hat_models_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_fabrics_id_idx": {
+          "name": "payload_locked_documents_rels_fabrics_id_idx",
+          "columns": [
+            {
+              "expression": "fabrics_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_hat_sizes_id_idx": {
+          "name": "payload_locked_documents_rels_hat_sizes_id_idx",
+          "columns": [
+            {
+              "expression": "hat_sizes_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_decoration_methods_id_idx": {
+          "name": "payload_locked_documents_rels_decoration_methods_id_idx",
+          "columns": [
+            {
+              "expression": "decoration_methods_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_custom_orders_id_idx": {
+          "name": "payload_locked_documents_rels_custom_orders_id_idx",
+          "columns": [
+            {
+              "expression": "custom_orders_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_custom_order_files_id_idx": {
+          "name": "payload_locked_documents_rels_custom_order_files_id_idx",
+          "columns": [
+            {
+              "expression": "custom_order_files_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_custom_order_adjustments_i_idx": {
+          "name": "payload_locked_documents_rels_custom_order_adjustments_i_idx",
+          "columns": [
+            {
+              "expression": "custom_order_adjustments_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_custom_order_events_id_idx": {
+          "name": "payload_locked_documents_rels_custom_order_events_id_idx",
+          "columns": [
+            {
+              "expression": "custom_order_events_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_outbox_events_id_idx": {
           "name": "payload_locked_documents_rels_outbox_events_id_idx",
           "columns": [
@@ -9904,6 +12640,110 @@
           "tableTo": "inquiries",
           "columnsFrom": [
             "inquiries_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_hat_models_fk": {
+          "name": "payload_locked_documents_rels_hat_models_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "hat_models",
+          "columnsFrom": [
+            "hat_models_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_fabrics_fk": {
+          "name": "payload_locked_documents_rels_fabrics_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "fabrics",
+          "columnsFrom": [
+            "fabrics_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_hat_sizes_fk": {
+          "name": "payload_locked_documents_rels_hat_sizes_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "hat_sizes",
+          "columnsFrom": [
+            "hat_sizes_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_decoration_methods_fk": {
+          "name": "payload_locked_documents_rels_decoration_methods_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "decoration_methods",
+          "columnsFrom": [
+            "decoration_methods_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_custom_orders_fk": {
+          "name": "payload_locked_documents_rels_custom_orders_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "custom_orders",
+          "columnsFrom": [
+            "custom_orders_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_custom_order_files_fk": {
+          "name": "payload_locked_documents_rels_custom_order_files_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "custom_order_files",
+          "columnsFrom": [
+            "custom_order_files_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_custom_order_adjustments_fk": {
+          "name": "payload_locked_documents_rels_custom_order_adjustments_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "custom_order_adjustments",
+          "columnsFrom": [
+            "custom_order_adjustments_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_custom_order_events_fk": {
+          "name": "payload_locked_documents_rels_custom_order_events_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "custom_order_events",
+          "columnsFrom": [
+            "custom_order_events_id"
           ],
           "columnsTo": [
             "id"
@@ -10471,6 +13311,18 @@
           "notNull": false,
           "default": true
         },
+        "product_page_purchase_notes": {
+          "name": "product_page_purchase_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_page_care_guide": {
+          "name": "product_page_care_guide",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "trust_enamad_id": {
           "name": "trust_enamad_id",
           "type": "varchar",
@@ -10883,6 +13735,756 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.sms_settings_admin_phones": {
+      "name": "sms_settings_admin_phones",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sms_settings_admin_phones_order_idx": {
+          "name": "sms_settings_admin_phones_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sms_settings_admin_phones_parent_id_idx": {
+          "name": "sms_settings_admin_phones_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sms_settings_admin_phones_parent_id_fk": {
+          "name": "sms_settings_admin_phones_parent_id_fk",
+          "tableFrom": "sms_settings_admin_phones",
+          "tableTo": "sms_settings",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sms_settings": {
+      "name": "sms_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "api_key": {
+          "name": "api_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "daily_limit_per_phone": {
+          "name": "daily_limit_per_phone",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 10
+        },
+        "events_otp_enabled": {
+          "name": "events_otp_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_otp_template_name": {
+          "name": "events_otp_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'otp'"
+        },
+        "events_order_placed_enabled": {
+          "name": "events_order_placed_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_placed_template_name": {
+          "name": "events_order_placed_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-placed'"
+        },
+        "events_payment_confirmed_enabled": {
+          "name": "events_payment_confirmed_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_payment_confirmed_template_name": {
+          "name": "events_payment_confirmed_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'payment-confirmed'"
+        },
+        "events_order_processing_enabled": {
+          "name": "events_order_processing_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_processing_template_name": {
+          "name": "events_order_processing_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-processing'"
+        },
+        "events_order_shipped_enabled": {
+          "name": "events_order_shipped_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_shipped_template_name": {
+          "name": "events_order_shipped_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-shipped'"
+        },
+        "events_order_delivered_enabled": {
+          "name": "events_order_delivered_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_delivered_template_name": {
+          "name": "events_order_delivered_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-delivered'"
+        },
+        "events_order_cancelled_enabled": {
+          "name": "events_order_cancelled_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_cancelled_template_name": {
+          "name": "events_order_cancelled_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-cancelled'"
+        },
+        "events_order_expired_enabled": {
+          "name": "events_order_expired_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_order_expired_template_name": {
+          "name": "events_order_expired_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'order-expired'"
+        },
+        "events_payment_not_accepted_enabled": {
+          "name": "events_payment_not_accepted_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_payment_not_accepted_template_name": {
+          "name": "events_payment_not_accepted_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'payment-not-accepted'"
+        },
+        "events_refund_issued_enabled": {
+          "name": "events_refund_issued_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_refund_issued_template_name": {
+          "name": "events_refund_issued_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'refund-issued'"
+        },
+        "events_custom_order_deposit_paid_enabled": {
+          "name": "events_custom_order_deposit_paid_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_custom_order_deposit_paid_template_name": {
+          "name": "events_custom_order_deposit_paid_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'custom-order-deposit-paid'"
+        },
+        "events_custom_order_balance_ready_enabled": {
+          "name": "events_custom_order_balance_ready_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_custom_order_balance_ready_template_name": {
+          "name": "events_custom_order_balance_ready_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'custom-order-balance-ready'"
+        },
+        "events_custom_order_shipped_enabled": {
+          "name": "events_custom_order_shipped_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_custom_order_shipped_template_name": {
+          "name": "events_custom_order_shipped_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'custom-order-shipped'"
+        },
+        "events_admin_new_order_enabled": {
+          "name": "events_admin_new_order_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_new_order_template_name": {
+          "name": "events_admin_new_order_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-new-order'"
+        },
+        "events_admin_order_cancelled_enabled": {
+          "name": "events_admin_order_cancelled_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_order_cancelled_template_name": {
+          "name": "events_admin_order_cancelled_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-order-cancelled'"
+        },
+        "events_admin_refund_required_enabled": {
+          "name": "events_admin_refund_required_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_refund_required_template_name": {
+          "name": "events_admin_refund_required_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-refund-required'"
+        },
+        "events_admin_low_stock_enabled": {
+          "name": "events_admin_low_stock_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_low_stock_template_name": {
+          "name": "events_admin_low_stock_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-low-stock'"
+        },
+        "events_admin_sms_failing_enabled": {
+          "name": "events_admin_sms_failing_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_sms_failing_template_name": {
+          "name": "events_admin_sms_failing_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-sms-failing'"
+        },
+        "events_admin_new_inquiry_enabled": {
+          "name": "events_admin_new_inquiry_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "events_admin_new_inquiry_template_name": {
+          "name": "events_admin_new_inquiry_template_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'admin-new-inquiry'"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.legal_pages": {
+      "name": "legal_pages",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "terms_content": {
+          "name": "terms_content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_title": {
+          "name": "terms_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_updated_on": {
+          "name": "terms_updated_on",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_seo_description": {
+          "name": "terms_seo_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_seo_title": {
+          "name": "terms_seo_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_content": {
+          "name": "privacy_content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_title": {
+          "name": "privacy_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "privacy_updated_on": {
+          "name": "privacy_updated_on",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_seo_description": {
+          "name": "privacy_seo_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_seo_title": {
+          "name": "privacy_seo_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "returns_content": {
+          "name": "returns_content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "returns_title": {
+          "name": "returns_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "returns_updated_on": {
+          "name": "returns_updated_on",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "returns_seo_description": {
+          "name": "returns_seo_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "returns_seo_title": {
+          "name": "returns_seo_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_settings_quantity_tiers": {
+      "name": "custom_order_settings_quantity_tiers",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "minimum_quantity": {
+          "name": "minimum_quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "discount_basis_points": {
+          "name": "discount_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "custom_order_settings_quantity_tiers_order_idx": {
+          "name": "custom_order_settings_quantity_tiers_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_settings_quantity_tiers_parent_id_idx": {
+          "name": "custom_order_settings_quantity_tiers_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_order_settings_quantity_tiers_parent_id_fk": {
+          "name": "custom_order_settings_quantity_tiers_parent_id_fk",
+          "tableFrom": "custom_order_settings_quantity_tiers",
+          "tableTo": "custom_order_settings",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_settings_allowed_file_extensions": {
+      "name": "custom_order_settings_allowed_file_extensions",
+      "schema": "",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "enum_custom_order_settings_allowed_file_extensions",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "custom_order_settings_allowed_file_extensions_order_idx": {
+          "name": "custom_order_settings_allowed_file_extensions_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "custom_order_settings_allowed_file_extensions_parent_idx": {
+          "name": "custom_order_settings_allowed_file_extensions_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "custom_order_settings_allowed_file_extensions_parent_fk": {
+          "name": "custom_order_settings_allowed_file_extensions_parent_fk",
+          "tableFrom": "custom_order_settings_allowed_file_extensions",
+          "tableTo": "custom_order_settings",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.custom_order_settings": {
+      "name": "custom_order_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "full_bolt_discount_basis_points": {
+          "name": "full_bolt_discount_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "deposit_rate_basis_points": {
+          "name": "deposit_rate_basis_points",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 3000
+        },
+        "deposit_timeout_hours": {
+          "name": "deposit_timeout_hours",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 24
+        },
+        "max_file_size_mb": {
+          "name": "max_file_size_mb",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 20
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.payload_jobs_stats": {
       "name": "payload_jobs_stats",
       "schema": "",
@@ -10977,6 +14579,19 @@
         "retired"
       ]
     },
+    "public.enum_tags_group": {
+      "name": "enum_tags_group",
+      "schema": "public",
+      "values": [
+        "season",
+        "material",
+        "style",
+        "customization",
+        "audience",
+        "promo",
+        "other"
+      ]
+    },
     "public.enum_carts_status": {
       "name": "enum_carts_status",
       "schema": "public",
@@ -10984,6 +14599,72 @@
         "active",
         "converted",
         "abandoned"
+      ]
+    },
+    "public.enum_shipping_methods_provinces": {
+      "name": "enum_shipping_methods_provinces",
+      "schema": "public",
+      "values": [
+        "tehran",
+        "alborz",
+        "isfahan",
+        "fars",
+        "khorasan-razavi",
+        "east-azerbaijan",
+        "west-azerbaijan",
+        "ardabil",
+        "gilan",
+        "mazandaran",
+        "golestan",
+        "qazvin",
+        "zanjan",
+        "qom",
+        "markazi",
+        "hamadan",
+        "kurdistan",
+        "kermanshah",
+        "ilam",
+        "lorestan",
+        "khuzestan",
+        "chaharmahal-bakhtiari",
+        "kohgiluyeh-boyer-ahmad",
+        "bushehr",
+        "hormozgan",
+        "kerman",
+        "yazd",
+        "semnan",
+        "south-khorasan",
+        "north-khorasan",
+        "sistan-baluchestan"
+      ]
+    },
+    "public.enum_shipping_methods_provider": {
+      "name": "enum_shipping_methods_provider",
+      "schema": "public",
+      "values": [
+        "post",
+        "tipax",
+        "courier",
+        "freight",
+        "pickup",
+        "other"
+      ]
+    },
+    "public.enum_shipping_methods_payment_mode": {
+      "name": "enum_shipping_methods_payment_mode",
+      "schema": "public",
+      "values": [
+        "prepaid",
+        "pay-on-delivery"
+      ]
+    },
+    "public.enum_shipping_methods_available_in": {
+      "name": "enum_shipping_methods_available_in",
+      "schema": "public",
+      "values": [
+        "storefront",
+        "custom-order",
+        "both"
       ]
     },
     "public.enum_discounts_kind": {
@@ -11014,6 +14695,26 @@
         "delivered",
         "cancelled",
         "expired"
+      ]
+    },
+    "public.enum_orders_shipping_method_snapshot_payment_mode": {
+      "name": "enum_orders_shipping_method_snapshot_payment_mode",
+      "schema": "public",
+      "values": [
+        "prepaid",
+        "pay-on-delivery"
+      ]
+    },
+    "public.enum_orders_shipping_method_snapshot_provider": {
+      "name": "enum_orders_shipping_method_snapshot_provider",
+      "schema": "public",
+      "values": [
+        "post",
+        "tipax",
+        "courier",
+        "freight",
+        "pickup",
+        "other"
       ]
     },
     "public.enum_order_items_pricing_snapshot_source": {
@@ -11048,6 +14749,23 @@
         "staff",
         "service",
         "system"
+      ]
+    },
+    "public.enum_payments_target_type": {
+      "name": "enum_payments_target_type",
+      "schema": "public",
+      "values": [
+        "order",
+        "custom-order"
+      ]
+    },
+    "public.enum_payments_purpose": {
+      "name": "enum_payments_purpose",
+      "schema": "public",
+      "values": [
+        "full",
+        "deposit",
+        "balance"
       ]
     },
     "public.enum_payments_status": {
@@ -11094,6 +14812,25 @@
         "failed"
       ]
     },
+    "public.enum_payment_refunds_status": {
+      "name": "enum_payment_refunds_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "paid",
+        "rejected"
+      ]
+    },
+    "public.enum_payment_refunds_cause": {
+      "name": "enum_payment_refunds_cause",
+      "schema": "public",
+      "values": [
+        "order-cancelled",
+        "return",
+        "verification-incident",
+        "other"
+      ]
+    },
     "public.enum_payment_refunds_outcome": {
       "name": "enum_payment_refunds_outcome",
       "schema": "public",
@@ -11122,7 +14859,19 @@
         "order-delivered",
         "order-cancelled",
         "order-expired",
-        "payment-late-confirmed"
+        "payment-not-accepted",
+        "refund-issued",
+        "custom-order-deposit-paid",
+        "custom-order-balance-ready",
+        "custom-order-shipped"
+      ]
+    },
+    "public.enum_notifications_route_key": {
+      "name": "enum_notifications_route_key",
+      "schema": "public",
+      "values": [
+        "order-detail",
+        "custom-order-detail"
       ]
     },
     "public.enum_notification_deliveries_channel": {
@@ -11132,6 +14881,31 @@
         "sms"
       ]
     },
+    "public.enum_notification_deliveries_template_key": {
+      "name": "enum_notification_deliveries_template_key",
+      "schema": "public",
+      "values": [
+        "otp",
+        "order-placed",
+        "payment-confirmed",
+        "order-processing",
+        "order-shipped",
+        "order-delivered",
+        "order-cancelled",
+        "order-expired",
+        "payment-not-accepted",
+        "refund-issued",
+        "custom-order-deposit-paid",
+        "custom-order-balance-ready",
+        "custom-order-shipped",
+        "admin-new-order",
+        "admin-order-cancelled",
+        "admin-refund-required",
+        "admin-low-stock",
+        "admin-sms-failing",
+        "admin-new-inquiry"
+      ]
+    },
     "public.enum_notification_deliveries_status": {
       "name": "enum_notification_deliveries_status",
       "schema": "public",
@@ -11139,7 +14913,8 @@
         "pending",
         "processing",
         "sent",
-        "failed"
+        "failed",
+        "uncertain"
       ]
     },
     "public.enum_articles_status": {
@@ -11202,6 +14977,114 @@
         "rejected"
       ]
     },
+    "public.enum_custom_orders_status": {
+      "name": "enum_custom_orders_status",
+      "schema": "public",
+      "values": [
+        "awaiting-deposit",
+        "deposit-paid",
+        "design-review",
+        "in-production",
+        "awaiting-balance",
+        "ready-to-ship",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "public.enum_custom_orders_shipping_method_snapshot_payment_mode": {
+      "name": "enum_custom_orders_shipping_method_snapshot_payment_mode",
+      "schema": "public",
+      "values": [
+        "prepaid",
+        "pay-on-delivery"
+      ]
+    },
+    "public.enum_custom_orders_shipping_method_snapshot_provider": {
+      "name": "enum_custom_orders_shipping_method_snapshot_provider",
+      "schema": "public",
+      "values": [
+        "post",
+        "tipax",
+        "courier",
+        "freight",
+        "pickup",
+        "other"
+      ]
+    },
+    "public.enum_custom_order_files_uploaded_by_type": {
+      "name": "enum_custom_order_files_uploaded_by_type",
+      "schema": "public",
+      "values": [
+        "customer",
+        "staff"
+      ]
+    },
+    "public.enum_custom_order_events_type": {
+      "name": "enum_custom_order_events_type",
+      "schema": "public",
+      "values": [
+        "placed",
+        "deposit-attempted",
+        "deposit-rejected",
+        "deposit-paid",
+        "design-review",
+        "in-production",
+        "awaiting-balance",
+        "balance-attempted",
+        "balance-rejected",
+        "ready-to-ship",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "expired",
+        "file-replaced",
+        "adjustment-added",
+        "refunded"
+      ]
+    },
+    "public.enum_custom_order_events_from_status": {
+      "name": "enum_custom_order_events_from_status",
+      "schema": "public",
+      "values": [
+        "awaiting-deposit",
+        "deposit-paid",
+        "design-review",
+        "in-production",
+        "awaiting-balance",
+        "ready-to-ship",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "public.enum_custom_order_events_to_status": {
+      "name": "enum_custom_order_events_to_status",
+      "schema": "public",
+      "values": [
+        "awaiting-deposit",
+        "deposit-paid",
+        "design-review",
+        "in-production",
+        "awaiting-balance",
+        "ready-to-ship",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "public.enum_custom_order_events_actor": {
+      "name": "enum_custom_order_events_actor",
+      "schema": "public",
+      "values": [
+        "customer",
+        "staff",
+        "system"
+      ]
+    },
     "public.enum_outbox_events_status": {
       "name": "enum_outbox_events_status",
       "schema": "public",
@@ -11218,6 +15101,7 @@
       "values": [
         "inline",
         "expirePendingOrders",
+        "expireCustomOrderDeposits",
         "projectNotifications",
         "deliverNotificationsSms",
         "schedulePublish"
@@ -11237,6 +15121,7 @@
       "values": [
         "inline",
         "expirePendingOrders",
+        "expireCustomOrderDeposits",
         "projectNotifications",
         "deliverNotificationsSms",
         "schedulePublish"
@@ -11283,6 +15168,18 @@
         "pending-payment",
         "paid"
       ]
+    },
+    "public.enum_custom_order_settings_allowed_file_extensions": {
+      "name": "enum_custom_order_settings_allowed_file_extensions",
+      "schema": "public",
+      "values": [
+        "png",
+        "jpeg",
+        "pdf",
+        "ai",
+        "svg",
+        "eps"
+      ]
     }
   },
   "schemas": {},
@@ -11295,6 +15192,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7f606bba-0335-4583-8100-009ae03fa986",
+  "id": "ee42134d-0e14-4646-823e-5d03e0a7a092",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

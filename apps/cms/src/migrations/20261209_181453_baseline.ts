@@ -1,6 +1,14 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-export async function up({ db }: MigrateUpArgs): Promise<void> {
+// The v2 baseline: the whole schema in one migration, generated from the Payload config. It
+// replaces every v1 migration, so it runs only on an empty database (reset it with
+// scripts/reset-db.ts). Two parts are written by hand because the Payload config cannot
+// express them; keep them when you regenerate this file:
+// - the partial `WHERE ... IS NOT NULL` on `order_purpose_idx` and `customOrder_purpose_idx`;
+// - `commerce_order_number_seq` (starts at 1001) and `commerce_custom_order_number_seq`,
+//   read with nextval() by checkout and by custom orders.
+
+export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_staff_role" AS ENUM('admin', 'employee');
   CREATE TYPE "public"."enum_staff_status" AS ENUM('active', 'disabled');
@@ -8,21 +16,35 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_service_accounts_scopes" AS ENUM('catalog:read', 'commerce:write', 'content:read', 'health:diagnostics', 'payments:verify');
   CREATE TYPE "public"."enum_auth_challenges_purpose" AS ENUM('login', 'signup', 'change-password', 'reset-password');
   CREATE TYPE "public"."enum_products_status" AS ENUM('draft', 'published', 'retired');
+  CREATE TYPE "public"."enum_tags_group" AS ENUM('season', 'material', 'style', 'customization', 'audience', 'promo', 'other');
   CREATE TYPE "public"."enum_carts_status" AS ENUM('active', 'converted', 'abandoned');
+  CREATE TYPE "public"."enum_shipping_methods_provinces" AS ENUM('tehran', 'alborz', 'isfahan', 'fars', 'khorasan-razavi', 'east-azerbaijan', 'west-azerbaijan', 'ardabil', 'gilan', 'mazandaran', 'golestan', 'qazvin', 'zanjan', 'qom', 'markazi', 'hamadan', 'kurdistan', 'kermanshah', 'ilam', 'lorestan', 'khuzestan', 'chaharmahal-bakhtiari', 'kohgiluyeh-boyer-ahmad', 'bushehr', 'hormozgan', 'kerman', 'yazd', 'semnan', 'south-khorasan', 'north-khorasan', 'sistan-baluchestan');
+  CREATE TYPE "public"."enum_shipping_methods_provider" AS ENUM('post', 'tipax', 'courier', 'freight', 'pickup', 'other');
+  CREATE TYPE "public"."enum_shipping_methods_payment_mode" AS ENUM('prepaid', 'pay-on-delivery');
+  CREATE TYPE "public"."enum_shipping_methods_available_in" AS ENUM('storefront', 'custom-order', 'both');
   CREATE TYPE "public"."enum_discounts_kind" AS ENUM('fixed', 'percentage');
   CREATE TYPE "public"."enum_discounts_scope" AS ENUM('all', 'products', 'categories');
   CREATE TYPE "public"."enum_orders_status" AS ENUM('pending-payment', 'paid', 'processing', 'shipped', 'delivered', 'cancelled', 'expired');
+  CREATE TYPE "public"."enum_orders_shipping_method_snapshot_payment_mode" AS ENUM('prepaid', 'pay-on-delivery');
+  CREATE TYPE "public"."enum_orders_shipping_method_snapshot_provider" AS ENUM('post', 'tipax', 'courier', 'freight', 'pickup', 'other');
   CREATE TYPE "public"."enum_order_items_pricing_snapshot_source" AS ENUM('base', 'tier');
-  CREATE TYPE "public"."enum_order_events_type" AS ENUM('placed', 'payment-attempted', 'paid', 'processing', 'shipped', 'delivered', 'cancelled', 'expired', 'refunded');
+  CREATE TYPE "public"."enum_order_events_type" AS ENUM('placed', 'payment-attempted', 'payment-rejected', 'paid', 'processing', 'shipped', 'delivered', 'cancelled', 'expired', 'refunded');
   CREATE TYPE "public"."enum_order_events_actor_type" AS ENUM('customer', 'staff', 'service', 'system');
+  CREATE TYPE "public"."enum_payments_target_type" AS ENUM('order', 'custom-order');
+  CREATE TYPE "public"."enum_payments_purpose" AS ENUM('full', 'deposit', 'balance');
   CREATE TYPE "public"."enum_payments_status" AS ENUM('pending', 'paid', 'failed', 'partially-refunded', 'refunded');
-  CREATE TYPE "public"."enum_payment_attempts_status" AS ENUM('created', 'redirected', 'verified', 'failed', 'expired');
+  CREATE TYPE "public"."enum_payment_attempts_status" AS ENUM('created', 'redirected', 'verifying', 'verified', 'failed', 'expired', 'cancelled', 'rejected');
+  CREATE TYPE "public"."enum_payment_attempts_rejection_reason" AS ENUM('order-expired', 'order-cancelled', 'order-already-paid', 'amount-mismatch', 'session-expired');
   CREATE TYPE "public"."enum_payment_verifications_outcome" AS ENUM('succeeded', 'failed');
+  CREATE TYPE "public"."enum_payment_refunds_status" AS ENUM('pending', 'paid', 'rejected');
+  CREATE TYPE "public"."enum_payment_refunds_cause" AS ENUM('order-cancelled', 'return', 'verification-incident', 'other');
   CREATE TYPE "public"."enum_payment_refunds_outcome" AS ENUM('succeeded', 'failed');
   CREATE TYPE "public"."enum_reviews_status" AS ENUM('pending', 'approved', 'rejected');
-  CREATE TYPE "public"."enum_notifications_type" AS ENUM('order-placed', 'payment-confirmed', 'order-processing', 'order-shipped', 'order-delivered', 'order-cancelled', 'order-expired', 'payment-late-confirmed');
+  CREATE TYPE "public"."enum_notifications_type" AS ENUM('order-placed', 'payment-confirmed', 'order-processing', 'order-shipped', 'order-delivered', 'order-cancelled', 'order-expired', 'payment-not-accepted', 'refund-issued', 'custom-order-deposit-paid', 'custom-order-balance-ready', 'custom-order-shipped');
+  CREATE TYPE "public"."enum_notifications_route_key" AS ENUM('order-detail', 'custom-order-detail');
   CREATE TYPE "public"."enum_notification_deliveries_channel" AS ENUM('sms');
-  CREATE TYPE "public"."enum_notification_deliveries_status" AS ENUM('pending', 'processing', 'sent', 'failed');
+  CREATE TYPE "public"."enum_notification_deliveries_template_key" AS ENUM('otp', 'order-placed', 'payment-confirmed', 'order-processing', 'order-shipped', 'order-delivered', 'order-cancelled', 'order-expired', 'payment-not-accepted', 'refund-issued', 'custom-order-deposit-paid', 'custom-order-balance-ready', 'custom-order-shipped', 'admin-new-order', 'admin-order-cancelled', 'admin-refund-required', 'admin-low-stock', 'admin-sms-failing', 'admin-new-inquiry');
+  CREATE TYPE "public"."enum_notification_deliveries_status" AS ENUM('pending', 'processing', 'sent', 'failed', 'uncertain');
   CREATE TYPE "public"."enum_articles_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__articles_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
@@ -30,10 +52,24 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_faqs_category" AS ENUM('general', 'shipping', 'orders', 'pricing');
   CREATE TYPE "public"."enum_inquiries_kind" AS ENUM('contact', 'supplier');
   CREATE TYPE "public"."enum_inquiries_status" AS ENUM('new', 'in-review', 'resolved', 'rejected');
+  CREATE TYPE "public"."enum_custom_orders_status" AS ENUM('awaiting-deposit', 'deposit-paid', 'design-review', 'in-production', 'awaiting-balance', 'ready-to-ship', 'shipped', 'delivered', 'cancelled', 'expired');
+  CREATE TYPE "public"."enum_custom_orders_shipping_method_snapshot_payment_mode" AS ENUM('prepaid', 'pay-on-delivery');
+  CREATE TYPE "public"."enum_custom_orders_shipping_method_snapshot_provider" AS ENUM('post', 'tipax', 'courier', 'freight', 'pickup', 'other');
+  CREATE TYPE "public"."enum_custom_order_files_uploaded_by_type" AS ENUM('customer', 'staff');
+  CREATE TYPE "public"."enum_custom_order_events_type" AS ENUM('placed', 'deposit-attempted', 'deposit-rejected', 'deposit-paid', 'design-review', 'in-production', 'awaiting-balance', 'balance-attempted', 'balance-rejected', 'ready-to-ship', 'shipped', 'delivered', 'cancelled', 'expired', 'file-replaced', 'adjustment-added', 'refunded');
+  CREATE TYPE "public"."enum_custom_order_events_from_status" AS ENUM('awaiting-deposit', 'deposit-paid', 'design-review', 'in-production', 'awaiting-balance', 'ready-to-ship', 'shipped', 'delivered', 'cancelled', 'expired');
+  CREATE TYPE "public"."enum_custom_order_events_to_status" AS ENUM('awaiting-deposit', 'deposit-paid', 'design-review', 'in-production', 'awaiting-balance', 'ready-to-ship', 'shipped', 'delivered', 'cancelled', 'expired');
+  CREATE TYPE "public"."enum_custom_order_events_actor" AS ENUM('customer', 'staff', 'system');
   CREATE TYPE "public"."enum_outbox_events_status" AS ENUM('pending', 'processing', 'delivered', 'failed');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'expirePendingOrders', 'deliverOutbox', 'projectNotifications', 'deliverNotificationsSms', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'expirePendingOrders', 'expireCustomOrderDeposits', 'projectNotifications', 'deliverNotificationsSms', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'expirePendingOrders', 'deliverOutbox', 'projectNotifications', 'deliverNotificationsSms', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'expirePendingOrders', 'expireCustomOrderDeposits', 'projectNotifications', 'deliverNotificationsSms', 'schedulePublish');
+  CREATE TYPE "public"."enum_commerce_policy_returns_accepted_reasons" AS ENUM('defect', 'wrong-item', 'size', 'change-of-mind');
+  CREATE TYPE "public"."enum_commerce_policy_returns_window_starts_at" AS ENUM('delivered', 'shipped');
+  CREATE TYPE "public"."enum_commerce_policy_returns_defect_shipping_paid_by" AS ENUM('shop', 'customer');
+  CREATE TYPE "public"."enum_commerce_policy_returns_change_of_mind_shipping_paid_by" AS ENUM('shop', 'customer');
+  CREATE TYPE "public"."enum_commerce_policy_cancellation_customer_cancel_until" AS ENUM('pending-payment', 'paid');
+  CREATE TYPE "public"."enum_custom_order_settings_allowed_file_extensions" AS ENUM('png', 'jpeg', 'pdf', 'ai', 'svg', 'eps');
   CREATE TABLE "staff_sessions" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -56,6 +92,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"reset_password_expiration" timestamp(3) with time zone,
   	"salt" varchar,
   	"hash" varchar,
+  	"reset_password_requested_at" timestamp(3) with time zone,
   	"login_attempts" numeric DEFAULT 0,
   	"lock_until" timestamp(3) with time zone
   );
@@ -67,6 +104,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"password_failed_attempts" numeric DEFAULT 0,
   	"password_lock_until" timestamp(3) with time zone,
   	"password_changed_at" timestamp(3) with time zone,
+  	"session_version" numeric DEFAULT 1 NOT NULL,
   	"first_name" varchar,
   	"last_name" varchar,
   	"status" "enum_customers_status" DEFAULT 'active',
@@ -152,6 +190,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"image_id" integer,
   	"parent_id" integer,
   	"active" boolean DEFAULT true,
+  	"show_on_home" boolean DEFAULT false,
+  	"sort_order" numeric DEFAULT 0,
   	"seo_title" varchar,
   	"seo_description" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -161,9 +201,12 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "products" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"status" "enum_products_status" DEFAULT 'draft',
+  	"review_count" numeric DEFAULT 0 NOT NULL,
+  	"rating_sum" numeric DEFAULT 0 NOT NULL,
   	"title" varchar NOT NULL,
   	"slug" varchar NOT NULL,
   	"slug_lock" boolean DEFAULT true,
+  	"search_key" varchar,
   	"description" jsonb,
   	"seo_title" varchar,
   	"seo_description" varchar,
@@ -216,6 +259,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"title" varchar NOT NULL,
   	"slug" varchar NOT NULL,
   	"slug_lock" boolean DEFAULT true,
+  	"group" "enum_tags_group" DEFAULT 'other' NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -272,12 +316,27 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
+  CREATE TABLE "shipping_methods_provinces" (
+  	"order" integer NOT NULL,
+  	"parent_id" integer NOT NULL,
+  	"value" "enum_shipping_methods_provinces",
+  	"id" serial PRIMARY KEY NOT NULL
+  );
+  
   CREATE TABLE "shipping_methods" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"code" varchar NOT NULL,
   	"title" varchar NOT NULL,
+  	"provider" "enum_shipping_methods_provider" DEFAULT 'other' NOT NULL,
+  	"description" varchar,
+  	"payment_mode" "enum_shipping_methods_payment_mode" DEFAULT 'prepaid' NOT NULL,
+  	"available_in" "enum_shipping_methods_available_in" DEFAULT 'storefront' NOT NULL,
+  	"tracking_url_template" varchar,
   	"price" numeric NOT NULL,
   	"free_above" numeric,
+  	"minimum_order_amount" numeric,
+  	"maximum_order_amount" numeric,
+  	"minimum_item_count" numeric,
   	"active" boolean DEFAULT true,
   	"delivery_estimate" varchar NOT NULL,
   	"sort_order" numeric DEFAULT 0,
@@ -336,11 +395,20 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"idempotency_key" varchar NOT NULL,
   	"payment_deadline" timestamp(3) with time zone NOT NULL,
   	"stock_released_at" timestamp(3) with time zone,
+  	"cancelled_at" timestamp(3) with time zone,
+  	"cancellation_reason" varchar,
+  	"source_cart_id" integer,
   	"status" "enum_orders_status" DEFAULT 'pending-payment',
+  	"tracking_code" varchar,
+  	"shipped_at" timestamp(3) with time zone,
+  	"delivered_at" timestamp(3) with time zone,
   	"subtotal" numeric NOT NULL,
   	"shipping_amount" numeric NOT NULL,
   	"discount_amount" numeric NOT NULL,
+  	"tax_amount" numeric DEFAULT 0 NOT NULL,
   	"final_amount" numeric NOT NULL,
+  	"tax_snapshot_rate_basis_points" numeric,
+  	"tax_snapshot_prices_include_tax" boolean DEFAULT false,
   	"customer_snapshot_first_name" varchar NOT NULL,
   	"customer_snapshot_last_name" varchar NOT NULL,
   	"customer_snapshot_phone" varchar NOT NULL,
@@ -356,8 +424,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"shipping_method_snapshot_code" varchar NOT NULL,
   	"shipping_method_snapshot_delivery_estimate" varchar NOT NULL,
   	"shipping_method_snapshot_free_above" numeric,
+  	"shipping_method_snapshot_payment_mode" "enum_orders_shipping_method_snapshot_payment_mode",
   	"shipping_method_snapshot_price" numeric NOT NULL,
+  	"shipping_method_snapshot_provider" "enum_orders_shipping_method_snapshot_provider",
   	"shipping_method_snapshot_title" varchar NOT NULL,
+  	"shipping_method_snapshot_tracking_url_template" varchar,
   	"discount_snapshot" jsonb,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -400,7 +471,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "payments" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"order_id" integer NOT NULL,
+  	"target_type" "enum_payments_target_type" DEFAULT 'order' NOT NULL,
+  	"purpose" "enum_payments_purpose" DEFAULT 'full' NOT NULL,
+  	"order_id" integer,
+  	"custom_order_id" integer,
   	"amount" numeric NOT NULL,
   	"paid_amount" numeric NOT NULL,
   	"refunded_amount" numeric NOT NULL,
@@ -418,6 +492,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"amount" numeric NOT NULL,
   	"authority" varchar,
   	"status" "enum_payment_attempts_status" DEFAULT 'created',
+  	"rejection_reason" "enum_payment_attempts_rejection_reason",
+  	"verifying_until" timestamp(3) with time zone,
   	"expires_at" timestamp(3) with time zone NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -439,12 +515,20 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"payment_id" integer NOT NULL,
   	"amount" numeric NOT NULL,
-  	"provider_reference" varchar NOT NULL,
-  	"outcome" "enum_payment_refunds_outcome",
+  	"status" "enum_payment_refunds_status" DEFAULT 'pending',
+  	"cause" "enum_payment_refunds_cause" DEFAULT 'other',
   	"reason" varchar NOT NULL,
+  	"destination_sheba" varchar,
+  	"destination_card_number" varchar,
+  	"destination_holder_name" varchar,
+  	"provider_reference" varchar,
+  	"transferred_at" timestamp(3) with time zone,
+  	"requested_by_id" integer,
+  	"rejection_note" varchar,
+  	"outcome" "enum_payment_refunds_outcome",
   	"restock" boolean DEFAULT false,
-  	"recorded_by_id" integer NOT NULL,
-  	"recorded_at" timestamp(3) with time zone NOT NULL,
+  	"recorded_by_id" integer,
+  	"recorded_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -453,7 +537,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"customer_id" integer NOT NULL,
   	"product_id" integer NOT NULL,
-  	"order_item_id" integer NOT NULL,
+  	"order_item_id" integer,
   	"verified_purchase" boolean DEFAULT true,
   	"rating" numeric NOT NULL,
   	"title" varchar,
@@ -469,10 +553,12 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"customer_id" integer NOT NULL,
   	"order_id" integer,
+  	"custom_order_id" integer,
   	"type" "enum_notifications_type" NOT NULL,
   	"title" varchar NOT NULL,
   	"body" varchar NOT NULL,
   	"action_url" varchar,
+  	"route_key" "enum_notifications_route_key",
   	"event_key" varchar NOT NULL,
   	"read_at" timestamp(3) with time zone,
   	"metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -482,10 +568,12 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "notification_deliveries" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"notification_id" integer NOT NULL,
+  	"notification_id" integer,
   	"channel" "enum_notification_deliveries_channel" DEFAULT 'sms' NOT NULL,
   	"recipient" varchar NOT NULL,
-  	"provider" varchar NOT NULL,
+  	"template_key" "enum_notification_deliveries_template_key",
+  	"tokens" jsonb DEFAULT '{}'::jsonb,
+  	"provider" varchar DEFAULT 'kavenegar' NOT NULL,
   	"status" "enum_notification_deliveries_status" DEFAULT 'pending' NOT NULL,
   	"idempotency_key" varchar NOT NULL,
   	"attempts" numeric DEFAULT 0 NOT NULL,
@@ -493,6 +581,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"claimed_by" varchar,
   	"next_attempt_at" timestamp(3) with time zone,
   	"provider_reference" varchar,
+  	"provider_status" varchar,
   	"last_error" varchar,
   	"sent_at" timestamp(3) with time zone,
   	"failed_at" timestamp(3) with time zone,
@@ -615,6 +704,176 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
+  CREATE TABLE "hat_models_placements" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"code" varchar NOT NULL,
+  	"title" varchar NOT NULL
+  );
+  
+  CREATE TABLE "hat_models" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar NOT NULL,
+  	"slug" varchar NOT NULL,
+  	"slug_lock" boolean DEFAULT true,
+  	"description" varchar,
+  	"image_id" integer NOT NULL,
+  	"consumption_cm" numeric NOT NULL,
+  	"labor_price" numeric NOT NULL,
+  	"minimum_order_quantity" numeric NOT NULL,
+  	"active" boolean DEFAULT true,
+  	"sort_order" numeric DEFAULT 0,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "hat_models_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" integer NOT NULL,
+  	"path" varchar NOT NULL,
+  	"fabrics_id" integer,
+  	"hat_sizes_id" integer,
+  	"decoration_methods_id" integer
+  );
+  
+  CREATE TABLE "fabrics_colors" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"code" varchar NOT NULL,
+  	"title" varchar NOT NULL,
+  	"hex" varchar NOT NULL,
+  	"available" boolean DEFAULT true
+  );
+  
+  CREATE TABLE "fabrics" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar NOT NULL,
+  	"bolt_length_cm" numeric NOT NULL,
+  	"bolt_price" numeric NOT NULL,
+  	"active" boolean DEFAULT true,
+  	"sort_order" numeric DEFAULT 0,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "hat_sizes" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar NOT NULL,
+  	"sort_order" numeric DEFAULT 0,
+  	"active" boolean DEFAULT true,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "decoration_methods" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar NOT NULL,
+  	"unit_price" numeric NOT NULL,
+  	"active" boolean DEFAULT true,
+  	"sort_order" numeric DEFAULT 0,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "custom_orders" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"number" varchar NOT NULL,
+  	"customer_id" integer NOT NULL,
+  	"idempotency_key" varchar NOT NULL,
+  	"status" "enum_custom_orders_status" DEFAULT 'awaiting-deposit',
+  	"deposit_deadline" timestamp(3) with time zone NOT NULL,
+  	"total_quantity" numeric NOT NULL,
+  	"goods_total" numeric NOT NULL,
+  	"tax_amount" numeric DEFAULT 0 NOT NULL,
+  	"tax_added_to_total" numeric DEFAULT 0 NOT NULL,
+  	"order_total" numeric NOT NULL,
+  	"deposit_rate_basis_points" numeric NOT NULL,
+  	"deposit_amount" numeric NOT NULL,
+  	"shipping_amount" numeric DEFAULT 0 NOT NULL,
+  	"adjustment_total" numeric DEFAULT 0 NOT NULL,
+  	"tax_snapshot_rate_basis_points" numeric,
+  	"tax_snapshot_prices_include_tax" boolean DEFAULT false,
+  	"customer_snapshot_first_name" varchar NOT NULL,
+  	"customer_snapshot_last_name" varchar NOT NULL,
+  	"customer_snapshot_phone" varchar NOT NULL,
+  	"shipping_address_snapshot_recipient_first_name" varchar NOT NULL,
+  	"shipping_address_snapshot_recipient_last_name" varchar NOT NULL,
+  	"shipping_address_snapshot_recipient_phone" varchar NOT NULL,
+  	"shipping_address_snapshot_province" varchar NOT NULL,
+  	"shipping_address_snapshot_city" varchar NOT NULL,
+  	"shipping_address_snapshot_postal_code" varchar NOT NULL,
+  	"shipping_address_snapshot_address_line" varchar NOT NULL,
+  	"shipping_address_snapshot_plaque" varchar NOT NULL,
+  	"shipping_address_snapshot_unit" varchar,
+  	"shipping_method_snapshot_code" varchar NOT NULL,
+  	"shipping_method_snapshot_delivery_estimate" varchar NOT NULL,
+  	"shipping_method_snapshot_free_above" numeric,
+  	"shipping_method_snapshot_payment_mode" "enum_custom_orders_shipping_method_snapshot_payment_mode",
+  	"shipping_method_snapshot_price" numeric NOT NULL,
+  	"shipping_method_snapshot_provider" "enum_custom_orders_shipping_method_snapshot_provider",
+  	"shipping_method_snapshot_title" varchar NOT NULL,
+  	"shipping_method_snapshot_tracking_url_template" varchar,
+  	"configuration_snapshot" jsonb NOT NULL,
+  	"notes" varchar,
+  	"tracking_code" varchar,
+  	"cancellation_reason" varchar,
+  	"cancelled_at" timestamp(3) with time zone,
+  	"shipped_at" timestamp(3) with time zone,
+  	"delivered_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "custom_order_files" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"custom_order_id" integer NOT NULL,
+  	"placement_code" varchar NOT NULL,
+  	"active" boolean DEFAULT true,
+  	"uploaded_by_type" "enum_custom_order_files_uploaded_by_type" NOT NULL,
+  	"uploaded_by_actor_id" varchar NOT NULL,
+  	"uploaded_by_name" varchar NOT NULL,
+  	"replacement_reason" varchar,
+  	"replaced_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"url" varchar,
+  	"thumbnail_u_r_l" varchar,
+  	"filename" varchar,
+  	"mime_type" varchar,
+  	"filesize" numeric,
+  	"width" numeric,
+  	"height" numeric
+  );
+  
+  CREATE TABLE "custom_order_adjustments" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"custom_order_id" integer NOT NULL,
+  	"amount" numeric NOT NULL,
+  	"reason" varchar NOT NULL,
+  	"actor_id" varchar NOT NULL,
+  	"actor_name" varchar NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "custom_order_events" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"custom_order_id" integer NOT NULL,
+  	"type" "enum_custom_order_events_type" NOT NULL,
+  	"from_status" "enum_custom_order_events_from_status",
+  	"to_status" "enum_custom_order_events_to_status",
+  	"actor" "enum_custom_order_events_actor" NOT NULL,
+  	"actor_id" varchar,
+  	"actor_name" varchar NOT NULL,
+  	"note" varchar,
+  	"metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
   CREATE TABLE "outbox_events" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"type" varchar NOT NULL,
@@ -716,6 +975,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"pages_id" integer,
   	"faqs_id" integer,
   	"inquiries_id" integer,
+  	"hat_models_id" integer,
+  	"fabrics_id" integer,
+  	"hat_sizes_id" integer,
+  	"decoration_methods_id" integer,
+  	"custom_orders_id" integer,
+  	"custom_order_files_id" integer,
+  	"custom_order_adjustments_id" integer,
+  	"custom_order_events_id" integer,
   	"outbox_events_id" integer
   );
   
@@ -769,6 +1036,153 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"default_seo_description" varchar,
   	"order_number_prefix" varchar DEFAULT 'NX' NOT NULL,
   	"payment_timeout_minutes" numeric DEFAULT 15,
+  	"tax_enabled" boolean DEFAULT false,
+  	"tax_rate_basis_points" numeric DEFAULT 1000,
+  	"tax_prices_include_tax" boolean DEFAULT true,
+  	"product_page_purchase_notes" varchar,
+  	"product_page_care_guide" varchar,
+  	"trust_enamad_id" varchar,
+  	"trust_enamad_code" varchar,
+  	"trust_samandehi_id" varchar,
+  	"trust_samandehi_code" varchar,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "commerce_policy_returns_accepted_reasons" (
+  	"order" integer NOT NULL,
+  	"parent_id" integer NOT NULL,
+  	"value" "enum_commerce_policy_returns_accepted_reasons",
+  	"id" serial PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "commerce_policy" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"returns_enabled" boolean DEFAULT true,
+  	"returns_window_days" numeric DEFAULT 7,
+  	"returns_window_starts_at" "enum_commerce_policy_returns_window_starts_at" DEFAULT 'delivered',
+  	"returns_condition_text" varchar DEFAULT 'کالا باید استفاده‌نشده و در بسته‌بندی اولیه باشد.',
+  	"returns_exclude_custom_made" boolean DEFAULT true,
+  	"returns_defect_shipping_paid_by" "enum_commerce_policy_returns_defect_shipping_paid_by" DEFAULT 'shop',
+  	"returns_change_of_mind_shipping_paid_by" "enum_commerce_policy_returns_change_of_mind_shipping_paid_by" DEFAULT 'customer',
+  	"cancellation_customer_cancel_until" "enum_commerce_policy_cancellation_customer_cancel_until" DEFAULT 'paid',
+  	"cancellation_reason_required" boolean DEFAULT true,
+  	"shipping_free_shipping_threshold" numeric,
+  	"reviews_buyers_only" boolean DEFAULT true,
+  	"reviews_store_reviews_enabled" boolean DEFAULT false,
+  	"reviews_approval_required" boolean DEFAULT true,
+  	"inventory_low_stock_threshold" numeric DEFAULT 5,
+  	"inventory_hide_out_of_stock" boolean DEFAULT false,
+  	"cart_max_quantity_per_line" numeric DEFAULT 1000,
+  	"cart_cart_lifetime_days" numeric DEFAULT 30,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "commerce_policy_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" integer NOT NULL,
+  	"path" varchar NOT NULL,
+  	"categories_id" integer
+  );
+  
+  CREATE TABLE "sms_settings_admin_phones" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"phone" varchar NOT NULL
+  );
+  
+  CREATE TABLE "sms_settings" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"enabled" boolean DEFAULT false,
+  	"api_key" varchar,
+  	"daily_limit_per_phone" numeric DEFAULT 10,
+  	"events_otp_enabled" boolean DEFAULT false,
+  	"events_otp_template_name" varchar DEFAULT 'otp',
+  	"events_order_placed_enabled" boolean DEFAULT false,
+  	"events_order_placed_template_name" varchar DEFAULT 'order-placed',
+  	"events_payment_confirmed_enabled" boolean DEFAULT false,
+  	"events_payment_confirmed_template_name" varchar DEFAULT 'payment-confirmed',
+  	"events_order_processing_enabled" boolean DEFAULT false,
+  	"events_order_processing_template_name" varchar DEFAULT 'order-processing',
+  	"events_order_shipped_enabled" boolean DEFAULT false,
+  	"events_order_shipped_template_name" varchar DEFAULT 'order-shipped',
+  	"events_order_delivered_enabled" boolean DEFAULT false,
+  	"events_order_delivered_template_name" varchar DEFAULT 'order-delivered',
+  	"events_order_cancelled_enabled" boolean DEFAULT false,
+  	"events_order_cancelled_template_name" varchar DEFAULT 'order-cancelled',
+  	"events_order_expired_enabled" boolean DEFAULT false,
+  	"events_order_expired_template_name" varchar DEFAULT 'order-expired',
+  	"events_payment_not_accepted_enabled" boolean DEFAULT false,
+  	"events_payment_not_accepted_template_name" varchar DEFAULT 'payment-not-accepted',
+  	"events_refund_issued_enabled" boolean DEFAULT false,
+  	"events_refund_issued_template_name" varchar DEFAULT 'refund-issued',
+  	"events_custom_order_deposit_paid_enabled" boolean DEFAULT false,
+  	"events_custom_order_deposit_paid_template_name" varchar DEFAULT 'custom-order-deposit-paid',
+  	"events_custom_order_balance_ready_enabled" boolean DEFAULT false,
+  	"events_custom_order_balance_ready_template_name" varchar DEFAULT 'custom-order-balance-ready',
+  	"events_custom_order_shipped_enabled" boolean DEFAULT false,
+  	"events_custom_order_shipped_template_name" varchar DEFAULT 'custom-order-shipped',
+  	"events_admin_new_order_enabled" boolean DEFAULT false,
+  	"events_admin_new_order_template_name" varchar DEFAULT 'admin-new-order',
+  	"events_admin_order_cancelled_enabled" boolean DEFAULT false,
+  	"events_admin_order_cancelled_template_name" varchar DEFAULT 'admin-order-cancelled',
+  	"events_admin_refund_required_enabled" boolean DEFAULT false,
+  	"events_admin_refund_required_template_name" varchar DEFAULT 'admin-refund-required',
+  	"events_admin_low_stock_enabled" boolean DEFAULT false,
+  	"events_admin_low_stock_template_name" varchar DEFAULT 'admin-low-stock',
+  	"events_admin_sms_failing_enabled" boolean DEFAULT false,
+  	"events_admin_sms_failing_template_name" varchar DEFAULT 'admin-sms-failing',
+  	"events_admin_new_inquiry_enabled" boolean DEFAULT false,
+  	"events_admin_new_inquiry_template_name" varchar DEFAULT 'admin-new-inquiry',
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "legal_pages" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"terms_content" jsonb,
+  	"terms_title" varchar NOT NULL,
+  	"terms_updated_on" timestamp(3) with time zone,
+  	"terms_seo_description" varchar,
+  	"terms_seo_title" varchar,
+  	"privacy_content" jsonb,
+  	"privacy_title" varchar NOT NULL,
+  	"privacy_updated_on" timestamp(3) with time zone,
+  	"privacy_seo_description" varchar,
+  	"privacy_seo_title" varchar,
+  	"returns_content" jsonb,
+  	"returns_title" varchar NOT NULL,
+  	"returns_updated_on" timestamp(3) with time zone,
+  	"returns_seo_description" varchar,
+  	"returns_seo_title" varchar,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "custom_order_settings_quantity_tiers" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"minimum_quantity" numeric NOT NULL,
+  	"discount_basis_points" numeric NOT NULL
+  );
+  
+  CREATE TABLE "custom_order_settings_allowed_file_extensions" (
+  	"order" integer NOT NULL,
+  	"parent_id" integer NOT NULL,
+  	"value" "enum_custom_order_settings_allowed_file_extensions",
+  	"id" serial PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "custom_order_settings" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"full_bolt_discount_basis_points" numeric DEFAULT 0 NOT NULL,
+  	"deposit_rate_basis_points" numeric DEFAULT 3000 NOT NULL,
+  	"deposit_timeout_hours" numeric DEFAULT 24 NOT NULL,
+  	"max_file_size_mb" numeric DEFAULT 20 NOT NULL,
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
   );
@@ -799,6 +1213,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "cart_items" ADD CONSTRAINT "cart_items_variant_id_product_variants_id_fk" FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "wishlist_items" ADD CONSTRAINT "wishlist_items_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "shipping_methods_provinces" ADD CONSTRAINT "shipping_methods_provinces_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."shipping_methods"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "discount_products" ADD CONSTRAINT "discount_products_discount_id_discounts_id_fk" FOREIGN KEY ("discount_id") REFERENCES "public"."discounts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "discount_products" ADD CONSTRAINT "discount_products_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "discount_categories" ADD CONSTRAINT "discount_categories_discount_id_discounts_id_fk" FOREIGN KEY ("discount_id") REFERENCES "public"."discounts"("id") ON DELETE set null ON UPDATE no action;
@@ -807,14 +1222,17 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "discount_redemptions" ADD CONSTRAINT "discount_redemptions_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "discount_redemptions" ADD CONSTRAINT "discount_redemptions_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders" ADD CONSTRAINT "orders_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "orders" ADD CONSTRAINT "orders_source_cart_id_carts_id_fk" FOREIGN KEY ("source_cart_id") REFERENCES "public"."carts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_items" ADD CONSTRAINT "order_items_variant_id_product_variants_id_fk" FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "order_events" ADD CONSTRAINT "order_events_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payments" ADD CONSTRAINT "payments_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payments" ADD CONSTRAINT "payments_custom_order_id_custom_orders_id_fk" FOREIGN KEY ("custom_order_id") REFERENCES "public"."custom_orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_attempts" ADD CONSTRAINT "payment_attempts_payment_id_payments_id_fk" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_verifications" ADD CONSTRAINT "payment_verifications_attempt_id_payment_attempts_id_fk" FOREIGN KEY ("attempt_id") REFERENCES "public"."payment_attempts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_refunds" ADD CONSTRAINT "payment_refunds_payment_id_payments_id_fk" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payment_refunds" ADD CONSTRAINT "payment_refunds_requested_by_id_staff_id_fk" FOREIGN KEY ("requested_by_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_refunds" ADD CONSTRAINT "payment_refunds_recorded_by_id_staff_id_fk" FOREIGN KEY ("recorded_by_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
@@ -822,6 +1240,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_moderated_by_id_staff_id_fk" FOREIGN KEY ("moderated_by_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "notifications" ADD CONSTRAINT "notifications_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "notifications" ADD CONSTRAINT "notifications_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "notifications" ADD CONSTRAINT "notifications_custom_order_id_custom_orders_id_fk" FOREIGN KEY ("custom_order_id") REFERENCES "public"."custom_orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "notification_deliveries" ADD CONSTRAINT "notification_deliveries_notification_id_notifications_id_fk" FOREIGN KEY ("notification_id") REFERENCES "public"."notifications"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "articles" ADD CONSTRAINT "articles_category_id_article_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."article_categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "articles" ADD CONSTRAINT "articles_featured_image_id_media_id_fk" FOREIGN KEY ("featured_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -833,6 +1252,17 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_articles_v" ADD CONSTRAINT "_articles_v_version_author_id_staff_id_fk" FOREIGN KEY ("version_author_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_articles_v" ADD CONSTRAINT "_articles_v_version_published_by_id_staff_id_fk" FOREIGN KEY ("version_published_by_id") REFERENCES "public"."staff"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v" ADD CONSTRAINT "_pages_v_parent_id_pages_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "hat_models_placements" ADD CONSTRAINT "hat_models_placements_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."hat_models"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hat_models" ADD CONSTRAINT "hat_models_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "hat_models_rels" ADD CONSTRAINT "hat_models_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."hat_models"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hat_models_rels" ADD CONSTRAINT "hat_models_rels_fabrics_fk" FOREIGN KEY ("fabrics_id") REFERENCES "public"."fabrics"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hat_models_rels" ADD CONSTRAINT "hat_models_rels_hat_sizes_fk" FOREIGN KEY ("hat_sizes_id") REFERENCES "public"."hat_sizes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hat_models_rels" ADD CONSTRAINT "hat_models_rels_decoration_methods_fk" FOREIGN KEY ("decoration_methods_id") REFERENCES "public"."decoration_methods"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "fabrics_colors" ADD CONSTRAINT "fabrics_colors_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."fabrics"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "custom_orders" ADD CONSTRAINT "custom_orders_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "custom_order_files" ADD CONSTRAINT "custom_order_files_custom_order_id_custom_orders_id_fk" FOREIGN KEY ("custom_order_id") REFERENCES "public"."custom_orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "custom_order_adjustments" ADD CONSTRAINT "custom_order_adjustments_custom_order_id_custom_orders_id_fk" FOREIGN KEY ("custom_order_id") REFERENCES "public"."custom_orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "custom_order_events" ADD CONSTRAINT "custom_order_events_custom_order_id_custom_orders_id_fk" FOREIGN KEY ("custom_order_id") REFERENCES "public"."custom_orders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload_jobs_log" ADD CONSTRAINT "payload_jobs_log_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payload_jobs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_staff_fk" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE cascade ON UPDATE no action;
@@ -871,11 +1301,25 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_faqs_fk" FOREIGN KEY ("faqs_id") REFERENCES "public"."faqs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_inquiries_fk" FOREIGN KEY ("inquiries_id") REFERENCES "public"."inquiries"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_hat_models_fk" FOREIGN KEY ("hat_models_id") REFERENCES "public"."hat_models"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_fabrics_fk" FOREIGN KEY ("fabrics_id") REFERENCES "public"."fabrics"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_hat_sizes_fk" FOREIGN KEY ("hat_sizes_id") REFERENCES "public"."hat_sizes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_decoration_methods_fk" FOREIGN KEY ("decoration_methods_id") REFERENCES "public"."decoration_methods"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_custom_orders_fk" FOREIGN KEY ("custom_orders_id") REFERENCES "public"."custom_orders"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_custom_order_files_fk" FOREIGN KEY ("custom_order_files_id") REFERENCES "public"."custom_order_files"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_custom_order_adjustments_fk" FOREIGN KEY ("custom_order_adjustments_id") REFERENCES "public"."custom_order_adjustments"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_custom_order_events_fk" FOREIGN KEY ("custom_order_events_id") REFERENCES "public"."custom_order_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_outbox_events_fk" FOREIGN KEY ("outbox_events_id") REFERENCES "public"."outbox_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_staff_fk" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "public"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "navigation_items" ADD CONSTRAINT "navigation_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."navigation"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "commerce_policy_returns_accepted_reasons" ADD CONSTRAINT "commerce_policy_returns_accepted_reasons_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."commerce_policy"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "commerce_policy_rels" ADD CONSTRAINT "commerce_policy_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."commerce_policy"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "commerce_policy_rels" ADD CONSTRAINT "commerce_policy_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "sms_settings_admin_phones" ADD CONSTRAINT "sms_settings_admin_phones_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."sms_settings"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "custom_order_settings_quantity_tiers" ADD CONSTRAINT "custom_order_settings_quantity_tiers_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."custom_order_settings"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "custom_order_settings_allowed_file_extensions" ADD CONSTRAINT "custom_order_settings_allowed_file_extensions_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."custom_order_settings"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "staff_sessions_order_idx" ON "staff_sessions" USING btree ("_order");
   CREATE INDEX "staff_sessions_parent_id_idx" ON "staff_sessions" USING btree ("_parent_id");
   CREATE INDEX "staff_role_idx" ON "staff" USING btree ("role");
@@ -909,10 +1353,13 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "categories_image_idx" ON "categories" USING btree ("image_id");
   CREATE INDEX "categories_parent_idx" ON "categories" USING btree ("parent_id");
   CREATE INDEX "categories_active_idx" ON "categories" USING btree ("active");
+  CREATE INDEX "categories_show_on_home_idx" ON "categories" USING btree ("show_on_home");
+  CREATE INDEX "categories_sort_order_idx" ON "categories" USING btree ("sort_order");
   CREATE INDEX "categories_updated_at_idx" ON "categories" USING btree ("updated_at");
   CREATE INDEX "categories_created_at_idx" ON "categories" USING btree ("created_at");
   CREATE INDEX "products_status_idx" ON "products" USING btree ("status");
   CREATE UNIQUE INDEX "products_slug_idx" ON "products" USING btree ("slug");
+  CREATE INDEX "products_search_key_idx" ON "products" USING btree ("search_key");
   CREATE INDEX "products_updated_at_idx" ON "products" USING btree ("updated_at");
   CREATE INDEX "products_created_at_idx" ON "products" USING btree ("created_at");
   CREATE INDEX "product_variants_pricing_tiers_order_idx" ON "product_variants_pricing_tiers" USING btree ("_order");
@@ -935,6 +1382,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "product_media_created_at_idx" ON "product_media" USING btree ("created_at");
   CREATE UNIQUE INDEX "product_media_idx" ON "product_media" USING btree ("product_id","media_id");
   CREATE UNIQUE INDEX "tags_slug_idx" ON "tags" USING btree ("slug");
+  CREATE INDEX "tags_group_idx" ON "tags" USING btree ("group");
   CREATE INDEX "tags_updated_at_idx" ON "tags" USING btree ("updated_at");
   CREATE INDEX "tags_created_at_idx" ON "tags" USING btree ("created_at");
   CREATE INDEX "product_tags_product_idx" ON "product_tags" USING btree ("product_id");
@@ -962,7 +1410,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "wishlist_items_updated_at_idx" ON "wishlist_items" USING btree ("updated_at");
   CREATE INDEX "wishlist_items_created_at_idx" ON "wishlist_items" USING btree ("created_at");
   CREATE UNIQUE INDEX "customer_product_idx" ON "wishlist_items" USING btree ("customer_id","product_id");
+  CREATE INDEX "shipping_methods_provinces_order_idx" ON "shipping_methods_provinces" USING btree ("order");
+  CREATE INDEX "shipping_methods_provinces_parent_idx" ON "shipping_methods_provinces" USING btree ("parent_id");
   CREATE UNIQUE INDEX "shipping_methods_code_idx" ON "shipping_methods" USING btree ("code");
+  CREATE INDEX "shipping_methods_available_in_idx" ON "shipping_methods" USING btree ("available_in");
   CREATE INDEX "shipping_methods_active_idx" ON "shipping_methods" USING btree ("active");
   CREATE INDEX "shipping_methods_sort_order_idx" ON "shipping_methods" USING btree ("sort_order");
   CREATE INDEX "shipping_methods_updated_at_idx" ON "shipping_methods" USING btree ("updated_at");
@@ -995,7 +1446,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "orders_idempotency_key_idx" ON "orders" USING btree ("idempotency_key");
   CREATE INDEX "orders_payment_deadline_idx" ON "orders" USING btree ("payment_deadline");
   CREATE INDEX "orders_stock_released_at_idx" ON "orders" USING btree ("stock_released_at");
+  CREATE UNIQUE INDEX "orders_source_cart_idx" ON "orders" USING btree ("source_cart_id");
   CREATE INDEX "orders_status_idx" ON "orders" USING btree ("status");
+  CREATE INDEX "orders_tracking_code_idx" ON "orders" USING btree ("tracking_code");
   CREATE INDEX "orders_updated_at_idx" ON "orders" USING btree ("updated_at");
   CREATE INDEX "orders_created_at_idx" ON "orders" USING btree ("created_at");
   CREATE UNIQUE INDEX "customer_idempotencyKey_idx" ON "orders" USING btree ("customer_id","idempotency_key");
@@ -1008,15 +1461,22 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "order_events_type_idx" ON "order_events" USING btree ("type");
   CREATE INDEX "order_events_updated_at_idx" ON "order_events" USING btree ("updated_at");
   CREATE INDEX "order_events_created_at_idx" ON "order_events" USING btree ("created_at");
-  CREATE UNIQUE INDEX "payments_order_idx" ON "payments" USING btree ("order_id");
+  CREATE INDEX "payments_target_type_idx" ON "payments" USING btree ("target_type");
+  CREATE INDEX "payments_purpose_idx" ON "payments" USING btree ("purpose");
+  CREATE INDEX "payments_order_idx" ON "payments" USING btree ("order_id");
+  CREATE INDEX "payments_custom_order_idx" ON "payments" USING btree ("custom_order_id");
   CREATE INDEX "payments_status_idx" ON "payments" USING btree ("status");
   CREATE INDEX "payments_updated_at_idx" ON "payments" USING btree ("updated_at");
   CREATE INDEX "payments_created_at_idx" ON "payments" USING btree ("created_at");
+  CREATE UNIQUE INDEX "order_purpose_idx" ON "payments" USING btree ("order_id","purpose") WHERE "order_id" IS NOT NULL;
+  CREATE UNIQUE INDEX "customOrder_purpose_idx" ON "payments" USING btree ("custom_order_id","purpose") WHERE "custom_order_id" IS NOT NULL;
   CREATE INDEX "payment_attempts_payment_idx" ON "payment_attempts" USING btree ("payment_id");
   CREATE INDEX "payment_attempts_idempotency_key_idx" ON "payment_attempts" USING btree ("idempotency_key");
   CREATE INDEX "payment_attempts_provider_idx" ON "payment_attempts" USING btree ("provider");
   CREATE UNIQUE INDEX "payment_attempts_authority_idx" ON "payment_attempts" USING btree ("authority");
   CREATE INDEX "payment_attempts_status_idx" ON "payment_attempts" USING btree ("status");
+  CREATE INDEX "payment_attempts_rejection_reason_idx" ON "payment_attempts" USING btree ("rejection_reason");
+  CREATE INDEX "payment_attempts_verifying_until_idx" ON "payment_attempts" USING btree ("verifying_until");
   CREATE INDEX "payment_attempts_expires_at_idx" ON "payment_attempts" USING btree ("expires_at");
   CREATE INDEX "payment_attempts_updated_at_idx" ON "payment_attempts" USING btree ("updated_at");
   CREATE INDEX "payment_attempts_created_at_idx" ON "payment_attempts" USING btree ("created_at");
@@ -1029,7 +1489,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payment_verifications_created_at_idx" ON "payment_verifications" USING btree ("created_at");
   CREATE UNIQUE INDEX "provider_providerReference_idx" ON "payment_verifications" USING btree ("provider","provider_reference");
   CREATE INDEX "payment_refunds_payment_idx" ON "payment_refunds" USING btree ("payment_id");
+  CREATE INDEX "payment_refunds_status_idx" ON "payment_refunds" USING btree ("status");
+  CREATE INDEX "payment_refunds_cause_idx" ON "payment_refunds" USING btree ("cause");
   CREATE UNIQUE INDEX "payment_refunds_provider_reference_idx" ON "payment_refunds" USING btree ("provider_reference");
+  CREATE INDEX "payment_refunds_requested_by_idx" ON "payment_refunds" USING btree ("requested_by_id");
   CREATE INDEX "payment_refunds_outcome_idx" ON "payment_refunds" USING btree ("outcome");
   CREATE INDEX "payment_refunds_recorded_by_idx" ON "payment_refunds" USING btree ("recorded_by_id");
   CREATE INDEX "payment_refunds_updated_at_idx" ON "payment_refunds" USING btree ("updated_at");
@@ -1044,6 +1507,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "customer_product_1_idx" ON "reviews" USING btree ("customer_id","product_id");
   CREATE INDEX "notifications_customer_idx" ON "notifications" USING btree ("customer_id");
   CREATE INDEX "notifications_order_idx" ON "notifications" USING btree ("order_id");
+  CREATE INDEX "notifications_custom_order_idx" ON "notifications" USING btree ("custom_order_id");
   CREATE INDEX "notifications_type_idx" ON "notifications" USING btree ("type");
   CREATE UNIQUE INDEX "notifications_event_key_idx" ON "notifications" USING btree ("event_key");
   CREATE INDEX "notifications_read_at_idx" ON "notifications" USING btree ("read_at");
@@ -1052,6 +1516,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "notification_deliveries_notification_idx" ON "notification_deliveries" USING btree ("notification_id");
   CREATE INDEX "notification_deliveries_channel_idx" ON "notification_deliveries" USING btree ("channel");
   CREATE INDEX "notification_deliveries_recipient_idx" ON "notification_deliveries" USING btree ("recipient");
+  CREATE INDEX "notification_deliveries_template_key_idx" ON "notification_deliveries" USING btree ("template_key");
   CREATE INDEX "notification_deliveries_provider_idx" ON "notification_deliveries" USING btree ("provider");
   CREATE INDEX "notification_deliveries_status_idx" ON "notification_deliveries" USING btree ("status");
   CREATE UNIQUE INDEX "notification_deliveries_idempotency_key_idx" ON "notification_deliveries" USING btree ("idempotency_key");
@@ -1110,6 +1575,56 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "inquiries_status_idx" ON "inquiries" USING btree ("status");
   CREATE INDEX "inquiries_updated_at_idx" ON "inquiries" USING btree ("updated_at");
   CREATE INDEX "inquiries_created_at_idx" ON "inquiries" USING btree ("created_at");
+  CREATE INDEX "hat_models_placements_order_idx" ON "hat_models_placements" USING btree ("_order");
+  CREATE INDEX "hat_models_placements_parent_id_idx" ON "hat_models_placements" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "hat_models_slug_idx" ON "hat_models" USING btree ("slug");
+  CREATE INDEX "hat_models_image_idx" ON "hat_models" USING btree ("image_id");
+  CREATE INDEX "hat_models_active_idx" ON "hat_models" USING btree ("active");
+  CREATE INDEX "hat_models_sort_order_idx" ON "hat_models" USING btree ("sort_order");
+  CREATE INDEX "hat_models_updated_at_idx" ON "hat_models" USING btree ("updated_at");
+  CREATE INDEX "hat_models_created_at_idx" ON "hat_models" USING btree ("created_at");
+  CREATE INDEX "hat_models_rels_order_idx" ON "hat_models_rels" USING btree ("order");
+  CREATE INDEX "hat_models_rels_parent_idx" ON "hat_models_rels" USING btree ("parent_id");
+  CREATE INDEX "hat_models_rels_path_idx" ON "hat_models_rels" USING btree ("path");
+  CREATE INDEX "hat_models_rels_fabrics_id_idx" ON "hat_models_rels" USING btree ("fabrics_id");
+  CREATE INDEX "hat_models_rels_hat_sizes_id_idx" ON "hat_models_rels" USING btree ("hat_sizes_id");
+  CREATE INDEX "hat_models_rels_decoration_methods_id_idx" ON "hat_models_rels" USING btree ("decoration_methods_id");
+  CREATE INDEX "fabrics_colors_order_idx" ON "fabrics_colors" USING btree ("_order");
+  CREATE INDEX "fabrics_colors_parent_id_idx" ON "fabrics_colors" USING btree ("_parent_id");
+  CREATE INDEX "fabrics_active_idx" ON "fabrics" USING btree ("active");
+  CREATE INDEX "fabrics_sort_order_idx" ON "fabrics" USING btree ("sort_order");
+  CREATE INDEX "fabrics_updated_at_idx" ON "fabrics" USING btree ("updated_at");
+  CREATE INDEX "fabrics_created_at_idx" ON "fabrics" USING btree ("created_at");
+  CREATE INDEX "hat_sizes_sort_order_idx" ON "hat_sizes" USING btree ("sort_order");
+  CREATE INDEX "hat_sizes_active_idx" ON "hat_sizes" USING btree ("active");
+  CREATE INDEX "hat_sizes_updated_at_idx" ON "hat_sizes" USING btree ("updated_at");
+  CREATE INDEX "hat_sizes_created_at_idx" ON "hat_sizes" USING btree ("created_at");
+  CREATE INDEX "decoration_methods_active_idx" ON "decoration_methods" USING btree ("active");
+  CREATE INDEX "decoration_methods_sort_order_idx" ON "decoration_methods" USING btree ("sort_order");
+  CREATE INDEX "decoration_methods_updated_at_idx" ON "decoration_methods" USING btree ("updated_at");
+  CREATE INDEX "decoration_methods_created_at_idx" ON "decoration_methods" USING btree ("created_at");
+  CREATE UNIQUE INDEX "custom_orders_number_idx" ON "custom_orders" USING btree ("number");
+  CREATE INDEX "custom_orders_customer_idx" ON "custom_orders" USING btree ("customer_id");
+  CREATE INDEX "custom_orders_idempotency_key_idx" ON "custom_orders" USING btree ("idempotency_key");
+  CREATE INDEX "custom_orders_status_idx" ON "custom_orders" USING btree ("status");
+  CREATE INDEX "custom_orders_deposit_deadline_idx" ON "custom_orders" USING btree ("deposit_deadline");
+  CREATE INDEX "custom_orders_tracking_code_idx" ON "custom_orders" USING btree ("tracking_code");
+  CREATE INDEX "custom_orders_updated_at_idx" ON "custom_orders" USING btree ("updated_at");
+  CREATE INDEX "custom_orders_created_at_idx" ON "custom_orders" USING btree ("created_at");
+  CREATE UNIQUE INDEX "customer_idempotencyKey_1_idx" ON "custom_orders" USING btree ("customer_id","idempotency_key");
+  CREATE INDEX "custom_order_files_custom_order_idx" ON "custom_order_files" USING btree ("custom_order_id");
+  CREATE INDEX "custom_order_files_placement_code_idx" ON "custom_order_files" USING btree ("placement_code");
+  CREATE INDEX "custom_order_files_active_idx" ON "custom_order_files" USING btree ("active");
+  CREATE INDEX "custom_order_files_updated_at_idx" ON "custom_order_files" USING btree ("updated_at");
+  CREATE INDEX "custom_order_files_created_at_idx" ON "custom_order_files" USING btree ("created_at");
+  CREATE UNIQUE INDEX "custom_order_files_filename_idx" ON "custom_order_files" USING btree ("filename");
+  CREATE INDEX "custom_order_adjustments_custom_order_idx" ON "custom_order_adjustments" USING btree ("custom_order_id");
+  CREATE INDEX "custom_order_adjustments_updated_at_idx" ON "custom_order_adjustments" USING btree ("updated_at");
+  CREATE INDEX "custom_order_adjustments_created_at_idx" ON "custom_order_adjustments" USING btree ("created_at");
+  CREATE INDEX "custom_order_events_custom_order_idx" ON "custom_order_events" USING btree ("custom_order_id");
+  CREATE INDEX "custom_order_events_type_idx" ON "custom_order_events" USING btree ("type");
+  CREATE INDEX "custom_order_events_updated_at_idx" ON "custom_order_events" USING btree ("updated_at");
+  CREATE INDEX "custom_order_events_created_at_idx" ON "custom_order_events" USING btree ("created_at");
   CREATE INDEX "outbox_events_type_idx" ON "outbox_events" USING btree ("type");
   CREATE INDEX "outbox_events_aggregate_idx" ON "outbox_events" USING btree ("aggregate");
   CREATE INDEX "outbox_events_aggregate_id_idx" ON "outbox_events" USING btree ("aggregate_id");
@@ -1171,6 +1686,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_pages_id_idx" ON "payload_locked_documents_rels" USING btree ("pages_id");
   CREATE INDEX "payload_locked_documents_rels_faqs_id_idx" ON "payload_locked_documents_rels" USING btree ("faqs_id");
   CREATE INDEX "payload_locked_documents_rels_inquiries_id_idx" ON "payload_locked_documents_rels" USING btree ("inquiries_id");
+  CREATE INDEX "payload_locked_documents_rels_hat_models_id_idx" ON "payload_locked_documents_rels" USING btree ("hat_models_id");
+  CREATE INDEX "payload_locked_documents_rels_fabrics_id_idx" ON "payload_locked_documents_rels" USING btree ("fabrics_id");
+  CREATE INDEX "payload_locked_documents_rels_hat_sizes_id_idx" ON "payload_locked_documents_rels" USING btree ("hat_sizes_id");
+  CREATE INDEX "payload_locked_documents_rels_decoration_methods_id_idx" ON "payload_locked_documents_rels" USING btree ("decoration_methods_id");
+  CREATE INDEX "payload_locked_documents_rels_custom_orders_id_idx" ON "payload_locked_documents_rels" USING btree ("custom_orders_id");
+  CREATE INDEX "payload_locked_documents_rels_custom_order_files_id_idx" ON "payload_locked_documents_rels" USING btree ("custom_order_files_id");
+  CREATE INDEX "payload_locked_documents_rels_custom_order_adjustments_i_idx" ON "payload_locked_documents_rels" USING btree ("custom_order_adjustments_id");
+  CREATE INDEX "payload_locked_documents_rels_custom_order_events_id_idx" ON "payload_locked_documents_rels" USING btree ("custom_order_events_id");
   CREATE INDEX "payload_locked_documents_rels_outbox_events_id_idx" ON "payload_locked_documents_rels" USING btree ("outbox_events_id");
   CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
   CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
@@ -1183,10 +1706,25 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_migrations_updated_at_idx" ON "payload_migrations" USING btree ("updated_at");
   CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
   CREATE INDEX "navigation_items_order_idx" ON "navigation_items" USING btree ("_order");
-  CREATE INDEX "navigation_items_parent_id_idx" ON "navigation_items" USING btree ("_parent_id");`)
+  CREATE INDEX "navigation_items_parent_id_idx" ON "navigation_items" USING btree ("_parent_id");
+  CREATE INDEX "commerce_policy_returns_accepted_reasons_order_idx" ON "commerce_policy_returns_accepted_reasons" USING btree ("order");
+  CREATE INDEX "commerce_policy_returns_accepted_reasons_parent_idx" ON "commerce_policy_returns_accepted_reasons" USING btree ("parent_id");
+  CREATE INDEX "commerce_policy_rels_order_idx" ON "commerce_policy_rels" USING btree ("order");
+  CREATE INDEX "commerce_policy_rels_parent_idx" ON "commerce_policy_rels" USING btree ("parent_id");
+  CREATE INDEX "commerce_policy_rels_path_idx" ON "commerce_policy_rels" USING btree ("path");
+  CREATE INDEX "commerce_policy_rels_categories_id_idx" ON "commerce_policy_rels" USING btree ("categories_id");
+  CREATE INDEX "sms_settings_admin_phones_order_idx" ON "sms_settings_admin_phones" USING btree ("_order");
+  CREATE INDEX "sms_settings_admin_phones_parent_id_idx" ON "sms_settings_admin_phones" USING btree ("_parent_id");
+  CREATE INDEX "custom_order_settings_quantity_tiers_order_idx" ON "custom_order_settings_quantity_tiers" USING btree ("_order");
+  CREATE INDEX "custom_order_settings_quantity_tiers_parent_id_idx" ON "custom_order_settings_quantity_tiers" USING btree ("_parent_id");
+  CREATE INDEX "custom_order_settings_allowed_file_extensions_order_idx" ON "custom_order_settings_allowed_file_extensions" USING btree ("order");
+  CREATE INDEX "custom_order_settings_allowed_file_extensions_parent_idx" ON "custom_order_settings_allowed_file_extensions" USING btree ("parent_id");`)
+  await db.execute(sql`
+  CREATE SEQUENCE IF NOT EXISTS "commerce_order_number_seq" START WITH 1001;
+  CREATE SEQUENCE IF NOT EXISTS "commerce_custom_order_number_seq" START WITH 1;`)
 }
 
-export async function down({ db }: MigrateDownArgs): Promise<void> {
+export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "staff_sessions" CASCADE;
   DROP TABLE "staff" CASCADE;
@@ -1207,6 +1745,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "carts" CASCADE;
   DROP TABLE "cart_items" CASCADE;
   DROP TABLE "wishlist_items" CASCADE;
+  DROP TABLE "shipping_methods_provinces" CASCADE;
   DROP TABLE "shipping_methods" CASCADE;
   DROP TABLE "discounts" CASCADE;
   DROP TABLE "discount_products" CASCADE;
@@ -1229,6 +1768,17 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "_pages_v" CASCADE;
   DROP TABLE "faqs" CASCADE;
   DROP TABLE "inquiries" CASCADE;
+  DROP TABLE "hat_models_placements" CASCADE;
+  DROP TABLE "hat_models" CASCADE;
+  DROP TABLE "hat_models_rels" CASCADE;
+  DROP TABLE "fabrics_colors" CASCADE;
+  DROP TABLE "fabrics" CASCADE;
+  DROP TABLE "hat_sizes" CASCADE;
+  DROP TABLE "decoration_methods" CASCADE;
+  DROP TABLE "custom_orders" CASCADE;
+  DROP TABLE "custom_order_files" CASCADE;
+  DROP TABLE "custom_order_adjustments" CASCADE;
+  DROP TABLE "custom_order_events" CASCADE;
   DROP TABLE "outbox_events" CASCADE;
   DROP TABLE "payload_kv" CASCADE;
   DROP TABLE "payload_jobs_log" CASCADE;
@@ -1241,6 +1791,15 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "navigation_items" CASCADE;
   DROP TABLE "navigation" CASCADE;
   DROP TABLE "store_settings" CASCADE;
+  DROP TABLE "commerce_policy_returns_accepted_reasons" CASCADE;
+  DROP TABLE "commerce_policy" CASCADE;
+  DROP TABLE "commerce_policy_rels" CASCADE;
+  DROP TABLE "sms_settings_admin_phones" CASCADE;
+  DROP TABLE "sms_settings" CASCADE;
+  DROP TABLE "legal_pages" CASCADE;
+  DROP TABLE "custom_order_settings_quantity_tiers" CASCADE;
+  DROP TABLE "custom_order_settings_allowed_file_extensions" CASCADE;
+  DROP TABLE "custom_order_settings" CASCADE;
   DROP TABLE "payload_jobs_stats" CASCADE;
   DROP TYPE "public"."enum_staff_role";
   DROP TYPE "public"."enum_staff_status";
@@ -1248,20 +1807,34 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum_service_accounts_scopes";
   DROP TYPE "public"."enum_auth_challenges_purpose";
   DROP TYPE "public"."enum_products_status";
+  DROP TYPE "public"."enum_tags_group";
   DROP TYPE "public"."enum_carts_status";
+  DROP TYPE "public"."enum_shipping_methods_provinces";
+  DROP TYPE "public"."enum_shipping_methods_provider";
+  DROP TYPE "public"."enum_shipping_methods_payment_mode";
+  DROP TYPE "public"."enum_shipping_methods_available_in";
   DROP TYPE "public"."enum_discounts_kind";
   DROP TYPE "public"."enum_discounts_scope";
   DROP TYPE "public"."enum_orders_status";
+  DROP TYPE "public"."enum_orders_shipping_method_snapshot_payment_mode";
+  DROP TYPE "public"."enum_orders_shipping_method_snapshot_provider";
   DROP TYPE "public"."enum_order_items_pricing_snapshot_source";
   DROP TYPE "public"."enum_order_events_type";
   DROP TYPE "public"."enum_order_events_actor_type";
+  DROP TYPE "public"."enum_payments_target_type";
+  DROP TYPE "public"."enum_payments_purpose";
   DROP TYPE "public"."enum_payments_status";
   DROP TYPE "public"."enum_payment_attempts_status";
+  DROP TYPE "public"."enum_payment_attempts_rejection_reason";
   DROP TYPE "public"."enum_payment_verifications_outcome";
+  DROP TYPE "public"."enum_payment_refunds_status";
+  DROP TYPE "public"."enum_payment_refunds_cause";
   DROP TYPE "public"."enum_payment_refunds_outcome";
   DROP TYPE "public"."enum_reviews_status";
   DROP TYPE "public"."enum_notifications_type";
+  DROP TYPE "public"."enum_notifications_route_key";
   DROP TYPE "public"."enum_notification_deliveries_channel";
+  DROP TYPE "public"."enum_notification_deliveries_template_key";
   DROP TYPE "public"."enum_notification_deliveries_status";
   DROP TYPE "public"."enum_articles_status";
   DROP TYPE "public"."enum__articles_v_version_status";
@@ -1270,8 +1843,25 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum_faqs_category";
   DROP TYPE "public"."enum_inquiries_kind";
   DROP TYPE "public"."enum_inquiries_status";
+  DROP TYPE "public"."enum_custom_orders_status";
+  DROP TYPE "public"."enum_custom_orders_shipping_method_snapshot_payment_mode";
+  DROP TYPE "public"."enum_custom_orders_shipping_method_snapshot_provider";
+  DROP TYPE "public"."enum_custom_order_files_uploaded_by_type";
+  DROP TYPE "public"."enum_custom_order_events_type";
+  DROP TYPE "public"."enum_custom_order_events_from_status";
+  DROP TYPE "public"."enum_custom_order_events_to_status";
+  DROP TYPE "public"."enum_custom_order_events_actor";
   DROP TYPE "public"."enum_outbox_events_status";
   DROP TYPE "public"."enum_payload_jobs_log_task_slug";
   DROP TYPE "public"."enum_payload_jobs_log_state";
-  DROP TYPE "public"."enum_payload_jobs_task_slug";`)
+  DROP TYPE "public"."enum_payload_jobs_task_slug";
+  DROP TYPE "public"."enum_commerce_policy_returns_accepted_reasons";
+  DROP TYPE "public"."enum_commerce_policy_returns_window_starts_at";
+  DROP TYPE "public"."enum_commerce_policy_returns_defect_shipping_paid_by";
+  DROP TYPE "public"."enum_commerce_policy_returns_change_of_mind_shipping_paid_by";
+  DROP TYPE "public"."enum_commerce_policy_cancellation_customer_cancel_until";
+  DROP TYPE "public"."enum_custom_order_settings_allowed_file_extensions";`)
+  await db.execute(sql`
+  DROP SEQUENCE IF EXISTS "commerce_order_number_seq";
+  DROP SEQUENCE IF EXISTS "commerce_custom_order_number_seq";`)
 }
