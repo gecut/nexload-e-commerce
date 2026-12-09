@@ -13,6 +13,8 @@ import type { Media, Staff } from "@/generated/payload-types";
 
 import { formatSlug } from "@nexload-sdk/payload-fields";
 
+import { isSeedAssetUpload } from "./source-data";
+
 export type SeedAction = "created" | "updated";
 
 export type SeedSummary = Record<string, { created: number; updated: number }>;
@@ -111,14 +113,18 @@ export async function upsertMedia(
     filename: string
   },
 ): Promise<Media> {
+  const stem = input.filename.replace(/\.[^.]+$/u, "");
+  // `like` narrows the rows; the exact rule is `isSeedAssetUpload`, since Payload may rename the file.
   const existing = await runtime.payload.find({
     collection: "media",
     depth: 0,
-    limit: 1,
+    limit: 20,
     overrideAccess: true,
-    where: { filename: { equals: input.filename, }, },
+    sort: "id",
+    where: { filename: { like: stem, }, },
   });
-  const document = existing.docs[0];
+  const document = existing.docs.find((doc) =>
+    typeof doc.filename === "string" && isSeedAssetUpload(doc.filename, input.filename));
 
   if (document) {
     const updated = await runtime.payload.update({

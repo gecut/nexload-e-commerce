@@ -6,44 +6,40 @@ import { PayloadSDK } from "@payloadcms/sdk";
 import { configureServiceLogger, createServiceLogger, safeUrlOrigin } from "@repo/observability";
 
 import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews/aggregates.util";
+import { seedCategoryKeys, seedCategoryTree } from "./seed/category-tree";
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./seed/rich-text";
 import { basisPointsForUnitPrice, seedSlug } from "./seed/seed-helpers";
 import { seedShippingRows } from "./seed/shipping-rows";
+import { seedNavigationItems, seedStoreSettings } from "./seed/site-globals";
 import {
+  isSeedAssetUpload,
   loadSourceData,
   seedAssetFilename,
   seedAssetPath,
   sourceAssetPaths,
-  type SourceBlogPost,
-  type SourceProduct,
 } from "./seed/source-data";
+import { productTagTitles, seedTagSlug, tagGroupBySlug } from "./seed/tag-groups";
 
 configureServiceLogger("cms-cli");
 const logger = createServiceLogger("cms-cli", "seed-production");
 
-if (!process.env.CMS_BASE_URL) {
-  logger.warn(
-    { event: "cms.seed.config.fallback-used", setting: "CMS_BASE_URL" },
-    "Config fallback used"
+// Every setting is required: this script writes to a live CMS, so it never guesses the target or
+// the account. The staff account must exist first (the admin panel creates the first one).
+const missingSettings = ["CMS_BASE_URL", "CMS_ADMIN_PHONE", "CMS_ADMIN_PASSWORD"]
+  .filter((name) => !process.env[name]?.trim());
+
+if (missingSettings.length > 0) {
+  logger.fatal(
+    { event: "cms.seed.config.missing", settings: missingSettings },
+    "Required seed settings are missing"
   );
-}
-if (!process.env.CMS_ADMIN_PHONE) {
-  logger.warn(
-    { event: "cms.seed.config.fallback-used", setting: "CMS_ADMIN_PHONE" },
-    "Config fallback used"
-  );
-}
-if (!process.env.CMS_ADMIN_PASSWORD) {
-  logger.warn(
-    { event: "cms.seed.config.fallback-used", setting: "CMS_ADMIN_PASSWORD" },
-    "Config fallback used"
-  );
+  process.exit(1);
 }
 
 const startedAt = Date.now();
-const CMS_BASE_URL = process.env.CMS_BASE_URL || "https://cms.kolahatbox.ir/api";
-const ADMIN_USERNAME = process.env.CMS_ADMIN_PHONE || "09155595499";
-const ADMIN_PASSWORD = process.env.CMS_ADMIN_PASSWORD || "gpt";
+const CMS_BASE_URL = process.env.CMS_BASE_URL!.trim();
+const ADMIN_USERNAME = process.env.CMS_ADMIN_PHONE!.trim();
+const ADMIN_PASSWORD = process.env.CMS_ADMIN_PASSWORD!;
 
 logger.info(
   { event: "cms.seed.connection-started", origin: safeUrlOrigin(CMS_BASE_URL) },
@@ -96,72 +92,6 @@ function mimeType(filePath: string): string {
   return "application/octet-stream";
 }
 
-const categorySlugMap: Record<string, string> = {
-  "شال و دستکش": "scarves-and-gloves",
-  "کلاه": "hats",
-  "پوشاک و اکسسوری": "apparel-and-accessories",
-  "ست شال و کلاه": "scarf-and-hat-sets",
-  "بافت و زمستانی": "knit-and-winter",
-  "کپ و بیسبالی": "caps-and-baseball",
-  "اکسسوری و ملزومات": "accessories-and-essentials",
-  "فرانسوی و هنری": "beret-and-artistic",
-  "سایر": "other",
-  "شاپو و فدورا": "fedora-and-trilby",
-  "کلاه سطلی (باکت)": "bucket-hats",
-  "دستکش زمستانی": "winter-gloves",
-  "ساق دست": "arm-warmers",
-  "شال گردن": "scarves",
-};
-
-const tagSlugMap: Record<string, string> = {
-  "اکسسوری و ملزومات": "accessories-and-essentials",
-  "الیاف مقاوم": "durable-fibers",
-  "بافت اکریلیک": "acrylic-knit",
-  "بافت تریپو": "tripo-knit",
-  "بافت و زمستانی": "knit-winter",
-  "بزرگسال": "adult",
-  "بهار": "spring",
-  "پاییز": "autumn",
-  "پرفروش": "bestsellers",
-  "پشم طبیعی": "natural-wool",
-  "پشم نرم": "soft-wool",
-  "پلی‌استر ضدآب": "waterproof-polyester",
-  "تابستان": "summer",
-  "تخفیف ویژه": "special-discount",
-  "چاپ لوگو": "logo-print",
-  "چهارفصل": "four-seasons",
-  "زمستان": "winter",
-  "ست شال و کلاه": "scarf-and-hat-sets",
-  "عمومی": "general",
-  "فرانسوی و هنری": "beret-artistic",
-  "فوتر کوبیده": "milled-felt",
-  "کپ و بیسبالی": "caps-baseball",
-  "کتان کج‌راه": "twill-cotton",
-  "کیف های ارزان": "affordable-bags",
-  "کیف های پرفروش": "bestselling-bags",
-  "کیف های کاربردی": "practical-bags",
-  "کیف های مناسب اربعین": "pilgrimage-bags",
-  "گلدوزی اختصاصی": "custom-embroidery",
-  "نخ پنبه": "cotton-yarn",
-  "نخ پنبه توکرک": "fleece-lined-cotton",
-  "یونی‌سکس": "unisex",
-};
-
-function productTagTitles(product: SourceProduct): string[] {
-  return [...new Set([
-    ...product.tags,
-    ...product.audience,
-    ...product.seasons,
-    ...product.materials,
-    ...product.badges,
-    ...(product.customizable ? product.customizationMethods : []),
-  ])];
-}
-
-function categoryMapKey(parent: string, child: string): string {
-  return `${parent}::${child}`;
-}
-
 async function fetchAllExisting<T extends { id: number }>(collection: string): Promise<T[]> {
   const all: T[] = [];
   let page = 1;
@@ -195,23 +125,11 @@ async function main() {
   );
 
   logger.info({ event: "cms.seed.media.sync-started", step: "2/6" }, "Syncing media assets to production");
-  const existingMedia = await fetchAllExisting<{ id: number; filename?: string; alt?: string }>("media");
+  const existingMedia = await fetchAllExisting<{ id: number; filename?: string | null }>("media");
   logger.info(
     { event: "cms.seed.media.existing-loaded", mediaCount: existingMedia.length },
     "Loaded existing media items"
   );
-
-  const mediaByNameOrAlt = new Map<string, number>();
-  for (const m of existingMedia) {
-    if (m.filename) {
-      mediaByNameOrAlt.set(m.filename, m.id);
-      const withoutExt = m.filename.replace(/\.[^.]+$/, "");
-      mediaByNameOrAlt.set(withoutExt, m.id);
-    }
-    if (m.alt) {
-      mediaByNameOrAlt.set(`alt:${m.alt}`, m.id);
-    }
-  }
 
   const assetPaths = sourceAssetPaths(source.products, source.posts);
   logger.info(
@@ -227,14 +145,12 @@ async function main() {
   for (const [publicPath, alt] of assetPaths) {
     index += 1;
     const filename = seedAssetFilename(publicPath);
-    const filenameWithoutExt = filename.replace(/\.[^.]+$/, "");
+    // By filename only: alt text repeats across images, and Payload may rename the stored file.
+    const existing = existingMedia.find((media) =>
+      typeof media.filename === "string" && isSeedAssetUpload(media.filename, filename));
 
-    let existingId = mediaByNameOrAlt.get(filename) 
-      ?? mediaByNameOrAlt.get(filenameWithoutExt)
-      ?? mediaByNameOrAlt.get(`alt:${alt}`);
-
-    if (existingId) {
-      mediaByPublicPath.set(publicPath, existingId);
+    if (existing) {
+      mediaByPublicPath.set(publicPath, existing.id);
       reusedCount += 1;
       continue;
     }
@@ -244,27 +160,18 @@ async function main() {
     const mime = mimeType(localPath);
     const file = new File([buffer], filename, { type: mime });
 
-    try {
-      const created = await sdk.create({
-        collection: "media",
-        data: {
-          alt,
-          caption: "تصویر کلاهت‌باکس",
-        },
-        file,
-      });
+    const created = await sdk.create({
+      collection: "media",
+      data: {
+        alt,
+        caption: "تصویر کلاهت‌باکس",
+      },
+      file,
+    });
 
-      mediaByPublicPath.set(publicPath, created.id as number);
-      mediaByNameOrAlt.set(filename, created.id as number);
-      mediaByNameOrAlt.set(filenameWithoutExt, created.id as number);
-      if (created.filename) {
-        mediaByNameOrAlt.set(created.filename, created.id as number);
-      }
-      uploadedCount += 1;
-      process.stdout.write(`\r  Uploading media [${index}/${assetPaths.size}] uploaded: ${uploadedCount}, reused: ${reusedCount}   `);
-    } catch (err: any) {
-      throw err;
-    }
+    mediaByPublicPath.set(publicPath, created.id as number);
+    uploadedCount += 1;
+    process.stdout.write(`\r  Uploading media [${index}/${assetPaths.size}] uploaded: ${uploadedCount}, reused: ${reusedCount}   `);
   }
 
   process.stdout.write("\n");
@@ -274,83 +181,44 @@ async function main() {
   );
 
   logger.info({ event: "cms.seed.taxonomy.sync-started", step: "3/6" }, "Syncing categories and tags");
-  const existingCategories = await fetchAllExisting<{ id: number; title: string; slug: string; parent?: number | null }>("categories");
-  const categoriesByTitle = new Map<string, { id: number; title: string; slug: string }>();
-  for (const c of existingCategories) {
-    categoriesByTitle.set(c.title, c);
-  }
+  const existingCategories = await fetchAllExisting<{ id: number; title: string; slug: string; image?: number | { id: number } | null }>("categories");
+  const existingCategoryBySlug = new Map(existingCategories.map((c) => [c.slug, c]));
+  // Keyed by the tree key from ./seed/category-tree, not by title.
+  const categoriesByTitle = new Map<string, { id: number; title: string; slug: string; imageId: number | null }>();
 
   let createdCategoryCount = 0;
-  const parentTitles = [...new Set(source.products.map((p) => p.category))];
-  for (const title of parentTitles) {
-    let cat = categoriesByTitle.get(title);
-    const sourceProd = source.products.find((p) => p.category === title)!;
-    const mediaId = mediaByPublicPath.get(sourceProd.gallery[0]!.src)!;
-    const slug = categorySlugMap[title] ?? seedSlug(title);
+  for (const node of seedCategoryTree) {
+    const existing = existingCategoryBySlug.get(node.slug);
 
-    if (!cat) {
-      const created = await sdk.create({
-        collection: "categories",
-        data: {
-          active: true,
-          description: `مجموعه ${title} با مدل‌های منتخب و موجودی قابل سفارش.`,
-          image: mediaId,
-          parent: null,
-          seoDescription: `خرید و بررسی مدل‌های ${title} در فروشگاه کلاهت‌باکس.`,
-          seoTitle: title.slice(0, 70),
-          slug,
-          slugLock: false,
-          title,
-        },
-      });
-      cat = { id: created.id as number, title, slug };
-      categoriesByTitle.set(title, cat);
-      createdCategoryCount += 1;
-    } else {
-      categoriesByTitle.set(title, cat);
+    if (existing) {
+      const imageId = existing.image == null ? null : typeof existing.image === "number" ? existing.image : existing.image.id;
+      categoriesByTitle.set(node.key, { id: existing.id, title: existing.title, slug: existing.slug, imageId });
+      continue;
     }
-  }
-
-  const subcategories = new Map<string, SourceProduct>();
-  for (const p of source.products) {
-    subcategories.set(categoryMapKey(p.category, p.subcategory), p);
-  }
-
-  for (const [key, sourceProd] of subcategories) {
-    const parentCat = categoriesByTitle.get(sourceProd.category)!;
-    let childCat = categoriesByTitle.get(key);
-
-    if (!childCat) {
-      // Check existing by title & parent
-      const found = existingCategories.find((c) => c.title === sourceProd.subcategory && (c.parent === parentCat.id || !c.parent));
-      if (found) {
-        childCat = found;
-        categoriesByTitle.set(key, childCat);
-      } else {
-        const parentSlug = categorySlugMap[sourceProd.category] ?? "cat";
-        const subSlug = categorySlugMap[sourceProd.subcategory] ?? seedSlug(sourceProd.subcategory);
-        const slug = `${parentSlug}-${subSlug}`;
-        const mediaId = mediaByPublicPath.get(sourceProd.gallery[0]!.src)!;
-
-        const created = await sdk.create({
-          collection: "categories",
-          data: {
-            active: true,
-            description: `مدل‌های ${sourceProd.subcategory} از گروه ${sourceProd.category}.`,
-            image: mediaId,
-            parent: parentCat.id,
-            seoDescription: `مدل‌های ${sourceProd.subcategory} موجود در کلاهت‌باکس.`,
-            seoTitle: `${sourceProd.subcategory} | کلاهت‌باکس`.slice(0, 70),
-            slug,
-            slugLock: false,
-            title: sourceProd.subcategory,
-          },
-        });
-        childCat = { id: created.id as number, title: sourceProd.subcategory, slug };
-        categoriesByTitle.set(key, childCat);
-        createdCategoryCount += 1;
-      }
-    }
+    const parentCat = node.parentKey ? categoriesByTitle.get(node.parentKey)! : null;
+    // The first product filed under the node lends its photo; an empty node borrows its parent's.
+    const sourceProd = source.products.find((p) => seedCategoryKeys(p).includes(node.key));
+    const imageId = sourceProd ? mediaByPublicPath.get(sourceProd.gallery[0]!.src)! : parentCat?.imageId ?? null;
+    const created = await sdk.create({
+      collection: "categories",
+      data: {
+        active: true,
+        description: parentCat
+          ? `مدل‌های ${node.title} از گروه ${parentCat.title}.`
+          : `مجموعه ${node.title} با مدل‌های منتخب و موجودی قابل سفارش.`,
+        image: imageId,
+        parent: parentCat?.id ?? null,
+        seoDescription: `خرید و بررسی مدل‌های ${node.title} در فروشگاه کلاهت‌باکس.`,
+        seoTitle: `${node.title} | کلاهت‌باکس`.slice(0, 70),
+        showOnHome: node.showOnHome,
+        slug: node.slug,
+        slugLock: false,
+        sortOrder: node.sortOrder,
+        title: node.title,
+      },
+    });
+    categoriesByTitle.set(node.key, { id: created.id as number, title: node.title, slug: node.slug, imageId });
+    createdCategoryCount += 1;
   }
 
   const existingTags = await fetchAllExisting<{ id: number; title: string; slug: string }>("tags");
@@ -362,10 +230,11 @@ async function main() {
   const allTagTitles = [...new Set(source.products.flatMap(productTagTitles))];
   for (const title of allTagTitles) {
     if (!tagsByTitle.has(title)) {
-      const slug = tagSlugMap[title] ?? seedSlug(title);
+      const slug = seedTagSlug(title);
       const created = await sdk.create({
         collection: "tags",
         data: {
+          group: tagGroupBySlug[slug] ?? "other",
           slug,
           slugLock: false,
           title,
@@ -450,10 +319,9 @@ async function main() {
       });
     }
 
-    const parentCat = categoriesByTitle.get(sourceProd.category)!;
-    const childCat = categoriesByTitle.get(categoryMapKey(sourceProd.category, sourceProd.subcategory))!;
+    const productCategories = seedCategoryKeys(sourceProd).map((key) => categoriesByTitle.get(key)!);
 
-    for (const [sortOrder, cat] of [parentCat, childCat].entries()) {
+    for (const [sortOrder, cat] of productCategories.entries()) {
       const key = `${prod.id}::${cat.id}`;
       if (!prodCatSet.has(key)) {
         await sdk.create({
@@ -701,41 +569,13 @@ async function main() {
     "Pages synced"
   );
 
-  // Globals
-  try {
-    await sdk.updateGlobal({
-      slug: "navigation",
-      data: {
-        items: [
-          { label: "خانه", newTab: false, sortOrder: 0, url: "/" },
-          { label: "فروشگاه", newTab: false, sortOrder: 1, url: "/shop" },
-          { label: "مجله", newTab: false, sortOrder: 2, url: "/blogs" },
-          { label: "درباره ما", newTab: false, sortOrder: 3, url: "/about-us" },
-          { label: "تماس با ما", newTab: false, sortOrder: 4, url: "/contact" },
-          { label: "همکاری", newTab: false, sortOrder: 5, url: "/cooperation" },
-        ],
-      },
-    });
-    logger.info({ event: "cms.seed.globals.updated", slug: "navigation" }, "Updated navigation global");
-  } catch (err: any) {
-    logger.warn({ err, event: "cms.seed.globals.update-failed", slug: "navigation" }, "Failed to update navigation global");
-  }
-
-  try {
-    await sdk.updateGlobal({
-      slug: "store-settings",
-      data: {
-        defaultSeoDescription: "فروشگاه تخصصی کلاه با موجودی واقعی، قیمت تعدادی و ارسال سراسری.",
-        defaultSeoTitle: "کلاهت‌باکس | فروشگاه تخصصی کلاه",
-        orderNumberPrefix: "KBX",
-        paymentTimeoutMinutes: 20,
-        storeName: "کلاهت‌باکس",
-      },
-    });
-    logger.info({ event: "cms.seed.globals.updated", slug: "store-settings" }, "Updated store-settings global");
-  } catch (err: any) {
-    logger.warn({ err, event: "cms.seed.globals.update-failed", slug: "store-settings" }, "Failed to update store-settings global");
-  }
+  // Globals. A failure stops the seed: a half-configured store must not look finished.
+  await sdk.updateGlobal({ slug: "navigation", data: { items: seedNavigationItems } });
+  await sdk.updateGlobal({ slug: "store-settings", data: seedStoreSettings });
+  logger.info(
+    { event: "cms.seed.globals.updated", slugs: ["navigation", "store-settings"] },
+    "Updated navigation and store-settings globals"
+  );
 
   logger.info(
     { event: "cms.seed.commerce.sync-started", step: "6/6" },

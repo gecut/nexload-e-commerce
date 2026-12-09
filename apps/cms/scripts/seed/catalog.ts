@@ -11,12 +11,12 @@ import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost, SourceProduct } from "./source-data";
 
+import { seedCategoryKeys, seedCategoryTree } from "./category-tree";
 import { richTextFromParagraphs } from "./rich-text";
 import {
   basisPointsForUnitPrice,
   requiredSeedValue,
   SEED_CONTEXT,
-  seedSlug,
   upsert,
   upsertMedia,
 } from "./seed-helpers";
@@ -25,6 +25,7 @@ import {
   seedAssetPath,
   sourceAssetPaths,
 } from "./source-data";
+import { productTagTitles, seedTagSlug, tagGroupBySlug } from "./tag-groups";
 
 export type SeedCatalog = {
   categoriesByTitle: Map<string, Category>
@@ -71,23 +72,32 @@ export async function seedCatalog(
     const variants = await seedProductVariants(runtime, product, source);
     variantsByProductSlug.set(source.slug, variants);
 
-    const parent = requiredMapValue(categoriesByTitle, source.category);
-    const child = requiredMapValue(
-      categoriesByTitle,
-      categoryMapKey(source.category, source.subcategory),
-    );
+    const categoryIds = seedCategoryKeys(source).map((key) => requiredMapValue(categoriesByTitle, key).id);
 
-    for (const [sortOrder, category] of [parent, child].entries()) {
+    // A reseed drops links to categories that left the tree, so a product never stays filed
+    // under a retired category.
+    await runtime.payload.delete({
+      collection: "product-categories",
+      context: SEED_CONTEXT,
+      overrideAccess: true,
+      where: {
+        and: [
+          { product: { equals: product.id, }, },
+          ...(categoryIds.length > 0 ? [{ category: { not_in: categoryIds, }, },] : []),
+        ],
+      },
+    });
+    for (const [sortOrder, categoryId] of categoryIds.entries()) {
       await upsert(
         runtime,
         "product-categories",
         {
           and: [
             { product: { equals: product.id, }, },
-            { category: { equals: category.id, }, },
+            { category: { equals: categoryId, }, },
           ],
         },
-        { category: category.id, product: product.id, sortOrder, },
+        { category: categoryId, product: product.id, sortOrder, },
       );
     }
 
@@ -168,126 +178,60 @@ async function seedMedia(
   return mediaByPath;
 }
 
-const categorySlugMap: Record<string, string> = {
-  "شال و دستکش": "scarves-and-gloves",
-  "کلاه": "hats",
-  "پوشاک و اکسسوری": "apparel-and-accessories",
-  "ست شال و کلاه": "scarf-and-hat-sets",
-  "بافت و زمستانی": "knit-and-winter",
-  "کپ و بیسبالی": "caps-and-baseball",
-  "اکسسوری و ملزومات": "accessories-and-essentials",
-  "فرانسوی و هنری": "beret-and-artistic",
-  "سایر": "other",
-  "شاپو و فدورا": "fedora-and-trilby",
-  "کلاه سطلی (باکت)": "bucket-hats",
-  "دستکش زمستانی": "winter-gloves",
-  "ساق دست": "arm-warmers",
-  "شال گردن": "scarves",
-};
-
-const tagSlugMap: Record<string, string> = {
-  "اکسسوری و ملزومات": "accessories-and-essentials",
-  "الیاف مقاوم": "durable-fibers",
-  "بافت اکریلیک": "acrylic-knit",
-  "بافت تریپو": "tripo-knit",
-  "بافت و زمستانی": "knit-winter",
-  "بزرگسال": "adult",
-  "بهار": "spring",
-  "پاییز": "autumn",
-  "پرفروش": "bestsellers",
-  "پشم طبیعی": "natural-wool",
-  "پشم نرم": "soft-wool",
-  "پلی‌استر ضدآب": "waterproof-polyester",
-  "تابستان": "summer",
-  "تخفیف ویژه": "special-discount",
-  "چاپ لوگو": "logo-print",
-  "چهارفصل": "four-seasons",
-  "زمستان": "winter",
-  "ست شال و کلاه": "scarf-and-hat-sets",
-  "عمومی": "general",
-  "فرانسوی و هنری": "beret-artistic",
-  "فوتر کوبیده": "milled-felt",
-  "کپ و بیسبالی": "caps-baseball",
-  "کتان کج‌راه": "twill-cotton",
-  "کیف های ارزان": "affordable-bags",
-  "کیف های پرفروش": "bestselling-bags",
-  "کیف های کاربردی": "practical-bags",
-  "کیف های مناسب اربعین": "pilgrimage-bags",
-  "گلدوزی اختصاصی": "custom-embroidery",
-  "نخ پنبه": "cotton-yarn",
-  "نخ پنبه توکرک": "fleece-lined-cotton",
-  "یونی‌سکس": "unisex",
-};
-
 async function seedCategories(
   runtime: SeedRuntime,
   products: SourceProduct[],
   mediaByPath: Map<string, Media>,
 ): Promise<Map<string, Category>> {
   const categories = new Map<string, Category>();
-  const parentTitles = [...new Set(products.map((product) => product.category))];
 
-  for (const title of parentTitles) {
-    const source = products.find((product) => product.category === title);
-
-    if (!source) throw new Error(`Category source not found: ${title}`);
-    const image = requiredMapValue(mediaByPath, requiredSeedValue(source.gallery[0], "a category gallery image").src);
-    const slug = categorySlugMap[title] ?? seedSlug(title);
+  for (const node of seedCategoryTree) {
+    const parent = node.parentKey ? requiredMapValue(categories, node.parentKey) : null;
+    // The first product filed under the node lends its photo; an empty node borrows its parent's.
+    const source = products.find((product) => seedCategoryKeys(product).includes(node.key));
+    const imageId = source
+      ? requiredMapValue(mediaByPath, requiredSeedValue(source.gallery[0], "a category gallery image").src).id
+      : relationIdOrNull(parent?.image);
     const category = await upsert(
       runtime,
       "categories",
-      { title: { equals: title, }, },
+      { slug: { equals: node.slug, }, },
       {
         active: true,
-        description: `مجموعه ${title} با مدل‌های منتخب و موجودی قابل سفارش.`,
-        image: image.id,
-        parent: null,
-        seoDescription: `خرید و بررسی مدل‌های ${title} در فروشگاه کلاهت‌باکس.`,
-        seoTitle: title.slice(0, 70),
-        slug,
+        description: parent
+          ? `مدل‌های ${node.title} از گروه ${parent.title}.`
+          : `مجموعه ${node.title} با مدل‌های منتخب و موجودی قابل سفارش.`,
+        image: imageId,
+        parent: parent?.id ?? null,
+        seoDescription: `خرید و بررسی مدل‌های ${node.title} در فروشگاه کلاهت‌باکس.`,
+        seoTitle: `${node.title} | کلاهت‌باکس`.slice(0, 70),
+        showOnHome: node.showOnHome,
+        slug: node.slug,
         slugLock: false,
-        title,
+        sortOrder: node.sortOrder,
+        title: node.title,
       },
     );
-    categories.set(title, category);
+    categories.set(node.key, category);
   }
 
-  const children = new Map<string, SourceProduct>();
-
-  for (const product of products) {
-    children.set(categoryMapKey(product.category, product.subcategory), product);
-  }
-  for (const [key, source] of children) {
-    const parent = requiredMapValue(categories, source.category);
-    const parentSlug = categorySlugMap[source.category] ?? "cat";
-    const subSlug = categorySlugMap[source.subcategory] ?? seedSlug(source.subcategory);
-    const slug = `${parentSlug}-${subSlug}`;
-    const image = requiredMapValue(mediaByPath, requiredSeedValue(source.gallery[0], "a category gallery image").src);
-    const category = await upsert(
-      runtime,
-      "categories",
-      {
-        and: [
-          { parent: { equals: parent.id, }, },
-          { title: { equals: source.subcategory, }, },
-        ],
-      },
-      {
-        active: true,
-        description: `مدل‌های ${source.subcategory} از گروه ${source.category}.`,
-        image: image.id,
-        parent: parent.id,
-        seoDescription: `مدل‌های ${source.subcategory} موجود در کلاهت‌باکس.`,
-        seoTitle: `${source.subcategory} | کلاهت‌باکس`.slice(0, 70),
-        slug,
-        slugLock: false,
-        title: source.subcategory,
-      },
-    );
-    categories.set(key, category);
-  }
+  // Categories from an earlier tree are switched off, not deleted: the collection forbids delete.
+  await runtime.payload.update({
+    collection: "categories",
+    context: SEED_CONTEXT,
+    data: { active: false, showOnHome: false, },
+    overrideAccess: true,
+    user: runtime.admin,
+    where: { id: { not_in: [...categories.values()].map((category) => category.id), }, },
+  });
 
   return categories;
+}
+
+function relationIdOrNull(value: Category["image"] | undefined): null | number {
+  if (value == null) return null;
+
+  return typeof value === "number" ? value : value.id;
 }
 
 async function seedTags(
@@ -299,12 +243,12 @@ async function seedTags(
     a.localeCompare(b, "fa"));
 
   for (const title of titles) {
-    const slug = tagSlugMap[title] ?? seedSlug(title);
+    const slug = seedTagSlug(title);
     const tag = await upsert(
       runtime,
       "tags",
       { title: { equals: title, }, },
-      { slug, slugLock: false, title, },
+      { group: tagGroupBySlug[slug] ?? "other", slug, slugLock: false, title, },
     );
     tags.set(title, tag);
   }
@@ -352,21 +296,6 @@ async function seedProductVariants(
   }
 
   return variants;
-}
-
-function productTagTitles(product: SourceProduct): string[] {
-  return [...new Set([
-    ...product.tags,
-    ...product.audience,
-    ...product.seasons,
-    ...product.materials,
-    ...product.badges,
-    ...(product.customizable ? product.customizationMethods : []),
-  ])];
-}
-
-function categoryMapKey(parent: string, child: string): string {
-  return `${parent}::${child}`;
 }
 
 function requiredMapValue<Key, Value>(map: Map<Key, Value>, key: Key): Value {

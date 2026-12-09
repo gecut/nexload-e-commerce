@@ -13,6 +13,7 @@
     "check-types": "tsc --noEmit",
     "payload": "PAYLOAD_CONFIG_PATH='src/payload.config.ts' payload",
     "migrate": "PAYLOAD_CONFIG_PATH='src/payload.config.ts' payload migrate",
+    "db:reset": "bun scripts/reset-db.ts",
     "seed": "pnpm payload run scripts/seed/index.ts",
     "seed:prod": "bun scripts/seed-production.ts",
     "generate:types": "pnpm payload generate:types",

@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import { seedCategoryKeys } from "./category-tree";
+
 const galleryItemSchema = z.object({
   alt: z.string().min(1),
   src: z.string().startsWith("/"),
@@ -125,7 +127,10 @@ export async function loadSourceData() {
 
   return {
     posts: blogSourceSchema.parse(blog).posts,
-    products: productSourceSchema.parse(products).products,
+    // A product the category tree does not file (a four-season bag, not a hat) cannot be
+    // published, so neither seed creates it.
+    products: productSourceSchema.parse(products).products
+      .filter((product) => seedCategoryKeys(product).length > 0),
   };
 }
 
@@ -139,8 +144,26 @@ export function seedAssetPath(publicPath: string): string {
   return fileURLToPath(new URL(`./assets/${relativePath}`, import.meta.url));
 }
 
+/**
+ * The upload name of a seed asset. Payload reads a trailing `-N` as its own duplicate counter and
+ * rewrites it, so `x-1.jpg` could come back as `x-24.webp` and be mistaken for `x-2`; a trailing
+ * number therefore gets an underscore (`x_1.jpg`), which Payload leaves alone.
+ */
 export function seedAssetFilename(publicPath: string): string {
-  return `seed-${publicPath.replace(/^\/+images\//, "").replaceAll("/", "-")}`;
+  const name = `seed-${publicPath.replace(/^\/+images\//u, "").replaceAll("/", "-")}`;
+
+  return name.replace(/-(\d+)(\.[^.]+)$/u, "_$1$2");
+}
+
+/**
+ * Whether a stored media filename is the upload of a seed asset. Payload converts the image to
+ * WebP and, when the name is already taken on disk, appends `-N`, so `seed-a_1.jpg` can be stored
+ * as `seed-a_1-3.webp`; an exact filename match would upload the asset again on every run.
+ */
+export function isSeedAssetUpload(storedFilename: string, seedFilename: string): boolean {
+  const stem = seedFilename.replace(/\.[^.]+$/u, "").replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+
+  return new RegExp(`^${stem}(?:-\\d+)?\\.[a-z0-9]+$`, "iu").test(storedFilename);
 }
 
 export function sourceAssetPaths(

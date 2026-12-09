@@ -9,8 +9,18 @@ import type { SeedSummary } from "./seed-helpers";
 import { seedCatalog } from "./catalog";
 import { seedCommerce } from "./commerce";
 import { seedContent } from "./content";
+import { seedCustomOrderCatalog } from "./custom-orders";
 import { seedPrincipals } from "./principals";
 import { loadSourceData } from "./source-data";
+
+// Only a customer creates these, through the custom-order flow with its uploads and payments;
+// the seed does not fake them.
+const customerCreatedCollections = new Set([
+  "custom-order-adjustments",
+  "custom-order-events",
+  "custom-order-files",
+  "custom-orders",
+]);
 
 if (
   process.env.NODE_ENV === "production"
@@ -37,6 +47,7 @@ try {
     principals.staffByDisplayName,
   );
   await seedCommerce(runtime, principals, catalog);
+  await seedCustomOrderCatalog(runtime, catalog);
   await verifySeedCoverage();
 
   for (const [collection, counts] of Object.entries(summary).sort(([left], [right]) =>
@@ -54,6 +65,7 @@ async function verifySeedCoverage(): Promise<void> {
   const emptyCollections: string[] = [];
 
   for (const collection of commerceCollections) {
+    if (customerCreatedCollections.has(collection.slug)) continue;
     const count = await payload.count({
       collection: collection.slug as CollectionSlug,
       overrideAccess: true,

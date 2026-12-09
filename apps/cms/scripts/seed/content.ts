@@ -10,6 +10,7 @@ import type { SourceBlogPost } from "./source-data";
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
 import { recordSeedAction, SEED_CONTEXT, seedSlug, upsert } from "./seed-helpers";
+import { seedNavigationItems, seedStoreSettings } from "./site-globals";
 
 const faqItems = [
   [
@@ -61,14 +62,7 @@ export async function seedContent(
   await runtime.payload.updateGlobal({
     context: SEED_CONTEXT,
     data: {
-      items: [
-        { label: "خانه", newTab: false, sortOrder: 0, url: "/", },
-        { label: "فروشگاه", newTab: false, sortOrder: 1, url: "/shop", },
-        { label: "مجله", newTab: false, sortOrder: 2, url: "/blogs", },
-        { label: "درباره ما", newTab: false, sortOrder: 3, url: "/about-us", },
-        { label: "تماس با ما", newTab: false, sortOrder: 4, url: "/contact", },
-        { label: "همکاری", newTab: false, sortOrder: 5, url: "/cooperation", },
-      ],
+      items: seedNavigationItems,
     },
     overrideAccess: true,
     slug: "navigation",
@@ -79,11 +73,7 @@ export async function seedContent(
   await runtime.payload.updateGlobal({
     context: SEED_CONTEXT,
     data: {
-      defaultSeoDescription: "فروشگاه تخصصی کلاه با موجودی واقعی، قیمت تعدادی و ارسال سراسری.",
-      defaultSeoTitle: "کلاهت‌باکس | فروشگاه تخصصی کلاه",
-      orderNumberPrefix: "KBX",
-      paymentTimeoutMinutes: 20,
-      storeName: "کلاهت‌باکس",
+      ...seedStoreSettings,
       supportEmail: "support@kolahatbox.com",
       supportPhone: "+982151701000",
     },
