@@ -16,7 +16,7 @@ import {
   readSmsSettings,
   sendPreparedSms,
 } from "@/modules/sms";
-import { cmsEnv } from "@/shared/lib";
+import { cmsEnv, writeCmsEvent } from "@/shared/lib";
 
 import {
   challengeCodeHash,
@@ -31,7 +31,7 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials.service";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile.util";
-import { assertOutsideTransaction } from "./request-otp.util";
+import { assertOutsideTransaction, loginCode } from "./request-otp.util";
 import { sendLoginCode } from "./send-login-code.service";
 import { bumpSessionVersion } from "./session-version.service";
 
@@ -143,7 +143,7 @@ export const authHandlers: AuthHandlers = {
     if (!await isUnderSmsDailyLimit(req, settings, phone, { exemptAdminPhones: false, })) throw errors.RATE_LIMITED();
 
     const challengeToken = randomUUID();
-    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const code = loginCode(cmsEnv.testOtpEnabled, () => randomInt(0, 1_000_000));
     const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
     // No transaction wraps this create: it commits on its own, so the SMS below is sent after the commit.
     const challenge = await req.payload.create({
@@ -160,6 +160,18 @@ export const authHandlers: AuthHandlers = {
       req,
       user: req.user,
     });
+
+    if (cmsEnv.testOtpEnabled) {
+      // Test OTP mode: the code is the fixed test code, so no SMS goes out.
+      writeCmsEvent(
+        "warn",
+        { challengeId: challenge.id, event: "auth.login_code.test_mode_used", },
+        "Login code not sent: test OTP mode is on",
+      );
+
+      return { challengeToken, delivery: "skipped" as const, expiresAt };
+    }
+
     const delivery = await sendLoginCode(
       req,
       challenge.id,

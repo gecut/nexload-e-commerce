@@ -6,6 +6,16 @@ import type { SmsTemplateSendResult } from "@/modules/sms";
 
 export type OtpDelivery = "failed" | "sent" | "skipped";
 
+/** The one login code of test OTP mode (`CMS_TEST_OTP_ENABLED=true`), which sends no SMS. */
+export const TEST_LOGIN_CODE = "111111";
+
+/** A random six-digit login code, or the fixed test code while test OTP mode is on. */
+export function loginCode(testOtpEnabled: boolean, random: () => number): string {
+  if (testOtpEnabled) return TEST_LOGIN_CODE;
+
+  return String(random()).padStart(6, "0");
+}
+
 /** A skipped login code is acceptable only outside production; every other non-sent result fails. */
 export function otpDeliveryOutcome(result: SmsTemplateSendResult, nodeEnv: string): OtpDelivery {
   return match(result)

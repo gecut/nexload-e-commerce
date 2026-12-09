@@ -150,6 +150,8 @@ Ruling P08 R-1: the documentation could not confirm 5, so the plan defaults of 4
 
 A skipped message (switch off, no template, no key) is never sent. In production a skipped login code is a failure; a queued event is recorded as `failed` with `SMS_SKIPPED_<REASON>`.
 
+**Test OTP mode.** With `CMS_TEST_OTP_ENABLED=true` the CMS sends no login-code SMS: every login and password-reset code is `111111`, and `auth.requestOtp` answers `skipped` in any `NODE_ENV`, production included. Each such request logs `auth.login_code.test_mode_used` at `warn`. The 60-second and daily limits still apply. Use it only on a test environment: on the public site anyone could sign in to any account.
+
 ## 9. Settings
 
 All values live in the `sms-settings` global (admin panel). The environment holds only the two secrets of the Environment line below.

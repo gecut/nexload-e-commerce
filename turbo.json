@@ -13,6 +13,7 @@
     "PORT"
   ],
   "globalPassThroughEnv": [
+    "CMS_TEST_OTP_ENABLED",
     "DATABASE_URL",
     "TEST_DATABASE_URL"
   ],
