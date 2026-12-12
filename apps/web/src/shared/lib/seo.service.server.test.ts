@@ -169,7 +169,26 @@ mock.module("@/modules/content/cms-reads.service.server", () => ({
   getContentPage: async () => null,
   getLandingData: async () => null,
   getLegalPage: async () => null,
-  getSiteChrome: async () => null,
+  getSiteChrome: async () => ({
+    contactChannels: [
+      {
+        bannerText: null,
+        handle: "kolahatbox",
+        href: "https://instagram.com/kolahatbox",
+        kind: "instagram",
+        label: "اینستاگرام",
+        placements: ["footer"],
+      },
+      {
+        bannerText: null,
+        handle: "kolahatbox",
+        href: "https://t.me/kolahatbox",
+        kind: "telegram",
+        label: "تلگرام",
+        placements: [],
+      },
+    ],
+  }),
 }));
 const realProductPage = await import("@/modules/catalog/product.page.server");
 mock.module("@/modules/catalog/product.page.server", () => ({
@@ -527,4 +546,19 @@ test("contentPageSeo falls back to the title when the seo title is empty", async
   );
 
   assert.equal(metadata.title, "درباره");
+});
+
+test("the organization lists the shown social channels as sameAs", async () => {
+  const { getStorefrontSeoSite } =
+    await import("@/modules/content/seo-site.service.server");
+  const site = await getStorefrontSeoSite();
+  const { jsonLd } = productSeo(productWithSeo, site);
+  const organization = (
+    JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> }
+  )["@graph"].find((node) => node["@type"] === "Organization");
+
+  assert.deepEqual(site.organization.sameAs, [
+    "https://instagram.com/kolahatbox",
+  ]);
+  assert.deepEqual(organization?.sameAs, ["https://instagram.com/kolahatbox"]);
 });

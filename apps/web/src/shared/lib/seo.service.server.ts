@@ -51,15 +51,19 @@ export const seoLogger = webLogger("seo");
 /**
  * Site-wide SEO settings. Stage 1 has no CMS `seo-settings` global, so the
  * values mirror the root layout metadata. `allow-all` keeps robots.txt equal
- * to the previous hand-written file (no AI crawler groups).
+ * to the previous hand-written file (no AI crawler groups). `sameAs` comes from
+ * the caller: shared code cannot read the CMS chrome (modules sit above it).
  */
-export async function getSeoSite(): Promise<SeoSite> {
+export async function getSeoSite(
+  sameAs: readonly string[] = [],
+): Promise<SeoSite> {
   return toSeoSite(
     {
       general: { siteName: BRAND_NAME },
       organization: {
         logo: { alt: BRAND_NAME, url: brandAssets.organizationLogo },
         name: BRAND_NAME,
+        sameAs: sameAs.map((url) => ({ url })),
       },
       robots: { aiCrawlers: "allow-all" },
     },

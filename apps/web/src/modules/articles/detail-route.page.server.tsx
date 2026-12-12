@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
-import { getArticle } from "@/modules/content/server";
+import { getArticle, getStorefrontSeoSite } from "@/modules/content/server";
 import { articleSeo, getSeoSite } from "@/shared/lib/server";
 import { JsonLdScript } from "@/shared/ui/server";
 
@@ -28,7 +28,7 @@ export function ArticleDetailRoutePage(props: BlogRouteProps) {
         <JsonLdScript
           input={props.params}
           load={async ({ slug }) =>
-            articleSeo(await getArticle(slug), await getSeoSite()).jsonLd
+            articleSeo(await getArticle(slug), await getStorefrontSeoSite()).jsonLd
           }
         />
       </Suspense>

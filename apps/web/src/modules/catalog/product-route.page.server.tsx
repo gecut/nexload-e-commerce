@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
+import { getStorefrontSeoSite } from "@/modules/content/server";
 import { getSeoSite, productSeo } from "@/shared/lib/server";
 import { JsonLdScript } from "@/shared/ui/server";
 
@@ -28,7 +29,7 @@ export function ProductRoutePage(props: ProductRouteProps) {
       <Suspense fallback={null}>
         <JsonLdScript
           input={props.params}
-          load={async ({ slug }) => productSeo(await getProduct(slug), await getSeoSite()).jsonLd}
+          load={async ({ slug }) => productSeo(await getProduct(slug), await getStorefrontSeoSite()).jsonLd}
         />
       </Suspense>
       <ProductPage {...props} />

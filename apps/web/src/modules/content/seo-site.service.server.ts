@@ -1,0 +1,13 @@
+import type { SeoSite } from "@nexload-sdk/seo";
+
+import { socialProfileUrls } from "@/modules/contact-channels";
+import { getSeoSite } from "@/shared/lib/server";
+
+import { getSiteChrome } from "./cms-reads.service.server";
+
+// Lives above `shared/lib`, which cannot read the CMS chrome. `getSiteChrome` is cached, so the metadata, robots and sitemap callers add no uncached read.
+export async function getStorefrontSeoSite(): Promise<SeoSite> {
+  const { contactChannels } = await getSiteChrome();
+
+  return getSeoSite(socialProfileUrls(contactChannels));
+}
