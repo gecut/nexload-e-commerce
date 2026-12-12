@@ -1125,6 +1125,40 @@
       }
     }
   }
+
+  /*
+   * Contact FAB list: the header popover's transitions, rising 4px from the button below it
+   * (it opens upward). In 160ms, out 120ms; reduced motion keeps the fade only.
+   */
+  .contact-fab-popover.popover {
+    transform-origin: var(--trigger-anchor-point);
+    transition:
+      opacity 160ms var(--ease-standard),
+      transform 160ms var(--ease-standard);
+
+    &[data-entering="true"],
+    &[data-entering="true"][data-placement],
+    &[data-exiting="true"],
+    &[data-exiting="true"][data-placement] {
+      animation: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+
+    &[data-exiting="true"],
+    &[data-exiting="true"][data-placement] {
+      transition-duration: var(--duration-fast);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-entering="true"],
+      &[data-entering="true"][data-placement],
+      &[data-exiting="true"],
+      &[data-exiting="true"][data-placement] {
+        transform: none;
+      }
+    }
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1544,6 +1578,20 @@
 /* or above the home indicator on a phone that has one. */
 @utility mobile-filter-bar-safe-offset {
   bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* The floating contact button: 1rem above the bottom edge or the home */
+/* indicator. Below 64rem, on a page with the mobile bottom bar */
+/* (data-above-bar), it sits on the bar's reserved 5rem plus the safe area */
+/* (body:has([data-mobile-purchase-bar])), so it never covers the bar. */
+@utility contact-fab-offset {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+
+  &[data-above-bar] {
+    @media (width < 64rem) {
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 /* Bottom padding of a drawer footer (sheet and side drawer): at least 1rem, */

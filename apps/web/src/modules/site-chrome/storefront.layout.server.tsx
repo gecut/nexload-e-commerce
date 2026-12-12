@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { channelsFor, TopBanner } from "@/modules/contact-channels";
+import { channelsFor, ContactFab, TopBanner } from "@/modules/contact-channels";
 import { getSiteChrome } from "@/modules/content/server";
 
 import { Footer, FooterFallback } from "./footer.comp.server";
@@ -13,6 +13,13 @@ async function ContactTopBanner() {
   const { contactChannels } = await getSiteChrome();
 
   return <TopBanner channel={channelsFor(contactChannels, "banner")[0] ?? null} />;
+}
+
+/** The channels with the `fab` placement, in staff order, read from the cached site chrome. */
+async function ContactFloatingButton() {
+  const { contactChannels } = await getSiteChrome();
+
+  return <ContactFab channels={channelsFor(contactChannels, "fab")} />;
 }
 
 export function StorefrontLayout({ children }: { children: React.ReactNode }) {
@@ -37,6 +44,9 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
       </main>
       <Suspense fallback={<FooterFallback />}>
         <Footer />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ContactFloatingButton />
       </Suspense>
     </StorefrontProviders>
   );
