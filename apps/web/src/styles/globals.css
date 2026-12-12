@@ -1581,22 +1581,26 @@
 }
 
 /* The floating contact button: 1rem above the bottom edge or the home */
-/* indicator. Below 64rem, on a page with the mobile bottom bar */
-/* (data-above-bar), it sits on the bar's reserved 5rem plus the safe area */
-/* (body:has([data-mobile-purchase-bar])), so it never covers the bar. On a */
-/* catalog listing (data-above-filter-bar) it sits 0.75rem above the floating */
-/* filter bar: that bar's offset (mobile-filter-bar-safe-offset) plus its */
-/* 3rem (min-h-12) height. */
+/* indicator. Below 64rem it rises above whichever mobile bottom bar the page */
+/* renders, found by the bar's own marker rather than by the route. */
+/* These offsets mirror the bar heights: keep them in step when a bar changes. */
+/* - [data-mobile-purchase-bar]: catalog _mobile-purchase-bar, carts */
+/*   _checkout-bar, custom-orders _mobile-bar and _pay-trigger. The button */
+/*   sits on the bar's reserved 5rem plus the safe area (the same value as the */
+/*   body:has([data-mobile-purchase-bar]) padding above). */
+/* - [data-mobile-filter-bar]: catalog _mobile-filters. The button sits 0.75rem */
+/*   above the floating filter bar: that bar's offset */
+/*   (mobile-filter-bar-safe-offset) plus its 3rem (min-h-12) height. */
 @utility contact-fab-offset {
   bottom: max(1rem, env(safe-area-inset-bottom));
 
-  &[data-above-bar] {
+  body:has([data-mobile-purchase-bar]) & {
     @media (width < 64rem) {
       bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
 
-  &[data-above-filter-bar] {
+  body:has([data-mobile-filter-bar]) & {
     @media (width < 64rem) {
       bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.75rem);
     }

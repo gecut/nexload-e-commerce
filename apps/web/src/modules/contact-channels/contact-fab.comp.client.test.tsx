@@ -86,25 +86,14 @@ test("the checkout flow shows no fab", () => {
   });
 });
 
-test("pages with a mobile bottom bar lift the fab above it", () => {
-  withPath("/cart", () => {
-    assert.match(renderToStaticMarkup(<ContactFab channels={[telegram]} />), /data-above-bar=""/);
-  });
-  withPath("/shop/c/hats", () => {
-    assert.doesNotMatch(renderToStaticMarkup(<ContactFab channels={[telegram]} />), /data-above-bar/);
-  });
-});
-
-test("catalog listings lift the fab above the filter bar", () => {
-  for (const path of ["/shop", "/shop/c/caps", "/shop/c/caps/page/2"]) {
+test("the fab carries the offset utility and no route-guessed bar flag", () => {
+  for (const path of ["/cart", "/shop", "/shop/red-cap", "/profile/custom-orders/42"]) {
     withPath(path, () => {
       const markup = renderToStaticMarkup(<ContactFab channels={[telegram]} />);
 
-      assert.match(markup, /data-above-filter-bar=""/);
-      assert.doesNotMatch(markup, /data-above-bar=/);
+      // The lift above a mobile bar comes from the bar's own marker in globals.css.
+      assert.match(markup, /class="[^"]*contact-fab-offset/);
+      assert.doesNotMatch(markup, /data-above-/);
     });
   }
-  withPath("/shop/red-cap", () => {
-    assert.doesNotMatch(renderToStaticMarkup(<ContactFab channels={[telegram]} />), /data-above-filter-bar/);
-  });
 });
