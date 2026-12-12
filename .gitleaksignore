@@ -1,0 +1,6 @@
+# Reviewed gitleaks false positives. One fingerprint per line.
+# A fake Kavenegar key in a unit test (file since renamed).
+e2f04433beab82d673c9b2f9c6fee5c6ef839ee2:apps/cms/src/modules/sms/sms-settings.test.ts:generic-api-key:18
+# Prose in the nexload-cto-review skill reference, not a key.
+084e0838a8f76cd0750bae75fd74c6f7d6f721de:.agents/skills/nexload-cto-review/references/architecture-and-decision-lenses.md:generic-api-key:162
+084e0838a8f76cd0750bae75fd74c6f7d6f721de:.claude/skills/nexload-cto-review/references/architecture-and-decision-lenses.md:generic-api-key:162
