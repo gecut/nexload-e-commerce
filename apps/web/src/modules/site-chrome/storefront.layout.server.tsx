@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { channelsFor, TopBanner } from "@/modules/contact-channels";
+import { getSiteChrome } from "@/modules/content/server";
+
 import { Footer, FooterFallback } from "./footer.comp.server";
 import { Header, HeaderFallback } from "./header.comp.server";
 import { StorefrontProviders } from "./storefront.provider.client";
+
+/** The single `banner` channel (the CMS allows at most one), read from the cached site chrome. */
+async function ContactTopBanner() {
+  const { contactChannels } = await getSiteChrome();
+
+  return <TopBanner channel={channelsFor(contactChannels, "banner")[0] ?? null} />;
+}
 
 export function StorefrontLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,6 +25,10 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
       >
         رفتن به محتوای اصلی
       </Link>
+      {/* Before the header: its presence moves the header down (--top-banner-height). */}
+      <Suspense fallback={null}>
+        <ContactTopBanner />
+      </Suspense>
       <Suspense fallback={<HeaderFallback />}>
         <Header />
       </Suspense>

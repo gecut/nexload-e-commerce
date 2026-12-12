@@ -1461,25 +1461,49 @@
   color: var(--color-warning-soft-foreground);
 }
 
+/*
+ * Top banner (contact channels). A fixed strip above the fixed header. While it is in the page,
+ * --top-banner-height holds its height: the header's `top`, pt-header-clear and scroll-mt-header
+ * add it, so the header sits below the banner and every page starts below both. With no banner
+ * (none set, the checkout flow) the height is 0 and nothing moves. `data-top-banner-closed` on
+ * <html>, set by the close button and by the banner's pre-paint script on a reload in the same
+ * tab, hides the banner and clears the height before the first paint, so it never flashes.
+ */
+:root {
+  --top-banner-height: 0rem;
+}
+
+:root:has([data-top-banner]) {
+  --top-banner-height: 2.75rem;
+}
+
+:root[data-top-banner-closed] {
+  --top-banner-height: 0rem;
+
+  & [data-top-banner] {
+    display: none;
+  }
+}
+
 /* Page geometry. The site header is fixed: below 64rem one h-14 (3.5rem) */
 /* row, from 64rem one h-20 (5rem) row. Every page wrapper starts below it with this padding */
 /* (header plus the first gap). Change the header height here, not in each */
 /* page. */
 @utility pt-header-clear {
-  padding-top: 5.25rem;
+  padding-top: calc(5.25rem + var(--top-banner-height));
 
   @media (width >= 64rem) {
-    padding-top: 8rem;
+    padding-top: calc(8rem + var(--top-banner-height));
   }
 }
 
 /* An in-page anchor target (the home hero's arrow lands on #about) stops */
 /* exactly below the fixed header: the header heights above, without the gap. */
 @utility scroll-mt-header {
-  scroll-margin-top: 3.5rem;
+  scroll-margin-top: calc(3.5rem + var(--top-banner-height));
 
   @media (width >= 64rem) {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: calc(5rem + var(--top-banner-height));
   }
 }
 

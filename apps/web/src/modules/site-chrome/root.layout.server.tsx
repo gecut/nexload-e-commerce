@@ -53,6 +53,8 @@ export function RootLayout({ children }: { children: React.ReactNode }) {
       data-theme="light"
       dir="rtl"
       lang="fa-IR"
+      // The top banner's pre-paint script may add data-top-banner-closed before hydration.
+      suppressHydrationWarning
     >
       <body className="bg-background text-foreground min-h-svh overflow-x-clip font-sans">
         {children}

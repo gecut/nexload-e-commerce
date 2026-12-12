@@ -9,3 +9,4 @@ export type {
   ContactChannelPlacement,
 } from "./contact-channel.types";
 export { primarySupportChannel } from "./support-channel.util";
+export { TopBanner } from "./top-banner.comp.client";

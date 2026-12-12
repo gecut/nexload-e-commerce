@@ -123,14 +123,14 @@ export function HeaderBar({
   const desktopItems = desktopNavigation(navigation);
   const cartLabel = formatCartLabel(cartCount);
 
-  // The header never leaves the top. The transparent home header floats 1.25rem down only from lg.
+  // The header never leaves the top (below the contact top banner when one shows, see globals.css). The transparent home header floats 1.25rem down only from lg.
   const offset = onHero ? "translate-y-0 lg:translate-y-5" : "translate-y-0";
 
   return (
     <>
       <header
         className={cn(
-          "group/header z-header fixed inset-x-0 top-0 will-change-transform sm:px-6 lg:h-20",
+          "group/header z-header fixed inset-x-0 top-(--top-banner-height) will-change-transform sm:px-6 lg:h-20",
           "header-tone",
           // Flat: a solid white surface once it scrolls, with no hairline, blur or shadow. Over the
           // hero every focus indicator turns white, since the accent one would vanish on the blue.

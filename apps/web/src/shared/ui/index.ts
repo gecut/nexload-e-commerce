@@ -3,7 +3,7 @@ export type { BreadcrumbItem } from "./breadcrumbs.comp";
 export { Breadcrumbs } from "./breadcrumbs.comp";
 export type { MediaLike } from "./cdn-image.comp.client";
 export { CdnImage } from "./cdn-image.comp.client";
-export { CLOSE_MENU_LABEL } from "./close-labels.constants";
+export { CLOSE_LABEL, CLOSE_MENU_LABEL } from "./close-labels.constants";
 export { CmsRichText } from "./cms-rich-text.comp";
 export { CodeText } from "./code-text.comp";
 export { AlertDialogCloseTrigger, ModalCloseTrigger } from "./dialog-close-trigger.comp";
