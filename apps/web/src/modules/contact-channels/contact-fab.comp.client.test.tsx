@@ -94,3 +94,17 @@ test("pages with a mobile bottom bar lift the fab above it", () => {
     assert.doesNotMatch(renderToStaticMarkup(<ContactFab channels={[telegram]} />), /data-above-bar/);
   });
 });
+
+test("catalog listings lift the fab above the filter bar", () => {
+  for (const path of ["/shop", "/shop/c/caps", "/shop/c/caps/page/2"]) {
+    withPath(path, () => {
+      const markup = renderToStaticMarkup(<ContactFab channels={[telegram]} />);
+
+      assert.match(markup, /data-above-filter-bar=""/);
+      assert.doesNotMatch(markup, /data-above-bar=/);
+    });
+  }
+  withPath("/shop/red-cap", () => {
+    assert.doesNotMatch(renderToStaticMarkup(<ContactFab channels={[telegram]} />), /data-above-filter-bar/);
+  });
+});

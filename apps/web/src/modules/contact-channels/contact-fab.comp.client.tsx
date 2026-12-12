@@ -10,7 +10,7 @@ import type { ContactChannel } from "./contact-channel.types";
 
 import { ChannelIcon } from "./channel-icon.comp";
 import { ChannelLink } from "./channel-link.comp";
-import { hasMobileBottomBar, isCheckoutFlowPath } from "./chrome-routes.util";
+import { hasMobileBottomBar, hasMobileFilterBar, isCheckoutFlowPath } from "./chrome-routes.util";
 
 const MENU_LABEL = "راه‌های ارتباطی";
 
@@ -32,7 +32,8 @@ export type ContactFabProps = {
  * The floating contact button at the bottom inline-end corner. One channel: a link straight to it.
  * Several: a button that opens the list above it (HeroUI Popover: outside press and Esc close it
  * and return focus to the button). Hidden in the checkout flow; below lg it rises above the mobile
- * bottom bar of the cart, custom order and product pages (`contact-fab-offset`, globals.css).
+ * bottom bar of the cart, custom order and product pages, and above the floating filter bar of the
+ * catalog listings (`contact-fab-offset`, globals.css).
  */
 export function ContactFab({ channels }: ContactFabProps) {
   const pathname = usePathname();
@@ -46,6 +47,7 @@ export function ContactFab({ channels }: ContactFabProps) {
     <div
       className="z-sticky-bar contact-fab-offset fixed end-4"
       data-above-bar={hasMobileBottomBar(pathname) ? "" : undefined}
+      data-above-filter-bar={hasMobileFilterBar(pathname) ? "" : undefined}
     >
       {channels.length === 1 ? (
         <ChannelLink channel={first} className={fabLinkClassName} iconOnly>
