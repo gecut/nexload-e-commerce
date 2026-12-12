@@ -80,7 +80,7 @@ async function ProductContent({ params }: ProductPageProps) {
         {/* The gallery takes about 40% of the row, capped at max-w-xl so it never dominates a wide */}
         {/* screen; the buy column is a filled card beside it (owner decision 2026-12-08). */}
         <div className="gap-block grid items-start lg:grid-cols-12">
-          <div className="mx-auto w-full max-w-xl min-w-0 lg:sticky lg:top-28 lg:col-span-5 lg:mx-0">
+          <div className="mx-auto w-full max-w-xl min-w-0 lg:sticky lg:top-header-sticky lg:col-span-5 lg:mx-0">
             <ProductGallery
               key={String(product.id)}
               gallery={product.gallery}

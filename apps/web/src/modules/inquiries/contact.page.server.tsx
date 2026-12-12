@@ -31,7 +31,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
   return (
     <div className="pb-section pt-header-clear">
       <div className="site-container gap-block grid items-start lg:grid-cols-[.75fr_1.25fr]">
-        <div className="rounded-surface bg-accent text-accent-foreground focus-on-accent md:p-block grid gap-8 p-6 lg:sticky lg:top-28">
+        <div className="rounded-surface bg-accent text-accent-foreground focus-on-accent md:p-block grid gap-8 p-6 lg:sticky lg:top-header-sticky">
           {/* On the accent panel the header text inherits white; the line under the title stays white. */}
           <header className="grid gap-2">
             <h1 className="type-page-title text-balance">

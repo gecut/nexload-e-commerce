@@ -19,7 +19,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
     <div className="pb-section pt-header-clear">
       <div className="site-container grid grid-cols-1 items-start gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10">
         {/* Flat: the account nav stands on the white page; the current section is the one accent fill. */}
-        <aside className="grid gap-3 lg:sticky lg:top-28">
+        <aside className="grid gap-3 lg:sticky lg:top-header-sticky">
           <p className="type-caption text-muted hidden font-semibold lg:block">
             حساب کاربری
           </p>

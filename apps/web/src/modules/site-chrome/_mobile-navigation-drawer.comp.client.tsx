@@ -67,7 +67,7 @@ export function MobileNavigationDrawer({
       side="right"
       // Swipe to open only from the edge of the header's first row, over its 1rem padding: a
       // full-height strip took taps and horizontal swipes from cards and carousels on that edge.
-      swipeAreaClassName="z-header fixed inset-s-0 top-0 h-14 w-4 touch-pan-y md:hidden"
+      swipeAreaClassName="z-header fixed inset-s-0 top-(--top-banner-height) h-14 w-4 touch-pan-y md:hidden"
     >
       {/* Flat: spacing, not a hairline, sets the drawer head apart (spec §1.3). */}
       <header className="-mx-3 -mt-4 mb-4 flex items-center justify-between px-6 py-2">

@@ -224,7 +224,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           </div>
 
           {/* The column itself sticks: a sticky child of a column only as tall as the child never moves. */}
-          <div className="lg:sticky lg:top-28 lg:col-span-4">
+          <div className="lg:sticky lg:top-header-sticky lg:col-span-4">
             <CartOrderSummary
               applyDiscount={applyDiscount}
               appliedDiscount={shownDiscount?.applied ?? null}

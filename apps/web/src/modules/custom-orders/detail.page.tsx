@@ -101,7 +101,7 @@ export function CustomOrderDetailPage({ downloadBaseUrl, initial: order }: Custo
           />
         </div>
 
-        <aside className="lg:sticky lg:top-28">
+        <aside className="lg:sticky lg:top-header-sticky">
           <CustomOrderDetailSummary order={order} />
         </aside>
       </div>

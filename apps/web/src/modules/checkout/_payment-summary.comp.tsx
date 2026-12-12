@@ -48,7 +48,7 @@ export function CheckoutPaymentSummary({
     CheckoutPreview["availableShippingMethods"][number] | undefined;
 }) {
   return (
-    <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-28">
+    <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-header-sticky">
       <SectionHeader title="خلاصه پرداخت" />
       <dl
         aria-busy={previewPending}

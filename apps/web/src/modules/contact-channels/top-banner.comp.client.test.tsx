@@ -5,7 +5,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ContactChannel } from "./contact-channel.types";
 
-import { TopBanner } from "./top-banner.comp.client";
+type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
+
+// "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
+const bunTestSpecifier = "bun:test";
+const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
+
+// Outside a router `usePathname` returns null; a test sets a path and puts it back. Bun module mocks are
+// process-wide, so every other export stays real.
+let pathname: string | null = null;
+const realNavigation = await import("next/navigation");
+
+mock.module("next/navigation", () => ({ ...realNavigation, usePathname: () => pathname }));
+
+const { TopBanner } = await import("./top-banner.comp.client");
 
 const telegram: ContactChannel = {
   bannerText: null,
@@ -46,4 +59,14 @@ test("a pre-paint script hides a banner closed earlier in this tab", () => {
 
   assert.match(markup, /<script>.*kb:top-banner-closed.*data-top-banner-closed.*<\/script>/);
   assert.ok(markup.indexOf("<script>") < markup.indexOf("data-top-banner="));
+});
+
+test("the checkout flow shows no banner", () => {
+  pathname = "/checkout";
+
+  try {
+    assert.doesNotMatch(renderToStaticMarkup(<TopBanner channel={telegram} />), /data-top-banner=/);
+  } finally {
+    pathname = null;
+  }
 });

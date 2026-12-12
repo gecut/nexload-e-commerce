@@ -212,7 +212,7 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
           </div>
         </div>
       </section>
-      <aside className="sticky-aside-max-height hidden lg:sticky lg:top-28 lg:block lg:overflow-y-auto">
+      <aside className="sticky-aside-max-height hidden lg:sticky lg:top-header-sticky lg:block lg:overflow-y-auto">
         <CustomOrderEstimator
           depositRateBasisPoints={catalog.settings.depositRateBasisPoints}
           estimate={estimate}

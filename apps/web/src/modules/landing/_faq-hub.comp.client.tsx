@@ -109,7 +109,7 @@ export function FaqHub({ faqs, supportChannel }: FaqHubProps) {
 
   return (
     <div className="gap-block grid grid-cols-1 lg:grid-cols-12">
-      <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+      <div className="flex flex-col gap-6 lg:sticky lg:top-header-sticky lg:col-span-5 lg:self-start">
         <SectionHeader
           description={`پاسخ به متداول‌ترین سوالات درباره نحوه سفارش، ارسال، اصالت کالا و خرید تعدادی در ${BRAND_NAME}.`}
           id="faq-heading"

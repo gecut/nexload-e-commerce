@@ -852,7 +852,7 @@
    * motion both ways. Spec: docs/superpowers/specs/2026-12-07-header-search-design.md §5.7
    */
   .search-panel {
-    max-height: calc(100dvh - 7rem);
+    max-height: calc(100dvh - 7rem - var(--top-banner-height));
     transform-origin: top;
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
@@ -1522,10 +1522,16 @@
   }
 }
 
-/* Height cap of a sticky aside: the viewport minus the 7rem sticky offset */
-/* (top-28), so a tall aside scrolls inside instead of hiding its lower rows. */
+/* Offset of a desktop sticky aside: the 5rem header plus a 2rem gap, below */
+/* the contact top banner when one shows. Used as lg:top-header-sticky. */
+@utility top-header-sticky {
+  top: calc(7rem + var(--top-banner-height));
+}
+
+/* Height cap of a sticky aside: the viewport minus its sticky offset */
+/* (top-header-sticky), so a tall aside scrolls inside instead of hiding its lower rows. */
 @utility sticky-aside-max-height {
-  max-height: calc(100svh - 7rem);
+  max-height: calc(100svh - 7rem - var(--top-banner-height));
 }
 
 /* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */

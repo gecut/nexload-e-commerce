@@ -13,7 +13,7 @@ export function CooperationPage() {
         title="محصول باکیفیت دارید؟ درباره همکاری گفت‌وگو کنیم."
       />
       <div className="site-container gap-block grid items-start lg:grid-cols-[.65fr_1.35fr]">
-        <aside className="rounded-surface bg-surface-secondary p-6 lg:sticky lg:top-28">
+        <aside className="rounded-surface bg-surface-secondary p-6 lg:sticky lg:top-header-sticky">
           <h2 className="type-section-title">پیش از ارسال</h2>
           <ul className="type-body text-muted mt-5 grid gap-4">
             {[
