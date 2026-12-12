@@ -35,9 +35,9 @@ function render(support: ContactChannel | null) {
 }
 
 test("a phone support channel adds one tel button", () => {
-  assert.match(render(phone), /982100000000/);
+  assert.match(render(phone), /۹۸۲۱۰۰۰۰۰۰۰۰/);
 });
 
 test("without a support channel there is no extra button", () => {
-  assert.doesNotMatch(render(null), /982100000000/);
+  assert.doesNotMatch(render(null), /۹۸۲۱۰۰۰۰۰۰۰۰/);
 });

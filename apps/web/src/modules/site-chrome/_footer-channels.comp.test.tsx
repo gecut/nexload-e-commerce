@@ -43,6 +43,7 @@ test("phone and email are text links, a social kind is an icon link", () => {
   );
 
   assert.match(markup, /href="tel:\+982100000000"/);
+  assert.match(markup, />\+۹۸۲۱۰۰۰۰۰۰۰۰<\/span>/);
   assert.match(markup, /href="mailto:support@example.com"/);
   assert.match(markup, />support@example.com<\/span><\/a>/);
   assert.match(markup, /aria-label="اینستاگرام"/);

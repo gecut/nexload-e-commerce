@@ -1,6 +1,6 @@
 import type { ContactChannel } from "@/modules/contact-channels";
 
-import { ChannelIcon, ChannelLink } from "@/modules/contact-channels";
+import { channelDisplayText, ChannelIcon, ChannelLink } from "@/modules/contact-channels";
 import { Ltr } from "@/shared/ui";
 
 export type FooterChannelsProps = {
@@ -33,7 +33,7 @@ export function FooterChannels({ channels }: FooterChannelsProps) {
           key={channel.href}
         >
           <ChannelIcon className="size-5" kind={channel.kind} />
-          <Ltr>{channel.handle}</Ltr>
+          <Ltr>{channelDisplayText(channel)}</Ltr>
         </ChannelLink>
       ))}
       {iconChannels.length > 0 ? (

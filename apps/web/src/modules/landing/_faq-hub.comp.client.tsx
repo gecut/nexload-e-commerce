@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 
 import type { ContactChannel } from "@/modules/contact-channels";
 
-import { ChannelIcon } from "@/modules/contact-channels";
+import { channelDisplayText, ChannelIcon } from "@/modules/contact-channels";
 import { BRAND_NAME, formatPaddedNumber } from "@/shared/lib";
 import { CmsRichText, Ltr, SectionHeader } from "@/shared/ui";
 
@@ -81,7 +81,7 @@ function SupportCard({ className = "", supportChannel }: SupportCardProps) {
               className="text-muted size-3.5"
               kind={supportChannel.kind}
             />
-            <Ltr>{supportChannel.handle}</Ltr>
+            <Ltr>{channelDisplayText(supportChannel)}</Ltr>
           </Button>
         ) : null}
       </div>

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import {
+  channelDisplayText,
   ChannelIcon,
   ChannelLink,
   channelsFor,
@@ -53,7 +54,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
                   <ChannelIcon className="size-5" kind={channel.kind} />
                   <span>{channel.label}</span>
                   {channel.kind === "phone" || channel.kind === "email" ? (
-                    <Ltr>{channel.handle}</Ltr>
+                    <Ltr>{channelDisplayText(channel)}</Ltr>
                   ) : null}
                 </ChannelLink>
               ),

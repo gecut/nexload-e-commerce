@@ -1,3 +1,4 @@
+export { channelDisplayText } from "./channel-display-text.util";
 export { ChannelIcon } from "./channel-icon.comp";
 export { ChannelLink } from "./channel-link.comp";
 export { channelsFor } from "./channels-for.util";
