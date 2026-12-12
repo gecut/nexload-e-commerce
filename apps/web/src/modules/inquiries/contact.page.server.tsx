@@ -5,6 +5,7 @@ import {
   ChannelIcon,
   ChannelLink,
   channelsFor,
+  isDirectContactKind,
 } from "@/modules/contact-channels";
 import { getLandingData } from "@/modules/content/server";
 import { Ltr, SectionHeader } from "@/shared/ui";
@@ -53,7 +54,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
                 >
                   <ChannelIcon className="size-5" kind={channel.kind} />
                   <span>{channel.label}</span>
-                  {channel.kind === "phone" || channel.kind === "email" ? (
+                  {isDirectContactKind(channel.kind) ? (
                     <Ltr>{channelDisplayText(channel)}</Ltr>
                   ) : null}
                 </ChannelLink>

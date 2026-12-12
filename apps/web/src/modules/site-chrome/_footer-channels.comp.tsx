@@ -1,6 +1,6 @@
 import type { ContactChannel } from "@/modules/contact-channels";
 
-import { channelDisplayText, ChannelIcon, ChannelLink } from "@/modules/contact-channels";
+import { channelDisplayText, ChannelIcon, ChannelLink, isDirectContactKind } from "@/modules/contact-channels";
 import { Ltr } from "@/shared/ui";
 
 export type FooterChannelsProps = {
@@ -17,12 +17,8 @@ const iconLinkClassName =
 export function FooterChannels({ channels }: FooterChannelsProps) {
   if (channels.length === 0) return null;
 
-  const textChannels = channels.filter(
-    (channel) => channel.kind === "phone" || channel.kind === "email",
-  );
-  const iconChannels = channels.filter(
-    (channel) => channel.kind !== "phone" && channel.kind !== "email",
-  );
+  const textChannels = channels.filter((channel) => isDirectContactKind(channel.kind));
+  const iconChannels = channels.filter((channel) => !isDirectContactKind(channel.kind));
 
   return (
     <div className="type-body mt-7 grid gap-3">

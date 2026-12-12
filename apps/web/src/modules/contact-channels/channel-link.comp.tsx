@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { match } from "ts-pattern";
-
 import type { ContactChannel } from "./contact-channel.types";
+
+import { isDirectContactKind } from "./is-direct-contact-kind.util";
 
 export type ChannelLinkProps = {
   channel: ContactChannel;
@@ -22,9 +22,7 @@ export function ChannelLink({
   iconOnly = false,
   onClick,
 }: ChannelLinkProps) {
-  const opensInPlace = match(channel.kind)
-    .with("phone", "email", () => true)
-    .otherwise(() => false); // every other kind is a web profile
+  const opensInPlace = isDirectContactKind(channel.kind);
 
   return (
     <a
