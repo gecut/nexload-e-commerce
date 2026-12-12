@@ -1,0 +1,10 @@
+export { ChannelIcon } from "./channel-icon.comp";
+export { ChannelLink } from "./channel-link.comp";
+export { channelsFor } from "./channels-for.util";
+export { hasMobileBottomBar, isCheckoutFlowPath } from "./chrome-routes.util";
+export type {
+  ContactChannel,
+  ContactChannelKind,
+  ContactChannelPlacement,
+} from "./contact-channel.types";
+export { primarySupportChannel } from "./support-channel.util";

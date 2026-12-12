@@ -21,6 +21,7 @@ export async function getLandingData() {
     CACHE_TAGS.catalog,
     CACHE_TAGS.products,
     CACHE_TAGS.categories,
+    CACHE_TAGS.contactChannels,
   );
 
   const startedAt = performance.now();
@@ -42,13 +43,12 @@ export async function getLandingData() {
 
     return {
       categories: [],
+      contactChannels: [],
       faqs: [],
       featuredProducts: [],
       latestArticles: [],
       navigation: [...fallbackNavigation],
       storeName: BRAND_NAME,
-      supportEmail: null,
-      supportPhone: null,
     };
   }
 }
@@ -59,6 +59,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   cacheLife("content");
   cacheTag(
     CACHE_TAGS.categories,
+    CACHE_TAGS.contactChannels,
     CACHE_TAGS.global("legal-pages"),
     CACHE_TAGS.navigation,
     CACHE_TAGS.storeSettings,
