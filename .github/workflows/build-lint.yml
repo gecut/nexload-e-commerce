@@ -2,10 +2,18 @@ name: Build, Lint, and Policy Checks
 
 on:
   push:
+    # Feature branches are covered by the pull_request trigger; running on
+    # every branch push as well made each PR commit run twice.
     branches:
-      - "**"
+      - main
+      - master
+      - next
+      - release
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Weekly full-history secret scan (Monday 03:17 UTC).
+    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -15,22 +23,76 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-lint:
-    name: Build and Lint
+  secret-scan:
+    name: Gitleaks Secret Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # History is needed to resolve the commit range below. The clone is
+          # cheap; scanning all of it is what is slow, so only the scheduled
+          # and manual runs (and fallbacks) scan the full history.
           fetch-depth: 0
 
-      - name: Run Gitleaks secret scan
+      - name: Resolve scan range
+        id: range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
         run: |
+          range=""
+          case "$EVENT_NAME" in
+            pull_request)
+              range="${PR_BASE_SHA}..${PR_HEAD_SHA}"
+              ;;
+            push)
+              # A new branch has an all-zero "before"; a force push can leave
+              # "before" unreachable. Both fall back to a full scan.
+              if [ -n "$PUSH_BEFORE" ] \
+                && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
+                && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+                range="${PUSH_BEFORE}..${PUSH_SHA}"
+              fi
+              ;;
+          esac
+          if [ -n "$range" ]; then
+            echo "Scanning commit range: $range"
+          else
+            echo "Scanning full history."
+          fi
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+
+      - name: Run Gitleaks secret scan
+        env:
+          SCAN_RANGE: ${{ steps.range.outputs.range }}
+        run: |
+          # --source stays the repository root so .gitleaksignore is applied.
+          set -- detect --redact --source /repo --verbose
+          if [ -n "$SCAN_RANGE" ]; then
+            set -- "$@" --log-opts="$SCAN_RANGE"
+          fi
           docker run --rm \
             -v "${{ github.workspace }}:/repo" \
             ghcr.io/gitleaks/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 \
-            detect --redact --source /repo --verbose
+            "$@"
+
+  build-and-lint:
+    name: Build and Lint
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -49,6 +111,14 @@ jobs:
         with:
           bun-version: 1.3.14
 
+      - name: Restore Turborepo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -58,10 +128,9 @@ jobs:
       - name: Run env audit
         run: pnpm env:audit
 
+      # The lint task has "cache": false in turbo.json, so it always runs.
       - name: Run ESLint
         run: pnpm lint
-        env:
-          TURBO_FORCE: true
 
       - name: Run TypeScript checks
         run: pnpm check-types
@@ -69,10 +138,23 @@ jobs:
       - name: Run boundary checks
         run: pnpm check-boundaries
 
+      # Builds use the Turborepo cache: a task is replayed only when its input
+      # hash (sources, dependencies, lockfile, env) is unchanged. A manual run
+      # does a fresh, uncached build through build:ci.
       - name: Build all projects
-        run: pnpm build:ci
-        env:
-          TURBO_FORCE: true
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            pnpm build:ci
+          else
+            pnpm exec turbo run build --ui stream
+          fi
+
+      - name: Prune stale Turborepo cache entries
+        run: |
+          if [ -d .turbo/cache ]; then
+            find .turbo/cache -type f -mtime +7 -delete
+            du -sh .turbo/cache
+          fi
 
       - name: Job summary
-        run: echo "Build, lint, type, boundary, env, and secret checks completed." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Build, lint, type, boundary, and env checks completed." >> "$GITHUB_STEP_SUMMARY"
