@@ -14,7 +14,7 @@ import {
   articleCategoryProjection,
   articleDetailProjection,
 } from "./_article.mapper";
-import { type ContactChannel, readContactChannels } from "./contact-channels.service";
+import { readContactChannels } from "./contact-channels.service";
 import { readLegalPages } from "./legal-pages.service";
 import { isEmptyRichText } from "./managed-global.service";
 import { readNavigation } from "./navigation.service";
@@ -30,15 +30,6 @@ function trustBadges(trust: StoreSettings["trust"],) {
   return {
     enamad: trustBadge(trust.enamadId, trust.enamadCode,),
     samandehi: trustBadge(trust.samandehiId, trust.samandehiCode,),
-  };
-}
-
-// The contract still carries one support phone and email until the storefront reads the channels:
-// the handle of the first valid phone and email channel, or null.
-function supportContacts(channels: ContactChannel[],) {
-  return {
-    supportEmail: channels.find((channel,) => channel.kind === "email",)?.handle ?? null,
-    supportPhone: channels.find((channel,) => channel.kind === "phone",)?.handle ?? null,
   };
 }
 
@@ -152,11 +143,11 @@ export const contentHandlers: ContentHandlers = {
         id: faq.id,
         question: faq.question,
       })),
+      contactChannels: channels,
       featuredProducts: featuredProducts.items,
       latestArticles: latestArticles.items,
       navigation,
       storeName: settings.storeName,
-      ...supportContacts(channels,),
     };
   },
 
@@ -228,6 +219,7 @@ export const contentHandlers: ContentHandlers = {
         slug,
         title,
       }),),
+      contactChannels: channels,
       legalLinks: legalPageKeys
         .filter((key,) => !isEmptyRichText(pages[key].content,),)
         .map((key,) => ({ key, title: pages[key].title, }),),
@@ -237,7 +229,6 @@ export const contentHandlers: ContentHandlers = {
         purchaseNotes: textLines(settings.productPage.purchaseNotes,),
       },
       storeName: settings.storeName,
-      ...supportContacts(channels,),
       trust: trustBadges(settings.trust,),
     };
   },

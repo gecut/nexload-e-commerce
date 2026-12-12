@@ -47,7 +47,7 @@ class NotFound extends Error {}
 
 const errors = { NOT_FOUND: () => new NotFound("NOT_FOUND",), };
 
-type Handler<Name extends "getLegalPage" | "getSiteChrome"> = Parameters<(typeof contentHandlers)[Name]>[0];
+type Handler<Name extends "getLanding" | "getLegalPage" | "getSiteChrome"> = Parameters<(typeof contentHandlers)[Name]>[0];
 
 function legalPage(key: "privacy" | "returns" | "terms", globals: Globals,) {
   return contentHandlers.getLegalPage({
@@ -249,28 +249,51 @@ test("the product page copy is split into trimmed non-empty lines", async () => 
   assert.deepEqual(chrome.productPage, { careGuide: [], purchaseNotes: ["ارسال به سراسر کشور", "۷ روز بازگشت",], },);
 },);
 
-test("the site chrome support phone and email are the first valid phone and email contact channels", async () => {
-  const chrome = await siteChrome({
-    "contact-channels": {
-      channels: [
-        { handle: "kolahatbox", kind: "instagram", placements: ["footer",], },
-        { handle: "abc", kind: "phone", placements: ["footer",], },
-        { handle: "+989123456789", kind: "phone", placements: ["contact-page",], },
-        { handle: "a@b.co", kind: "email", placements: [], },
-        { handle: "+982188776655", kind: "phone", placements: ["footer",], },
-      ],
-    },
-  },);
+const channelRows = [
+  { handle: "kolahatbox", kind: "instagram", placements: ["footer", "banner",], },
+  { handle: "abc", kind: "phone", placements: ["footer",], },
+  { handle: "+989123456789", kind: "phone", placements: ["contact-page",], },
+  { handle: "a@b.co", kind: "email", placements: [], },
+];
 
-  assert.equal(chrome.supportPhone, "+989123456789",);
-  assert.equal(chrome.supportEmail, "a@b.co",);
+const expectedChannels = [
+  {
+    bannerText: null,
+    handle: "kolahatbox",
+    href: "https://instagram.com/kolahatbox",
+    kind: "instagram",
+    label: "اینستاگرام",
+    placements: ["footer", "banner",],
+  },
+  {
+    bannerText: null,
+    handle: "+989123456789",
+    href: "tel:+989123456789",
+    kind: "phone",
+    label: "تلفن",
+    placements: ["contact-page",],
+  },
+  { bannerText: null, handle: "a@b.co", href: "mailto:a@b.co", kind: "email", label: "ایمیل", placements: [], },
+];
+
+test("the site chrome carries the contact channels in global order and no support phone or email", async () => {
+  const chrome = await siteChrome({ "contact-channels": { channels: channelRows, }, },);
+
+  assert.deepEqual(chrome.contactChannels, expectedChannels,);
+  assert.equal("supportPhone" in chrome, false,);
+  assert.equal("supportEmail" in chrome, false,);
 },);
 
-test("the site chrome has no support phone or email without phone and email contact channels", async () => {
-  const chrome = await siteChrome({
-    "contact-channels": { channels: [{ handle: "kolahatbox", kind: "telegram", placements: ["footer",], },], },
-  },);
+test("the site chrome has no contact channels when none are saved", async () => {
+  assert.deepEqual((await siteChrome({},)).contactChannels, [],);
+},);
 
-  assert.equal(chrome.supportPhone, null,);
-  assert.equal(chrome.supportEmail, null,);
+test("the landing carries the contact channels and no support phone or email", async () => {
+  const landing = await contentHandlers.getLanding({
+    req: requestServing({ "contact-channels": { channels: channelRows, }, },),
+  } as unknown as Handler<"getLanding">,);
+
+  assert.deepEqual(landing.contactChannels, expectedChannels,);
+  assert.equal("supportPhone" in landing, false,);
+  assert.equal("supportEmail" in landing, false,);
 },);

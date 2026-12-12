@@ -12,7 +12,8 @@ import { categoryProjectionSchema, productCardSchema } from "../catalog/index";
 import {
   articleCardProjectionSchema,
   articleCategoryProjectionSchema,
-  articleDetailProjectionSchema
+  articleDetailProjectionSchema,
+  contactChannelProjectionSchema
 } from "./projection.schema";
 
 const navigationItemSchema = z.object({
@@ -46,10 +47,9 @@ export const contentCmsContract = {
       })),
       featuredProducts: z.array(productCardSchema),
       latestArticles: z.array(articleCardProjectionSchema),
+      contactChannels: z.array(contactChannelProjectionSchema),
       navigation: z.array(navigationItemSchema),
       storeName: z.string().min(1),
-      supportEmail: z.string().nullable(),
-      supportPhone: z.string().nullable(),
     }),
   }),
   getLegalPage: operation({
@@ -83,6 +83,7 @@ export const contentCmsContract = {
         key: legalPageKeySchema,
         title: legalPageFields.title.schema,
       })),
+      contactChannels: z.array(contactChannelProjectionSchema),
       navigation: z.array(navigationItemSchema),
       // Copy every product page shares: one entry per non-empty line of the store settings text.
       productPage: z.object({
@@ -90,8 +91,6 @@ export const contentCmsContract = {
         purchaseNotes: z.array(z.string().min(1,),),
       }),
       storeName: z.string().min(1),
-      supportEmail: z.string().nullable(),
-      supportPhone: z.string().nullable(),
       trust: z.object({
         enamad: trustBadgeSchema,
         samandehi: trustBadgeSchema,

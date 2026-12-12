@@ -1,9 +1,19 @@
 import { staffEntity } from "@repo/schema/auth/staff";
 import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
+import { contactChannelKinds, contactChannelPlacements } from "@repo/schema/content/contact-channels";
 import { z } from "zod";
 
 import { mediaProjectionSchema } from "../catalog/index";
+
+export const contactChannelProjectionSchema = z.object({
+  bannerText: z.string().nullable(),
+  handle: z.string().min(1),
+  href: z.string().min(1),
+  kind: z.enum(contactChannelKinds),
+  label: z.string().min(1),
+  placements: z.array(z.enum(contactChannelPlacements)),
+});
 
 export const articleCategoryProjectionSchema = z.object({
   description: articleCategoryEntity.fields.description.schema,
