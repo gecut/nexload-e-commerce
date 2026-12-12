@@ -25,6 +25,7 @@ const expectedKeys = {
     "checkoutPreviewSchema",
     "cmsOperations",
     "commerceOperationErrors",
+    "contactChannelProjectionSchema",
     "mediaProjectionSchema",
     "notificationOutboxEventSchema",
     "notificationProjectionSchema",
