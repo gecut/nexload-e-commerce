@@ -15,6 +15,7 @@
     "./checkout/discount-evaluation": "./src/modules/checkout/discount-evaluation.service.ts",
     "./checkout/tax-policy": "./src/modules/checkout/tax-policy.service.ts",
     "./content/*": "./src/modules/content/*.entity.ts",
+    "./content/contact-channel-handle": "./src/modules/content/contact-channel-handle.util.ts",
     "./custom-orders/*": "./src/modules/custom-orders/*.entity.ts",
     "./custom-orders/configuration-snapshot": "./src/modules/custom-orders/configuration-snapshot.schema.ts",
     "./custom-orders/custom-order-adjustment": "./src/modules/custom-orders/adjustment.entity.ts",

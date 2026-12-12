@@ -5,6 +5,7 @@ import {
   articleCategoryTags,
   articleTags,
   categoryTags,
+  contactChannelsTags,
   faqTags,
   globalTags,
   navigationTags,
@@ -102,4 +103,8 @@ test("a shipping method invalidates the shipping method list", () => {
 
 test("a global invalidates its own tag and content", () => {
   assert.deepEqual(globalTags("landing-page",), ["content", "global:landing-page",],);
+});
+
+test("contact channels invalidate content and the contact channels tag", () => {
+  assert.deepEqual(contactChannelsTags(), ["content", "contact-channels",],);
 });

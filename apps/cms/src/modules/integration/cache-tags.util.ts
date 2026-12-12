@@ -67,6 +67,10 @@ export function navigationTags(): string[] {
   return [CACHE_TAGS.content, CACHE_TAGS.navigation,];
 }
 
+export function contactChannelsTags(): string[] {
+  return [CACHE_TAGS.content, CACHE_TAGS.contactChannels,];
+}
+
 export function storeSettingsTags(): string[] {
   return [CACHE_TAGS.catalog, CACHE_TAGS.content, CACHE_TAGS.storeSettings,];
 }

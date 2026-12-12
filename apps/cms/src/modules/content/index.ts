@@ -1,6 +1,7 @@
 export { ArticleCategories } from "./article-category.collection";
 export { articlePublicationHooks } from "./article-publication.before-change";
 export { Articles } from "./article.collection";
+export { ContactChannelsGlobal } from "./contact-channels.global";
 export { Faqs } from "./faq.collection";
 export { LegalPagesGlobal } from "./legal-pages.global";
 export { seedGlobalOnce } from "./managed-global.service";

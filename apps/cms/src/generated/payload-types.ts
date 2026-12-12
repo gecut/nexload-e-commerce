@@ -218,6 +218,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     navigation: Navigation;
+    'contact-channels': ContactChannel;
     'store-settings': StoreSetting;
     'commerce-policy': CommercePolicy;
     'sms-settings': SmsSetting;
@@ -227,6 +228,7 @@ export interface Config {
   };
   globalsSelect: {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'contact-channels': ContactChannelsSelect<false> | ContactChannelsSelect<true>;
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
     'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
@@ -3242,6 +3244,34 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-channels".
+ */
+export interface ContactChannel {
+  id: number;
+  channels?:
+    | {
+        kind:
+          | 'instagram'
+          | 'telegram'
+          | 'whatsapp'
+          | 'eitaa'
+          | 'bale'
+          | 'rubika'
+          | 'aparat'
+          | 'linkedin'
+          | 'phone'
+          | 'email';
+        handle: string;
+        bannerText?: string | null;
+        placements?: ('banner' | 'fab' | 'footer' | 'contact-page')[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و اطلاعات تماس اثر می‌گذارد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3629,6 +3659,24 @@ export interface NavigationSelect<T extends boolean = true> {
         newTab?: T;
         url?: T;
         sortOrder?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-channels_select".
+ */
+export interface ContactChannelsSelect<T extends boolean = true> {
+  channels?:
+    | T
+    | {
+        kind?: T;
+        handle?: T;
+        bannerText?: T;
+        placements?: T;
         id?: T;
       };
   updatedAt?: T;

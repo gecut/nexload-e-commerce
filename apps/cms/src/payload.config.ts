@@ -31,6 +31,7 @@ import {
 import {
   ArticleCategories,
   Articles,
+  ContactChannelsGlobal,
   contentHandlers,
   Faqs,
   LegalPagesGlobal,
@@ -207,6 +208,7 @@ export const commerceCollections = [
 
 export const commerceGlobals = [
   Navigation,
+  ContactChannelsGlobal,
   StoreSettingsGlobal,
   CommercePolicyGlobal,
   SmsSettingsGlobal,

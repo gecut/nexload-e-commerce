@@ -17,6 +17,7 @@ export const CACHE_TAGS = {
   article: (slug: string,) => `article:${slug}`,
   faqs: "faqs",
   navigation: "navigation",
+  contactChannels: "contact-channels",
   storeSettings: "store-settings",
   shippingMethods: "shipping-methods",
   customOrderCatalog: "custom-order-catalog",
