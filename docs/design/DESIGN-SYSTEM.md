@@ -150,6 +150,7 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `card-fluid-gap`             | padding-top: calc(var(--outer-padding) * 0.8)                                  | Gap between a `card-fluid` card's media frame and its text                                                    |
 | `radius-inner`               | border-radius: var(--inner-radius)                                             | The media frame inside a `card-fluid` card                                                                    |
 | `radius-outer`               | border-radius: var(--outer-radius)                                             | An overlay inside a `card-fluid` card (the stretched link's focus layer) that takes the card's corner         |
+| `hero-hat-{1,2}-inset-{lg,xl}` | inset-inline-end 2% / 8% (hat 1), inset-inline-start 7% / 12% (hat 2) | Home hero hat artwork from lg and xl: a share of the hero width from its inline edge |
 
 A fixed bar at the bottom of the viewport covers the end of the page. The product page's mobile purchase bar carries `data-mobile-purchase-bar`; a base rule in `globals.css` then gives the body `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so the last footer line stays above the bar. A new fixed bottom bar follows the same pattern.
 

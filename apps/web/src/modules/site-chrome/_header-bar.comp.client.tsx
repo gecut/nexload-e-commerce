@@ -214,20 +214,28 @@ export function HeaderBar({
           <div className="lg:gap-inline ms-auto flex shrink-0 items-center gap-2">
             <DesktopSearch categories={categories} />
             {/* Below lg: opens the full-screen search sheet (`data-search-trigger`) and its keyboard. */}
-            <button
+            <Button
               aria-haspopup="dialog"
               aria-label="جست‌وجو در محصولات"
               className={cn(
-                "header-tone size-control min-w-control rounded-soft focus-visible:ring-focus inline-flex shrink-0 cursor-pointer items-center justify-center outline-none focus-visible:ring-2 active:scale-[0.97] lg:hidden",
+                "header-tone size-control min-w-control rounded-soft inline-flex shrink-0 cursor-pointer items-center justify-center lg:hidden",
                 onHero
                   ? "text-accent-foreground pointer-fine:hover:bg-white/15"
                   : "bg-surface-secondary text-surface-foreground pointer-fine:hover:bg-surface-tertiary",
               )}
               data-search-trigger=""
+              // The sheet listens for the native click on `[data-search-trigger]`. React Aria
+              // cancels the native click of Enter and Space, so a keyboard press replays it as
+              // `click()` (detail 0, which the sheet reads as a keyboard open).
+              onPress={(event) => {
+                if (event.pointerType === "keyboard") (event.target as HTMLElement).click();
+              }}
               type="button"
+              isIconOnly
+              variant="ghost"
             >
               <Magnifer className="size-5" />
-            </button>
+            </Button>
             <Link
               aria-label={userName ?? "ورود به حساب کاربری"}
               className={cn(

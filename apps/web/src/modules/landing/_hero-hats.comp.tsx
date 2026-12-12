@@ -53,8 +53,8 @@ function hatSize(size: HeroHat["size"]): HatSize {
  */
 function hatSlot(slot: HeroHat["slot"]): string {
   return match(slot)
-    .with(1, () => "bottom-16 -inset-e-4 -rotate-12 lg:top-1/5 lg:bottom-auto lg:inset-e-[2%] xl:inset-e-[8%] [animation-duration:9s]")
-    .with(2, () => "bottom-2 inset-s-10 rotate-12 lg:bottom-1/4 lg:inset-s-[7%] xl:inset-s-[12%] [animation-delay:-4s] [animation-duration:7s]")
+    .with(1, () => "bottom-16 -inset-e-4 -rotate-12 lg:top-1/5 lg:bottom-auto lg:hero-hat-1-inset-lg xl:hero-hat-1-inset-xl [animation-duration:9s]")
+    .with(2, () => "bottom-2 inset-s-10 rotate-12 lg:bottom-1/4 lg:hero-hat-2-inset-lg xl:hero-hat-2-inset-xl [animation-delay:-4s] [animation-duration:7s]")
     .with(3, () => "bottom-32 inset-e-1/4 rotate-12 md:top-1/3 md:bottom-auto md:inset-e-1/3 [animation-delay:-2s] [animation-duration:10s]")
     .with(4, () => "bottom-6 inset-s-4 -rotate-6 md:top-1/2 md:bottom-auto md:inset-s-auto md:inset-e-0 [animation-delay:-6s] [animation-duration:8s]")
     .with(5, () => "bottom-36 inset-e-4 rotate-3 md:top-1/6 md:bottom-auto md:inset-e-2/5 [animation-delay:-1s] [animation-duration:9.5s]")

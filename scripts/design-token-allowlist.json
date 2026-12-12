@@ -1,13 +1,4 @@
 {
-  "apps/web/src/modules/carts/order-summary.comp.client.tsx": {
-    "decorative-border": 1
-  },
-  "apps/web/src/modules/custom-orders/_customize.comp.client.tsx": {
-    "decorative-border": 1
-  },
-  "apps/web/src/modules/orders/_breakdown.comp.tsx": {
-    "decorative-border": 1
-  },
   "apps/web/src/shared/ui/link-button.comp.tsx": {
     "decorative-border": 1
   },

@@ -1287,6 +1287,24 @@
     drop-shadow(0 0.5rem 3rem rgb(255 255 255 / 0.14));
 }
 
+/* Home hero hats 1 and 2 from lg: a share of the hero width from its inline edge. A percentage */
+/* of the containing hero has no scale token; these place artwork, never UI. */
+@utility hero-hat-1-inset-lg {
+  inset-inline-end: 2%;
+}
+
+@utility hero-hat-1-inset-xl {
+  inset-inline-end: 8%;
+}
+
+@utility hero-hat-2-inset-lg {
+  inset-inline-start: 7%;
+}
+
+@utility hero-hat-2-inset-xl {
+  inset-inline-start: 12%;
+}
+
 /* The landing hat turns on the white page with no box (owner decision 2026-12-08). The hat */
 /* is white too, so a faint accent halo sits behind it and a soft floor shade sits under it: */
 /* both are gradients that fade to nothing, so no edge ever closes the hat in. */

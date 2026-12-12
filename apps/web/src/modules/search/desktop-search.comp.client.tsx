@@ -44,10 +44,10 @@ const viewOf = (state: SuggestionState) =>
     )
     .exhaustive();
 
-// Flat, like the account button beside it: a soft fill, no edge and no ring, in every state. The
+// Flat, like the account button beside it: a soft fill, no edge and no focus halo, in every state. The
 // fill is the boundary (surface-secondary on the white bar, white over the blue home hero), so
 // focus changes nothing around the field: the caret, the widening and the panel show it. The `!`
-// beats HeroUI's own hover and focus-within rules, which draw the field border and a 2px ring.
+// beats HeroUI's own hover and focus-within rules, which draw the field edge and a 2px halo.
 // Same tone as the account button beside it: surface-secondary on the white bar; over the blue hero
 // a faint glass (white at 10% over a blur), so the field still separates from the ground.
 const groupClassName =
