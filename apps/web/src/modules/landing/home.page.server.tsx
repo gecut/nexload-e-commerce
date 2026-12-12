@@ -1,3 +1,4 @@
+import { primarySupportChannel } from "@/modules/contact-channels";
 import { getLandingData } from "@/modules/content/server";
 
 import { AboutSection } from "./_about.comp";
@@ -27,8 +28,7 @@ export async function LandingPage() {
       <LatestArticlesSection articles={landing.latestArticles} />
       <FaqSection
         faqs={landing.faqs}
-        supportEmail={landing.supportEmail}
-        supportPhone={landing.supportPhone}
+        supportChannel={primarySupportChannel(landing.contactChannels)}
       />
       <CustomOrderBand />
     </div>

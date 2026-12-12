@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import type { SiteChrome } from "@/modules/content/server";
 
+import { channelsFor } from "@/modules/contact-channels";
 import { TrustBadges } from "@/modules/content";
 import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { BRAND_NAME, brandAssets, storeDescription } from "@/shared/lib";
 
 import { AccountLink } from "./_account-link.comp.client";
-import { FooterContact } from "./_footer-contact.comp";
+import { FooterChannels } from "./_footer-channels.comp";
 import { FooterCurve } from "./_footer-curve.comp";
 
 type FooterViewProps = {
@@ -65,7 +66,7 @@ export function FooterFallback() {
 }
 
 function FooterView({ chrome }: FooterViewProps) {
-  const { legalLinks, storeName, supportEmail, supportPhone, trust } = chrome;
+  const { contactChannels, legalLinks, storeName, trust } = chrome;
   const legalColumn: FooterColumn[] =
     legalLinks.length > 0
       ? [
@@ -103,10 +104,7 @@ function FooterView({ chrome }: FooterViewProps) {
             <p className="type-body mt-5 max-w-md opacity-80">
               {storeDescription}
             </p>
-            <FooterContact
-              supportEmail={supportEmail}
-              supportPhone={supportPhone}
-            />
+            <FooterChannels channels={channelsFor(contactChannels, "footer")} />
             <TrustBadges trust={trust} />
           </div>
 

@@ -2,11 +2,13 @@
 
 import { Accordion, Button, cn } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import type { ContactChannel } from "@/modules/contact-channels";
+
+import { ChannelIcon } from "@/modules/contact-channels";
 import { BRAND_NAME, formatPaddedNumber } from "@/shared/lib";
 import { CmsRichText, Ltr, SectionHeader } from "@/shared/ui";
 
@@ -29,21 +31,15 @@ const FAQ_CATEGORIES: readonly FaqCategory[] = [
 
 export type FaqHubProps = {
   faqs: LandingData["faqs"];
-  supportEmail?: string | null;
-  supportPhone?: string | null;
+  supportChannel?: ContactChannel | null;
 };
 
 type SupportCardProps = {
   className?: string;
-  supportEmail?: string | null;
-  supportPhone?: string | null;
+  supportChannel?: ContactChannel | null;
 };
 
-function SupportCard({
-  className = "",
-  supportEmail,
-  supportPhone,
-}: SupportCardProps) {
+function SupportCard({ className = "", supportChannel }: SupportCardProps) {
   const router = useRouter();
 
   return (
@@ -71,30 +67,21 @@ function SupportCard({
           ارتباط با پشتیبانی
           <ArrowLeft className="size-4" />
         </Button>
-        {supportPhone ? (
+        {supportChannel ? (
           <Button
             className="type-label gap-1.5"
             dir="ltr"
             onPress={() => {
-              window.location.href = `tel:${supportPhone}`;
+              window.location.href = supportChannel.href;
             }}
             size="sm"
             variant="outline"
           >
-            <Phone className="text-muted size-3.5" />
-            <Ltr>{supportPhone}</Ltr>
-          </Button>
-        ) : supportEmail ? (
-          <Button
-            className="type-label gap-1.5"
-            dir="ltr"
-            onPress={() => {
-              window.location.href = `mailto:${supportEmail}`;
-            }}
-            size="sm"
-            variant="outline"
-          >
-            <span>{supportEmail}</span>
+            <ChannelIcon
+              className="text-muted size-3.5"
+              kind={supportChannel.kind}
+            />
+            <Ltr>{supportChannel.handle}</Ltr>
           </Button>
         ) : null}
       </div>
@@ -102,7 +89,7 @@ function SupportCard({
   );
 }
 
-export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
+export function FaqHub({ faqs, supportChannel }: FaqHubProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const availableCategories = useMemo(() => {
@@ -139,8 +126,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
 
         <SupportCard
           className="hidden lg:block"
-          supportEmail={supportEmail}
-          supportPhone={supportPhone}
+          supportChannel={supportChannel}
         />
       </div>
 
@@ -182,8 +168,7 @@ export function FaqHub({ faqs, supportEmail, supportPhone }: FaqHubProps) {
 
         <SupportCard
           className="mt-8 block lg:hidden"
-          supportEmail={supportEmail}
-          supportPhone={supportPhone}
+          supportChannel={supportChannel}
         />
       </div>
     </div>

@@ -1,7 +1,10 @@
-import { Phone } from "@solar-icons/react-perf/category/call/Linear";
-import { Letter } from "@solar-icons/react-perf/category/messages/Linear";
 import { Suspense } from "react";
 
+import {
+  ChannelIcon,
+  ChannelLink,
+  channelsFor,
+} from "@/modules/contact-channels";
 import { getLandingData } from "@/modules/content/server";
 import { Ltr, SectionHeader } from "@/shared/ui";
 
@@ -40,26 +43,21 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
             </p>
           </header>
           <div className="type-body grid gap-3">
-            {shell.supportPhone ? (
-              <a
-                className="rounded-soft duration-fast ease-standard inline-flex items-center gap-3 bg-white/15 p-4 font-semibold transition-colors pointer-fine:hover:bg-white/25"
-                dir="ltr"
-                href={`tel:${shell.supportPhone}`}
-              >
-                <Phone className="size-5" />
-                <Ltr>{shell.supportPhone}</Ltr>
-              </a>
-            ) : null}
-            {shell.supportEmail ? (
-              <a
-                className="rounded-soft duration-fast ease-standard inline-flex items-center gap-3 bg-white/15 p-4 font-semibold transition-colors pointer-fine:hover:bg-white/25"
-                dir="ltr"
-                href={`mailto:${shell.supportEmail}`}
-              >
-                <Letter className="size-5" />
-                {shell.supportEmail}
-              </a>
-            ) : null}
+            {channelsFor(shell.contactChannels, "contact-page").map(
+              (channel) => (
+                <ChannelLink
+                  channel={channel}
+                  className="rounded-soft duration-fast ease-standard inline-flex items-center gap-3 bg-white/15 p-4 font-semibold transition-colors pointer-fine:hover:bg-white/25"
+                  key={channel.href}
+                >
+                  <ChannelIcon className="size-5" kind={channel.kind} />
+                  <span>{channel.label}</span>
+                  {channel.kind === "phone" || channel.kind === "email" ? (
+                    <Ltr>{channel.handle}</Ltr>
+                  ) : null}
+                </ChannelLink>
+              ),
+            )}
           </div>
         </div>
         <div>

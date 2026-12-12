@@ -1,18 +1,15 @@
+import type { ContactChannel } from "@/modules/contact-channels";
+
 import type { LandingData } from "./_data.types";
 
 import { FaqHub } from "./_faq-hub.comp.client";
 
 export type FaqSectionProps = {
   faqs: LandingData["faqs"];
-  supportEmail?: string | null;
-  supportPhone?: string | null;
+  supportChannel?: ContactChannel | null;
 };
 
-export function FaqSection({
-  faqs,
-  supportEmail,
-  supportPhone,
-}: FaqSectionProps) {
+export function FaqSection({ faqs, supportChannel }: FaqSectionProps) {
   if (faqs.length === 0) return null;
 
   return (
@@ -21,11 +18,7 @@ export function FaqSection({
       className="site-container py-section"
       id="faq"
     >
-      <FaqHub
-        faqs={faqs}
-        supportEmail={supportEmail}
-        supportPhone={supportPhone}
-      />
+      <FaqHub faqs={faqs} supportChannel={supportChannel} />
     </section>
   );
 }
