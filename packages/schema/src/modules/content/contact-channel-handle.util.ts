@@ -15,7 +15,7 @@ export type ContactHandleResult = { ok: true; handle: string } | { ok: false; me
 
 const socialRules: Record<SocialKind, { host: string; pattern: RegExp }> = {
   instagram: { host: "instagram\\.com", pattern: /^[A-Za-z0-9._]{1,30}$/u, },
-  telegram: { host: "t\\.me", pattern: /^[A-Za-z][A-Za-z0-9_]{4,31}$/u, },
+  telegram: { host: "(?:t|telegram)\\.me", pattern: /^[A-Za-z][A-Za-z0-9_]{4,31}$/u, },
   eitaa: { host: "eitaa\\.com", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   bale: { host: "ble\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   rubika: { host: "rubika\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
@@ -36,7 +36,8 @@ function fail(message: string): ContactHandleResult {
 function normalizeSocial(kind: SocialKind, cleaned: string): ContactHandleResult {
   const { host, pattern, } = socialRules[kind];
   const handle = cleaned
-    .replace(new RegExp(`^https?://(www\\.)?${host}/`, "iu"), "")
+    // The scheme is optional: staff often paste `instagram.com/x` or `t.me/x`.
+    .replace(new RegExp(`^(?:https?://)?(?:www\\.|m\\.)?${host}/`, "iu"), "")
     .replace(/^@/u, "")
     .replace(/[?#].*$/u, "")
     .replace(/\/+$/u, "");

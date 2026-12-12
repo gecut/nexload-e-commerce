@@ -85,3 +85,19 @@ test("hrefs per kind", () => {
     assert.equal(contactChannelHref(kind, handle), href, kind);
   }
 });
+
+test("a pasted profile link without a scheme keeps only the username", () => {
+  assert.deepEqual(normalizeContactHandle("instagram", "instagram.com/nexload.shop"), { ok: true, handle: "nexload.shop", });
+  assert.deepEqual(normalizeContactHandle("telegram", "t.me/nexload"), { ok: true, handle: "nexload", });
+});
+
+test("the mobile and www hosts are stripped, with or without a scheme", () => {
+  assert.deepEqual(normalizeContactHandle("instagram", "m.instagram.com/nexload.shop"), { ok: true, handle: "nexload.shop", });
+  assert.deepEqual(normalizeContactHandle("instagram", "https://m.instagram.com/nexload.shop/"), { ok: true, handle: "nexload.shop", });
+  assert.deepEqual(normalizeContactHandle("instagram", "www.instagram.com/nexload.shop"), { ok: true, handle: "nexload.shop", });
+});
+
+test("telegram.me is a Telegram host alias", () => {
+  assert.deepEqual(normalizeContactHandle("telegram", "telegram.me/nexload"), { ok: true, handle: "nexload", });
+  assert.deepEqual(normalizeContactHandle("telegram", "https://telegram.me/nexload"), { ok: true, handle: "nexload", });
+});
