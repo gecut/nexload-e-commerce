@@ -151,8 +151,6 @@ export const adminFieldLabels: Record<string, string> = {
   stockQuantity: "موجودی",
   storeName: "نام فروشگاه",
   subtotal: "جمع جزء",
-  supportEmail: "ایمیل پشتیبانی",
-  supportPhone: "شماره پشتیبانی",
   tag: "برچسب",
   tags: "برچسب‌ها",
   terms: "قوانین و مقررات",

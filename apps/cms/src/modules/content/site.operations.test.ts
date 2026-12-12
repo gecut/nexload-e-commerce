@@ -5,7 +5,7 @@ import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
 import { contentHandlers } from "./site.operations";
 
-type Globals = Partial<Record<"legal-pages" | "navigation" | "store-settings", unknown>>;
+type Globals = Partial<Record<"contact-channels" | "legal-pages" | "navigation" | "store-settings", unknown>>;
 
 function richText(text: string,) {
   return { root: { children: [{ children: [{ text, type: "text", }], type: "paragraph", }], type: "root", }, };
@@ -247,4 +247,30 @@ test("the product page copy is split into trimmed non-empty lines", async () => 
   },);
 
   assert.deepEqual(chrome.productPage, { careGuide: [], purchaseNotes: ["ارسال به سراسر کشور", "۷ روز بازگشت",], },);
+},);
+
+test("the site chrome support phone and email are the first valid phone and email contact channels", async () => {
+  const chrome = await siteChrome({
+    "contact-channels": {
+      channels: [
+        { handle: "kolahatbox", kind: "instagram", placements: ["footer",], },
+        { handle: "abc", kind: "phone", placements: ["footer",], },
+        { handle: "+989123456789", kind: "phone", placements: ["contact-page",], },
+        { handle: "a@b.co", kind: "email", placements: [], },
+        { handle: "+982188776655", kind: "phone", placements: ["footer",], },
+      ],
+    },
+  },);
+
+  assert.equal(chrome.supportPhone, "+989123456789",);
+  assert.equal(chrome.supportEmail, "a@b.co",);
+},);
+
+test("the site chrome has no support phone or email without phone and email contact channels", async () => {
+  const chrome = await siteChrome({
+    "contact-channels": { channels: [{ handle: "kolahatbox", kind: "telegram", placements: ["footer",], },], },
+  },);
+
+  assert.equal(chrome.supportPhone, null,);
+  assert.equal(chrome.supportEmail, null,);
 },);

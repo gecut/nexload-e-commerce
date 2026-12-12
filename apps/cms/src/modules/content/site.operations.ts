@@ -14,6 +14,7 @@ import {
   articleCategoryProjection,
   articleDetailProjection,
 } from "./_article.mapper";
+import { type ContactChannel, readContactChannels } from "./contact-channels.service";
 import { readLegalPages } from "./legal-pages.service";
 import { isEmptyRichText } from "./managed-global.service";
 import { readNavigation } from "./navigation.service";
@@ -29,6 +30,15 @@ function trustBadges(trust: StoreSettings["trust"],) {
   return {
     enamad: trustBadge(trust.enamadId, trust.enamadCode,),
     samandehi: trustBadge(trust.samandehiId, trust.samandehiCode,),
+  };
+}
+
+// The contract still carries one support phone and email until the storefront reads the channels:
+// the handle of the first valid phone and email channel, or null.
+function supportContacts(channels: ContactChannel[],) {
+  return {
+    supportEmail: channels.find((channel,) => channel.kind === "email",)?.handle ?? null,
+    supportPhone: channels.find((channel,) => channel.kind === "phone",)?.handle ?? null,
   };
 }
 
@@ -93,9 +103,10 @@ export const contentHandlers: ContentHandlers = {
   },
 
   async getLanding({ req, }) {
-    const [navigation, settings, featuredProducts, latestArticles, facets, faqs] = await Promise.all([
+    const [navigation, settings, channels, featuredProducts, latestArticles, facets, faqs] = await Promise.all([
       readNavigation(req),
       readStoreSettings(req),
+      readContactChannels(req),
       catalogHandlers.listStorefrontProducts({
         errors: {},
         input: {
@@ -145,8 +156,7 @@ export const contentHandlers: ContentHandlers = {
       latestArticles: latestArticles.items,
       navigation,
       storeName: settings.storeName,
-      supportEmail: settings.supportEmail,
-      supportPhone: settings.supportPhone,
+      ...supportContacts(channels,),
     };
   },
 
@@ -194,7 +204,7 @@ export const contentHandlers: ContentHandlers = {
   },
 
   async getSiteChrome({ req, }) {
-    const [categories, navigation, pages, settings] = await Promise.all([
+    const [categories, navigation, pages, settings, channels] = await Promise.all([
       req.payload.find({
         collection: "categories",
         depth: 1,
@@ -207,6 +217,7 @@ export const contentHandlers: ContentHandlers = {
       readNavigation(req,),
       readLegalPages(req,),
       readStoreSettings(req,),
+      readContactChannels(req,),
     ],);
 
     return {
@@ -226,8 +237,7 @@ export const contentHandlers: ContentHandlers = {
         purchaseNotes: textLines(settings.productPage.purchaseNotes,),
       },
       storeName: settings.storeName,
-      supportEmail: settings.supportEmail,
-      supportPhone: settings.supportPhone,
+      ...supportContacts(channels,),
       trust: trustBadges(settings.trust,),
     };
   },

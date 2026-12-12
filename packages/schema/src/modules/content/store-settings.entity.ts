@@ -78,8 +78,6 @@ export const storeSettingsEntity = defineEntity({
   name: "StoreSettings",
   fields: {
     storeName: field.text({ required: true, trim: true, }),
-    supportPhone: field.text({ nullable: true, trim: true, }),
-    supportEmail: field.text({ lowercase: true, nullable: true, trim: true, }),
     defaultSeoTitle: field.text({ maxLength: 70, nullable: true, }),
     defaultSeoDescription: field.textarea({ maxLength: 170, nullable: true, }),
     orderNumberPrefix: field.text({

@@ -3272,7 +3272,7 @@ export interface ContactChannel {
   createdAt?: string | null;
 }
 /**
- * تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و اطلاعات تماس اثر می‌گذارد.
+ * تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و نمایش فروشگاه اثر می‌گذارد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "store-settings".
@@ -3280,8 +3280,6 @@ export interface ContactChannel {
 export interface StoreSetting {
   id: number;
   storeName: string;
-  supportPhone?: string | null;
-  supportEmail?: string | null;
   defaultSeoTitle?: string | null;
   defaultSeoDescription?: string | null;
   /**
@@ -3689,8 +3687,6 @@ export interface ContactChannelsSelect<T extends boolean = true> {
  */
 export interface StoreSettingsSelect<T extends boolean = true> {
   storeName?: T;
-  supportPhone?: T;
-  supportEmail?: T;
   defaultSeoTitle?: T;
   defaultSeoDescription?: T;
   orderNumberPrefix?: T;

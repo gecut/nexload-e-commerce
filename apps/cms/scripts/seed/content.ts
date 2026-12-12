@@ -1,6 +1,6 @@
 import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
-import type { LegalPage, Staff } from "@/generated/payload-types";
+import type { ContactChannel, LegalPage, Staff } from "@/generated/payload-types";
 
 import { seedGlobalOnce } from "@/modules/content";
 
@@ -72,16 +72,27 @@ export async function seedContent(
 
   await runtime.payload.updateGlobal({
     context: SEED_CONTEXT,
-    data: {
-      ...seedStoreSettings,
-      supportEmail: "support@kolahatbox.com",
-      supportPhone: "+982151701000",
-    },
+    data: seedStoreSettings,
     overrideAccess: true,
     slug: "store-settings",
     user: runtime.admin,
   });
   recordSeedAction(runtime.summary, "global:store-settings", "updated");
+
+  // Once only: the owner manages the channels, and a re-run never overwrites them.
+  const contactChannelsData: Omit<ContactChannel, "id"> = {
+    channels: [
+      { handle: "+982151701000", kind: "phone", placements: ["footer", "contact-page",], },
+      { handle: "support@kolahatbox.com", kind: "email", placements: ["footer", "contact-page",], },
+    ],
+  };
+  const contactChannelsCreated = await seedGlobalOnce(
+    runtime.payload, "contact-channels", contactChannelsData, SEED_CONTEXT,
+  );
+
+  if (contactChannelsCreated) {
+    recordSeedAction(runtime.summary, "global:contact-channels", "created");
+  }
 
   // Empty data: field defaults create the row; owner edits survive a re-run.
   await runtime.payload.updateGlobal({

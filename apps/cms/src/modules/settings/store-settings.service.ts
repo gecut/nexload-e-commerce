@@ -50,8 +50,6 @@ function dropHalfTrustPairs(trust: TrustSettings,): TrustSettings {
 
 const storeSettingsSchema = settingGroup({
   storeName: settingText(defaults.storeName,),
-  supportPhone: settingNullableText(),
-  supportEmail: settingNullableText(),
   orderNumberPrefix: settingText(defaults.orderNumberPrefix, bounds.orderNumberPrefix.maxLength,),
   paymentTimeoutMinutes: settingInteger(bounds.paymentTimeoutMinutes, defaults.paymentTimeoutMinutes,),
   tax: settingGroup({
