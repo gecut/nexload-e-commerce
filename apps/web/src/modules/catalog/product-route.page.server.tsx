@@ -20,6 +20,7 @@ export async function generateProductRouteMetadata({
 
   if (!product) return {};
 
+  // Metadata takes `getSeoSite` (no sameAs needed); the JSON-LD below takes `getStorefrontSeoSite` for the sameAs. Do not swap them.
   return productSeo(product, await getSeoSite()).metadata;
 }
 

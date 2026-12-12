@@ -18,6 +18,7 @@ export async function generateArticleDetailRouteMetadata({
 
   if (!article) return {};
 
+  // Metadata takes `getSeoSite` (no sameAs needed); the JSON-LD below takes `getStorefrontSeoSite` for the sameAs. Do not swap them.
   return articleSeo(article, await getSeoSite()).metadata;
 }
 

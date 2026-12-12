@@ -52,6 +52,8 @@ test("the banner carries a close button", () => {
   const markup = renderToStaticMarkup(<TopBanner channel={telegram} />);
 
   assert.match(markup, /<button[^>]*aria-label="بستن"/);
+  // The icon is decorative: the button's label names it.
+  assert.match(markup, /<button[^>]*aria-label="بستن"[^>]*><svg[^>]*aria-hidden="true"/);
 });
 
 test("a pre-paint script hides a banner closed earlier in this tab", () => {

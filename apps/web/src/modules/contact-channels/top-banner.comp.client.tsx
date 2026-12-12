@@ -76,7 +76,7 @@ export function TopBanner({ channel }: TopBannerProps) {
               isIconOnly
               variant="ghost"
             >
-              <CloseCircle className="size-5" />
+              <CloseCircle aria-hidden className="size-5" />
             </Button>
           </div>
         </aside>

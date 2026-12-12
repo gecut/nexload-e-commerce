@@ -17,6 +17,13 @@ test("a landline keeps its stored value in Persian digits", () => {
   );
 });
 
+test("a landline as the CMS stores it reads in Persian digits", () => {
+  assert.equal(
+    channelDisplayText({ handle: "02151701000", kind: "phone" }),
+    "۰۲۱۵۱۷۰۱۰۰۰",
+  );
+});
+
 test("an email is unchanged", () => {
   assert.equal(
     channelDisplayText({ handle: "a1@example.com", kind: "email" }),
