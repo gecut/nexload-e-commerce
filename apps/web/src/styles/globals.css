@@ -1591,6 +1591,17 @@
 /* - [data-mobile-filter-bar]: catalog _mobile-filters. The button sits 0.75rem */
 /*   above the floating filter bar: that bar's offset */
 /*   (mobile-filter-bar-safe-offset) plus its 3rem (min-h-12) height. */
+/*
+ * flat-exception (owner request, 2026-12-13): a faint white glow around the contact FAB on top of
+ * shadow-overlay. It is invisible on the white page and only parts the navy button from navy
+ * sections (the home hero, the footer) behind it.
+ */
+@utility contact-fab-halo {
+  box-shadow:
+    var(--shadow-overlay),
+    0 0 0.75rem color-mix(in oklch, var(--background) 45%, transparent);
+}
+
 @utility contact-fab-offset {
   bottom: max(1rem, env(safe-area-inset-bottom));
 

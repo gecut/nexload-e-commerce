@@ -14,8 +14,9 @@ import { isCheckoutFlowPath } from "./chrome-routes.util";
 
 const MENU_LABEL = "راه‌های ارتباطی";
 
-// flat-exception: floating layer. The button floats over the page, so it takes shadow-overlay and no edge line.
-const fabShapeClassName = "shadow-overlay size-14 min-w-14 shrink-0 rounded-full";
+// flat-exception: floating layer. The button floats over the page, so it takes shadow-overlay (inside
+// contact-fab-halo, which adds a faint white glow for navy backgrounds) and no edge line.
+const fabShapeClassName = "contact-fab-halo size-14 min-w-14 shrink-0 rounded-full";
 
 // The single-channel link copies the HeroUI primary button: accent fill and its 0.97 press.
 const fabLinkClassName = `${fabShapeClassName} bg-accent text-accent-foreground grid place-items-center transition-transform duration-fast ease-standard active:scale-[0.97] motion-reduce:active:scale-100`;
