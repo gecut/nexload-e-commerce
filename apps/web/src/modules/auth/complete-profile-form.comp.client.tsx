@@ -52,11 +52,16 @@ export function CompleteProfileForm() {
         lastName={lastName}
         onFirstNameChange={setFirstName}
         onLastNameChange={setLastName}
+        size="lg"
       />
 
       {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
 
-      <AuthSubmitButton isPending={pending} pendingLabel="در حال ذخیره…">
+      <AuthSubmitButton
+        isPending={pending}
+        pendingLabel="در حال ذخیره…"
+        size="lg"
+      >
         ذخیره و ادامه
       </AuthSubmitButton>
     </form>

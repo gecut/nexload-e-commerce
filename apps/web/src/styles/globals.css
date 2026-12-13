@@ -390,7 +390,8 @@
     & .textarea,
     & .input-otp__slot {
       border-width: 0;
-      background-color: var(--surface);
+      /* A card lighter than the field (the auth card's faint fill) sets --form-card-field to a grey. */
+      background-color: var(--form-card-field, var(--surface));
       box-shadow: none;
     }
 

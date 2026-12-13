@@ -54,6 +54,7 @@ export function InlineNameForm({ onSaved }: InlineNameFormProps) {
           lastName={lastName}
           onFirstNameChange={setFirstName}
           onLastNameChange={setLastName}
+          size="lg"
         />
         <StatusRegion
           className={message ? "mt-3" : undefined}
@@ -61,7 +62,11 @@ export function InlineNameForm({ onSaved }: InlineNameFormProps) {
         />
       </div>
 
-      <AuthSubmitButton isPending={pending} pendingLabel="در حال ذخیره…">
+      <AuthSubmitButton
+        isPending={pending}
+        pendingLabel="در حال ذخیره…"
+        size="lg"
+      >
         ذخیره و ادامه
       </AuthSubmitButton>
     </form>

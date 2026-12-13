@@ -50,8 +50,23 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
           isDisabled={isPasswordPending}
           isRequired
           label="رمز عبور"
-          prefixIcon={<Lock className="size-4" />}
+          prefixIcon={<Lock className="size-5" />}
+          size="lg"
         />
+        {/* The way out of a forgotten password sits at the field it is about, not in a second
+            row of centred links under the button. */}
+        <div className="flex justify-end">
+          <Link
+            className="text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard inline-flex items-center font-semibold transition-colors"
+            href={
+              returnUrl
+                ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
+                : "/auth/reset-password"
+            }
+          >
+            رمز را فراموش کرده‌اید؟
+          </Link>
+        </div>
         <StatusRegion
           className={passwordMessage ? "mt-3" : undefined}
           message={
@@ -63,22 +78,10 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
       <AuthSubmitButton
         isPending={isPasswordPending}
         pendingLabel="در حال ورود…"
+        size="lg"
       >
         ورود به حساب
       </AuthSubmitButton>
-
-      <div className="flex justify-center">
-        <Link
-          className="text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard inline-flex items-center font-semibold transition-colors"
-          href={
-            returnUrl
-              ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
-              : "/auth/reset-password"
-          }
-        >
-          رمز را فراموش کرده‌اید؟
-        </Link>
-      </div>
     </form>
   );
 }

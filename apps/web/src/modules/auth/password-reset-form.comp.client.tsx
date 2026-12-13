@@ -1,6 +1,6 @@
 "use client";
 
-import { InputOTP } from "@heroui/react";
+import { InputOTP, Label } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
@@ -108,12 +108,10 @@ export function PasswordResetForm() {
       {challengeToken ? (
         <>
           <div className="grid gap-2">
-            <label
-              className="type-caption text-muted block font-semibold"
-              htmlFor="reset-otp-input"
-            >
+            {/* The field label the phone and password fields wear, so the three read as one form. */}
+            <Label htmlFor="reset-otp-input">
               کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
-            </label>
+            </Label>
             <div className="flex justify-center" dir="ltr">
               <InputOTP
                 autoFocus
@@ -142,7 +140,8 @@ export function PasswordResetForm() {
             isDisabled={pending}
             isRequired
             label="رمز عبور جدید"
-            prefixIcon={<Lock className="size-4" />}
+            prefixIcon={<Lock className="size-5" />}
+            size="lg"
           />
         </>
       ) : null}
@@ -151,7 +150,11 @@ export function PasswordResetForm() {
         <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
       ) : null}
 
-      <AuthSubmitButton isPending={pending} pendingLabel="در حال پردازش…">
+      <AuthSubmitButton
+        isPending={pending}
+        pendingLabel="در حال پردازش…"
+        size="lg"
+      >
         {challengeToken ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
       </AuthSubmitButton>
 

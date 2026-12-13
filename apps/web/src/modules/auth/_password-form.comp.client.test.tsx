@@ -69,7 +69,9 @@ test("the auth form sits in one flat two-tone card: the accent brand panel besid
   assert.match(card, /\bmax-w-md\b/);
   assert.match(card, /\blg:grid-cols-/);
   assert.match(panel, /\bbg-accent\b/);
-  assert.match(html, /\bbg-surface-secondary\b/);
+  // The form half takes the faint card grey; its fields the full grey, one plane below.
+  assert.match(html, /\bbg-surface-secondary\/40\b/);
+  assert.match(html, /\[--form-card-field:var\(--surface-secondary\)\]/);
   assert.doesNotMatch(`${card} ${panel}`, /\b(border|shadow)\b/);
   assert.match(html, /<h1[^>]*>ورود<\/h1>/);
 });
@@ -80,6 +82,15 @@ test("the phone field shows the Persian placeholder inside a FormField", () => {
   assert.match(html, /placeholder="۰۹۱۲۳۴۵۶۷۸۹"/);
   // FormField's required mark is announced as «الزامی».
   assert.match(html, /الزامی/);
+});
+
+test("the phone field is the tall control, left to right with the numeric keypad", () => {
+  const html = renderToStaticMarkup(<OtpForm otp={otpState()} />);
+  const input = /<input\b[^>]*placeholder="۰۹۱۲۳۴۵۶۷۸۹"[^>]*>/.exec(html)?.[0] ?? "";
+
+  assert.match(html, /class="[^"]*\binput-group\b[^"]*\bmin-h-control-lg\b/);
+  assert.match(input, /dir="ltr"/);
+  assert.match(input, /inputMode="numeric"/);
 });
 
 test("an invalid phone keeps the primary submit button enabled, so the press explains what is missing", () => {

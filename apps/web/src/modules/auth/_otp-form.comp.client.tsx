@@ -65,6 +65,7 @@ export function OtpForm({ otp }: OtpFormProps) {
       <AuthSubmitButton
         isPending={isOtpPending}
         pendingLabel="در حال ارسال کد…"
+        size="lg"
       >
         دریافت کد تأیید
       </AuthSubmitButton>
@@ -127,6 +128,7 @@ export function OtpForm({ otp }: OtpFormProps) {
         isPending={isOtpPending}
         onPress={() => void handleVerifyOtp(code)}
         pendingLabel="در حال بررسی کد…"
+        size="lg"
       >
         تأیید و ادامه
       </AuthSubmitButton>

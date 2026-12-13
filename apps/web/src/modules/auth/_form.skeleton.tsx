@@ -8,8 +8,9 @@ export type AuthFormSkeletonProps = {
 };
 
 /**
- * The shape of an auth form while it loads: the same rows, field fills and accent button as the
- * form it stands for, so nothing jumps when it arrives. Flat: soft fills only.
+ * The shape of an auth form while it loads: the same rows, tall field fills and accent button as
+ * the form it stands for, so nothing jumps when it arrives. Flat: the fields' grey on the card's
+ * faint fill, nothing else.
  */
 export function AuthFormSkeleton({
   fields = 1,
@@ -25,20 +26,23 @@ export function AuthFormSkeleton({
       <span className="sr-only">در حال آماده‌سازی فرم…</span>
       {withHeading ? (
         <div aria-hidden="true" className="grid gap-3">
-          <div className="rounded-soft-sm bg-surface h-7 w-44" />
-          <div className="rounded-soft-sm bg-surface h-4 w-full" />
+          <div className="rounded-soft-sm bg-surface-secondary h-7 w-44 sm:h-9 sm:w-56" />
+          <div className="grid gap-2">
+            <div className="rounded-soft-sm bg-surface-secondary h-4 w-full" />
+            <div className="rounded-soft-sm bg-surface-secondary h-4 w-2/3" />
+          </div>
         </div>
       ) : null}
       <div aria-hidden="true" className="grid gap-5">
         <div className={isPaired ? "grid gap-4 sm:grid-cols-2" : "grid gap-5"}>
           {Array.from({ length: fields }, (_, index) => (
             <div key={index} className="grid gap-2">
-              <div className="rounded-soft-sm bg-surface h-4 w-24" />
-              <div className="rounded-field bg-surface h-12" />
+              <div className="rounded-soft-sm bg-surface-secondary h-4 w-24" />
+              <div className="rounded-soft bg-surface-secondary h-control-lg" />
             </div>
           ))}
         </div>
-        <div className="rounded-soft bg-accent/25 h-12" />
+        <div className="rounded-soft bg-accent/25 h-control-lg" />
       </div>
     </div>
   );

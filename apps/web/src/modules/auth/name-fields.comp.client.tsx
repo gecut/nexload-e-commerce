@@ -8,6 +8,8 @@ type NameFieldsProps = {
   lastName: string;
   onFirstNameChange: (value: string) => void;
   onLastNameChange: (value: string) => void;
+  /** `lg` on the auth pages and the inline sign-in, beside the tall phone field. */
+  size?: "lg" | "md";
 };
 
 export function NameFields({
@@ -16,6 +18,7 @@ export function NameFields({
   lastName,
   onFirstNameChange,
   onLastNameChange,
+  size = "md",
 }: NameFieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -30,6 +33,7 @@ export function NameFields({
         isDisabled={isDisabled}
         isRequired
         label="نام"
+        size={size}
       />
       <AuthField
         inputProps={{
@@ -42,6 +46,7 @@ export function NameFields({
         isDisabled={isDisabled}
         isRequired
         label="نام خانوادگی"
+        size={size}
       />
     </div>
   );

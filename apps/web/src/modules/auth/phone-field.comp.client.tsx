@@ -28,6 +28,10 @@ type PhoneFieldProps = {
   variant?: "primary" | "secondary";
 };
 
+/**
+ * The mobile number, the whole task of its step: the tall control (control-lg), a larger digit size
+ * and icon, left to right as the number is written, and the numeric keypad on a phone.
+ */
 export function PhoneField({
   disabled = false,
   isRequired = true,
@@ -50,12 +54,13 @@ export function PhoneField({
       label={label}
       name={name}
     >
-      <InputGroup variant={variant}>
+      <InputGroup className="min-h-control-lg" variant={variant}>
         <InputGroup.Prefix>
-          <Phone className="text-muted size-4" />
+          <Phone className="text-muted size-5" />
         </InputGroup.Prefix>
         <InputGroup.Input
           autoComplete="tel"
+          className="type-section-title self-stretch font-semibold tracking-wide tabular-nums"
           dir="ltr"
           inputMode="numeric"
           maxLength={11}

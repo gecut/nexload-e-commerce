@@ -16,8 +16,9 @@ type AuthShellProps = {
 /**
  * The page around every auth step: the white page, the brand mark home, a quiet way back to the
  * store, and one card that holds the whole form, so the eye knows where to rest. The card is two
- * flat fills, the accent brand panel and the soft form half, with no edge and no depth, and its fields
- * drop every line (`.form-card` in globals.css).
+ * flat fills, the accent brand panel and the form half in the faint grey of the storefront's cards,
+ * with no edge and no depth. Its fields drop every line (`.form-card` in globals.css) and take the
+ * full surface-secondary grey, one plane below the faint fill, so they still read as fields.
  */
 export function AuthShell({ children, heading }: AuthShellProps) {
   return (
@@ -52,7 +53,7 @@ export function AuthShell({ children, heading }: AuthShellProps) {
       <div className="site-container pb-section grid content-start pt-8 sm:content-center sm:pt-0">
         <div className="form-card rounded-surface mx-auto grid w-full max-w-md overflow-hidden lg:max-w-5xl lg:grid-cols-[5fr_6fr]">
           <AuthBrandPanel />
-          <div className="bg-surface-secondary grid content-center p-6 sm:p-8 lg:p-14">
+          <div className="bg-surface-secondary/40 grid content-center p-6 sm:p-10 lg:p-14 [--form-card-field:var(--surface-secondary)]">
             <div className="mx-auto grid w-full max-w-sm gap-8">
               {heading ? <AuthHeading {...heading} /> : null}
               {children}
