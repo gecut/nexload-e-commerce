@@ -8,10 +8,11 @@ import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { browserApiContract } from "@repo/contracts/api/client";
 import { safePath } from "@repo/observability";
 
+import { browserApiFailureLevel } from "./_api-failure-level.util";
 import { clientEnv } from "./_env.constants.client";
 import {
   browserTraceId,
-  logBrowserError,
+  logBrowserFailure,
   logBrowserTrace,
 } from "./logging.service.client";
 import { announceSignedOut } from "./signed-out.util";
@@ -42,7 +43,8 @@ const link = new OpenAPILink(browserApiContract, {
       };
 
       if (response.status >= 500) {
-        logBrowserError(
+        logBrowserFailure(
+          browserApiFailureLevel(response.status),
           {
             component: fields.component,
             event: fields.event,
@@ -70,7 +72,8 @@ const link = new OpenAPILink(browserApiContract, {
 
       return response;
     } catch (error) {
-      logBrowserError(
+      logBrowserFailure(
+        browserApiFailureLevel(0),
         {
           component: "browser-api",
           event: "web.api",

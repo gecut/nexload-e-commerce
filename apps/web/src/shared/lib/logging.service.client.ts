@@ -89,6 +89,16 @@ export function logBrowserError (
   error: unknown,
   message: string,
 ): void {
+  logBrowserFailure("error", fields, error, message);
+}
+
+/** Same line as `logBrowserError` at a chosen level: `warn` for a failure the page handles. */
+export function logBrowserFailure (
+  level: "error" | "warn",
+  fields: BrowserErrorFields,
+  error: unknown,
+  message: string,
+): void {
   try {
     const operation = validBrowserToken(fields.operation);
     const status = typeof fields.status === "number" ? fields.status : 0;
@@ -104,7 +114,7 @@ export function logBrowserError (
 
     const digest = validBrowserToken(fields.digest);
 
-    browserLogger.error(
+    browserLogger[level](
       {
         component: validBrowserToken(fields.component) ?? "browser",
         ...(digest ? { digest, } : {}),
