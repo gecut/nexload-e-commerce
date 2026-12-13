@@ -3,6 +3,7 @@ import { assetUrl } from "./static-assets.util";
 export const fallbackNavigation = [
   { label: "خانه", newTab: false, url: "/" },
   { label: "فروشگاه", newTab: false, url: "/shop" },
+  { label: "سفارش اختصاصی", newTab: false, url: "/custom-order" },
   { label: "مجله", newTab: false, url: "/blogs" },
   { label: "نمونه‌کارها", newTab: false, url: "/portfolio" },
   { label: "درباره ما", newTab: false, url: "/about-us" },
@@ -29,6 +30,8 @@ export const brandAssets = {
   brandmarkBlack: "/brand/svg/kolahatbox-brandmark-black.svg",
   /** The bare cap-and-box mark in white: the header logo over the blue home hero, where orange reads weakly. */
   brandmarkWhite: "/brand/svg/kolahatbox-brandmark-white.svg",
+  /** The Latin wordmark in carbon, the second line of the brand placeholder (as a mask). */
+  wordmarkBlack: "/brand/svg/kolahatbox-wordmark-black.svg",
   /** The orange rounded tile with the white mark: the site's logo in the menu and the footer. */
   microMark: "/brand/svg/kolahatbox-micro-mark-color.svg",
   /** A 1024px raster of the micro-mark for structured data, which wants a bitmap logo. */

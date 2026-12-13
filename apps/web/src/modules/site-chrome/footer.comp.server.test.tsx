@@ -50,3 +50,10 @@ test("the footer is flat: no checker-grid pattern layer and no hairline above th
   assert.doesNotMatch(markup, /linear-gradient/);
   assert.doesNotMatch(markup, /\bborder-t\b/);
 });
+
+test("the footer ends with the studio credit: the Gecut wordmark on white and its green line", () => {
+  assert.match(markup, /gecut-typography\.webp/);
+  assert.match(markup, /alt="طراحی و توسعه: جیکات وب"/);
+  assert.match(markup, /footer-credit-line/);
+  assert.match(markup, /data-site-footer/);
+});

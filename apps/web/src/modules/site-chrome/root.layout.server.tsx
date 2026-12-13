@@ -42,7 +42,9 @@ export const rootLayoutMetadata: Metadata = {
 
 export const rootLayoutViewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#191f67",
+  // The brand navy (--brand, lab(13 18 -46.96)) for the first paint, when the top banner or the
+  // home hero holds the top; the header then keeps it in step with the screen (useBrowserThemeColor).
+  themeColor: "#001b65",
   viewportFit: "cover",
 };
 
@@ -53,8 +55,6 @@ export function RootLayout({ children }: { children: React.ReactNode }) {
       data-theme="light"
       dir="rtl"
       lang="fa-IR"
-      // The top banner's pre-paint script may add data-top-banner-closed before hydration.
-      suppressHydrationWarning
     >
       <body className="bg-background text-foreground min-h-svh overflow-x-clip font-sans">
         {children}

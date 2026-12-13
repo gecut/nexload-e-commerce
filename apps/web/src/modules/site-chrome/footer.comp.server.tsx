@@ -52,6 +52,9 @@ const columns = [
   },
 ] as const satisfies ReadonlyArray<FooterColumn>;
 
+/** The studio's Persian and Latin wordmark (400×125), served as-is from `public/`. */
+const gecutTypography = "/gecut-typography.webp";
+
 const footerLinkClassName =
   "pointer-fine:hover:opacity-100 duration-fast ease-standard min-h-control-sm min-w-control-sm inline-flex items-center opacity-80 transition-opacity";
 
@@ -83,7 +86,12 @@ function FooterView({ chrome }: FooterViewProps) {
   return (
     // The hero's look (owner decision 2026-12-08): full accent blue with white text, opened by the
     // hero's arc turned over. focus-on-accent keeps keyboard focus visible on the blue.
-    <footer className="bg-accent text-accent-foreground focus-on-accent">
+    // data-site-footer: the footer's bottom padding clears the home indicator and any fixed bar
+    // below lg, and the page canvas turns blue behind it (globals.css).
+    <footer
+      className="bg-accent text-accent-foreground focus-on-accent relative"
+      data-site-footer=""
+    >
       <FooterCurve />
       <div className="site-container space-y-block pt-section pb-section">
         <div className="gap-block grid lg:grid-cols-[1.2fr_2fr]">
@@ -140,11 +148,26 @@ function FooterView({ chrome }: FooterViewProps) {
         </div>
 
         {/* Spacing, not a hairline, sets the legal row apart from the columns. */}
-        <div className="type-caption flex flex-col gap-3 pt-7 text-center opacity-70 sm:flex-row sm:justify-between sm:text-start">
-          <span>© {storeName}. همه حقوق محفوظ است.</span>
-          <span>قیمت و موجودی نهایی در سبد خرید محاسبه می‌شود.</span>
+        <div className="flex flex-col items-center gap-5 pt-7 sm:flex-row sm:justify-between">
+          <div className="type-caption flex flex-col gap-1 text-center opacity-70 sm:text-start">
+            <span>© {storeName}. همه حقوق محفوظ است.</span>
+            <span>قیمت و موجودی نهایی در سبد خرید محاسبه می‌شود.</span>
+          </div>
+          {/* The studio's credit: its own logo, in its own colours, on an all-white box. */}
+          <div className="rounded-soft bg-white px-4 py-2.5">
+            <Image
+              alt="طراحی و توسعه: جیکات وب"
+              className="h-9 w-auto"
+              height={125}
+              src={gecutTypography}
+              unoptimized
+              width={400}
+            />
+          </div>
         </div>
       </div>
+      {/* The studio's green, one continuous line along the very end of the footer. */}
+      <div aria-hidden="true" className="footer-credit-line absolute inset-x-0 bottom-0 h-1.5" />
     </footer>
   );
 }

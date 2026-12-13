@@ -33,7 +33,7 @@ export function FeaturedProductsSection({
               <ArrowLeft className="size-5" />
             </Link>
           }
-          description="تازه‌ترین مدل‌های فروشگاه، با قیمت تکی و قیمت هر پلهٔ تعداد."
+          description="تازه‌ترین مدل‌های فروشگاه؛ قیمت هر پلهٔ تعداد در صفحهٔ هر محصول."
           id="featured-products-heading"
           title="چه مدل‌هایی تازه رسیده؟"
           tone="inverse"
@@ -44,7 +44,7 @@ export function FeaturedProductsSection({
         {products.map((product) => (
           <li
             key={product.id}
-            className="text-foreground carousel-slide-width me-4 shrink-0 sm:me-5 sm:w-70 md:me-6 md:w-78 lg:w-84"
+            className="text-foreground product-slide-width me-3 shrink-0 sm:me-4 sm:w-52 md:w-56 lg:me-5 lg:w-60 xl:w-64"
           >
             <ProductCard product={product} surface="raised" titleAs="h3" />
           </li>

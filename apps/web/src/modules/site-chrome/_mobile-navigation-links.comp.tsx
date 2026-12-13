@@ -11,6 +11,7 @@ import {
   InfoCircle,
 } from "@solar-icons/react-perf/category/style/Linear";
 import { Link as LinkIcon } from "@solar-icons/react-perf/category/text-formatting/Linear";
+import { Palette } from "@solar-icons/react-perf/category/tools/Linear";
 import Link from "next/link";
 import { match } from "ts-pattern";
 
@@ -42,6 +43,7 @@ function iconFor(url: string) {
     .with("/about-us", () => InfoCircle)
     .with("/contact", () => Phone)
     .with("/cooperation", () => HandShake)
+    .with("/custom-order", () => Palette)
     .otherwise(() => LinkIcon);
 }
 

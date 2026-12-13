@@ -23,6 +23,7 @@ import { CLOSE_MENU_LABEL, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
+import { useBrowserThemeColor } from "./_browser-theme-color.hook.client";
 import { formatCartLabel } from "./_cart-label.util";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 import { desktopNavigation } from "./_header-navigation.util";
@@ -124,6 +125,7 @@ export function HeaderBar({
     overlayOpen: activeOverlay !== null,
     scrolled,
   });
+  useBrowserThemeColor(onHero, pathname);
   const desktopItems = desktopNavigation(navigation);
   const cartLabel = formatCartLabel(cartCount);
 

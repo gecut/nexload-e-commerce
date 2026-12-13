@@ -302,8 +302,11 @@ not copy its tokens, its shapes or its motion. Where a pattern here meets a rule
   chips with counts, reset); sort as a row of chips with the active one filled; the result count
   beside the sort. On a phone the filters open in a bottom sheet.
 - **Categories:** square tiles with a real product photograph and a one-word label.
-- **Custom-order band:** one band before the footer that leads to the custom-order flow
-  (`apps/web/src/modules/custom-orders`).
+- **Custom-order band:** one light grey panel (`surface-secondary/60`) right after the
+  featured-products band, with the hat cutouts, the wizard's three choosing steps and one accent
+  action, leading to the custom-order flow (`apps/web/src/modules/custom-orders`). Owner decision
+  2026-12-13: it left its slot before the footer, where it merged with the blue footer. The header
+  and the drawer always carry a «سفارش اختصاصی» entry.
 - **Real material only:** real product photographs and real reviews from the CMS.
 
 ### Not imitated

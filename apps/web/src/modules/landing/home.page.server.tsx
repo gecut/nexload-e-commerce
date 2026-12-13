@@ -24,13 +24,14 @@ export async function LandingPage() {
       <BrandsSection />
       <CategoriesSection categories={landing.categories} />
       <FeaturedProductsSection products={landing.featuredProducts} />
+      {/* Right after the products: a visitor who found nothing ready-made thinks of making one. */}
+      <CustomOrderBand />
       {portfolioEnabled && <PortfolioSection />}
       <LatestArticlesSection articles={landing.latestArticles} />
       <FaqSection
         faqs={landing.faqs}
         supportChannel={primarySupportChannel(landing.contactChannels)}
       />
-      <CustomOrderBand />
     </div>
   );
 }

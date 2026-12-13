@@ -1,4 +1,4 @@
-import { ArrowLeftUp } from "@solar-icons/react-perf/category/arrows/Linear";
+import { buttonVariants } from "@heroui/styles";
 import Link from "next/link";
 
 import { formatNumber } from "@/shared/lib";
@@ -36,20 +36,24 @@ type CardSurface = "muted" | "raised";
 
 const surfaceClasses = {
   muted: {
+    action: "bg-surface pointer-fine:group-hover:bg-accent pointer-fine:group-hover:text-accent-foreground",
     card: "bg-surface-secondary/40 pointer-fine:hover:bg-surface-secondary",
     frame: "bg-surface",
   },
   raised: {
+    action: "bg-surface-secondary pointer-fine:group-hover:bg-accent pointer-fine:group-hover:text-accent-foreground",
     card: "bg-surface",
     frame: "bg-surface-secondary",
   },
-} as const satisfies Record<CardSurface, { card: string; frame: string }>;
+} as const satisfies Record<CardSurface, { action: string; card: string; frame: string }>;
 
 const sizes = "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 22vw";
 
 /**
- * A product in a grid or row. The title link stretches over the whole card, so the heart can be a
- * real button inside it. Pointer hover swaps to the second image when the product has one.
+ * A product in a grid or row, light on purpose: the photo, the name, one price and a «مشاهده محصول»
+ * action. Quantity tiers and the struck single price live on the product page, not here. The title
+ * link stretches over the whole card, so the heart can be a real button inside it. Pointer hover
+ * swaps to the second image when the product has one, and fills the action with the brand colour.
  *
  * Flat, with a minimal surface: a faint fill (surface-secondary at 40%) and no edge line, so a grid
  * of cards reads as equal cells even when titles or prices differ. Padding and radii come from the
@@ -104,7 +108,7 @@ export function ProductCard({
           <CardWishlist productId={product.id} productTitle={product.title} />
         </div>
 
-        <div className="card-fluid-gap flex flex-1 flex-col">
+        <div className="card-fluid-gap flex flex-1 flex-col gap-1">
           <Title className="type-body truncate leading-6">
             <Link
               className="group-hover:text-accent duration-fast ease-standard after:radius-outer focus-visible:after:outline-accent transition-colors after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
@@ -116,47 +120,30 @@ export function ProductCard({
             </Link>
           </Title>
 
-          <div className="mt-auto pt-2">
-            <div className="flex items-center gap-2">
-              <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-                <span className="inline-flex items-center gap-1">
-                  {price.prefix ? (
-                    <span className="text-muted type-caption">
-                      {price.prefix}
-                    </span>
-                  ) : null}
-                  <span className="type-section-title leading-8 font-semibold">
-                    {formatNumber(price.amount)}
-                  </span>
-                  <span className="sr-only">تومان</span>
-                  <TomanIcon className="text-muted size-4" />
-                </span>
-                {price.baseAmount === null ? null : (
-                  <s className="text-muted type-caption">
-                    <span className="sr-only">قیمت تکی </span>
-                    {formatNumber(price.baseAmount)}
-                  </s>
-                )}
-              </p>
-              {/* A quiet "view" cue, decorative: the title link already covers the card. Low contrast at rest; it wakes on card hover. */}
-              <span
-                aria-hidden="true"
-                className={`${tone.frame} text-muted pointer-fine:group-hover:text-accent duration-fast ease-standard rounded-soft-sm grid size-8 shrink-0 place-items-center transition-colors @3xs:size-9`}
-              >
-                <ArrowLeftUp className="duration-fast ease-standard size-4 transition-transform @3xs:size-5 motion-safe:pointer-fine:group-hover:-translate-x-0.5 motion-safe:pointer-fine:group-hover:-translate-y-0.5" />
-              </span>
-            </div>
-            {price.tier ? (
-              <p className="text-muted type-caption">
-                هر عدد، از {formatNumber(price.tier.minimumQuantity)} عدد به
-                بالا
-              </p>
-            ) : price.nextTier ? (
-              <p className="text-muted type-caption">
-                از {formatNumber(price.nextTier.minimumQuantity)} عدد:{" "}
-                {formatNumber(price.nextTier.unitPrice)} تومان
-              </p>
+          <p className="flex items-center gap-1">
+            {price.prefix ? (
+              <span className="text-muted type-caption">{price.prefix}</span>
             ) : null}
+            <span className="type-body font-semibold tabular-nums">
+              {formatNumber(price.amount)}
+            </span>
+            <span className="sr-only">تومان</span>
+            <TomanIcon className="text-muted size-4" />
+          </p>
+
+          {/* The visible action. The title link already covers the whole card, so this is its look
+              only: hidden from assistive technology, and every press lands on the title link. */}
+          <div className="mt-auto pt-2">
+            <span
+              aria-hidden="true"
+              className={buttonVariants({
+                className: `${tone.action} duration-fast ease-standard w-full transition-colors`,
+                size: "sm",
+                variant: "secondary",
+              })}
+            >
+              مشاهده محصول
+            </span>
           </div>
         </div>
       </article>

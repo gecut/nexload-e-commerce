@@ -1,10 +1,9 @@
 import { DocumentText } from "@solar-icons/react-perf/category/notes/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import { Gallery } from "@solar-icons/react-perf/category/video/Linear";
-import Image from "next/image";
 import { match } from "ts-pattern";
 
-import { brandAssets } from "@/shared/lib";
+import { BrandPlaceholder } from "./_brand-placeholder.comp";
 
 export type ImageFallbackType = "product" | "article" | "brand" | "generic";
 
@@ -12,28 +11,6 @@ export interface CdnImageFallbackProps {
   /** The image's alt text. Empty means the image is decorative. */
   alt: string;
   fallbackType: ImageFallbackType;
-}
-
-type ProductFallbackProps = { alt: string; decorative: boolean };
-
-/** A product without a photo: the store's mark, faint on the image well, so the grid stays calm. */
-function ProductFallback({ alt, decorative }: ProductFallbackProps) {
-  return (
-    <div
-      aria-label={decorative ? undefined : alt}
-      className="bg-surface-secondary radius-inherit grid size-full place-items-center select-none"
-      role={decorative ? undefined : "img"}
-    >
-      <Image
-        alt=""
-        className="opacity-20"
-        height={36}
-        src={brandAssets.brandmarkBlack}
-        unoptimized
-        width={48}
-      />
-    </div>
-  );
 }
 
 /**
@@ -54,8 +31,9 @@ export function CdnImageFallback({ alt, fallbackType }: CdnImageFallbackProps) {
 
   const decorative = alt === "";
 
-  if (fallbackType === "product")
-    return <ProductFallback alt={alt} decorative={decorative} />;
+  // A product or an article without a photo shows the brand, so a grid or a carousel stays whole.
+  if (fallbackType === "product" || fallbackType === "article")
+    return <BrandPlaceholder alt={alt} />;
 
   // radius-inherit follows the radius the caller gave the image frame
   // (see globals.css). Image frames are cards, so the frame publishes the card

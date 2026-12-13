@@ -25,3 +25,12 @@ test("a described image's fallback stays a named img", () => {
 
   assert.match(html, /<div aria-label="کلاه بافتنی"[^>]*role="img"/);
 });
+
+test("a product or an article without a photo shows the brand placeholder built from the logo", () => {
+  for (const fallbackType of ["product", "article"] as const) {
+    const html = renderToStaticMarkup(<CdnImageFallback alt="" fallbackType={fallbackType} />);
+
+    assert.match(html, /kolahatbox-brandmark-black\.svg/);
+    assert.match(html, /kolahatbox-wordmark-black\.svg/);
+  }
+});

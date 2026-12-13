@@ -236,6 +236,12 @@
     overflow-x: clip;
   }
 
+  /* On a storefront page the canvas behind the body is the footer's blue, so a rubber-band */
+  /* overscroll past the footer (iOS) shows blue, not a white strip. The body stays white. */
+  html:has([data-site-footer]) {
+    background: var(--accent);
+  }
+
   body {
     min-width: 320px;
     background: var(--background);
@@ -244,26 +250,25 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* The floating catalog filter bar is 3rem tall and floats 1rem up: */
-  /* reserve 5rem so the pagination and the footer are never under it. */
-  body:has([data-mobile-filter-bar]) {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  /* The end of the footer clears the home indicator, and a fixed bar at the foot of the */
+  /* screen below lg. The room is the footer's own padding, so it stays blue: padding on the */
+  /* body after the footer showed as a white strip under it. */
+  [data-site-footer] {
+    --footer-bar-reserve: 0rem;
 
-    @media (width >= 64rem) {
-      padding-bottom: 0;
-    }
+    padding-bottom: calc(var(--footer-bar-reserve) + env(safe-area-inset-bottom, 0px));
   }
 
-  /* The fixed mobile purchase bar of the product page covers the end of the */
-  /* page below lg. Reserve its height after the footer so the last line */
-  /* stays readable: 0.75rem top padding, two text lines or the 2.75rem */
-  /* button, 0.75rem bottom padding or the safe area, and the border, */
-  /* rounded up to 5rem. */
-  body:has([data-mobile-purchase-bar]) {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  /* The floating catalog filter bar is 3rem tall and floats 1rem up: */
+  /* reserve 5rem so the pagination and the footer are never under it. */
+  /* The fixed mobile purchase bar of the product page: 0.75rem top padding, two text lines or */
+  /* the 2.75rem button, 0.75rem bottom padding and the border, rounded up to 5rem. */
+  body:has([data-mobile-filter-bar]) [data-site-footer],
+  body:has([data-mobile-purchase-bar]) [data-site-footer] {
+    --footer-bar-reserve: 5rem;
 
     @media (width >= 64rem) {
-      padding-bottom: 0;
+      --footer-bar-reserve: 0rem;
     }
   }
 
@@ -754,7 +759,7 @@
 
   /* CMS Rich Text Content Typography (Lexical) */
   .rich-text {
-    color: color-mix(in oklch, var(--foreground) 72%, transparent);
+    color: color-mix(in oklch, var(--foreground) 88%, transparent);
     line-height: 2;
 
     & :where(h1, h2, h3, h4) {
@@ -1315,11 +1320,15 @@
   animation: var(--animate-catalog-sweep);
 }
 
-/* Home hero: a full accent-blue scene at least 90% of the viewport tall. */
+/* Home hero: a full accent-blue scene at least 80% of a phone screen tall, 90% from lg. */
 /* svh, so the mobile browser bar never hides the curve at its foot. */
 /* The top banner sits above the hero in the page flow, so the first screen stays the same. */
 @utility landing-hero-min-height {
-  min-height: calc(90svh - var(--top-banner-height));
+  min-height: calc(80svh - var(--top-banner-height));
+
+  @media (width >= 64rem) {
+    min-height: calc(90svh - var(--top-banner-height));
+  }
 }
 
 /* On accent-blue ground an accent focus indicator would vanish, so every */
@@ -1761,4 +1770,17 @@
 /* in at the inline end. Breakpoint classes replace it on wider screens. */
 @utility carousel-slide-width {
   width: 78vw;
+}
+
+/* A product slide on a phone: about two cards and the edge of a third in view. */
+@utility product-slide-width {
+  width: 44vw;
+}
+
+/*
+ * The studio credit line at the very end of the footer: Gecut's own green (#3db566, read from its
+ * wordmark). A partner colour, outside the storefront palette, used only on this credit line.
+ */
+@utility footer-credit-line {
+  background-color: #3db566;
 }

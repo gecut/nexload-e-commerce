@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { getArticleCategories, getArticles } from "@/modules/content/server";
-import { formatNumber } from "@/shared/lib";
+import { BRAND_NAME, formatNumber } from "@/shared/lib";
 import { Breadcrumbs, Pagination } from "@/shared/ui";
 
 import { BlogEmptyState } from "./_empty-state.comp";
@@ -50,48 +50,51 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
 
   return (
     <div className="site-container pt-header-clear pb-section">
-      {/* The listing-header pattern (docs/design/DESIGN-SYSTEM.md): breadcrumb, one question step, then the results. */}
-      <header className="flex flex-col gap-8">
-        <div className="min-w-0">
-          <Breadcrumbs
-            items={
-              activeCategory
-                ? [
-                    { label: "خانه", href: "/" },
-                    { label: "مجله", href: "/blogs" },
-                    { label: activeCategory.title },
-                  ]
-                : [{ label: "خانه", href: "/" }, { label: "مجله" }]
-            }
-          />
-          {/* The magazine's name repeats the navigation, so it stays for SEO and screen readers only; a category's name says where the reader is. */}
-          {activeCategory ? (
-            <h1 className="type-section-title mt-3 font-semibold text-balance wrap-anywhere">
-              {activeCategory.title}
+      {/* The listing header: breadcrumb, the magazine's title with one line about it and the search
+          on the end side, then the category step. The count heads the results below. */}
+      <header className="flex flex-col gap-6">
+        <Breadcrumbs
+          items={
+            activeCategory
+              ? [
+                  { label: "خانه", href: "/" },
+                  { label: "مجله", href: "/blogs" },
+                  { label: activeCategory.title },
+                ]
+              : [{ label: "خانه", href: "/" }, { label: "مجله" }]
+          }
+        />
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <h1 className="type-page-title font-semibold text-balance wrap-anywhere">
+              {activeCategory ? activeCategory.title : `مجله ${BRAND_NAME}`}
             </h1>
-          ) : (
-            <h1 className="sr-only">مجله کلاهت‌باکس</h1>
-          )}
+            <p className="type-body text-muted mt-2 max-w-xl text-pretty">
+              راهنمای انتخاب فرم و جنس کلاه، نکته‌های نگهداری و تازه‌های فروشگاه.
+            </p>
+          </div>
+          <BlogSearch
+            activeCategory={category}
+            className="md:w-80 md:shrink-0"
+            query={q}
+          />
         </div>
         <BlogCategoryStep activeCategory={category} categories={categories} />
       </header>
 
       <section aria-labelledby="blog-results-heading" className="mt-8">
-        <div className="flex flex-col gap-4 pb-6 md:flex-row md:items-center md:justify-between">
-          <h2
-            className="type-body min-w-0 tabular-nums"
-            id="blog-results-heading"
-          >
-            <span className="font-semibold">
-              {formatNumber(result.totalItems)} مقاله
-            </span>
-            <span className="text-muted">
-              {" "}
-              · {q ? `نتیجهٔ «${q}»` : (activeCategory?.title ?? "همه")}
-            </span>
-          </h2>
-          <BlogSearch activeCategory={category} className="md:w-80" query={q} />
-        </div>
+        <h2
+          className="type-body min-w-0 pb-6 tabular-nums"
+          id="blog-results-heading"
+        >
+          <span className="font-semibold">
+            {formatNumber(result.totalItems)} مقاله
+          </span>
+          <span className="text-muted">
+            {" "}
+            · {q ? `نتیجهٔ «${q}»` : (activeCategory?.title ?? "همه")}
+          </span>
+        </h2>
 
         {result.items.length === 0 ? (
           <BlogEmptyState
