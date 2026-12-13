@@ -30,7 +30,7 @@ export function AboutSection() {
         </Link>
       </div>
 
-      <div className="w-full max-w-md lg:w-5/12 lg:max-w-none">
+      <div className="w-full max-w-sm lg:w-4/12 lg:max-w-md">
         <HatScrollSequence />
       </div>
     </section>
