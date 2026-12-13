@@ -3,17 +3,17 @@
   "events": {
     "session-start": {
       "first_fired": "2026-12-03T14:03:40Z",
-      "last_fired": "2026-12-13T12:16:56Z",
-      "count": 34,
+      "last_fired": "2026-12-13T17:14:13Z",
+      "count": 41,
       "last_outcome": "skipped"
     },
     "stop": {
       "first_fired": "2026-12-03T15:51:32Z",
-      "last_fired": "2026-12-13T12:17:56Z",
-      "count": 429,
+      "last_fired": "2026-12-13T18:25:56Z",
+      "count": 449,
       "last_outcome": "declined",
       "last_reason": "ignore_globs,version_mismatch",
-      "last_session": "9e3dc8ba-dc3e-4a4e-9687-4bfd5ed05850"
+      "last_session": "cddda0f8-d635-4810-bc9c-6c578b8fe04f"
     }
   }
 }
