@@ -10,7 +10,6 @@ const make = (
   kind: ContactChannel["kind"],
   placements: ContactChannel["placements"],
 ): ContactChannel => ({
-  bannerText: null,
   handle: kind,
   href: kind,
   kind,

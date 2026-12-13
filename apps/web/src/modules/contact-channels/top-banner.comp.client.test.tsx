@@ -21,7 +21,6 @@ mock.module("next/navigation", () => ({ ...realNavigation, usePathname: () => pa
 const { TopBanner } = await import("./top-banner.comp.client");
 
 const telegram: ContactChannel = {
-  bannerText: null,
   handle: "nexload",
   href: "https://t.me/nexload",
   kind: "telegram",
@@ -29,27 +28,39 @@ const telegram: ContactChannel = {
   placements: ["banner"],
 };
 
-test("no banner channel renders nothing", () => {
-  assert.equal(renderToStaticMarkup(<TopBanner channel={null} />), "");
+const instagram: ContactChannel = {
+  handle: "nexload",
+  href: "https://instagram.com/nexload",
+  kind: "instagram",
+  label: "اینستاگرام",
+  placements: ["banner"],
+};
+
+const TEXT = "ارسال رایگان برای سفارش‌های بالای یک میلیون تومان";
+
+test("no banner text renders nothing, even with banner channels", () => {
+  assert.equal(renderToStaticMarkup(<TopBanner channels={[telegram]} text={null} />), "");
 });
 
-test("the link shows the banner text when staff wrote one", () => {
-  const markup = renderToStaticMarkup(
-    <TopBanner channel={{ ...telegram, bannerText: "سفارش سریع در تلگرام" }} />,
-  );
+test("the banner shows the text after a decorative notification icon", () => {
+  const markup = renderToStaticMarkup(<TopBanner channels={[]} text={TEXT} />);
 
-  assert.match(markup, /href="https:\/\/t\.me\/nexload"[^>]*>.*سفارش سریع در تلگرام<\/span><\/a>/);
-  assert.doesNotMatch(markup, />تلگرام</);
+  assert.match(markup, new RegExp(`<svg[^>]*aria-hidden="true".*${TEXT}`));
+  // The text is the announcement itself, not a link.
+  assert.doesNotMatch(markup, /<a /);
 });
 
-test("without banner text the link shows the kind label", () => {
-  const markup = renderToStaticMarkup(<TopBanner channel={telegram} />);
+test("every banner channel follows the text as an icon link named by its kind", () => {
+  const markup = renderToStaticMarkup(<TopBanner channels={[telegram, instagram]} text={TEXT} />);
 
-  assert.match(markup, /href="https:\/\/t\.me\/nexload"[^>]*>.*تلگرام<\/span><\/a>/);
+  assert.match(markup, /<a aria-label="تلگرام"[^>]*href="https:\/\/t\.me\/nexload"/);
+  assert.match(markup, /<a aria-label="اینستاگرام"[^>]*href="https:\/\/instagram\.com\/nexload"/);
+  assert.ok(markup.indexOf(TEXT) < markup.indexOf('aria-label="تلگرام"'));
+  assert.ok(markup.indexOf('aria-label="تلگرام"') < markup.indexOf('aria-label="اینستاگرام"'));
 });
 
 test("the banner carries a close button", () => {
-  const markup = renderToStaticMarkup(<TopBanner channel={telegram} />);
+  const markup = renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />);
 
   assert.match(markup, /<button[^>]*aria-label="بستن"/);
   // The icon is decorative: the button's label names it.
@@ -57,7 +68,7 @@ test("the banner carries a close button", () => {
 });
 
 test("a pre-paint script hides a banner closed earlier in this tab", () => {
-  const markup = renderToStaticMarkup(<TopBanner channel={telegram} />);
+  const markup = renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />);
 
   assert.match(markup, /<script>.*kb:top-banner-closed.*data-top-banner-closed.*<\/script>/);
   assert.ok(markup.indexOf("<script>") < markup.indexOf("data-top-banner="));
@@ -67,7 +78,7 @@ test("the checkout flow shows no banner", () => {
   pathname = "/checkout";
 
   try {
-    assert.doesNotMatch(renderToStaticMarkup(<TopBanner channel={telegram} />), /data-top-banner=/);
+    assert.doesNotMatch(renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />), /data-top-banner=/);
   } finally {
     pathname = null;
   }

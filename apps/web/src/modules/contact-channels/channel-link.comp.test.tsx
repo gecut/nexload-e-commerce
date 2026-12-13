@@ -9,7 +9,6 @@ import { ChannelIcon } from "./channel-icon.comp";
 import { ChannelLink } from "./channel-link.comp";
 
 const telegram: ContactChannel = {
-  bannerText: null,
   handle: "nexload",
   href: "https://t.me/nexload",
   kind: "telegram",

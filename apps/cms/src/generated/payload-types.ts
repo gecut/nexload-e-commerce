@@ -3244,11 +3244,17 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * راه‌های ارتباطی فروشگاه و جاهایی از سایت که هر کدام نمایش داده می‌شود.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-channels".
  */
 export interface ContactChannel {
   id: number;
+  /**
+   * پیام نوار بالای صفحه؛ اگر خالی باشد بنر نمایش داده نمی‌شود. آیکون شبکه‌هایی که «بنر بالای صفحه» را دارند کنار آن می‌آید.
+   */
+  bannerText?: string | null;
   channels?:
     | {
         kind:
@@ -3262,8 +3268,10 @@ export interface ContactChannel {
           | 'linkedin'
           | 'phone'
           | 'email';
+        /**
+         * نام کاربری، شماره یا ایمیل؛ اگر لینک صفحه را بچسبانید، فقط نام کاربری ذخیره می‌شود.
+         */
         handle: string;
-        bannerText?: string | null;
         placements?: ('banner' | 'fab' | 'footer' | 'contact-page')[] | null;
         id?: string | null;
       }[]
@@ -3668,12 +3676,12 @@ export interface NavigationSelect<T extends boolean = true> {
  * via the `definition` "contact-channels_select".
  */
 export interface ContactChannelsSelect<T extends boolean = true> {
+  bannerText?: T;
   channels?:
     | T
     | {
         kind?: T;
         handle?: T;
-        bannerText?: T;
         placements?: T;
         id?: T;
       };

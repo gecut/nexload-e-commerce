@@ -143,7 +143,7 @@ export const contentHandlers: ContentHandlers = {
         id: faq.id,
         question: faq.question,
       })),
-      contactChannels: channels,
+      contactChannels: channels.channels,
       featuredProducts: featuredProducts.items,
       latestArticles: latestArticles.items,
       navigation,
@@ -219,7 +219,8 @@ export const contentHandlers: ContentHandlers = {
         slug,
         title,
       }),),
-      contactChannels: channels,
+      bannerText: channels.bannerText,
+      contactChannels: channels.channels,
       legalLinks: legalPageKeys
         .filter((key,) => !isEmptyRichText(pages[key].content,),)
         .map((key,) => ({ key, title: pages[key].title, }),),

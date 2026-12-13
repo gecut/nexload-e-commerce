@@ -18,7 +18,6 @@ const router = {
   replace: () => {},
 };
 const phone: ContactChannel = {
-  bannerText: null,
   handle: "+982100000000",
   href: "tel:+982100000000",
   kind: "phone",

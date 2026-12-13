@@ -12,7 +12,6 @@ import {
 import { writeCmsEvent } from "@/shared/lib";
 
 export type ContactChannel = {
-  bannerText: string | null
   handle: string
   href: string
   kind: ContactChannelKind
@@ -20,7 +19,13 @@ export type ContactChannel = {
   placements: ContactChannelPlacement[]
 };
 
-type StoredRow = { bannerText?: string | null; handle?: string | null; kind?: string | null; placements?: string[] | null };
+export type ContactChannels = {
+  /** The top banner announcement; null when staff left it empty, which hides the banner. */
+  bannerText: string | null
+  channels: ContactChannel[]
+};
+
+type StoredRow = { handle?: string | null; kind?: string | null; placements?: string[] | null };
 
 function isKind(value: unknown,): value is ContactChannelKind {
   return (contactChannelKinds as readonly unknown[]).includes(value,);
@@ -30,12 +35,12 @@ function isPlacement(value: unknown,): value is ContactChannelPlacement {
   return (contactChannelPlacements as readonly unknown[]).includes(value,);
 }
 
-// Reads the contact-channels global with the caller's access: rows in display order, each with a ready href.
+// Reads the contact-channels global with the caller's access: the banner text, and rows in display order, each with a ready href.
 // A stored row that fails the handle rule is skipped and reported by count only; the handle never reaches the log.
 // `log` is the CMS logging wrapper; tests pass a recorder.
 export async function readContactChannels(
   req: PayloadRequest, log: typeof writeCmsEvent = writeCmsEvent,
-): Promise<ContactChannel[]> {
+): Promise<ContactChannels> {
   const stored = await req.payload.findGlobal({
     slug: "contact-channels",
     depth: 0,
@@ -55,7 +60,6 @@ export async function readContactChannels(
     }
 
     channels.push({
-      bannerText: row.bannerText ? row.bannerText : null,
       handle: result.handle,
       href: contactChannelHref(row.kind, result.handle,),
       kind: row.kind,
@@ -72,5 +76,5 @@ export async function readContactChannels(
     );
   }
 
-  return channels;
+  return { bannerText: stored.bannerText ? stored.bannerText : null, channels, };
 }

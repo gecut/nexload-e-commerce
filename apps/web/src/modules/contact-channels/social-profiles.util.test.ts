@@ -10,7 +10,6 @@ const make = (
   placements: ContactChannel["placements"],
   href = `https://example.test/${kind}`,
 ): ContactChannel => ({
-  bannerText: null,
   handle: kind,
   href,
   kind,

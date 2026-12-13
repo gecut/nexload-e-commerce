@@ -21,7 +21,6 @@ mock.module("next/navigation", () => ({ ...realNavigation, usePathname: () => pa
 const { ContactFab } = await import("./contact-fab.comp.client");
 
 const telegram: ContactChannel = {
-  bannerText: null,
   handle: "nexload",
   href: "https://t.me/nexload",
   kind: "telegram",

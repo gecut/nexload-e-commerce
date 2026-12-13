@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@heroui/react";
+import { BellBing } from "@solar-icons/react-perf/category/notifications/Linear";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { usePathname } from "next/navigation";
 
@@ -20,8 +21,10 @@ const CLOSED_ATTRIBUTE = "data-top-banner-closed";
 const PRE_PAINT_SCRIPT = `try{if(sessionStorage.getItem("${CLOSED_STORAGE_KEY}")==="1")document.documentElement.setAttribute("${CLOSED_ATTRIBUTE}","")}catch(e){}`;
 
 export type TopBannerProps = {
-  /** The single channel with the `banner` placement, or `null` when staff ticked none. */
-  channel: ContactChannel | null;
+  /** The channels with the `banner` placement, in staff order, shown as icons after the text. */
+  channels: ContactChannel[];
+  /** The staff-written announcement; `null` hides the banner, whatever channels it has. */
+  text: string | null;
 };
 
 function closeBanner() {
@@ -36,15 +39,16 @@ function closeBanner() {
 }
 
 /**
- * The fixed strip above the header with the banner channel. Its presence sets
+ * The fixed announcement strip above the header: a notification icon and the staff text at the
+ * start, the banner channels as icon links and the close button at the end. Its presence sets
  * `--top-banner-height` (globals.css), which moves the header down and grows every page's header
  * clearance; `data-top-banner-closed` on `<html>` hides it and clears the height. Hidden in the
  * checkout flow.
  */
-export function TopBanner({ channel }: TopBannerProps) {
+export function TopBanner({ channels, text }: TopBannerProps) {
   const pathname = usePathname();
 
-  if (channel === null) return null;
+  if (text === null) return null;
 
   const hidden = isCheckoutFlowPath(pathname);
 
@@ -54,20 +58,28 @@ export function TopBanner({ channel }: TopBannerProps) {
       <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
       {hidden ? null : (
         <aside
-          aria-label="راه ارتباطی"
+          aria-label="اطلاع‌رسانی"
           className="z-header bg-accent text-accent-foreground focus-on-accent fixed inset-x-0 top-0 h-(--top-banner-height)"
           data-top-banner=""
         >
-          <div className="site-container flex h-full items-center gap-2">
-            {/* Mirrors the close button from sm, so the link sits in the exact middle. */}
-            <span aria-hidden className="hidden size-11 shrink-0 sm:block" />
-            <ChannelLink
-              channel={channel}
-              className="type-label rounded-soft flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 font-semibold pointer-fine:hover:underline"
-            >
-              <ChannelIcon className="size-4 shrink-0" kind={channel.kind} />
-              <span className="truncate">{channel.bannerText ?? channel.label}</span>
-            </ChannelLink>
+          <div className="site-container flex h-full items-center gap-1">
+            <BellBing aria-hidden className="size-5 shrink-0" />
+            <p className="type-label ms-1 min-w-0 flex-1 truncate font-semibold">{text}</p>
+            {channels.length > 0 ? (
+              <ul className="flex shrink-0 items-center">
+                {channels.map((channel) => (
+                  <li key={`${channel.kind}:${channel.handle}`}>
+                    <ChannelLink
+                      channel={channel}
+                      className="rounded-soft flex size-11 items-center justify-center pointer-fine:hover:bg-white/15"
+                      iconOnly
+                    >
+                      <ChannelIcon className="size-5" kind={channel.kind} />
+                    </ChannelLink>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <Button
               aria-label={CLOSE_LABEL}
               className="text-accent-foreground rounded-soft size-11 min-w-11 shrink-0 pointer-fine:hover:bg-white/15"

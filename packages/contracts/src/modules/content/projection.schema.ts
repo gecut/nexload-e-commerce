@@ -7,7 +7,6 @@ import { z } from "zod";
 import { mediaProjectionSchema } from "../catalog/index";
 
 export const contactChannelProjectionSchema = z.object({
-  bannerText: z.string().nullable(),
   handle: z.string().min(1),
   href: z.string().min(1),
   kind: z.enum(contactChannelKinds),

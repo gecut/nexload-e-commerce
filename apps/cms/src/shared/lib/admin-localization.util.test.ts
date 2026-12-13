@@ -25,7 +25,12 @@ test("the contact channels global has Persian labels and descriptions", () => {
   assert.equal(localized.admin?.description, "راه‌های ارتباطی فروشگاه و جاهایی از سایت که هر کدام نمایش داده می‌شود.");
   assert.equal(channels.label, "کانال‌ها");
   assert.equal(fieldNamed(rows, "handle").label, "شناسه");
-  assert.equal(fieldNamed(rows, "bannerText").label, "متن بنر");
+  assert.equal(fieldNamed(localized.fields, "bannerText").label, "متن بنر اطلاع‌رسانی");
+  assert.equal(
+    fieldNamed(localized.fields, "bannerText").admin?.description,
+    "پیام نوار بالای صفحه؛ اگر خالی باشد بنر نمایش داده نمی‌شود. آیکون شبکه‌هایی که «بنر بالای صفحه» را دارند کنار آن می‌آید.",
+  );
+  assert.equal(rows.some((row) => "name" in row && row.name === "bannerText"), false);
   assert.equal(fieldNamed(rows, "placements").label, "محل نمایش");
   assert.equal(
     fieldNamed(rows, "handle").admin?.description,

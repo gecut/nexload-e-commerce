@@ -83,6 +83,8 @@ export const contentCmsContract = {
         key: legalPageKeySchema,
         title: legalPageFields.title.schema,
       })),
+      // The top banner announcement; null hides the banner. Its icons are the `banner` channels.
+      bannerText: z.string().nullable(),
       contactChannels: z.array(contactChannelProjectionSchema),
       navigation: z.array(navigationItemSchema),
       // Copy every product page shares: one entry per non-empty line of the store settings text.

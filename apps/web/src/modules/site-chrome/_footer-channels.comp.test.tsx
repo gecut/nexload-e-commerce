@@ -8,7 +8,6 @@ import type { ContactChannel } from "@/modules/contact-channels";
 import { FooterChannels } from "./_footer-channels.comp";
 
 const base: ContactChannel = {
-  bannerText: null,
   handle: "x",
   href: "",
   kind: "phone",

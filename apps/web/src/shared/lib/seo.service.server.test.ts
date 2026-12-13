@@ -172,7 +172,6 @@ mock.module("@/modules/content/cms-reads.service.server", () => ({
   getSiteChrome: async () => ({
     contactChannels: [
       {
-        bannerText: null,
         handle: "kolahatbox",
         href: "https://instagram.com/kolahatbox",
         kind: "instagram",
@@ -180,7 +179,6 @@ mock.module("@/modules/content/cms-reads.service.server", () => ({
         placements: ["footer"],
       },
       {
-        bannerText: null,
         handle: "kolahatbox",
         href: "https://t.me/kolahatbox",
         kind: "telegram",

@@ -14,7 +14,7 @@ export const adminFieldLabels: Record<string, string> = {
   attempt: "تلاش پرداخت",
   attempts: "تعداد تلاش‌ها",
   authority: "شناسه تراکنش درگاه (Authority)",
-  bannerText: "متن بنر",
+  bannerText: "متن بنر اطلاع‌رسانی",
   basisPoints: "درصد تخفیف",
   body: "متن دیدگاه",
   caption: "توضیح تصویر",

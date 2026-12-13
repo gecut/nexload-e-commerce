@@ -8,11 +8,11 @@ import { Footer, FooterFallback } from "./footer.comp.server";
 import { Header, HeaderFallback } from "./header.comp.server";
 import { StorefrontProviders } from "./storefront.provider.client";
 
-/** The single `banner` channel (the CMS allows at most one), read from the cached site chrome. */
+/** The staff announcement with every `banner` channel, read from the cached site chrome. */
 async function ContactTopBanner() {
-  const { contactChannels } = await getSiteChrome();
+  const { bannerText, contactChannels } = await getSiteChrome();
 
-  return <TopBanner channel={channelsFor(contactChannels, "banner")[0] ?? null} />;
+  return <TopBanner channels={channelsFor(contactChannels, "banner")} text={bannerText} />;
 }
 
 /** The channels with the `fab` placement, in staff order, read from the cached site chrome. */

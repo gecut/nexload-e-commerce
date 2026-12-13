@@ -258,7 +258,6 @@ const channelRows = [
 
 const expectedChannels = [
   {
-    bannerText: null,
     handle: "kolahatbox",
     href: "https://instagram.com/kolahatbox",
     kind: "instagram",
@@ -266,14 +265,13 @@ const expectedChannels = [
     placements: ["footer", "banner",],
   },
   {
-    bannerText: null,
     handle: "+989123456789",
     href: "tel:+989123456789",
     kind: "phone",
     label: "تلفن",
     placements: ["contact-page",],
   },
-  { bannerText: null, handle: "a@b.co", href: "mailto:a@b.co", kind: "email", label: "ایمیل", placements: [], },
+  { handle: "a@b.co", href: "mailto:a@b.co", kind: "email", label: "ایمیل", placements: [], },
 ];
 
 test("the site chrome carries the contact channels in global order and no support phone or email", async () => {
@@ -286,6 +284,11 @@ test("the site chrome carries the contact channels in global order and no suppor
 
 test("the site chrome has no contact channels when none are saved", async () => {
   assert.deepEqual((await siteChrome({},)).contactChannels, [],);
+},);
+
+test("the site chrome carries the banner text, null when empty", async () => {
+  assert.equal((await siteChrome({ "contact-channels": { bannerText: "ارسال رایگان", channels: [], }, },)).bannerText, "ارسال رایگان",);
+  assert.equal((await siteChrome({},)).bannerText, null,);
 },);
 
 test("the landing carries the contact channels and no support phone or email", async () => {

@@ -35,7 +35,7 @@ test("social kinds exclude phone and email", () => {
 });
 
 test("entity accepts a valid channel row", () => {
-  assert.doesNotThrow(() => contactChannelsEntity.fields.channels.schema.parse([{ kind: "telegram", handle: "a12345", bannerText: null, placements: ["banner"], }]));
+  assert.doesNotThrow(() => contactChannelsEntity.fields.channels.schema.parse([{ kind: "telegram", handle: "a12345", placements: ["banner"], }]));
 });
 
 test("entity caps the channel rows at 20 in the compiled Payload field", () => {
@@ -47,17 +47,22 @@ test("entity caps the channel rows at 20 in the compiled Payload field", () => {
 });
 
 test("entity rejects banner text of 61 characters", () => {
-  assert.throws(() => contactChannelsEntity.fields.channels.schema.parse([{ kind: "telegram", handle: "a12345", bannerText: "x".repeat(61), placements: [], }]));
+  assert.throws(() => contactChannelsEntity.fields.bannerText.schema.parse("x".repeat(61)));
 });
 
-test("entity accepts banner text of 60 characters", () => {
-  assert.doesNotThrow(() => contactChannelsEntity.fields.channels.schema.parse([{ kind: "telegram", handle: "a12345", bannerText: "x".repeat(60), placements: [], }]));
+test("entity accepts banner text of 60 characters and an empty banner", () => {
+  assert.doesNotThrow(() => contactChannelsEntity.fields.bannerText.schema.parse("x".repeat(60)));
+  assert.doesNotThrow(() => contactChannelsEntity.fields.bannerText.schema.parse(null));
 });
 
-test("two banner rows give the banner message", () => {
+test("a channel row carries no banner text of its own", () => {
+  assert.equal("bannerText" in contactChannelsEntity.fields.channels.schema.element.shape, false);
+});
+
+test("several banner rows are allowed", () => {
   assert.equal(
     contactChannelsRuleError([{ ...row, placements: ["banner"], }, { kind: "email", handle: "a@b.com", placements: ["banner", "fab"], }]),
-    "فقط یک راه ارتباطی می‌تواند در بنر بالای صفحه نمایش داده شود."
+    null
   );
 });
 
