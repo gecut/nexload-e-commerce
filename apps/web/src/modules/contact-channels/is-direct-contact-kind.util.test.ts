@@ -9,7 +9,7 @@ test("phone and email are direct contact kinds", () => {
 });
 
 test("every social kind is not a direct contact kind", () => {
-  for (const kind of ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "aparat", "linkedin"] as const) {
+  for (const kind of ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin"] as const) {
     assert.equal(isDirectContactKind(kind), false, kind);
   }
 });

@@ -4,7 +4,7 @@ import { match, P } from "ts-pattern";
 
 import type { ContactChannelKind } from "./contact-channel.types";
 
-import { brandGlyphs } from "./_brand-glyphs.constants";
+import { brandAssets } from "./_brand-assets.constants";
 
 export type ChannelIconProps = {
   className?: string;
@@ -24,21 +24,28 @@ export function ChannelIcon({ className, kind }: ChannelIconProps) {
         "eitaa",
         "bale",
         "rubika",
+        "soroush",
         "aparat",
         "linkedin",
       ),
-      (brand) => (
-        <svg
-          aria-hidden
-          className={className}
-          fill="currentColor"
-          fillRule="evenodd"
-          focusable="false"
-          viewBox="0 0 24 24"
-        >
-          <path d={brandGlyphs[brand]} />
-        </svg>
-      ),
+      (brand) => {
+        const { layers, viewBox } = brandAssets[brand].glyph;
+
+        return (
+          <svg
+            aria-hidden
+            className={className}
+            fill="currentColor"
+            fillRule="evenodd"
+            focusable="false"
+            viewBox={viewBox}
+          >
+            {layers.map(({ d, opacity }) => (
+              <path d={d} fillOpacity={opacity} key={d} />
+            ))}
+          </svg>
+        );
+      },
     )
     .exhaustive();
 }

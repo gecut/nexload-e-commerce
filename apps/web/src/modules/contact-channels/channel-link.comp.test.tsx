@@ -63,6 +63,7 @@ test("every kind renders a hidden icon", () => {
     "eitaa",
     "bale",
     "rubika",
+    "soroush",
     "aparat",
     "linkedin",
     "phone",

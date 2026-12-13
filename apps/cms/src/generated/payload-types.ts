@@ -3264,6 +3264,7 @@ export interface ContactChannel {
           | 'eitaa'
           | 'bale'
           | 'rubika'
+          | 'soroush'
           | 'aparat'
           | 'linkedin'
           | 'phone'

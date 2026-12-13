@@ -18,6 +18,10 @@ test("telegram URL becomes the bare username", () => {
   assert.deepEqual(normalizeContactHandle("telegram", "https://t.me/kolahatbox"), { ok: true, handle: "kolahatbox", });
 });
 
+test("soroush URL on splus.ir becomes the bare username", () => {
+  assert.deepEqual(normalizeContactHandle("soroush", "https://splus.ir/kolahatbox"), { ok: true, handle: "kolahatbox", });
+});
+
 test("linkedin keeps the company or in path", () => {
   assert.deepEqual(normalizeContactHandle("linkedin", "https://www.linkedin.com/company/kolahat-box/"), { ok: true, handle: "company/kolahat-box", });
   assert.equal(normalizeContactHandle("linkedin", "kolahat").ok, false);
@@ -73,6 +77,7 @@ test("hrefs per kind", () => {
     eitaa: ["kolahatbox", "https://eitaa.com/kolahatbox"],
     bale: ["kolahatbox", "https://ble.ir/kolahatbox"],
     rubika: ["kolahatbox", "https://rubika.ir/kolahatbox"],
+    soroush: ["kolahatbox", "https://splus.ir/kolahatbox"],
     aparat: ["kolahatbox", "https://www.aparat.com/kolahatbox"],
     linkedin: ["company/kolahat", "https://www.linkedin.com/company/kolahat"],
     phone: ["+989123456789", "tel:+989123456789"],

@@ -1,5 +1,5 @@
 // Kept apart from the entity so the handle rules and the entity can both read it without an import cycle.
-export const contactChannelKinds = ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "aparat", "linkedin", "phone", "email"] as const;
+export const contactChannelKinds = ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "phone", "email"] as const;
 
 export type ContactChannelKind = (typeof contactChannelKinds)[number];
 
@@ -14,6 +14,7 @@ export const contactChannelKindLabels: Record<ContactChannelKind, string> = {
   eitaa: "ایتا",
   bale: "بله",
   rubika: "روبیکا",
+  soroush: "سروش",
   aparat: "آپارات",
   linkedin: "لینکدین",
   phone: "تلفن",

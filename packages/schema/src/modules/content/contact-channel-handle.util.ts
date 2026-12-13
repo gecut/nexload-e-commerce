@@ -19,6 +19,7 @@ const socialRules: Record<SocialKind, { host: string; pattern: RegExp }> = {
   eitaa: { host: "eitaa\\.com", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   bale: { host: "ble\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   rubika: { host: "rubika\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
+  soroush: { host: "splus\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   aparat: { host: "aparat\\.com", pattern: /^[A-Za-z0-9_-]{1,64}$/u, },
   linkedin: { host: "linkedin\\.com", pattern: /^(company|in)\/[A-Za-z0-9-]{2,100}$/u, },
 };
@@ -64,7 +65,7 @@ export function normalizeContactHandle(kind: ContactChannelKind, input: string):
 
       return emailSchema.safeParse(handle).success ? { ok: true, handle, } as const : fail("نشانی ایمیل معتبر نیست.");
     })
-    .with("instagram", "telegram", "eitaa", "bale", "rubika", "aparat", "linkedin", (social) => normalizeSocial(social, cleaned))
+    .with("instagram", "telegram", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", (social) => normalizeSocial(social, cleaned))
     .exhaustive();
 }
 
@@ -76,6 +77,7 @@ export function contactChannelHref(kind: ContactChannelKind, handle: string): st
     .with("eitaa", () => `https://eitaa.com/${handle}`)
     .with("bale", () => `https://ble.ir/${handle}`)
     .with("rubika", () => `https://rubika.ir/${handle}`)
+    .with("soroush", () => `https://splus.ir/${handle}`)
     .with("aparat", () => `https://www.aparat.com/${handle}`)
     .with("linkedin", () => `https://www.linkedin.com/${handle}`)
     .with("phone", () => `tel:${handle}`)
