@@ -10,6 +10,7 @@
     "build": "pnpm assets:check && next build",
     "assets:build": "node scripts/assets.mjs",
     "assets:check": "node scripts/assets.mjs --check",
+    "assets:cover-watermark": "node scripts/cover-watermark.mjs",
     "start": "NODE_ENV=production node --env-file-if-exists=.env ./node_modules/next/dist/bin/next start",
     "preview": "pnpm build && pnpm start",
     "lint": "pnpm lint:eslint && pnpm lint:tokens",
