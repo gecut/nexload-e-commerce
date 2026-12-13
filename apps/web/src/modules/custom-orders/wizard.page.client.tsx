@@ -16,6 +16,7 @@ import { estimateFor } from "./_estimate.util";
 import { CustomOrderEstimator } from "./_estimator.comp.client";
 import { CustomOrderMobileBar } from "./_mobile-bar.comp.client";
 import { useReviewAccount } from "./_review-account.hook.client";
+import { useStageHistory } from "./_stage-history.hook.client";
 import { CustomOrderStepBase } from "./_step-base.comp.client";
 import { customOrderStageCopy, CustomOrderStepList } from "./_step-list.comp.client";
 import { CustomOrderStepMatrix } from "./_step-matrix.comp.client";
@@ -129,6 +130,9 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
     dispatch({ stage: next, type: "go-to" });
     focusAfterRender("heading");
   };
+
+  // The phone's Back button steps one stage back; a stage entry in history calls this with its stage.
+  useStageHistory(stage, goTo);
 
   const pay = () => {
     setPayNotice(null);
