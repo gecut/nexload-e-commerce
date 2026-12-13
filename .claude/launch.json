@@ -118,6 +118,14 @@
         "/private/tmp/claude-501/s/465372767095/scratchpad/run-web-dev.sh"
       ],
       "port": 3000
+    },
+    {
+      "name": "web-dev-server-cms",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/512461673154/scratchpad/run-web-server-cms.sh"
+      ],
+      "port": 3000
     }
   ]
 }

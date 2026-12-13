@@ -3,10 +3,10 @@
   "events": {
     "stop": {
       "first_fired": "2026-12-03T17:40:40Z",
-      "last_fired": "2026-12-09T12:59:45Z",
-      "count": 45,
+      "last_fired": "2026-12-13T12:21:31Z",
+      "count": 46,
       "last_outcome": "unavailable",
-      "last_session": "77fe5f4c-02c6-43ff-a0b2-9d01796957d1"
+      "last_session": "2c60b150-0ecc-4dcd-b649-c1933ce3310d"
     }
   }
 }
