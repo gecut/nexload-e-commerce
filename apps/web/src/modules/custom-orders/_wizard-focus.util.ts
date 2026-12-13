@@ -40,7 +40,8 @@ function scrollBehavior(): ScrollBehavior {
 
 /**
  * Brings the target into view and gives it focus, after the render that showed it. The step card
- * and the account block carry `scroll-mt-header`, so the fixed header never covers them.
+ * and the account block carry `lg:scroll-mt-header`, so the fixed header never covers them; below lg
+ * they scroll inside the app shell's step body, under no header, and keep a small `scroll-mt-3` gap.
  */
 export function revealWizardTarget(
   target: WizardFocusTarget,

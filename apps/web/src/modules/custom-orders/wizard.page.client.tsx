@@ -76,17 +76,6 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const edit = (next: WizardDraft) => dispatch({ draft: next, type: "edit" });
   const reachTier = (quantity: number) => edit({ ...draft, totalQuantity: quantity });
 
-  // Restores the stored draft after hydration; the server render has no storage to read.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const restored = loadDraft(window.localStorage, catalog);
-
-      if (restored) dispatch({ draft: restored.draft, filesDropped: restored.droppedFiles, type: "restore" });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [catalog]);
-
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -131,8 +120,22 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
     focusAfterRender("heading");
   };
 
-  // The phone's Back button steps one stage back; a stage entry in history calls this with its stage.
-  useStageHistory(stage, goTo);
+  // The phone's Back button steps one stage back; a stage entry in history calls `goTo` with its stage.
+  const { markRestore } = useStageHistory(stage, goTo);
+
+  // Restores the stored draft after hydration; the server render has no storage to read.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const restored = loadDraft(window.localStorage, catalog);
+
+      if (!restored) return;
+      // The restore can jump several stages; history re-marks the current entry instead of pushing.
+      markRestore();
+      dispatch({ draft: restored.draft, filesDropped: restored.droppedFiles, type: "restore" });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [catalog, markRestore]);
 
   const pay = () => {
     setPayNotice(null);
@@ -172,7 +175,7 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-3 lg:items-start lg:gap-block">
-      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-open scroll-mt-header flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-2 lg:block">
+      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-open scroll-mt-3 lg:scroll-mt-header flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-2 lg:block">
         <div className="max-lg:site-container flex shrink-0 items-start gap-2 pt-3 lg:pt-0">
           {stage === "base" ? null : (
             <TextButton aria-label="مرحلهٔ قبل" className="size-11 shrink-0 lg:hidden" onPress={() => goTo(previousStage(stage))}>

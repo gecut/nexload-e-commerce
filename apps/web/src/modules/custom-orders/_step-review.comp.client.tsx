@@ -114,7 +114,7 @@ export function CustomOrderStepReview(props: CustomOrderStepReviewProps) {
         </Block>
       </div>
       {/* The pay press moves here when sign-in, an address or a shipping method is still missing. */}
-      <div className="scroll-mt-header outline-none" id="custom-order-account" tabIndex={-1}>
+      <div className="scroll-mt-3 lg:scroll-mt-header outline-none" id="custom-order-account" tabIndex={-1}>
         <CustomOrderReviewAccount {...props} />
       </div>
     </div>

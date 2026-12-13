@@ -1,62 +1,59 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { match } from "ts-pattern";
+import { useCallback, useEffect, useRef } from "react";
 
 import type { WizardStage } from "./_wizard-state.util";
 
-import { historyMove, stageFromHistoryState } from "./_stage-history.util";
+import { createStageHistory, type StageHistory } from "./_stage-history.util";
+
+function mountNonce(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
 
 /**
  * Keeps browser history in step with the wizard stage, so the phone's Back button steps one stage back
- * instead of leaving the page. `onPop` runs when Back/Forward lands on a stage entry.
+ * instead of leaving the page. `onPop` runs when Back/Forward lands on a stage entry of this mount.
+ * Call the returned `markRestore` right before dispatching a restored draft: its stage jump re-marks the
+ * current entry instead of pushing one.
  */
-export function useStageHistory(stage: WizardStage, onPop: (stage: WizardStage) => void): void {
+export function useStageHistory(stage: WizardStage, onPop: (stage: WizardStage) => void): { markRestore: () => void } {
   const onPopRef = useRef(onPop);
-  const previousRef = useRef(stage);
-  const fromPopRef = useRef(false);
-  const ignorePopsRef = useRef(0);
-  const stageRef = useRef(stage);
+  // The stage on mount; the controller is created in an effect, after the first render.
+  const arrivalStageRef = useRef(stage);
+  const controllerRef = useRef<StageHistory | null>(null);
 
   useEffect(() => {
     onPopRef.current = onPop;
   });
 
-  // Marks the entry the visitor arrived on; Next.js keeps its own keys in `history.state`, so merge.
   useEffect(() => {
-    window.history.replaceState({ ...window.history.state, customOrderStage: stageRef.current }, "");
-  }, []);
+    const controller = createStageHistory({
+      history: window.history,
+      nonce: mountNonce(),
+      onPop: (next) => onPopRef.current(next),
+      stage: arrivalStageRef.current,
+    });
+    const onPopState = (event: PopStateEvent) => controller.popped(event.state);
 
-  useEffect(() => {
-    const onPopState = (event: PopStateEvent) => {
-      // The popstate that our own `history.go` fires carries no visitor intent.
-      if (ignorePopsRef.current > 0) {
-        ignorePopsRef.current -= 1;
-
-        return;
-      }
-      const next = stageFromHistoryState(event.state);
-
-      if (next === null) return;
-      fromPopRef.current = true;
-      onPopRef.current(next);
-    };
-
+    controllerRef.current = controller;
     window.addEventListener("popstate", onPopState);
 
-    return () => window.removeEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      controllerRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    match(historyMove(previousRef.current, stage, fromPopRef.current))
-      .with({ kind: "push" }, () => window.history.pushState({ ...window.history.state, customOrderStage: stage }, ""))
-      .with({ kind: "go" }, ({ delta }) => {
-        ignorePopsRef.current += 1;
-        window.history.go(delta);
-      })
-      .with({ kind: "none" }, () => undefined)
-      .exhaustive();
-    fromPopRef.current = false;
-    previousRef.current = stage;
+    controllerRef.current?.stageChanged(stage);
   }, [stage]);
+
+  // After every render: a refresh by the router can rewrite the entry's state without the stage.
+  useEffect(() => {
+    controllerRef.current?.settle();
+  });
+
+  const markRestore = useCallback(() => controllerRef.current?.markRestore(), []);
+
+  return { markRestore };
 }
