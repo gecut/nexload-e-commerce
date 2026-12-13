@@ -16,7 +16,8 @@ services:
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
       SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
     volumes:
-      - cms_media:/app/media
+      # Payload writes uploads to <cwd>/media; the CMS runs from /app/apps/cms.
+      - cms_media:/app/apps/cms/media
     networks:
       - dokploy-network
       - nexload-internal
@@ -64,7 +65,10 @@ services:
       start_period: 20s
       retries: 3
     volumes:
-      - cms_media:/app/media
+      # Payload writes uploads to <cwd>/media and custom-order files to <cwd>/private;
+      # the CMS runs from /app/apps/cms.
+      - cms_media:/app/apps/cms/media
+      - cms_private:/app/apps/cms/private
     networks:
       - dokploy-network
       - nexload-internal
@@ -215,6 +219,8 @@ services:
 volumes:
   cms_media:
     name: nexload_cms_media
+  cms_private:
+    name: nexload_cms_private
 
 networks:
   dokploy-network:
