@@ -45,7 +45,7 @@ export function ContactFab({ channels }: ContactFabProps) {
   if (first === undefined || isCheckoutFlowPath(pathname)) return null;
 
   return (
-    <div className="z-sticky-bar contact-fab-offset fixed end-4">
+    <div className="z-sticky-bar contact-fab-offset fixed end-4" data-contact-fab="">
       {channels.length === 1 ? (
         <ChannelLink channel={first} className={fabLinkClassName} iconOnly>
           <ChannelIcon className="size-6" kind={first.kind} />

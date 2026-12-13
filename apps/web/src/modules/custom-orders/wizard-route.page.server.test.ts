@@ -64,3 +64,11 @@ test("profile custom-order routes are marked noindex", () => {
     );
   }
 });
+
+const { viewport: customOrderViewport } = (await import(
+  "@/app/(storefront)/custom-order/page"
+)) as { viewport: unknown };
+
+test("/custom-order lets Android shrink the page above the keyboard", () => {
+  assert.deepEqual(customOrderViewport, { interactiveWidget: "resizes-content" });
+});

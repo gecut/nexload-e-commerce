@@ -242,6 +242,25 @@
     background: var(--accent);
   }
 
+  /* The custom-order app shell fills the phone screen: the page itself never scrolls or */
+  /* rubber-bands behind it, and the site chrome (banner, header, footer, contact button) is hidden. */
+  /* The canvas stays white: it overrides the footer's blue canvas rule above. */
+  @media (width < 64rem) {
+    html:has([data-app-shell]) {
+      background: var(--background);
+    }
+
+    html:has([data-app-shell]),
+    body:has([data-app-shell]) {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body:has([data-app-shell]) :is([data-top-banner], [data-site-header], [data-site-footer], [data-contact-fab]) {
+      display: none;
+    }
+  }
+
   body {
     min-width: 320px;
     background: var(--background);
@@ -1660,6 +1679,10 @@
 
 /* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */
 /* on a phone with a home indicator so the buttons clear the safe area. */
+@utility app-bar-safe-padding {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 @utility purchase-bar-safe-padding {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

@@ -121,7 +121,7 @@ export async function Header() {
  */
 export function HeaderFallback() {
   return (
-    <header className="z-header header-sticky bg-surface text-surface-foreground sm:px-6 lg:h-20">
+    <header className="z-header header-sticky bg-surface text-surface-foreground sm:px-6 lg:h-20" data-site-header="">
       <nav
         aria-label="ناوبری اصلی"
         className="site-container relative flex h-14 items-center gap-5 lg:h-full"

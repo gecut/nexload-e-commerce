@@ -4,8 +4,9 @@
  */
 export function CustomOrderWizardSkeleton() {
   return (
-    <div aria-busy="true" className="gap-block grid items-start motion-safe:animate-pulse lg:grid-cols-3" role="status">
+    <div aria-busy="true" className="flex min-h-0 flex-1 flex-col motion-safe:animate-pulse lg:block" role="status">
       <span className="sr-only">در حال آماده‌سازی سفارش اختصاصی…</span>
+      <div className="max-lg:site-container min-h-0 flex-1 max-lg:overflow-hidden max-lg:pt-3 lg:gap-block lg:grid lg:grid-cols-3 lg:items-start">
       <div aria-hidden="true" className="grid gap-8 lg:col-span-2">
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {Array.from({ length: 4 }, (_, index) => (
@@ -33,6 +34,8 @@ export function CustomOrderWizardSkeleton() {
           </div>
         ))}
       </div>
+      </div>
+      <div aria-hidden="true" className="bg-surface h-20 shrink-0 lg:hidden" />
     </div>
   );
 }

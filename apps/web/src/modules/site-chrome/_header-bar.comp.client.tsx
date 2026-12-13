@@ -135,6 +135,7 @@ export function HeaderBar({
   return (
     <>
       <header
+        data-site-header=""
         className={cn(
           "group/header z-header header-sticky sm:px-6 lg:h-20",
           "header-tone",
