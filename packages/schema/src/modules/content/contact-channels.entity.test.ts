@@ -17,7 +17,7 @@ import {
 const row = { kind: "telegram", handle: "a12345", placements: ["footer"], };
 
 test("kinds and placements keep the owner order", () => {
-  assert.deepEqual([...contactChannelKinds], ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "phone", "email"]);
+  assert.deepEqual([...contactChannelKinds], ["instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "youtube", "x", "phone", "email"]);
   assert.deepEqual([...contactChannelPlacements], ["banner", "fab", "footer", "contact-page"]);
 });
 

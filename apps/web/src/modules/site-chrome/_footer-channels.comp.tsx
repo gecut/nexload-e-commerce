@@ -10,8 +10,9 @@ export type FooterChannelsProps = {
 
 const textLinkClassName =
   "min-h-control-sm inline-flex w-fit items-center gap-2 font-semibold";
+// `channel-brand-hover` turns each glyph to its brand colours on hover or keyboard focus.
 const iconLinkClassName =
-  "pointer-fine:hover:opacity-100 duration-fast ease-standard min-h-control-sm min-w-control-sm inline-flex items-center justify-center opacity-80 transition-opacity";
+  "channel-brand-hover pointer-fine:hover:opacity-100 duration-fast ease-standard min-h-control-sm min-w-control-sm inline-flex items-center justify-center opacity-80 transition-opacity";
 
 /** The footer contact channels: phone and email as text links, every other kind as one row of icons. */
 export function FooterChannels({ channels }: FooterChannelsProps) {

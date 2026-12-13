@@ -22,6 +22,14 @@ test("soroush URL on splus.ir becomes the bare username", () => {
   assert.deepEqual(normalizeContactHandle("soroush", "https://splus.ir/kolahatbox"), { ok: true, handle: "kolahatbox", });
 });
 
+test("youtube handle URL keeps the name without its at sign", () => {
+  assert.deepEqual(normalizeContactHandle("youtube", "https://www.youtube.com/@kolahatbox"), { ok: true, handle: "kolahatbox", });
+});
+
+test("twitter.com is an X host alias", () => {
+  assert.deepEqual(normalizeContactHandle("x", "https://twitter.com/kolahatbox"), { ok: true, handle: "kolahatbox", });
+});
+
 test("linkedin keeps the company or in path", () => {
   assert.deepEqual(normalizeContactHandle("linkedin", "https://www.linkedin.com/company/kolahat-box/"), { ok: true, handle: "company/kolahat-box", });
   assert.equal(normalizeContactHandle("linkedin", "kolahat").ok, false);
@@ -80,6 +88,8 @@ test("hrefs per kind", () => {
     soroush: ["kolahatbox", "https://splus.ir/kolahatbox"],
     aparat: ["kolahatbox", "https://www.aparat.com/kolahatbox"],
     linkedin: ["company/kolahat", "https://www.linkedin.com/company/kolahat"],
+    youtube: ["kolahatbox", "https://www.youtube.com/@kolahatbox"],
+    x: ["kolahatbox", "https://x.com/kolahatbox"],
     phone: ["+989123456789", "tel:+989123456789"],
     email: ["a@b.com", "mailto:a@b.com"],
   } as const;

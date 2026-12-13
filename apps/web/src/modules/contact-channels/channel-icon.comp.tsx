@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { Letter } from "@solar-icons/react-perf/category/messages/Linear";
 import { match, P } from "ts-pattern";
@@ -11,7 +13,10 @@ export type ChannelIconProps = {
   kind: ContactChannelKind;
 };
 
-/** The icon of a channel kind: a monochrome brand glyph, or the Solar phone and letter. Decorative. */
+/**
+ * The icon of a channel kind: a monochrome brand glyph, or the Solar phone and letter. Decorative.
+ * A brand glyph carries its colours as `--glyph-color`; a link with `channel-brand-hover` shows them.
+ */
 export function ChannelIcon({ className, kind }: ChannelIconProps) {
   return match(kind)
     .with("phone", () => <Phone aria-hidden className={className} />)
@@ -27,21 +32,28 @@ export function ChannelIcon({ className, kind }: ChannelIconProps) {
         "soroush",
         "aparat",
         "linkedin",
+        "youtube",
+        "x",
       ),
       (brand) => {
-        const { layers, viewBox } = brandAssets[brand].glyph;
+        const { color: brandColor, glyph } = brandAssets[brand];
 
         return (
           <svg
             aria-hidden
-            className={className}
+            className={className ? `channel-glyph ${className}` : "channel-glyph"}
             fill="currentColor"
             fillRule="evenodd"
             focusable="false"
-            viewBox={viewBox}
+            viewBox={glyph.viewBox}
           >
-            {layers.map(({ d, opacity }) => (
-              <path d={d} fillOpacity={opacity} key={d} />
+            {glyph.layers.map(({ color, d, opacity }) => (
+              <path
+                d={d}
+                fillOpacity={opacity}
+                key={d}
+                style={{ "--glyph-color": color ?? brandColor } as CSSProperties}
+              />
             ))}
           </svg>
         );

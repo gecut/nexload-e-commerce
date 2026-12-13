@@ -3267,6 +3267,8 @@ export interface ContactChannel {
           | 'soroush'
           | 'aparat'
           | 'linkedin'
+          | 'youtube'
+          | 'x'
           | 'phone'
           | 'email';
         /**

@@ -1161,6 +1161,31 @@
   }
 }
 
+@layer components {
+  /*
+   * Channel brand glyphs are monochrome at rest. A link that opts in with
+   * `channel-brand-hover` (the footer) shows each layer's `--glyph-color` and
+   * its full tone on pointer hover or keyboard focus; touch keeps them monochrome.
+   */
+  .channel-glyph path {
+    transition-duration: var(--duration-base);
+    transition-property: fill, fill-opacity;
+    transition-timing-function: var(--ease-standard);
+  }
+
+  @media (pointer: fine) {
+    .channel-brand-hover:hover .channel-glyph path {
+      fill: var(--glyph-color);
+      fill-opacity: 1;
+    }
+  }
+
+  .channel-brand-hover:focus-visible .channel-glyph path {
+    fill: var(--glyph-color);
+    fill-opacity: 1;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Tailwind Utilities Layer                                                   */
 /* -------------------------------------------------------------------------- */

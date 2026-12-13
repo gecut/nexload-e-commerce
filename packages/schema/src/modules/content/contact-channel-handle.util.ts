@@ -22,6 +22,9 @@ const socialRules: Record<SocialKind, { host: string; pattern: RegExp }> = {
   soroush: { host: "splus\\.ir", pattern: /^[A-Za-z][A-Za-z0-9_]{2,31}$/u, },
   aparat: { host: "aparat\\.com", pattern: /^[A-Za-z0-9_-]{1,64}$/u, },
   linkedin: { host: "linkedin\\.com", pattern: /^(company|in)\/[A-Za-z0-9-]{2,100}$/u, },
+  // A YouTube handle is stored without its `@`; the href puts it back.
+  youtube: { host: "youtube\\.com", pattern: /^[A-Za-z0-9._-]{3,30}$/u, },
+  x: { host: "(?:x|twitter)\\.com", pattern: /^[A-Za-z0-9_]{1,15}$/u, },
 };
 
 const emailSchema = z.email();
@@ -65,7 +68,7 @@ export function normalizeContactHandle(kind: ContactChannelKind, input: string):
 
       return emailSchema.safeParse(handle).success ? { ok: true, handle, } as const : fail("نشانی ایمیل معتبر نیست.");
     })
-    .with("instagram", "telegram", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", (social) => normalizeSocial(social, cleaned))
+    .with("instagram", "telegram", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "youtube", "x", (social) => normalizeSocial(social, cleaned))
     .exhaustive();
 }
 
@@ -80,6 +83,8 @@ export function contactChannelHref(kind: ContactChannelKind, handle: string): st
     .with("soroush", () => `https://splus.ir/${handle}`)
     .with("aparat", () => `https://www.aparat.com/${handle}`)
     .with("linkedin", () => `https://www.linkedin.com/${handle}`)
+    .with("youtube", () => `https://www.youtube.com/@${handle}`)
+    .with("x", () => `https://x.com/${handle}`)
     .with("phone", () => `tel:${handle}`)
     .with("email", () => `mailto:${handle}`)
     .exhaustive();

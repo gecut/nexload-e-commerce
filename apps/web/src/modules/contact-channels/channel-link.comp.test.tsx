@@ -66,6 +66,8 @@ test("every kind renders a hidden icon", () => {
     "soroush",
     "aparat",
     "linkedin",
+    "youtube",
+    "x",
     "phone",
     "email",
   ] as const)

@@ -10,7 +10,7 @@ export function isDirectContactKind(kind: ContactChannelKind): boolean {
   return match(kind)
     .with("phone", "email", () => true)
     .with(
-      P.union("instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin"),
+      P.union("instagram", "telegram", "whatsapp", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "youtube", "x"),
       () => false,
     )
     .exhaustive();

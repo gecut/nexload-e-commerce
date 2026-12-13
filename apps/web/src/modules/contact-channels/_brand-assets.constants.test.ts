@@ -13,6 +13,20 @@ test("only Bale and Rubika carry supplied lettering; the rest fall back to the P
   assert.deepEqual(brandAssets.soroush.wordmark, { text: "سروش", type: "label" });
 });
 
+test("every brand and every per-layer override is a six-digit hex colour", () => {
+  for (const asset of Object.values(brandAssets)) {
+    assert.match(asset.color, /^#[0-9A-F]{6}$/u);
+    for (const { color } of asset.glyph.layers) if (color) assert.match(color, /^#[0-9A-F]{6}$/u);
+  }
+});
+
+test("Rubika keeps one colour per facet, as in the coloured file", () => {
+  const facets = brandAssets.rubika.glyph.layers;
+
+  assert.equal(facets.length, 20);
+  assert.ok(facets.every((facet) => facet.color));
+});
+
 test("no artwork hard-codes a colour: tones are opacities in (0, 1]", () => {
   for (const asset of Object.values(brandAssets)) {
     const artworks = asset.wordmark.type === "artwork" ? [asset.glyph, asset.wordmark.artwork] : [asset.glyph];
