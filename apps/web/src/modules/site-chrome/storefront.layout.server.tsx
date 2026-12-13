@@ -32,7 +32,7 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
       >
         رفتن به محتوای اصلی
       </Link>
-      {/* Before the header: its presence moves the header down (--top-banner-height). */}
+      {/* Before the header, in the page flow: the sticky header follows it (globals.css, top banner). */}
       <Suspense fallback={null}>
         <ContactTopBanner />
       </Suspense>

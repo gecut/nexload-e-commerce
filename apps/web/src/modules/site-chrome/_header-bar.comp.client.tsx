@@ -48,6 +48,10 @@ function isDesktopNavigationItemCurrent(pathname: string, url: string) {
   return pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
 }
 
+
+// The home header turns white (globals.css, header-fade) once the page has scrolled this far.
+const HEADER_TONE_SWITCH_PX = 24;
+
 export function HeaderBar({
   categories,
   children,
@@ -100,7 +104,7 @@ export function HeaderBar({
     const sentinel = document.createElement("span");
     sentinel.ariaHidden = "true";
     sentinel.style.cssText =
-      "position:absolute;inset-block-start:24px;inline-size:1px;block-size:1px;pointer-events:none";
+      `position:absolute;inset-block-start:${HEADER_TONE_SWITCH_PX}px;inline-size:1px;block-size:1px;pointer-events:none`;
     document.body.prepend(sentinel);
     const observer = new IntersectionObserver(([entry]) =>
       setScrolled(!(entry?.isIntersecting ?? true)),
@@ -123,19 +127,21 @@ export function HeaderBar({
   const desktopItems = desktopNavigation(navigation);
   const cartLabel = formatCartLabel(cartCount);
 
-  // The header never leaves the top (below the contact top banner when one shows, see globals.css). The transparent home header floats 1.25rem down only from lg.
+  // Sticky: below the contact top banner while it shows, then at the top (globals.css, header-sticky). The transparent home header floats 1.25rem down only from lg.
   const offset = onHero ? "translate-y-0 lg:translate-y-5" : "translate-y-0";
 
   return (
     <>
       <header
         className={cn(
-          "group/header z-header fixed inset-x-0 top-(--top-banner-height) will-change-transform sm:px-6 lg:h-20",
+          "group/header z-header header-sticky sm:px-6 lg:h-20",
           "header-tone",
-          // Flat: a solid white surface once it scrolls, with no hairline, blur or shadow. Over the
-          // hero every focus indicator turns white, since the accent one would vanish on the blue.
+          // Flat: a solid white surface, with no hairline, blur or shadow. On the home page the white
+          // fades in behind the bar when it leaves the hero or a menu opens (header-fade).
+          // Over the hero every focus indicator turns white, since the accent one would vanish on the blue.
           // flat-exception: focus ring. focus-on-accent only recolours the focus indicator; it adds no line.
-          onHero ? "focus-on-accent bg-transparent" : "bg-surface",
+          isHomePath ? "header-fade" : "bg-surface",
+          onHero ? "focus-on-accent" : null,
           offset,
         )}
         data-on-hero={onHero || undefined}

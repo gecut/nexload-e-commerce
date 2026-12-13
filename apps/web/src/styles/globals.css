@@ -852,6 +852,7 @@
    * motion both ways. Spec: docs/superpowers/specs/2026-12-07-header-search-design.md §5.7
    */
   .search-panel {
+    /* The banner's height too: while it shows, the header (and this panel) sit that much lower. */
     max-height: calc(100dvh - 7rem - var(--top-banner-height));
     transform-origin: top;
     opacity: 0;
@@ -1315,8 +1316,9 @@
 
 /* Home hero: a full accent-blue scene at least 90% of the viewport tall. */
 /* svh, so the mobile browser bar never hides the curve at its foot. */
+/* The top banner sits above the hero in the page flow, so the first screen stays the same. */
 @utility landing-hero-min-height {
-  min-height: 90svh;
+  min-height: calc(90svh - var(--top-banner-height));
 }
 
 /* On accent-blue ground an accent focus indicator would vanish, so every */
@@ -1336,6 +1338,36 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition-property: color, background-color, border-color, opacity;
+  }
+}
+
+/*
+ * The home header over the blue hero: a white layer behind the bar fades in when the header
+ * leaves the hero (data-on-hero drops, after a short scroll or while a menu is open) and out when
+ * it returns. Only opacity moves, as a CSS transition on the header-tone timing, so it runs off the
+ * main thread and reverses midway. Nothing is tied to the scroll position. Under reduced motion
+ * the white switches at once.
+ */
+@utility header-fade {
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background-color: var(--surface);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  &:not([data-on-hero])::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
   }
 }
 
@@ -1521,48 +1553,71 @@
 }
 
 /*
- * Top banner (contact channels). A fixed strip above the fixed header. While it is in the page,
- * --top-banner-height holds its height: the header's `top`, pt-header-clear and scroll-mt-header
- * add it, so the header sits below the banner and every page starts below both. With no banner
- * (none set, the checkout flow) the height is 0 and nothing moves. `data-top-banner-closed` on
- * <html>, set by the close button and by the banner's pre-paint script on a reload in the same
- * tab, hides the banner and clears the height before the first paint, so it never flashes.
+ * Top banner (contact channels). An announcement strip in the page flow above the header: it
+ * scrolls away with the page like any content, and the sticky header, which follows it, rises with
+ * it and then holds the top. No script and no animation move either one, so nothing can fall
+ * behind the scroll. While the banner is in the page, --top-banner-height holds its height, for
+ * the few places that size against the whole top of the screen (the home hero, the search panel
+ * cap, the drawer's swipe strip). With no banner (none set, the checkout flow) it is 0.
  */
 :root {
   --top-banner-height: 0rem;
 }
 
 :root:has([data-top-banner]) {
-  --top-banner-height: 2.75rem;
+  /* The 2.75rem row plus the notch or status bar it sits under (viewport-fit=cover). */
+  --top-banner-height: calc(2.75rem + env(safe-area-inset-top, 0px));
 }
 
-:root[data-top-banner-closed] {
-  --top-banner-height: 0rem;
+/*
+ * The navy accent with 10% of the page white mixed in: the tone of the header's sign-in button over
+ * the home hero (bg-white/10 on navy), kept opaque so it reads the same above the white pages.
+ * The side insets are physical, so both sides take the larger one (a landscape notch).
+ */
+.top-banner {
+  position: relative;
+  height: var(--top-banner-height);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  background-color: color-mix(in oklch, var(--accent) 90%, var(--background));
+}
 
-  & [data-top-banner] {
-    display: none;
+/* Page geometry. The site header is sticky and takes no room in the flow (header-sticky): below */
+/* 64rem one h-14 (3.5rem) row, from 64rem one h-20 (5rem) row. Every page wrapper starts below it */
+/* with this padding (header plus the first gap). Change the header height here, not in each */
+/* page. */
+@utility pt-header-clear {
+  padding-top: 5.25rem;
+
+  @media (width >= 64rem) {
+    padding-top: 8rem;
   }
 }
 
-/* Page geometry. The site header is fixed: below 64rem one h-14 (3.5rem) */
-/* row, from 64rem one h-20 (5rem) row. Every page wrapper starts below it with this padding */
-/* (header plus the first gap). Change the header height here, not in each */
-/* page. */
-@utility pt-header-clear {
-  padding-top: calc(5.25rem + var(--top-banner-height));
+/* The header's first row plus the top banner above it while it shows: the drawer's swipe strip. */
+@utility h-header-row-with-banner {
+  height: calc(3.5rem + var(--top-banner-height));
+}
+
+/* The header holds the top of the screen once the page scrolls past anything above it (the top */
+/* banner), and its negative bottom margin gives back its height, so the page starts under it. */
+@utility header-sticky {
+  position: sticky;
+  top: 0;
+  margin-bottom: -3.5rem;
 
   @media (width >= 64rem) {
-    padding-top: calc(8rem + var(--top-banner-height));
+    margin-bottom: -5rem;
   }
 }
 
 /* An in-page anchor target (the home hero's arrow lands on #about) stops */
 /* exactly below the fixed header: the header heights above, without the gap. */
 @utility scroll-mt-header {
-  scroll-margin-top: calc(3.5rem + var(--top-banner-height));
+  scroll-margin-top: 3.5rem;
 
   @media (width >= 64rem) {
-    scroll-margin-top: calc(5rem + var(--top-banner-height));
+    scroll-margin-top: 5rem;
   }
 }
 
@@ -1581,16 +1636,16 @@
   }
 }
 
-/* Offset of a desktop sticky aside: the 5rem header plus a 2rem gap, below */
-/* the contact top banner when one shows. Used as lg:top-header-sticky. */
+/* Offset of a desktop sticky aside: the 5rem header plus a 2rem gap. An aside sticks only */
+/* after the top banner has scrolled away. Used as lg:top-header-sticky. */
 @utility top-header-sticky {
-  top: calc(7rem + var(--top-banner-height));
+  top: 7rem;
 }
 
 /* Height cap of a sticky aside: the viewport minus its sticky offset */
 /* (top-header-sticky), so a tall aside scrolls inside instead of hiding its lower rows. */
 @utility sticky-aside-max-height {
-  max-height: calc(100svh - 7rem - var(--top-banner-height));
+  max-height: calc(100svh - 7rem);
 }
 
 /* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */

@@ -45,7 +45,7 @@ test("no banner text renders nothing, even with banner channels", () => {
 test("the banner shows the text after a decorative notification icon", () => {
   const markup = renderToStaticMarkup(<TopBanner channels={[]} text={TEXT} />);
 
-  assert.match(markup, new RegExp(`<svg[^>]*aria-hidden="true".*${TEXT}`));
+  assert.match(markup, new RegExp(`<span aria-hidden="true"[^>]*><svg.*${TEXT}`));
   // The text is the announcement itself, not a link.
   assert.doesNotMatch(markup, /<a /);
 });
@@ -59,19 +59,11 @@ test("every banner channel follows the text as an icon link named by its kind", 
   assert.ok(markup.indexOf('aria-label="تلگرام"') < markup.indexOf('aria-label="اینستاگرام"'));
 });
 
-test("the banner carries a close button", () => {
+test("the banner has no close button and no pre-paint script", () => {
   const markup = renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />);
 
-  assert.match(markup, /<button[^>]*aria-label="بستن"/);
-  // The icon is decorative: the button's label names it.
-  assert.match(markup, /<button[^>]*aria-label="بستن"[^>]*><svg[^>]*aria-hidden="true"/);
-});
-
-test("a pre-paint script hides a banner closed earlier in this tab", () => {
-  const markup = renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />);
-
-  assert.match(markup, /<script>.*kb:top-banner-closed.*data-top-banner-closed.*<\/script>/);
-  assert.ok(markup.indexOf("<script>") < markup.indexOf("data-top-banner="));
+  assert.doesNotMatch(markup, /<button/);
+  assert.doesNotMatch(markup, /<script/);
 });
 
 test("the checkout flow shows no banner", () => {
