@@ -69,6 +69,6 @@ const { viewport: customOrderViewport } = (await import(
   "@/app/(storefront)/custom-order/page"
 )) as { viewport: unknown };
 
-test("/custom-order lets Android shrink the page above the keyboard", () => {
-  assert.deepEqual(customOrderViewport, { interactiveWidget: "resizes-content" });
+test("/custom-order lets Android shrink the page above the keyboard and paints a white status bar", () => {
+  assert.deepEqual(customOrderViewport, { interactiveWidget: "resizes-content", themeColor: "#ffffff" });
 });

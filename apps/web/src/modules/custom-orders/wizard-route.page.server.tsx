@@ -11,8 +11,13 @@ import { CustomOrderWizardSkeleton } from "./_wizard.skeleton";
 import { loadCustomOrderCatalog } from "./catalog.service.server";
 import { CustomOrderWizard } from "./wizard.page.client";
 
-/** Android shrinks the page above the keyboard, so the fixed shell and its price bar stay visible. */
-export const customOrderViewport: Viewport = { interactiveWidget: "resizes-content" };
+/**
+ * `interactiveWidget` asks the browser to shrink the page above the keyboard, so the fixed shell keeps
+ * its price bar in view; Android Chrome honours it, iOS Safari ignores it. `themeColor` is white from the
+ * first paint: the shell hides the navy banner the site's colour follows, so the phone's status bar
+ * matches the app bar before hydration.
+ */
+export const customOrderViewport: Viewport = { interactiveWidget: "resizes-content", themeColor: "#ffffff" };
 
 /** Indexable metadata of the custom-order wizard: Persian title and description, canonical `/custom-order`. */
 export async function generateCustomOrderRouteMetadata() {

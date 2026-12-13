@@ -35,7 +35,10 @@ export function CustomOrderWizardSkeleton() {
         ))}
       </div>
       </div>
-      <div aria-hidden="true" className="bg-surface h-20 shrink-0 lg:hidden" />
+      {/* The phone price bar's frame: the same safe-area padding and control-height row as the bar. */}
+      <div aria-hidden="true" className="bg-surface purchase-bar-safe-padding shrink-0 pt-3 lg:hidden">
+        <div className="min-h-control" />
+      </div>
     </div>
   );
 }
