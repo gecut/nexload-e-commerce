@@ -47,12 +47,10 @@ export function CustomOrderMobileBar({ action, depositRateBasisPoints, estimate,
 
   return (
     <>
-      {/* purchase-bar-safe-padding clears the device safe area; the data attribute lets globals.css */}
-      {/* reserve the bar's height after the footer. */}
-      {/* flat-exception: floating layer. The bar floats over the page, so it takes shadow-overlay and no edge line. */}
+      {/* purchase-bar-safe-padding clears the device safe area. */}
+      {/* flat-exception: overlay lift. The bar sits above the scrolling step body, so it keeps the overlay lift and no edge line. */}
       <div
-        className="z-sticky-bar bg-surface shadow-overlay purchase-bar-safe-padding fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:hidden"
-        data-mobile-purchase-bar=""
+        className="z-sticky-bar bg-surface shadow-overlay purchase-bar-safe-padding flex shrink-0 items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:hidden"
       >
         {/* The amounts wrap instead of clipping: at 320 px the deposit takes its own line under its label. */}
         <TextButton

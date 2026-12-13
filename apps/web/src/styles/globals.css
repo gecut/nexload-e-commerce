@@ -1677,12 +1677,13 @@
   max-height: calc(100svh - 7rem);
 }
 
-/* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */
-/* on a phone with a home indicator so the buttons clear the safe area. */
+/* Top padding of the custom-order phone app bar: clears the notch / status bar safe area. */
 @utility app-bar-safe-padding {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */
+/* on a phone with a home indicator so the buttons clear the safe area. */
 @utility purchase-bar-safe-padding {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
@@ -1698,7 +1699,7 @@
 /* renders, found by the bar's own marker rather than by the route. */
 /* These offsets mirror the bar heights: keep them in step when a bar changes. */
 /* - [data-mobile-purchase-bar]: catalog _mobile-purchase-bar, carts */
-/*   _checkout-bar, custom-orders _mobile-bar and _pay-trigger. The button */
+/*   _checkout-bar and custom-orders _pay-trigger. The button */
 /*   sits on the bar's reserved 5rem plus the safe area (the same value as the */
 /*   body:has([data-mobile-purchase-bar]) padding above). */
 /* - [data-mobile-filter-bar]: catalog _mobile-filters. The button sits 0.75rem */

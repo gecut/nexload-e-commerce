@@ -29,3 +29,12 @@ test("the estimate button names both amounts once a quote exists, and the amount
   assert.match(html, /flex-wrap/);
   assert.doesNotMatch(html, /\btruncate\b/);
 });
+
+test("the bar is the shell's last row, not a floating layer", () => {
+  const html = render({ kind: "unpriced", minimumOrderQuantity: 100 });
+  const classes = (/^<div class="([^"]*)"/u.exec(html)?.[1] ?? "").split(" ");
+
+  assert.ok(classes.includes("shrink-0"));
+  assert.ok(classes.includes("lg:hidden"));
+  assert.ok(!classes.includes("fixed"));
+});

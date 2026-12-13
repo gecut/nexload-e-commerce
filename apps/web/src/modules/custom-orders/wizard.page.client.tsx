@@ -1,12 +1,14 @@
 "use client";
 
 import { Button } from "@heroui/react";
+import { AltArrowRight as AltArrowRightIcon } from "@solar-icons/react-perf/category/arrows/Linear";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import type { LegalLink } from "@/modules/content/client";
 
 import { logBrowserError } from "@/shared/lib/client";
+import { TextButton } from "@/shared/ui";
 
 import { useArtworkFiles } from "./_artwork-files.hook.client";
 import { loadDraft, saveDraft } from "./_draft-storage.util";
@@ -63,6 +65,7 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const [focusRequest, setFocusRequest] = useState<{ seq: number; target: WizardFocusTarget } | null>(null);
   const cardRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { account, loadAddresses } = useReviewAccount();
   const { removeFile, selectFile } = useArtworkFiles({ dispatch, files: state.files, settings: catalog.settings });
   const submit = useCustomOrderSubmit({ onConflict: (quote) => dispatch({ quote, type: "price-changed" }) });
@@ -95,6 +98,11 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
 
     return () => window.clearTimeout(timer);
   }, [draft]);
+
+  // A new step opens at its top, never mid-way; placed before the focus reveal so a reveal wins.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [stage]);
 
   useEffect(() => {
     if (!focusRequest) return;
@@ -159,56 +167,69 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const copy = customOrderStageCopy[stage];
 
   return (
-    <div className="gap-block grid items-start lg:grid-cols-3">
-      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-open scroll-mt-header min-w-0 lg:col-span-2">
-        <CustomOrderStepList current={stage} onGoTo={goTo} />
-        <div key={stage} className="step-enter mt-8 grid gap-8" data-direction={direction ?? undefined}>
-          <header>
-            <h2 ref={headingRef} className="type-section-title outline-none" id="custom-order-step-title" tabIndex={-1}>
-              {copy.question}
-            </h2>
-          </header>
-          {match(stage)
-            .with("base", () => <CustomOrderStepBase catalog={catalog} draft={draft} errors={state.errors} estimate={estimate} onChange={edit} />)
-            .with("matrix", () => <CustomOrderStepMatrix catalog={catalog} draft={draft} errors={state.errors} onChange={edit} />)
-            .with("placements", () => (
-              <CustomOrderStepPlacements
-                catalog={catalog}
-                draft={draft}
-                errors={state.errors}
-                files={state.files}
-                filesDropped={state.filesDropped}
-                onChange={edit}
-                onRemoveFile={removeFile}
-                onSelectFile={selectFile}
-                rejections={state.rejections}
-              />
-            ))
-            .with("review", () => (
-              <CustomOrderStepReview
-                account={account}
-                catalog={catalog}
-                choice={choice}
-                draft={draft}
-                files={state.files}
-                legalLinks={legalLinks}
-                onAddressChange={(addressId) => setPicked((current) => ({ ...current, addressId }))}
-                onEdit={goTo}
-                onPay={pay}
-                onRetryAddresses={() => void loadAddresses()}
-                onShippingChange={(shippingMethodId) => setPicked((current) => ({ ...current, shippingMethodId }))}
-                onSignedIn={() => void loadAddresses()}
-                pay={{ deposit, message: payNotice ?? submit.message, pending: submit.pending }}
-                priceChanged={state.serverQuote !== null}
-              />
-            ))
-            .exhaustive()}
-          {/* More space above the step's buttons than between its questions: they close the step. */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-            {stage === "base" ? <span /> : (
-              <Button className="sm:min-w-32" onPress={() => goTo(previousStage(stage))} variant="secondary">مرحله قبل</Button>
-            )}
-            {stage === "review" ? null : primary}
+    <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-3 lg:items-start lg:gap-block">
+      <section ref={cardRef} aria-labelledby="custom-order-step-title" className="form-open scroll-mt-header flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-2 lg:block">
+        <div className="max-lg:site-container flex shrink-0 items-start gap-2 pt-3 lg:pt-0">
+          {stage === "base" ? null : (
+            <TextButton aria-label="مرحلهٔ قبل" className="size-11 shrink-0 lg:hidden" onPress={() => goTo(previousStage(stage))}>
+              <AltArrowRightIcon aria-hidden="true" className="size-5" />
+            </TextButton>
+          )}
+          <div className="min-w-0 flex-1">
+            <CustomOrderStepList current={stage} onGoTo={goTo} />
+          </div>
+        </div>
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-visible" data-wizard-scroll="">
+          <div className="max-lg:site-container pb-8 lg:pb-0">
+            <div key={stage} className="step-enter mt-6 grid gap-8 lg:mt-8" data-direction={direction ?? undefined}>
+              <header>
+                <h2 ref={headingRef} className="type-section-title outline-none" id="custom-order-step-title" tabIndex={-1}>
+                  {copy.question}
+                </h2>
+              </header>
+              {match(stage)
+                .with("base", () => <CustomOrderStepBase catalog={catalog} draft={draft} errors={state.errors} estimate={estimate} onChange={edit} />)
+                .with("matrix", () => <CustomOrderStepMatrix catalog={catalog} draft={draft} errors={state.errors} onChange={edit} />)
+                .with("placements", () => (
+                  <CustomOrderStepPlacements
+                    catalog={catalog}
+                    draft={draft}
+                    errors={state.errors}
+                    files={state.files}
+                    filesDropped={state.filesDropped}
+                    onChange={edit}
+                    onRemoveFile={removeFile}
+                    onSelectFile={selectFile}
+                    rejections={state.rejections}
+                  />
+                ))
+                .with("review", () => (
+                  <CustomOrderStepReview
+                    account={account}
+                    catalog={catalog}
+                    choice={choice}
+                    draft={draft}
+                    files={state.files}
+                    legalLinks={legalLinks}
+                    onAddressChange={(addressId) => setPicked((current) => ({ ...current, addressId }))}
+                    onEdit={goTo}
+                    onPay={pay}
+                    onRetryAddresses={() => void loadAddresses()}
+                    onShippingChange={(shippingMethodId) => setPicked((current) => ({ ...current, shippingMethodId }))}
+                    onSignedIn={() => void loadAddresses()}
+                    pay={{ deposit, message: payNotice ?? submit.message, pending: submit.pending }}
+                    priceChanged={state.serverQuote !== null}
+                  />
+                ))
+                .exhaustive()}
+              {/* More space above the step's buttons than between its questions: they close the step. */}
+              <div className="hidden flex-wrap items-center justify-between gap-3 pt-4 lg:flex">
+                {stage === "base" ? <span /> : (
+                  <Button className="sm:min-w-32" onPress={() => goTo(previousStage(stage))} variant="secondary">مرحله قبل</Button>
+                )}
+                {stage === "review" ? null : primary}
+              </div>
+            </div>
           </div>
         </div>
       </section>

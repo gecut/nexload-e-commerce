@@ -301,3 +301,29 @@ test("pay while signed out explains why and points at the inline sign-in", () =>
   assert.ok(html.indexOf("برای ثبت سفارش وارد شوید") < html.indexOf("برای پرداخت بیعانه، ابتدا وارد حساب خود شوید."));
   assert.equal(payBlocker({ addresses: [address], status: "ready" }, { address, method: catalog.shippingMethods[0] }), null);
 });
+
+test("on a phone the step body is the only scroll area", () => {
+  const page = renderToStaticMarkup(<CustomOrderWizard catalog={catalog} legalLinks={[]} />);
+  const scroll = /<div[^>]*data-wizard-scroll=""[^>]*>/u.exec(page);
+
+  assert.ok(scroll);
+  for (const name of ["overflow-y-auto", "overscroll-contain", "min-h-0", "flex-1", "lg:overflow-visible"]) {
+    assert.ok(scroll[0].split(/[\s"]+/u).includes(name), name);
+  }
+});
+
+test("the step's own button row shows only from lg", () => {
+  const page = renderToStaticMarkup(<CustomOrderWizard catalog={catalog} legalLinks={[]} />);
+  const section = /<section[\s\S]*?<\/section>/u.exec(page)?.[0] ?? "";
+  const row = /<div class="([^"]*)"[^>]*>(?:(?!<div)[\s\S])*?ادامه/u.exec(section);
+
+  assert.ok(row);
+  assert.ok(row[1]?.split(" ").includes("hidden"));
+  assert.ok(row[1]?.split(" ").includes("lg:flex"));
+});
+
+test("the first step has no back arrow", () => {
+  const page = renderToStaticMarkup(<CustomOrderWizard catalog={catalog} legalLinks={[]} />);
+
+  assert.doesNotMatch(page, /aria-label="مرحلهٔ قبل"/u);
+});
