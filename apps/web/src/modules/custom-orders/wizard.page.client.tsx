@@ -70,13 +70,15 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const { account, loadAddresses } = useReviewAccount();
   const { removeFile, selectFile } = useArtworkFiles({ dispatch, files: state.files, settings: catalog.settings });
   const submit = useCustomOrderSubmit({ onConflict: (quote) => dispatch({ quote, type: "price-changed" }) });
-  const { draft, stage } = state;
+  const { draft, hydrated, stage } = state;
   const estimate = estimateFor(stage, draft, catalog, state.serverQuote);
   const choice = reviewChoice(account.status === "ready" ? account.addresses : [], catalog.shippingMethods, picked);
   const edit = (next: WizardDraft) => dispatch({ draft: next, type: "edit" });
   const reachTier = (quantity: number) => edit({ ...draft, totalQuantity: quantity });
 
   useEffect(() => {
+    // Until the stored draft is read, saving would overwrite it with the empty start.
+    if (!hydrated) return;
     const timer = window.setTimeout(() => {
       try {
         saveDraft(window.localStorage, draft);
@@ -87,7 +89,7 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
     }, DRAFT_SAVE_DELAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [draft]);
+  }, [draft, hydrated]);
 
   // A new step opens at its top, never mid-way; placed before the focus reveal so a reveal wins.
   useEffect(() => {
@@ -123,18 +125,18 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   // The phone's Back button steps one stage back; a stage entry in history calls `goTo` with its stage.
   const { markRestore } = useStageHistory(stage, goTo);
 
-  // Restores the stored draft after hydration; the server render has no storage to read.
+  // Restores the stored draft after hydration; the server render has no storage to read. Once per mount:
+  // a new `catalog` must not bring back an older draft. No animation frame: a hidden tab holds frames back.
+  const restoredRef = useRef(false);
+
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const restored = loadDraft(window.localStorage, catalog);
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    const restored = loadDraft(window.localStorage, catalog);
 
-      if (!restored) return;
-      // The restore can jump several stages; history re-marks the current entry instead of pushing.
-      markRestore();
-      dispatch({ draft: restored.draft, filesDropped: restored.droppedFiles, type: "restore" });
-    });
-
-    return () => cancelAnimationFrame(frame);
+    // The restore can jump several stages; history re-marks the current entry instead of pushing.
+    if (restored) markRestore();
+    dispatch({ stored: restored && { draft: restored.draft, filesDropped: restored.droppedFiles }, type: "restore" });
   }, [catalog, markRestore]);
 
   const pay = () => {
