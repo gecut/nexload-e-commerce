@@ -25,6 +25,8 @@ export type WizardState = {
   files: Record<string, ArtworkPick>;
   /** A restored draft had placements whose files a reload cannot keep. */
   filesDropped: boolean;
+  /** The stored draft has been read (found or not); nothing is saved before, so an empty start cannot overwrite it. */
+  hydrated: boolean;
   /** Placement code → why the last file chosen for it was refused; the refused file is not kept. */
   rejections: Record<string, string>;
   /** The CMS quote of a refused create: prices changed after the catalog loaded. */
@@ -40,11 +42,11 @@ export type WizardAction =
   | { type: "price-changed"; quote: CustomOrderQuote }
   | { type: "reject-file"; code: string; message: string }
   | { type: "remove-file"; code: string }
-  | { type: "restore"; draft: WizardDraft; filesDropped: boolean }
+  | { type: "restore"; stored: { draft: WizardDraft; filesDropped: boolean } | null }
   | { type: "reveal-invalid" };
 
 export function initialWizardState(draft: WizardDraft): WizardState {
-  return { draft, errors: {}, files: {}, filesDropped: false, rejections: {}, serverQuote: null, stage: "base" };
+  return { draft, errors: {}, files: {}, filesDropped: false, hydrated: false, rejections: {}, serverQuote: null, stage: "base" };
 }
 
 export function previousStage(stage: WizardStage): WizardStage {
@@ -103,10 +105,18 @@ export function reduceWizard(catalog: CustomOrderCatalog, state: WizardState, ac
 
       return { ...next, errors: refreshErrors(catalog, next) };
     })
-    .with({ type: "restore" }, ({ draft: stored, filesDropped }) => {
-      const draft = withAutoLastCell(stored);
+    .with({ type: "restore" }, ({ stored }) => {
+      if (stored === null) return { ...state, hydrated: true };
+      const draft = withAutoLastCell(stored.draft);
 
-      return { ...state, draft, errors: {}, filesDropped, stage: firstInvalidStage(draft, catalog, state.files) ?? "review" };
+      return {
+        ...state,
+        draft,
+        errors: {},
+        filesDropped: stored.filesDropped,
+        hydrated: true,
+        stage: firstInvalidStage(draft, catalog, state.files) ?? "review",
+      };
     })
     .with({ type: "reveal-invalid" }, () => {
       const stage = firstInvalidStage(state.draft, catalog, state.files);

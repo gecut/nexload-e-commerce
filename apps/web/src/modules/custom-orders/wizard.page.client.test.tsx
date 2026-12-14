@@ -327,3 +327,31 @@ test("the first step has no back arrow", () => {
 
   assert.doesNotMatch(page, /aria-label="مرحلهٔ قبل"/u);
 });
+
+test("the wizard starts un-hydrated", () => {
+  assert.equal(initialWizardState(emptyDraft).hydrated, false);
+});
+
+test("a restore that found nothing only marks the wizard hydrated", () => {
+  const before = initialWizardState(emptyDraft);
+  const after = reduceWizard(catalog, before, { stored: null, type: "restore" });
+
+  assert.deepEqual(after, { ...before, hydrated: true });
+});
+
+test("a restore with a stored draft applies it and marks the wizard hydrated", () => {
+  const after = reduceWizard(catalog, initialWizardState(emptyDraft), {
+    stored: { draft: completeDraft, filesDropped: true },
+    type: "restore",
+  });
+
+  assert.equal(after.hydrated, true);
+  assert.equal(after.filesDropped, true);
+  assert.equal(after.draft.modelId, completeDraft.modelId);
+});
+
+test("an edit before the restore leaves the wizard un-hydrated", () => {
+  const after = reduceWizard(catalog, initialWizardState(emptyDraft), { draft: completeDraft, type: "edit" });
+
+  assert.equal(after.hydrated, false);
+});
