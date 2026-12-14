@@ -125,19 +125,18 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   // The phone's Back button steps one stage back; a stage entry in history calls `goTo` with its stage.
   const { markRestore } = useStageHistory(stage, goTo);
 
-  // Restores the stored draft after hydration; the server render has no storage to read. Once per mount:
-  // a new `catalog` must not bring back an older draft. No animation frame: a hidden tab holds frames back.
-  const restoredRef = useRef(false);
-
+  // Restores the stored draft after hydration; the server render has no storage to read. Only until the
+  // wizard is hydrated: a new `catalog` must not bring back an older draft. Not a ref: Strict Mode remounts
+  // the history controller, and the repeated (identical) restore must mark the new one. No animation
+  // frame: a hidden tab holds frames back.
   useEffect(() => {
-    if (restoredRef.current) return;
-    restoredRef.current = true;
+    if (hydrated) return;
     const restored = loadDraft(window.localStorage, catalog);
 
     // The restore can jump several stages; history re-marks the current entry instead of pushing.
     if (restored) markRestore();
     dispatch({ stored: restored && { draft: restored.draft, filesDropped: restored.droppedFiles }, type: "restore" });
-  }, [catalog, markRestore]);
+  }, [catalog, hydrated, markRestore]);
 
   const pay = () => {
     setPayNotice(null);
