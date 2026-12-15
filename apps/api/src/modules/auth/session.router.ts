@@ -13,6 +13,7 @@ import {
 } from "@/shared/lib";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
+import { deliverLoginCode } from "./_login-code.service";
 import { logInCustomer } from "./login.service";
 
 export const authRouter = {
@@ -64,7 +65,10 @@ export const authRouter = {
       purpose: "login",
     });
 
-    if (result.delivery === "failed") throw errors.SMS_DELIVERY_FAILED();
+    // `result.send` holds the login code: it goes to the SMS server and never into the answer.
+    if (await deliverLoginCode(
+      input.phone, result
+    ) === "failed") throw errors.SMS_DELIVERY_FAILED();
 
     return {
       challengeToken: result.challengeToken,
@@ -86,7 +90,10 @@ export const authRouter = {
       purpose: "set-password",
     });
 
-    if (result.delivery === "failed") throw errors.SMS_DELIVERY_FAILED();
+    // `result.send` holds the login code: it goes to the SMS server and never into the answer.
+    if (await deliverLoginCode(
+      input.phone, result
+    ) === "failed") throw errors.SMS_DELIVERY_FAILED();
 
     return {
       challengeToken: result.challengeToken,

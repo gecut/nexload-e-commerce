@@ -10,12 +10,7 @@ import {
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import {
-  buildSmsTokens,
-  isUnderSmsDailyLimit,
-  readSmsSettings,
-  sendPreparedSms,
-} from "@/modules/sms";
+import { isUnderSmsDailyLimit, readSmsSettings } from "@/modules/sms";
 import { cmsEnv, writeCmsEvent } from "@/shared/lib";
 
 import {
@@ -31,8 +26,7 @@ import {
   verifyCustomerPassword,
 } from "./customer-credentials.service";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile.util";
-import { assertOutsideTransaction, loginCode } from "./request-otp.util";
-import { sendLoginCode } from "./send-login-code.service";
+import { loginCode } from "./request-otp.util";
 import { bumpSessionVersion } from "./session-version.service";
 
 type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
@@ -107,9 +101,19 @@ export const authHandlers: AuthHandlers = {
     };
   },
 
+  async cancelChallenge({ input, req }) {
+    // System cleanup of a challenge whose code `apps/api` could not send; the collection denies delete to every principal.
+    const deleted = await req.payload.delete({
+      collection: "auth-challenges",
+      overrideAccess: true,
+      req,
+      where: { token: { equals: input.challengeToken, }, },
+    });
+
+    return { cancelled: deleted.docs.length > 0, };
+  },
+
   async requestOtp({ errors, input, req }) {
-    // The login code is sent inline below and needs the create committed first.
-    assertOutsideTransaction(req);
     let phone: string;
 
     try {
@@ -145,7 +149,6 @@ export const authHandlers: AuthHandlers = {
     const challengeToken = randomUUID();
     const code = loginCode(cmsEnv.testOtpEnabled, () => randomInt(0, 1_000_000));
     const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
-    // No transaction wraps this create: it commits on its own, so the SMS below is sent after the commit.
     const challenge = await req.payload.create({
       collection: "auth-challenges",
       data: {
@@ -162,28 +165,18 @@ export const authHandlers: AuthHandlers = {
     });
 
     if (cmsEnv.testOtpEnabled) {
-      // Test OTP mode: the code is the fixed test code, so no SMS goes out.
+      // Test OTP mode: the code is the fixed test code, so `apps/api` sends no SMS.
       writeCmsEvent(
         "warn",
         { challengeId: challenge.id, event: "auth.login_code.test_mode_used", },
         "Login code not sent: test OTP mode is on",
       );
 
-      return { challengeToken, delivery: "skipped" as const, expiresAt };
+      return { challengeToken, expiresAt, send: null, };
     }
 
-    const delivery = await sendLoginCode(
-      req,
-      challenge.id,
-      () => sendPreparedSms(settings, {
-        key: "otp",
-        recipient: phone,
-        tokens: buildSmsTokens({ code, key: "otp", }),
-      }),
-      cmsEnv.nodeEnv,
-    );
-
-    return { challengeToken, delivery, expiresAt };
+    // The code goes to `apps/api` over the authenticated service RPC, which sends it. It is never logged or stored in the clear.
+    return { challengeToken, expiresAt, send: { code, }, };
   },
 
   async revokeSessions({ errors, input, req }) {

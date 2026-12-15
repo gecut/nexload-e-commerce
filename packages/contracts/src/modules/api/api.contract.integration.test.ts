@@ -27,11 +27,12 @@ test("cms OTP request input keeps the phone as the trimmed raw input", () => {
   );
 });
 
-test("cms OTP request output carries the delivery outcome and drops the phone", () => {
-  const output = { challengeToken: "token", delivery: "sent", expiresAt: "2026-12-03T00:00:00.000Z", };
+test("cms OTP request output carries the code to send and drops the phone", () => {
+  const output = { challengeToken: "token", expiresAt: "2026-12-03T00:00:00.000Z", send: { code: "123456", }, };
 
   assert.deepEqual(cmsRequestOtp.output.parse({ ...output, phone: "+989121234567", }), output);
-  assert.equal(cmsRequestOtp.output.safeParse({ ...output, delivery: "queued", }).success, false);
+  assert.equal(cmsRequestOtp.output.safeParse({ ...output, send: null, }).success, true);
+  assert.equal(cmsRequestOtp.output.safeParse({ ...output, send: { code: "12", }, }).success, false);
 });
 
 test("cms canonical phone output accepts only +989XXXXXXXXX unchanged", () => {

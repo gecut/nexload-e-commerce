@@ -58,6 +58,10 @@ export const artworkOperationAccess = {
 } as const satisfies CMSOperationAccessOverrides<typeof cmsOperations>;
 
 export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperations> = {
+  auth: {
+    // Only `apps/api` (a service account) cancels a challenge whose login code it could not send; no customer token reaches it.
+    cancelChallenge: serviceOperationAccess,
+  },
   catalog: {
     createProductQuick: staffOperationAccess,
     getProductPage: publicOperationAccess,

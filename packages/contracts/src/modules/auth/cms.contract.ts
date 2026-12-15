@@ -24,6 +24,11 @@ export const authCmsContract = {
       userId: customerEntity.idSchema,
     }),
   }),
+  cancelChallenge: operation({
+    errors: commerceOperationErrors,
+    input: z.object({ challengeToken: z.string().min(1), }),
+    output: z.object({ cancelled: z.boolean(), }),
+  }),
   requestOtp: operation({
     errors: commerceOperationErrors,
     input: z.object({
@@ -36,12 +41,9 @@ export const authCmsContract = {
     }),
     output: z.object({
       challengeToken: z.string().min(1),
-      delivery: z.enum([
-        "failed",
-        "sent",
-        "skipped"
-      ]),
       expiresAt: z.iso.datetime(),
+      /** The login code for the API to send; `null` in test OTP mode. It never leaves the service RPC. */
+      send: z.object({ code: z.string().regex(/^\d{6}$/u), }).nullable(),
     }),
   }),
   revokeSessions: operation({

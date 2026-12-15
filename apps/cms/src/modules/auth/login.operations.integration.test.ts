@@ -145,76 +145,113 @@ if (!payload) {
     assert.equal(stored.sessionVersion, 2);
   });
 
-  test("requestOtp with SMS off outside production keeps the challenge and never returns the code", async () => {
+  test("requestOtp returns a send code that verifyOtp accepts", async () => {
     const { authHandlers } = await import("./login.operations");
     const phone = uniquePhone();
-
-    await payload.updateGlobal({ data: { enabled: false, }, overrideAccess: true, slug: "sms-settings", });
     const result = await authHandlers.requestOtp({
       errors: fixtureOperationErrors,
       input: { phone, purpose: "login", },
       operation,
       req: await serviceReq(payload),
     });
-    const stored = await payload.count({
-      collection: "auth-challenges",
-      overrideAccess: true,
-      where: { token: { equals: result.challengeToken, }, },
+
+    assert.deepEqual(Object.keys(result).sort(), ["challengeToken", "expiresAt", "send"]);
+    assert.match(result.send?.code ?? "", /^\d{6}$/u);
+    const verified = await authHandlers.verifyOtp({
+      errors: fixtureOperationErrors,
+      input: { challengeToken: result.challengeToken, code: result.send?.code ?? "", phone, },
+      operation,
+      req: await serviceReq(payload),
     });
 
-    assert.deepEqual(Object.keys(result).sort(), ["challengeToken", "delivery", "expiresAt"]);
-    assert.equal(result.delivery, "skipped");
-    assert.equal(stored.totalDocs, 1);
+    assert.equal(verified.phone, phone);
   });
 
-  test("a login code send that throws deletes the challenge and answers failed", async () => {
-    const { sendLoginCode } = await import("./send-login-code.service");
-    const challenge = await payload.create({
-      collection: "auth-challenges",
-      data: {
-        attempts: 0,
-        codeHash: "unused",
-        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
-        phone: uniquePhone(),
-        purpose: "login",
-        token: randomUUID(),
-      },
-      overrideAccess: true,
-    });
+  test("requestOtp in test OTP mode returns no send and 111111 verifies", async () => {
+    const { authHandlers } = await import("./login.operations");
+    const { cmsEnv } = await import("@/shared/lib");
+    const phone = uniquePhone();
+    const original = cmsEnv.testOtpEnabled;
 
-    const delivery = await sendLoginCode(
-      await serviceReq(payload),
-      challenge.id,
-      () => Promise.reject(new Error("SMS_RECEPTOR_INVALID")),
-      "development",
-    );
-    const stored = await payload.count({
-      collection: "auth-challenges",
-      overrideAccess: true,
-      where: { id: { equals: challenge.id, }, },
-    });
+    (cmsEnv as { testOtpEnabled: boolean }).testOtpEnabled = true;
+    try {
+      const result = await authHandlers.requestOtp({
+        errors: fixtureOperationErrors,
+        input: { phone, purpose: "login", },
+        operation,
+        req: await serviceReq(payload),
+      });
+      const verified = await authHandlers.verifyOtp({
+        errors: fixtureOperationErrors,
+        input: { challengeToken: result.challengeToken, code: "111111", phone, },
+        operation,
+        req: await serviceReq(payload),
+      });
 
-    assert.equal(delivery, "failed");
-    assert.equal(stored.totalDocs, 0);
+      assert.equal(result.send, null);
+      assert.equal(verified.phone, phone);
+    } finally {
+      (cmsEnv as { testOtpEnabled: boolean }).testOtpEnabled = original;
+    }
   });
 
-  test("requestOtp inside an open transaction throws before any challenge is created", async () => {
+  test("cancelChallenge deletes the challenge so a new requestOtp is allowed within 60 seconds", async () => {
     const { authHandlers } = await import("./login.operations");
     const phone = uniquePhone();
-    const req = await serviceReq(payload);
-
-    req.transactionID = "open-transaction";
-    await assert.rejects(
-      authHandlers.requestOtp({ errors: fixtureOperationErrors, input: { phone, purpose: "login", }, operation, req, }),
-      { message: "LOGIN_CODE_SEND_INSIDE_TRANSACTION", },
-    );
-    const stored = await payload.count({
-      collection: "auth-challenges",
-      overrideAccess: true,
-      where: { phone: { equals: phone, }, },
+    const first = await authHandlers.requestOtp({
+      errors: fixtureOperationErrors,
+      input: { phone, purpose: "login", },
+      operation,
+      req: await serviceReq(payload),
     });
 
-    assert.equal(stored.totalDocs, 0);
+    await assert.rejects(
+      authHandlers.requestOtp({
+        errors: fixtureOperationErrors,
+        input: { phone, purpose: "login", },
+        operation,
+        req: await serviceReq(payload),
+      }),
+      { code: "RATE_LIMITED", },
+    );
+    const cancelled = await authHandlers.cancelChallenge({
+      errors: fixtureOperationErrors,
+      input: { challengeToken: first.challengeToken, },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const again = await authHandlers.requestOtp({
+      errors: fixtureOperationErrors,
+      input: { phone, purpose: "login", },
+      operation,
+      req: await serviceReq(payload),
+    });
+
+    assert.deepEqual(cancelled, { cancelled: true, });
+    assert.ok(again.challengeToken);
+  });
+
+  test("cancelChallenge of an unknown token cancels nothing", async () => {
+    const { authHandlers } = await import("./login.operations");
+    const result = await authHandlers.cancelChallenge({
+      errors: fixtureOperationErrors,
+      input: { challengeToken: randomUUID(), },
+      operation,
+      req: await serviceReq(payload),
+    });
+
+    assert.deepEqual(result, { cancelled: false, });
+  });
+
+  test("cancelChallenge is service access only: a customer token is refused", async () => {
+    const { cmsOperationAccess } = await import("@/shared/lib");
+    const customer = await createFixtureCustomer(payload);
+    const customerReq = await serviceReq(payload);
+
+    customerReq.user = { ...customer, collection: "customers", status: "active", } as unknown as PayloadRequest["user"];
+
+    assert.equal(await cmsOperationAccess.auth?.cancelChallenge?.({ req: customerReq, } as never), false);
+    assert.equal(await cmsOperationAccess.auth?.cancelChallenge?.({ req: await serviceReq(payload), } as never), true);
   });
 
   test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {

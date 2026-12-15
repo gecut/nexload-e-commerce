@@ -6,7 +6,9 @@ import { captureLogs, type LogCapture } from "@repo/observability/testing";
 import { mock } from "bun:test";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
+import { SmsError } from "@nexload-sdk/sms";
 
+import { apiEnv } from "../shared/lib/env.constants";
 import { LEGACY_SESSION_COOKIE, SESSION_COOKIE } from "../shared/lib/session-cookie.util";
 import { signSession } from "../shared/lib/session.util";
 
@@ -28,12 +30,31 @@ function cmsOperation (operation: string) {
   };
 }
 
+type SendNowInput = { template: string; to: string; tokens: Record<string, string> };
+
+const sendNowCalls: SendNowInput[] = [];
+let sendNowImpl: (input: SendNowInput) => Promise<unknown> = async () => ({});
+
+/** The SMS server is the API's outbound boundary for the login code: it records its input and answers from `sendNowImpl`. */
+mock.module(
+  "../modules/sms", () => ({
+    smsServer: {
+      sendNow: async (input: SendNowInput) => {
+        sendNowCalls.push(input);
+
+        return sendNowImpl(input);
+      },
+    },
+  })
+);
+
 mock.module(
   "../shared/lib/cms.adapter", () => ({
     cms: {
       operations: {
         auth: {
           authenticatePassword: cmsOperation("auth.authenticatePassword"),
+          cancelChallenge: cmsOperation("auth.cancelChallenge"),
           requestOtp: cmsOperation("auth.requestOtp"),
           revokeSessions: cmsOperation("auth.revokeSessions"),
           verifyOtp: cmsOperation("auth.verifyOtp"),
@@ -67,6 +88,8 @@ let logs: LogCapture;
 beforeEach(() => {
   cmsCalls.length = 0;
   cmsStubs.clear();
+  sendNowCalls.length = 0;
+  sendNowImpl = async () => ({});
   logs = captureLogs("api");
 });
 
@@ -427,10 +450,11 @@ test(
   }
 );
 
+const LOGIN_CODE = "482913";
 const otpAnswer = async () => ({
   challengeToken: "challenge",
-  delivery: "queued",
   expiresAt: "2026-12-06T10:00:00.000Z",
+  send: { code: LOGIN_CODE, },
 });
 const inquiryAnswer = async () => ({ inquiryId: 1, received: true, });
 
@@ -626,3 +650,97 @@ test(
     assert.equal(cmsCalls.length, 20);
   }
 );
+
+/** Both routes send the login code the CMS `auth.requestOtp` operation returns. */
+const otpRoutePaths = ["/auth/otp/request", "/auth/password/reset/request"] as const;
+
+for (const path of otpRoutePaths) {
+  async function requestCode (clientAddress: string, send: { code: string } | null = { code: LOGIN_CODE, }) {
+    cmsStubs.set(
+      "auth.requestOtp", async () => ({ challengeToken: "challenge-1", expiresAt: "2026-12-06T10:00:00.000Z", send, })
+    );
+    cmsStubs.set(
+      "auth.cancelChallenge", async () => ({ cancelled: true, })
+    );
+
+    return call(
+      "POST", path, { body: { phone: "09123334444", }, clientAddress, }
+    );
+  }
+
+  const cancelCalls = () => cmsCalls.filter((entry) => entry.operation === "auth.cancelChallenge");
+
+  test(
+    `${path}: a sent login code answers 200 without the code`, async () => {
+      const response = await requestCode("10.1.0.1");
+      const text = await response.text();
+
+      assert.equal(response.status, 200);
+      assert.deepEqual(sendNowCalls, [{ template: "otp", to: "09123334444", tokens: { token: LOGIN_CODE, }, }]);
+      assert.deepEqual(Object.keys(JSON.parse(text) as object).sort(), ["challengeToken", "expiresAt"]);
+      assert.equal(text.includes(LOGIN_CODE), false);
+      assert.equal(cancelCalls().length, 0);
+    }
+  );
+
+  test(
+    `${path}: a provider failure cancels the challenge and answers SMS_DELIVERY_FAILED without the code in any log`, async () => {
+      sendNowImpl = async () => {
+        throw new SmsError("PROVIDER_ERROR", { template: "otp", });
+      };
+      const response = await requestCode("10.1.0.2");
+      const body = await response.text();
+
+      assert.equal(response.status, 503);
+      assert.equal((JSON.parse(body) as { code: string }).code, "SMS_DELIVERY_FAILED");
+      assert.deepEqual(cancelCalls(), [{ input: { challengeToken: "challenge-1", }, operation: "auth.cancelChallenge", }]);
+      assert.ok(errorEvents().includes("auth.login_code.send_failed"));
+      assert.equal(body.includes(LOGIN_CODE), false);
+      assert.equal(JSON.stringify(logs.records()).includes(LOGIN_CODE), false);
+    }
+  );
+
+  test(
+    `${path}: a missing send (test OTP mode) never calls sendNow`, async () => {
+      const response = await requestCode("10.1.0.3", null);
+
+      assert.equal(response.status, 200);
+      assert.equal(sendNowCalls.length, 0);
+      assert.equal(cancelCalls().length, 0);
+    }
+  );
+
+  test(
+    `${path}: no active provider outside production answers 200 with a warn log`, async () => {
+      sendNowImpl = async () => {
+        throw new SmsError("NO_ACTIVE_PROVIDER");
+      };
+      const response = await requestCode("10.1.0.4");
+
+      assert.equal(response.status, 200);
+      assert.equal(cancelCalls().length, 0);
+      assert.ok(logs.records().some((record) => record.event === "auth.login_code.skipped" && (record.level === "warn" || record.level === 40)));
+      assert.equal(JSON.stringify(logs.records()).includes(LOGIN_CODE), false);
+    }
+  );
+
+  test(
+    `${path}: no active provider in production cancels the challenge and answers SMS_DELIVERY_FAILED`, async () => {
+      const original = apiEnv.nodeEnv;
+
+      apiEnv.nodeEnv = "production";
+      try {
+        sendNowImpl = async () => {
+          throw new SmsError("NO_ACTIVE_PROVIDER");
+        };
+        const response = await requestCode("10.1.0.5");
+
+        assert.equal(response.status, 503);
+        assert.equal(((await response.json()) as { code: string }).code, "SMS_DELIVERY_FAILED");
+        assert.equal(cancelCalls().length, 1);
+      } finally {
+        apiEnv.nodeEnv = original;
+      }
+    }
+  );
+}
