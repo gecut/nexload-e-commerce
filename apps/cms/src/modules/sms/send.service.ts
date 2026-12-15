@@ -1,9 +1,7 @@
 import type { SmsTemplateKey, SmsTokens } from "@repo/schema/notifications/sms-template";
-import type { PayloadRequest } from "payload";
 
 import { sendLookup, type SmsSendResult } from "./kavenegar.adapter";
-import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings, type SmsSendPlan } from "./settings.service";
-import { buildSmsTokens, type SmsTokenData } from "./tokens.util";
+import { resolveSmsSend, type SmsRuntimeSettings, type SmsSendPlan } from "./settings.service";
 
 // `no-key` and `no-template` belong to this legacy sender only: the SMS plugin worker holds the provider key.
 export type SmsSkipped = { kind: "skipped"; reason: Extract<SmsSendPlan, { send: false }>["reason"] | "no-key" | "no-template" };
@@ -30,18 +28,4 @@ export async function sendPreparedSms(
     template: templateName,
     tokens: input.tokens,
   }, fetchImplementation);
-}
-
-/** Reads the SMS settings, builds the tokens of the message and sends it. */
-export async function sendTemplateSms(
-  req: PayloadRequest,
-  input: { data: SmsTokenData; recipient: string },
-): Promise<SmsTemplateSendResult> {
-  const settings = await readSmsSettings(req);
-
-  return sendPreparedSms(settings, {
-    key: input.data.key,
-    recipient: input.recipient,
-    tokens: buildSmsTokens(input.data),
-  });
 }

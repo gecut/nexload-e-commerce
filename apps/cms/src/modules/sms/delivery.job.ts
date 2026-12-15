@@ -107,6 +107,8 @@ export async function claimSmsDeliveries(
   }
 }
 
+// Drain only: no code creates `notification-deliveries` rows any more (event SMS go through the SMS plugin).
+// This job sends the rows still queued from before the move and can go once none are left.
 export const smsDeliveryJob: TaskConfig<SmsDeliveryTaskContract> = {
   slug: "deliverNotificationsSms",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications-sms", }],

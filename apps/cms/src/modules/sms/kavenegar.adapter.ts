@@ -25,10 +25,6 @@ const lookupSentSchema = z.object({
   entries: z.union([lookupEntrySchema, z.array(lookupEntrySchema).min(1)]),
   return: z.object({ status: z.literal(200), }),
 });
-const creditSchema = z.object({
-  entries: z.object({ remaincredit: z.number(), }),
-  return: z.object({ status: z.literal(200), }),
-});
 
 // The key is a path segment of every provider URL: never log or rethrow anything that holds it.
 function providerUrl(baseUrl: string, apiKey: string, path: string): string {
@@ -177,37 +173,4 @@ export async function sendLookup(
   );
 
   return result;
-}
-
-export async function fetchCredit(
-  apiKey: string,
-  fetchImplementation: typeof fetch = fetch,
-  options: { baseUrl?: string } = {},
-): Promise<number | null> {
-  const startedAt = Date.now();
-  let credit: number | null = null;
-
-  try {
-    const response = await fetchImplementation(
-      providerUrl(options.baseUrl ?? DEFAULT_BASE_URL, apiKey, "account/info.json"),
-      { method: "POST", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), },
-    );
-    const parsed = creditSchema.safeParse(response.ok ? await readJson(response) : undefined);
-
-    credit = parsed.success ? parsed.data.entries.remaincredit : null;
-  } catch {
-    // The error is not logged: it can carry the URL, which holds the key. Credit is unknown.
-    credit = null;
-  }
-  currentCmsLogger("provider")[credit === null ? "warn" : "info"](
-    {
-      durationMs: Math.max(0, Date.now() - startedAt),
-      event: "sms.credit.fetched",
-      outcome: credit === null ? "failure" : "success",
-      provider: PROVIDER,
-    },
-    "SMS provider credit fetched",
-  );
-
-  return credit;
 }

@@ -3,7 +3,6 @@ import test from "node:test";
 
 import {
   buildLookupRequest,
-  fetchCredit,
   interpretLookupResponse,
   providerResponseLog,
   sendLookup,
@@ -127,7 +126,7 @@ test("sendLookup posts the form body and reads the message id", async () => {
   assert.ok(call.init.signal instanceof AbortSignal);
 });
 
-test("sendLookup and fetchCredit use an injected base url", async () => {
+test("sendLookup uses an injected base url", async () => {
   const urls: string[] = [];
   const fetchImplementation = ((url: string) => {
     urls.push(url);
@@ -140,10 +139,8 @@ test("sendLookup and fetchCredit use an injected base url", async () => {
   const options = { baseUrl: "http://127.0.0.1:4010", };
 
   await sendLookup(lookupInput, fetchImplementation, options);
-  await fetchCredit("KEY", fetchImplementation, options);
   assert.deepEqual(urls, [
     "http://127.0.0.1:4010/v1/KEY/verify/lookup.json",
-    "http://127.0.0.1:4010/v1/KEY/account/info.json",
   ]);
 });
 
@@ -158,20 +155,6 @@ test("sendLookup maps a body read failure after a 2xx or 4xx answer to uncertain
 
 test("sendLookup classifies a body read failure after a 5xx answer by its status", async () => {
   assert.deepEqual(await sendLookup(lookupInput, brokenBodyFetch(502)), { kind: "unreachable", });
-});
-
-test("fetchCredit returns the remaining credit", async () => {
-  const fetchImplementation = respondingFetch(
-    200,
-    JSON.stringify({ entries: { remaincredit: 125_000, }, return: { status: 200, }, }),
-  );
-
-  assert.equal(await fetchCredit("KEY", fetchImplementation), 125_000);
-});
-
-test("fetchCredit returns null when the provider fails", async () => {
-  assert.equal(await fetchCredit("KEY", rejectingFetch(new TypeError("fetch failed"))), null);
-  assert.equal(await fetchCredit("KEY", respondingFetch(401, JSON.stringify({ return: { status: 401, }, }))), null);
 });
 
 test("providerResponseLog maps each send result to the log vocabulary", () => {
