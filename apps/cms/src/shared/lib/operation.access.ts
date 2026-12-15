@@ -94,6 +94,8 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     transition: staffOperationAccess,
   },
   payments: {
+    // The API result page reads an attempt for a browser returning from the gateway; no customer token reaches it.
+    describeAttempt: paymentVerificationOperationAccess,
     listStaleVerifications: paymentVerificationOperationAccess,
     prepareVerification: paymentVerificationOperationAccess,
     recordGatewayFailure: paymentVerificationOperationAccess,

@@ -3,26 +3,16 @@ import type { PayloadRequest } from "payload";
 
 import { computeBalance } from "@repo/schema/custom-orders/pricing";
 
+import { customOrderInvoiceRefs, hasVerifyingInvoiceAttempt } from "@/shared/lib";
+
 import type { Payment } from "../../generated/payload-types";
 
 /**
- * Whether a gateway verification of the custom order is running. Reads every attempt: the lifecycle also runs in
- * the scheduled expiry job and in the payment verification, which act for the system.
+ * Whether an SDK gateway verification of the custom order (deposit or balance) is running. Reads every attempt: the
+ * lifecycle also runs in the scheduled expiry job and in the payment event handlers, which act for the system.
  */
-export async function hasVerifyingCustomOrderAttempt(req: PayloadRequest, customOrderId: number): Promise<boolean> {
-  const verifying = await req.payload.count({
-    collection: "legacy-payment-attempts",
-    overrideAccess: true,
-    req,
-    where: {
-      and: [
-        { "payment.customOrder": { equals: customOrderId, }, },
-        { status: { equals: "verifying", }, }
-      ],
-    },
-  });
-
-  return verifying.totalDocs > 0;
+export function hasVerifyingCustomOrderAttempt(req: PayloadRequest, customOrderId: number): Promise<boolean> {
+  return hasVerifyingInvoiceAttempt(req, customOrderInvoiceRefs(customOrderId));
 }
 
 /** Every payment of a custom order, oldest first. */

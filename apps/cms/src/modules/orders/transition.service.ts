@@ -5,7 +5,7 @@ import { match, P } from "ts-pattern";
 
 import { releaseOrderStock } from "@/modules/catalog";
 import { logRefundMilestone } from "@/modules/refunds";
-import { isStaff, lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
+import { cancelOpenInvoices, invoiceRefOf, isStaff, lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
 
@@ -63,7 +63,9 @@ function writesOutboxEvent(to: TransitionTarget): boolean {
     .exhaustive();
 }
 
+/** Closes what could still take a payment: the order's open SDK invoice, and the legacy attempts not yet verifying. */
 async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<void> {
+  await cancelOpenInvoices(req, [invoiceRefOf({ orderId, purpose: "full", targetType: "order", })]);
   const payments = await req.payload.find({
     collection: "payments",
     depth: 0,

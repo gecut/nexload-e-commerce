@@ -51,3 +51,14 @@ export {
 export { relationId } from "./relation-id.util";
 export { configureRichTextEditor, editorFeatures } from "./rich-text-editor.util";
 export { storefrontPreview } from "./storefront-preview.util";
+export {
+  customOrderInvoiceRefs,
+  hasPaidInvoice,
+  hasVerifyingInvoiceAttempt,
+  type InvoiceRef,
+  invoiceRefOf,
+  invoicesOfRefs,
+  type InvoiceTarget,
+  verifyingInvoiceIds,
+} from "./target-invoice-state.service";
+export { cancelOpenInvoices, ensureTargetInvoice, targetAmountDue } from "./target-invoice.service";

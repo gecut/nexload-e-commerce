@@ -3,6 +3,7 @@ import type { Payload } from "payload";
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 
 import { commerceOperationErrors } from "@repo/contracts/cms";
+import { createLocalReq } from "payload";
 
 import type {
   Address,
@@ -12,10 +13,12 @@ import type {
   LegacyPaymentAttempt,
   Order,
   Payment,
+  PaymentAttempt,
   ProductVariant,
   ShippingMethod,
   Staff,
 } from "@/generated/payload-types";
+import type { InvoiceTarget } from "@/shared/lib";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
@@ -425,6 +428,37 @@ export async function createFixtureCustomOrderPayment(
   });
 
   return { attempt, payment, };
+}
+
+/**
+ * An SDK `payment-attempts` row on the target's invoice, as the SDK writes it; the invoice is created when missing.
+ * The target must owe a positive amount (an order fixture needs a `finalAmount`).
+ */
+export async function createFixtureSdkAttempt(
+  payload: Payload,
+  input: { status: NonNullable<PaymentAttempt["status"]>; target: InvoiceTarget },
+): Promise<PaymentAttempt> {
+  const { ensureTargetInvoice } = await import("@/shared/lib");
+  const req = await createLocalReq({ context: FIXTURE_CONTEXT, }, payload);
+  const { amount, invoiceId, } = await ensureTargetInvoice(req, input.target);
+  const money = { amount, unit: "IRT" as const, };
+
+  return payload.create({
+    collection: "payment-attempts",
+    context: FIXTURE_CONTEXT,
+    data: {
+      adjustmentAmount: { amount: 0, unit: "IRT", },
+      baseAmount: money,
+      expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+      idempotencyKey: randomUUID(),
+      idempotencyScope: randomUUID(),
+      invoice: Number(invoiceId),
+      methodSnapshot: { adjustmentPercent: 0, title: "زیبال", type: "zibal", },
+      payableAmount: money,
+      status: input.status,
+    },
+    overrideAccess: true,
+  });
 }
 
 /** A `paid` payment of the order that captured `paidAmount`. */

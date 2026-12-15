@@ -2,7 +2,7 @@ import type { PayloadRequest } from "payload";
 
 import { match, P } from "ts-pattern";
 
-import { isStaff, lockCustomOrderForUpdate, writeCmsEvent } from "@/shared/lib";
+import { cancelOpenInvoices, customOrderInvoiceRefs, ensureTargetInvoice, isStaff, lockCustomOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { CustomOrder } from "../../generated/payload-types";
 
@@ -80,8 +80,9 @@ function transitionData(to: CustomOrderTarget, request: CustomOrderTransitionReq
     .exhaustive();
 }
 
-/** Cancels the attempts of the custom order that have not reached the gateway verification. */
+/** Cancels the open SDK invoices of the custom order, and the legacy attempts that have not reached the verification. */
 async function closeOpenAttempts(req: PayloadRequest, customOrderId: number): Promise<void> {
+  await cancelOpenInvoices(req, customOrderInvoiceRefs(customOrderId));
   const payments = await customOrderPayments(req, customOrderId);
 
   if (payments.length === 0) return;
@@ -162,6 +163,10 @@ export async function applyCustomOrderTransition(
   });
 
   if (decision.closesAttempts) await closeOpenAttempts(req, locked.id);
+  // The lifecycle reaches `awaiting-balance` only when a balance is due; the customer pays it through this invoice.
+  if (to === "awaiting-balance") {
+    await ensureTargetInvoice(req, { customOrderId: locked.id, purpose: "balance", targetType: "custom-order", });
+  }
   await req.payload.create({
     collection: "custom-order-events",
     data: {

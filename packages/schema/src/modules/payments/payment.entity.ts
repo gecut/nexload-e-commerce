@@ -46,6 +46,13 @@ export const paymentEntity = defineEntity({
       relationTo: "custom-orders",
       required: false,
     }),
+    // The SDK invoice this payment collects now; a changed balance replaces it. Older invoices keep the target in `ref`.
+    invoice: field.relationship({
+      nullable: true,
+      payload: { index: true, label: "صورت‌حساب", unique: true, },
+      relationTo: "payment-invoices",
+      required: false,
+    }),
     amount: canonicalMoney("amount"),
     paidAmount: canonicalMoney("paidAmount"),
     refundedAmount: canonicalMoney("refundedAmount"),

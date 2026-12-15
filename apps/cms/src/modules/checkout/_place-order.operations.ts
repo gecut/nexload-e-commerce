@@ -9,6 +9,7 @@ import { adjustStock } from "@/modules/catalog";
 import { orderSummaryContext, toOrderSummary } from "@/modules/orders";
 import { readCommercePolicy } from "@/modules/settings";
 import {
+  ensureTargetInvoice,
   isUniqueViolation,
   lockNewestCartForCustomer,
   postgresTransaction,
@@ -182,6 +183,8 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
       req,
       user: req.user,
     });
+    // The order is paid through an SDK invoice of its final amount that expires with the payment deadline.
+    if (order.finalAmount > 0) await ensureTargetInvoice(req, { orderId: order.id, purpose: "full", targetType: "order", });
     await req.payload.update({
       collection: "carts",
       data: { status: "converted" },

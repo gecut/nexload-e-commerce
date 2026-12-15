@@ -97,6 +97,7 @@ export interface Config {
     'legacy-payment-attempts': LegacyPaymentAttempt;
     'legacy-payment-verifications': LegacyPaymentVerification;
     'order-refunds': OrderRefund;
+    'payment-settlements': PaymentSettlement;
     reviews: Review;
     notifications: Notification;
     'notification-deliveries': NotificationDelivery;
@@ -117,6 +118,13 @@ export interface Config {
     'sms-dispatch-keys': SmsDispatchKey;
     'sms-providers': SmsProvider;
     'sms-messages': SmsMessage;
+    'payment-methods': PaymentMethod;
+    'payment-invoices': PaymentInvoice;
+    'payment-attempts': PaymentAttempt;
+    'payment-verifications': PaymentVerification;
+    'payment-refunds': PaymentRefund;
+    'payment-tasks': PaymentTask;
+    'payment-events': PaymentEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -192,6 +200,7 @@ export interface Config {
     'legacy-payment-attempts': LegacyPaymentAttemptsSelect<false> | LegacyPaymentAttemptsSelect<true>;
     'legacy-payment-verifications': LegacyPaymentVerificationsSelect<false> | LegacyPaymentVerificationsSelect<true>;
     'order-refunds': OrderRefundsSelect<false> | OrderRefundsSelect<true>;
+    'payment-settlements': PaymentSettlementsSelect<false> | PaymentSettlementsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
@@ -212,6 +221,13 @@ export interface Config {
     'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
     'sms-providers': SmsProvidersSelect<false> | SmsProvidersSelect<true>;
     'sms-messages': SmsMessagesSelect<false> | SmsMessagesSelect<true>;
+    'payment-methods': PaymentMethodsSelect<false> | PaymentMethodsSelect<true>;
+    'payment-invoices': PaymentInvoicesSelect<false> | PaymentInvoicesSelect<true>;
+    'payment-attempts': PaymentAttemptsSelect<false> | PaymentAttemptsSelect<true>;
+    'payment-verifications': PaymentVerificationsSelect<false> | PaymentVerificationsSelect<true>;
+    'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
+    'payment-tasks': PaymentTasksSelect<false> | PaymentTasksSelect<true>;
+    'payment-events': PaymentEventsSelect<false> | PaymentEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -254,6 +270,8 @@ export interface Config {
       projectNotifications: TaskProjectNotifications;
       deliverNotificationsSms: TaskDeliverNotificationsSms;
       smsHealth: TaskSmsHealth;
+      'payment-redispatch-events': TaskPaymentRedispatchEvents;
+      'payment-card-review-overdue': TaskPaymentCardReviewOverdue;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -911,6 +929,7 @@ export interface Payment {
   purpose: 'full' | 'deposit' | 'balance';
   order?: (number | null) | Order;
   customOrder?: (number | null) | CustomOrder;
+  invoice?: (number | null) | PaymentInvoice;
   amount: number;
   paidAmount: number;
   refundedAmount: number;
@@ -1154,6 +1173,185 @@ export interface CustomOrderEvent {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-invoices".
+ */
+export interface PaymentInvoice {
+  id: number;
+  /**
+   * The host entity this invoice pays for.
+   */
+  ref: {
+    type: string;
+    refId: string;
+  };
+  owner: number | Customer;
+  amount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  items?:
+    | {
+        itemId: string;
+        title: string;
+        quantity: number;
+        unitPrice: {
+          amount: number;
+          unit: 'IRR' | 'IRT';
+        };
+        id?: string | null;
+      }[]
+    | null;
+  status: 'open' | 'awaiting-review' | 'paid' | 'partially-refunded' | 'refunded' | 'cancelled';
+  paidAttempt?: (number | null) | PaymentAttempt;
+  paidAt?: string | null;
+  paidAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  refundedAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  expiresAt?: string | null;
+  delivery: {
+    status: 'not-required' | 'pending' | 'queued' | 'delivered' | 'failed';
+    deliveredAt?: string | null;
+    invoiceNumber?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-attempts".
+ */
+export interface PaymentAttempt {
+  id: number;
+  invoice: number | PaymentInvoice;
+  method?: (number | null) | PaymentMethod;
+  methodSnapshot: {
+    type: string;
+    title: string;
+    adjustmentPercent: number;
+  };
+  baseAmount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  adjustmentAmount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  payableAmount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  idempotencyKey: string;
+  idempotencyScope: string;
+  authority?: string | null;
+  authorityKey?: string | null;
+  redirect?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  providerRef?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status:
+    | 'created'
+    | 'redirected'
+    | 'verifying'
+    | 'paid'
+    | 'failed'
+    | 'cancelled'
+    | 'expired'
+    | 'awaiting-review'
+    | 'rejected';
+  failureCode?: string | null;
+  expiresAt: string;
+  destinationCard?: {
+    number?: string | null;
+    holderName?: string | null;
+    bankName?: string | null;
+  };
+  trackingCode?: string | null;
+  payerCardLast4?: string | null;
+  paidAtClaimed?: string | null;
+  submittedAt?: string | null;
+  overdueNotifiedAt?: string | null;
+  reviewedBy?: (number | null) | Staff;
+  reviewedAt?: string | null;
+  rejectReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-methods".
+ */
+export interface PaymentMethod {
+  id: number;
+  type: 'zibal' | 'mock';
+  title: string;
+  /**
+   * Logo URL shown to customers.
+   */
+  logo?: string | null;
+  sortOrder?: number | null;
+  isEnabled?: boolean | null;
+  /**
+   * Percent added to (or, negative, taken off) the invoice amount. -100 < x <= 100.
+   */
+  adjustmentPercent: number;
+  minAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  maxAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  mode: 'sandbox' | 'live';
+  /**
+   * Write-only. Sealed in the browser; leave empty to keep the stored credentials.
+   */
+  credentialsInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sealedCredentials?: string | null;
+  hasCredentials?: boolean | null;
+  cards?:
+    | {
+        number: string;
+        holderName: string;
+        bankName: string;
+        isEnabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  reviewDeadlineHours?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1459,6 +1657,20 @@ export interface DiscountRedemption {
   discount: number | Discount;
   customer: number | Customer;
   order: number | Order;
+  amount: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-settlements".
+ */
+export interface PaymentSettlement {
+  id: number;
+  attempt: string;
+  invoice: number | PaymentInvoice;
+  payment: number | Payment;
+  kind: 'paid' | 'late' | 'mismatch';
   amount: number;
   updatedAt: string;
   createdAt: string;
@@ -1949,6 +2161,147 @@ export interface SmsProvider {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-verifications".
+ */
+export interface PaymentVerification {
+  id: number;
+  attempt: number | PaymentAttempt;
+  provider: string;
+  authority?: string | null;
+  outcome: 'succeeded' | 'failed';
+  verifiedAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  refNumber?: string | null;
+  cardMasked?: string | null;
+  receivedAt: string;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * <provider>:<authority> on successful rows only; the unique index allows one success per authority.
+   */
+  successKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-refunds".
+ */
+export interface PaymentRefund {
+  id: number;
+  invoice: number | PaymentInvoice;
+  attempt: number | PaymentAttempt;
+  amount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  baseAmount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  reason?: string | null;
+  kind: 'manual' | 'provider';
+  status: 'recorded' | 'queued' | 'succeeded' | 'failed';
+  recordedBy?: (number | null) | Staff;
+  items?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-tasks".
+ */
+export interface PaymentTask {
+  id: number;
+  kind: 'deliver' | 'cancel' | 'update';
+  attempt: number | PaymentAttempt;
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'queued' | 'claimed' | 'succeeded' | 'failed';
+  claimedAt?: string | null;
+  runAfter?: string | null;
+  tries: number;
+  lastError?: string | null;
+  result?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-events".
+ */
+export interface PaymentEvent {
+  id: number;
+  name:
+    | 'onInvoicePaid'
+    | 'onInvoicePaidLate'
+    | 'onInvoiceRefunded'
+    | 'onInvoicePartiallyRefunded'
+    | 'onInvoiceDelivered'
+    | 'onAttemptFailed'
+    | 'onCardToCardSubmitted'
+    | 'onCardToCardRejected'
+    | 'onCardToCardReviewOverdue'
+    | 'onTaskFailed';
+  invoice?: (number | null) | PaymentInvoice;
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  dispatchedAt?: string | null;
+  tries: number;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -2023,6 +2376,8 @@ export interface PayloadJob {
           | 'projectNotifications'
           | 'deliverNotificationsSms'
           | 'smsHealth'
+          | 'payment-redispatch-events'
+          | 'payment-card-review-overdue'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -2064,6 +2419,8 @@ export interface PayloadJob {
         | 'projectNotifications'
         | 'deliverNotificationsSms'
         | 'smsHealth'
+        | 'payment-redispatch-events'
+        | 'payment-card-review-overdue'
         | 'schedulePublish'
       )
     | null;
@@ -2202,6 +2559,10 @@ export interface PayloadLockedDocument {
         value: number | OrderRefund;
       } | null)
     | ({
+        relationTo: 'payment-settlements';
+        value: number | PaymentSettlement;
+      } | null)
+    | ({
         relationTo: 'reviews';
         value: number | Review;
       } | null)
@@ -2280,6 +2641,34 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'sms-messages';
         value: number | SmsMessage;
+      } | null)
+    | ({
+        relationTo: 'payment-methods';
+        value: number | PaymentMethod;
+      } | null)
+    | ({
+        relationTo: 'payment-invoices';
+        value: number | PaymentInvoice;
+      } | null)
+    | ({
+        relationTo: 'payment-attempts';
+        value: number | PaymentAttempt;
+      } | null)
+    | ({
+        relationTo: 'payment-verifications';
+        value: number | PaymentVerification;
+      } | null)
+    | ({
+        relationTo: 'payment-refunds';
+        value: number | PaymentRefund;
+      } | null)
+    | ({
+        relationTo: 'payment-tasks';
+        value: number | PaymentTask;
+      } | null)
+    | ({
+        relationTo: 'payment-events';
+        value: number | PaymentEvent;
       } | null);
   globalSlug?: string | null;
   user:
@@ -2833,6 +3222,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   purpose?: T;
   order?: T;
   customOrder?: T;
+  invoice?: T;
   amount?: T;
   paidAmount?: T;
   refundedAmount?: T;
@@ -2900,6 +3290,19 @@ export interface OrderRefundsSelect<T extends boolean = true> {
   restock?: T;
   recordedBy?: T;
   recordedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-settlements_select".
+ */
+export interface PaymentSettlementsSelect<T extends boolean = true> {
+  attempt?: T;
+  invoice?: T;
+  payment?: T;
+  kind?: T;
+  amount?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3316,6 +3719,245 @@ export interface SmsMessagesSelect<T extends boolean = true> {
   sentAt?: T;
   lastError?: T;
   providerData?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-methods_select".
+ */
+export interface PaymentMethodsSelect<T extends boolean = true> {
+  type?: T;
+  title?: T;
+  logo?: T;
+  sortOrder?: T;
+  isEnabled?: T;
+  adjustmentPercent?: T;
+  minAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  maxAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  mode?: T;
+  credentialsInput?: T;
+  sealedCredentials?: T;
+  hasCredentials?: T;
+  cards?:
+    | T
+    | {
+        number?: T;
+        holderName?: T;
+        bankName?: T;
+        isEnabled?: T;
+        id?: T;
+      };
+  reviewDeadlineHours?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-invoices_select".
+ */
+export interface PaymentInvoicesSelect<T extends boolean = true> {
+  ref?:
+    | T
+    | {
+        type?: T;
+        refId?: T;
+      };
+  owner?: T;
+  amount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  items?:
+    | T
+    | {
+        itemId?: T;
+        title?: T;
+        quantity?: T;
+        unitPrice?:
+          | T
+          | {
+              amount?: T;
+              unit?: T;
+            };
+        id?: T;
+      };
+  status?: T;
+  paidAttempt?: T;
+  paidAt?: T;
+  paidAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  refundedAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  expiresAt?: T;
+  delivery?:
+    | T
+    | {
+        status?: T;
+        deliveredAt?: T;
+        invoiceNumber?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-attempts_select".
+ */
+export interface PaymentAttemptsSelect<T extends boolean = true> {
+  invoice?: T;
+  method?: T;
+  methodSnapshot?:
+    | T
+    | {
+        type?: T;
+        title?: T;
+        adjustmentPercent?: T;
+      };
+  baseAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  adjustmentAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  payableAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  idempotencyKey?: T;
+  idempotencyScope?: T;
+  authority?: T;
+  authorityKey?: T;
+  redirect?: T;
+  providerRef?: T;
+  status?: T;
+  failureCode?: T;
+  expiresAt?: T;
+  destinationCard?:
+    | T
+    | {
+        number?: T;
+        holderName?: T;
+        bankName?: T;
+      };
+  trackingCode?: T;
+  payerCardLast4?: T;
+  paidAtClaimed?: T;
+  submittedAt?: T;
+  overdueNotifiedAt?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  rejectReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-verifications_select".
+ */
+export interface PaymentVerificationsSelect<T extends boolean = true> {
+  attempt?: T;
+  provider?: T;
+  authority?: T;
+  outcome?: T;
+  verifiedAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  refNumber?: T;
+  cardMasked?: T;
+  receivedAt?: T;
+  providerData?: T;
+  successKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-refunds_select".
+ */
+export interface PaymentRefundsSelect<T extends boolean = true> {
+  invoice?: T;
+  attempt?: T;
+  amount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  baseAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  reason?: T;
+  kind?: T;
+  status?: T;
+  recordedBy?: T;
+  items?: T;
+  providerData?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-tasks_select".
+ */
+export interface PaymentTasksSelect<T extends boolean = true> {
+  kind?: T;
+  attempt?: T;
+  payload?: T;
+  status?: T;
+  claimedAt?: T;
+  runAfter?: T;
+  tries?: T;
+  lastError?: T;
+  result?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-events_select".
+ */
+export interface PaymentEventsSelect<T extends boolean = true> {
+  name?: T;
+  invoice?: T;
+  payload?: T;
+  dispatchedAt?: T;
+  tries?: T;
+  lastError?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4223,6 +4865,22 @@ export interface TaskSmsHealth {
   output: {
     alerts: number;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPayment-redispatch-events".
+ */
+export interface TaskPaymentRedispatchEvents {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPayment-card-review-overdue".
+ */
+export interface TaskPaymentCardReviewOverdue {
+  input?: unknown;
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

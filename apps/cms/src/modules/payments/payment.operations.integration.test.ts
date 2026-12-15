@@ -15,6 +15,7 @@ import {
   createFixtureCustomOrder,
   createFixtureOrder,
   createFixturePaymentAttempt,
+  createFixtureSdkAttempt,
   createFixtureVariant,
   customerAssertionHeaders,
   fixtureOperationErrors,
@@ -195,34 +196,12 @@ if (!payload) {
     );
   });
 
-  test("the expiry job skips an overdue order with a verifying attempt", async () => {
-    const { expireOrder } = await import("@/modules/orders");
-    const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
-    await createFixturePaymentAttempt(payload, {
-      authority: `fixture-${randomUUID()}`,
-      order,
-      status: "verifying",
-      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
-    });
-
-    const expired = await expireOrder(await localReq(payload), order.id);
-    const stored = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
-
-    assert.equal(expired, false);
-    assert.equal(stored.status, "pending-payment");
-  });
-
   test("a customer cancel of an order with a verifying attempt answers 409", async () => {
     const { orderHandlers } = await import("@/modules/orders");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
-    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
-    await createFixturePaymentAttempt(payload, {
-      authority: `fixture-${randomUUID()}`,
-      order,
-      status: "verifying",
-      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
-    });
+    const order = await createFixtureOrder(payload, { customer, finalAmount: ORDER_AMOUNT, items: [{ quantity: 1, variant, }], });
+    await createFixtureSdkAttempt(payload, { status: "verifying", target: orderTarget(order), });
 
     await assert.rejects(
       orderHandlers.cancel({
@@ -239,13 +218,8 @@ if (!payload) {
     const { orderHandlers } = await import("@/modules/orders");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
-    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
-    await createFixturePaymentAttempt(payload, {
-      authority: `fixture-${randomUUID()}`,
-      order,
-      status: "verifying",
-      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
-    });
+    const order = await createFixtureOrder(payload, { customer, finalAmount: ORDER_AMOUNT, items: [{ quantity: 1, variant, }], });
+    await createFixtureSdkAttempt(payload, { status: "verifying", target: orderTarget(order), });
     const req = await localReq(payload, await customerAssertionHeaders(customer.id));
 
     const detail = await orderHandlers.getForCustomer({
@@ -663,29 +637,6 @@ if (!payload) {
     });
 
     assert.deepEqual(attempts.docs.map((attempt) => attempt.status), ["created"]);
-  });
-
-  test("createAttempt while an attempt is verifying answers 409", async () => {
-    const { paymentHandlers } = await import("./payment.operations");
-    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
-    const customer = await createFixtureCustomer(payload);
-    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 1, variant, }], });
-    await createFixturePaymentAttempt(payload, {
-      authority: `fixture-${randomUUID()}`,
-      order,
-      status: "verifying",
-      verifyingUntil: new Date(Date.now() + 60_000).toISOString(),
-    });
-
-    await assert.rejects(
-      paymentHandlers.createAttempt({
-        errors: fixtureOperationErrors,
-        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
-        operation,
-        req: await localReq(payload, await customerAssertionHeaders(customer.id)),
-      }),
-      { status: 409, },
-    );
   });
 
   test("a createAttempt replay of an expired attempt answers 409", async () => {

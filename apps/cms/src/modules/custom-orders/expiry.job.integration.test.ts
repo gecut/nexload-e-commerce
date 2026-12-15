@@ -9,6 +9,7 @@ import {
   createFixtureCustomer,
   createFixtureCustomOrder,
   createFixtureCustomOrderPayment,
+  createFixtureSdkAttempt,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
 
@@ -35,10 +36,9 @@ if (!payload) {
       customer,
       depositDeadline: new Date(Date.now() - 60_000).toISOString(),
     });
-    const { attempt, } = await createFixtureCustomOrderPayment(payload, {
-      attempt: { authority: `fixture-${customOrder.id}`, status: "verifying", verifyingUntil: new Date(Date.now() + 60_000).toISOString(), },
-      customOrder,
-      purpose: "deposit",
+    const attempt = await createFixtureSdkAttempt(payload, {
+      status: "verifying",
+      target: { customOrderId: customOrder.id, purpose: "deposit", targetType: "custom-order", },
     });
 
     assert.equal(await expireCustomOrder(await jobReq(payload), customOrder.id), false);
@@ -46,10 +46,10 @@ if (!payload) {
 
     // Once the verification ends without a capture, the next run expires the custom order.
     await payload.update({
-      collection: "legacy-payment-attempts",
+      collection: "payment-attempts",
       context: FIXTURE_CONTEXT,
       data: { status: "failed", },
-      id: attempt?.id ?? 0,
+      id: attempt.id,
       overrideAccess: true,
     });
     assert.equal(await expireCustomOrder(await jobReq(payload), customOrder.id), true);

@@ -62,7 +62,15 @@ import {
   Notifications,
 } from "@/modules/notifications";
 import { OrderEvents, orderExpiryJob, orderHandlers, OrderItems, Orders } from "@/modules/orders";
-import { PaymentAttempts, paymentHandlers, Payments, PaymentVerifications } from "@/modules/payments";
+import {
+  createShopPaymentPlugin,
+  PAYMENT_QUEUE,
+  PaymentAttempts,
+  paymentHandlers,
+  Payments,
+  PaymentSettlements,
+  PaymentVerifications,
+} from "@/modules/payments";
 import { PaymentRefunds } from "@/modules/refunds";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { CommercePolicyGlobal } from "@/modules/settings";
@@ -90,7 +98,8 @@ const jobs: JobsConfig = {
     { queue: "default", },
     { queue: "commerce-orders", },
     { queue: "commerce-notifications", },
-    { queue: "commerce-notifications-sms", }
+    { queue: "commerce-notifications-sms", },
+    { queue: PAYMENT_QUEUE, }
   ],
   tasks: [
     orderExpiryJob,
@@ -188,6 +197,7 @@ export const commerceCollections = [
   PaymentAttempts,
   PaymentVerifications,
   PaymentRefunds,
+  PaymentSettlements,
   Reviews,
   Notifications,
   NotificationDeliveries,
@@ -260,10 +270,12 @@ export default buildConfig({
     ...nexloadPreset({
       audit: {
         // these collections are written by jobs on every event; auditing them only adds log volume
-        exclude: ["outbox-events", "auth-challenges", "notification-deliveries", "sms-messages", "sms-dispatch-keys"],
+        exclude: ["outbox-events", "auth-challenges", "notification-deliveries", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks"],
       },
     }),
     createShopSmsPlugin(),
+    // Task 15 passes the shop's payment event handlers here (`events`).
+    createShopPaymentPlugin(),
   ],
   secret: cmsEnv.payloadSecret,
   sharp,

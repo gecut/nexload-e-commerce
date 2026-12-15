@@ -9,9 +9,11 @@ import type { PaymentHandlers } from "./payment.types";
 import { lockAttemptByReference, lockTargetThenAttempt } from "./_attempt-lock.service";
 import { toPaymentAttemptProjection } from "./_attempt.mapper";
 import { createAttemptHandler } from "./_create-attempt.operations";
+import { describeAttemptHandler } from "./_describe-attempt.operations";
 import { prepareVerificationHandler } from "./_prepare-verification.operations";
 import { recordVerificationHandler } from "./_record-verification.operations";
 import { rejectRefundHandler, settleRefundHandler } from "./_refund.operations";
+import { resolveInvoiceHandler } from "./_resolve-invoice.operations";
 import { paymentTargetOf } from "./target.util";
 
 /** The customer who owns a payment's target (order or custom order, read at `depth: 2`); null when it is not populated. */
@@ -72,6 +74,8 @@ export const paymentHandlers: PaymentHandlers = {
 
   createAttempt: createAttemptHandler,
 
+  describeAttempt: describeAttemptHandler,
+
   async listStaleVerifications({ input, req, }) {
     const attempts = await req.payload.find({
       collection: "legacy-payment-attempts",
@@ -125,6 +129,8 @@ export const paymentHandlers: PaymentHandlers = {
   recordVerification: recordVerificationHandler,
 
   rejectRefund: rejectRefundHandler,
+
+  resolveInvoice: resolveInvoiceHandler,
 
   settleRefund: settleRefundHandler,
 };

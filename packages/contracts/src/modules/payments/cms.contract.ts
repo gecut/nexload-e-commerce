@@ -11,6 +11,7 @@ import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
+import { AttemptStatusSchema } from "@nexload-sdk/payment";
 
 import { commerceOperationErrors, moneyAmountSchema } from "../../shared/lib/index";
 import { customOrderPaymentPurposeSchema } from "../custom-orders/index";
@@ -18,6 +19,12 @@ import { paymentTargetSchema } from "./result.schema";
 
 /** Why `createAttempt` refused: the target is not payable now, owes nothing, is being verified, or the replayed attempt is closed. */
 const paymentAttemptConflictReasons = ["not-payable", "nothing-to-pay", "payment-in-progress", "attempt-closed"] as const;
+
+/** Why `resolveInvoice` refused: the target is not payable now, owes nothing, or a verification is running. */
+const resolveInvoiceConflictReasons = ["not-payable", "nothing-to-pay", "payment-in-progress"] as const;
+
+/** How the shop booked a captured SDK attempt (`payment-settlements`). */
+const settlementKindSchema = z.enum(["paid", "late", "mismatch"]);
 
 const attemptCommonInput = {
   customerId: customerEntity.idSchema,
@@ -73,6 +80,17 @@ export const paymentsCmsContract = {
       attemptId: paymentAttemptEntity.idSchema,
       gatewayToken: z.string().min(1)
         .nullable(),
+    }),
+  }),
+  /** What the API result page needs about one SDK attempt: its target, status, how it was booked and why it was refused. */
+  describeAttempt: operation({
+    errors: commerceOperationErrors,
+    input: z.object({ attemptId: z.string().regex(/^\d{1,12}$/u), }),
+    output: z.object({
+      attemptStatus: AttemptStatusSchema,
+      rejectionReason: paymentRejectionReasonSchema.nullable(),
+      settlement: settlementKindSchema.nullable(),
+      target: paymentTargetSchema.nullable(),
     }),
   }),
   listStaleVerifications: operation({
@@ -142,6 +160,24 @@ export const paymentsCmsContract = {
       refundId: paymentRefundEntity.idSchema,
     }),
     output: refundProjectionSchema,
+  }),
+  /** The open SDK invoice of a payable target, created or replaced when missing or stale. */
+  resolveInvoice: operation({
+    errors: {
+      ...commerceOperationErrors,
+      CONFLICT: {
+        ...commerceOperationErrors.CONFLICT,
+        data: z.object({ reason: z.enum(resolveInvoiceConflictReasons), }),
+      },
+    },
+    input: z.object({
+      customerId: customerEntity.idSchema,
+      target: paymentTargetSchema,
+    }),
+    output: z.object({
+      amount: moneyAmountSchema,
+      invoiceId: z.string().min(1),
+    }),
   }),
   settleRefund: operation({
     errors: commerceOperationErrors,

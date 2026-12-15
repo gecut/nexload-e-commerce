@@ -3,7 +3,7 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
-import { lockCustomOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
+import { hasPaidInvoice, invoiceRefOf, lockCustomOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
 
 import type { CustomOrderRefusal } from "./lifecycle.service";
 
@@ -38,7 +38,13 @@ export async function expireCustomOrder(req: PayloadRequest, id: number): Promis
   try {
     const locked = await lockCustomOrderForUpdate(req, id);
 
-    if (!locked || locked.status !== "awaiting-deposit" || Date.parse(locked.depositDeadline) > Date.now()) {
+    if (
+      !locked
+      || locked.status !== "awaiting-deposit"
+      || Date.parse(locked.depositDeadline) > Date.now()
+      // The SDK marked the deposit invoice paid and the `onInvoicePaid` handler has not moved the order yet.
+      || await hasPaidInvoice(req, [invoiceRefOf({ customOrderId: id, purpose: "deposit", targetType: "custom-order", })])
+    ) {
       if (started) await commitTransaction(req);
 
       return false;

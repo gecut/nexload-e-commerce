@@ -3,7 +3,7 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
-import { lockOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
+import { hasPaidInvoice, invoiceRefOf, lockOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
 
 import type { TransitionRefusal } from "./lifecycle.service";
 
@@ -43,6 +43,8 @@ export async function expireOrder(req: PayloadRequest, id: number): Promise<bool
       || order.stockReleasedAt !== null
       || order.paymentDeadline === null
       || Date.parse(order.paymentDeadline) > Date.now()
+      // The SDK marked the invoice paid and the `onInvoicePaid` handler has not moved the order yet: it is paid, not late.
+      || await hasPaidInvoice(req, [invoiceRefOf({ orderId: id, purpose: "full", targetType: "order", })])
     ) {
       if (started) await commitTransaction(req);
 

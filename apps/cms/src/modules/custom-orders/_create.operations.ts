@@ -8,7 +8,7 @@ import { match } from "ts-pattern";
 import { requireCustomer } from "@/modules/auth";
 import { availableShippingMethods, resolveProvinceCode, shippingCost, toShippingOption } from "@/modules/checkout";
 import { readCommercePolicy } from "@/modules/settings";
-import { isUniqueViolation, nextCustomOrderNumber, relationId, writeCmsEvent } from "@/shared/lib";
+import { ensureTargetInvoice, isUniqueViolation, nextCustomOrderNumber, relationId, writeCmsEvent } from "@/shared/lib";
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import type { CustomOrder } from "../../generated/payload-types";
@@ -189,6 +189,8 @@ export async function createCustomOrder({
       overrideAccess: true,
       req,
     });
+    // The deposit is collected through an SDK invoice that expires with the deposit deadline; no deposit, no invoice.
+    if (order.depositAmount > 0) await ensureTargetInvoice(req, { customOrderId: order.id, purpose: "deposit", targetType: "custom-order", });
 
     if (started) await commitTransaction(req);
 

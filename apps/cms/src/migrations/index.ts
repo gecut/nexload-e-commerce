@@ -6,6 +6,7 @@ import * as migration_20261213_134817_contact_channel_youtube_x from './20261213
 import * as migration_20261215_121827_sms_sdk from './20261215_121827_sms_sdk';
 import * as migration_20261215_125949_sms_settings_credit from './20261215_125949_sms_settings_credit';
 import * as migration_20261215_132113_rename_legacy_payment_collections from './20261215_132113_rename_legacy_payment_collections';
+import * as migration_20261215_133855_payment_sdk from './20261215_133855_payment_sdk';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261215_132113_rename_legacy_payment_collections.up,
     down: migration_20261215_132113_rename_legacy_payment_collections.down,
     name: '20261215_132113_rename_legacy_payment_collections',
+  },
+  {
+    up: migration_20261215_133855_payment_sdk.up,
+    down: migration_20261215_133855_payment_sdk.down,
+    name: '20261215_133855_payment_sdk'
   },
 ];
