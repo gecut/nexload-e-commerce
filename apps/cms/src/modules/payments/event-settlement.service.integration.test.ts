@@ -3,6 +3,7 @@ import type { Payload, PayloadRequest } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
 import { commitTransaction, createLocalReq, initTransaction } from "payload";
 
 import type { InvoiceTarget } from "@/shared/lib";
@@ -21,6 +22,13 @@ import {
 import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
+
+// The incident paths write error logs on purpose; capture them so the run stays quiet and tests can read them.
+const logs = captureLogs("cms", "trace");
+
+function loggedEvents(name: string) {
+  return logs.records().filter((record) => record.event === name);
+}
 
 const ORDER_AMOUNT = 250_000;
 const INCIDENT_REASON = "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.";
@@ -232,6 +240,7 @@ if (!payload) {
       { payload: { orderId: order.id, reason: "order-expired", }, type: "payment.rejected", },
     ]);
     assert.equal((await settlementsOf(payload, paymentId))[0]?.kind, "late");
+    assert.ok(loggedEvents("payment.verification.incident").some((record) => record.attemptId === attemptId));
   });
 
   test("a second paid attempt on an already-paid order is late: incident refund, order unchanged (Review Focus 1)", async () => {
@@ -438,5 +447,60 @@ if (!payload) {
     assert.equal((await paymentOf(payload, wrong.paymentId)).paidAmount, 1_000);
     assert.equal((await refundsOf(payload, wrong.paymentId)).length, 0);
     assert.equal((await settlementsOf(payload, wrong.paymentId))[0]?.kind, "mismatch");
+  });
+
+  test("two attempts on one order settled at the same time both complete: paid once, one incident refund", async () => {
+    const { onInvoicePaid, onInvoicePaidLate } = await handlers();
+
+    for (let round = 0; round < 5; round += 1) {
+      const order = await pendingOrder(payload);
+      const first = await attemptOn(payload, orderTarget(order));
+      const second = await attemptOn(payload, orderTarget(order));
+
+      await markInvoicePaid(payload, first.invoiceId);
+      await Promise.all([
+        onInvoicePaid(paidEvent("onInvoicePaid", first.invoiceId, first.attemptId, toman(ORDER_AMOUNT)), await eventReq(payload)),
+        onInvoicePaidLate(paidEvent("onInvoicePaidLate", second.invoiceId, second.attemptId, toman(ORDER_AMOUNT)), await eventReq(payload)),
+      ]);
+      const paidTransitions: { totalDocs: number } = await payload.find({
+        collection: "order-events",
+        depth: 0,
+        overrideAccess: true,
+        where: { and: [{ order: { equals: order.id, }, }, { type: { equals: "paid", }, }], },
+      });
+
+      assert.equal(await orderStatus(payload, order.id), "paid");
+      assert.equal(paidTransitions.totalDocs, 1);
+      assert.equal((await paymentOf(payload, first.paymentId)).paidAmount, 2 * ORDER_AMOUNT);
+      assert.deepEqual((await refundsOf(payload, first.paymentId)).map(({ amount, cause, }) => ({ amount, cause, })), [
+        { amount: ORDER_AMOUNT, cause: "verification-incident", },
+      ]);
+    }
+  });
+
+  test("a late balance payment on a custom order still awaiting its deposit is not order-already-paid", async () => {
+    const { lateRejection } = await import("./_invoice-target.service");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, });
+    const target = { customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", } as const;
+
+    assert.equal(customOrder.status, "awaiting-deposit");
+    assert.equal(await lateRejection(await serviceReq(payload), target), "session-expired");
+    await payload.update({ collection: "custom-orders", data: { status: "ready-to-ship", }, id: customOrder.id, overrideAccess: true, });
+    assert.equal(await lateRejection(await serviceReq(payload), target), "order-already-paid");
+  });
+
+  test("a malformed SDK payload is logged once as payment.event.payload_invalid and dropped without retry", async () => {
+    const { onAttemptFailed, onInvoicePaid } = await handlers();
+    const order = await pendingOrder(payload);
+    const { invoiceId, paymentId, } = await attemptOn(payload, orderTarget(order));
+    const before = loggedEvents("payment.event.payload_invalid").length;
+
+    await onInvoicePaid({ invoiceId, name: "onInvoicePaid", payload: { attemptId: "x", }, }, await eventReq(payload));
+    await onAttemptFailed({ invoiceId, name: "onAttemptFailed", payload: null, }, await eventReq(payload));
+
+    assert.equal(loggedEvents("payment.event.payload_invalid").length, before + 2);
+    assert.equal((await settlementsOf(payload, paymentId)).length, 0);
+    assert.equal((await paymentOf(payload, paymentId)).paidAmount, 0);
   });
 }

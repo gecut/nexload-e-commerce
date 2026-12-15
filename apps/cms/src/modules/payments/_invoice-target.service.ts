@@ -53,16 +53,22 @@ export async function lateRejection(req: PayloadRequest, target: InvoiceTarget):
         req,
       });
       const status = z.enum(customOrderStatuses).parse(customOrder.status);
-      const stillDue = (purpose === "deposit" && status === "awaiting-deposit") || (purpose === "balance" && status === "awaiting-balance");
 
-      if (stillDue) return "session-expired" as const;
-
-      return match(status)
-        .with("expired", () => "order-expired" as const)
-        .with("cancelled", () => "order-cancelled" as const)
+      return match({ purpose, status, })
+        .with({ status: "expired", }, () => "order-expired" as const)
+        .with({ status: "cancelled", }, () => "order-cancelled" as const)
+        // The purpose is still due: the customer paid through an ended invoice and may pay again.
+        .with({ purpose: "deposit", status: "awaiting-deposit", }, { purpose: "balance", status: "awaiting-balance", }, () => "session-expired" as const)
         .with(
-          P.union("awaiting-deposit", "deposit-paid", "design-review", "in-production", "awaiting-balance", "ready-to-ship", "shipped", "delivered"),
+          { purpose: "deposit", status: P.union("deposit-paid", "design-review", "in-production", "awaiting-balance", "ready-to-ship", "shipped", "delivered"), },
+          { purpose: "balance", status: P.union("ready-to-ship", "shipped", "delivered"), },
           () => "order-already-paid" as const,
+        )
+        // A balance before production ends is not due yet and nothing paid it. The reason set has no `not-payable`;
+        // `session-expired` ("this payment is no longer valid") is the closest one the result page reads.
+        .with(
+          { purpose: "balance", status: P.union("awaiting-deposit", "deposit-paid", "design-review", "in-production"), },
+          () => "session-expired" as const,
         )
         .exhaustive();
     })

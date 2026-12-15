@@ -11,7 +11,7 @@ import {
   logCustomOrderTransitioned,
 } from "@/modules/custom-orders";
 import { applyOrderTransition, logOrderTransitioned, type TransitionRequest } from "@/modules/orders";
-import { type InvoiceTarget } from "@/shared/lib";
+import { type InvoiceTarget, writeCmsError } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 import { type PaymentEvent, type PaymentEventHandlers } from "@nexload-sdk/payment/payload";
 
@@ -52,6 +52,24 @@ const failedPayloadSchema = z.object({ attemptId: attemptIdSchema, failureCode: 
 
 /** The SDK failure code of a capture whose verified amount differs from the attempt's payable amount. */
 const AMOUNT_MISMATCH = "AMOUNT_MISMATCH";
+
+/**
+ * Reads an SDK event payload. A payload of the wrong shape is logged once and dropped: throwing would leave the event
+ * undispatched, and the SDK redispatch job retries without a limit (`sdk:payment/src/payload/events/jobs.ts:17-50`, no `tries` cap),
+ * so a payload that can never parse would be retried for ever. Only the issue count is logged, never the payload.
+ */
+function parsePayload<Schema extends z.ZodType>(schema: Schema, event: PaymentEvent): z.infer<Schema> | null {
+  const parsed = schema.safeParse(event.payload);
+
+  if (parsed.success) return parsed.data;
+  writeCmsError(
+    { durationMs: 0, event: "payment.event.payload_invalid", eventName: event.name, invoiceId: event.invoiceId, issueCount: parsed.error.issues.length, },
+    parsed.error,
+    "Payment event payload has an unexpected shape; event dropped",
+  );
+
+  return null;
+}
 
 /** Runs `work` in one transaction on the event's request: every write of a handler commits or rolls back together. */
 async function inTransaction(req: PayloadRequest, work: () => Promise<void>): Promise<void> {
@@ -124,16 +142,20 @@ export function createPaymentEventHandlers(
 ): ShopPaymentEventHandlers {
   /** `onInvoicePaid`: the target moves (order `paid`, custom order on), or takes the late path when it refuses. */
   async function onInvoicePaid(event: PaymentEvent, req: PayloadRequest): Promise<void> {
-    const { amount, attemptId, methodType, } = paidPayloadSchema.parse(event.payload);
+    const paid = parsePayload(paidPayloadSchema, event);
+
+    if (!paid) return;
+    const { amount, attemptId, methodType, } = paid;
 
     await inTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
       const captured = capturedToman(amount);
       const kind: PaymentSettlementKind = captured.exact ? "paid" : "mismatch";
+      // The target lock comes first: the settlement row's foreign keys hold the payment row (target -> payment -> refund).
+      await lockTarget(req, context.target);
       const booked = await recordSettlement(req, { amount: captured.amount, attemptId, invoiceId: event.invoiceId, kind, paymentId: context.paymentId, });
 
       if (booked === "duplicate") return;
-      await lockTarget(req, context.target);
       if (!captured.exact) return bookIncident(req, context, { amount: captured.amount, attemptId, kind: "mismatch", });
       const application = await match(context.target)
         .with({ targetType: "order", }, (target) => applyOrderPayment(req, dependencies, target, methodType))
@@ -159,16 +181,20 @@ export function createPaymentEventHandlers(
 
   /** `onInvoicePaidLate`: the invoice could not take the payment (ended, cancelled, paid by another attempt). */
   async function onInvoicePaidLate(event: PaymentEvent, req: PayloadRequest): Promise<void> {
-    const { amount, attemptId, } = paidPayloadSchema.parse(event.payload);
+    const paid = parsePayload(paidPayloadSchema, event);
+
+    if (!paid) return;
+    const { amount, attemptId, } = paid;
 
     await inTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
       const captured = capturedToman(amount);
       const kind = captured.exact ? "late" as const : "mismatch" as const;
+      // The target lock comes first: the settlement row's foreign keys hold the payment row (target -> payment -> refund).
+      await lockTarget(req, context.target);
       const booked = await recordSettlement(req, { amount: captured.amount, attemptId, invoiceId: event.invoiceId, kind, paymentId: context.paymentId, });
 
       if (booked === "duplicate") return;
-      await lockTarget(req, context.target);
       await bookIncident(req, context, { amount: captured.amount, attemptId, kind, });
     });
   }
@@ -179,10 +205,11 @@ export function createPaymentEventHandlers(
       const context = await settlementContext(req, event.invoiceId);
       // A success reported with no amount is a mismatch too; nothing is known to be captured, so nothing is booked.
       const amount = (await mismatchedAmount(req, attemptId))?.amount ?? 0;
+      // The target lock comes first: the settlement row's foreign keys hold the payment row (target -> payment -> refund).
+      await lockTarget(req, context.target);
       const booked = await recordSettlement(req, { amount, attemptId, invoiceId: event.invoiceId, kind: "mismatch", paymentId: context.paymentId, });
 
       if (booked === "duplicate") return;
-      await lockTarget(req, context.target);
       await bookIncident(req, context, { amount, attemptId, kind: "mismatch", });
     });
   }
@@ -201,7 +228,10 @@ export function createPaymentEventHandlers(
   }
 
   async function onAttemptFailed(event: PaymentEvent, req: PayloadRequest): Promise<void> {
-    const { attemptId, failureCode, } = failedPayloadSchema.parse(event.payload);
+    const failed = parsePayload(failedPayloadSchema, event);
+
+    if (!failed) return;
+    const { attemptId, failureCode, } = failed;
 
     await match(failureCode)
       .with(AMOUNT_MISMATCH, () => settleMismatch(event, req, attemptId))
