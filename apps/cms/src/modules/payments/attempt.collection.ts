@@ -20,13 +20,14 @@ const ownerOfPaymentTargetOrPrivileged: Access = ({ req }) => {
 };
 
 export const PaymentAttempts: CollectionConfig = {
-  slug: "payment-attempts",
+  slug: "legacy-payment-attempts",
   labels: { plural: "تلاش‌های پرداخت", singular: "تلاش پرداخت", },
+  // Legacy rows: the SDK payment plugin owns `payment-attempts`. Writable only while the legacy pipeline drains.
   access: {
-    create: serviceOrAdmin,
+    create: serviceOrAdmin, // drain only, see plan Task 19
     delete: nobody,
     read: ownerOfPaymentTargetOrPrivileged,
-    update: serviceOrAdmin,
+    update: serviceOrAdmin, // drain only, see plan Task 19
   },
   admin: { hidden: true, },
   fields: payloadFields(paymentAttemptEntity).all(),

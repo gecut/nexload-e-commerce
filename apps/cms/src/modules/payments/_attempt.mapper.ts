@@ -1,6 +1,6 @@
-import type { PaymentAttempt } from "../../generated/payload-types";
+import type { LegacyPaymentAttempt } from "../../generated/payload-types";
 
-export function toPaymentAttemptProjection(attempt: PaymentAttempt) {
+export function toPaymentAttemptProjection(attempt: LegacyPaymentAttempt) {
   return {
     amount: attempt.amount,
     attemptId: attempt.id,

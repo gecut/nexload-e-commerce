@@ -99,7 +99,7 @@ async function openInTransaction(database: Payload, payment: Payment, amount: nu
 }
 
 function storedRefund(database: Payload, id: number) {
-  return database.findByID({ collection: "payment-refunds", depth: 0, id, overrideAccess: true, });
+  return database.findByID({ collection: "order-refunds", depth: 0, id, overrideAccess: true, });
 }
 
 function storedPayment(database: Payload, id: number) {
@@ -111,7 +111,7 @@ async function storeRawDestination(database: Payload, refundId: number, destinat
   const drizzle = (database.db as unknown as { drizzle: { execute(query: unknown): Promise<unknown> } }).drizzle;
 
   await drizzle.execute(sql`
-    UPDATE payment_refunds
+    UPDATE order_refunds
     SET destination_sheba = ${destination.sheba}, destination_card_number = ${destination.cardNumber}
     WHERE id = ${refundId}
   `);
@@ -162,7 +162,7 @@ if (!payload) {
       openInTransaction(payload, payment, 300_000)
     ]);
     const pending = await payload.count({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       overrideAccess: true,
       where: { payment: { equals: payment.id, }, },
     });
@@ -178,7 +178,7 @@ if (!payload) {
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, PAID_AMOUNT);
     await payload.update({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
       id: refundId,
       overrideAccess: true,
@@ -245,7 +245,7 @@ if (!payload) {
     const payment = await paidPayment(payload);
     const { refundId } = await openInTransaction(payload, payment, 200_000);
     await payload.update({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
       id: refundId,
       overrideAccess: true,

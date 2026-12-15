@@ -84,7 +84,7 @@ function lockTarget(req: PayloadRequest, target: PaymentTarget): Promise<LockedT
 /** The attempt a gateway reference names, with its payment id and target; null when none does. */
 async function findAttemptByReference(req: PayloadRequest, reference: VerificationReference) {
   const attempts = await req.payload.find({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     depth: 1,
     limit: 1,
     overrideAccess: false,

@@ -19,7 +19,7 @@ for (const field of fields) {
 }
 
 export const PaymentRefunds: CollectionConfig = {
-  slug: "payment-refunds",
+  slug: "order-refunds",
   labels: { plural: "بازپرداخت‌ها", singular: "بازپرداخت", },
   // Rows change only through the refund operations.
   access: {

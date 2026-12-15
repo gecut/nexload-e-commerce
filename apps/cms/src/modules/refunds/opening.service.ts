@@ -28,7 +28,7 @@ export async function remainingRefundable(req: PayloadRequest, paymentId: number
   if (!payment) throw new Error("PAYMENT_NOT_FOUND");
   const pending = await postgresTransaction(req).execute<{ amount: number | string }>(sql`
     SELECT amount
-    FROM payment_refunds
+    FROM order_refunds
     WHERE payment_id = ${paymentId} AND status = 'pending'
   `);
 
@@ -52,7 +52,7 @@ export async function openRefund(
 
   // Deliberate overrideAccess exception: refunds have no create access; callers check their actor first.
   const refund = await req.payload.create({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     data: {
       amount: input.amount,
       cause: input.cause,

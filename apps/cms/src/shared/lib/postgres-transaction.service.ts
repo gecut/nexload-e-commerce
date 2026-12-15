@@ -112,7 +112,7 @@ export async function lockPaymentAttemptForUpdate(
     verifying_until: string | Date | null
   }>(sql`
     SELECT amount, authority, expires_at, rejection_reason, status, verifying_until
-    FROM payment_attempts
+    FROM legacy_payment_attempts
     WHERE id = ${attemptId}
     FOR UPDATE
   `);

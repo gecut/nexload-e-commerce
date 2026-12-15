@@ -11,7 +11,7 @@ import type { Payment } from "../../generated/payload-types";
  */
 export async function hasVerifyingCustomOrderAttempt(req: PayloadRequest, customOrderId: number): Promise<boolean> {
   const verifying = await req.payload.count({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     overrideAccess: true,
     req,
     where: {

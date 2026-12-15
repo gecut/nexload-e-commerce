@@ -9,7 +9,7 @@ import { awaitsRefundDestination, refundProjection, staffOrderRefunds } from "@/
 import { readCommercePolicy } from "@/modules/settings";
 import { isAdmin } from "@/shared/lib";
 
-import type { PaymentRefund } from "../../generated/payload-types";
+import type { OrderRefund } from "../../generated/payload-types";
 
 import { staffActions } from "./lifecycle.service";
 import { toOrderSummary } from "./order.mapper";
@@ -18,7 +18,7 @@ import { hasVerifyingAttempt, orderSummaryContext } from "./summary-context.serv
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 
 /** A refund as staff see it; the destination is given only for a pending refund, the one still to be paid. */
-function staffRefund(refund: PaymentRefund) {
+function staffRefund(refund: OrderRefund) {
   const destination = refund.destination;
 
   return {

@@ -9,7 +9,7 @@ export const paymentVerificationEntity = defineEntity({
   fields: {
     attempt: field.relationship({
       payload: { index: true, },
-      relationTo: "payment-attempts",
+      relationTo: "legacy-payment-attempts",
       required: true,
     }),
     provider: ltrTextField({ index: true, label: "درگاه", required: true, }),

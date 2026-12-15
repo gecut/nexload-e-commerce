@@ -46,7 +46,7 @@ if (!payload) {
 
     // Once the verification ends without a capture, the next run expires the custom order.
     await payload.update({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       context: FIXTURE_CONTEXT,
       data: { status: "failed", },
       id: attempt?.id ?? 0,
@@ -70,7 +70,7 @@ if (!payload) {
     });
 
     assert.equal(await expireCustomOrder(await jobReq(payload), customOrder.id), true);
-    const stored = await payload.findByID({ collection: "payment-attempts", depth: 0, id: attempt?.id ?? 0, overrideAccess: true, });
+    const stored = await payload.findByID({ collection: "legacy-payment-attempts", depth: 0, id: attempt?.id ?? 0, overrideAccess: true, });
 
     assert.equal(stored.status, "cancelled");
     assert.equal(await storedStatus(payload, customOrder.id), "expired");

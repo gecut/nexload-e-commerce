@@ -76,7 +76,7 @@ async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<
 
   if (payments.docs.length === 0) return;
   await req.payload.update({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     data: { status: "cancelled", },
     overrideAccess: true,
     req,

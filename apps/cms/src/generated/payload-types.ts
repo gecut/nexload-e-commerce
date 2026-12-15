@@ -94,9 +94,9 @@ export interface Config {
     'order-items': OrderItem;
     'order-events': OrderEvent;
     payments: Payment;
-    'payment-attempts': PaymentAttempt;
-    'payment-verifications': PaymentVerification;
-    'payment-refunds': PaymentRefund;
+    'legacy-payment-attempts': LegacyPaymentAttempt;
+    'legacy-payment-verifications': LegacyPaymentVerification;
+    'order-refunds': OrderRefund;
     reviews: Review;
     notifications: Notification;
     'notification-deliveries': NotificationDelivery;
@@ -150,11 +150,11 @@ export interface Config {
       payment: 'payments';
     };
     payments: {
-      attempts: 'payment-attempts';
-      refunds: 'payment-refunds';
+      attempts: 'legacy-payment-attempts';
+      refunds: 'order-refunds';
     };
-    'payment-attempts': {
-      verifications: 'payment-verifications';
+    'legacy-payment-attempts': {
+      verifications: 'legacy-payment-verifications';
     };
     'custom-orders': {
       files: 'custom-order-files';
@@ -189,9 +189,9 @@ export interface Config {
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
     'order-events': OrderEventsSelect<false> | OrderEventsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
-    'payment-attempts': PaymentAttemptsSelect<false> | PaymentAttemptsSelect<true>;
-    'payment-verifications': PaymentVerificationsSelect<false> | PaymentVerificationsSelect<true>;
-    'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
+    'legacy-payment-attempts': LegacyPaymentAttemptsSelect<false> | LegacyPaymentAttemptsSelect<true>;
+    'legacy-payment-verifications': LegacyPaymentVerificationsSelect<false> | LegacyPaymentVerificationsSelect<true>;
+    'order-refunds': OrderRefundsSelect<false> | OrderRefundsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
@@ -917,12 +917,12 @@ export interface Payment {
   status?: ('pending' | 'paid' | 'failed' | 'partially-refunded' | 'refunded') | null;
   paidAt?: string | null;
   attempts?: {
-    docs?: (number | PaymentAttempt)[];
+    docs?: (number | LegacyPaymentAttempt)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
   refunds?: {
-    docs?: (number | PaymentRefund)[];
+    docs?: (number | OrderRefund)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -1161,9 +1161,9 @@ export interface CustomOrderEvent {
  * تلاش‌های اتصال هر پرداخت به درگاه و وضعیت نتیجه آن‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-attempts".
+ * via the `definition` "legacy-payment-attempts".
  */
-export interface PaymentAttempt {
+export interface LegacyPaymentAttempt {
   id: number;
   payment: number | Payment;
   /**
@@ -1180,7 +1180,7 @@ export interface PaymentAttempt {
   verifyingUntil?: string | null;
   expiresAt: string;
   verifications?: {
-    docs?: (number | PaymentVerification)[];
+    docs?: (number | LegacyPaymentVerification)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -1191,11 +1191,11 @@ export interface PaymentAttempt {
  * پاسخ‌های ثبت‌شده از راستی‌آزمایی تراکنش در درگاه.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-verifications".
+ * via the `definition` "legacy-payment-verifications".
  */
-export interface PaymentVerification {
+export interface LegacyPaymentVerification {
   id: number;
-  attempt: number | PaymentAttempt;
+  attempt: number | LegacyPaymentAttempt;
   provider: string;
   providerReference: string;
   outcome?: ('succeeded' | 'failed') | null;
@@ -1216,9 +1216,9 @@ export interface PaymentVerification {
  * تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-refunds".
+ * via the `definition` "order-refunds".
  */
-export interface PaymentRefund {
+export interface OrderRefund {
   id: number;
   payment: number | Payment;
   amount: number;
@@ -2190,16 +2190,16 @@ export interface PayloadLockedDocument {
         value: number | Payment;
       } | null)
     | ({
-        relationTo: 'payment-attempts';
-        value: number | PaymentAttempt;
+        relationTo: 'legacy-payment-attempts';
+        value: number | LegacyPaymentAttempt;
       } | null)
     | ({
-        relationTo: 'payment-verifications';
-        value: number | PaymentVerification;
+        relationTo: 'legacy-payment-verifications';
+        value: number | LegacyPaymentVerification;
       } | null)
     | ({
-        relationTo: 'payment-refunds';
-        value: number | PaymentRefund;
+        relationTo: 'order-refunds';
+        value: number | OrderRefund;
       } | null)
     | ({
         relationTo: 'reviews';
@@ -2845,9 +2845,9 @@ export interface PaymentsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-attempts_select".
+ * via the `definition` "legacy-payment-attempts_select".
  */
-export interface PaymentAttemptsSelect<T extends boolean = true> {
+export interface LegacyPaymentAttemptsSelect<T extends boolean = true> {
   payment?: T;
   idempotencyKey?: T;
   provider?: T;
@@ -2863,9 +2863,9 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-verifications_select".
+ * via the `definition` "legacy-payment-verifications_select".
  */
-export interface PaymentVerificationsSelect<T extends boolean = true> {
+export interface LegacyPaymentVerificationsSelect<T extends boolean = true> {
   attempt?: T;
   provider?: T;
   providerReference?: T;
@@ -2877,9 +2877,9 @@ export interface PaymentVerificationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-refunds_select".
+ * via the `definition` "order-refunds_select".
  */
-export interface PaymentRefundsSelect<T extends boolean = true> {
+export interface OrderRefundsSelect<T extends boolean = true> {
   payment?: T;
   amount?: T;
   status?: T;

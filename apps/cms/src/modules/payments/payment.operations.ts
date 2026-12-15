@@ -28,7 +28,7 @@ export const paymentHandlers: PaymentHandlers = {
 
     try {
       const attempt = await req.payload.findByID({
-        collection: "payment-attempts",
+        collection: "legacy-payment-attempts",
         depth: 2,
         id: input.attemptId,
         overrideAccess: false,
@@ -50,7 +50,7 @@ export const paymentHandlers: PaymentHandlers = {
         // Only an open attempt may go to the gateway; an expired one points at a dead session.
         if (locked.status !== "created") throw errors.CONFLICT();
         await req.payload.update({
-          collection: "payment-attempts",
+          collection: "legacy-payment-attempts",
           data: {
             authority: input.gatewayToken,
             status: "redirected",
@@ -74,7 +74,7 @@ export const paymentHandlers: PaymentHandlers = {
 
   async listStaleVerifications({ input, req, }) {
     const attempts = await req.payload.find({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       depth: 0,
       limit: input.limit,
       overrideAccess: false,
@@ -105,7 +105,7 @@ export const paymentHandlers: PaymentHandlers = {
       // Only an attempt waiting at the gateway can fail there; any other status is already decided.
       if (attempt.status === "redirected") {
         await req.payload.update({
-          collection: "payment-attempts",
+          collection: "legacy-payment-attempts",
           data: { status: "failed", },
           id: attemptId,
           overrideAccess: false,

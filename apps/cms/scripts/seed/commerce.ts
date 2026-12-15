@@ -657,7 +657,7 @@ async function seedPayment(
   );
   const attempt = await upsert(
     runtime,
-    "payment-attempts",
+    "legacy-payment-attempts",
     {
       and: [
         { payment: { equals: payment.id, }, },
@@ -678,7 +678,7 @@ async function seedPayment(
   if (succeeded || failed) {
     await upsert(
       runtime,
-      "payment-verifications",
+      "legacy-payment-verifications",
       {
         and: [
           { provider: { equals: "zibal", }, },
@@ -707,7 +707,7 @@ async function seedRefund(runtime: SeedRuntime, payment: Payment): Promise<void>
   const amount = 50_000;
   await upsert(
     runtime,
-    "payment-refunds",
+    "order-refunds",
     { providerReference: { equals: "SEED-REFUND-1001", }, },
     {
       amount,

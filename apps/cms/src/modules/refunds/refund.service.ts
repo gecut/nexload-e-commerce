@@ -5,7 +5,7 @@ import { refundProjectionSchema } from "@repo/schema";
 
 import { lockOrderForUpdate, postgresTransaction, relationId, writeCmsEvent } from "@/shared/lib";
 
-import type { PaymentRefund } from "../../generated/payload-types";
+import type { OrderRefund } from "../../generated/payload-types";
 
 /** Who a refund event names: a staff user (`staffActor` of the request user) or the system. */
 export type RefundActor =
@@ -18,12 +18,12 @@ export const SYSTEM_REFUND_ACTOR = { actor: { kind: "system", }, actorId: null, 
 export const CLEARED_DESTINATION = { cardNumber: null, holderName: null, sheba: null, } as const;
 
 /** Whether the customer gave the refund a destination; an empty string is no destination. */
-export function hasRefundDestination(refund: Pick<PaymentRefund, "destination">): boolean {
+export function hasRefundDestination(refund: Pick<OrderRefund, "destination">): boolean {
   return Boolean(refund.destination?.sheba) || Boolean(refund.destination?.cardNumber);
 }
 
 /** Whether one of the refunds is pending without a destination, so the customer still has to submit one. */
-export function awaitsRefundDestination(refunds: Pick<PaymentRefund, "destination" | "status">[]): boolean {
+export function awaitsRefundDestination(refunds: Pick<OrderRefund, "destination" | "status">[]): boolean {
   return refunds.some((refund) => refund.status === "pending" && !hasRefundDestination(refund));
 }
 
@@ -80,7 +80,7 @@ export function logRefundMilestone(
 }
 
 /** The refund as the customer and the admin API see it; the destination itself never leaves the CMS. */
-export function refundProjection(refund: PaymentRefund) {
+export function refundProjection(refund: OrderRefund) {
   return refundProjectionSchema.parse({
     amount: refund.amount,
     cause: refund.cause,
@@ -97,9 +97,9 @@ async function findOrderRefunds(
   req: PayloadRequest,
   orderId: number,
   access: { overrideAccess: true } | { overrideAccess: false; user: PayloadRequest["user"] },
-): Promise<PaymentRefund[]> {
+): Promise<OrderRefund[]> {
   const refunds = await req.payload.find({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     depth: 0,
     ...access,
     pagination: false,
@@ -112,13 +112,13 @@ async function findOrderRefunds(
 }
 
 /** The refunds of a customer's order, oldest first. Call it only after the caller checked the order's owner. */
-export function customerOrderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+export function customerOrderRefunds(req: PayloadRequest, orderId: number): Promise<OrderRefund[]> {
   // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
   return findOrderRefunds(req, orderId, { overrideAccess: true, });
 }
 
 /** The refunds of an order as the staff user of the request may read them (spec U-14): refund reads are admin-only. */
-export function staffOrderRefunds(req: PayloadRequest, orderId: number): Promise<PaymentRefund[]> {
+export function staffOrderRefunds(req: PayloadRequest, orderId: number): Promise<OrderRefund[]> {
   return findOrderRefunds(req, orderId, { overrideAccess: false, user: req.user, });
 }
 
@@ -126,7 +126,7 @@ export function staffOrderRefunds(req: PayloadRequest, orderId: number): Promise
 export async function ordersNeedingRefundDestination(req: PayloadRequest, orderIds: number[]): Promise<Set<number>> {
   if (orderIds.length === 0) return new Set();
   const refunds = await req.payload.find({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     depth: 1,
     // Deliberate overrideAccess exception: refund reads are admin-only; the caller's ownership check guards it.
     overrideAccess: true,
@@ -165,12 +165,12 @@ export async function lockOrderRefundStatus(
   ids: { orderId: number; refundId: number | string },
 ): Promise<string | null> {
   const locked = await postgresTransaction(req).execute<{ status: string }>(sql`
-    SELECT payment_refunds.status
-    FROM payment_refunds
-    JOIN payments ON payments.id = payment_refunds.payment_id
-    WHERE payment_refunds.id = ${ids.refundId}
+    SELECT order_refunds.status
+    FROM order_refunds
+    JOIN payments ON payments.id = order_refunds.payment_id
+    WHERE order_refunds.id = ${ids.refundId}
       AND payments.order_id = ${ids.orderId}
-    FOR UPDATE OF payment_refunds
+    FOR UPDATE OF order_refunds
   `);
 
   return locked.rows[0]?.status ?? null;
@@ -185,7 +185,7 @@ type PendingRefundErrors = { CONFLICT: () => Error; NOT_FOUND: () => Error };
 export async function lockPendingRefund(req: PayloadRequest, errors: PendingRefundErrors, refundId: number | string) {
   // Deliberate overrideAccess exception: refunds are admin-read only; the caller checked the admin first.
   const found = await req.payload.findByID({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     depth: 1,
     disableErrors: true,
     id: refundId,
@@ -205,7 +205,7 @@ export async function lockPendingRefund(req: PayloadRequest, errors: PendingRefu
   if (!payment) throw errors.NOT_FOUND();
   const lockedRefund = await postgresTransaction(req).execute<{ amount: number | string; status: string }>(sql`
     SELECT amount, status
-    FROM payment_refunds
+    FROM order_refunds
     WHERE id = ${lockedRefundId}
     FOR UPDATE
   `);

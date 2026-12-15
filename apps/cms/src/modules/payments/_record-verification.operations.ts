@@ -38,7 +38,7 @@ type PaymentApplication =
 /** The stored result of an earlier verification with the same provider reference; null when there is none. */
 async function storedVerificationResult(req: PayloadRequest, reference: VerificationReference) {
   const duplicate = await req.payload.find({
-    collection: "payment-verifications",
+    collection: "legacy-payment-verifications",
     depth: 2,
     limit: 1,
     overrideAccess: false,
@@ -281,7 +281,7 @@ export const recordVerificationHandler: PaymentHandlers["recordVerification"] = 
     const now = new Date().toISOString();
 
     await req.payload.create({
-      collection: "payment-verifications",
+      collection: "legacy-payment-verifications",
       data: {
         attempt: attemptId,
         outcome: succeeded ? "succeeded" : "failed",
@@ -295,7 +295,7 @@ export const recordVerificationHandler: PaymentHandlers["recordVerification"] = 
       user: req.user,
     });
     await req.payload.update({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       data: amountMismatch
         ? { rejectionReason: "amount-mismatch", status: "rejected", }
         : { status: succeeded ? "verified" : "failed", },

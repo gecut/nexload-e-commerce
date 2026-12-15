@@ -40,7 +40,7 @@ const operation = undefined as never;
 
 function refundsOf(database: Payload, paymentId: number) {
   return database.find({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     depth: 0,
     overrideAccess: true,
     pagination: false,
@@ -50,7 +50,7 @@ function refundsOf(database: Payload, paymentId: number) {
 
 function refundsOfOrder(database: Payload, orderId: number) {
   return database.count({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     overrideAccess: true,
     where: { "payment.order": { equals: orderId, }, },
   });
@@ -77,7 +77,7 @@ if (!payload) {
       req,
     });
     const storedAttempt = await payload.findByID({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       depth: 0,
       id: attempt.id,
       overrideAccess: true,
@@ -286,7 +286,7 @@ if (!payload) {
     const expired = await expireOrder(req, order.id);
     const storedOrder = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
     const storedAttempt = await payload.findByID({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       depth: 0,
       id: attempt.id,
       overrideAccess: true,

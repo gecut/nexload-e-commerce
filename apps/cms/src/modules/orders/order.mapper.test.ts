@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
+import type { Order, OrderItem, OrderRefund } from "../../generated/payload-types";
 
 import { toOrderDetail } from "./order.mapper";
 
@@ -70,7 +70,7 @@ const item: OrderItem = {
   updatedAt: "2026-12-01T08:30:00.000Z",
 };
 
-const refund: PaymentRefund = {
+const refund: OrderRefund = {
   amount: 50_000,
   cause: "other",
   createdAt: "2026-12-03T08:30:00.000Z",

@@ -22,7 +22,7 @@ export const rejectRefundHandler: PaymentHandlers["rejectRefund"] = async ({ err
     const { orderId, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
     // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
     const rejected = await req.payload.update({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       data: {
         destination: CLEARED_DESTINATION,
         rejectionNote: input.note,
@@ -67,7 +67,7 @@ export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ err
     const { orderId, payment, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
     // Deliberate overrideAccess exception: refunds are admin-read only; the admin check above guards it.
     const duplicate = await req.payload.count({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       overrideAccess: true,
       req,
       where: { providerReference: { equals: input.transferReference, }, },
@@ -76,7 +76,7 @@ export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ err
     if (duplicate.totalDocs > 0) throw errors.CONFLICT();
     // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
     const settled = await req.payload.update({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       data: {
         destination: CLEARED_DESTINATION,
         providerReference: input.transferReference,

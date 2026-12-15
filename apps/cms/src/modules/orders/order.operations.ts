@@ -174,7 +174,7 @@ export const orderHandlers: OrderHandlers = {
       if (status !== "pending") throw errors.CONFLICT();
       // Deliberate overrideAccess exception: refunds have no update access; the customer and ownership checks above guard it.
       const updated = await req.payload.update({
-        collection: "payment-refunds",
+        collection: "order-refunds",
         data: {
           destination: {
             cardNumber: input.cardNumber ?? null,

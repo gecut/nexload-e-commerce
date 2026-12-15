@@ -6,10 +6,10 @@ import { nobody, serviceOrAdmin } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const PaymentVerifications: CollectionConfig = {
-  slug: "payment-verifications",
+  slug: "legacy-payment-verifications",
   labels: { plural: "نتایج راستی‌آزمایی پرداخت", singular: "نتیجه راستی‌آزمایی پرداخت", },
   access: {
-    create: serviceOrAdmin,
+    create: serviceOrAdmin, // drain only, see plan Task 19
     delete: nobody,
     read: serviceOrAdmin,
     update: () => false,

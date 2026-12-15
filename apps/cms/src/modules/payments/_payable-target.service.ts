@@ -99,7 +99,7 @@ function acceptsPurpose(status: string, purpose: CustomOrderPaymentPurpose, depo
 
 async function hasVerifyingCustomOrderAttempt(req: PayloadRequest, customOrderId: number): Promise<boolean> {
   const verifying = await req.payload.count({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     overrideAccess: false,
     req,
     where: {

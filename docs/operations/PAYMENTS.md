@@ -136,7 +136,7 @@ One function `completeGatewayPayment` in `apps/api` runs steps 1 to 4. The callb
 
 ### Lifecycle
 
-A refund (`payment-refunds`) belongs to one payment and starts `pending`. It ends `paid` (settled) or `rejected`; both are final. The refund money moves outside the gateway, by bank transfer to the destination the customer gives.
+A refund (`order-refunds`) belongs to one payment and starts `pending`. It ends `paid` (settled) or `rejected`; both are final. The refund money moves outside the gateway, by bank transfer to the destination the customer gives.
 
 | Status | Meaning |
 | --- | --- |
@@ -186,7 +186,7 @@ The destination is cleared (Sheba, card number and holder name set to null) when
 - `prepareVerification` maps the custom order's status and purpose to the prepare policy (`awaiting-deposit` + `deposit` and `awaiting-balance` + `balance` map to `pending-payment`; later statuses map to `paid`; `expired`/`cancelled` keep their cause). Rejected attempts record `deposit-rejected` or `balance-rejected` in `custom-order-events`.
 - `recordVerification` transitions the custom order via `applyCustomOrderTransition` (`system` actor): `deposit` → `deposit-paid`, `balance` → `ready-to-ship`.
 - A custom-order payment writes no `payment.verified` or `payment.rejected` outbox row (custom orders notify via `custom-order.deposit-paid` and `custom-order.balance-ready`).
-- If a captured custom-order payment is refused by the lifecycle or fails amount matching, `paidAmount` is recorded, but `openIncidentRefund` opens no `payment-refunds` row (`null`): custom-order refunds are handled outside the site.
+- If a captured custom-order payment is refused by the lifecycle or fails amount matching, `paidAmount` is recorded, but `openIncidentRefund` opens no `order-refunds` row (`null`): custom-order refunds are handled outside the site.
 
 ### Result redirect query (`paymentResultQuery`)
 

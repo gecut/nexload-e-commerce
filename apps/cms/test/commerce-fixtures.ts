@@ -9,9 +9,9 @@ import type {
   Cart,
   Customer,
   CustomOrder,
+  LegacyPaymentAttempt,
   Order,
   Payment,
-  PaymentAttempt,
   ProductVariant,
   ShippingMethod,
   Staff,
@@ -340,10 +340,10 @@ export async function createFixturePaymentAttempt(
     expiresAt?: string;
     order: Order;
     provider?: string;
-    status: NonNullable<PaymentAttempt["status"]>;
+    status: NonNullable<LegacyPaymentAttempt["status"]>;
     verifyingUntil?: string;
   },
-): Promise<PaymentAttempt> {
+): Promise<LegacyPaymentAttempt> {
   const payment = await payload.create({
     collection: "payments",
     context: FIXTURE_CONTEXT,
@@ -360,7 +360,7 @@ export async function createFixturePaymentAttempt(
   });
 
   return payload.create({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     context: FIXTURE_CONTEXT,
     data: {
       amount: input.amount ?? payment.amount,
@@ -384,12 +384,12 @@ export async function createFixtureCustomOrderPayment(
   payload: Payload,
   input: {
     amount?: number;
-    attempt?: { authority?: string; status: NonNullable<PaymentAttempt["status"]>; verifyingUntil?: string };
+    attempt?: { authority?: string; status: NonNullable<LegacyPaymentAttempt["status"]>; verifyingUntil?: string };
     customOrder: CustomOrder;
     paidAmount?: number;
     purpose: "deposit" | "balance";
   },
-): Promise<{ attempt: PaymentAttempt | null; payment: Payment }> {
+): Promise<{ attempt: LegacyPaymentAttempt | null; payment: Payment }> {
   const paidAmount = input.paidAmount ?? 0;
   const payment = await payload.create({
     collection: "payments",
@@ -409,7 +409,7 @@ export async function createFixtureCustomOrderPayment(
 
   if (!input.attempt) return { attempt: null, payment, };
   const attempt = await payload.create({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     context: FIXTURE_CONTEXT,
     data: {
       amount: payment.amount,

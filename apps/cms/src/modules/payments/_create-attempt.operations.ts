@@ -52,7 +52,7 @@ async function replayedAttempt(
   key: TargetPaymentKey,
 ): Promise<AttemptProjection | null> {
   const existingAttempts = await req.payload.find({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     depth: 0,
     limit: 1,
     overrideAccess: false,
@@ -112,7 +112,7 @@ async function targetPayment(req: PayloadRequest, key: TargetPaymentKey, amount:
 async function openAttempt(req: PayloadRequest, input: CreateAttemptInput, payable: PayableTarget) {
   const payment = await targetPayment(req, payable.key, payable.amount);
   const expired = await req.payload.update({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     data: { status: "expired", },
     overrideAccess: false,
     req,
@@ -133,7 +133,7 @@ async function openAttempt(req: PayloadRequest, input: CreateAttemptInput, payab
   }
 
   const attempt = await req.payload.create({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     data: {
       amount: payable.amount,
       expiresAt: payable.expiresAt,

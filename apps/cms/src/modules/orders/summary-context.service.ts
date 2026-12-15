@@ -20,7 +20,7 @@ export function orderSummaryContext(
 /** Whether a gateway verification of the order is running; the lease is ignored until the attempt is final. */
 export async function hasVerifyingAttempt(req: PayloadRequest, orderId: number): Promise<boolean> {
   const verifying = await req.payload.count({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     // The lifecycle also runs in the scheduled expiry job, which has no user; the invariant must see every attempt.
     overrideAccess: true,
     req,
@@ -39,7 +39,7 @@ export async function hasVerifyingAttempt(req: PayloadRequest, orderId: number):
 export async function verifyingOrderIds(req: PayloadRequest, orderIds: number[]): Promise<Set<number>> {
   if (orderIds.length === 0) return new Set();
   const attempts = await req.payload.find({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     depth: 1,
     overrideAccess: false,
     pagination: false,

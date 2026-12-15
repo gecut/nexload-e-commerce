@@ -124,7 +124,7 @@ async function otherAttemptStatuses(
   attemptId: number,
 ): Promise<PaymentAttemptStatus[]> {
   const attempts = await req.payload.find({
-    collection: "payment-attempts",
+    collection: "legacy-payment-attempts",
     depth: 0,
     overrideAccess: false,
     pagination: false,
@@ -156,7 +156,7 @@ export const prepareVerificationHandler: PaymentHandlers["prepareVerification"] 
     const result = await match(decision)
       .with({ kind: "verify", }, async () => {
         await req.payload.update({
-          collection: "payment-attempts",
+          collection: "legacy-payment-attempts",
           data: { status: "verifying", verifyingUntil: new Date(nowMs + VERIFYING_LEASE_MS).toISOString(), },
           id: attemptId,
           overrideAccess: false,
@@ -175,7 +175,7 @@ export const prepareVerificationHandler: PaymentHandlers["prepareVerification"] 
       }))
       .with({ kind: "reject", }, async ({ reason, }) => {
         await req.payload.update({
-          collection: "payment-attempts",
+          collection: "legacy-payment-attempts",
           data: { rejectionReason: reason, status: "rejected", },
           id: attemptId,
           overrideAccess: false,

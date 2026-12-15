@@ -64,10 +64,10 @@ export const paymentEntity = defineEntity({
       "paidAt", { nullable: true, }
     ),
     attempts: inverseJoinField(
-      "payment-attempts", "payment"
+      "legacy-payment-attempts", "payment"
     ),
     refunds: inverseJoinField(
-      "payment-refunds", "payment"
+      "order-refunds", "payment"
     ),
   },
 });

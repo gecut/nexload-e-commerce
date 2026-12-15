@@ -72,7 +72,7 @@ export const paymentAttemptEntity = defineEntity({
       "expiresAt", { overrides: { index: true, required: true, }, }
     ),
     verifications: inverseJoinField(
-      "payment-verifications", "attempt"
+      "legacy-payment-verifications", "attempt"
     ),
   },
 });

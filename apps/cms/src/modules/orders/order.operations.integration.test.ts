@@ -57,7 +57,7 @@ if (!payload) {
       req: await staffReq(database, { ...admin, collection: "staff", }),
     });
     const refunds = await database.find({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       depth: 0,
       overrideAccess: true,
       pagination: false,
@@ -67,7 +67,7 @@ if (!payload) {
 
     assert.ok(refund);
     if (withDestination) await database.update({
-      collection: "payment-refunds",
+      collection: "order-refunds",
       data: { destination: { cardNumber: null, holderName: "مشتری آزمایشی", sheba: SHEBA, }, },
       id: refund.id,
       overrideAccess: true,

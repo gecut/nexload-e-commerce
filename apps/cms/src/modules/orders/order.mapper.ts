@@ -7,7 +7,7 @@ import type { CustomerCancelUntil } from "@/modules/settings";
 
 import { refundProjection } from "@/modules/refunds";
 
-import type { Order, OrderItem, PaymentRefund } from "../../generated/payload-types";
+import type { Order, OrderItem, OrderRefund } from "../../generated/payload-types";
 
 import { customerActions } from "./lifecycle.service";
 import { readTaxSnapshot } from "./tax-snapshot.util";
@@ -81,7 +81,7 @@ function orderAddress(order: Order) {
 /** The customer-facing detail of an order: the summary plus its address, lines, refunds, amounts and shipment. */
 export function toOrderDetail(
   order: Order,
-  parts: { context: SummaryContext; items: OrderItem[]; refunds: PaymentRefund[] },
+  parts: { context: SummaryContext; items: OrderItem[]; refunds: OrderRefund[] },
 ): OrderDetail {
   const shippingMethod = order.shippingMethodSnapshot;
 

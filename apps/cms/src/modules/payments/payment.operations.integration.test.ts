@@ -75,7 +75,7 @@ function outboxOf(database: Payload, paymentId: number) {
 
 function refundsOf(database: Payload, paymentId: number) {
   return database.find({
-    collection: "payment-refunds",
+    collection: "order-refunds",
     depth: 0,
     overrideAccess: true,
     pagination: false,
@@ -84,12 +84,12 @@ function refundsOf(database: Payload, paymentId: number) {
 }
 
 function storedAttempt(database: Payload, id: number) {
-  return database.findByID({ collection: "payment-attempts", depth: 0, id, overrideAccess: true, });
+  return database.findByID({ collection: "legacy-payment-attempts", depth: 0, id, overrideAccess: true, });
 }
 
 function verificationRows(database: Payload, attemptId: number) {
   return database.count({
-    collection: "payment-verifications",
+    collection: "legacy-payment-verifications",
     overrideAccess: true,
     where: { attempt: { equals: attemptId, }, },
   });
@@ -462,7 +462,7 @@ if (!payload) {
     // A second attempt of the same payment that the gateway also captured: a direct write models the race.
     const secondAuthority = `fixture-${randomUUID()}`;
     await payload.create({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       context: { skipRevalidate: true, },
       data: {
         amount: ORDER_AMOUNT,
@@ -614,7 +614,7 @@ if (!payload) {
       });
     }
     const attempts = await payload.find({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       depth: 0,
       overrideAccess: true,
       pagination: false,
@@ -638,7 +638,7 @@ if (!payload) {
     });
 
     const first = await create();
-    const hooks = payload.collections["payment-attempts"].config.hooks;
+    const hooks = payload.collections["legacy-payment-attempts"].config.hooks;
     const failExpiry: (typeof hooks.beforeChange)[number] = ({ data, operation: hookOperation, }) => {
       if (hookOperation === "update" && data.status === "expired") throw new Error("FIXTURE_EXPIRY_FAILED");
 
@@ -655,7 +655,7 @@ if (!payload) {
       hooks.beforeChange = hooks.beforeChange.filter((hook) => hook !== failExpiry);
     }
     const attempts = await payload.find({
-      collection: "payment-attempts",
+      collection: "legacy-payment-attempts",
       depth: 0,
       overrideAccess: true,
       pagination: false,
@@ -894,7 +894,7 @@ if (!payload) {
       );
     } finally {
       // Later runs share the database: a stale row left behind would crowd the oldest-first list.
-      await payload.update({ collection: "payment-attempts", data: { status: "failed", }, id: attempt.id, overrideAccess: true, });
+      await payload.update({ collection: "legacy-payment-attempts", data: { status: "failed", }, id: attempt.id, overrideAccess: true, });
     }
   });
 
