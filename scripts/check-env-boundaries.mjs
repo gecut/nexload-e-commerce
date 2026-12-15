@@ -16,8 +16,15 @@ for (const app of await readdir(join(root, "apps"))) {
 const explicitlyShared = new Set([
   "CMS_URL",
   "CUSTOMER_ASSERTION_SECRET",
+  "PAYMENT_SERVICE_TOKEN",
+  "SMS_SERVICE_TOKEN",
   "WEB_REVALIDATION_SECRET",
 ]);
+const sealPrivateKeyOwners = seen.get("NEXLOAD_SEAL_PRIVATE_KEY") ?? [];
+if (sealPrivateKeyOwners.some((app) => app !== "api")) {
+  console.error("NEXLOAD_SEAL_PRIVATE_KEY must belong to apps/api only");
+  process.exitCode = 1;
+}
 const sharedSecrets = [...seen].filter(
   ([key, owners]) => owners.length > 1 && !explicitlyShared.has(key),
 );

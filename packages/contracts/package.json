@@ -60,7 +60,9 @@
   },
   "dependencies": {
     "@nexload-sdk/payload-operations": "2.1.0",
+    "@nexload-sdk/payment": "0.1.0",
     "@nexload-sdk/persian": "1.2.0",
+    "@nexload-sdk/sms": "0.1.0",
     "@orpc/contract": "^1.17.3",
     "@repo/schema": "workspace:*",
     "ts-pattern": "5.9.2",

@@ -15,6 +15,9 @@ services:
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
       SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
+      NEXLOAD_SEAL_PUBLIC_KEY: ${NEXLOAD_SEAL_PUBLIC_KEY:?NEXLOAD_SEAL_PUBLIC_KEY is required}
+      SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
+      PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
     volumes:
       # Payload writes uploads to <cwd>/media; the CMS runs from /app/apps/cms.
       - cms_media:/app/apps/cms/media
@@ -57,6 +60,9 @@ services:
       WEB_URL: ${WEB_URL:-http://web:3000}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
       SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
+      NEXLOAD_SEAL_PUBLIC_KEY: ${NEXLOAD_SEAL_PUBLIC_KEY:?NEXLOAD_SEAL_PUBLIC_KEY is required}
+      SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
+      PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
       COMMERCE_SMS_API_KEY: ${COMMERCE_SMS_API_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3001') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
@@ -111,6 +117,11 @@ services:
       # Session cookie domain: the storefront server reads the cookie and forwards it to the API.
       SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN:-kolahatbox.ir}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
+      PAYMENT_RESULT_URL: ${PAYMENT_RESULT_URL}
+      # X25519 private key (PKCS#8 PEM); one line with literal \n is accepted. The CMS never gets it.
+      NEXLOAD_SEAL_PRIVATE_KEY: ${NEXLOAD_SEAL_PRIVATE_KEY:?NEXLOAD_SEAL_PRIVATE_KEY is required}
+      SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
+      PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
       ZIBAL_MERCHANT_ID: ${ZIBAL_MERCHANT_ID}
       API_HEALTHCHECK_TOKEN: ${API_HEALTHCHECK_TOKEN:-}
     healthcheck:

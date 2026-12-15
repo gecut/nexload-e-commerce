@@ -18,13 +18,17 @@ const env = createEnv({
     CMS_URL: z.string().default("http://localhost:3001"),
     CUSTOMER_ASSERTION_SECRET: secretSchema(enforce),
     HOSTNAME: z.string().default("0.0.0.0"),
+    NEXLOAD_SEAL_PRIVATE_KEY: z.string().min(1),
     NODE_ENV: z.string().default("development"),
     PAYMENT_CALLBACK_URL: z.string().default("http://localhost:3002/rpc/payments/callback/zibal"),
+    PAYMENT_RESULT_URL: z.string().default("http://localhost:3002/rpc/payments/result"),
+    PAYMENT_SERVICE_TOKEN: secretSchema(enforce),
     // A non-numeric PORT falls back to the default instead of failing startup.
     PORT: z.coerce.number().default(3000)
       .catch(3000),
     PUBLIC_WEB_URL: z.string().default("http://localhost:3000"),
     SESSION_COOKIE_DOMAIN: sessionCookieDomainSchema,
+    SMS_SERVICE_TOKEN: secretSchema(enforce),
     ZIBAL_MERCHANT_ID: z.string().default(""),
   },
 });
@@ -41,10 +45,14 @@ export const apiEnv = {
   hostname: env.HOSTNAME,
   nodeEnv: env.NODE_ENV,
   paymentCallbackUrl: env.PAYMENT_CALLBACK_URL,
+  paymentResultUrl: env.PAYMENT_RESULT_URL,
+  paymentServiceToken: env.PAYMENT_SERVICE_TOKEN,
   port: env.PORT,
   publicWebUrl: env.PUBLIC_WEB_URL,
+  sealPrivateKey: env.NEXLOAD_SEAL_PRIVATE_KEY,
   sessionCookieDomain: env.SESSION_COOKIE_DOMAIN,
   sessionSecret: env.API_SESSION_SECRET,
+  smsServiceToken: env.SMS_SERVICE_TOKEN,
   trustedProxyHeader: env.API_TRUSTED_PROXY_HEADER,
   zibalMerchantId: env.ZIBAL_MERCHANT_ID,
 };
