@@ -27,7 +27,12 @@ if (!payload) {
     return createLocalReq({ context: { skipRevalidate: true, }, }, database);
   }
 
-  async function seedMessage(receptor: string, status: "failed" | "queued" | "sent", createdAt?: Date): Promise<void> {
+  async function seedMessage(
+    receptor: string,
+    status: "failed" | "queued" | "sent",
+    createdAt?: Date,
+    template = "order-placed",
+  ): Promise<void> {
     await database.create({
       collection: "sms-messages",
       data: {
@@ -37,7 +42,7 @@ if (!payload) {
         mode: "queued",
         receptor,
         status,
-        template: "order-placed",
+        template,
         tries: 0,
       },
       overrideAccess: true,
@@ -53,6 +58,29 @@ if (!payload) {
     assert.equal(await isUnderSmsDailyLimit(await localReq(), settings(), phone, { exemptAdminPhones: false, overrideAccess: true, }), true);
     await seedMessage(phone, "sent");
     assert.equal(await isUnderSmsDailyLimit(await localReq(), settings(), phone, { exemptAdminPhones: false, overrideAccess: true, }), false);
+  });
+
+  test("a sent login code counts once: its challenge, not its otp sms-messages row", async () => {
+    const phone = uniquePhone();
+    // A login challenge stores the canonical form; the daily limit asks with it too.
+    const canonical = `+98${phone.slice(1)}`;
+
+    await database.create({
+      collection: "auth-challenges",
+      data: {
+        attempts: 0,
+        codeHash: "unused",
+        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+        phone: canonical,
+        purpose: "login",
+        token: `token-${canonical}`,
+      },
+      overrideAccess: true,
+    });
+    await seedMessage(phone, "sent", undefined, "otp");
+    assert.equal(await countSmsToPhoneSince(await localReq(), canonical, new Date(Date.now() - DAY_MS), { overrideAccess: true, }), 1);
+    await seedMessage(phone, "sent");
+    assert.equal(await countSmsToPhoneSince(await localReq(), canonical, new Date(Date.now() - DAY_MS), { overrideAccess: true, }), 2);
   });
 
   test("a failed message is not counted", async () => {

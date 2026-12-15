@@ -9,6 +9,8 @@ import { normalizeIranMobile } from "@nexload-sdk/persian";
  * `sms-messages` stores the receptor as `09XXXXXXXXX`, so the phone is normalized the same way; it is read with
  * `overrideAccess: true` because the collection denies reads to non-admins. `overrideAccess` applies to the other
  * two collections and is for system callers without a user, such as the delivery job.
+ * `otp` rows of `sms-messages` are left out: the API sends the login code with `sendNow`, which records a `sent` row
+ * for it, and the auth challenge of the same code is already counted, so counting both would charge one code twice.
  * A legacy delivery and its new-log twin cannot be linked, so a message in both logs counts twice during the drain.
  */
 export async function countSmsToPhoneSince(
@@ -38,6 +40,7 @@ export async function countSmsToPhoneSince(
       and: [
         { receptor: { equals: normalizeIranMobile(phone) ?? phone, }, },
         { status: { not_equals: "failed", }, },
+        { template: { not_equals: "otp", }, },
         { createdAt: { greater_than_equal: sinceIso, }, },
       ],
     },
