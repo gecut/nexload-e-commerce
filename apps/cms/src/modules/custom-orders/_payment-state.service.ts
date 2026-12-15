@@ -1,11 +1,6 @@
-import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PayloadRequest } from "payload";
 
-import { computeBalance } from "@repo/schema/custom-orders/pricing";
-
 import { customOrderInvoiceRefs, hasVerifyingInvoiceAttempt } from "@/shared/lib";
-
-import type { Payment } from "../../generated/payload-types";
 
 /**
  * Whether an SDK gateway verification of the custom order (deposit or balance) is running. Reads every attempt: the
@@ -13,39 +8,4 @@ import type { Payment } from "../../generated/payload-types";
  */
 export function hasVerifyingCustomOrderAttempt(req: PayloadRequest, customOrderId: number): Promise<boolean> {
   return hasVerifyingInvoiceAttempt(req, customOrderInvoiceRefs(customOrderId));
-}
-
-/** Every payment of a custom order, oldest first. */
-export async function customOrderPayments(req: PayloadRequest, customOrderId: number): Promise<Payment[]> {
-  const payments = await req.payload.find({
-    collection: "payments",
-    depth: 0,
-    overrideAccess: true,
-    pagination: false,
-    req,
-    sort: ["createdAt", "id"],
-    where: { customOrder: { equals: customOrderId, }, },
-  });
-
-  return payments.docs;
-}
-
-/** The money captured so far for one purpose: the paid amount of every payment of that purpose. */
-export function capturedAmount(payments: Payment[], purpose: CustomOrderPaymentPurpose): number {
-  return payments
-    .filter((payment) => payment.purpose === purpose)
-    .reduce((sum, payment) => sum + payment.paidAmount, 0);
-}
-
-/** The balance a custom order owes now; zero or negative when the deposit already covers it. */
-export function customOrderBalance(
-  customOrder: { adjustmentTotal: number; orderTotal: number; shippingAmount: number },
-  depositPaid: number,
-): number {
-  return computeBalance({
-    adjustmentTotal: customOrder.adjustmentTotal,
-    depositPaid,
-    orderTotal: customOrder.orderTotal,
-    prepaidShipping: customOrder.shippingAmount,
-  });
 }

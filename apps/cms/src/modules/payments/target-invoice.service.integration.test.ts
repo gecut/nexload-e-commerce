@@ -326,4 +326,82 @@ if (!payload) {
     );
     assert.equal((await describe(mismatched.id)).rejectionReason, "amount-mismatch");
   });
+  test("a kept paid invoice answers its own amount, not the amount due now", async () => {
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, orderTotal: 1_000_000, status: "awaiting-balance", });
+
+    await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: 500_000, purpose: "deposit", });
+    const target = { customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", } as const;
+    const first = await ensureTargetInvoice(await localReq(payload), target);
+
+    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(first.invoiceId), overrideAccess: true, });
+    await payload.update({ collection: "custom-orders", data: { adjustmentTotal: 50_000, }, id: customOrder.id, overrideAccess: true, });
+    const kept = await ensureTargetInvoice(await localReq(payload), target);
+
+    assert.equal(kept.invoiceId, first.invoiceId);
+    assert.equal(kept.amount, 500_000);
+  });
+
+  test("resolveInvoice answers payment-in-progress for an invoice the SDK already marked paid", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const order = await pendingOrder(payload);
+    const customerId = typeof order.customer === "number" ? order.customer : order.customer.id;
+    const { invoiceId, } = await ensureTargetInvoice(await localReq(payload), { orderId: order.id, purpose: "full", targetType: "order", });
+
+    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(invoiceId), overrideAccess: true, });
+
+    await assert.rejects(
+      paymentHandlers.resolveInvoice({
+        errors: fixtureOperationErrors,
+        input: { customerId, target: { orderId: order.id, purpose: "full", targetType: "order", }, },
+        operation,
+        req: await localReq(payload, await customerAssertionHeaders(customerId)),
+      }),
+      (error: { code?: string; data?: unknown }) => error.code === "CONFLICT"
+        && JSON.stringify(error.data) === JSON.stringify({ reason: "payment-in-progress", }),
+    );
+  });
+
+  test("the deposit expiry job does not expire a custom order whose deposit invoice the SDK marked paid", async () => {
+    const { expireCustomOrder } = await import("@/modules/custom-orders");
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, depositDeadline: new Date(Date.now() - 60_000).toISOString(), });
+    const { invoiceId, } = await ensureTargetInvoice(await localReq(payload), {
+      customOrderId: customOrder.id,
+      purpose: "deposit",
+      targetType: "custom-order",
+    });
+
+    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(invoiceId), overrideAccess: true, });
+
+    assert.equal(await expireCustomOrder(await localReq(payload), customOrder.id), false);
+    assert.equal((await payload.findByID({ collection: "custom-orders", depth: 0, id: customOrder.id, overrideAccess: true, })).status, "awaiting-deposit");
+  });
+
+  test("cancelling a custom order cancels its open invoices", async () => {
+    const { applyCustomOrderTransition } = await import("@/modules/custom-orders");
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, });
+    const { invoiceId, } = await ensureTargetInvoice(await localReq(payload), {
+      customOrderId: customOrder.id,
+      purpose: "deposit",
+      targetType: "custom-order",
+    });
+
+    const result = await inTransaction(payload, (req) => applyCustomOrderTransition(req, {
+      actor: { kind: "staff", role: "admin", },
+      actorId: "1",
+      actorName: "مدیر",
+      customOrderId: customOrder.id,
+      reason: "درخواست مشتری",
+      to: "cancelled",
+    }));
+
+    assert.ok(!("refused" in result));
+    assert.equal((await invoiceOf(payload, invoiceId)).status, "cancelled");
+  });
 }

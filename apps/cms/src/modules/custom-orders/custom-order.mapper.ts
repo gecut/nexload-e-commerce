@@ -6,6 +6,7 @@ import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { trackingUrl } from "@/modules/orders";
+import { customOrderBalance } from "@/shared/lib";
 
 import type {
   CustomOrder,
@@ -15,8 +16,6 @@ import type {
 } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 import type { CustomOrderStatus } from "./lifecycle.service";
-
-import { customOrderBalance } from "./_payment-state.service";
 
 type CustomOrderSummary = Awaited<ReturnType<CustomOrderHandlers["create"]>>;
 type CustomOrderDetail = Awaited<ReturnType<CustomOrderHandlers["getForCustomer"]>>;

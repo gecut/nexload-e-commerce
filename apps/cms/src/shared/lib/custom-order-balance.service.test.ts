@@ -3,7 +3,7 @@ import test from "node:test";
 
 import type { Payment } from "../../generated/payload-types";
 
-import { capturedAmount } from "./_payment-state.service";
+import { capturedAmount } from "./custom-order-balance.service";
 
 function payment(id: number, purpose: Payment["purpose"], paidAmount: number): Payment {
   return { id, paidAmount, purpose, } as unknown as Payment;

@@ -2,11 +2,11 @@ import type { PayloadRequest } from "payload";
 
 import { match, P } from "ts-pattern";
 
-import { cancelOpenInvoices, customOrderInvoiceRefs, ensureTargetInvoice, isStaff, lockCustomOrderForUpdate, writeCmsEvent } from "@/shared/lib";
+import { cancelOpenInvoices, capturedAmount, customOrderBalance, customOrderInvoiceRefs, customOrderPayments, ensureTargetInvoice, isStaff, lockCustomOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { CustomOrder } from "../../generated/payload-types";
 
-import { capturedAmount, customOrderBalance, customOrderPayments, hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
+import { hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
 import {
   type CustomOrderActor,
   type CustomOrderRefusal,

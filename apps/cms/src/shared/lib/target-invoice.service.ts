@@ -1,6 +1,5 @@
 import type { PayloadRequest, Where } from "payload";
 
-import { computeBalance } from "@repo/schema/custom-orders/pricing";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
@@ -8,7 +7,8 @@ import { isPaymentError } from "@nexload-sdk/payment";
 import { cancelInvoice, createInvoice } from "@nexload-sdk/payment/payload";
 import { money } from "@nexload-sdk/persian";
 
-import { lockCustomOrderForUpdate, type LockedCustomOrder, lockOrderForUpdate } from "./postgres-transaction.service";
+import { capturedAmount, customOrderBalance, customOrderPayments } from "./custom-order-balance.service";
+import { lockCustomOrderForUpdate, lockOrderForUpdate } from "./postgres-transaction.service";
 import { relationId } from "./relation-id.util";
 import { type InvoiceRef, invoiceRefOf, invoicesOfRefs, type InvoiceTarget } from "./target-invoice-state.service";
 
@@ -22,25 +22,6 @@ function paymentWhere(target: InvoiceTarget): Where {
       and: [{ customOrder: { equals: customOrderId, }, }, { purpose: { equals: purpose, }, }],
     }))
     .exhaustive();
-}
-
-/** The balance of a custom order: its total, adjustments and prepaid shipping, less the captured deposit. */
-async function customOrderBalance(req: PayloadRequest, customOrder: LockedCustomOrder): Promise<number> {
-  const deposits = await req.payload.find({
-    collection: "payments",
-    depth: 0,
-    overrideAccess: true,
-    pagination: false,
-    req,
-    where: paymentWhere({ customOrderId: customOrder.id, purpose: "deposit", targetType: "custom-order", }),
-  });
-
-  return computeBalance({
-    adjustmentTotal: customOrder.adjustmentTotal,
-    depositPaid: deposits.docs.reduce((sum, payment) => sum + payment.paidAmount, 0),
-    orderTotal: customOrder.orderTotal,
-    prepaidShipping: customOrder.shippingAmount,
-  });
 }
 
 /**
@@ -73,7 +54,7 @@ async function lockTargetDue(req: PayloadRequest, target: InvoiceTarget): Promis
       return match(purpose)
         .with("deposit", (): TargetDue => ({ amount: locked.depositAmount, customerId, expiresAt: locked.depositDeadline, }))
         .with("balance", async (): Promise<TargetDue> => ({
-          amount: await customOrderBalance(req, locked),
+          amount: customOrderBalance(locked, capturedAmount(await customOrderPayments(req, locked.id), "deposit")),
           customerId,
           expiresAt: null,
         }))
@@ -149,6 +130,31 @@ function invoiceMatches(
   return sameAmount && storedExpiry === dueExpiry;
 }
 
+/** Thrown when the invoice being replaced was settled by the SDK in the same instant: a payment is under way. */
+export class TargetInvoiceSettlingError extends Error {
+  constructor(invoiceId: number) {
+    super("TARGET_INVOICE_SETTLING", { cause: { invoiceId, }, });
+    this.name = "TargetInvoiceSettlingError";
+  }
+}
+
+/** Cancels a stale open invoice; one the SDK settled meanwhile means a payment is under way, not a server error. */
+async function cancelStaleInvoice(req: PayloadRequest, invoiceId: number): Promise<void> {
+  try {
+    await cancelInvoice(req, String(invoiceId));
+  } catch (error) {
+    if (isPaymentError(error) && error.code === "INVOICE_NOT_OPEN") throw new TargetInvoiceSettlingError(invoiceId);
+    throw error;
+  }
+}
+
+/** A stored invoice amount in Toman; the shop writes only `IRT` invoices, so anything else is corrupt data. */
+function storedToman(amount: { amount?: number | null; unit?: string | null }): number {
+  if (amount.unit !== "IRT" || typeof amount.amount !== "number") throw new Error("INVOICE_AMOUNT_NOT_TOMAN");
+
+  return amount.amount;
+}
+
 /**
  * The SDK invoice a target collects through, with the target's `payments` row linked to it. Locks the target
  * row first (target -> payment -> invoice), runs on the caller's transaction or its own.
@@ -158,7 +164,8 @@ function invoiceMatches(
  * - A cancelled invoice is replaced. Any other status (paid, refunded) is returned as is: the target already
  *   collected through it, and the caller decides whether it is still payable.
  *
- * Throws `TARGET_NOTHING_TO_PAY` when the target owes nothing; callers check `targetAmountDue` first.
+ * Throws `TARGET_NOTHING_TO_PAY` when the target owes nothing; callers check `targetAmountDue` first. Throws
+ * `TargetInvoiceSettlingError` when the stale invoice it would replace was paid in the same instant.
  */
 export function ensureTargetInvoice(
   req: PayloadRequest,
@@ -182,7 +189,7 @@ export function ensureTargetInvoice(
       const keep = await match(linked.status)
         .with("open", async () => {
           if (invoiceMatches(linked, due)) return true;
-          await cancelInvoice(req, String(linked.id));
+          await cancelStaleInvoice(req, linked.id);
 
           return false;
         })
@@ -190,7 +197,8 @@ export function ensureTargetInvoice(
         .with("awaiting-review", "paid", "partially-refunded", "refunded", () => true)
         .exhaustive();
 
-      if (keep) return { amount: due.amount, invoiceId: String(linked.id), paymentId: payment.id, };
+      // A kept invoice answers its own amount: a paid one may differ from what the target owes now.
+      if (keep) return { amount: storedToman(linked.amount), invoiceId: String(linked.id), paymentId: payment.id, };
     }
     const invoice = await createInvoice(req, {
       amount: money(due.amount, "IRT"),

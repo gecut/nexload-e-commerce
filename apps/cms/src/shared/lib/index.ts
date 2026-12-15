@@ -1,4 +1,5 @@
 export { localizeCollection, localizeGlobal } from "./admin-localization.util";
+export { capturedAmount, customOrderBalance, customOrderPayments } from "./custom-order-balance.service";
 export { cmsEnv } from "./env.constants";
 export { logCmsJobItemError, withCmsJob } from "./job-logging.service";
 export {
@@ -61,4 +62,4 @@ export {
   type InvoiceTarget,
   verifyingInvoiceIds,
 } from "./target-invoice-state.service";
-export { cancelOpenInvoices, ensureTargetInvoice, targetAmountDue } from "./target-invoice.service";
+export { cancelOpenInvoices, ensureTargetInvoice, targetAmountDue, TargetInvoiceSettlingError } from "./target-invoice.service";

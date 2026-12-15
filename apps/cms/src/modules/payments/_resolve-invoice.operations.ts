@@ -15,6 +15,7 @@ import {
   lockOrderForUpdate,
   relationId,
   targetAmountDue,
+  TargetInvoiceSettlingError,
 } from "@/shared/lib";
 
 import type { PaymentHandlers } from "./payment.types";
@@ -104,6 +105,8 @@ export const resolveInvoiceHandler: PaymentHandlers["resolveInvoice"] = async ({
     return { amount, invoiceId, };
   } catch (error) {
     if (started) await killTransaction(req);
+    // The stale invoice was paid while it was being replaced: the payment is under way.
+    if (error instanceof TargetInvoiceSettlingError) throw errors.CONFLICT({ data: { reason: "payment-in-progress", }, });
     throw error;
   }
 };

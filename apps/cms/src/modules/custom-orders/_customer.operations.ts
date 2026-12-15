@@ -1,14 +1,13 @@
 import type { PayloadRequest } from "payload";
 
 import { requireCustomer } from "@/modules/auth";
-import { isStaff, relationId } from "@/shared/lib";
+import { capturedAmount, customOrderPayments, isStaff, relationId } from "@/shared/lib";
 
 import type { CustomOrder, CustomOrderFile } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
 import { createCustomOrder } from "./_create.operations";
 import { readArtworkFile } from "./_file.service";
-import { capturedAmount, customOrderPayments } from "./_payment-state.service";
 import { toCustomOrderDetail, toCustomOrderSummary } from "./custom-order.mapper";
 
 type CustomerHandlers = Pick<CustomOrderHandlers, "create" | "downloadFile" | "getForCustomer" | "listForCustomer">;
