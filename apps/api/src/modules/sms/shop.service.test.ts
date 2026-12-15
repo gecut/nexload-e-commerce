@@ -1,3 +1,5 @@
+import type { Logger } from "@repo/observability";
+
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { describe, test } from "node:test";
@@ -75,7 +77,18 @@ describe("shop sms worker", () => {
     // A failing claim (NO_ACTIVE_PROVIDER from CMS) is logged by the pass; nothing is reported either.
     const claimFails = createFakeCms({ claimError: new SmsError("NO_ACTIVE_PROVIDER"), provider: null });
 
-    await createShopSmsServer({ sealPrivateKeys, cms: claimFails.cms }).worker({ intervalMs: 60_000 }).tick();
+    const errors: Array<Record<string, unknown>> = [];
+    const capturing: Record<string, unknown> = {
+      child: () => capturing,
+      debug: () => undefined,
+      error: (fields: Record<string, unknown>) => errors.push(fields),
+      info: () => undefined,
+      warn: () => undefined,
+    };
+
+    await createShopSmsServer({ cms: claimFails.cms, logger: capturing as unknown as Logger, sealPrivateKeys }).worker({ intervalMs: 60_000 }).tick();
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0]?.event, "sms.messages.failed");
     assert.equal(claimFails.reports.filter((report) => report.result.outcome === "failed").length, 0);
     assert.equal(claimFails.reports.length, 0);
   });

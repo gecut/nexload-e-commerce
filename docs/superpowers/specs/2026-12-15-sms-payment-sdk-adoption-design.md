@@ -237,7 +237,7 @@ Refunds stay a shop feature: the SDK refunds only through provider `cancel`/`upd
 | G-S4 | No pre-send hook (for example a daily limit at send time). | `sdk:sms/src/server/worker.ts:64` | Limit checked at enqueue. |
 | G-S5 | README entry table lists `defineSmsAdapter` only under `./server/adapters`, but the root exports it. | `sdk:sms/README.md:62, :66` vs `sdk:sms/src/index.ts:1` | Doc fix. |
 | G-S6 | README does not warn that an omitted empty Kavenegar token makes a template with that placeholder fail (428). | `sdk:sms/README.md:105` | Shop sends `-`. |
-| G-S7 | Kavenegar adapter reads the message id from `entries[0]` only; `verify/lookup` answers `entries` as one object (docs/operations/SMS.md), so a 200 is `sent` without `messageId`. | `sdk:sms/src/server/adapters/kavenegar.ts` (`data.entries?.[0]?.messageid`) | None: the id is not stored for object answers; delivery is unaffected. |
+| G-S7 | Kavenegar adapter reads the message id from `entries[0]` only; `verify/lookup` answers `entries` as one object (docs/operations/SMS.md), so a 200 is `sent` without `messageId`. | `sdk:sms/src/server/adapters/kavenegar.ts:96` (`data.entries?.[0]?.messageid`; `KavenegarBody` at `:55-58`) | None: the id is not stored for object answers; delivery is unaffected. |
 
 ---
 

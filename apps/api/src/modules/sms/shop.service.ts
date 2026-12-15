@@ -1,5 +1,5 @@
 import { smsTemplates } from "@repo/contracts/sms-templates";
-import { createServiceLogger } from "@repo/observability";
+import { createServiceLogger, type Logger } from "@repo/observability";
 
 import type { SmsCmsClient } from "@nexload-sdk/sms/server";
 
@@ -15,6 +15,8 @@ export type ShopSmsServer = SmsServer<typeof smsTemplates>;
 export function createShopSmsServer (deps: {
   cms: SmsCmsClient
   fetch?: typeof fetch
+  /** Defaults to the `api`/`sms` service logger; tests pass a capturing one. */
+  logger?: Logger
   /** Defaults to the API's private key; tests pass their own pair. */
   sealPrivateKeys?: string[]
 }): ShopSmsServer {
@@ -22,7 +24,7 @@ export function createShopSmsServer (deps: {
     adapters: [kavenegarAdapter, mockSmsAdapter()],
     cms: deps.cms,
     ...(deps.fetch ? { fetch: deps.fetch, } : {}),
-    logger: createServiceLogger(
+    logger: deps.logger ?? createServiceLogger(
       "api", "sms"
     ),
     sealPrivateKeys: deps.sealPrivateKeys ?? [apiEnv.sealPrivateKey],
