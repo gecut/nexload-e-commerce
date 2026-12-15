@@ -66,7 +66,7 @@ import { PaymentAttempts, paymentHandlers, Payments, PaymentVerifications } from
 import { PaymentRefunds } from "@/modules/refunds";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { CommercePolicyGlobal } from "@/modules/settings";
-import { smsDeliveryJob, smsHandlers, SmsSettingsGlobal } from "@/modules/sms";
+import { createShopSmsPlugin, smsDeliveryJob, SmsDispatchKeys, smsHandlers, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   ARTWORK_OPERATION_MAX_BODY_BYTES,
@@ -204,6 +204,7 @@ export const commerceCollections = [
   CustomOrderAdjustments,
   CustomOrderEvents,
   OutboxEvents,
+  SmsDispatchKeys,
 ].map(localizeCollection);
 
 export const commerceGlobals = [
@@ -254,12 +255,15 @@ export default buildConfig({
     },
   },
   jobs,
-  plugins: nexloadPreset({
-    audit: {
-      // these collections are written by jobs on every event; auditing them only adds log volume
-      exclude: ["outbox-events", "auth-challenges", "notification-deliveries"],
-    },
-  }),
+  plugins: [
+    ...nexloadPreset({
+      audit: {
+        // these collections are written by jobs on every event; auditing them only adds log volume
+        exclude: ["outbox-events", "auth-challenges", "notification-deliveries", "sms-messages", "sms-dispatch-keys"],
+      },
+    }),
+    createShopSmsPlugin(),
+  ],
   secret: cmsEnv.payloadSecret,
   sharp,
   typescript: {

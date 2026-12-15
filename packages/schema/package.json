@@ -39,6 +39,7 @@
     "./payments/payment-verification": "./src/modules/payments/verification.entity.ts",
     "./reviews/*": "./src/modules/reviews/*.entity.ts",
     "./settings/*": "./src/modules/settings/*.entity.ts",
+    "./sms/*": "./src/modules/sms/*.entity.ts",
     "./wishlist/*": "./src/modules/wishlist/*.entity.ts",
     "./wishlist/wishlist-item": "./src/modules/wishlist/item.entity.ts",
     "./semantic-fields": "./src/modules/fields/index.ts"

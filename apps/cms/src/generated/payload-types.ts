@@ -114,6 +114,9 @@ export interface Config {
     'custom-order-adjustments': CustomOrderAdjustment;
     'custom-order-events': CustomOrderEvent;
     'outbox-events': OutboxEvent;
+    'sms-dispatch-keys': SmsDispatchKey;
+    'sms-providers': SmsProvider;
+    'sms-messages': SmsMessage;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -206,6 +209,9 @@ export interface Config {
     'custom-order-adjustments': CustomOrderAdjustmentsSelect<false> | CustomOrderAdjustmentsSelect<true>;
     'custom-order-events': CustomOrderEventsSelect<false> | CustomOrderEventsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
+    'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
+    'sms-providers': SmsProvidersSelect<false> | SmsProvidersSelect<true>;
+    'sms-messages': SmsMessagesSelect<false> | SmsMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1846,6 +1852,102 @@ export interface OutboxEvent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-dispatch-keys".
+ */
+export interface SmsDispatchKey {
+  id: number;
+  key: string;
+  message?: (number | null) | SmsMessage;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-messages".
+ */
+export interface SmsMessage {
+  id: number;
+  template: string;
+  receptor: string;
+  /**
+   * Hidden for sensitive templates; cleared once a sensitive message is sent or failed.
+   */
+  tokens?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sensitive?: boolean | null;
+  mode: 'queued' | 'immediate';
+  status: 'queued' | 'claimed' | 'sent' | 'failed';
+  tries: number;
+  /**
+   * Retries held by a provider setup problem (account, credentials, mapping). They do not count toward the try limit.
+   */
+  heldTries: number;
+  /**
+   * Times the worker claimed the message since its last report. A message claimed too often without a report fails with CLAIM_LIMIT.
+   */
+  claims: number;
+  nextAttemptAt?: string | null;
+  claimedAt?: string | null;
+  expiresAt?: string | null;
+  provider?: (number | null) | SmsProvider;
+  providerType?: string | null;
+  providerMessageId?: string | null;
+  sentAt?: string | null;
+  lastError?: string | null;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-providers".
+ */
+export interface SmsProvider {
+  id: number;
+  type: 'kavenegar' | 'mock';
+  title: string;
+  /**
+   * Line number, when the provider needs one (Kavenegar lookup and Melipayamak shared lines do not).
+   */
+  sender?: string | null;
+  /**
+   * Exactly one provider is active. Activating this one deactivates the others.
+   */
+  isActive?: boolean | null;
+  /**
+   * Write-only. Sealed in the browser; leave empty to keep the stored credentials.
+   */
+  credentialsInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sealedCredentials?: string | null;
+  hasCredentials?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -2163,6 +2265,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'outbox-events';
         value: number | OutboxEvent;
+      } | null)
+    | ({
+        relationTo: 'sms-dispatch-keys';
+        value: number | SmsDispatchKey;
+      } | null)
+    | ({
+        relationTo: 'sms-providers';
+        value: number | SmsProvider;
+      } | null)
+    | ({
+        relationTo: 'sms-messages';
+        value: number | SmsMessage;
       } | null);
   globalSlug?: string | null;
   user:
@@ -3148,6 +3262,57 @@ export interface OutboxEventsSelect<T extends boolean = true> {
   claimedBy?: T;
   deliveredAt?: T;
   lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-dispatch-keys_select".
+ */
+export interface SmsDispatchKeysSelect<T extends boolean = true> {
+  key?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-providers_select".
+ */
+export interface SmsProvidersSelect<T extends boolean = true> {
+  type?: T;
+  title?: T;
+  sender?: T;
+  isActive?: T;
+  credentialsInput?: T;
+  sealedCredentials?: T;
+  hasCredentials?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-messages_select".
+ */
+export interface SmsMessagesSelect<T extends boolean = true> {
+  template?: T;
+  receptor?: T;
+  tokens?: T;
+  sensitive?: T;
+  mode?: T;
+  status?: T;
+  tries?: T;
+  heldTries?: T;
+  claims?: T;
+  nextAttemptAt?: T;
+  claimedAt?: T;
+  expiresAt?: T;
+  provider?: T;
+  providerType?: T;
+  providerMessageId?: T;
+  sentAt?: T;
+  lastError?: T;
+  providerData?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -3,6 +3,7 @@ import * as migration_20261212_151455_contact_channels from './20261212_151455_c
 import * as migration_20261213_123837_contact_banner_text from './20261213_123837_contact_banner_text';
 import * as migration_20261213_132941_contact_channel_soroush from './20261213_132941_contact_channel_soroush';
 import * as migration_20261213_134817_contact_channel_youtube_x from './20261213_134817_contact_channel_youtube_x';
+import * as migration_20261215_121827_sms_sdk from './20261215_121827_sms_sdk';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261213_134817_contact_channel_youtube_x.up,
     down: migration_20261213_134817_contact_channel_youtube_x.down,
     name: '20261213_134817_contact_channel_youtube_x',
+  },
+  {
+    up: migration_20261215_121827_sms_sdk.up,
+    down: migration_20261215_121827_sms_sdk.down,
+    name: '20261215_121827_sms_sdk'
   },
 ];

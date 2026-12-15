@@ -12,4 +12,5 @@ export * from "./modules/orders/index";
 export * from "./modules/payments/index";
 export * from "./modules/reviews/index";
 export * from "./modules/settings/index";
+export * from "./modules/sms/index";
 export * from "./modules/wishlist/index";

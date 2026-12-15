@@ -7,7 +7,7 @@ test("payload config installs nexload preset plugins with Tehran timezone and fa
   const config = await configPromise;
 
   assert.ok(Array.isArray(config.plugins));
-  assert.equal(config.plugins.length, 5);
+  assert.equal(config.plugins.length, 6);
   assert.equal(config.admin.timezones.defaultTimezone, "Asia/Tehran");
   assert.equal(config.i18n.fallbackLanguage, "fa");
 });
