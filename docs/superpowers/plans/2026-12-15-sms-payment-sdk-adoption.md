@@ -10,6 +10,16 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-15-sms-payment-sdk-adoption-design.md` (approved 2026-12-15, D1 = option A, D2 to D5 = recommendations). Executors read the spec; section numbers below refer to it.
 
+## Revision 2026-12-15 (owner): no drain, fresh baseline
+
+The owner ruled that the project is not in production. There is no soft migration and no drain. This revision overrides every drain, rename-and-keep and "STOP before migration" rule below:
+
+- The legacy SMS stack (`notification-deliveries`, the delivery job, `send.service.ts`, `kavenegar.adapter.ts`, `secret-box.util.ts`, legacy `sms-settings` fields `apiKey` and `events.*.templateName`) and the legacy payment stack (`legacy-payment-attempts`, `legacy-payment-verifications`, the old Zibal client, callback route `GET /rpc/payments/callback/zibal`, the verification reconciler, the CMS operations that served them) are deleted outright, not drained.
+- Every file in `apps/cms/src/migrations/` is deleted and one fresh `baseline` migration is generated from the final schema. Local databases are recreated. Any deployed database must be dropped and recreated by the owner; no data is carried over.
+- Daily-limit and health counts read only `sms-messages`; nothing counts legacy rows.
+- Obsolete env vars (`ZIBAL_MERCHANT_ID`, `SMS_SETTINGS_ENCRYPTION_KEY`, `COMMERCE_SMS_API_KEY`) are removed with the code that read them.
+- Task 16 registers only the new callback route and does not start the legacy reconciler. Task 19 runs without the drain precondition (see its revised text).
+
 ## Global Constraints
 
 - Work on `main`. Never push, never publish. Safety tag `pre-sms-payment-sdk` exists (commit `30312db7`). No `reset --hard`, `clean -fd`, `checkout .`.
@@ -334,7 +344,7 @@
 - [ ] **Step 2: Write the failing endpoint tests:** callback `GET` and `POST /rpc/payments/callback/zibal/42?trackId=9900&success=1&status=2` reaches `paymentServer.handleCallback("42", request)` (stubbed with `mock.module`); a non-numeric attempt id → 303 to `${PUBLIC_WEB_URL}/payment/result?outcome=error`, no CMS call; the 61st call in a minute from one client → `outcome=error`, no CMS call (key `payment-callback:<clientIdentity>`, 60/60 000 ms as today). Result endpoint `GET /rpc/payments/result?attemptId=42&status=paid` → 303 with `Cache-Control: no-store` to the mapped web URL; a malformed query → `outcome=error`. The legacy exact path `GET /rpc/payments/callback/zibal` still reaches `handleZibalCallback`.
 - [ ] **Step 3: Update the failing router tests:** `createAttempt({ orderId, idempotencyKey })` → `resolveInvoice` → `listMethods({ invoiceId, ownerId: String(customerId) })` → `start({ methodId: <first method of type "zibal">, idempotencyKey, expectedPayable })` → output `{ amount, attemptId, redirectUrl }` with `redirectUrl` = `redirect.url`; no `zibal` method → `CONFLICT not-payable`; `PRICE_CHANGED` → `CONFLICT not-payable`; custom-order input works with `purpose`. Output shape unchanged (`K/payments/api.contract.ts:9-33`).
 - [ ] **Step 4:** Run all. Expected: FAIL.
-- [ ] **Step 5:** Implement. In `index.ts`: match `/^\/rpc\/payments\/callback\/zibal\/(\d{1,12})$/` for `GET` and `POST`; `/rpc/payments/result` for `GET`; keep the legacy exact path. `const paymentWorker = paymentServer.worker(); paymentWorker.start();` and `await paymentWorker.stop()` in `shutdown`. The legacy reconciler keeps running (drain).
+- [ ] **Step 5:** Implement. In `index.ts`: match `/^\/rpc\/payments\/callback\/zibal\/(\d{1,12})$/` for `GET` and `POST`; `/rpc/payments/result` for `GET`; keep the legacy exact path. `const paymentWorker = paymentServer.worker(); paymentWorker.start();` and `await paymentWorker.stop()` in `shutdown`. Revised 2026-12-15: remove the legacy exact path and stop starting the legacy reconciler (Task 19 deletes their code); drop the endpoint-test line that expects the legacy path.
 - [ ] **Step 6:** Run all. Expected: PASS.
 - [ ] **Step 7:** Commit `feat(api): payment server routes, worker and createAttempt on the SDK`.
 
@@ -360,9 +370,9 @@
 
 ## Group cleanup (gated on the owner)
 
-### Task 19: Remove the legacy pipelines after the drain
+### Task 19: Remove the legacy pipelines and rebuild the migrations
 
-**Precondition:** the owner confirms in chat that production shows no legacy attempt in `created|redirected|verifying` and no `notification-deliveries` row in `pending|processing`, at least 48 h after the deploy.
+**Revised 2026-12-15:** no drain precondition. Also delete the legacy collections `legacy-payment-attempts`, `legacy-payment-verifications`, `notification-deliveries` with their schema entities, the legacy `sms-settings` fields and every code path that reads them; then delete every file in `apps/cms/src/migrations/`, regenerate types and one fresh `baseline` migration, recreate the test DB from it and run the full gate. The "Modify: legacy collections to `create: false`" and "separate approved migration" lines below no longer apply.
 
 **Files:**
 - Delete: `apps/api/src/modules/payments/_zibal.adapter.ts`, `zibal-callback.endpoint.ts`, `_gateway-completion.service.ts` (keep `_result-mapping.util.ts`), `verification.job.ts`, `_rial.util.ts` (if unused) and their tests; the legacy route in `apps/api/src/index.ts`
