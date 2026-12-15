@@ -20,7 +20,15 @@ test("a non-default callback URL gives its own route, with its path matched lite
   assert.equal(pattern.exec("/rpc/payments/callback/zibal/7"), null);
 });
 
+test("a hyphenated callback path builds and matches", () => {
+  const pattern = callbackPathPattern("https://a.test/rpc/pay-return/zibal");
+
+  assert.equal(pattern.exec("/rpc/pay-return/zibal/42")?.[1], "42");
+  assert.equal(pattern.exec("/rpc/pay-return/zibal/x"), null);
+});
+
 test("the result path is the result URL's path", () => {
   assert.equal(resultPath("http://localhost:3002/rpc/payments/result"), "/rpc/payments/result");
   assert.equal(resultPath("https://api.shop.test/pay/done?x=1"), "/pay/done");
+  assert.equal(resultPath("https://a.test/rpc/pay-return/result"), "/rpc/pay-return/result");
 });

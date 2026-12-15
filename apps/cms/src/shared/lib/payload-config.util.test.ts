@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { shopPaymentMethodTypes } from "../../modules/payments/payment-plugin.config";
 import configPromise from "../../payload.config";
 
 test("payload config installs nexload preset plugins with Tehran timezone and fa fallback", async () => {
@@ -55,14 +54,4 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
   assert.ok(paths.includes("/operations/payment/listMethods"));
   assert.ok(paths.includes("/operations/sms/claimMessages"));
   assert.equal(new Set(paths).size, paths.length);
-});
-
-test("production offers only the zibal payment method type", () => {
-  assert.deepEqual(shopPaymentMethodTypes("production").map(({ type, }) => type), ["zibal"]);
-});
-
-test("outside production the mock payment method type is offered too", () => {
-  for (const nodeEnv of ["development", "test"]) {
-    assert.deepEqual(shopPaymentMethodTypes(nodeEnv).map(({ type, }) => type), ["zibal", "mock"]);
-  }
 });

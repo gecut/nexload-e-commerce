@@ -33,7 +33,7 @@ export const describeAttemptHandler: PaymentHandlers["describeAttempt"] = async 
   });
 
   // Another customer's attempt answers as an unknown one: its existence is not revealed.
-  if (input.customerId === null || relationId(invoice.owner) !== input.customerId) throw errors.NOT_FOUND();
+  if (input.customerId === null || relationId(invoice.owner) !== Number(input.customerId)) throw errors.NOT_FOUND();
   const settlements = await req.payload.find({
     collection: PAYMENT_SETTLEMENTS_SLUG,
     depth: 0,
