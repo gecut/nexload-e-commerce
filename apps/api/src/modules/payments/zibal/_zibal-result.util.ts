@@ -57,7 +57,7 @@ function extras (body: ZibalBody): Pick<VerifyResult, "cardMasked" | "refNumber"
 function captured (body: ZibalBody, status: "already-verified" | "paid"): VerifyResult {
   const amount = zibalInteger(body, "amount");
 
-  if (amount === null || amount < 0) return { status: "retryable" };
+  if (amount === null || amount < 1) return { status: "retryable" };
 
   return { ...extras(body), status, verifiedAmount: money(amount, "IRR") };
 }
@@ -94,6 +94,9 @@ export function interpretZibalInquiryStatus (body: unknown): VerifyResult | "ver
   const result = requiredResult(parsed);
 
   if (result !== ZIBAL_VERIFIED) throw new ZibalError(`ZIBAL_INQUIRY_${result}`);
+
+  // A final `failed` needs a status; without one the answer is malformed and the reconciler retries.
+  if (zibalInteger(parsed, "status") === null) throw new ZibalError("ZIBAL_RESPONSE_INVALID");
 
   return match(zibalInteger(parsed, "status"))
     .with(1, () => captured(parsed, "already-verified"))

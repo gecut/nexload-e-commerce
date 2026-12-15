@@ -22,7 +22,7 @@ describe("interpretZibalVerify", () => {
   });
 
   test("100 or 201 without a safe-integer amount is retryable", () => {
-    for (const body of [{ result: 201 }, { result: 100 }, { amount: 1.5, result: 100 }, { amount: "120000", result: 100 }, { amount: 2 ** 60, result: 201 }]) {
+    for (const body of [{ result: 201 }, { result: 100 }, { amount: 1.5, result: 100 }, { amount: "120000", result: 100 }, { amount: 2 ** 60, result: 201 }, { amount: 0, result: 100 }]) {
       assert.equal(interpretZibalVerify(body).status, "retryable", JSON.stringify(body));
     }
   });
@@ -77,6 +77,10 @@ describe("interpretZibalInquiryStatus", () => {
     assert.deepEqual(interpretZibalInquiryStatus({ result: 100, status: -1 }), { status: "pending" });
     assert.deepEqual(interpretZibalInquiryStatus({ result: 100, status: 3 }), { status: "cancelled" });
     assert.deepEqual(interpretZibalInquiryStatus({ result: 100, status: 5 }), { failureCode: "ZIBAL_STATUS_5", status: "failed" });
+  });
+
+  test("an answer without a numeric status throws", () => {
+    assert.throws(() => interpretZibalInquiryStatus({ result: 100 }), { code: "ZIBAL_RESPONSE_INVALID" });
   });
 
   test("a non-100 result throws", () => {

@@ -13,4 +13,5 @@ export const zibalDescriptor = defineAdapterDescriptor({
   capabilities: { inquiry: true },
   timing: { verifyDeadlineMs: 1_200_000, reconcileAfterMs: 60_000 },
   requiresItems: false,
+  testCredentials: (c) => c.merchant === "zibal",
 });

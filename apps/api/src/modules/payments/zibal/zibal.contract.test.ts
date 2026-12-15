@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test, { describe } from "node:test";
 
+import { zibalDescriptor } from "@repo/contracts/payment-descriptors";
+
 import { runAdapterContract } from "@nexload-sdk/payment/testing";
 import { money } from "@nexload-sdk/persian";
 
@@ -133,6 +135,14 @@ function contextFor (fetchImpl: typeof fetch, overrides: Record<string, unknown>
 }
 
 describe("zibal wire format", () => {
+  test("only the sandbox merchant counts as test credentials", () => {
+    const { testCredentials } = zibalDescriptor;
+
+    assert.ok(testCredentials);
+    assert.equal(testCredentials({ merchant: "zibal" }), true);
+    assert.equal(testCredentials({ merchant: "real-merchant" }), false);
+  });
+
   test("request sends Rial (Toman x 10), the attempt id and the sandbox merchant", async () => {
     const recorded: Recorded[] = [];
 
