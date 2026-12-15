@@ -94,13 +94,10 @@ export interface Config {
     'order-items': OrderItem;
     'order-events': OrderEvent;
     payments: Payment;
-    'legacy-payment-attempts': LegacyPaymentAttempt;
-    'legacy-payment-verifications': LegacyPaymentVerification;
     'order-refunds': OrderRefund;
     'payment-settlements': PaymentSettlement;
     reviews: Review;
     notifications: Notification;
-    'notification-deliveries': NotificationDelivery;
     'article-categories': ArticleCategory;
     articles: Article;
     pages: Page;
@@ -158,11 +155,7 @@ export interface Config {
       payment: 'payments';
     };
     payments: {
-      attempts: 'legacy-payment-attempts';
       refunds: 'order-refunds';
-    };
-    'legacy-payment-attempts': {
-      verifications: 'legacy-payment-verifications';
     };
     'custom-orders': {
       files: 'custom-order-files';
@@ -197,13 +190,10 @@ export interface Config {
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
     'order-events': OrderEventsSelect<false> | OrderEventsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
-    'legacy-payment-attempts': LegacyPaymentAttemptsSelect<false> | LegacyPaymentAttemptsSelect<true>;
-    'legacy-payment-verifications': LegacyPaymentVerificationsSelect<false> | LegacyPaymentVerificationsSelect<true>;
     'order-refunds': OrderRefundsSelect<false> | OrderRefundsSelect<true>;
     'payment-settlements': PaymentSettlementsSelect<false> | PaymentSettlementsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
-    'notification-deliveries': NotificationDeliveriesSelect<false> | NotificationDeliveriesSelect<true>;
     'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -268,7 +258,6 @@ export interface Config {
       expirePendingOrders: TaskExpirePendingOrders;
       expireCustomOrderDeposits: TaskExpireCustomOrderDeposits;
       projectNotifications: TaskProjectNotifications;
-      deliverNotificationsSms: TaskDeliverNotificationsSms;
       smsHealth: TaskSmsHealth;
       'payment-redispatch-events': TaskPaymentRedispatchEvents;
       'payment-card-review-overdue': TaskPaymentCardReviewOverdue;
@@ -935,11 +924,6 @@ export interface Payment {
   refundedAmount: number;
   status?: ('pending' | 'paid' | 'failed' | 'partially-refunded' | 'refunded') | null;
   paidAt?: string | null;
-  attempts?: {
-    docs?: (number | LegacyPaymentAttempt)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   refunds?: {
     docs?: (number | OrderRefund)[];
     hasNextPage?: boolean;
@@ -1356,61 +1340,6 @@ export interface PaymentMethod {
   createdAt: string;
 }
 /**
- * تلاش‌های اتصال هر پرداخت به درگاه و وضعیت نتیجه آن‌ها.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "legacy-payment-attempts".
- */
-export interface LegacyPaymentAttempt {
-  id: number;
-  payment: number | Payment;
-  /**
-   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
-   */
-  idempotencyKey: string;
-  provider: string;
-  amount: number;
-  authority?: string | null;
-  status?:
-    ('created' | 'redirected' | 'verifying' | 'verified' | 'failed' | 'expired' | 'cancelled' | 'rejected') | null;
-  rejectionReason?:
-    ('order-expired' | 'order-cancelled' | 'order-already-paid' | 'amount-mismatch' | 'session-expired') | null;
-  verifyingUntil?: string | null;
-  expiresAt: string;
-  verifications?: {
-    docs?: (number | LegacyPaymentVerification)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * پاسخ‌های ثبت‌شده از راستی‌آزمایی تراکنش در درگاه.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "legacy-payment-verifications".
- */
-export interface LegacyPaymentVerification {
-  id: number;
-  attempt: number | LegacyPaymentAttempt;
-  provider: string;
-  providerReference: string;
-  outcome?: ('succeeded' | 'failed') | null;
-  receivedAt: string;
-  providerData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1714,70 +1643,6 @@ export interface Notification {
     | number
     | boolean
     | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * صف داخلی ارسال پیامک اعلان‌ها، تلاش‌ها و وضعیت پاسخ ارائه‌دهنده.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notification-deliveries".
- */
-export interface NotificationDelivery {
-  id: number;
-  notification?: (number | null) | Notification;
-  channel: 'sms';
-  /**
-   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-   */
-  recipient: string;
-  templateKey?:
-    | (
-        | 'otp'
-        | 'order-placed'
-        | 'payment-confirmed'
-        | 'order-processing'
-        | 'order-shipped'
-        | 'order-delivered'
-        | 'order-cancelled'
-        | 'order-expired'
-        | 'payment-not-accepted'
-        | 'refund-issued'
-        | 'custom-order-deposit-paid'
-        | 'custom-order-balance-ready'
-        | 'custom-order-shipped'
-        | 'admin-new-order'
-        | 'admin-order-cancelled'
-        | 'admin-refund-required'
-        | 'admin-low-stock'
-        | 'admin-sms-failing'
-        | 'admin-new-inquiry'
-      )
-    | null;
-  tokens?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  provider: string;
-  status: 'pending' | 'processing' | 'sent' | 'failed' | 'uncertain';
-  /**
-   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
-   */
-  idempotencyKey: string;
-  attempts: number;
-  claimedAt?: string | null;
-  claimedBy?: string | null;
-  nextAttemptAt?: string | null;
-  providerReference?: string | null;
-  providerStatus?: string | null;
-  lastError?: string | null;
-  sentAt?: string | null;
-  failedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2374,7 +2239,6 @@ export interface PayloadJob {
           | 'expirePendingOrders'
           | 'expireCustomOrderDeposits'
           | 'projectNotifications'
-          | 'deliverNotificationsSms'
           | 'smsHealth'
           | 'payment-redispatch-events'
           | 'payment-card-review-overdue'
@@ -2417,7 +2281,6 @@ export interface PayloadJob {
         | 'expirePendingOrders'
         | 'expireCustomOrderDeposits'
         | 'projectNotifications'
-        | 'deliverNotificationsSms'
         | 'smsHealth'
         | 'payment-redispatch-events'
         | 'payment-card-review-overdue'
@@ -2547,14 +2410,6 @@ export interface PayloadLockedDocument {
         value: number | Payment;
       } | null)
     | ({
-        relationTo: 'legacy-payment-attempts';
-        value: number | LegacyPaymentAttempt;
-      } | null)
-    | ({
-        relationTo: 'legacy-payment-verifications';
-        value: number | LegacyPaymentVerification;
-      } | null)
-    | ({
         relationTo: 'order-refunds';
         value: number | OrderRefund;
       } | null)
@@ -2569,10 +2424,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'notifications';
         value: number | Notification;
-      } | null)
-    | ({
-        relationTo: 'notification-deliveries';
-        value: number | NotificationDelivery;
       } | null)
     | ({
         relationTo: 'article-categories';
@@ -3228,40 +3079,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   refundedAmount?: T;
   status?: T;
   paidAt?: T;
-  attempts?: T;
   refunds?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "legacy-payment-attempts_select".
- */
-export interface LegacyPaymentAttemptsSelect<T extends boolean = true> {
-  payment?: T;
-  idempotencyKey?: T;
-  provider?: T;
-  amount?: T;
-  authority?: T;
-  status?: T;
-  rejectionReason?: T;
-  verifyingUntil?: T;
-  expiresAt?: T;
-  verifications?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "legacy-payment-verifications_select".
- */
-export interface LegacyPaymentVerificationsSelect<T extends boolean = true> {
-  attempt?: T;
-  provider?: T;
-  providerReference?: T;
-  outcome?: T;
-  receivedAt?: T;
-  providerData?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3340,31 +3158,6 @@ export interface NotificationsSelect<T extends boolean = true> {
   eventKey?: T;
   readAt?: T;
   metadata?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notification-deliveries_select".
- */
-export interface NotificationDeliveriesSelect<T extends boolean = true> {
-  notification?: T;
-  channel?: T;
-  recipient?: T;
-  templateKey?: T;
-  tokens?: T;
-  provider?: T;
-  status?: T;
-  idempotencyKey?: T;
-  attempts?: T;
-  claimedAt?: T;
-  claimedBy?: T;
-  nextAttemptAt?: T;
-  providerReference?: T;
-  providerStatus?: T;
-  lastError?: T;
-  sentAt?: T;
-  failedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4232,7 +4025,7 @@ export interface CommercePolicy {
   createdAt?: string | null;
 }
 /**
- * ارسال پیامک، کلید کاوه‌نگار، شماره‌های مدیران و قالب هر رویداد؛ کلید پس از ذخیره فقط با چهار نویسه آخر نمایش داده می‌شود.
+ * ارسال پیامک، شماره‌های مدیران، سقف روزانه هر شماره و روشن یا خاموش بودن هر رویداد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sms-settings".
@@ -4243,10 +4036,6 @@ export interface SmsSetting {
    * اگر خاموش باشد، هیچ پیامکی ارسال نمی‌شود.
    */
   enabled?: boolean | null;
-  /**
-   * کلید فقط با چهار نویسه آخر نمایش داده می‌شود؛ برای تغییر، کلید جدید را وارد کنید.
-   */
-  apiKey?: string | null;
   /**
    * پیامک‌های مدیریتی به این شماره‌ها ارسال می‌شوند؛ حداکثر ۱۰ شماره.
    */
@@ -4270,79 +4059,60 @@ export interface SmsSetting {
   events?: {
     otp?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderPlaced?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     paymentConfirmed?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderProcessing?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderShipped?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderDelivered?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderCancelled?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     orderExpired?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     paymentNotAccepted?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     refundIssued?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     customOrderDepositPaid?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     customOrderBalanceReady?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     customOrderShipped?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminNewOrder?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminOrderCancelled?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminRefundRequired?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminLowStock?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminSmsFailing?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
     adminNewInquiry?: {
       enabled?: boolean | null;
-      templateName?: string | null;
     };
   };
   updatedAt?: string | null;
@@ -4599,7 +4369,6 @@ export interface CommercePolicySelect<T extends boolean = true> {
  */
 export interface SmsSettingsSelect<T extends boolean = true> {
   enabled?: T;
-  apiKey?: T;
   adminPhones?:
     | T
     | {
@@ -4620,115 +4389,96 @@ export interface SmsSettingsSelect<T extends boolean = true> {
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderPlaced?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         paymentConfirmed?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderProcessing?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderShipped?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderDelivered?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderCancelled?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         orderExpired?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         paymentNotAccepted?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         refundIssued?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         customOrderDepositPaid?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         customOrderBalanceReady?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         customOrderShipped?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminNewOrder?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminOrderCancelled?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminRefundRequired?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminLowStock?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminSmsFailing?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
         adminNewInquiry?:
           | T
           | {
               enabled?: T;
-              templateName?: T;
             };
       };
   updatedAt?: T;
@@ -4842,18 +4592,6 @@ export interface TaskProjectNotifications {
     delivered: number;
     failed: number;
     scanned: number;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskDeliverNotificationsSms".
- */
-export interface TaskDeliverNotificationsSms {
-  input?: unknown;
-  output: {
-    failed: number;
-    scanned: number;
-    sent: number;
   };
 }
 /**

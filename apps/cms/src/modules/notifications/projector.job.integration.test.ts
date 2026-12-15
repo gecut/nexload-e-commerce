@@ -41,10 +41,9 @@ async function freshAdminPhones(
   await database.updateGlobal({
     data: {
       adminPhones: phones.map((phone) => ({ phone, })),
-      apiKey: "test-only-provider-key",
       dailyLimitPerPhone: options.dailyLimitPerPhone ?? 100,
       enabled: true,
-      events: options.events ?? { adminNewInquiry: { enabled: true, templateName: "template-admin-new-inquiry", }, },
+      events: options.events ?? { adminNewInquiry: { enabled: true, }, },
     },
     overrideAccess: true,
     slug: "sms-settings",
@@ -106,10 +105,6 @@ async function adminAlertsFor(database: Payload, phones: [string, string]): Prom
   return Promise.all(phones.map((phone) => messagesFor(database, phone, "admin-new-inquiry")));
 }
 
-async function legacyDeliveries(database: Payload): Promise<number> {
-  return (await database.count({ collection: "notification-deliveries", overrideAccess: true, })).totalDocs;
-}
-
 /** A customer with one order and its claimed outbox event of `type`. */
 async function claimedOrderEvent(
   database: Payload,
@@ -144,24 +139,15 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   let previous: SmsSetting;
-  // The provider key reads back as a mask through the Local API, which cannot restore it; the database
-  // adapter holds the stored (sealed) value and writes it back without field hooks.
-  let previousStoredKey: unknown;
 
   before(async () => {
     previous = await payload.findGlobal({ depth: 0, overrideAccess: true, slug: "sms-settings", });
-    previousStoredKey = (await payload.db.findGlobal({ req: await jobReq(payload), slug: "sms-settings", })).apiKey ?? null;
   });
 
   after(async () => {
     await payload.updateGlobal({
       data: { adminPhones: previous.adminPhones, enabled: previous.enabled, events: previous.events, },
       overrideAccess: true,
-      slug: "sms-settings",
-    });
-    await payload.db.updateGlobal({
-      data: { apiKey: previousStoredKey, },
-      req: await jobReq(payload),
       slug: "sms-settings",
     });
     // The queued messages are due now: left behind, a worker with a real key would text these numbers.
@@ -204,15 +190,14 @@ if (!payload) {
     assert.deepEqual(await adminAlertsFor(payload, adminPhones), [2, 2]);
   });
 
-  test("order.placed queues one order-placed message and no legacy delivery; a replay queues nothing more", async () => {
+  test("order.placed queues one order-placed message; a replay queues nothing more", async () => {
     const { projectClaimedNotificationEvent } = await import("./projector.job");
 
     await freshAdminPhones(payload, {
-      events: { orderPlaced: { enabled: true, templateName: "template-order-placed", }, },
+      events: { orderPlaced: { enabled: true, }, },
     });
     const workerId = randomUUID();
     const { customerPhone, eventId } = await claimedOrderEvent(payload, workerId, "order.placed");
-    const legacyBefore = await legacyDeliveries(payload);
 
     assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
     assert.equal(await messagesFor(payload, customerPhone, "order-placed"), 1);
@@ -226,14 +211,13 @@ if (!payload) {
     });
     assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
     assert.equal(await messagesFor(payload, customerPhone, "order-placed"), 1);
-    assert.equal(await legacyDeliveries(payload), legacyBefore);
   });
 
   test("a switched-off event queues no message", async () => {
     const { projectClaimedNotificationEvent } = await import("./projector.job");
 
     await freshAdminPhones(payload, {
-      events: { orderPlaced: { enabled: false, templateName: "template-order-placed", }, },
+      events: { orderPlaced: { enabled: false, }, },
     });
     const workerId = randomUUID();
     const { customerPhone, eventId } = await claimedOrderEvent(payload, workerId, "order.placed");
@@ -247,7 +231,7 @@ if (!payload) {
 
     await freshAdminPhones(payload, {
       dailyLimitPerPhone: 1,
-      events: { orderPlaced: { enabled: true, templateName: "template-order-placed", }, },
+      events: { orderPlaced: { enabled: true, }, },
     });
     const workerId = randomUUID();
     const first = await claimedOrderEvent(payload, workerId, "order.placed");
@@ -275,7 +259,7 @@ if (!payload) {
     });
 
     await payload.updateGlobal({
-      data: { events: { orderProcessing: { enabled: true, templateName: "template-order-processing", }, }, },
+      data: { events: { orderProcessing: { enabled: true, }, }, },
       overrideAccess: true,
       slug: "sms-settings",
     });
@@ -298,8 +282,8 @@ if (!payload) {
 
     const adminPhones = await freshAdminPhones(payload, {
       events: {
-        adminNewOrder: { enabled: true, templateName: "template-admin-new-order", },
-        paymentConfirmed: { enabled: true, templateName: "template-payment-confirmed", },
+        adminNewOrder: { enabled: true, },
+        paymentConfirmed: { enabled: true, },
       },
     });
     const workerId = randomUUID();
@@ -317,7 +301,7 @@ if (!payload) {
     const { projectClaimedNotificationEvent } = await import("./projector.job");
 
     await freshAdminPhones(payload, {
-      events: { customOrderDepositPaid: { enabled: true, templateName: "template-custom-order-deposit-paid", }, },
+      events: { customOrderDepositPaid: { enabled: true, }, },
     });
     const workerId = randomUUID();
     const customer = await createFixtureCustomer(payload);

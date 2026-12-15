@@ -1,96 +1,44 @@
-import type { FieldHook, PayloadRequest } from "payload";
+import type { PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import { SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
 
-import { cmsEnv } from "@/shared/lib";
-
-import { maskSecret, openSecret, sealSecret } from "./secret-box.util";
 import {
-  apiKeyAfterRead,
-  apiKeyBeforeChange,
   readSmsSettings,
   resolveSmsSend,
   type SmsRuntimeSettings,
 } from "./settings.service";
 
-const KEY = "kavenegar-test-key-1234";
-const keyMaterial = cmsEnv.smsSettingsEncryptionKey;
-
 const events = Object.fromEntries(
-  SMS_TEMPLATE_KEYS.map((key) => [key, { enabled: true, templateName: key }]),
+  SMS_TEMPLATE_KEYS.map((key) => [key, { enabled: true }]),
 ) as SmsRuntimeSettings["events"];
 
 const ready: SmsRuntimeSettings = {
   adminPhones: [],
-  apiKey: KEY,
   dailyLimitPerPhone: 10,
   enabled: true,
   events,
 };
 
-const hookArgs = (args: Record<string, unknown>) => ({ context: {}, ...args }) as unknown as Parameters<FieldHook>[0];
-
 test("resolveSmsSend refuses when SMS is disabled, before any other reason", () => {
   assert.deepEqual(
-    resolveSmsSend({ ...ready, apiKey: null, enabled: false, events: { ...events, otp: { enabled: false, templateName: null } } }, "otp"),
+    resolveSmsSend({ ...ready, enabled: false, events: { ...events, otp: { enabled: false } } }, "otp"),
     { reason: "disabled", send: false },
   );
 });
 
-test("resolveSmsSend refuses an event that is switched off before a missing template", () => {
+test("resolveSmsSend refuses an event that is switched off", () => {
   assert.deepEqual(
-    resolveSmsSend({ ...ready, apiKey: null, events: { ...events, otp: { enabled: false, templateName: null } } }, "otp"),
+    resolveSmsSend({ ...ready, events: { ...events, otp: { enabled: false } } }, "otp"),
     { reason: "event-off", send: false },
   );
 });
 
-test("resolveSmsSend allows an enabled event, whatever its template name or provider key", () => {
-  assert.deepEqual(resolveSmsSend({ ...ready, apiKey: null }, "otp"), { send: true });
+test("resolveSmsSend allows an enabled event", () => {
+  assert.deepEqual(resolveSmsSend(ready, "otp"), { send: true });
   assert.deepEqual(resolveSmsSend(ready, "order-shipped"), { send: true });
-});
-
-test("saving the masked key keeps the stored sealed key, not the mask", async () => {
-  const stored = sealSecret(KEY, keyMaterial);
-  const result = await apiKeyBeforeChange(hookArgs({
-    previousValue: maskSecret(KEY),
-    siblingDocWithLocales: { apiKey: stored },
-    value: maskSecret(KEY),
-  }));
-
-  assert.equal(result, stored);
-});
-
-test("saving an empty key keeps the stored sealed key", async () => {
-  const stored = sealSecret(KEY, keyMaterial);
-
-  for (const value of ["", undefined, null]) {
-    assert.equal(await apiKeyBeforeChange(hookArgs({ siblingDocWithLocales: { apiKey: stored }, value })), stored);
-  }
-});
-
-test("saving a new key stores it sealed", async () => {
-  const result = await apiKeyBeforeChange(hookArgs({
-    siblingDocWithLocales: { apiKey: sealSecret(KEY, keyMaterial) },
-    value: " new-provider-key-5678 ",
-  }));
-
-  assert.equal(typeof result, "string");
-  assert.equal(openSecret(result as string, keyMaterial), "new-provider-key-5678");
-});
-
-test("an admin read shows only the mask of the stored key", async () => {
-  assert.equal(await apiKeyAfterRead(hookArgs({ value: sealSecret(KEY, keyMaterial) })), "••••1234");
-  assert.equal(await apiKeyAfterRead(hookArgs({ value: null })), null);
-  assert.equal(await apiKeyAfterRead(hookArgs({ value: "v1.broken.value.x" })), null);
-});
-
-test("an internal read returns the sealed key", async () => {
-  const stored = sealSecret(KEY, keyMaterial);
-
-  assert.equal(await apiKeyAfterRead(hookArgs({ context: { smsInternal: true }, value: stored })), stored);
 });
 
 const fakeRequest = (raw: Record<string, unknown>) => {
@@ -100,8 +48,6 @@ const fakeRequest = (raw: Record<string, unknown>) => {
   req.payload = {
     findGlobal: async (options: Record<string, unknown>) => {
       calls.push(options);
-      // Payload merges the Local API context into req.context.
-      Object.assign(req.context, options.context);
 
       return raw;
     },
@@ -110,13 +56,12 @@ const fakeRequest = (raw: Record<string, unknown>) => {
   return { calls, req };
 };
 
-test("readSmsSettings opens the stored key and clears the internal flag afterwards", async () => {
+test("readSmsSettings reads the switch, the admin phones, the limit and each event switch", async () => {
   const { calls, req } = fakeRequest({
     adminPhones: [{ id: "a", phone: "+989120000000" }],
-    apiKey: sealSecret(KEY, keyMaterial),
     dailyLimitPerPhone: 5,
     enabled: true,
-    events: { orderShipped: { enabled: true, templateName: "shipped-v2" } },
+    events: { orderShipped: { enabled: true } },
   });
   const settings = await readSmsSettings(req);
 
@@ -124,14 +69,11 @@ test("readSmsSettings opens the stored key and clears the internal flag afterwar
 
   assert.ok(call);
   assert.equal(call.slug, "sms-settings");
-  assert.deepEqual(call.context, { smsInternal: true });
-  assert.equal(req.context.smsInternal, undefined);
-  assert.equal(settings.apiKey, KEY);
   assert.deepEqual(settings.adminPhones, ["+989120000000"]);
   assert.equal(settings.dailyLimitPerPhone, 5);
   assert.equal(settings.enabled, true);
-  assert.deepEqual(settings.events["order-shipped"], { enabled: true, templateName: "shipped-v2" });
-  assert.deepEqual(settings.events.otp, { enabled: false, templateName: null });
+  assert.deepEqual(settings.events["order-shipped"], { enabled: true });
+  assert.deepEqual(settings.events.otp, { enabled: false });
 });
 
 test("readSmsSettings reads an empty document as disabled with the default limit", async () => {
@@ -140,20 +82,4 @@ test("readSmsSettings reads an empty document as disabled with the default limit
   assert.equal(settings.enabled, false);
   assert.equal(settings.dailyLimitPerPhone, 10);
   assert.deepEqual(settings.adminPhones, []);
-});
-
-test("readSmsSettings falls back to COMMERCE_SMS_API_KEY when no key is stored or it cannot be opened", async () => {
-  const original = cmsEnv.commerceSmsApiKey;
-
-  cmsEnv.commerceSmsApiKey = "environment-key-9999";
-  try {
-    assert.equal((await readSmsSettings(fakeRequest({ apiKey: null }).req)).apiKey, "environment-key-9999");
-    assert.equal(
-      (await readSmsSettings(fakeRequest({ apiKey: sealSecret(KEY, "another-key-material-of-enough-length") }).req)).apiKey,
-      "environment-key-9999",
-    );
-  } finally {
-    cmsEnv.commerceSmsApiKey = original;
-  }
-  assert.equal((await readSmsSettings(fakeRequest({ apiKey: null }).req)).apiKey, original || null);
 });

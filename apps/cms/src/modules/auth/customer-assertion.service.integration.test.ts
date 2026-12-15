@@ -103,9 +103,9 @@ if (!payload) {
       unauthorized,
     );
     await assert.rejects(
-      paymentHandlers.createAttempt({
+      paymentHandlers.resolveInvoice({
         errors: fixtureOperationErrors,
-        input: { customerId: customer.id, idempotencyKey: randomUUID(), orderId: order.id, provider: "fixture", targetType: "order", },
+        input: { customerId: customer.id, target: { orderId: order.id, purpose: "full", targetType: "order", }, },
         operation,
         req: await serviceReq(payload, headers),
       }),

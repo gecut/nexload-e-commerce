@@ -80,24 +80,9 @@ function transitionData(to: CustomOrderTarget, request: CustomOrderTransitionReq
     .exhaustive();
 }
 
-/** Cancels the open SDK invoices of the custom order, and the legacy attempts that have not reached the verification. */
+/** Cancels the open SDK invoices of the custom order. */
 async function closeOpenAttempts(req: PayloadRequest, customOrderId: number): Promise<void> {
   await cancelOpenInvoices(req, customOrderInvoiceRefs(customOrderId));
-  const payments = await customOrderPayments(req, customOrderId);
-
-  if (payments.length === 0) return;
-  await req.payload.update({
-    collection: "legacy-payment-attempts",
-    data: { status: "cancelled", },
-    overrideAccess: true,
-    req,
-    where: {
-      and: [
-        { payment: { in: payments.map((payment) => payment.id), }, },
-        { status: { in: ["created", "redirected"], }, }
-      ],
-    },
-  });
 }
 
 /** The milestone log of a transition. Call it after the caller's transaction commits. */

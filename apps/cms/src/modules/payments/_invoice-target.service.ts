@@ -1,4 +1,4 @@
-import type { PaymentRejectionReason } from "@repo/schema/payments/payment-attempt";
+import type { PaymentRejectionReason } from "@repo/schema/payments/payment-rejection-reason";
 import type { PayloadRequest } from "payload";
 
 import { customOrderStatuses } from "@repo/schema/custom-orders/custom-order";

@@ -1,13 +1,11 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { iranianMobileField, ltrTextField } from "../fields/index";
+import { iranianMobileField } from "../fields/index";
 import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateLabels } from "../notifications/index";
 
 export const smsSettingsBounds = {
   adminPhones: { maxRows: 10, },
-  apiKey: { maxLength: 1000, },
   dailyLimitPerPhone: { minimum: 1, maximum: 100, },
-  templateName: { maxLength: 60, },
 } as const;
 
 export const smsSettingsDefaults = {
@@ -27,14 +25,6 @@ const eventGroup = (key: SmsTemplateKey) => field.group({
       defaultValue: false,
       payload: { label: "ارسال فعال است", },
     }),
-    // The template name defaults to the key; an admin may clear it to stop this event.
-    templateName: ltrTextField({
-      defaultValue: key,
-      hidden: true,
-      label: "نام قالب در کاوه‌نگار",
-      maxLength: smsSettingsBounds.templateName.maxLength,
-      nullable: true,
-    }),
   },
 });
 
@@ -46,22 +36,6 @@ export const smsSettingsEntity = defineEntity({
       payload: {
         label: "ارسال پیامک فعال است",
         admin: { description: "اگر خاموش باشد، هیچ پیامکی ارسال نمی‌شود.", },
-      },
-    }),
-    // Stored sealed (v1.<iv>.<tag>.<ciphertext>). Validation runs on the sealed value, so the bound fits it and no pattern applies.
-    // Legacy: the legacy drain still reads it; the provider key now lives in the SMS providers collection.
-    apiKey: field.text({
-      maxLength: smsSettingsBounds.apiKey.maxLength,
-      nullable: true,
-      trim: true,
-      payload: {
-        label: "کلید ارائه‌دهنده (کاوه‌نگار)",
-        admin: {
-          hidden: true,
-          rtl: false,
-          className: "ltr-field ltr-field--monospace",
-          description: "کلید فقط با چهار نویسه آخر نمایش داده می‌شود؛ برای تغییر، کلید جدید را وارد کنید.",
-        },
       },
     }),
     adminPhones: field.array({

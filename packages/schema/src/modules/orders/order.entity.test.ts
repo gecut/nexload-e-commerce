@@ -4,18 +4,7 @@ import test from "node:test";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { cartStatuses } from "../carts/index";
-import { paymentAttemptEntity } from "../payments/index";
 import { orderBounds, orderEntity, orderStatuses } from "./order.entity";
-
-test("attempt status accepts cancelled", () => {
-  assert.equal(paymentAttemptEntity.fields.status.schema.safeParse("cancelled").success, true);
-});
-
-test("attempt status keeps the five existing values", () => {
-  for (const status of ["created", "redirected", "verified", "failed", "expired"]) {
-    assert.equal(paymentAttemptEntity.fields.status.schema.safeParse(status).success, true);
-  }
-});
 
 test("order cancelledAt is nullable", () => {
   assert.equal(orderEntity.fields.cancelledAt.schema.safeParse(null).success, true);

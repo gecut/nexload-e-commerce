@@ -633,14 +633,9 @@ async function seedPayment(
     .with("cancelled", () => "failed" as const)
     .with("pending-payment", () => "pending" as const)
     .exhaustive();
-  const attemptStatus = match(status)
-    .with(P.union("delivered", "processing"), () => "verified" as const)
-    .with("cancelled", () => "failed" as const)
-    .with("pending-payment", () => "redirected" as const)
-    .exhaustive();
   const succeeded = paymentStatus === "paid";
-  const failed = paymentStatus === "failed";
-  const payment = await upsert(
+
+  return upsert(
     runtime,
     "payments",
     { order: { equals: order.id, }, },
@@ -655,52 +650,6 @@ async function seedPayment(
       targetType: "order",
     },
   );
-  const attempt = await upsert(
-    runtime,
-    "legacy-payment-attempts",
-    {
-      and: [
-        { payment: { equals: payment.id, }, },
-        { idempotencyKey: { equals: `seed:payment:${order.number}`, }, },
-      ],
-    },
-    {
-      amount,
-      authority: `SEED-AUTH-${order.number}`,
-      expiresAt: "2030-09-01T12:00:00.000Z",
-      idempotencyKey: `seed:payment:${order.number}`,
-      payment: payment.id,
-      provider: "zibal",
-      status: attemptStatus,
-    },
-  );
-
-  if (succeeded || failed) {
-    await upsert(
-      runtime,
-      "legacy-payment-verifications",
-      {
-        and: [
-          { provider: { equals: "zibal", }, },
-          { providerReference: { equals: `SEED-REF-${order.number}`, }, },
-        ],
-      },
-      {
-        attempt: attempt.id,
-        outcome: succeeded ? "succeeded" : "failed",
-        provider: "zibal",
-        providerData: {
-          amount,
-          message: succeeded ? "تراکنش نمونه موفق" : "تراکنش نمونه ناموفق",
-          seed: true,
-        },
-        providerReference: `SEED-REF-${order.number}`,
-        receivedAt: "2026-08-26T10:05:10.000Z",
-      },
-    );
-  }
-
-  return payment;
 }
 
 async function seedRefund(runtime: SeedRuntime, payment: Payment): Promise<void> {
@@ -804,7 +753,7 @@ async function seedNotification(
       type: "order-placed" as const,
     }))
     .exhaustive();
-  const notification = await upsert(
+  await upsert(
     runtime,
     "notifications",
     { eventKey: { equals: `seed:notification:${order.number}:${type}`, }, },
@@ -818,28 +767,6 @@ async function seedNotification(
       readAt: status === "delivered" ? "2026-08-30T12:00:00.000Z" : null,
       title,
       type,
-    },
-  );
-  const sent = status !== "cancelled";
-  await upsert(
-    runtime,
-    "notification-deliveries",
-    { idempotencyKey: { equals: `seed:delivery:${notification.id}`, }, },
-    {
-      attempts: sent ? 1 : 5,
-      channel: "sms",
-      claimedAt: "2026-08-26T10:10:00.000Z",
-      claimedBy: "seed-worker",
-      failedAt: sent ? null : "2026-08-26T10:12:00.000Z",
-      idempotencyKey: `seed:delivery:${notification.id}`,
-      lastError: sent ? null : "خطای نمونه ارائه‌دهنده پیامک",
-      nextAttemptAt: null,
-      notification: notification.id,
-      provider: "seed-sms",
-      providerReference: sent ? `SEED-SMS-${notification.id}` : null,
-      recipient: customer.phone,
-      sentAt: sent ? "2026-08-26T10:10:30.000Z" : null,
-      status: sent ? "sent" : "failed",
     },
   );
 }

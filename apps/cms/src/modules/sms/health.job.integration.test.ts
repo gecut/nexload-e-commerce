@@ -33,9 +33,8 @@ async function adminPhones(database: Payload): Promise<[string, string]> {
   await database.updateGlobal({
     data: {
       adminPhones: phones.map((phone) => ({ phone, })),
-      apiKey: "test-only-provider-key",
       enabled: true,
-      events: { adminSmsFailing: { enabled: true, templateName: "template-admin-sms-failing", }, },
+      events: { adminSmsFailing: { enabled: true, }, },
     },
     overrideAccess: true,
     slug: "sms-settings",
@@ -93,22 +92,15 @@ if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
   let previous: SmsSetting;
-  let previousStoredKey: null | string;
 
   before(async () => {
     previous = await payload.findGlobal({ depth: 0, overrideAccess: true, slug: "sms-settings", });
-    previousStoredKey = (await payload.db.findGlobal({ req: await jobReq(payload), slug: "sms-settings", })).apiKey ?? null;
   });
 
   after(async () => {
     await payload.updateGlobal({
       data: { adminPhones: previous.adminPhones, enabled: previous.enabled, events: previous.events, },
       overrideAccess: true,
-      slug: "sms-settings",
-    });
-    await payload.db.updateGlobal({
-      data: { apiKey: previousStoredKey, },
-      req: await jobReq(payload),
       slug: "sms-settings",
     });
     await clearFailed(payload);
@@ -171,7 +163,7 @@ if (!payload) {
       .find((record) => record.msg === "Commerce queue backlog snapshot");
 
     assert.ok(snapshot);
-    for (const field of ["smsQueued", "smsClaimed", "smsFailed", "outboxPending", "legacyDeliveriesPending"]) {
+    for (const field of ["smsQueued", "smsClaimed", "smsFailed", "outboxPending"]) {
       assert.equal(typeof snapshot[field], "number", field);
     }
   });

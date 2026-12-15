@@ -10,7 +10,6 @@ import type {
   Cart,
   Customer,
   CustomOrder,
-  LegacyPaymentAttempt,
   Order,
   Payment,
   PaymentAttempt,
@@ -334,65 +333,19 @@ export async function createFixtureCustomOrder(
   });
 }
 
-/** A payment of the order's `finalAmount` and one attempt of it; the attempt amount defaults to the payment amount. */
-export async function createFixturePaymentAttempt(
-  payload: Payload,
-  input: {
-    amount?: number;
-    authority?: string;
-    expiresAt?: string;
-    order: Order;
-    provider?: string;
-    status: NonNullable<LegacyPaymentAttempt["status"]>;
-    verifyingUntil?: string;
-  },
-): Promise<LegacyPaymentAttempt> {
-  const payment = await payload.create({
-    collection: "payments",
-    context: FIXTURE_CONTEXT,
-    data: {
-      amount: input.order.finalAmount,
-      order: input.order.id,
-      paidAmount: 0,
-      purpose: "full",
-      refundedAmount: 0,
-      status: "pending",
-      targetType: "order",
-    },
-    overrideAccess: true,
-  });
-
-  return payload.create({
-    collection: "legacy-payment-attempts",
-    context: FIXTURE_CONTEXT,
-    data: {
-      amount: input.amount ?? payment.amount,
-      authority: input.authority ?? null,
-      expiresAt: input.expiresAt ?? new Date(Date.now() + 15 * 60_000).toISOString(),
-      idempotencyKey: randomUUID(),
-      payment: payment.id,
-      provider: input.provider ?? "fixture",
-      status: input.status,
-      verifyingUntil: input.verifyingUntil ?? null,
-    },
-    overrideAccess: true,
-  });
-}
-
 /**
- * A payment of one purpose of the custom order and, when `attempt` is given, one attempt of it. The payment amount
- * defaults to the deposit; `paidAmount` above zero makes it a `paid` payment.
+ * A payment of one purpose of the custom order. The payment amount defaults to the deposit; `paidAmount` above zero
+ * makes it a `paid` payment.
  */
 export async function createFixtureCustomOrderPayment(
   payload: Payload,
   input: {
     amount?: number;
-    attempt?: { authority?: string; status: NonNullable<LegacyPaymentAttempt["status"]>; verifyingUntil?: string };
     customOrder: CustomOrder;
     paidAmount?: number;
     purpose: "deposit" | "balance";
   },
-): Promise<{ attempt: LegacyPaymentAttempt | null; payment: Payment }> {
+): Promise<{ payment: Payment }> {
   const paidAmount = input.paidAmount ?? 0;
   const payment = await payload.create({
     collection: "payments",
@@ -410,24 +363,7 @@ export async function createFixtureCustomOrderPayment(
     overrideAccess: true,
   });
 
-  if (!input.attempt) return { attempt: null, payment, };
-  const attempt = await payload.create({
-    collection: "legacy-payment-attempts",
-    context: FIXTURE_CONTEXT,
-    data: {
-      amount: payment.amount,
-      authority: input.attempt.authority ?? null,
-      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
-      idempotencyKey: randomUUID(),
-      payment: payment.id,
-      provider: "fixture",
-      status: input.attempt.status,
-      verifyingUntil: input.attempt.verifyingUntil ?? null,
-    },
-    overrideAccess: true,
-  });
-
-  return { attempt, payment, };
+  return { payment, };
 }
 
 /**

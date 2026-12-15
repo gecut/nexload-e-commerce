@@ -24,7 +24,6 @@ export {
   type LockedCustomOrder,
   lockNewestCartForCustomer,
   lockOrderForUpdate,
-  lockPaymentAttemptForUpdate,
   lockProductsForPricing,
   nextCustomOrderNumber,
   postgresTransaction,

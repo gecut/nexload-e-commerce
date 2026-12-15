@@ -70,9 +70,6 @@ export const paymentEntity = defineEntity({
     paidAt: canonicalJalaliDate(
       "paidAt", { nullable: true, }
     ),
-    attempts: inverseJoinField(
-      "legacy-payment-attempts", "payment"
-    ),
     refunds: inverseJoinField(
       "order-refunds", "payment"
     ),

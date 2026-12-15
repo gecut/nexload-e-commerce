@@ -63,32 +63,9 @@ function writesOutboxEvent(to: TransitionTarget): boolean {
     .exhaustive();
 }
 
-/** Closes what could still take a payment: the order's open SDK invoice, and the legacy attempts not yet verifying. */
+/** Closes what could still take a payment: the order's open SDK invoice. */
 async function closeOpenAttempts(req: PayloadRequest, orderId: number): Promise<void> {
   await cancelOpenInvoices(req, [invoiceRefOf({ orderId, purpose: "full", targetType: "order", })]);
-  const payments = await req.payload.find({
-    collection: "payments",
-    depth: 0,
-    limit: 0,
-    overrideAccess: true,
-    pagination: false,
-    req,
-    where: { order: { equals: orderId, }, },
-  });
-
-  if (payments.docs.length === 0) return;
-  await req.payload.update({
-    collection: "legacy-payment-attempts",
-    data: { status: "cancelled", },
-    overrideAccess: true,
-    req,
-    where: {
-      and: [
-        { payment: { in: payments.docs.map((payment) => payment.id), }, },
-        { status: { in: ["created", "redirected"], }, }
-      ],
-    },
-  });
 }
 
 /** The order fields a transition writes besides the status: the cancel reason and the shipment times and code. */

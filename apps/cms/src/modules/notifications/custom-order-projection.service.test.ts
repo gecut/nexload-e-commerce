@@ -4,9 +4,6 @@ import type { PayloadRequest } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { sealSecret } from "@/modules/sms/secret-box.util";
-import { cmsEnv } from "@/shared/lib";
-
 import { projectNotificationEvent } from "./_event-projection.service";
 import { notificationCopy, planEventMessages } from "./message-plan.util";
 
@@ -37,7 +34,6 @@ function createMockReq(options: {
 } = {}): { created: CreatedRecord[]; req: PayloadRequest } {
   const created: CreatedRecord[] = [];
   let nextId = 500;
-  const sealedKey = sealSecret("test-provider-key", cmsEnv.smsSettingsEncryptionKey);
   const switches = {
     customOrderBalanceReady: false,
     customOrderDepositPaid: false,
@@ -81,22 +77,12 @@ function createMockReq(options: {
       },
       findGlobal: async () => ({
         adminPhones: [],
-        apiKey: sealedKey,
         dailyLimitPerPhone: 10,
         enabled: true,
         events: {
-          customOrderBalanceReady: {
-            enabled: switches.customOrderBalanceReady,
-            templateName: "custom-order-balance-ready",
-          },
-          customOrderDepositPaid: {
-            enabled: switches.customOrderDepositPaid,
-            templateName: "custom-order-deposit-paid",
-          },
-          customOrderShipped: {
-            enabled: switches.customOrderShipped,
-            templateName: "custom-order-shipped",
-          },
+          customOrderBalanceReady: { enabled: switches.customOrderBalanceReady },
+          customOrderDepositPaid: { enabled: switches.customOrderDepositPaid },
+          customOrderShipped: { enabled: switches.customOrderShipped },
         },
       }),
     },
@@ -260,10 +246,10 @@ for (const item of CASE_MATRIX) {
     await projectNotificationEvent(req, 102, item.event, new Date("2026-12-08T12:00:00Z"));
 
     const notifications = created.filter((entry) => entry.collection === "notifications");
-    const deliveries = created.filter((entry) => entry.collection === "notification-deliveries");
+    const smsRows = created.filter((entry) => entry.collection !== "notifications");
 
     assert.equal(notifications.length, 1);
-    assert.equal(deliveries.length, 0);
+    assert.equal(smsRows.length, 0);
     assert.equal(notifications[0]?.data.routeKey, "custom-order-detail");
     assert.equal(notifications[0].data.actionUrl, `/profile/custom-orders/${CUSTOM_ORDER.id}`);
     assert.equal(notifications[0].data.customOrder, CUSTOM_ORDER.id);

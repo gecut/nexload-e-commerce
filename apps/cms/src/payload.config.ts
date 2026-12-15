@@ -56,7 +56,6 @@ import { Addresses, customerHandlers } from "@/modules/customers";
 import { Inquiries, inquiryHandlers } from "@/modules/inquiries";
 import { OutboxEvents } from "@/modules/integration";
 import {
-  NotificationDeliveries,
   notificationHandlers,
   notificationProjectorJob,
   Notifications,
@@ -65,17 +64,15 @@ import { OrderEvents, orderExpiryJob, orderHandlers, OrderItems, Orders } from "
 import {
   createShopPaymentPlugin,
   PAYMENT_QUEUE,
-  PaymentAttempts,
   paymentEventHandlers,
   paymentHandlers,
   Payments,
   PaymentSettlements,
-  PaymentVerifications,
 } from "@/modules/payments";
 import { PaymentRefunds } from "@/modules/refunds";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { CommercePolicyGlobal } from "@/modules/settings";
-import { createShopSmsPlugin, smsDeliveryJob, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
+import { createShopSmsPlugin, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   ARTWORK_OPERATION_MAX_BODY_BYTES,
@@ -106,7 +103,6 @@ const jobs: JobsConfig = {
     orderExpiryJob,
     customOrderExpiryJob,
     notificationProjectorJob,
-    smsDeliveryJob,
     smsHealthJob
   ],
 };
@@ -195,13 +191,10 @@ export const commerceCollections = [
   OrderItems,
   OrderEvents,
   Payments,
-  PaymentAttempts,
-  PaymentVerifications,
   PaymentRefunds,
   PaymentSettlements,
   Reviews,
   Notifications,
-  NotificationDeliveries,
   ArticleCategories,
   Articles,
   Pages,
@@ -271,7 +264,7 @@ export default buildConfig({
     ...nexloadPreset({
       audit: {
         // these collections are written by jobs on every event; auditing them only adds log volume
-        exclude: ["outbox-events", "auth-challenges", "notification-deliveries", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks"],
+        exclude: ["outbox-events", "auth-challenges", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks"],
       },
     }),
     createShopSmsPlugin(),

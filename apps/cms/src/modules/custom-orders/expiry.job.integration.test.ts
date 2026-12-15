@@ -8,7 +8,6 @@ import { createLocalReq } from "payload";
 import {
   createFixtureCustomer,
   createFixtureCustomOrder,
-  createFixtureCustomOrderPayment,
   createFixtureSdkAttempt,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
@@ -56,21 +55,20 @@ if (!payload) {
     assert.equal(await storedStatus(payload, customOrder.id), "expired");
   });
 
-  test("expiry closes the open attempts of an expired custom order", async () => {
+  test("expiry cancels the open deposit invoice of an expired custom order", async () => {
     const { expireCustomOrder } = await import("./expiry.job");
+    const { ensureTargetInvoice } = await import("@/shared/lib");
     const customer = await createFixtureCustomer(payload);
     const customOrder = await createFixtureCustomOrder(payload, {
       customer,
       depositDeadline: new Date(Date.now() - 60_000).toISOString(),
     });
-    const { attempt, } = await createFixtureCustomOrderPayment(payload, {
-      attempt: { status: "redirected", },
-      customOrder,
-      purpose: "deposit",
-    });
+    const { invoiceId, } = await ensureTargetInvoice(
+      await jobReq(payload), { customOrderId: customOrder.id, purpose: "deposit", targetType: "custom-order", },
+    );
 
     assert.equal(await expireCustomOrder(await jobReq(payload), customOrder.id), true);
-    const stored = await payload.findByID({ collection: "legacy-payment-attempts", depth: 0, id: attempt?.id ?? 0, overrideAccess: true, });
+    const stored = await payload.findByID({ collection: "payment-invoices", depth: 0, id: Number(invoiceId), overrideAccess: true, });
 
     assert.equal(stored.status, "cancelled");
     assert.equal(await storedStatus(payload, customOrder.id), "expired");

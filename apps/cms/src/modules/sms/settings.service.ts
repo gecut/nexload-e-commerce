@@ -1,4 +1,4 @@
-import type { FieldHook, PayloadRequest } from "payload";
+import type { PayloadRequest } from "payload";
 
 import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateKeySchema } from "@repo/schema/notifications/sms-template";
 import {
@@ -14,57 +14,21 @@ import {
   settingBoolean,
   settingGroup,
   settingInteger,
-  settingNullableText,
   settingRowList,
 } from "@/modules/settings";
-import { cmsEnv, currentCmsLogger } from "@/shared/lib";
-
-import { isMaskedSecret, maskSecret, openSecret, sealSecret } from "./secret-box.util";
 
 export type SmsRuntimeSettings = {
   adminPhones: string[];
-  apiKey: string | null;
   dailyLimitPerPhone: number;
   enabled: boolean;
-  events: Record<SmsTemplateKey, { enabled: boolean; templateName: string | null }>;
+  events: Record<SmsTemplateKey, { enabled: boolean }>;
 };
 
 export type SmsSendPlan =
   | { send: true }
   | { reason: "disabled" | "event-off"; send: false };
 
-// The request-context flag under which the `apiKey` field reads as its sealed value instead of the mask.
-const INTERNAL_CONTEXT_KEY = "smsInternal";
-
-const storedKey = (siblingDoc: Record<string, unknown> | undefined): string | null => {
-  const stored = siblingDoc?.apiKey;
-
-  return typeof stored === "string" && stored !== "" ? stored : null;
-};
-
-/**
- * Keeps the stored key for an empty or masked submission, else seals the new key.
- * The stored key comes from `siblingDocWithLocales` (the raw database value): `previousValue` has already
- * been through `afterRead`, so it holds the mask.
- */
-export const apiKeyBeforeChange: FieldHook = ({ siblingDocWithLocales, value }) => {
-  const submitted = typeof value === "string" ? value.trim() : "";
-
-  if (submitted === "" || isMaskedSecret(submitted)) return storedKey(siblingDocWithLocales);
-
-  return sealSecret(submitted, cmsEnv.smsSettingsEncryptionKey);
-};
-
-/** Admin and API reads see only the mask; an internal read sees the sealed value. */
-export const apiKeyAfterRead: FieldHook = ({ context, value }) => {
-  if (typeof value !== "string" || value === "") return null;
-  if (context[INTERNAL_CONTEXT_KEY] === true) return value;
-  const opened = openSecret(value, cmsEnv.smsSettingsEncryptionKey);
-
-  return opened === null ? null : maskSecret(opened);
-};
-
-const eventSettingSchema = settingGroup({ enabled: settingBoolean(false,), templateName: settingNullableText(), },);
+const eventSettingSchema = settingGroup({ enabled: settingBoolean(false,), },);
 
 const storedEventsGroup = z.record(z.string(), z.unknown(),).catch({},);
 
@@ -84,7 +48,6 @@ const adminPhoneRow = z.object({ phone: smsSettingsEntity.fields.adminPhones.sch
 const smsSettingsSchema = settingGroup({
   adminPhones: settingRowList(adminPhoneRow,)
     .transform((rows,) => rows.flatMap((row,) => (row.phone ? [row.phone,] : [])),),
-  apiKey: settingNullableText(),
   dailyLimitPerPhone: settingInteger(smsSettingsBounds.dailyLimitPerPhone, smsSettingsDefaults.dailyLimitPerPhone,),
   enabled: settingBoolean(smsSettingsDefaults.enabled,),
   events: eventsSchema,
@@ -94,34 +57,9 @@ function parseSmsSettings(raw: unknown,): SmsRuntimeSettings {
   return smsSettingsSchema.parse(raw,);
 }
 
-function openStoredKey(sealed: string | null,): string | null {
-  if (sealed === null) return null;
-  const opened = openSecret(sealed, cmsEnv.smsSettingsEncryptionKey,);
-
-  if (opened === null) {
-    // Config fallback: readSmsSettings uses COMMERCE_SMS_API_KEY instead.
-    currentCmsLogger("sms-settings",).warn(
-      { event: "sms.settings.key_unseal_failed", outcome: "failure", setting: "apiKey", },
-      "Stored SMS provider key could not be opened; falling back to COMMERCE_SMS_API_KEY",
-    );
-  }
-
-  return opened;
-}
-
-/**
- * Reads the SMS settings with the provider key in plain text. A missing or unreadable stored key falls back
- * to COMMERCE_SMS_API_KEY.
- */
+/** Reads the SMS settings: the switch, the admin phones, the daily limit and the switch of each event. */
 export async function readSmsSettings(req: PayloadRequest,): Promise<SmsRuntimeSettings> {
-  try {
-    const settings = await readSettingsGlobal(req, "sms-settings", parseSmsSettings, { [INTERNAL_CONTEXT_KEY]: true, },);
-
-    return { ...settings, apiKey: openStoredKey(settings.apiKey,) ?? (cmsEnv.commerceSmsApiKey || null), };
-  } finally {
-    // Payload keeps the Local API context on req.context; a later read on this request must see the mask.
-    delete req.context[INTERNAL_CONTEXT_KEY];
-  }
+  return readSettingsGlobal(req, "sms-settings", parseSmsSettings,);
 }
 
 export function resolveSmsSend(settings: SmsRuntimeSettings, key: SmsTemplateKey,): SmsSendPlan {

@@ -9,7 +9,6 @@ import {
   createFixtureCustomer,
   createFixtureOrder,
   createFixturePaidPayment,
-  createFixturePaymentAttempt,
   createFixtureStaff,
   createFixtureVariant,
   customerAssertionHeaders,
@@ -38,6 +37,19 @@ async function localReq(
 
 const operation = undefined as never;
 
+/** Opens the order's SDK invoice, as `resolveInvoice` does before a payment starts; returns its id. */
+async function openOrderInvoice(database: Payload, orderId: number): Promise<number> {
+  const { ensureTargetInvoice } = await import("@/shared/lib");
+  const req = await createLocalReq({ context: { skipRevalidate: true, }, }, database);
+  const { invoiceId, } = await ensureTargetInvoice(req, { orderId, purpose: "full", targetType: "order", });
+
+  return Number(invoiceId);
+}
+
+async function invoiceStatus(database: Payload, invoiceId: number): Promise<string> {
+  return (await database.findByID({ collection: "payment-invoices", depth: 0, id: invoiceId, overrideAccess: true, })).status;
+}
+
 function refundsOf(database: Payload, paymentId: number) {
   return database.find({
     collection: "order-refunds",
@@ -59,12 +71,12 @@ function refundsOfOrder(database: Payload, orderId: number) {
 if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
-  test("a customer cancel of a pending order closes the attempt, restores stock and writes one outbox row", async () => {
+  test("a customer cancel of a pending order cancels its open invoice, restores stock and writes one outbox row", async () => {
     const { orderHandlers } = await import("./order.operations");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
-    const order = await createFixtureOrder(payload, { customer, items: [{ quantity: 2, variant, }], });
-    const attempt = await createFixturePaymentAttempt(payload, { order, status: "redirected", });
+    const order = await createFixtureOrder(payload, { customer, finalAmount: 250_000, items: [{ quantity: 2, variant, }], });
+    const invoiceId = await openOrderInvoice(payload, order.id);
     const req = await localReq(payload, {
       headers: await customerAssertionHeaders(customer.id),
       user: fixtureServiceUser(),
@@ -75,12 +87,6 @@ if (!payload) {
       input: { customerId: customer.id, orderId: order.id, reason: "منصرف شدم", },
       operation,
       req,
-    });
-    const storedAttempt = await payload.findByID({
-      collection: "legacy-payment-attempts",
-      depth: 0,
-      id: attempt.id,
-      overrideAccess: true,
     });
     const storedVariant = await payload.findByID({
       collection: "product-variants",
@@ -96,7 +102,7 @@ if (!payload) {
     });
 
     assert.equal(summary.status, "cancelled");
-    assert.equal(storedAttempt.status, "cancelled");
+    assert.equal(await invoiceStatus(payload, invoiceId), "cancelled");
     assert.equal(storedVariant.stockQuantity, 5);
     assert.deepEqual(outbox.docs.map((event) => event.type), ["order.cancelled"]);
     assert.equal((await refundsOfOrder(payload, order.id)).totalDocs, 0);
@@ -271,30 +277,25 @@ if (!payload) {
     );
   });
 
-  test("the expiry path moves an overdue order to expired and its created attempt to cancelled", async () => {
+  test("the expiry path moves an overdue order to expired and cancels its open invoice", async () => {
     const { expireOrder } = await import("./expiry.job");
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
     const customer = await createFixtureCustomer(payload);
     const order = await createFixtureOrder(payload, {
       customer,
+      finalAmount: 250_000,
       items: [{ quantity: 1, variant, }],
       paymentDeadline: new Date(Date.now() - 60_000).toISOString(),
     });
-    const attempt = await createFixturePaymentAttempt(payload, { order, status: "created", });
+    const invoiceId = await openOrderInvoice(payload, order.id);
     const req = await localReq(payload, {});
 
     const expired = await expireOrder(req, order.id);
     const storedOrder = await payload.findByID({ collection: "orders", depth: 0, id: order.id, overrideAccess: true, });
-    const storedAttempt = await payload.findByID({
-      collection: "legacy-payment-attempts",
-      depth: 0,
-      id: attempt.id,
-      overrideAccess: true,
-    });
 
     assert.equal(expired, true);
     assert.equal(storedOrder.status, "expired");
-    assert.equal(storedAttempt.status, "cancelled");
+    assert.equal(await invoiceStatus(payload, invoiceId), "cancelled");
   });
 
   // The helpers close over the narrowed client: `payload` is not narrowed inside a nested function.

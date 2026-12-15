@@ -110,31 +110,6 @@ if (!payload) {
     );
   });
 
-  test("a sent legacy delivery of the last 24 hours still counts", async () => {
-    const phone = uniquePhone();
-    const canonical = `+98${phone.slice(1)}`;
-
-    await database.create({
-      collection: "notification-deliveries",
-      data: {
-        attempts: 1,
-        channel: "sms",
-        idempotencyKey: `test:${canonical}`,
-        nextAttemptAt: new Date().toISOString(),
-        notification: null,
-        provider: "kavenegar",
-        recipient: canonical,
-        sentAt: new Date().toISOString(),
-        status: "sent",
-        templateKey: "order-placed",
-        tokens: { token: "NX-1001", },
-      },
-      overrideAccess: true,
-    });
-    await seedMessage(phone, "queued");
-    assert.equal(await countSmsToPhoneSince(await localReq(), canonical, new Date(Date.now() - DAY_MS), { overrideAccess: true, }), 2);
-  });
-
   test("an admin phone is exempt only when exemptAdminPhones is true", async () => {
     const phone = uniquePhone();
 
