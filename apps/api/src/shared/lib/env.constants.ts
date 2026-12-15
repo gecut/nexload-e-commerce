@@ -29,7 +29,6 @@ const env = createEnv({
     PUBLIC_WEB_URL: z.string().default("http://localhost:3000"),
     SESSION_COOKIE_DOMAIN: sessionCookieDomainSchema,
     SMS_SERVICE_TOKEN: secretSchema(enforce),
-    ZIBAL_MERCHANT_ID: z.string().default(""),
   },
 });
 
@@ -54,5 +53,4 @@ export const apiEnv = {
   sessionSecret: env.API_SESSION_SECRET,
   smsServiceToken: env.SMS_SERVICE_TOKEN,
   trustedProxyHeader: env.API_TRUSTED_PROXY_HEADER,
-  zibalMerchantId: env.ZIBAL_MERCHANT_ID,
 };

@@ -14,7 +14,6 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET is required}
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
-      SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
       NEXLOAD_SEAL_PUBLIC_KEY: ${NEXLOAD_SEAL_PUBLIC_KEY:?NEXLOAD_SEAL_PUBLIC_KEY is required}
       SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
       PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
@@ -59,11 +58,9 @@ services:
       CDN_URL: ${CDN_URL:-https://cdn.kolahatbox.ir}
       WEB_URL: ${WEB_URL:-http://web:3000}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
-      SMS_SETTINGS_ENCRYPTION_KEY: ${SMS_SETTINGS_ENCRYPTION_KEY:?SMS_SETTINGS_ENCRYPTION_KEY is required}
       NEXLOAD_SEAL_PUBLIC_KEY: ${NEXLOAD_SEAL_PUBLIC_KEY:?NEXLOAD_SEAL_PUBLIC_KEY is required}
       SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
       PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
-      COMMERCE_SMS_API_KEY: ${COMMERCE_SMS_API_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3001') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
       interval: 30s
@@ -122,7 +119,6 @@ services:
       NEXLOAD_SEAL_PRIVATE_KEY: ${NEXLOAD_SEAL_PRIVATE_KEY:?NEXLOAD_SEAL_PRIVATE_KEY is required}
       SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
       PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
-      ZIBAL_MERCHANT_ID: ${ZIBAL_MERCHANT_ID}
       API_HEALTHCHECK_TOKEN: ${API_HEALTHCHECK_TOKEN:-}
     healthcheck:
       test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3002') + '/health/liveness').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
