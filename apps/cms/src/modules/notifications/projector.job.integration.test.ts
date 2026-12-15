@@ -4,10 +4,14 @@ import assert from "node:assert/strict";
 import { randomInt, randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
 import { createLocalReq } from "payload";
+
+import { normalizeIranMobile } from "@nexload-sdk/persian";
 
 import type { SmsSetting } from "../../generated/payload-types";
 
+import { createFixtureCustomer, createFixtureCustomOrder, createFixtureOrder, createFixtureVariant } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
@@ -26,7 +30,10 @@ async function jobReq(database: Payload): Promise<PayloadRequest> {
 }
 
 /** Turns the new-inquiry alert on for two fresh admin phones, so each test counts only its own alerts. */
-async function freshAdminPhones(database: Payload): Promise<[string, string]> {
+async function freshAdminPhones(
+  database: Payload,
+  options: { dailyLimitPerPhone?: number; events?: NonNullable<SmsSetting["events"]> } = {},
+): Promise<[string, string]> {
   const phones: [string, string] = [uniquePhone(), uniquePhone()];
 
   testPhones.push(...phones);
@@ -35,8 +42,9 @@ async function freshAdminPhones(database: Payload): Promise<[string, string]> {
     data: {
       adminPhones: phones.map((phone) => ({ phone, })),
       apiKey: "test-only-provider-key",
+      dailyLimitPerPhone: options.dailyLimitPerPhone ?? 100,
       enabled: true,
-      events: { adminNewInquiry: { enabled: true, templateName: "template-admin-new-inquiry", }, },
+      events: options.events ?? { adminNewInquiry: { enabled: true, templateName: "template-admin-new-inquiry", }, },
     },
     overrideAccess: true,
     slug: "sms-settings",
@@ -78,16 +86,58 @@ async function claimedInquiryEvent(database: Payload, workerId: string): Promise
   return event.id;
 }
 
-async function adminAlertsFor(database: Payload, phones: [string, string]): Promise<number[]> {
-  return Promise.all(phones.map(async (phone) => {
-    const alerts = await database.count({
-      collection: "notification-deliveries",
-      overrideAccess: true,
-      where: { and: [{ recipient: { equals: phone, }, }, { templateKey: { equals: "admin-new-inquiry", }, }], },
-    });
+/** The `sms-messages` rows queued for a phone, optionally of one template. */
+async function messagesFor(database: Payload, phone: string, template?: string): Promise<number> {
+  const messages = await database.count({
+    collection: "sms-messages",
+    overrideAccess: true,
+    where: {
+      and: [
+        { receptor: { equals: normalizeIranMobile(phone) ?? phone, }, },
+        ...(template === undefined ? [] : [{ template: { equals: template, }, }]),
+      ],
+    },
+  });
 
-    return alerts.totalDocs;
-  }));
+  return messages.totalDocs;
+}
+
+async function adminAlertsFor(database: Payload, phones: [string, string]): Promise<number[]> {
+  return Promise.all(phones.map((phone) => messagesFor(database, phone, "admin-new-inquiry")));
+}
+
+async function legacyDeliveries(database: Payload): Promise<number> {
+  return (await database.count({ collection: "notification-deliveries", overrideAccess: true, })).totalDocs;
+}
+
+/** A customer with one order and its claimed outbox event of `type`. */
+async function claimedOrderEvent(
+  database: Payload,
+  workerId: string,
+  type: "order.placed" | "payment.verified",
+): Promise<{ customerPhone: string; eventId: number }> {
+  const customer = await createFixtureCustomer(database);
+
+  testPhones.push(customer.phone);
+  const variant = await createFixtureVariant(database, { stockQuantity: 5, });
+  const order = await createFixtureOrder(database, { customer, finalAmount: 50_000, items: [{ quantity: 1, variant, }], });
+  const event = await database.create({
+    collection: "outbox-events",
+    data: {
+      aggregate: "order",
+      aggregateId: String(order.id),
+      attempts: 1,
+      claimedAt: new Date().toISOString(),
+      claimedBy: workerId,
+      nextAttemptAt: new Date().toISOString(),
+      payload: type === "payment.verified" ? { orderId: order.id, paymentId: 1, succeeded: true, } : { orderId: order.id, },
+      status: "processing",
+      type,
+    },
+    overrideAccess: true,
+  });
+
+  return { customerPhone: customer.phone, eventId: event.id };
 }
 
 if (!payload) {
@@ -114,11 +164,11 @@ if (!payload) {
       req: await jobReq(payload),
       slug: "sms-settings",
     });
-    // The queued alerts are due now: left behind, a delivery run with a real key would text these numbers.
+    // The queued messages are due now: left behind, a worker with a real key would text these numbers.
     await payload.delete({
-      collection: "notification-deliveries",
+      collection: "sms-messages",
       overrideAccess: true,
-      where: { recipient: { in: testPhones, }, },
+      where: { receptor: { in: testPhones.map((phone) => normalizeIranMobile(phone) ?? phone), }, },
     });
   });
 
@@ -152,5 +202,145 @@ if (!payload) {
     }
 
     assert.deepEqual(await adminAlertsFor(payload, adminPhones), [2, 2]);
+  });
+
+  test("order.placed queues one order-placed message and no legacy delivery; a replay queues nothing more", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+
+    await freshAdminPhones(payload, {
+      events: { orderPlaced: { enabled: true, templateName: "template-order-placed", }, },
+    });
+    const workerId = randomUUID();
+    const { customerPhone, eventId } = await claimedOrderEvent(payload, workerId, "order.placed");
+    const legacyBefore = await legacyDeliveries(payload);
+
+    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
+    assert.equal(await messagesFor(payload, customerPhone, "order-placed"), 1);
+
+    // The same outbox event again (a redispatch): the dispatch key holds the row at one.
+    await payload.update({
+      collection: "outbox-events",
+      data: { claimedBy: workerId, status: "processing", },
+      id: eventId,
+      overrideAccess: true,
+    });
+    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
+    assert.equal(await messagesFor(payload, customerPhone, "order-placed"), 1);
+    assert.equal(await legacyDeliveries(payload), legacyBefore);
+  });
+
+  test("a switched-off event queues no message", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+
+    await freshAdminPhones(payload, {
+      events: { orderPlaced: { enabled: false, templateName: "template-order-placed", }, },
+    });
+    const workerId = randomUUID();
+    const { customerPhone, eventId } = await claimedOrderEvent(payload, workerId, "order.placed");
+
+    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
+    assert.equal(await messagesFor(payload, customerPhone), 0);
+  });
+
+  test("a customer over the daily limit gets no message and a masked warn log", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+
+    await freshAdminPhones(payload, {
+      dailyLimitPerPhone: 1,
+      events: { orderPlaced: { enabled: true, templateName: "template-order-placed", }, },
+    });
+    const workerId = randomUUID();
+    const first = await claimedOrderEvent(payload, workerId, "order.placed");
+    const capture = captureLogs("cms", "trace");
+
+    await projectClaimedNotificationEvent(await jobReq(payload), first.eventId, workerId);
+    assert.equal(await messagesFor(payload, first.customerPhone), 1);
+
+    // A second event for the same customer: the first message already uses the limit of one.
+    const order = await payload.find({ collection: "orders", limit: 1, overrideAccess: true, where: { "customerSnapshot.phone": { equals: first.customerPhone, }, }, });
+    const second = await payload.create({
+      collection: "outbox-events",
+      data: {
+        aggregate: "order",
+        aggregateId: String(order.docs[0]?.id),
+        attempts: 1,
+        claimedAt: new Date().toISOString(),
+        claimedBy: workerId,
+        nextAttemptAt: new Date().toISOString(),
+        payload: { orderId: order.docs[0]?.id, },
+        status: "processing",
+        type: "order.processing",
+      },
+      overrideAccess: true,
+    });
+
+    await payload.updateGlobal({
+      data: { events: { orderProcessing: { enabled: true, templateName: "template-order-processing", }, }, },
+      overrideAccess: true,
+      slug: "sms-settings",
+    });
+    await projectClaimedNotificationEvent(await jobReq(payload), second.id, workerId);
+
+    assert.equal(await messagesFor(payload, first.customerPhone), 1);
+    const limited = capture.lines
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((record) => record.event === "sms.daily_limit.reached");
+
+    assert.ok(limited);
+    assert.equal(limited.level, "warn");
+    assert.equal(limited.template, "order-processing");
+    assert.match(String(limited.receptor), /^09\*{5}\d{4}$/u);
+    assert.ok(!JSON.stringify(limited).includes(normalizeIranMobile(first.customerPhone) ?? ""));
+  });
+
+  test("payment.verified queues the customer message and one admin message per admin phone", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+
+    const adminPhones = await freshAdminPhones(payload, {
+      events: {
+        adminNewOrder: { enabled: true, templateName: "template-admin-new-order", },
+        paymentConfirmed: { enabled: true, templateName: "template-payment-confirmed", },
+      },
+    });
+    const workerId = randomUUID();
+    const { customerPhone, eventId } = await claimedOrderEvent(payload, workerId, "payment.verified");
+
+    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), eventId, workerId), "delivered");
+    assert.equal(await messagesFor(payload, customerPhone, "payment-confirmed"), 1);
+    assert.deepEqual(
+      await Promise.all(adminPhones.map((phone) => messagesFor(payload, phone, "admin-new-order"))),
+      [1, 1],
+    );
+  });
+
+  test("custom-order.deposit-paid queues one custom-order-deposit-paid message for the customer", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+
+    await freshAdminPhones(payload, {
+      events: { customOrderDepositPaid: { enabled: true, templateName: "template-custom-order-deposit-paid", }, },
+    });
+    const workerId = randomUUID();
+    const customer = await createFixtureCustomer(payload);
+
+    testPhones.push(customer.phone);
+    const customOrder = await createFixtureCustomOrder(payload, { customer, });
+    const event = await payload.create({
+      collection: "outbox-events",
+      data: {
+        aggregate: "custom-order",
+        aggregateId: String(customOrder.id),
+        attempts: 1,
+        claimedAt: new Date().toISOString(),
+        claimedBy: workerId,
+        nextAttemptAt: new Date().toISOString(),
+        payload: { customOrderId: customOrder.id, },
+        status: "processing",
+        type: "custom-order.deposit-paid",
+      },
+      overrideAccess: true,
+    });
+
+    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), event.id, workerId), "delivered");
+    assert.equal(await messagesFor(payload, customer.phone, "custom-order-deposit-paid"), 1);
   });
 }

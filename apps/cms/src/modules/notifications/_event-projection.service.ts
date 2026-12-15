@@ -5,12 +5,16 @@ import { computeBalance } from "@repo/schema/custom-orders/pricing";
 import { match } from "ts-pattern";
 
 import {
-  createSmsDelivery,
+  buildSmsTokens,
+  claimDispatchKey,
+  isUnderSmsDailyLimit,
   readSmsSettings,
   resolveSmsSend,
   type SmsRuntimeSettings,
 } from "@/modules/sms";
-import { relationId } from "@/shared/lib";
+import { currentCmsLogger, relationId } from "@/shared/lib";
+import { maskReceptor, normalizeReceptor } from "@nexload-sdk/sms";
+import { enqueueSms } from "@nexload-sdk/sms/payload";
 
 import {
   type EventContext,
@@ -169,29 +173,48 @@ async function eventContext(
     .exhaustive();
 }
 
-async function ensureDelivery(
+/** Masked form for logs; a value that is not a mobile number is fully hidden. */
+const maskedPhone = (phone: string): string => maskReceptor(normalizeReceptor(phone) ?? "");
+
+/**
+ * Queues one planned SMS on the projector's transaction. The dispatch key makes a replay of the same outbox event
+ * (or the same inquiry-alert hour) queue nothing; the daily limit exempts admin recipients only.
+ */
+export async function ensureSmsMessage(
   req: PayloadRequest,
-  idempotencyKey: string,
+  dispatchKey: string,
   message: PlannedMessage,
-  notificationId: number | null,
-): Promise<void> {
-  const existing = await req.payload.find({
-    collection: "notification-deliveries",
-    depth: 0,
-    limit: 1,
+  settings: Pick<SmsRuntimeSettings, "adminPhones" | "dailyLimitPerPhone">,
+): Promise<"duplicate" | "queued" | "skipped"> {
+  if (!await claimDispatchKey(req, dispatchKey)) return "duplicate";
+  const template = message.sms.key;
+  const withinLimit = await isUnderSmsDailyLimit(req, settings, message.recipient, {
+    exemptAdminPhones: message.audience === "admin",
     overrideAccess: true,
-    req,
-    where: { idempotencyKey: { equals: idempotencyKey, }, },
   });
 
-  if (existing.docs[0]) return;
-  await createSmsDelivery(req, {
-    data: message.sms,
-    idempotencyKey,
-    nextAttemptAt: new Date(),
-    notification: notificationId,
-    recipient: message.recipient,
-  });
+  if (!withinLimit) {
+    currentCmsLogger("notification-projector").warn(
+      { event: "sms.daily_limit.reached", outcome: "failure", receptor: maskedPhone(message.recipient), template, },
+      "SMS not queued: the daily limit for the phone is reached",
+    );
+
+    return "skipped";
+  }
+  // buildSmsTokens yields exactly the tokens each template declares; the per-template input union cannot follow a dynamic key.
+  const queued = await enqueueSms(req, {
+    template,
+    to: message.recipient,
+    tokens: buildSmsTokens(message.sms),
+  } as Parameters<typeof enqueueSms>[1]);
+
+  if (queued.queued) return "queued";
+  currentCmsLogger("notification-projector").warn(
+    { event: "sms.message.invalid_receptor", outcome: "failure", receptor: maskedPhone(message.recipient), template, },
+    "SMS not queued: the receptor is not a valid mobile number",
+  );
+
+  return "skipped";
 }
 
 async function ensureCustomerNotification(
@@ -265,12 +288,12 @@ export async function projectNotificationEvent(
         const target = "customOrderId" in customer ? context.customOrder : context.order;
 
         if (!target) throw new Error("NOTIFICATION_CONTEXT_MISSING");
-        const notificationId = await ensureCustomerNotification(req, eventId, event.type, customer, target);
+        await ensureCustomerNotification(req, eventId, event.type, customer, target);
 
-        if (sends) await ensureDelivery(req, `outbox:${eventId}:sms:customer`, customer, notificationId);
+        if (sends) await ensureSmsMessage(req, `outbox:${eventId}:sms:customer`, customer, settings);
       })
       .with({ audience: "admin", }, async (admin) => {
-        if (sends) await ensureDelivery(req, adminDeliveryKey(eventId, admin, now), admin, null);
+        if (sends) await ensureSmsMessage(req, adminDeliveryKey(eventId, admin, now), admin, settings);
       })
       .exhaustive();
   }

@@ -252,28 +252,7 @@ const CASE_MATRIX: {
 ];
 
 for (const item of CASE_MATRIX) {
-  test(`${item.event.type} creates notification with custom-order-detail and queues SMS when switch is on`, async () => {
-    const { created, req } = createMockReq({
-      enabledSwitches: { [item.switchName]: true },
-    });
-
-    await projectNotificationEvent(req, 101, item.event, new Date("2026-12-08T12:00:00Z"));
-
-    const notifications = created.filter((entry) => entry.collection === "notifications");
-    const deliveries = created.filter((entry) => entry.collection === "notification-deliveries");
-
-    assert.equal(notifications.length, 1);
-    assert.equal(deliveries.length, 1);
-    assert.equal(notifications[0]?.data.routeKey, "custom-order-detail");
-    assert.equal(notifications[0].data.actionUrl, `/profile/custom-orders/${CUSTOM_ORDER.id}`);
-    assert.equal(notifications[0].data.customOrder, CUSTOM_ORDER.id);
-    assert.equal(notifications[0].data.body, item.expectedBody);
-    assert.equal(notifications[0].data.type, item.expectedTemplateKey);
-    assert.equal(deliveries[0]?.data.templateKey, item.expectedTemplateKey);
-    assert.equal(deliveries[0].data.recipient, CUSTOM_ORDER.customerPhone);
-  });
-
-  test(`${item.event.type} creates notification with custom-order-detail and queues no SMS when switch is off`, async () => {
+  test(`${item.event.type} creates notification with custom-order-detail when its SMS switch is off`, async () => {
     const { created, req } = createMockReq({
       enabledSwitches: { [item.switchName]: false },
     });

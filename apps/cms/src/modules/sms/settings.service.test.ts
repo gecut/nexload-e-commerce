@@ -47,19 +47,9 @@ test("resolveSmsSend refuses an event that is switched off before a missing temp
   );
 });
 
-test("resolveSmsSend refuses a cleared template name before a missing key", () => {
-  assert.deepEqual(
-    resolveSmsSend({ ...ready, apiKey: null, events: { ...events, otp: { enabled: true, templateName: null } } }, "otp"),
-    { reason: "no-template", send: false },
-  );
-});
-
-test("resolveSmsSend refuses when there is no provider key", () => {
-  assert.deepEqual(resolveSmsSend({ ...ready, apiKey: null }, "otp"), { reason: "no-key", send: false });
-});
-
-test("resolveSmsSend returns the key and the template name of the event", () => {
-  assert.deepEqual(resolveSmsSend(ready, "order-shipped"), { apiKey: KEY, send: true, template: "order-shipped" });
+test("resolveSmsSend allows an enabled event, whatever its template name or provider key", () => {
+  assert.deepEqual(resolveSmsSend({ ...ready, apiKey: null }, "otp"), { send: true });
+  assert.deepEqual(resolveSmsSend(ready, "order-shipped"), { send: true });
 });
 
 test("saving the masked key keeps the stored sealed key, not the mask", async () => {

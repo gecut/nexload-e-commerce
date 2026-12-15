@@ -30,8 +30,8 @@ export type SmsRuntimeSettings = {
 };
 
 export type SmsSendPlan =
-  | { apiKey: string; send: true; template: string }
-  | { reason: "disabled" | "event-off" | "no-key" | "no-template"; send: false };
+  | { send: true }
+  | { reason: "disabled" | "event-off"; send: false };
 
 // The request-context flag under which the `apiKey` field reads as its sealed value instead of the mask.
 const INTERNAL_CONTEXT_KEY = "smsInternal";
@@ -129,8 +129,6 @@ export function resolveSmsSend(settings: SmsRuntimeSettings, key: SmsTemplateKey
 
   if (!settings.enabled) return { reason: "disabled", send: false, };
   if (!event.enabled) return { reason: "event-off", send: false, };
-  if (event.templateName === null) return { reason: "no-template", send: false, };
-  if (settings.apiKey === null) return { reason: "no-key", send: false, };
 
-  return { apiKey: settings.apiKey, send: true, template: event.templateName, };
+  return { send: true, };
 }

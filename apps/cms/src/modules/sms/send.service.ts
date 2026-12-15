@@ -5,7 +5,8 @@ import { sendLookup, type SmsSendResult } from "./kavenegar.adapter";
 import { readSmsSettings, resolveSmsSend, type SmsRuntimeSettings, type SmsSendPlan } from "./settings.service";
 import { buildSmsTokens, type SmsTokenData } from "./tokens.util";
 
-export type SmsSkipped = { kind: "skipped"; reason: Extract<SmsSendPlan, { send: false }>["reason"] };
+// `no-key` and `no-template` belong to this legacy sender only: the SMS plugin worker holds the provider key.
+export type SmsSkipped = { kind: "skipped"; reason: Extract<SmsSendPlan, { send: false }>["reason"] | "no-key" | "no-template" };
 
 export type SmsTemplateSendResult = SmsSendResult | SmsSkipped;
 
@@ -18,11 +19,15 @@ export async function sendPreparedSms(
   const plan = resolveSmsSend(settings, input.key);
 
   if (!plan.send) return { kind: "skipped", reason: plan.reason, };
+  const { templateName, } = settings.events[input.key];
+
+  if (templateName === null) return { kind: "skipped", reason: "no-template", };
+  if (settings.apiKey === null) return { kind: "skipped", reason: "no-key", };
 
   return sendLookup({
-    apiKey: plan.apiKey,
+    apiKey: settings.apiKey,
     receptor: input.recipient,
-    template: plan.template,
+    template: templateName,
     tokens: input.tokens,
   }, fetchImplementation);
 }
