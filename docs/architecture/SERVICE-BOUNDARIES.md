@@ -17,8 +17,8 @@ Public server reads may call CMS. Personalized reads and every browser command g
 ## Current product boundaries
 
 - `apps/web` is the Next.js Persian/RTL storefront. It owns route rendering, URL filter state, browser interaction, and presentation-only state.
-- `apps/api` is the Bun/oRPC BFF. It owns browser commands, sessions, payment-provider calls, rate limiting, abuse protection, and the public API contract. It sends no SMS.
-- `apps/cms` is the Payload/PostgreSQL authority. It owns collections, transactions, authorization, pricing/stock/discount calculations, order transitions, payment records, jobs, and admin access. It owns every SMS, the login code included (see [SMS.md](../operations/SMS.md)).
+- `apps/api` is the Bun/oRPC BFF. It owns browser commands, sessions, payment-provider calls, rate limiting, abuse protection, and the public API contract. It owns SMS provider traffic and payment provider traffic, but not their state.
+- `apps/cms` is the Payload/PostgreSQL authority. It owns collections, transactions, authorization, pricing/stock/discount calculations, order transitions, payment records, jobs, and admin access. It owns SMS state (queue, log, providers, settings), the login code included (see [SMS.md](../operations/SMS.md)).
 - `packages/schema` is the canonical entity/field model. `packages/contracts` is the canonical transport and operation contract; neither package owns persistence.
 - `packages/observability` owns shared logging/tracing primitives and does not own domain state.
 
@@ -51,6 +51,16 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `healthcheck-bun` | `apps/api` | Bun runtime adapter. |
 | `logger` | `packages/observability` | Apps log through `@repo/observability`. |
 | `jwt` | `apps/api` | Session tokens are owned by the API. |
+| `seal` (root) | `apps/cms`, `apps/api`, `packages/contracts` | Universal entry. |
+| `seal/open` | `apps/api` | Decrypts provider secrets for outbound calls. |
+| `seal/payload`, `seal/payload/client` | `apps/cms` | Payload fields and admin components that store sealed secrets. |
+| `sms` (root) | `apps/cms`, `apps/api`, `packages/contracts` | Universal entry: templates and descriptors. |
+| `sms/payload`, `sms/payload/client` | `apps/cms` | SMS queue, log, provider and settings collections. |
+| `sms/server`, `sms/server/adapters` | `apps/api` | SMS provider traffic and the delivery worker. |
+| `payment` (root) | `apps/cms`, `apps/api`, `packages/contracts` | Universal entry: descriptors and shared types. |
+| `payment/payload`, `payment/payload/client` | `apps/cms` | Payment state: invoices, attempts, providers and settings. |
+| `payment/server`, `payment/server/adapters` | `apps/api` | Payment provider traffic and the payment worker. |
+| `sms/testing`, `payment/testing` | `*.test.ts` files only | Test doubles. |
 
 Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries, `isDefinedError` from `payload-operations/errors` in `apps/api` and server-only `apps/web` code, and `payload-revalidate/next`, is a boundary violation.
 

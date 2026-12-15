@@ -12,6 +12,24 @@ const legacyPackages = [
   "env",
 ];
 
+const sdkEntryRules = [
+  {
+    entries: ["seal/open", "sms/server", "payment/server"],
+    allowed: "apps/api/",
+    isAllowed: (file) => file.startsWith("apps/api/"),
+  },
+  {
+    entries: ["seal/payload", "sms/payload", "payment/payload"],
+    allowed: "apps/cms/",
+    isAllowed: (file) => file.startsWith("apps/cms/"),
+  },
+  {
+    entries: ["sms/testing", "payment/testing"],
+    allowed: "*.test.ts",
+    isAllowed: (file) => /\.test\.tsx?$/.test(file),
+  },
+];
+
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if ([".next", "dist", "node_modules"].includes(entry.name)) continue;
@@ -42,6 +60,18 @@ async function inspect(path) {
   for (const legacy of legacyPackages) {
     if (source.includes(`@repo/${legacy}`)) {
       violations.push(`${file}: legacy @repo/${legacy} import`);
+    }
+  }
+  for (const rule of sdkEntryRules) {
+    for (const entry of rule.entries) {
+      const specifier = new RegExp(
+        `["'](@nexload-sdk/${entry}(?:/[^"']*)?)["']`,
+        "g",
+      );
+      if (rule.isAllowed(file)) continue;
+      for (const match of source.matchAll(specifier)) {
+        violations.push(`${file}: ${match[1]} outside ${rule.allowed}`);
+      }
     }
   }
   if (file.startsWith("packages/schema/")
