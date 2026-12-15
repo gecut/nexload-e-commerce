@@ -11,7 +11,8 @@ import {
 
 import type { PaymentResult } from "./_gateway-completion.service";
 
-import { completeZibalPayment, paymentResultQuery } from "./_gateway-completion.service";
+import { completeZibalPayment } from "./_gateway-completion.service";
+import { paymentResultQuery } from "./_result-mapping.util";
 
 export type ZibalCallbackDeps = {
   allow(request: Request, clientAddress: string | undefined): boolean

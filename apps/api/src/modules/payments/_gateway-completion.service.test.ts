@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createGatewayPaymentCompleter, type GatewayPaymentDeps, paymentResultQuery } from "./_gateway-completion.service";
+import { createGatewayPaymentCompleter, type GatewayPaymentDeps } from "./_gateway-completion.service";
 
 type Prepared = Awaited<ReturnType<GatewayPaymentDeps["prepare"]>>;
 type RecordInput = Parameters<GatewayPaymentDeps["record"]>[0];
@@ -170,26 +170,4 @@ test("a custom-order verification reports its target", async () => {
   });
 
   assert.deepEqual(await complete("123"), { outcome: "succeeded", reason: null, target: balanceTarget, });
-});
-
-test("the result query of an order names the order", () => {
-  assert.equal(
-    paymentResultQuery("succeeded", { reason: null, target: orderTarget, }).toString(),
-    "outcome=succeeded&target=order&orderId=7",
-  );
-});
-
-test("the result query of a custom order names the custom order and the purpose", () => {
-  assert.equal(
-    paymentResultQuery("rejected", { reason: "order-expired", target: { customOrderId: 12, purpose: "deposit", targetType: "custom-order", }, }).toString(),
-    "outcome=rejected&target=custom-order&customOrderId=12&purpose=deposit&reason=order-expired",
-  );
-  assert.equal(
-    paymentResultQuery("pending", { reason: null, target: balanceTarget, }).toString(),
-    "outcome=pending&target=custom-order&customOrderId=12&purpose=balance",
-  );
-});
-
-test("the result query without a target carries the outcome only", () => {
-  assert.equal(paymentResultQuery("error").toString(), "outcome=error");
 });

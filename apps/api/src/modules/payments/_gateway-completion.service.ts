@@ -89,45 +89,6 @@ async function verifyAndRecord (
 }
 
 /**
- * The query of the API -> web `/payment/result` redirect: the outcome, the target it is about, and the refusal reason.
- * An order reads `target=order&orderId=…`; a custom order reads `target=custom-order&customOrderId=…&purpose=…`.
- */
-export function paymentResultQuery (
-  outcome: PaymentResultOutcome,
-  details: { reason?: string | null, target?: PaymentTarget | null } = {}
-): URLSearchParams {
-  const query = new URLSearchParams({ outcome, });
-
-  if (details.target) {
-    query.set(
-      "target", details.target.targetType
-    );
-    match(details.target)
-      .with(
-        { targetType: "order", }, ({ orderId, }) => { query.set(
-          "orderId", String(orderId)
-        ); }
-      )
-      .with(
-        { targetType: "custom-order", }, ({ customOrderId, purpose, }) => {
-          query.set(
-            "customOrderId", String(customOrderId)
-          );
-          query.set(
-            "purpose", purpose
-          );
-        }
-      )
-      .exhaustive();
-  }
-  if (details.reason) query.set(
-    "reason", details.reason
-  );
-
-  return query;
-}
-
-/**
  * The one sequence that completes a gateway payment: the CMS decides first, the gateway is
  * called only on `verify`, and the CMS records the gateway answer.
  */

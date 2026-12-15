@@ -11,7 +11,13 @@ import {
   createApiHealthRouteHandlers,
   registerApiServerHealthMetrics
 } from "./modules/health";
-import { handleZibalCallback, startVerificationReconciler } from "./modules/payments";
+import {
+  handlePaymentResult,
+  handleSdkCallback,
+  PAYMENT_RESULT_PATH,
+  paymentServer,
+  SDK_CALLBACK_PATH
+} from "./modules/payments";
 import { smsServer, startCreditJob } from "./modules/sms";
 import { rpcHandler } from "./routes/rpc";
 import { apiEnv, logApiError, withApiRequestLogging } from "./shared/lib";
@@ -46,8 +52,17 @@ const server = Bun.serve({
       const url = new URL(request.url);
       const clientAddress = server.requestIP(request)?.address;
 
-      if (request.method === "GET" && url.pathname === "/rpc/payments/callback/zibal") {
-        return handleZibalCallback(
+      const sdkCallback = request.method === "GET" || request.method === "POST"
+        ? SDK_CALLBACK_PATH.exec(url.pathname)
+        : null;
+
+      if (sdkCallback?.[1]) {
+        return handleSdkCallback(
+          request, sdkCallback[1], clientAddress
+        );
+      }
+      if (request.method === "GET" && url.pathname === PAYMENT_RESULT_PATH) {
+        return handlePaymentResult(
           request, clientAddress
         );
       }
@@ -84,7 +99,9 @@ const server = Bun.serve({
 
 registerApiServerHealthMetrics(server);
 
-const verificationReconciler = startVerificationReconciler({ intervalMs: 60_000, });
+const paymentWorker = paymentServer.worker();
+
+paymentWorker.start();
 const smsWorker = smsServer.worker({ intervalMs: 10_000, });
 
 smsWorker.start();
@@ -99,7 +116,7 @@ async function shutdown (signal: string) {
     lifecycleLogger, { event: "api.lifecycle", signal, }, "Starting graceful shutdown"
   );
   try {
-    await verificationReconciler.stop();
+    await paymentWorker.stop();
     await smsWorker.stop();
     await smsCreditJob.stop();
     await server.stop();
