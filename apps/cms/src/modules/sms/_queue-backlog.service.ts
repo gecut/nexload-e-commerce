@@ -1,71 +1,36 @@
 import type { PayloadRequest } from "payload";
 
-import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
-
-import { postgresTransaction } from "@/shared/lib";
-
-export type CommerceQueueBacklog = {
-  notificationDeliveryFailed: number
-  notificationDeliveryPending: number
-  outboxFailed: number
+export type SmsQueueBacklog = {
+  legacyDeliveriesPending: number
   outboxPending: number
+  smsClaimed: number
+  smsFailed: number
+  smsQueued: number
 };
 
-type BacklogRow = {
-  notification_delivery_failed: number
-  notification_delivery_pending: number
-  outbox_failed: number
-  outbox_pending: number
-};
-
-export async function readCommerceQueueBacklog(
+async function countDocs(
   req: PayloadRequest,
-): Promise<CommerceQueueBacklog> {
-  const started = await initTransaction(req);
+  collection: "notification-deliveries" | "outbox-events" | "sms-messages",
+  status: string,
+): Promise<number> {
+  const result = await req.payload.count({
+    collection,
+    overrideAccess: true,
+    req,
+    where: { status: { equals: status, }, },
+  });
 
-  try {
-    const result = await postgresTransaction(req).execute<BacklogRow>(sql`
-      SELECT
-        (SELECT count(*)::integer FROM outbox_events WHERE status = 'pending')
-          AS outbox_pending,
-        (SELECT count(*)::integer FROM outbox_events WHERE status = 'failed')
-          AS outbox_failed,
-        (
-          SELECT count(*)::integer
-          FROM notification_deliveries
-          WHERE status = 'pending'
-        ) AS notification_delivery_pending,
-        (
-          SELECT count(*)::integer
-          FROM notification_deliveries
-          WHERE status = 'failed'
-        ) AS notification_delivery_failed
-    `);
-    const row = result.rows[0];
-
-    if (!row) throw new Error("COMMERCE_QUEUE_BACKLOG_UNAVAILABLE");
-    if (started) await commitTransaction(req);
-
-    return {
-      notificationDeliveryFailed: row.notification_delivery_failed,
-      notificationDeliveryPending: row.notification_delivery_pending,
-      outboxFailed: row.outbox_failed,
-      outboxPending: row.outbox_pending,
-    };
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  return result.totalDocs;
 }
 
-export function commerceQueueBacklogLog(
-  stage: "after-sms-delivery" | "before-sms-delivery",
-  commerceQueueBacklog: CommerceQueueBacklog,
-) {
-  return {
-    commerceQueueBacklog,
-    msg: "Commerce queue backlog snapshot",
-    stage,
-  };
+/** Counts the SMS queue states, the outbox events waiting for the projector and the legacy deliveries still draining. */
+export async function readSmsQueueBacklog(req: PayloadRequest): Promise<SmsQueueBacklog> {
+  // Sequential: parallel Local API calls on one request may share a transaction connection.
+  const smsQueued = await countDocs(req, "sms-messages", "queued");
+  const smsClaimed = await countDocs(req, "sms-messages", "claimed");
+  const smsFailed = await countDocs(req, "sms-messages", "failed");
+  const outboxPending = await countDocs(req, "outbox-events", "pending");
+  const legacyDeliveriesPending = await countDocs(req, "notification-deliveries", "pending");
+
+  return { legacyDeliveriesPending, outboxPending, smsClaimed, smsFailed, smsQueued, };
 }

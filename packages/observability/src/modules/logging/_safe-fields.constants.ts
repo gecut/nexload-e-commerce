@@ -52,6 +52,10 @@ export const safeKeySet = new Set([
   "notificationDeliveryFailed",
   "notificationDeliveryPending",
   "outboxFailed",
-  "outboxPending"
+  "outboxPending",
+  "smsQueued",
+  "smsClaimed",
+  "smsFailed",
+  "legacyDeliveriesPending"
 ]);
 export const maxNestedDepth = 3;

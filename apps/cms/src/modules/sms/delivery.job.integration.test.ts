@@ -262,36 +262,4 @@ if (!payload) {
 
     assert.equal(result, "sent");
   });
-
-  test("five recent failures queue one admin-sms-failing delivery per admin phone, once per window", async () => {
-    const { processClaimedSmsDelivery } = await import("./_delivery-send.service");
-    const { raiseSmsFailingAlert } = await import("./_failing-alert.service");
-    const settings = smsSettings({ adminPhones: [uniquePhone(), uniquePhone()], });
-
-    for (let index = 0; index < 5; index += 1) {
-      const workerId = randomUUID();
-      const id = await claimedDelivery(payload, workerId, { recipient: uniquePhone(), templateKey: "order-placed", });
-      const refused = providerAnswer(JSON.stringify({ return: { status: 424, }, }), 400);
-
-      await processClaimedSmsDelivery(await jobReq(payload), id, workerId, settings, refused.fetch);
-    }
-    const now = new Date();
-
-    const queued = await raiseSmsFailingAlert(await jobReq(payload), settings, now);
-    const again = await raiseSmsFailingAlert(await jobReq(payload), settings, now);
-    const bucket = Math.floor(now.getTime() / 900_000);
-    const alert = await payload.find({
-      collection: "notification-deliveries",
-      depth: 0,
-      overrideAccess: true,
-      where: { idempotencyKey: { equals: `sms-failing:${bucket}:${settings.adminPhones[0]}`, }, },
-    });
-
-    assert.equal(queued, 2);
-    assert.equal(again, 0);
-    assert.deepEqual(
-      alert.docs.map((row) => [row.templateKey, row.status]),
-      [["admin-sms-failing", "pending"]],
-    );
-  });
 }

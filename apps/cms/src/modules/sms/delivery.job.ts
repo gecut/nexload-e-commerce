@@ -9,16 +9,10 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 import {
   postgresTransaction,
   withCmsJob,
-  writeCmsTrace,
 } from "@/shared/lib";
 
 import { processClaimedSmsDelivery } from "./_delivery-send.service";
 import { updateDeliveryRetry } from "./_delivery-state.service";
-import { raiseSmsFailingAlert } from "./_failing-alert.service";
-import {
-  commerceQueueBacklogLog,
-  readCommerceQueueBacklog,
-} from "./_queue-backlog.service";
 import { readSmsSettings } from "./settings.service";
 
 const CLAIM_LIMIT = 50;
@@ -113,22 +107,6 @@ export async function claimSmsDeliveries(
   }
 }
 
-function logQueueBacklog (
-  stage: "after-sms-delivery" | "before-sms-delivery",
-  backlog: Awaited<ReturnType<typeof readCommerceQueueBacklog>>,
-): void {
-  const { msg, ...fields } = commerceQueueBacklogLog(stage, backlog);
-  writeCmsTrace(
-    {
-      ...fields,
-      component: "queue",
-      durationMs: 0,
-      event: "cms.queue.backlog",
-    },
-    msg,
-  );
-}
-
 export const smsDeliveryJob: TaskConfig<SmsDeliveryTaskContract> = {
   slug: "deliverNotificationsSms",
   schedule: [{ cron: "* * * * *", queue: "commerce-notifications-sms", }],
@@ -136,10 +114,6 @@ export const smsDeliveryJob: TaskConfig<SmsDeliveryTaskContract> = {
     req,
     "deliverNotificationsSms",
     async () => {
-      logQueueBacklog(
-        "before-sms-delivery",
-        await readCommerceQueueBacklog(req),
-      );
       // Read once per run; a disabled master switch ends each pending row as SMS_SKIPPED_DISABLED.
       const settings = await readSmsSettings(req);
       const workerId = randomUUID();
@@ -153,11 +127,6 @@ export const smsDeliveryJob: TaskConfig<SmsDeliveryTaskContract> = {
         if (result === "sent") sent += 1;
         if (result === "failed") failed += 1;
       }
-      await raiseSmsFailingAlert(req, settings);
-      logQueueBacklog(
-        "after-sms-delivery",
-        await readCommerceQueueBacklog(req),
-      );
 
       return { output: { failed, scanned: ids.length, sent, }, };
     },

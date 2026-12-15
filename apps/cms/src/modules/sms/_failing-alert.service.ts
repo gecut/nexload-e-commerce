@@ -1,19 +1,22 @@
 import type { PayloadRequest } from "payload";
 
-import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { currentCmsLogger, postgresTransaction } from "@/shared/lib";
+import { currentCmsLogger } from "@/shared/lib";
+import { maskReceptor } from "@nexload-sdk/sms";
+import { enqueueSms } from "@nexload-sdk/sms/payload";
 
-import { createSmsDelivery } from "./delivery.service";
+import { claimDispatchKey } from "./dispatch-key.service";
 import { resolveSmsSend, type SmsRuntimeSettings } from "./settings.service";
+import { buildSmsTokens } from "./tokens.util";
 
 export const SMS_FAILING_THRESHOLD = 5;
 export const SMS_FAILING_WINDOW_MS = 15 * 60_000;
 
 /**
- * Queues one `admin-sms-failing` message per admin phone when recent deliveries keep failing.
- * The idempotency key holds the 15-minute bucket, so one alert goes out per window.
+ * Queues one `admin-sms-failing` message per admin phone when recent `sms-messages` keep failing.
+ * The dispatch key holds the 15-minute bucket, so one alert goes out per window and phone. The alert's own
+ * failures are not counted, so a failing alert cannot raise another one. Admin phones are exempt from the daily limit.
  */
 export async function raiseSmsFailingAlert(
   req: PayloadRequest,
@@ -26,14 +29,19 @@ export async function raiseSmsFailingAlert(
 
   try {
     const since = new Date(now.getTime() - SMS_FAILING_WINDOW_MS).toISOString();
-    const failing = await postgresTransaction(req).execute<{ count: number }>(sql`
-      SELECT count(*)::integer AS count
-      FROM notification_deliveries
-      WHERE status IN ('failed', 'uncertain')
-        AND template_key <> 'admin-sms-failing'
-        AND updated_at > ${since}
-    `);
-    const failedCount = failing.rows[0]?.count ?? 0;
+    const failing = await req.payload.count({
+      collection: "sms-messages",
+      overrideAccess: true,
+      req,
+      where: {
+        and: [
+          { status: { equals: "failed", }, },
+          { template: { not_equals: "admin-sms-failing", }, },
+          { updatedAt: { greater_than: since, }, },
+        ],
+      },
+    });
+    const failedCount = failing.totalDocs;
 
     if (failedCount < SMS_FAILING_THRESHOLD) {
       if (started) await commitTransaction(req);
@@ -44,27 +52,25 @@ export async function raiseSmsFailingAlert(
     let queued = 0;
 
     for (const phone of settings.adminPhones) {
-      const idempotencyKey = `sms-failing:${bucket}:${phone}`;
-      const existing = await req.payload.count({
-        collection: "notification-deliveries",
-        overrideAccess: true,
-        req,
-        where: { idempotencyKey: { equals: idempotencyKey, }, },
+      if (!await claimDispatchKey(req, `sms-failing:${bucket}:${phone}`)) continue;
+      const result = await enqueueSms(req, {
+        template: "admin-sms-failing",
+        to: phone,
+        tokens: buildSmsTokens({ failedCount, key: "admin-sms-failing", }),
       });
 
-      if (existing.totalDocs > 0) continue;
-      await createSmsDelivery(req, {
-        data: { failedCount, key: "admin-sms-failing", },
-        idempotencyKey,
-        nextAttemptAt: now,
-        notification: null,
-        recipient: phone,
-      });
-      queued += 1;
+      if (result.queued) {
+        queued += 1;
+      } else {
+        currentCmsLogger("sms-health").warn(
+          { event: "sms.failing_alert.invalid_receptor", outcome: "failure", receptor: maskReceptor(phone), },
+          "SMS failing alert not queued: the admin phone is not a valid mobile number",
+        );
+      }
     }
     if (started) await commitTransaction(req);
     if (queued > 0) {
-      currentCmsLogger("sms-delivery").warn(
+      currentCmsLogger("sms-health").warn(
         { event: "sms.failing_alert.queued", failedCount, outcome: "failure", queued, },
         "SMS failing alert queued",
       );

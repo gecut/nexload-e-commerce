@@ -66,7 +66,7 @@ import { PaymentAttempts, paymentHandlers, Payments, PaymentVerifications } from
 import { PaymentRefunds } from "@/modules/refunds";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { CommercePolicyGlobal } from "@/modules/settings";
-import { createShopSmsPlugin, smsDeliveryJob, SmsDispatchKeys, smsHandlers, SmsSettingsGlobal } from "@/modules/sms";
+import { createShopSmsPlugin, smsDeliveryJob, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   ARTWORK_OPERATION_MAX_BODY_BYTES,
@@ -96,7 +96,8 @@ const jobs: JobsConfig = {
     orderExpiryJob,
     customOrderExpiryJob,
     notificationProjectorJob,
-    smsDeliveryJob
+    smsDeliveryJob,
+    smsHealthJob
   ],
 };
 

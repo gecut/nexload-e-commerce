@@ -253,6 +253,7 @@ export interface Config {
       expireCustomOrderDeposits: TaskExpireCustomOrderDeposits;
       projectNotifications: TaskProjectNotifications;
       deliverNotificationsSms: TaskDeliverNotificationsSms;
+      smsHealth: TaskSmsHealth;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -2021,6 +2022,7 @@ export interface PayloadJob {
           | 'expireCustomOrderDeposits'
           | 'projectNotifications'
           | 'deliverNotificationsSms'
+          | 'smsHealth'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -2061,6 +2063,7 @@ export interface PayloadJob {
         | 'expireCustomOrderDeposits'
         | 'projectNotifications'
         | 'deliverNotificationsSms'
+        | 'smsHealth'
         | 'schedulePublish'
       )
     | null;
@@ -4199,6 +4202,16 @@ export interface TaskDeliverNotificationsSms {
     failed: number;
     scanned: number;
     sent: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSmsHealth".
+ */
+export interface TaskSmsHealth {
+  input?: unknown;
+  output: {
+    alerts: number;
   };
 }
 /**
