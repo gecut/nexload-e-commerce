@@ -63,6 +63,7 @@ const expectedKeys = {
     "staffCustomOrderActions"
   ],
   "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],
+  "@repo/contracts/sms-templates": ["smsTemplates"],
 } as const;
 
 test("every subpath entry exports the same runtime names", async () => {

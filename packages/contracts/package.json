@@ -39,6 +39,11 @@
       "import": "./src/modules/customers/address-bounds.constants.ts",
       "default": "./src/modules/customers/address-bounds.constants.js"
     },
+    "./sms-templates": {
+      "types": "./src/modules/sms/templates.constants.ts",
+      "import": "./src/modules/sms/templates.constants.ts",
+      "default": "./src/modules/sms/templates.constants.js"
+    },
     "./custom-orders": {
       "types": "./src/modules/custom-orders/index.ts",
       "import": "./src/modules/custom-orders/index.ts",
