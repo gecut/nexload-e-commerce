@@ -3621,6 +3621,10 @@ export interface SmsSetting {
    * بیشترین تعداد پیامکی که در یک روز به یک شماره ارسال می‌شود.
    */
   dailyLimitPerPhone?: number | null;
+  credit?: {
+    value?: number | null;
+    readAt?: string | null;
+  };
   events?: {
     otp?: {
       enabled?: boolean | null;
@@ -3961,6 +3965,12 @@ export interface SmsSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   dailyLimitPerPhone?: T;
+  credit?:
+    | T
+    | {
+        value?: T;
+        readAt?: T;
+      };
   events?:
     | T
     | {

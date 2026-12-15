@@ -1,9 +1,6 @@
 "use client";
 
-import type { SmsSendResultKind } from "@repo/schema/notifications/sms-template";
-
 import { Button } from "@payloadcms/ui";
-import { smsTemplateLabels } from "@repo/schema/notifications/sms-template";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
@@ -15,16 +12,13 @@ type SendState =
   | { kind: "error" }
   | { kind: "idle" }
   | { kind: "invalid-phone" }
-  | { kind: "result"; result: SmsSendResultKind }
+  | { kind: "result"; result: "invalid-receptor" | "queued" }
   | { kind: "sending" };
 
 const resultText = {
-  refused: "سرویس پیامک درخواست را رد کرد؛ نام قالب و کلید را بررسی کنید.",
-  sent: "پیامک آزمایشی ارسال شد.",
-  skipped: `ارسال انجام نشد: پیامک، رویداد «${smsTemplateLabels["admin-sms-failing"]}»، نام قالب یا کلید فعال نیست.`,
-  uncertain: "وضعیت ارسال نامشخص است.",
-  unreachable: "سرویس پیامک در دسترس نیست.",
-} as const satisfies Record<SmsSendResultKind, string>;
+  "invalid-receptor": "شماره موبایل معتبر نیست.",
+  queued: "پیامک آزمایشی در صف ارسال قرار گرفت.",
+} as const satisfies Record<"invalid-receptor" | "queued", string>;
 
 function statusText(state: SendState): string {
   return match(state)
@@ -36,7 +30,7 @@ function statusText(state: SendState): string {
     .exhaustive();
 }
 
-/** Sends the admin-sms-failing template to one phone so the admin can check the provider settings. */
+/** Queues the admin-sms-failing template for one phone; the API sends it, so the admin can check the provider. */
 export const SmsTestSend = () => {
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<SendState>({ kind: "idle", });

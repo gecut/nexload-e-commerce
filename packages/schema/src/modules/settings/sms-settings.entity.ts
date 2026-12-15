@@ -30,6 +30,7 @@ const eventGroup = (key: SmsTemplateKey) => field.group({
     // The template name defaults to the key; an admin may clear it to stop this event.
     templateName: ltrTextField({
       defaultValue: key,
+      hidden: true,
       label: "نام قالب در کاوه‌نگار",
       maxLength: smsSettingsBounds.templateName.maxLength,
       nullable: true,
@@ -48,6 +49,7 @@ export const smsSettingsEntity = defineEntity({
       },
     }),
     // Stored sealed (v1.<iv>.<tag>.<ciphertext>). Validation runs on the sealed value, so the bound fits it and no pattern applies.
+    // Legacy: the legacy drain still reads it; the provider key now lives in the SMS providers collection.
     apiKey: field.text({
       maxLength: smsSettingsBounds.apiKey.maxLength,
       nullable: true,
@@ -55,6 +57,7 @@ export const smsSettingsEntity = defineEntity({
       payload: {
         label: "کلید ارائه‌دهنده (کاوه‌نگار)",
         admin: {
+          hidden: true,
           rtl: false,
           className: "ltr-field ltr-field--monospace",
           description: "کلید فقط با چهار نویسه آخر نمایش داده می‌شود؛ برای تغییر، کلید جدید را وارد کنید.",
@@ -76,6 +79,20 @@ export const smsSettingsEntity = defineEntity({
       payload: {
         label: "سقف روزانه پیامک برای هر شماره",
         admin: { description: "بیشترین تعداد پیامکی که در یک روز به یک شماره ارسال می‌شود.", },
+      },
+    }),
+    // Written by the API service through `sms.recordCredit`; the admin only reads it.
+    credit: field.group({
+      payload: { label: "اعتبار پیامک", },
+      fields: {
+        value: field.number({
+          nullable: true,
+          payload: { admin: { readOnly: true, }, label: "اعتبار باقی‌مانده", },
+        }),
+        readAt: field.date({
+          nullable: true,
+          payload: { admin: { readOnly: true, }, label: "زمان آخرین دریافت", },
+        }),
       },
     }),
     events: field.group({

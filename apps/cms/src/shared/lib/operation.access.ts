@@ -108,6 +108,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   },
   sms: {
     getCredit: adminOperationAccess,
+    recordCredit: serviceOperationAccess,
     sendTest: adminOperationAccess,
   },
 };

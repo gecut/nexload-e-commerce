@@ -4,11 +4,15 @@ import { Button } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
+import { formatJalali } from "@nexload-sdk/persian/date";
 import { formatNumber } from "@nexload-sdk/persian/digits";
 
 import { smsOperationsClient } from "./_operations.adapter";
 
-type CreditState = { credit: number; kind: "known" } | { kind: "loading" } | { kind: "unknown" };
+type CreditState =
+  | { credit: number; kind: "known"; readAt: string | null }
+  | { kind: "loading" }
+  | { kind: "unknown"; readAt: string | null };
 
 function creditText(state: CreditState): string {
   return match(state)
@@ -20,16 +24,22 @@ function creditText(state: CreditState): string {
 
 async function readCredit(): Promise<CreditState> {
   try {
-    const { credit, } = await smsOperationsClient().sms.getCredit({});
+    const { credit, readAt, } = await smsOperationsClient().sms.getCredit({});
 
-    return credit === null ? { kind: "unknown", } : { credit, kind: "known", };
+    return credit === null ? { kind: "unknown", readAt, } : { credit, kind: "known", readAt, };
   } catch {
     // The CMS operation logs its own failure; the panel only shows the state.
-    return { kind: "unknown", };
+    return { kind: "unknown", readAt: null, };
   }
 }
 
-/** Read-only remaining provider credit, fetched on open and on refresh. */
+function readAtText(state: CreditState): string | null {
+  if (state.kind === "loading" || state.readAt === null) return null;
+
+  return formatJalali(state.readAt, { format: "short", time: "short", timeZone: "Asia/Tehran", });
+}
+
+/** Read-only provider credit snapshot that apps/api stores every 15 minutes, fetched on open and on reload. */
 export const SmsCredit = () => {
   const [state, setState] = useState<CreditState>({ kind: "loading", });
 
@@ -57,13 +67,20 @@ export const SmsCredit = () => {
         {" "}
         <output>{creditText(state)}</output>
       </p>
+      {readAtText(state) !== null && (
+        <p>
+          آخرین به‌روزرسانی:
+          {" "}
+          <output>{readAtText(state)}</output>
+        </p>
+      )}
       <Button
         buttonStyle="secondary"
         disabled={state.kind === "loading"}
         onClick={refresh}
         size="small"
       >
-        به‌روزرسانی اعتبار
+        بارگذاری دوباره
       </Button>
     </div>
   );
