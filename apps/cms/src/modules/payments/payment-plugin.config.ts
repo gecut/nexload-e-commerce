@@ -33,6 +33,14 @@ export function withPaymentTaskSchedule(config: Config): Config {
   };
 }
 
+/**
+ * The method types an admin may configure. The mock gateway accepts payments without any provider, so it exists only
+ * outside production.
+ */
+export function shopPaymentMethodTypes(nodeEnv: string) {
+  return nodeEnv === "production" ? [zibalDescriptor] : [zibalDescriptor, mockDescriptor];
+}
+
 function hideField(field: Field): Field {
   return { ...field, admin: { ...field.admin, condition: () => false, }, } as Field;
 }
@@ -66,7 +74,7 @@ export function createShopPaymentPlugin(options: { events?: Partial<PaymentEvent
     cardToCard: { enabled: false, },
     isAdmin: (req) => isAdmin(req.user),
     logger: createServiceLogger("cms", "payment").child({ component: "payment", }),
-    methodTypes: [zibalDescriptor, mockDescriptor],
+    methodTypes: shopPaymentMethodTypes(cmsEnv.nodeEnv),
     ownerCollection: "customers",
     sealPublicKey: cmsEnv.sealPublicKey,
     serviceToken: cmsEnv.paymentServiceToken,

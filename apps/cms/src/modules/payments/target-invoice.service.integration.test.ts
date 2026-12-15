@@ -19,6 +19,7 @@ import {
   fixtureServiceUser,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
+import { relationId } from "../../shared/lib/relation-id.util";
 
 const payload = await integrationPayload();
 
@@ -270,7 +271,7 @@ if (!payload) {
     await assert.rejects(
       paymentHandlers.describeAttempt({
         errors: fixtureOperationErrors,
-        input: { attemptId: "999999999", },
+        input: { attemptId: "999999999", customerId: 1, },
         operation,
         req: await localReq(payload),
       }),
@@ -285,7 +286,7 @@ if (!payload) {
 
     const result = await paymentHandlers.describeAttempt({
       errors: fixtureOperationErrors,
-      input: { attemptId: String(attempt.id), },
+      input: { attemptId: String(attempt.id), customerId: relationId(order.customer), },
       operation,
       req: await localReq(payload),
     });
@@ -297,6 +298,25 @@ if (!payload) {
       target: { orderId: order.id, purpose: "full", targetType: "order", },
     });
   });
+  test("describeAttempt answers NOT_FOUND to another customer and to no customer", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const order = await pendingOrder(payload);
+    const stranger = await createFixtureCustomer(payload);
+    const attempt = await createFixtureSdkAttempt(payload, { status: "verifying", target: { orderId: order.id, purpose: "full", targetType: "order", }, });
+
+    for (const customerId of [stranger.id, null]) {
+      await assert.rejects(
+        paymentHandlers.describeAttempt({
+          errors: fixtureOperationErrors,
+          input: { attemptId: String(attempt.id), customerId, },
+          operation,
+          req: await localReq(payload),
+        }),
+        (error: { code?: string }) => error.code === "NOT_FOUND",
+      );
+    }
+  });
+
   test("describeAttempt maps a late settlement on an expired order to order-expired and a mismatch to amount-mismatch", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const { ensureTargetInvoice } = await import("@/shared/lib");
@@ -315,7 +335,7 @@ if (!payload) {
     }
     const describe = async (attemptId: number) => paymentHandlers.describeAttempt({
       errors: fixtureOperationErrors,
-      input: { attemptId: String(attemptId), },
+      input: { attemptId: String(attemptId), customerId: relationId(order.customer), },
       operation,
       req: await localReq(payload),
     });

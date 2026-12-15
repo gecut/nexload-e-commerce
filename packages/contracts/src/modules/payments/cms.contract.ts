@@ -82,10 +82,16 @@ export const paymentsCmsContract = {
         .nullable(),
     }),
   }),
-  /** What the API result page needs about one SDK attempt: its target, status, how it was booked and why it was refused. */
+  /**
+   * What the API result page needs about one SDK attempt: its target, status, how it was booked and why it was refused.
+   * Only the customer who owns the attempt's invoice reads it; anyone else, or no customer, gets `NOT_FOUND`.
+   */
   describeAttempt: operation({
     errors: commerceOperationErrors,
-    input: z.object({ attemptId: z.string().regex(/^\d{1,12}$/u), }),
+    input: z.object({
+      attemptId: z.string().regex(/^\d{1,12}$/u),
+      customerId: customerEntity.idSchema.nullable(),
+    }),
     output: z.object({
       attemptStatus: AttemptStatusSchema,
       rejectionReason: paymentRejectionReasonSchema.nullable(),

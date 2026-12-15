@@ -56,13 +56,13 @@ const sessionCookie = `${SESSION_COOKIE}=${signSession({
   userId: 7,
 })}`;
 
-function listed (methods: { methodId: string; type: string }[]) {
+function listed (methods: { available?: boolean; methodId: string; type: string }[]) {
   return {
     invoice: { amount: { amount: 250_000, unit: "IRT", }, hasItems: false, id: "301", status: "open", },
-    methods: methods.map((method) => ({
+    methods: methods.map(({ available = true, ...method }) => ({
       ...method,
       adjustment: { amount: { amount: 0, unit: "IRT", }, percent: 0, },
-      available: true,
+      available,
       eligibilityCheck: false,
       mode: "live",
       payable: { amount: 250_000, unit: "IRT", },
@@ -152,6 +152,25 @@ test("a custom-order attempt request without a purpose is refused before any CMS
 
 test("an invoice without a zibal method answers CONFLICT and starts nothing", async () => {
   stubs.set("paymentServer.listMethods", async () => listed([{ methodId: "5", type: "mock", }]));
+  const response = await createAttempt({ idempotencyKey: randomUUID(), orderId: 9, });
+
+  assert.equal(response.status, 409);
+  assert.equal(calls.some(({ operation, }) => operation === "paymentServer.start"), false);
+});
+
+test("an unavailable zibal method is skipped for the next available one", async () => {
+  stubs.set("paymentServer.listMethods", async () => listed([
+    { available: false, methodId: "8", type: "zibal", },
+    { methodId: "9", type: "zibal", }
+  ]));
+  const response = await createAttempt({ idempotencyKey: randomUUID(), orderId: 9, });
+
+  assert.equal(response.status, 200);
+  assert.equal((calls.find(({ operation, }) => operation === "paymentServer.start")?.input as { methodId: string }).methodId, "9");
+});
+
+test("only an unavailable zibal method answers CONFLICT and starts nothing", async () => {
+  stubs.set("paymentServer.listMethods", async () => listed([{ available: false, methodId: "8", type: "zibal", }]));
   const response = await createAttempt({ idempotencyKey: randomUUID(), orderId: 9, });
 
   assert.equal(response.status, 409);

@@ -7,10 +7,11 @@ import {
 } from "@/shared/lib";
 
 import { paymentResultQuery, paymentResultRedirect } from "./_result-mapping.util";
+import { callbackPathPattern } from "./_route-path.util";
 import { paymentServer } from "./server.service";
 
 /** The provider return route: `<PAYMENT_CALLBACK_URL>/<attemptId>`, as the payment server builds it. */
-export const SDK_CALLBACK_PATH = /^\/rpc\/payments\/callback\/zibal\/(\d{1,12})$/u;
+export const SDK_CALLBACK_PATH = callbackPathPattern(apiEnv.paymentCallbackUrl);
 
 const ATTEMPT_ID = /^\d{1,12}$/u;
 
@@ -75,7 +76,7 @@ export function createSdkCallbackHandler (deps: SdkCallbackDeps): (
         attemptId, request
       );
     } catch (error) {
-      // The payment server answers every outcome itself; a throw here is unexpected. The reconciler closes the attempt.
+      // The payment server answers every outcome itself; a throw here is unexpected. The SDK payment worker closes the attempt.
       logApiError(
         {
           attemptId,

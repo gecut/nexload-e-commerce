@@ -10,6 +10,7 @@ import { PAYMENT_SETTLEMENTS_SLUG } from "./settlement.collection";
 /**
  * What the API result page needs about one SDK attempt: the target its invoice pays for, the attempt status, how
  * the shop booked it (`payment-settlements`, null until the event handler ran) and, for a refused booking, why.
+ * Only the customer who owns the attempt's invoice reads it; anyone else gets `NOT_FOUND`, as for an unknown attempt.
  */
 export const describeAttemptHandler: PaymentHandlers["describeAttempt"] = async ({ errors, input, req, }) => {
   const attempts = await req.payload.find({
@@ -30,6 +31,9 @@ export const describeAttemptHandler: PaymentHandlers["describeAttempt"] = async 
     overrideAccess: true,
     req,
   });
+
+  // Another customer's attempt answers as an unknown one: its existence is not revealed.
+  if (input.customerId === null || relationId(invoice.owner) !== input.customerId) throw errors.NOT_FOUND();
   const settlements = await req.payload.find({
     collection: PAYMENT_SETTLEMENTS_SLUG,
     depth: 0,
