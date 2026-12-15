@@ -12,6 +12,7 @@ import {
   registerApiServerHealthMetrics
 } from "./modules/health";
 import { handleZibalCallback, startVerificationReconciler } from "./modules/payments";
+import { smsServer } from "./modules/sms";
 import { rpcHandler } from "./routes/rpc";
 import { apiEnv, logApiError, withApiRequestLogging } from "./shared/lib";
 
@@ -84,6 +85,9 @@ const server = Bun.serve({
 registerApiServerHealthMetrics(server);
 
 const verificationReconciler = startVerificationReconciler({ intervalMs: 60_000, });
+const smsWorker = smsServer.worker({ intervalMs: 10_000, });
+
+smsWorker.start();
 
 async function shutdown (signal: string) {
   const startedAt = Date.now();
@@ -95,6 +99,7 @@ async function shutdown (signal: string) {
   );
   try {
     await verificationReconciler.stop();
+    await smsWorker.stop();
     await server.stop();
     writeSuccess(
       lifecycleLogger, {
