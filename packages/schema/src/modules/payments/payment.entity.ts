@@ -33,7 +33,7 @@ export const paymentEntity = defineEntity({
       required: true,
       values: paymentPurposes,
     }),
-    // One payment per (target, purpose): partial unique indexes in the `payment_targets` migration.
+    // One payment per (target, purpose): partial unique indexes in the `baseline` migration.
     order: field.relationship({
       nullable: true,
       payload: { index: true, },

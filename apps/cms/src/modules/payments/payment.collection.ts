@@ -52,7 +52,7 @@ export const Payments: CollectionConfig = {
   hooks: {
     beforeChange: [requireValidTarget],
   },
-  // The `payment_targets` migration makes both indexes partial (`WHERE <relation> IS NOT NULL`).
+  // The `baseline` migration makes both indexes partial (`WHERE <relation> IS NOT NULL`).
   indexes: [
     { fields: ["order", "purpose"], unique: true, },
     { fields: ["customOrder", "purpose"], unique: true, },
