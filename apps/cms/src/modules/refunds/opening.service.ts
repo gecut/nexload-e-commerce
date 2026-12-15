@@ -4,7 +4,7 @@ import { sql } from "@payloadcms/db-postgres";
 
 import { postgresTransaction } from "@/shared/lib";
 
-import { lockPayment, type RefundActor } from "./refund.service";
+import { lockPayment, type RefundActor, SYSTEM_REFUND_ACTOR } from "./refund.service";
 
 export type RefundCause = "order-cancelled" | "return" | "verification-incident" | "other";
 
@@ -94,4 +94,23 @@ export async function openRefund(
   });
 
   return { refundId: refund.id };
+}
+
+/** Why an incident refund exists: the customer's money was captured for an order that could not take it. */
+export const INCIDENT_REFUND_REASON = "پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.";
+
+/**
+ * Opens the system refund of a capture the order could not take (paid late, paid twice, wrong amount). Runs in the
+ * caller's transaction after the caller added the capture to `paidAmount`; locks the payment row.
+ */
+export function openIncidentRefund(
+  req: PayloadRequest,
+  input: { amount: number; orderId: number; paymentId: number },
+): Promise<{ refundId: number }> {
+  return openRefund(req, {
+    ...input,
+    actor: SYSTEM_REFUND_ACTOR,
+    cause: "verification-incident",
+    reasonText: INCIDENT_REFUND_REASON,
+  });
 }

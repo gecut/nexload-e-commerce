@@ -66,6 +66,7 @@ import {
   createShopPaymentPlugin,
   PAYMENT_QUEUE,
   PaymentAttempts,
+  paymentEventHandlers,
   paymentHandlers,
   Payments,
   PaymentSettlements,
@@ -274,8 +275,7 @@ export default buildConfig({
       },
     }),
     createShopSmsPlugin(),
-    // Task 15 passes the shop's payment event handlers here (`events`).
-    createShopPaymentPlugin(),
+    createShopPaymentPlugin({ events: paymentEventHandlers, }),
   ],
   secret: cmsEnv.payloadSecret,
   sharp,

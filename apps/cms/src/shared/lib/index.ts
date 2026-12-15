@@ -62,4 +62,10 @@ export {
   type InvoiceTarget,
   verifyingInvoiceIds,
 } from "./target-invoice-state.service";
-export { cancelOpenInvoices, ensureTargetInvoice, targetAmountDue, TargetInvoiceSettlingError } from "./target-invoice.service";
+export {
+  cancelOpenInvoices,
+  ensureTargetInvoice,
+  paymentWhere,
+  targetAmountDue,
+  TargetInvoiceSettlingError,
+} from "./target-invoice.service";

@@ -1,4 +1,4 @@
-export { openRefund, remainingRefundable } from "./opening.service";
+export { INCIDENT_REFUND_REASON, openIncidentRefund, openRefund, remainingRefundable } from "./opening.service";
 export { PaymentRefunds } from "./payment-refund.collection";
 export {
   awaitsRefundDestination,

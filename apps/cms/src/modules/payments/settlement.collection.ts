@@ -9,8 +9,8 @@ export const PAYMENT_SETTLEMENTS_SLUG = "payment-settlements";
 
 /**
  * The settlement ledger: one row per SDK attempt whose captured money the shop booked into `payments`.
- * The unique `attempt` turns a replayed payment event into a no-op. Only the payment event handlers write it,
- * on their own transaction (`overrideAccess: true`); nobody edits or deletes a booked settlement.
+ * The unique `attempt` turns a replayed payment event into a no-op. Only the payment event handlers write it, on
+ * their own transaction (`recordSettlement`, SQL `ON CONFLICT DO NOTHING`); nobody edits or deletes a booked settlement.
  */
 export const PaymentSettlements: CollectionConfig = {
   slug: PAYMENT_SETTLEMENTS_SLUG,

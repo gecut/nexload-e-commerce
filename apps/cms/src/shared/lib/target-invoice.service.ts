@@ -15,7 +15,8 @@ import { type InvoiceRef, invoiceRefOf, invoicesOfRefs, type InvoiceTarget } fro
 /** What a target owes now and until when, read under the target's row lock. */
 type TargetDue = { amount: number; customerId: number; expiresAt: string | null };
 
-function paymentWhere(target: InvoiceTarget): Where {
+/** The `payments` row of a target: an order has one `full` payment, a custom order one per purpose. */
+export function paymentWhere(target: InvoiceTarget): Where {
   return match(target)
     .with({ targetType: "order", }, ({ orderId, }): Where => ({ order: { equals: orderId, }, }))
     .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }): Where => ({
