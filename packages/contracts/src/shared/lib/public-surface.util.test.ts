@@ -63,6 +63,7 @@ const expectedKeys = {
     "staffCustomOrderActions"
   ],
   "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],
+  "@repo/contracts/payment-descriptors": ["zibalDescriptor"],
   "@repo/contracts/sms-templates": ["smsTemplates"],
 } as const;
 

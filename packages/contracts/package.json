@@ -44,6 +44,11 @@
       "import": "./src/modules/sms/templates.constants.ts",
       "default": "./src/modules/sms/templates.constants.js"
     },
+    "./payment-descriptors": {
+      "types": "./src/modules/payments/zibal.constants.ts",
+      "import": "./src/modules/payments/zibal.constants.ts",
+      "default": "./src/modules/payments/zibal.constants.js"
+    },
     "./custom-orders": {
       "types": "./src/modules/custom-orders/index.ts",
       "import": "./src/modules/custom-orders/index.ts",
