@@ -1,6 +1,6 @@
 # Payments
 
-This file records the contract of the Zibal payment gateway as its documentation states it, and the verification sequence that `apps/api` and `apps/cms` implement on top of it (spec U-4, phase 05).
+This file records the contract of the Zibal payment gateway as its documentation states it, and how the shop takes payments on `@nexload-sdk/payment` (sections 2 to 5). Section 1 is the gateway; sections 2 to 5 describe the system as built.
 
 ## 1. Zibal gateway contract
 
@@ -8,13 +8,13 @@ This file records the contract of the Zibal payment gateway as its documentation
 
 - Official API reference: <https://help.zibal.ir/ipg/>. The page renders the OpenAPI 3.1.1 document <https://api.zibal.ir/static/helpdocs/ipg.json> ("Zibal IPG API", version `1.0.0`). Read on 2026-12-04.
 - Every fact below comes from that document unless it is marked **unconfirmed**. A fact marked **not documented** is absent from the document; the code must not rely on it.
-- Server: `https://gateway.zibal.ir`. The shop uses the standard method: `POST /v1/request`, `GET /start/{trackId}`, `POST /v1/verify`, `POST /v1/inquiry`. The Lazy method (`POST /request/lazy`, `POST /verify`) is not used.
-- Test merchant: `merchant: "zibal"` exercises every service without a contract.
-- Amounts are integers in Rial on every endpoint. The request amount must be at least 1,000 Rial (`result` 105); the global ceiling is 4,000,000,000 Rial (`result` 113).
+- Server: `https://gateway.zibal.ir`. The shop uses the standard method: `POST /v1/request`, `GET /start/{trackId}`, `POST /v1/verify`, `POST /v1/inquiry` (adapter: `apps/api/src/modules/payments/zibal/zibal.adapter.ts`). The Lazy method (`POST /request/lazy`, `POST /verify`) is not used.
+- Test merchant: `merchant: "zibal"` exercises every service without a contract. The adapter sends it for every payment method in `sandbox` mode, whatever merchant is stored. A `live` method whose merchant is `zibal` is refused when a payment starts (`TEST_CREDENTIALS_IN_LIVE`, from `zibalDescriptor.testCredentials` in `packages/contracts/src/modules/payments/zibal.constants.ts`).
+- Amounts are integers in Rial on every endpoint. The request amount must be at least 1,000 Rial (`result` 105); the global ceiling is 4,000,000,000 Rial (`result` 113). The shop stores Toman; the adapter converts to Rial once, in `request`, and refuses an amount outside 1,000 to 4,000,000,000 Rial before calling Zibal (`ZIBAL_AMOUNT_OUT_OF_RANGE`).
 
 ### Request: `POST /v1/request`
 
-Body: `merchant`, `amount` (Rial), `callbackUrl` (required; its domain must match the website registered for the gateway; at most 5,000 characters), optional `orderId`, `description`, `mobile` and others. Response: `trackId` (int64), `result`, `message`. `result` 100 means the session was created; every other code is a refusal (102-118, 140, 141: merchant, amount, callback URL, IP and multiplexing errors).
+Body: `merchant`, `amount` (Rial), `callbackUrl` (required; its domain must match the website registered for the gateway; at most 5,000 characters), optional `orderId`, `description`, `mobile` and others. Response: `trackId` (int64), `result`, `message`. `result` 100 means the session was created; every other code is a refusal (102-118, 140, 141: merchant, amount, callback URL, IP and multiplexing errors). The adapter sends `merchant`, `amount`, `callbackUrl` and `orderId` (the attempt id), and throws `ZIBAL_REQUEST_<result>` for a refusal.
 
 ### Start: `GET /start/{trackId}`
 
@@ -31,7 +31,7 @@ Zibal calls `callbackUrl` with `GET` and a query string when the payment state c
 | `orderId` | The `orderId` sent with `request`, when one was sent. |
 | `status` | The payment status; values in the status table below. |
 
-The documentation says that the shop must call `verify` to finish the payment session of a successful payment. The callback parameters are not signed: they are a hint, and only `verify` is authoritative.
+The documentation says that the shop must call `verify` to finish the payment session of a successful payment. The callback parameters are not signed: they are a hint, and only `verify` is authoritative. The adapter reads `trackId`, `success` and `status` from the query string (and from a form body when Zibal posts) and turns them into a hint only: `success=1` is `success`, `status=3` is `cancelled`, anything else is `failed`.
 
 ### Status table (`status` of the callback, of `verify` and of `inquiry`)
 
@@ -56,7 +56,7 @@ The documentation says that the shop must call `verify` to finish the payment se
 | 18 | Reversed. |
 | 21 | Invalid merchant. |
 
-A callback with `success=1` normally carries `status=2` (paid, not verified). `status=1` means that the transaction is already verified, for example when the payer reloads the callback URL after the shop verified it (an inference: the Zibal documentation does not describe this case). It is a paid payment, not a failure (ruling R-17: the callback treats only `success !== "1"` as a gateway failure).
+A callback with `success=1` normally carries `status=2` (paid, not verified). `status=1` means that the transaction is already verified, for example when the payer reloads the callback URL after the shop verified it (an inference: the Zibal documentation does not describe this case). It is a paid payment, not a failure: the adapter reads `success=1` as a success hint, and a `verify` answer of 201 counts as captured.
 
 ### Verify: `POST /v1/verify`
 
@@ -73,66 +73,102 @@ Body: `merchant`, `trackId` (int64). Response fields: `result`, `message`, `stat
 | 202 | The order was not paid or the payment failed (see `status`). |
 | 203 | `trackId` invalid. |
 
-Facts that the implementation uses:
+Facts that the adapter uses (`apps/api/src/modules/payments/zibal/_zibal-result.util.ts`, `interpretZibalVerify`):
 
-- **"Already verified" is `result` 201.** Confirmed by the official document. `apps/api` treats 100 and 201 as captured (spec U-4 step 3).
-- **`amount` when `result` is 201: not documented.** The schema lists `amount` without a condition, but no example shows a 201 answer. A third-party SDK (iran-pay, `providers/zibal.rs`) reads `amount` for both 100 and 201: **unconfirmed** against the official document. The implementation counts 100 or 201 as captured only when a safe-integer `amount` is present; a captured answer without one throws `ZIBAL_CAPTURED_WITHOUT_AMOUNT` and the attempt stays `verifying` for the reconciler (ruling R-1).
-- **`amount` when `result` is not 100 or 201: not documented.** The implementation reads it as optional (`amountInRial = null` when absent) and never throws for its absence on a failed verify (M-9).
+- **"Already verified" is `result` 201.** Confirmed by the official document. The adapter treats 100 as `paid` and 201 as `already-verified`; both count as captured.
+- **`amount` when `result` is 201: not documented.** The schema lists `amount` without a condition, but no example shows a 201 answer. A third-party SDK (iran-pay, `providers/zibal.rs`) reads `amount` for both 100 and 201: **unconfirmed** against the official document. The adapter counts 100 or 201 as captured only when `amount` is a safe integer of at least 1; an answer without one is `retryable`, never `paid` and never a mismatch.
+- `result` 202 (not paid) is read by `status`: 3 is `cancelled`, -1 is `pending`, any other status is a final `failed` with code `ZIBAL_STATUS_<status>`.
+- Any other `result` (102, 103, 104, 115, 203 and any code Zibal adds) throws `ZIBAL_VERIFY_<result>`. A thrown error is not a final answer: see "Refused verify" in section 2.
 - The Lazy verify table has an extra code `-1` ("another request for this transaction is being processed"). It does not apply to the standard method.
 
 ### Inquiry: `POST /v1/inquiry`
 
-Body: `merchant`, `trackId`. Response: `result`, `message`, `status`, `amount`, `wage`, `createdAt`, `paidAt`, `verifiedAt`, `cardNumber`, `refNumber`, `orderId`, `description`, `multiplexingInfos`. `result` codes: 100 (report created), 102, 103, 104, 203. Inquiry reads the state and changes nothing. The shop does not call it today; the reconciler repairs with `verify`, which is idempotent through code 201.
+Body: `merchant`, `trackId`. Response: `result`, `message`, `status`, `amount`, `wage`, `createdAt`, `paidAt`, `verifiedAt`, `cardNumber`, `refNumber`, `orderId`, `description`, `multiplexingInfos`. `result` codes: 100 (report created), 102, 103, 104, 203. Inquiry reads the state and changes nothing. The payment worker asks it for attempts that did not finish (the descriptor declares `capabilities: { inquiry: true }`). The adapter requires `result` 100 (otherwise it throws `ZIBAL_INQUIRY_<result>`) and a `status`: 1 is `already-verified` (with the amount rule above), 2 runs `verify`, and every other status maps as for `verify` (3 cancelled, -1 pending, else failed).
 
 ### Capture and unverified payments
 
-- **Capture.** The documentation describes `verify` as the call that confirms the payment and ends the payment session, and status `2` as "paid, not verified". It does not use the word "capture". The design treats an unverified payment as not settled to the shop. Not contradicted by the documentation.
+- **Capture.** The documentation describes `verify` as the call that confirms the payment and ends the payment session, and status `2` as "paid, not verified". It does not use the word "capture". The shop treats an unverified payment as not settled. Not contradicted by the documentation.
 - **Unverified payment, Lazy method:** the documentation states that a payment that is not verified within 20 minutes after it was paid is returned to the paying card.
-- **Unverified payment, standard method (used by the shop): not documented.** The same paragraph adds that the other differences between Lazy and the standard method are in the parameters, which suggests the 20-minute window is specific to Lazy. No duration and no explicit automatic return is documented for the standard method. The return without an action by the shop (assumption (c) of P05-T1) is therefore **unconfirmed**, not contradicted. Until Zibal confirms it, customer-facing text says that the money returns automatically and names no duration (D-15); the operator confirms the standard-method rule with Zibal support before release 1.
+- **Unverified payment, standard method (used by the shop): not documented.** The same paragraph adds that the other differences between Lazy and the standard method are in the parameters, which suggests the 20-minute window is specific to Lazy. No duration and no explicit automatic return is documented for the standard method. The return without an action by the shop (assumption (c) below) is therefore **unconfirmed**, not contradicted. Until Zibal confirms it, customer-facing text says that the money returns automatically and names no duration; the operator confirms the standard-method rule with Zibal support before release 1. The descriptor records a 20-minute `verifyDeadlineMs` and a 60-second `reconcileAfterMs` for Zibal (`zibal.constants.ts`).
 
-### Assumptions checked for phase 05
+### Assumptions checked
 
 | # | Assumption | Documentation |
 | --- | --- | --- |
 | (a) | The gateway settles the money only after `verify`. | Consistent: `verify` confirms the payment and ends the session; status 2 is "paid, not verified". Not stated in those words. |
-| (b) | `verify` may be called again for a verified transaction and answers "already verified" with the amount. | Code confirmed: 201. The amount on 201 is not documented (see above). |
+| (b) | `verify` may be called again for a verified transaction and answers "already verified" with the amount. | Code confirmed: 201. The amount on 201 is not documented (see above); without it the adapter answers `retryable`. |
 | (c) | An unverified payment returns to the payer without an action by the shop. | Stated for Lazy (20 minutes). Not documented for the standard method. |
 
-None of the three is contradicted, so phase 05 continues (ruling R-1).
+None of the three is contradicted.
 
-## 2. Verification sequence (spec U-4)
+## 2. Payment flow
 
-### Attempt statuses
+### Who owns what
 
-`created`, `redirected`, `verifying`, `verified`, `failed`, `expired`, `cancelled`, `rejected`. New attempt fields: `rejectionReason` (`order-expired`, `order-cancelled`, `order-already-paid`, `amount-mismatch`, `session-expired`) and `verifyingUntil`. `duplicate` is not a status: step 2 makes a second verified capture unreachable, and the defensive branch covers the rest.
+`apps/cms` owns payment state through `paymentPlugin` (`apps/cms/src/modules/payments/payment-plugin.config.ts`): the SDK collections `payment-methods`, `payment-invoices`, `payment-attempts`, `payment-verifications`, `payment-refunds`, `payment-tasks` and `payment-events`, plus the shop's `payments`, `order-refunds` and `payment-settlements`. `apps/api` owns every call to the gateway: it runs `createPaymentServer` (`apps/api/src/modules/payments/server.service.ts`) with the Zibal adapter and talks to the CMS through the SDK's `paymentContract` operations, authenticated with `PAYMENT_SERVICE_TOKEN`. The CMS makes no outbound payment call. Gateway credentials are sealed with the CMS public key and opened only by the API (`docs/operations/SMS.md` section 9 lists the shared seal variables). Card-to-card is off. Invoices carry Toman (`IRT`); only the Zibal adapter converts to Rial.
 
-### Sequence
+The API registers the Zibal adapter in every environment and the SDK `mockAdapter()` only when `NODE_ENV` is not `production` (`_gateway-adapters.util.ts`). The mock method type stays in the CMS schema in every environment, because it is part of the `payment-methods.type` enum; in production a mock method cannot take a payment, because starting it finds no adapter.
 
-One function `completeGatewayPayment` in `apps/api` runs steps 1 to 4. The callback route and the reconciler call it.
+### Starting a payment
 
-1. `apps/api` calls the CMS operation `payments.prepareVerification` with the provider and the gateway reference (Zibal `trackId`). An unknown provider answers `NOT_FOUND`.
-2. The CMS, in one transaction, locks the order row and then the attempt row, decides on the locked values (`decidePrepare`, first match wins), and answers one of:
-   - `already-recorded` with the earlier result, when the attempt is `verified`, `failed` or `rejected` (with its stored reason). A payer who reloads the callback URL sees the same result page.
-   - `in-progress`, when the attempt is `verifying` and its lease (`verifyingUntil`) is still live.
-   - `verify`, when the attempt is `verifying` with an expired lease (the earlier worker stopped; the lease is taken over), or when the attempt is `redirected`, the order is `pending-payment`, no other attempt of the order is `verifying` or `verified`, the attempt amount equals the order `finalAmount`, and the attempt is not past `expiresAt`. The attempt becomes `verifying` with `verifyingUntil = now + 2 minutes`.
-   - `reject` with one reason code: attempt `cancelled` → `order-expired` when the order is `expired` (the expiry closes open attempts), otherwise `order-cancelled` (ruling R-24); attempt `expired` or `created` → `session-expired`; for a `redirected` attempt: order `expired` → `order-expired`, order `cancelled` → `order-cancelled`, order `paid`, `processing`, `shipped` or `delivered` → `order-already-paid`, another attempt `verifying` or `verified` → `order-already-paid`, unequal amounts → `amount-mismatch`, past `expiresAt` → `session-expired`. The CMS sets the attempt to `rejected` with `rejectionReason` in the same transaction and writes an `order-events` row `payment-rejected` (`actorType: "service"`, `metadata: { attemptId, reason }`). `apps/api` never calls the gateway for a rejected attempt. The `payment.rejected` outbox event, with its contract and projector mapping, arrives in phase 08 (ruling R-16).
-3. On `verify`, `apps/api` calls the gateway `verify`. `result` 100 and 201 with a safe-integer `amount` count as captured. If the gateway call or step 4 throws after step 2 answered `verify`, `apps/api` logs `error` with event `payment.verification.record_failed` and reports `pending`; the reconciler finishes the attempt when its lease expires.
-4. `apps/api` calls `payments.recordVerification`. It is idempotent on the gateway reference: the duplicate lookup runs first and runs again after the order and attempt locks, so a concurrent second call gets the stored result (ruling R-13).
-   - Success: the attempt becomes `verified`, the payment `paid` (with `paidAmount` and `paidAt`), and the order moves `pending-payment → paid` through `applyOrderTransition` with the `system` actor, which writes the `order-events` row and emits `order.lifecycle.transitioned` after commit. A `payment.verified` outbox row is written. The status is never written directly.
-   - A captured amount that differs from the attempt amount is an incident (phase 06, ruling R-21): the verification row is stored with `outcome: "succeeded"`, the attempt becomes `rejected` with `rejectionReason: "amount-mismatch"`, the order does not move, the captured amount is added to `paidAmount`, a refund of the captured amount opens with cause `verification-incident`, the incident log is written, and the call answers `failed`. A replay answers `failed` too, because a stored verification counts as `succeeded` only while its attempt is `verified`. An uncaptured result with a different amount still answers `CONFLICT`.
-   - Failure (not captured): the attempt becomes `failed`, the payment stays `pending`, and a `payment.verified` outbox row with `succeeded: false` is written.
-5. A callback that reports failure (`success !== "1"`) calls `payments.recordGatewayFailure`, and the attempt becomes `failed` (PAY-6). The rate limiter of the callback runs before this branch and before the completer; a limited request redirects with `outcome=error` and makes no CMS call (ruling R-18).
+1. The storefront calls `POST /payments/attempts` on the API (`createAttempt`, `packages/contracts/src/modules/payments/api.contract.ts`) with an idempotency key and the target: an order (`targetType: "order"`, `orderId`) or a custom order (`targetType: "custom-order"`, `customOrderId`, `purpose`).
+2. The API calls the CMS operation `payments.resolveInvoice` with the session's customer id. The CMS locks the target and refuses with `FORBIDDEN` (not the customer's), `NOT_FOUND`, or `CONFLICT` with a reason: `not-payable` (order not `pending-payment` or past `paymentDeadline`; deposit not `awaiting-deposit` or past `depositDeadline`; balance not `awaiting-balance`), `payment-in-progress` (an attempt of the target is `verifying`, or its invoice is already `paid`) or `nothing-to-pay` (nothing due). Otherwise it creates the open invoice for what the target owes now, or reuses the open one that still matches the amount and deadline, or cancels a stale open one and creates a new one (`apps/cms/src/shared/lib/target-invoice.service.ts`).
+3. The API lists the invoice's methods and takes the available `zibal` one; without one the answer is `CONFLICT`. It starts the attempt with the payable amount it listed as `expectedPayable`. Zibal's `request` returns a `trackId`; the browser is sent to `https://gateway.zibal.ir/start/<trackId>`.
+4. SDK refusals map to API errors (`_attempt-refusal.util.ts`): `NOT_OWNER` is `FORBIDDEN`; `INVOICE_NOT_OPEN`, `INVOICE_EXPIRED`, `METHOD_UNAVAILABLE`, `PRICE_CHANGED`, `IDEMPOTENCY_CONFLICT`, `REVIEW_PENDING`, `INVALID_TRANSITION` and `ATTEMPT_NOT_FOUND` are `CONFLICT`. A gateway or configuration failure passes through unchanged.
 
-### Invariants
+### The callback and the result page
 
-- An order that has a `verifying` attempt is never expired and never cancelled. The expiry job skips it without a log; cancel answers `CONFLICT`; the customer sees neither `cancel` nor `pay`.
-- `createAttempt` expires the earlier open (`created`, `redirected`) attempts of the order. One order has at most one open attempt. A replayed idempotency key returns its attempt only while it is `created` or `redirected`; an order with a `verifying` attempt answers `CONFLICT` (ruling R-15).
-- A reconciler in `apps/api` runs every 60 seconds. It asks the CMS for attempts that are `verifying` past their lease (`payments.listStaleVerifications`) and runs steps 3 and 4 for each. The gateway `verify` is idempotent (code 201), so a crash between step 3 and step 4 is repaired. The CMS lease keeps two API replicas off the same attempt. The gateway is called only from `apps/api`.
-- Defensive branch in `recordVerification`: if the order is not payable in spite of these invariants, the capture is still recorded and the refund is opened. `paidAmount` is cumulative: the payment row is locked and the captured amount is added to it, and `paidAt` is set only when it is empty, so a second capture on an already-paid order never overwrites the first. The order transition runs first; only when it is applied does the payment become `paid`. When it is refused, the payment status is `paymentStatusAfterRefund(paidAmount, refundedAmount)` and a refund of the captured amount opens with cause `verification-incident` and reason «پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.». The branch writes no payment outbox event: the `refund.opened` row that `openRefund` writes in the same transaction carries the admin alert, and the customer is told by `refund-issued`. An `error` log with event `payment.verification.incident` (`orderId`, `paymentId`, `durationMs`) is written after commit.
-- The public procedure `payments.verify` (`POST /payments/callback/{provider}`) is removed (M-1). The only verification entries are the provider callback route and the reconciler, and no remaining path takes a provider from client input (PAY-8).
-- The result page validates its query parameters with Zod and shows each reason code in plain words (PG-6). Its text names no refund duration (see "Capture and unverified payments").
+Zibal returns the browser to `<PAYMENT_CALLBACK_URL>/<attemptId>` with GET or POST. The API route path is the path of `PAYMENT_CALLBACK_URL` plus `/<attemptId>` (1 to 12 digits), derived at startup by `callbackPathPattern` (`apps/api/src/modules/payments/_route-path.util.ts`), so changing the variable moves the route; the shipped default is `/rpc/payments/callback/zibal`. The route is unauthenticated. Before the payment server runs, the API checks the attempt id and a rate limit (60 requests per minute per client); a malformed id or a limited request answers `303` to the web result page with `outcome=error` and makes no CMS call.
 
-## 3. Refunds (phase 06)
+The payment server then checks the callback's `trackId` against the stored one, calls the adapter's `verify` once, records the result in the CMS, and answers `303` to `PAYMENT_RESULT_URL` with `attemptId` and `status` (`paid`, `failed`, `cancelled`, `pending` or `error`). The result route's path is the path of `PAYMENT_RESULT_URL` (default `/rpc/payments/result`).
+
+The result route (`apps/api/src/modules/payments/result.endpoint.ts`) validates `attemptId` and `status`, applies a second rate limit (60 per minute per client), and shows a target only to the logged-in owner: it needs a valid session cookie and asks the CMS `payments.describeAttempt`, which answers `NOT_FOUND` for an unknown attempt and for another customer's attempt alike. Without a session, with another customer's attempt, or when the CMS cannot describe the attempt, the page gets `outcome=error` and no target. The route then answers `303`, `cache-control: no-store`, to the web `/payment/result` page (`_result-mapping.util.ts`):
+
+| SDK `status` | CMS settlement of the attempt | `outcome` |
+| --- | --- | --- |
+| `paid` | none yet (the shop has not booked it) | `pending` |
+| `paid` | `paid` | `succeeded` |
+| `paid` | `mismatch` | `rejected`, `reason=amount-mismatch` |
+| `paid` | `late` | `rejected`, `reason` = why the target could not take it |
+| `failed`, `cancelled`, `pending` | any | the same word |
+| `error` | any | `error` |
+
+The query also carries the target: `target=order&orderId=<id>`, or `target=custom-order&customOrderId=<id>&purpose=<deposit|balance>`. Rejection reasons: `order-expired`, `order-cancelled`, `order-already-paid`, `amount-mismatch`, `session-expired`. The page's text names no refund duration.
+
+### Verification and the worker
+
+`verify` is called in the callback request, and again by the payment worker. The worker (`paymentServer.worker()`, started in `apps/api/src/index.ts`; one per deployment) runs a pass every 60 seconds, which is the smallest `reconcileAfterMs` of the registered adapters (`zibalDescriptor` declares 60 seconds, and a `verifyDeadlineMs` of 20 minutes that the Zibal adapter does not use, because it has `inquiry`). It takes attempts in `redirected` or `verifying` that have not changed for that long, and asks the adapter's `inquiry`. A final answer is recorded; a thrown error, a timeout, a `pending` answer, or a success without an amount leaves the attempt `verifying` and the next pass asks again. The SDK also expires attempts left `created` for more than 30 minutes (the plugin default `attemptTtlMs`).
+
+**Refused verify.** When Zibal answers `verify` with a result code the adapter does not recognise as a payment outcome (102, 103, 104, 115, 203, ...), the adapter throws and the callback records the attempt as retryable. The attempt stays `verifying`; it does not fail at once. The worker closes it later, when `inquiry` returns a final status.
+
+A `verifying` attempt blocks the target from closing: an order or custom order cannot be cancelled or expired while one of its invoices has a `verifying` attempt (the lifecycle refuses with `payment-in-progress`, and the expiry jobs skip it), and `resolveInvoice` refuses a new payment. The order expiry job (`expirePendingOrders`, every minute) also skips an order whose invoice the SDK already marked `paid`, so an order is not expired between the SDK capture and the shop's handler (`apps/cms/src/modules/orders/expiry.job.ts`).
+
+### Events and the settlement ledger
+
+The SDK writes an event for each state change and delivers it after commit, at least once. The shop registers three handlers (`event-settlement.service.ts`, passed to `createShopPaymentPlugin({ events })` in `payload.config.ts`): `onInvoicePaid`, `onInvoicePaidLate` and `onAttemptFailed`. The SDK task `payment-redispatch-events` re-dispatches an event that is still undispatched after 60 seconds; the shop schedules it every minute on the queue `commerce-payments`. A handler that throws leaves the payment state intact and the event is dispatched again.
+
+Each handler runs in one transaction. It locks the target (order or custom order), then books the attempt in `payment-settlements` (`kind`: `paid`, `late` or `mismatch`; the unique `attempt` column turns a replay into a no-op), then writes what follows. Lock order: target, then payment, then refund.
+
+| Event | What the shop does |
+| --- | --- |
+| `onInvoicePaid`, whole-Toman amount | Order: `applyOrderTransition` to `paid` with the `system` actor; custom order: `deposit-paid` for a deposit, `ready-to-ship` for a balance. When the move is applied: the amount is added to `paidAmount` (`paidAt` is set once, by the first capture), the payment becomes `paid`, an order writes a `payment.verified` outbox row (`succeeded: true`), and the transition milestone is logged after commit. |
+| `onInvoicePaid` and the target refuses the move (expired, cancelled, already paid) | The settlement is re-booked `late`; the capture is booked as an incident (below). |
+| `onInvoicePaidLate` | A verified payment arrived after the invoice was no longer open, including a second capture for an invoice already `paid` (two tabs). Booked as a `late` incident. |
+| Either of the two, with an amount that is not a whole Toman | A Rial amount that is not a multiple of 10 cannot equal a Toman invoice: booked as a `mismatch` incident, rounded up to the next Toman so the refund never returns less than the customer paid. |
+| `onAttemptFailed` with `AMOUNT_MISMATCH` | The SDK refused a capture whose verified amount differs from the payable one. The verified amount is read from the newest failed `payment-verifications` row; booked as a `mismatch` incident. With no amount recorded, nothing is booked as captured. |
+| `onAttemptFailed`, any other code | Moves no money. An order writes a `payment.verified` outbox row with `succeeded: false`, which sends no SMS. |
+
+An **incident** (`_incident.service.ts`) adds the captured amount to `paidAmount` and:
+
+- for an order, opens a refund of the captured amount with cause `verification-incident` and reason «پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.», and, for a `late` capture, writes a `payment.rejected` outbox row so the customer is told why (SMS `payment-not-accepted`);
+- for a custom order, opens no refund: custom-order refunds are handled outside the site;
+- logs `payment.verification.incident` at `error` after commit, with ids and the settlement kind and no amount.
+
+The same customer paying an order twice therefore produces one `paid` settlement and one `late` incident with its own refund: `paidAmount` grows once per capture and the order moves to `paid` once.
+
+The shop does not use the SDK's provider refund action: it is hidden on invoices, because Zibal cannot refund through the provider (`REFUND_NOT_SUPPORTED`) and a provider refund would bypass the shop's ledger (section 3).
+
+## 3. Refunds
 
 ### Lifecycle
 
@@ -147,7 +183,7 @@ A refund (`order-refunds`) belongs to one payment and starts `pending`. It ends 
 A refund opens in the same transaction as its cause:
 
 - Cause `order-cancelled`: a cancel of a `paid` or `processing` order (by the customer, while `commerce-policy.cancellation.customerCancelUntil` allows it, or by an admin through `orders.cancelByStaff`) cancels the order, restores stock and opens one refund of what is still refundable on the order's payment. Its reason is the cancel reason, or «لغو سفارش». An order with no payment, or with nothing left to refund, opens none and the cancel proceeds. With `customerCancelUntil: "pending-payment"` the customer cancel of a paid order answers `CONFLICT` and opens nothing.
-- Cause `verification-incident`: a captured verification the order cannot take (section 2, defensive branch and amount mismatch).
+- Cause `verification-incident`: a captured payment the order cannot take: it arrived late, was a second capture, or had the wrong amount (section 2, "Events and the settlement ledger"). A non-whole-Toman capture is refunded rounded up.
 - There is no manual refund (cause `other`) and no admin refund panel yet; admins settle and reject through the operations only.
 
 Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
@@ -166,32 +202,39 @@ The destination is cleared (Sheba, card number and holder name set to null) when
 
 ### Outbox
 
-`refund.opened` and `refund.settled` rows are written `pending` and wait for phase 08, which maps them to customer notifications. Until then the notification projector ignores them and they count in the `outboxPending` backlog.
+`refund.opened` and `refund.settled` rows are written `pending`. The notification projector maps `refund.opened` to the admin alert `admin-refund-required` and `refund.settled` to the customer message `refund-issued` (`apps/cms/src/modules/notifications/message-plan.util.ts`). Until the projector claims a row it counts in the `outboxPending` backlog.
 
 ## 4. Custom-order payments (deposit and balance)
 
-`payments.createAttempt` and the verification pipeline support two targets (`TargetPaymentKey`):
+The same flow serves two targets (`invoiceRefOf`, `apps/cms/src/shared/lib/target-invoice-state.service.ts`):
 
-- `targetType: "order"` with `purpose: "full"` (gateway `orderId`: `<orderId>`).
-- `targetType: "custom-order"` with `purpose: "deposit" | "balance"` (gateway `orderId`: `custom-order-<customOrderId>-<purpose>`).
+- `targetType: "order"` with `purpose: "full"` (invoice ref type `order`).
+- `targetType: "custom-order"` with `purpose: "deposit" | "balance"` (invoice ref types `custom-order-deposit` and `custom-order-balance`; one custom order has both).
 
-### Eligibility and expiry (`payableCustomOrder`)
+### Eligibility and expiry
 
-- **Deposit (`purpose: "deposit"`):** accepted only while `status === "awaiting-deposit"` and `depositDeadline > now`. The attempt `expiresAt` is `depositDeadline`. The amount due is `depositAmount`.
-- **Balance (`purpose: "balance"`):** accepted only while `status === "awaiting-balance"`; a zero remaining balance is then refused as `nothing-to-pay`. The attempt `expiresAt` uses `StoreSettings.paymentTimeoutMinutes`.
-- A running `verifying` attempt blocks new attempts (`payment-in-progress`), `expireCustomOrderDeposits`, and admin cancellation.
+- **Deposit:** accepted only while the custom order is `awaiting-deposit` and `depositDeadline` is in the future. The invoice expires at `depositDeadline`. The amount due is `depositAmount`.
+- **Balance:** accepted only while the custom order is `awaiting-balance`. The invoice has no deadline. The amount due is the balance after the captured deposit; a zero or negative balance answers `CONFLICT` with reason `nothing-to-pay`. A stale open balance invoice is cancelled and replaced when the balance changes.
+- A `verifying` attempt on either invoice blocks new payments and closing the custom order (section 2).
 
-### Verification and incident handling
+### Settlement
 
-- `prepareVerification` maps the custom order's status and purpose to the prepare policy (`awaiting-deposit` + `deposit` and `awaiting-balance` + `balance` map to `pending-payment`; later statuses map to `paid`; `expired`/`cancelled` keep their cause). Rejected attempts record `deposit-rejected` or `balance-rejected` in `custom-order-events`.
-- `recordVerification` transitions the custom order via `applyCustomOrderTransition` (`system` actor): `deposit` → `deposit-paid`, `balance` → `ready-to-ship`.
-- A custom-order payment writes no `payment.verified` or `payment.rejected` outbox row (custom orders notify via `custom-order.deposit-paid` and `custom-order.balance-ready`).
-- If a captured custom-order payment is refused by the lifecycle or fails amount matching, `paidAmount` is recorded, but `openIncidentRefund` opens no `order-refunds` row (`null`): custom-order refunds are handled outside the site.
+A captured deposit moves the custom order to `deposit-paid`; a captured balance moves it to `ready-to-ship`, both through `applyCustomOrderTransition` with the `system` actor. A custom-order payment writes no `payment.verified` or `payment.rejected` outbox row: custom orders notify through `custom-order.deposit-paid` and `custom-order.balance-ready`. When the lifecycle refuses the move or the amount does not match, `paidAmount` is recorded and no `order-refunds` row opens: custom-order refunds are handled outside the site.
 
-### Result redirect query (`paymentResultQuery`)
+### Result redirect query
 
-The API → web `/payment/result` 303 redirect includes `outcome` (and `reason` when present) plus the target query:
+The API to web `/payment/result` redirect (section 2) carries `outcome`, `reason` when present, and the target query:
 
 - Order: `target=order&orderId=<id>`
 - Custom order: `target=custom-order&customOrderId=<id>&purpose=<deposit|balance>`
 
+## 5. Operator setup
+
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261215_144609_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
+
+1. Generate the seal key pair and set `NEXLOAD_SEAL_PUBLIC_KEY` on the CMS and `NEXLOAD_SEAL_PRIVATE_KEY` on the API only (`docs/operations/SMS.md` section 12, step 1). SMS and payment share the pair.
+2. Set `PAYMENT_SERVICE_TOKEN` to the same random value (at least 32 characters) on the CMS and the API.
+3. Set `PAYMENT_CALLBACK_URL` and `PAYMENT_RESULT_URL` on the API. The callback URL is the public address Zibal returns the browser to; its domain must match the website registered with Zibal. The API serves the routes at the paths of these two URLs (section 2).
+4. In the admin panel create a payment method in `payment-methods`: type `zibal`, mode `live`, and the merchant id as credentials (sealed in the browser). Activate it. For a test environment use mode `sandbox`; the adapter then sends the Zibal test merchant `zibal`. A `live` method with the merchant `zibal` is refused when a payment starts.
+5. Make a small payment and watch the attempt reach `paid`, the `payment-settlements` row (`kind: paid`), and the order move to `paid`.
+6. Confirm the standard-method return of unverified payments with Zibal support (section 1) before release 1.

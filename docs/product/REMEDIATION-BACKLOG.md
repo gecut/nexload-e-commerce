@@ -98,6 +98,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 ## 4.1 Payments and refunds
 
 ### PV-1 — Payment verification sequence: check before gateway verify
+- **Status:** **Superseded.** Verification now runs on `@nexload-sdk/payment` (callback route, payment worker, settlement events). The steps below are the original design record; the system as built is in `docs/operations/PAYMENTS.md`.
 - **Priority / release:** P0 (it is the fix for PAY-1). Release 1.
 - **Area:** `apps/api` payment callback (`apps/api/src/index.ts`); `apps/cms/src/modules/payments/payment.operations.ts`; `apps/cms/src/jobs/order-expiry.task.ts`; storefront `payment/result/page.tsx`.
 - **Problem:** Today the API verifies every callback with the gateway, then the CMS records the result. A payment for an expired or cancelled order is captured and recorded as `paid` (PAY-1). The gateway captures money only when the shop calls verify. Without verify the gateway returns the money to the payer.
@@ -268,19 +269,12 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change, for the route-key step only.
 
 ### NOT-2 — SMS delivery URL not served; Kavenegar client in `apps/cms`
+- **Status:** **Closed (replaced by the SMS SDK).** The old delivery URL, queue and delivery job no longer exist. SMS runs on `@nexload-sdk/sms`: the CMS queues messages in `sms-messages` and `apps/api` sends them through Kavenegar `verify/lookup` (`docs/operations/SMS.md`).
 - **Priority / release:** P1. Release 1.
-- **Area:** `apps/cms/src/lib/env.ts:10`, `apps/api/src/index.ts`, `apps/cms/src/jobs/sms-delivery.task.ts`, collection `notification-deliveries`, `packages/schema/src/notifications/notification-delivery-retry.ts`.
-- **Problem:** The default `COMMERCE_SMS_DELIVERY_URL` points to `/sms/deliver`, which the API does not serve. It fails only when SMS is enabled. Current state: a durable queue in `apps/cms` (`notification-deliveries`, claim with `FOR UPDATE SKIP LOCKED`, a retry policy, a job every minute) posts to this URL. No provider client exists in the repository.
-- **Need:** D-6, D-10, D-11: `apps/cms` sends every SMS through Kavenegar pattern SMS (`verify/lookup`).
-- **Proposed solution:**
-  - One Kavenegar provider client in `apps/cms`. Normalize phones with `@nexload-sdk/persian`. No `console.*`. Never log a login code.
-  - Event SMS keep the queue. The delivery job calls the provider client and no longer posts to a URL. Remove `COMMERCE_SMS_DELIVERY_URL`.
-  - Each delivery carries an idempotency key, so a retry does not send a second message after the provider accepted the first.
-  - Later: read delivery status from the provider and store it on the delivery row.
-  - Do not copy from the persianpartshop.ir reference: sending inside a `beforeChange` hook (a transaction waits on HTTP), two attempts with a fixed delay, an in-process `setInterval` worker, a printed login code, a hand-written digit table, template names fixed in code.
-- **Needs approval before work:** schema change if the idempotency key or delivery status needs new fields (the sources do not say whether they exist).
+- **Need (D-6, D-10, D-11):** every SMS goes through Kavenegar pattern SMS; never log a login code; do not send inside a database transaction.
 
 ### SMS-1 — Login code sent by `apps/cms`
+- **Status:** **Superseded.** The CMS creates the challenge and hands the code to `apps/api` over the service RPC, and `apps/api` sends it with `sendNow` (`docs/operations/SMS.md` section 8). The text below is the original record.
 - **Priority / release:** Release 1 (SMS design).
 - **Area:** `apps/cms/src/modules/auth/auth.operations.ts:191` (code generated here); `apps/api/src/modules/auth/otp-delivery.ts`; `AGENTS.md`; `SERVICE-BOUNDARIES.md`.
 - **Problem:** The login code is generated in `apps/cms`, returned to `apps/api`, and `apps/api` posts it to `OTP_DELIVERY_URL`. The code crosses a service boundary.
@@ -293,6 +287,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** service contract change (the login-code operation stops returning the code). Approved by D-11.
 
 ### SMS-2 — Admin global "SMS settings"
+- **Status:** **Implemented differently.** The provider key lives in the sealed `sms-providers` collection (no encryption key or environment fallback), and template names are fixed to the template keys. The global keeps the master switch, event switches, admin phones, daily limit, test send and credit (`docs/operations/SMS.md` section 9). The text below is the original record.
 - **Priority / release:** Release 1 (SMS design).
 - **Area:** New Payload global in `apps/cms`.
 - **Problem:** SMS is switched by `COMMERCE_SMS_ENABLED`; no admin control exists.

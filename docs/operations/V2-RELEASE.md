@@ -1,6 +1,6 @@
 # V2 release: fresh database
 
-V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), so the v1 migration chain was replaced by one baseline, `apps/cms/src/migrations/20261209_181453_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
+V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), and the migrations were rebuilt from scratch when SMS and payments moved onto the `@nexload-sdk/seal`, `sms` and `payment` packages (2026-12-15). Any deployed database must be dropped and recreated; no data is carried over. The migration chain is one baseline, `apps/cms/src/migrations/20261215_144609_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
 
 ## Steps
 
@@ -10,7 +10,7 @@ Run them in this order. Steps 1 and 2 delete every v1 record and file, and they 
 2. **Empty the database and the media volume.**
    - Database: `pnpm --filter cms db:reset --yes` with the production `DATABASE_URL`, `NODE_ENV=production` and `CMS_RESET_ALLOW_PRODUCTION=true`. It drops and recreates the `public` schema.
    - Media: empty the directory mounted at `apps/cms/media`. A v1 file left there makes Payload rename the v2 upload of the same name (`-1`, `-2`, …).
-3. **Migrate:** `pnpm migrate:cms`. One migration runs: `20261209_181453_baseline`.
+3. **Migrate:** `pnpm migrate:cms`. One migration runs: `20261215_144609_baseline`.
 4. **Start the CMS and create the first staff account** in the admin panel (`/admin`). This is the only manual account step.
 5. **Seed the catalog and content** from a machine that has the repository:
 
@@ -21,7 +21,7 @@ Run them in this order. Steps 1 and 2 delete every v1 record and file, and they 
    It creates media, the category tree, tags, products with variants (published), articles, the about page, the navigation and store-settings globals, shipping methods and discount codes. It is idempotent: a second run reuses every row and file. Each setting is required; the script stops when one is missing.
 6. **Enter the owner's business data in the admin panel.** The seed does not write it:
    - the custom-order catalog: hat models, fabrics with colours, sizes, decoration methods, and the custom-order settings (quantity tiers, full-bolt discount, deposit);
-   - SMS settings (Kavenegar key, templates), payment gateways, legal pages text, support phone and email, trust codes.
+   - the seal key pair, the SMS provider and the payment method (operator steps in `SMS.md` section 12 and `PAYMENTS.md` section 5), the SMS settings global (master switch, event switches, admin phones, daily limit), legal pages text, support phone and email, trust codes.
 7. **Create the service account for `apps/api`** in the admin panel (scopes as in `CMS_SERVICE_AUTHORIZATION` of `apps/api/.env`), then start the API and the web.
 
 ## Test environment

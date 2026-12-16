@@ -9,17 +9,18 @@ Payload runtime and sole PostgreSQL owner.
 
 Run `pnpm --filter cms dev`, `generate:types`, `generate:importmap`, `test`, or `build`.
 
-## SMS delivery
+## SMS and payments
 
-The CMS sends every SMS through Kavenegar, the login code included. There is no delivery URL and no
-on/off environment variable: the master switch, the per-event switches, the template names and the
-provider key live in the `sms-settings` global (admin panel). The environment holds only
-`SMS_SETTINGS_ENCRYPTION_KEY` (required, encrypts the stored provider key) and `COMMERCE_SMS_API_KEY`
-(optional fallback key).
+The CMS owns SMS and payment state through `smsPlugin` and `paymentPlugin`
+(`@nexload-sdk/sms/payload`, `@nexload-sdk/payment/payload`). It makes no outbound SMS or payment call:
+`apps/api` sends every SMS and talks to the gateway, authenticated with `SMS_SERVICE_TOKEN` and
+`PAYMENT_SERVICE_TOKEN`. Provider credentials (the Kavenegar key, the Zibal merchant) are entered in the
+admin panel as a provider in `sms-providers` and a method in `payment-methods`; the browser seals them with
+`NEXLOAD_SEAL_PUBLIC_KEY`, and only `apps/api` holds the private key.
 
-SMS is off until an admin enables it in the global. Roll out in this order: create the templates at
-the provider, enter the key and template names, enable one event, and compare the structured
-`Commerce queue backlog snapshot` logs (`before-sms-delivery` and `after-sms-delivery`) before and
-after. They contain only aggregate pending and failed counts, never phone numbers, keys or provider
-text. Switch the master switch off if failed counts grow unexpectedly. The full contract, the retry
-rule and the template list are in `docs/operations/SMS.md`.
+SMS is off until an admin enables the master switch and the event switches in the `sms-settings` global
+and activates a provider. The CMS queues event messages in `sms-messages`; the `smsHealth` job logs the
+queue backlog (`Commerce queue backlog snapshot`) and queues the failing alert. Payment events settle into
+orders and custom orders (`apps/cms/src/modules/payments`). After a baseline reset, enter the provider key
+and the merchant again. The full contracts, the retry rule, the template list and the operator steps are in
+`docs/operations/SMS.md` and `docs/operations/PAYMENTS.md`.

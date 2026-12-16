@@ -22,7 +22,7 @@ Public server reads may call CMS. Personalized reads and every browser command g
 - `packages/schema` is the canonical entity/field model. `packages/contracts` is the canonical transport and operation contract; neither package owns persistence.
 - `packages/observability` owns shared logging/tracing primitives and does not own domain state.
 
-Payment verification is split along the same line. `apps/api` owns the gateway calls (`request`, `verify`) and the verification reconciler: every 60 seconds it completes the `verifying` attempts whose lease ended. `apps/cms` owns the decision: `prepareVerification` (through `decidePrepare`) takes the 2-minute lease, `recordVerification` records the capture through `applyOrderTransition`, and `recordGatewayFailure` records a gateway refusal. The public `payments.verify` procedure no longer exists (M-1). The sequence is in [PAYMENTS.md](../operations/PAYMENTS.md).
+Payment is split along the same line. `apps/api` owns the gateway calls (`request`, `verify`, `inquiry`), the provider return route and the payment worker, which runs every 60 seconds and finishes the attempts that are still `redirected` or `verifying`. `apps/cms` owns payment state (invoices, attempts, verifications) and the decision: it settles each captured payment into the order or custom order through the SDK events `onInvoicePaid`, `onInvoicePaidLate` and `onAttemptFailed`, books it in `payment-settlements`, and opens a refund for a payment the target cannot take. No public procedure takes a provider from client input. The flow is in [PAYMENTS.md](../operations/PAYMENTS.md).
 
 The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. For a personalized server-side read, the web server forwards the `nexload_sid` cookie to the API and never verifies it itself ([session cookies](./decisions/2026-12-session-cookies.md)). Web must not import Payload, generated CMS types, or PostgreSQL code.
 
@@ -56,7 +56,7 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `seal/payload`, `seal/payload/client` | `apps/cms` | Payload fields and admin components that store sealed secrets. |
 | `sms` (root) | `apps/cms`, `apps/api`, `packages/contracts` | Universal entry: templates and descriptors. |
 | `sms/payload`, `sms/payload/client` | `apps/cms` | SMS queue, log, provider and settings collections. |
-| `sms/server`, `sms/server/adapters` | `apps/api` | SMS provider traffic and the delivery worker. |
+| `sms/server`, `sms/server/adapters` | `apps/api` | SMS provider traffic, the direct login-code send and the queue worker. |
 | `payment` (root) | `apps/cms`, `apps/api`, `packages/contracts` | Universal entry: descriptors and shared types. |
 | `payment/payload`, `payment/payload/client` | `apps/cms` | Payment state: invoices, attempts, providers and settings. |
 | `payment/server`, `payment/server/adapters` | `apps/api` | Payment provider traffic and the payment worker. |
