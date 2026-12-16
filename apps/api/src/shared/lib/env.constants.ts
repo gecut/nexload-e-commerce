@@ -1,6 +1,7 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
+import { deploymentUrlSchema } from "./_deployment-url.util";
 import { enforceSecrets, secretSchema } from "./_secret.util";
 import { TRUSTED_PROXY_HEADERS } from "./_trusted-proxy.constants";
 import { sessionCookieDomainSchema } from "./session-cookie.util";
@@ -20,8 +21,9 @@ const env = createEnv({
     HOSTNAME: z.string().default("0.0.0.0"),
     NEXLOAD_SEAL_PRIVATE_KEY: z.string().min(1),
     NODE_ENV: z.string().default("development"),
-    PAYMENT_CALLBACK_URL: z.string().default("http://localhost:3002/rpc/payments/callback/zibal"),
-    PAYMENT_RESULT_URL: z.string().default("http://localhost:3002/rpc/payments/result"),
+    // Required in production, like the secrets: a localhost default would send customers and Zibal nowhere.
+    PAYMENT_CALLBACK_URL: deploymentUrlSchema(enforce, "http://localhost:3002/rpc/payments/callback/zibal"),
+    PAYMENT_RESULT_URL: deploymentUrlSchema(enforce, "http://localhost:3002/rpc/payments/result"),
     PAYMENT_SERVICE_TOKEN: secretSchema(enforce),
     // A non-numeric PORT falls back to the default instead of failing startup.
     PORT: z.coerce.number().default(3000)

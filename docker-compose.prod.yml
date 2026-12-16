@@ -113,8 +113,8 @@ services:
       PUBLIC_WEB_URL: ${SITE_URL:-https://kolahatbox.ir}
       # Session cookie domain: the storefront server reads the cookie and forwards it to the API.
       SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN:-kolahatbox.ir}
-      PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
-      PAYMENT_RESULT_URL: ${PAYMENT_RESULT_URL}
+      PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL:?PAYMENT_CALLBACK_URL is required}
+      PAYMENT_RESULT_URL: ${PAYMENT_RESULT_URL:?PAYMENT_RESULT_URL is required}
       # X25519 private key (PKCS#8 PEM); one line with literal \n is accepted. The CMS never gets it.
       NEXLOAD_SEAL_PRIVATE_KEY: ${NEXLOAD_SEAL_PRIVATE_KEY:?NEXLOAD_SEAL_PRIVATE_KEY is required}
       SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
