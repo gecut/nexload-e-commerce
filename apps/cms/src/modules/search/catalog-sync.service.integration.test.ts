@@ -51,6 +51,7 @@ if (!payload) {
     const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
     const productId = typeof variant.product === "number" ? variant.product : variant.product.id;
 
+    cleanup.push(() => clearProductRows(payload, productId));
     await clearProductRows(payload, productId);
     await payload.update({
       collection: "product-variants",
@@ -68,17 +69,18 @@ if (!payload) {
     assert.deepEqual(row.payload, { productId, });
     assert.equal(row.aggregate, "product");
     assert.equal(row.status, "pending");
-    cleanup.push(() => clearProductRows(payload, productId));
   });
 
   test("a killed transaction leaves no search row", async () => {
     const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
     const productId = typeof variant.product === "number" ? variant.product : variant.product.id;
 
+    cleanup.push(() => clearProductRows(payload, productId));
     await clearProductRows(payload, productId);
     const req = await createLocalReq({ context: { skipRevalidate: true, }, }, payload);
+    const started = await initTransaction(req);
 
-    await initTransaction(req);
+    assert.equal(started, true);
     await payload.update({
       collection: "products",
       data: { title: "عنوان جدید", },
@@ -86,15 +88,25 @@ if (!payload) {
       overrideAccess: true,
       req,
     });
+    const inside = await payload.find({
+      collection: "outbox-events",
+      overrideAccess: true,
+      req,
+      where: { aggregateId: { equals: String(productId), }, type: { equals: "search.product.sync", }, },
+    });
+
+    assert.equal(inside.docs.length, 1);
     await killTransaction(req);
     const rows = await searchRows(payload, "search.product.sync", productId);
 
     assert.equal(rows.length, 0);
-    cleanup.push(() => clearProductRows(payload, productId));
   });
 
-  test("renaming a tag enqueues one rebuild row; a non-listed field enqueues none", async () => {
+  test("tag: create enqueues none, a listed field one rebuild, an unlisted field none", async () => {
+    const startedAt = new Date().toISOString();
     const suffix = randomUUID();
+    const rebuildCount = async () => (await searchRows(payload, "search.catalog.rebuild")).length;
+    const baseline = await rebuildCount();
     const tag = await payload.create({
       collection: "tags",
       context: { skipRevalidate: true, },
@@ -103,38 +115,37 @@ if (!payload) {
     });
 
     cleanup.push(() => payload.delete({ collection: "tags", id: tag.id, overrideAccess: true, }));
-    const before = (await searchRows(payload, "search.catalog.rebuild")).length;
-
-    await payload.update({
-      collection: "tags",
-      context: { skipRevalidate: true, },
-      data: { title: "برچسب جدید", },
-      id: tag.id,
-      overrideAccess: true,
-    });
-    const afterRename = (await searchRows(payload, "search.catalog.rebuild")).length;
-
-    assert.equal(afterRename, before + 1);
-
-    await payload.update({
-      collection: "tags",
-      context: { skipRevalidate: true, },
-      data: { title: "برچسب جدید", },
-      id: tag.id,
-      overrideAccess: true,
-    });
-    assert.equal((await searchRows(payload, "search.catalog.rebuild")).length, afterRename);
     cleanup.push(() => payload.delete({
       collection: "outbox-events",
       overrideAccess: true,
-      where: { type: { equals: "search.catalog.rebuild", }, },
+      where: { createdAt: { greater_than_equal: startedAt, }, type: { equals: "search.catalog.rebuild", }, },
     }));
+    assert.equal(await rebuildCount(), baseline);
+
+    await payload.update({
+      collection: "tags",
+      context: { skipRevalidate: true, },
+      data: { title: "برچسب جدید", },
+      id: tag.id,
+      overrideAccess: true,
+    });
+    assert.equal(await rebuildCount(), baseline + 1);
+
+    await payload.update({
+      collection: "tags",
+      context: { skipRevalidate: true, },
+      data: { group: "season", },
+      id: tag.id,
+      overrideAccess: true,
+    });
+    assert.equal(await rebuildCount(), baseline + 1);
   });
 
   test("deleting a product enqueues a product sync row", async () => {
     const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
     const productId = typeof variant.product === "number" ? variant.product : variant.product.id;
 
+    cleanup.push(() => clearProductRows(payload, productId));
     await payload.delete({
       collection: "product-variants",
       context: { skipRevalidate: true, },
@@ -155,6 +166,5 @@ if (!payload) {
     assert.equal(rows.length, 1);
     assert.ok(row);
     assert.deepEqual(row.payload, { productId, });
-    cleanup.push(() => clearProductRows(payload, productId));
   });
 }

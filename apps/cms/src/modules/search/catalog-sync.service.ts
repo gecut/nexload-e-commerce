@@ -57,7 +57,10 @@ function valueKey(value: unknown): string {
 /** Enqueue a rebuild when a taxonomy document changes in one of `fields`, or is deleted. */
 export function taxonomySearchHooks(fields: readonly string[]): SearchSyncHooks {
   return {
-    afterChange: [async ({ doc, previousDoc, req }) => {
+    afterChange: [async ({ doc, operation, previousDoc, req }) => {
+      // A new taxonomy row has no linked products; the first link enqueues its own product sync.
+      if (operation !== "update") return doc;
+
       const before: Record<string, unknown> = previousDoc ?? {};
       const after: Record<string, unknown> = doc;
       const changed = fields.some((field) => valueKey(before[field]) !== valueKey(after[field]));
