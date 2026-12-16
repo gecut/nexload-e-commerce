@@ -43,16 +43,16 @@ importers:
         version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payment':
         specifier: 0.1.0
-        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/persian':
         specifier: 1.2.0
         version: 1.2.0(zod@4.6.7)
       '@nexload-sdk/seal':
         specifier: 0.1.0
-        version: 0.1.0(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/sms':
         specifier: 0.1.0
-        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@orpc/openapi':
         specifier: ^1.17.3
         version: 1.17.3(ws@8.21.0)
@@ -116,7 +116,7 @@ importers:
         version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
       '@nexload-sdk/payload-editor':
         specifier: 2.1.0
-        version: 2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
+        version: 2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
       '@nexload-sdk/payload-fields':
         specifier: 4.2.0
         version: 4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -128,7 +128,7 @@ importers:
         version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payload-preset':
         specifier: 1.2.0
-        version: 1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        version: 1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/payload-revalidate':
         specifier: 1.1.0
         version: 1.1.0(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
@@ -137,16 +137,16 @@ importers:
         version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payment':
         specifier: 0.1.0
-        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/persian':
         specifier: 1.2.0
         version: 1.2.0(zod@4.6.7)
       '@nexload-sdk/seal':
         specifier: 0.1.0
-        version: 0.1.0(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/sms':
         specifier: 0.1.0
-        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@payloadcms/db-postgres':
         specifier: 3.94.2
         version: 3.94.2(bun-types@1.4.5)(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
@@ -198,6 +198,9 @@ importers:
       lucide-react:
         specifier: ^1.87.0
         version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
+      meilisearch:
+        specifier: ^0.64.1
+        version: 0.64.1
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1)
@@ -457,13 +460,13 @@ importers:
         version: 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/payment':
         specifier: 0.1.0
-        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/persian':
         specifier: 1.2.0
         version: 1.2.0(zod@4.6.7)
       '@nexload-sdk/sms':
         specifier: 0.1.0
-        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       '@orpc/contract':
         specifier: ^1.17.3
         version: 1.17.3
@@ -4333,6 +4336,10 @@ packages:
   media-chrome@4.19.5:
     resolution: {integrity: sha512-iMn1PJsQrgkgBoKLkxVKiaO9c57y84rVqQzN84IXpPvVR9t62bgqVB1nKhuDND1Y1POKhSJLHXfH2+ESX0C1yg==}
 
+  meilisearch@0.64.1:
+    resolution: {integrity: sha512-xy7UFY/h0mNyXb2oevEcu5o9pMnVsBhOXh97F2U2pJkmRXBBZ17fsYFgwzMzs6MwolzJJSyUPkneiyqWypgY5A==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+
   memoize-one@6.0.0:
     resolution: {integrity: sha512-rkpe71W0N0c0Xz6QD0eJETuWAJGnJ9afsl1srmwPrI+yBCkge5EycXXbYRyvL29zZVUWQCY7InPRCv3GDXuZNw==}
 
@@ -6666,7 +6673,7 @@ snapshots:
     dependencies:
       pino: 10.4.0
 
-  '@nexload-sdk/payload-editor@2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
+  '@nexload-sdk/payload-editor@2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))':
     dependencies:
       '@payloadcms/richtext-lexical': 3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27)
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
@@ -6695,7 +6702,7 @@ snapshots:
     optionalDependencies:
       '@payloadcms/sdk': 3.94.2(graphql@16.12.0)(typescript@6.0.3)
 
-  '@nexload-sdk/payload-preset@1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/payload-preset@1.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/translations@3.94.2)(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@babel/core@7.29.7)(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@nexload-sdk/logger': 5.1.0
       '@nexload-sdk/payload-fields': 4.2.0(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -6723,12 +6730,12 @@ snapshots:
       payload: 3.94.2(graphql@16.12.0)(typescript@6.0.3)
       zod: 4.6.7
 
-  '@nexload-sdk/payment@0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/payment@0.1.0(@nexload-sdk/payload-hooks@3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3)))(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@nexload-sdk/logger': 5.1.0
       '@nexload-sdk/payload-operations': 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
-      '@nexload-sdk/seal': 0.1.0(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+      '@nexload-sdk/seal': 0.1.0(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       '@nexload-sdk/payload-hooks': 3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
@@ -6742,7 +6749,7 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@nexload-sdk/seal@0.1.0(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/seal@0.1.0(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       jose: 6.3.1
     optionalDependencies:
@@ -6761,12 +6768,12 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@nexload-sdk/sms@0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/sms@0.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@nexload-sdk/logger': 5.1.0
       '@nexload-sdk/payload-operations': 2.1.0(@payloadcms/sdk@3.94.2(graphql@16.12.0)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
-      '@nexload-sdk/seal': 0.1.0(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+      '@nexload-sdk/seal': 0.1.0(@payloadcms/ui@3.94.2(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       '@payloadcms/ui': 3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -9534,6 +9541,8 @@ snapshots:
       ce-la-react: 0.3.2(react@19.3.1)
     transitivePeerDependencies:
       - react
+
+  meilisearch@0.64.1: {}
 
   memoize-one@6.0.0: {}
 

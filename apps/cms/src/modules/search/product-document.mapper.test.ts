@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import type { Product, ProductVariant } from "@/generated/payload-types";
+
+import { toSearchIndexText } from "@nexload-sdk/persian/text";
+
+import { toProductSearchDocument } from "./product-document.mapper";
+
+const product = {
+  createdAt: "2026-01-02T03:04:05.000Z",
+  id: 7,
+  title: "كلاه نقاب‌دار ۲",
+} as Product;
+
+function variant(overrides: Partial<ProductVariant>): ProductVariant {
+  return {
+    active: true,
+    id: 1,
+    price: 100,
+    sku: "SKU-1",
+    title: "قرمز",
+    ...overrides,
+  } as ProductVariant;
+}
+
+const categories = [
+  { parentSlug: "clothes", slug: "hats", title: "کلاه" },
+  { parentSlug: "clothes", slug: "caps", title: "کپ" },
+  { parentSlug: null, slug: "clothes", title: "پوشاک" },
+];
+const tags = [{ slug: "new", title: "جدید" }];
+
+test("searchText joins title, variants, skus, categories and tags", () => {
+  const variants = [variant({}), variant({ id: 2, sku: "SKU-2", title: "آبی" })];
+  const document = toProductSearchDocument({ categories, product, tags, variants });
+  assert.equal(
+    document.searchText,
+    toSearchIndexText(
+      product.title,
+      "قرمز",
+      "آبی",
+      "SKU-1",
+      "SKU-2",
+      "کلاه",
+      "کپ",
+      "پوشاک",
+      "جدید",
+    ),
+  );
+});
+
+test("every normalized query word is a word of searchText", () => {
+  const document = toProductSearchDocument({
+    categories: [],
+    product,
+    tags: [],
+    variants: [],
+  });
+  // The index text keeps both "نقاب دار" and "نقابدار", so the whole query is not contiguous.
+  const indexed = new Set(document.searchText.split(" "));
+
+  for (const word of toSearchIndexText("کلاه نقابدار 2").split(" ")) {
+    assert.ok(indexed.has(word), word);
+  }
+});
+
+test("prices hold only active variants and minPrice is their minimum", () => {
+  const document = toProductSearchDocument({
+    categories: [],
+    product,
+    tags: [],
+    variants: [
+      variant({ price: 500 }),
+      variant({ id: 2, price: 100 }),
+      variant({ active: false, id: 3, price: 1 }),
+      variant({ active: null, id: 4, price: 2 }),
+    ],
+  });
+  assert.deepEqual(document.prices, [500, 100]);
+  assert.equal(document.minPrice, 100);
+});
+
+test("minPrice is null without an active variant", () => {
+  const document = toProductSearchDocument({
+    categories: [],
+    product,
+    tags: [],
+    variants: [variant({ active: false })],
+  });
+  assert.deepEqual(document.prices, []);
+  assert.equal(document.minPrice, null);
+});
+
+test("categorySlugs adds each parent once", () => {
+  const document = toProductSearchDocument({ categories, product, tags, variants: [] });
+  assert.deepEqual(document.categorySlugs, ["hats", "clothes", "caps"]);
+  assert.deepEqual(document.tagSlugs, ["new"]);
+});
+
+test("id, skus and createdAt come from the records", () => {
+  const document = toProductSearchDocument({
+    categories: [],
+    product,
+    tags: [],
+    variants: [variant({}), variant({ id: 2, sku: "SKU-2" })],
+  });
+  assert.equal(document.id, 7);
+  assert.deepEqual(document.skus, ["SKU-1", "SKU-2"]);
+  assert.equal(document.createdAt, Date.parse(product.createdAt));
+  assert.equal(document.title, product.title);
+});
