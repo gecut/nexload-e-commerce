@@ -82,9 +82,10 @@ const LARGEST_VERIFY_DEADLINE_MS = Math.max(...verifyDeadlines.values());
 /**
  * Whether a verifying attempt still counts as a payment in progress. SDK gap G-P10: an inquiry that keeps answering
  * `pending` (Zibal, for a trackId nobody paid) never ends the attempt, so without a bound one abandoned attempt would
- * lock its target for good. Counted from `createdAt`, as the SDK counts its own verify deadline: it is set before the
- * redirect, so the window is never shorter than the provider's, and it does not move, while `updatedAt` moves on every
- * retried reconcile pass.
+ * lock its target for good. Counted from `createdAt`, as the SDK counts its own verify deadline: it does not move, while
+ * `updatedAt` moves on every retried reconcile pass. A `created` attempt started again later (within the SDK's
+ * `attemptTtlMs`) can still be open at the provider after this window ends; a payment confirmed then takes the late path
+ * and is refunded, so no money is lost.
  */
 function isWithinVerifyWindow(attempt: { createdAt: string; methodSnapshot: { type: string } }, now: number): boolean {
   const deadline = verifyDeadlines.get(attempt.methodSnapshot.type) ?? LARGEST_VERIFY_DEADLINE_MS;
