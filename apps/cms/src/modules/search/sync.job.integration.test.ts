@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test, { after, before } from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
 import { createLocalReq } from "payload";
 
 import { createTestRevalidator } from "@nexload-sdk/payload-revalidate/testing";
@@ -175,7 +176,15 @@ if (!payload) {
 
     cleanup.push(() => removeFixtureProduct(payload, draftId));
     await runOnce(fakeIndex().port);
-    const index = fakeIndex({ settingsDrifted: async () => true, });
+    let checks = 0;
+    // Drifted until the rebuild applied the settings: the check after the rebuild reports none.
+    const index = fakeIndex({
+      settingsDrifted: async () => {
+        checks += 1;
+
+        return checks === 1;
+      },
+    });
     const { calls, result } = await runOnce(index.port);
 
     assert.equal(index.calls.replaceAll, 1);
@@ -184,6 +193,33 @@ if (!payload) {
     assert.ok(index.docs.has(publishedId));
     assert.equal(index.docs.has(draftId), false);
     assert.equal(calls.length, 1);
+  });
+
+  test("drift that persists after a rebuild warns once and stops drift rebuilds for the process", async () => {
+    const index = fakeIndex({ settingsDrifted: async () => true, });
+    const capture = captureLogs("cms", "trace");
+    const first = await runOnce(index.port);
+
+    assert.equal(first.result.rebuilt, true);
+    assert.equal(index.calls.replaceAll, 1);
+    const warnings = capture.records().filter((record) => record.event === "search.sync.settings_drift_persistent");
+
+    assert.equal(warnings.length, 1);
+    assert.equal(warnings[0]?.level, "warn");
+
+    const second = await runOnce(index.port);
+
+    assert.equal(second.result.rebuilt, false);
+    assert.equal(index.calls.replaceAll, 1);
+    assert.equal(capture.records().filter((record) => record.event === "search.sync.settings_drift_persistent").length, 1);
+  });
+
+  test("the syncSearchIndex task can be queued", async () => {
+    const job = await database.jobs.queue({ input: {}, queue: "search", task: "syncSearchIndex", });
+
+    cleanup.push(() => database.delete({ collection: "payload-jobs", id: job.id, overrideAccess: true, }));
+    assert.equal(job.taskSlug, "syncSearchIndex");
+    assert.equal(job.queue, "search");
   });
 
   test("a failed index write fails every claimed event, revalidates nothing, and retries later", async () => {
@@ -260,33 +296,32 @@ if (!payload) {
     const started = new Promise<void>((resolve) => {
       entered = resolve;
     });
+    const held = fakeIndex();
     const first = fakeIndex({
-      settingsDrifted: async () => {
+      // Holds the first run (and its lock) inside the index write.
+      upsert: async (documents) => {
         entered();
         await gate;
-
-        return false;
+        await held.port.upsert(documents);
       },
     });
-    let secondEntered = false;
-    const second = fakeIndex({
-      settingsDrifted: async () => {
-        secondEntered = true;
-
-        return false;
-      },
-    });
+    const second = fakeIndex();
     const firstRun = runOnce(first.port);
 
     await started;
+    // Written while the first run holds the lock: the second run must leave these rows pending.
+    const laterId = await publishedProduct();
     const secondRun = await runOnce(second.port);
 
     assert.deepEqual(secondRun.result, { failed: 0, rebuilt: false, removed: 0, synced: 0, });
-    assert.equal(secondEntered, false);
-    for (const row of await productRows(payload, productId)) assert.equal(row.status, "pending");
+    assert.deepEqual(second.calls, { remove: 0, replaceAll: 0, upsert: 0, });
+    const laterRows = await productRows(payload, laterId);
+
+    assert.ok(laterRows.length > 0);
+    for (const row of laterRows) assert.equal(row.status, "pending");
 
     release();
     await firstRun;
-    assert.ok(first.docs.has(productId));
+    assert.ok(held.docs.has(productId));
   });
 }

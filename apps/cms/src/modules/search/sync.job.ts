@@ -45,6 +45,12 @@ type SearchSyncTaskContract = {
 
 type ClaimedEvent = { attempts: number; event: SearchOutboxEvent | null; id: number };
 
+/**
+ * Set for the rest of the process once settings still drift right after a
+ * drift rebuild. Rebuild events still rebuild.
+ */
+let driftRebuildsDisabled = false;
+
 const IDLE: SearchSyncResult = { failed: 0, rebuilt: false, removed: 0, synced: 0, };
 
 /** Counts the documents a rebuild streams into the index. */
@@ -150,9 +156,17 @@ async function syncUnderLock(
   };
 
   // A drift rebuild runs before the claim: events written meanwhile stay pending and apply after the swap.
-  if (await index.settingsDrifted()) {
+  if (!driftRebuildsDisabled && await index.settingsDrifted()) {
     result.synced = await rebuild();
     result.rebuilt = true;
+    if (await index.settingsDrifted()) {
+      // A rebuild applies the settings; drift that survives it would rebuild on every run.
+      driftRebuildsDisabled = true;
+      currentCmsLogger("search").warn(
+        { event: "search.sync.settings_drift_persistent", outcome: "failure", },
+        "Search index settings still differ after a rebuild; drift rebuilds stop until restart",
+      );
+    }
   }
 
   const ids = await claimOutboxEvents(req, {
