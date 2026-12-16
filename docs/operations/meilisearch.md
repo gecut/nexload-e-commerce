@@ -33,7 +33,14 @@ Then set `MEILISEARCH_API_KEY` for the `cms` service and redeploy it. Do not put
 
 ## 3. Force a rebuild
 
-Queue the rebuild event of the sync job (added with the sync job, plan Task 6). The next job run builds `products_rebuild` from Postgres and swaps it with `products`. Until the index is complete, searches fall back to Postgres.
+The sync job (`syncSearchIndex`, queue `search`, every 10 seconds) rebuilds the index when it claims a `search.catalog.rebuild` outbox row. Editing the slug, title or parent of a category, or the slug or title of a tag, adds that row. To force a rebuild without a catalog edit, add the row by hand with `psql` against the CMS database (`DATABASE_URL` of the `cms` service):
+
+```sql
+INSERT INTO outbox_events (type, aggregate, aggregate_id, payload, status, next_attempt_at)
+VALUES ('search.catalog.rebuild', 'catalog', 'catalog', '{}'::jsonb, 'pending', now());
+```
+
+The next job run builds `products_rebuild` from Postgres and swaps it with `products`. The old `products` index keeps serving searches until the swap. Only an empty or new volume, which has no `products` index yet, makes searches fall back to Postgres until the first build completes.
 
 ## 4. The volume is disposable
 

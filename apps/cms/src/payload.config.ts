@@ -71,6 +71,7 @@ import {
 } from "@/modules/payments";
 import { PaymentRefunds } from "@/modules/refunds";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
+import { searchSyncJob } from "@/modules/search";
 import { CommercePolicyGlobal } from "@/modules/settings";
 import { createShopSmsPlugin, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
@@ -97,13 +98,16 @@ const jobs: JobsConfig = {
     { queue: "commerce-orders", },
     { queue: "commerce-notifications", },
     { queue: "commerce-notifications-sms", },
-    { queue: PAYMENT_QUEUE, }
+    { queue: PAYMENT_QUEUE, },
+    // Schedules are evaluated on autoRun ticks, so the search queue ticks as often as its 10 s schedule.
+    { cron: "*/10 * * * * *", queue: "search", }
   ],
   tasks: [
     orderExpiryJob,
     customOrderExpiryJob,
     notificationProjectorJob,
-    smsHealthJob
+    smsHealthJob,
+    searchSyncJob
   ],
 };
 

@@ -259,6 +259,7 @@ export interface Config {
       expireCustomOrderDeposits: TaskExpireCustomOrderDeposits;
       projectNotifications: TaskProjectNotifications;
       smsHealth: TaskSmsHealth;
+      syncSearchIndex: TaskSyncSearchIndex;
       'payment-redispatch-events': TaskPaymentRedispatchEvents;
       'payment-card-review-overdue': TaskPaymentCardReviewOverdue;
       schedulePublish: TaskSchedulePublish;
@@ -2240,6 +2241,7 @@ export interface PayloadJob {
           | 'expireCustomOrderDeposits'
           | 'projectNotifications'
           | 'smsHealth'
+          | 'syncSearchIndex'
           | 'payment-redispatch-events'
           | 'payment-card-review-overdue'
           | 'schedulePublish';
@@ -2282,6 +2284,7 @@ export interface PayloadJob {
         | 'expireCustomOrderDeposits'
         | 'projectNotifications'
         | 'smsHealth'
+        | 'syncSearchIndex'
         | 'payment-redispatch-events'
         | 'payment-card-review-overdue'
         | 'schedulePublish'
@@ -4602,6 +4605,19 @@ export interface TaskSmsHealth {
   input?: unknown;
   output: {
     alerts: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncSearchIndex".
+ */
+export interface TaskSyncSearchIndex {
+  input?: unknown;
+  output: {
+    synced: number;
+    removed: number;
+    rebuilt: boolean;
+    failed: number;
   };
 }
 /**

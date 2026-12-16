@@ -16,8 +16,10 @@ const SUMMARY_KEYS = new Set([
   "expired",
   "failed",
   "recovered",
+  "removed",
   "scanned",
   "sent",
+  "synced",
 ]);
 
 function jobSummary (result: unknown): Record<string, number> {

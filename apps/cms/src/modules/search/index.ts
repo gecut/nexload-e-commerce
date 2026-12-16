@@ -13,3 +13,4 @@ export type {
   ProductSearchRequest,
   ProductSearchResult,
 } from "./product-index.types";
+export { searchSyncJob } from "./sync.job";
