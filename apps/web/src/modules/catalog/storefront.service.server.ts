@@ -19,10 +19,9 @@ export type CatalogQuery = {
 export async function getCatalog(query: CatalogQuery = {}) {
   "use cache";
 
-  cacheLife("catalog");
   cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products);
 
-  return cms.operations.catalog.listStorefrontProducts({
+  const result = await cms.operations.catalog.listStorefrontProducts({
     page: query.page ?? 1,
     pageSize: query.pageSize ?? 24,
     sort: query.sort ?? "newest",
@@ -32,6 +31,12 @@ export async function getCatalog(query: CatalogQuery = {}) {
     ...(query.minimumPrice === undefined ? {} : { minimumPrice: query.minimumPrice }),
     ...(query.query ? { query: query.query } : {}),
   });
+
+  // A text search without facets came from the Postgres fallback: a short life lets one Meilisearch blip pass.
+  if (query.query && result.facets === null) cacheLife("volatile");
+  else cacheLife("catalog");
+
+  return result;
 }
 
 export async function getProduct(slug: string) {

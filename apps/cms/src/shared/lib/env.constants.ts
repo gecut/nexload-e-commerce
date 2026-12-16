@@ -15,7 +15,8 @@ const env = createEnv({
     CMS_TEST_OTP_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
     DATABASE_URL: z.string().default("postgres://postgres:postgres@localhost:5432/nexload_commerce"),
     MEILISEARCH_API_KEY: z.string().default(""),
-    MEILISEARCH_URL: z.string().default(""),
+    // Empty disables search; otherwise an http(s) URL, so a missing scheme fails here and not on the first search.
+    MEILISEARCH_URL: z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).default(""),
     NEXLOAD_SEAL_PUBLIC_KEY: z.string().min(1),
     NODE_ENV: z.string().default("development"),
     PAYLOAD_SECRET: secretSchema(enforce),

@@ -56,6 +56,6 @@ export const cmsHealthCheck = createHealthManager({
       scopes: ["readiness", "diagnostics"],
       timeoutMs: 1_000,
     }),
-    ...meilisearchHealthChecks(cmsEnv.meilisearchUrl),
+    ...meilisearchHealthChecks(cmsEnv.meilisearchUrl, cmsEnv.meilisearchApiKey),
   ],
 });
