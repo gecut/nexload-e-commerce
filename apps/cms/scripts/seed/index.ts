@@ -13,13 +13,16 @@ import { seedCustomOrderCatalog } from "./custom-orders";
 import { seedPrincipals } from "./principals";
 import { loadSourceData } from "./source-data";
 
-// Only a customer creates these, through the custom-order flow with its uploads and payments;
-// the seed does not fake them.
-const customerCreatedCollections = new Set([
+// The seed does not fake these. A customer creates the custom-order rows through the custom-order
+// flow with its uploads and payments. The two ledgers are written only by the payment and SMS
+// event handlers (access `nobody`), so a seeded row would break their replay guard.
+const runtimeWrittenCollections = new Set([
   "custom-order-adjustments",
   "custom-order-events",
   "custom-order-files",
   "custom-orders",
+  "payment-settlements",
+  "sms-dispatch-keys",
 ]);
 
 if (
@@ -65,7 +68,7 @@ async function verifySeedCoverage(): Promise<void> {
   const emptyCollections: string[] = [];
 
   for (const collection of commerceCollections) {
-    if (customerCreatedCollections.has(collection.slug)) continue;
+    if (runtimeWrittenCollections.has(collection.slug)) continue;
     const count = await payload.count({
       collection: collection.slug as CollectionSlug,
       overrideAccess: true,
