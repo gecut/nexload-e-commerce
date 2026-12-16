@@ -4,11 +4,11 @@ Meilisearch holds the derived product search index. Postgres is the source of tr
 
 ## 1. Configuration
 
-| Variable             | Where                | Meaning                                                              |
-| -------------------- | -------------------- | -------------------------------------------------------------------- |
-| `MEILI_MASTER_KEY`   | `meilisearch` service | Required. At least 16 bytes. Only for key setup. The CMS never gets it. |
-| `MEILISEARCH_URL`    | `cms` service        | Default `http://meilisearch:7700`. Empty disables search (Postgres only). |
-| `MEILISEARCH_API_KEY` | `cms` service       | The scoped key from section 2.                                       |
+| Variable              | Where                 | Meaning                                                                   |
+| --------------------- | --------------------- | ------------------------------------------------------------------------- |
+| `MEILI_MASTER_KEY`    | `meilisearch` service | Required. At least 16 bytes. Only for key setup. The CMS never gets it.   |
+| `MEILISEARCH_URL`     | `cms` service         | Default `http://meilisearch:7700`. Empty disables search (Postgres only). |
+| `MEILISEARCH_API_KEY` | `cms` service         | The scoped key from section 2.                                            |
 
 The service has no public port. It is reachable only on the `nexload-internal` network.
 

@@ -85,7 +85,8 @@ async function changeCollection(
   config: CollectionConfig,
   input: { doc: Record<string, unknown>; previousDoc?: Record<string, unknown> },
 ): Promise<void> {
-  const req = { context: {}, payload: { config: { localization: false, }, }, };
+  // `create` absorbs the search outbox write the catalog hooks add in the same transaction.
+  const req = { context: {}, payload: { config: { localization: false, }, create: () => Promise.resolve({}), }, };
 
   for (const hook of config.hooks?.afterChange ?? []) {
     await hook({
@@ -102,7 +103,8 @@ async function changeCollection(
 }
 
 async function changeGlobal(config: GlobalConfig, doc: Record<string, unknown>,): Promise<void> {
-  const req = { context: {}, payload: { config: { localization: false, }, }, };
+  // `create` absorbs the search outbox write the catalog hooks add in the same transaction.
+  const req = { context: {}, payload: { config: { localization: false, }, create: () => Promise.resolve({}), }, };
 
   for (const hook of config.hooks?.afterChange ?? []) {
     await hook({

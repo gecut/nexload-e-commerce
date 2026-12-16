@@ -17,6 +17,8 @@ import {
 } from "@nexload-sdk/healthcheck-node";
 import { payloadHealthCheck } from "@nexload-sdk/healthcheck-payload";
 
+import { meilisearchHealthChecks } from "./meilisearch-health-check.util";
+
 const payloadClient: Pick<Payload, "find"> = {
   async find(args) {
     const payload = await getPayload({ config });
@@ -54,5 +56,6 @@ export const cmsHealthCheck = createHealthManager({
       scopes: ["readiness", "diagnostics"],
       timeoutMs: 1_000,
     }),
+    ...meilisearchHealthChecks(cmsEnv.meilisearchUrl),
   ],
 });
