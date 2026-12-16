@@ -1,10 +1,7 @@
-import { isDeepStrictEqual } from "node:util";
-
 import {
   type EnqueuedTaskPromise,
   Meilisearch,
   MeilisearchApiError,
-  type Settings,
 } from "meilisearch";
 
 import type { ProductSearchDocument } from "./product-document.mapper";
@@ -16,6 +13,7 @@ import {
   PRODUCT_INDEX_UID,
   PRODUCT_REBUILD_INDEX_UID,
 } from "./product-index.constants";
+import { settingsDiffer } from "./settings-drift.util";
 
 const WRITE_TIMEOUT_MS = 10_000;
 // A rebuild applies settings and swaps indexes, which can take longer than one write.
@@ -35,25 +33,19 @@ function isIndexNotFound(error: unknown): boolean {
   return error instanceof MeilisearchApiError && error.cause?.code === "index_not_found";
 }
 
-// Attribute order matters for searchable attributes and ranking rules; the
-// filterable and sortable lists are sets, so they are compared sorted.
-function comparableSettings(settings: Settings) {
-  const filterable = settings.filterableAttributes;
-
-  return {
-    faceting: settings.faceting?.maxValuesPerFacet,
-    filterable: filterable === undefined || filterable === null ? filterable : filterable.map(String).toSorted(),
-    localized: settings.localizedAttributes,
-    pagination: settings.pagination?.maxTotalHits,
-    ranking: settings.rankingRules,
-    searchable: settings.searchableAttributes,
-    sortable: settings.sortableAttributes?.toSorted(),
-  };
-}
-
-export function createMeilisearchProductIndex(url: string, apiKey: string): ProductIndexPort {
+/**
+ * `indexUid` defaults to the production index; the rebuild index is derived from
+ * it. Tests pass a random uid so they never touch the real index.
+ */
+export function createMeilisearchProductIndex(
+  url: string,
+  apiKey: string,
+  options: { indexUid?: string } = {},
+): ProductIndexPort {
+  const indexUid = options.indexUid ?? PRODUCT_INDEX_UID;
+  const rebuildUid = options.indexUid === undefined ? PRODUCT_REBUILD_INDEX_UID : `${indexUid}_rebuild`;
   const client = new Meilisearch({ apiKey, host: url });
-  const products = client.index<ProductSearchDocument>(PRODUCT_INDEX_UID);
+  const products = client.index<ProductSearchDocument>(indexUid);
 
   async function indexExists(uid: string): Promise<boolean> {
     try {
@@ -73,29 +65,29 @@ export function createMeilisearchProductIndex(url: string, apiKey: string): Prod
     },
 
     async replaceAll(batches) {
-      await client.deleteIndexIfExists(PRODUCT_REBUILD_INDEX_UID);
+      await client.deleteIndexIfExists(rebuildUid);
       await waitForSuccess(
-        client.createIndex(PRODUCT_REBUILD_INDEX_UID, { primaryKey: "id" }),
+        client.createIndex(rebuildUid, { primaryKey: "id" }),
         REBUILD_TIMEOUT_MS,
       );
-      const rebuild = client.index<ProductSearchDocument>(PRODUCT_REBUILD_INDEX_UID);
+      const rebuild = client.index<ProductSearchDocument>(rebuildUid);
       await waitForSuccess(rebuild.updateSettings(PRODUCT_INDEX_SETTINGS), REBUILD_TIMEOUT_MS);
       for await (const batch of batches) {
         if (batch.length === 0) continue;
         await waitForSuccess(rebuild.addDocuments(batch, { primaryKey: "id" }), REBUILD_TIMEOUT_MS);
       }
       // A swap needs both indexes to exist.
-      if (!(await indexExists(PRODUCT_INDEX_UID))) {
+      if (!(await indexExists(indexUid))) {
         await waitForSuccess(
-          client.createIndex(PRODUCT_INDEX_UID, { primaryKey: "id" }),
+          client.createIndex(indexUid, { primaryKey: "id" }),
           REBUILD_TIMEOUT_MS,
         );
       }
       await waitForSuccess(
-        client.swapIndexes([{ indexes: [PRODUCT_INDEX_UID, PRODUCT_REBUILD_INDEX_UID] }]),
+        client.swapIndexes([{ indexes: [indexUid, rebuildUid] }]),
         REBUILD_TIMEOUT_MS,
       );
-      await client.deleteIndexIfExists(PRODUCT_REBUILD_INDEX_UID);
+      await client.deleteIndexIfExists(rebuildUid);
     },
 
     async search(request: ProductSearchRequest, signal) {
@@ -124,11 +116,9 @@ export function createMeilisearchProductIndex(url: string, apiKey: string): Prod
     },
 
     async settingsDrifted() {
-      if (!(await indexExists(PRODUCT_INDEX_UID))) return true;
-      const actual = comparableSettings(await products.getSettings());
-      const expected = comparableSettings(PRODUCT_INDEX_SETTINGS);
+      if (!(await indexExists(indexUid))) return true;
 
-      return !isDeepStrictEqual(actual, expected);
+      return settingsDiffer(await products.getSettings(), PRODUCT_INDEX_SETTINGS);
     },
 
     async upsert(documents) {

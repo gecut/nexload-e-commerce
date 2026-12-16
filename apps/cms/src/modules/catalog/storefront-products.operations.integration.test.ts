@@ -120,6 +120,7 @@ if (!payload) {
       assert.equal(result.facets, null);
       assert.equal(warnings.length, 1);
       assert.equal(warnings[0]?.level, "warn");
+      assert.equal(warnings[0]?.reason, "index_unavailable");
       assert.ok(!capture.lines.join("\n").includes(input.query));
     });
   }

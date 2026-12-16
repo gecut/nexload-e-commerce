@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import test, { after, before } from "node:test";
+
+import { Meilisearch } from "meilisearch";
 
 import type { ProductSearchDocument } from "./product-document.mapper";
 import type { ProductSearchRequest } from "./product-index.types";
@@ -8,11 +11,13 @@ import { createMeilisearchProductIndex } from "./meilisearch-product-index.adapt
 
 /**
  * Runs against a real Meilisearch (`MEILISEARCH_TEST_URL`, `MEILISEARCH_TEST_KEY`).
- * It replaces the whole `products` index: point it only at a throwaway instance.
+ * It works in its own random `products_test_*` index (and its rebuild index) and
+ * deletes both afterwards; the real `products` index is never touched.
  */
 const url = process.env.MEILISEARCH_TEST_URL;
 const skip = !url;
-const index = createMeilisearchProductIndex(url ?? "http://localhost:7700", process.env.MEILISEARCH_TEST_KEY ?? "");
+const indexUid = `products_test_${randomUUID().replaceAll("-", "")}`;
+const index = createMeilisearchProductIndex(url ?? "http://localhost:7700", process.env.MEILISEARCH_TEST_KEY ?? "", { indexUid, });
 
 function document(id: number, title: string, prices: number[]): ProductSearchDocument {
   return {
@@ -50,7 +55,10 @@ before(async () => {
 
 after(async () => {
   if (skip) return;
-  await index.remove([P1, P2]);
+  const client = new Meilisearch({ apiKey: process.env.MEILISEARCH_TEST_KEY ?? "", host: url, });
+
+  await client.deleteIndexIfExists(indexUid);
+  await client.deleteIndexIfExists(`${indexUid}_rebuild`);
 });
 
 test("a range is checked per element, not across the whole array", { skip, }, async () => {

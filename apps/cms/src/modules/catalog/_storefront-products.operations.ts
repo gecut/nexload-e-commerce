@@ -180,13 +180,19 @@ function abortion(signal: AbortSignal): Promise<never> {
   });
 }
 
+/** Which step of the index path failed: the index call, or the Postgres rehydration after it. */
+type IndexStage = "hydrate_failed" | "index_unavailable";
+
 async function listFromIndex(
   { input, req, }: ListStorefrontProductsArgs,
   searchRequest: ProductSearchRequest,
   index: ProductIndexPort,
+  onStage: (stage: IndexStage) => void,
 ) {
   const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
   const searched = await Promise.race([index.search(searchRequest, signal), abortion(signal)]);
+
+  onStage("hydrate_failed");
 
   return {
     facets: searched.facets,
@@ -211,16 +217,20 @@ export function createListStorefrontProductsHandler(
 
     if (searchRequest === null || index === null) return listFromPostgres(args);
     const startedAt = Date.now();
+    let stage: IndexStage = "index_unavailable";
 
     try {
-      return await listFromIndex(args, searchRequest, index);
+      return await listFromIndex(args, searchRequest, index, (next) => {
+        stage = next;
+      });
     } catch (error) {
       // The query text is never logged: it is user input.
       currentCmsLogger("catalog").warn({
         durationMs: Date.now() - startedAt,
+        errorName: error instanceof Error ? error.name : "UnknownError",
         event: "catalog.search.fallback",
-        reason: error instanceof Error ? error.name : "UnknownError",
-      }, "Search index unavailable; answered from Postgres");
+        reason: stage,
+      }, "Search index path failed; answered from Postgres");
 
       return listFromPostgres(args);
     }

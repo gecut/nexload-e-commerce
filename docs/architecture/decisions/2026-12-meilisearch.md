@@ -46,3 +46,9 @@ Rejected alternatives:
 - Index RAM or disk grows past the container limits.
 - The sync lag stays above the 10 second target.
 - Meilisearch relevance for Persian queries proves insufficient after normalization.
+
+## Search settings notes
+
+- **Typo tolerance:** `minWordSizeForTypos` is `oneTypo: 4`, `twoTypos: 8` (Meilisearch default is 5 and 9). Persian product words are often 4 letters (for example `کلاه`), and the default gives them no typo tolerance. `settingsDrifted()` compares these two values, so a changed value triggers a rebuild.
+- **Price sort on the Meilisearch path:** it uses the overall `minPrice` and is subordinate to relevance, because `sort` comes after `words`, `typo`, `proximity` and `attribute` in `rankingRules`. The Postgres path sorts all matches by price.
+- **Fallback reasons:** `catalog.search.fallback` logs `reason` as `index_unavailable` (the index call failed, timed out or did not parse) or `hydrate_failed` (the Postgres rehydration after it failed).

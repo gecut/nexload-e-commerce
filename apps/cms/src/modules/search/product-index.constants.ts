@@ -11,4 +11,6 @@ export const PRODUCT_INDEX_SETTINGS = {
   rankingRules: ["words", "typo", "proximity", "attribute", "sort", "exactness", "createdAt:desc"],
   searchableAttributes: ["title", "searchText", "skus"],
   sortableAttributes: ["createdAt", "minPrice"],
+  // Persian product words are often 4 letters; the default (5) gives them no typo tolerance.
+  typoTolerance: { minWordSizeForTypos: { oneTypo: 4, twoTypos: 8 } },
 } satisfies Settings;
