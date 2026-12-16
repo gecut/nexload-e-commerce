@@ -16,6 +16,11 @@ import {
 import { settingsDiffer } from "./settings-drift.util";
 
 const WRITE_TIMEOUT_MS = 10_000;
+/**
+ * Bounds every HTTP request, so a connection that never answers cannot hold
+ * the sync lock. Task waits poll with short requests and keep their own limits.
+ */
+const REQUEST_TIMEOUT_MS = 5_000;
 // A rebuild applies settings and swaps indexes, which can take longer than one write.
 const REBUILD_TIMEOUT_MS = 120_000;
 
@@ -35,16 +40,17 @@ function isIndexNotFound(error: unknown): boolean {
 
 /**
  * `indexUid` defaults to the production index; the rebuild index is derived from
- * it. Tests pass a random uid so they never touch the real index.
+ * it. Tests pass a random uid so they never touch the real index, and may
+ * shorten `requestTimeoutMs`.
  */
 export function createMeilisearchProductIndex(
   url: string,
   apiKey: string,
-  options: { indexUid?: string } = {},
+  options: { indexUid?: string; requestTimeoutMs?: number } = {},
 ): ProductIndexPort {
   const indexUid = options.indexUid ?? PRODUCT_INDEX_UID;
   const rebuildUid = options.indexUid === undefined ? PRODUCT_REBUILD_INDEX_UID : `${indexUid}_rebuild`;
-  const client = new Meilisearch({ apiKey, host: url });
+  const client = new Meilisearch({ apiKey, host: url, timeout: options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS });
   const products = client.index<ProductSearchDocument>(indexUid);
 
   async function indexExists(uid: string): Promise<boolean> {

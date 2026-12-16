@@ -51,6 +51,8 @@ before(async () => {
   }
 
   await index.replaceAll(batches());
+  // A rebuild applies the settings; drift right after it would rebuild on every sync run.
+  assert.equal(await index.settingsDrifted(), false);
 });
 
 after(async () => {
