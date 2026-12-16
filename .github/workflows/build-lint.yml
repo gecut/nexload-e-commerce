@@ -141,7 +141,13 @@ jobs:
       # Builds use the Turborepo cache: a task is replayed only when its input
       # hash (sources, dependencies, lockfile, env) is unchanged. A manual run
       # does a fresh, uncached build through build:ci.
+      # Build-only placeholders: the CMS SMS and payment plugins validate their options while Next.js
+      # collects page data. Not secrets; the same values sit in apps/cms/Dockerfile.
       - name: Build all projects
+        env:
+          SMS_SERVICE_TOKEN: build-only-placeholder-not-a-secret-0000
+          PAYMENT_SERVICE_TOKEN: build-only-placeholder-not-a-secret-0000
+          NEXLOAD_SEAL_PUBLIC_KEY: '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAHk5fuHxeq6z4gupVzVrdl32c4qxkixb8HNhqV84yxSg=\n-----END PUBLIC KEY-----'
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             pnpm build:ci
