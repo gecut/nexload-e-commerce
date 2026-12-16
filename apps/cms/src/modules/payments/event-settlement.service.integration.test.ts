@@ -554,7 +554,15 @@ if (!payload) {
     await onInvoicePaid({ invoiceId, name: "onInvoicePaid", payload: { attemptId: "x", }, }, await eventReq(payload));
     await onAttemptFailed({ invoiceId, name: "onAttemptFailed", payload: null, }, await eventReq(payload));
 
-    assert.equal(loggedEvents("payment.event.payload_invalid").length, before + 2);
+    const records = loggedEvents("payment.event.payload_invalid").slice(before);
+
+    assert.equal(records.length, 2);
+    // Only a code and the issue count are logged: the Zod issues would echo the SDK payload into the log.
+    for (const record of records) {
+      assert.ok(Number(record.issueCount) > 0);
+      assert.match(JSON.stringify(record), /PAYMENT_EVENT_PAYLOAD_INVALID/u);
+      assert.doesNotMatch(JSON.stringify(record), /invalid_type|ZodError/u);
+    }
     assert.equal((await settlementsOf(payload, paymentId)).length, 0);
     assert.equal((await paymentOf(payload, paymentId)).paidAmount, 0);
   });

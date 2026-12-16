@@ -64,7 +64,8 @@ function parsePayload<Schema extends z.ZodType>(schema: Schema, event: PaymentEv
   if (parsed.success) return parsed.data;
   writeCmsError(
     { durationMs: 0, event: "payment.event.payload_invalid", eventName: event.name, invoiceId: event.invoiceId, issueCount: parsed.error.issues.length, },
-    parsed.error,
+    // A code only: the ZodError message lists the issues, which echo the SDK payload into the log.
+    new Error("PAYMENT_EVENT_PAYLOAD_INVALID"),
     "Payment event payload has an unexpected shape; event dropped",
   );
 
