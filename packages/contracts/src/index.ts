@@ -3,9 +3,11 @@ export type { ApiContract } from "./modules/api/index";
 export {
   cmsOperations,
   notificationOutboxEventSchema,
-  outboxEventSchema
+  outboxEventSchema,
+  searchOutboxEventSchema
 } from "./modules/cms/index";
 export type {
   NotificationOutboxEvent,
-  OutboxEvent
+  OutboxEvent,
+  SearchOutboxEvent
 } from "./modules/cms/index";

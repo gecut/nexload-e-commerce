@@ -7,7 +7,8 @@ const expectedKeys = {
     "apiContract",
     "cmsOperations",
     "notificationOutboxEventSchema",
-    "outboxEventSchema"
+    "outboxEventSchema",
+    "searchOutboxEventSchema"
   ],
   "@repo/contracts/address-bounds": ["addressBounds"],
   "@repo/contracts/api": ["apiContract"],
@@ -41,9 +42,11 @@ const expectedKeys = {
     "productVariantProjectionSchema",
     "ratingSummarySchema",
     "reviewProjectionSchema",
+    "searchOutboxEventSchema",
     "skippedCartItemSchema",
     "staffOrderActions",
     "staffOrderViewSchema",
+    "storefrontFacetsSchema",
     "tagProjectionSchema",
     "variantPricingTierProjectionSchema"
   ],

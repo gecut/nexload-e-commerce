@@ -13,7 +13,9 @@ test("search events accept a product sync and a catalog rebuild", () => {
 });
 
 test("a catalog rebuild event rejects extra payload keys", () => {
-  assert.equal(searchOutboxEventSchema.safeParse({ payload: { x: 1 }, type: "search.catalog.rebuild" }).success, false);
+  const result = searchOutboxEventSchema.safeParse({ payload: { x: 1 }, type: "search.catalog.rebuild" });
+  assert.equal(result.success, false);
+  assert.equal(result.success ? undefined : result.error.issues[0]?.code, "unrecognized_keys");
 });
 
 test("the outbox event union accepts notification and search events", () => {
