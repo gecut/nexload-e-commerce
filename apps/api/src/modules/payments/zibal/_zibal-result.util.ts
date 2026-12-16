@@ -95,7 +95,7 @@ export function interpretZibalInquiryStatus (body: unknown): VerifyResult | "ver
 
   if (result !== ZIBAL_VERIFIED) throw new ZibalError(`ZIBAL_INQUIRY_${result}`);
 
-  // A final `failed` needs a status; without one the answer is malformed and the reconciler retries.
+  // A final `failed` needs a status; without one the answer is malformed and the payment worker retries.
   if (zibalInteger(parsed, "status") === null) throw new ZibalError("ZIBAL_RESPONSE_INVALID");
 
   return match(zibalInteger(parsed, "status"))

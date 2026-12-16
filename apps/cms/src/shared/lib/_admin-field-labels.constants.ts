@@ -174,7 +174,6 @@ export const adminFieldLabels: Record<string, string> = {
   variantTitle: "عنوان تنوع",
   variants: "تنوع‌ها",
   verifications: "راستی‌آزمایی‌ها",
-  verifyingUntil: "پایان مهلت راستی‌آزمایی",
   verifiedPurchase: "خرید تأییدشده",
   wishlist: "علاقه‌مندی‌ها",
 };
