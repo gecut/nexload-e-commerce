@@ -137,7 +137,7 @@ The query also carries the target: `target=order&orderId=<id>`, or `target=custo
 
 ### Verification and the worker
 
-`verify` is called in the callback request, and again by the payment worker. The worker (`paymentServer.worker()`, started in `apps/api/src/index.ts`; one per deployment) runs a pass every 60 seconds, which is the smallest `reconcileAfterMs` of the registered adapters (`zibalDescriptor` declares 60 seconds, and a `verifyDeadlineMs` of 20 minutes that the Zibal adapter does not use, because it has `inquiry`). It takes attempts in `redirected` or `verifying` that have not changed for that long, and asks the adapter's `inquiry`. A final answer is recorded; a thrown error, a timeout, a `pending` answer, or a success without an amount leaves the attempt `verifying` and the next pass asks again. The SDK also expires attempts left `created` for more than 30 minutes (the plugin default `attemptTtlMs`).
+`verify` is called in the callback request, and again by the payment worker. The worker (`paymentServer.worker()`, started in `apps/api/src/index.ts`; one per deployment) runs a pass every `intervalMs`; `apps/api/src/index.ts` passes none, so the SDK default applies: the smallest `reconcileAfterMs` of the registered adapters, floored at 30 seconds (`zibalDescriptor` declares 60 seconds, so 60 seconds, and a `verifyDeadlineMs` of 20 minutes that the Zibal adapter does not use, because it has `inquiry`). It takes attempts in `redirected` or `verifying` that have not changed for that long, and asks the adapter's `inquiry`. A final answer is recorded; a thrown error, a timeout, a `pending` answer, or a success without an amount leaves the attempt `verifying` and the next pass asks again. The SDK also expires attempts left `created` for more than 30 minutes (the plugin default `attemptTtlMs`).
 
 **Refused verify.** When Zibal answers `verify` with a result code the adapter does not recognise as a payment outcome (102, 103, 104, 115, 203, ...), the adapter throws and the callback records the attempt as retryable. The attempt stays `verifying`; it does not fail at once. The worker closes it later, when `inquiry` returns a final status.
 
@@ -188,7 +188,7 @@ A refund opens in the same transaction as its cause:
 
 Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
 
-Lock order: order, then attempt, then payment, then refund, in every writer.
+Lock order: the order (the target), then the payment, then the refund, in every writer.
 
 ### Who may do what
 
