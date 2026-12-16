@@ -11,7 +11,7 @@ Sources merged here: `docs/product/STOREFRONT-GAPS.md`, `docs/product/FEATURE-PR
 - Paths that start with `modules/`, `shared/`, `app/` or `styles/` are relative to `apps/web/src/`, as in `WEB-REBUILD.md`.
 - Labels kept from the sources: **[checked]** means the source author re-read the code. "Author estimate" means effort sizes (S up to 3 days, M about 1 to 2 weeks, L more than 2 weeks) are not measured. "Unverified" marks facts the sources did not confirm.
 - Standing rules from `AGENTS.md`:
-  - `apps/cms` owns Payload, PostgreSQL, transactions and, by D-6 and D-11, every SMS including the login code. `apps/api` sends no SMS and never accesses the database. Payment gateways stay in `apps/api`.
+  - `apps/cms` owns Payload, PostgreSQL, transactions and SMS state; it queues every SMS, the login code included. `apps/api` sends every SMS through `@nexload-sdk/sms` and never accesses the database. Payment gateways stay in `apps/api`. (D-6, D-7 and D-11 are superseded by the SDK adoption of 2026-12-15.)
   - No `console.*` in app or package source. Use `@nexload-sdk/logger` through `@repo/observability`; load the `logger` skill for any log, catch block, job or outbound call.
   - Branch over unions, statuses and `blockType` with `ts-pattern` `match(...).exhaustive()`.
   - SDK ownership: Persian text, digits, mobile, money and dates through `@nexload-sdk/persian`; SEO through `@nexload-sdk/seo`; cache invalidation through `@nexload-sdk/payload-revalidate`; post-commit side effects through `@nexload-sdk/payload-hooks`; env through `@t3-oss/env-*`.
@@ -29,12 +29,12 @@ Owner decisions, 2026-12-04:
 | D-3 | Superseded by D-15. |
 | D-4 | VAT settings live in the store-settings admin global. |
 | D-5 | No wholesale accounts and no price list per customer group. Quantity pricing per variant is enough. |
-| D-6 | `apps/api` sends no SMS. `apps/cms` owns every SMS (as in the persianpartshop.ir project). |
-| D-7 | SMS provider key is stored encrypted in an admin global, write-only, with the environment variable as fallback. |
+| D-6 | Superseded 2026-12-15 (SDK adoption): `apps/cms` owns SMS state and queues every SMS; `apps/api` sends them through `@nexload-sdk/sms`. Original: `apps/api` sends no SMS; `apps/cms` owns every SMS. |
+| D-7 | Superseded 2026-12-15: the provider key is stored in `sms-providers`, sealed with `NEXLOAD_SEAL_PUBLIC_KEY` and opened only in `apps/api`; there is no environment-variable fallback. Original: encrypted in an admin global with an env fallback. |
 | D-8 | The SMS template list is recorded now (SMS-3, SMS-4). The templates are created at the provider later. |
 | D-9 | No voice-call fallback for the login code. |
 | D-10 | The SMS provider is Kavenegar. |
-| D-11 | Approved: SMS delivery, the login code included, moves to `apps/cms`; the login-code operation stops returning the code; `AGENTS.md` and `SERVICE-BOUNDARIES.md` get the exception. |
+| D-11 | Superseded 2026-12-15: delivery, the login code included, runs in `apps/api` (`sendNow`); CMS still never returns the code to the browser. Original: SMS delivery, the login code included, moves to `apps/cms`; the login-code operation stops returning the code; `AGENTS.md` and `SERVICE-BOUNDARIES.md` get the exception. |
 | D-12 | Shipping follows the pattern of the choobinooo.ir project, extended (SHIP-1 to SHIP-3). |
 | D-13 | A business rule that can change over time is a setting in an admin global, not a constant in code. The return policy is the first case. |
 | D-14 | The seller's legal form and trust-badge status are outside this backlog. Badge codes and legal texts are plain admin settings; the owner fills them. |

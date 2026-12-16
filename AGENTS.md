@@ -111,8 +111,8 @@ Browser / apps/web
 apps/* → packages/contracts → packages/schema
 ```
 
-- `apps/cms` owns Payload CMS, PostgreSQL, transactions, durable state and data integrity. It owns every SMS, the login code included. Only this app initializes Payload or accesses PostgreSQL.
-- `apps/api` is the Bun + oRPC BFF. It owns sessions, public mutation APIs, abuse protection and payment gateways. It sends no SMS. It does not access the database.
+- `apps/cms` owns Payload CMS, PostgreSQL, transactions, durable state and data integrity. It owns SMS state (providers, queue, log, settings, daily limit) and queues every SMS, the login code included, through `@nexload-sdk/sms`; it sends none itself. Only this app initializes Payload or accesses PostgreSQL.
+- `apps/api` is the Bun + oRPC BFF. It owns sessions, public mutation APIs, abuse protection and payment gateways. It sends every SMS (the SDK worker for queued messages, `sendNow` for the login code) and holds the only seal private key that opens provider credentials; it owns no SMS or payment state. It does not access the database.
 - `apps/web` is the Next.js storefront. It owns presentation, RTL/localization, Server/Client boundaries and storefront caching. Public reads may use CMS service endpoints. Customer mutations go through `apps/api`.
 - `packages/schema` owns canonical framework-independent entity definitions and schemas.
 - `packages/contracts` owns network/service contracts and end-to-end type boundaries.
