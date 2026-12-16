@@ -105,7 +105,12 @@ if (!payload) {
   test("tag: create enqueues none, a listed field one rebuild, an unlisted field none", async () => {
     const startedAt = new Date().toISOString();
     const suffix = randomUUID();
-    const rebuildCount = async () => (await searchRows(payload, "search.catalog.rebuild")).length;
+    // Counted, not listed: rows other files left behind can pass the list limit.
+    const rebuildCount = async () => (await payload.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { type: { equals: "search.catalog.rebuild", }, },
+    })).totalDocs;
     const baseline = await rebuildCount();
     const tag = await payload.create({
       collection: "tags",

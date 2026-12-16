@@ -1,5 +1,7 @@
 import type { PayloadRequest } from "payload";
 
+import { commitTransaction, initTransaction, killTransaction } from "payload";
+
 /**
  * Adds a `search.product.sync` outbox row. It joins the caller's transaction
  * through `req`: a rollback removes the row with the catalog write.
@@ -37,4 +39,34 @@ export async function enqueueCatalogSearchRebuild(req: PayloadRequest): Promise<
     overrideAccess: true,
     req,
   });
+}
+
+/**
+ * Adds one `search.catalog.rebuild` row unless a retryable one (fewer than
+ * `maxAttempts` attempts) already exists. Opens and commits its own
+ * transaction: it runs after a failed batch, whose work was already rolled back.
+ */
+export async function enqueueRecoveryCatalogRebuild(req: PayloadRequest, maxAttempts: number): Promise<boolean> {
+  const started = await initTransaction(req);
+
+  try {
+    const { totalDocs } = await req.payload.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      req,
+      where: {
+        attempts: { less_than: maxAttempts, },
+        status: { in: ["pending", "processing", "failed"], },
+        type: { equals: "search.catalog.rebuild", },
+      },
+    });
+
+    if (totalDocs === 0) await enqueueCatalogSearchRebuild(req);
+    if (started) await commitTransaction(req);
+
+    return totalDocs === 0;
+  } catch (error) {
+    if (started) await killTransaction(req);
+    throw error;
+  }
 }

@@ -109,9 +109,9 @@ if (!payload) {
   const { runSearchSync } = await import("./sync.job");
   const database = payload;
 
-  async function runOnce(port: ProductIndexPort) {
+  async function runOnce(port: ProductIndexPort, options?: Parameters<typeof runSearchSync>[4]) {
     const { calls, revalidator } = createTestRevalidator();
-    const result = await runSearchSync(await jobReq(database), port, randomUUID(), revalidator);
+    const result = await runSearchSync(await jobReq(database), port, randomUUID(), revalidator, options);
 
     await revalidator.flush();
 
@@ -284,6 +284,124 @@ if (!payload) {
     assert.ok(index.docs.has(productId), "product events of the batch are covered by the rebuild");
     assert.equal(row.status, "delivered");
     for (const productRow of await productRows(payload, productId)) assert.equal(productRow.status, "delivered");
+  });
+
+  test("an unreachable index leaves events pending, warns once per outage, and warns again after a recovery", async () => {
+    const productId = await publishedProduct();
+    const down = fakeIndex({
+      settingsDrifted: async () => {
+        throw new Error("fetch failed");
+      },
+    });
+    const capture = captureLogs("cms", "trace");
+    const unavailable = () => capture.records().filter((record) => record.event === "search.sync.index_unavailable");
+
+    const first = await runOnce(down.port);
+
+    assert.deepEqual(first.result, { failed: 0, rebuilt: false, removed: 0, synced: 0, });
+    assert.equal(first.calls.length, 0);
+    assert.equal(unavailable().length, 1);
+    assert.equal(unavailable()[0]?.level, "warn");
+    for (const row of await productRows(payload, productId)) {
+      assert.equal(row.status, "pending");
+      assert.equal(row.attempts, 0);
+    }
+
+    await runOnce(down.port);
+    assert.equal(unavailable().length, 1, "one warning per outage");
+
+    const up = fakeIndex();
+
+    await runOnce(up.port);
+    assert.ok(up.docs.has(productId));
+    assert.equal(capture.records().filter((record) => record.event === "search.sync.index_recovered").length, 1);
+
+    await runOnce(down.port);
+    assert.equal(unavailable().length, 2, "a new outage warns again");
+    // Ends reachable, so the outage flag does not leak into later tests.
+    await runOnce(fakeIndex().port);
+  });
+
+  test("an event that fails for the last time enqueues one catalog rebuild", async () => {
+    const retryableRebuilds = async () => (await payload.find({
+      collection: "outbox-events",
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+      where: {
+        attempts: { less_than: 10, },
+        status: { in: ["pending", "failed", "processing"], },
+        type: { equals: "search.catalog.rebuild", },
+      },
+    })).docs;
+    const failing = fakeIndex({
+      upsert: async () => {
+        throw new Error("meilisearch unavailable");
+      },
+    });
+    const lastAttempt = async (productId: number) => {
+      // One attempt left: the next claim reaches the maximum.
+      await payload.update({
+        collection: "outbox-events",
+        data: { attempts: 9, },
+        overrideAccess: true,
+        where: { aggregateId: { equals: String(productId), }, type: { equals: "search.product.sync", }, },
+      });
+      await runOnce(failing.port);
+    };
+
+    assert.equal((await retryableRebuilds()).length, 0);
+    const firstId = await publishedProduct();
+
+    await lastAttempt(firstId);
+    for (const row of await productRows(payload, firstId)) assert.equal(row.attempts, 10);
+    const rebuilds = await retryableRebuilds();
+
+    assert.equal(rebuilds.length, 1);
+    assert.equal(rebuilds[0]?.status, "pending");
+    cleanup.push(() => payload.delete({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { id: { in: rebuilds.map((row) => row.id), }, },
+    }));
+
+    // The pending rebuild stays due while a second event fails for good: no duplicate.
+    const secondId = await publishedProduct();
+
+    await payload.update({
+      collection: "outbox-events",
+      data: { nextAttemptAt: new Date(Date.now() + 60_000).toISOString(), },
+      overrideAccess: true,
+      where: { id: { in: rebuilds.map((row) => row.id), }, },
+    });
+    await lastAttempt(secondId);
+    assert.equal((await retryableRebuilds()).length, 1);
+
+    await payload.update({
+      collection: "outbox-events",
+      data: { nextAttemptAt: new Date(Date.now() - 1_000).toISOString(), },
+      overrideAccess: true,
+      where: { id: { in: rebuilds.map((row) => row.id), }, },
+    });
+    const index = fakeIndex();
+
+    await runOnce(index.port);
+    assert.equal(index.calls.replaceAll, 1);
+    assert.ok(index.docs.has(firstId) && index.docs.has(secondId), "the rebuild restores both products");
+  });
+
+  test("one run keeps claiming until fewer than the claim limit are due", async () => {
+    const productIds = [await publishedProduct(), await publishedProduct(), await publishedProduct()];
+    const index = fakeIndex();
+    const { calls, result } = await runOnce(index.port, { claimLimit: 2, });
+
+    assert.ok(index.calls.upsert >= 2, "more than one batch");
+    for (const productId of productIds) {
+      assert.ok(index.docs.has(productId));
+      for (const row of await productRows(payload, productId)) assert.equal(row.status, "delivered");
+    }
+    assert.ok(result.synced >= productIds.length);
+    assert.equal(calls.length, 1, "one revalidation after the loop");
   });
 
   test("a second run while one is in progress returns without claiming", async () => {
