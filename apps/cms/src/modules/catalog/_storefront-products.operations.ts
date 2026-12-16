@@ -1,14 +1,17 @@
 import type { Where } from "payload";
 
-import { relationId } from "@/shared/lib";
+import { currentCmsLogger, relationId } from "@/shared/lib";
 
-import type { ProductVariant } from "../../generated/payload-types";
+import type { ProductIndexPort, ProductSearchRequest } from "../search";
 import type { CatalogHandlers } from "./product.types";
 
+import { productIndex, toProductSearchRequest } from "../search";
+import { loadProductCards, toProductCards } from "./_product-cards.service";
 import { searchFilters } from "./_search-query.util";
-import { toProductCard } from "./product-card.mapper";
 
-export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProducts"] = async ({ input, req, }) => {
+type ListStorefrontProductsArgs = Parameters<CatalogHandlers["listStorefrontProducts"]>[0];
+
+async function listFromPostgres({ input, req, }: ListStorefrontProductsArgs) {
   const filters: Where[] = [
     { status: { equals: "published", }, }
   ];
@@ -157,48 +160,71 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
   const pageProducts = priceSort
     ? sortedProducts.slice(pageStart, pageStart + input.pageSize)
     : sortedProducts;
-  const productIds = pageProducts.map((product) => product.id);
-  const [variantsResult, mediaResult] = productIds.length === 0
-    ? [
-      { docs: [] as ProductVariant[], },
-      { docs: [], },
-    ]
-    : await Promise.all([
-      req.payload.find({
-        collection: "product-variants",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: {
-          and: [
-            { product: { in: productIds, }, },
-            { active: { equals: true, }, }
-          ],
-        },
-      }),
-      req.payload.find({
-        collection: "product-media",
-        depth: 1,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        sort: "sortOrder",
-        where: { product: { in: productIds, }, },
-      }),
-    ]);
 
   return {
     facets: null,
-    items: pageProducts.map((product) => toProductCard(
-      product,
-      variantsResult.docs.filter((variant) => relationId(variant.product) === product.id),
-      mediaResult.docs.filter((item) => relationId(item.product) === product.id),
-      req.url,
-    )),
+    items: await toProductCards(req, pageProducts),
     page: input.page,
     pageSize: input.pageSize,
     totalItems: result.totalDocs,
     totalPages: Math.ceil(result.totalDocs / input.pageSize),
   };
-};
+}
+
+const SEARCH_TIMEOUT_MS = 800;
+
+/** Rejects when `signal` aborts, so an index call that ignores the signal still ends. */
+function abortion(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true, });
+  });
+}
+
+async function listFromIndex(
+  { input, req, }: ListStorefrontProductsArgs,
+  searchRequest: ProductSearchRequest,
+  index: ProductIndexPort,
+) {
+  const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
+  const searched = await Promise.race([index.search(searchRequest, signal), abortion(signal)]);
+
+  return {
+    facets: searched.facets,
+    items: await loadProductCards(req, searched.ids),
+    page: input.page,
+    pageSize: input.pageSize,
+    totalItems: searched.totalHits,
+    totalPages: Math.ceil(searched.totalHits / input.pageSize),
+  };
+}
+
+/**
+ * Text queries go to Meilisearch; everything else, and any index failure, runs
+ * the Postgres path. `getIndex` is the test seam.
+ */
+export function createListStorefrontProductsHandler(
+  getIndex: () => ProductIndexPort | null,
+): CatalogHandlers["listStorefrontProducts"] {
+  return async (args) => {
+    const searchRequest = toProductSearchRequest(args.input);
+    const index = searchRequest === null ? null : getIndex();
+
+    if (searchRequest === null || index === null) return listFromPostgres(args);
+    const startedAt = Date.now();
+
+    try {
+      return await listFromIndex(args, searchRequest, index);
+    } catch (error) {
+      // The query text is never logged: it is user input.
+      currentCmsLogger("catalog").warn({
+        durationMs: Date.now() - startedAt,
+        event: "catalog.search.fallback",
+        reason: error instanceof Error ? error.name : "UnknownError",
+      }, "Search index unavailable; answered from Postgres");
+
+      return listFromPostgres(args);
+    }
+  };
+}
+
+export const listStorefrontProductsHandler = createListStorefrontProductsHandler(productIndex);
