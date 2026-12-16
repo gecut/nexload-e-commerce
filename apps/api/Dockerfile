@@ -1,4 +1,8 @@
-FROM node:24.16.0-alpine AS base
+# CI passes the ghcr.io mirrors of these images (see .github/workflows/mirror-base-images.yml), so a
+# build does not depend on Docker Hub's anonymous pull limit. Local builds use Docker Hub.
+ARG NODE_IMAGE=node:24.16.0-alpine
+ARG BUN_IMAGE=oven/bun:1.3.5-slim
+FROM ${NODE_IMAGE} AS base
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
@@ -27,7 +31,7 @@ RUN pnpm install --frozen-lockfile
 COPY --from=prepare /app/out/full/ .
 
 # --- Bun Builder ---
-FROM oven/bun:1.3.5-slim AS builder
+FROM ${BUN_IMAGE} AS builder
 
 WORKDIR /app
 
@@ -36,7 +40,7 @@ COPY --from=dependencies /app/ .
 RUN bun build apps/api/src/index.ts --outdir dist --target bun --format esm --splitting --minify
 
 # --- Runtime ---
-FROM oven/bun:1.3.5-slim AS runtime
+FROM ${BUN_IMAGE} AS runtime
 
 WORKDIR /app
 

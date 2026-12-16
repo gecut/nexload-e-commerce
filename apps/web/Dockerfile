@@ -1,4 +1,7 @@
-FROM node:24.16.0-alpine AS base
+# CI passes the ghcr.io mirrors of these images (see .github/workflows/mirror-base-images.yml), so a
+# build does not depend on Docker Hub's anonymous pull limit. Local builds use Docker Hub.
+ARG NODE_IMAGE=node:24.16.0-alpine
+FROM ${NODE_IMAGE} AS base
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
@@ -38,7 +41,7 @@ ENV BUILD_REV=$BUILD_REV
 RUN pnpm exec turbo run build --filter web --cache= --ui stream
 
 # --- Runtime ---
-FROM node:24.16.0-alpine AS runtime
+FROM ${NODE_IMAGE} AS runtime
 
 RUN apk add --no-cache libc6-compat
 

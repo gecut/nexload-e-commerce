@@ -55,16 +55,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
+      # Log in first: the builder image and the base images come from the ghcr.io mirrors, not Docker Hub.
       - name: Log in to GitHub Container Registry
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=ghcr.io/${{ github.repository }}/mirror-buildkit:buildx-stable-1
 
       - name: Extract metadata (tags, labels)
         id: meta
@@ -96,6 +98,8 @@ jobs:
           # GitHub Actions cache quota.
           cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope={0}', matrix.service) || '' }}
           build-args: |
+            NODE_IMAGE=ghcr.io/${{ github.repository }}/mirror-node:24.16.0-alpine
+            BUN_IMAGE=ghcr.io/${{ github.repository }}/mirror-bun:1.3.5-slim
             BUILD_DATE=${{ github.event.repository.updated_at }}
             BUILD_REV=${{ github.sha }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://api.kolahatbox.ir/rpc' }}
