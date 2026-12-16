@@ -211,6 +211,71 @@ if (!payload) {
     );
   });
 
+  // Zibal's verify deadline (20 min) plus the shop's margin (5 min): the window a verifying attempt counts as a payment.
+  const IN_WINDOW_AGE_MS = 24 * 60_000;
+  const PAST_WINDOW_AGE_MS = 26 * 60_000;
+
+  test("a verifying attempt younger than its method's verify window keeps the payment in progress", async () => {
+    const { hasVerifyingInvoiceAttempt, invoiceRefOf } = await import("@/shared/lib");
+    const order = await pendingOrder(payload);
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
+
+    await createFixtureSdkAttempt(payload, { createdAt: new Date(Date.now() - IN_WINDOW_AGE_MS), status: "verifying", target, });
+
+    assert.equal(await hasVerifyingInvoiceAttempt(await localReq(payload), [invoiceRefOf(target)]), true);
+  });
+
+  test("a verifying attempt of an unknown method type uses the largest registered verify window", async () => {
+    const { hasVerifyingInvoiceAttempt, invoiceRefOf } = await import("@/shared/lib");
+    const order = await pendingOrder(payload);
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
+
+    const attempt = await createFixtureSdkAttempt(payload, {
+      createdAt: new Date(Date.now() - IN_WINDOW_AGE_MS),
+      methodType: "retired-gateway",
+      status: "verifying",
+      target,
+    });
+
+    assert.equal(await hasVerifyingInvoiceAttempt(await localReq(payload), [invoiceRefOf(target)]), true);
+    await payload.update({
+      collection: "payment-attempts",
+      data: { createdAt: new Date(Date.now() - PAST_WINDOW_AGE_MS).toISOString(), },
+      id: attempt.id,
+      overrideAccess: true,
+    });
+    assert.equal(await hasVerifyingInvoiceAttempt(await localReq(payload), [invoiceRefOf(target)]), false);
+  });
+
+  test("a verifying attempt past its verify window no longer blocks resolveInvoice", async () => {
+    const { paymentHandlers } = await import("./payment.operations");
+    const { hasVerifyingInvoiceAttempt, invoiceRefOf } = await import("@/shared/lib");
+    const order = await pendingOrder(payload);
+    const customerId = typeof order.customer === "number" ? order.customer : order.customer.id;
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
+    const abandoned = await createFixtureSdkAttempt(payload, {
+      createdAt: new Date(Date.now() - PAST_WINDOW_AGE_MS),
+      status: "verifying",
+      target,
+    });
+
+    assert.equal(await hasVerifyingInvoiceAttempt(await localReq(payload), [invoiceRefOf(target)]), false);
+    const result = await paymentHandlers.resolveInvoice({
+      errors: fixtureOperationErrors,
+      input: { customerId, target, },
+      operation,
+      req: await localReq(payload, await customerAssertionHeaders(customerId)),
+    });
+
+    // The invoice stays open, so the customer starts a new attempt on it; the abandoned one keeps its status.
+    assert.equal(result.amount, ORDER_AMOUNT);
+    assert.equal((await invoiceOf(payload, result.invoiceId)).status, "open");
+    assert.equal(
+      (await payload.findByID({ collection: "payment-attempts", depth: 0, id: abandoned.id, overrideAccess: true, })).status,
+      "verifying",
+    );
+  });
+
   test("cancelling an order cancels its open invoice", async () => {
     const { applyOrderTransition } = await import("@/modules/orders");
     const { ensureTargetInvoice } = await import("@/shared/lib");

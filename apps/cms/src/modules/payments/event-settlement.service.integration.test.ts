@@ -292,6 +292,61 @@ if (!payload) {
     ]);
   });
 
+  test("an attempt abandoned past its verify window lets the order expire; its late success still opens the incident refund", async () => {
+    const { expireOrder } = await import("@/modules/orders");
+    const { cmsEnv } = await import("@/shared/lib");
+    const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
+    const target = orderTarget(order);
+    // Zibal's inquiry answers `pending` for an unpaid trackId, so the SDK leaves the attempt `verifying` for good.
+    const attempt = await createFixtureSdkAttempt(payload, {
+      authority: `abandoned-${order.id}`,
+      createdAt: new Date(Date.now() - 26 * 60_000),
+      status: "verifying",
+      target,
+    });
+    const invoiceId = Number(typeof attempt.invoice === "number" ? attempt.invoice : attempt.invoice.id);
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const { paymentId, } = await ensureTargetInvoice(await serviceReq(payload), target);
+
+    assert.equal(await expireOrder(await serviceReq(payload), order.id), true);
+    assert.equal(await orderStatus(payload, order.id), "expired");
+    assert.equal((await payload.findByID({ collection: "payment-invoices", depth: 0, id: invoiceId, overrideAccess: true, })).status, "cancelled");
+
+    // The provider confirms the old attempt late, through the SDK operation the API worker calls.
+    const endpoint = payload.config.endpoints.find((candidate) => (
+      candidate.path === "/operations/payment/recordVerification" && candidate.method === "post"
+    ));
+    const req = await eventReq(payload);
+    const body = JSON.stringify({
+      attemptId: String(attempt.id),
+      result: { status: "paid", verifiedAmount: toman(ORDER_AMOUNT), },
+    });
+
+    req.headers = new Headers({ authorization: `Bearer ${cmsEnv.paymentServiceToken}`, "content-type": "application/json", });
+    Object.assign(req, { text: () => Promise.resolve(body), });
+    assert.ok(endpoint);
+    const response = await endpoint.handler(req);
+
+    assert.equal(response.status, 200);
+    assert.equal(
+      (await payload.findByID({ collection: "payment-attempts", depth: 0, id: attempt.id, overrideAccess: true, })).status,
+      "paid",
+    );
+
+    // The SDK writes `onInvoicePaidLate` and dispatches it after its commit; the shop handler books the refund.
+    let refunds = await refundsOf(payload, paymentId);
+
+    for (let tries = 0; refunds.length === 0 && tries < 50; tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      refunds = await refundsOf(payload, paymentId);
+    }
+
+    assert.equal(await orderStatus(payload, order.id), "expired");
+    assert.equal((await paymentOf(payload, paymentId)).paidAmount, ORDER_AMOUNT);
+    assert.deepEqual(refunds.map(({ amount, cause, }) => ({ amount, cause, })), [{ amount: ORDER_AMOUNT, cause: "verification-incident", }]);
+    assert.deepEqual((await settlementsOf(payload, paymentId)).map(({ kind, }) => kind), ["late"]);
+  });
+
   for (const name of ["onInvoicePaid", "onInvoicePaidLate"] as const) {
     test(`${name} for an order the admin cancelled opens the incident refund; the order stays cancelled`, async () => {
       const { applyOrderTransition } = await import("@/modules/orders");

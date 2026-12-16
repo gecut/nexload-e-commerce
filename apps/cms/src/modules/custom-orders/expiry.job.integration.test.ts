@@ -55,6 +55,25 @@ if (!payload) {
     assert.equal(await storedStatus(payload, customOrder.id), "expired");
   });
 
+  test("expiry proceeds past a verifying attempt older than its verify window", async () => {
+    const { expireCustomOrder } = await import("./expiry.job");
+    const customer = await createFixtureCustomer(payload);
+    const customOrder = await createFixtureCustomOrder(payload, {
+      customer,
+      depositDeadline: new Date(Date.now() - 60_000).toISOString(),
+    });
+
+    // Zibal's 20 min verify deadline plus the shop's 5 min margin have passed: the attempt was abandoned.
+    await createFixtureSdkAttempt(payload, {
+      createdAt: new Date(Date.now() - 26 * 60_000),
+      status: "verifying",
+      target: { customOrderId: customOrder.id, purpose: "deposit", targetType: "custom-order", },
+    });
+
+    assert.equal(await expireCustomOrder(await jobReq(payload), customOrder.id), true);
+    assert.equal(await storedStatus(payload, customOrder.id), "expired");
+  });
+
   test("expiry cancels the open deposit invoice of an expired custom order", async () => {
     const { expireCustomOrder } = await import("./expiry.job");
     const { ensureTargetInvoice } = await import("@/shared/lib");

@@ -368,11 +368,18 @@ export async function createFixtureCustomOrderPayment(
 
 /**
  * An SDK `payment-attempts` row on the target's invoice, as the SDK writes it; the invoice is created when missing.
- * The target must owe a positive amount (an order fixture needs a `finalAmount`).
+ * The target must owe a positive amount (an order fixture needs a `finalAmount`). `createdAt` backdates the attempt,
+ * `methodType` overrides the Zibal snapshot type, and `authority` sets the provider's id (a provider result needs one).
  */
 export async function createFixtureSdkAttempt(
   payload: Payload,
-  input: { status: NonNullable<PaymentAttempt["status"]>; target: InvoiceTarget },
+  input: {
+    authority?: string;
+    createdAt?: Date;
+    methodType?: string;
+    status: NonNullable<PaymentAttempt["status"]>;
+    target: InvoiceTarget;
+  },
 ): Promise<PaymentAttempt> {
   const { ensureTargetInvoice } = await import("@/shared/lib");
   const req = await createLocalReq({ context: FIXTURE_CONTEXT, }, payload);
@@ -389,9 +396,11 @@ export async function createFixtureSdkAttempt(
       idempotencyKey: randomUUID(),
       idempotencyScope: randomUUID(),
       invoice: Number(invoiceId),
-      methodSnapshot: { adjustmentPercent: 0, title: "زیبال", type: "zibal", },
+      methodSnapshot: { adjustmentPercent: 0, title: "زیبال", type: input.methodType ?? "zibal", },
       payableAmount: money,
       status: input.status,
+      ...(input.authority ? { authority: input.authority, } : {}),
+      ...(input.createdAt ? { createdAt: input.createdAt.toISOString(), } : {}),
     },
     overrideAccess: true,
   });

@@ -16,6 +16,7 @@ export {
   cmsOperationAccess,
   serviceOperationAccess,
 } from "./operation.access";
+export { PAYMENT_METHOD_TYPES } from "./payment-method-types.constants";
 export { isUniqueViolation } from "./postgres-errors.util";
 export {
   lockCartsForUpdate,

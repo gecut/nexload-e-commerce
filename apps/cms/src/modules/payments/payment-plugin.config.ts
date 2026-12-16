@@ -1,10 +1,8 @@
 import type { Config, Field, Plugin } from "payload";
 
-import { zibalDescriptor } from "@repo/contracts/payment-descriptors";
 import { createServiceLogger } from "@repo/observability";
 
-import { cmsEnv, isAdmin } from "@/shared/lib";
-import { mockDescriptor } from "@nexload-sdk/payment";
+import { cmsEnv, isAdmin, PAYMENT_METHOD_TYPES } from "@/shared/lib";
 import { type PaymentEventHandlers, paymentPlugin } from "@nexload-sdk/payment/payload";
 
 /** The SDK task that re-dispatches undispatched payment events; the host schedules it. */
@@ -66,10 +64,8 @@ export function createShopPaymentPlugin(options: { events?: Partial<PaymentEvent
     cardToCard: { enabled: false, },
     isAdmin: (req) => isAdmin(req.user),
     logger: createServiceLogger("cms", "payment").child({ component: "payment", }),
-    // The mock type stays in every environment: it is the `payment-methods.type` enum, and a schema that depends on
-    // NODE_ENV would drop `mock` from a migration generated under production. A live mock method cannot take a
-    // payment anyway: the API registers the mock adapter only outside production, so its start fails.
-    methodTypes: [zibalDescriptor, mockDescriptor],
+    // `PAYMENT_METHOD_TYPES` keeps the mock type in every environment; see its comment.
+    methodTypes: PAYMENT_METHOD_TYPES,
     ownerCollection: "customers",
     sealPublicKey: cmsEnv.sealPublicKey,
     serviceToken: cmsEnv.paymentServiceToken,
