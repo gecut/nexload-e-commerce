@@ -1,1 +1,8 @@
-export { type NotificationOutboxEvent, notificationOutboxEventSchema, type OutboxEvent, outboxEventSchema } from "./outbox-event.schema";
+export {
+  type NotificationOutboxEvent,
+  notificationOutboxEventSchema,
+  type OutboxEvent,
+  outboxEventSchema,
+  type SearchOutboxEvent,
+  searchOutboxEventSchema
+} from "./outbox-event.schema";

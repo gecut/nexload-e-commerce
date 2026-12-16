@@ -100,3 +100,12 @@ export const productVariantProjectionSchema = z.object({
   stockQuantity: productVariantEntity.fields.stockQuantity.schema,
   title: productVariantEntity.fields.title.schema,
 });
+
+const facetCountsSchema = z.record(z.string(), z.number().int().nonnegative());
+
+export const storefrontFacetsSchema = z.object({
+  categories: facetCountsSchema,
+  tags: facetCountsSchema,
+});
+
+export type StorefrontFacets = z.infer<typeof storefrontFacetsSchema>;

@@ -28,7 +28,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     const category = categories.docs[0];
 
     if (!category) {
-      return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
+      return { facets: null, items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
     }
     // A parent category also lists the products filed only under its children.
     const children = await req.payload.find({
@@ -62,7 +62,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     });
 
     if (tags.docs.length !== requestedTags.length) {
-      return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
+      return { facets: null, items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
     }
     const tagLinks = await req.payload.find({
       collection: "product-tags",
@@ -126,7 +126,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     });
 
     if (intersection.length === 0) {
-      return { items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
+      return { facets: null, items: [], page: input.page, pageSize: input.pageSize, totalItems: 0, totalPages: 0, };
     }
     filters.push({ id: { in: intersection, }, });
   }
@@ -189,6 +189,7 @@ export const listStorefrontProductsHandler: CatalogHandlers["listStorefrontProdu
     ]);
 
   return {
+    facets: null,
     items: pageProducts.map((product) => toProductCard(
       product,
       variantsResult.docs.filter((variant) => relationId(variant.product) === product.id),

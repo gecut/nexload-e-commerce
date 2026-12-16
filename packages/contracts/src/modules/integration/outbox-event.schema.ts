@@ -3,7 +3,8 @@ import {
   orderEntity,
   paymentEntity,
   paymentRefundEntity,
-  paymentRejectionReasonSchema
+  paymentRejectionReasonSchema,
+  productEntity
 } from "@repo/schema";
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
@@ -88,7 +89,23 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
   ]
 );
 
-export const outboxEventSchema = notificationOutboxEventSchema;
+export const searchOutboxEventSchema = z.discriminatedUnion(
+  "type", [
+    z.object({
+      payload: z.object({ productId: productEntity.idSchema, }),
+      type: z.literal("search.product.sync"),
+    }),
+    z.object({
+      payload: z.object({}).strict(),
+      type: z.literal("search.catalog.rebuild"),
+    })
+  ]
+);
+
+export const outboxEventSchema = z.discriminatedUnion(
+  "type", [...notificationOutboxEventSchema.options, ...searchOutboxEventSchema.options]
+);
 
 export type NotificationOutboxEvent = z.infer<typeof notificationOutboxEventSchema>;
+export type SearchOutboxEvent = z.infer<typeof searchOutboxEventSchema>;
 export type OutboxEvent = z.infer<typeof outboxEventSchema>;

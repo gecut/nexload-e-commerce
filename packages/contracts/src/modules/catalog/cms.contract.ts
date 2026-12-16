@@ -9,6 +9,7 @@ import {
   mediaProjectionSchema,
   productCardSchema,
   productVariantProjectionSchema,
+  storefrontFacetsSchema,
   tagProjectionSchema
 } from "./projection.schema";
 
@@ -79,6 +80,7 @@ export const catalogCmsContract = {
         .default([]),
     }),
     output: z.object({
+      facets: storefrontFacetsSchema.nullable(),
       items: z.array(productCardSchema),
       page: z.number().int()
         .positive(),
