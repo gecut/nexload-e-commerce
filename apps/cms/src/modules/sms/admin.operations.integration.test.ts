@@ -25,9 +25,14 @@ if (!payload) {
   };
   const call = { errors: fixtureOperationErrors, operation, };
 
-  test("recordCredit then getCredit returns the value and the time, and keeps the other settings", async () => {
+  test("recordCredit then getCredit returns the value and the time, and keeps the other settings", async (t) => {
     const req = await adminReq();
+    // sms-settings is shared by every test file: put the limit back so later tests see the value they expect.
+    const { dailyLimitPerPhone: originalLimit, } = await payload.findGlobal({ slug: "sms-settings", depth: 0, overrideAccess: true, });
 
+    t.after(async () => {
+      await payload.updateGlobal({ slug: "sms-settings", data: { dailyLimitPerPhone: originalLimit, }, overrideAccess: true, });
+    });
     await payload.updateGlobal({ slug: "sms-settings", data: { dailyLimitPerPhone: 7, }, overrideAccess: true, });
     const readAt = "2026-12-15T10:20:30.000Z";
 
