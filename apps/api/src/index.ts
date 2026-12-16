@@ -116,10 +116,12 @@ async function shutdown (signal: string) {
     lifecycleLogger, { event: "api.lifecycle", signal, }, "Starting graceful shutdown"
   );
   try {
-    await paymentWorker.stop();
+    // Order matters: stop taking requests first (in-flight ones finish), so no request starts work after its worker
+    // has gone; then stop the background workers one by one, each awaited until its current pass ends.
+    await server.stop();
     await smsWorker.stop();
     await smsCreditJob.stop();
-    await server.stop();
+    await paymentWorker.stop();
     writeSuccess(
       lifecycleLogger, {
         durationMs: Math.max(
