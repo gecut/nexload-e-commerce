@@ -30,7 +30,13 @@ COPY --from=prepare /app/out/full/ .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN pnpm exec turbo run build --filter cms --cache= --ui stream
+# Build-only placeholders: the SMS and payment plugins validate their options while Next.js collects page
+# data. Nothing here is a secret and none of it reaches the runtime image; the real values come from the
+# container environment.
+RUN SMS_SERVICE_TOKEN=build-only-placeholder-not-a-secret-0000 \
+    PAYMENT_SERVICE_TOKEN=build-only-placeholder-not-a-secret-0000 \
+    NEXLOAD_SEAL_PUBLIC_KEY='-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAHk5fuHxeq6z4gupVzVrdl32c4qxkixb8HNhqV84yxSg=\n-----END PUBLIC KEY-----' \
+    pnpm exec turbo run build --filter cms --cache= --ui stream
 
 # --- Runtime ---
 FROM node:24.16.0-alpine AS runtime
