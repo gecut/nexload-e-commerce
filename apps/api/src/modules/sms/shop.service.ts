@@ -4,10 +4,10 @@ import { createServiceLogger, type Logger } from "@repo/observability";
 import type { SmsCmsClient } from "@nexload-sdk/sms/server";
 
 import { createSmsServer, type SmsServer } from "@nexload-sdk/sms/server";
-import { kavenegarAdapter, mockSmsAdapter } from "@nexload-sdk/sms/server/adapters";
 
 import { apiEnv } from "../../shared/lib/env.constants";
 import { smsCmsClient } from "./_cms.adapter";
+import { shopSmsAdapters } from "./_provider-adapters.util";
 
 export type ShopSmsServer = SmsServer<typeof smsTemplates>;
 
@@ -21,7 +21,7 @@ export function createShopSmsServer (deps: {
   sealPrivateKeys?: string[]
 }): ShopSmsServer {
   return createSmsServer({
-    adapters: [kavenegarAdapter, mockSmsAdapter()],
+    adapters: shopSmsAdapters(apiEnv.nodeEnv),
     cms: deps.cms,
     ...(deps.fetch ? { fetch: deps.fetch, } : {}),
     logger: deps.logger ?? createServiceLogger(

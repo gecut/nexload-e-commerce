@@ -13,6 +13,9 @@ export function createShopSmsPlugin(): Plugin {
     sealPublicKey: cmsEnv.sealPublicKey,
     serviceToken: cmsEnv.smsServiceToken,
     isAdmin: (req) => isAdmin(req.user),
+    // The mock type stays in every environment: it is the `sms-providers.type` enum, and a schema that depends on
+    // NODE_ENV would drop `mock` from a migration generated under production. A live mock provider cannot send
+    // anyway: the API registers the mock adapter only outside production.
     providerTypes: [kavenegarDescriptor, mockSmsDescriptor],
     templates: smsTemplates,
     retry: { maxTries: 5, baseDelayMs: 60_000, maxDelayMs: 3_600_000, },
