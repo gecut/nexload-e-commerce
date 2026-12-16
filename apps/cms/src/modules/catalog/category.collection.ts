@@ -4,6 +4,7 @@ import { categoryEntity } from "@repo/schema/catalog/category";
 import { APIError } from "payload";
 
 import { categoryTags, revalidator } from "@/modules/integration";
+import { mergeSearchHooks, taxonomySearchHooks } from "@/modules/search";
 import { nobody, publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
@@ -56,11 +57,11 @@ export const Categories: CollectionConfig = {
     useAsTitle: "title",
   },
   fields: payloadFields(categoryEntity).all(),
-  hooks: {
+  hooks: mergeSearchHooks({
     ...revalidator.hooks("categories", {
       isPublic: (doc,) => doc.active !== false,
       tags: ({ doc, previousDoc, },) => categoryTags(doc, previousDoc,),
     },),
     beforeChange: [preventCategoryCycle],
-  },
+  }, taxonomySearchHooks(["slug", "title", "parent"])),
 };

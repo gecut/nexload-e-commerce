@@ -9,6 +9,7 @@ import { productEntity } from "@repo/schema/catalog/product";
 import { APIError } from "payload";
 
 import { productDocumentTags, revalidator } from "@/modules/integration";
+import { mergeSearchHooks, productSearchHooks } from "@/modules/search";
 import {
   configureRichTextEditor,
   nobody,
@@ -155,11 +156,11 @@ export const Products: CollectionConfig = {
     "description",
     "product-description",
   ),
-  hooks: {
+  hooks: mergeSearchHooks({
     ...revalidator.hooks("products", {
       isPublic: (doc,) => doc.status === "published",
       tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],
-  },
+  }, productSearchHooks()),
 };

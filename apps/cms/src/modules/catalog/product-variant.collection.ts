@@ -4,6 +4,7 @@ import { productVariantEntity } from "@repo/schema/catalog/product-variant";
 import { APIError } from "payload";
 
 import { productRelationTags, revalidator } from "@/modules/integration";
+import { mergeSearchHooks, productRelationSearchHooks } from "@/modules/search";
 import { publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
@@ -100,11 +101,11 @@ export const ProductVariants: CollectionConfig = {
     useAsTitle: "sku",
   },
   fields: payloadFields(productVariantEntity).all(),
-  hooks: {
+  hooks: mergeSearchHooks({
     ...revalidator.hooks("product-variants", {
       isPublic: (doc,) => doc.active !== false,
       tags: ({ doc, },) => productRelationTags(doc,),
     },),
     beforeChange: [validateVariantPricing],
-  },
+  }, productRelationSearchHooks()),
 };
