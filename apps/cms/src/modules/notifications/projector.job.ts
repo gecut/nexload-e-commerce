@@ -3,11 +3,11 @@ import type { PayloadRequest, TaskConfig } from "payload";
 
 import { randomUUID } from "node:crypto";
 
-import { sql } from "@payloadcms/db-postgres";
 import { notificationOutboxEventSchema } from "@repo/contracts/cms";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { logCmsJobItemError, postgresTransaction, withCmsJob } from "@/shared/lib";
+import { claimOutboxEvents, markOutboxDelivered, markOutboxFailed } from "@/modules/integration";
+import { logCmsJobItemError, withCmsJob } from "@/shared/lib";
 
 import { projectNotificationEvent } from "./_event-projection.service";
 
@@ -32,111 +32,13 @@ export async function claimNotificationEvents(
   req: PayloadRequest,
   workerId: string,
 ): Promise<number[]> {
-  const started = await initTransaction(req);
-
-  try {
-    const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
-      WITH candidates AS (
-        SELECT id
-        FROM outbox_events
-        WHERE attempts < ${MAX_PROJECTION_ATTEMPTS}
-          AND next_attempt_at <= now()
-          AND type IN (${sql.join(
-            NOTIFICATION_EVENT_TYPES.map((type) => sql`${type}`),
-            sql`, `,
-          )})
-          AND (
-            status IN ('pending', 'failed')
-            OR (
-              status = 'processing'
-              AND claimed_at < ${new Date(
-                Date.now() - PROJECTION_CLAIM_TIMEOUT_MS
-              ).toISOString()}
-            )
-          )
-        ORDER BY created_at
-        FOR UPDATE SKIP LOCKED
-        LIMIT ${CLAIM_LIMIT}
-      )
-      UPDATE outbox_events AS events
-      SET
-        attempts = events.attempts + 1,
-        status = 'processing',
-        claimed_at = now(),
-        claimed_by = ${workerId},
-        updated_at = now()
-      FROM candidates
-      WHERE events.id = candidates.id
-      RETURNING events.id
-    `);
-
-    if (started) await commitTransaction(req);
-
-    return claimed.rows.map((row) => row.id);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
-}
-
-async function markProjectionFailure(
-  req: PayloadRequest,
-  eventId: number,
-  attempts: number,
-  expectedOwner: string,
-): Promise<boolean> {
-  const terminal = attempts >= MAX_PROJECTION_ATTEMPTS;
-  const started = await initTransaction(req);
-
-  try {
-    const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
-      UPDATE outbox_events
-      SET
-        attempts = ${terminal ? MAX_PROJECTION_ATTEMPTS : attempts},
-        claimed_at = NULL,
-        claimed_by = NULL,
-        last_error = 'NOTIFICATION_PROJECTION_FAILED',
-        next_attempt_at = ${new Date(
-          Date.now() + Math.min(3_600_000, 2 ** attempts * 1_000)
-        ).toISOString()},
-        status = 'failed',
-        updated_at = now()
-      WHERE id = ${eventId}
-        AND status = 'processing'
-        AND claimed_by = ${expectedOwner}
-      RETURNING id
-    `);
-
-    if (started) await commitTransaction(req);
-
-    return updated.rows.length === 1;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
-}
-
-async function markProjectionDelivered(
-  req: PayloadRequest,
-  eventId: number,
-  expectedOwner: string,
-): Promise<boolean> {
-  const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
-    UPDATE outbox_events
-    SET
-      claimed_at = NULL,
-      claimed_by = NULL,
-      delivered_at = now(),
-      last_error = NULL,
-      status = 'delivered',
-      updated_at = now()
-    WHERE id = ${eventId}
-      AND status = 'processing'
-      AND claimed_by = ${expectedOwner}
-    RETURNING id
-  `);
-
-  return updated.rows.length === 1;
+  return claimOutboxEvents(req, {
+    claimTimeoutMs: PROJECTION_CLAIM_TIMEOUT_MS,
+    limit: CLAIM_LIMIT,
+    maxAttempts: MAX_PROJECTION_ATTEMPTS,
+    types: NOTIFICATION_EVENT_TYPES,
+    workerId,
+  });
 }
 
 export async function projectClaimedNotificationEvent(
@@ -166,7 +68,7 @@ export async function projectClaimedNotificationEvent(
 
     if (!parsed.success) throw new Error("NOTIFICATION_EVENT_INVALID");
     await projectNotificationEvent(req, event.id, parsed.data, now);
-    const finalized = await markProjectionDelivered(req, event.id, workerId);
+    const finalized = await markOutboxDelivered(req, event.id, workerId);
 
     if (!finalized) {
       if (started) await killTransaction(req);
@@ -185,12 +87,12 @@ export async function projectClaimedNotificationEvent(
       "CMS notification projection item failed",
     );
 
-    return await markProjectionFailure(
-      req,
-      eventId,
+    return await markOutboxFailed(req, eventId, {
       attempts,
+      errorCode: "NOTIFICATION_PROJECTION_FAILED",
+      maxAttempts: MAX_PROJECTION_ATTEMPTS,
       workerId,
-    ) ? "failed" : "skipped";
+    }) ? "failed" : "skipped";
   }
 }
 
