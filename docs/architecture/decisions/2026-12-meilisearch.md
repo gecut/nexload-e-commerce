@@ -1,0 +1,47 @@
+# Serve storefront product search with Meilisearch
+
+## Status
+
+Accepted, 2026-12-16.
+
+## Context
+
+`listStorefrontProducts` searches with `ILIKE '%token%'` on the product `searchKey` column. It has no relevance ranking, no typo tolerance and no facet counts. The search page and the header suggestions need all three.
+
+## Decision
+
+Serve text search from Meilisearch (`getmeili/meilisearch:v1.37`, Community Edition, MIT). Postgres stays the source of truth and the fallback.
+
+- **Ownership.** Only `apps/cms` talks to Meilisearch. `apps/api` and `apps/web` change only through contracts. The service has no public port and sits on `nexload-internal`. The CMS uses a scoped API key (`MEILISEARCH_API_KEY`), never the master key.
+- **Index.** Uid `products`, temporary rebuild uid `products_rebuild`, primary key `id`. Only published products are indexed. Unpublished and deleted products are removed. All indexed text and every query go through `toSearchIndexText` from `@nexload-sdk/persian/text`.
+- **Sync.** A catalog write adds an `outbox-events` row in the same transaction. A Payload job claims the rows and writes state-based documents: it re-reads the product from Postgres and never applies deltas. The target lag is about 10 seconds. After each successful batch commits, the job revalidates the storefront cache tags `catalog` and `products`, so a search page cached between the catalog write and the index update does not stay stale. A failed revalidation is logged as `warn` and does not fail the batch.
+- **Read path.** Meilisearch is used only when the query is non-empty after normalization. It returns ordered product ids and facets. The cards are built from Postgres with the existing mapper, and any id that is not published in Postgres is dropped. Listings without a query keep the Postgres path.
+- **Fallback.** The CMS waits at most 800 ms for Meilisearch. On timeout, error, or an empty index, the request uses the current `searchKey` path. No request fails because of Meilisearch.
+- **Disposable index.** The volume holds no truth. Delete it and the next job run rebuilds the index.
+
+## Reason
+
+Meilisearch needs the least change: it brings typo tolerance, ranking and facets out of the box, with little tuning for Persian text once the input is normalized. Its cost is more RAM and disk than the alternatives. `--max-indexing-memory` (`MEILI_MAX_INDEXING_MEMORY=256Mb`) and the container limit (`768M`, one CPU) bound that cost.
+
+Rejected alternatives:
+
+- **`pg_trgm`.** It adds fuzzy matching inside Postgres but gives no relevance ranking and no facet counts. Facets would still need extra queries on every search.
+- **Manticore.** It needs less memory, but it is a SQL-style server with its own schema and client, so it needs more change than Meilisearch, which has typo tolerance and facets built in.
+
+## Consequences
+
+- New `meilisearch` service and `meili_data` volume in `docker-compose.prod.yml`. `MEILI_MASTER_KEY` is required there. The CMS has no `depends_on` on it and boots without it.
+- New CMS env vars `MEILISEARCH_URL` and `MEILISEARCH_API_KEY`, both default `""`. An empty URL disables search.
+- No database migration: the outbox `type` column is text and the index lives outside Postgres.
+- Runbook: `docs/operations/meilisearch.md`.
+
+## Out of scope
+
+- Autocomplete phase 2: facet-based category and tag suggestions.
+- Autocomplete phase 3: popular-query completion.
+
+## Revisit triggers
+
+- Index RAM or disk grows past the container limits.
+- The sync lag stays above the 10 second target.
+- Meilisearch relevance for Persian queries proves insufficient after normalization.

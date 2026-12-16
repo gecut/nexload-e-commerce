@@ -61,6 +61,8 @@ services:
       NEXLOAD_SEAL_PUBLIC_KEY: ${NEXLOAD_SEAL_PUBLIC_KEY:?NEXLOAD_SEAL_PUBLIC_KEY is required}
       SMS_SERVICE_TOKEN: ${SMS_SERVICE_TOKEN:?SMS_SERVICE_TOKEN is required}
       PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN:?PAYMENT_SERVICE_TOKEN is required}
+      MEILISEARCH_URL: ${MEILISEARCH_URL:-http://meilisearch:7700}
+      MEILISEARCH_API_KEY: ${MEILISEARCH_API_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || '3001') + '/api/health/livez').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1));"]
       interval: 30s
@@ -83,6 +85,38 @@ services:
         reservations:
           cpus: "0.25"
           memory: 512M
+
+  # ----------------------------------------------------------------------------
+  # Meilisearch (derived product search index)
+  # Owned by the CMS only. Internal network only, never published. The index is
+  # disposable: Postgres is the source of truth and the CMS rebuilds it.
+  # The CMS does not depend on it: without it, search falls back to Postgres.
+  # ----------------------------------------------------------------------------
+  meilisearch:
+    image: getmeili/meilisearch:v1.37
+    restart: unless-stopped
+    expose:
+      - "7700"
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?MEILI_MASTER_KEY is required}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 256Mb
+    volumes:
+      - meili_data:/meili_data
+    networks:
+      - nexload-internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7700/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
 
   # ----------------------------------------------------------------------------
   # API BFF Service (Bun + oRPC)
@@ -228,6 +262,8 @@ volumes:
     name: nexload_cms_media
   cms_private:
     name: nexload_cms_private
+  meili_data:
+    name: nexload_meili_data
 
 networks:
   dokploy-network:
