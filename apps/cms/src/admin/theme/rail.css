@@ -235,6 +235,14 @@
   }
 }
 
+/* On a tablet the open rail stands beside the page. Its button has left the header, which needs no space for it. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .template-default--nav-animate.template-default--nav-open
+    .app-header__content {
+    padding-inline-start: 0;
+  }
+}
+
 /* On a phone the open rail lies over the page and fills the screen. The page below keeps its width. */
 @media (max-width: 768px) {
   .template-default--nav-animate.template-default--nav-open {

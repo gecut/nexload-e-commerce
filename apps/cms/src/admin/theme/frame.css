@@ -134,6 +134,12 @@
   fill: var(--background);
 }
 
+/* The header is 48px high up to 1024px, so the ring of these two 44px boxes touches them, else its top is cut. */
+.template-default__nav-toggler:focus-visible,
+.app-header__account:focus-visible {
+  outline-offset: 0;
+}
+
 /* From 1025px the rail is always open. */
 @media (min-width: 1025px) {
   .template-default__nav-toggler-wrapper {
