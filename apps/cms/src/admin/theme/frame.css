@@ -15,6 +15,12 @@
   flex-shrink: 0;
 }
 
+/* Only the pages of versions have more crumbs than a phone has room for. There the others shrink, too. */
+.step-nav:has(> a ~ a ~ a) > a:not(.step-nav__home) {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
 /* The crumb of the start page holds a menu, which a cut would hide. */
 .step-nav__last:not(
   :has(.dashboard-breadcrumb-select, .dashboard-breadcrumb-dropdown__editing)
@@ -34,6 +40,154 @@
 .step-nav__home:focus-visible::after,
 .app-header__account:focus-visible::after {
   content: none;
+}
+
+/* Page edge. The frame owns it, and nothing inside adds a gutter of its own. */
+/* The unit of 0px is needed: Payload uses the variable in calc(). */
+.template-default__wrap,
+.drawer__content-children {
+  --gutter-h: 0px;
+  padding-inline: var(--page-edge);
+}
+
+/* A wide window centres the page instead of stretching it. */
+.template-default__wrap {
+  padding-inline: max(var(--page-edge), calc((100% - var(--page-max)) / 2));
+}
+
+/* Payload takes the space below a page from its gutter, and the bar of buttons is lower up to 1024px. */
+:root {
+  --spacing-view-bottom: var(--space-48);
+  --doc-controls-height: calc(var(--spacing-control) + var(--space-12));
+}
+
+/* The closed menu's button stands on the page edge, so the header leaves room for it. */
+/* From 1400px the centred page leaves enough. */
+@media (min-width: 769px) and (max-width: 1399px) {
+  .template-default:not(.template-default--nav-open) .app-header__content {
+    padding-inline-start: var(--space-32);
+  }
+}
+
+/* Up to 1024px this row of buttons is fixed to the drawer, outside its padding. */
+@media (max-width: 1024px) {
+  .edit-many__document-actions,
+  .edit-many-bulk-uploads__document-actions {
+    padding-inline: var(--page-edge);
+  }
+}
+
+/* Payload pads every widget of the start page by 6px, so the outer cards miss the edge by that much. */
+.modular-dashboard {
+  margin-inline: -6px;
+}
+
+/* The toasts stand outside the frame, and their offset is half of the gutter. */
+.payload-toast-container {
+  --gutter-h: calc(var(--page-edge) * 2);
+}
+
+/* Title: the same place and size on a list and on a document, there at most two lines */
+.doc-header,
+.template-default__wrap .collection-list {
+  margin-block-start: var(--space-8);
+}
+
+.doc-header {
+  padding-block-end: var(--space-12);
+}
+
+.doc-header::after {
+  content: none;
+}
+
+.doc-header__title,
+.template-default__wrap .list-header__title {
+  font-size: var(--text-page-title);
+  font-weight: var(--text-page-title--font-weight);
+  line-height: 1.5;
+}
+
+.list-header__title-and-actions {
+  align-items: center;
+}
+
+.list-header__title-actions {
+  margin-block-end: 0;
+}
+
+.doc-header__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.doc-drawer__header {
+  border-block-end: 0;
+}
+
+/* Payload keeps the space beside the close button on the wrong side in RTL. */
+.file-field__previewDrawer h2 {
+  margin-inline: 0 var(--space-16);
+}
+
+.preview-sizes__imageWrap {
+  border-inline: 0;
+}
+
+/* Action row: one line at every width, and it stays on scroll */
+.doc-controls,
+.doc-controls.gutter {
+  top: 0;
+  background: var(--background);
+}
+
+.doc-controls::before,
+.doc-controls::after,
+.doc-controls__meta::after,
+.doc-controls__controls::after {
+  content: none;
+}
+
+.doc-controls__divider {
+  display: none;
+}
+
+.doc-controls__wrapper {
+  flex-flow: row wrap;
+  align-items: center;
+  height: auto;
+  min-height: var(--doc-controls-height);
+  padding-block: var(--space-8);
+}
+
+.doc-controls__content {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 0;
+}
+
+/* The two Gregorian dates. The status has another class and stays. */
+.doc-controls__value-wrap {
+  display: none;
+}
+
+.doc-controls__controls-wrapper {
+  width: auto;
+  height: auto;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: none;
+}
+
+.doc-controls__controls {
+  flex-wrap: wrap;
+  overflow: visible;
 }
 
 /* Brand block */
@@ -107,4 +261,14 @@
   margin: 0;
   color: var(--muted);
   font-size: var(--text-caption);
+}
+
+/* The label of the add button is centred on it and reaches over the page edge, even while it is hidden. */
+.relationship-add-new__tooltip {
+  inset-inline: auto 0;
+  translate: 50% 0;
+}
+
+.relationship-add-new__tooltip::after {
+  inset-inline: auto var(--space-16);
 }

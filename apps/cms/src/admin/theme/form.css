@@ -1,3 +1,138 @@
+/* The form is one grey card, and the side card stands under it. */
+.document-fields {
+  --main-border: none;
+  --main-field-margin: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-block: var(--space-12) var(--spacing-view-bottom);
+}
+
+.document-fields__main,
+.document-fields__sidebar-wrap {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+}
+
+.document-fields__sidebar-wrap {
+  position: static;
+}
+
+.document-fields__edit,
+.document-fields__sidebar-wrap {
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+/* Without a scroll box of its own the open list of a select is not cut. */
+.document-fields__sidebar {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.document-fields__sidebar-fields {
+  padding: 0;
+}
+
+.document-fields__sidebar-wrap:has(
+  .document-fields__sidebar-fields > .render-fields:empty
+) {
+  display: none;
+}
+
+@media (min-width: 1281px) {
+  .document-fields:not(.document-fields--force-sidebar-wrap) {
+    flex-direction: row;
+    align-items: flex-start;
+
+    & > .document-fields__main {
+      flex: 1;
+    }
+
+    & > .document-fields__sidebar-wrap {
+      position: sticky;
+      top: calc(var(--doc-controls-height) + var(--space-12));
+      flex-shrink: 0;
+      width: 320px;
+    }
+  }
+}
+
+/* The last field ends the card and adds no space of its own. Hidden inputs can follow it. */
+.document-fields .render-fields > .field-type:not(:has(~ .field-type)),
+.document-fields .render-fields > .join:not(:has(~ .field-type)) .table,
+.payload-settings > :last-child,
+.payload-settings > :last-child .btn {
+  margin-block-end: 0;
+}
+
+.document-fields
+  .render-fields
+  > .group-field--top-level:not(:has(~ .field-type)) {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+/* The password box of a staff account has a grey ground of its own. */
+.document-fields__edit .auth-fields {
+  padding: 0;
+  background: none;
+}
+
+/* An order page has a card for each part, and the body of its tabs is one of them. */
+.collection-edit--orders:has(.tabs-field),
+.collection-edit--custom-orders:has(.tabs-field) {
+  & .document-fields__edit {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  & .tabs-field__content-wrap {
+    padding: var(--card-pad);
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+  }
+}
+
+/* Payload takes these inner spaces from the gutter, which is 0 here. */
+.group-field--gutter {
+  padding-inline: var(--card-pad) 0;
+  border-inline: 0;
+}
+
+@media (max-width: 1024px) {
+  .edit-upload {
+    --edit-upload-cell-spacing: var(--card-pad);
+  }
+}
+
+@media (max-width: 768px) {
+  .collapsible__content {
+    padding: var(--card-pad);
+  }
+
+  .doc-tabs__tabs {
+    gap: var(--space-16);
+  }
+}
+
+/* The settings of an account are the end of its card, without lines above and below them. */
+.payload-settings {
+  margin-block: var(--space-32) 0;
+  padding-block: 0;
+}
+
+.payload-settings::before,
+.payload-settings::after {
+  content: none;
+}
+
 /* A file without a picture: Payload draws its icon on black with an inline style, */
 /* and a background image covers that without !important. */
 .thumbnail svg[style*="background-color"] {
