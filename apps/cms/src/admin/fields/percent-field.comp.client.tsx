@@ -57,7 +57,14 @@ export function PercentField({ field, path: pathFromProps, readOnly }: NumberFie
   };
 
   return (
-    <div className={cn("field-type text percent-field", showMessage && "error", locked && "read-only")}>
+    <div
+      className={cn(
+        "field-type text percent-field",
+        field.admin?.className,
+        showMessage && "error",
+        (locked || disabled) && "read-only",
+      )}
+    >
       <FieldLabel htmlFor={inputId} label={field.label} path={path} required={field.required} />
       <div className="field-type__wrap">
         {showMessage && <FieldError message={message} path={path} showError />}

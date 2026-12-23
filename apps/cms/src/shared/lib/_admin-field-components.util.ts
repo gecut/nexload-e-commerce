@@ -5,6 +5,7 @@ import { match, P } from "ts-pattern";
 import { TEHRAN_TIME_ZONE } from "@nexload-sdk/persian/date";
 
 import { mapFields } from "./_map-fields.util";
+import { serverOnlyField } from "./principal.access";
 
 // These mean a whole day, so a time beside them would be noise.
 const wholeDayFields = new Set(["endsAt", "startsAt", "transferredAt", "updatedOn"]);
@@ -86,9 +87,31 @@ function attachComponents(field: Field): Field {
   return holdsBasisPoints(field) ? attachPercentComponent(field) : field;
 }
 
-/** Attaches the panel's field and cell components by field type, and by name for percents, at every depth. */
+const isStored = (field: Field) => (
+  ("access" in field && field.access?.update === serverOnlyField)
+  || (field.admin && "readOnly" in field.admin && field.admin.readOnly === true)
+);
+
+/*
+ * Payload marks every field as read-only while a form loads or saves, so its own class cannot say which fields stay
+ * that way. The theme draws no box around a field with this class.
+ */
+function markStored(field: Field): Field {
+  if (!isStored(field)) {
+    return field;
+  }
+  const ownClass = field.admin && "className" in field.admin ? field.admin.className : undefined;
+  const className = [ownClass, "field-stored"].filter(Boolean).join(" ");
+
+  return { ...field, admin: { ...field.admin, className } } as Field;
+}
+
+/**
+ * Attaches the panel's field and cell components by field type, and by name for percents, and marks the fields that
+ * nobody may change, at every depth.
+ */
 export function attachFieldComponents(fields: Field[]): Field[] {
-  return mapFields(fields, attachComponents);
+  return mapFields(fields, (field) => markStored(attachComponents(field)));
 }
 
 function timestampField(name: "createdAt" | "updatedAt"): DateField {

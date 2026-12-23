@@ -43,6 +43,26 @@
   background: var(--surface-tertiary);
 }
 
+/* A finger needs 44px: seven days are 308px, and the card is 326px wide at 390px. */
+@media (pointer: coarse) {
+  .jalali-date-field .rdp-root {
+    --rdp-day-width: 44px;
+    --rdp-day-height: 44px;
+    padding: var(--space-8);
+  }
+
+  .jalali-date-field .rdp-day {
+    padding: 0;
+  }
+
+  .jalali-date-field .rdp-day_button,
+  .jalali-date-field .rdp-button_previous,
+  .jalali-date-field .rdp-button_next {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .jalali-date-field .rdp-chevron {
   fill: var(--accent);
 }
@@ -69,7 +89,22 @@
   outline-offset: var(--accessibility-outline-offset);
 }
 
-/* react-select writes its style at run time, outside any layer. */
+/* react-select writes its style at run time, outside any layer: 38px high, and in lines. */
+.react-select .rs__control {
+  flex-wrap: nowrap;
+  min-height: var(--spacing-control);
+}
+
+/* The code editor draws a frame around the line with the cursor. */
+.code-editor .monaco-editor .view-overlays .current-line {
+  border: 0;
+}
+
+/* The toast library names system fonts. */
+.payload-toast-container {
+  font-family: var(--font-body);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .react-select .rs__control {
     transition: none;

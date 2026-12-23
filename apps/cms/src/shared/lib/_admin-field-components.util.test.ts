@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
+import { serverOnlyField } from "./principal.access";
 
 const FIELD_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent";
 const CELL_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell";
@@ -93,17 +94,51 @@ test("a date that means a whole day shows no time", () => {
 });
 
 test("other fields stay as they are and nested dates are attached", () => {
-  const text: Field = { name: "title", type: "text", admin: { readOnly: true } };
+  const text: Field = { name: "title", type: "text", admin: { className: "x" } };
   const [attachedText, attachedGroup] = attachFieldComponents([
     text,
     { name: "credit", type: "group", fields: [{ name: "readAt", type: "date" }] },
   ]);
 
-  assert.deepEqual(attachedText, { name: "title", type: "text", admin: { readOnly: true } });
+  assert.deepEqual(attachedText, { name: "title", type: "text", admin: { className: "x" } });
   assert.deepEqual(attachedGroup, {
     name: "credit",
     type: "group",
     fields: [attachDate({ name: "readAt", type: "date" })],
+  });
+});
+
+test("a field that nobody may change gets the class field-stored after its own class", () => {
+  const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as { className?: string }).className;
+
+  assert.equal(classOf({ name: "title", type: "text", admin: { className: "x", readOnly: true } }), "x field-stored");
+  assert.equal(classOf({ name: "title", type: "text", admin: { readOnly: true } }), "field-stored");
+  assert.equal(classOf({ name: "title", type: "text", access: { update: serverOnlyField } }), "field-stored");
+  assert.equal(classOf({ name: "paidAt", type: "date", admin: { readOnly: true } }), "field-stored");
+});
+
+test("a field that somebody may change stays without the class", () => {
+  const fields: Field[] = [
+    { name: "title", type: "text" },
+    { name: "title", type: "text", admin: { className: "x", readOnly: false } },
+    { name: "title", type: "text", access: { create: serverOnlyField, update: () => false } },
+  ];
+
+  assert.deepEqual(attachFieldComponents(fields), fields);
+});
+
+test("a read-only field inside a tab gets the class field-stored", () => {
+  const [tabs] = attachFieldComponents([{
+    type: "tabs",
+    tabs: [{ label: "اطلاعات اصلی", fields: [{ name: "title", type: "text", admin: { readOnly: true } }] }],
+  }]);
+
+  assert.deepEqual(tabs, {
+    type: "tabs",
+    tabs: [{
+      label: "اطلاعات اصلی",
+      fields: [{ name: "title", type: "text", admin: { className: "field-stored", readOnly: true } }],
+    }],
   });
 });
 
@@ -123,7 +158,7 @@ test("a number that holds basis points gets the percent field, and no column or 
   assert.deepEqual(tax, {
     name: "tax",
     type: "group",
-    fields: [{ name: "rateBasisPoints", type: "number", admin: { ...admin, readOnly: true } }],
+    fields: [{ name: "rateBasisPoints", type: "number", admin: { ...admin, className: "field-stored", readOnly: true } }],
   });
   assert.deepEqual(price, { name: "price", type: "number" });
 });

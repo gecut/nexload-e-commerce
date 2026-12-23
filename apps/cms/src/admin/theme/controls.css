@@ -1,50 +1,463 @@
-/* Percent field: the sign stands inside the box, at its inline end */
-.percent-field__box {
+/* Fields and buttons with every state (design 2.3). */
+
+/*
+ * The box. --box-fill and --box-pad come from the field around it, so a field without a box changes only these two.
+ * Inputs of our own components stand at the end of the list.
+ */
+.field-type__wrap > input,
+.field-type__wrap > div > input,
+.field-type.password input,
+.field-type.confirm-password input,
+.textarea-outer > textarea,
+.money-field > input,
+.jalali-date-field > input,
+.condition-value-text,
+.condition-value-number,
+.react-select .rs__control,
+.relationship-add-new__add-button:not(
+  .relationship-add-new__add-button--unstyled
+),
+:is(.sms-test-send, .order-actions, .custom-order-actions)
+  input:not([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--spacing-control);
+  padding: 0 var(--box-pad, var(--space-16));
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--box-fill, var(--field-background));
+  box-shadow: none;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--text-field);
+  line-height: 1.6;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.field-type__wrap input::placeholder,
+.field-type textarea::placeholder,
+.jalali-date-field > input::placeholder,
+.react-select .rs__placeholder {
+  color: var(--box-placeholder, var(--field-placeholder));
+  font-size: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* A long text and a select with several values grow. */
+.textarea-outer > textarea,
+.react-select .rs__control {
+  height: auto;
+  min-height: var(--spacing-control);
+  padding-block: var(--space-8);
+}
+
+.textarea-outer {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.textarea-outer > textarea {
+  min-height: calc(var(--spacing-control) * 2);
+  resize: var(--box-resize, vertical);
+}
+
+.react-select .rs__control {
+  padding-block: 0;
+}
+
+/* On a white ground, without the grey card, the boxes take the colour of the card. */
+.template-minimal,
+.edit-many__form,
+.edit-many-bulk-uploads__form {
+  --box-fill: var(--surface-secondary);
+}
+
+/* Payload draws this grey box until its select is ready. It has the look of the select, so nothing jumps. */
+.field-type .shimmer-effect {
+  --shine-bg: var(--box-fill, var(--field-background));
+  --shine-fg: var(--box-fill, var(--field-background));
+  min-height: var(--spacing-control);
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+/* Hover, mouse only */
+@media (hover: hover) {
+  .field-type:not(.error) > .field-type__wrap > input:enabled:hover,
+  .field-type:not(.error) > .field-type__wrap > div > input:enabled:hover,
+  .field-type:not(.error)
+    > .field-type__wrap
+    > .textarea-outer
+    > textarea:enabled:hover,
+  .field-type:not(.error) > input:read-write:hover,
+  .react-select:not(.react-select--error) .rs__control:hover,
+  .rich-text-lexical:not(.error, .rich-text-lexical--read-only)
+    > .rich-text-lexical__wrap
+    > .editor-container:hover {
+    box-shadow: inset 0 0 0 1px var(--field-border);
+  }
+}
+
+/* Error. A money field has no class for it, only the message. */
+.field-type.error > input,
+.field-type.error > .field-type__wrap > input,
+.field-type.error > .field-type__wrap > div > input,
+.field-type.error > .field-type__wrap > .textarea-outer > textarea,
+.field-type.error > .field-type__wrap > .react-select .rs__control,
+.field-type.error
+  > .field-type__wrap
+  > .relationship__wrap
+  > .react-select
+  .rs__control,
+.field-type.error > .rich-text-lexical__wrap > .editor-container,
+.field-type.error > .field-type__wrap > section,
+.field-type.error > .upload__wrap .dropzone,
+.money-field:has(> .field-error) > input {
+  background: var(--box-fill, var(--field-background));
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+/* Focus: one ring inside the box, and it covers the ring of a hover or an error. */
+.field-type input:focus-visible,
+.field-type textarea:focus-visible,
+.condition-value-text:focus-visible,
+.condition-value-number:focus-visible,
+.relationship-add-new__add-button:focus-visible,
+.react-select:has(.rs__input:focus-visible),
+.editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible),
+.code-editor:focus-within {
+  border-radius: var(--radius-control);
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+.field-type input:focus-visible,
+.field-type textarea:focus-visible,
+.react-select:has(.rs__input:focus-visible) .rs__control,
+.editor-container:has(
+    > .editor-scroller .ContentEditable__root:focus-visible
+  ) {
+  box-shadow: none;
+}
+
+/*
+ * No box: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
+ * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
+ * The money and date fields of the package have neither class, only the lock of their input. The three documents in
+ * the last rule are the ones with stored amounts or dates, so there the lock counts from the first paint,
+ * except for the one date of an order that staff may change. The phone of a customer is open only in a new one.
+ */
+:where(
+    .field-stored,
+    form[data-form-ready="true"],
+    .collection-edit:not(:has([id^="action-save"], .form-submit)),
+    .global-edit:not(:has([id^="action-save"], .form-submit))
+  )
+  :where(
+    .read-only,
+    .relationship--read-only,
+    .rich-text-lexical--read-only,
+    .checkbox--read-only,
+    .radio-group--read-only,
+    .money-field:has(> input:read-only),
+    .jalali-date-field:has(> input:read-only)
+  ),
+:where(.field-stored):where(
+  .read-only,
+  .relationship--read-only,
+  .rich-text-lexical--read-only,
+  .checkbox--read-only,
+  .radio-group--read-only
+),
+:where(
+    .collection-edit--orders,
+    .collection-edit--custom-orders,
+    .global-edit--sms-settings
+  )
+  :where(
+    .money-field:has(> input:read-only),
+    .jalali-date-field:has(
+        > input:read-only:not(#field-paymentDeadline, #field-depositDeadline)
+      )
+  ),
+:where(.collection-edit--customers.collection-edit--is-editing)
+  :where(.read-only:has(> .field-type__wrap #field-phone)) {
+  --calendar: none;
+  --check-edge: var(--border);
+  --check-fill: transparent;
+  --check-mark: var(--foreground);
+  --box-fill: transparent;
+  --box-pad: 0px;
+  --box-icon: none;
+  --box-resize: none;
+  --box-placeholder: transparent;
+  --box-flex: 0 1 auto;
+  --unit-side: flex-start;
+}
+
+/* A new entry of these three takes values that are stored later, so its boxes stand there while the form loads. */
+:is(
+    .collection-edit--orders,
+    .collection-edit--custom-orders,
+    .collection-edit--reviews
+  ):not(.collection-edit--is-editing)
+  form:not([data-form-ready="true"])
+  .field-type {
+  --box-fill: var(--field-background);
+  --box-pad: var(--space-16);
+  --box-icon: flex;
+  --box-resize: vertical;
+  --box-placeholder: var(--field-placeholder);
+  --box-flex: 1 1 0;
+  --unit-side: flex-end;
+  --check-edge: initial;
+  --check-fill: initial;
+  --check-mark: initial;
+  --calendar: block;
+}
+
+/* The two order pages are the exception: stored values are white boxes there. */
+:is(.collection-edit--orders, .collection-edit--custom-orders):has(.tabs-field)
+  .field-type {
+  --box-fill: var(--field-background);
+  --box-pad: var(--space-16);
+  --box-flex: 1 1 0;
+  --unit-side: flex-end;
+}
+
+.field-type :is(.dropdown-indicator, .clear-indicator, .relationship-add-new) {
+  display: var(--box-icon, flex);
+}
+
+/* Label, then the message, then the box, then the help text */
+label.field-label:not(.unstyled) {
+  padding-block-end: var(--space-8);
+  color: var(--foreground);
+  font-size: var(--text-field-label);
+  font-weight: var(--text-field-label--font-weight);
+  line-height: 1.5;
+}
+
+.field-error.tooltip {
+  position: static;
+  display: block;
+  max-width: none;
+  margin-block-end: var(--space-8);
+  padding: 0;
+  background: none;
+  color: var(--danger);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  white-space: normal;
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: none;
+}
+
+.field-error.tooltip::after {
+  content: none;
+}
+
+.jalali-date-field > p[role="alert"] {
+  margin: var(--space-8) 0 0;
+  color: var(--danger);
+  font-size: var(--text-caption);
+}
+
+.field-description {
+  margin-block-start: var(--space-8);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+}
+
+/*
+ * The unit stands inside the box at its inline end, over the last 72px of the input. Without a box the input is only
+ * as wide as its text, so the unit follows the number.
+ */
+.percent-field__box,
+.money-field {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.money-field > :not(input, input + span) {
+  flex-basis: 100%;
+}
+
+.percent-field__box > input,
+.money-field > input {
+  flex: var(--box-flex, 1 1 0);
+  width: auto;
+  min-width: 0;
+  padding-inline-end: 72px;
+  field-sizing: content;
+}
+
+.percent-field__sign,
+.money-field > input + span {
   position: relative;
-}
-
-.percent-field.text input {
-  padding-inline-end: 36px;
-}
-
-.percent-field__sign {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 15px;
   display: flex;
   align-items: center;
+  justify-content: var(--unit-side, flex-end);
+  width: 72px;
+  height: var(--spacing-control);
+  margin-inline-start: -72px;
+  padding-inline: var(--space-8) var(--space-16);
   color: var(--muted);
   pointer-events: none;
 }
 
-/* Jalali date field (@nexload-sdk/payload-fields). Its calendar is in unlayered.css. */
+/* The date fields say direction: ltr on the input, which puts the time before the day. */
 .jalali-date-field > input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--spacing-control);
-  padding: var(--space-8) 15px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--field-background);
+  direction: rtl;
+}
+
+/* The package always shows its calendar; a date that nobody may change needs none. */
+.jalali-date-field .rdp-root {
+  display: var(--calendar, block);
+}
+
+/* The package takes its clear button away while a form loads or saves. This keeps its place, so nothing jumps. */
+form:not([data-form-ready="true"])
+  .jalali-date-field:has(> input:read-only:not(:placeholder-shown))::after {
+  content: "";
+  display: var(--calendar, block);
+  height: var(--spacing-control);
+}
+
+/* Select */
+.react-select .rs__control {
+  gap: var(--space-8);
+}
+
+.react-select .rs__value-container {
+  padding: 0;
+}
+
+.relationship--single-value__drawer-toggler {
+  margin-inline: var(--space-8) 0;
+}
+
+.react-select .value-container,
+.react-select .rs__single-value {
+  font-size: inherit;
+}
+
+.react-select .multi-value.rs__multi-value {
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-soft-sm);
+  background: var(--surface-tertiary);
+}
+
+.react-select .rs__value-container--is-multi.rs__value-container--has-value {
+  gap: var(--space-4);
+  margin: 0;
+  padding-block: var(--space-8);
+}
+
+.relationship__wrap {
+  gap: var(--space-8);
+}
+
+.relationship-add-new__add-button:not(
+  .relationship-add-new__add-button--unstyled
+) {
+  justify-content: center;
+  width: var(--spacing-control);
+  margin: 0;
+  padding: 0;
+}
+
+/* Checkbox and radio: the edge is the only cue of an empty one. */
+.checkbox-input {
+  align-items: center;
+}
+
+.checkbox-input__input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--check-edge, var(--field-placeholder));
+  border-radius: 6px;
+  background: var(--check-fill, var(--field-background));
+  box-shadow: none;
+}
+
+.checkbox-input:not(.checkbox-input--read-only):is(
+    :hover,
+    :focus-within,
+    :active
+  )
+  .checkbox-input__input {
+  border-color: var(--accent);
+}
+
+/* The invisible native box is as large as a finger. */
+.checkbox-input .checkbox-input__input input[type="checkbox"] {
+  inset: -13px auto auto -13px;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  margin: 0;
+  border: 0;
+}
+
+.checkbox-input--checked .checkbox-input__input {
+  border-color: var(--check-edge, var(--accent));
+  background: var(--check-fill, var(--accent));
+  color: var(--check-mark, var(--background));
+}
+
+.checkbox-input--checked .checkbox-input__icon .stroke {
+  stroke: currentColor;
+}
+
+.checkbox-input label.field-label:not(.unstyled) {
+  margin-block: -10px;
+  padding-block: 10px;
+  padding-inline-start: 0;
   color: var(--foreground);
-  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--text-body--font-weight);
 }
 
-/* The SDK field always shows its calendar; a date that nobody may change needs none. */
-.jalali-date-field:has(> input[readonly]) .rdp-root {
-  display: none;
+.checkbox.error .checkbox-input__input,
+.radio-group.error .radio-input__styled-radio {
+  border: 2px solid var(--danger);
+  background: var(--field-background);
 }
 
-/* Payload parks the closed menus of the rich text editor 10000px to the left. */
-/* In RTL that makes the page wider than the screen, and it can come up blank. */
-.rich-text-lexical .editor-container {
-  overflow-x: clip;
+.radio-input {
+  min-height: var(--spacing-control);
+  margin: 0;
+}
+
+.radio-input__styled-radio {
+  border-color: var(--field-placeholder);
+  box-shadow: none;
+}
+
+.radio-input--is-selected .radio-input__styled-radio {
+  border-color: var(--accent);
+}
+
+.radio-input--is-selected .radio-input__styled-radio::before {
+  background-color: var(--accent);
 }
 
 /* One focus ring: the native input of a checkbox and a radio is invisible, so the ring stands on the drawn box. */
 /* Payload's glow around a checkbox is !important, so its colour goes instead. */
 .checkbox-input {
   --theme-success-400: transparent;
+}
+
+.checkbox-input input[type="checkbox"]:focus-visible {
+  outline: 0;
 }
 
 .radio-input input[type="radio"]:focus + .radio-input__styled-radio {
@@ -64,6 +477,142 @@
   box-shadow: none;
 }
 
+/* Upload */
+.upload .dropzone,
+.upload-field-card {
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--box-fill, var(--field-background));
+}
+
+.upload .dropzone {
+  min-height: 72px;
+  padding: var(--space-12) var(--space-16);
+}
+
+.upload__dropzoneContent,
+.upload__dropzoneContent__buttons,
+.file-field__dropzoneContent,
+.file-field__dropzoneButtons {
+  align-items: center;
+}
+
+/* The name of the file starts beside its picture. */
+.upload-relationship-details__details {
+  margin-inline: 0 var(--space-32);
+}
+
+/* The file of a media document */
+.file-field {
+  margin-block-end: var(--space-24);
+  background: none;
+}
+
+.file-details,
+.file-field__upload,
+.file-field .dropzone {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+  box-shadow: none;
+}
+
+.file-field__filename,
+.file-field__remote-file {
+  height: var(--spacing-control);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-secondary);
+  box-shadow: none;
+}
+
+.file-field__filename:focus-visible,
+.file-field__remote-file:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+/* Payload puts the remove button on the physical right: over the picture in RTL. */
+.file-details__remove {
+  inset-inline: auto var(--space-16);
+}
+
+.file-details__remove .btn__icon,
+.file-field__remove .btn__icon {
+  border: 0;
+  background: var(--surface-tertiary);
+  box-shadow: none;
+}
+
+/* Code: the editor draws its own white ground. */
+.code-editor {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+
+/* Payload puts the placeholder on the physical left. */
+.rich-text-lexical .editor .LexicalEditorTheme__placeholder {
+  inset-inline: 0 auto;
+  font-size: var(--text-field);
+}
+
+/* Rich text: a bar of tools, and the box below it */
+.rich-text-lexical {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Payload prints the message above the label. */
+.rich-text-lexical__label-row {
+  order: -1;
+  margin-block-end: 0;
+}
+
+.rich-text-lexical__label-row label.field-label:not(.unstyled) {
+  padding-block-end: var(--space-8);
+}
+
+.fixed-toolbar {
+  margin-block-end: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+  transform: none;
+}
+
+.fixed-toolbar::before,
+.fixed-toolbar::after,
+.fixed-toolbar__group .divider {
+  display: none;
+}
+
+.rich-text-lexical .editor-container {
+  /* Payload parks the closed menus of the rich text editor 10000px to the left. */
+  /* In RTL that makes the page wider than the screen, and it can come up blank. */
+  overflow-x: clip;
+  padding-inline-start: var(--box-pad, var(--space-16));
+  border-radius: var(--radius-control);
+  background: var(--box-fill, var(--field-background));
+  letter-spacing: normal;
+}
+
+/* On a phone there is no gutter for the handle of a block, so the text needs its own space on that side. */
+.rich-text-lexical:not(.rich-text-lexical--show-gutter) .editor-container {
+  padding-inline-end: var(--box-pad, var(--space-16));
+}
+
+.rich-text-lexical--read-only .editor-container .editor {
+  color: var(--foreground);
+  animation: none;
+}
+
+.rich-text-lexical .ContentEditable__root::before {
+  content: none;
+}
+
 /* The label of the add button is centred on it and reaches over the page edge, even while it is hidden. */
 .relationship-add-new__tooltip {
   inset-inline: auto 0;
@@ -72,4 +621,191 @@
 
 .relationship-add-new__tooltip::after {
   inset-inline: auto var(--space-16);
+}
+
+/* Buttons. --button-height is smaller only in the bars and rows of a list. */
+.btn:not(.btn--style-none, .btn--icon-only) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height, var(--spacing-control));
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--text-body);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.btn--style-primary,
+.btn.list-create-new-doc__create-new-button {
+  --bg-color: var(--accent);
+  --color: var(--background);
+  --hover-bg: color-mix(in srgb, var(--accent) 85%, var(--background));
+  --hover-color: var(--background);
+}
+
+/* Payload switches the save button off until something changes. It stays navy, but pale. */
+.btn--style-primary:is(.btn--disabled, :disabled) {
+  --bg-color: color-mix(in srgb, var(--accent) 60%, var(--background));
+  --color: var(--background);
+  --hover-bg: var(--bg-color);
+  --hover-color: var(--background);
+}
+
+.btn:is(.btn--style-secondary, .btn--style-pill, .btn--style-subtle):not(
+    .list-create-new-doc__create-new-button
+  ),
+.slug-field-component .btn {
+  --bg-color: var(--surface-tertiary);
+  --color: var(--foreground);
+  --hover-bg: var(--border);
+  --hover-color: var(--foreground);
+}
+
+.btn:is(.btn--style-secondary, .btn--style-pill, .btn--style-subtle):is(
+    .btn--disabled,
+    :disabled
+  ),
+.slug-field-component .btn:disabled {
+  --color: var(--field-placeholder);
+  --hover-bg: var(--bg-color);
+  --hover-color: var(--color);
+}
+
+/* The menu, the preview and the tools beside the main button are squares of the same height. */
+.doc-controls__dots,
+.preview-btn {
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+}
+
+.doc-controls__dots:hover,
+.doc-controls .popup--active .doc-controls__dots,
+.preview-btn:hover {
+  border: 0;
+  background: var(--border);
+}
+
+/* A main button with a menu: Payload rounds the physical sides. */
+.btn--withPopup .btn {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.btn--withPopup .popup-button {
+  justify-content: center;
+  width: 36px;
+  min-height: var(--spacing-control);
+  margin-inline-start: 1px;
+  border: 0;
+  border-radius: 0;
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+
+/* A quiet button: only text at rest */
+.jalali-date-field > button {
+  min-height: var(--spacing-control);
+  margin-inline-start: calc(-1 * var(--space-16));
+  padding-inline: var(--space-16);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jalali-date-field > button:hover {
+  background: var(--surface-tertiary);
+}
+
+/* Slug: the box with its two buttons beside it. Payload's style leaves room for icons inside the box. */
+.slug-field-component > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.slug-field-component .field-type.text {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.slug-field-component .field-type.text:not(.has-many) input {
+  padding-inline-end: var(--box-pad, var(--space-16));
+}
+
+.slug-field-component .btn {
+  min-height: var(--spacing-control);
+  margin: 0;
+  padding-inline: var(--space-16);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+/* A finger needs 44px. */
+@media (pointer: coarse) {
+  .array-actions__button,
+  .array-field__header-actions .popup-button,
+  .upload-relationship-details__actions .btn,
+  .file-details__remove,
+  .file-field__remove,
+  .file-selections__remove--overlay,
+  .toolbar-popup__button,
+  .toolbar-popup__dropdown,
+  .relationship--single-value__drawer-toggler,
+  .drawer-link__doc-drawer-toggler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--spacing-control);
+    min-height: var(--spacing-control);
+  }
+
+  .fixed-toolbar__group {
+    flex-wrap: wrap;
+  }
+}
+
+/* Every field has an edge for people who ask for more contrast, and a system palette removes all fills and shadows. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .field-type__wrap > input,
+  .field-type__wrap > div > input,
+  .field-type.password input,
+  .field-type.confirm-password input,
+  .textarea-outer > textarea,
+  .money-field > input,
+  .jalali-date-field > input,
+  .condition-value-text,
+  .condition-value-number,
+  .react-select .rs__control,
+  .relationship-add-new__add-button:not(
+    .relationship-add-new__add-button--unstyled
+  ),
+  .editor-container,
+  .code-editor,
+  .upload .dropzone,
+  .upload-field-card,
+  .search-filter__input,
+  .checkbox-input .checkbox-input__input,
+  .radio-input .radio-input__styled-radio,
+  .btn:not(.btn--style-none),
+  :is(.sms-test-send, .order-actions, .custom-order-actions)
+    input:not([type="checkbox"], [type="radio"]) {
+    border: 1px solid var(--muted);
+  }
+
+  .field-type {
+    --box-pad: var(--space-16);
+    --box-flex: 1 1 0;
+    --unit-side: flex-end;
+  }
 }

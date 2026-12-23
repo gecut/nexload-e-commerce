@@ -1,4 +1,291 @@
+/* Header: the button for a new entry stands at the end edge, where a document has its save button. */
+.template-default__wrap .list-header__title-and-actions {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.list-header__title-actions,
+.list-header__actions {
+  margin-block-end: 0;
+}
+
+/* The button for a new entry in a list that opens in a drawer is a label in Payload. */
+.list-header__create-new-button .pill {
+  min-height: var(--spacing-control);
+  padding-inline: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.list-header__create-new-button .pill:hover {
+  background: var(--border);
+}
+
+/* Everything in the bar and in the rows may be 36px high with a mouse. */
+.list-controls,
+.table,
+.page-controls,
+.collection-list__list-selection {
+  --button-height: var(--spacing-control-sm);
+}
+
+/* Search: a white box on a grey bar */
+.search-bar {
+  row-gap: var(--space-8);
+  min-height: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.search-bar .search-filter {
+  border-radius: var(--radius-control);
+  background: none;
+}
+
+.search-bar .search-filter .search-filter__input {
+  height: var(--spacing-control);
+  padding-block: 0;
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+  color: var(--foreground);
+  font-size: var(--text-field);
+}
+
+.search-filter__input::placeholder {
+  color: var(--field-placeholder);
+  font-size: inherit;
+}
+
+.search-bar .search-filter .search-filter__input:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .search-bar .search-filter .search-filter__input:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px var(--field-border);
+  }
+}
+
+.search-bar__actions {
+  gap: var(--space-8);
+  padding: 0;
+  padding-inline-start: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .search-bar__actions {
+    padding-inline-start: 0;
+  }
+}
+
+/* Buttons that Payload draws as labels */
+.pill--has-action,
+.edit-many-bulk-uploads__toggle {
+  min-height: var(--spacing-control-sm);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.pill.pill--has-action:hover {
+  background: var(--border);
+}
+
+/* The filters and the choice of columns open as one more grey card. */
+.where-builder,
+.pill-selector {
+  padding: var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.pill-selector .pill-selector__pill,
+.pill-selector .pill-selector__pill:hover {
+  background: none;
+  box-shadow: none;
+}
+
+.pill-selector .pill-selector__pill--selected,
+.pill-selector .pill-selector__pill--selected:hover {
+  background: var(--field-background);
+}
+
+/* Table: no lines, rows of 52px */
+.table table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  vertical-align: middle;
+}
+
+.table th {
+  height: var(--spacing-control);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Payload rounds the physical sides, which are the wrong ones in RTL. */
+.table tbody tr:nth-child(odd) :is(td:first-child, td:last-child) {
+  border-radius: 0;
+}
+
+.table tbody tr:nth-child(odd) td:first-child {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+
+.table tbody tr:nth-child(odd) td:last-child {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+
+@media (hover: hover) {
+  .table tbody tr:hover {
+    background: var(--surface-tertiary);
+  }
+
+  .table tbody tr:hover td:first-child {
+    border-start-start-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-control);
+  }
+
+  .table tbody tr:hover td:last-child {
+    border-start-end-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-control);
+  }
+}
+
+/* The list inside a form is white on the card. */
+.relationship-table__header {
+  align-items: center;
+}
+
+.relationship-table__header .field-label:not(.unstyled) {
+  padding: 0;
+}
+
+.relationship-table__actions {
+  gap: var(--space-8);
+}
+
+.relationship-table__add-new {
+  min-height: var(--spacing-control-sm);
+  margin: 0;
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.relationship-table__add-new:hover {
+  background: var(--border);
+}
+
+.relationship-table .table {
+  padding: var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+}
+
+.table--appearance-condensed thead {
+  background: none;
+}
+
+.table .checkbox-input {
+  min-height: 0;
+}
+
+/* A long word, for example the name of a file, breaks inside its column. */
+.table td {
+  overflow-wrap: anywhere;
+}
+
+/* The first cell of a list in a drawer is a button, and those do not break their text. */
+.table .default-cell__first-cell {
+  max-width: 100%;
+  min-height: var(--button-height);
+  text-align: start;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.table .cell-filename {
+  min-width: 240px;
+}
+
+.relationship-table td:first-child {
+  min-width: 160px;
+}
+
+.relationship-table .drawer-link {
+  align-items: center;
+}
+
+.table .file {
+  align-items: center;
+}
+
+.table .file__thumbnail {
+  flex-shrink: 0;
+  max-width: none;
+  width: 40px;
+}
+
+.table .file__filename {
+  min-width: 0;
+}
+
 /* The ring of base.css, without Payload's second one inside it. */
 .draggable-table-row__drag-handle:focus-visible {
   box-shadow: none;
+}
+
+/* The bar for the selected rows: beside the title with a mouse, at the foot of the screen on a phone */
+.list-header__actions .list-selection {
+  min-height: var(--spacing-control);
+  margin: 0;
+  margin-inline-start: var(--space-16);
+  padding-inline: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+}
+
+.collection-list__list-selection:has(.list-selection) {
+  inset-inline: var(--page-edge);
+  bottom: var(--space-8);
+  width: auto;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--surface-tertiary);
+}
+
+.collection-list__list-selection .list-selection {
+  min-height: var(--spacing-control);
+  margin: 0;
+  color: var(--foreground);
+}
+
+/* Pager */
+.clickable-arrow,
+.paginator__page {
+  width: var(--spacing-control-sm);
+  height: var(--spacing-control-sm);
+  border-radius: var(--radius-control);
 }

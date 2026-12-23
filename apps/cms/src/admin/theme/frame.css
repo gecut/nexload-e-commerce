@@ -58,7 +58,7 @@
 /* Payload takes the space below a page from its gutter, and the bar of buttons is lower up to 1024px. */
 :root {
   --spacing-view-bottom: var(--space-48);
-  --doc-controls-height: calc(var(--spacing-control) + var(--space-12));
+  --doc-controls-height: calc(var(--spacing-control) + var(--space-16));
 }
 
 /* The closed menu's button scrolls away with the header, else it covers the start of the action row. */
