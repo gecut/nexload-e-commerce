@@ -80,6 +80,7 @@
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
+| نام فروشگاه، بالای منو | — | کلاهت‌باکس | — | admin/rail/daily-links.comp.tsx |
 | ورودی روزانه ۱ | داشبورد | شروع کار | — | shared/lib/daily-collections.constants.ts |
 | ورودی روزانه ۲ | سفارش‌ها | بدون تغییر | — | orders/order.collection.ts |
 | ورودی روزانه ۳ | سفارش‌های اختصاصی | سفارش اختصاصی | — | custom-orders/custom-order.collection.ts |

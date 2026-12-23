@@ -61,7 +61,9 @@
   text-decoration: none;
 }
 
-.nav a.nav__link:hover {
+/* The open page keeps its white row under the mouse. */
+.nav
+  a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
   background: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
 }
 
