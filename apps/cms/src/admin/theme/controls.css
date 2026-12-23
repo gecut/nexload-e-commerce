@@ -2,6 +2,7 @@
 
 /*
  * The box. --box-fill and --box-pad come from the field around it, so a field without a box changes only these two.
+ * --box-edge is set at the end of this file, for people who ask for more contrast.
  * Inputs of our own components stand at the end of the list.
  */
 .field-type__wrap > input,
@@ -23,7 +24,7 @@
   width: 100%;
   height: var(--spacing-control);
   padding: 0 var(--box-pad, var(--space-16));
-  border: 0;
+  border: var(--box-edge, 0);
   border-radius: var(--radius-control);
   background: var(--box-fill, var(--field-background));
   box-shadow: none;
@@ -92,7 +93,7 @@
     > .field-type__wrap
     > .textarea-outer
     > textarea:read-write:hover,
-  .field-type:not(.error) > input:read-write:hover,
+  .field-type:not(.error, :has(> .field-error)) > input:read-write:hover,
   .react-select:not(.react-select--error) .rs__control:hover,
   .rich-text-lexical:not(.error, .rich-text-lexical--read-only)
     > .rich-text-lexical__wrap
@@ -113,8 +114,9 @@
   > .react-select
   .rs__control,
 .field-type.error > .rich-text-lexical__wrap > .editor-container,
-.field-type.error > .field-type__wrap > section,
-.field-type.error > .upload__wrap .dropzone,
+.field-type.error
+  > .upload__dropzoneAndUpload
+  > :is(.dropzone, .upload-field-card),
 .money-field:has(> .field-error) > input {
   background: var(--box-fill, var(--field-background));
   box-shadow: inset 0 0 0 2px var(--danger);
@@ -127,8 +129,7 @@
 .condition-value-number:focus-visible,
 .relationship-add-new__add-button:focus-visible,
 .react-select:has(.rs__input:focus-visible),
-.editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible),
-.code-editor:focus-within {
+.editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible) {
   border-radius: var(--radius-control);
   outline: var(--accessibility-outline);
   outline-offset: -2px;
@@ -232,6 +233,10 @@
   display: var(--box-icon, flex);
 }
 
+.react-select .multi-value-remove {
+  display: var(--box-icon, flex);
+}
+
 /* Label, then the message, then the box, then the help text */
 label.field-label:not(.unstyled) {
   padding-block-end: var(--space-8);
@@ -262,8 +267,18 @@ label.field-label:not(.unstyled) {
   content: none;
 }
 
+/* The package prints its message about a badly typed date after the input. */
+.jalali-date-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.jalali-date-field > :is(label, .field-error, p[role="alert"]) {
+  order: -1;
+}
+
 .jalali-date-field > p[role="alert"] {
-  margin: var(--space-8) 0 0;
+  margin: 0 0 var(--space-8);
   color: var(--danger);
   font-size: var(--text-caption);
 }
@@ -277,7 +292,7 @@ label.field-label:not(.unstyled) {
 
 /*
  * The unit stands inside the box at its inline end, over the last 72px of the input. Without a box the input is only
- * as wide as its text, so the unit follows the number.
+ * as wide as its text, so the unit follows the number. The percent selector is long because it must beat the box rule.
  */
 .percent-field__box,
 .money-field {
@@ -289,7 +304,7 @@ label.field-label:not(.unstyled) {
   flex-basis: 100%;
 }
 
-.percent-field__box > input,
+.percent-field .percent-field__box > input,
 .money-field > input {
   flex: var(--box-flex, 1 1 0);
   width: auto;
@@ -438,16 +453,19 @@ form:not([data-form-ready="true"])
 }
 
 .radio-input__styled-radio {
-  border-color: var(--field-placeholder);
+  border: 1px solid var(--check-edge, var(--field-placeholder));
+  background: var(--check-fill, var(--field-background));
   box-shadow: none;
 }
 
 .radio-input--is-selected .radio-input__styled-radio {
-  border-color: var(--accent);
+  border-color: var(--check-edge, var(--accent));
 }
 
-.radio-input--is-selected .radio-input__styled-radio::before {
-  background-color: var(--accent);
+/* The dot. Payload draws the space around it as a white line. */
+.radio-input .radio-input__styled-radio::before {
+  border-color: transparent;
+  background: var(--check-mark, var(--accent)) content-box;
 }
 
 /* One focus ring: the native input of a checkbox and a radio is invisible, so the ring stands on the drawn box. */
@@ -480,7 +498,7 @@ form:not([data-form-ready="true"])
 /* Upload */
 .upload .dropzone,
 .upload-field-card {
-  border: 0;
+  border: var(--box-edge, 0);
   border-radius: var(--radius-control);
   background: var(--box-fill, var(--field-background));
 }
@@ -545,12 +563,30 @@ form:not([data-form-ready="true"])
   box-shadow: none;
 }
 
-/* Code: the editor draws its own white ground. */
+/* Code. The ground that the editor draws itself is in unlayered.css. */
 .code-editor {
+  position: relative;
   overflow: hidden;
-  border: 0;
+  border: var(--box-edge, 0);
   border-radius: var(--radius-control);
+  background: var(--box-fill, var(--field-background));
   box-shadow: none;
+}
+
+/* The editor paints over a shadow and an outline of its box, so the ring stands on top of it. */
+.field-type.error .code-editor::after,
+.field-type .code-editor:focus-within::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 2px solid var(--danger);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.field-type .code-editor:focus-within::after {
+  border: var(--accessibility-outline);
 }
 
 /* Payload puts the placeholder on the physical left. */
@@ -594,6 +630,7 @@ form:not([data-form-ready="true"])
   /* In RTL that makes the page wider than the screen, and it can come up blank. */
   overflow-x: clip;
   padding-inline-start: var(--box-pad, var(--space-16));
+  border: var(--box-edge, 0);
   border-radius: var(--radius-control);
   background: var(--box-fill, var(--field-background));
   letter-spacing: normal;
@@ -711,6 +748,7 @@ form:not([data-form-ready="true"])
 
 /* A quiet button: only text at rest */
 .jalali-date-field > button {
+  align-self: flex-start;
   min-height: var(--spacing-control);
   margin-inline-start: calc(-1 * var(--space-16));
   padding-inline: var(--space-16);
@@ -778,30 +816,18 @@ form:not([data-form-ready="true"])
 
 /* Every field has an edge for people who ask for more contrast, and a system palette removes all fills and shadows. */
 @media (prefers-contrast: more), (forced-colors: active) {
-  .field-type__wrap > input,
-  .field-type__wrap > div > input,
-  .field-type.password input,
-  .field-type.confirm-password input,
-  .textarea-outer > textarea,
-  .money-field > input,
-  .jalali-date-field > input,
-  .condition-value-text,
-  .condition-value-number,
-  .react-select .rs__control,
-  .relationship-add-new__add-button:not(
-    .relationship-add-new__add-button--unstyled
-  ),
-  .editor-container,
-  .code-editor,
-  .upload .dropzone,
-  .upload-field-card,
+  :root {
+    --box-edge: 1px solid var(--muted);
+  }
+
+  .checkbox-input__input,
+  .radio-input__styled-radio {
+    --check-edge: var(--muted);
+  }
+
   .search-filter__input,
-  .checkbox-input .checkbox-input__input,
-  .radio-input .radio-input__styled-radio,
-  .btn:not(.btn--style-none),
-  :is(.sms-test-send, .order-actions, .custom-order-actions)
-    input:not([type="checkbox"], [type="radio"]) {
-    border: 1px solid var(--muted);
+  .btn:not(.btn--style-none) {
+    border: var(--box-edge);
   }
 
   /* The line of the open tab is a fill, which a system palette removes. */

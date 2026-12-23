@@ -95,6 +95,13 @@
   min-height: var(--spacing-control);
 }
 
+/* The code editor brings its own white ground. A box that nobody may change has none. */
+.code-editor .monaco-editor,
+.code-editor .monaco-editor .monaco-editor-background,
+.code-editor .monaco-editor .margin {
+  background: var(--box-fill, var(--field-background));
+}
+
 /* The code editor draws a frame around the line with the cursor. */
 .code-editor .monaco-editor .view-overlays .current-line {
   border: 0;
