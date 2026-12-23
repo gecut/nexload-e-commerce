@@ -1,0 +1,22 @@
+/* A file without a picture: Payload draws its icon on black with an inline style, */
+/* and a background image covers that without !important. */
+.thumbnail svg[style*="background-color"] {
+  background-image: linear-gradient(var(--surface-tertiary), var(--surface-tertiary));
+}
+
+.thumbnail svg[style*="background-color"] path:first-of-type {
+  fill: var(--accent);
+}
+
+.thumbnail {
+  border-radius: var(--radius-control);
+}
+
+/* File names are Latin: keep them LTR so truncation hides the tail */
+.file__filename,
+.upload-relationship-details__filename,
+.file-details__filename {
+  direction: ltr;
+  text-align: end;
+  unicode-bidi: plaintext;
+}

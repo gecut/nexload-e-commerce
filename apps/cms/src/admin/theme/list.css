@@ -1,0 +1,9 @@
+/* Up to 1024px Payload lets the table run over the page edge and moves it with `left`. */
+/* In RTL that makes the page wider than the screen. */
+@media (max-width: 1024px) {
+  .table-wrap .table {
+    inset-inline: 0;
+    width: 100%;
+    padding-inline: 0;
+  }
+}

@@ -1,0 +1,64 @@
+/* Rules without a layer. Only for styles that stand outside any layer themselves, because those beat every layer. */
+
+/* Jalali calendar: @nexload-sdk/payload-fields imports react-day-picker/style.css, which has no layer. */
+.jalali-date-field .rdp-root {
+  width: fit-content;
+  margin-block-start: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-card);
+  background: var(--field-background);
+}
+
+.jalali-date-field .rdp-month_caption {
+  align-items: center;
+  margin-block-end: var(--space-8);
+  font-weight: 700;
+}
+
+.jalali-date-field .rdp-weekday {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.jalali-date-field .rdp-day_button,
+.jalali-date-field .rdp-button_previous,
+.jalali-date-field .rdp-button_next {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-soft-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.jalali-date-field .rdp-day_button:hover,
+.jalali-date-field .rdp-button_previous:hover,
+.jalali-date-field .rdp-button_next:hover {
+  background: var(--surface-tertiary);
+}
+
+.jalali-date-field .rdp-chevron {
+  fill: var(--accent);
+}
+
+.jalali-date-field .rdp-today .rdp-day_button {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.jalali-date-field .rdp-selected .rdp-day_button {
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.jalali-date-field .rdp-outside,
+.jalali-date-field .rdp-disabled {
+  opacity: 0.4;
+}

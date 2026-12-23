@@ -18,7 +18,7 @@ export function BrandTile({ size }: BrandTileProps) {
   return (
     <span aria-hidden className={tileClassNames[size]}>
       <svg viewBox="0 0 780 592" xmlns="http://www.w3.org/2000/svg">
-        <path d={MARK_PATH} fill="var(--kb-accent)" transform="translate(32 32)" />
+        <path d={MARK_PATH} fill="var(--event)" transform="translate(32 32)" />
       </svg>
     </span>
   );

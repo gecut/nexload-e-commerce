@@ -1,0 +1,201 @@
+/* Design tokens of the admin panel (design 1.4), and the only file with raw colours. */
+/* Names that also stand in apps/web/src/styles/globals.css have the same value there: */
+/* scripts/check-design-tokens.mjs compares the first declaration of each name. */
+:root {
+  /* Surfaces */
+  --background: #ffffff;
+  --field-background: #ffffff;
+  --overlay: #ffffff;
+  --surface-secondary: #f0f3f8; /* card */
+  --surface-tertiary: #e9edf4; /* hover */
+
+  /* Text and lines */
+  --foreground: #202638;
+  --muted: #596477;
+  --field-placeholder: #6b7689;
+  --field-border: #8490a2;
+  --border: #dce3ec;
+
+  /* Brand navy: actions and focus. Orange: only work that waits. */
+  --accent: #001b65;
+  --focus: var(--accent);
+  --event: #f46622;
+  --event-soft-foreground: #aa3700;
+
+  /* Status text */
+  --danger: #c8292e;
+  --success-soft-foreground: #246f4c;
+  --warning-soft-foreground: #795525;
+
+  /* Rail */
+  --rail: var(--accent);
+  --rail-text: #d6dcea;
+  --rail-group-title: #9aa6c8;
+
+  /* Page frame */
+  --page-edge: 32px;
+  --card-pad: 32px;
+  --page-max: 1280px;
+  --nav-width: 256px;
+
+  /* Space */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  /* Radius */
+  --radius-soft-sm: 8px;
+  --radius-control: 10px;
+  --radius-soft: 14px;
+  --radius-card: 14px;
+  --radius-surface: 20px;
+
+  /* Control height: sm only in dense places with a mouse, lg on the login page */
+  --spacing-control-sm: 36px;
+  --spacing-control: 44px;
+  --spacing-control-lg: 52px;
+
+  /* Type */
+  --text-label: 12px;
+  --text-label--font-weight: 600;
+  --text-caption: 13px;
+  --text-caption--font-weight: 400;
+  --text-body: 15px;
+  --text-body--font-weight: 400;
+  --text-section-title: 20px;
+  --text-section-title--font-weight: 700;
+  --text-page-title: 28px;
+  --text-page-title--font-weight: 800;
+
+  /* Floating layers only: menu, drawer, dialog, toast */
+  --shadow-overlay:
+    0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
+    0 14px 28px 0 rgba(0, 0, 0, 0.08);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Payload's own names. --font-sans comes from next/font in app/(payload)/layout.tsx. */
+  --font-body: var(--font-sans), "Vazirmatn", Tahoma, sans-serif;
+  --font-serif: var(--font-body); /* the text of the rich text editor */
+  --theme-bg: var(--background);
+  --theme-input-bg: var(--background);
+  --theme-text: var(--foreground);
+  --theme-border-color: var(--border);
+  --style-radius-s: var(--radius-soft-sm);
+  --style-radius-m: var(--radius-control);
+  --style-radius-l: var(--radius-card);
+  --accessibility-outline: 2px solid var(--focus);
+
+  --theme-elevation-0: var(--background);
+  --theme-elevation-50: var(--surface-secondary);
+  --theme-elevation-100: var(--surface-tertiary);
+  --theme-elevation-150: var(--border);
+  --theme-elevation-200: var(--border);
+  --theme-elevation-250: var(--border);
+  --theme-elevation-300: var(--field-border);
+  --theme-elevation-350: var(--field-border);
+  --theme-elevation-400: var(--muted);
+  --theme-elevation-450: var(--muted);
+  --theme-elevation-500: var(--muted);
+  --theme-elevation-550: var(--muted);
+  --theme-elevation-600: var(--foreground);
+  --theme-elevation-650: var(--foreground);
+  --theme-elevation-700: var(--foreground);
+  --theme-elevation-750: var(--foreground);
+  --theme-elevation-800: var(--foreground);
+  --theme-elevation-850: var(--foreground);
+  --theme-elevation-900: var(--foreground);
+  --theme-elevation-950: var(--foreground);
+  --theme-elevation-1000: var(--foreground);
+
+  --theme-error-50: color-mix(in srgb, var(--danger) 10%, var(--background));
+  --theme-error-100: var(--theme-error-50);
+  --theme-error-150: var(--theme-error-50);
+  --theme-error-200: var(--theme-error-50);
+  --theme-error-250: var(--theme-error-50);
+  --theme-error-300: var(--danger);
+  --theme-error-350: var(--danger);
+  --theme-error-400: var(--danger);
+  --theme-error-450: var(--danger);
+  --theme-error-500: var(--danger);
+  --theme-error-550: var(--danger);
+  --theme-error-600: var(--danger);
+  --theme-error-650: var(--danger);
+  --theme-error-700: var(--danger);
+  --theme-error-750: var(--danger);
+  --theme-error-800: var(--danger);
+  --theme-error-850: var(--danger);
+  --theme-error-900: var(--danger);
+  --theme-error-950: var(--danger);
+
+  --theme-success-50: color-mix(in srgb, var(--success-soft-foreground) 10%, var(--background));
+  --theme-success-100: var(--theme-success-50);
+  --theme-success-150: var(--theme-success-50);
+  --theme-success-200: var(--theme-success-50);
+  --theme-success-250: var(--theme-success-50);
+  --theme-success-300: var(--success-soft-foreground);
+  --theme-success-350: var(--success-soft-foreground);
+  --theme-success-400: var(--success-soft-foreground);
+  --theme-success-450: var(--success-soft-foreground);
+  --theme-success-500: var(--success-soft-foreground);
+  --theme-success-550: var(--success-soft-foreground);
+  --theme-success-600: var(--success-soft-foreground);
+  --theme-success-650: var(--success-soft-foreground);
+  --theme-success-700: var(--success-soft-foreground);
+  --theme-success-750: var(--success-soft-foreground);
+  --theme-success-800: var(--success-soft-foreground);
+  --theme-success-850: var(--success-soft-foreground);
+  --theme-success-900: var(--success-soft-foreground);
+  --theme-success-950: var(--success-soft-foreground);
+
+  --theme-warning-50: color-mix(in srgb, var(--warning-soft-foreground) 10%, var(--background));
+  --theme-warning-100: var(--theme-warning-50);
+  --theme-warning-150: var(--theme-warning-50);
+  --theme-warning-200: var(--theme-warning-50);
+  --theme-warning-250: var(--theme-warning-50);
+  --theme-warning-300: var(--warning-soft-foreground);
+  --theme-warning-350: var(--warning-soft-foreground);
+  --theme-warning-400: var(--warning-soft-foreground);
+  --theme-warning-450: var(--warning-soft-foreground);
+  --theme-warning-500: var(--warning-soft-foreground);
+  --theme-warning-550: var(--warning-soft-foreground);
+  --theme-warning-600: var(--warning-soft-foreground);
+  --theme-warning-650: var(--warning-soft-foreground);
+  --theme-warning-700: var(--warning-soft-foreground);
+  --theme-warning-750: var(--warning-soft-foreground);
+  --theme-warning-800: var(--warning-soft-foreground);
+  --theme-warning-850: var(--warning-soft-foreground);
+  --theme-warning-900: var(--warning-soft-foreground);
+  --theme-warning-950: var(--warning-soft-foreground);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --page-edge: 24px;
+    --card-pad: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-edge: 16px;
+    --card-pad: 16px;
+    /* Payload takes the width of the phone's full-screen rail from the same name. */
+    --nav-width: 100vw;
+    --text-page-title: 20px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --spacing-control-sm: 44px;
+  }
+}

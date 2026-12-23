@@ -1,0 +1,42 @@
+/* Percent field: the sign stands inside the box, at its inline end */
+.percent-field__box {
+  position: relative;
+}
+
+.percent-field.text input {
+  padding-inline-end: 36px;
+}
+
+.percent-field__sign {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 15px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Jalali date field (@nexload-sdk/payload-fields). Its calendar is in unlayered.css. */
+.jalali-date-field > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--spacing-control);
+  padding: var(--space-8) 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+  color: var(--foreground);
+  font: inherit;
+}
+
+/* The SDK field always shows its calendar; a date that nobody may change needs none. */
+.jalali-date-field:has(> input[readonly]) .rdp-root {
+  display: none;
+}
+
+/* Payload parks the closed menus of the rich text editor 10000px to the left. */
+/* In RTL that makes the page wider than the screen, and it can come up blank. */
+.rich-text-lexical .editor-container {
+  overflow-x: clip;
+}
