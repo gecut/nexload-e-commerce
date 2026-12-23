@@ -1,7 +1,7 @@
 # Admin panel for the support staff — design
 
 Date: 2026-12-23. Status: **waiting for the owner's approval**. The owner chose the look (flat) in
-chat. Calls marked _(my call)_ were not discussed. Calls marked **B1**–**B8** change what the panel
+chat, and later asked for real widgets on the start page (Part 3). Calls marked _(my call)_ were not discussed. Calls marked **B1**–**B8** change what the panel
 does, or where the work is done. They need the owner's yes; the design is written for "yes" and says
 what a "no" changes.
 
@@ -35,9 +35,9 @@ the panel and another name in the shop.
 ## Non-goals
 
 - A database migration, new field names, new option values, or new access rules.
-- New shop features: low stock alerts, refunds for custom orders, answers to messages from the panel,
-  sales reports.
-- A separate panel, a fork of Payload, or replaced Payload views, except the dashboard view.
+- New shop features: low-stock messages, refunds for custom orders, answers to messages from the panel,
+  sales reports with periods and exports. The start page only reads and shows (Part 3).
+- A separate panel, a fork of Payload, or replaced Payload views.
 - Changes to `apps/web`.
 - Persian texts inside the payment and SMS packages. Only admins see those buttons.
 - Repair of stored data. The shop is not in production and V2 starts from an empty database
@@ -65,8 +65,8 @@ the panel and another name in the shop.
 - `importMap.js` and `payload-types.ts` come only from the generators.
 - 19 `!important` rules of Payload sit in its own layer and beat every rule of ours. Treat them as
   fixed. One of them stacks side-by-side fields at 1024 px and below.
-- The working tree already holds uncommitted admin work of an earlier session. It is the baseline of
-  this design. Another session also changes `apps/web` in the same checkout.
+- The baseline is commit `00d4596f` on `main`, which holds the admin work of the earlier session.
+  Other sessions use the same checkout, so the work runs in a worktree of its own.
 
 ## Approaches
 
@@ -89,16 +89,16 @@ the panel and another name in the shop.
 
 ## Behaviour changes that need the owner's yes
 
-|        | Change                                                                                                                                                              | Today                                                                                | If "no"                                                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| **B1** | List search finds a customer by `0912…`, by Persian digits, and by first and last name together.                                                                    | Only `912…` or one part of the name finds something.                                 | The hook of §5.5 goes. Every list with a phone gets a hint.                                                                 |
-| **B2** | A discount code works for the whole first day and the whole last day (00:00 to 23:59).                                                                              | Both dates mean 12:00 noon. A one-day code is refused.                               | The two default times go, and the help texts say "12 noon".                                                                 |
-| **B3** | Nine pages that support can only read, and the staff list, leave the menu of support. Admins still see them. Read access does not change.                           | They are dead ends in the menu.                                                      | One line per page is removed.                                                                                               |
-| **B4** | A review gets the buttons «تأیید نظر» and «رد نظر». They call the existing operation `reviews.moderate`, which records who decided and when.                        | Staff change a status field, and nobody is recorded.                                 | The status field stays the way to decide.                                                                                   |
-| **B5** | Support can correct the tracking code of a normal order that is already shipped. The server allows it today (`orders.setTrackingCode`); the panel never offered it. | Nobody can correct it in the panel.                                                  | The quiet button of §4.4 goes.                                                                                              |
-| **B6** | A public link stays the same when the title changes. Only «تغییر لینک» changes it. An article's link follows the title until its first publication.                 | A new title silently changes the public link.                                        | The rule in the slug helper stays as it is.                                                                                 |
-| **B7** | Four faults of the date, money and slug fields are repaired in the owner's own package `@nexload-sdk/payload-fields`, and the owner publishes that version (§5.6).  | The faults are in the package. `AGENTS.md` forbids a second, hand-written copy here. | The same four repairs become local files in `admin/fields`, written down in the adoption document as a temporary exception. |
-| **B8** | The menu for publishing an article later, at a chosen time, is hidden.                                                                                              | Its calendar is Gregorian, and Payload offers no way to replace it.                  | It stays, with a help text, as the third Gregorian place of §5.1.                                                           |
+|        | Change                                                                                                                                                                                                                | Today                                                                                                              | If "no"                                                                                                                     |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **B1** | List search finds a customer by `0912…`, by Persian digits, and by first and last name together.                                                                                                                      | Orders and custom orders find only an order number. Elsewhere only `912…` or one part of the name finds something. | The hook of §5.5 goes. Every list with a phone gets a hint.                                                                 |
+| **B2** | A discount code works for the whole first day and the whole last day (00:00 to 23:59).                                                                                                                                | Both dates mean 12:00 noon. A one-day code is refused.                                                             | The two default times go, and the help texts say "12 noon".                                                                 |
+| **B3** | Nine pages that support can only read, and the staff list, leave the menu of support. Their addresses show support the page for a hidden address. Admins still see them. Read access through the API does not change. | They are dead ends in the menu.                                                                                    | One line per page is removed.                                                                                               |
+| **B4** | A review gets the buttons «تأیید نظر» and «رد نظر». They call the existing operation `reviews.moderate`, which records who decided and when.                                                                          | Staff change a status field, and nobody is recorded.                                                               | The status field stays the way to decide.                                                                                   |
+| **B5** | Support can correct the tracking code of a normal order that is already shipped. The server allows it today (`orders.setTrackingCode`); the panel never offered it.                                                   | Nobody can correct it in the panel.                                                                                | The quiet button of §4.4 goes.                                                                                              |
+| **B6** | A public link stays the same when the title changes. Only «تغییر لینک» changes it. An article's link follows the title until its first publication.                                                                   | A new title silently changes the public link.                                                                      | The rule in the slug helper stays as it is.                                                                                 |
+| **B7** | Four faults of the date, money and slug fields are repaired in the owner's own package `@nexload-sdk/payload-fields`, and the owner publishes that version (§5.6).                                                    | The faults are in the package. `AGENTS.md` forbids a second, hand-written copy here.                               | The same four repairs become local files in `admin/fields`, written down in the adoption document as a temporary exception. |
+| **B8** | The menu for publishing an article later, at a chosen time, is hidden.                                                                                                                                                | Its calendar is Gregorian, and Payload offers no way to replace it.                                                | It stays, with a help text, as the third Gregorian place of §5.1.                                                           |
 
 The nine pages of B3: `hat-models`, `fabrics`, `hat-sizes`, `decoration-methods`, `notifications`,
 `store-settings`, `commerce-policy`, `custom-order-settings`, `legal-pages`.
@@ -168,7 +168,7 @@ they win without `!important`.
 | `form.css`      | Cards, groups, tabs, arrays                                  |
 | `list.css`      | Search, table, phone cards, tabs, status labels, pager       |
 | `overlay.css`   | Menu, drawer, dialog, toast                                  |
-| `panel.css`     | Our own components: start page, order panels                 |
+| `panel.css`     | Our own components: start page, widgets, order panels        |
 | `unlayered.css` | Overrides of the 26 Payload rules that sit outside any layer |
 
 Rejected: Tailwind classes (they cannot reach Payload's markup) and variables only (they cannot fix
@@ -189,7 +189,7 @@ Values come from `apps/web/src/styles/globals.css` with the same names, unless m
 | Danger, success, warning text     | `#c8292e`, `#246f4c`, `#795525`                                  |
 | Rail text, rail group title (new) | `#d6dcea`, `#9aa6c8`                                             |
 | `--page-edge`, `--card-pad` (new) | 16 up to 768, 24 up to 1024, then 32                             |
-| `--page-max`, `--nav-width` (new) | 1280 centred, 256                                                |
+| `--page-max`, `--nav-width` (new) | 1280 centred; 256, and `100vw` up to 768                         |
 | Space (new)                       | 4, 8, 12, 16, 24, 32, 48                                         |
 | Radius                            | soft-sm 8, control 10, soft and card 14, surface 20              |
 | Type                              | 12/600, 13/400, 15/400, 20/700, title 28/800 (20 on phones, new) |
@@ -204,9 +204,11 @@ the root font is fixed at 13 px, because Payload's `rem` values expect 13 and it
 
 - **Words.** The labels of order, custom-order and refund statuses and events live once, in new
   `labels.constants.ts` files in `packages/schema/src/modules/{orders,custom-orders}` and
-  `refund-labels.constants.ts` in `payments`. The entities, both panels and the lists read them.
+  `refund-labels.constants.ts` in `payments`. The entities, both panels and the lists read them. The two
+  maps of custom orders move out of their entity files; the others are new.
 - **Colours.** `shared/lib/status-tones.constants.ts` maps each status to one tone. Orange: work that
-  waits for staff. Green: finished well. Red: failed. Grey: the rest. A test compares orange with the
+  waits for staff. Green: finished well. Red: failed. Grey: the rest, `awaiting-review` of the payment
+  screens included _(my call)_: card-to-card payment is off, and no queue covers it. A test compares orange with the
   work queues, so orange has one meaning.
 - **Queues.** `admin/work-queues/queues.constants.ts` is the only list of waiting and ongoing work. The
   start page, the rail and the colour test read it. Each status is typed from the generated types, so a
@@ -232,7 +234,9 @@ the root font is fixed at 13 px, because Payload's `rem` values expect 13 and it
 `countQueues(stage, payload, user, permissions)` counts on the server, all queues in parallel, with
 `payload.count({ collection, where, user, overrideAccess: false })`, and only when the person may read
 the collection. It is wrapped in React `cache`, so the rail and the page share one count. A failed
-count is `null`, never 0; the failures of one load are logged once through the service logger.
+count is `null`, never 0; the failures of one load are logged once per stage through the service
+logger. The start page asks for two stages, so it writes at most two lines. The menu and the widgets pass
+their props `user` and `permissions` untouched, never `req.user`: the cache compares objects.
 
 A link to a list carries only `?where[status][equals]=…`. This short form keeps the filter panel
 closed. A `sort` or `limit` in the address would be saved as the person's preference, so links never
@@ -270,7 +274,7 @@ there.
 1. **Light only:** `admin.theme: "light"`. The theme switch goes, old cookies have no effect, and the
    dark CSS is deleted.
 2. **The frame owns the page edge.** `.template-default__wrap` and `.drawer__content-children` carry it
-   as padding and set `--gutter-h: 0` inside. Nothing else adds a page gutter, the start page included.
+   as padding and set `--gutter-h: 0px` inside. Nothing else adds a page gutter, the start page included.
    So title, card, search and table share both edges. (Seen in static fixtures at six widths; to prove
    in the running panel before the other parts build on it.)
 3. **One card.** The edit form is one grey card. On the two order pages the form itself has no
@@ -311,6 +315,8 @@ The menu groups of decision 6:
 | کاربران و دسترسی        | staff, service-accounts                                                                                           |
 | گزارش‌های فنی           | notifications, sms-messages, payment-verifications, payment-tasks, payment-events                                 |
 
+`custom-order-files` has no group: nobody may read it, so it never stands in a menu.
+
 ## 2.3 Fields on the card
 
 White on `#f0f3f8` is 1.11:1, below the 3:1 of WCAG 1.4.11. The owner accepted this for the storefront
@@ -331,39 +337,126 @@ label above it, a 44 px box on the shared edges, and an icon when it opens a lis
   boxes there, as in the picture the owner chose.
 - Payload prints its error text as a tooltip and hides tooltips at 1024 px and below, so tablets and
   phones show no error today. The message becomes normal text at every width.
-- Payload marks every field read-only while a page loads or a form saves. The boxes must not flash.
+- Payload marks every field read-only while a page loads or a form saves. The boxes must not flash. So our
+  resolver gives every stored field the class `field-stored`, and "no box" follows this class.
 
 ---
 
 # Part 3. Start page «شروع کار»
+
+## 3.1 What people see
 
 ```text
 شروع کار
 کارهایی که منتظر شماست، به ترتیب اهمیت.
 [ شماره سفارش، موبایل یا نام مشتری ]  [ جست‌وجو ]
 
-کارهای منتظر شما                     | در جریان
-[۵] سفارش تازه                     ‹ | [۴] سفارش در راه                 ‹
-[۲] نظر تازه                       ‹ | [۲] سفارش اختصاصی در حال تولید    ‹
++ کارهای منتظر شما ------------------+ + در جریان ---------+
+| [۵] سفارش تازه                   ‹ | | [۴] سفارش در راه ‹ |
+| [۲] نظر تازه                     ‹ | |                    |
++------------------------------------+ +--------------------+
++ قدیمی‌ترین سفارش‌های منتظر -+ + موجودی رو به پایان --------+
+| NXO-1024  مریم احمدی        | | کلاه نقاب‌دار، مشکی  ناموجود |
+| سفارش تازه      ۳ روز پیش ‹ | | کلاه باکت، کرم        ۲ عدد |
++-----------------------------+ +----------------------------+
+                      — admins only from here —
++ دریافتی فروشگاه ------------------------------------------+
+|  امروز              ۷ روز گذشته          ۳۰ روز گذشته      |
+|  ۱٬۲۵۰٬۰۰۰ تومان    ۹٬۸۰۰٬۰۰۰ تومان     ۴۱٬۳۰۰٬۰۰۰ تومان   |
++-----------------------------------------------------------+
++ پرفروش‌های ۳۰ روز گذشته ---+ + پیامک و پرداخت -------------+
+| کلاه نقاب‌دار، مشکی  ۳۴ عدد | | اعتبار پیامک …              |
++----------------------------+ +----------------------------+
 ```
 
-1. **It replaces the dashboard view** (`admin.components.views.dashboard.Component`), so the tile wall
-   goes without CSS. Rejected: `beforeDashboard` (the tiles stay below) and dashboard widgets
-   (experimental, and each user can change them).
-2. **One white row per queue that is not empty,** in the order of §1.5: count, title, arrow. The whole
-   row is one link to the filtered list. A row carries no help line, because the next-step sentence
-   lives on the order page.
-3. **States.** Nothing waits: one friendly sentence. A failed count: the row stays, with «؟». No read
-   permission: no row, and no count runs. An empty «در جریان» card is not shown.
-4. **Search** _(my call)_: a plain GET form, because support mostly starts from a phone call. Results
+## 3.2 Payload's dashboard widgets, checked in the installed 3.94.2
+
+The owner asked for real widgets on Payload's own system
+(<https://payloadcms.com/docs/custom-components/dashboard>). The page is built on it:
+`admin.dashboard.widgets` holds the registry, and `admin.dashboard.defaultLayout({ req })` chooses
+widgets by role. No Payload view is replaced. Payload always adds its own widget `collections` to the registry; our
+layouts do not use it.
+
+| Fact                                                                                                      | What follows                                                                              |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| The documentation calls the feature experimental.                                                         | One config file knows it. A widget is a thin wrapper around our own card and service.     |
+| Each person can rearrange widgets. The saved layout wins over `defaultLayout` from then on.               | A saved layout would hide every later widget. The edit menu is hidden (§3.4, decision 2). |
+| Every person may ask the server to render any widget by its slug.                                         | Each widget checks the role itself. The layout is not an access rule.                     |
+| An error in one widget breaks the whole page.                                                             | Each widget catches its own error.                                                        |
+| All widgets render at the same time on one shared `req`.                                                  | No widget starts a transaction on that `req`, or writes to it.                            |
+| `payload.count` and `payload.find` with `overrideAccess: false` throw when the person may not read.       | A widget asks for permission first. "Not allowed" is not an error and is not logged.      |
+| A widget gets no address parameters. The `beforeDashboard` slot gets them and sits in the same page edge. | Title and search live in `beforeDashboard`.                                               |
+| Below 769 px every widget takes the full width.                                                           | The phone needs no layout of its own.                                                     |
+| The edit mode prints English words and measures a drag from the left edge. _(Read in source, not tried.)_ | One more reason for decision 2.                                                           |
+
+## 3.3 The widgets
+
+| Slug            | Title                      | Seen by   | Width    | Shows                                                                                                                |
+| --------------- | -------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `waiting-work`  | کارهای منتظر شما           | all staff | `large`  | One row for each queue 1–8 that is not empty: count, title, arrow                                                    |
+| `ongoing-work`  | در جریان                   | all staff | `small`  | The same for the queues 9–12                                                                                         |
+| `oldest-orders` | قدیمی‌ترین سفارش‌های منتظر | all staff | `medium` | Up to five orders and custom orders that wait for staff, oldest first: number, buyer, title of its queue, age        |
+| `low-stock`     | موجودی رو به پایان         | all staff | `medium` | Up to five models on sale with little stock, lowest first: product and model, count or «ناموجود»; a link to the list |
+| `income`        | دریافتی فروشگاه            | admin     | `full`   | Three tiles: today, 7 days, 30 days. Each: amount, number of payments, and the money returned when there is any      |
+| `best-sellers`  | پرفروش‌های ۳۰ روز گذشته    | admin     | `medium` | Five models with the most pieces sold, with the count                                                                |
+| `system-health` | پیامک و پرداخت             | admin     | `medium` | SMS credit with the time it was read, then only the faults that exist                                                |
+
+Every row of the page adds up to the full width. The order is the same for both roles, so an admin sees
+what support sees, and their own cards below it _(my call)_.
+
+**Where each number comes from**
+
+- **`oldest-orders`:** `orders` in `paid` or `processing`, and `custom-orders` in `deposit-paid`,
+  `design-review` or `ready-to-ship`. These are the queues 2–6; the widget reads them from the queue
+  list. The age counts from `createdAt`.
+- **`low-stock`:** `product-variants` with `active` and `stockQuantity` at or below
+  `commerce-policy.inventory.lowStockThreshold` (default 5), of a `published` product. No code reads that
+  setting today; this widget is its first reader. The storefront keeps its own fixed 5, so the help text
+  of the setting says that it changes only this card.
+- **`income`:** the ledger `payment-settlements`, rows of kind `paid`, by `createdAt`. It cannot come from
+  `payments`: one payment can take several captures, and `paidAt` keeps only the time of the first. Rows of
+  kind `late` and `mismatch` are left out, because that money goes back. Money returned: `order-refunds`
+  with status `paid`, by `transferredAt`, without the cause `verification-incident`, for the same reason.
+  The two numbers stand side by side and are not subtracted.
+- **`best-sellers`:** `order-items` of orders in `paid`, `processing`, `shipped` or `delivered`, by the
+  order's `createdAt`, grouped by the variant of the stored snapshot.
+- **`system-health`:** `sms-settings.enabled` and `credit`; `sms-messages` with status `failed` in the last
+  24 hours; `payment-settlements` of kind `late` or `mismatch` in the last 30 days, because nothing else in
+  the panel shows one that belongs to a custom order; `payment-events` named `onInvoicePaid`, older than
+  10 minutes and without `dispatchedAt`, which means that a customer paid and the order did not move.
+
+A day is a day in Tehran. "7 days" is today and the six days before it; "30 days" is today and 29 before it.
+Every window ends at the next midnight in Tehran, so today always counts as a whole.
+
+**Left out:** a visitor count (no source), a chart (three numbers answer the question; a chart needs an
+explanation for this audience), carts and wishlists (nobody acts on them), and profit (no purchase price is
+stored).
+
+## 3.4 Decisions
+
+1. **Official registry, thin wrappers** _(my call)_. Rejected: our own dashboard view. It would save the
+   guard rules of §3.2, but the owner asked for widgets, and the official slot keeps `req`, permissions and
+   layout by role. If an upgrade breaks the feature, the way back is one small view that renders the same
+   cards.
+2. **The layout is the same for everyone** _(my call)_. The edit menu is hidden by one CSS rule, because a
+   saved layout never shows a later widget. Payload has no switch for it.
+3. **States of a queue row.** A failed count: the row stays, with «؟». No read permission: no row, and no
+   count runs. An empty card keeps its place and says so in one friendly sentence, so the grid stays even.
+4. **States of a widget.** Not allowed: nothing, and no log. Failed: the card stays, with one sentence, and
+   one log line. Empty: one sentence.
+5. **Search** _(my call)_: a plain GET form, because support mostly starts from a phone call. Results
    appear above the work as up to four rows with counts: orders, custom orders, customers, messages.
    Each row opens that list with the same search. Row and list use the same search function (§5.5),
    so the search part of B1 ships together with this page.
-5. **The refund row** opens the refund list. Each refund leads to its order through one `ui` field,
+6. **The refund row** opens the refund list. Each refund leads to its order through one `ui` field,
    `orderLink`, because a refund is settled on the order page.
-6. **Fresh numbers:** `router.refresh()` when the browser tab becomes visible again. No timer.
-7. **Nothing else:** no quick links (the rail has them), no charts, no sales figures, no create buttons.
-8. **Layout:** two columns (2 to 1) from 1025 px, one column below. Rows are at least 56 px high.
+7. **Fresh numbers:** `router.refresh()` when the browser tab becomes visible again. No timer.
+8. **Sums run as one read-only SQL statement** through `shared/lib/postgres-read.service.ts`, because Payload
+   has no sum. The statement uses the connection pool, never a transaction. Such a widget checks the role
+   first, because SQL knows no access rule. Everything else uses the Local API with
+   `overrideAccess: false`.
+9. **Nothing else:** no quick links (the rail has them) and no create buttons.
+10. **Look:** the one grey card of §2.2, rows at least 56 px high, two cards of one row equally high, gap 24.
 
 The number on an orange count is navy (contrast 5.0; white gives only 3.1).
 
@@ -457,7 +550,7 @@ list and search. So staff can copy it and compare it with what the customer send
    unmounts with the tab and typed text and the print card are lost.
 2. **Buttons come from `view.actions`; only the sentence comes from the status.** The server owns the
    rules. Every action has exactly one place. Three small additive changes of the contracts
-   feed the panels: `receiver` (name, mobile, address) in both staff views, `trackingUrl` in the view of
+   feed the panels: `receiver` (name, mobile, address, postal code) in both staff views, `trackingUrl` in the view of
    the normal order, and, with B5, the action `set-tracking-code` in its actions.
 3. **Forward steps take one click. Ending steps open a block in place:** the consequence, a required
    reason, a red button that names the deed, and «انصراف». No dialog.
@@ -502,14 +595,14 @@ static tests keep working. `match(...).exhaustive()` covers statuses and actions
 
 Shared primitives in the new folder `shared/ui` (import the file itself, not an index with server code):
 
-| File                                         | Job                                                                                      |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `staff-panel.hook.ts`                        | `useStaffPanel(load)` gives `state`, `busy`, `refusal`, `run(call, { done, conflict? })` |
-| `panel-frame.comp.client.tsx`                | Loading, failure, retry                                                                  |
-| `next-step-card.comp.client.tsx`             | Status line, sentence, buttons, refusal                                                  |
-| `confirm-block.comp.client.tsx`              | Ending steps                                                                             |
-| `tracking-code-field.comp.client.tsx`        | The code field and its check                                                             |
-| `summary-list.comp.tsx`, `timeline.comp.tsx` | Label and value pairs; closed history                                                    |
+| File                                         | Job                                                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `staff-panel.hook.ts`                        | `useStaffPanel(load)` gives `state`, `busy`, `refusal`, `run(call, { place, done?, conflict? })`; `place` says where a refusal shows |
+| `panel-frame.comp.client.tsx`                | Loading, failure, retry                                                                                                              |
+| `next-step-card.comp.client.tsx`             | Status line, sentence, buttons, refusal                                                                                              |
+| `confirm-block.comp.client.tsx`              | Ending steps                                                                                                                         |
+| `tracking-code-field.comp.client.tsx`        | The code field and its check                                                                                                         |
+| `summary-list.comp.tsx`, `timeline.comp.tsx` | Label and value pairs; closed history                                                                                                |
 
 `shared/lib/operation-error-text.util.ts` turns an operation error code into a staff sentence. The six
 shared messages in `packages/contracts` stay as they are, because one message cannot name the action.
@@ -530,8 +623,8 @@ collection, SDK collections included. `packages/schema` holds no path of an admi
    dates of the payment and SMS collections. Explicit timestamps are top level, `index: true`,
    `updatedAt` before `createdAt`, and hidden from the form unless an entry names them. A collection that
    declares them or has `timestamps: false` is skipped.
-3. **One reading form:** «۲ دی ۱۴۰۵، ۱۴:۳۰», everywhere. Typing stays `۱۴۰۵/۱۰/۰۲`. `updatedOn` and
-   `transferredAt` show no time.
+3. **One reading form:** «۲ دی ۱۴۰۵، ۱۴:۳۰», everywhere. Typing stays `۱۴۰۵/۱۰/۰۲`. `updatedOn`,
+   `transferredAt` and the two dates of a discount show no time, because they mean whole days _(my call)_.
 4. **The calendar opens on demand** (package, §5.6). A click opens it; a chosen day, Escape or a click
    outside closes it. A read-only date is plain text without a calendar.
 5. **The calendar offers next year** (package). Today it ends with the current Jalali year, and staff must
@@ -567,7 +660,8 @@ collection, SDK collections included. `packages/schema` holds no path of an admi
 **A wrong value must never be saved in silence.** Checked: Payload does not run client validation when a
 document is saved. A wrong date today saves the old date without a word, `15%` stores 0.15 percent, and
 `125هزار` stores 125 Toman. The rule: a date, percent or amount that cannot be read refuses the save and
-says why beside the field, and the typed text stays visible.
+says why beside the field, and the typed text stays visible while the field stays on the page. Exception:
+Payload does not validate a draft save, so the publish date of articles and pages is read-only in the form.
 
 How: the field sends one fixed text without any digit instead of the typed text. The server then refuses.
 Checked offline with the hooks and validators of the real config: every visible date, money and percent field
@@ -575,7 +669,8 @@ refuses it, and the refusal names the field. Nothing is cleared in silence. Phas
 real save of a percent.
 
 English validation messages reach staff today ("Invalid input: expected number, received NaN"). The CMS
-sets the Persian Zod locale once, and the most common ones get the sentences of the text appendix.
+sets the Persian Zod locale once. The most common ones get the sentences of the copy file, with the name of
+the field in front (`shared/lib/_validation-messages.util.ts`).
 
 ## 5.2 Forms
 
@@ -591,12 +686,12 @@ sets the Persian Zod locale once, and the most common ones get the sentences of 
   shown by `scope`. Today a discount for chosen products cannot be finished in the panel. Amount or percent
   follows `kind`. The three server reads of a discount (two in `discount.service.ts`, one in
   `_discount-target.before-change.ts`) pass `joins: false`. Dates (B2): the start stores 00:00 and the end
-  23:59 of the chosen day.
+  23:59:59.999 of the chosen day in Tehran.
 - **A limited discount has a fixed order of steps,** because the server refuses any other: save it switched
   off, add the products or categories, switch it on. The help text of `active` says so on the create form,
   and `minSubtotal` says that zero means no minimum.
 - **Settings that no code reads disappear from the panel** _(my call)_; the columns stay: all
-  `commerce-policy.returns.*` and `inventory.*`, `reviews.storeReviewsEnabled`, `cart.cartLifetimeDays`,
+  `commerce-policy.returns.*` and `inventory.hideOutOfStock`, `reviews.storeReviewsEnabled`, `cart.cartLifetimeDays`,
   `store-settings.defaultSeoTitle` and `defaultSeoDescription`, `seoTitle` and `seoDescription` of products
   and categories, `media.caption`, `pages.publishedAt`, `sms-settings.events.adminLowStock` and
   `sms-settings.events.otp`. None is required (checked). The login code is always sent, also when the SMS switch is off; the help text of
@@ -642,22 +737,25 @@ address, and the account page are Payload's own with the new tokens and texts. E
 and 1280 px, as employee and as admin.
 
 - When a colleague has a document open, Payload prints the colleague's internal number in the dialog and in
-  the list tooltip. CSS hides it.
+  the list tooltip. CSS hides the number in the dialog. In the tooltip number and words are one text, so CSS
+  replaces the whole sentence.
 - The page `/admin/forgot` still opens by its address, although no email is ever sent. Its text sends the
   person to the manager.
 
 ## 5.5 Search (B1)
 
-One pure function, `shared/lib/list-search.util.ts`, turns a typed text into a query, and one read hook uses
-it for orders, custom-orders, customers and inquiries. The start page uses the same function.
+One pure function, `shared/lib/list-search.util.ts`, turns a typed text into a query. One `beforeOperation`
+hook uses it for reading, counting, bulk edit and bulk delete of orders, custom-orders, customers and
+inquiries, so a bulk action touches exactly the rows of the list. The start page uses the same function.
 
-- Persian digits become Latin, and spaces around the text go.
+- Persian digits become Latin, and spaces around the text go. `%`, `_` and `\` separate words. A search
+  without any word matches nothing.
 - A mobile in any form (`0912…`, `+98912…`, `912…`) is reduced to its digits without the prefix. So it
   matches orders and customers (`+98912…`) and messages (as typed).
 - Several words: each word must match at least one search field. So «مریم احمدی» finds the customer.
 - The hook touches only the search group that Payload's list view builds, and only for staff.
-- Payload's hint inside the search box names no nested field, so it would hide that a mobile or a name
-  works. The box says only «جست‌وجو», and the line under the list title names what can be searched.
+- Payload's hint inside the search box always lists the fields at the top level and names no nested one. So
+  the box says «جست‌وجو: » and those names, and the line under the list title names what else can be searched.
 
 To prove: that the hook can recognise that group safely. If it cannot, the start-page search keeps the full
 behaviour, and the lists get the hint instead.
@@ -671,7 +769,7 @@ version, 4.3.0, carries four repairs. Each one has a test there.
 | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | The Jalali cell works in a list without the workaround of §5.1, item 1                                                            | It crashes the list                                       |
 | The date and money fields send an unreadable entry as a text that the server refuses                                              | Old date or partial amount saved in silence               |
-| The calendar opens on demand, closes itself, and takes a last selectable month                                                    | Always open; ends this year                               |
+| The calendar opens on demand, closes itself, and offers later years with the option `calendarYearsAhead`                          | Always open; ends this year                               |
 | The slug field has one button with labels from the consumer; its rule "follow the title" can be a function of the stored document | Two buttons, one of them dead; the rule is only yes or no |
 
 Phase 1 does not wait for it. Phase 5 needs it before prices, dates and links are finished. If the version is
@@ -723,42 +821,44 @@ If the answer to B7 is "no", the four repairs become `jalali-date-field`, `money
 Paths are under `apps/cms/src` unless they start with `packages` or `docs`. New client files end in
 `.comp.client.tsx`. The files of §1.3 and §4.5 are not repeated.
 
-| File                                                                                                                                                                                                                                                              | Job                                                                                |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| add `shared/lib/admin-view.util.ts`, `_admin-view-<domain>.constants.ts`                                                                                                                                                                                          | §1.2                                                                               |
-| add `shared/lib/_admin-field-components.util.ts`, `_map-fields.util.ts`                                                                                                                                                                                           | §5.1; one field walker instead of two copies                                       |
-| add `shared/lib/status-tones.constants.ts`, `staff-format.util.ts`, `list-search.util.ts`, `operation-error-text.util.ts`                                                                                                                                         | Tones; one date and Toman format; search; error sentences                          |
-| add `shared/lib/_admin-sdk-copy.constants.ts`, `_admin-translations.constants.ts`                                                                                                                                                                                 | Texts of SDK collections; Payload and editor strings                               |
-| add `admin/work-queues/queues.constants.ts`, `count.service.ts`, `list-url.util.ts`                                                                                                                                                                               | §1.5                                                                               |
-| add `admin/rail/daily-links.comp.tsx`, `_daily-link.comp.client.tsx`, `_keep-open.comp.client.tsx`                                                                                                                                                                | §2.2                                                                               |
-| add `admin/start-page/view.comp.tsx`, `_queue-list.comp.tsx`, `_find.service.ts`, `_refresh-on-return.comp.client.tsx`                                                                                                                                            | Part 3                                                                             |
-| add `admin/fields/percent-field.comp.client.tsx`                                                                                                                                                                                                                  | §5.1; the only local field, unless B7 is "no"                                      |
-| add `admin/lists/status-tabs.comp.client.tsx`, `status-cell.comp.client.tsx`, `buyer-cell.comp.client.tsx`, `number-cell.comp.client.tsx`, `refund-order-link.comp.tsx`                                                                                           | §5.3                                                                               |
-| add `admin/reviews/moderation-actions.comp.client.tsx`                                                                                                                                                                                                            | B4                                                                                 |
-| add `packages/schema/src/modules/orders/labels.constants.ts`, `custom-orders/labels.constants.ts`, `payments/refund-labels.constants.ts`                                                                                                                          | §1.5, with their `exports` lines                                                   |
-| change `payload.config.ts`, `admin-presentation-plugin.config.ts`, `_admin-navigation.constants.ts`, `rich-text-editor.util.ts`, `admin/brand/*`                                                                                                                  | Theme, steps, menu, presets                                                        |
-| change `discount.collection.ts`, `discount.service.ts`, `_discount-target.before-change.ts`, `refunds/payment-refund.collection.ts`, the nine files of B3 and `staff.collection.ts`                                                                               | §5.2, B2, B3                                                                       |
-| change `reviews/review.collection.ts`                                                                                                                                                                                                                             | B4: the `ui` field `moderationActions`                                             |
-| change `packages/schema/src/modules/fields/canonical-slug.util.ts`, `content/article.entity.ts`                                                                                                                                                                   | B6                                                                                 |
-| change `packages/schema/src/modules/catalog/product-variant.entity.ts`, `custom-orders/settings.entity.ts`                                                                                                                                                        | They hold the path of the old percent component; the resolver attaches the new one |
-| change `packages/contracts/src/modules/orders/projection.schema.ts`, `custom-orders/custom-order.schema.ts`, both `_staff-view.operations.ts`, `orders/lifecycle.service.ts`                                                                                      | §4.4, decision 2                                                                   |
-| change every `*.collection.ts` with `defaultColumns` or `listSearchableFields`                                                                                                                                                                                    | They move to the view entries                                                      |
-| change `scripts/check-design-tokens.mjs`, `docs/architecture/NEXLOAD-SDK-ADOPTION.md`, `docs/architecture/PROJECT-KNOWLEDGE-BASE.md`                                                                                                                              | Token check; new owners                                                            |
-| delete `admin/percentage-discount-field.comp.tsx`, `_admin-field-labels`, `_admin-option-labels`, `_admin-entity-labels`, `_refund-list`, `_pending-refund-forms`, `_transition-actions`, `_money-section`, `_money.util`, `_timestamp.util`, `takeProductFields` | Replaced                                                                           |
+| File                                                                                                                                                                                                                                                              | Job                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| add `shared/lib/admin-view.util.ts`, `_admin-view-<domain>.constants.ts`                                                                                                                                                                                          | §1.2                                                                                                                     |
+| add `shared/lib/_admin-field-components.util.ts`, `_map-fields.util.ts`                                                                                                                                                                                           | §5.1; one field walker instead of two copies                                                                             |
+| add `shared/lib/status-tones.constants.ts`, `staff-format.util.ts`, `list-search.util.ts`, `list-search.service.ts`, `operation-error-text.util.ts`, `tracking-code.util.ts`, `daily-collections.constants.ts`                                                    | Tones; one date and Toman format; search and its hook; sentences for a refusal; the check of a code; the six daily lists |
+| add `shared/lib/_admin-sdk-copy.constants.ts`, `_admin-sdk-copy.util.ts`, `_admin-translations.constants.ts`, `_validation-messages.util.ts`, `validation-messages.config.ts`                                                                                     | Texts of SDK collections; Payload and editor strings; validation sentences                                               |
+| add `admin/work-queues/queues.constants.ts`, `count.service.ts`, `list-url.util.ts`                                                                                                                                                                               | §1.5                                                                                                                     |
+| add `admin/rail/daily-links.comp.tsx`, `_daily-link.comp.client.tsx`, `_keep-open.comp.client.tsx`                                                                                                                                                                | §2.2                                                                                                                     |
+| add `admin/start-page/header.comp.tsx`, `_find.service.ts`, `_refresh-on-return.comp.client.tsx`                                                                                                                                                                  | Part 3: title, search, results                                                                                           |
+| add `admin/widgets/dashboard.config.ts`, `widget-card.comp.tsx`, `_queue-rows.comp.tsx`, `_load-widget.service.ts`, and for each widget `<slug>.comp.tsx`; `_oldest-orders`, `_low-stock`, `_income`, `_best-sellers`, `_system-health` as `.service.ts`          | Part 3: the registry, the card and its states, the data                                                                  |
+| add `shared/lib/postgres-read.service.ts`, `shared/lib/tehran-day.util.ts`                                                                                                                                                                                        | One read-only statement; the start of a day in Tehran                                                                    |
+| add `admin/fields/percent-field.comp.client.tsx`                                                                                                                                                                                                                  | §5.1; the only local field, unless B7 is "no"                                                                            |
+| add `admin/lists/status-tabs.comp.client.tsx`, `status-cell.comp.client.tsx`, `buyer-cell.comp.client.tsx`, `customer-cell.comp.client.tsx`, `number-cell.comp.client.tsx`, `refund-order-link.comp.tsx`                                                          | §5.3                                                                                                                     |
+| add `admin/reviews/moderation-actions.comp.client.tsx`, `admin/staff/login-note.comp.tsx`                                                                                                                                                                         | B4; Appendix A, staff                                                                                                    |
+| add `packages/schema/src/modules/orders/labels.constants.ts`, `custom-orders/labels.constants.ts`, `payments/refund-labels.constants.ts`                                                                                                                          | §1.5, with their `exports` lines                                                                                         |
+| change `payload.config.ts`, `admin-presentation-plugin.config.ts`, `_admin-navigation.constants.ts`, `rich-text-editor.util.ts`, `admin/brand/*`                                                                                                                  | Theme, steps, menu, presets                                                                                              |
+| change `discount.collection.ts`, `discount.service.ts`, `_discount-target.before-change.ts`, `refunds/payment-refund.collection.ts`, the nine files of B3, `staff.collection.ts`, `content/managed-global.service.ts`                                             | §5.2, B2, B3                                                                                                             |
+| change `shared/lib/_admin-view-customers.constants.ts`                                                                                                                                                                                                            | B4: the entry `reviews` places the `ui` field `moderationActions`                                                        |
+| change `packages/schema/src/modules/fields/canonical-slug.util.ts`, `content/article.entity.ts`                                                                                                                                                                   | B6                                                                                                                       |
+| change `packages/schema/src/modules/catalog/product-variant.entity.ts`, `custom-orders/settings.entity.ts`                                                                                                                                                        | They hold the path of the old percent component; the resolver attaches the new one                                       |
+| change `packages/contracts/src/modules/orders/projection.schema.ts`, `custom-orders/custom-order.schema.ts`, both `_staff-view.operations.ts`, `orders/lifecycle.service.ts`; add `modules/orders/receiver.mapper.ts`                                             | §4.4, decision 2                                                                                                         |
+| change every `*.collection.ts` with `defaultColumns` or `listSearchableFields`                                                                                                                                                                                    | They move to the view entries                                                                                            |
+| change `scripts/check-design-tokens.mjs`, `docs/architecture/NEXLOAD-SDK-ADOPTION.md`, `docs/architecture/PROJECT-KNOWLEDGE-BASE.md`                                                                                                                              | Token check; new owners                                                                                                  |
+| delete `admin/percentage-discount-field.comp.tsx`, `_admin-field-labels`, `_admin-option-labels`, `_admin-entity-labels`, `_refund-list`, `_pending-refund-forms`, `_transition-actions`, `_money-section`, `_money.util`, `_timestamp.util`, `takeProductFields` | Replaced                                                                                                                 |
 
 # Phases
 
 Each phase leaves a working panel and is reviewed with the owner before the next one starts.
 
-| #   | Phase                    | Contents                                                                                                                                     |
-| --- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Repairs and light theme  | Date cell (by configuration), light only, dead texts by bare name removed, percent field with the save rule of §5.1, API tab off             |
-| 2   | Shell, menu, spacing     | Stylesheet, tokens, frame, rail, menu groups, B3, queues and counts, login                                                                   |
-| 3   | Start page and search    | Part 3, `orderLink`, B1: search function, read hook, and the list half of the view helper for orders, custom-orders, customers and inquiries |
-| 4   | Orders and custom orders | Form half of the view helper, label files, contracts, panels, B5                                                                             |
-| —   | Field release (B7)       | §5.6, in the repository of the package; any time before phase 5                                                                              |
-| 5   | Other forms and lists    | All other entries, tabs, status labels, phone cards, discount targets, B2, B4, B6, B8, editor, the new package version                       |
-| 6   | Titles and descriptions  | The text appendix, translations, the text test                                                                                               |
+| #   | Phase                       | Contents                                                                                                                                                                                     |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Repairs and light theme     | Date cell (by configuration), light only, dead texts by bare name removed, percent field with the save rule of §5.1, API tab off                                                             |
+| 2   | Shell, menu, spacing        | Stylesheet, tokens, frame, rail, menu groups, B3, queues and counts, login                                                                                                                   |
+| 3   | Start page, widgets, search | Part 3 with its seven widgets, `orderLink`, the stock limit setting, B1: search function, read hook, and the list half of the view helper for orders, custom-orders, customers and inquiries |
+| 4   | Orders and custom orders    | Form half of the view helper, label files, contracts, panels, B5                                                                                                                             |
+| —   | Field release (B7)          | §5.6, in the repository of the package; any time before phase 5                                                                                                                              |
+| 5   | Other forms and lists       | All other entries, tabs, status labels, phone cards, discount targets, B2, B4, B6, B8, editor, the new package version                                                                       |
+| 6   | Titles and descriptions     | The text appendix, translations, the text test                                                                                                                                               |
 
 From phase 1 on, a screen that a phase touches gets its final texts in that phase. Phase 6 does the rest and
 adds the test.
@@ -775,7 +875,8 @@ adds the test.
 3. New tests: every screen of the menu has an entry and every visible field is placed once; every `date`
    field has the repaired cell; every status has a sentence and at most one main button, for both roles;
    every status that an employee can move forward has exactly one queue; the text test; the search function;
-   the percent function (`15`, `۱۵`, `15%`, `1.05`, `0`, `abc`, `101`).
+   the percent function (`15`, `۱۵`, `15%`, `1.05`, `0`, `abc`, `101`); every widget as employee, as admin,
+   without data and with a failing read; the start of a day in Tehran.
 4. Tests that pin today's state change in the same phase: `payload-config.util.test.ts`,
    `admin-localization.util.test.ts`, `order.collection.test.ts`, `panel.comp.test.tsx`,
    `catalog.collection.test.ts`, and the entity tests in `packages/schema`.
@@ -804,14 +905,19 @@ adds the test.
 19. An admin sets a new password for a colleague, and the colleague logs in with it.
 20. Persian digits typed into the stock field are saved correctly. If the browser refuses them, the field gets
     the help text «عدد را با رقم انگلیسی وارد کنید.»
+21. An employee sees four widgets and an admin seven. Two cards in one row are equally high, and no edit menu
+    exists. A widget that is made to fail leaves the other six in place.
+22. A paid test order raises «امروز» in `income` by its amount once, also when the payment event is delivered
+    twice.
 
 # Risks
 
 - **Payload upgrades.** CSS and slots depend on Payload's markup. Tokens, few selectors and the checks above
   limit the cost of an upgrade.
+- **The dashboard feature is experimental.** One file knows its config. The way back is in §3.4, decision 1.
 - **Saved column choices.** Payload stores each person's columns, and they hide new defaults. On a machine
   that already used the panel, reset them once after phase 5.
-- **Two sessions in one checkout.** Work on this design starts from a commit of the present tree, or other
+- **Several sessions in one checkout.** The work starts from commit `00d4596f` in its own worktree, or other
   changes will mix with it.
 - **Contrast of white fields** stays below WCAG 1.4.11 by the owner's choice; §2.3 lists the counterweights.
 
@@ -829,8 +935,8 @@ adds the test.
 
 - Ask the payment and SMS packages for a labels option, so their admin buttons can be Persian.
 - Remove the date-cell workaround of §5.1 when the new package version is in use.
-- Connect or delete the settings that no code reads. The low-stock limit is the first candidate; the
-  storefront uses a fixed 5 today.
+- Connect or delete the settings that no code reads. The storefront still uses a fixed 5 for "little stock"; it
+  could read the limit that the start page now uses.
 - Open a refund when a paid custom order is cancelled.
 - The stored name «تنوع پیش‌فرض» of a quickly created product. Customers can see it, but no code creates such a
   product today, so it stays _(my call)_.
@@ -842,30 +948,30 @@ adds the test.
 
 "+" means side by side. «…» is a section or a tab. "Removed" means gone from form, columns, filters and bulk edit; "off the form" means that the list may still show it. Fields that are hidden today stay hidden.
 
-| Screen             | Sidebar                                                     | Main area, in order                                                                                                                                                                                                                                                                                                       |
-| ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| products           | status, reviewCount                                         | Tabs. «نام و توضیحات»: title, description, categories (category), tags (tag). «مدل‌ها، قیمت و موجودی»: variants (title, price, stockQuantity, active, sku). «تصویرها»: media (media, isPrimary, sortOrder). «لینک صفحه»: slug. Removed: seoTitle, seoDescription, ratingSum                                               |
-| product-variants   | active                                                      | «مشخصات»: product, title + sku. «قیمت و موجودی»: price + compareAtPrice, stockQuantity. «تخفیف خرید تعدادی»: pricingTiers                                                                                                                                                                                                 |
-| categories         | active, showOnHome, sortOrder                               | «مشخصات»: title, parent, image, description. «لینک صفحه»: slug. Then children (title, active) and products (product, sortOrder). Removed: seoTitle, seoDescription                                                                                                                                                        |
-| tags               | none                                                        | title + group, slug                                                                                                                                                                                                                                                                                                       |
-| media              | none                                                        | alt. Removed: caption                                                                                                                                                                                                                                                                                                     |
-| customers          | status, phoneVerifiedAt (read-only)                         | Tabs. «مشخصات»: firstName + lastName, phone, addresses (label, recipientLastName, city, recipientPhone, isDefault). «سفارش‌ها»: orders (number, status, finalAmount, createdAt). «فعالیت»: reviews (product, rating, status, createdAt), wishlist (product, createdAt), carts (updatedAt, status). Off the form: fullName |
-| reviews            | none                                                        | «نظر»: rating, title, body, then moderationActions (B4), status, moderatedBy, moderatedAt (read-only). «خریدار و محصول»: customer + product, orderItem, verifiedPurchase, createdAt (read-only)                                                                                                                           |
-| inquiries          | none                                                        | «پیام»: subject, message, createdAt (read-only). «فرستنده»: fullName, phone + email. «رسیدگی»: status, kind. «همکاری» (suppliers only): businessName + city, productCategories, monthlyCapacity + website                                                                                                                 |
-| notifications      | type, readAt, createdAt (read-only)                         | title, body, customer, order + customOrder. «اطلاعات فنی»: actionUrl, routeKey, eventKey, metadata                                                                                                                                                                                                                        |
-| order-refunds      | status, transferredAt, requestedBy                          | orderLink, payment + amount, cause, reason, destination, providerReference, rejectionNote                                                                                                                                                                                                                                 |
-| discounts          | active                                                      | «کد و مقدار»: code, kind, fixedAmount or (basisPoints + maxDiscount), minSubtotal. «زمان و سقف مصرف»: startsAt + endsAt, usageLimit + perCustomerLimit. «کالاهای مشمول تخفیف»: scope, target products (product) or target categories (category)                                                                           |
-| shipping-methods   | active, sortOrder                                           | «معرفی»: title, code + provider, description, deliveryEstimate. «هزینه»: price + freeAbove, paymentMode. «محدودیت‌ها»: availableIn, provinces, minimumOrderAmount + maximumOrderAmount, minimumItemCount. «پیگیری مرسوله»: trackingUrlTemplate                                                                            |
-| articles           | category, author, publishedAt, publishedBy (both read-only) | «متن»: title, excerpt, featuredImage, content. «لینک و گوگل»: slug, seoTitle, seoDescription                                                                                                                                                                                                                              |
-| article-categories | active                                                      | title, description, slug                                                                                                                                                                                                                                                                                                  |
-| pages              | none                                                        | «متن»: title, content. «لینک و گوگل»: slug, seoTitle, seoDescription. Removed: publishedAt                                                                                                                                                                                                                                |
-| faqs               | published, sortOrder                                        | question, answer, category                                                                                                                                                                                                                                                                                                |
-| hat-models         | active, sortOrder                                           | «معرفی»: title, image, description, slug. «تولید و قیمت»: consumptionCm + laborPrice, minimumOrderQuantity, boltCapacityPreview. «گزینه‌ها»: allowedFabrics, allowedSizes, placements                                                                                                                                     |
-| fabrics            | active, sortOrder                                           | title, boltLengthCm + boltPrice, colors                                                                                                                                                                                                                                                                                   |
-| hat-sizes          | active, sortOrder                                           | title                                                                                                                                                                                                                                                                                                                     |
-| decoration-methods | active, sortOrder                                           | title, unitPrice                                                                                                                                                                                                                                                                                                          |
-| staff              | role, status                                                | firstName + lastName, username (create form only), then Payload's password block. Off the form: fullName                                                                                                                                                                                                                  |
-| service-accounts   | active                                                      | name, identifier, scopes, then Payload's API key box                                                                                                                                                                                                                                                                      |
+| Screen             | Sidebar                                                     | Main area, in order                                                                                                                                                                                                                                                                                                           |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| products           | status, reviewCount                                         | Tabs. «نام و توضیحات»: title, description, categories (category), tags (tag). «مدل‌ها، قیمت و موجودی»: variants (title, price, stockQuantity, active, sku). «تصویرها»: media (media, isPrimary, sortOrder). «لینک صفحه»: slug. Removed: seoTitle, seoDescription, ratingSum                                                   |
+| product-variants   | active                                                      | «مشخصات»: product, title + sku. «قیمت و موجودی»: price + compareAtPrice, stockQuantity. «تخفیف خرید تعدادی»: pricingTiers                                                                                                                                                                                                     |
+| categories         | active, showOnHome, sortOrder                               | «مشخصات»: title, parent, image, description. «لینک صفحه»: slug. Then children (title, active) and products (product, sortOrder). Removed: seoTitle, seoDescription                                                                                                                                                            |
+| tags               | none                                                        | title + group, slug                                                                                                                                                                                                                                                                                                           |
+| media              | none                                                        | alt. Removed: caption                                                                                                                                                                                                                                                                                                         |
+| customers          | status, phoneVerifiedAt (read-only)                         | Tabs. «مشخصات»: firstName + lastName, phone, addresses (label, recipientLastName, city, recipientPhone, isDefault). «سفارش‌ها»: orders (number, status, finalAmount, createdAt). «فعالیت»: reviews (product, rating, status, createdAt), wishlist (product, createdAt), carts (id, updatedAt, status). Off the form: fullName |
+| reviews            | none                                                        | «نظر»: rating, title, body, then moderationActions (B4), status, moderatedBy, moderatedAt (all three read-only and out of bulk edit). «خریدار و محصول»: customer + product, orderItem, verifiedPurchase, createdAt (read-only)                                                                                                |
+| inquiries          | none                                                        | «پیام»: subject, message, createdAt (read-only). «فرستنده»: fullName, phone + email. «رسیدگی»: status, kind. «همکاری» (suppliers only): businessName + city, productCategories, monthlyCapacity + website                                                                                                                     |
+| notifications      | type, readAt, createdAt (read-only)                         | title, body, customer, order + customOrder. «اطلاعات فنی»: actionUrl, routeKey, eventKey, metadata                                                                                                                                                                                                                            |
+| order-refunds      | status, transferredAt, requestedBy                          | orderLink, payment + amount, cause, reason, destination, providerReference, rejectionNote                                                                                                                                                                                                                                     |
+| discounts          | active                                                      | «کد و مقدار»: code, kind, fixedAmount or (basisPoints + maxDiscount), minSubtotal. «زمان و سقف مصرف»: startsAt + endsAt, usageLimit + perCustomerLimit. «کالاهای مشمول تخفیف»: scope, target products (product) or target categories (category)                                                                               |
+| shipping-methods   | active, sortOrder                                           | «معرفی»: title, code + provider, description, deliveryEstimate. «هزینه»: price + freeAbove, paymentMode. «محدودیت‌ها»: availableIn, provinces, minimumOrderAmount + maximumOrderAmount, minimumItemCount. «پیگیری مرسوله»: trackingUrlTemplate                                                                                |
+| articles           | category, author, publishedAt, publishedBy (both read-only) | «متن»: title, excerpt, featuredImage, content. «لینک و گوگل»: slug, seoTitle, seoDescription                                                                                                                                                                                                                                  |
+| article-categories | active                                                      | title, description, slug                                                                                                                                                                                                                                                                                                      |
+| pages              | none                                                        | «متن»: title, content. «لینک و گوگل»: slug, seoTitle, seoDescription. Removed: publishedAt                                                                                                                                                                                                                                    |
+| faqs               | published, sortOrder                                        | question, answer, category                                                                                                                                                                                                                                                                                                    |
+| hat-models         | active, sortOrder                                           | «معرفی»: title, image, description, slug. «تولید و قیمت»: consumptionCm + laborPrice, minimumOrderQuantity, boltCapacityPreview. «گزینه‌ها»: allowedFabrics, allowedSizes, placements                                                                                                                                         |
+| fabrics            | active, sortOrder                                           | title, boltLengthCm + boltPrice, colors                                                                                                                                                                                                                                                                                       |
+| hat-sizes          | active, sortOrder                                           | title                                                                                                                                                                                                                                                                                                                         |
+| decoration-methods | active, sortOrder                                           | title, unitPrice                                                                                                                                                                                                                                                                                                              |
+| staff              | role, status                                                | Payload's own block with mobile (create form only) and password comes first. Then a note, firstName + lastName, username. Off the form: fullName                                                                                                                                                                              |
+| service-accounts   | active                                                      | Payload's own API key box comes first, then name, identifier, scopes                                                                                                                                                                                                                                                          |
 
 Admin-only payment and SMS screens:
 
@@ -883,17 +989,19 @@ Admin-only payment and SMS screens:
 | sms-providers            | isActive                                    | title, type, sender, credentialsInput, hasCredentials                                                                                                                                | none                                                                                                             |
 | sms-messages             | status, tries, sentAt                       | retryAction, receptor, template, lastError, provider, providerType                                                                                                                   | tokens, sensitive, mode, heldTries, claims, nextAttemptAt, claimedAt, expiresAt, providerMessageId, providerData |
 
-| Global                | Sections, in order                                                                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| navigation            | items                                                                                                                                                                      |
-| contact-channels      | channels, bannerText                                                                                                                                                       |
-| store-settings        | «فروشگاه»: storeName. «سفارش»: orderNumberPrefix + paymentTimeoutMinutes. Then tax, productPage, trust. Removed: defaultSeoTitle, defaultSeoDescription                    |
-| commerce-policy       | cancellation, shipping, reviews (buyersOnly, approvalRequired), cart (maxQuantityPerLine). Removed: returns, inventory, storeReviewsEnabled, cartLifetimeDays              |
-| sms-settings          | Sidebar: enabled, credit. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: otp, adminLowStock  |
-| legal-pages           | Tabs terms, privacy, returns. Each: title + updatedOn, content, seoTitle, seoDescription                                                                                   |
-| custom-order-settings | «تخفیف خرید تعدادی»: quantityTiers, fullBoltDiscountBasisPoints. «بیعانه»: depositRateBasisPoints + depositTimeoutHours. «فایل طرح»: allowedFileExtensions + maxFileSizeMb |
+| Global                | Sections, in order                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| navigation            | items                                                                                                                                                                                             |
+| contact-channels      | channels, bannerText                                                                                                                                                                              |
+| store-settings        | «فروشگاه»: storeName. «سفارش»: orderNumberPrefix + paymentTimeoutMinutes. Then tax, productPage, trust. Removed: defaultSeoTitle, defaultSeoDescription                                           |
+| commerce-policy       | cancellation, shipping, reviews (buyersOnly, approvalRequired), cart (maxQuantityPerLine), inventory (lowStockThreshold). Removed: returns, hideOutOfStock, storeReviewsEnabled, cartLifetimeDays |
+| sms-settings          | Sidebar: enabled, credit. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: otp, adminLowStock                         |
+| legal-pages           | Tabs terms, privacy, returns. Each: title + updatedOn, content, seoTitle, seoDescription                                                                                                          |
+| custom-order-settings | «تخفیف خرید تعدادی»: quantityTiers, fullBoltDiscountBasisPoints. «بیعانه»: depositRateBasisPoints + depositTimeoutHours. «فایل طرح»: allowedFileExtensions + maxFileSizeMb                        |
 
-Covered with no layout change (entity order, opened only from a parent): addresses, product-categories, product-tags, product-media, discount-products, discount-categories, discount-redemptions, carts, cart-items, wishlist-items, order-items, order-events, payments, custom-order-events, custom-order-files. Their view entry only names the fields to hide: every field that the text appendix marks «(فنی)» is `offForm`. The order forms belong to Part 4.
+The entries of the globals stand in a map of their own, `adminGlobalViews`, and have only a `form`.
+
+Covered with no layout change (entity order, opened only from a parent): addresses, product-categories, product-tags, product-media, discount-products, discount-categories, discount-redemptions, carts, cart-items, wishlist-items, order-items, order-events, payments, custom-order-events, custom-order-files. Their view entry names every visible field in entity order; every field that the copy file marks «(فنی)» is `offForm`. The order forms belong to Part 4.
 
 System collections that stay hidden: auth-challenges, outbox-events, sms-dispatch-keys, payload-kv, payload-jobs, payload-locked-documents, payload-preferences, payload-migrations, and the global payload-jobs-stats.
 
@@ -938,5 +1046,22 @@ Columns are in order. "=" means the current search fields stay. Every list with 
 | custom-order-adjustments | customOrder, amount, reason, actorName, createdAt                      | =                                                                                                   | none                                                               |
 | sms-providers            | title, isActive, type                                                  | =                                                                                                   | none                                                               |
 | sms-messages             | receptor, status, template, createdAt, tries                           | =                                                                                                   | queued, sent, failed                                               |
+| order-items              | product, quantity, unitPrice, lineTotal                                | =                                                                                                   | none                                                               |
+| order-events             | type, actorName, createdAt                                             | =                                                                                                   | none                                                               |
+| payments                 | purpose, status, paidAmount, paidAt                                    | =                                                                                                   | none                                                               |
+| custom-order-events      | type, actorName, createdAt                                             | =                                                                                                   | none                                                               |
+| custom-order-files       | placementCode, active, replacedAt                                      | =                                                                                                   | none                                                               |
+| addresses                | label, recipientLastName, city, recipientPhone, isDefault              | =                                                                                                   | none                                                               |
+| carts                    | id, updatedAt, status                                                  | =                                                                                                   | none                                                               |
+| cart-items               | variant, quantity                                                      | =                                                                                                   | none                                                               |
+| wishlist-items           | product, createdAt                                                     | =                                                                                                   | none                                                               |
+| product-media            | media, isPrimary, sortOrder                                            | =                                                                                                   | none                                                               |
+| product-categories       | category, product, sortOrder                                           | =                                                                                                   | none                                                               |
+| product-tags             | tag, product                                                           | =                                                                                                   | none                                                               |
+| discount-products        | product                                                                | =                                                                                                   | none                                                               |
+| discount-categories      | category                                                               | =                                                                                                   | none                                                               |
+| discount-redemptions     | order, customer, amount, createdAt                                     | =                                                                                                   | none                                                               |
+
+The last fifteen lists open only inside another page. A join column list starts with a field without a cell of its own, because Payload hangs the open button there; so `payments.refunds` shows id, status, amount, cause, transferredAt.
 
 `staff.username` leaves search and columns: nobody may read it, so every staff search is empty today (checked).
