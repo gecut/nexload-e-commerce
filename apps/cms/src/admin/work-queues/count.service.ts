@@ -9,23 +9,41 @@ import { type QueueStage, type WorkQueue, workQueues } from "./queues.constants"
 /** `count` is null when the count failed, so that nobody reads a failure as "nothing waits". */
 export type QueueCount = { count: number | null; queue: WorkQueue };
 
+/*
+ * Holds one run per page load, stage and person. The key is made of plain values, because Next also renders the
+ * not-found page with every page, and Payload gives that one its own `user` and `permissions` objects.
+ */
+const runOfPageLoad = cache((_stage: QueueStage, _userId: number | string) => ({
+  promise: null as null | Promise<QueueCount[]>,
+}));
+
 /**
- * Counts the queues of one stage that the person may read, in the order of `workQueues`.
- *
- * React `cache` shares one result per page load, and its key is the identity of the arguments. The menu slot and the
- * widgets of the start page get the same `payload`, `user` and `permissions` objects from Payload, so every caller
- * passes these props untouched: never `req.user`, which is another object, and never a copy.
+ * Counts the queues of one stage that the person may read, in the order of `workQueues`. The menu and the widgets of
+ * the start page share one run per page load.
  *
  * Failed counts write one log line per stage, not one per queue.
  */
-export const countQueues = cache(async (
+export function countQueues(
   stage: QueueStage,
   payload: Payload,
   user: ServerProps["user"],
   permissions: ServerProps["permissions"],
-): Promise<QueueCount[]> => {
-  if (!user) return [];
+): Promise<QueueCount[]> {
+  if (!user) return Promise.resolve([]);
 
+  const run = runOfPageLoad(stage, user.id);
+
+  run.promise ??= countStage(stage, payload, user, permissions);
+
+  return run.promise;
+}
+
+async function countStage(
+  stage: QueueStage,
+  payload: Payload,
+  user: NonNullable<ServerProps["user"]>,
+  permissions: ServerProps["permissions"],
+): Promise<QueueCount[]> {
   // The permission comes first: `payload.count` throws `Forbidden` for a collection that the person may not read.
   const queues = workQueues.filter((queue) => (
     queue.stage === stage && permissions?.collections?.[queue.collection]?.read
@@ -58,4 +76,4 @@ export const countQueues = cache(async (
 
     return { count: result?.status === "fulfilled" ? result.value.totalDocs : null, queue };
   });
-});
+}

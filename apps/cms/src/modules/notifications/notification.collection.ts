@@ -2,7 +2,7 @@ import type { Access, CollectionConfig } from "payload";
 
 import { notificationEntity } from "@repo/schema/notifications/notification";
 
-import { isAdmin, isCustomer, isService, isStaff, nobody } from "@/shared/lib";
+import { hiddenUnlessAdmin, isAdmin, isCustomer, isService, isStaff, nobody } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 const notificationStorageAccess: Access = ({ req, }) =>
@@ -43,6 +43,7 @@ export const Notifications: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["customer", "type", "title", "readAt", "createdAt"],
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "title",
   },
   fields,

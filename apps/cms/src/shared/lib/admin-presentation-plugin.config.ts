@@ -1,7 +1,7 @@
 import type { CollectionConfig, Config, DocumentTabCondition, EditConfig, GlobalConfig, Plugin } from "payload";
 
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
-import { adminCollectionGroups, adminGlobalGroups, adminNavGroups } from "./_admin-navigation.constants";
+import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
 
@@ -11,15 +11,16 @@ import { localizeCollection, localizeGlobal } from "./admin-localization.util";
  * the same field and cell components and one nav group from one map. No stored field, type or option value changes.
  *
  * The collection order is not free: Postgres index names that would collide get a `_1` suffix in collection order
- * (`customer_product_idx` on `wishlist_items`, `customer_product_1_idx` on `reviews`). Collections without a group
- * (the hidden ones) therefore stay first, in their declared order, and the grouped ones keep their declared order
+ * (`customer_product_idx` on `wishlist_items`, `customer_product_1_idx` on `reviews`; `customer_idempotencyKey_idx` on
+ * `orders`, with the suffix on `custom_orders`). Collections without a group (the hidden ones) and the daily ones,
+ * whose group is `false`, therefore stay first, in their declared order, and the grouped ones keep their declared order
  * inside a group. Moving a collection between groups can rename an index: run
  * `pnpm payload migrate:create schema-check --skip-empty` afterwards; it must create no file.
  */
 const ADMIN_PRESENTATION_ORDER = 500;
 
-// An ungrouped collection ranks -1, so it sorts before every group.
-const groupRank = (group: string | undefined) => adminNavGroups.findIndex((name) => name === group);
+// `false` and no group rank -1, so these collections sort before every group.
+const groupRank = (group: AdminNavGroup | false | undefined) => adminNavGroups.findIndex((name) => name === group);
 
 /*
  * Payload's own rule for the versions tab. Without that tab the edit tab would stand alone and lead nowhere, so it
@@ -57,7 +58,7 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
     ...presented,
     admin: {
       ...presented.admin,
-      ...(group ? { group } : {}),
+      ...(group === undefined ? {} : { group }),
       components: withEditTabCondition(presented.admin?.components),
       hideAPIURL: true,
     },

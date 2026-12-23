@@ -1,15 +1,5 @@
 import { JalaliDateCell as JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b } from '@nexload-sdk/payload-fields/admin/jalali-date-cell'
 import { JalaliDateFieldComponent as JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4 } from '@nexload-sdk/payload-fields/admin/jalali-date-field'
-import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
-import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
-import { PercentField as PercentField_4308fe79d5cff679f8ef38dc4274bf4a } from '@/admin/fields/percent-field.comp.client'
-import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
-import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
-import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
-import { CustomOrderActionsPanel as CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874 } from '@/admin/custom-orders/panel.comp'
-import { RefundAction as RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
-import { SavedFilters as SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
-import { CardReviewActions as CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -25,12 +15,22 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
+import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
+import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
+import { PercentField as PercentField_4308fe79d5cff679f8ef38dc4274bf4a } from '@/admin/fields/percent-field.comp.client'
+import { CustomOrderActionsPanel as CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874 } from '@/admin/custom-orders/panel.comp'
 import { BoltCapacityField as BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46 } from '@/admin/custom-orders/bolt-capacity.comp'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineCodeFeatureClient as InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
+import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
+import { RefundAction as RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
+import { SavedFilters as SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
+import { CardReviewActions as CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { SealedCredentialsField as SealedCredentialsField_993c0f8ea9de85215eeab2974746004d } from '@nexload-sdk/sms/payload/client'
 import { SealedCredentialsField as SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { MessageRetryAction as MessageRetryAction_993c0f8ea9de85215eeab2974746004d } from '@nexload-sdk/sms/payload/client'
@@ -41,22 +41,13 @@ import { SmsCredit as SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656 } from '@/admin
 import { BrandIcon as BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a } from '@/admin/brand/icon.comp'
 import { BrandLogo as BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21 } from '@/admin/brand/logo.comp'
 import { BrandLoginHeader as BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355 } from '@/admin/brand/login-header.comp'
+import { DailyLinks as DailyLinks_3675232e090ac99d1726392c3904e3ea } from '@/admin/rail/daily-links.comp'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell": JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b,
   "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent": JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4,
-  "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
-  "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
-  "@/admin/fields/percent-field.comp.client#PercentField": PercentField_4308fe79d5cff679f8ef38dc4274bf4a,
-  "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,
-  "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
-  "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
-  "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel": CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874,
-  "@nexload-sdk/payment/payload/client#RefundAction": RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672,
-  "@nexload-sdk/payment/payload/client#SavedFilters": SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672,
-  "@nexload-sdk/payment/payload/client#CardReviewActions": CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -72,12 +63,22 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
+  "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
+  "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,
+  "@/admin/fields/percent-field.comp.client#PercentField": PercentField_4308fe79d5cff679f8ef38dc4274bf4a,
+  "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel": CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874,
   "@/admin/custom-orders/bolt-capacity.comp#BoltCapacityField": BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineCodeFeatureClient": InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#StrikethroughFeatureClient": StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
+  "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
+  "@nexload-sdk/payment/payload/client#RefundAction": RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672,
+  "@nexload-sdk/payment/payload/client#SavedFilters": SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672,
+  "@nexload-sdk/payment/payload/client#CardReviewActions": CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@nexload-sdk/sms/payload/client#SealedCredentialsField": SealedCredentialsField_993c0f8ea9de85215eeab2974746004d,
   "@nexload-sdk/payment/payload/client#SealedCredentialsField": SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@nexload-sdk/sms/payload/client#MessageRetryAction": MessageRetryAction_993c0f8ea9de85215eeab2974746004d,
@@ -88,5 +89,6 @@ export const importMap = {
   "@/admin/brand/icon.comp#BrandIcon": BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a,
   "@/admin/brand/logo.comp#BrandLogo": BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21,
   "@/admin/brand/login-header.comp#BrandLoginHeader": BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355,
+  "@/admin/rail/daily-links.comp#DailyLinks": DailyLinks_3675232e090ac99d1726392c3904e3ea,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -49,7 +49,7 @@ for (const field of fields) {
 
 export const CustomOrders: CollectionConfig = {
   slug: "custom-orders",
-  labels: { plural: "سفارش‌های اختصاصی", singular: "سفارش اختصاصی" },
+  labels: { plural: "سفارش اختصاصی", singular: "سفارش اختصاصی" },
   defaultSort: "-createdAt",
   access: {
     create: serviceOrAdmin,

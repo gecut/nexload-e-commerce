@@ -1,0 +1,248 @@
+/* The navy rail. The navy ring of base.css cannot be seen on it, so everything in here has a white one. */
+.nav {
+  --accessibility-outline: 2px solid var(--background);
+  --rail-pad: var(--space-12); /* side space of the rail, and again inside each row */
+
+  border: 0;
+  background: var(--rail);
+  color: var(--rail-text);
+}
+
+.nav__scroll {
+  padding-block: 0 var(--space-24);
+  padding-inline: var(--rail-pad);
+}
+
+/* The block has no box of its own, so that the shop's name can stay on top of the whole rail. */
+.daily-links {
+  display: contents;
+}
+
+/* Shop name: beside the button that closes the rail, and above the rows that scroll below both */
+.daily-links__brand {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: var(--app-header-height);
+  margin-block-end: var(--space-4);
+  padding-inline-start: var(--spacing-control);
+  background: var(--rail);
+  color: var(--background);
+  font-weight: 700;
+}
+
+/* Rows: the daily links and Payload's own entries */
+.nav__wrap,
+.nav-group__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.nav__link {
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--spacing-control);
+  padding-block: var(--space-8);
+  padding-inline: var(--rail-pad);
+  border-radius: var(--radius-control);
+  color: var(--rail-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  text-decoration: none;
+}
+
+.nav a.nav__link:hover {
+  background: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+}
+
+/* The page that is open. Payload marks its own entry with a line, ours has the attribute. */
+.nav .nav__link:is([aria-current="page"], :has(.nav__link-indicator)) {
+  background: var(--background);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav__link-indicator {
+  display: none;
+}
+
+.nav__link-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Work that waits */
+.rail-count {
+  flex-shrink: 0;
+  min-width: 28px;
+  margin-inline-start: auto;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-soft-sm);
+  background: var(--event);
+  color: var(--accent);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+/* Only for screen readers */
+.rail-count__help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Groups */
+.nav-group {
+  margin-block: var(--space-12) 0;
+}
+
+.nav-group__toggle {
+  align-items: center;
+  min-height: var(--spacing-control-sm);
+  margin-block-end: var(--space-4);
+  padding-inline: var(--rail-pad);
+  border-radius: var(--radius-control);
+  color: var(--rail-group-title);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  text-align: start;
+}
+
+.nav-group__toggle:hover,
+.nav-group__toggle:focus-visible {
+  color: var(--background);
+}
+
+.nav-group__toggle:focus-visible {
+  outline: var(--accessibility-outline);
+}
+
+.nav-group__toggle svg {
+  display: block;
+  margin-block-start: 0;
+}
+
+.nav-group__toggle svg .stroke,
+.nav-group__toggle:is(:hover, :focus-visible) .stroke {
+  stroke: currentColor;
+}
+
+/* Log out */
+.nav__controls > :first-child {
+  margin-block-start: var(--space-16);
+}
+
+.nav__log-out {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  border-radius: var(--radius-control);
+  color: var(--rail-text);
+}
+
+.nav__log-out:hover {
+  background: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+}
+
+/* The buttons that open and close the rail, where they stand on it */
+.nav__mobile-close,
+.template-default__nav-toggler.nav-toggler--is-open {
+  --accessibility-outline: 2px solid var(--background);
+
+  border-radius: var(--radius-soft-sm);
+}
+
+.nav__mobile-close .hamburger,
+.nav-toggler--is-open .hamburger {
+  background: none;
+  color: var(--rail-text);
+  box-shadow: none;
+}
+
+@media (min-width: 1025px) {
+  /* The first HTML already shows the rail, whatever the state class says. */
+  .template-default {
+    grid-template-columns: var(--nav-width) auto;
+  }
+
+  .template-default .nav {
+    display: unset;
+    opacity: 1;
+  }
+
+  .template-default__nav-toggler {
+    --accessibility-outline: 2px solid var(--background);
+  }
+
+  .template-default__nav-toggler .hamburger {
+    background: none;
+    color: var(--rail-text);
+    box-shadow: none;
+  }
+}
+
+/* On a phone the open rail lies over the page and fills the screen. The page below keeps its width. */
+@media (max-width: 768px) {
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: auto;
+  }
+
+  .nav.nav--nav-open {
+    position: fixed;
+    z-index: var(--z-status);
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+  }
+
+  .nav__mobile-close {
+    justify-content: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    padding: 0;
+  }
+
+  /* The header is only a little higher than the button, so the ring stands inside it. */
+  .nav__mobile-close:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .nav__header-content {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--space-4);
+  }
+
+  .nav__mobile-close .hamburger {
+    width: auto;
+    height: auto;
+  }
+}
+
+/* The person's own colours replace the fills, so an edge marks the rail, the open page and the numbers. */
+@media (forced-colors: active) {
+  .nav {
+    border-inline-end: 1px solid var(--rail-text);
+  }
+
+  .nav .nav__link:is([aria-current="page"], :has(.nav__link-indicator)),
+  .rail-count {
+    border: 1px solid var(--accent);
+  }
+}

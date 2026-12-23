@@ -5,6 +5,7 @@ import { publicRead, staffOnly } from "@/shared/lib";
 
 type ManagedGlobalInput = {
   access?: GlobalConfig["access"];
+  admin?: GlobalConfig["admin"];
   fields: Field[];
   label: string;
   slug: GlobalSlug;
@@ -16,6 +17,7 @@ export function managedGlobal(input: ManagedGlobalInput,): GlobalConfig {
     slug: input.slug,
     label: input.label,
     access: { read: publicRead, update: staffOnly, ...input.access, },
+    ...(input.admin && { admin: input.admin, }),
     fields: input.fields,
     hooks: revalidator.globalHooks(input.slug, {
       tags: () => globalTags(input.slug,),

@@ -7,7 +7,7 @@ import { APIError } from "payload";
 import { match } from "ts-pattern";
 
 import { customOrderCatalogTags, revalidator } from "@/modules/integration";
-import { adminOnly, publicRead } from "@/shared/lib";
+import { adminOnly, hiddenUnlessAdmin, publicRead } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 function settingsErrorMessage(code: CustomOrderPricingError["code"]): string {
@@ -66,6 +66,7 @@ export const CustomOrderSettingsGlobal: GlobalConfig = {
   slug: "custom-order-settings",
   label: "تنظیمات سفارش اختصاصی",
   access: { read: publicRead, update: adminOnly },
+  admin: { hidden: hiddenUnlessAdmin },
   fields: payloadFields(customOrderSettingsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("custom-order-settings", {

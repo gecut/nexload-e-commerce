@@ -5,7 +5,7 @@ import { boltCapacity, CustomOrderPricingError } from "@repo/schema/custom-order
 import { APIError } from "payload";
 
 import { customOrderCatalogTags, revalidator } from "@/modules/integration";
-import { adminOnly, publicRead } from "@/shared/lib";
+import { adminOnly, hiddenUnlessAdmin, publicRead } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 const ZERO_CAPACITY_MESSAGE = "ظرفیت طاقهٔ این پارچه برای این مدل صفر است";
@@ -94,6 +94,7 @@ export const HatModels: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "consumptionCm", "laborPrice", "minimumOrderQuantity", "active", "sortOrder"],
+    hidden: hiddenUnlessAdmin,
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },

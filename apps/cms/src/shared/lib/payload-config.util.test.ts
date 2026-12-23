@@ -7,6 +7,7 @@ import { initI18n } from "@payloadcms/translations";
 import { ValidationError } from "payload";
 import { z } from "zod";
 
+import { fixtureStaffUser } from "../../../test/commerce-fixtures";
 import configPromise from "../../payload.config";
 import { mapFields } from "./_map-fields.util";
 
@@ -63,18 +64,98 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
   assert.equal(new Set(paths).size, paths.length);
 });
 
-test("payload config groups the admin nav by task, with logs apart from site settings", async () => {
-  const config = await configPromise;
-  const group = (slug: string) => config.collections.find((collection) => collection.slug === slug)?.admin.group;
-  const globalGroup = (slug: string) => config.globals.find((global) => global.slug === slug)?.admin.group;
+// The table of design section 2.2, written out here so that the test can disagree with the code.
+const menuGroups = {
+  "محصولات و تخفیف": ["product-variants", "categories", "tags", "media", "discounts"],
+  "گزینه‌های سفارش اختصاصی": ["hat-models", "fabrics", "hat-sizes", "decoration-methods", "custom-order-settings"],
+  "محتوای سایت": ["articles", "article-categories", "pages", "faqs", "navigation", "contact-channels", "legal-pages"],
+  "پرداخت و بازگشت وجه": [
+    "order-refunds",
+    "payment-invoices",
+    "payment-attempts",
+    "payment-refunds",
+    "payment-settlements",
+    "custom-order-adjustments",
+  ],
+  "تنظیمات فروشگاه": [
+    "shipping-methods",
+    "payment-methods",
+    "sms-providers",
+    "store-settings",
+    "commerce-policy",
+    "sms-settings",
+  ],
+  "کاربران و دسترسی": ["staff", "service-accounts"],
+  "گزارش‌های فنی": ["notifications", "sms-messages", "payment-verifications", "payment-tasks", "payment-events"],
+};
 
-  assert.equal(group("orders"), "سفارش‌ها");
-  assert.equal(group("sms-messages"), "گزارش‌ها و لاگ‌ها");
-  assert.equal(group("payment-events"), "گزارش‌ها و لاگ‌ها");
-  assert.equal(group("payment-methods"), "تنظیمات فروشگاه");
-  assert.equal(group("staff"), "کاربران و دسترسی");
-  assert.equal(globalGroup("store-settings"), "تنظیمات فروشگاه");
-  assert.equal(globalGroup("navigation"), "محتوای سایت");
+test("payload config groups the admin nav by task", async () => {
+  const config = await configPromise;
+  const entities = [...config.collections, ...config.globals];
+  const groupOf = (slug: string) => entities.find((entity) => entity.slug === slug)?.admin.group;
+
+  for (const slug of ["orders", "custom-orders", "reviews", "inquiries", "products", "customers"]) {
+    assert.equal(groupOf(slug), false, `${slug} stands in the daily block`);
+  }
+
+  const listed = Object.entries(menuGroups).flatMap(([group, slugs]) => slugs.map((slug) => ({ group, slug })));
+
+  for (const { group, slug } of listed) {
+    assert.equal(groupOf(slug), group, `group of ${slug}`);
+  }
+
+  const visibleElsewhere = entities.filter(({ admin, slug }) => (
+    admin.hidden !== true && admin.group && !listed.some((entry) => entry.slug === slug)
+  ));
+
+  assert.deepEqual(visibleElsewhere.map(({ slug }) => slug), []);
+  assert.equal(groupOf("custom-order-files"), undefined);
+});
+
+test("the menu shows the seven groups in their order", async () => {
+  const config = await configPromise;
+  // Payload adds hidden collections of its own, with a group that nobody sees.
+  const groups = config.collections
+    .filter(({ admin }) => admin.hidden !== true && admin.group)
+    .map(({ admin }) => admin.group);
+
+  assert.deepEqual([...new Set(groups)], Object.keys(menuGroups));
+});
+
+test("support does not see the ten pages of B3", async () => {
+  const config = await configPromise;
+  const adminPages = [
+    "hat-models",
+    "fabrics",
+    "hat-sizes",
+    "decoration-methods",
+    "notifications",
+    "store-settings",
+    "commerce-policy",
+    "custom-order-settings",
+    "legal-pages",
+    "staff",
+  ];
+
+  for (const slug of adminPages) {
+    const hidden = [...config.collections, ...config.globals].find((entity) => entity.slug === slug)?.admin.hidden;
+
+    assert.ok(typeof hidden === "function", `${slug} decides by the person`);
+
+    const hiddenFor = hidden as (args: { user: unknown }) => boolean;
+
+    assert.equal(hiddenFor({ user: fixtureStaffUser("employee") }), true, `${slug} is hidden for an employee`);
+    assert.equal(hiddenFor({ user: fixtureStaffUser("admin") }), false, `${slug} is shown to an admin`);
+  }
+});
+
+test("the daily pages have the names of the menu", async () => {
+  const config = await configPromise;
+  const namesOf = (slug: string) => config.collections.find((collection) => collection.slug === slug)?.labels;
+
+  assert.deepEqual(namesOf("custom-orders"), { plural: "سفارش اختصاصی", singular: "سفارش اختصاصی" });
+  assert.deepEqual(namesOf("reviews"), { plural: "نظرها", singular: "نظر" });
+  assert.deepEqual(namesOf("inquiries"), { plural: "پیام‌ها", singular: "پیام" });
 });
 
 test("payload config gives the SDK collections Persian names and field labels", async () => {
@@ -95,12 +176,13 @@ test("payload config gives the SDK collections Persian names and field labels", 
   assert.deepEqual(cards && "labels" in cards ? cards.labels : undefined, { plural: "کارت‌ها", singular: "کارت" });
 });
 
-test("payload config keeps the declared order of hidden collections ahead of grouped ones", async () => {
-  // Index names that collide are suffixed in collection order: wishlist-items must stay before reviews.
+test("payload config keeps the order of the collections that share an index name", async () => {
+  // Postgres gives the second one a suffix, so another order would rename an index.
   const config = await configPromise;
   const position = (slug: string) => config.collections.findIndex((collection) => collection.slug === slug);
 
   assert.ok(position("wishlist-items") < position("reviews"));
+  assert.ok(position("orders") < position("custom-orders"));
 });
 
 // Payload adds these after the plugins ran, so the presentation plugin never sees them. Nobody is shown them.

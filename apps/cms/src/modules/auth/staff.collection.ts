@@ -8,7 +8,7 @@ import type {
 import { staffEntity } from "@repo/schema/auth/staff";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 
-import { isAdmin, isStaff, nobody, staffOnly } from "@/shared/lib";
+import { hiddenUnlessAdmin, isAdmin, isStaff, nobody, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export function syncStaffPhoneIdentity({
@@ -90,6 +90,7 @@ export const Staff: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["fullName", "username", "role", "status", "updatedAt"],
+    hidden: hiddenUnlessAdmin,
     listSearchableFields: ["firstName", "lastName", "username"],
     useAsTitle: "fullName",
   },

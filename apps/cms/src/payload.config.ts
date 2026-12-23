@@ -232,6 +232,7 @@ export default buildConfig({
   admin: {
     components: {
       beforeLogin: ["@/admin/brand/login-header.comp#BrandLoginHeader"],
+      beforeNavLinks: ["@/admin/rail/daily-links.comp#DailyLinks"],
       graphics: {
         Icon: "@/admin/brand/icon.comp#BrandIcon",
         Logo: "@/admin/brand/logo.comp#BrandLogo",

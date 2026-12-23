@@ -7,7 +7,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",
-  labels: { plural: "پیام‌ها و درخواست‌های همکاری", singular: "پیام یا درخواست همکاری", },
+  labels: { plural: "پیام‌ها", singular: "پیام", },
   defaultSort: "-createdAt",
   access: {
     create: serviceOrStaff,
