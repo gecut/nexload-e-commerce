@@ -1,230 +1,75 @@
-import type { HatPendingFrame } from "./_hat-frame-loader.util";
+import { assetUrl } from "@/shared/lib";
+import { logBrowserFailure } from "@/shared/lib/client";
 
-import { observeHatCanvas } from "./_hat-canvas-observers.util";
-import { closestHatFrame, drawHatFrame } from "./_hat-canvas.util";
-import { pruneHatPendingFrames, trimHatFrameCache } from "./_hat-frame-cache.util";
-import { loadHatFrame } from "./_hat-frame-loader.util";
-import { hatLastFrameIndex } from "./_hat-frame-preload.util";
-import {
-  clampHatFrame,
-  hatPreloadTargets,
-  hatScrollProgress,
-} from "./_hat-scroll-progress.util";
+import { openHatPlayer } from "./_hat-player-host.util";
+import { hatCanvasSide, hatStageProgress, observeHatStage } from "./_hat-stage-observers.util";
+import { hatFrameCount, hatFrameTime, hatTimelineEnd } from "./_hat-timeline.util";
 
-const maxDevicePixelRatio = 2;
+type HatScrollSequenceOptions = {
+  isStill: boolean;
+  onProgress: (loadedShare: number) => void;
+  onReady: () => void;
+};
 
-export function createHatScrollSequence(
-  canvas: HTMLCanvasElement,
-  reducedMotion: boolean,
+const allFrames = Array.from({ length: hatFrameCount }, (_, index) => index);
+/** Half open: the one frame for visitors who asked for less motion. */
+const stillFrame = 53;
+
+// Absolute, because a worker resolves a relative URL against its own script.
+const hatFrameUrl = (index: number) =>
+  new URL(
+    assetUrl(`/kolahatbox/quality-frames/frame-${String(index).padStart(3, "0")}.webp`),
+    window.location.href,
+  ).href;
+
+/** Puts the hat on the stage and turns it with the scroll; returns the disposer. */
+export function playHatScrollSequence(
+  stage: HTMLElement,
+  { isStill, onProgress, onReady }: HatScrollSequenceOptions,
 ) {
-  const context = canvas.getContext("2d");
+  // Made here, not in JSX: a canvas is handed to a worker once, and an effect can run twice.
+  const canvas = document.createElement("canvas");
 
-  if (!context) return;
+  canvas.className = "size-full";
+  stage.append(canvas);
 
-  let stopped = false;
-  let isActive = true;
+  // The still hat keeps to its own point; the scroll then only asks for it again if it was lost.
+  const pointOfTurn = (scrolled: number) =>
+    isStill ? hatFrameTime(stillFrame) / hatTimelineEnd : scrolled;
 
-  let currentFrame = reducedMotion ? Math.floor(hatLastFrameIndex / 2) : 0;
-
-  let previousFrame = currentFrame;
-
-  let updateRaf: number | null = null;
-  let drawRaf: number | null = null;
-
-  let cssWidth = 0;
-  let cssHeight = 0;
-
-  let pixelWidth = 0;
-  let pixelHeight = 0;
-
-  const frames = new Map<number, ImageBitmap>();
-  const pendingFrames = new Map<number, HatPendingFrame>();
-
-  function resizeCanvas(width: number, height: number) {
-    cssWidth = Math.max(1, width);
-    cssHeight = Math.max(1, height);
-
-    const pixelRatio = Math.min(
-      window.devicePixelRatio || 1,
-      maxDevicePixelRatio,
-    );
-
-    const nextWidth = Math.max(1, Math.round(cssWidth * pixelRatio));
-
-    const nextHeight = Math.max(1, Math.round(cssHeight * pixelRatio));
-
-    if (pixelWidth === nextWidth && pixelHeight === nextHeight) {
-      return;
-    }
-
-    pixelWidth = nextWidth;
-    pixelHeight = nextHeight;
-
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
-  }
-
-  function drawCurrentFrame() {
-    const bitmap = closestHatFrame(frames, currentFrame);
-
-    if (bitmap && !stopped && context) {
-      drawHatFrame(context, bitmap, pixelWidth, pixelHeight);
-    }
-  }
-
-  function scheduleDraw() {
-    if (stopped || drawRaf !== null) {
-      return;
-    }
-
-    drawRaf = window.requestAnimationFrame(() => {
-      drawRaf = null;
-      drawCurrentFrame();
-    });
-  }
-
-  function loadFrame(index: number) {
-    return loadHatFrame(clampHatFrame(index), {
-      frames,
-      isStopped: () => stopped,
-      onFrameStored: (stored) => {
-        trimHatFrameCache(frames, currentFrame);
-
-        if (stored === currentFrame) {
-          scheduleDraw();
-        }
-      },
-      pendingFrames,
-    });
-  }
-
-  function preloadFrames() {
-    for (const frame of hatPreloadTargets(currentFrame, previousFrame)) {
-      void loadFrame(frame);
-    }
-
-    pruneHatPendingFrames(pendingFrames, currentFrame);
-  }
-
-  function setCurrentFrame(nextFrame: number) {
-    const normalized = clampHatFrame(nextFrame);
-
-    if (normalized === currentFrame) {
-      return;
-    }
-
-    previousFrame = currentFrame;
-    currentFrame = normalized;
-
-    trimHatFrameCache(frames, currentFrame);
-    preloadFrames();
-  }
-
-  function update() {
-    updateRaf = null;
-
-    if (stopped || reducedMotion || !isActive) {
-      return;
-    }
-
-    /*
-     * تنها layout read اصلی در scroll cycle.
-     * draw() دیگر getBoundingClientRect ندارد.
-     */
-    const rect = canvas.getBoundingClientRect();
-
-    const progress = hatScrollProgress(rect);
-
-    const nextFrame = Math.round(progress * hatLastFrameIndex);
-
-    setCurrentFrame(nextFrame);
-
-    /*
-     * اگر فریم دقیق آماده نیست،
-     * نزدیک‌ترین فریم موجود نمایش داده می‌شود.
-     */
-    drawCurrentFrame();
-  }
-
-  function scheduleUpdate() {
-    if (stopped || reducedMotion || !isActive || updateRaf !== null) {
-      return;
-    }
-
-    updateRaf = window.requestAnimationFrame(update);
-  }
-
-  /*
-   * Initial canvas measurement.
-   *
-   * بعد از این مرحله ResizeObserver مسئول
-   * اندازه CSS canvas است.
-   */
-  const initialRect = canvas.getBoundingClientRect();
-
-  resizeCanvas(initialRect.width, initialRect.height);
-
-  const disposeObservers = observeHatCanvas({
+  const player = openHatPlayer({
     canvas,
-    onIntersect: (isIntersecting) => {
-      isActive = isIntersecting;
-
-      if (isActive) {
-        preloadFrames();
-        scheduleUpdate();
+    onProgress,
+    onReady: (isComplete) => {
+      // Once per load, here and not in the worker, which has no logger of its own.
+      if (!isComplete) {
+        logBrowserFailure(
+          "warn",
+          { component: "hat-player", event: "landing.hat-frames.missed" },
+          null,
+          "Some hat frames did not load",
+        );
       }
+      onReady();
     },
-    onResize: (width, height) => {
-      resizeCanvas(width, height);
-
-      scheduleDraw();
-      scheduleUpdate();
-    },
-    onViewportChange: (dimensionsChanged) => {
-      if (dimensionsChanged) {
-        resizeCanvas(cssWidth, cssHeight);
-        scheduleDraw();
-      }
-
-      scheduleUpdate();
-    },
-    reducedMotion,
+    progress: pointOfTurn(hatStageProgress(stage)),
+    side: hatCanvasSide(stage.getBoundingClientRect().width),
+    sources: (isStill ? [stillFrame] : allFrames).map((index) => ({
+      index,
+      url: hatFrameUrl(index),
+    })),
   });
 
-  /*
-   * Initial frame.
-   */
-  preloadFrames();
-
-  if (reducedMotion) {
-    scheduleDraw();
-  } else {
-    scheduleUpdate();
-  }
+  const stopObserving = observeHatStage(stage, {
+    onProgress: (progress) => {
+      player.seek(pointOfTurn(progress));
+    },
+    onSide: player.resize,
+  });
 
   return () => {
-    stopped = true;
-
-    if (updateRaf !== null) {
-      window.cancelAnimationFrame(updateRaf);
-    }
-
-    if (drawRaf !== null) {
-      window.cancelAnimationFrame(drawRaf);
-    }
-
-    disposeObservers();
-
-    for (const pending of pendingFrames.values()) {
-      pending.controller.abort();
-    }
-
-    pendingFrames.clear();
-
-    for (const bitmap of frames.values()) {
-      bitmap.close();
-    }
-
-    frames.clear();
+    stopObserving();
+    player.dispose();
+    canvas.remove();
   };
 }

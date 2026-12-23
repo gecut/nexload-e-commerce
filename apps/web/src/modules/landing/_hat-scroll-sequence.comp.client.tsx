@@ -5,48 +5,37 @@ import { useEffect, useRef, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
 
-import { preloadHatFrames } from "./_hat-frame-preload.util";
-import { createHatScrollSequence } from "./_hat-scroll-sequence.util";
+import { playHatScrollSequence } from "./_hat-scroll-sequence.util";
+
+type HatStageProps = { isStill: boolean };
 
 export function HatScrollSequence() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reducedMotion = useReducedMotion(false);
+  const isStill = useReducedMotion(false);
+
+  // A new stage per motion preference: its canvas, loader and frames all start over.
+  return <HatStage key={String(isStill)} isStill={isStill} />;
+}
+
+function HatStage({ isStill }: HatStageProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Start preloading all assets immediately on mount / page load
   useEffect(() => {
-    let active = true;
+    const stage = stageRef.current;
 
-    const onProgress = (loaded: number, total: number) => {
-      if (!active) return;
-      const pct =
-        total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-      setProgress(pct);
-      if (loaded >= total) {
+    if (!stage) return;
+
+    return playHatScrollSequence(stage, {
+      isStill,
+      onProgress: (loadedShare) => {
+        setProgress(Math.round(loadedShare * 100));
+      },
+      onReady: () => {
         setIsLoaded(true);
-      }
-    };
-
-    void preloadHatFrames(onProgress).then(() => {
-      if (!active) return;
-      setIsLoaded(true);
+      },
     });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Do not show or initialize animation until loading is complete
-  useEffect(() => {
-    if (!isLoaded) return;
-    const canvas = canvasRef.current;
-
-    if (!canvas) return;
-
-    return createHatScrollSequence(canvas, reducedMotion);
-  }, [isLoaded, reducedMotion]);
+  }, [isStill]);
 
   // SVG circular progress parameters
   const radius = 42;
@@ -68,8 +57,8 @@ export function HatScrollSequence() {
 
       {/* 360-degree interactive sequence canvas (only displayed once fully loaded). The frames */}
       {/* are opaque white; multiply drops that white into the halo, so no square shows. */}
-      <canvas
-        ref={canvasRef}
+      <div
+        ref={stageRef}
         aria-label="نمای چرخشی ساختار کلاه"
         className={`size-full mix-blend-multiply transition-opacity duration-slow ease-standard ${
           isLoaded ? "opacity-100" : "opacity-0 pointer-events-none"
