@@ -16,10 +16,24 @@
 }
 
 /* The crumb of the start page holds a menu, which a cut would hide. */
-.step-nav__last:not(:has(.dashboard-breadcrumb-select)) {
+.step-nav__last:not(
+  :has(.dashboard-breadcrumb-select, .dashboard-breadcrumb-dropdown__editing)
+) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Payload's box is 18px and cuts the mark; with the size of the mark the focus ring also stands around it. */
+.step-nav__home {
+  width: auto;
+  height: auto;
+}
+
+/* Payload draws the focus ring of these two with a pseudo element. They have the ring of base.css. */
+.step-nav__home:focus-visible::after,
+.app-header__account:focus-visible::after {
+  content: none;
 }
 
 /* Brand block */

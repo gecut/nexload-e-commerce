@@ -40,3 +40,26 @@
 .rich-text-lexical .editor-container {
   overflow-x: clip;
 }
+
+/* One focus ring: the native input of a checkbox and a radio is invisible, so the ring stands on the drawn box. */
+/* Payload's glow around a checkbox is !important, so its colour goes instead. */
+.checkbox-input {
+  --theme-success-400: transparent;
+}
+
+.radio-input input[type="radio"]:focus + .radio-input__styled-radio {
+  box-shadow: none;
+}
+
+.checkbox-input__input:has(input:focus-visible),
+.radio-input input[type="radio"]:focus-visible + .radio-input__styled-radio {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
+}
+
+/* These have the ring of base.css, without Payload's second one. */
+.date-time-picker .react-datepicker__day--keyboard-selected:focus,
+.LexicalEditorTheme__listItemUnchecked:focus::before,
+.LexicalEditorTheme__listItemChecked:focus::before {
+  box-shadow: none;
+}

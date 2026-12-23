@@ -136,7 +136,11 @@
   --theme-error-900: var(--danger);
   --theme-error-950: var(--danger);
 
-  --theme-success-50: color-mix(in srgb, var(--success-soft-foreground) 10%, var(--background));
+  --theme-success-50: color-mix(
+    in srgb,
+    var(--success-soft-foreground) 10%,
+    var(--background)
+  );
   --theme-success-100: var(--theme-success-50);
   --theme-success-150: var(--theme-success-50);
   --theme-success-200: var(--theme-success-50);
@@ -156,7 +160,11 @@
   --theme-success-900: var(--success-soft-foreground);
   --theme-success-950: var(--success-soft-foreground);
 
-  --theme-warning-50: color-mix(in srgb, var(--warning-soft-foreground) 10%, var(--background));
+  --theme-warning-50: color-mix(
+    in srgb,
+    var(--warning-soft-foreground) 10%,
+    var(--background)
+  );
   --theme-warning-100: var(--theme-warning-50);
   --theme-warning-150: var(--theme-warning-50);
   --theme-warning-200: var(--theme-warning-50);

@@ -62,3 +62,16 @@
 .jalali-date-field .rdp-disabled {
   opacity: 0.4;
 }
+
+/* The month and year lists are invisible; the visible label beside them has the ring. */
+.jalali-date-field .rdp-dropdown:focus-visible ~ .rdp-caption_label {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
+}
+
+/* react-select writes its style at run time, outside any layer. */
+@media (prefers-reduced-motion: reduce) {
+  .react-select .rs__control {
+    transition: none;
+  }
+}

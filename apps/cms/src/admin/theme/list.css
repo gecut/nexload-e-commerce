@@ -7,3 +7,8 @@
     padding-inline: 0;
   }
 }
+
+/* The ring of base.css, without Payload's second one inside it. */
+.draggable-table-row__drag-handle:focus-visible {
+  box-shadow: none;
+}
