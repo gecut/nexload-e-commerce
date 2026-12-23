@@ -61,6 +61,13 @@
   --doc-controls-height: calc(var(--spacing-control) + var(--space-12));
 }
 
+/* The closed menu's button scrolls away with the header, else it covers the start of the action row. */
+.template-default__nav-toggler-wrapper:not(
+  :has(+ .template-default--nav-open)
+) {
+  position: absolute;
+}
+
 /* The closed menu's button stands on the page edge, so the header leaves room for it. */
 /* From 1400px the centred page leaves enough. */
 @media (min-width: 769px) and (max-width: 1399px) {
@@ -188,6 +195,13 @@
 .doc-controls__controls {
   flex-wrap: wrap;
   overflow: visible;
+}
+
+/* On a phone the action row can take two lines and would cover the toolbar of a text that sticks below it. */
+@media (max-width: 768px) {
+  .fixed-toolbar {
+    position: static;
+  }
 }
 
 /* Brand block */
