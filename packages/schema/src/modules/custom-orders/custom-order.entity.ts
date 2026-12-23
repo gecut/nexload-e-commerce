@@ -26,6 +26,20 @@ export const customOrderStatuses = [
 
 export type CustomOrderStatus = (typeof customOrderStatuses)[number];
 
+/** Admin label of each status; the custom order's events reuse it for their before and after status. */
+export const customOrderStatusLabels: Record<CustomOrderStatus, string> = {
+  "awaiting-balance": "در انتظار تسویه حساب",
+  "awaiting-deposit": "در انتظار پرداخت بیعانه",
+  cancelled: "لغوشده",
+  delivered: "تحویل‌شده",
+  "deposit-paid": "بیعانه پرداخت‌شده",
+  "design-review": "در حال بررسی طرح",
+  expired: "منقضی‌شده",
+  "in-production": "در حال تولید",
+  "ready-to-ship": "آماده ارسال",
+  shipped: "ارسال‌شده",
+};
+
 export const customOrderBounds = {
   cancellationReason: { maxLength: 500 },
   notes: { maxLength: 4_000 },
@@ -55,18 +69,7 @@ export const customOrderEntity = defineEntity({
     }),
     status: field.select({
       defaultValue: "awaiting-deposit",
-      labels: {
-        "awaiting-balance": "در انتظار تسویه حساب",
-        "awaiting-deposit": "در انتظار پرداخت بیعانه",
-        cancelled: "لغوشده",
-        delivered: "تحویل‌شده",
-        "deposit-paid": "بیعانه پرداخت‌شده",
-        "design-review": "در حال بررسی طرح",
-        expired: "منقضی‌شده",
-        "in-production": "در حال تولید",
-        "ready-to-ship": "آماده ارسال",
-        shipped: "ارسال‌شده",
-      },
+      labels: customOrderStatusLabels,
       payload: { index: true, label: "وضعیت" },
       values: customOrderStatuses,
     }),

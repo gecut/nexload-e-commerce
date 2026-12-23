@@ -134,7 +134,6 @@ export const Reviews: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["product", "customer", "rating", "status", "createdAt"],
-    group: "فروش و سفارش",
     useAsTitle: "title",
   },
   fields,

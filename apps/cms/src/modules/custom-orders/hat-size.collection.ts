@@ -18,7 +18,6 @@ export const HatSizes: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "sortOrder", "active"],
-    group: "سفارش اختصاصی",
     listSearchableFields: ["title"],
     useAsTitle: "title",
   },

@@ -52,7 +52,6 @@ export const Categories: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "parent", "sortOrder", "showOnHome", "active", "updatedAt"],
-    group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },

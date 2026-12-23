@@ -146,7 +146,6 @@ export const Products: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "status", "slug", "updatedAt"],
-    group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     preview: storefrontPreview("/shop"),
     useAsTitle: "title",

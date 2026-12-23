@@ -4,7 +4,7 @@ import { Vazirmatn } from "next/font/google";
 import React from "react";
 
 import { importMap } from "./admin/importMap";
-import "./custom.scss";
+import "./custom.css";
 
 import config from "@/payload.config";
 

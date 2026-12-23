@@ -76,14 +76,13 @@ import { CommercePolicyGlobal } from "@/modules/settings";
 import { createShopSmsPlugin, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
+  adminPresentationPlugin,
   ARTWORK_OPERATION_MAX_BODY_BYTES,
   artworkOperationAccess,
   cmsEnv,
   cmsOperationAccess,
   editorFeatures,
   instrumentCmsOperationHandlers,
-  localizeCollection,
-  localizeGlobal,
   serviceOperationAccess,
 } from "@/shared/lib";
 import { createEditor } from "@nexload-sdk/payload-editor";
@@ -214,7 +213,7 @@ export const commerceCollections = [
   CustomOrderEvents,
   OutboxEvents,
   SmsDispatchKeys,
-].map(localizeCollection);
+];
 
 export const commerceGlobals = [
   Navigation,
@@ -224,11 +223,22 @@ export const commerceGlobals = [
   SmsSettingsGlobal,
   LegalPagesGlobal,
   CustomOrderSettingsGlobal,
-].map(localizeGlobal);
+];
 
 export default buildConfig({
   admin: {
+    components: {
+      beforeLogin: ["@/admin/brand/login-header.comp#BrandLoginHeader"],
+      graphics: {
+        Icon: "@/admin/brand/icon.comp#BrandIcon",
+        Logo: "@/admin/brand/logo.comp#BrandLogo",
+      },
+    },
     importMap: { baseDir: directory },
+    meta: {
+      description: "پنل مدیریت سفارش‌ها، کاتالوگ و محتوای فروشگاه کلاهت‌باکس",
+      titleSuffix: " - پنل مدیریت کلاهت‌باکس",
+    },
     user: "staff",
   },
   collections: [...commerceCollections],
@@ -273,6 +283,7 @@ export default buildConfig({
     }),
     createShopSmsPlugin(),
     createShopPaymentPlugin({ events: paymentEventHandlers, }),
+    adminPresentationPlugin,
   ],
   secret: cmsEnv.payloadSecret,
   sharp,

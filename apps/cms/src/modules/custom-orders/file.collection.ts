@@ -17,7 +17,6 @@ export const CustomOrderFiles: CollectionConfig = {
     update: serviceOrStaff,
   },
   admin: {
-    group: "سفارش اختصاصی",
     hidden: hiddenUnlessStaff,
     useAsTitle: "filename",
   },

@@ -18,7 +18,6 @@ export const DecorationMethods: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "unitPrice", "active", "sortOrder"],
-    group: "سفارش اختصاصی",
     listSearchableFields: ["title"],
     useAsTitle: "title",
   },

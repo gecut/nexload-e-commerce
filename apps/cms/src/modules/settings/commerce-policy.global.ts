@@ -10,7 +10,6 @@ export const CommercePolicyGlobal: GlobalConfig = {
   slug: "commerce-policy",
   label: "سیاست‌های فروشگاه",
   access: { read: staffOnly, update: adminOnly },
-  admin: { group: "مدیریت", },
   fields: payloadFields(commercePolicyEntity).all(),
   hooks: revalidator.globalHooks("commerce-policy", {
     tags: () => globalTags("commerce-policy",),

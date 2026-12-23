@@ -66,7 +66,6 @@ export const CustomOrderSettingsGlobal: GlobalConfig = {
   slug: "custom-order-settings",
   label: "تنظیمات سفارش اختصاصی",
   access: { read: publicRead, update: adminOnly },
-  admin: { group: "سفارش اختصاصی" },
   fields: payloadFields(customOrderSettingsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("custom-order-settings", {

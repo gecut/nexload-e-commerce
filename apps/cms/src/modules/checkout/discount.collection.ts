@@ -52,7 +52,6 @@ export const Discounts: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["code", "kind", "active", "startsAt", "endsAt"],
-    group: "فروش و سفارش",
     listSearchableFields: ["code"],
     useAsTitle: "code",
   },

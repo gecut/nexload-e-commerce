@@ -30,7 +30,6 @@ export const Customers: CollectionConfig = {
       "phoneVerifiedAt",
       "createdAt",
     ],
-    group: "فروش و سفارش",
     hidden: hiddenUnlessStaff,
     listSearchableFields: ["firstName", "lastName", "phone"],
     useAsTitle: "phone",

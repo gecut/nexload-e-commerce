@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { ltrTextField } from "../fields/index";
-import { customOrderStatuses } from "./custom-order.entity";
+import { customOrderStatuses, customOrderStatusLabels } from "./custom-order.entity";
 
 export const customOrderEventTypes = [
   "placed",
@@ -27,6 +27,26 @@ export const customOrderEventTypes = [
 
 export type CustomOrderEventType = (typeof customOrderEventTypes)[number];
 
+const customOrderEventTypeLabels: Record<CustomOrderEventType, string> = {
+  placed: "ثبت سفارش",
+  "deposit-attempted": "تلاش برای پرداخت بیعانه",
+  "deposit-rejected": "رد پرداخت بیعانه",
+  "deposit-paid": "پرداخت بیعانه",
+  "design-review": "شروع بررسی طرح",
+  "in-production": "شروع تولید",
+  "awaiting-balance": "درخواست تسویه حساب",
+  "balance-attempted": "تلاش برای تسویه حساب",
+  "balance-rejected": "رد پرداخت تسویه",
+  "ready-to-ship": "آماده ارسال",
+  shipped: "ارسال",
+  delivered: "تحویل",
+  cancelled: "لغو",
+  expired: "انقضا",
+  "file-replaced": "جایگزینی فایل طرح",
+  "adjustment-added": "ثبت تعدیل مبلغ",
+  refunded: "بازپرداخت",
+};
+
 export const customOrderEventEntity = defineEntity({
   name: "CustomOrderEvent",
   fields: {
@@ -36,16 +56,19 @@ export const customOrderEventEntity = defineEntity({
       required: true,
     }),
     type: field.select({
+      labels: customOrderEventTypeLabels,
       payload: { index: true, label: "نوع رویداد" },
       required: true,
       values: customOrderEventTypes,
     }),
     fromStatus: field.select({
+      labels: customOrderStatusLabels,
       nullable: true,
       payload: { label: "وضعیت قبلی" },
       values: customOrderStatuses,
     }),
     toStatus: field.select({
+      labels: customOrderStatusLabels,
       nullable: true,
       payload: { label: "وضعیت جدید" },
       values: customOrderStatuses,

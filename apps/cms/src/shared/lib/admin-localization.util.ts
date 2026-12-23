@@ -1,6 +1,14 @@
 import type { CollectionConfig, Field, GlobalConfig } from "payload";
 
+import {
+  adminCollectionLabels,
+  adminFieldDescriptionOverrides,
+  adminFieldLabelOverrides,
+  adminRowLabelOverrides,
+  adminRowLabels,
+} from "./_admin-entity-labels.constants";
 import { adminFieldLabels } from "./_admin-field-labels.constants";
+import { adminOptionLabels } from "./_admin-option-labels.constants";
 
 const entityDescriptions: Record<string, string> = {
   "article-categories": "دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.",
@@ -36,6 +44,15 @@ const entityDescriptions: Record<string, string> = {
   reviews: "دیدگاه‌های مشتریان و وضعیت بررسی و انتشار آن‌ها.",
   "shipping-methods": "روش‌های ارسال، هزینه، ترتیب نمایش و شرایط ارسال رایگان.",
   tags: "برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصولات.",
+  "payment-attempts": "هر بار که مشتری برای پرداخت یک صورت‌حساب اقدام می‌کند؛ رسیدهای کارت‌به‌کارت همین‌جا بررسی می‌شوند.",
+  "payment-events": "سابقه رویدادهای پرداخت که به سفارش‌ها اطلاع داده شده‌اند؛ فقط برای پیگیری خطا.",
+  "payment-invoices": "صورت‌حساب هر سفارش یا بیعانه و وضعیت پرداخت و بازپرداخت آن.",
+  "payment-methods": "روش‌های پرداخت قابل‌انتخاب برای مشتری، حدود مبلغ و اطلاعات اتصال درگاه.",
+  "payment-refunds": "بازپرداخت‌های ثبت‌شده روی صورت‌حساب‌ها.",
+  "payment-tasks": "کارهای پس‌زمینه پرداخت؛ سیستمی اجرا می‌شوند و فقط برای پیگیری خطا هستند.",
+  "payment-verifications": "پاسخ‌های استعلام تراکنش از درگاه؛ فقط برای پیگیری و حسابرسی.",
+  "sms-messages": "پیامک‌های صف‌شده و ارسال‌شده و نتیجه هر ارسال.",
+  "sms-providers": "سرویس‌دهنده‌های ارسال پیامک و اطلاعات اتصال آن‌ها.",
 };
 
 const globalDescriptions: Record<string, string> = {
@@ -45,67 +62,6 @@ const globalDescriptions: Record<string, string> = {
   navigation: "پیوندهای منوی اصلی فروشگاه و ترتیب نمایش آن‌ها.",
   "sms-settings": "ارسال پیامک، شماره‌های مدیران، سقف روزانه هر شماره و روشن یا خاموش بودن هر رویداد.",
   "store-settings": "تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و نمایش فروشگاه اثر می‌گذارد.",
-};
-
-const optionLabels: Record<string, string> = {
-  abandoned: "رهاشده",
-  active: "فعال",
-  admin: "مدیر",
-  all: "همه",
-  approved: "تأییدشده",
-  cancelled: "لغوشده",
-  "catalog:read": "خواندن کاتالوگ",
-  categories: "دسته‌بندی‌ها",
-  "change-password": "تغییر رمز",
-  "commerce:write": "عملیات فروش",
-  "content:read": "خواندن محتوا",
-  converted: "تبدیل‌شده",
-  created: "ایجادشده",
-  customer: "مشتری",
-  delivered: "تحویل‌شده",
-  disabled: "غیرفعال",
-  draft: "پیش‌نویس",
-  employee: "کارمند",
-  expired: "منقضی‌شده",
-  failed: "ناموفق",
-  fixed: "مبلغ ثابت",
-  general: "عمومی",
-  "health:diagnostics": "تشخیص سلامت",
-  locked: "قفل‌شده",
-  login: "ورود",
-  orders: "ثبت و پیگیری",
-  paid: "پرداخت‌شده",
-  "partially-refunded": "بازپرداخت جزئی",
-  "payment-attempted": "تلاش پرداخت",
-  "payment-rejected": "پرداخت ردشده",
-  "payments:verify": "تأیید پرداخت",
-  pending: "در انتظار",
-  "pending-payment": "در انتظار پرداخت",
-  "order-already-paid": "سفارش پیش‌تر پرداخت شده است",
-  "order-cancelled": "سفارش لغو شده است",
-  "order-expired": "سفارش منقضی شده است",
-  "amount-mismatch": "مبلغ پرداخت با سفارش مطابقت ندارد",
-  "session-expired": "نشست پرداخت منقضی شده است",
-  percentage: "درصدی",
-  placed: "ثبت‌شده",
-  pricing: "قیمت و خرید تعدادی",
-  processing: "در حال پردازش",
-  products: "محصولات",
-  published: "منتشرشده",
-  redirected: "هدایت‌شده به درگاه",
-  refunded: "بازپرداخت‌شده",
-  rejected: "ردشده",
-  "reset-password": "بازیابی رمز",
-  retired: "خارج‌شده از فروش",
-  service: "سرویس",
-  shipped: "ارسال‌شده",
-  shipping: "ارسال و تحویل",
-  signup: "ثبت‌نام",
-  staff: "کارمند",
-  succeeded: "موفق",
-  system: "سیستم",
-  verified: "راستی‌آزمایی‌شده",
-  verifying: "در حال راستی‌آزمایی",
 };
 
 const fieldDescriptions: Record<string, string> = {
@@ -149,44 +105,71 @@ const fieldDescriptions: Record<string, string> = {
   variants: "هر تنوع قیمت، موجودی و پله‌های قیمت جداگانه دارد. محصول به‌تنهایی قابل‌فروش نیست.",
 };
 
+type EntityOverrides = {
+  descriptions: Record<string, string>;
+  labels: Record<string, string>;
+  rows: Record<string, { plural: string; singular: string }>;
+};
+
+/*
+ * A label Payload translates itself (a function, or an object keyed by language with a Persian entry) is kept;
+ * only a missing or non-Persian string label is replaced.
+ */
 const hasPersianLabel = (label: unknown) => (
-  typeof label === "string" && /[\u0600-\u06ff]/u.test(label)
+  typeof label === "function"
+  || (typeof label === "string" && /[\u0600-\u06ff]/u.test(label))
+  || (typeof label === "object" && label !== null && "fa" in label)
 );
 
-function localizeField(field: Field): Field {
+function localizeOptions(options: Extract<Field, { type: "select" }>["options"]) {
+  return options.map((option) => {
+    const value = typeof option === "string" ? option : String(option.value);
+
+    return typeof option === "string"
+      ? { label: adminOptionLabels[value] ?? value, value: option }
+      : {
+          ...option,
+          label: hasPersianLabel(option.label)
+            ? option.label
+            : adminOptionLabels[value] ?? `گزینه ${value}`,
+        };
+  });
+}
+
+function localizeField(field: Field, overrides: EntityOverrides): Field {
   const localized = { ...field } as Field;
 
   if ("name" in localized && typeof localized.name === "string") {
     if (!hasPersianLabel(localized.label)) {
-      localized.label = adminFieldLabels[localized.name] ?? `فیلد ${localized.name}`;
+      localized.label = overrides.labels[localized.name] ?? adminFieldLabels[localized.name] ?? `فیلد ${localized.name}`;
     }
-    const description = fieldDescriptions[localized.name];
+    // A description the field sets itself wins over the shared one for its name, unless it is untranslated.
+    if (localized.type !== "ui" && "admin" in localized) {
+      const own = localized.admin?.description;
+      const translated = hasPersianLabel(own) ? undefined : overrides.descriptions[localized.name];
+      const description = translated ?? own ?? fieldDescriptions[localized.name];
 
-    if (description && localized.type !== "ui" && "admin" in localized) {
-      // A description the field sets itself wins over the shared one for its name.
-      localized.admin = { ...localized.admin, description: localized.admin?.description ?? description };
+      if (description) {
+        localized.admin = { ...localized.admin, description };
+      }
+    }
+  }
+  if (localized.type === "array" && !hasPersianLabel(localized.labels?.plural)) {
+    const rows = overrides.rows[localized.name] ?? adminRowLabels[localized.name];
+
+    if (rows) {
+      localized.labels = rows;
     }
   }
   if (localized.type === "select") {
-    localized.options = localized.options.map((option) => {
-      const value = typeof option === "string" ? option : String(option.value);
-
-      return typeof option === "string"
-        ? { label: optionLabels[value] ?? value, value: option }
-        : {
-            ...option,
-            label: hasPersianLabel(option.label)
-              ? option.label
-              : optionLabels[value] ?? `گزینه ${value}`,
-          };
-    });
+    localized.options = localizeOptions(localized.options);
   }
   if ("fields" in localized && Array.isArray(localized.fields)) {
-    localized.fields = localized.fields.map(localizeField);
+    localized.fields = localized.fields.map((child) => localizeField(child, overrides));
   }
   if (localized.type === "tabs") {
     localized.tabs = localized.tabs.map((tab) => (
-      "fields" in tab ? { ...tab, fields: tab.fields.map(localizeField) } : tab
+      "fields" in tab ? { ...tab, fields: tab.fields.map((child) => localizeField(child, overrides)) } : tab
     ));
   }
 
@@ -194,13 +177,21 @@ function localizeField(field: Field): Field {
 }
 
 export function localizeCollection(config: CollectionConfig): CollectionConfig {
+  const overrides = {
+    descriptions: adminFieldDescriptionOverrides[config.slug] ?? {},
+    labels: adminFieldLabelOverrides[config.slug] ?? {},
+    rows: adminRowLabelOverrides[config.slug] ?? {},
+  };
+  const labels = adminCollectionLabels[config.slug];
+
   return {
     ...config,
     admin: {
       ...config.admin,
       description: config.admin?.description ?? entityDescriptions[config.slug],
     },
-    fields: config.fields.map(localizeField),
+    fields: config.fields.map((field) => localizeField(field, overrides)),
+    labels: labels && !hasPersianLabel(config.labels?.plural) ? labels : config.labels,
   };
 }
 
@@ -211,6 +202,10 @@ export function localizeGlobal(config: GlobalConfig): GlobalConfig {
       ...config.admin,
       description: config.admin?.description ?? globalDescriptions[config.slug],
     },
-    fields: config.fields.map(localizeField),
+    fields: config.fields.map((field) => localizeField(field, {
+      descriptions: {},
+      labels: {},
+      rows: adminRowLabelOverrides[config.slug] ?? {},
+    })),
   };
 }

@@ -43,7 +43,6 @@ export const Notifications: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["customer", "type", "title", "readAt", "createdAt"],
-    group: "فروش و سفارش",
     useAsTitle: "title",
   },
   fields,

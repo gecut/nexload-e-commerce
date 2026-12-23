@@ -18,7 +18,6 @@ export const Faqs: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["question", "category", "published", "sortOrder", "updatedAt"],
-    group: "محتوا",
     listSearchableFields: ["question"],
     useAsTitle: "question",
   },

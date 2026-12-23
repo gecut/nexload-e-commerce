@@ -15,7 +15,6 @@ export const CustomOrderAdjustments: CollectionConfig = {
     update: nobody,
   },
   admin: {
-    group: "سفارش اختصاصی",
     hidden: hiddenUnlessAdmin,
   },
   fields: payloadFields(customOrderAdjustmentEntity).all(),

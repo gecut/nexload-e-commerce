@@ -25,7 +25,6 @@ export const Pages: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
-    group: "محتوا",
     listSearchableFields: ["title", "slug"],
     preview: storefrontPreview(""),
     useAsTitle: "title",

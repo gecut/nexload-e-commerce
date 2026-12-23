@@ -59,7 +59,6 @@ export const CustomOrders: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["number", "customer", "status", "totalQuantity", "orderTotal", "createdAt"],
-    group: "سفارش اختصاصی",
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },

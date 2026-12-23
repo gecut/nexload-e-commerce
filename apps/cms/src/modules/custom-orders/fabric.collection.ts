@@ -18,7 +18,6 @@ export const Fabrics: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "boltLengthCm", "boltPrice", "active", "sortOrder"],
-    group: "سفارش اختصاصی",
     listSearchableFields: ["title"],
     useAsTitle: "title",
   },

@@ -12,7 +12,6 @@ export const StoreSettingsGlobal: GlobalConfig = {
   slug: "store-settings",
   label: "تنظیمات فروشگاه",
   access: { read: publicRead, update: adminOnly },
-  admin: { group: "مدیریت", },
   fields: payloadFields(storeSettingsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("store-settings", {

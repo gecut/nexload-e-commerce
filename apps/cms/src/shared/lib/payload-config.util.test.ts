@@ -7,7 +7,7 @@ test("payload config installs nexload preset plugins with Tehran timezone and fa
   const config = await configPromise;
 
   assert.ok(Array.isArray(config.plugins));
-  assert.equal(config.plugins.length, 7);
+  assert.equal(config.plugins.length, 8);
   assert.equal(config.admin.timezones.defaultTimezone, "Asia/Tehran");
   assert.equal(config.i18n.fallbackLanguage, "fa");
 });
@@ -54,4 +54,44 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
   assert.ok(paths.includes("/operations/payment/listMethods"));
   assert.ok(paths.includes("/operations/sms/claimMessages"));
   assert.equal(new Set(paths).size, paths.length);
+});
+
+test("payload config groups the admin nav by task, with logs apart from site settings", async () => {
+  const config = await configPromise;
+  const group = (slug: string) => config.collections.find((collection) => collection.slug === slug)?.admin.group;
+  const globalGroup = (slug: string) => config.globals.find((global) => global.slug === slug)?.admin.group;
+
+  assert.equal(group("orders"), "سفارش‌ها");
+  assert.equal(group("sms-messages"), "گزارش‌ها و لاگ‌ها");
+  assert.equal(group("payment-events"), "گزارش‌ها و لاگ‌ها");
+  assert.equal(group("payment-methods"), "تنظیمات فروشگاه");
+  assert.equal(group("staff"), "کاربران و دسترسی");
+  assert.equal(globalGroup("store-settings"), "تنظیمات فروشگاه");
+  assert.equal(globalGroup("navigation"), "محتوای سایت");
+});
+
+test("payload config gives the SDK collections Persian names and field labels", async () => {
+  const config = await configPromise;
+  const methods = config.collections.find((collection) => collection.slug === "payment-methods");
+  const label = (name: string) => {
+    const field = methods?.fields.find((candidate) => "name" in candidate && candidate.name === name);
+
+    return field && "label" in field ? field.label : undefined;
+  };
+
+  assert.deepEqual(methods?.labels, { plural: "روش‌های پرداخت", singular: "روش پرداخت" });
+  assert.equal(label("type"), "نوع درگاه");
+  assert.equal(label("isEnabled"), "فعال");
+
+  const cards = methods.fields.find((candidate) => "name" in candidate && candidate.name === "cards");
+
+  assert.deepEqual(cards && "labels" in cards ? cards.labels : undefined, { plural: "کارت‌ها", singular: "کارت" });
+});
+
+test("payload config keeps the declared order of hidden collections ahead of grouped ones", async () => {
+  // Index names that collide are suffixed in collection order: wishlist-items must stay before reviews.
+  const config = await configPromise;
+  const position = (slug: string) => config.collections.findIndex((collection) => collection.slug === slug);
+
+  assert.ok(position("wishlist-items") < position("reviews"));
 });

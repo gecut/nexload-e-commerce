@@ -13,7 +13,6 @@ export const Tags: CollectionConfig = {
   access: { create: staffOnly, delete: nobody, read: publicRead, update: staffOnly },
   admin: {
     defaultColumns: ["title", "group", "slug", "updatedAt"],
-    group: "فروشگاه",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },

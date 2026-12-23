@@ -21,7 +21,6 @@ export const ServiceAccounts: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["name", "identifier", "active", "updatedAt"],
-    group: "مدیریت",
     hidden: hiddenUnlessAdmin,
     useAsTitle: "name",
   },

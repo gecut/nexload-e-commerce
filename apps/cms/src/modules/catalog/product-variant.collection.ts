@@ -96,7 +96,6 @@ export const ProductVariants: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["sku", "product", "price", "stockQuantity", "active"],
-    group: "فروشگاه",
     listSearchableFields: ["sku", "title"],
     useAsTitle: "sku",
   },

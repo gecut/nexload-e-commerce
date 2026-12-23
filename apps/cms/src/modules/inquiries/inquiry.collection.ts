@@ -17,7 +17,6 @@ export const Inquiries: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["kind", "fullName", "phone", "status", "createdAt"],
-    group: "ارتباط با مشتریان",
     listSearchableFields: ["fullName", "phone", "email", "businessName"],
     useAsTitle: "fullName",
   },

@@ -94,7 +94,6 @@ export const HatModels: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "consumptionCm", "laborPrice", "minimumOrderQuantity", "active", "sortOrder"],
-    group: "سفارش اختصاصی",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },

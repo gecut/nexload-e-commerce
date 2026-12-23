@@ -24,6 +24,5 @@ export const SmsSettingsGlobal: GlobalConfig = {
   slug: "sms-settings",
   label: "تنظیمات پیامک",
   access: { read: adminOnly, update: adminOnly },
-  admin: { group: "مدیریت", },
   fields: [...payloadFields(smsSettingsEntity).all(), ...uiFields],
 };

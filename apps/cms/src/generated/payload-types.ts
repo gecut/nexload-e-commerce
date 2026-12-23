@@ -69,59 +69,59 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    staff: Staff;
-    customers: Customer;
-    'service-accounts': ServiceAccount;
     'auth-challenges': AuthChallenge;
-    media: Media;
-    categories: Category;
-    products: Product;
-    'product-variants': ProductVariant;
     'product-categories': ProductCategory;
     'product-media': ProductMedia;
-    tags: Tag;
     'product-tags': ProductTag;
     addresses: Address;
     carts: Cart;
     'cart-items': CartItem;
     'wishlist-items': WishlistItem;
-    'shipping-methods': ShippingMethod;
-    discounts: Discount;
     'discount-products': DiscountProduct;
     'discount-categories': DiscountCategory;
     'discount-redemptions': DiscountRedemption;
-    orders: Order;
     'order-items': OrderItem;
     'order-events': OrderEvent;
     payments: Payment;
+    'custom-order-events': CustomOrderEvent;
+    'outbox-events': OutboxEvent;
+    'sms-dispatch-keys': SmsDispatchKey;
+    orders: Order;
     'order-refunds': OrderRefund;
+    'custom-orders': CustomOrder;
+    'custom-order-files': CustomOrderFile;
+    'custom-order-adjustments': CustomOrderAdjustment;
     'payment-settlements': PaymentSettlement;
+    'payment-invoices': PaymentInvoice;
+    'payment-attempts': PaymentAttempt;
+    'payment-refunds': PaymentRefund;
+    customers: Customer;
     reviews: Review;
     notifications: Notification;
-    'article-categories': ArticleCategory;
-    articles: Article;
-    pages: Page;
-    faqs: Faq;
     inquiries: Inquiry;
+    media: Media;
+    categories: Category;
+    products: Product;
+    'product-variants': ProductVariant;
+    tags: Tag;
     'hat-models': HatModel;
     fabrics: Fabric;
     'hat-sizes': HatSize;
     'decoration-methods': DecorationMethod;
-    'custom-orders': CustomOrder;
-    'custom-order-files': CustomOrderFile;
-    'custom-order-adjustments': CustomOrderAdjustment;
-    'custom-order-events': CustomOrderEvent;
-    'outbox-events': OutboxEvent;
-    'sms-dispatch-keys': SmsDispatchKey;
+    discounts: Discount;
+    'article-categories': ArticleCategory;
+    articles: Article;
+    pages: Page;
+    faqs: Faq;
+    'shipping-methods': ShippingMethod;
     'sms-providers': SmsProvider;
-    'sms-messages': SmsMessage;
     'payment-methods': PaymentMethod;
-    'payment-invoices': PaymentInvoice;
-    'payment-attempts': PaymentAttempt;
+    'sms-messages': SmsMessage;
     'payment-verifications': PaymentVerification;
-    'payment-refunds': PaymentRefund;
     'payment-tasks': PaymentTask;
     'payment-events': PaymentEvent;
+    staff: Staff;
+    'service-accounts': ServiceAccount;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -129,6 +129,23 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    carts: {
+      items: 'cart-items';
+    };
+    payments: {
+      refunds: 'order-refunds';
+    };
+    orders: {
+      items: 'order-items';
+      events: 'order-events';
+      payment: 'payments';
+    };
+    'custom-orders': {
+      files: 'custom-order-files';
+      adjustments: 'custom-order-adjustments';
+      events: 'custom-order-events';
+      payments: 'payments';
+    };
     customers: {
       addresses: 'addresses';
       carts: 'carts';
@@ -146,78 +163,61 @@ export interface Config {
       variants: 'product-variants';
       media: 'product-media';
     };
-    carts: {
-      items: 'cart-items';
-    };
-    orders: {
-      items: 'order-items';
-      events: 'order-events';
-      payment: 'payments';
-    };
-    payments: {
-      refunds: 'order-refunds';
-    };
-    'custom-orders': {
-      files: 'custom-order-files';
-      adjustments: 'custom-order-adjustments';
-      events: 'custom-order-events';
-      payments: 'payments';
-    };
   };
   collectionsSelect: {
-    staff: StaffSelect<false> | StaffSelect<true>;
-    customers: CustomersSelect<false> | CustomersSelect<true>;
-    'service-accounts': ServiceAccountsSelect<false> | ServiceAccountsSelect<true>;
     'auth-challenges': AuthChallengesSelect<false> | AuthChallengesSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    products: ProductsSelect<false> | ProductsSelect<true>;
-    'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'product-media': ProductMediaSelect<false> | ProductMediaSelect<true>;
-    tags: TagsSelect<false> | TagsSelect<true>;
     'product-tags': ProductTagsSelect<false> | ProductTagsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     'cart-items': CartItemsSelect<false> | CartItemsSelect<true>;
     'wishlist-items': WishlistItemsSelect<false> | WishlistItemsSelect<true>;
-    'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
-    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     'discount-products': DiscountProductsSelect<false> | DiscountProductsSelect<true>;
     'discount-categories': DiscountCategoriesSelect<false> | DiscountCategoriesSelect<true>;
     'discount-redemptions': DiscountRedemptionsSelect<false> | DiscountRedemptionsSelect<true>;
-    orders: OrdersSelect<false> | OrdersSelect<true>;
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
     'order-events': OrderEventsSelect<false> | OrderEventsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    'custom-order-events': CustomOrderEventsSelect<false> | CustomOrderEventsSelect<true>;
+    'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
+    'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     'order-refunds': OrderRefundsSelect<false> | OrderRefundsSelect<true>;
+    'custom-orders': CustomOrdersSelect<false> | CustomOrdersSelect<true>;
+    'custom-order-files': CustomOrderFilesSelect<false> | CustomOrderFilesSelect<true>;
+    'custom-order-adjustments': CustomOrderAdjustmentsSelect<false> | CustomOrderAdjustmentsSelect<true>;
     'payment-settlements': PaymentSettlementsSelect<false> | PaymentSettlementsSelect<true>;
+    'payment-invoices': PaymentInvoicesSelect<false> | PaymentInvoicesSelect<true>;
+    'payment-attempts': PaymentAttemptsSelect<false> | PaymentAttemptsSelect<true>;
+    'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
+    customers: CustomersSelect<false> | CustomersSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
-    'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
-    articles: ArticlesSelect<false> | ArticlesSelect<true>;
-    pages: PagesSelect<false> | PagesSelect<true>;
-    faqs: FaqsSelect<false> | FaqsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
     'hat-models': HatModelsSelect<false> | HatModelsSelect<true>;
     fabrics: FabricsSelect<false> | FabricsSelect<true>;
     'hat-sizes': HatSizesSelect<false> | HatSizesSelect<true>;
     'decoration-methods': DecorationMethodsSelect<false> | DecorationMethodsSelect<true>;
-    'custom-orders': CustomOrdersSelect<false> | CustomOrdersSelect<true>;
-    'custom-order-files': CustomOrderFilesSelect<false> | CustomOrderFilesSelect<true>;
-    'custom-order-adjustments': CustomOrderAdjustmentsSelect<false> | CustomOrderAdjustmentsSelect<true>;
-    'custom-order-events': CustomOrderEventsSelect<false> | CustomOrderEventsSelect<true>;
-    'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
-    'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
     'sms-providers': SmsProvidersSelect<false> | SmsProvidersSelect<true>;
-    'sms-messages': SmsMessagesSelect<false> | SmsMessagesSelect<true>;
     'payment-methods': PaymentMethodsSelect<false> | PaymentMethodsSelect<true>;
-    'payment-invoices': PaymentInvoicesSelect<false> | PaymentInvoicesSelect<true>;
-    'payment-attempts': PaymentAttemptsSelect<false> | PaymentAttemptsSelect<true>;
+    'sms-messages': SmsMessagesSelect<false> | SmsMessagesSelect<true>;
     'payment-verifications': PaymentVerificationsSelect<false> | PaymentVerificationsSelect<true>;
-    'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
     'payment-tasks': PaymentTasksSelect<false> | PaymentTasksSelect<true>;
     'payment-events': PaymentEventsSelect<false> | PaymentEventsSelect<true>;
+    staff: StaffSelect<false> | StaffSelect<true>;
+    'service-accounts': ServiceAccountsSelect<false> | ServiceAccountsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -306,41 +306,26 @@ export interface ServiceAccountAuthOperations {
   };
 }
 /**
- * حساب‌های ورود مدیران و کارکنان پنل؛ شماره همراه برای ورود استفاده می‌شود.
+ * سوابق یک‌بارمصرف احراز هویت مشتریان؛ این اطلاعات به‌صورت سیستمی مدیریت می‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "staff".
+ * via the `definition` "auth-challenges".
  */
-export interface Staff {
+export interface AuthChallenge {
   id: number;
-  firstName: string;
-  lastName: string;
-  fullName?: string | null;
-  role?: ('admin' | 'employee') | null;
-  status?: ('active' | 'disabled') | null;
+  token: string;
+  customer?: (number | null) | Customer;
+  /**
+   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+   */
+  phone: string;
+  purpose?: ('login' | 'signup' | 'change-password' | 'reset-password') | null;
+  codeHash: string;
+  attempts?: number | null;
+  expiresAt: string;
+  consumedAt?: string | null;
   updatedAt: string;
   createdAt: string;
-  email?: string | null;
-  /**
-   * شماره همراه با قالب 09، 98، 0098 یا ‎+98 قابل ورود است.
-   */
-  username: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'staff';
 }
 /**
  * پروفایل و وضعیت مشتریان فروشگاه؛ شماره همراه شناسه یکتای هر مشتری است.
@@ -1162,13 +1147,15 @@ export interface CustomOrderEvent {
   createdAt: string;
 }
 /**
+ * صورت‌حساب هر سفارش یا بیعانه و وضعیت پرداخت و بازپرداخت آن.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-invoices".
  */
 export interface PaymentInvoice {
   id: number;
   /**
-   * The host entity this invoice pays for.
+   * موجودیتی که این صورت‌حساب برای پرداخت آن صادر شده است.
    */
   ref: {
     type: string;
@@ -1212,6 +1199,8 @@ export interface PaymentInvoice {
   createdAt: string;
 }
 /**
+ * هر بار که مشتری برای پرداخت یک صورت‌حساب اقدام می‌کند؛ رسیدهای کارت‌به‌کارت همین‌جا بررسی می‌شوند.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-attempts".
  */
@@ -1287,6 +1276,8 @@ export interface PaymentAttempt {
   createdAt: string;
 }
 /**
+ * روش‌های پرداخت قابل‌انتخاب برای مشتری، حدود مبلغ و اطلاعات اتصال درگاه.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-methods".
  */
@@ -1295,13 +1286,13 @@ export interface PaymentMethod {
   type: 'zibal' | 'mock';
   title: string;
   /**
-   * Logo URL shown to customers.
+   * نشانی تصویر لوگو که به مشتری نشان داده می‌شود.
    */
   logo?: string | null;
   sortOrder?: number | null;
   isEnabled?: boolean | null;
   /**
-   * Percent added to (or, negative, taken off) the invoice amount. -100 < x <= 100.
+   * درصدی که به مبلغ صورت‌حساب اضافه می‌شود (عدد منفی یعنی کسر)؛ بیشتر از ۱۰۰- و حداکثر ۱۰۰.
    */
   adjustmentPercent: number;
   minAmount?: {
@@ -1314,7 +1305,7 @@ export interface PaymentMethod {
   };
   mode: 'sandbox' | 'live';
   /**
-   * Write-only. Sealed in the browser; leave empty to keep the stored credentials.
+   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
    */
   credentialsInput?:
     | {
@@ -1339,6 +1330,43 @@ export interface PaymentMethod {
   reviewDeadlineHours?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * حساب‌های ورود مدیران و کارکنان پنل؛ شماره همراه برای ورود استفاده می‌شود.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff".
+ */
+export interface Staff {
+  id: number;
+  firstName: string;
+  lastName: string;
+  fullName?: string | null;
+  role?: ('admin' | 'employee') | null;
+  status?: ('active' | 'disabled') | null;
+  updatedAt: string;
+  createdAt: string;
+  email?: string | null;
+  /**
+   * شماره همراه با قالب 09، 98، 0098 یا ‎+98 قابل ورود است.
+   */
+  username: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'staff';
 }
 /**
  * تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.
@@ -1413,117 +1441,15 @@ export interface WishlistItem {
   createdAt: string;
 }
 /**
- * حساب‌های فنی سرویس‌ها و سطح دسترسی API آن‌ها؛ فقط مدیران تغییر دهند.
+ * محصول‌های هدف هر تخفیف محدود به محصول.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "service-accounts".
+ * via the `definition` "discount-products".
  */
-export interface ServiceAccount {
+export interface DiscountProduct {
   id: number;
-  name: string;
-  identifier: string;
-  scopes?: ('catalog:read' | 'commerce:write' | 'content:read' | 'health:diagnostics' | 'payments:verify')[] | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  collection: 'service-accounts';
-}
-/**
- * سوابق یک‌بارمصرف احراز هویت مشتریان؛ این اطلاعات به‌صورت سیستمی مدیریت می‌شود.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "auth-challenges".
- */
-export interface AuthChallenge {
-  id: number;
-  token: string;
-  customer?: (number | null) | Customer;
-  /**
-   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-   */
-  phone: string;
-  purpose?: ('login' | 'signup' | 'change-password' | 'reset-password') | null;
-  codeHash: string;
-  attempts?: number | null;
-  expiresAt: string;
-  consumedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * روش‌های ارسال، هزینه، ترتیب نمایش و شرایط ارسال رایگان.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "shipping-methods".
- */
-export interface ShippingMethod {
-  id: number;
-  code: string;
-  title: string;
-  provider: 'post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other';
-  description?: string | null;
-  paymentMode: 'prepaid' | 'pay-on-delivery';
-  availableIn: 'storefront' | 'custom-order' | 'both';
-  /**
-   * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
-   */
-  trackingUrlTemplate?: string | null;
-  /**
-   * اگر خالی باشد، روش ارسال برای همه استان‌ها نمایش داده می‌شود.
-   */
-  provinces?:
-    | (
-        | 'tehran'
-        | 'alborz'
-        | 'isfahan'
-        | 'fars'
-        | 'khorasan-razavi'
-        | 'east-azerbaijan'
-        | 'west-azerbaijan'
-        | 'ardabil'
-        | 'gilan'
-        | 'mazandaran'
-        | 'golestan'
-        | 'qazvin'
-        | 'zanjan'
-        | 'qom'
-        | 'markazi'
-        | 'hamadan'
-        | 'kurdistan'
-        | 'kermanshah'
-        | 'ilam'
-        | 'lorestan'
-        | 'khuzestan'
-        | 'chaharmahal-bakhtiari'
-        | 'kohgiluyeh-boyer-ahmad'
-        | 'bushehr'
-        | 'hormozgan'
-        | 'kerman'
-        | 'yazd'
-        | 'semnan'
-        | 'south-khorasan'
-        | 'north-khorasan'
-        | 'sistan-baluchestan'
-      )[]
-    | null;
-  /**
-   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-   */
-  price: number;
-  freeAbove?: number | null;
-  minimumOrderAmount?: number | null;
-  /**
-   * باید از حداقل مبلغ سفارش بیشتر باشد.
-   */
-  maximumOrderAmount?: number | null;
-  minimumItemCount?: number | null;
-  active?: boolean | null;
-  deliveryEstimate: string;
-  sortOrder?: number | null;
+  discount: number | Discount;
+  product: number | Product;
   updatedAt: string;
   createdAt: string;
 }
@@ -1547,19 +1473,6 @@ export interface Discount {
   perCustomerLimit?: number | null;
   scope: 'all' | 'products' | 'categories';
   active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * محصول‌های هدف هر تخفیف محدود به محصول.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discount-products".
- */
-export interface DiscountProduct {
-  id: number;
-  discount: number | Discount;
-  product: number | Product;
   updatedAt: string;
   createdAt: string;
 }
@@ -1592,6 +1505,139 @@ export interface DiscountRedemption {
   createdAt: string;
 }
 /**
+ * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outbox-events".
+ */
+export interface OutboxEvent {
+  id: number;
+  type: string;
+  aggregate: string;
+  aggregateId?: string | null;
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  attempts?: number | null;
+  status?: ('pending' | 'processing' | 'delivered' | 'failed') | null;
+  nextAttemptAt: string;
+  claimedAt?: string | null;
+  claimedBy?: string | null;
+  deliveredAt?: string | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-dispatch-keys".
+ */
+export interface SmsDispatchKey {
+  id: number;
+  key: string;
+  message?: (number | null) | SmsMessage;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * پیامک‌های صف‌شده و ارسال‌شده و نتیجه هر ارسال.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-messages".
+ */
+export interface SmsMessage {
+  id: number;
+  template: string;
+  receptor: string;
+  /**
+   * برای قالب‌های حساس نمایش داده نمی‌شود و پس از ارسال یا شکست پیام حساس پاک می‌شود.
+   */
+  tokens?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sensitive?: boolean | null;
+  mode: 'queued' | 'immediate';
+  /**
+   * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
+   */
+  status: 'queued' | 'claimed' | 'sent' | 'failed';
+  tries: number;
+  /**
+   * تلاش‌هایی که به‌خاطر اشکال در تنظیم سرویس‌دهنده (حساب، اطلاعات اتصال، قالب) نگه داشته شده‌اند و از سقف تلاش کم نمی‌کنند.
+   */
+  heldTries: number;
+  /**
+   * دفعاتی که پردازشگر از آخرین گزارش، پیام را برداشته است؛ اگر بیش از حد برداشته شود و گزارشی نیاید، ناموفق می‌شود.
+   */
+  claims: number;
+  nextAttemptAt?: string | null;
+  claimedAt?: string | null;
+  expiresAt?: string | null;
+  provider?: (number | null) | SmsProvider;
+  providerType?: string | null;
+  providerMessageId?: string | null;
+  sentAt?: string | null;
+  lastError?: string | null;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * سرویس‌دهنده‌های ارسال پیامک و اطلاعات اتصال آن‌ها.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-providers".
+ */
+export interface SmsProvider {
+  id: number;
+  type: 'kavenegar' | 'mock';
+  title: string;
+  /**
+   * شماره خط ارسال، اگر سرویس‌دهنده به آن نیاز دارد (برای الگوهای کاوه‌نگار لازم نیست).
+   */
+  sender?: string | null;
+  /**
+   * همیشه دقیقاً یک سرویس‌دهنده فعال است؛ فعال‌کردن این مورد بقیه را غیرفعال می‌کند.
+   */
+  isActive?: boolean | null;
+  /**
+   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
+   */
+  credentialsInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sealedCredentials?: string | null;
+  hasCredentials?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-settlements".
  */
@@ -1602,6 +1648,49 @@ export interface PaymentSettlement {
   payment: number | Payment;
   kind: 'paid' | 'late' | 'mismatch';
   amount: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * بازپرداخت‌های ثبت‌شده روی صورت‌حساب‌ها.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-refunds".
+ */
+export interface PaymentRefund {
+  id: number;
+  invoice: number | PaymentInvoice;
+  attempt: number | PaymentAttempt;
+  amount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  baseAmount: {
+    amount: number;
+    unit: 'IRR' | 'IRT';
+  };
+  reason?: string | null;
+  kind: 'manual' | 'provider';
+  status: 'recorded' | 'queued' | 'succeeded' | 'failed';
+  recordedBy?: (number | null) | Staff;
+  items?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1644,6 +1733,117 @@ export interface Notification {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  kind: 'contact' | 'supplier';
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  subject?: string | null;
+  message: string;
+  businessName?: string | null;
+  city?: string | null;
+  productCategories?: string | null;
+  monthlyCapacity?: string | null;
+  website?: string | null;
+  status: 'new' | 'in-review' | 'resolved' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-models".
+ */
+export interface HatModel {
+  id: number;
+  title: string;
+  /**
+   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
+   */
+  slug: string;
+  /**
+   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
+   */
+  slugLock?: boolean | null;
+  description?: string | null;
+  image: number | Media;
+  consumptionCm: number;
+  laborPrice: number;
+  minimumOrderQuantity: number;
+  allowedFabrics: (number | Fabric)[];
+  allowedSizes: (number | HatSize)[];
+  placements?:
+    | {
+        /**
+         * کد یکتای جایگاه به حروف لاتین؛ مثلاً front یا back
+         */
+        code: string;
+        title: string;
+        allowedMethods: (number | DecorationMethod)[];
+        id?: string | null;
+      }[]
+    | null;
+  active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fabrics".
+ */
+export interface Fabric {
+  id: number;
+  title: string;
+  boltLengthCm: number;
+  boltPrice: number;
+  colors: {
+    /**
+     * کد یکتای رنگ به حروف لاتین؛ مثلاً black
+     */
+    code: string;
+    title: string;
+    /**
+     * کد هگز رنگ؛ مثلاً #1A1A1A
+     */
+    hex: string;
+    available?: boolean | null;
+    id?: string | null;
+  }[];
+  active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hat-sizes".
+ */
+export interface HatSize {
+  id: number;
+  title: string;
+  sortOrder?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "decoration-methods".
+ */
+export interface DecorationMethod {
+  id: number;
+  title: string;
+  unitPrice: number;
+  active?: boolean | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1789,243 +1989,81 @@ export interface Faq {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries".
- */
-export interface Inquiry {
-  id: number;
-  kind: 'contact' | 'supplier';
-  fullName: string;
-  phone: string;
-  email?: string | null;
-  subject?: string | null;
-  message: string;
-  businessName?: string | null;
-  city?: string | null;
-  productCategories?: string | null;
-  monthlyCapacity?: string | null;
-  website?: string | null;
-  status: 'new' | 'in-review' | 'resolved' | 'rejected';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-models".
- */
-export interface HatModel {
-  id: number;
-  title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
-  slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
-  slugLock?: boolean | null;
-  description?: string | null;
-  image: number | Media;
-  consumptionCm: number;
-  laborPrice: number;
-  minimumOrderQuantity: number;
-  allowedFabrics: (number | Fabric)[];
-  allowedSizes: (number | HatSize)[];
-  placements?:
-    | {
-        /**
-         * کد یکتای جایگاه به حروف لاتین؛ مثلاً front یا back
-         */
-        code: string;
-        title: string;
-        allowedMethods: (number | DecorationMethod)[];
-        id?: string | null;
-      }[]
-    | null;
-  active?: boolean | null;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "fabrics".
- */
-export interface Fabric {
-  id: number;
-  title: string;
-  boltLengthCm: number;
-  boltPrice: number;
-  colors: {
-    /**
-     * کد یکتای رنگ به حروف لاتین؛ مثلاً black
-     */
-    code: string;
-    title: string;
-    /**
-     * کد هگز رنگ؛ مثلاً #1A1A1A
-     */
-    hex: string;
-    available?: boolean | null;
-    id?: string | null;
-  }[];
-  active?: boolean | null;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-sizes".
- */
-export interface HatSize {
-  id: number;
-  title: string;
-  sortOrder?: number | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "decoration-methods".
- */
-export interface DecorationMethod {
-  id: number;
-  title: string;
-  unitPrice: number;
-  active?: boolean | null;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
+ * روش‌های ارسال، هزینه، ترتیب نمایش و شرایط ارسال رایگان.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "outbox-events".
+ * via the `definition` "shipping-methods".
  */
-export interface OutboxEvent {
+export interface ShippingMethod {
   id: number;
-  type: string;
-  aggregate: string;
-  aggregateId?: string | null;
-  payload?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  attempts?: number | null;
-  status?: ('pending' | 'processing' | 'delivered' | 'failed') | null;
-  nextAttemptAt: string;
-  claimedAt?: string | null;
-  claimedBy?: string | null;
-  deliveredAt?: string | null;
-  lastError?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-dispatch-keys".
- */
-export interface SmsDispatchKey {
-  id: number;
-  key: string;
-  message?: (number | null) | SmsMessage;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-messages".
- */
-export interface SmsMessage {
-  id: number;
-  template: string;
-  receptor: string;
-  /**
-   * Hidden for sensitive templates; cleared once a sensitive message is sent or failed.
-   */
-  tokens?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  sensitive?: boolean | null;
-  mode: 'queued' | 'immediate';
-  status: 'queued' | 'claimed' | 'sent' | 'failed';
-  tries: number;
-  /**
-   * Retries held by a provider setup problem (account, credentials, mapping). They do not count toward the try limit.
-   */
-  heldTries: number;
-  /**
-   * Times the worker claimed the message since its last report. A message claimed too often without a report fails with CLAIM_LIMIT.
-   */
-  claims: number;
-  nextAttemptAt?: string | null;
-  claimedAt?: string | null;
-  expiresAt?: string | null;
-  provider?: (number | null) | SmsProvider;
-  providerType?: string | null;
-  providerMessageId?: string | null;
-  sentAt?: string | null;
-  lastError?: string | null;
-  providerData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-providers".
- */
-export interface SmsProvider {
-  id: number;
-  type: 'kavenegar' | 'mock';
+  code: string;
   title: string;
+  provider: 'post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other';
+  description?: string | null;
+  paymentMode: 'prepaid' | 'pay-on-delivery';
+  availableIn: 'storefront' | 'custom-order' | 'both';
   /**
-   * Line number, when the provider needs one (Kavenegar lookup and Melipayamak shared lines do not).
+   * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
    */
-  sender?: string | null;
+  trackingUrlTemplate?: string | null;
   /**
-   * Exactly one provider is active. Activating this one deactivates the others.
+   * اگر خالی باشد، روش ارسال برای همه استان‌ها نمایش داده می‌شود.
    */
-  isActive?: boolean | null;
-  /**
-   * Write-only. Sealed in the browser; leave empty to keep the stored credentials.
-   */
-  credentialsInput?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
+  provinces?:
+    | (
+        | 'tehran'
+        | 'alborz'
+        | 'isfahan'
+        | 'fars'
+        | 'khorasan-razavi'
+        | 'east-azerbaijan'
+        | 'west-azerbaijan'
+        | 'ardabil'
+        | 'gilan'
+        | 'mazandaran'
+        | 'golestan'
+        | 'qazvin'
+        | 'zanjan'
+        | 'qom'
+        | 'markazi'
+        | 'hamadan'
+        | 'kurdistan'
+        | 'kermanshah'
+        | 'ilam'
+        | 'lorestan'
+        | 'khuzestan'
+        | 'chaharmahal-bakhtiari'
+        | 'kohgiluyeh-boyer-ahmad'
+        | 'bushehr'
+        | 'hormozgan'
+        | 'kerman'
+        | 'yazd'
+        | 'semnan'
+        | 'south-khorasan'
+        | 'north-khorasan'
+        | 'sistan-baluchestan'
+      )[]
     | null;
-  sealedCredentials?: string | null;
-  hasCredentials?: boolean | null;
+  /**
+   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
+   */
+  price: number;
+  freeAbove?: number | null;
+  minimumOrderAmount?: number | null;
+  /**
+   * باید از حداقل مبلغ سفارش بیشتر باشد.
+   */
+  maximumOrderAmount?: number | null;
+  minimumItemCount?: number | null;
+  active?: boolean | null;
+  deliveryEstimate: string;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * پاسخ‌های استعلام تراکنش از درگاه؛ فقط برای پیگیری و حسابرسی.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-verifications".
  */
@@ -2052,54 +2090,15 @@ export interface PaymentVerification {
     | boolean
     | null;
   /**
-   * <provider>:<authority> on successful rows only; the unique index allows one success per authority.
+   * فقط در استعلام‌های موفق پر می‌شود تا برای هر شناسه درگاه بیش از یک موفقیت ثبت نشود.
    */
   successKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-refunds".
- */
-export interface PaymentRefund {
-  id: number;
-  invoice: number | PaymentInvoice;
-  attempt: number | PaymentAttempt;
-  amount: {
-    amount: number;
-    unit: 'IRR' | 'IRT';
-  };
-  baseAmount: {
-    amount: number;
-    unit: 'IRR' | 'IRT';
-  };
-  reason?: string | null;
-  kind: 'manual' | 'provider';
-  status: 'recorded' | 'queued' | 'succeeded' | 'failed';
-  recordedBy?: (number | null) | Staff;
-  items?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  providerData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
+ * کارهای پس‌زمینه پرداخت؛ سیستمی اجرا می‌شوند و فقط برای پیگیری خطا هستند.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-tasks".
  */
@@ -2134,6 +2133,8 @@ export interface PaymentTask {
   createdAt: string;
 }
 /**
+ * سابقه رویدادهای پرداخت که به سفارش‌ها اطلاع داده شده‌اند؛ فقط برای پیگیری خطا.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-events".
  */
@@ -2165,6 +2166,26 @@ export interface PaymentEvent {
   lastError?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * حساب‌های فنی سرویس‌ها و سطح دسترسی API آن‌ها؛ فقط مدیران تغییر دهند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service-accounts".
+ */
+export interface ServiceAccount {
+  id: number;
+  name: string;
+  identifier: string;
+  scopes?: ('catalog:read' | 'commerce:write' | 'content:read' | 'health:diagnostics' | 'payments:verify')[] | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'service-accounts';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2313,36 +2334,8 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'staff';
-        value: number | Staff;
-      } | null)
-    | ({
-        relationTo: 'customers';
-        value: number | Customer;
-      } | null)
-    | ({
-        relationTo: 'service-accounts';
-        value: number | ServiceAccount;
-      } | null)
-    | ({
         relationTo: 'auth-challenges';
         value: number | AuthChallenge;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
-        relationTo: 'products';
-        value: number | Product;
-      } | null)
-    | ({
-        relationTo: 'product-variants';
-        value: number | ProductVariant;
       } | null)
     | ({
         relationTo: 'product-categories';
@@ -2351,10 +2344,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-media';
         value: number | ProductMedia;
-      } | null)
-    | ({
-        relationTo: 'tags';
-        value: number | Tag;
       } | null)
     | ({
         relationTo: 'product-tags';
@@ -2377,14 +2366,6 @@ export interface PayloadLockedDocument {
         value: number | WishlistItem;
       } | null)
     | ({
-        relationTo: 'shipping-methods';
-        value: number | ShippingMethod;
-      } | null)
-    | ({
-        relationTo: 'discounts';
-        value: number | Discount;
-      } | null)
-    | ({
         relationTo: 'discount-products';
         value: number | DiscountProduct;
       } | null)
@@ -2395,10 +2376,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'discount-redemptions';
         value: number | DiscountRedemption;
-      } | null)
-    | ({
-        relationTo: 'orders';
-        value: number | Order;
       } | null)
     | ({
         relationTo: 'order-items';
@@ -2413,12 +2390,56 @@ export interface PayloadLockedDocument {
         value: number | Payment;
       } | null)
     | ({
+        relationTo: 'custom-order-events';
+        value: number | CustomOrderEvent;
+      } | null)
+    | ({
+        relationTo: 'outbox-events';
+        value: number | OutboxEvent;
+      } | null)
+    | ({
+        relationTo: 'sms-dispatch-keys';
+        value: number | SmsDispatchKey;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'order-refunds';
         value: number | OrderRefund;
       } | null)
     | ({
+        relationTo: 'custom-orders';
+        value: number | CustomOrder;
+      } | null)
+    | ({
+        relationTo: 'custom-order-files';
+        value: number | CustomOrderFile;
+      } | null)
+    | ({
+        relationTo: 'custom-order-adjustments';
+        value: number | CustomOrderAdjustment;
+      } | null)
+    | ({
         relationTo: 'payment-settlements';
         value: number | PaymentSettlement;
+      } | null)
+    | ({
+        relationTo: 'payment-invoices';
+        value: number | PaymentInvoice;
+      } | null)
+    | ({
+        relationTo: 'payment-attempts';
+        value: number | PaymentAttempt;
+      } | null)
+    | ({
+        relationTo: 'payment-refunds';
+        value: number | PaymentRefund;
+      } | null)
+    | ({
+        relationTo: 'customers';
+        value: number | Customer;
       } | null)
     | ({
         relationTo: 'reviews';
@@ -2429,24 +2450,28 @@ export interface PayloadLockedDocument {
         value: number | Notification;
       } | null)
     | ({
-        relationTo: 'article-categories';
-        value: number | ArticleCategory;
-      } | null)
-    | ({
-        relationTo: 'articles';
-        value: number | Article;
-      } | null)
-    | ({
-        relationTo: 'pages';
-        value: number | Page;
-      } | null)
-    | ({
-        relationTo: 'faqs';
-        value: number | Faq;
-      } | null)
-    | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'product-variants';
+        value: number | ProductVariant;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
       } | null)
     | ({
         relationTo: 'hat-models';
@@ -2465,56 +2490,44 @@ export interface PayloadLockedDocument {
         value: number | DecorationMethod;
       } | null)
     | ({
-        relationTo: 'custom-orders';
-        value: number | CustomOrder;
+        relationTo: 'discounts';
+        value: number | Discount;
       } | null)
     | ({
-        relationTo: 'custom-order-files';
-        value: number | CustomOrderFile;
+        relationTo: 'article-categories';
+        value: number | ArticleCategory;
       } | null)
     | ({
-        relationTo: 'custom-order-adjustments';
-        value: number | CustomOrderAdjustment;
+        relationTo: 'articles';
+        value: number | Article;
       } | null)
     | ({
-        relationTo: 'custom-order-events';
-        value: number | CustomOrderEvent;
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
-        relationTo: 'outbox-events';
-        value: number | OutboxEvent;
+        relationTo: 'faqs';
+        value: number | Faq;
       } | null)
     | ({
-        relationTo: 'sms-dispatch-keys';
-        value: number | SmsDispatchKey;
+        relationTo: 'shipping-methods';
+        value: number | ShippingMethod;
       } | null)
     | ({
         relationTo: 'sms-providers';
         value: number | SmsProvider;
       } | null)
     | ({
-        relationTo: 'sms-messages';
-        value: number | SmsMessage;
-      } | null)
-    | ({
         relationTo: 'payment-methods';
         value: number | PaymentMethod;
       } | null)
     | ({
-        relationTo: 'payment-invoices';
-        value: number | PaymentInvoice;
-      } | null)
-    | ({
-        relationTo: 'payment-attempts';
-        value: number | PaymentAttempt;
+        relationTo: 'sms-messages';
+        value: number | SmsMessage;
       } | null)
     | ({
         relationTo: 'payment-verifications';
         value: number | PaymentVerification;
-      } | null)
-    | ({
-        relationTo: 'payment-refunds';
-        value: number | PaymentRefund;
       } | null)
     | ({
         relationTo: 'payment-tasks';
@@ -2523,6 +2536,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payment-events';
         value: number | PaymentEvent;
+      } | null)
+    | ({
+        relationTo: 'staff';
+        value: number | Staff;
+      } | null)
+    | ({
+        relationTo: 'service-accounts';
+        value: number | ServiceAccount;
       } | null);
   globalSlug?: string | null;
   user:
@@ -2578,32 +2599,613 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "staff_select".
+ * via the `definition` "auth-challenges_select".
  */
-export interface StaffSelect<T extends boolean = true> {
-  firstName?: T;
-  lastName?: T;
-  fullName?: T;
-  role?: T;
-  status?: T;
+export interface AuthChallengesSelect<T extends boolean = true> {
+  token?: T;
+  customer?: T;
+  phone?: T;
+  purpose?: T;
+  codeHash?: T;
+  attempts?: T;
+  expiresAt?: T;
+  consumedAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
-  username?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories_select".
+ */
+export interface ProductCategoriesSelect<T extends boolean = true> {
+  product?: T;
+  category?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-media_select".
+ */
+export interface ProductMediaSelect<T extends boolean = true> {
+  product?: T;
+  media?: T;
+  sortOrder?: T;
+  isPrimary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-tags_select".
+ */
+export interface ProductTagsSelect<T extends boolean = true> {
+  product?: T;
+  tag?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "addresses_select".
+ */
+export interface AddressesSelect<T extends boolean = true> {
+  customer?: T;
+  label?: T;
+  recipientFirstName?: T;
+  recipientLastName?: T;
+  recipientPhone?: T;
+  province?: T;
+  city?: T;
+  postalCode?: T;
+  addressLine?: T;
+  plaque?: T;
+  unit?: T;
+  isDefault?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "carts_select".
+ */
+export interface CartsSelect<T extends boolean = true> {
+  anonymousSessionId?: T;
+  customer?: T;
+  status?: T;
+  items?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cart-items_select".
+ */
+export interface CartItemsSelect<T extends boolean = true> {
+  cart?: T;
+  variant?: T;
+  quantity?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wishlist-items_select".
+ */
+export interface WishlistItemsSelect<T extends boolean = true> {
+  customer?: T;
+  product?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-products_select".
+ */
+export interface DiscountProductsSelect<T extends boolean = true> {
+  discount?: T;
+  product?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-categories_select".
+ */
+export interface DiscountCategoriesSelect<T extends boolean = true> {
+  discount?: T;
+  category?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-redemptions_select".
+ */
+export interface DiscountRedemptionsSelect<T extends boolean = true> {
+  discount?: T;
+  customer?: T;
+  order?: T;
+  amount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-items_select".
+ */
+export interface OrderItemsSelect<T extends boolean = true> {
+  order?: T;
+  product?: T;
+  variant?: T;
+  quantity?: T;
+  unitPrice?: T;
+  lineTotal?: T;
+  pricingSnapshot?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
+        source?: T;
+        baseUnitPrice?: T;
+        effectiveUnitPrice?: T;
+        minimumQuantity?: T;
+        discountBasisPoints?: T;
       };
+  productSnapshot?:
+    | T
+    | {
+        productId?: T;
+        variantId?: T;
+        sku?: T;
+        slug?: T;
+        title?: T;
+        variantTitle?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-events_select".
+ */
+export interface OrderEventsSelect<T extends boolean = true> {
+  order?: T;
+  type?: T;
+  actorType?: T;
+  actorId?: T;
+  actorName?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  targetType?: T;
+  purpose?: T;
+  order?: T;
+  customOrder?: T;
+  invoice?: T;
+  amount?: T;
+  paidAmount?: T;
+  refundedAmount?: T;
+  status?: T;
+  paidAt?: T;
+  refunds?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-events_select".
+ */
+export interface CustomOrderEventsSelect<T extends boolean = true> {
+  customOrder?: T;
+  type?: T;
+  fromStatus?: T;
+  toStatus?: T;
+  actor?: T;
+  actorId?: T;
+  actorName?: T;
+  note?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outbox-events_select".
+ */
+export interface OutboxEventsSelect<T extends boolean = true> {
+  type?: T;
+  aggregate?: T;
+  aggregateId?: T;
+  payload?: T;
+  attempts?: T;
+  status?: T;
+  nextAttemptAt?: T;
+  claimedAt?: T;
+  claimedBy?: T;
+  deliveredAt?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-dispatch-keys_select".
+ */
+export interface SmsDispatchKeysSelect<T extends boolean = true> {
+  key?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  customer?: T;
+  number?: T;
+  idempotencyKey?: T;
+  paymentDeadline?: T;
+  stockReleasedAt?: T;
+  cancelledAt?: T;
+  cancellationReason?: T;
+  sourceCart?: T;
+  status?: T;
+  trackingCode?: T;
+  shippedAt?: T;
+  deliveredAt?: T;
+  subtotal?: T;
+  shippingAmount?: T;
+  discountAmount?: T;
+  taxAmount?: T;
+  finalAmount?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  customerSnapshot?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        phone?: T;
+      };
+  shippingAddressSnapshot?:
+    | T
+    | {
+        recipientFirstName?: T;
+        recipientLastName?: T;
+        recipientPhone?: T;
+        province?: T;
+        city?: T;
+        postalCode?: T;
+        addressLine?: T;
+        plaque?: T;
+        unit?: T;
+      };
+  shippingMethodSnapshot?:
+    | T
+    | {
+        code?: T;
+        deliveryEstimate?: T;
+        freeAbove?: T;
+        paymentMode?: T;
+        price?: T;
+        provider?: T;
+        title?: T;
+        trackingUrlTemplate?: T;
+      };
+  discountSnapshot?: T;
+  items?: T;
+  events?: T;
+  payment?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-refunds_select".
+ */
+export interface OrderRefundsSelect<T extends boolean = true> {
+  payment?: T;
+  amount?: T;
+  status?: T;
+  cause?: T;
+  reason?: T;
+  destination?:
+    | T
+    | {
+        sheba?: T;
+        cardNumber?: T;
+        holderName?: T;
+      };
+  providerReference?: T;
+  transferredAt?: T;
+  requestedBy?: T;
+  rejectionNote?: T;
+  outcome?: T;
+  restock?: T;
+  recordedBy?: T;
+  recordedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-orders_select".
+ */
+export interface CustomOrdersSelect<T extends boolean = true> {
+  number?: T;
+  customer?: T;
+  idempotencyKey?: T;
+  status?: T;
+  depositDeadline?: T;
+  totalQuantity?: T;
+  goodsTotal?: T;
+  taxAmount?: T;
+  taxAddedToTotal?: T;
+  orderTotal?: T;
+  depositRateBasisPoints?: T;
+  depositAmount?: T;
+  shippingAmount?: T;
+  adjustmentTotal?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  customerSnapshot?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        phone?: T;
+      };
+  shippingAddressSnapshot?:
+    | T
+    | {
+        recipientFirstName?: T;
+        recipientLastName?: T;
+        recipientPhone?: T;
+        province?: T;
+        city?: T;
+        postalCode?: T;
+        addressLine?: T;
+        plaque?: T;
+        unit?: T;
+      };
+  shippingMethodSnapshot?:
+    | T
+    | {
+        code?: T;
+        deliveryEstimate?: T;
+        freeAbove?: T;
+        paymentMode?: T;
+        price?: T;
+        provider?: T;
+        title?: T;
+        trackingUrlTemplate?: T;
+      };
+  configurationSnapshot?: T;
+  notes?: T;
+  trackingCode?: T;
+  cancellationReason?: T;
+  cancelledAt?: T;
+  shippedAt?: T;
+  deliveredAt?: T;
+  files?: T;
+  adjustments?: T;
+  events?: T;
+  payments?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-files_select".
+ */
+export interface CustomOrderFilesSelect<T extends boolean = true> {
+  customOrder?: T;
+  placementCode?: T;
+  active?: T;
+  uploadedBy?:
+    | T
+    | {
+        type?: T;
+        actorId?: T;
+        name?: T;
+      };
+  replacementReason?: T;
+  replacedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-adjustments_select".
+ */
+export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
+  customOrder?: T;
+  amount?: T;
+  reason?: T;
+  actorId?: T;
+  actorName?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-settlements_select".
+ */
+export interface PaymentSettlementsSelect<T extends boolean = true> {
+  attempt?: T;
+  invoice?: T;
+  payment?: T;
+  kind?: T;
+  amount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-invoices_select".
+ */
+export interface PaymentInvoicesSelect<T extends boolean = true> {
+  ref?:
+    | T
+    | {
+        type?: T;
+        refId?: T;
+      };
+  owner?: T;
+  amount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  items?:
+    | T
+    | {
+        itemId?: T;
+        title?: T;
+        quantity?: T;
+        unitPrice?:
+          | T
+          | {
+              amount?: T;
+              unit?: T;
+            };
+        id?: T;
+      };
+  status?: T;
+  paidAttempt?: T;
+  paidAt?: T;
+  paidAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  refundedAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  expiresAt?: T;
+  delivery?:
+    | T
+    | {
+        status?: T;
+        deliveredAt?: T;
+        invoiceNumber?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-attempts_select".
+ */
+export interface PaymentAttemptsSelect<T extends boolean = true> {
+  invoice?: T;
+  method?: T;
+  methodSnapshot?:
+    | T
+    | {
+        type?: T;
+        title?: T;
+        adjustmentPercent?: T;
+      };
+  baseAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  adjustmentAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  payableAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  idempotencyKey?: T;
+  idempotencyScope?: T;
+  authority?: T;
+  authorityKey?: T;
+  redirect?: T;
+  providerRef?: T;
+  status?: T;
+  failureCode?: T;
+  expiresAt?: T;
+  destinationCard?:
+    | T
+    | {
+        number?: T;
+        holderName?: T;
+        bankName?: T;
+      };
+  trackingCode?: T;
+  payerCardLast4?: T;
+  paidAtClaimed?: T;
+  submittedAt?: T;
+  overdueNotifiedAt?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  rejectReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-refunds_select".
+ */
+export interface PaymentRefundsSelect<T extends boolean = true> {
+  invoice?: T;
+  attempt?: T;
+  amount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  baseAmount?:
+    | T
+    | {
+        amount?: T;
+        unit?: T;
+      };
+  reason?: T;
+  kind?: T;
+  status?: T;
+  recordedBy?: T;
+  items?: T;
+  providerData?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2631,33 +3233,58 @@ export interface CustomersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "service-accounts_select".
+ * via the `definition` "reviews_select".
  */
-export interface ServiceAccountsSelect<T extends boolean = true> {
-  name?: T;
-  identifier?: T;
-  scopes?: T;
-  active?: T;
+export interface ReviewsSelect<T extends boolean = true> {
+  customer?: T;
+  product?: T;
+  orderItem?: T;
+  verifiedPurchase?: T;
+  rating?: T;
+  title?: T;
+  body?: T;
+  status?: T;
+  moderatedBy?: T;
+  moderatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  enableAPIKey?: T;
-  apiKey?: T;
-  apiKeyIndex?: T;
-  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "auth-challenges_select".
+ * via the `definition` "notifications_select".
  */
-export interface AuthChallengesSelect<T extends boolean = true> {
-  token?: T;
+export interface NotificationsSelect<T extends boolean = true> {
   customer?: T;
+  order?: T;
+  customOrder?: T;
+  type?: T;
+  title?: T;
+  body?: T;
+  actionUrl?: T;
+  routeKey?: T;
+  eventKey?: T;
+  readAt?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  kind?: T;
+  fullName?: T;
   phone?: T;
-  purpose?: T;
-  codeHash?: T;
-  attempts?: T;
-  expiresAt?: T;
-  consumedAt?: T;
+  email?: T;
+  subject?: T;
+  message?: T;
+  businessName?: T;
+  city?: T;
+  productCategories?: T;
+  monthlyCapacity?: T;
+  website?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2781,29 +3408,6 @@ export interface ProductVariantsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-categories_select".
- */
-export interface ProductCategoriesSelect<T extends boolean = true> {
-  product?: T;
-  category?: T;
-  sortOrder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-media_select".
- */
-export interface ProductMediaSelect<T extends boolean = true> {
-  product?: T;
-  media?: T;
-  sortOrder?: T;
-  isPrimary?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags_select".
  */
 export interface TagsSelect<T extends boolean = true> {
@@ -2811,439 +3415,6 @@ export interface TagsSelect<T extends boolean = true> {
   slug?: T;
   slugLock?: T;
   group?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-tags_select".
- */
-export interface ProductTagsSelect<T extends boolean = true> {
-  product?: T;
-  tag?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "addresses_select".
- */
-export interface AddressesSelect<T extends boolean = true> {
-  customer?: T;
-  label?: T;
-  recipientFirstName?: T;
-  recipientLastName?: T;
-  recipientPhone?: T;
-  province?: T;
-  city?: T;
-  postalCode?: T;
-  addressLine?: T;
-  plaque?: T;
-  unit?: T;
-  isDefault?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "carts_select".
- */
-export interface CartsSelect<T extends boolean = true> {
-  anonymousSessionId?: T;
-  customer?: T;
-  status?: T;
-  items?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "cart-items_select".
- */
-export interface CartItemsSelect<T extends boolean = true> {
-  cart?: T;
-  variant?: T;
-  quantity?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "wishlist-items_select".
- */
-export interface WishlistItemsSelect<T extends boolean = true> {
-  customer?: T;
-  product?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "shipping-methods_select".
- */
-export interface ShippingMethodsSelect<T extends boolean = true> {
-  code?: T;
-  title?: T;
-  provider?: T;
-  description?: T;
-  paymentMode?: T;
-  availableIn?: T;
-  trackingUrlTemplate?: T;
-  provinces?: T;
-  price?: T;
-  freeAbove?: T;
-  minimumOrderAmount?: T;
-  maximumOrderAmount?: T;
-  minimumItemCount?: T;
-  active?: T;
-  deliveryEstimate?: T;
-  sortOrder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discounts_select".
- */
-export interface DiscountsSelect<T extends boolean = true> {
-  code?: T;
-  kind?: T;
-  fixedAmount?: T;
-  basisPoints?: T;
-  minSubtotal?: T;
-  maxDiscount?: T;
-  startsAt?: T;
-  endsAt?: T;
-  usageLimit?: T;
-  perCustomerLimit?: T;
-  scope?: T;
-  active?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discount-products_select".
- */
-export interface DiscountProductsSelect<T extends boolean = true> {
-  discount?: T;
-  product?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discount-categories_select".
- */
-export interface DiscountCategoriesSelect<T extends boolean = true> {
-  discount?: T;
-  category?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discount-redemptions_select".
- */
-export interface DiscountRedemptionsSelect<T extends boolean = true> {
-  discount?: T;
-  customer?: T;
-  order?: T;
-  amount?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders_select".
- */
-export interface OrdersSelect<T extends boolean = true> {
-  customer?: T;
-  number?: T;
-  idempotencyKey?: T;
-  paymentDeadline?: T;
-  stockReleasedAt?: T;
-  cancelledAt?: T;
-  cancellationReason?: T;
-  sourceCart?: T;
-  status?: T;
-  trackingCode?: T;
-  shippedAt?: T;
-  deliveredAt?: T;
-  subtotal?: T;
-  shippingAmount?: T;
-  discountAmount?: T;
-  taxAmount?: T;
-  finalAmount?: T;
-  taxSnapshot?:
-    | T
-    | {
-        rateBasisPoints?: T;
-        pricesIncludeTax?: T;
-      };
-  customerSnapshot?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        phone?: T;
-      };
-  shippingAddressSnapshot?:
-    | T
-    | {
-        recipientFirstName?: T;
-        recipientLastName?: T;
-        recipientPhone?: T;
-        province?: T;
-        city?: T;
-        postalCode?: T;
-        addressLine?: T;
-        plaque?: T;
-        unit?: T;
-      };
-  shippingMethodSnapshot?:
-    | T
-    | {
-        code?: T;
-        deliveryEstimate?: T;
-        freeAbove?: T;
-        paymentMode?: T;
-        price?: T;
-        provider?: T;
-        title?: T;
-        trackingUrlTemplate?: T;
-      };
-  discountSnapshot?: T;
-  items?: T;
-  events?: T;
-  payment?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-items_select".
- */
-export interface OrderItemsSelect<T extends boolean = true> {
-  order?: T;
-  product?: T;
-  variant?: T;
-  quantity?: T;
-  unitPrice?: T;
-  lineTotal?: T;
-  pricingSnapshot?:
-    | T
-    | {
-        source?: T;
-        baseUnitPrice?: T;
-        effectiveUnitPrice?: T;
-        minimumQuantity?: T;
-        discountBasisPoints?: T;
-      };
-  productSnapshot?:
-    | T
-    | {
-        productId?: T;
-        variantId?: T;
-        sku?: T;
-        slug?: T;
-        title?: T;
-        variantTitle?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-events_select".
- */
-export interface OrderEventsSelect<T extends boolean = true> {
-  order?: T;
-  type?: T;
-  actorType?: T;
-  actorId?: T;
-  actorName?: T;
-  metadata?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payments_select".
- */
-export interface PaymentsSelect<T extends boolean = true> {
-  targetType?: T;
-  purpose?: T;
-  order?: T;
-  customOrder?: T;
-  invoice?: T;
-  amount?: T;
-  paidAmount?: T;
-  refundedAmount?: T;
-  status?: T;
-  paidAt?: T;
-  refunds?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-refunds_select".
- */
-export interface OrderRefundsSelect<T extends boolean = true> {
-  payment?: T;
-  amount?: T;
-  status?: T;
-  cause?: T;
-  reason?: T;
-  destination?:
-    | T
-    | {
-        sheba?: T;
-        cardNumber?: T;
-        holderName?: T;
-      };
-  providerReference?: T;
-  transferredAt?: T;
-  requestedBy?: T;
-  rejectionNote?: T;
-  outcome?: T;
-  restock?: T;
-  recordedBy?: T;
-  recordedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-settlements_select".
- */
-export interface PaymentSettlementsSelect<T extends boolean = true> {
-  attempt?: T;
-  invoice?: T;
-  payment?: T;
-  kind?: T;
-  amount?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "reviews_select".
- */
-export interface ReviewsSelect<T extends boolean = true> {
-  customer?: T;
-  product?: T;
-  orderItem?: T;
-  verifiedPurchase?: T;
-  rating?: T;
-  title?: T;
-  body?: T;
-  status?: T;
-  moderatedBy?: T;
-  moderatedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notifications_select".
- */
-export interface NotificationsSelect<T extends boolean = true> {
-  customer?: T;
-  order?: T;
-  customOrder?: T;
-  type?: T;
-  title?: T;
-  body?: T;
-  actionUrl?: T;
-  routeKey?: T;
-  eventKey?: T;
-  readAt?: T;
-  metadata?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "article-categories_select".
- */
-export interface ArticleCategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  description?: T;
-  active?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "articles_select".
- */
-export interface ArticlesSelect<T extends boolean = true> {
-  category?: T;
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  excerpt?: T;
-  content?: T;
-  featuredImage?: T;
-  author?: T;
-  publishedAt?: T;
-  publishedBy?: T;
-  seoTitle?: T;
-  seoDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages_select".
- */
-export interface PagesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  content?: T;
-  publishedAt?: T;
-  seoTitle?: T;
-  seoDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faqs_select".
- */
-export interface FaqsSelect<T extends boolean = true> {
-  question?: T;
-  answer?: T;
-  category?: T;
-  sortOrder?: T;
-  published?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries_select".
- */
-export interface InquiriesSelect<T extends boolean = true> {
-  kind?: T;
-  fullName?: T;
-  phone?: T;
-  email?: T;
-  subject?: T;
-  message?: T;
-  businessName?: T;
-  city?: T;
-  productCategories?: T;
-  monthlyCapacity?: T;
-  website?: T;
-  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3322,158 +3493,108 @@ export interface DecorationMethodsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-orders_select".
+ * via the `definition` "discounts_select".
  */
-export interface CustomOrdersSelect<T extends boolean = true> {
-  number?: T;
-  customer?: T;
-  idempotencyKey?: T;
-  status?: T;
-  depositDeadline?: T;
-  totalQuantity?: T;
-  goodsTotal?: T;
-  taxAmount?: T;
-  taxAddedToTotal?: T;
-  orderTotal?: T;
-  depositRateBasisPoints?: T;
-  depositAmount?: T;
-  shippingAmount?: T;
-  adjustmentTotal?: T;
-  taxSnapshot?:
-    | T
-    | {
-        rateBasisPoints?: T;
-        pricesIncludeTax?: T;
-      };
-  customerSnapshot?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        phone?: T;
-      };
-  shippingAddressSnapshot?:
-    | T
-    | {
-        recipientFirstName?: T;
-        recipientLastName?: T;
-        recipientPhone?: T;
-        province?: T;
-        city?: T;
-        postalCode?: T;
-        addressLine?: T;
-        plaque?: T;
-        unit?: T;
-      };
-  shippingMethodSnapshot?:
-    | T
-    | {
-        code?: T;
-        deliveryEstimate?: T;
-        freeAbove?: T;
-        paymentMode?: T;
-        price?: T;
-        provider?: T;
-        title?: T;
-        trackingUrlTemplate?: T;
-      };
-  configurationSnapshot?: T;
-  notes?: T;
-  trackingCode?: T;
-  cancellationReason?: T;
-  cancelledAt?: T;
-  shippedAt?: T;
-  deliveredAt?: T;
-  files?: T;
-  adjustments?: T;
-  events?: T;
-  payments?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-files_select".
- */
-export interface CustomOrderFilesSelect<T extends boolean = true> {
-  customOrder?: T;
-  placementCode?: T;
+export interface DiscountsSelect<T extends boolean = true> {
+  code?: T;
+  kind?: T;
+  fixedAmount?: T;
+  basisPoints?: T;
+  minSubtotal?: T;
+  maxDiscount?: T;
+  startsAt?: T;
+  endsAt?: T;
+  usageLimit?: T;
+  perCustomerLimit?: T;
+  scope?: T;
   active?: T;
-  uploadedBy?:
-    | T
-    | {
-        type?: T;
-        actorId?: T;
-        name?: T;
-      };
-  replacementReason?: T;
-  replacedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-adjustments_select".
- */
-export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
-  customOrder?: T;
-  amount?: T;
-  reason?: T;
-  actorId?: T;
-  actorName?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-events_select".
+ * via the `definition` "article-categories_select".
  */
-export interface CustomOrderEventsSelect<T extends boolean = true> {
-  customOrder?: T;
-  type?: T;
-  fromStatus?: T;
-  toStatus?: T;
-  actor?: T;
-  actorId?: T;
-  actorName?: T;
-  note?: T;
-  metadata?: T;
+export interface ArticleCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  description?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "outbox-events_select".
+ * via the `definition` "articles_select".
  */
-export interface OutboxEventsSelect<T extends boolean = true> {
-  type?: T;
-  aggregate?: T;
-  aggregateId?: T;
-  payload?: T;
-  attempts?: T;
-  status?: T;
-  nextAttemptAt?: T;
-  claimedAt?: T;
-  claimedBy?: T;
-  deliveredAt?: T;
-  lastError?: T;
+export interface ArticlesSelect<T extends boolean = true> {
+  category?: T;
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  excerpt?: T;
+  content?: T;
+  featuredImage?: T;
+  author?: T;
+  publishedAt?: T;
+  publishedBy?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  content?: T;
+  publishedAt?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  category?: T;
+  sortOrder?: T;
+  published?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-dispatch-keys_select".
+ * via the `definition` "shipping-methods_select".
  */
-export interface SmsDispatchKeysSelect<T extends boolean = true> {
-  key?: T;
-  message?: T;
+export interface ShippingMethodsSelect<T extends boolean = true> {
+  code?: T;
+  title?: T;
+  provider?: T;
+  description?: T;
+  paymentMode?: T;
+  availableIn?: T;
+  trackingUrlTemplate?: T;
+  provinces?: T;
+  price?: T;
+  freeAbove?: T;
+  minimumOrderAmount?: T;
+  maximumOrderAmount?: T;
+  minimumItemCount?: T;
+  active?: T;
+  deliveryEstimate?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3489,32 +3610,6 @@ export interface SmsProvidersSelect<T extends boolean = true> {
   credentialsInput?: T;
   sealedCredentials?: T;
   hasCredentials?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-messages_select".
- */
-export interface SmsMessagesSelect<T extends boolean = true> {
-  template?: T;
-  receptor?: T;
-  tokens?: T;
-  sensitive?: T;
-  mode?: T;
-  status?: T;
-  tries?: T;
-  heldTries?: T;
-  claims?: T;
-  nextAttemptAt?: T;
-  claimedAt?: T;
-  expiresAt?: T;
-  provider?: T;
-  providerType?: T;
-  providerMessageId?: T;
-  sentAt?: T;
-  lastError?: T;
-  providerData?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3560,118 +3655,27 @@ export interface PaymentMethodsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-invoices_select".
+ * via the `definition` "sms-messages_select".
  */
-export interface PaymentInvoicesSelect<T extends boolean = true> {
-  ref?:
-    | T
-    | {
-        type?: T;
-        refId?: T;
-      };
-  owner?: T;
-  amount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  items?:
-    | T
-    | {
-        itemId?: T;
-        title?: T;
-        quantity?: T;
-        unitPrice?:
-          | T
-          | {
-              amount?: T;
-              unit?: T;
-            };
-        id?: T;
-      };
+export interface SmsMessagesSelect<T extends boolean = true> {
+  template?: T;
+  receptor?: T;
+  tokens?: T;
+  sensitive?: T;
+  mode?: T;
   status?: T;
-  paidAttempt?: T;
-  paidAt?: T;
-  paidAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  refundedAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
+  tries?: T;
+  heldTries?: T;
+  claims?: T;
+  nextAttemptAt?: T;
+  claimedAt?: T;
   expiresAt?: T;
-  delivery?:
-    | T
-    | {
-        status?: T;
-        deliveredAt?: T;
-        invoiceNumber?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-attempts_select".
- */
-export interface PaymentAttemptsSelect<T extends boolean = true> {
-  invoice?: T;
-  method?: T;
-  methodSnapshot?:
-    | T
-    | {
-        type?: T;
-        title?: T;
-        adjustmentPercent?: T;
-      };
-  baseAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  adjustmentAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  payableAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  idempotencyKey?: T;
-  idempotencyScope?: T;
-  authority?: T;
-  authorityKey?: T;
-  redirect?: T;
-  providerRef?: T;
-  status?: T;
-  failureCode?: T;
-  expiresAt?: T;
-  destinationCard?:
-    | T
-    | {
-        number?: T;
-        holderName?: T;
-        bankName?: T;
-      };
-  trackingCode?: T;
-  payerCardLast4?: T;
-  paidAtClaimed?: T;
-  submittedAt?: T;
-  overdueNotifiedAt?: T;
-  reviewedBy?: T;
-  reviewedAt?: T;
-  rejectReason?: T;
+  provider?: T;
+  providerType?: T;
+  providerMessageId?: T;
+  sentAt?: T;
+  lastError?: T;
+  providerData?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3695,34 +3699,6 @@ export interface PaymentVerificationsSelect<T extends boolean = true> {
   receivedAt?: T;
   providerData?: T;
   successKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-refunds_select".
- */
-export interface PaymentRefundsSelect<T extends boolean = true> {
-  invoice?: T;
-  attempt?: T;
-  amount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  baseAmount?:
-    | T
-    | {
-        amount?: T;
-        unit?: T;
-      };
-  reason?: T;
-  kind?: T;
-  status?: T;
-  recordedBy?: T;
-  items?: T;
-  providerData?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3756,6 +3732,51 @@ export interface PaymentEventsSelect<T extends boolean = true> {
   lastError?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff_select".
+ */
+export interface StaffSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  fullName?: T;
+  role?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  username?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service-accounts_select".
+ */
+export interface ServiceAccountsSelect<T extends boolean = true> {
+  name?: T;
+  identifier?: T;
+  scopes?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -47,7 +47,6 @@ export const Orders: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["number", "customer", "status", "finalAmount", "createdAt"],
-    group: "فروش و سفارش",
     listSearchableFields: ["number"],
     useAsTitle: "number",
   },

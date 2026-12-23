@@ -18,7 +18,6 @@ export const ShippingMethods: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "code", "price", "freeAbove", "active"],
-    group: "فروش و سفارش",
     listSearchableFields: ["title", "code"],
     useAsTitle: "title",
   },

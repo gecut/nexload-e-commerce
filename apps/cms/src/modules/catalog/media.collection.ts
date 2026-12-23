@@ -47,7 +47,6 @@ export const Media: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["filename", "alt", "updatedAt"],
-    group: "فروشگاه",
     listSearchableFields: ["filename", "alt"],
     useAsTitle: "filename",
   },

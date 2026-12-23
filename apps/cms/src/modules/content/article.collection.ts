@@ -44,7 +44,6 @@ export const Articles: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "category", "_status", "publishedAt", "updatedAt"],
-    group: "محتوا",
     listSearchableFields: ["title", "slug", "excerpt"],
     preview: storefrontPreview("/blogs"),
     useAsTitle: "title",

@@ -90,7 +90,6 @@ export const Staff: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["fullName", "username", "role", "status", "updatedAt"],
-    group: "مدیریت",
     listSearchableFields: ["firstName", "lastName", "username"],
     useAsTitle: "fullName",
   },

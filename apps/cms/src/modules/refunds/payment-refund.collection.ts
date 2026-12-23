@@ -30,7 +30,6 @@ export const PaymentRefunds: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["payment", "amount", "status", "cause", "createdAt"],
-    group: "فروش و سفارش",
   },
   fields,
 };

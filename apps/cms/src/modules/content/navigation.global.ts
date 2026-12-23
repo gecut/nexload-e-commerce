@@ -10,7 +10,6 @@ export const Navigation: GlobalConfig = {
   slug: "navigation",
   label: "منو",
   access: { read: publicRead, update: staffOnly },
-  admin: { group: "محتوا", },
   fields: payloadFields(navigationEntity).all(),
   hooks: revalidator.globalHooks("navigation", {
     tags: navigationTags,

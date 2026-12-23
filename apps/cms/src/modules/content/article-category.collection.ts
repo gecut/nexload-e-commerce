@@ -18,7 +18,6 @@ export const ArticleCategories: CollectionConfig = {
   },
   admin: {
     defaultColumns: ["title", "active", "slug", "updatedAt"],
-    group: "محتوا",
     listSearchableFields: ["title", "slug"],
     useAsTitle: "title",
   },
