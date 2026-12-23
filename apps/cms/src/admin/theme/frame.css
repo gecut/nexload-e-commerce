@@ -11,15 +11,12 @@
   min-width: 0;
 }
 
-.app-header__step-nav-wrapper {
-  overflow: hidden;
-}
-
 .step-nav > :not(.step-nav__last) {
   flex-shrink: 0;
 }
 
-.step-nav__last {
+/* The crumb of the start page holds a menu, which a cut would hide. */
+.step-nav__last:not(:has(.dashboard-breadcrumb-select)) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
