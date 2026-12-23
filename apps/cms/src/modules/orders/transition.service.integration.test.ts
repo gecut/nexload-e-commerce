@@ -98,7 +98,7 @@ if (!payload) {
       collection: "outbox-events",
       depth: 0,
       overrideAccess: true,
-      where: { aggregateId: { equals: String(order.id), }, },
+      where: { and: [{ aggregate: { equals: "order", }, }, { aggregateId: { equals: String(order.id), }, }], },
     });
 
     assert.equal(summary.status, "cancelled");
@@ -327,7 +327,7 @@ if (!payload) {
     const rows = await database.count({
       collection: "outbox-events",
       overrideAccess: true,
-      where: { aggregateId: { equals: String(orderId), }, },
+      where: { and: [{ aggregate: { equals: "order", }, }, { aggregateId: { equals: String(orderId), }, }], },
     });
 
     return rows.totalDocs;
