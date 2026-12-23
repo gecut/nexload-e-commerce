@@ -63,3 +63,13 @@
 .LexicalEditorTheme__listItemChecked:focus::before {
   box-shadow: none;
 }
+
+/* The label of the add button is centred on it and reaches over the page edge, even while it is hidden. */
+.relationship-add-new__tooltip {
+  inset-inline: auto 0;
+  translate: 50% 0;
+}
+
+.relationship-add-new__tooltip::after {
+  inset-inline: auto var(--space-16);
+}

@@ -1,0 +1,22 @@
+/* Payload keeps the space beside the close button on the wrong side in RTL. */
+.file-field__previewDrawer h2 {
+  margin-inline: 0 var(--space-16);
+}
+
+.preview-sizes__imageWrap {
+  border-inline: 0;
+}
+
+/* Bulk upload: Payload takes the inner space of the file list from the gutter, which is 0 in a drawer. */
+/* Its line stands on the outer side in RTL, and the space to the form is enough. */
+.file-selections {
+  --file-gutter-h: var(--space-16);
+  border-inline: 0;
+}
+
+/* Up to 1024px the file list is a bar below the form. */
+@media (min-width: 1025px) {
+  .bulk-upload--file-manager {
+    gap: var(--space-24);
+  }
+}

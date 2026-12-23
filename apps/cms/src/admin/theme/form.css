@@ -106,12 +106,6 @@
   border-inline: 0;
 }
 
-@media (max-width: 1024px) {
-  .edit-upload {
-    --edit-upload-cell-spacing: var(--card-pad);
-  }
-}
-
 @media (max-width: 768px) {
   .collapsible__content {
     padding: var(--card-pad);

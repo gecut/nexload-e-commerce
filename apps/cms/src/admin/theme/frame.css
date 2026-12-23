@@ -136,15 +136,6 @@
   border-block-end: 0;
 }
 
-/* Payload keeps the space beside the close button on the wrong side in RTL. */
-.file-field__previewDrawer h2 {
-  margin-inline: 0 var(--space-16);
-}
-
-.preview-sizes__imageWrap {
-  border-inline: 0;
-}
-
 /* Action row: one line at every width, and it stays on scroll */
 .doc-controls,
 .doc-controls.gutter {
@@ -275,14 +266,4 @@
   margin: 0;
   color: var(--muted);
   font-size: var(--text-caption);
-}
-
-/* The label of the add button is centred on it and reaches over the page edge, even while it is hidden. */
-.relationship-add-new__tooltip {
-  inset-inline: auto 0;
-  translate: 50% 0;
-}
-
-.relationship-add-new__tooltip::after {
-  inset-inline: auto var(--space-16);
 }
