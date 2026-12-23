@@ -43,13 +43,13 @@ function compactMobile (input: string): string {
   );
 }
 
-export function normalizeIranianMobile (input: string): string {
+function toIranianMobile (input: string): string | null {
   // A bare national number without the leading zero or a country code was never accepted here.
-  if ((/^9\d{9}$/u).test(compactMobile(input))) {
-    throw new Error(INVALID_MOBILE_MESSAGE);
-  }
+  return (/^9\d{9}$/u).test(compactMobile(input)) ? null : toE164Mobile(input);
+}
 
-  const normalized = toE164Mobile(input);
+export function normalizeIranianMobile (input: string): string {
+  const normalized = toIranianMobile(input);
 
   if (!normalized) {
     throw new Error(INVALID_MOBILE_MESSAGE);
@@ -66,6 +66,24 @@ export function normalizePostalCode (input: string): string {
   }
 
   return normalized;
+}
+
+// A refused value is an issue, not an exception: an exception leaves `safeParse`, and the panel cannot name the field.
+function normalizedText (
+  normalize: (input: string) => string | null,
+  message: string
+) {
+  return z.string().trim()
+    .transform((value, context) => {
+      const normalized = normalize(value);
+
+      if (normalized) {
+        return normalized;
+      }
+      context.issues.push({ code: "custom", input: value, message, });
+
+      return z.NEVER;
+    });
 }
 
 function semanticTextField (
@@ -146,16 +164,10 @@ export function canonicalCardNumber (
 }
 
 export function iranianMobileField (options: SemanticTextOptions = {}) {
-  const baseSchema = z.string().trim()
-    .transform(normalizeIranianMobile);
+  const schema = normalizedText(toIranianMobile, INVALID_MOBILE_MESSAGE);
 
   return semanticTextField(
-    options.nullable
-      ? z.union([
-        baseSchema,
-        z.null()
-      ])
-      : baseSchema, {
+    options.nullable ? schema.nullable() : schema, {
       description:
         options.description
         ?? "شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000",
@@ -166,16 +178,10 @@ export function iranianMobileField (options: SemanticTextOptions = {}) {
 }
 
 export function postalCodeField (options: SemanticTextOptions = {}) {
-  const baseSchema = z.string().trim()
-    .transform(normalizePostalCode);
+  const schema = normalizedText(persianIdentity.normalizePostalCode, INVALID_POSTAL_CODE_MESSAGE);
 
   return semanticTextField(
-    options.nullable
-      ? z.union([
-        baseSchema,
-        z.null()
-      ])
-      : baseSchema, {
+    options.nullable ? schema.nullable() : schema, {
       description: options.description ?? "کدپستی ۱۰ رقمی",
       label: options.label ?? "کدپستی",
       ...options,

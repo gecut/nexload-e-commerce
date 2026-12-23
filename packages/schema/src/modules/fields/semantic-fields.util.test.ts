@@ -4,8 +4,10 @@ import test from "node:test";
 import {
   canonicalCardNumber,
   canonicalSheba,
+  iranianMobileField,
   normalizeIranianMobile,
-  normalizePostalCode
+  normalizePostalCode,
+  postalCodeField
 } from "./semantic-fields.util";
 
 const INVALID_MOBILE = { message: "شماره همراه معتبر نیست.", };
@@ -82,4 +84,37 @@ test("canonicalCardNumber stores sixteen Latin digits", () => {
 
 test("canonicalCardNumber nullable keeps null as null", () => {
   assert.equal(canonicalCardNumber("cardNumber", { nullable: true, }).schema.parse(null), null);
+});
+
+test("iranianMobileField reports a refused number as one issue with the Persian message", () => {
+  for (const options of [{}, { nullable: true, }]) {
+    for (const input of ["0912123456", "9121234567", "abc", ""]) {
+      const { error, success, } = iranianMobileField(options).schema.safeParse(input);
+
+      assert.equal(success, false);
+      assert.deepEqual(error.issues.map(({ message, }) => message), [INVALID_MOBILE.message]);
+    }
+  }
+});
+
+test("postalCodeField reports a refused code as one issue with the Persian message", () => {
+  for (const options of [{}, { nullable: true, }]) {
+    for (const input of ["12", "1111111111", ""]) {
+      const { error, success, } = postalCodeField(options).schema.safeParse(input);
+
+      assert.equal(success, false);
+      assert.deepEqual(error.issues.map(({ message, }) => message), [INVALID_POSTAL_CODE.message]);
+    }
+  }
+});
+
+test("mobile and postal code fields give the normalized form, and null only when nullable", () => {
+  for (const options of [{}, { nullable: true, }]) {
+    assert.equal(iranianMobileField(options).schema.parse(" ۰۹۱۲۱۲۳۴۵۶۷ "), "+989121234567");
+    assert.equal(postalCodeField(options).schema.parse(" ۱۲۳۴۵-۶۷۸۹۰ "), "1234567890");
+  }
+  assert.equal(iranianMobileField({ nullable: true, }).schema.parse(null), null);
+  assert.equal(postalCodeField({ nullable: true, }).schema.parse(null), null);
+  assert.equal(iranianMobileField().schema.safeParse(null).success, false);
+  assert.equal(postalCodeField().schema.safeParse(null).success, false);
 });

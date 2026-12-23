@@ -247,3 +247,17 @@ test("what the copy file has no sentence for is answered by zod in Persian", asy
 
   assert.equal(z.number().multipleOf(5).safeParse(3).error?.issues[0]?.message, "عدد نامعتبر: باید مضرب 5 باشد");
 });
+
+test("a refused mobile number or postal code is named like every other field", async () => {
+  const phone = await refusalOf("customers", "phone", "0912");
+  const postalCode = await refusalOf("addresses", "postalCode", "12");
+
+  assert.equal(phone.message, "فیلد زیر نامعتبر است: شماره همراه");
+  assert.deepEqual(phone.data.errors, [
+    { label: "شماره همراه", message: "شماره همراه معتبر نیست.", path: "phone" },
+  ]);
+  assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کدپستی");
+  assert.deepEqual(postalCode.data.errors, [
+    { label: "کدپستی", message: "کدپستی باید ۱۰ رقم معتبر باشد.", path: "postalCode" },
+  ]);
+});

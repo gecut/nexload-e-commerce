@@ -50,14 +50,9 @@ export function settingRowList<Row extends z.ZodType>(row: Row,) {
     .array(z.unknown(),)
     .catch([],)
     .transform((items,) => items.flatMap((item,) => {
-      try {
-        const parsed = row.safeParse(item,);
+      const parsed = row.safeParse(item,);
 
-        return parsed.success ? [parsed.data,] : [];
-      } catch {
-        // An entity transform throws on an invalid value (e.g. normalizeIranianMobile): drop the row like an invalid one.
-        return [];
-      }
+      return parsed.success ? [parsed.data,] : [];
     },),);
 }
 
