@@ -385,6 +385,39 @@ test("physical declarations are reported and logical ones pass in an admin style
   assert.deepEqual(adminRulesOf(".table { margin-inline-start: 1px; }"), []);
 });
 
+test("a named colour is reported, a keyword or a token name that contains one is not", () => {
+  for (const declaration of ["color: white", "color: Black", "background: linear-gradient(tomato, var(--accent))"]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), ["raw-colour"], declaration);
+  }
+  for (const declaration of [
+    "background: transparent",
+    "color: currentColor",
+    "color: inherit",
+    "color: var(--white)",
+    "white-space: nowrap",
+    "background: url(red.png)",
+  ]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), [], declaration);
+  }
+  assert.deepEqual(adminRulesOf(":root { --background: white; }", "tokens.css"), []);
+});
+
+test("physical alignment, floats and corners are reported, their logical forms pass", () => {
+  for (const declaration of [
+    "text-align: left",
+    "text-align: right",
+    "float: left",
+    "float: right",
+    "border-top-left-radius: 8px",
+    "border-bottom-right-radius: 8px",
+  ]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), ["physical-direction"], declaration);
+  }
+  for (const declaration of ["text-align: start", "float: inline-end", "border-start-start-radius: 8px"]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), [], declaration);
+  }
+});
+
 test("!important is reported in an admin stylesheet", () => {
   assert.deepEqual(adminRulesOf(".table { display: none !important; }"), ["important"]);
 });

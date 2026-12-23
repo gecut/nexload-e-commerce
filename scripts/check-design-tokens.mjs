@@ -198,17 +198,52 @@ function withoutComments(source) {
 // `a:hover {` ends at `{` and does not match.
 const cssDeclaration = /(?<=^|[{};])(\s*)([\w-]+)\s*:([^;{}]*)(?=[;}]|$)/g;
 
+// Every named colour of CSS. `transparent` and `currentColor` are keywords.
+const namedColours = `
+  aliceblue antiquewhite aqua aquamarine azure beige bisque black
+  blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
+  chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
+  darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+  darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+  darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink
+  deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen
+  fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey
+  honeydew hotpink indianred indigo ivory khaki lavender lavenderblush
+  lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow
+  lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen
+  lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime
+  limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid
+  mediumpurple mediumseagreen mediumslateblue mediumspringgreen
+  mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin
+  navajowhite navy oldlace olive olivedrab orange orangered orchid
+  palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff
+  peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+  saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+  slateblue slategray slategrey snow springgreen steelblue tan teal thistle
+  tomato turquoise violet wheat white whitesmoke yellow yellowgreen
+`
+  .trim()
+  .split(/\s+/);
+
 const adminThemeRules = [
   {
     rule: "physical-direction",
     pattern:
-      /^((padding|margin|border)-(left|right)(-\w+)?|left|right)(?=\s*:)/g,
+      /^((padding|margin|border)-(left|right)(-\w+)?|border-(top|bottom)-(left|right)-radius|left|right)(?=\s*:)|^(text-align|float)\s*:\s*(left|right)\b/g,
   },
   {
     rule: "raw-colour",
     // The hash of `url(#name)` is a reference. `color-mix(` is no raw colour.
     pattern:
       /(?<!url\(["']?)#[\da-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi,
+  },
+  {
+    rule: "raw-colour",
+    // A whole word only: not `var(--white)`, `white-space` or `url(red.png)`.
+    pattern: new RegExp(
+      `(?<![\\w./"'-])(${namedColours.join("|")})(?![\\w./("'-])`,
+      "gi",
+    ),
   },
   { rule: "important", pattern: /!\s*important\b/gi },
 ];
@@ -265,9 +300,7 @@ const xyzD50ToLinear = [
 function labToHex([lightness, a, b]) {
   const y = (lightness + 16) / 116;
   const decode = (value) =>
-    value ** 3 > 216 / 24389
-      ? value ** 3
-      : ((116 * value - 16) * 27) / 24389;
+    value ** 3 > 216 / 24389 ? value ** 3 : ((116 * value - 16) * 27) / 24389;
   const white = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585];
   const xyz = [y + a / 500, y, y - b / 200].map(
     (value, index) => decode(value) * white[index],
@@ -284,7 +317,7 @@ const oklabToLms = [
 const lmsToLinear = [
   [4.0767416621, -3.3077115913, 0.2309699292],
   [-1.2684380046, 2.6097574011, -0.3413193965],
-  [-0.0041960863, -0.7034186147, 1.7076147010],
+  [-0.0041960863, -0.7034186147, 1.707614701],
 ];
 
 function oklchToHex([lightness, chroma, hue]) {
