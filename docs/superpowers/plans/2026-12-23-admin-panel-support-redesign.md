@@ -745,7 +745,7 @@ _Tasks 21 to 27._ An order page says in one sentence what to do next and has one
 
 - Create: `packages/schema/src/modules/orders/labels.constants.ts`, `packages/schema/src/modules/custom-orders/labels.constants.ts`, `packages/schema/src/modules/payments/refund-labels.constants.ts`
 - Modify: `packages/schema/package.json:19-36` (exports), the `index.ts` of the three modules (add `export * from` the new file)
-- Modify (texts): `packages/schema/src/modules/orders/{order,item,event}.entity.ts`, `payments/{payment,refund}.entity.ts`, `custom-orders/{custom-order,event,file,adjustment}.entity.ts`, `customers/address.entity.ts:10-20`, `checkout/shipping-method.entity.ts:24-27,34-43,93`, `fields/semantic-fields.util.ts:186-198`
+- Modify (texts): `packages/schema/src/modules/orders/{order,item,event}.entity.ts`, `payments/{payment,refund}.entity.ts`, `custom-orders/{custom-order,event,file,adjustment}.entity.ts`, `customers/address.entity.ts:10-20`, `checkout/shipping-method.entity.ts:24-27,34-43,93`, `fields/semantic-fields.util.ts:192-204`
 - Modify (names, page texts): `apps/cms/src/modules/orders/{order,item,event}.collection.ts`, `payments/payment.collection.ts`, `refunds/payment-refund.collection.ts`, `custom-orders/{custom-order,event,file,adjustment}.collection.ts`
 - Test: `labels.constants.test.ts` beside each `labels.constants.ts`, `packages/schema/src/modules/payments/refund-labels.constants.test.ts`
 
@@ -1343,7 +1343,7 @@ Further asserts: `admin.readOnly: true` on `phoneVerifiedAt` of customers, on `s
 
 - Create: `apps/cms/src/shared/lib/_admin-view-catalog.constants.ts`; add it to `_admin-views.constants.ts`
 - Modify in `apps/cms/src/modules/catalog/`: `product.collection.ts:66-157`, `product-variant.collection.ts`, `category.collection.ts`, `tag.collection.ts`, `media.collection.ts:48-92`, `product-media.collection.ts`, `product-category.collection.ts`, `product-tag.collection.ts`
-- Modify: the eight entities in `packages/schema/src/modules/catalog/`, `packages/schema/src/modules/fields/semantic-fields.util.ts:186-198`, `apps/cms/src/shared/lib/admin-view.util.ts`
+- Modify: the eight entities in `packages/schema/src/modules/catalog/`, `packages/schema/src/modules/fields/semantic-fields.util.ts:192-204`, `apps/cms/src/shared/lib/admin-view.util.ts`
 - Test: create `apps/cms/src/shared/lib/_admin-view-catalog.constants.test.ts`; extend `admin-view.util.test.ts` beside it
 
 **Interfaces:**
@@ -1557,7 +1557,7 @@ _Tasks 40 to 44._ Every word in the panel is plain Persian and has one home, a t
 **Files:**
 
 - Create: `apps/cms/test/panel-texts.ts`, `apps/cms/test/panel-texts.test.ts`; never committed: `.superpowers/copy-audit.ts` (the folder is in `.gitignore`)
-- Modify: the entities in `packages/schema/src/modules/` and the `*.collection.ts` / `*.global.ts` in `apps/cms/src/modules/` that the audit names; `packages/schema/src/modules/fields/semantic-fields.util.ts:36-37,159-163,179-180`, `fields/ltr-text.util.ts:9`; `packages/contracts/src/modules/custom-orders/custom-order.schema.ts:26`, `cms.contract.ts:48`; the files named in Step 5
+- Modify: the entities in `packages/schema/src/modules/` and the `*.collection.ts` / `*.global.ts` in `apps/cms/src/modules/` that the audit names; `packages/schema/src/modules/fields/semantic-fields.util.ts:36-37,171-174,185-186`, `fields/ltr-text.util.ts:9`; `packages/contracts/src/modules/custom-orders/custom-order.schema.ts:26`, `cms.contract.ts:48`; the files named in Step 5
 
 **Interfaces:**
 
@@ -1570,7 +1570,7 @@ _Tasks 40 to 44._ Every word in the panel is plain Persian and has one home, a t
 - [ ] **Step 4: Repair domain by domain, one commit each.** Run the audit, set each text in the file of the last column, repeat until it prints 0 rows; then `pnpm -C apps/cms generate:types`, `cd packages/schema && bun test`, `cd apps/cms && bun test src/shared/lib`, and commit `feat(cms): finish the texts of <domain>`. A domain with 0 rows at the start gets no commit.
   - `orders`: chapter ۴ (Task 21 set most). `people`: chapter ۵ (Task 35; `notifications`, `staff`, `service-accounts` Task 39). `catalogue`: chapter ۶, `products` to `discount-redemptions` (Tasks 36, 37). `options`: chapter ۶, `hat-models` to `decoration-methods` (Task 38). `content`: chapter ۷ (Task 38). `settings`: chapter ۸, and `payment-settlements` of chapter ۹ (Task 39).
   - A row name stands as `payload.labels` in the entity, as in Task 36, also where the copy file names the collection or the global. `iranianMobileField` and `postalCodeField` lose their default help and get the default labels «شماره موبایل» and «کد پستی». Screens that need a help text (`customers`, `addresses`, `sms-settings`) pass their own. The texts of Appendix ۲ stay: the diff touches none of its files, except labels in `legal-pages.entity.ts`, whose three titles in lines 14-18 stay.
-- [ ] **Step 5: The last sentences of chapter ۱۰.** Five rows belong to no screen of phase 5: mobile number, Latin text, postal code, the amount of zero in a price change, and the numbers of the custom order settings (`apps/cms/src/modules/custom-orders/settings.global.ts:16-17,34`). First change the tests that pin old sentences, and see them fail: `packages/schema/src/modules/fields/semantic-fields.util.test.ts:11-12` and the `trackingCode` case of Task 5 in `apps/cms/src/shared/lib/payload-config.util.test.ts`. Then set the five rows. The amount of zero stands in three files, `adjustment.entity.ts:21` and the two of `packages/contracts`; all get the new sentence. Read the other rows of the chapter against their files too. Run `bun test` in `packages/schema`, `packages/contracts`, `apps/cms` and `apps/api`. Expected: PASS. Commit `feat(cms): say in plain words why a form was not saved`.
+- [ ] **Step 5: The last sentences of chapter ۱۰.** Five rows belong to no screen of phase 5: mobile number, Latin text, postal code, the amount of zero in a price change, and the numbers of the custom order settings (`apps/cms/src/modules/custom-orders/settings.global.ts:16-17,34`). First change the tests that pin old sentences, and see them fail: `packages/schema/src/modules/fields/semantic-fields.util.test.ts:13-14` and two cases of Task 5 in `apps/cms/src/shared/lib/payload-config.util.test.ts`: `trackingCode`, and the refused mobile number and postal code. Then set the five rows. The amount of zero stands in three files, `adjustment.entity.ts:21` and the two of `packages/contracts`; all get the new sentence. Read the other rows of the chapter against their files too. Run `bun test` in `packages/schema`, `packages/contracts`, `apps/cms` and `apps/api`. Expected: PASS. Commit `feat(cms): say in plain words why a form was not saved`.
 - [ ] **Step 6:** Run the test of Step 1, `pnpm check-types`, `pnpm check-payload-schema-coverage` and the migration check. Expected: PASS, no migration file. Commit `test(cms): prove that every shop screen owns its texts`.
 
 ### Task 41: Texts of the SDK collections; the three label maps go
