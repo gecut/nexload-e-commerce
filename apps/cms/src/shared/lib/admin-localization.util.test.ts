@@ -5,7 +5,7 @@ import test from "node:test";
 
 import { ContactChannelsGlobal } from "@/modules/content/contact-channels.global";
 
-import { localizeGlobal } from "./admin-localization.util";
+import { localizeCollection, localizeGlobal } from "./admin-localization.util";
 
 type NamedField = Field & { admin?: { description?: unknown }; fields?: Field[]; label?: unknown; name: string };
 
@@ -32,8 +32,18 @@ test("the contact channels global has Persian labels and descriptions", () => {
   );
   assert.equal(rows.some((row) => "name" in row && row.name === "bannerText"), false);
   assert.equal(fieldNamed(rows, "placements").label, "محل نمایش");
-  assert.equal(
-    fieldNamed(rows, "handle").admin?.description,
-    "نام کاربری، شماره یا ایمیل؛ اگر لینک صفحه را بچسبانید، فقط نام کاربری ذخیره می‌شود.",
-  );
+  assert.equal(fieldNamed(rows, "handle").admin?.description, undefined);
+});
+
+test("a bare field name brings no help text", () => {
+  const { fields } = localizeCollection({
+    fields: [
+      { admin: {}, name: "status", type: "text" },
+      { admin: { description: "متن خود فیلد" }, name: "title", type: "text" },
+    ],
+    slug: "x",
+  });
+
+  assert.equal(fieldNamed(fields, "status").admin?.description, undefined);
+  assert.equal(fieldNamed(fields, "title").admin?.description, "متن خود فیلد");
 });

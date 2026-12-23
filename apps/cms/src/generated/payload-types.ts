@@ -465,13 +465,7 @@ export interface ProductVariant {
   product: number | Product;
   sku: string;
   title: string;
-  /**
-   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-   */
   price: number;
-  /**
-   * اختیاری است؛ فقط باید از قیمت بیشتر باشد. اگر تخفیفی ندارید، آن را خالی بگذارید.
-   */
   compareAtPrice?: number | null;
   stockQuantity?: number | null;
   active?: boolean | null;
@@ -493,20 +487,11 @@ export interface ProductVariant {
  */
 export interface Product {
   id: number;
-  /**
-   * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
-   */
   status?: ('draft' | 'published' | 'retired') | null;
   reviewCount: number;
   ratingSum: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   searchKey?: string | null;
   description?: {
@@ -524,33 +509,21 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * دسته‌بندی‌هایی را انتخاب کنید که محصول در فروشگاه زیر آن‌ها نمایش داده می‌شود.
-   */
   categories?: {
     docs?: (number | ProductCategory)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  /**
-   * برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصول را انتخاب کنید.
-   */
   tags?: {
     docs?: (number | ProductTag)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  /**
-   * هر تنوع قیمت، موجودی و پله‌های قیمت جداگانه دارد. محصول به‌تنهایی قابل‌فروش نیست.
-   */
   variants?: {
     docs?: (number | ProductVariant)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  /**
-   * تصاویر و رسانه‌های محصول را اضافه و ترتیب نمایش آن‌ها را مشخص کنید.
-   */
   media?: {
     docs?: (number | ProductMedia)[];
     hasNextPage?: boolean;
@@ -584,13 +557,7 @@ export interface ProductCategory {
 export interface Category {
   id: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   description?: string | null;
   image?: (number | null) | Media;
@@ -683,13 +650,7 @@ export interface ProductTag {
 export interface Tag {
   id: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
   updatedAt: string;
@@ -720,13 +681,7 @@ export interface Order {
   id: number;
   customer: number | Customer;
   number: string;
-  /**
-   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
-   */
   idempotencyKey: string;
-  /**
-   * پس از این زمان سفارش پرداخت‌نشده می‌تواند منقضی شود.
-   */
   paymentDeadline: string;
   stockReleasedAt?: string | null;
   cancelledAt?: string | null;
@@ -775,9 +730,6 @@ export interface Order {
     deliveryEstimate: string;
     freeAbove?: number | null;
     paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    /**
-     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-     */
     price: number;
     provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
     title: string;
@@ -837,13 +789,7 @@ export interface OrderItem {
   productSnapshot: {
     productId: string;
     variantId: string;
-    /**
-     * شناسه یکتا و پایدار تنوع محصول در انبار.
-     */
     sku: string;
-    /**
-     * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-     */
     slug: string;
     title: string;
     variantTitle: string;
@@ -923,9 +869,6 @@ export interface CustomOrder {
   id: number;
   number: string;
   customer: number | Customer;
-  /**
-   * برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.
-   */
   idempotencyKey: string;
   status?:
     | (
@@ -985,9 +928,6 @@ export interface CustomOrder {
     deliveryEstimate: string;
     freeAbove?: number | null;
     paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    /**
-     * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-     */
     price: number;
     provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
     title: string;
@@ -1566,9 +1506,6 @@ export interface SmsMessage {
     | null;
   sensitive?: boolean | null;
   mode: 'queued' | 'immediate';
-  /**
-   * پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.
-   */
   status: 'queued' | 'claimed' | 'sent' | 'failed';
   tries: number;
   /**
@@ -1761,13 +1698,7 @@ export interface Inquiry {
 export interface HatModel {
   id: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   description?: string | null;
   image: number | Media;
@@ -1853,13 +1784,7 @@ export interface DecorationMethod {
 export interface ArticleCategory {
   id: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   description?: string | null;
   active?: boolean | null;
@@ -1876,13 +1801,7 @@ export interface Article {
   id: number;
   category: number | ArticleCategory;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   excerpt: string;
   content: {
@@ -1902,9 +1821,6 @@ export interface Article {
   };
   featuredImage?: (number | null) | Media;
   author?: (number | null) | Staff;
-  /**
-   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
-   */
   publishedAt?: string | null;
   publishedBy?: (number | null) | Staff;
   seoTitle?: string | null;
@@ -1922,13 +1838,7 @@ export interface Article {
 export interface Page {
   id: number;
   title: string;
-  /**
-   * بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.
-   */
   slug: string;
-  /**
-   * برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.
-   */
   slugLock?: boolean | null;
   content?: {
     root: {
@@ -1945,9 +1855,6 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.
-   */
   publishedAt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
@@ -2041,9 +1948,6 @@ export interface ShippingMethod {
         | 'sistan-baluchestan'
       )[]
     | null;
-  /**
-   * قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.
-   */
   price: number;
   freeAbove?: number | null;
   minimumOrderAmount?: number | null;
@@ -3895,9 +3799,6 @@ export interface ContactChannel {
           | 'x'
           | 'phone'
           | 'email';
-        /**
-         * نام کاربری، شماره یا ایمیل؛ اگر لینک صفحه را بچسبانید، فقط نام کاربری ذخیره می‌شود.
-         */
         handle: string;
         placements?: ('banner' | 'fab' | 'footer' | 'contact-page')[] | null;
         id?: string | null;
@@ -3917,9 +3818,6 @@ export interface StoreSetting {
   storeName: string;
   defaultSeoTitle?: string | null;
   defaultSeoDescription?: string | null;
-  /**
-   * تنها حروف و ارقام کوتاه لاتین؛ تغییر آن فقط روی سفارش‌های جدید اثر دارد.
-   */
   orderNumberPrefix: string;
   paymentTimeoutMinutes?: number | null;
   tax?: {

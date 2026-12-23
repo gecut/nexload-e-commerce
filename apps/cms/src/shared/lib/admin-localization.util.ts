@@ -65,45 +65,6 @@ const globalDescriptions: Record<string, string> = {
   "store-settings": "تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و نمایش فروشگاه اثر می‌گذارد.",
 };
 
-const fieldDescriptions: Record<string, string> = {
-  active: "با غیرفعال‌کردن، این مورد در بخش عمومی فروشگاه نمایش داده یا قابل‌استفاده نخواهد بود.",
-  alt: "محتوای تصویر را کوتاه و دقیق برای کاربران نابینا توضیح دهید.",
-  categories: "دسته‌بندی‌هایی را انتخاب کنید که محصول در فروشگاه زیر آن‌ها نمایش داده می‌شود.",
-  category: "دسته‌بندی این ارتباط را انتخاب کنید.",
-  caption: "در صورت نیاز، توضیح کوتاهی برای نمایش کنار تصویر وارد کنید.",
-  compareAtPrice: "اختیاری است؛ فقط باید از قیمت بیشتر باشد. اگر تخفیفی ندارید، آن را خالی بگذارید.",
-  deliveryEstimate: "عبارت کوتاهی مانند «۲ تا ۴ روز کاری» وارد کنید.",
-  description: "توضیحی روشن و کامل برای کمک به تصمیم‌گیری مشتری وارد کنید.",
-  discountSnapshot: "نسخه ثابت تخفیف در زمان ثبت سفارش است و سیستمی تولید می‌شود.",
-  handle: "نام کاربری، شماره یا ایمیل؛ اگر لینک صفحه را بچسبانید، فقط نام کاربری ذخیره می‌شود.",
-  idempotencyKey: "برای جلوگیری از ثبت تکراری عملیات به‌صورت سیستمی تولید می‌شود.",
-  image: "تصویر نماینده این دسته‌بندی را انتخاب کنید.",
-  isPrimary: "این رسانه به‌عنوان تصویر اصلی محصول در فهرست‌ها و کارت‌ها استفاده می‌شود.",
-  media: "تصاویر و رسانه‌های محصول را اضافه و ترتیب نمایش آن‌ها را مشخص کنید.",
-  minimumQuantity: "از این تعداد به بالا، تخفیف این پله برای همین تنوع اعمال می‌شود.",
-  orderNumberPrefix: "تنها حروف و ارقام کوتاه لاتین؛ تغییر آن فقط روی سفارش‌های جدید اثر دارد.",
-  parent: "برای ساخت زیردسته، دستهٔ والد را انتخاب کنید؛ انتخابی که چرخه ایجاد کند پذیرفته نمی‌شود.",
-  paymentDeadline: "پس از این زمان سفارش پرداخت‌نشده می‌تواند منقضی شود.",
-  phone: "شماره همراه ایران با قالب 09، 98، 0098 یا ‎+98 پذیرفته می‌شود.",
-  price: "قیمت فروش این تنوع است و باید صفر یا بیشتر باشد.",
-  pricingTiers: "تخفیف تعدادی فقط بر اساس تعداد همین تنوع در یک ردیف سبد اعمال می‌شود؛ پله‌ها را از کم به زیاد وارد کنید.",
-  product: "محصولی را انتخاب کنید که این رکورد به آن تعلق دارد.",
-  productSnapshot: "نسخه ثابت مشخصات محصول در زمان سفارش است و نباید دستی تغییر کند.",
-  publishedAt: "خالی‌بودن این مقدار یعنی محتوا هنوز زمان انتشار ندارد.",
-  seoDescription: "خلاصه‌ای خوانا برای نتیجه جست‌وجو؛ حداکثر ۱۷۰ نویسه.",
-  seoTitle: "عنوان پیشنهادی برای موتور جست‌وجو؛ حداکثر ۷۰ نویسه.",
-  sku: "شناسه یکتا و پایدار تنوع محصول در انبار.",
-  slug: "بخش پایانی نشانی صفحه؛ تغییر آن می‌تواند لینک‌های موجود را خراب کند.",
-  slugLock: "برای ویرایش دستی نشانی، ابتدا این گزینه را غیرفعال کنید.",
-  sortOrder: "عدد کوچک‌تر زودتر نمایش داده می‌شود.",
-  status: "پیش‌نویس در فروشگاه نمایش داده نمی‌شود؛ انتشار فقط با تنوع فعال و دسته‌بندی مجاز است.",
-  stockQuantity: "تعداد قابل‌فروش فعلی؛ مقدار منفی پذیرفته نمی‌شود.",
-  tag: "برچسبی را انتخاب کنید که باید به این محصول متصل شود.",
-  tags: "برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصول را انتخاب کنید.",
-  title: "نامی کوتاه، دقیق و قابل‌تشخیص برای نمایش در پنل و فروشگاه وارد کنید.",
-  variants: "هر تنوع قیمت، موجودی و پله‌های قیمت جداگانه دارد. محصول به‌تنهایی قابل‌فروش نیست.",
-};
-
 type EntityOverrides = {
   descriptions: Record<string, string>;
   labels: Record<string, string>;
@@ -142,11 +103,11 @@ function localizeField(field: Field, overrides: EntityOverrides): Field {
     if (!hasPersianLabel(localized.label)) {
       localized.label = overrides.labels[localized.name] ?? adminFieldLabels[localized.name] ?? `فیلد ${localized.name}`;
     }
-    // A description the field sets itself wins over the shared one for its name, unless it is untranslated.
+    // A description the field sets itself wins over the one of its entity, unless it is untranslated.
     if (localized.type !== "ui" && "admin" in localized) {
       const own = localized.admin?.description;
       const translated = hasPersianLabel(own) ? undefined : overrides.descriptions[localized.name];
-      const description = translated ?? own ?? fieldDescriptions[localized.name];
+      const description = translated ?? own;
 
       if (description) {
         localized.admin = { ...localized.admin, description };

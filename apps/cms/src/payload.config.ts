@@ -241,6 +241,7 @@ export default buildConfig({
       description: "پنل مدیریت سفارش‌ها، کاتالوگ و محتوای فروشگاه کلاهت‌باکس",
       titleSuffix: " - پنل مدیریت کلاهت‌باکس",
     },
+    theme: "light",
     user: "staff",
   },
   collections: [...commerceCollections],

@@ -1,3 +1,5 @@
+import type { DocumentTabCondition } from "payload";
+
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -138,4 +140,37 @@ test("every date of the shop has the Jalali cell", async () => {
   for (const path of ["customers.createdAt", "discounts.startsAt", "sms-messages.createdAt", "sms-settings.credit.readAt"]) {
     assert.ok(checked.includes(path), `${path} is checked`);
   }
+});
+
+test("the panel is light only", async () => {
+  const config = await configPromise;
+
+  assert.equal(config.admin.theme, "light");
+});
+
+test("no screen has an API tab", async () => {
+  const config = await configPromise;
+  const withApiTab = [...config.collections, ...config.globals]
+    .filter(({ admin, slug }) => !slug.startsWith("payload-") && admin.hideAPIURL !== true)
+    .map(({ slug }) => slug);
+
+  assert.deepEqual(withApiTab, []);
+});
+
+test("the edit tab shows only beside the versions tab", async () => {
+  const config = await configPromise;
+  const showsEditTab = (slug: string, permissions: object) => {
+    const collectionConfig = config.collections.find((collection) => collection.slug === slug);
+    const globalConfig = config.globals.find((global) => global.slug === slug);
+    const condition = (collectionConfig ?? globalConfig)?.admin.components?.views?.edit?.default?.tab?.condition;
+
+    assert.ok(condition, `${slug} has a condition for its edit tab`);
+
+    return condition({ collectionConfig, config, globalConfig, permissions } as Parameters<DocumentTabCondition>[0]);
+  };
+
+  assert.equal(showsEditTab("orders", { collections: { orders: { readVersions: true } } }), false);
+  assert.equal(showsEditTab("articles", { collections: { articles: { readVersions: true } } }), true);
+  assert.equal(showsEditTab("articles", { collections: { articles: {} } }), false);
+  assert.equal(showsEditTab("store-settings", { globals: { "store-settings": { readVersions: true } } }), false);
 });

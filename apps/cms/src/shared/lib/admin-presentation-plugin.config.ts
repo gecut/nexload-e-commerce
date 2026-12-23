@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config, GlobalConfig, Plugin } from "payload";
+import type { CollectionConfig, Config, DocumentTabCondition, EditConfig, GlobalConfig, Plugin } from "payload";
 
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, adminNavGroups } from "./_admin-navigation.constants";
@@ -20,12 +20,46 @@ const ADMIN_PRESENTATION_ORDER = 500;
 // An ungrouped collection ranks -1, so it sorts before every group.
 const groupRank = (group: string | undefined) => adminNavGroups.findIndex((name) => name === group);
 
+/*
+ * Payload's own rule for the versions tab. Without that tab the edit tab would stand alone and lead nowhere, so it
+ * follows the same rule. `Partial`, because Payload passes a collection or a global, never both as its type says.
+ */
+const hasVersionsTab = (
+  { collectionConfig, globalConfig, permissions }: Partial<Parameters<DocumentTabCondition>[0]>,
+) => Boolean(
+  (collectionConfig?.versions && permissions?.collections?.[collectionConfig.slug]?.readVersions)
+  || (globalConfig?.versions && permissions?.globals?.[globalConfig.slug]?.readVersions),
+);
+
+const withEditTabCondition = <Components extends { views?: { edit?: EditConfig } }>(components?: Components) => ({
+  ...components,
+  views: {
+    ...components?.views,
+    // The cast is for the index signature of `EditConfig`, which accepts no spread of its own optional keys.
+    edit: {
+      ...components?.views?.edit,
+      default: {
+        ...components?.views?.edit?.default,
+        tab: { ...components?.views?.edit?.default?.tab, condition: hasVersionsTab },
+      },
+    } as EditConfig,
+  },
+});
+
 function presentCollection(collection: CollectionConfig): CollectionConfig {
   const localized = withExplicitTimestamps(localizeCollection(collection));
   const presented = { ...localized, fields: attachFieldComponents(localized.fields) };
   const group = adminCollectionGroups[collection.slug];
 
-  return group ? { ...presented, admin: { ...presented.admin, group } } : presented;
+  return {
+    ...presented,
+    admin: {
+      ...presented.admin,
+      ...(group ? { group } : {}),
+      components: withEditTabCondition(presented.admin?.components),
+      hideAPIURL: true,
+    },
+  };
 }
 
 function presentGlobal(global: GlobalConfig): GlobalConfig {
@@ -33,7 +67,15 @@ function presentGlobal(global: GlobalConfig): GlobalConfig {
   const presented = { ...localized, fields: attachFieldComponents(localized.fields) };
   const group = adminGlobalGroups[global.slug];
 
-  return group ? { ...presented, admin: { ...presented.admin, group } } : presented;
+  return {
+    ...presented,
+    admin: {
+      ...presented.admin,
+      ...(group ? { group } : {}),
+      components: withEditTabCondition(presented.admin?.components),
+      hideAPIURL: true,
+    },
+  };
 }
 
 export const adminPresentationPlugin: Plugin = Object.assign(

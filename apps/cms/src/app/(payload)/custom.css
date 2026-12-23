@@ -118,65 +118,6 @@
   --accessibility-outline-offset: 2px;
 }
 
-[data-theme="dark"] {
-  --theme-elevation-0: #070b1c;
-  --theme-elevation-50: #0d1430;
-  --theme-elevation-100: #131b3b;
-  --theme-elevation-150: #1b2448;
-  --theme-elevation-200: #262f56;
-  --theme-elevation-250: #333c64;
-  --theme-elevation-300: #444d75;
-  --theme-elevation-350: #565f86;
-  --theme-elevation-400: #6b7398;
-  --theme-elevation-450: #8189aa;
-  --theme-elevation-500: #979ebb;
-  --theme-elevation-550: #abb1ca;
-  --theme-elevation-600: #bec3d7;
-  --theme-elevation-650: #cdd1e2;
-  --theme-elevation-700: #dadeec;
-  --theme-elevation-750: #e5e8f3;
-  --theme-elevation-800: #edeff8;
-  --theme-elevation-850: #f3f4fb;
-  --theme-elevation-900: #f7f8fd;
-  --theme-elevation-950: #fbfbfe;
-  --theme-elevation-1000: #ffffff;
-
-  --kb-background: #070b1c;
-  --kb-foreground: #f3f4fb;
-  --kb-surface: #0f1633;
-  --kb-surface-muted: #151d3e;
-  --kb-surface-sunken: #1b2448;
-  --kb-field: #151d3e;
-  --kb-field-hover: #1b2448;
-  --kb-text-muted: #979ebb;
-  --kb-border: #253056;
-  --kb-separator: #1d2749;
-  --kb-nav: #050a22;
-  --kb-nav-muted: #9aa6c8;
-
-  --theme-overlay: rgba(4, 6, 15, 0.72);
-
-  --color-primary: #3d63d8;
-  --color-primary-hover: #5276e2;
-  --color-primary-subtle: rgba(92, 128, 240, 0.16);
-  --color-primary-text: #a9bdf7;
-  --color-primary-ring: rgba(92, 128, 240, 0.35);
-
-  --kb-accent: #f8782f;
-  --kb-accent-subtle: rgba(244, 102, 34, 0.16);
-  --kb-accent-text: #ffa46e;
-
-  --color-success: #4ade80;
-  --color-success-subtle: rgba(34, 197, 94, 0.14);
-  --color-warning: #fbbf24;
-  --color-warning-subtle: rgba(245, 158, 11, 0.14);
-  --color-danger: #f87171;
-  --color-danger-subtle: rgba(239, 68, 68, 0.14);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 18px 44px -16px rgba(0, 0, 0, 0.75);
-}
-
 /* Superellipse corners, as in apps/web: full radius scale where supported */
 @supports (corner-shape: superellipse(1.5)) {
   :root {
@@ -618,6 +559,11 @@ code,
   --hover-bg: var(--color-primary-subtle);
   --hover-color: var(--color-primary-text);
   --btn-font-weight: 700;
+}
+
+/* A screen without versions has no tab at all. Up to 1024px Payload's fade after the tabs would keep a gap open. */
+.doc-tabs:not(:has(.doc-tab)) {
+  display: none;
 }
 
 /* List search bar — filled pill */
