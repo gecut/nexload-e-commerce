@@ -2,9 +2,9 @@ import type { CollectionConfig, DateField, Field } from "payload";
 
 import { match, P } from "ts-pattern";
 
-import { mapFields } from "./_map-fields.util";
+import { TEHRAN_TIME_ZONE } from "@nexload-sdk/persian/date";
 
-const TIME_ZONE = "Asia/Tehran";
+import { mapFields } from "./_map-fields.util";
 
 // These mean a whole day, so a time beside them would be noise.
 const wholeDayFields = new Set(["endsAt", "startsAt", "transferredAt", "updatedOn"]);
@@ -21,7 +21,7 @@ function attachDateComponents(field: DateField): DateField {
     dateStyle: "medium",
     digits: "persian",
     ...(wholeDayFields.has(field.name) ? {} : { timeStyle: "short" }),
-    timeZone: TIME_ZONE,
+    timeZone: TEHRAN_TIME_ZONE,
   };
 
   return {
@@ -47,7 +47,7 @@ function attachDateComponents(field: DateField): DateField {
              * for other dates, because `false` would override that lock.
              */
             ...(field.admin?.readOnly ? { readOnly: true } : {}),
-            timeZone: TIME_ZONE,
+            timeZone: TEHRAN_TIME_ZONE,
           },
           path: "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent",
         },
