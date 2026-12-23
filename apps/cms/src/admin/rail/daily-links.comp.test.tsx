@@ -16,6 +16,8 @@ type RailSetup = {
   /** Rows by `collection:status`; null makes the count fail. A queue that is not named has none. */
   counts?: Record<string, number | null>;
   hidden?: Partial<Record<CollectionSlug, Hidden>>;
+  /** Payload passes neither a user nor permissions. */
+  isSignedOut?: boolean;
   path?: string;
   unreadable?: CollectionSlug;
 };
@@ -33,7 +35,7 @@ const slugs = Object.keys(names) as (keyof typeof names)[];
 const router = { prefetch: () => {}, push: () => {}, replace: () => {} } as unknown as AppRouterInstance;
 
 /** The links of the block as a person meets them, from the markup of the server component. */
-async function renderLinks({ counts = {}, hidden = {}, path = "/admin", unreadable }: RailSetup) {
+async function renderLinks({ counts = {}, hidden = {}, isSignedOut = false, path = "/admin", unreadable }: RailSetup) {
   const payload = {
     collections: Object.fromEntries(slugs.map((slug) => [
       slug,
@@ -49,10 +51,10 @@ async function renderLinks({ counts = {}, hidden = {}, path = "/admin", unreadab
   };
   const props = {
     payload,
-    permissions: {
+    permissions: isSignedOut ? undefined : {
       collections: Object.fromEntries(slugs.map((slug) => [slug, { fields: true, read: slug !== unreadable }])),
     },
-    user: { collection: "staff", id: 1, role: "employee", status: "active" },
+    user: isSignedOut ? undefined : { collection: "staff", id: 1, role: "employee", status: "active" },
   } as unknown as ServerProps;
   const html = renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
@@ -126,6 +128,12 @@ void test("a list that the person may not read or does not see has no link", asy
   assert.ok(!(await hrefs({ hidden: { customers: true } })).includes(customers));
   assert.ok(!(await hrefs({ hidden: { customers: () => true } })).includes(customers));
   assert.ok((await hrefs({ hidden: { customers: () => false } })).includes(customers));
+});
+
+void test("without a user and permissions only the start page has a link", async () => {
+  const links = await renderLinks({ isSignedOut: true });
+
+  assert.deepEqual(links.map(({ href, text }) => [text, href]), [["شروع کار", "/admin"]]);
 });
 
 void test("only the link of the open page is the current one", async () => {

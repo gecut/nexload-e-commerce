@@ -19,7 +19,8 @@ const runOfPageLoad = cache((_stage: QueueStage, _userId: number | string) => ({
 
 /**
  * Counts the queues of one stage that the person may read, in the order of `workQueues`. The menu and the widgets of
- * the start page share one run per page load.
+ * the start page share one run per page load. The first call decides what is counted, so every caller passes the full
+ * permissions of the signed-in person.
  *
  * Failed counts write one log line per stage, not one per queue.
  */

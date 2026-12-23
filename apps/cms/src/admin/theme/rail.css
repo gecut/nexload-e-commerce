@@ -1,7 +1,10 @@
 /* The navy rail. The navy ring of base.css cannot be seen on it, so everything in here has a white one. */
 .nav {
   --accessibility-outline: 2px solid var(--background);
-  --rail-pad: var(--space-12); /* side space of the rail, and again inside each row */
+  --rail-pad: var(
+    --space-12
+  ); /* side space of the rail, and again inside each row */
+  --rail-hover: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
 
   border: 0;
   background: var(--rail);
@@ -62,9 +65,8 @@
 }
 
 /* The open page keeps its white row under the mouse. */
-.nav
-  a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
-  background: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+.nav a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
+  background: var(--rail-hover);
 }
 
 /* The page that is open. Payload marks its own entry with a line, ours has the attribute. */
@@ -159,7 +161,7 @@
 }
 
 .nav__log-out:hover {
-  background: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+  background: var(--rail-hover);
 }
 
 /* The buttons that open and close the rail, where they stand on it */
