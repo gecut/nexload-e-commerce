@@ -2,6 +2,7 @@ import type { CollectionConfig, Config, DocumentTabCondition, EditConfig, Global
 
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, adminNavGroups } from "./_admin-navigation.constants";
+import { nameInvalidFields } from "./_validation-messages.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
 
 /*
@@ -47,8 +48,9 @@ const withEditTabCondition = <Components extends { views?: { edit?: EditConfig }
 });
 
 function presentCollection(collection: CollectionConfig): CollectionConfig {
-  const localized = withExplicitTimestamps(localizeCollection(collection));
-  const presented = { ...localized, fields: attachFieldComponents(localized.fields) };
+  const localized = localizeCollection(collection);
+  const named = withExplicitTimestamps({ ...localized, fields: nameInvalidFields(localized.fields) });
+  const presented = { ...named, fields: attachFieldComponents(named.fields) };
   const group = adminCollectionGroups[collection.slug];
 
   return {
@@ -64,7 +66,7 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
 
 function presentGlobal(global: GlobalConfig): GlobalConfig {
   const localized = localizeGlobal(global);
-  const presented = { ...localized, fields: attachFieldComponents(localized.fields) };
+  const presented = { ...localized, fields: attachFieldComponents(nameInvalidFields(localized.fields)) };
   const group = adminGlobalGroups[global.slug];
 
   return {

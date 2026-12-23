@@ -1,7 +1,11 @@
-import type { DocumentTabCondition } from "payload";
+import type { DocumentTabCondition, FieldHook, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
+
+import { initI18n } from "@payloadcms/translations";
+import { ValidationError } from "payload";
+import { z } from "zod";
 
 import configPromise from "../../payload.config";
 import { mapFields } from "./_map-fields.util";
@@ -173,4 +177,73 @@ test("the edit tab shows only beside the versions tab", async () => {
   assert.equal(showsEditTab("articles", { collections: { articles: { readVersions: true } } }), true);
   assert.equal(showsEditTab("articles", { collections: { articles: {} } }), false);
   assert.equal(showsEditTab("store-settings", { globals: { "store-settings": { readVersions: true } } }), false);
+});
+
+async function refusalOf(slug: string, fieldPath: string, value: unknown): Promise<ValidationError> {
+  const config = await configPromise;
+  const i18n = await initI18n({ config: config.i18n, context: "api", language: "fa" });
+  const req = { i18n, t: i18n.t } as unknown as PayloadRequest;
+  const entity = [...config.collections, ...config.globals].find((candidate) => candidate.slug === slug);
+  const hooks: FieldHook[] = [];
+
+  mapFields(entity?.fields ?? [], (field, path) => {
+    if (path === fieldPath && "hooks" in field) {
+      hooks.push(...field.hooks?.beforeValidate ?? []);
+    }
+
+    return field;
+  });
+  assert.ok(hooks.length > 0, `${slug}.${fieldPath} has hooks`);
+
+  try {
+    for (const hook of hooks) {
+      await hook({ path: fieldPath.split("."), req, value } as Parameters<FieldHook>[0]);
+    }
+  }
+  catch (error) {
+    assert.ok(error instanceof ValidationError);
+
+    return error;
+  }
+
+  return assert.fail(`${slug}.${fieldPath} accepted the value`);
+}
+
+test("a refused field is named in Persian", async () => {
+  const refusal = await refusalOf("discounts", "basisPoints", Number.NaN);
+
+  assert.equal(refusal.message, "فیلد زیر نامعتبر است: درصد تخفیف");
+  assert.deepEqual(refusal.data.errors, [
+    { label: "درصد تخفیف", message: "«درصد تخفیف» باید عدد باشد؛ مثلاً ۱۲.", path: "basisPoints" },
+  ]);
+});
+
+test("a schema's own message stays", async () => {
+  const refusal = await refusalOf("orders", "trackingCode", "کدرهگیری");
+
+  assert.equal(refusal.data.errors[0]?.message, "فقط حروف و ارقام لاتین مجاز است.");
+});
+
+test("a field that breaks two rules is named once, with the first sentence", async () => {
+  const refusal = await refusalOf("orders", "trackingCode", "کد");
+
+  assert.equal(refusal.message, "فیلد زیر نامعتبر است: کد رهگیری مرسوله");
+  assert.deepEqual(refusal.data.errors.map(({ message }) => message), [
+    "«کد رهگیری مرسوله» کوتاه است. حداقل ۳ حرف بنویسید.",
+  ]);
+});
+
+test("a field inside a group of a global is named too", async () => {
+  const refusal = await refusalOf("store-settings", "tax.rateBasisPoints", "abc");
+
+  assert.equal(refusal.message, "فیلد زیر نامعتبر است: درصد مالیات");
+  assert.deepEqual(refusal.data.errors, [
+    { label: "درصد مالیات", message: "«درصد مالیات» باید عدد باشد؛ مثلاً ۱۲.", path: "tax.rateBasisPoints" },
+  ]);
+});
+
+test("what the copy file has no sentence for is answered by zod in Persian", async () => {
+  await configPromise;
+
+  assert.equal(z.number().multipleOf(5).safeParse(3).error?.issues[0]?.message, "عدد نامعتبر: باید مضرب 5 باشد");
 });

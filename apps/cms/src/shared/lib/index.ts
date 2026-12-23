@@ -70,3 +70,4 @@ export {
   targetAmountDue,
   TargetInvoiceSettlingError,
 } from "./target-invoice.service";
+export { configurePersianValidation } from "./validation-messages.config";

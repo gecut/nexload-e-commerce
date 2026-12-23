@@ -81,6 +81,7 @@ import {
   artworkOperationAccess,
   cmsEnv,
   cmsOperationAccess,
+  configurePersianValidation,
   editorFeatures,
   instrumentCmsOperationHandlers,
   serviceOperationAccess,
@@ -224,6 +225,8 @@ export const commerceGlobals = [
   LegalPagesGlobal,
   CustomOrderSettingsGlobal,
 ];
+
+configurePersianValidation();
 
 export default buildConfig({
   admin: {
