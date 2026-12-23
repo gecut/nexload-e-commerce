@@ -168,7 +168,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "cd apps/cms && NODE_OPTIONS=--max-old-space-size=1536 exec nice -n 10 ./node_modules/.bin/next dev --webpack --port 3011"
+        "cd apps/cms && { [ -f .next/BUILD_ID ] && [ -z \"$(find src package.json ../../packages -newer .next/BUILD_ID -type f -not -path '*/node_modules/*' -not -path '*/dist/*' | head -1)\" ] || nice -n 10 pnpm build; } && NODE_ENV=production NODE_OPTIONS=--max-old-space-size=768 exec nice -n 10 ./node_modules/.bin/next start --port 3011"
       ],
       "port": 3011
     }
