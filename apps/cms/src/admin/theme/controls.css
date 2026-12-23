@@ -86,12 +86,12 @@
 
 /* Hover, mouse only */
 @media (hover: hover) {
-  .field-type:not(.error) > .field-type__wrap > input:enabled:hover,
-  .field-type:not(.error) > .field-type__wrap > div > input:enabled:hover,
+  .field-type:not(.error) > .field-type__wrap > input:read-write:hover,
+  .field-type:not(.error) > .field-type__wrap > div > input:read-write:hover,
   .field-type:not(.error)
     > .field-type__wrap
     > .textarea-outer
-    > textarea:enabled:hover,
+    > textarea:read-write:hover,
   .field-type:not(.error) > input:read-write:hover,
   .react-select:not(.react-select--error) .rs__control:hover,
   .rich-text-lexical:not(.error, .rich-text-lexical--read-only)
@@ -731,6 +731,7 @@ form:not([data-form-ready="true"])
 .slug-field-component > div {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-8);
 }
 
@@ -801,6 +802,11 @@ form:not([data-form-ready="true"])
   :is(.sms-test-send, .order-actions, .custom-order-actions)
     input:not([type="checkbox"], [type="radio"]) {
     border: 1px solid var(--muted);
+  }
+
+  /* The line of the open tab is a fill, which a system palette removes. */
+  .tabs-field__tab-button--active::after {
+    border-block-end: 2px solid var(--accent);
   }
 
   .field-type {

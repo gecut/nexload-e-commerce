@@ -245,3 +245,18 @@
     gap: var(--space-24);
   }
 }
+
+/* A shadow is no edge for people who ask for more contrast, and a system palette removes it. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .popup__content,
+  .react-select .rs__menu,
+  .toolbar-popup__dropdown-items,
+  .confirmation-modal__wrapper,
+  .document-locked__wrapper,
+  .document-take-over__wrapper,
+  .document-stale-data__wrapper,
+  .drawer__content,
+  .payload-toast-container .payload-toast-item {
+    border: 1px solid var(--muted);
+  }
+}

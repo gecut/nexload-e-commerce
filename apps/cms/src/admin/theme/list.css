@@ -256,6 +256,10 @@
   box-shadow: none;
 }
 
+.relationship-table .paginator {
+  margin-block-start: var(--space-8);
+}
+
 /* The bar for the selected rows: beside the title with a mouse, at the foot of the screen on a phone */
 .list-header__actions .list-selection {
   min-height: var(--spacing-control);
