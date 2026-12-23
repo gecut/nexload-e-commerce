@@ -12,7 +12,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 function settingsErrorMessage(code: CustomOrderPricingError["code"]): string {
   return match(code)
-    .with("INVALID_TIER", () => "حداقل تعداد پله‌ها باید اکیداً صعودی و تخفیف هر پله بین ۱ تا ۱۰۰۰۰ واحد پایه باشد.")
+    .with("INVALID_TIER", () => "تعداد هر پله باید از پله قبلی بیشتر و تخفیف آن بین ۰٫۰۱ تا ۱۰۰ درصد باشد.")
     .with("INVALID_RATE", () => "نرخ تخفیف طاقهٔ کامل یا بیعانه خارج از بازهٔ مجاز است.")
     .with("INVALID_CAPACITY", "INVALID_MONEY", "INVALID_QUANTITY", "UNSAFE_INTEGER", () => "تنظیمات قیمت‌گذاری نامعتبر است.")
     .exhaustive();

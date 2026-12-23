@@ -478,9 +478,6 @@ export interface ProductVariant {
   pricingTiers?:
     | {
         minimumQuantity: number;
-        /**
-         * درصد را به‌صورت معمولی وارد کنید؛ مثلاً ۱۵ برای ۱۵٪. این مقدار در سیستم با دقت یک‌صدم درصد ذخیره می‌شود.
-         */
         discountBasisPoints: number;
         id?: string | null;
       }[]
@@ -3931,7 +3928,7 @@ export interface StoreSetting {
      */
     enabled?: boolean | null;
     /**
-     * نرخ مالیات بر ارزش افزوده بر پایه صدم درصد؛ مثلاً ۱۰۰۰ یعنی ۱۰ درصد.
+     * مثلاً ۱۰ یعنی ۱۰ درصد.
      */
     rateBasisPoints?: number | null;
     /**
@@ -4225,19 +4222,16 @@ export interface CustomOrderSetting {
   quantityTiers?:
     | {
         minimumQuantity: number;
-        /**
-         * درصد را به‌صورت معمولی وارد کنید؛ مثلاً ۱۵ برای ۱۵٪. این مقدار در سیستم با دقت یک‌صدم درصد ذخیره می‌شود.
-         */
         discountBasisPoints: number;
         id?: string | null;
       }[]
     | null;
   /**
-   * تخفیف تکمیل طاقه بر پایه صدم درصد؛ مثلاً ۵۰۰ یعنی ۵ درصد.
+   * اگر سفارش یک طاقه کامل را پر کند، مشتری این تخفیف را می‌گیرد. مثلاً ۵ یعنی ۵ درصد.
    */
   fullBoltDiscountBasisPoints: number;
   /**
-   * نرخ بیعانه بر پایه صدم درصد؛ مثلاً ۳۰۰۰ یعنی ۳۰ درصد.
+   * مشتری اول این درصد از مبلغ سفارش را می‌پردازد. مثلاً ۳۰ یعنی ۳۰ درصد.
    */
   depositRateBasisPoints: number;
   depositTimeoutHours: number;

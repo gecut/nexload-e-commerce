@@ -99,7 +99,7 @@ export const customOrderEntity = defineEntity({
       integer: true,
       maximum: 10_000,
       minimum: 1,
-      payload: { label: "نرخ بیعانه (صدم درصد)" },
+      payload: { label: "درصد بیعانه" },
       required: true,
       safe: true,
     }),
@@ -121,7 +121,7 @@ export const customOrderEntity = defineEntity({
         rateBasisPoints: field.number({
           ...storeSettingsBounds.tax.rateBasisPoints,
           integer: true,
-          payload: { label: "نرخ (واحد پایه)" },
+          payload: { label: "درصد مالیات" },
           required: true,
         }),
         pricesIncludeTax: field.boolean({

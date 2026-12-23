@@ -1,4 +1,4 @@
-import type { CollectionConfig, DateField, Field } from "payload";
+import type { CollectionConfig, DateField, Field, NumberField } from "payload";
 
 import { match, P } from "ts-pattern";
 
@@ -58,9 +58,37 @@ function attachDateComponents(field: DateField): DateField {
   };
 }
 
-/** Attaches the panel's field and cell components by field type, at every depth. */
+const holdsBasisPoints = (field: Field): field is NumberField => (
+  field.type === "number" && field.name.endsWith("asisPoints")
+);
+
+function attachPercentComponent(field: NumberField): NumberField {
+  return {
+    ...field,
+    admin: {
+      ...field.admin,
+      components: {
+        ...field.admin?.components,
+        Field: "@/admin/fields/percent-field.comp.client#PercentField",
+      },
+      // A list and its filter would speak of the stored number: 1500 for 15 percent.
+      disableListColumn: true,
+      disableListFilter: true,
+    },
+  } as NumberField;
+}
+
+function attachComponents(field: Field): Field {
+  if (field.type === "date") {
+    return attachDateComponents(field);
+  }
+
+  return holdsBasisPoints(field) ? attachPercentComponent(field) : field;
+}
+
+/** Attaches the panel's field and cell components by field type, and by name for percents, at every depth. */
 export function attachFieldComponents(fields: Field[]): Field[] {
-  return mapFields(fields, (field) => (field.type === "date" ? attachDateComponents(field) : field));
+  return mapFields(fields, attachComponents);
 }
 
 function timestampField(name: "createdAt" | "updatedAt"): DateField {

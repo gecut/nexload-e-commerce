@@ -112,8 +112,8 @@ export const storeSettingsEntity = defineEntity({
           ...storeSettingsBounds.tax.rateBasisPoints,
           integer: true,
           payload: {
-            label: "نرخ مالیات (صدم درصد)",
-            admin: { description: "نرخ مالیات بر ارزش افزوده بر پایه صدم درصد؛ مثلاً ۱۰۰۰ یعنی ۱۰ درصد.", },
+            label: "درصد مالیات",
+            admin: { description: "مثلاً ۱۰ یعنی ۱۰ درصد.", },
           },
         }),
         pricesIncludeTax: field.boolean({

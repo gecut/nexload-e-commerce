@@ -159,7 +159,7 @@ export const orderEntity = defineEntity({
         rateBasisPoints: field.number({
           ...storeSettingsBounds.tax.rateBasisPoints,
           integer: true,
-          payload: { label: "نرخ (واحد پایه)", },
+          payload: { label: "درصد مالیات", },
           required: true,
         }),
         pricesIncludeTax: field.boolean({ payload: { label: "مالیات در قیمت‌ها لحاظ شده", }, required: true, }),

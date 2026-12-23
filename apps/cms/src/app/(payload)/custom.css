@@ -1435,6 +1435,25 @@ label.field-label:not(.unstyled) {
   line-height: 1.6;
 }
 
+/* Percent field: the sign stands inside the box, at its inline end */
+.percent-field__box {
+  position: relative;
+}
+
+.percent-field.text input {
+  padding-inline-end: 36px;
+}
+
+.percent-field__sign {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 15px;
+  display: flex;
+  align-items: center;
+  color: var(--kb-text-muted);
+  pointer-events: none;
+}
+
 /* Jalali date field (@nexload-sdk/payload-fields): react-day-picker renders inline without its own stylesheet */
 .jalali-date-field > input {
   box-sizing: border-box;

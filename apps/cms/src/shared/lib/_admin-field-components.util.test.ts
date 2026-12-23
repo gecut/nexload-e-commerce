@@ -107,6 +107,33 @@ test("other fields stay as they are and nested dates are attached", () => {
   });
 });
 
+test("a number that holds basis points gets the percent field, and no column or filter", () => {
+  const [discount, tax, price] = attachFieldComponents([
+    { name: "basisPoints", type: "number", min: 1 },
+    { name: "tax", type: "group", fields: [{ name: "rateBasisPoints", type: "number", admin: { readOnly: true } }] },
+    { name: "price", type: "number" },
+  ]);
+  const admin = {
+    components: { Field: "@/admin/fields/percent-field.comp.client#PercentField" },
+    disableListColumn: true,
+    disableListFilter: true,
+  };
+
+  assert.deepEqual(discount, { name: "basisPoints", type: "number", admin, min: 1 });
+  assert.deepEqual(tax, {
+    name: "tax",
+    type: "group",
+    fields: [{ name: "rateBasisPoints", type: "number", admin: { ...admin, readOnly: true } }],
+  });
+  assert.deepEqual(price, { name: "price", type: "number" });
+});
+
+test("a text whose name ends like a percent stays as it is", () => {
+  const text: Field = { name: "basisPoints", type: "text" };
+
+  assert.deepEqual(attachFieldComponents([text]), [text]);
+});
+
 test("timestamps: a collection without them gets updatedAt, then createdAt, as its last two fields", () => {
   const { fields } = withExplicitTimestamps({ slug: "tags", fields: [{ name: "title", type: "text" }] });
   const translate = { t: (key: string) => key };
