@@ -230,7 +230,9 @@ configurePersianValidation();
 
 export default buildConfig({
   admin: {
+    avatar: "default",
     components: {
+      afterLogin: ["@/admin/brand/login-header.comp#BrandLoginHelp"],
       beforeLogin: ["@/admin/brand/login-header.comp#BrandLoginHeader"],
       beforeNavLinks: ["@/admin/rail/daily-links.comp#DailyLinks"],
       graphics: {
@@ -242,7 +244,7 @@ export default buildConfig({
     dateFormat: "d MMMM yyyy، HH:mm",
     importMap: { baseDir: directory },
     meta: {
-      description: "پنل مدیریت سفارش‌ها، کاتالوگ و محتوای فروشگاه کلاهت‌باکس",
+      description: "پنل مدیریت فروشگاه کلاهت‌باکس",
       titleSuffix: " - پنل مدیریت کلاهت‌باکس",
     },
     theme: "light",
@@ -259,26 +261,6 @@ export default buildConfig({
   i18n: {
     fallbackLanguage: "fa",
     supportedLanguages: { fa, },
-    translations: {
-      fa: {
-        authentication: {
-          emailOrUsername: "شماره همراه",
-          forgotPasswordUsernameInstructions:
-            "شماره همراه خود را وارد کنید.",
-          username: "شماره همراه",
-          usernameNotValid: "شماره همراه واردشده معتبر نیست.",
-        },
-        error: {
-          usernameAlreadyRegistered:
-            "کاربری با این شماره همراه قبلاً ثبت‌نام کرده است.",
-          usernameOrPasswordIncorrect:
-            "شماره همراه یا رمز عبور اشتباه است.",
-        },
-        validation: {
-          username: "یک شماره همراه معتبر وارد کنید.",
-        },
-      },
-    },
   },
   jobs,
   plugins: [

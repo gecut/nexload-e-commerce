@@ -8,6 +8,7 @@ import { listUrl } from "@/admin/work-queues/list-url.util";
 import { dailyCollections, START_PAGE_LABEL } from "@/shared/lib/daily-collections.constants";
 
 import { DailyLink } from "./_daily-link.comp.client";
+import { KeepOpen } from "./_keep-open.comp.client";
 
 type Hidden = SanitizedCollectionConfig["admin"]["hidden"];
 
@@ -33,6 +34,7 @@ export async function DailyLinks({ i18n, payload, permissions, user }: ServerPro
 
   return (
     <div className="daily-links">
+      <KeepOpen />
       <div className="daily-links__brand">
         <BrandIcon />
         <span>کلاهت‌باکس</span>

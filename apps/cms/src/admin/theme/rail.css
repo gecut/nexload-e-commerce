@@ -1,10 +1,8 @@
 /* The navy rail. The navy ring of base.css cannot be seen on it, so everything in here has a white one. */
 .nav {
   --accessibility-outline: 2px solid var(--background);
-  --rail-pad: var(
-    --space-12
-  ); /* side space of the rail, and again inside each row */
-  --rail-hover: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+  /* Side space of the rail, and again inside each row */
+  --rail-pad: var(--space-12);
 
   border: 0;
   background: var(--rail);
@@ -16,12 +14,18 @@
   padding-inline: var(--rail-pad);
 }
 
+/* Also for the button that stands on the open rail, but outside its box */
+.nav,
+.template-default__nav-toggler-wrapper {
+  --rail-hover: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+}
+
 /* The block has no box of its own, so that the shop's name can stay on top of the whole rail. */
 .daily-links {
   display: contents;
 }
 
-/* Shop name: beside the button that closes the rail, and above the rows that scroll below both */
+/* Shop name: on the line of the rows, and above them when they scroll */
 .daily-links__brand {
   position: sticky;
   z-index: 1;
@@ -32,7 +36,7 @@
   width: 100%;
   height: var(--app-header-height);
   margin-block-end: var(--space-4);
-  padding-inline-start: var(--spacing-control);
+  padding-inline-start: var(--rail-pad);
   background: var(--rail);
   color: var(--background);
   font-weight: 700;
@@ -164,19 +168,59 @@
   background: var(--rail-hover);
 }
 
-/* The buttons that open and close the rail, where they stand on it */
-.nav__mobile-close,
-.template-default__nav-toggler.nav-toggler--is-open {
-  --accessibility-outline: 2px solid var(--background);
-
-  border-radius: var(--radius-soft-sm);
+/* Payload's second button to close the rail. The button of the frame does it, and a keyboard reaches that one first. */
+.nav__header {
+  display: none;
 }
 
-.nav__mobile-close .hamburger,
-.nav-toggler--is-open .hamburger {
-  background: none;
-  color: var(--rail-text);
-  box-shadow: none;
+/*
+ * Up to 1024px the rail is closed when a page opens, but the first HTML and the first paint after it say "open".
+ * Payload sets --nav-animate 100ms later, when that is over. Until then there is no rail, and no arrow in its button.
+ */
+@media (max-width: 1024px) {
+  .template-default:not(.template-default--nav-animate) {
+    grid-template-columns: auto;
+
+    & .nav {
+      display: none;
+    }
+  }
+
+  .template-default__nav-toggler-wrapper:not(
+      :has(+ .template-default--nav-animate)
+    )
+    .hamburger {
+    visibility: hidden;
+  }
+
+  /* The button that opened the rail stands on it and closes it. */
+  .template-default__nav-toggler-wrapper:has(
+    + .template-default--nav-animate.template-default--nav-open
+  ) {
+    position: fixed;
+    inset-inline-start: var(--space-12);
+
+    & .template-default__nav-toggler {
+      --accessibility-outline: 2px solid var(--background);
+      background: none;
+      color: var(--rail-text);
+    }
+
+    & .template-default__nav-toggler:hover {
+      background: var(--rail-hover);
+    }
+
+    & .hamburger {
+      color: inherit;
+      transform: scaleX(
+        -1
+      ); /* The arrow points to the side where the rail goes. */
+    }
+  }
+
+  .daily-links__brand {
+    padding-inline-start: var(--spacing-control);
+  }
 }
 
 @media (min-width: 1025px) {
@@ -189,21 +233,11 @@
     display: unset;
     opacity: 1;
   }
-
-  .template-default__nav-toggler {
-    --accessibility-outline: 2px solid var(--background);
-  }
-
-  .template-default__nav-toggler .hamburger {
-    background: none;
-    color: var(--rail-text);
-    box-shadow: none;
-  }
 }
 
 /* On a phone the open rail lies over the page and fills the screen. The page below keeps its width. */
 @media (max-width: 768px) {
-  .template-default--nav-hydrated.template-default--nav-open {
+  .template-default--nav-animate.template-default--nav-open {
     grid-template-columns: auto;
   }
 
@@ -213,29 +247,6 @@
     inset: 0;
     width: auto;
     height: 100dvh;
-  }
-
-  .nav__mobile-close {
-    justify-content: center;
-    width: var(--spacing-control);
-    height: var(--spacing-control);
-    padding: 0;
-  }
-
-  /* The header is only a little higher than the button, so the ring stands inside it. */
-  .nav__mobile-close:focus-visible {
-    outline-offset: -4px;
-  }
-
-  .nav__header-content {
-    display: flex;
-    align-items: center;
-    padding-inline: var(--space-4);
-  }
-
-  .nav__mobile-close .hamburger {
-    width: auto;
-    height: auto;
   }
 }
 

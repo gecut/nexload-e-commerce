@@ -70,7 +70,6 @@
 }
 
 /* On a white ground, without the grey card, the boxes take the colour of the card. */
-.template-minimal,
 .edit-many__form,
 .edit-many-bulk-uploads__form {
   --box-fill: var(--surface-secondary);
@@ -138,9 +137,7 @@
 .field-type input:focus-visible,
 .field-type textarea:focus-visible,
 .react-select:has(.rs__input:focus-visible) .rs__control,
-.editor-container:has(
-    > .editor-scroller .ContentEditable__root:focus-visible
-  ) {
+.editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible) {
   box-shadow: none;
 }
 
@@ -181,8 +178,8 @@
   :where(
     .money-field:has(> input:read-only),
     .jalali-date-field:has(
-        > input:read-only:not(#field-paymentDeadline, #field-depositDeadline)
-      )
+      > input:read-only:not(#field-paymentDeadline, #field-depositDeadline)
+    )
   ),
 :where(.collection-edit--customers.collection-edit--is-editing)
   :where(.read-only:has(> .field-type__wrap #field-phone)) {

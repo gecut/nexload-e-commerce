@@ -1,15 +1,17 @@
-import type { DocumentTabCondition, FieldHook, PayloadRequest } from "payload";
+import type { Config, DocumentTabCondition, FieldHook, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import { initI18n } from "@payloadcms/translations";
+import { fa } from "@payloadcms/translations/languages/fa";
 import { ValidationError } from "payload";
 import { z } from "zod";
 
 import { fixtureStaffUser } from "../../../test/commerce-fixtures";
 import configPromise from "../../payload.config";
 import { mapFields } from "./_map-fields.util";
+import { adminPresentationPlugin } from "./admin-presentation-plugin.config";
 
 test("payload config installs nexload preset plugins with Tehran timezone and fa fallback", async () => {
   const config = await configPromise;
@@ -20,20 +22,103 @@ test("payload config installs nexload preset plugins with Tehran timezone and fa
   assert.equal(config.i18n.fallbackLanguage, "fa");
 });
 
-test("payload config keeps the phone-as-username admin copy", async () => {
-  const config = await configPromise;
-  const translations = config.i18n.translations as {
-    fa: {
-      authentication: { username: string }
-      error: { usernameOrPasswordIncorrect: string }
-    }
-  };
+// The rows of the copy file, chapter 1, that Payload's own texts give way to.
+const panelTexts = {
+  authentication: {
+    account: "حساب من",
+    changePassword: "تغییر رمز",
+    confirmPassword: "تکرار رمز",
+    emailOrUsername: "شماره موبایل",
+    failedToUnlock: "ورود این حساب باز نشد. دوباره تلاش کنید.",
+    forceUnlock: "باز کردن ورود این همکار",
+    forgotPassword: "فراموشی رمز",
+    forgotPasswordUsernameInstructions: "رمز را فراموش کرده‌اید؟ به مدیر فروشگاه بگویید.",
+    logBackIn: "ورود دوباره",
+    loggedOutInactivity: "چون مدتی کاری نکردید، از پنل خارج شدید.",
+    loggedOutSuccessfully: "از پنل خارج شدید.",
+    loggingOut: "در حال خروج…",
+    newPassword: "رمز تازه",
+    stayLoggedIn: "بله، هنوز اینجا هستم",
+    successfullyUnlocked: "ورود این حساب باز شد.",
+    username: "شماره موبایل",
+    usernameNotValid: "شماره موبایل معتبر نیست.",
+    youAreInactive: "مدتی است کاری نکرده‌اید و به‌زودی از پنل خارج می‌شوید. هنوز اینجا هستید؟",
+  },
+  error: {
+    logoutFailed: "خروج انجام نشد. دوباره تلاش کنید.",
+    notAllowedToAccessPage: "دوباره وارد شوید یا به مدیر بگویید.",
+    unauthorized: "از پنل خارج شده‌اید یا اجازه دیدن این بخش را ندارید.",
+    unauthorizedAdmin: "این حساب اجازه ورود به پنل را ندارد.",
+    userLocked: "ورود این حساب تا ۱۵ دقیقه بسته است. بعد دوباره تلاش کنید یا به مدیر بگویید.",
+    usernameAlreadyRegistered: "این شماره موبایل قبلاً برای یک همکار ثبت شده است.",
+    usernameOrPasswordIncorrect: "شماره موبایل یا رمز اشتباه است.",
+  },
+  fields: {
+    passwordsDoNotMatch: "دو رمز یکی نیستند. دوباره بنویسید.",
+  },
+  general: {
+    backToDashboard: "بازگشت به شروع کار",
+    newPassword: "رمز تازه",
+    notFound: "پیدا نشد",
+    nothingFound: "این صفحه پیدا نشد",
+    password: "رمز",
+    payloadSettings: "تنظیمات پنل",
+    resetPreferences: "برگشت چیدمان پنل به حالت اول",
+    resetPreferencesDescription: "ستون‌ها و ترتیبی که برای فهرست‌ها انتخاب کرده‌اید، به حالت اول برمی‌گردد.",
+    resettingPreferences: "کمی صبر کنید…",
+    sorryNotFound: "شاید لینک آن عوض شده باشد یا اجازه دیدنش را نداشته باشید.",
+  },
+  validation: {
+    username: "یک شماره موبایل معتبر وارد کنید.",
+  },
+} as const;
 
-  assert.equal(translations.fa.authentication.username, "شماره همراه");
-  assert.equal(
-    translations.fa.error.usernameOrPasswordIncorrect,
-    "شماره همراه یا رمز عبور اشتباه است.",
-  );
+test("the login, the logout and the account speak with the texts of the copy file", async () => {
+  const config = await configPromise;
+  const { t } = await initI18n({ config: config.i18n, context: "client", language: "fa" });
+  const payloadTexts = fa.translations as unknown as Record<keyof typeof panelTexts, object>;
+
+  for (const group of Object.keys(panelTexts) as (keyof typeof panelTexts)[]) {
+    for (const [key, text] of Object.entries(panelTexts[group])) {
+      const name = `${group}:${key}`;
+
+      assert.ok(key in payloadTexts[group], `Payload knows ${name}`);
+      assert.equal(t(name as Parameters<typeof t>[0]), text, name);
+    }
+  }
+});
+
+test("no text of the bundle is empty, because Payload would print its key", async () => {
+  const config = await configPromise;
+  const { authentication, lexical, ...groups } = config.i18n.translations.fa as Record<string, Record<string, string>>;
+
+  assert.ok(authentication && !("forgotPasswordQuestion" in authentication));
+  assert.ok(Object.values({ authentication, ...groups }).every((texts) => Object.values(texts).every(Boolean)));
+  assert.ok(lexical && Object.keys(lexical).length > 1, "the texts of the editor are still there");
+});
+
+test("the plugin keeps the texts of other sources", () => {
+  const { i18n } = adminPresentationPlugin({
+    i18n: {
+      translations: {
+        en: { validation: { required: "Fill this in" } },
+        fa: { lexical: { link: "پیوند" }, validation: { required: "پر کنید", username: "نام" } },
+      },
+    },
+  } as unknown as Config) as { i18n: { translations: Record<"en" | "fa", Record<string, object>> } };
+
+  assert.deepEqual(i18n.translations.en, { validation: { required: "Fill this in" } });
+  assert.deepEqual(i18n.translations.fa.lexical, { link: "پیوند" });
+  assert.deepEqual(i18n.translations.fa.validation, {
+    required: "پر کنید",
+    username: "یک شماره موبایل معتبر وارد کنید.",
+  });
+});
+
+test("the panel asks no other site for a picture of the person", async () => {
+  const config = await configPromise;
+
+  assert.equal(config.admin.avatar, "default");
 });
 
 test("payload config schedules the SDK payment event redispatch every minute on the commerce-payments queue", async () => {

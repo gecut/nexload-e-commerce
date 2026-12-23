@@ -61,18 +61,83 @@
   --doc-controls-height: calc(var(--spacing-control) + var(--space-16));
 }
 
-/* The closed menu's button scrolls away with the header, else it covers the start of the action row. */
-.template-default__nav-toggler-wrapper:not(
-  :has(+ .template-default--nav-open)
-) {
-  position: absolute;
+/* The header has a menu button of its own, which no keyboard reaches. The button of the frame is the only one. */
+.app-header__mobile-nav-toggler {
+  display: none;
 }
 
-/* The closed menu's button stands on the page edge, so the header leaves room for it. */
-/* From 1400px the centred page leaves enough. */
-@media (min-width: 769px) and (max-width: 1399px) {
-  .template-default:not(.template-default--nav-open) .app-header__content {
-    padding-inline-start: var(--space-32);
+/* Menu button, up to 1024px: on the page edge inside the header. It scrolls away with the header, */
+/* so it never meets the action row, which sticks to the top. rail.css places it on the open rail. */
+@media (max-width: 1024px) {
+  .template-default__nav-toggler-wrapper {
+    position: absolute;
+    inset-inline-start: var(--page-edge);
+    width: auto;
+  }
+
+  .template-default__nav-toggler {
+    justify-content: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-secondary);
+  }
+
+  .template-default__nav-toggler:hover {
+    background: var(--surface-tertiary);
+  }
+
+  .template-default__nav-toggler .hamburger {
+    display: block;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-header__content {
+    padding-inline-start: calc(var(--spacing-control) + var(--space-8));
+  }
+}
+
+/* Link to the account: 44px for a finger, with the icon itself on the page edge. Payload draws the icon almost white. */
+.app-header__account {
+  --icon-size: 25px;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  margin-inline-end: calc((var(--icon-size) - var(--spacing-control)) / 2);
+  border-radius: var(--radius-control);
+}
+
+.graphic-account .graphic-account__bg {
+  fill: var(--surface-tertiary);
+  stroke: none;
+}
+
+.graphic-account :is(.graphic-account__head, .graphic-account__body) {
+  fill: var(--muted);
+}
+
+.app-header__account:hover :is(.graphic-account__head, .graphic-account__body) {
+  fill: var(--accent);
+}
+
+.graphic-account--active .graphic-account__bg {
+  fill: var(--accent);
+}
+
+.app-header__account
+  .graphic-account--active
+  :is(.graphic-account__head, .graphic-account__body) {
+  fill: var(--background);
+}
+
+/* From 1025px the rail is always open. */
+@media (min-width: 1025px) {
+  .template-default__nav-toggler-wrapper {
+    display: none;
   }
 }
 
@@ -94,9 +159,10 @@
   --gutter-h: calc(var(--page-edge) * 2);
 }
 
-/* Title: the same place and size on a list and on a document, there at most two lines */
+/* Title: the same place and size on every page, on a document at most two lines */
 .doc-header,
-.template-default__wrap .collection-list {
+.template-default__wrap .collection-list,
+.template-default__wrap .not-found {
   margin-block-start: var(--space-8);
 }
 
@@ -109,7 +175,8 @@
 }
 
 .doc-header__title,
-.template-default__wrap .list-header__title {
+.template-default__wrap .list-header__title,
+.template-default__wrap .not-found h1 {
   font-size: var(--text-page-title);
   font-weight: var(--text-page-title--font-weight);
   line-height: 1.5;
@@ -228,12 +295,6 @@
   width: 18px;
 }
 
-.admin-brand__text {
-  display: flex;
-  flex-direction: column;
-  text-align: start;
-}
-
 .admin-brand__name {
   color: var(--foreground);
   font-size: var(--text-body);
@@ -241,29 +302,100 @@
   line-height: 1.3;
 }
 
-.admin-brand__tagline {
-  margin-block-start: 2px;
-  color: var(--muted);
-  font-size: var(--text-label);
-  font-weight: 400;
+/* Login and the other pages without the rail: one card in the middle */
+.template-minimal {
+  padding: var(--space-32) var(--page-edge);
 }
 
-/* Login header */
-.admin-login-header {
+.template-minimal__wrap {
+  --spacing-control: var(--spacing-control-lg);
+  max-width: 440px;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.template-minimal__wrap .btn {
+  width: 100%;
+  margin-block: var(--space-24) 0;
+}
+
+.template-minimal .form-header + .btn {
+  margin-block-start: 0;
+}
+
+.login__brand {
+  margin-block-end: var(--space-24);
+}
+
+/* The heading and the sentence below it */
+.admin-login-header,
+.template-minimal .form-header {
+  display: block;
   margin-block-end: var(--space-24);
   text-align: center;
 }
 
-.admin-login-header__title {
-  margin: 0 0 var(--space-8);
+.admin-login-header__title,
+.template-minimal .form-header h1,
+.logout__wrap h2 {
+  margin: 0;
   color: var(--foreground);
   font-size: var(--text-section-title);
   font-weight: var(--text-section-title--font-weight);
-  line-height: 1.45;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.admin-login-header__hint {
-  margin: 0;
+.admin-login-header__hint,
+.admin-login-help,
+.template-minimal .form-header p {
+  margin: var(--space-8) 0 0;
   color: var(--muted);
   font-size: var(--text-caption);
+  text-align: center;
+}
+
+.login__form__inputWrap {
+  gap: var(--space-24);
+  margin-block-end: 0;
+}
+
+.admin-login-help {
+  margin-block-start: var(--space-16);
+}
+
+/* The shop sends no email, so the link to a new password leads nowhere (an empty text would show its key). */
+/* The page behind it still opens, without the form that would promise an email. */
+.login__form > a,
+.forgot-password__form > :is(.field-type, .form-submit) {
+  display: none;
+}
+
+.forgot-password__form {
+  text-align: center;
+}
+
+.logout__wrap {
+  align-items: stretch;
+  gap: 0;
+}
+
+/* While the logout runs, its message stands in the card instead of covering the page. */
+.logout .loading-overlay {
+  position: static;
+}
+
+.logout .loading-overlay::after {
+  content: none;
+}
+
+/* Payload spreads the letters of this text, which breaks the joins of Persian letters. */
+.loading-overlay__text {
+  letter-spacing: normal;
+}
+
+/* Account: the panel has one language. */
+.payload-settings__language {
+  display: none;
 }

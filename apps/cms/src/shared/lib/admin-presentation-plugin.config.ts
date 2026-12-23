@@ -1,7 +1,10 @@
 import type { CollectionConfig, Config, DocumentTabCondition, EditConfig, GlobalConfig, Plugin } from "payload";
 
+import { deepMergeSimple } from "@payloadcms/translations/utilities";
+
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
+import { adminTranslations } from "./_admin-translations.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
 
@@ -91,6 +94,7 @@ export const adminPresentationPlugin: Plugin = Object.assign(
       .sort((left, right) => left.rank - right.rank || left.index - right.index)
       .map(({ collection }) => collection),
     globals: (config.globals ?? []).map(presentGlobal),
+    i18n: { ...config.i18n, translations: deepMergeSimple(config.i18n?.translations ?? {}, adminTranslations) },
   }),
   { order: ADMIN_PRESENTATION_ORDER },
 );

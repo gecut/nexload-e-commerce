@@ -40,6 +40,7 @@ import { SmsTestSend as SmsTestSend_6a0a7619ec647432b2ed99c6dc50de43 } from '@/a
 import { SmsCredit as SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656 } from '@/admin/sms-settings/credit.comp'
 import { BrandIcon as BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a } from '@/admin/brand/icon.comp'
 import { BrandLogo as BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21 } from '@/admin/brand/logo.comp'
+import { BrandLoginHelp as BrandLoginHelp_7e54226f94acfe6987c2f70d878f7355 } from '@/admin/brand/login-header.comp'
 import { BrandLoginHeader as BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355 } from '@/admin/brand/login-header.comp'
 import { DailyLinks as DailyLinks_3675232e090ac99d1726392c3904e3ea } from '@/admin/rail/daily-links.comp'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -88,6 +89,7 @@ export const importMap = {
   "@/admin/sms-settings/credit.comp#SmsCredit": SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656,
   "@/admin/brand/icon.comp#BrandIcon": BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a,
   "@/admin/brand/logo.comp#BrandLogo": BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21,
+  "@/admin/brand/login-header.comp#BrandLoginHelp": BrandLoginHelp_7e54226f94acfe6987c2f70d878f7355,
   "@/admin/brand/login-header.comp#BrandLoginHeader": BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355,
   "@/admin/rail/daily-links.comp#DailyLinks": DailyLinks_3675232e090ac99d1726392c3904e3ea,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

@@ -3,6 +3,7 @@ import type { CollectionSlug, ServerProps } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { WindowInfoProvider } from "@payloadcms/ui";
 import { captureLogs } from "@repo/observability/testing";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
@@ -58,7 +59,9 @@ async function renderLinks({ counts = {}, hidden = {}, isSignedOut = false, path
   } as unknown as ServerProps;
   const html = renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
-      <PathnameContext.Provider value={path}>{await DailyLinks(props)}</PathnameContext.Provider>
+      <PathnameContext.Provider value={path}>
+        <WindowInfoProvider breakpoints={{}}>{await DailyLinks(props)}</WindowInfoProvider>
+      </PathnameContext.Provider>
     </AppRouterContext.Provider>,
   );
 
