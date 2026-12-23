@@ -236,7 +236,9 @@ the root font is fixed at 13 px, because Payload's `rem` values expect 13 and it
 the collection. It is wrapped in React `cache`, so the rail and the page share one count. A failed
 count is `null`, never 0; the failures of one load are logged once per stage through the service
 logger. The start page asks for two stages, so it writes at most two lines. The menu and the widgets pass
-their props `user` and `permissions` untouched, never `req.user`: the cache compares objects.
+their props `user` and `permissions`. The cache key is the stage and the user id, not the objects:
+Next renders the not-found page beside every page, with `user` and `permissions` objects of its own,
+so a key of objects would count twice.
 
 A link to a list carries only `?where[status][equals]=…`. This short form keeps the filter panel
 closed. A `sort` or `limit` in the address would be saved as the person's preference, so links never
@@ -740,7 +742,8 @@ and 1280 px, as employee and as admin.
   the list tooltip. CSS hides the number in the dialog. In the tooltip number and words are one text, so CSS
   replaces the whole sentence.
 - The page `/admin/forgot` still opens by its address, although no email is ever sent. Its text sends the
-  person to the manager.
+  person to the manager. The page shows only this sentence and the link back: CSS hides the form,
+  because it would promise an email.
 
 ## 5.5 Search (B1)
 
