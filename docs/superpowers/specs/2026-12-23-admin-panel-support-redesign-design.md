@@ -631,8 +631,8 @@ collection, SDK collections included. `packages/schema` holds no path of an admi
    type a later date.
 6. **The date filter** is hidden, because it uses a Gregorian calendar. Lists sort by date instead.
 7. **The versions list and the "document is locked" dialog stay Gregorian.** Payload has no slot there.
-   `admin.dateFormat: "d MMMM yyyy، HH:mm"` at least puts the parts in the right order. The third such
-   place, the time of a later publication in articles, is hidden (B8) by one CSS rule: that menu holds
+   `admin.dateFormat: "d MMMM yyyy، HH:mm"` at least puts the parts of the versions list in the right order;
+   the dialog ignores it and prints a fixed English date (seen in Phase 1). The third such place, the time of a later publication in articles, is hidden (B8) by one CSS rule: that menu holds
    nothing else. The setting itself stays, because removing it changes a database enum (checked).
 8. **Percent:** one local field for every field whose name ends in `asisPoints`. No package owns this.
    Staff type `15` for 15 percent. Limits come from the field's own `min` and `max`, so 0 works for tax and
