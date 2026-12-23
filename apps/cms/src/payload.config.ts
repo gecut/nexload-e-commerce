@@ -234,6 +234,8 @@ export default buildConfig({
         Logo: "@/admin/brand/logo.comp#BrandLogo",
       },
     },
+    // For the dates without a slot for a component: the document header and the versions list.
+    dateFormat: "d MMMM yyyy، HH:mm",
     importMap: { baseDir: directory },
     meta: {
       description: "پنل مدیریت سفارش‌ها، کاتالوگ و محتوای فروشگاه کلاهت‌باکس",

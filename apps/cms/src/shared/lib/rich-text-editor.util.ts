@@ -1,4 +1,4 @@
-import type { Field, RichTextField } from "payload";
+import type { Field } from "payload";
 
 import type {
   EditorFeatureConfig,
@@ -6,6 +6,8 @@ import type {
 } from "@nexload-sdk/payload-editor";
 
 import { createEditor } from "@nexload-sdk/payload-editor";
+
+import { mapFields } from "./_map-fields.util";
 
 /** Relationship and upload policy shared by the root editor and every field editor. */
 export const editorFeatures = {
@@ -27,47 +29,14 @@ export function configureRichTextEditor (
   fieldName: string,
   preset: EditorPresetName
 ): Field[] {
-  return fields.map((field) => configureFieldEditor(
-    field, fieldName, preset
-  ));
-}
+  return mapFields(fields, (field) => {
+    if (field.type !== "richText" || field.name !== fieldName) {
+      return field;
+    }
 
-function configureFieldEditor(
-  field: Field,
-  fieldName: string,
-  preset: EditorPresetName,
-): Field {
-  if ("fields" in field && Array.isArray(field.fields)) {
     return {
       ...field,
-      fields: field.fields.map((child) => configureFieldEditor(
-        child, fieldName, preset
-      )),
-    } as Field;
-  }
-
-  if (field.type === "tabs") {
-    return {
-      ...field,
-      tabs: field.tabs.map((tab) => (
-        "fields" in tab
-          ? {
-              ...tab,
-              fields: tab.fields.map((child) => configureFieldEditor(
-                child, fieldName, preset
-              )),
-            }
-          : tab
-      )),
-    } as Field;
-  }
-
-  if (!("name" in field) || field.name !== fieldName || field.type !== "richText") {
-    return field;
-  }
-
-  return {
-    ...field,
-    editor: createEditor({ preset, features: editorFeatures, }),
-  } satisfies RichTextField;
+      editor: createEditor({ preset, features: editorFeatures, }),
+    };
+  });
 }

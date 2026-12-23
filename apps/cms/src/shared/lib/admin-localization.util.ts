@@ -9,6 +9,7 @@ import {
 } from "./_admin-entity-labels.constants";
 import { adminFieldLabels } from "./_admin-field-labels.constants";
 import { adminOptionLabels } from "./_admin-option-labels.constants";
+import { mapFields } from "./_map-fields.util";
 
 const entityDescriptions: Record<string, string> = {
   "article-categories": "دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.",
@@ -164,14 +165,6 @@ function localizeField(field: Field, overrides: EntityOverrides): Field {
   if (localized.type === "select") {
     localized.options = localizeOptions(localized.options);
   }
-  if ("fields" in localized && Array.isArray(localized.fields)) {
-    localized.fields = localized.fields.map((child) => localizeField(child, overrides));
-  }
-  if (localized.type === "tabs") {
-    localized.tabs = localized.tabs.map((tab) => (
-      "fields" in tab ? { ...tab, fields: tab.fields.map((child) => localizeField(child, overrides)) } : tab
-    ));
-  }
 
   return localized;
 }
@@ -190,7 +183,7 @@ export function localizeCollection(config: CollectionConfig): CollectionConfig {
       ...config.admin,
       description: config.admin?.description ?? entityDescriptions[config.slug],
     },
-    fields: config.fields.map((field) => localizeField(field, overrides)),
+    fields: mapFields(config.fields, (field) => localizeField(field, overrides)),
     labels: labels && !hasPersianLabel(config.labels?.plural) ? labels : config.labels,
   };
 }
@@ -202,7 +195,7 @@ export function localizeGlobal(config: GlobalConfig): GlobalConfig {
       ...config.admin,
       description: config.admin?.description ?? globalDescriptions[config.slug],
     },
-    fields: config.fields.map((field) => localizeField(field, {
+    fields: mapFields(config.fields, (field) => localizeField(field, {
       descriptions: {},
       labels: {},
       rows: adminRowLabelOverrides[config.slug] ?? {},

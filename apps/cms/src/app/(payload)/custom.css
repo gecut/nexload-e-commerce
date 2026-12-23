@@ -1468,6 +1468,11 @@ label.field-label:not(.unstyled) {
   background: var(--kb-surface-muted);
 }
 
+/* The SDK field always shows its calendar; a date that nobody may change needs none. */
+.jalali-date-field:has(> input[readonly]) .rdp-root {
+  display: none;
+}
+
 .jalali-date-field .rdp-month_caption {
   align-items: center;
   margin-block-end: 6px;

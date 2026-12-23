@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import configPromise from "../../payload.config";
+import { mapFields } from "./_map-fields.util";
 
 test("payload config installs nexload preset plugins with Tehran timezone and fa fallback", async () => {
   const config = await configPromise;
@@ -94,4 +95,47 @@ test("payload config keeps the declared order of hidden collections ahead of gro
   const position = (slug: string) => config.collections.findIndex((collection) => collection.slug === slug);
 
   assert.ok(position("wishlist-items") < position("reviews"));
+});
+
+// Payload adds these after the plugins ran, so the presentation plugin never sees them. Nobody is shown them.
+const isAddedByPayload = (kind: "collection" | "global", slug: string, path: string) => (
+  slug.startsWith("payload-")
+  || (kind === "global" && ["createdAt", "updatedAt"].includes(path))
+  || (slug === "staff" && (
+    ["lockUntil", "resetPasswordExpiration", "resetPasswordRequestedAt"].includes(path) || path.startsWith("sessions.")
+  ))
+);
+
+test("every date of the shop has the Jalali cell", async () => {
+  const config = await configPromise;
+  const entities = [
+    ...config.collections.map(({ fields, slug }) => ({ fields, kind: "collection" as const, slug })),
+    ...config.globals.map(({ fields, slug }) => ({ fields, kind: "global" as const, slug })),
+  ];
+  const checked: string[] = [];
+  const withoutCell: string[] = [];
+
+  for (const { fields, kind, slug } of entities) {
+    mapFields(fields, (field, path) => {
+      if (field.type === "date" && !isAddedByPayload(kind, slug, path)) {
+        const cell = field.admin?.components?.Cell as
+          | { clientProps?: { field?: { type?: string } }; path?: string }
+          | undefined;
+        const isJalali = cell?.path === "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell"
+          && cell.clientProps?.field?.type === "text";
+
+        checked.push(`${slug}.${path}`);
+        if (!isJalali) {
+          withoutCell.push(`${slug}.${path}`);
+        }
+      }
+
+      return field;
+    });
+  }
+
+  assert.deepEqual(withoutCell, []);
+  for (const path of ["customers.createdAt", "discounts.startsAt", "sms-messages.createdAt", "sms-settings.credit.readAt"]) {
+    assert.ok(checked.includes(path), `${path} is checked`);
+  }
 });

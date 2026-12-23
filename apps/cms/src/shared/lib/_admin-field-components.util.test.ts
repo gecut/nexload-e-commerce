@@ -1,0 +1,137 @@
+import type { CollectionConfig, DateField, Field } from "payload";
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
+
+const FIELD_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent";
+const CELL_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell";
+const display = { dateStyle: "medium", digits: "persian", timeStyle: "short", timeZone: "Asia/Tehran" };
+const dayDisplay = { dateStyle: "medium", digits: "persian", timeZone: "Asia/Tehran" };
+
+type Appearance = NonNullable<NonNullable<DateField["admin"]>["date"]>["pickerAppearance"];
+
+function attachDate(field: DateField): DateField {
+  const [attached] = attachFieldComponents([field]);
+
+  assert.equal(attached?.type, "date");
+
+  return attached as DateField;
+}
+
+function appearanceOf(field: DateField): unknown {
+  const component = attachDate(field).admin?.components?.Field as { clientProps: { appearance: unknown } };
+
+  return component.clientProps.appearance;
+}
+
+test("a date gets the Jalali field and cell", () => {
+  const { admin } = attachDate({
+    name: "paidAt",
+    type: "date",
+    admin: { readOnly: true, date: { pickerAppearance: "dayAndTime" } },
+  });
+
+  assert.deepEqual(admin?.components, {
+    Cell: { path: CELL_PATH, clientProps: { display, field: { name: "paidAt", type: "text", admin: {} } } },
+    Field: { path: FIELD_PATH, clientProps: { appearance: "dayAndTime", display, readOnly: true, timeZone: "Asia/Tehran" } },
+  });
+  assert.equal(admin.readOnly, true);
+  assert.equal(admin.disableListFilter, true);
+});
+
+test("a date without admin.readOnly has no readOnly key, so the permissions still lock it", () => {
+  const component = attachDate({ name: "paidAt", type: "date" }).admin?.components?.Field as { clientProps: object };
+
+  assert.equal("readOnly" in component.clientProps, false);
+});
+
+test("appearance: the four SDK values stay, anything else picks a day", () => {
+  const dateWith = (pickerAppearance: Appearance): DateField => ({
+    name: "paidAt", type: "date", admin: { date: { pickerAppearance } },
+  });
+
+  assert.equal(appearanceOf({ name: "paidAt", type: "date" }), "dayOnly");
+  assert.equal(appearanceOf(dateWith("default")), "dayOnly");
+  for (const appearance of ["dayAndTime", "dayOnly", "monthOnly", "timeOnly"] as const) {
+    assert.equal(appearanceOf(dateWith(appearance)), appearance);
+  }
+});
+
+test("an SDK component is replaced", () => {
+  const { admin } = attachDate({
+    name: "readAt",
+    type: "date",
+    admin: {
+      components: {
+        Cell: { path: CELL_PATH, clientProps: { display: dayDisplay } },
+        Field: { path: FIELD_PATH, clientProps: { appearance: "dayOnly", display: dayDisplay, timeZone: "Asia/Tehran" } },
+      },
+      date: { pickerAppearance: "dayOnly" },
+    },
+  });
+
+  assert.deepEqual(admin?.components, {
+    Cell: { path: CELL_PATH, clientProps: { display, field: { name: "readAt", type: "text", admin: {} } } },
+    Field: { path: FIELD_PATH, clientProps: { appearance: "dayOnly", display, timeZone: "Asia/Tehran" } },
+  });
+});
+
+test("a date that means a whole day shows no time", () => {
+  for (const name of ["updatedOn", "transferredAt", "startsAt", "endsAt"]) {
+    const { admin } = attachDate({ name, type: "date" });
+
+    assert.deepEqual(admin?.components, {
+      Cell: { path: CELL_PATH, clientProps: { display: dayDisplay, field: { name, type: "text", admin: {} } } },
+      Field: {
+        path: FIELD_PATH,
+        clientProps: { appearance: "dayOnly", display: dayDisplay, timeZone: "Asia/Tehran" },
+      },
+    });
+  }
+});
+
+test("other fields stay as they are and nested dates are attached", () => {
+  const text: Field = { name: "title", type: "text", admin: { readOnly: true } };
+  const [attachedText, attachedGroup] = attachFieldComponents([
+    text,
+    { name: "credit", type: "group", fields: [{ name: "readAt", type: "date" }] },
+  ]);
+
+  assert.deepEqual(attachedText, { name: "title", type: "text", admin: { readOnly: true } });
+  assert.deepEqual(attachedGroup, {
+    name: "credit",
+    type: "group",
+    fields: [attachDate({ name: "readAt", type: "date" })],
+  });
+});
+
+test("timestamps: a collection without them gets updatedAt, then createdAt, as its last two fields", () => {
+  const { fields } = withExplicitTimestamps({ slug: "tags", fields: [{ name: "title", type: "text" }] });
+  const translate = { t: (key: string) => key };
+
+  assert.deepEqual(fields.map((field) => ("name" in field ? field.name : "")), ["title", "updatedAt", "createdAt"]);
+  for (const field of fields.slice(1) as DateField[]) {
+    const { label, name, ...options } = field;
+
+    assert.deepEqual(options, {
+      type: "date",
+      admin: { disableBulkEdit: true, hidden: true, readOnly: true },
+      index: true,
+    });
+    assert.equal((label as (args: typeof translate) => string)(translate), `general:${name}`);
+  }
+});
+
+test("timestamps: a collection that declares one or switches them off stays unchanged", () => {
+  const collections: CollectionConfig[] = [
+    { slug: "tags", fields: [{ name: "createdAt", type: "date" }] },
+    { slug: "tags", fields: [{ name: "updatedAt", type: "date" }] },
+    { slug: "tags", fields: [{ name: "title", type: "text" }], timestamps: false },
+  ];
+
+  for (const collection of collections) {
+    assert.deepEqual(withExplicitTimestamps(collection), collection);
+  }
+});
