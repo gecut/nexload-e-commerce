@@ -126,6 +126,42 @@
         "/private/tmp/claude-501/s/512461673154/scratchpad/run-web-server-cms.sh"
       ],
       "port": 3000
+    },
+    {
+      "name": "preview-cms",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . /private/tmp/claude-501/s/751669049126/scratchpad/preview-secrets.env; set +a; pnpm turbo run build --filter=cms --ui stream && exec pnpm --filter cms start"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "preview-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . /private/tmp/claude-501/s/751669049126/scratchpad/preview-secrets.env; set +a; pnpm turbo run build --filter=api --ui stream && exec pnpm --filter api start"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "preview-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "export CMS_URL=http://localhost:3001; pnpm turbo run build --filter=web --ui stream && exec pnpm --filter web start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "dev-cms",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . /private/tmp/claude-501/s/751669049126/scratchpad/preview-secrets.env; set +a; exec pnpm --filter cms dev"
+      ],
+      "port": 3001
     }
   ]
 }
