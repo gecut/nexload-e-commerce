@@ -117,21 +117,21 @@ void test("with SMS off the card says so, keeps the credit, and never says that 
   );
 });
 
-void test("a credit that was never read, or whose last read failed, is no zero", async () => {
+void test("a credit that was never read, or whose last read failed, is no zero and not all is well", async () => {
   const never = await cardOf(shopWith({ enabled: true }));
   const failed = await cardOf(shopWith({ credit: { ...SMS_ON.credit, value: null }, enabled: true }));
 
-  assert.equal(textOf(never), "|پیامک و پرداخت|اعتبار پیامک: خوانده نشده است|مشکلی دیده نشد.|");
+  assert.equal(textOf(never), "|پیامک و پرداخت|اعتبار پیامک: خوانده نشده است|");
   assert.equal(
     textOf(failed),
-    "|پیامک و پرداخت|اعتبار پیامک: خوانده نشده است|آخرین بررسی: ۲ دی ۱۴۰۵، ۱۴:۳۰|مشکلی دیده نشد.|",
+    "|پیامک و پرداخت|اعتبار پیامک: خوانده نشده است|آخرین بررسی: ۲ دی ۱۴۰۵، ۱۴:۳۰|",
   );
 });
 
-void test("a used up credit is a zero", async () => {
+void test("a used up credit is a zero, and not all is well", async () => {
   const html = await cardOf(shopWith({ ...SMS_ON, credit: { ...SMS_ON.credit, value: 0 } }));
 
-  assert.ok(textOf(html).includes("|اعتبار پیامک: ۰ ریال|"));
+  assert.equal(textOf(html), "|پیامک و پرداخت|اعتبار پیامک: ۰ ریال|آخرین بررسی: ۲ دی ۱۴۰۵، ۱۴:۳۰|");
 });
 
 void test("an employee who asks for the card by its slug gets nothing, no read and no log line", async () => {

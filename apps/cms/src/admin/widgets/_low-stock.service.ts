@@ -4,6 +4,8 @@ import type { ListFilter } from "@/admin/work-queues/list-url.util";
 
 import { readCommercePolicy } from "@/modules/settings";
 
+import { ownRequest } from "./_own-request.util";
+
 export type LowStock = {
   /** `title` is the one of the model. */
   rows: { id: number; product: string; stock: number; title: string }[];
@@ -19,10 +21,7 @@ export const lowStockFilter = (threshold: number): ListFilter => ({
 
 /** The models on sale with the lowest stock, up to the limit that the shop has set. */
 export async function readLowStock(req: PayloadRequest, limit = 5): Promise<LowStock> {
-  // The cards share `req` at the same time, and Payload writes to the request it gets. So the setting is read on a
-  // request of its own, and the models on none.
-  const ownRequest = { payload: req.payload, user: req.user } as PayloadRequest;
-  const { inventory: { lowStockThreshold: threshold } } = await readCommercePolicy(ownRequest);
+  const { inventory: { lowStockThreshold: threshold } } = await readCommercePolicy(ownRequest(req));
   const { docs } = await req.payload.find({
     collection: "product-variants",
     depth: 1,

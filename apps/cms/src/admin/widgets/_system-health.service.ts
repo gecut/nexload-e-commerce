@@ -3,6 +3,8 @@ import type { CollectionSlug, PayloadRequest, Where } from "payload";
 import { readSmsCredit, readSmsSettings } from "@/modules/sms";
 import { startOfTehranDay } from "@/shared/lib";
 
+import { ownRequest } from "./_own-request.util";
+
 const DAY_MS = 24 * 60 * 60_000;
 
 /** An event that is younger than this may still be on its way to the order. */
@@ -25,13 +27,9 @@ export type SystemHealth = {
  * settings are read as the system.
  */
 export async function readSystemHealth(req: PayloadRequest, now = new Date()): Promise<SystemHealth> {
-  // The cards share `req` at the same time, and Payload writes to the request it gets. So each read of the settings
-  // has a request of its own, and the counts have none.
-  const ownRequest = () => ({ payload: req.payload, user: req.user }) as PayloadRequest;
-
   const [{ enabled }, { credit, readAt }, failedSms, unusualPayments, stuckPayments] = await Promise.all([
-    readSmsSettings(ownRequest()),
-    readSmsCredit(ownRequest()),
+    readSmsSettings(ownRequest(req)),
+    readSmsCredit(ownRequest(req)),
     countRows(req, "sms-messages", {
       status: { equals: "failed" },
       // The time it failed. It may have been queued long before.
