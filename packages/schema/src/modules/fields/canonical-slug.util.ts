@@ -37,7 +37,8 @@ export function canonicalSlug (options: SlugFieldOptions = {}) {
           ...overrides?.slug?.admin,
         },
       },
-      lock: { label: "قفل لینک", ...overrides?.lock, },
+      // A copy gets a link of its own, also when somebody typed the link of the first document.
+      lock: { disableDuplicate: true, label: "قفل لینک", ...overrides?.lock, },
     },
   });
   const slug = splitReservedFieldProps(slugConfig);
