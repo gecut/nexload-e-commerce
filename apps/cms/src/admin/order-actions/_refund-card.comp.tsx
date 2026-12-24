@@ -6,18 +6,18 @@ import type { z } from "zod";
 import { refundCauseLabels, refundStatusLabels } from "@repo/schema/payments/refund-labels";
 import { type ReactNode, useId, useState } from "react";
 
+import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 
 import { formatStaffDate, formatToman } from "@/shared/lib/staff-format.util";
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
-import { usePanelBlock } from "@/shared/ui/panel-block.hook";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { PanelTextField } from "@/shared/ui/panel-text-field.comp";
 import { SummaryList } from "@/shared/ui/summary-list.comp";
 import { formatCardNumber, formatSheba } from "@nexload-sdk/persian/bank";
 
-import { orderOperationsClient } from "./_operations.adapter";
+import { rejectRefund, settleRefund } from "./_operations.adapter";
 import { checkSettlement } from "./_settlement-check.util";
 
 type StaffRefund = z.output<typeof staffOrderViewSchema>["refunds"][number];
@@ -54,28 +54,33 @@ const Account = ({ destination }: AccountProps) => {
   );
 };
 
+/** The question before a rejection. It is open for one refund at a time, and the view has to know whether it is. */
+export type RefundRejection = { ask: (refundId: RefundId) => void; block: PanelBlock; refundId: RefundId | null };
+
 type RefundDeedsProps = {
   /** All buttons wait. */
   busy: boolean;
   dismiss: () => void;
+  orderedAt: string;
   refundId: RefundId;
   refusal: PanelRefusal | null;
+  rejection: RefundRejection;
   run: RunPanelCall;
 };
 
 /** What an admin does with an open refund: record the transfer, or reject it. */
-const RefundDeeds = ({ busy, dismiss, refundId, refusal, run }: RefundDeedsProps) => {
+const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, run }: RefundDeedsProps) => {
   const id = useId();
   const [reference, setReference] = useState("");
   const [date, setDate] = useState("");
   const [errors, setErrors] = useState<{ dateError: string | null; referenceError: string | null } | null>(null);
-  // The deeds go with the refund: it takes them as long as it is open.
-  const { close, isOpen, open, opener } = usePanelBlock(dismiss, true);
+  const { close, isOpen, opener } = rejection.block;
+  const isAsked = rejection.refundId === refundId;
   const places = refundPlaces(refundId);
   const refusalAt = (place: string) => (refusal?.place === place ? refusal.text : null);
 
   const settle = () => {
-    const checked = checkSettlement({ date, reference }, new Date());
+    const checked = checkSettlement({ date, reference }, { now: new Date(), orderedAt });
 
     if (!checked.ok) {
       dismiss();
@@ -86,16 +91,13 @@ const RefundDeeds = ({ busy, dismiss, refundId, refusal, run }: RefundDeedsProps
     const { transferReference, transferredAt } = checked;
 
     void run(
-      () => orderOperationsClient().payments.settleRefund({ refundId, transferReference, transferredAt }),
+      () => settleRefund({ refundId, transferReference, transferredAt }),
       { conflict: SETTLE_CONFLICT, done: "واریز ثبت شد.", place: places.settle },
     );
   };
 
   const reject = (note: string) => {
-    void run(
-      () => orderOperationsClient().payments.rejectRefund({ note, refundId }),
-      { done: "بازگشت وجه رد شد.", place: places.reject },
-    );
+    void run(() => rejectRefund({ note, refundId }), { done: "بازگشت وجه رد شد.", place: places.reject });
   };
 
   return (
@@ -128,7 +130,7 @@ const RefundDeeds = ({ busy, dismiss, refundId, refusal, run }: RefundDeedsProps
       {refusalAt(places.settle) && <p className="panel-error" role="alert">{refusalAt(places.settle)}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="main" onClick={settle}>ثبت واریز</PanelButton>
-        {isOpen ? (
+        {isAsked && isOpen ? (
           <ConfirmBlock
             busy={busy}
             confirmLabel="بله، بازگشت وجه رد شود"
@@ -139,7 +141,16 @@ const RefundDeeds = ({ busy, dismiss, refundId, refusal, run }: RefundDeedsProps
             refusal={refusalAt(places.reject)}
           />
         ) : (
-          <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>رد بازگشت وجه</PanelButton>
+          <PanelButton
+            disabled={busy}
+            kind="quiet"
+            onClick={() => {
+              rejection.ask(refundId);
+            }}
+            ref={isAsked ? opener : undefined}
+          >
+            رد بازگشت وجه
+          </PanelButton>
         )}
       </div>
     </>
@@ -169,13 +180,25 @@ export type RefundCardProps = {
   busy: boolean;
   /** Clears the refusal. */
   dismiss: () => void;
+  /** No transfer is older than the order. */
+  orderedAt: string;
   refunds: StaffRefund[];
   refusal: PanelRefusal | null;
+  rejection: RefundRejection;
   run: RunPanelCall;
 };
 
 /** The money that goes back to the customer of this order. Only for an admin, and only when there is a refund. */
-export function RefundCard({ blocked, busy, dismiss, refunds, refusal, run }: RefundCardProps) {
+export function RefundCard({
+  blocked,
+  busy,
+  dismiss,
+  orderedAt,
+  refunds,
+  refusal,
+  rejection,
+  run,
+}: RefundCardProps) {
   return (
     <section className="panel-card">
       <h2 className="panel-card__title" tabIndex={-1}>بازگشت وجه</h2>
@@ -188,8 +211,10 @@ export function RefundCard({ blocked, busy, dismiss, refunds, refusal, run }: Re
               <RefundDeeds
                 busy={busy || blocked !== null}
                 dismiss={dismiss}
+                orderedAt={orderedAt}
                 refundId={refund.id}
                 refusal={refusal}
+                rejection={rejection}
                 run={run}
               />
             </>

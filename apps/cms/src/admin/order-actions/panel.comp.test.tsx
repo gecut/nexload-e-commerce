@@ -125,6 +125,16 @@ void test("a shipped order has the link of the carrier and the correction of its
   assert.ok(readOnly.includes("پیگیری مرسوله"));
 });
 
+void test("the link of the carrier waits for the shipping", () => {
+  const stored = { trackingCode: "1234-AB", trackingUrl: "https://example.com/?code=1234-AB" };
+
+  for (const status of ["pending-payment", "paid", "processing", "shipped", "delivered", "cancelled", "expired"] as const) {
+    const isSent = status === "shipped" || status === "delivered";
+
+    assert.equal(draw({ actions: [], order: inStatus(status, stored) }).includes("پیگیری مرسوله"), isSent, status);
+  }
+});
+
 void test("a parcel without a code, such as a pickup, has no code to correct", () => {
   assert.deepEqual(buttonsOf(draw({ actions: ["delivered", "set-tracking-code"], order: inStatus("shipped") })), ["ثبت تحویل"]);
 });
@@ -161,6 +171,16 @@ void test("a refused settlement stands once, beside its button", () => {
 
   assert.equal(countOf(html, "ثبت نشد."), 1);
   assert.match(textOf(html), /\|ثبت نشد\.\|ثبت واریز\|/u);
+});
+
+void test("a refused rejection without its open question stands in the first card", () => {
+  const html = draw(
+    { order: inStatus("cancelled"), refunds: [pendingRefund] },
+    { isAdmin: true, refusal: { place: "refund-3-reject", text: "رد نشد." } },
+  );
+
+  assert.equal(countOf(html, "رد نشد."), 1);
+  assert.ok(html.indexOf("رد نشد.") < html.indexOf(">بازگشت وجه</h2>"));
 });
 
 void test("only an admin sees a refund card, and only when there is a refund", () => {

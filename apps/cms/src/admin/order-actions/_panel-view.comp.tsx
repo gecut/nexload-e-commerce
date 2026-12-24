@@ -18,10 +18,11 @@ import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { panelNotice } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
 
+import { cancelConsequence } from "./_cancel-consequence.util";
 import { OrderEvents } from "./_events.comp";
 import { type OrderMainAction, orderNextStep } from "./_next-step.util";
-import { orderOperationsClient } from "./_operations.adapter";
-import { RefundCard, refundPlaces } from "./_refund-card.comp";
+import { cancelOrder, correctTrackingCode, moveOrder } from "./_operations.adapter";
+import { RefundCard, refundPlaces, type RefundRejection } from "./_refund-card.comp";
 
 type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = StaffOrderView["actions"][number];
@@ -33,8 +34,6 @@ const mainSteps = {
 } as const satisfies Record<OrderMainAction, { done: string; label: string }>;
 
 const CANCEL_CONFLICT = "لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است.";
-const CLOSES_ORDER = "سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند.";
-const CLOSES_PAID_ORDER = `${CLOSES_ORDER} یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید.`;
 
 /** The one place of the card where an action of the server stands; its refusal has the same name. */
 function placeOf(action: StaffOrderAction): "cancel" | "main" | "tracking" {
@@ -42,6 +41,14 @@ function placeOf(action: StaffOrderAction): "cancel" | "main" | "tracking" {
     .with("processing", "shipped", "delivered", () => "main" as const)
     .with("cancel", () => "cancel" as const)
     .with("set-tracking-code", () => "tracking" as const)
+    .exhaustive();
+}
+
+/** Whether the parcel is or was on its way, so that the carrier knows it. */
+function wasSent(status: StaffOrderView["order"]["status"]): boolean {
+  return match(status)
+    .with("shipped", "delivered", () => true)
+    .with("pending-payment", "paid", "processing", "cancelled", "expired", () => false)
     .exhaustive();
 }
 
@@ -101,6 +108,8 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
 
   const refunds = isAdmin ? view.refunds : [];
   const openRefunds = refunds.filter(({ status }) => status === "pending");
+  const [askedRefundId, setAskedRefundId] = useState<RefundRejection["refundId"]>(null);
+  const rejectionBlock = usePanelBlock(dismiss, openRefunds.some(({ id }) => id === askedRefundId));
   const step = orderNextStep({
     hasOpenRefund: openRefunds.length > 0,
     isAdmin,
@@ -123,24 +132,20 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       return;
     }
     void run(
-      () => orderOperationsClient().orders.transition({
-        orderId,
-        status,
-        ...(checked ? { trackingCode: checked.code } : {}),
-      }),
+      () => moveOrder({ orderId, status, ...(checked ? { trackingCode: checked.code } : {}) }),
       { done: mainSteps[status].done, place: "main" },
     );
   };
 
-  const cancelOrder = (reason: string) => {
+  const cancel = (reason: string) => {
     void run(
-      () => orderOperationsClient().orders.cancelByStaff({ orderId, reason }),
+      () => cancelOrder({ orderId, reason }),
       { conflict: CANCEL_CONFLICT, done: "سفارش لغو شد.", place: "cancel" },
     );
   };
 
   const saveCode = (trackingCode: string) => run(
-    () => orderOperationsClient().orders.setTrackingCode({ orderId, trackingCode }),
+    () => correctTrackingCode({ orderId, trackingCode }),
     { done: "کد رهگیری ذخیره شد.", place: "tracking" },
   );
 
@@ -160,13 +165,14 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
     <CancelPart
       block={cancellation}
       busy={isWaiting}
-      consequence={order.status === "pending-payment" ? CLOSES_ORDER : CLOSES_PAID_ORDER}
-      onConfirm={cancelOrder}
+      consequence={cancelConsequence(order.status)}
+      onConfirm={cancel}
       refusal={refusalAt("cancel")}
     />
   );
 
-  const trackingPart = (canCorrect || order.trackingUrl !== null) && (
+  const trackingUrl = wasSent(order.status) ? order.trackingUrl : null;
+  const trackingPart = (canCorrect || trackingUrl !== null) && (
     <TrackingCorrection
       block={correction}
       busy={isWaiting}
@@ -174,7 +180,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       code={order.trackingCode}
       onSave={saveCode}
       refusal={refusalAt("tracking")}
-      trackingUrl={order.trackingUrl}
+      trackingUrl={trackingUrl}
     />
   );
 
@@ -189,7 +195,8 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
           drawnPlaces: [
             ...(cancellation.isOpen ? ["cancel"] : []),
             ...(correction.isOpen ? ["tracking"] : []),
-            ...openRefunds.flatMap(({ id }) => Object.values(refundPlaces(id)))
+            ...openRefunds.map(({ id }) => refundPlaces(id).settle),
+            ...(rejectionBlock.isOpen && askedRefundId !== null ? [refundPlaces(askedRefundId).reject] : [])
           ],
           refusal,
         })}
@@ -218,7 +225,23 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
         )}
       </NextStepCard>
       {refunds.length > 0 && (
-        <RefundCard blocked={blocked} busy={busy} dismiss={dismiss} refunds={refunds} refusal={refusal} run={run} />
+        <RefundCard
+          blocked={blocked}
+          busy={busy}
+          dismiss={dismiss}
+          orderedAt={order.createdAt}
+          refunds={refunds}
+          refusal={refusal}
+          rejection={{
+            ask: (refundId) => {
+              setAskedRefundId(refundId);
+              rejectionBlock.open();
+            },
+            block: rejectionBlock,
+            refundId: askedRefundId,
+          }}
+          run={run}
+        />
       )}
       <OrderEvents events={view.events} />
     </>

@@ -3,42 +3,54 @@ import test from "node:test";
 
 import { checkSettlement } from "./_settlement-check.util";
 
-const now = new Date("2026-12-25T10:00:00.000Z");
+// 4 دی ۱۴۰۵, 09:00 in Tehran: before the noon that a typed date is stored with. The order is of 1 دی, late in the evening.
+const days = { now: new Date("2026-12-25T05:30:00.000Z"), orderedAt: "2026-12-22T20:15:00.000Z" };
 const EMPTY_REFERENCE = "شماره پیگیری واریز را وارد کنید.";
-const WRONG_DATE = "تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید.";
+const WRONG_DATE = "تاریخ معتبر نیست. مثلاً ۱۴۰۵/۰۷/۱۵ بنویسید.";
+
+const checkDate = (date: string) => checkSettlement({ date, reference: "8842" }, days);
 
 test("a reference without a date was transferred now", () => {
-  assert.deepEqual(checkSettlement({ date: " ", reference: "8842" }, now), {
+  assert.deepEqual(checkDate(" "), {
     ok: true,
-    transferredAt: "2026-12-25T10:00:00.000Z",
+    transferredAt: "2026-12-25T05:30:00.000Z",
     transferReference: "8842",
   });
 });
 
-test("the date of the example is the 20th of January at noon in Tehran", () => {
-  const checked = checkSettlement({ date: "۱۴۰۵/۱۰/۳۰", reference: "8842" }, now);
+test("the days from the order until today are possible, whatever the hour is", () => {
+  const possible = { "۱۴۰۵/۱۰/۰۱": "2026-12-22", "1405-10-02": "2026-12-23", "۱۴۰۵/۱۰/۰۴": "2026-12-25" };
 
-  assert.equal(checked.ok && checked.transferredAt, "2027-01-20T08:30:00.000Z");
+  for (const [date, day] of Object.entries(possible)) {
+    const checked = checkDate(date);
+
+    assert.equal(checked.ok && checked.transferredAt, `${day}T08:30:00.000Z`, date);
+  }
 });
 
-test("a reference with Persian digits and spaces is stored as the bank writes it", () => {
-  const checked = checkSettlement({ date: "", reference: " ۸۸۴۲\u200E " }, now);
+test("a day after today, before the order, or of another calendar is a wrong date", () => {
+  for (const date of ["۱۴۰۵/۱۰/۰۵", "1505/01/01", "۱۴۰۵/۰۹/۳۰", "1404/10/04", "2026/12/25", "2026-12-25"]) {
+    assert.deepEqual(checkDate(date), { dateError: WRONG_DATE, ok: false, referenceError: null }, date);
+  }
+});
 
-  assert.equal(checked.ok && checked.transferReference, "8842");
+test("a copied reference and a copied date lose their invisible marks and Persian digits", () => {
+  assert.deepEqual(checkSettlement({ date: "\u200E۱۴۰۵/۱۰/۰۳\u200F", reference: " ۸۸۴۲\u200E " }, days), {
+    ok: true,
+    transferredAt: "2026-12-24T08:30:00.000Z",
+    transferReference: "8842",
+  });
+  assert.equal(checkDate("\u200E").ok, true);
 });
 
 test("an empty reference and an unreadable date each say their sentence", () => {
-  assert.deepEqual(checkSettlement({ date: "", reference: "  " }, now), {
+  assert.deepEqual(checkSettlement({ date: "", reference: "  " }, days), {
     dateError: null,
     ok: false,
     referenceError: EMPTY_REFERENCE,
   });
-  assert.deepEqual(checkSettlement({ date: "۱۴۰۵/۱۳/۰۱", reference: "8842" }, now), {
-    dateError: WRONG_DATE,
-    ok: false,
-    referenceError: null,
-  });
-  assert.deepEqual(checkSettlement({ date: "دیروز", reference: "" }, now), {
+  assert.deepEqual(checkDate("۱۴۰۵/۱۳/۰۱"), { dateError: WRONG_DATE, ok: false, referenceError: null });
+  assert.deepEqual(checkSettlement({ date: "دیروز", reference: "" }, days), {
     dateError: WRONG_DATE,
     ok: false,
     referenceError: EMPTY_REFERENCE,

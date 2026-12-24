@@ -883,7 +883,7 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 - [x] **Step 1: Write the failing tests.** All texts: copy file, §کد رهگیری to §وقتی کاری انجام نمی‌شود.
   - `operationErrorText`: a `CMSOperationError` of each of the six codes gives its row; `CONFLICT` with a second argument gives that argument; `new Error("x")` gives the row «خطای بی‌نام».
   - `checkTrackingCode`: `" ۱۲۳۴-AB "` gives `{ code: "1234-AB", ok: true }`; `""` is ok when not required and the "empty" sentence when required; `"ab"`, 65 letters and `"کد۱۲"` give the "wrong code" sentence. `orderBounds.trackingCode` deep-equals `customOrderBounds.trackingCode`; the check reads the first.
-  - `runPanelCall`: success with `done` calls `toast(done)`, `reload`, `refresh` once each, in this order; success without `done` calls none of them (file download); a certain refusal gives `{ place, text }`, calls `reload` once, and neither `toast` nor `refresh`; an unknown outcome also calls `refresh`, once a read has worked.
+  - `runPanelCall`: success with `done` calls `toast(done)`, `reload`, `refresh` once each, in this order; success without `done` calls none of them (file download); a certain refusal gives `{ place, text }`, calls `reload` once, and neither `toast` nor `refresh`; an unknown outcome and a `CONFLICT` also call `refresh`, once a read has worked.
   - `staff-panel.comp.test.tsx` (`renderToStaticMarkup`): the frame shows the waiting text, the failure with its button, and the view; the card shows the receiver's four rows only with `receiver`: `+989121234567` prints as `<bdi dir="ltr">0912 123 4567</bdi>` (`formatIranMobile`), the postal code with Latin digits in `<bdi dir="ltr">`; `notice` has `role="alert"`; `Timeline` renders `<details>` without `open`, prints «همکار» for `staff` and «سامانه» for `service` and `system`, and the empty text for `[]`; `TrackingCorrection` without `canCorrect` and without `trackingUrl` renders nothing.
 - [x] **Step 2:** Run `cd apps/cms && bun test src/shared/ui src/shared/lib/operation-error-text.util.test.ts src/shared/lib/tracking-code.util.test.ts`. Expected: FAIL with "Cannot find module".
 - [x] **Step 3: Implement.** Only `staff-panel.hook.ts` imports from `@payloadcms/ui` (`toast`, `useFormModified`, `useRouteCache`); it is the only place that calls `clearRouteCache()`.
@@ -899,14 +899,14 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 
 **Files:**
 
-- Create: `apps/cms/src/admin/order-actions/_panel-view.comp.tsx`, `_refund-card.comp.tsx`, `_settlement-check.util.ts` with its test, `panel.comp.test.tsx` (same folder); `apps/cms/src/shared/ui/panel-text-field.comp.tsx`
+- Create: `apps/cms/src/admin/order-actions/_panel-view.comp.tsx`, `_refund-card.comp.tsx`, `_settlement-check.util.ts` and `_cancel-consequence.util.ts` with their tests, `_operations.adapter.test.ts`, `panel.comp.test.tsx` (same folder); `apps/cms/src/shared/ui/panel-text-field.comp.tsx`
 - Modify: `panel.comp.tsx` (rewrite), `_events.comp.tsx` (maps events to `Timeline`)
 - Delete: `_refund-list.comp.tsx`, `_pending-refund-forms.comp.tsx`
 
 **Interfaces:**
 
 - Consumes: everything of Tasks 21 to 24; `statusTone("orders", status)`; `isAdmin` from `@/shared/lib/principal.access` (this file, not the index with server code)
-- Produces: `OrderPanelView(props: { blocked: string | null; busy: boolean; dismiss: () => void; isAdmin: boolean; refusal: PanelRefusal | null; run: RunPanelCall; view: StaffOrderView })`; `RefundCard({ blocked, busy, dismiss, refunds, refusal, run })`. The export `OrderActionsPanel`, its path and the root class `order-actions` stay: `order.collection.ts:57` and `form.css` find the panel by them.
+- Produces: `OrderPanelView(props: { blocked: string | null; busy: boolean; dismiss: () => void; isAdmin: boolean; refusal: PanelRefusal | null; run: RunPanelCall; view: StaffOrderView })`; `RefundCard({ blocked, busy, dismiss, orderedAt, refunds, refusal, rejection, run })`. The export `OrderActionsPanel`, its path and the root class `order-actions` stay: `order.collection.ts:57` and `form.css` find the panel by them.
 
 - [x] **Step 1: Write the failing tests** (`renderToStaticMarkup`, a `baseView` with status `paid`):
   - Employee on `paid`: the sentence, one main button «شروع آماده‌سازی», the quiet line, no «لغو سفارش», no receiver. Admin with `actions: ["processing", "cancel"]`: «لغو سفارش», no quiet line.
@@ -923,7 +923,7 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 | Forward step     | `orders.transition({ orderId, status, trackingCode? })`; the code only for `shipped` and only when not empty      | no                      |
 | Cancel           | `orders.cancelByStaff({ orderId, reason })`; consequence "unpaid" for `pending-payment`, "paid" for all others    | yes                     |
 | Correct the code | `orders.setTrackingCode({ orderId, trackingCode })`                                                               | no                      |
-| Settle           | `payments.settleRefund({ refundId, transferReference, transferredAt })`; empty date = now, else `parseJalaliDate` | yes                     |
+| Settle           | `payments.settleRefund({ refundId, transferReference, transferredAt })`; empty date = now, else `parseJalaliDate`, from the day of the order until today | yes                     |
 | Reject           | `payments.rejectRefund({ note, refundId })`, through `ConfirmBlock`                                               | no                      |
 
 Before a call, `checkTrackingCode`, an empty reference and an unreadable date show their sentence and send nothing. Sheba and card number print through `formatSheba` and `formatCardNumber` (`@nexload-sdk/persian/bank`).
