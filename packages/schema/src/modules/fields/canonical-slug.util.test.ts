@@ -29,7 +29,7 @@ async function save (
   data: Record<string, unknown>,
   originalDoc?: Record<string, unknown>
 ): Promise<unknown> {
-  let value = data.slug;
+  let value = data[field.name];
 
   for (const hook of field.hooks?.beforeValidate ?? []) {
     value = await hook({
@@ -63,9 +63,38 @@ test("the link of an article that was published once stays", async () => {
   assert.equal(await save(articleSlug, { ...published, title: summer, }, published), "کلاه-زمستانی");
 });
 
+// Saving a draft skips the validation, so a document can be stored before it has a title.
+const untitled = { publishedAt: null, slug: null, slugLock: true, title: null, };
+
+for (const [rule, slugField] of [["the default rule", defaultSlug], ["the rule of articles", articleSlug]] as const) {
+  test(`${rule}: a document first saved without a title gets its link from the first title`, async () => {
+    assert.equal(await save(slugField, { ...untitled, title: winter, }, untitled), "کلاه-زمستانی");
+  });
+}
+
+test("a link with another field name follows the title while it is empty, and then stays", async () => {
+  const entity = defineEntity({ name: "Handle", fields: { handle: canonicalSlug({ name: "handle", }).slug, }, });
+  const handle = payloadFields(entity).field("handle") as TextField;
+  const before = { handle: null, handleLock: true, title: null, };
+  const after = { handle: "کلاه-زمستانی", handleLock: true, title: winter, };
+
+  assert.equal(await save(handle, { ...before, title: winter, }, before), "کلاه-زمستانی");
+  assert.equal(await save(handle, { ...after, title: summer, }, after), "کلاه-زمستانی");
+});
+
 test("a link typed by hand is kept", async () => {
   assert.equal(await save(defaultSlug, { ...stored, slug: "My Cap", slugLock: false, }, stored), "My-Cap");
 });
+
+for (const entity of [articleEntity, pageEntity]) {
+  test(`${entity.name}: nobody can type the publish time`, () => {
+    const publishedAt = payloadFields(entity).all()
+      .find((field) => "name" in field && field.name === "publishedAt");
+
+    assert.equal(publishedAt?.type, "date");
+    assert.equal(publishedAt.admin?.readOnly, true);
+  });
+}
 
 const staysHelp = "با تغییر لینک، لینک قبلی کار نمی‌کند.";
 const followsHelp = "تا اولین انتشار از عنوان ساخته می‌شود و بعد ثابت می‌ماند. با تغییر لینک، لینک قبلی کار نمی‌کند.";

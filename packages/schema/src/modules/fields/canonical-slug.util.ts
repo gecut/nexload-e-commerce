@@ -16,7 +16,8 @@ const buttonLabels = {
 
 /**
  * The public link of a document, and its lock. It is built from the title once and then stays, because a changed link
- * breaks the old one. `options` win over every default, key by key.
+ * breaks the old one. A draft saved without a title has no link yet, so it takes the first title. `options` win over
+ * every default, key by key.
  */
 export function canonicalSlug (options: SlugFieldOptions = {}) {
   const { labels, overrides, ...rest } = options;
@@ -24,7 +25,7 @@ export function canonicalSlug (options: SlugFieldOptions = {}) {
     slugConfig,
     lockConfig
   ] = slugField({
-    regenerateOnSourceChange: false,
+    regenerateOnSourceChange: (stored) => !stored[options.name ?? "slug"],
     ...rest,
     labels: { ...buttonLabels, ...labels, },
     overrides: {

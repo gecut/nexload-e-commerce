@@ -59,15 +59,16 @@ export const articleEntity = defineEntity({
       payload: { label: "نویسنده", maxDepth: 1, },
       relationTo: "staff",
     }),
+    // A copy was never published, so its link must follow its title.
     publishedAt: canonicalJalaliDate(
       "publishedAt", {
         nullable: true,
-        overrides: { admin: { readOnly: true, }, label: "زمان انتشار", },
+        overrides: { admin: { readOnly: true, }, disableDuplicate: true, label: "زمان انتشار", },
       }
     ),
     publishedBy: field.relationship({
       nullable: true,
-      payload: { label: "منتشرکننده", maxDepth: 1, },
+      payload: { disableDuplicate: true, label: "منتشرکننده", maxDepth: 1, },
       relationTo: "staff",
     }),
     seoTitle: field.text({
