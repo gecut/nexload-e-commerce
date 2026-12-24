@@ -45,9 +45,9 @@ function attachDateComponents(field: DateField): DateField {
             display,
             /*
              * Payload hands a custom field only the lock of the permissions, not `admin.readOnly`. The key is absent
-             * for other dates, because `false` would override that lock.
+             * for other dates, because `false` would override that lock. Those have a calendar, and it ends with next year.
              */
-            ...(field.admin?.readOnly ? { readOnly: true } : {}),
+            ...(field.admin?.readOnly ? { readOnly: true } : { calendarYearsAhead: 1 }),
             timeZone: TEHRAN_TIME_ZONE,
           },
           path: "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent",

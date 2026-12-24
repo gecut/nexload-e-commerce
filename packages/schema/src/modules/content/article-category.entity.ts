@@ -4,15 +4,7 @@ import { canonicalSlug } from "../fields/index";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",
-  overrides: {
-    slug: {
-      index: true,
-      label: "نامک",
-      required: true,
-      unique: true,
-    },
-    lock: { label: "قفل نامک", },
-  },
+  overrides: { slug: { index: true, required: true, unique: true, }, },
 });
 
 export const articleCategoryEntity = defineEntity({

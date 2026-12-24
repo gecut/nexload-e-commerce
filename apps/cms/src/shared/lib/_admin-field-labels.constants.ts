@@ -148,7 +148,6 @@ export const adminFieldLabels: Record<string, string> = {
   shippingMethodSnapshot: "تصویر روش ارسال",
   sku: "شناسه انبار (SKU)",
   slug: "نشانی (Slug)",
-  slugLock: "قفل نشانی",
   sortOrder: "ترتیب نمایش",
   startsAt: "شروع اعتبار",
   status: "وضعیت",

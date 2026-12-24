@@ -6,14 +6,17 @@ import { canonicalJalaliDate, canonicalSlug } from "../fields/index";
 
 const { slug, slugLock, } = canonicalSlug({
   source: "title",
+  // An article saves itself while somebody types its title. `publishedAt` stays when it is taken off the site.
+  regenerateOnSourceChange: (stored) => stored.publishedAt == null,
   overrides: {
     slug: {
+      admin: {
+        description: "تا اولین انتشار از عنوان ساخته می‌شود و بعد ثابت می‌ماند. با تغییر لینک، لینک قبلی کار نمی‌کند.",
+      },
       index: true,
-      label: "نامک",
       required: true,
       unique: true,
     },
-    lock: { label: "قفل نامک", },
   },
 });
 
@@ -59,7 +62,7 @@ export const articleEntity = defineEntity({
     publishedAt: canonicalJalaliDate(
       "publishedAt", {
         nullable: true,
-        overrides: { label: "زمان انتشار", },
+        overrides: { admin: { readOnly: true, }, label: "زمان انتشار", },
       }
     ),
     publishedBy: field.relationship({

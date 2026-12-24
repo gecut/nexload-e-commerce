@@ -11,7 +11,7 @@
 .field-type.confirm-password input,
 .textarea-outer > textarea,
 .money-field > input,
-.jalali-date-field > input,
+.jalali-date-field__input,
 .condition-value-text,
 .condition-value-number,
 .react-select .rs__control,
@@ -39,7 +39,7 @@
 
 .field-type__wrap input::placeholder,
 .field-type textarea::placeholder,
-.jalali-date-field > input::placeholder,
+.jalali-date-field__input::placeholder,
 .react-select .rs__placeholder {
   color: var(--box-placeholder, var(--field-placeholder));
   font-size: inherit;
@@ -94,6 +94,7 @@
     > .textarea-outer
     > textarea:read-write:hover,
   .field-type:not(.error, :has(> .field-error)) > input:read-write:hover,
+  .jalali-date-field:not(.error) .jalali-date-field__input:read-write:hover,
   .react-select:not(.react-select--error) .rs__control:hover,
   .rich-text-lexical:not(.error, .rich-text-lexical--read-only)
     > .rich-text-lexical__wrap
@@ -104,6 +105,7 @@
 
 /* Error. A money field has no class for it, only the message. */
 .field-type.error > input,
+.jalali-date-field.error .jalali-date-field__input,
 .field-type.error > .field-type__wrap > input,
 .field-type.error > .field-type__wrap > div > input,
 .field-type.error > .field-type__wrap > .textarea-outer > textarea,
@@ -145,9 +147,9 @@
 /*
  * No box: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
- * The money and date fields of the package have neither class, only the lock of their input. The three documents in
- * the last rule are the ones with stored amounts or dates, so there the lock counts from the first paint,
- * except for the one date of an order that staff may change. The phone of a customer is open only in a new one.
+ * The money field of the package has neither class, only the lock of its input. The three documents in the last rule are
+ * the ones with stored amounts, so there the lock counts from the first paint. The phone of a customer is open only in a
+ * new one. A stored date is text, not an input.
  */
 :where(
     .field-stored,
@@ -161,8 +163,7 @@
     .rich-text-lexical--read-only,
     .checkbox--read-only,
     .radio-group--read-only,
-    .money-field:has(> input:read-only),
-    .jalali-date-field:has(> input:read-only)
+    .money-field:has(> input:read-only)
   ),
 :where(.field-stored):where(
   .read-only,
@@ -176,15 +177,9 @@
     .collection-edit--custom-orders,
     .global-edit--sms-settings
   )
-  :where(
-    .money-field:has(> input:read-only),
-    .jalali-date-field:has(
-      > input:read-only:not(#field-paymentDeadline, #field-depositDeadline)
-    )
-  ),
+  :where(.money-field:has(> input:read-only)),
 :where(.collection-edit--customers.collection-edit--is-editing)
   :where(.read-only:has(> .field-type__wrap #field-phone)) {
-  --calendar: none;
   --check-edge: var(--border);
   --check-fill: transparent;
   --check-mark: var(--foreground);
@@ -215,7 +210,6 @@
   --check-edge: initial;
   --check-fill: initial;
   --check-mark: initial;
-  --calendar: block;
 }
 
 /* The two order pages are the exception: stored values are white boxes there. */
@@ -326,20 +320,33 @@ label.field-label:not(.unstyled) {
 }
 
 /* The date fields say direction: ltr on the input, which puts the time before the day. */
-.jalali-date-field > input {
+.jalali-date-field__input {
   direction: rtl;
 }
 
-/* The package always shows its calendar; a date that nobody may change needs none. */
-.jalali-date-field .rdp-root {
-  display: var(--calendar, block);
+/* A date that nobody may change. It has a box only where the other stored values have one. */
+.jalali-date-field__text {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-control);
+  padding-inline: var(--box-pad, 0px);
+  border: var(--box-edge, 0);
+  border-radius: var(--radius-control);
+  background: var(--box-fill, transparent);
+  font-size: var(--text-field);
+}
+
+/* The calendar floats. Its surface is in overlay.css. */
+.jalali-date-field__calendar {
+  margin-block-start: var(--space-8);
 }
 
 /* The package takes its clear button away while a form loads or saves. This keeps its place, so nothing jumps. */
 form:not([data-form-ready="true"])
-  .jalali-date-field:has(> input:read-only:not(:placeholder-shown))::after {
+  .jalali-date-field:has(
+    .jalali-date-field__input:read-only:not(:placeholder-shown)
+  )::after {
   content: "";
-  display: var(--calendar, block);
   height: var(--spacing-control);
 }
 
@@ -692,8 +699,7 @@ form:not([data-form-ready="true"])
 
 .btn:is(.btn--style-secondary, .btn--style-pill, .btn--style-subtle):not(
     .list-create-new-doc__create-new-button
-  ),
-.slug-field-component .btn {
+  ) {
   --bg-color: var(--surface-tertiary);
   --color: var(--foreground);
   --hover-bg: var(--border);
@@ -703,8 +709,7 @@ form:not([data-form-ready="true"])
 .btn:is(.btn--style-secondary, .btn--style-pill, .btn--style-subtle):is(
     .btn--disabled,
     :disabled
-  ),
-.slug-field-component .btn:disabled {
+  ) {
   --color: var(--field-placeholder);
   --hover-bg: var(--bg-color);
   --hover-color: var(--color);
@@ -744,12 +749,13 @@ form:not([data-form-ready="true"])
   border-end-end-radius: var(--radius-control);
 }
 
-/* A quiet button: only text at rest */
-.jalali-date-field > button {
-  align-self: flex-start;
+/* A quiet button: only text at rest. On a line of its own, its text starts where the value above it starts. */
+.jalali-date-field__clear,
+.slug-field-component .btn {
   min-height: var(--spacing-control);
+  margin: 0;
   margin-inline-start: calc(-1 * var(--space-16));
-  padding-inline: var(--space-16);
+  padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
@@ -759,16 +765,31 @@ form:not([data-form-ready="true"])
   cursor: pointer;
 }
 
-.jalali-date-field > button:hover {
+.jalali-date-field__clear:hover,
+.slug-field-component .btn:not(:disabled):hover {
   background: var(--surface-tertiary);
 }
 
-/* Slug: the box with its two buttons beside it. Payload's style leaves room for icons inside the box. */
+.slug-field-component .btn:disabled {
+  color: var(--field-placeholder);
+  cursor: default;
+}
+
+.jalali-date-field__clear {
+  align-self: flex-start;
+}
+
+/* Slug: the link as text, or its box, with the one button beside it. */
 .slug-field-component > div {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-8);
+  align-items: center;
+  gap: var(--space-8) var(--space-24);
+}
+
+.slug-field-component__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .slug-field-component .field-type.text {
@@ -776,16 +797,9 @@ form:not([data-form-ready="true"])
   margin: 0;
 }
 
+/* Payload's style leaves room for icons inside the box. */
 .slug-field-component .field-type.text:not(.has-many) input {
   padding-inline-end: var(--box-pad, var(--space-16));
-}
-
-.slug-field-component .btn {
-  min-height: var(--spacing-control);
-  margin: 0;
-  padding-inline: var(--space-16);
-  border-radius: var(--radius-control);
-  font-weight: 600;
 }
 
 /* A finger needs 44px. */

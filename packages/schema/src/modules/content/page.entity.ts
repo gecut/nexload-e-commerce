@@ -17,7 +17,7 @@ export const pageEntity = defineEntity({
     slugLock,
     content: field.richText({ schema: z.unknown(), }),
     publishedAt: canonicalJalaliDate(
-      "publishedAt", { nullable: true, }
+      "publishedAt", { nullable: true, overrides: { admin: { readOnly: true, }, }, }
     ),
     seoTitle: field.text({ maxLength: 70, nullable: true, }),
     seoDescription: field.textarea({ maxLength: 170, nullable: true, }),

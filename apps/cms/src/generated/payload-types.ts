@@ -476,6 +476,9 @@ export interface Product {
   reviewCount: number;
   ratingSum: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   searchKey?: string | null;
@@ -542,6 +545,9 @@ export interface ProductCategory {
 export interface Category {
   id: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   description?: string | null;
@@ -635,6 +641,9 @@ export interface ProductTag {
 export interface Tag {
   id: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
@@ -1610,6 +1619,9 @@ export interface SmsProvider {
 export interface HatModel {
   id: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   description?: string | null;
@@ -1696,6 +1708,9 @@ export interface DecorationMethod {
 export interface ArticleCategory {
   id: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   description?: string | null;
@@ -1713,6 +1728,9 @@ export interface Article {
   id: number;
   category: number | ArticleCategory;
   title: string;
+  /**
+   * تا اولین انتشار از عنوان ساخته می‌شود و بعد ثابت می‌ماند. با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   excerpt: string;
@@ -1750,6 +1768,9 @@ export interface Article {
 export interface Page {
   id: number;
   title: string;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   content?: {

@@ -4,7 +4,7 @@ import { canonicalMoney, canonicalSlug, ltrTextField } from "../fields/index";
 
 const { slug, slugLock } = canonicalSlug({
   source: "title",
-  overrides: { slug: { index: true, required: true, unique: true } },
+  overrides: { slug: { index: true, label: "لینک مدل", required: true, unique: true } },
 });
 
 export const hatModelEntity = defineEntity({
