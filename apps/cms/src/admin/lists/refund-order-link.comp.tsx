@@ -41,7 +41,8 @@ export async function RefundOrderLinkCell({
   // Payload draws the cell of a `ui` field on the form too, out of sight and without a row.
   if (!rowData) return null;
 
-  // Deliberate overrideAccess exception: only an admin can read a refund row, and the Cell gets no user.
+  // Deliberate overrideAccess exception: the Cell gets no user. `rowData` can be invented by any staff member in a
+  // hand-made call, so show only what all staff may read: the order of a payment.
   const href = await orderUrl(payload, rowData, { overrideAccess: true });
 
   return href ? <Link href={href} prefetch={false}>{LABEL}</Link> : NOTHING;

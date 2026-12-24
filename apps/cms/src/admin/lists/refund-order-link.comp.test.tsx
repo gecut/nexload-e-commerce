@@ -1,4 +1,4 @@
-import type { DefaultServerCellComponentProps, UIFieldServerProps } from "payload";
+import type { AccessArgs, DefaultServerCellComponentProps, UIFieldServerProps } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -105,6 +105,14 @@ void test("on a form, where Payload draws the cell without a row, it is empty an
   const props = fieldProps({ findByID: () => assert.fail("read the payment") }, "admin");
 
   assert.equal(await RefundOrderLinkCell(props as unknown as DefaultServerCellComponentProps), null);
+});
+
+void test("every staff member may read payments, and the cell, which reads one without a user, depends on it", async () => {
+  const { collections } = await configPromise;
+  const payments = collections.find(({ slug }) => slug === "payments");
+  const args = { req: { user: fixtureStaffUser("employee") } } as unknown as AccessArgs;
+
+  assert.equal(await payments?.access.read(args), true);
 });
 
 void test("the link is the first field of a refund, under its own words", async () => {
