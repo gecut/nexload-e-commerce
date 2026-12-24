@@ -215,6 +215,11 @@ html,
   display: none;
 }
 
+/* On a global: the distance of the sentence on the start page and on the lists */
+.doc-header__after-header {
+  padding-block-start: var(--space-8);
+}
+
 .doc-header__title,
 .template-default__wrap .list-header__title,
 .template-default__wrap :is(.not-found, .unauthorized) h1 {

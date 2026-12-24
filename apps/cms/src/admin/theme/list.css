@@ -9,6 +9,23 @@
   margin-block-end: 0;
 }
 
+/* The distances of the start page: 8px from the title to the sentence and 24px to the search bar */
+.collection-list__sub-header {
+  padding-block-start: var(--space-8);
+}
+
+.collection-list__wrap > .list-header {
+  margin-block-end: var(--space-24);
+}
+
+/* A button of 44px beside a title line of 42px does not push the title and the sentence down. On a phone the line has */
+/* 30px, and there the button keeps its height, else it would touch the sentence. */
+@media (min-width: 769px) {
+  .template-default__wrap :is(.list-header__title-actions, .list-header__actions) {
+    margin-block: -1px;
+  }
+}
+
 /* The button for a new entry in a list that opens in a drawer is a label in Payload. */
 .list-header__create-new-button .pill {
   min-height: var(--spacing-control);
