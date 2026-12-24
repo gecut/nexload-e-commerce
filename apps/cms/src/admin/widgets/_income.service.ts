@@ -16,6 +16,15 @@ export type Income = {
 
 type SumColumn = `${"payments" | "received" | "returned"}_${Income["days"]}`;
 
+/** PostgreSQL sends counts and sums as text. One that is no number would hide the line of returned money. */
+function toNumber(sum: string): number {
+  const value = Number(sum);
+
+  if (Number.isNaN(value)) throw new Error("INCOME_NOT_A_NUMBER");
+
+  return value;
+}
+
 /**
  * The money that customers paid and that went back to them, in days of Tehran. SQL knows no access rule: call it only
  * for an admin.
@@ -60,8 +69,8 @@ export async function readIncome(req: PayloadRequest, now = new Date()): Promise
 
   return ([1, 7, 30] as const).map((days) => ({
     days,
-    payments: Number(sums[`payments_${days}`]),
-    received: Number(sums[`received_${days}`]),
-    returned: Number(sums[`returned_${days}`]),
+    payments: toNumber(sums[`payments_${days}`]),
+    received: toNumber(sums[`received_${days}`]),
+    returned: toNumber(sums[`returned_${days}`]),
   }));
 }

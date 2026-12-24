@@ -30,6 +30,9 @@ export function renderCard(node: ReactNode): string {
   return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, node));
 }
 
+/** The texts of the markup in their order, with one `|` between them. */
+export const textOf = (html: string) => html.replace(/<[^>]*>/gu, "|").replace(/\|+/gu, "|");
+
 /** The address and the text of every link in the markup, in their order. */
 export const linksOf = (html: string) => (
   [...html.matchAll(/<a (?<attributes>[^>]*)>(?<content>.*?)<\/a>/gu)].map(({ groups }) => ({

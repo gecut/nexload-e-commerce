@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createWidgetProps, linksOf, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, linksOf, renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { readOldestOrders } from "./_oldest-orders.service";
 import { OldestOrdersWidget } from "./oldest-orders.comp";
 
@@ -119,7 +119,7 @@ void test("a failed read leaves the title and one sentence, and one log line", a
   const html = renderCard(await OldestOrdersWidget(createWidgetProps("employee", payload)));
 
   assert.equal(
-    html.replace(/<[^>]*>/gu, "|").replace(/\|+/gu, "|"),
+    textOf(html),
     "|قدیمی‌ترین سفارش‌های منتظر|این بخش خوانده نشد. صفحه را دوباره باز کنید.|",
   );
   assert.deepEqual(capture.records().map(({ event, widget }) => [event, widget]), [

@@ -3,14 +3,21 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createWidgetProps, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { IncomeWidget } from "./income.comp";
 
-const textOf = (html: string) => html.replace(/<[^>]*>/gu, "|").replace(/\|+/gu, "|");
-
-/** A database that answers a statement with one row, in which every column has this text. PostgreSQL sends sums as text. */
-const databaseWith = (value: string) => ({
-  db: { drizzle: { execute: async () => ({ rows: [new Proxy({}, { get: () => value })] }) } },
+/**
+ * A database that answers a statement with one row, in which every column has this text, and the ones of returned money
+ * the second one. PostgreSQL sends sums as text.
+ */
+const databaseWith = (value: string, returned = value) => ({
+  db: {
+    drizzle: {
+      execute: async () => ({
+        rows: [new Proxy({}, { get: (_, column) => (String(column).startsWith("returned_") ? returned : value) })],
+      }),
+    },
+  },
 });
 
 void test("an employee who asks for the card by its slug gets nothing, no read and no log line", async () => {
@@ -54,6 +61,14 @@ void test("a failed read leaves the title and one sentence, and one log line", a
 void test("an answer that is no number fails the card and never shows a wrong amount", async () => {
   const capture = captureLogs("cms", "trace");
   const html = renderCard(await IncomeWidget(createWidgetProps("admin", databaseWith("?"))));
+
+  assert.equal(textOf(html), "|دریافتی فروشگاه|این بخش خوانده نشد. صفحه را دوباره باز کنید.|");
+  assert.equal(capture.lines.length, 1);
+});
+
+void test("returned money that is no number fails the card, too, and does not hide its line", async () => {
+  const capture = captureLogs("cms", "trace");
+  const html = renderCard(await IncomeWidget(createWidgetProps("admin", databaseWith("1000", "?"))));
 
   assert.equal(textOf(html), "|دریافتی فروشگاه|این بخش خوانده نشد. صفحه را دوباره باز کنید.|");
   assert.equal(capture.lines.length, 1);

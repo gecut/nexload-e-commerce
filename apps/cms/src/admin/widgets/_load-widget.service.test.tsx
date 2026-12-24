@@ -4,7 +4,7 @@ import test from "node:test";
 import { captureLogs } from "@repo/observability/testing";
 import { notFound, redirect } from "next/navigation";
 
-import { renderCard } from "../../../test/dashboard-fixtures";
+import { renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { loadWidget } from "./_load-widget.service";
 import { WidgetCard } from "./widget-card.comp";
 
@@ -72,7 +72,7 @@ void test("a failed card shows only its title and the sentence", () => {
     </WidgetCard>,
   );
 
-  assert.equal(html.replace(/<[^>]*>/gu, "|").replace(/\|+/gu, "|"), `|سفارش‌ها|${FAILED}|`);
+  assert.equal(textOf(html), `|سفارش‌ها|${FAILED}|`);
   assert.doesNotMatch(html, /<a /u);
 });
 

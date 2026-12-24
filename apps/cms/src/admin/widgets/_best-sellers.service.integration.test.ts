@@ -50,14 +50,16 @@ if (!payload) {
       where: { order: { equals: newest.id } },
     });
     await sell({ ...modelA, title: "نام قدیمی" }, 2, "delivered", oldestDay);
+    await sell({ ...modelA, title: "نام قدیمی" }, 1, "shipped", oldestDay);
     await sell(modelA, 50, "paid", new Date(oldestDay.getTime() - 1_000));
     await sell(modelA, 50, "paid", new Date(today.getTime() + DAY_MS));
     await sell(modelB, 4, "processing", today);
     await sell(modelC, 100, "pending-payment", today);
     await sell(modelC, 100, "cancelled", today);
+    await sell(modelC, 100, "expired", today);
 
     const expected = [
-      { product: "محصول با نام تازه", quantity: 5, title: "نام تازه", variantId: String(modelA.id) },
+      { product: "محصول با نام تازه", quantity: 6, title: "نام تازه", variantId: String(modelA.id) },
       { product: "محصول آزمایشی", quantity: 4, title: "پیش‌فرض", variantId: String(modelB.id) },
     ];
 

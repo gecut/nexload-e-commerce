@@ -3,10 +3,8 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createWidgetProps, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { BestSellersWidget } from "./best-sellers.comp";
-
-const textOf = (html: string) => html.replace(/<[^>]*>/gu, "|").replace(/\|+/gu, "|");
 
 const databaseWith = (rows: object[]) => ({ db: { drizzle: { execute: async () => ({ rows }) } } });
 
