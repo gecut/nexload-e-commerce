@@ -667,6 +667,9 @@ export interface Order {
   customer: number | Customer;
   number: string;
   idempotencyKey: string;
+  /**
+   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
+   */
   paymentDeadline: string;
   stockReleasedAt?: string | null;
   cancelledAt?: string | null;
@@ -718,9 +721,6 @@ export interface Order {
     price: number;
     provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
     title: string;
-    /**
-     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
-     */
     trackingUrlTemplate?: string | null;
   };
   discountSnapshot?:
@@ -751,7 +751,7 @@ export interface Order {
   createdAt: string;
 }
 /**
- * اقلام ثبت‌شده هر سفارش؛ مبالغ و تصاویر محصول در زمان خرید ثابت می‌مانند.
+ * کالاهای این سفارش با قیمت زمان خرید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "order-items".
@@ -783,7 +783,7 @@ export interface OrderItem {
   createdAt: string;
 }
 /**
- * تاریخچه سیستمی تغییر وضعیت سفارش‌ها برای پیگیری و حسابرسی.
+ * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "order-events".
@@ -821,7 +821,7 @@ export interface OrderEvent {
   createdAt: string;
 }
 /**
- * وضعیت مالی سفارش، مبالغ پرداخت‌شده و بازپرداخت‌شده.
+ * هر پرداخت مشتری، با وضعیت و مبلغ بازگشت وجه آن.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payments".
@@ -871,6 +871,9 @@ export interface CustomOrder {
         | 'expired'
       )
     | null;
+  /**
+   * اگر مشتری تا این زمان بیعانه را نپردازد، سفارش منقضی می‌شود.
+   */
   depositDeadline: string;
   totalQuantity: number;
   goodsTotal: number;
@@ -918,9 +921,6 @@ export interface CustomOrder {
     price: number;
     provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
     title: string;
-    /**
-     * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
-     */
     trackingUrlTemplate?: string | null;
   };
   configurationSnapshot:
@@ -962,6 +962,8 @@ export interface CustomOrder {
   createdAt: string;
 }
 /**
+ * فایل‌های طرحی که برای سفارش‌های اختصاصی فرستاده شده است.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "custom-order-files".
  */
@@ -988,12 +990,17 @@ export interface CustomOrderFile {
   height?: number | null;
 }
 /**
+ * مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "custom-order-adjustments".
  */
 export interface CustomOrderAdjustment {
   id: number;
   customOrder: number | CustomOrder;
+  /**
+   * برای کم کردن مبلغ، عدد منفی وارد کنید.
+   */
   amount: number;
   reason: string;
   actorId: string;
@@ -1002,6 +1009,8 @@ export interface CustomOrderAdjustment {
   createdAt: string;
 }
 /**
+ * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "custom-order-events".
  */
@@ -1293,7 +1302,7 @@ export interface Staff {
   collection: 'staff';
 }
 /**
- * تعهدهای بازپرداخت وجه به مشتری؛ هر بازپرداخت در انتظار می‌ماند تا انتقال وجه ثبت یا رد شود.
+ * پول‌هایی که باید به مشتری برگردد. بعد از واریز، شماره پیگیری را داخل همان سفارش ثبت کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "order-refunds".
@@ -1303,11 +1312,11 @@ export interface OrderRefund {
   payment: number | Payment;
   amount: number;
   /**
-   * در انتظار یعنی مبلغ هنوز به مشتری برنگشته است؛ پرداخت‌شده و ردشده وضعیت نهایی‌اند.
+   * تا وقتی «در انتظار واریز» است، پول به مشتری نرسیده است.
    */
   status?: ('pending' | 'paid' | 'rejected') | null;
   /**
-   * رویدادی که این بازپرداخت را ایجاد کرده است.
+   * چرا باید پول برگردد؟
    */
   cause?: ('order-cancelled' | 'return' | 'verification-incident' | 'other') | null;
   reason: string;
@@ -1319,7 +1328,7 @@ export interface OrderRefund {
   providerReference?: string | null;
   transferredAt?: string | null;
   /**
-   * خالی یعنی سامانه یا مشتری این بازپرداخت را باز کرده است.
+   * اگر خالی است، مشتری یا سامانه آن را ثبت کرده است.
    */
   requestedBy?: (number | null) | Staff;
   rejectionNote?: string | null;

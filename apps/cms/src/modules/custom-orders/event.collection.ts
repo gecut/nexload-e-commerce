@@ -7,7 +7,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const CustomOrderEvents: CollectionConfig = {
   slug: "custom-order-events",
-  labels: { plural: "رویدادهای سفارش اختصاصی", singular: "رویداد سفارش اختصاصی" },
+  labels: { plural: "تاریخچه سفارش اختصاصی", singular: "مرحله سفارش اختصاصی" },
   access: {
     create: nobody,
     delete: nobody,
@@ -15,6 +15,7 @@ export const CustomOrderEvents: CollectionConfig = {
     update: nobody,
   },
   admin: {
+    description: "هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.",
     hidden: true,
   },
   fields: payloadFields(customOrderEventEntity).all(),

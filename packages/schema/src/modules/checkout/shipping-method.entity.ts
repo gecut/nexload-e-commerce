@@ -22,8 +22,8 @@ export const shippingProviderLabels = {
 } as const satisfies Record<(typeof shippingProviders)[number], string>;
 
 export const shippingPaymentModeLabels = {
-  prepaid: "پیش‌پرداخت",
-  "pay-on-delivery": "پرداخت هنگام تحویل",
+  prepaid: "همراه سفارش",
+  "pay-on-delivery": "هنگام تحویل",
 } as const satisfies Record<(typeof shippingPaymentModes)[number], string>;
 
 const provinceLabels = Object.fromEntries(IRAN_PROVINCES.map((province) => [province.code, province.nameFa])) as Record<ProvinceCode, string>;
@@ -31,10 +31,10 @@ const provinceLabels = Object.fromEntries(IRAN_PROVINCES.map((province) => [prov
 // https:// at the start and the literal {code} exactly once.
 const trackingUrlTemplatePattern = /^https:\/\/(?!(?:.*\{code\}){2})\S*\{code\}\S*$/u;
 
-export function trackingUrlTemplateField () {
+export function trackingUrlTemplateField (options: { description?: string } = {}) {
   return ltrTextField({
-    description: "نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.",
-    label: "الگوی نشانی پیگیری",
+    description: options.description,
+    label: "لینک پیگیری مرسوله",
     maxLength: 500,
     nullable: true,
     pattern: trackingUrlTemplatePattern,
@@ -90,7 +90,7 @@ export const shippingMethodEntity = defineEntity({
       required: true,
       values: shippingAvailabilities,
     }),
-    trackingUrlTemplate: trackingUrlTemplateField(),
+    trackingUrlTemplate: trackingUrlTemplateField({ description: "نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.", }),
     provinces: field.select({
       defaultValue: [],
       hasMany: true,

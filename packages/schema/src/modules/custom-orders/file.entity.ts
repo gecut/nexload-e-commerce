@@ -12,47 +12,48 @@ export const customOrderFileEntity = defineEntity({
     }),
     placementCode: ltrTextField({
       index: true,
-      label: "کد جایگاه",
+      label: "کد جایگاه طرح",
       maxLength: 64,
       required: true,
     }),
     active: field.boolean({
       defaultValue: true,
-      payload: { index: true, label: "فعال" },
+      payload: { index: true, label: "فایل فعلی" },
     }),
     uploadedBy: field.group({
       fields: {
         type: field.select({
           labels: {
             customer: "مشتری",
-            staff: "کارمند",
+            staff: "همکار",
           },
+          payload: { label: "نقش فرستنده" },
           required: true,
           values: ["customer", "staff"] as const,
         }),
         // Not `id`: the Postgres adapter drops a field named `id` at any depth, so it would never be stored.
         actorId: ltrTextField({
-          label: "شناسه بارگذار",
+          label: "کد داخلی فرستنده",
           required: true,
         }),
         name: field.text({
-          payload: { label: "نام بارگذار" },
+          payload: { label: "نام فرستنده" },
           required: true,
           trim: true,
         }),
       },
-      payload: { label: "بارگذاری‌کننده" },
+      payload: { label: "فرستنده فایل" },
       required: true,
     }),
     replacementReason: field.textarea({
       maxLength: 500,
       nullable: true,
-      payload: { label: "دلیل جایگزینی" },
+      payload: { label: "دلیل تعویض" },
       trim: true,
     }),
     replacedAt: canonicalJalaliDate("replacedAt", {
       nullable: true,
-      overrides: { label: "زمان جایگزینی" },
+      overrides: { admin: { readOnly: true }, label: "زمان تعویض" },
     }),
   },
 });

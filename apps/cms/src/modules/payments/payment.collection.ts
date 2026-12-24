@@ -47,7 +47,7 @@ export const Payments: CollectionConfig = {
     read: ownerOfTargetOrPrivileged,
     update: serviceOrAdmin,
   },
-  admin: { hidden: true, },
+  admin: { description: "هر پرداخت مشتری، با وضعیت و مبلغ بازگشت وجه آن.", hidden: true, },
   fields: payloadFields(paymentEntity).all(),
   hooks: {
     beforeChange: [requireValidTarget],

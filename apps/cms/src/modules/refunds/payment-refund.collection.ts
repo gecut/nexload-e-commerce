@@ -20,13 +20,17 @@ for (const field of fields) {
 
 export const PaymentRefunds: CollectionConfig = {
   slug: "order-refunds",
-  labels: { plural: "بازپرداخت‌ها", singular: "بازپرداخت", },
+  labels: { plural: "بازگشت وجه", singular: "بازگشت وجه", },
   // Rows change only through the refund operations.
   access: {
     create: () => false,
     delete: nobody,
     read: adminOnly,
     update: () => false,
+  },
+  admin: {
+    description:
+      "پول‌هایی که باید به مشتری برگردد. بعد از واریز، شماره پیگیری را داخل همان سفارش ثبت کنید.",
   },
   fields: [
     {

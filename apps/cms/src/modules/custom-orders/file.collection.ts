@@ -9,7 +9,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const CustomOrderFiles: CollectionConfig = {
   slug: "custom-order-files",
-  labels: { plural: "فایل‌های سفارش اختصاصی", singular: "فایل سفارش اختصاصی" },
+  labels: { plural: "فایل‌های طرح", singular: "فایل طرح" },
   access: {
     create: serviceOrStaff,
     delete: nobody,
@@ -17,6 +17,7 @@ export const CustomOrderFiles: CollectionConfig = {
     update: serviceOrStaff,
   },
   admin: {
+    description: "فایل‌های طرحی که برای سفارش‌های اختصاصی فرستاده شده است.",
     hidden: hiddenUnlessStaff,
     useAsTitle: "filename",
   },
