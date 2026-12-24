@@ -232,7 +232,7 @@
   color: var(--accent);
 }
 
-.queue-count--ongoing {
+.queue-count--neutral {
   background: var(--border);
   color: var(--foreground);
 }

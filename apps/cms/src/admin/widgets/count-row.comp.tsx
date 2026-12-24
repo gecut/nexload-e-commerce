@@ -1,4 +1,6 @@
-import { COUNT_FAILED, type QueueStage } from "@/admin/work-queues/queues.constants";
+import type { StatusTone } from "@/shared/lib/status-tones.constants";
+
+import { COUNT_FAILED } from "@/admin/work-queues/queues.constants";
 import { formatStaffNumber } from "@/shared/lib/staff-format.util";
 
 import { WidgetRow } from "./_widget-row.comp";
@@ -7,16 +9,16 @@ type CountRowProps = {
   /** Null when the count failed: the row still leads to the list. */
   count: null | number;
   href: string;
-  /** The colour of the number: only work that waits for staff is orange. */
-  stage: QueueStage;
   title: string;
+  /** The colour of the number: `waiting` is orange, only for work that waits for staff, and `neutral` is grey. */
+  tone: Extract<StatusTone, "neutral" | "waiting">;
 };
 
 /** One row of a card in a `ul.widget-rows`: how many entries a list has, and the way to that list. */
-export function CountRow({ count, href, stage, title }: CountRowProps) {
+export function CountRow({ count, href, title, tone }: CountRowProps) {
   return (
     <WidgetRow href={href}>
-      <span className={`queue-count queue-count--${stage}`}>
+      <span className={`queue-count queue-count--${tone}`}>
         {count === null ? "؟" : formatStaffNumber(count)}
       </span>
       <span className="widget-row__text">

@@ -30,8 +30,8 @@ function SearchResults({ found, text }: SearchResultsProps) {
       count={count}
       href={listUrl(collection, undefined, text)}
       key={collection}
-      stage="ongoing"
       title={resultTitles[collection]}
+      tone="neutral"
     />
   ));
 
