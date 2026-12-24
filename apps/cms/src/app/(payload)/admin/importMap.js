@@ -49,6 +49,7 @@ import { OldestOrdersWidget as OldestOrdersWidget_c755415ca487710ab6b5b5a7911f18
 import { LowStockWidget as LowStockWidget_6b406461d7e9f6e671c6c57616f78997 } from '@/admin/widgets/low-stock.comp'
 import { IncomeWidget as IncomeWidget_d0ee7ac60e728bbafe2a7b120a2cf0a8 } from '@/admin/widgets/income.comp'
 import { BestSellersWidget as BestSellersWidget_1770ea1be0ebe08c3d0922cbf55f5bc7 } from '@/admin/widgets/best-sellers.comp'
+import { SystemHealthWidget as SystemHealthWidget_1a3432fa65f7783ee619b748e9f4640a } from '@/admin/widgets/system-health.comp'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -104,5 +105,6 @@ export const importMap = {
   "@/admin/widgets/low-stock.comp#LowStockWidget": LowStockWidget_6b406461d7e9f6e671c6c57616f78997,
   "@/admin/widgets/income.comp#IncomeWidget": IncomeWidget_d0ee7ac60e728bbafe2a7b120a2cf0a8,
   "@/admin/widgets/best-sellers.comp#BestSellersWidget": BestSellersWidget_1770ea1be0ebe08c3d0922cbf55f5bc7,
+  "@/admin/widgets/system-health.comp#SystemHealthWidget": SystemHealthWidget_1a3432fa65f7783ee619b748e9f4640a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

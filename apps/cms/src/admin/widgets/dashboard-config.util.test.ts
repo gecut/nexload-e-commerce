@@ -27,8 +27,13 @@ void test("everybody on the staff sees the work first, then the oldest orders be
   assert.deepEqual(await layoutFor("employee"), everybody);
 });
 
-void test("an admin sees the same cards, and the money below them", async () => {
-  assert.deepEqual(await layoutFor("admin"), [...everybody, ["income", "full"], ["best-sellers", "medium"]]);
+void test("an admin sees the same cards, and below them the money and the faults", async () => {
+  assert.deepEqual(await layoutFor("admin"), [
+    ...everybody,
+    ["income", "full"],
+    ["best-sellers", "medium"],
+    ["system-health", "medium"],
+  ]);
 });
 
 void test("the layout names only registered widgets", async () => {

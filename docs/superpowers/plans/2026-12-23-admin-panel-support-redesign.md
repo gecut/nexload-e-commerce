@@ -678,18 +678,18 @@ Empty: `now` in 2001 gives three rows of zeros (numbers, not strings) and `[]` f
 - Consumes: `readSmsSettings`, `readSmsCredit` from `@/modules/sms`; `startOfTehranDay`; `formatStaffDateTime`, `formatStaffNumber`
 - Produces: `readSystemHealth` (ledger)
 
-- [ ] **Step 1: Write the failing test** with a stubbed payload and `now = 2026-12-23T12:00:00Z`. The three `payload.count` calls have `overrideAccess: false`, the admin as `user`, and exactly these conditions:
+- [x] **Step 1: Write the failing test** with a stubbed payload and `now = 2026-12-23T12:00:00Z`. The three `payload.count` calls have `overrideAccess: false`, the admin as `user`, and exactly these conditions:
   - `sms-messages`: `status` equals `failed`, `updatedAt` greater than or equal `2026-12-22T12:00:00.000Z` (the time it failed, as in `_failing-alert.service.ts`);
   - `payment-settlements`: `kind` in `["late", "mismatch"]`, `createdAt` greater than or equal `2026-11-23T20:30:00.000Z`;
   - `payment-events`: `name` equals `onInvoicePaid`, `dispatchedAt` exists `false`, `createdAt` less than `2026-12-23T11:50:00.000Z`.
 
   Card: SMS on and three zeros → only the credit and "بدون مشکل"; a fault shows only its own row; SMS off → its sentence, and no "بدون مشکل"; credit `null` → the text for a missing value, never «۰» or «NaN». An employee gets `null`, 0 reads and 0 log records. A read that rejects: title and failure sentence, nothing thrown, exactly one log record.
 
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/widgets/system-health.comp.test.tsx`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Local API, no SQL. Role check first, as in Task 17. Print the credit with «ریال», the unit of the SMS settings page. Texts: copy file, §کارت‌های دیگر شروع کار.
-- [ ] **Step 4:** Register it as `medium` for admins; the layout test ends at employee 4, admin 7, in the order of design §3.3. Generate the import map and the types. Run `bun test src/admin/widgets src/modules/sms`. Expected: PASS.
-- [ ] **Step 5: Check in the panel** at 768, 1024 and 1440, both roles: 4 and 7 cards, two cards in one row equally high. Make one service throw by hand: its card shows the sentence, the other six stay, the log has one line. Undo the change (proves check 21).
-- [ ] **Step 6: Commit** `feat(cms): show SMS and payment faults to admins`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/widgets/system-health.comp.test.tsx`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Local API, no SQL. Role check first, as in Task 17. Print the credit with «ریال», the unit of the SMS settings page. Texts: copy file, §کارت‌های دیگر شروع کار.
+- [x] **Step 4:** Register it as `medium` for admins; the layout test ends at employee 4, admin 7, in the order of design §3.3. Generate the import map and the types. Run `bun test src/admin/widgets src/modules/sms`. Expected: PASS.
+- [x] **Step 5: Check in the panel** at 768, 1024 and 1440, both roles: 4 and 7 cards, two cards in one row equally high. Make one service throw by hand: its card shows the sentence, the other six stay, the log has one line. Undo the change (proves check 21).
+- [x] **Step 6: Commit** `feat(cms): show SMS and payment faults to admins`
 
 ### Task 19: Start page header: title, search, results, fresh numbers
 

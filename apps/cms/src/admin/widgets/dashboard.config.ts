@@ -24,6 +24,7 @@ export const shopDashboard: DashboardConfig = {
       ? [
           { widgetSlug: "income", width: "full" } as const,
           { widgetSlug: "best-sellers", width: "medium" } as const,
+          { widgetSlug: "system-health", width: "medium" } as const,
         ]
       : []),
   ],
@@ -34,5 +35,6 @@ export const shopDashboard: DashboardConfig = {
     { slug: "low-stock", Component: "@/admin/widgets/low-stock.comp#LowStockWidget" },
     { slug: "income", Component: "@/admin/widgets/income.comp#IncomeWidget" },
     { slug: "best-sellers", Component: "@/admin/widgets/best-sellers.comp#BestSellersWidget" },
+    { slug: "system-health", Component: "@/admin/widgets/system-health.comp#SystemHealthWidget" },
   ],
 };

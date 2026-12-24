@@ -256,6 +256,7 @@ export interface Config {
     'low-stock': LowStockWidget;
     income: IncomeWidget;
     'best-sellers': BestSellersWidget;
+    'system-health': SystemHealthWidget;
     collections: CollectionsWidget;
   };
   user: Staff | ServiceAccount;
@@ -4536,6 +4537,16 @@ export interface IncomeWidget {
  * via the `definition` "best-sellers_widget".
  */
 export interface BestSellersWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "system-health_widget".
+ */
+export interface SystemHealthWidget {
   data?: {
     [k: string]: unknown;
   };
