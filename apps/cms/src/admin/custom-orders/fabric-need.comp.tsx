@@ -1,5 +1,7 @@
 import type { CustomOrderConfigurationSnapshot } from "@repo/schema/custom-orders/configuration-snapshot";
 
+import { SummaryList } from "@/shared/ui/summary-list.comp";
+
 import { ColorSizeTable } from "./_color-size-table.comp";
 import { colorSizeSheet, formatMetres } from "./fabric-need.util";
 
@@ -10,20 +12,20 @@ export type FabricNeedSectionProps = {
 
 /** Displays the colour × size quantity matrix with each colour's fabric need. */
 export const FabricNeedSection = ({ snapshot, totalQuantity }: FabricNeedSectionProps) => (
-  <div className="custom-order-actions__fabric">
-    <h4>نیاز پارچه و جدول رنگ × سایز</h4>
-    <p>
-      <strong>مدل:</strong> {snapshot.model.title}
-      {" — "}
-      <strong>پارچه:</strong> {snapshot.fabric.title}
-      {" (هر طاقه "}
-      {formatMetres(snapshot.fabric.boltLengthCm)}
-      {")"}
-    </p>
-    <ColorSizeTable
-      borderColor="var(--theme-border-color)"
-      sheet={colorSizeSheet(snapshot)}
-      totalQuantity={totalQuantity}
+  <section className="design-part">
+    <h3 className="panel-card__subtitle">تعداد هر رنگ و سایز، و پارچه لازم</h3>
+    <SummaryList
+      rows={[
+        { label: "مدل", value: snapshot.model.title },
+        { label: "پارچه", value: `${snapshot.fabric.title} (هر طاقه ${formatMetres(snapshot.fabric.boltLengthCm)})` },
+      ]}
     />
-  </div>
+    <div className="design-part__table">
+      <ColorSizeTable
+        borderColor="var(--theme-border-color)"
+        sheet={colorSizeSheet(snapshot)}
+        totalQuantity={totalQuantity}
+      />
+    </div>
+  </section>
 );

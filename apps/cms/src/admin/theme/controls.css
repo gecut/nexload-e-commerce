@@ -20,8 +20,7 @@
 ),
 .start-page__input,
 .panel-input,
-:is(.sms-test-send, .custom-order-actions)
-  input:not([type="checkbox"], [type="radio"]) {
+.sms-test-send input:not([type="checkbox"], [type="radio"]) {
   box-sizing: border-box;
   width: 100%;
   height: var(--spacing-control);

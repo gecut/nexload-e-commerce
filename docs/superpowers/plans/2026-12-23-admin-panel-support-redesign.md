@@ -875,6 +875,8 @@ ConfirmBlock({ busy: boolean; confirmLabel: string; consequence: string; onCance
 TrackingCodeField({ busy: boolean; error: string | null; help?: string; id: string; onChange: (text: string) => void; onSaveOnly?: () => void; required: boolean; value: string })
 TrackingCorrection({ block: PanelBlock; busy: boolean; canCorrect: boolean; code: string | null; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
 PanelTextField({ action?: ReactNode; busy: boolean; error: string | null; help?: string; id: string; label: string; maxLength?: number; onChange: (text: string) => void; value: string }) // one line, left to right; added in Task 25
+PanelReasonField({ busy: boolean; id: string; isMissing: boolean; label: string; onChange: (text: string) => void; ref?: Ref<HTMLTextAreaElement>; value: string }) // added in Task 26
+CancelOrder({ block: PanelBlock; busy: boolean; consequence: string; onConfirm: (reason: string) => void; reasonLabel: string; refusal: string | null }) // the quiet button and its question; added in Task 26
 PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
 SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
@@ -938,7 +940,7 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 
 **Files:**
 
-- Create: `apps/cms/src/admin/custom-orders/_design-card.comp.tsx`, `_account-card.comp.tsx` (same folder, as all below)
+- Create: `apps/cms/src/admin/custom-orders/_design-card.comp.tsx`, `_account-card.comp.tsx`, `_operations.adapter.test.ts` (same folder, as all below); `apps/cms/src/shared/ui/{cancel-order.comp.client.tsx,panel-reason-field.comp.tsx,order-deeds.constants.ts}`, which both order panels use
 - Modify: `_panel-view.comp.tsx`, `panel.comp.tsx`, `_events.comp.tsx`, `_placements.comp.tsx`, `fabric-need.comp.tsx:14`
 - Delete: `_transition-actions.comp.tsx`, `_money-section.comp.tsx`, `_adjustment-form.comp.tsx`, `_money.util.ts`, `_timestamp.util.ts`, `_panel.types.ts`
 - Test: `panel.comp.test.tsx:83-235` (rewrite; the print card test at 238-273 keeps its assertions)
@@ -948,21 +950,21 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 - Consumes: Tasks 21 to 24; `formatToman`, `formatStaffDateTime`, `statusTone("custom-orders", status)` (Task 9)
 - Produces: `CustomOrderPanelView` with the props of `OrderPanelView` (its `view` is `CustomOrderStaffView`) plus `filePreviews` and `onDownloadFile` as today; `DesignCard`, `AccountCard`; `parseAdjustmentAmount(raw: string): number | null` moves to `_account-card.comp.tsx`. `CustomOrderActionsPanel`, its path and the root class `custom-order-actions` stay.
 
-- [ ] **Step 1: Print the old card, then change the tests.** Before any change, open a custom order in the running panel (make one with `createFixtureCustomOrder` if there is none) and print its workshop card to `.superpowers/print-before.pdf`; Step 5 and check 16 need it. Then remove the assertions on the texts and the payments table that go. Add:
+- [x] **Step 1: Print the old card, then change the tests.** Before any change, open a custom order in the running panel (make one with `createFixtureCustomOrder` if there is none) and print its workshop card to `.superpowers/print-before.pdf`; Step 5 and check 16 need it. Then remove the assertions on the texts and the payments table that go. Add:
   - `design-review`, employee: main button «شروع تولید», the quiet line, no «تغییر مبلغ»; admin with `add-adjustment`: «تغییر مبلغ».
   - `ready-to-ship`: receiver rows, the code field with the stored code and «فقط ذخیره کد», for both values of `trackingRequired`; with `false` the label says «(اختیاری)».
   - «کلاه و طرح» is `<details open>` when `actions` has `replace-file`, else `<details>` without `open`.
   - Account with `depositPaid: 2_500_000`, `balanceAmount: 2_500_000`, `balancePaid: 1_000_000`: total `formatToman(5_000_000)`, paid `formatToman(3_500_000)`, left `formatToman(1_500_000)`; `adjustments: []` shows the empty text; the string «پرداختی ثبت نشده است.» is gone.
   - The tracking events of today's test keep both titles «ثبت کد رهگیری» and «اصلاح کد رهگیری» with their codes.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/custom-orders`. Expected: FAIL in the changed tests (the old view has no «کلاه و طرح»); the print card test passes.
-- [ ] **Step 3: Implement.** Order on the page: `NextStepCard`, `DesignCard`, `AccountCard`, `Timeline`, `WorkshopPrintCard`. Texts: copy file §۳.
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/custom-orders`. Expected: FAIL in the changed tests (the old view has no «کلاه و طرح»); the print card test passes.
+- [x] **Step 3: Implement.** Order on the page: `NextStepCard`, `DesignCard`, `AccountCard`, `Timeline`, `WorkshopPrintCard`. Texts: copy file §۳.
   - Call site: `balanceDue = view.balanceAmount - view.balancePaid`. Account: total `balanceAmount + depositPaid`, paid `depositPaid + balancePaid`, left `balanceDue`. A negative amount change prints `-` before the amount, as `formatSignedToman` does today. «تغییر مبلغ» opens the form in place; a saved change closes it.
   - The main button calls `transition({ customOrderId, status, trackingCode? })`, cancel calls `cancel({ customOrderId, reason })`, both code buttons call `setTrackingCode({ customOrderId, trackingCode })`. `cancel` has the `CONFLICT` sentence of the normal order. The match arm for `"ready-to-ship"` gives `null` with the comment that the server never offers it.
   - «چاپ کارت کارگاه» is a quiet button of the first card in every status. `print-card.comp.tsx` and `_color-size-table.comp.tsx` do not change, and the print card is never inside `<details>`, because a closed one does not print.
   - `replaceFile` keeps the chosen file and the reason when it is refused, and clears them when it is saved. `downloadFile` goes through `run` without `done`. The preview effect of `panel.comp.tsx:79-112` stays.
-- [ ] **Step 4:** Run `cd apps/cms && bun test src/admin`, `pnpm check-types`, `pnpm lint`; `rg "_money.util|_timestamp.util|_panel.types" apps/cms/src` finds nothing. Expected: PASS.
-- [ ] **Step 5: Check in the running panel** at 390 and 1280 px. A grey panel card inside the grey form card is expected until Task 27 adds the tabs; do not repair it here. As employee take a custom order from `deposit-paid` to `ready-to-ship`, save a code with «فقط ذخیره کد», ship it and correct the code; as admin change the amount and read the three numbers. Compare the print preview with a PDF printed before this task (proves check 16).
-- [ ] **Step 6: Commit** `feat(cms): show the next step, the design and the account of a custom order`
+- [x] **Step 4:** Run `cd apps/cms && bun test src/admin`, `pnpm check-types`, `pnpm lint`; `rg "_money.util|_timestamp.util|_panel.types" apps/cms/src` finds nothing. Expected: PASS.
+- [x] **Step 5: Check in the running panel** at 390 and 1280 px. A grey panel card inside the grey form card is expected until Task 27 adds the tabs; do not repair it here. As employee take a custom order from `deposit-paid` to `ready-to-ship`, save a code with «فقط ذخیره کد», ship it and correct the code; as admin change the amount and read the three numbers. Compare the print preview with a PDF printed before this task (proves check 16).
+- [x] **Step 6: Commit** `feat(cms): show the next step, the design and the account of a custom order`
 
 ### Task 27: Form half of the view entries, entries of the orders domain
 

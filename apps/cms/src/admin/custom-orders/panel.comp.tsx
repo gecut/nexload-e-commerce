@@ -2,42 +2,20 @@
 
 import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
-import { useDocumentInfo } from "@payloadcms/ui";
+import { useAuth, useDocumentInfo } from "@payloadcms/ui";
 import { useCallback, useEffect, useState } from "react";
-import { match } from "ts-pattern";
 
-import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
-
-import type { RunCustomOrderOperation } from "./_panel.types";
+import { isAdmin } from "@/shared/lib/principal.access";
+import { PanelFrame } from "@/shared/ui/panel-frame.comp.client";
+import { useStaffPanel } from "@/shared/ui/staff-panel.hook";
 
 import { type DownloadedFilePreview, previewFileIds } from "./_file-preview.util";
 import { customOrderOperationsClient } from "./_operations.adapter";
 import { CustomOrderPanelView } from "./_panel-view.comp";
+import { filePlaces } from "./_placements.comp";
 
 type CustomOrderId = CustomOrderStaffView["order"]["id"];
 type FileId = CustomOrderStaffView["files"][number]["id"];
-
-type ViewState = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: CustomOrderStaffView };
-
-/** The staff action in flight: none, one running, or the last one refused with its message. */
-type ActionState = { status: "busy" } | { status: "idle" } | { message: string; status: "refused" };
-
-async function readView(customOrderId: CustomOrderId): Promise<ViewState> {
-  try {
-    return {
-      kind: "ready",
-      view: await customOrderOperationsClient().customOrders.getStaffView({ customOrderId }),
-    };
-  } catch {
-    // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
-    // browser log transport. The CMS operation logs its own failure there; the panel only shows the state.
-    return { kind: "failed" };
-  }
-}
-
-function refusalMessage(error: unknown): string {
-  return isCMSOperationError(error) ? error.message : "انجام عملیات ناموفق بود.";
-}
 
 function triggerBrowserDownload(file: DownloadedFilePreview): void {
   const binary = atob(file.contentBase64);
@@ -59,21 +37,13 @@ function triggerBrowserDownload(file: DownloadedFilePreview): void {
 type LoadedPanelProps = { customOrderId: CustomOrderId };
 
 const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
-  const [state, setState] = useState<ViewState>({ kind: "loading" });
-  const [action, setAction] = useState<ActionState>({ status: "idle" });
+  const { user } = useAuth();
+  const load = useCallback(
+    () => customOrderOperationsClient().customOrders.getStaffView({ customOrderId }),
+    [customOrderId],
+  );
+  const { blocked, busy, dismiss, refusal, retry, run, state } = useStaffPanel(load);
   const [filePreviews, setFilePreviews] = useState<Record<string, DownloadedFilePreview>>({});
-
-  useEffect(() => {
-    let active = true;
-
-    void readView(customOrderId).then((next) => {
-      if (active) setState(next);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [customOrderId]);
 
   // Only active PNG and JPEG files are downloaded, for the print card thumbnails; other artwork prints its filename.
   const previewIdsKey = state.kind === "ready" ? previewFileIds(state.view.files).join(",") : "";
@@ -111,53 +81,31 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
     };
   }, [previewIdsKey]);
 
-  const reload = useCallback(async () => {
-    setState(await readView(customOrderId));
-  }, [customOrderId]);
-
-  const run: RunCustomOrderOperation = async (call) => {
-    setAction({ status: "busy" });
-    let next: ActionState = { status: "idle" };
-
-    try {
-      await call();
-    } catch (error) {
-      next = { message: refusalMessage(error), status: "refused" };
-    }
-    await reload();
-    setAction(next);
-  };
-
-  const downloadFile = async (fileId: FileId) => {
-    setAction({ status: "busy" });
-    try {
-      const downloaded = await customOrderOperationsClient().customOrders.downloadFile({ fileId });
-
-      triggerBrowserDownload(downloaded);
-      setAction({ status: "idle" });
-    } catch (error) {
-      setAction({ message: refusalMessage(error), status: "refused" });
-    }
+  const downloadFile = (fileId: FileId) => {
+    void run(
+      async () => {
+        triggerBrowserDownload(await customOrderOperationsClient().customOrders.downloadFile({ fileId }));
+      },
+      { place: filePlaces.download(fileId) },
+    );
   };
 
   return (
-    <div className="field-type custom-order-actions">
-      <h3>مدیریت سفارش اختصاصی</h3>
-      {match(state)
-        .with({ kind: "loading" }, () => <p>در حال دریافت…</p>)
-        .with({ kind: "failed" }, () => <p role="alert">دریافت اطلاعات سفارش اختصاصی ناموفق بود.</p>)
-        .with({ kind: "ready" }, ({ view }) => (
-          <CustomOrderPanelView
-            busy={action.status === "busy"}
-            filePreviews={filePreviews}
-            onDownloadFile={downloadFile}
-            refusal={action.status === "refused" ? action.message : null}
-            run={run}
-            view={view}
-          />
-        ))
-        .exhaustive()}
-    </div>
+    <PanelFrame className="custom-order-actions" refusal={refusal} retry={retry} state={state}>
+      {(view) => (
+        <CustomOrderPanelView
+          blocked={blocked}
+          busy={busy}
+          dismiss={dismiss}
+          filePreviews={filePreviews}
+          isAdmin={isAdmin(user)}
+          onDownloadFile={downloadFile}
+          refusal={refusal}
+          run={run}
+          view={view}
+        />
+      )}
+    </PanelFrame>
   );
 };
 
@@ -167,5 +115,6 @@ export const CustomOrderActionsPanel = () => {
 
   if (id === undefined) return null;
 
-  return <LoadedPanel customOrderId={id} />;
+  // Payload can go on to another order without a remount; its texts and refusals belong to that order alone.
+  return <LoadedPanel customOrderId={id} key={id} />;
 };

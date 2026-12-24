@@ -389,12 +389,12 @@
 | کارت گیرنده، در حال آماده‌سازی و آماده ارسال | — | گیرنده | — | shared/ui/next-step-card.comp.client.tsx |
 | ردیف‌های کارت گیرنده | — | نام / شماره موبایل / نشانی / کد پستی | — | shared/ui/next-step-card.comp.client.tsx |
 | دکمه سفارش | شروع آماده‌سازی | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
-| دکمه هر دو نوع | ثبت ارسال | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
-| دکمه هر دو نوع | ثبت تحویل | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
+| دکمه هر دو نوع | ثبت ارسال | بدون تغییر | — | shared/ui/order-deeds.constants.ts |
+| دکمه هر دو نوع | ثبت تحویل | بدون تغییر | — | shared/ui/order-deeds.constants.ts |
 | دکمه سفارش اختصاصی | شروع بررسی طرح | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 | دکمه سفارش اختصاصی | شروع تولید | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 | دکمه سفارش اختصاصی، در حال تولید | ارسال برای تسویه حساب / آماده ارسال | ثبت پایان تولید | — | admin/custom-orders/_panel-view.comp.tsx |
-| دکمه آرام، هر دو نوع | لغو سفارش | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
+| دکمه آرام، هر دو نوع | لغو سفارش | بدون تغییر | — | shared/ui/cancel-order.comp.client.tsx |
 | دکمه آرام، فقط مدیر | ثبت تعدیل | تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه آرام، سفارش اختصاصی | چاپ کارت کارگاه | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 
@@ -419,13 +419,13 @@
 |---|---|---|---|---|
 | لغو سفارش پرداخت‌نشده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. | — | admin/order-actions/_cancel-consequence.util.ts |
 | لغو سفارش پرداخت‌شده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید. | — | admin/order-actions/_cancel-consequence.util.ts |
-| لغو سفارش اختصاصی | — | سفارش بسته می‌شود. پول خودکار برنمی‌گردد؛ اگر مشتری پولی داده است، جداگانه برگردانید. | — | shared/ui/confirm-block.comp.client.tsx |
+| لغو سفارش اختصاصی | — | سفارش بسته می‌شود. پول خودکار برنمی‌گردد؛ اگر مشتری پولی داده است، جداگانه برگردانید. | — | admin/custom-orders/_panel-view.comp.tsx |
 | رد بازگشت وجه | — | این کار برگشت ندارد و پولی به مشتری داده نمی‌شود. | — | admin/order-actions/_refund-card.comp.tsx |
 | دلیل لغو سفارش | دلیل لغو | دلیل لغو (فقط همکاران می‌بینند) | — | admin/order-actions/_panel-view.comp.tsx |
-| دلیل لغو سفارش اختصاصی | دلیل لغو سفارش | دلیل لغو (مشتری این متن را می‌بیند) | — | shared/ui/confirm-block.comp.client.tsx |
+| دلیل لغو سفارش اختصاصی | دلیل لغو سفارش | دلیل لغو (مشتری این متن را می‌بیند) | — | admin/custom-orders/_panel-view.comp.tsx |
 | دلیل رد بازگشت وجه | دلیل رد | بدون تغییر | — | admin/order-actions/_refund-card.comp.tsx |
-| دلیل خالی | — | دلیل را بنویسید. | — | shared/ui/confirm-block.comp.client.tsx |
-| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | admin/order-actions/_panel-view.comp.tsx |
+| دلیل خالی | — | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
+| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | shared/ui/cancel-order.comp.client.tsx |
 | دکمه قرمز رد | — | بله، بازگشت وجه رد شود | — | admin/order-actions/_refund-card.comp.tsx |
 | دکمه برگشت | — | انصراف | — | shared/ui/confirm-block.comp.client.tsx |
 
@@ -453,14 +453,18 @@
 |---|---|---|---|---|
 | عنوان کارت | — | کلاه و طرح | — | admin/custom-orders/_design-card.comp.tsx |
 | جدول تعداد | نیاز پارچه و جدول رنگ × سایز | تعداد هر رنگ و سایز، و پارچه لازم | — | admin/custom-orders/fabric-need.comp.tsx |
+| مدل و پارچه بالای جدول | مدل / پارچه (هر طاقه {طول}) | بدون تغییر | — | admin/custom-orders/fabric-need.comp.tsx |
 | بخش چاپ | تزئینات و فایل‌های طرح | چاپ، گلدوزی و فایل‌ها | — | admin/custom-orders/_placements.comp.tsx |
 | بدون چاپ | بدون تزئین | بدون چاپ و گلدوزی | — | admin/custom-orders/_placements.comp.tsx |
+| هزینه هر چاپ | {مبلغ} برای هر عدد | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
 | فایل طرح | فایل فعال / آپلودکننده | فایل فعلی / فرستنده | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه فایل | دانلود فایل فعال | دانلود فایل فعلی | — | admin/custom-orders/_placements.comp.tsx |
 | بدون فایل | فایل فعالی ثبت نشده است. | هنوز فایلی فرستاده نشده است. | — | admin/custom-orders/_placements.comp.tsx |
 | تعویض فایل | جایگزینی فایل طرح / دلیل جایگزینی (الزامی) | تعویض فایل طرح / دلیل تعویض | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه تعویض | ثبت جایگزینی فایل | تعویض فایل | — | admin/custom-orders/_placements.comp.tsx |
+| فایل انتخاب نشده است | — | فایل تازه را انتخاب کنید. | — | admin/custom-orders/_placements.comp.tsx |
 | فایل‌های قبلی | تاریخچه فایل‌های قبلی / جایگزین‌شده | فایل‌های قبلی / تعویض‌شده | — | admin/custom-orders/_placements.comp.tsx |
+| دکمه فایل قبلی | دانلود | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
 | یادداشت مشتری | یادداشت سفارش | یادداشت مشتری | — | admin/custom-orders/_design-card.comp.tsx |
 
 ### کارت «حساب سفارش» در سفارش اختصاصی
@@ -476,7 +480,7 @@
 | کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه | ثبت تعدیل | ثبت تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_account-card.comp.tsx |
-| دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | admin/custom-orders/_account-card.comp.tsx |
+| دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
 
 ### تاریخچه سفارش
 
@@ -486,23 +490,25 @@
 | خالی | رویدادی ثبت نشده است. | هنوز کاری برای این سفارش ثبت نشده است. | — | shared/ui/timeline.comp.tsx |
 | انجام‌دهنده | کارمند / سرویس / سیستم | همکار / سامانه / سامانه | — | shared/ui/timeline.comp.tsx |
 | اصلاح کد بعد از ارسال | — | اصلاح کد رهگیری | — | admin/order-actions/_events.comp.tsx |
+| ذخیره کد قبل از ارسال، سفارش اختصاصی | ثبت کد رهگیری | بدون تغییر | — | admin/custom-orders/_events.comp.tsx |
+| اصلاح کد، سفارش اختصاصی | اصلاح کد رهگیری | بدون تغییر | — | admin/custom-orders/_events.comp.tsx |
 
 ### پیام کوتاه بعد از هر کار
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
 | شروع آماده‌سازی | — | آماده‌سازی شروع شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ثبت ارسال، هر دو نوع | — | ارسال ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ثبت تحویل، هر دو نوع | — | تحویل ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| لغو، هر دو نوع | — | سفارش لغو شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | admin/order-actions/_panel-view.comp.tsx |
+| ثبت ارسال، هر دو نوع | — | ارسال ثبت شد. | — | shared/ui/order-deeds.constants.ts |
+| ثبت تحویل، هر دو نوع | — | تحویل ثبت شد. | — | shared/ui/order-deeds.constants.ts |
+| لغو، هر دو نوع | — | سفارش لغو شد. | — | shared/ui/order-deeds.constants.ts |
+| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | shared/ui/order-deeds.constants.ts |
 | ثبت واریز | — | واریز ثبت شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | رد بازگشت وجه | — | بازگشت وجه رد شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | شروع بررسی طرح | — | بررسی طرح شروع شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 | شروع تولید | — | تولید شروع شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 | ثبت پایان تولید | — | پایان تولید ثبت شد. | — | admin/custom-orders/_panel-view.comp.tsx |
-| ثبت تغییر مبلغ | — | تغییر مبلغ ثبت شد. | — | admin/custom-orders/_account-card.comp.tsx |
-| تعویض فایل | — | فایل طرح عوض شد. | — | admin/custom-orders/_design-card.comp.tsx |
+| ثبت تغییر مبلغ | — | تغییر مبلغ ثبت شد. | — | admin/custom-orders/_panel-view.comp.tsx |
+| تعویض فایل | — | فایل طرح عوض شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 
 ### وقتی کاری انجام نمی‌شود
 
@@ -515,7 +521,7 @@
 | دکمه کنار آن | — | تلاش دوباره | — | shared/ui/panel-frame.comp.client.tsx |
 | فرم ذخیره‌نشده، فقط مدیر | — | اول تغییرهای فرم را ذخیره کنید. | — | shared/ui/staff-panel.hook.ts |
 | `CONFLICT` | درخواست با وضعیت فعلی سازگار نیست. | انجام نشد؛ وضعیت این سفارش عوض شده است. دوباره نگاه کنید. | — | shared/lib/operation-error-text.util.ts |
-| `CONFLICT` هنگام لغو | — | لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است. | — | admin/order-actions/_panel-view.comp.tsx |
+| `CONFLICT` هنگام لغو | — | لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است. | — | shared/ui/order-deeds.constants.ts |
 | `CONFLICT` هنگام ثبت واریز | — | ثبت نشد. یا این شماره پیگیری قبلاً ثبت شده، یا وضعیت بازگشت وجه عوض شده است. | — | admin/order-actions/_refund-card.comp.tsx |
 | `BAD_REQUEST` | درخواست ارسال‌شده نامعتبر است. | بخشی از اطلاعات خالی یا نادرست است. دوباره بررسی کنید. | — | shared/lib/operation-error-text.util.ts |
 | `FORBIDDEN` | اجازه انجام این عملیات را ندارید. | شما اجازه این کار را ندارید. از مدیر بخواهید انجام دهد. | — | shared/lib/operation-error-text.util.ts |
