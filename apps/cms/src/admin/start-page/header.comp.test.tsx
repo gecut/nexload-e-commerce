@@ -50,6 +50,8 @@ void test("without a search there is one title and a form that works without Jav
 
     assert.equal(textOf(html), TOP);
     assert.equal(html.match(/<h1/gu)?.length, 1);
+    // The bar of the panel is the one banner of the page. A `header` here would be a second one.
+    assert.ok(!html.includes("<header"));
 
     const form = attributesOf(html, "form");
     const field = attributesOf(html, "input");

@@ -35,9 +35,9 @@ const payloadWith = (rows: Record<string, number>) => ({
 
 void test("a queue without work has no row, and a failed count keeps its row", () => {
   const counts = countsOf(3, 0, null);
-  const links = linksOf(renderCard(<QueueRows counts={counts} empty={EMPTY} stage="waiting" />));
+  const html = renderCard(<QueueRows counts={counts} empty={EMPTY} stage="waiting" />);
 
-  assert.deepEqual(links, [
+  assert.deepEqual(linksOf(html), [
     {
       href: listUrl("order-refunds", { status: { equals: "pending" } }),
       text: "۳ بازگشت وجه در انتظار واریز",
@@ -47,6 +47,8 @@ void test("a queue without work has no row, and a failed count keeps its row", (
       text: "؟ سفارش در حال آماده‌سازی تعداد خوانده نشد. فهرست را باز کنید.",
     },
   ]);
+  // The sentence says it, so only the sign is hidden from a screen reader, and never a number.
+  assert.deepEqual(html.match(/<span[^>]*aria-hidden[^>]*>[^<]*/gu)?.map((sign) => sign.replace(/.*>/u, "")), ["؟"]);
 });
 
 void test("only zeros give the sentence", () => {

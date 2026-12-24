@@ -52,7 +52,7 @@ export async function StartPageHeader({ payload, permissions, searchParams, user
   const found = text === "" ? null : await findEverywhere(payload, user, permissions, text);
 
   return (
-    <header className="start-page">
+    <div className="start-page">
       <RefreshOnReturn />
       <div>
         <h1 className="start-page__title">{START_PAGE_LABEL}</h1>
@@ -74,6 +74,6 @@ export async function StartPageHeader({ payload, permissions, searchParams, user
         <Button margin={false} type="submit">{SEARCH}</Button>
       </form>
       {found && <SearchResults found={found} text={text} />}
-    </header>
+    </div>
   );
 }

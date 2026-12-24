@@ -18,7 +18,8 @@ type CountRowProps = {
 export function CountRow({ count, href, title, tone }: CountRowProps) {
   return (
     <WidgetRow href={href}>
-      <span className={`queue-count queue-count--${tone}`}>
+      {/* The sentence beside it says what «؟» means, as in the rail. */}
+      <span aria-hidden={count === null || undefined} className={`queue-count queue-count--${tone}`}>
         {count === null ? "؟" : formatStaffNumber(count)}
       </span>
       <span className="widget-row__text">
