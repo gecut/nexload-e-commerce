@@ -4,9 +4,9 @@
 
 این فایل همه متن‌های پنل فروشگاه را نشان می‌دهد: آنچه امروز در پنل هست و آنچه جای آن می‌آید. متن‌های تازه برای همکارانی نوشته شده‌اند که دانش فنی ندارند. هر متن یک چیز را می‌گوید: چه کار کنید، یا چه اتفاقی می‌افتد.
 
-هنوز چیزی در پنل عوض نشده است. اگر متنی را نمی‌پسندید، همان ردیف را در ستون «متن تازه» یا «راهنمای تازه» عوض کنید.
+متن‌های ورود، خروج و منو در پنل هستند و بقیه مرحله به مرحله جای متن‌های قدیمی را می‌گیرند. اگر متنی را نمی‌پسندید، همان ردیف را در ستون «متن تازه» یا «راهنمای تازه» عوض کنید.
 
-**هشت تصمیم منتظر تأیید شماست.** متن‌ها برای حالتی نوشته شده‌اند که شما موافق باشید. شماره‌ها همان شماره‌های سند طراحی است (`2026-12-23-admin-panel-support-redesign-design.md`). اگر با یکی موافق نباشید، فقط متن‌های همان مورد عوض می‌شود.
+**هشت تصمیم زیر را تأیید کرده‌اید** و متن‌ها بر همین اساس نوشته شده‌اند. شماره‌ها همان شماره‌های سند طراحی است (`2026-12-23-admin-panel-support-redesign-design.md`).
 
 - **B1:** جست‌وجو شماره موبایل با ۰۹، رقم فارسی، و نام و نام خانوادگی با هم را پیدا کند.
 - **B2:** کد تخفیف در تمام روز اول و تمام روز آخر کار کند.
@@ -70,7 +70,7 @@
 - «(فقط مدیر)» کنار نام یک صفحه یعنی پشتیبان آن صفحه را در منو ندارد.
 - آنچه داخل { } آمده است، هنگام نمایش با مقدار واقعی پر می‌شود. فقط {code} فرق دارد: همکار همین نوشته را در «لینک پیگیری مرسوله» می‌گذارد.
 
-**برای سازنده.** `x/y.entity.ts`، `x/y.util.ts` و `x/y.constants.ts` در `packages/schema/src/modules/` است. `x/y.collection.ts`، `x/y.global.ts`، `x/y.before-change.ts` و `x/y.service.ts` در `apps/cms/src/modules/` است. `admin/…`، `shared/…` و `payload.config.ts` در `apps/cms/src/` است. «SDK» یعنی `shared/lib/_admin-sdk-copy.constants.ts` و «bundle» یعنی `shared/lib/_admin-translations.constants.ts`. این فایل‌ها هنوز ساخته نشده‌اند و در سند طراحی نام دارند: `admin/custom-orders/_account-card.comp.tsx`، `admin/custom-orders/_design-card.comp.tsx`، `admin/custom-orders/_next-step.util.ts`، `shared/lib/_admin-field-components.util.ts`، `admin/fields/percent-field.comp.client.tsx`، `fields/canonical-slug.util.ts`، `admin/lists/refund-order-link.comp.tsx`، `admin/lists/status-cell.comp.client.tsx`، `admin/lists/status-tabs.comp.client.tsx`، `admin/order-actions/_next-step.util.ts`، `admin/order-actions/_panel-view.comp.tsx`، `admin/order-actions/_refund-card.comp.tsx`، `admin/reviews/moderation-actions.comp.client.tsx`، `admin/start-page/header.comp.tsx`، `admin/theme/list.css`، `admin/work-queues/queues.constants.ts`، `custom-orders/labels.constants.ts`، `orders/labels.constants.ts`، `payments/refund-labels.constants.ts`، `shared/lib/_admin-sdk-copy.constants.ts`، `shared/lib/_admin-translations.constants.ts`، `shared/lib/_admin-view-<domain>.constants.ts`، `shared/lib/operation-error-text.util.ts`، `shared/ui/confirm-block.comp.client.tsx`، `shared/ui/next-step-card.comp.client.tsx`، `shared/ui/panel-frame.comp.client.tsx`، `shared/ui/staff-panel.hook.ts`، `shared/ui/timeline.comp.tsx`، `shared/ui/tracking-code-field.comp.client.tsx`. شماره بعد از «:» خط همان متن در کد امروز است و ممکن است جابه‌جا شود. متن‌هایی که در دو صفحه یکی هستند، یک فایل دارند.
+**برای سازنده.** `x/y.entity.ts`، `x/y.util.ts` و `x/y.constants.ts` در `packages/schema/src/modules/` است. `x/y.collection.ts`، `x/y.global.ts`، `x/y.before-change.ts` و `x/y.service.ts` در `apps/cms/src/modules/` است. `admin/…`، `shared/…` و `payload.config.ts` در `apps/cms/src/` است. «SDK» یعنی `shared/lib/_admin-sdk-copy.constants.ts` و «bundle» یعنی `shared/lib/_admin-translations.constants.ts`. این فایل‌ها هنوز ساخته نشده‌اند و در سند طراحی نام دارند: `admin/custom-orders/_account-card.comp.tsx`، `admin/custom-orders/_design-card.comp.tsx`، `admin/custom-orders/_next-step.util.ts`، `fields/canonical-slug.util.ts`، `admin/lists/refund-order-link.comp.tsx`، `admin/lists/status-cell.comp.client.tsx`، `admin/lists/status-tabs.comp.client.tsx`، `admin/order-actions/_next-step.util.ts`، `admin/order-actions/_panel-view.comp.tsx`، `admin/order-actions/_refund-card.comp.tsx`، `admin/reviews/moderation-actions.comp.client.tsx`، `admin/start-page/header.comp.tsx`، `custom-orders/labels.constants.ts`، `orders/labels.constants.ts`، `payments/refund-labels.constants.ts`، `shared/lib/_admin-sdk-copy.constants.ts`، `shared/lib/_admin-view-<domain>.constants.ts`، `shared/lib/operation-error-text.util.ts`، `shared/ui/confirm-block.comp.client.tsx`، `shared/ui/next-step-card.comp.client.tsx`، `shared/ui/panel-frame.comp.client.tsx`، `shared/ui/staff-panel.hook.ts`، `shared/ui/timeline.comp.tsx`، `shared/ui/tracking-code-field.comp.client.tsx`. شماره بعد از «:» خط همان متن در کد امروز است و ممکن است جابه‌جا شود. متن‌هایی که در دو صفحه یکی هستند، یک فایل دارند.
 
 ## ۱. منو، شروع کار و ورود
 
@@ -122,7 +122,7 @@
 | ردیف پیام در حال بررسی | — | پیام در حال بررسی | — | admin/work-queues/queues.constants.ts |
 | وقتی کاری نمانده است | — | فعلاً کاری منتظر شما نیست. | — | admin/widgets/waiting-work.comp.tsx |
 | وقتی چیزی در جریان نیست | — | فعلاً کاری در جریان نیست. | — | admin/widgets/ongoing-work.comp.tsx |
-| وقتی عدد خوانده نشد | — | ؟ | تعداد خوانده نشد. فهرست را باز کنید. | admin/widgets/_queue-rows.comp.tsx |
+| وقتی عدد خوانده نشد | — | ؟ | تعداد خوانده نشد. فهرست را باز کنید. | admin/work-queues |
 
 ### کارت‌های دیگر شروع کار
 

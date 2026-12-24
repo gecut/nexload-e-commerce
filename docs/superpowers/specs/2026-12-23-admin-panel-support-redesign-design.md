@@ -1,9 +1,9 @@
 # Admin panel for the support staff — design
 
-Date: 2026-12-23. Status: **waiting for the owner's approval**. The owner chose the look (flat) in
+Date: 2026-12-23. Status: **approved by the owner, B1–B8 included**. The owner chose the look (flat) in
 chat, and later asked for real widgets on the start page (Part 3). Calls marked _(my call)_ were not discussed. Calls marked **B1**–**B8** change what the panel
-does, or where the work is done. They need the owner's yes; the design is written for "yes" and says
-what a "no" changes.
+does, or where the work is done. The owner said yes to all of them; the text still says
+what a "no" would have changed.
 
 All panel texts are in the appendix file `2026-12-23-admin-panel-support-redesign-copy.md`.
 
@@ -161,15 +161,15 @@ they win without `!important`.
 | File            | Job                                                          |
 | --------------- | ------------------------------------------------------------ |
 | `tokens.css`    | The only file with hex values                                |
-| `base.css`      | Body, type, focus, contrast, reduced motion                  |
+| `base.css`      | Body, type, focus, reduced motion                            |
 | `frame.css`     | Page edges, header, login and other pages without the rail   |
 | `rail.css`      | Rail, daily block, counts                                    |
-| `controls.css`  | Fields, buttons, rich text, with every state                 |
+| `controls.css`  | Fields, buttons, rich text, with every state; forced colours |
 | `form.css`      | Cards, groups, tabs, arrays                                  |
 | `list.css`      | Search, table, phone cards, tabs, status labels, pager       |
 | `overlay.css`   | Menu, drawer, dialog, toast                                  |
 | `panel.css`     | Our own components: start page, widgets, order panels        |
-| `unlayered.css` | Overrides of the 26 Payload rules that sit outside any layer |
+| `unlayered.css` | Overrides of styles outside any layer: calendar, select, code editor, toast |
 
 Rejected: Tailwind classes (they cannot reach Payload's markup) and variables only (they cannot fix
 edges or states). To prove first: a full `next build` with `@import … layer(payload)`.
