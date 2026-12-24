@@ -7,6 +7,7 @@ import { cmsOperations } from "@repo/contracts/cms";
 import { buildConfig, type JobsConfig } from "payload";
 import sharp from "sharp";
 
+import { shopDashboard } from "@/admin/widgets/dashboard.config";
 import { AuthChallenges, authHandlers, Customers, ServiceAccounts, Staff } from "@/modules/auth";
 import { cartHandlers, CartItems, Carts } from "@/modules/carts";
 import {
@@ -240,6 +241,8 @@ export default buildConfig({
         Logo: "@/admin/brand/logo.comp#BrandLogo",
       },
     },
+    // Payload adds a widget of its own to the array that it gets, so it gets a copy.
+    dashboard: { ...shopDashboard, widgets: [...shopDashboard.widgets] },
     // For the dates without a slot for a component: the document header and the versions list.
     dateFormat: "d MMMM yyyy، HH:mm",
     importMap: { baseDir: directory },

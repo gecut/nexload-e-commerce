@@ -250,6 +250,8 @@ export interface Config {
   };
   locale: null;
   widgets: {
+    'waiting-work': WaitingWorkWidget;
+    'ongoing-work': OngoingWorkWidget;
     collections: CollectionsWidget;
   };
   user: Staff | ServiceAccount;
@@ -4471,6 +4473,26 @@ export interface PayloadJobsStatsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waiting-work_widget".
+ */
+export interface WaitingWorkWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ongoing-work_widget".
+ */
+export interface OngoingWorkWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
