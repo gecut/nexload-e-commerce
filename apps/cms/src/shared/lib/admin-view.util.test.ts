@@ -75,3 +75,13 @@ for (const slug of ["custom-orders", "customers", "inquiries", "orders"] as cons
     assert.deepEqual(adminViews[slug]?.list.tabs, lists[slug].tabs);
   });
 }
+
+test("the list of refunds shows the way to the order and keeps its own search", async () => {
+  const { collections } = await configPromise;
+  const admin = collections.find(({ slug }) => slug === "order-refunds")?.admin;
+
+  assert.deepEqual(admin?.defaultColumns, ["id", "status", "amount", "orderLink", "createdAt", "cause"]);
+  assert.equal(admin.listSearchableFields, undefined);
+  assert.deepEqual(admin.pagination, { defaultLimit: 25, limits: [25, 50, 100] });
+  assert.deepEqual(adminViews["order-refunds"]?.list.tabs, ["pending", "paid", "rejected"]);
+});

@@ -1,0 +1,66 @@
+import type { DefaultServerCellComponentProps, Payload, PayloadRequest, UIFieldServerProps } from "payload";
+
+import { Button, Link } from "@payloadcms/ui";
+
+import { listUrl } from "@/admin/work-queues/list-url.util";
+import { isAdmin, relationId } from "@/shared/lib";
+
+const LABEL = "باز کردن سفارش";
+const NOTHING = "—";
+
+/** What this needs of a refund: a list row and a form hold its payment as an id or as the whole document. */
+type Refund = { payment?: number | { id: number } | null };
+
+/** The page of the order, or custom order, that the refunded payment was for. */
+async function orderUrl(
+  payload: Payload,
+  { payment }: Refund,
+  reader: { overrideAccess: false; user: PayloadRequest["user"] } | { overrideAccess: true },
+): Promise<null | string> {
+  if (!payment) return null;
+
+  const target = await payload.findByID({
+    ...reader,
+    collection: "payments",
+    depth: 0,
+    disableErrors: true,
+    id: relationId(payment),
+    select: { customOrder: true, order: true },
+  });
+
+  if (target?.order) return `${listUrl("orders")}/${relationId(target.order)}`;
+
+  return target?.customOrder ? `${listUrl("custom-orders")}/${relationId(target.customOrder)}` : null;
+}
+
+/** The column of the refund list that opens the order. */
+export async function RefundOrderLinkCell({
+  payload,
+  rowData,
+}: Omit<DefaultServerCellComponentProps, "rowData"> & { rowData?: Refund }) {
+  // Payload draws the cell of a `ui` field on the form too, out of sight and without a row.
+  if (!rowData) return null;
+
+  // Deliberate overrideAccess exception: only an admin can read a refund row, and the Cell gets no user.
+  const href = await orderUrl(payload, rowData, { overrideAccess: true });
+
+  return href ? <Link href={href} prefetch={false}>{LABEL}</Link> : NOTHING;
+}
+
+/** The button on the page of a refund that opens the order, because a refund is settled there. */
+export async function RefundOrderLinkField({ data, payload, req }: UIFieldServerProps) {
+  if (!isAdmin(req.user)) return null;
+
+  const href = await orderUrl(payload, data as Refund, { overrideAccess: false, user: req.user });
+
+  return (
+    <div className="field-type">
+      {href ? (
+        <>
+          <Button el="link" margin={false} to={href}>{LABEL}</Button>
+          <div className="field-description">واریز یا رد را داخل سفارش ثبت کنید.</div>
+        </>
+      ) : NOTHING}
+    </div>
+  );
+}

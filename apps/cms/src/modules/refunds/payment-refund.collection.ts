@@ -28,8 +28,18 @@ export const PaymentRefunds: CollectionConfig = {
     read: adminOnly,
     update: () => false,
   },
-  admin: {
-    defaultColumns: ["payment", "amount", "status", "cause", "createdAt"],
-  },
-  fields,
+  fields: [
+    {
+      name: "orderLink",
+      type: "ui",
+      label: "باز کردن سفارش",
+      admin: {
+        components: {
+          Cell: "@/admin/lists/refund-order-link.comp#RefundOrderLinkCell",
+          Field: "@/admin/lists/refund-order-link.comp#RefundOrderLinkField",
+        },
+      },
+    },
+    ...fields
+  ],
 };
