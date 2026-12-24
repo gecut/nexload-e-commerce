@@ -10,6 +10,7 @@ import { refundProjection } from "@/modules/refunds";
 import type { Order, OrderItem, OrderRefund } from "../../generated/payload-types";
 
 import { customerActions } from "./lifecycle.service";
+import { streetLine } from "./street-line.util";
 import { readTaxSnapshot } from "./tax-snapshot.util";
 import { trackingUrl } from "./tracking.util";
 
@@ -57,7 +58,7 @@ export function projectOrderItem(item: OrderItem) {
 }
 
 /** The tracking link of the order; a template that does not give a valid URL yields no link. */
-function orderTrackingUrl(order: Order): string | null {
+export function orderTrackingUrl(order: Order): string | null {
   const url = trackingUrl(order.shippingMethodSnapshot.trackingUrlTemplate ?? null, order.trackingCode ?? null);
 
   return url !== null && z.url().safeParse(url).success ? url : null;
@@ -68,11 +69,7 @@ function orderAddress(order: Order) {
 
   return {
     ...snapshot,
-    fullAddress: [
-      snapshot.addressLine,
-      `پلاک ${snapshot.plaque}`,
-      snapshot.unit ? `واحد ${snapshot.unit}` : null,
-    ].filter(Boolean).join("، "),
+    fullAddress: streetLine(snapshot),
     phone: snapshot.recipientPhone,
     receiverName: [snapshot.recipientFirstName, snapshot.recipientLastName].join(" "),
   };

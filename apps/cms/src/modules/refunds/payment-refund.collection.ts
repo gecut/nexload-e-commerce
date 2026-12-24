@@ -20,7 +20,7 @@ for (const field of fields) {
 
 export const PaymentRefunds: CollectionConfig = {
   slug: "order-refunds",
-  labels: { plural: "بازپرداخت‌ها", singular: "بازپرداخت", },
+  labels: { plural: "بازگشت وجه", singular: "بازگشت وجه", },
   // Rows change only through the refund operations.
   access: {
     create: () => false,
@@ -29,7 +29,21 @@ export const PaymentRefunds: CollectionConfig = {
     update: () => false,
   },
   admin: {
-    defaultColumns: ["payment", "amount", "status", "cause", "createdAt"],
+    description:
+      "پول‌هایی که باید به مشتری برگردد. بعد از واریز، شماره پیگیری را داخل همان سفارش ثبت کنید.",
   },
-  fields,
+  fields: [
+    {
+      name: "orderLink",
+      type: "ui",
+      label: "باز کردن سفارش",
+      admin: {
+        components: {
+          Cell: "@/admin/lists/refund-order-link.comp#RefundOrderLinkCell",
+          Field: "@/admin/lists/refund-order-link.comp#RefundOrderLinkField",
+        },
+      },
+    },
+    ...fields
+  ],
 };

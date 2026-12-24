@@ -234,6 +234,7 @@ export default buildConfig({
     avatar: "default",
     components: {
       afterLogin: ["@/admin/brand/login-header.comp#BrandLoginHelp"],
+      beforeDashboard: ["@/admin/start-page/header.comp#StartPageHeader"],
       beforeLogin: ["@/admin/brand/login-header.comp#BrandLoginHeader"],
       beforeNavLinks: ["@/admin/rail/daily-links.comp#DailyLinks"],
       graphics: {

@@ -1,10 +1,11 @@
+import { match } from "ts-pattern";
+
 import type { QueueCount } from "@/admin/work-queues/count.service";
+import type { QueueStage } from "@/admin/work-queues/queues.constants";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
-import { COUNT_FAILED, type QueueStage } from "@/admin/work-queues/queues.constants";
-import { formatStaffNumber } from "@/shared/lib/staff-format.util";
 
-import { WidgetRow } from "./_widget-row.comp";
+import { CountRow } from "./count-row.comp";
 
 type QueueRowsProps = {
   counts: QueueCount[];
@@ -19,21 +20,21 @@ export function QueueRows({ counts, empty, stage }: QueueRowsProps) {
 
   if (rows.length === 0) return <p className="widget-card__note">{empty}</p>;
 
+  const tone = match(stage)
+    .with("ongoing", () => "neutral" as const)
+    .with("waiting", () => "waiting" as const)
+    .exhaustive();
+
   return (
     <ul className="widget-rows">
       {rows.map(({ count, queue }) => (
-        <WidgetRow
+        <CountRow
+          count={count}
           href={listUrl(queue.collection, { status: { equals: queue.status } })}
           key={`${queue.collection}:${queue.status}`}
-        >
-          <span className={`queue-count queue-count--${stage}`}>
-            {count === null ? "؟" : formatStaffNumber(count)}
-          </span>
-          <span className="widget-row__text">
-            {queue.title}
-            {count === null && <span className="widget-row__help">{COUNT_FAILED}</span>}
-          </span>
-        </WidgetRow>
+          title={queue.title}
+          tone={tone}
+        />
       ))}
     </ul>
   );

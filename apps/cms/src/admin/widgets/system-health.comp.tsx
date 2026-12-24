@@ -27,7 +27,8 @@ export async function SystemHealthWidget({ req }: WidgetServerProps) {
       credit: `اعتبار پیامک: ${credit === null ? "خوانده نشده است" : `${formatStaffNumber(credit)} ریال`}`,
       creditHelp: creditReadAt === null ? null : `آخرین بررسی: ${formatStaffDateTime(creditReadAt)}`,
       faults: faults.map(({ count, title }) => ({ count: formatStaffNumber(count), title })),
-      nothingWrong: smsEnabled && faults.length === 0,
+      // Without credit no SMS goes out, and a credit that was not read may be used up.
+      nothingWrong: smsEnabled && credit !== null && credit > 0 && faults.length === 0,
       smsEnabled,
     };
   });

@@ -6,7 +6,7 @@ import type { QueueCount } from "@/admin/work-queues/count.service";
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { workQueues } from "@/admin/work-queues/queues.constants";
 
-import { createWidgetProps, linksOf, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, linksOf, renderCard, tonesOf } from "../../../test/dashboard-fixtures";
 import { QueueRows } from "./_queue-rows.comp";
 import { OngoingWorkWidget } from "./ongoing-work.comp";
 import { WaitingWorkWidget } from "./waiting-work.comp";
@@ -35,9 +35,9 @@ const payloadWith = (rows: Record<string, number>) => ({
 
 void test("a queue without work has no row, and a failed count keeps its row", () => {
   const counts = countsOf(3, 0, null);
-  const links = linksOf(renderCard(<QueueRows counts={counts} empty={EMPTY} stage="waiting" />));
+  const html = renderCard(<QueueRows counts={counts} empty={EMPTY} stage="waiting" />);
 
-  assert.deepEqual(links, [
+  assert.deepEqual(linksOf(html), [
     {
       href: listUrl("order-refunds", { status: { equals: "pending" } }),
       text: "۳ بازگشت وجه در انتظار واریز",
@@ -47,6 +47,8 @@ void test("a queue without work has no row, and a failed count keeps its row", (
       text: "؟ سفارش در حال آماده‌سازی تعداد خوانده نشد. فهرست را باز کنید.",
     },
   ]);
+  // The sentence says it, so only the sign is hidden from a screen reader, and never a number.
+  assert.deepEqual(html.match(/<span[^>]*aria-hidden[^>]*>[^<]*/gu)?.map((sign) => sign.replace(/.*>/u, "")), ["؟"]);
 });
 
 void test("only zeros give the sentence", () => {
@@ -56,15 +58,17 @@ void test("only zeros give the sentence", () => {
   assert.equal(html.replace(/<[^>]*>/gu, ""), EMPTY);
 });
 
-void test("each queue widget shows the rows of its own stage", async () => {
+void test("each queue widget shows the rows of its own stage, and only waiting work is orange", async () => {
   const props = createWidgetProps("employee", payloadWith({ "orders:paid": 5, "orders:shipped": 4 }));
   const waiting = renderCard(await WaitingWorkWidget(props));
   const ongoing = renderCard(await OngoingWorkWidget(props));
 
   assert.match(waiting, /<h2[^>]*>کارهای منتظر شما<\/h2>/u);
   assert.deepEqual(linksOf(waiting).map(({ text }) => text), ["۵ سفارش تازه"]);
+  assert.deepEqual(tonesOf(waiting), ["waiting"]);
   assert.match(ongoing, /<h2[^>]*>در جریان<\/h2>/u);
   assert.deepEqual(linksOf(ongoing).map(({ text }) => text), ["۴ سفارش در راه"]);
+  assert.deepEqual(tonesOf(ongoing), ["neutral"]);
 });
 
 void test("on the first day each queue widget says that there is no work", async () => {

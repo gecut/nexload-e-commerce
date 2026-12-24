@@ -19,27 +19,28 @@ import {
   iranianMobileField,
   ltrTextField
 } from "../fields/index";
+import { orderStatusLabels } from "./labels.constants";
 
 export const shippingMethodSnapshotFields = {
-  code: field.text({ required: true, trim: true, }),
-  deliveryEstimate: field.text({ required: true, trim: true, }),
+  code: field.text({ payload: { label: "کد داخلی", }, required: true, trim: true, }),
+  deliveryEstimate: field.text({ payload: { label: "زمان تقریبی تحویل", }, required: true, trim: true, }),
   freeAbove: canonicalMoney(
-    "freeAbove", { nullable: true, }
+    "freeAbove", { nullable: true, overrides: { label: "رایگان برای خرید از", }, }
   ),
   paymentMode: field.select({
     labels: shippingPaymentModeLabels,
     nullable: true,
-    payload: { label: "شیوه پرداخت هزینه ارسال", },
+    payload: { label: "زمان پرداخت هزینه ارسال", },
     values: shippingPaymentModes,
   }),
-  price: canonicalMoney("price"),
+  price: canonicalMoney("price", { overrides: { label: "هزینه ارسال", }, }),
   provider: field.select({
     labels: shippingProviderLabels,
     nullable: true,
     payload: { label: "شرکت ارسال", },
     values: shippingProviders,
   }),
-  title: field.text({ required: true, trim: true, }),
+  title: field.text({ payload: { label: "نام روش ارسال", }, required: true, trim: true, }),
   trackingUrlTemplate: trackingUrlTemplateField(),
 } as const;
 
@@ -58,9 +59,9 @@ export const discountSnapshotFields = {
 } as const;
 
 export const customerSnapshotFields = {
-  firstName: field.text({ required: true, trim: true, }),
-  lastName: field.text({ required: true, trim: true, }),
-  phone: iranianMobileField({ required: true, }),
+  firstName: field.text({ payload: { label: "نام", }, required: true, trim: true, }),
+  lastName: field.text({ payload: { label: "نام خانوادگی", }, required: true, trim: true, }),
+  phone: iranianMobileField({ label: "شماره موبایل", required: true, }),
 } as const;
 
 // The status values and bounds the fields accept; the CMS lifecycle and the cancel contracts use the same constants.
@@ -98,14 +99,21 @@ export const orderEntity = defineEntity({
     }),
     idempotencyKey: ltrTextField({
       index: true,
-      label: "کلید تکرارناپذیری",
+      label: "کد داخلی ثبت",
       required: true,
     }),
     paymentDeadline: canonicalJalaliDate(
-      "paymentDeadline", { overrides: { index: true, label: "مهلت پرداخت", required: true, }, }
+      "paymentDeadline", {
+        overrides: {
+          admin: { description: "اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.", },
+          index: true,
+          label: "مهلت پرداخت",
+          required: true,
+        },
+      }
     ),
     stockReleasedAt: canonicalJalaliDate(
-      "stockReleasedAt", { nullable: true, overrides: { index: true, label: "زمان آزادسازی موجودی", }, }
+      "stockReleasedAt", { nullable: true, overrides: { index: true, label: "زمان برگشت کالا به موجودی", }, }
     ),
     cancelledAt: canonicalJalaliDate(
       "cancelledAt", { nullable: true, overrides: { label: "زمان لغو", }, }
@@ -118,27 +126,19 @@ export const orderEntity = defineEntity({
     }),
     sourceCart: field.relationship({
       nullable: true,
-      payload: { index: true, label: "سبد مبدأ", unique: true, },
+      payload: { index: true, label: "سبد خرید این سفارش", unique: true, },
       relationTo: "carts",
     }),
     status: field.select({
       defaultValue: "pending-payment",
-      labels: {
-        "pending-payment": "در انتظار پرداخت",
-        paid: "پرداخت‌شده",
-        processing: "در حال پردازش",
-        shipped: "ارسال‌شده",
-        delivered: "تحویل‌شده",
-        cancelled: "لغوشده",
-        expired: "منقضی‌شده",
-      },
+      labels: orderStatusLabels,
       payload: { index: true, label: "وضعیت", },
       values: orderStatuses,
     }),
     trackingCode: ltrTextField({
       ...orderBounds.trackingCode,
       index: true,
-      label: "کد رهگیری مرسوله",
+      label: "کد رهگیری",
       nullable: true,
     }),
     shippedAt: canonicalJalaliDate(
@@ -147,13 +147,13 @@ export const orderEntity = defineEntity({
     deliveredAt: canonicalJalaliDate(
       "deliveredAt", { nullable: true, overrides: { label: "زمان تحویل", }, }
     ),
-    subtotal: canonicalMoney("subtotal"),
-    shippingAmount: canonicalMoney("shippingAmount"),
-    discountAmount: canonicalMoney("discountAmount"),
+    subtotal: canonicalMoney("subtotal", { overrides: { label: "جمع کالاها", }, }),
+    shippingAmount: canonicalMoney("shippingAmount", { overrides: { label: "هزینه ارسال", }, }),
+    discountAmount: canonicalMoney("discountAmount", { overrides: { label: "مبلغ تخفیف", }, }),
     taxAmount: canonicalMoney(
       "taxAmount", { overrides: { defaultValue: 0, label: "مالیات بر ارزش افزوده", }, }
     ),
-    finalAmount: canonicalMoney("finalAmount"),
+    finalAmount: canonicalMoney("finalAmount", { overrides: { label: "مبلغ نهایی", }, }),
     taxSnapshot: field.group({
       fields: {
         rateBasisPoints: field.number({
@@ -162,11 +162,11 @@ export const orderEntity = defineEntity({
           payload: { label: "درصد مالیات", },
           required: true,
         }),
-        pricesIncludeTax: field.boolean({ payload: { label: "مالیات در قیمت‌ها لحاظ شده", }, required: true, }),
+        pricesIncludeTax: field.boolean({ payload: { label: "مالیات داخل قیمت‌ها حساب شده است", }, required: true, }),
       },
       nullable: true,
       payload: {
-        label: "تصویر تنظیمات مالیات",
+        label: "مالیات هنگام سفارش",
         // Orders placed before the snapshot existed have none. The condition keeps the inner
         // columns nullable in PostgreSQL and skips the required checks while no snapshot is set.
         admin: { condition: (_data, siblingData) => typeof siblingData.taxSnapshot?.rateBasisPoints === "number", },
@@ -180,15 +180,20 @@ export const orderEntity = defineEntity({
         })],
       },
     }),
-    customerSnapshot: field.group({ fields: customerSnapshotFields, required: true, }),
-    shippingAddressSnapshot: field.group({ fields: addressSnapshotFields, required: true, }),
+    customerSnapshot: field.group({ fields: customerSnapshotFields, payload: { label: "خریدار", }, required: true, }),
+    shippingAddressSnapshot: field.group({
+      fields: addressSnapshotFields,
+      payload: { label: "نشانی تحویل", },
+      required: true,
+    }),
     shippingMethodSnapshot: field.group({
       fields: shippingMethodSnapshotFields,
+      payload: { label: "روش ارسال", },
       required: true,
     }),
     discountSnapshot: field.native({
       payload: {
-        label: "تصویر تخفیف",
+        label: "تخفیف هنگام سفارش",
         required: false,
         type: "json",
       },
@@ -202,13 +207,13 @@ export const orderEntity = defineEntity({
       }).nullable(),
     }),
     items: inverseJoinField(
-      "order-items", "order"
+      "order-items", "order", "کالاها"
     ),
     events: inverseJoinField(
-      "order-events", "order"
+      "order-events", "order", "تاریخچه سفارش"
     ),
     payment: inverseJoinField(
-      "payments", "order"
+      "payments", "order", "پرداخت"
     ),
   },
 });

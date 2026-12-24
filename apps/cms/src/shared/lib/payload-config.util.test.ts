@@ -424,9 +424,9 @@ test("a schema's own message stays", async () => {
 test("a field that breaks two rules is named once, with the first sentence", async () => {
   const refusal = await refusalOf("orders", "trackingCode", "کد");
 
-  assert.equal(refusal.message, "فیلد زیر نامعتبر است: کد رهگیری مرسوله");
+  assert.equal(refusal.message, "فیلد زیر نامعتبر است: کد رهگیری");
   assert.deepEqual(refusal.data.errors.map(({ message }) => message), [
-    "«کد رهگیری مرسوله» کوتاه است. حداقل ۳ حرف بنویسید.",
+    "«کد رهگیری» کوتاه است. حداقل ۳ حرف بنویسید.",
   ]);
 });
 
@@ -453,8 +453,8 @@ test("a refused mobile number or postal code is named like every other field", a
   assert.deepEqual(phone.data.errors, [
     { label: "شماره همراه", message: "شماره همراه معتبر نیست.", path: "phone" },
   ]);
-  assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کدپستی");
+  assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کد پستی");
   assert.deepEqual(postalCode.data.errors, [
-    { label: "کدپستی", message: "کدپستی باید ۱۰ رقم معتبر باشد.", path: "postalCode" },
+    { label: "کد پستی", message: "کدپستی باید ۱۰ رقم معتبر باشد.", path: "postalCode" },
   ]);
 });

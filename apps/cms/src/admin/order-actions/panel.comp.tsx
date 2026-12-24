@@ -16,6 +16,8 @@ import { RefundList } from "./_refund-list.comp";
 
 type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = (typeof staffOrderActions)[number];
+/** The actions this panel has a button for; it has no form to correct a tracking code. */
+type PanelAction = Exclude<StaffOrderAction, "set-tracking-code">;
 type OrderId = string | number;
 
 type ViewState = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: StaffOrderView };
@@ -25,7 +27,7 @@ const actionLabels = {
   delivered: "ثبت تحویل",
   processing: "شروع آماده‌سازی",
   shipped: "ثبت ارسال",
-} as const satisfies Record<StaffOrderAction, string>;
+} as const satisfies Record<PanelAction, string>;
 
 async function readView(orderId: OrderId): Promise<ViewState> {
   try {
@@ -44,7 +46,7 @@ function refusalMessage(error: unknown): string {
 
 function callAction(
   orderId: OrderId,
-  action: StaffOrderAction,
+  action: PanelAction,
   form: { reason: string; trackingCode: string },
 ): Promise<unknown> {
   const orders = orderOperationsClient().orders;
@@ -70,6 +72,8 @@ const ReadyPanel = ({ orderId, reload, view, }: ReadyPanelProps) => {
   const [trackingCode, setTrackingCode] = useState("");
   const [reason, setReason] = useState("");
 
+  const actions = view.actions.filter((action) => action !== "set-tracking-code");
+
   const run: RunOrderOperation = async (call) => {
     setBusy(true);
     setRefusal(null);
@@ -85,8 +89,8 @@ const ReadyPanel = ({ orderId, reload, view, }: ReadyPanelProps) => {
   return (
     <>
       <div className="order-actions__buttons">
-        {view.actions.length === 0 ? <p>اقدامی برای این سفارش در دسترس نیست.</p> : null}
-        {view.actions.map((action) => (
+        {actions.length === 0 ? <p>اقدامی برای این سفارش در دسترس نیست.</p> : null}
+        {actions.map((action) => (
           <div className="order-actions__action" key={action}>
             {action === "shipped" && view.trackingRequired ? (
               <>

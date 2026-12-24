@@ -66,6 +66,7 @@ export const CustomOrders: CollectionConfig = {
     {
       name: "customOrderActions",
       type: "ui",
+      label: "کار بعدی",
       admin: { components: { Field: "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel" } },
     },
     ...fields,

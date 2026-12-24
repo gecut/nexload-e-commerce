@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { pricingSnapshotSchema } from "../catalog/index";
-import { addressOutputSchema } from "../customers/index";
+import { addressOutputSchema, staffReceiverSchema } from "../customers/index";
 
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum(orderCustomerActions)),
@@ -50,15 +50,19 @@ export const orderDetailSchema = orderSummarySchema.extend({
   trackingUrl: z.url().nullable(),
 });
 
-/** The order moves a staff member may make; `cancel` stands for the `cancelled` target. */
+/**
+ * What a staff member may do with an order: its moves, where `cancel` stands for the `cancelled` target, and
+ * the correction of the tracking code of a shipped order.
+ */
 export const staffOrderActions = [
   "processing",
   "shipped",
   "delivered",
-  "cancel"
+  "cancel",
+  "set-tracking-code"
 ] as const;
 
-/** The staff view of one order: its moves, its event history and, for an admin, its refunds. */
+/** The staff view of one order: its actions, its receiver, its event history and, for an admin, its refunds. */
 export const staffOrderViewSchema = z.object({
   actions: z.array(z.enum(staffOrderActions)),
   events: z.array(z.object({
@@ -70,7 +74,11 @@ export const staffOrderViewSchema = z.object({
     metadata: orderEventEntity.fields.metadata.schema,
     type: orderEventEntity.fields.type.schema,
   })),
-  order: orderSummarySchema.extend({ trackingCode: z.string().nullable(), }),
+  order: orderSummarySchema.extend({
+    trackingCode: z.string().nullable(),
+    trackingUrl: z.url().nullable(),
+  }),
+  receiver: staffReceiverSchema,
   refunds: z.array(refundProjectionSchema.extend({
     /**
      * The transfer destination, only for an admin and a pending refund. Restated as plain strings: the

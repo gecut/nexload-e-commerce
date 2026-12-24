@@ -14,7 +14,7 @@ import { z } from "zod";
 
 import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { mediaProjectionSchema } from "../catalog/index";
-import { addressOutputSchema } from "../customers/index";
+import { addressOutputSchema, staffReceiverSchema } from "../customers/index";
 
 const positiveIntSchema = z.number().int()
   .positive();
@@ -371,6 +371,7 @@ export const customOrderStaffViewSchema = z.object({
     trackingUrl: z.url().nullable(),
   }),
   payments: z.array(customOrderPaymentSummarySchema),
+  receiver: staffReceiverSchema,
   shippingAmount: moneyAmountSchema,
   shippingMethod: customOrderShippingMethodSchema,
   trackingRequired: z.boolean(),

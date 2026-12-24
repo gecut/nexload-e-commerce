@@ -4,6 +4,7 @@ import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configur
 import { customOrderEventEntity } from "@repo/schema/custom-orders/custom-order-event";
 import { match, P } from "ts-pattern";
 
+import { staffReceiver } from "@/modules/orders";
 import { capturedAmount, customOrderBalance, customOrderPayments, relationId } from "@/shared/lib";
 
 import type { CustomOrderFile } from "../../generated/payload-types";
@@ -162,6 +163,7 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
       trackingUrl: customOrderTrackingUrl(order),
     },
     payments: payments.map(projectCustomOrderPayment),
+    receiver: staffReceiver(order.shippingAddressSnapshot),
     shippingAmount: order.shippingAmount,
     shippingMethod: customOrderShippingMethod(order),
     trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",

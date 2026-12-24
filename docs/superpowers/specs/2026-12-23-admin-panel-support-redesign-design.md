@@ -358,8 +358,8 @@ label above it, a 44 px box on the shared edges, and an icon when it opens a lis
 | [۲] نظر تازه                     ‹ | |                    |
 +------------------------------------+ +--------------------+
 + قدیمی‌ترین سفارش‌های منتظر -+ + موجودی رو به پایان --------+
-| NXO-1024  مریم احمدی        | | کلاه نقاب‌دار، مشکی  ناموجود |
-| سفارش تازه      ۳ روز پیش ‹ | | کلاه باکت، کرم        ۲ عدد |
+| NXO-1024  مریم احمدی        | | کلاه نقاب‌دار       ناموجود ‹ |
+| سفارش تازه      ۳ روز پیش ‹ | | مشکی                        |
 +-----------------------------+ +----------------------------+
                       — admins only from here —
 + دریافتی فروشگاه ------------------------------------------+
@@ -756,7 +756,8 @@ inquiries, so a bulk action touches exactly the rows of the list. The start page
 - A mobile in any form (`0912…`, `+98912…`, `912…`) is reduced to its digits without the prefix. So it
   matches orders and customers (`+98912…`) and messages (as typed).
 - Several words: each word must match at least one search field. So «مریم احمدی» finds the customer.
-- The hook touches only the search group that Payload's list view builds, and only for staff.
+- The hook touches only the search group that Payload's list view builds, and only for staff. The start page builds its
+  query itself, and the hook reads each of its words again, so a word must stay the same when it is read twice.
 - Payload's hint inside the search box always lists the fields at the top level and names no nested one. So
   the box says «جست‌وجو: » and those names, and the line under the list title names what else can be searched.
 

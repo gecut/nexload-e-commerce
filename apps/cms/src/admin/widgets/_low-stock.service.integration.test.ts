@@ -45,7 +45,10 @@ if (!payload) {
       }
       await database.delete({ collection: "products", context, id: product, overrideAccess: true });
       await database.delete({
-        collection: "outbox-events", overrideAccess: true, where: { aggregateId: { equals: String(product) } },
+        collection: "outbox-events",
+        overrideAccess: true,
+        // Other aggregates store their own ids in the same column.
+        where: { and: [{ aggregate: { equals: "product" } }, { aggregateId: { equals: String(product) } }] },
       });
     });
 

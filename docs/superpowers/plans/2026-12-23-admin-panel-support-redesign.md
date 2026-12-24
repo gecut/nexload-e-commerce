@@ -538,7 +538,7 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 `searchWhere("customers", "مریم احمدی")` deep-equals `{ and: [G("مریم"), G("احمدی")] }` with `G(w) = { or: [{ firstName: { like: w } }, { lastName: { like: w } }, { phone: { like: w } }] }`. `searchWhere("orders", "%")` and `searchWhere("orders", "   ")` are `null`.
 
 - [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/list-search.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [x] **Step 3: Implement**, in this order: Latin digits; if the text without spaces, dashes and parentheses matches `/^(?:\+98|0098|98|0)?9\d{9}$/`, the only word is its last ten digits; otherwise split at white space, `%`, `_` and `\`, and cut `+98`, `0098` or `0` from a word that matches `/^(?:\+98|0098|0)9\d*$/`. The three signs are separators because Payload's `like` does not escape them, so `%` would match every row.
+- [x] **Step 3: Implement**, in this order: Latin digits; if the text without spaces, dashes and parentheses matches `/^(?:\+98|0098|98|0)?9\d{9}$/`, the only word is its last ten digits; otherwise split at white space, `%`, `_` and `\`, and cut `+98`, `0098` or `0` from a word that matches `/^(?:\+98|0098|0)9\d*$/`. The three signs are separators because Payload's `like` does not escape them, so `%` would match every row. _Changed in Tasks 13, 14 and 19:_ invisible marks go first (`stripInvisible`); dots and long dashes count as separators of a whole number; a prefix goes only when at least two digits follow the `9`; and every word is read again until it stays the same, because the hook of Task 14 reads the words of the start page a second time.
 - [x] **Step 4:** Run step 2 again. Expected: PASS.
 - [x] **Step 5: Commit** `feat(cms): turn typed search text into a query for four lists`
 
@@ -563,7 +563,7 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
   - Integration, as employee with `overrideAccess: false`: a customer renamed to a random first and last name is found by "first last", and not by the first name with another last name. `0912…`, `۰۹۱۲ …`, `+98…` and `912…` of the same phone each give `totalDocs` 1. An inquiry stored with `0912…` is found by `+98912…`. `payload.delete` on `inquiries` with the group of `%` deletes 0 rows.
   - `applyListView`: sets `admin.defaultColumns`, `admin.listSearchableFields` and `admin.pagination` `{ defaultLimit: 25, limits: [25, 50, 100] }`; sets `admin.description` only when `hint` is given; keeps every other key. In the loaded config the four lists have their entry's columns.
 - [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/admin-view.util.test.ts src/shared/lib/list-search.service.test.ts`. Expected: FAIL with "Cannot find module".
-- [x] **Step 3: Implement the hook.** The group is the last entry of `where.and`, or the whole `where`. It counts only when `req.user` is staff, its single key is `or`, its length equals `collection.admin.listSearchableFields.length`, and entry _i_ is exactly `{ [field i]: { like: text } }` with one same text. Then replace it with `searchWhere(...) ?? { id: { in: [] } }`. The hook does not look at `operation`.
+- [x] **Step 3: Implement the hook.** The group is any entry of the top-level `where.and`, or the whole `where`: bulk edit puts it first, and bulk delete can send it twice, so every matching entry is replaced. It counts only when `req.user` is staff, its single key is `or`, its length equals `collection.admin.listSearchableFields.length`, and entry _i_ is exactly `{ [field i]: { like: text } }` with one same text. Then replace it with `searchWhere(...) ?? { id: { in: [] } }`. The hook does not look at `operation`.
 - [x] **Step 4: Implement the entries.** Columns and tabs from Appendix B, search from `listSearchFields`. `tabs` is only stored; Task 34 reads it. Orders and custom orders keep the column `customer` in the place of `customerSnapshot`: Payload leaves out a group column without its own cell, so Task 34 swaps it together with the buyer cell. Remove `defaultColumns` and `listSearchableFields` from the four collection files, keep `defaultSort`, append the hook after `writeNullTaxSnapshot`, and set `admin.description` in the four collection files from the rows "نام صفحه" of the copy file (§ of each list); the entries set no `hint`.
 - [x] **Step 5:** Run step 2 and the integration test. Expected: PASS. `migrate:create schema-check --skip-empty` creates no file.
 - [x] **Step 6: Check in the panel** as employee at 1280: the orders list finds one order by «نام نام‌خانوادگی», `0912…` and «۰۹۱۲…», alone and with a status filter (check 18, list half). If the group is not recognised in the running list: remove the four hook lines, and give each entry the `hint` «یک بخش از نام یا شماره را بنویسید، نه نام کامل.» (add this row to the copy file in the same commit); the start page keeps the full search.
@@ -704,14 +704,14 @@ Empty: `now` in 2001 gives three rows of zeros (numbers, not strings) and `[]` f
 - Consumes: `searchWhere` (Task 13), `listUrl` (Task 9), `WidgetCard` (Task 15); the slot gives `payload`, `user`, `permissions` and a resolved `searchParams`
 - Produces: `StartPageHeader`, `findEverywhere` (ledger), `RefreshOnReturn(): null`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `findEverywhere`: the order is orders, custom-orders, customers, inquiries. Every count uses `searchWhere`, `overrideAccess: false` and `user`. A collection without read permission is missing, and nothing is counted for it. `%` and `   ` give `[]` with 0 counts. A count that throws gives `count: null` and one `warn` record `admin.search.failed` with the collection; no record holds the typed text.
   - `StartPageHeader`, rendered inside `AppRouterContext.Provider` (`next/dist/shared/lib/app-router-context.shared-runtime`): a `GET` form to `/admin` with the field `search`, which keeps the typed text. Without `search`, or with an empty one: no result card. Counts 2, 0, `null`, 1 → three rows: «۲», «؟», «۱», each linked to `listUrl(collection, undefined, text)`. `%`, three spaces, or only zeros → the sentence "بدون نتیجه". `search` given twice in the address → the first value.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/start-page`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Texts: copy file, §شروع کار and §جست‌وجو در شروع کار. The title is the only `h1`. The form needs no JavaScript. `RefreshOnReturn` calls `router.refresh()` when `visibilitychange` fires and the page is `visible`; no timer.
-- [ ] **Step 4:** Generate the import map. Run step 2. Expected: PASS.
-- [ ] **Step 5: Check in the panel** as employee at 390 and 1280: «مریم احمدی», `0912…` and «۰۹۱۲…» give the same numbers here and in the lists they open (check 18); title, search and cards share both edges within 1 px (check 6); the field is at least 44 px high. Change an order's status in a second tab and come back: the numbers change without a reload, and the typed text stays.
-- [ ] **Step 6: Commit** `feat(cms): search every order and person from the start page`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/start-page`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Texts: copy file, §شروع کار and §جست‌وجو در شروع کار. The title is the only `h1`. The form needs no JavaScript. `RefreshOnReturn` calls `router.refresh()` when `visibilitychange` fires and the page is `visible`; no timer.
+- [x] **Step 4:** Generate the import map. Run step 2. Expected: PASS.
+- [x] **Step 5: Check in the panel** as employee at 390 and 1280: «مریم احمدی», `0912…` and «۰۹۱۲…» give the same numbers here and in the lists they open (check 18); title, search and cards share both edges within 1 px (check 6); the field is at least 44 px high. Change an order's status in a second tab and come back: the numbers change without a reload, and the typed text stays.
+- [x] **Step 6: Commit** `feat(cms): search every order and person from the start page`
 
 ### Task 20: `orderLink` on refunds
 
@@ -726,12 +726,12 @@ Empty: `now` in 2001 gives three rows of zeros (numbers, not strings) and `[]` f
 - Consumes: `applyListView`, `adminViews` (Task 14), `listUrl`
 - Produces: `RefundOrderLinkCell(props: DefaultServerCellComponentProps)`, `RefundOrderLinkField(props: UIFieldServerProps)`; the field `{ name: "orderLink", type: "ui", label, admin: { components: { Cell, Field } } }` as first field of the collection
 
-- [ ] **Step 1: Write the failing test.** A payment with `order: 7` → a link to `/admin/collections/orders/7` with the text of the copy file (§بازگشت وجه — `order-refunds`); with `customOrder: 9` → `/admin/collections/custom-orders/9`; payment not found → «—» and no link. The Field also shows the help text. The Field reads with `overrideAccess: false` and `req.user`; without an admin it renders nothing and reads nothing.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/lists/refund-order-link.comp.test.tsx`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Read `payments` by id with `depth: 0`, `disableErrors: true` and only `order` and `customOrder`. The list gives a Cell `payload` and `rowData`, but no user. So the Cell reads with `overrideAccess: true` and carries the comment "Deliberate overrideAccess exception: only an admin can read a refund row, and the Cell gets no user." That is one small read per row, 25 rows per page. Columns and tabs from Appendix B, no `search`; `defaultColumns` leaves the collection file.
-- [ ] **Step 4:** Run `pnpm -C apps/cms generate:importmap`, `generate:types` and step 2. Expected: PASS. `migrate:create schema-check --skip-empty` creates no file, because a `ui` field has no column.
-- [ ] **Step 5: Check in the panel** at 1280: as admin, the refund row of «کارهای منتظر شما» opens the list, and one click there opens the right order, for a normal and a custom order. As employee, `/admin/collections/order-refunds` shows no refund, and the start page has no refund row.
-- [ ] **Step 6: Commit** `feat(cms): lead from a refund to its order`
+- [x] **Step 1: Write the failing test.** A payment with `order: 7` → a link to `/admin/collections/orders/7` with the text of the copy file (§بازگشت وجه — `order-refunds`); with `customOrder: 9` → `/admin/collections/custom-orders/9`; payment not found → «—» and no link. The Field also shows the help text. The Field reads with `overrideAccess: false` and `req.user`; without an admin it renders nothing and reads nothing.
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/lists/refund-order-link.comp.test.tsx`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Read `payments` by id with `depth: 0`, `disableErrors: true` and only `order` and `customOrder`. The list gives a Cell `payload` and `rowData`, but no user. So the Cell reads with `overrideAccess: true` and carries the comment "Deliberate overrideAccess exception: the Cell gets no user. `rowData` can be invented by any staff member in a hand-made call, so show only what all staff may read: the order of a payment." That is one small read per row, 25 rows per page. Columns and tabs from Appendix B, no `search`; `defaultColumns` leaves the collection file.
+- [x] **Step 4:** Run `pnpm -C apps/cms generate:importmap`, `generate:types` and step 2. Expected: PASS. `migrate:create schema-check --skip-empty` creates no file, because a `ui` field has no column.
+- [x] **Step 5: Check in the panel** at 1280: as admin, the refund row of «کارهای منتظر شما» opens the list, and one click there opens the right order, for a normal and a custom order. As employee, `/admin/collections/order-refunds` shows no refund, and the start page has no refund row.
+- [x] **Step 6: Commit** `feat(cms): lead from a refund to its order`
 
 ---
 
@@ -754,13 +754,13 @@ _Tasks 21 to 27._ An order page says in one sentence what to do next and has one
 - Produces: `orderStatusLabels`, `orderEventLabels` (`@repo/schema/orders/labels`); `customOrderStatusLabels`, `customOrderEventLabels` (`@repo/schema/custom-orders/labels`); `refundStatusLabels`, `refundCauseLabels` (`@repo/schema/payments/refund-labels`). Each is `as const satisfies Record<Value, string>`.
 - Produces: tuples `orderEventTypes` (`event.entity.ts`), `refundStatuses`, `refundCauses` (`refund.entity.ts`), with today's values in today's order; `inverseJoinField(collection: string, on: string, label?: string)`; `trackingUrlTemplateField(options?: { description?: string })`.
 
-- [ ] **Step 1: Write the failing tests.** For each map: its keys equal the tuple as a set, and every value matches `/[\u0600-\u06ff]/u`. For each select that uses a map (`status` and `type` of both domains, `fromStatus`, `toStatus`, refund `status` and `cause`): the options of `payloadFields(entity).all()` carry exactly the words of the map (pattern: `orders/order.entity.test.ts`). Pinned words: order `processing` «در حال آماده‌سازی», custom order `awaiting-balance` «در انتظار پرداخت باقی‌مانده», refund `pending` «در انتظار واریز».
-- [ ] **Step 2:** Run `cd packages/schema && bun test src/modules/orders src/modules/custom-orders src/modules/payments`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement the maps.** Words: copy file §۴. `customOrderStatusLabels` moves out of `custom-order.entity.ts:29-41`; the private `customOrderEventTypeLabels` (`event.entity.ts:30-48`) moves and becomes `customOrderEventLabels`. A labels file imports the value types with `import type` only; the entities import the maps. Add three exact lines to `exports`, for example `"./orders/labels": "./src/modules/orders/labels.constants.ts"`; without them the pattern `./orders/*` resolves to an entity file.
-- [ ] **Step 4: Set the other texts of copy file §۴.** Every field and option named there gets its label in the entity, also where the copy says «بدون تغییر» (then the word of the column «متن فعلی»). The marks «(فنی)» and «(خارج از فرم)» are places, not help texts. `addressSnapshotFields` and `shippingMethodSnapshotFields` are shared with other screens: they get labels only. `replacedAt` (`custom-orders/file.entity.ts:53-56`) also gets `admin: { readOnly: true }` in its `overrides`. `trackingUrlTemplateField()` prints no help in the order snapshot, and `shipping-method.entity.ts:93` passes today's sentence. Page names go into `labels`, page help into `admin.description`, and `orderActions` and `customOrderActions` get the label «کار بعدی». The message in `payment.collection.ts:33` stays.
-- [ ] **Step 5:** Run `cd packages/schema && bun test`, then `cd apps/cms && bun test src/shared/lib src/modules/orders src/modules/custom-orders`, then from the repo root `pnpm check-types` and `pnpm check-payload-schema-coverage`. Expected: PASS.
-- [ ] **Step 6:** Run `cd apps/cms && pnpm payload migrate:create schema-check --skip-empty`. Expected: no file.
-- [ ] **Step 7: Commit** `feat(schema): keep the order, custom order and refund words in one place`
+- [x] **Step 1: Write the failing tests.** For each map: its keys equal the tuple as a set, and every value matches `/[\u0600-\u06ff]/u`. For each select that uses a map (`status` and `type` of both domains, `fromStatus`, `toStatus`, refund `status` and `cause`): the options of `payloadFields(entity).all()` carry exactly the words of the map (pattern: `orders/order.entity.test.ts`). Pinned words: order `processing` «در حال آماده‌سازی», custom order `awaiting-balance` «در انتظار پرداخت باقی‌مانده», refund `pending` «در انتظار واریز».
+- [x] **Step 2:** Run `cd packages/schema && bun test src/modules/orders src/modules/custom-orders src/modules/payments`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement the maps.** Words: copy file §۴. `customOrderStatusLabels` moves out of `custom-order.entity.ts:29-41`; the private `customOrderEventTypeLabels` (`event.entity.ts:30-48`) moves and becomes `customOrderEventLabels`. A labels file imports the value types with `import type` only; the entities import the maps. Add three exact lines to `exports`, for example `"./orders/labels": "./src/modules/orders/labels.constants.ts"`; without them the pattern `./orders/*` resolves to an entity file.
+- [x] **Step 4: Set the other texts of copy file §۴.** Every field and option named there gets its label in the entity, also where the copy says «بدون تغییر» (then the word of the column «متن فعلی»). The marks «(فنی)» and «(خارج از فرم)» are places, not help texts. `addressSnapshotFields` and `shippingMethodSnapshotFields` are shared with other screens: they get labels only. `replacedAt` (`custom-orders/file.entity.ts:53-56`) also gets `admin: { readOnly: true }` in its `overrides`. `trackingUrlTemplateField()` prints no help in the order snapshot, and `shipping-method.entity.ts:93` passes today's sentence. Page names go into `labels`, page help into `admin.description`, and `orderActions` and `customOrderActions` get the label «کار بعدی». The message in `payment.collection.ts:33` stays.
+- [x] **Step 5:** Run `cd packages/schema && bun test`, then `cd apps/cms && bun test src/shared/lib src/modules/orders src/modules/custom-orders`, then from the repo root `pnpm check-types` and `pnpm check-payload-schema-coverage`. Expected: PASS.
+- [x] **Step 6:** Run `cd apps/cms && pnpm payload migrate:create schema-check --skip-empty`. Expected: no file.
+- [x] **Step 7: Commit** `feat(schema): keep the order, custom order and refund words in one place`
 
 ### Task 22: Staff views return the receiver and the tracking link, and offer the code correction (B5)
 
@@ -777,15 +777,15 @@ _Tasks 21 to 27._ An order page says in one sentence what to do next and has one
 - Produces: `receiver` in `staffOrderViewSchema` and `customOrderStaffViewSchema`, for every status; `order.trackingUrl: z.url().nullable()` in `staffOrderViewSchema`; `"set-tracking-code"` as last member of `staffOrderActions`.
 - Produces: `staffReceiver(snapshot: Order["shippingAddressSnapshot"]): StaffReceiver`, exported from `@/modules/orders`; `orderTrackingUrl(order: Order): string | null` becomes an export of `order.mapper.ts`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `receiver.mapper.test.ts`: province «تهران», city «ری», line «خیابان آزادی», plaque `12`, unit `3` give the address «تهران، ری، خیابان آزادی، پلاک 12، واحد 3»; with `unit: null` the last part is missing; the name is first and last name with one space.
   - `lifecycle.service.test.ts:335`: for both roles a shipped order gives `["delivered", "set-tracking-code"]`; `processing` does not contain `"set-tracking-code"`.
   - Both integration tests: `view.receiver` equals the fixture address («تهران، تهران، خیابان آزمایش، پلاک 1»); the normal order also has `trackingUrl: null`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/modules/orders/receiver.mapper.test.ts src/modules/orders/lifecycle.service.test.ts`. Expected: FAIL with "Cannot find module './receiver.mapper'" and with the missing `"set-tracking-code"`.
-- [ ] **Step 3: Implement** schema, mapper and both handlers. `customers/index.ts` exports schema and type; `cms/index.ts` exports only the type (`export type { StaffReceiver }`), so `public-surface.util.test.ts` stays as it is. `staffActions` adds the new action when `status === "shipped"`.
-- [ ] **Step 4: Keep the old panel compiling.** In `panel.comp.tsx`, `actionLabels` and `callAction` take `Exclude<StaffOrderAction, "set-tracking-code">`, and the list of buttons leaves this action out. No correction form here; Task 25 replaces the file. Add a `receiver` to `baseView` in the custom order panel test.
-- [ ] **Step 5:** Run `cd packages/contracts && bun test`, `cd apps/cms && bun test src/modules/orders src/modules/custom-orders src/admin` (with `TEST_DATABASE_URL`), then from the repo root `pnpm check-types`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat(cms): return the receiver and the tracking link in the staff order views`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/modules/orders/receiver.mapper.test.ts src/modules/orders/lifecycle.service.test.ts`. Expected: FAIL with "Cannot find module './receiver.mapper'" and with the missing `"set-tracking-code"`.
+- [x] **Step 3: Implement** schema, mapper and both handlers. `customers/index.ts` exports schema and type; `cms/index.ts` exports only the type (`export type { StaffReceiver }`), so `public-surface.util.test.ts` stays as it is. `staffActions` adds the new action when `status === "shipped"`.
+- [x] **Step 4: Keep the old panel compiling.** In `panel.comp.tsx`, `actionLabels` and `callAction` take `Exclude<StaffOrderAction, "set-tracking-code">`, and the list of buttons leaves this action out. No correction form here; Task 25 replaces the file. Add a `receiver` to `baseView` in the custom order panel test.
+- [x] **Step 5:** Run `cd packages/contracts && bun test`, `cd apps/cms && bun test src/modules/orders src/modules/custom-orders src/admin` (with `TEST_DATABASE_URL`), then from the repo root `pnpm check-types`. Expected: PASS.
+- [x] **Step 6: Commit** `feat(cms): return the receiver and the tracking link in the staff order views`
 
 If the owner answers "no" to B5: leave out the action, its test and the narrowing of Step 4. The rest stays.
 
@@ -825,17 +825,17 @@ export function customOrderNextStep(input: {
 
 `OrderStatus` is `(typeof orderStatuses)[number]` (`@repo/schema/orders/order`); `CustomOrderStatus` comes from `@repo/schema/custom-orders/custom-order`.
 
-- [ ] **Step 1: Write the failing tests.** Loop over `orderStatuses` and `customOrderStatuses` with both roles:
+- [x] **Step 1: Write the failing tests.** Loop over `orderStatuses` and `customOrderStatuses` with both roles:
   - The sentence is not empty and equals the row of the copy file, §جمله کار بعدی (both tables), for both values of `trackingRequired`.
   - `mainAction` is `null` or a member of the server's actions; every action of the server except `cancel`/`cancelled` and `set-tracking-code` equals `mainAction`. So there is at most one main button.
   - `followUp` for an employee is as in design §4.4, decision 7, and `undefined` in all other statuses.
   - `in-production` and `awaiting-balance` with `balanceDue: 1_250_000` contain `formatToman(1_250_000)`; `in-production` with `0` and with `-1` gives the sentence without an amount.
   - `cancelled` with `hasOpenRefund: true` gives the longer sentence to an admin only.
   - Queues: the statuses of `workQueues` for `orders` equal, each exactly once, the statuses where an employee has a `mainAction`; the same for `custom-orders`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions src/admin/custom-orders/_next-step.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement** both with `match(status)…exhaustive()`.
-- [ ] **Step 4:** Run the command of Step 2. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(cms): say the next step of each order status`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions src/admin/custom-orders/_next-step.util.test.ts`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement** both with `match(status)…exhaustive()`.
+- [x] **Step 4:** Run the command of Step 2. Expected: PASS.
+- [x] **Step 5: Commit** `feat(cms): say the next step of each order status`
 
 ### Task 24: Shared panel pieces
 
@@ -1734,7 +1734,7 @@ const repeatedHelpAllowed = [
 
 - [ ] **Step 2: Documents.** Read each place first; earlier tasks may have changed it. Commit `docs: describe the panel for the support staff`.
   - `NEXLOAD-SDK-ADOPTION.md`: `payload-fields` is 4.3.0; `payload-editor` belongs to `rich-text-editor.util.ts` alone (since Task 38); `persian` in `apps/cms` names `staff-format.util.ts`, also in row 44 of `PROJECT-KNOWLEDGE-BASE.md`. Lines 90 and 103 there: one presentation plugin, one entry per screen (`_admin-view-*.constants.ts`), queues, widgets by role, and where a text lives (design Part 6, items 1 and 2).
-  - `SERVICE-BOUNDARIES.md:46` names the review buttons and the custom order panel too; beside line 74 stands the same for normal orders, with the code correction after shipping (B5). `PAYMENTS.md:194`: an admin settles or rejects a refund on the order page; there is still no manual refund. Backlog, P-ORD-1: what the start page and the status tabs cover, and that the bulk action does not exist. Design: status "built", with the date and the answers to B1 to B8. Copy file: the sentence «هنوز چیزی در پنل عوض نشده است.» goes.
+  - `SERVICE-BOUNDARIES.md:46` names the review buttons and the custom order panel too; beside line 74 stands the same for normal orders, with the code correction after shipping (B5). `PAYMENTS.md:194`: an admin settles or rejects a refund on the order page; there is still no manual refund. Backlog, P-ORD-1: what the start page and the status tabs cover, and that the bulk action does not exist. Backlog, O-2, P-RPT-1 and the panel list of P-INV-1: the start page shows received money for 1, 7 and 30 days, five best sellers and low stock, on the owner's order of 2026-12-23; a report per period, product and category stays open. The `persian` row of `apps/cms` in the adoption document also names `list-search.util.ts` and `tehran-day.util.ts`. Design: status "built", with the date and the answers to B1 to B8. Copy file: the sentence «هنوز چیزی در پنل عوض نشده است.» goes.
 - [ ] **Step 3: One review of the whole branch**, `git diff 00d4596f...HEAD`, with the skill `superpowers:requesting-code-review` and the model and effort of "Running this plan". The reviewer gets the design, the copy file and the Review Focus. Each finding is repaired in a commit of its own, or answered with a reason. Then repeat checks 1 to 3 and each panel check that a repair touches.
 - [ ] **Step 4: Tell the owner**, short and in Persian: the result of each check, what was not checked, what was decided on the way, and pictures of the start page, an order, a custom order and a product at 390 and 1280 px. One note: whoever used the panel before presses «برگشت چیدمان پنل به حالت اول» in «حساب من» once, because old column choices are stored per person.
 - [ ] **Step 5: STOP.** No merge, no push, no pull request, no deployment, no cleanup of the worktree or its two databases. The owner decides.

@@ -30,6 +30,50 @@
   }
 }
 
+/* Title, search and results above the cards. Its last margin and the one of the cards leave 24px between them. */
+.start-page {
+  display: grid;
+  gap: var(--space-24);
+  margin-block-end: var(--space-24);
+}
+
+.start-page__title {
+  margin: 0;
+  font-size: var(--text-page-title);
+  font-weight: var(--text-page-title--font-weight);
+  line-height: 1.5;
+}
+
+.start-page__help {
+  margin: var(--space-8) 0 0;
+}
+
+/* The same bar as above a list: a white box on a grey ground */
+.start-page__search {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.start-page__input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+}
+
+/* Beside the button a phone would cut the hint in the box. */
+@container (max-width: 480px) {
+  .start-page__search {
+    flex-direction: column;
+  }
+
+  .start-page__input {
+    flex: none;
+  }
+}
+
 .widget-card {
   display: flex;
   flex-direction: column;
@@ -188,7 +232,7 @@
   color: var(--accent);
 }
 
-.queue-count--ongoing {
+.queue-count--neutral {
   background: var(--border);
   color: var(--foreground);
 }
@@ -196,6 +240,7 @@
 /* The person's own colours replace the fills, so an edge marks the card and the number. */
 @media (forced-colors: active) {
   .widget-card,
+  .start-page__search,
   .queue-count {
     border: 1px solid var(--accent);
   }

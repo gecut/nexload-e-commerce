@@ -7,5 +7,6 @@ export * from "./fabric.entity";
 export * from "./file.entity";
 export * from "./hat-model.entity";
 export * from "./hat-size.entity";
+export * from "./labels.constants";
 export * from "./pricing.service";
 export * from "./settings.entity";

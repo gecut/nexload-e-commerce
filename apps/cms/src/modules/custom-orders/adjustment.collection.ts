@@ -7,7 +7,7 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const CustomOrderAdjustments: CollectionConfig = {
   slug: "custom-order-adjustments",
-  labels: { plural: "تعدیل‌های سفارش اختصاصی", singular: "تعدیل سفارش اختصاصی" },
+  labels: { plural: "تغییرهای مبلغ سفارش اختصاصی", singular: "تغییر مبلغ" },
   access: {
     create: adminOnly,
     delete: nobody,
@@ -15,6 +15,8 @@ export const CustomOrderAdjustments: CollectionConfig = {
     update: nobody,
   },
   admin: {
+    description:
+      "مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید.",
     hidden: hiddenUnlessAdmin,
   },
   fields: payloadFields(customOrderAdjustmentEntity).all(),

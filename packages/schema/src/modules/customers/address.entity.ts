@@ -8,15 +8,20 @@ import { addressBounds } from "./address-bounds.constants";
 export { addressBounds } from "./address-bounds.constants";
 
 export const addressSnapshotFields = {
-  recipientFirstName: field.text({ ...addressBounds.recipientName, required: true, trim: true, }),
-  recipientLastName: field.text({ ...addressBounds.recipientName, required: true, trim: true, }),
-  recipientPhone: iranianMobileField({ required: true, }),
-  province: field.text({ required: true, trim: true, }),
-  city: field.text({ ...addressBounds.city, required: true, trim: true, }),
-  postalCode: postalCodeField({ required: true, }),
-  addressLine: field.textarea({ ...addressBounds.addressLine, required: true, trim: true, }),
-  plaque: field.text({ ...addressBounds.plaque, required: true, trim: true, }),
-  unit: field.text({ nullable: true, trim: true, }),
+  recipientFirstName: field.text({ ...addressBounds.recipientName, payload: { label: "نام گیرنده", }, required: true, trim: true, }),
+  recipientLastName: field.text({ ...addressBounds.recipientName, payload: { label: "نام خانوادگی گیرنده", }, required: true, trim: true, }),
+  recipientPhone: iranianMobileField({ label: "شماره موبایل گیرنده", required: true, }),
+  province: field.text({ payload: { label: "استان", }, required: true, trim: true, }),
+  city: field.text({ ...addressBounds.city, payload: { label: "شهر", }, required: true, trim: true, }),
+  postalCode: postalCodeField({ label: "کد پستی", required: true, }),
+  addressLine: field.textarea({
+    ...addressBounds.addressLine,
+    payload: { label: "نشانی کامل", },
+    required: true,
+    trim: true,
+  }),
+  plaque: field.text({ ...addressBounds.plaque, payload: { label: "پلاک", }, required: true, trim: true, }),
+  unit: field.text({ nullable: true, payload: { label: "واحد", }, trim: true, }),
 } as const;
 
 export const addressEntity = defineEntity({
