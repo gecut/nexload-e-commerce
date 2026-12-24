@@ -168,9 +168,9 @@ export function CustomOrderPanelView({
     { done: "تغییر مبلغ ثبت شد.", onLost: amountChange.close, place: "amount" },
   );
 
-  const replaceFile = ({ onLost, ...replacement }: FileReplacement) => run(
+  const replaceFile = ({ onLost, onUnsent, ...replacement }: FileReplacement) => run(
     () => replaceArtwork({ ...replacement, customOrderId }),
-    { done: "فایل طرح عوض شد.", onLost, place: filePlaces.replace(replacement.placementCode) },
+    { done: "فایل طرح عوض شد.", onLost, onUnsent, place: filePlaces.replace(replacement.placementCode) },
   );
 
   const mainButton = mainAction && (

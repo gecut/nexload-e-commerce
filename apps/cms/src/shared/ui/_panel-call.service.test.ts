@@ -127,12 +127,26 @@ test("a form that must not be sent twice is gone after a lost answer, and the se
 
 test("a deed that stopped before it was sent says why, and the old view may stay", async () => {
   const { effects, steps } = recordEffects();
+  const options = {
+    done: "فایل طرح عوض شد.",
+    onLost: () => {
+      steps.push("lost");
+    },
+    onUnsent: () => {
+      steps.push("unsent");
+    },
+    place: "file-front",
+  };
   const refusal = await runPanelCall(async () => {
     throw new UnsentError("این فایل خوانده نشد. دوباره انتخابش کنید.");
-  }, { done: "فایل طرح عوض شد.", place: "file-front" }, effects);
+  }, options, effects);
 
   assert.deepEqual(refusal, { place: "file-front", text: "این فایل خوانده نشد. دوباره انتخابش کنید." });
-  assert.deepEqual(steps, ["reload, or keep the old view"]);
+  assert.deepEqual(steps, ["reload, or keep the old view", "unsent"]);
+
+  steps.length = 0;
+  await runPanelCall(refuse("BAD_REQUEST"), options, effects);
+  assert.deepEqual(steps, ["reload, or keep the old view"], "the server refused it: the file can still be read");
 });
 
 test("the form waits for a read that works, also when a person asks for it", async () => {

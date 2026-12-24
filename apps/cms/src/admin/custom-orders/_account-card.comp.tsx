@@ -52,6 +52,13 @@ function formatSignedToman(amount: number): string {
   return `${amount < 0 ? "-" : ""}${formatToman(Math.abs(amount))}`;
 }
 
+/** What stands below the box while a person types: the change that would be sent, or nothing. */
+export function adjustmentReading(raw: string, total: number): string {
+  const checked = checkAdjustment(raw, total);
+
+  return checked.ok ? `مبلغی که ثبت می‌شود: ${formatSignedToman(checked.amount)}` : "";
+}
+
 type AmountChange = { amount: number; reason: string };
 
 type AmountFormProps = {
@@ -70,7 +77,6 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
   const [reason, setReason] = useState("");
   const [amountError, setAmountError] = useState<string | null>(null);
   const [isReasonMissing, setIsReasonMissing] = useState(false);
-  const read = parseAdjustmentAmount(amount);
 
   // The button that opened the form is gone, and the keyboard would start at the top of the page again.
   useEffect(() => document.getElementById(`${id}-amount`)?.focus(), [id]);
@@ -97,7 +103,7 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
           setAmount(text);
           setAmountError(null);
         }}
-        reading={read === null || amountError ? "" : `مبلغی که ثبت می‌شود: ${formatSignedToman(read)}`}
+        reading={adjustmentReading(amount, total)}
         value={amount}
       />
       <PanelReasonField

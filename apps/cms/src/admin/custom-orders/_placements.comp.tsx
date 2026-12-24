@@ -33,12 +33,19 @@ export function drawnFilePlaces(view: CustomOrderStaffView, canReplaceFile: bool
     ]);
 }
 
-export type FileReplacement = { file: File; fileId: FileId; onLost: () => void; placementCode: string; reason: string };
+export type FileReplacement = {
+  file: File;
+  fileId: FileId;
+  onLost: () => void;
+  onUnsent: () => void;
+  placementCode: string;
+  reason: string;
+};
 
 type ReplaceFormProps = {
   busy: boolean;
-  /** Gives `true` when the new file is saved. `onLost` empties the form when nobody knows that. */
-  onReplace: (input: Pick<FileReplacement, "file" | "onLost" | "reason">) => Promise<boolean>;
+  /** Gives `true` when the new file is saved. `onLost` empties the form when nobody knows that, `onUnsent` only the file. */
+  onReplace: (input: Pick<FileReplacement, "file" | "onLost" | "onUnsent" | "reason">) => Promise<boolean>;
   refusal: string | null;
 };
 
@@ -49,11 +56,15 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState({ file: false, reason: false });
 
-  const forget = () => {
+  // The browser keeps the file in its own box, too, and would say nothing when a person chooses the same one again.
+  const forgetFile = () => {
     setFile(null);
-    setReason("");
-    // The browser keeps the name of the file in its own box.
     if (chooser.current) chooser.current.value = "";
+  };
+
+  const forget = () => {
+    forgetFile();
+    setReason("");
   };
 
   const replace = async () => {
@@ -61,7 +72,7 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
 
     setMissing({ file: file === null, reason: trimmed === "" });
     if (file === null || trimmed === "") return;
-    if (await onReplace({ file, onLost: forget, reason: trimmed })) forget();
+    if (await onReplace({ file, onLost: forget, onUnsent: forgetFile, reason: trimmed })) forget();
   };
 
   return (

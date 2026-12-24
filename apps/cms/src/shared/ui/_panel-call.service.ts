@@ -64,7 +64,7 @@ export async function runPanelCall(
   options: Parameters<RunPanelCall>[1],
   effects: PanelEffects,
 ): Promise<PanelRefusal | null> {
-  const { conflict, done, onLost, place } = options;
+  const { conflict, done, onLost, onUnsent, place } = options;
 
   try {
     await call();
@@ -78,6 +78,7 @@ export async function runPanelCall(
 
     const text = refusalText(error, conflict, isDeed);
 
+    if (error instanceof UnsentError) onUnsent?.();
     if (isUnchanged || !onLost) return { place, text };
     onLost();
 
