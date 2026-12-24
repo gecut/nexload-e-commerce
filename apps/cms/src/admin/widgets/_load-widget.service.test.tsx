@@ -61,7 +61,13 @@ void test("a page that was not found and a redirect go on to Next, without a log
 
 void test("a failed card shows only its title and the sentence", () => {
   const html = renderCard(
-    <WidgetCard empty="خالی" failed link={{ href: "/admin/collections/orders", label: "همه" }} title="سفارش‌ها">
+    <WidgetCard
+      empty="خالی"
+      failed
+      help="راهنما"
+      link={{ href: "/admin/collections/orders", label: "همه" }}
+      title="سفارش‌ها"
+    >
       <p>ردیف</p>
     </WidgetCard>,
   );
