@@ -4,7 +4,8 @@ import { useEffect, useId, useState } from "react";
 
 import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
 
-import { usePanelBlock } from "./panel-block.hook";
+import type { PanelBlock } from "./panel-block.hook";
+
 import { PanelButton } from "./panel-button.comp";
 
 type TrackingCodeFieldProps = {
@@ -113,12 +114,12 @@ const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionForm
 };
 
 type TrackingCorrectionProps = {
+  /** From `usePanelBlock` of the panel. */
+  block: PanelBlock;
   busy: boolean;
   canCorrect: boolean;
   /** The stored code. */
   code: string | null;
-  /** Clears the refusal. */
-  dismiss: () => void;
   /** Gives `true` when the code is saved; then the field closes. */
   onSave: (code: string) => Promise<boolean>;
   refusal: string | null;
@@ -127,17 +128,17 @@ type TrackingCorrectionProps = {
 
 /** After the shipping: the link to the carrier and, behind a quiet button, the correction of the code. */
 export function TrackingCorrection({
+  block,
   busy,
   canCorrect,
   code,
-  dismiss,
   onSave,
   refusal,
   trackingUrl,
 }: TrackingCorrectionProps) {
-  const { close, isOpen, open, opener } = usePanelBlock(dismiss);
+  const { close, isOpen, open, opener } = block;
 
-  if (!canCorrect && !trackingUrl && !refusal) return null;
+  if (!canCorrect && !trackingUrl) return null;
 
   return (
     <div className="panel-block">
@@ -152,8 +153,6 @@ export function TrackingCorrection({
       {canCorrect && isOpen && (
         <CorrectionForm busy={busy} code={code} onClose={close} onSave={onSave} refusal={refusal} />
       )}
-      {/* The order may have moved on meanwhile: then the field is gone, and its sentence stays. */}
-      {!canCorrect && refusal && <p className="panel-error" role="alert">{refusal}</p>}
     </div>
   );
 }

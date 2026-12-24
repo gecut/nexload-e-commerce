@@ -1,28 +1,33 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-/**
- * Opens and closes a block that stands in the place of its button, such as the question before a cancel. `opener`
- * goes to that button. An old refusal goes when the block opens or closes, through the `dismiss` of the panel.
- *
- * The keyboard loses its place when the block is gone, so the focus goes back to the button. After a saved deed that
- * button may be gone, too; then the title of the card takes the focus. The hook has to live outside the block.
- */
-export function usePanelBlock(dismiss: () => void): {
+export type PanelBlock = {
   close: () => void;
   isOpen: boolean;
   open: () => void;
   opener: RefObject<HTMLButtonElement | null>;
-} {
+};
+
+/**
+ * Opens and closes a block that stands in the place of its button, such as the question before a cancel. `opener`
+ * goes to that button. An old refusal goes when a person opens or closes the block, through the `dismiss` of the panel.
+ *
+ * `isOffered` says whether the order still takes the deed. When it does not, the block closes by itself and would not
+ * open again later; its refusal stays, and `panelNotice` shows it.
+ *
+ * The keyboard loses its place when the block is gone, so the focus goes back to the button. When that is gone, too,
+ * `PanelFrame` finds a place. The hook has to live outside the block.
+ */
+export function usePanelBlock(dismiss: () => void, isOffered: boolean): PanelBlock {
   const [isOpen, setIsOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const card = useRef<Element | null>(null);
+  const wasOpen = useRef(false);
+
+  if (isOpen && !isOffered) setIsOpen(false);
 
   useEffect(() => {
-    // Before the first opening there is no card. A person who already went on to another field stays there.
-    if (isOpen || !card.current || document.activeElement !== document.body) return;
-    const target = opener.current ?? card.current.querySelector<HTMLElement>(".panel-card__title");
-
-    target?.focus();
+    // A person who already went on to another field stays there.
+    if (wasOpen.current && !isOpen && document.activeElement === document.body) opener.current?.focus();
+    wasOpen.current = isOpen;
   }, [isOpen]);
 
   return {
@@ -32,7 +37,6 @@ export function usePanelBlock(dismiss: () => void): {
     },
     isOpen,
     open: () => {
-      card.current = opener.current?.closest(".panel-card") ?? null;
       dismiss();
       setIsOpen(true);
     },

@@ -857,10 +857,13 @@ export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind
 export type PanelRefusal = { place: string; text: string };
 export type RunPanelCall = (call: () => Promise<unknown>, options: { conflict?: string; done?: string; place: string }) => Promise<boolean>;
 export function useStaffPanel<View>(load: () => Promise<View>): { blocked: string | null; busy: boolean; dismiss: () => void; refusal: PanelRefusal | null; retry: () => void; run: RunPanelCall; state: PanelState<View> };
-// panel-block.hook.ts: open and closed state of a block. Lives outside the block; `opener` is the `ref` of the button that opens it
-export function usePanelBlock(dismiss: () => void): { close: () => void; isOpen: boolean; open: () => void; opener: RefObject<HTMLButtonElement | null> };
+// panel-block.hook.ts: open and closed state of a block. Lives outside the block; `opener` is the `ref` of the button that opens it; a block that is no longer offered closes by itself and keeps its refusal
+export type PanelBlock = { close: () => void; isOpen: boolean; open: () => void; opener: RefObject<HTMLButtonElement | null> };
+export function usePanelBlock(dismiss: () => void, isOffered: boolean): PanelBlock;
+// panel-notice.util.ts: the `notice` of the first card. `drawnPlaces`: the places that show their own refusal now
+export function panelNotice(input: { blocked: string | null; drawnPlaces: readonly string[]; refusal: PanelRefusal | null }): string | null;
 // _panel-call.service.ts
-export function runPanelCall(call: () => Promise<unknown>, options: Parameters<RunPanelCall>[1], effects: { refresh: () => void; reload: (mayKeepOldView: boolean) => Promise<void>; toast: (text: string) => void }): Promise<PanelRefusal | null>;
+export function runPanelCall(call: () => Promise<unknown>, options: Parameters<RunPanelCall>[1], effects: { refresh: () => void; reload: (mayKeepOldView: boolean) => Promise<boolean>; toast: (text: string) => void }): Promise<PanelRefusal | null>; // reload: whether the read worked
 export function stateAfterReload<View>(current: PanelState<View>, next: PanelState<View>, mayKeepOldView: boolean): PanelState<View>;
 // shared/lib
 export function operationErrorText(error: unknown, conflict?: string, unnamed?: string): string;
@@ -870,7 +873,7 @@ PanelFrame<View>({ children: (view: View) => ReactNode; className: string; refus
 NextStepCard({ children?: ReactNode; createdAt: string; followUp?: string; mainButton?: ReactNode; notice: string | null; quietButtons?: ReactNode; receiver?: StaffReceiver; sentence: string; status: { label: string; tone: StatusTone } })
 ConfirmBlock({ busy: boolean; confirmLabel: string; consequence: string; onCancel: () => void; onConfirm: (reason: string) => void; reasonLabel: string; refusal: string | null })
 TrackingCodeField({ busy: boolean; error: string | null; help?: string; id: string; onChange: (text: string) => void; onSaveOnly?: () => void; required: boolean; value: string })
-TrackingCorrection({ busy: boolean; canCorrect: boolean; code: string | null; dismiss: () => void; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
+TrackingCorrection({ block: PanelBlock; busy: boolean; canCorrect: boolean; code: string | null; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
 PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
 SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
@@ -879,12 +882,12 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 - [x] **Step 1: Write the failing tests.** All texts: copy file, §کد رهگیری to §وقتی کاری انجام نمی‌شود.
   - `operationErrorText`: a `CMSOperationError` of each of the six codes gives its row; `CONFLICT` with a second argument gives that argument; `new Error("x")` gives the row «خطای بی‌نام».
   - `checkTrackingCode`: `" ۱۲۳۴-AB "` gives `{ code: "1234-AB", ok: true }`; `""` is ok when not required and the "empty" sentence when required; `"ab"`, 65 letters and `"کد۱۲"` give the "wrong code" sentence. `orderBounds.trackingCode` deep-equals `customOrderBounds.trackingCode`; the check reads the first.
-  - `runPanelCall`: success with `done` calls `toast(done)`, `reload`, `refresh` once each, in this order; success without `done` calls none of them (file download); a refusal gives `{ place, text }`, calls `reload` once, and neither `toast` nor `refresh`.
+  - `runPanelCall`: success with `done` calls `toast(done)`, `reload`, `refresh` once each, in this order; success without `done` calls none of them (file download); a certain refusal gives `{ place, text }`, calls `reload` once, and neither `toast` nor `refresh`; an unknown outcome also calls `refresh`, once a read has worked.
   - `staff-panel.comp.test.tsx` (`renderToStaticMarkup`): the frame shows the waiting text, the failure with its button, and the view; the card shows the receiver's four rows only with `receiver`: `+989121234567` prints as `<bdi dir="ltr">0912 123 4567</bdi>` (`formatIranMobile`), the postal code with Latin digits in `<bdi dir="ltr">`; `notice` has `role="alert"`; `Timeline` renders `<details>` without `open`, prints «همکار» for `staff` and «سامانه» for `service` and `system`, and the empty text for `[]`; `TrackingCorrection` without `canCorrect` and without `trackingUrl` renders nothing.
 - [x] **Step 2:** Run `cd apps/cms && bun test src/shared/ui src/shared/lib/operation-error-text.util.test.ts src/shared/lib/tracking-code.util.test.ts`. Expected: FAIL with "Cannot find module".
 - [x] **Step 3: Implement.** Only `staff-panel.hook.ts` imports from `@payloadcms/ui` (`toast`, `useFormModified`, `useRouteCache`); it is the only place that calls `clearRouteCache()`.
   - A reload keeps the state `ready` until the new view is there, so typed text survives. `load` must be a stable callback. A failed first load sets `failed`; keep the comment of `panel.comp.tsx` on why the browser does not log.
-  - `blocked` is the sentence for unsaved form changes, or `null`. The panels pass `notice = blocked ?? refusal of the place "main"`.
+  - `blocked` is the sentence for unsaved form changes, or `null`. The panels pass `notice = panelNotice(…)`: `blocked`, and every refusal that no block on the screen shows.
   - `ConfirmBlock` draws the open block; the parent owns open and closed. An empty reason shows its sentence and calls nothing; `maxLength` is 500; the reason is trimmed.
   - `TrackingCorrection`: the first click on the quiet button opens the field with the stored code and the help text; «ذخیره کد» then saves, and «انصراف» closes. An unchanged code closes without a call; `onSave` returning `true` closes.
 - [x] **Step 4: Styles in `panel.css`**, tokens only: card padding `--card-pad`, 24 px between cards, 8 px from label to field; `kind="danger"` uses the danger token; up to 768 px the main button has `inline-size: 100%` and at least 44 px height, and quiet buttons sit under it; the loading shimmer has the height of the card and stops under `prefers-reduced-motion`. Run the token check of Task 6.

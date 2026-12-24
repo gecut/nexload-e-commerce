@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import type { PanelBlock } from "./panel-block.hook";
 import type { PanelRefusal, PanelState } from "./staff-panel.hook";
 
 import { textOf } from "../../../test/dashboard-fixtures";
@@ -32,11 +33,13 @@ const card = {
   status: { label: "پرداخت‌شده", tone: "waiting" },
 } as const;
 
+const closedBlock: PanelBlock = { close: noop, isOpen: false, open: noop, opener: { current: null } };
+
 const correction = {
+  block: closedBlock,
   busy: false,
   canCorrect: true,
   code: "1234-AB",
-  dismiss: noop,
   onSave: async () => true,
   refusal: null,
   trackingUrl: "https://example.com/?code=1234-AB",
@@ -59,6 +62,10 @@ void test("a failed read after a deed also says what became of the deed", () => 
   const html = frame({ kind: "failed" }, { place: "amount", text: "معلوم نیست." });
 
   assert.equal(textOf(html), "|معلوم نیست.|اطلاعات سفارش خوانده نشد.|تلاش دوباره|");
+});
+
+void test("the failed card can take the focus of a view that is gone", () => {
+  assert.match(frame({ kind: "failed" }), /<div class="panel-card" tabindex="-1">/u);
 });
 
 void test("the frame carries the class of its page in every state", () => {
@@ -190,12 +197,14 @@ void test("a closed correction does not repeat an old refusal", () => {
   assert.doesNotMatch(renderToStaticMarkup(<TrackingCorrection {...correction} refusal="انجام نشد." />), /انجام نشد/u);
 });
 
-void test("the reason of a refused correction stays when the reload took the right to correct", () => {
+void test("an open correction shows its field, and its refusal once", () => {
   const html = renderToStaticMarkup(
-    <TrackingCorrection {...correction} canCorrect={false} refusal="انجام نشد." trackingUrl={null} />,
+    <TrackingCorrection {...correction} block={{ ...closedBlock, isOpen: true }} refusal="انجام نشد." />,
   );
 
-  assert.equal(textOf(html), "|انجام نشد.|");
+  assert.match(html, /<input[^>]*value="1234-AB"/u);
+  assert.equal(html.split("انجام نشد.").length, 2);
+  assert.doesNotMatch(html, /اصلاح کد رهگیری/u);
 });
 
 void test("the summary pairs each label with its value", () => {

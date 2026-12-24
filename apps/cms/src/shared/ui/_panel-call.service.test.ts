@@ -3,13 +3,13 @@ import test from "node:test";
 
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-import { runPanelCall, stateAfterReload } from "./_panel-call.service";
+import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
 
 const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه. وضعیت و مبلغ‌های همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید.";
 const UNNAMED = "انجام نشد. دوباره تلاش کنید؛ اگر باز هم نشد، به مسئول فنی سایت خبر دهید.";
 
-/** Writes down what a call does to the page, in its order. */
-function recordEffects() {
+/** Writes down what a call does to the page, in its order. `isReadable` says whether the panel can be read again. */
+function recordEffects(isReadable = true) {
   const steps: string[] = [];
 
   return {
@@ -20,6 +20,8 @@ function recordEffects() {
       reload: async (mayKeepOldView: boolean) => {
         await Promise.resolve();
         steps.push(mayKeepOldView ? "reload, or keep the old view" : "reload");
+
+        return isReadable;
       },
       toast: (text: string) => {
         steps.push(`toast: ${text}`);
@@ -71,7 +73,7 @@ test("an input that the client refused was never sent, so the old view may stay"
   assert.deepEqual(steps, ["reload, or keep the old view"]);
 });
 
-test("a deed without a certain answer may be saved: it says so, and no old view stays", async () => {
+test("a deed without a certain answer may be saved: it says so, no old view stays, and the form is read again", async () => {
   const failures = [
     async () => {
       throw new Error("x");
@@ -85,7 +87,23 @@ test("a deed without a certain answer may be saved: it says so, and no old view 
     const refusal = await runPanelCall(failure, { done: "تغییر مبلغ ثبت شد.", place: "amount" }, effects);
 
     assert.deepEqual(refusal, { place: "amount", text: UNKNOWN_OUTCOME });
-    assert.deepEqual(steps, ["reload"]);
+    assert.deepEqual(steps, ["reload", "refresh"]);
+  }
+});
+
+test("the form waits for a read that works, also when a person asks for it", async () => {
+  const lost = recordEffects(false);
+
+  await runPanelCall(async () => {
+    throw new Error("x");
+  }, { done: "تغییر مبلغ ثبت شد.", place: "amount" }, lost.effects);
+  assert.deepEqual(lost.steps, ["reload"]);
+
+  for (const isReadable of [true, false]) {
+    const { effects, steps } = recordEffects(isReadable);
+
+    await readPanelAgain(effects);
+    assert.deepEqual(steps, isReadable ? ["reload", "refresh"] : ["reload"]);
   }
 });
 

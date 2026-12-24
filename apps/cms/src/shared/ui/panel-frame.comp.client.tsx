@@ -6,6 +6,7 @@ import { match } from "ts-pattern";
 
 import type { PanelRefusal, PanelState } from "./staff-panel.hook";
 
+import { useKeptFocus } from "./_kept-focus.hook";
 import { PanelButton } from "./panel-button.comp";
 
 type PanelFrameProps<View> = {
@@ -20,12 +21,14 @@ type PanelFrameProps<View> = {
 
 /** What stands at the top of an order page while its view loads, when that failed, and when it is there. */
 export function PanelFrame<View>({ children, className, refusal, retry, state }: PanelFrameProps<View>) {
+  const { onFocus, root } = useKeptFocus(state);
+
   return (
-    <div className={`${className} field-type staff-panel`}>
+    <div className={`${className} field-type staff-panel`} onFocus={onFocus} ref={root}>
       {match(state)
         .with({ kind: "loading" }, () => <p className="panel-card staff-panel__loading" role="status">کمی صبر کنید…</p>)
         .with({ kind: "failed" }, () => (
-          <div className="panel-card">
+          <div className="panel-card" tabIndex={-1}>
             {refusal && <p className="panel-error" role="alert">{refusal.text}</p>}
             <p className="panel-error" role="alert">اطلاعات سفارش خوانده نشد.</p>
             <div className="panel-actions">

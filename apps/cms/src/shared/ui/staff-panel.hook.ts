@@ -1,7 +1,7 @@
 import { toast, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
-import { runPanelCall, stateAfterReload } from "./_panel-call.service";
+import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
 
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 
@@ -30,7 +30,8 @@ async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<Vi
 /**
  * Loads the staff view of an order page and runs the deeds of its buttons, one at a time. `load` must be a stable
  * callback: a new one loads the view again. `blocked` says why no button may work now, or is null. `dismiss` clears
- * the refusal; a block does that when it opens or closes.
+ * the refusal; a block does that when it opens or closes. After `retry` a refusal has the place `main`, because the
+ * block that it stood in went with the old view.
  */
 export function useStaffPanel<View>(load: () => Promise<View>): {
   blocked: string | null;
@@ -76,11 +77,19 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     const next = await readPanel(load);
 
     setState((current) => stateAfterReload(current, next, mayKeepOldView));
+
+    return next.kind === "ready";
+  };
+
+  const refresh = () => {
+    // It would drop what an admin typed meanwhile, or read a page that the person has gone on to.
+    if (mayRefresh.current) clearRouteCache();
   };
 
   const retry = () => {
     setState({ kind: "loading" });
-    void reload(false);
+    setRefusal((current) => current && { ...current, place: "main" });
+    void readPanelAgain({ refresh, reload });
   };
 
   const run: RunPanelCall = async (call, options) => {
@@ -90,10 +99,7 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     setRefusal(null);
     try {
       const refused = await runPanelCall(call, options, {
-        refresh: () => {
-          // It would drop what an admin typed meanwhile, or read a page that the person has gone on to.
-          if (mayRefresh.current) clearRouteCache();
-        },
+        refresh,
         reload,
         toast: (text) => {
           toast.success(text);
