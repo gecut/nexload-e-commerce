@@ -48,18 +48,24 @@ export async function RefundOrderLinkCell({
   return href ? <Link href={href} prefetch={false}>{LABEL}</Link> : NOTHING;
 }
 
-/** The button on the page of a refund that opens the order, because a refund is settled there. */
+/**
+ * The button on the page of a refund that opens the order, because a refund is settled there. Only a pending refund
+ * says so: for a settled one the order shows no form any more.
+ */
 export async function RefundOrderLinkField({ data, payload, req }: UIFieldServerProps) {
   if (!isAdmin(req.user)) return null;
 
-  const href = await orderUrl(payload, data as Refund, { overrideAccess: false, user: req.user });
+  const refund = data as Refund & { status?: string };
+  const href = await orderUrl(payload, refund, { overrideAccess: false, user: req.user });
 
   return (
     <div className="field-type">
       {href ? (
         <>
           <Button el="link" margin={false} to={href}>{LABEL}</Button>
-          <div className="field-description">واریز یا رد را داخل سفارش ثبت کنید.</div>
+          {refund.status === "pending" && (
+            <div className="field-description">واریز یا رد را داخل سفارش ثبت کنید.</div>
+          )}
         </>
       ) : NOTHING}
     </div>

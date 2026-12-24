@@ -30,7 +30,9 @@ const cellProps = (payload: object, rowData: object) => (
   { payload, rowData } as unknown as DefaultServerCellComponentProps
 );
 
-const fieldProps = (payload: object, role: "admin" | "employee", data: object = { id: 3, payment: 5 }) => (
+const pending = { id: 3, payment: 5, status: "pending" };
+
+const fieldProps = (payload: object, role: "admin" | "employee", data: object = pending) => (
   { data, payload, req: { payload, user: fixtureStaffUser(role) } } as unknown as UIFieldServerProps
 );
 
@@ -49,6 +51,16 @@ for (const { href, payment, what } of targets) {
     assert.ok(!cell.includes(HELP));
     assert.deepEqual(linksOf(field), [{ href, text: "باز کردن سفارش" }]);
     assert.ok(field.includes(HELP));
+  });
+}
+
+for (const status of ["paid", "rejected"]) {
+  void test(`a refund that is ${status} keeps the button, without the help to settle it`, async () => {
+    const { payload } = shopWith({ customOrder: null, order: 7 });
+    const field = renderCard(await RefundOrderLinkField(fieldProps(payload, "admin", { ...pending, status })));
+
+    assert.deepEqual(linksOf(field), [{ href: "/admin/collections/orders/7", text: "باز کردن سفارش" }]);
+    assert.ok(!field.includes(HELP));
   });
 }
 
