@@ -27,7 +27,8 @@ function searchText(where: unknown, fields: readonly string[]): null | string {
  *
  * Reading, counting, bulk edit and bulk delete all send the group, so an action reaches exactly the rows of the list.
  * The list and bulk delete put it last in `where.and`, bulk edit puts it before the chosen rows, so its place does not
- * count. Without exactly one such group the arguments stay as they are. Payload adds the access rules afterwards.
+ * count. A second click on a bulk delete that failed sends the group twice, so every group is replaced; the entries of
+ * `and` only narrow each other. Without a group the arguments stay as they are. Payload adds the access rules afterwards.
  */
 export function staffListSearch(collection: SearchableCollection): CollectionBeforeOperationHook {
   return ({ args, collection: { admin }, req }) => {
@@ -41,7 +42,7 @@ export function staffListSearch(collection: SearchableCollection): CollectionBef
     if (!Array.isArray(where.and)) return args;
     const texts = where.and.map((entry) => searchText(entry, fields));
 
-    if (texts.filter((text) => text !== null).length !== 1) return args;
+    if (texts.every((text) => text === null)) return args;
     const and = where.and.map((entry, index) => {
       const text = texts[index] ?? null;
 

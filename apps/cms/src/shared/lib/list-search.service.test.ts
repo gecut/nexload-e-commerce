@@ -97,6 +97,22 @@ for (const text of ["%", "   ", "_ \\"]) {
   });
 }
 
+// `DeleteMany` hands its own query to Payload's merge, which pushes the group into it, so a second click sends two.
+test("bulk delete sent a second time replaces the text both times", () => {
+  const chosen: Where = { and: [{ id: { in: [7, 9] } }] };
+
+  searched("%", chosen);
+  assert.deepEqual(run({ where: searched("%", chosen) }, { operation: "delete" }), {
+    where: { and: [{ id: { in: [7, 9] } }, nothing, nothing] },
+  });
+});
+
+test("two groups with two texts each get their own search", () => {
+  assert.deepEqual(run({ where: { and: [searched("مریم"), paid, searched("۰۹۱۲")] } }), {
+    where: { and: [expected("مریم"), paid, expected("0912")] },
+  });
+});
+
 const group = (text: unknown) => listSearchFields.orders.map((field) => ({ [field]: { like: text } }));
 const untouched: [name: string, args: object, user?: unknown][] = [
   ["a customer", { where: searched("مریم") }, { collection: "customers", id: 1, status: "active" }],
@@ -115,7 +131,6 @@ const untouched: [name: string, args: object, user?: unknown][] = [
   }],
   ["a group with a second key beside it", { where: { ...searched("مریم"), status: { equals: "paid" } } }],
   ["a group whose text is no text", { where: { or: group(["%"]) } }],
-  ["two groups", { where: { and: [searched("مریم"), searched("احمدی")] } }],
   ["a group inside another one", { where: { and: [{ and: [searched("مریم")] }] } }],
   ["a list that is no list", { where: { and: { 0: searched("مریم") } } }],
 ];
