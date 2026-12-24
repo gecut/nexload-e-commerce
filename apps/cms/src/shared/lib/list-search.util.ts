@@ -7,8 +7,7 @@ export type SearchableCollection = "custom-orders" | "customers" | "inquiries" |
 
 const MOBILE_DIGITS = 10;
 const WHOLE_MOBILE = /^(?:\+98|0098|98|0)?9\d{9}$/;
-const PREFIXED_MOBILE_START = /^(?:\+98|0098|0)9\d*$/;
-const MOBILE_PREFIX = /^(?:\+98|0098|0)/;
+const PREFIXED_MOBILE_START = /^(?:\+98|0098|0)(9\d*)$/;
 
 const orderSearchFields = [
   "number",
@@ -29,19 +28,18 @@ export const listSearchFields: Record<SearchableCollection, readonly string[]> =
 /**
  * The words of a typed text, with Latin digits and without the invisible direction marks that a number copied from a
  * messenger carries. A mobile number loses its prefix, because orders and customers store `+98912…` and messages keep
- * what was typed. `%`, `_` and `\` separate words: Payload's `like` does not escape
- * them, so `%` would match every row.
+ * what was typed. `%`, `_` and `\` separate words: Payload's `like` does not escape them, so `%` would match every row.
  */
 export function searchWords(text: string): string[] {
   const latin = toEnglishDigits(stripInvisible(text));
-  const compact = latin.replaceAll(/[\s()-]/g, "");
+  const compact = latin.replaceAll(/[\s().–-]/g, "");
 
   if (WHOLE_MOBILE.test(compact)) return [compact.slice(-MOBILE_DIGITS)];
 
   return latin
     .split(/[\s%_\\]+/)
     .filter((word) => word !== "")
-    .map((word) => (PREFIXED_MOBILE_START.test(word) ? word.replace(MOBILE_PREFIX, "") : word));
+    .map((word) => word.replace(PREFIXED_MOBILE_START, "$1"));
 }
 
 /** The query of a typed text: every word must match at least one field. `null` when there is nothing to search. */

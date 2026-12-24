@@ -9,6 +9,8 @@ const typed: [text: string, words: string[]][] = [
   ["+98912 123 4567", ["9121234567"]],
   ["00989121234567", ["9121234567"]],
   ["0912-123-4567", ["9121234567"]],
+  ["0912–123–4567", ["9121234567"]],
+  ["0912.123.4567", ["9121234567"]],
   ["(0912) 123 4567", ["9121234567"]],
   ["989121234567", ["9121234567"]],
   ["9121234567", ["9121234567"]],
@@ -21,6 +23,9 @@ const typed: [text: string, words: string[]][] = [
   [" مریم   احمدی", ["مریم", "احمدی"]],
   ["NXO-۱۰۲۴", ["NXO-1024"]],
   ["مریم%احمدی", ["مریم", "احمدی"]],
+  // Long dashes and dots go only from a whole mobile number.
+  ["NXO–1024", ["NXO–1024"]],
+  ["info@example.com", ["info@example.com"]],
   // Copied from a messenger, with invisible direction marks. The half-space of a name is no such mark.
   ["\u202A+98912 123 4567\u202C", ["9121234567"]],
   ["NXO-1024\u200E", ["NXO-1024"]],
