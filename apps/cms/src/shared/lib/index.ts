@@ -4,7 +4,7 @@ export { capturedAmount, customOrderBalance, customOrderPayments } from "./custo
 export { cmsEnv } from "./env.constants";
 export { logCmsJobItemError, withCmsJob } from "./job-logging.service";
 export { staffListSearch } from "./list-search.service";
-export { listSearchFields, type SearchableCollection, searchWhere, searchWords } from "./list-search.util";
+export { type SearchableCollection, searchWhere } from "./list-search.util";
 export {
   currentCmsLogger,
   instrumentPayloadRoute,
