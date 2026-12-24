@@ -18,7 +18,10 @@ export const pageEntity = defineEntity({
     content: field.richText({ payload: { label: "متن صفحه", }, schema: z.unknown(), }),
     // Nothing reads this time, so the panel does not show it.
     publishedAt: canonicalJalaliDate(
-      "publishedAt", { nullable: true, overrides: { label: "زمان انتشار", }, }
+      "publishedAt", {
+        nullable: true,
+        overrides: { admin: { disableBulkEdit: true, readOnly: true, }, label: "زمان انتشار", },
+      }
     ),
     seoTitle: field.text({
       maxLength: 70,

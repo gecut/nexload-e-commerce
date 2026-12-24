@@ -3,10 +3,7 @@
 /* Jalali calendar: @nexload-sdk/payload-fields imports react-day-picker/style.css, which has no layer. */
 .jalali-date-field .rdp-root {
   width: fit-content;
-  margin-block-start: var(--space-8);
   padding: var(--space-12);
-  border-radius: var(--radius-card);
-  background: var(--field-background);
 }
 
 .jalali-date-field .rdp-month_caption {

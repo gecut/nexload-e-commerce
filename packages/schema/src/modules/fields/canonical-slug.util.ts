@@ -9,11 +9,36 @@ import type { NativeFieldPayload } from "./_native-payload.types";
 
 import { splitReservedFieldProps } from "./_payload-config.util";
 
+const buttonLabels = {
+  change: { en: "Change link", fa: "تغییر لینک", },
+  generate: { en: "Build from the title", fa: "ساخت خودکار از عنوان", },
+} satisfies SlugFieldOptions["labels"];
+
+/**
+ * The public link of a document, and its lock. It is built from the title once and then stays, because a changed link
+ * breaks the old one. `options` win over every default, key by key.
+ */
 export function canonicalSlug (options: SlugFieldOptions = {}) {
+  const { labels, overrides, ...rest } = options;
   const [
     slugConfig,
     lockConfig
-  ] = slugField(options);
+  ] = slugField({
+    regenerateOnSourceChange: false,
+    ...rest,
+    labels: { ...buttonLabels, ...labels, },
+    overrides: {
+      slug: {
+        label: "لینک صفحه",
+        ...overrides?.slug,
+        admin: {
+          description: "با تغییر لینک، لینک قبلی کار نمی‌کند.",
+          ...overrides?.slug?.admin,
+        },
+      },
+      lock: { label: "قفل لینک", ...overrides?.lock, },
+    },
+  });
   const slug = splitReservedFieldProps(slugConfig);
   const lock = splitReservedFieldProps(lockConfig);
 

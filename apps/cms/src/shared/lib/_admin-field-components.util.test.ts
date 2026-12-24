@@ -48,6 +48,22 @@ test("a date without admin.readOnly has no readOnly key, so the permissions stil
   assert.equal("readOnly" in component.clientProps, false);
 });
 
+test("the calendar offers next year for every date that is not read-only", () => {
+  const yearsAheadOf = (admin: DateField["admin"]) => {
+    const component = attachDate({ name: "startsAt", type: "date", admin }).admin?.components?.Field as {
+      clientProps: { calendarYearsAhead?: number };
+    };
+
+    return component.clientProps.calendarYearsAhead;
+  };
+
+  assert.equal(yearsAheadOf(undefined), 1);
+  for (const pickerAppearance of ["dayAndTime", "dayOnly", "monthOnly", "timeOnly"] as const) {
+    assert.equal(yearsAheadOf({ date: { pickerAppearance }, readOnly: false }), 1);
+  }
+  assert.equal(yearsAheadOf({ readOnly: true }), undefined);
+});
+
 test("appearance: the four SDK values stay, anything else picks a day", () => {
   const dateWith = (pickerAppearance: Appearance): DateField => ({
     name: "paidAt", type: "date", admin: { date: { pickerAppearance } },
@@ -75,7 +91,7 @@ test("an SDK component is replaced", () => {
 
   assert.deepEqual(admin?.components, {
     Cell: { path: CELL_PATH, clientProps: { display, field: { name: "readAt", type: "text", admin: {} } } },
-    Field: { path: FIELD_PATH, clientProps: { appearance: "dayOnly", display, timeZone: "Asia/Tehran" } },
+    Field: { path: FIELD_PATH, clientProps: { appearance: "dayOnly", calendarYearsAhead: 1, display, timeZone: "Asia/Tehran" } },
   });
 });
 
@@ -87,7 +103,7 @@ test("a date that means a whole day shows no time", () => {
       Cell: { path: CELL_PATH, clientProps: { display: dayDisplay, field: { name, type: "text", admin: {} } } },
       Field: {
         path: FIELD_PATH,
-        clientProps: { appearance: "dayOnly", display: dayDisplay, timeZone: "Asia/Tehran" },
+        clientProps: { appearance: "dayOnly", calendarYearsAhead: 1, display: dayDisplay, timeZone: "Asia/Tehran" },
       },
     });
   }
