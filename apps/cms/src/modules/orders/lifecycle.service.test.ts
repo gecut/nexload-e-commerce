@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customerActions, decideTransition, type LifecycleActor, staffActions, type TransitionTarget } from "./lifecycle.service";
+import { customerActions, decideTransition, type LifecycleActor, staffActions, trackingCodeWrite, type TransitionTarget } from "./lifecycle.service";
 
 const base = {
   hasVerifyingAttempt: false,
@@ -353,4 +353,13 @@ test("staffActions: both roles can cancel a pending-payment order", () => {
 test("staffActions: a verifying payment attempt removes cancel", () => {
   assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "admin", status: "paid" }).actions, ["processing"]);
   assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "employee", status: "pending-payment" }).actions, []);
+});
+
+test("trackingCodeWrite: the first code goes with a processing order, a correction with a shipped one", () => {
+  assert.deepEqual(trackingCodeWrite("processing"), { correction: false });
+  assert.deepEqual(trackingCodeWrite("shipped"), { correction: true });
+
+  for (const status of ["pending-payment", "paid", "delivered", "cancelled", "expired"] as const) {
+    assert.equal(trackingCodeWrite(status), null, status);
+  }
 });

@@ -10,6 +10,7 @@ import { refundProjection } from "@/modules/refunds";
 import type { Order, OrderItem, OrderRefund } from "../../generated/payload-types";
 
 import { customerActions } from "./lifecycle.service";
+import { streetLine } from "./street-line.util";
 import { readTaxSnapshot } from "./tax-snapshot.util";
 import { trackingUrl } from "./tracking.util";
 
@@ -68,11 +69,7 @@ function orderAddress(order: Order) {
 
   return {
     ...snapshot,
-    fullAddress: [
-      snapshot.addressLine,
-      `پلاک ${snapshot.plaque}`,
-      snapshot.unit ? `واحد ${snapshot.unit}` : null,
-    ].filter(Boolean).join("، "),
+    fullAddress: streetLine(snapshot),
     phone: snapshot.recipientPhone,
     receiverName: [snapshot.recipientFirstName, snapshot.recipientLastName].join(" "),
   };

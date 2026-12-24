@@ -1,12 +1,13 @@
 import type { PayloadRequest } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
-import { match, P } from "ts-pattern";
 
 import { lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
 import type { staffActor } from "./transition.service";
+
+import { trackingCodeWrite } from "./lifecycle.service";
 
 export type TrackingCodeRefusal = "conflict" | "not-found";
 
@@ -21,13 +22,9 @@ export async function applyTrackingCode(
   const locked = await lockOrderForUpdate(req, request.orderId);
 
   if (!locked) return { refused: "not-found", };
-  const write = match(orderEntity.fields.status.schema.parse(locked.status))
-    .with("processing", () => ({ correction: false, }))
-    .with("shipped", () => ({ correction: true, }))
-    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => ({ refused: "conflict" as const, }))
-    .exhaustive();
+  const write = trackingCodeWrite(orderEntity.fields.status.schema.parse(locked.status));
 
-  if ("refused" in write) return write;
+  if (!write) return { refused: "conflict", };
   const { correction, } = write;
   const order = await req.payload.update({
     collection: "orders",

@@ -26,6 +26,11 @@ test("the receiver has the whole address in one line, from the province to the u
   });
 });
 
+test("a name without a last name ends without a space, and a blank name is empty", () => {
+  assert.equal(staffReceiver({ ...snapshot, recipientLastName: "", }).name, "سارا");
+  assert.equal(staffReceiver({ ...snapshot, recipientFirstName: " ", recipientLastName: " ", }).name, "");
+});
+
 test("an address without a unit ends with the plaque", () => {
   assert.equal(staffReceiver({ ...snapshot, unit: null, }).address, "تهران، ری، خیابان آزادی، پلاک 12");
 });

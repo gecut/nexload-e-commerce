@@ -164,6 +164,15 @@ function isOffered(decision: TransitionDecision): boolean {
     .exhaustive();
 }
 
+/** Whether staff may set the tracking code in the given status; on a shipped order the write is a correction. */
+export function trackingCodeWrite(status: OrderStatus): { correction: boolean } | null {
+  return match(status)
+    .with("processing", () => ({ correction: false }))
+    .with("shipped", () => ({ correction: true }))
+    .with(P.union("pending-payment", "paid", "delivered", "cancelled", "expired"), () => null)
+    .exhaustive();
+}
+
 /**
  * What a staff member may do with an order. The moves come from the lifecycle rules; no other rule source exists.
  * A shipped order also offers the correction of its tracking code; before that, the code goes with the shipping itself.
@@ -188,7 +197,7 @@ export function staffActions(input: {
   return {
     actions: [
       ...STAFF_TARGETS.filter((to) => isOffered(decide(to))).map(staffActionOf),
-      ...(input.status === "shipped" ? ["set-tracking-code" as const] : []),
+      ...(trackingCodeWrite(input.status)?.correction ? ["set-tracking-code" as const] : []),
     ],
     trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",
   };

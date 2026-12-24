@@ -84,4 +84,5 @@ void test("toCustomOrderDetail keeps the balance owed apart from the captured ba
   assert.equal(detail.balancePaid, 350_000);
   assert.equal(detail.depositPaid, 500_000);
   assert.deepEqual(detail.payments.map(({ purpose, }) => purpose), ["deposit", "balance", "balance"]);
+  assert.equal(detail.address.fullAddress, "خیابان آزمایش، پلاک 1");
 });

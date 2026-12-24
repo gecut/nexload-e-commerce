@@ -5,7 +5,7 @@ import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import { trackingUrl } from "@/modules/orders";
+import { streetLine, trackingUrl } from "@/modules/orders";
 import { customOrderBalance } from "@/shared/lib";
 
 import type {
@@ -105,11 +105,7 @@ function shippingAddress(order: CustomOrder) {
 
   return {
     ...snapshot,
-    fullAddress: [
-      snapshot.addressLine,
-      `پلاک ${snapshot.plaque}`,
-      snapshot.unit ? `واحد ${snapshot.unit}` : null,
-    ].filter(Boolean).join("، "),
+    fullAddress: streetLine(snapshot),
     phone: snapshot.recipientPhone,
     receiverName: [snapshot.recipientFirstName, snapshot.recipientLastName].join(" "),
   };
