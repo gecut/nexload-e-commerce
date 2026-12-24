@@ -1,6 +1,7 @@
 import type { Where } from "payload";
 
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
+import { stripInvisible } from "@nexload-sdk/persian/text";
 
 export type SearchableCollection = "custom-orders" | "customers" | "inquiries" | "orders";
 
@@ -26,12 +27,13 @@ export const listSearchFields: Record<SearchableCollection, readonly string[]> =
 };
 
 /**
- * The words of a typed text, with Latin digits. A mobile number loses its prefix, because orders and customers store
- * `+98912…` and messages keep what was typed. `%`, `_` and `\` separate words: Payload's `like` does not escape
+ * The words of a typed text, with Latin digits and without the invisible direction marks that a number copied from a
+ * messenger carries. A mobile number loses its prefix, because orders and customers store `+98912…` and messages keep
+ * what was typed. `%`, `_` and `\` separate words: Payload's `like` does not escape
  * them, so `%` would match every row.
  */
 export function searchWords(text: string): string[] {
-  const latin = toEnglishDigits(text);
+  const latin = toEnglishDigits(stripInvisible(text));
   const compact = latin.replaceAll(/[\s()-]/g, "");
 
   if (WHOLE_MOBILE.test(compact)) return [compact.slice(-MOBILE_DIGITS)];

@@ -21,6 +21,10 @@ const typed: [text: string, words: string[]][] = [
   [" مریم   احمدی", ["مریم", "احمدی"]],
   ["NXO-۱۰۲۴", ["NXO-1024"]],
   ["مریم%احمدی", ["مریم", "احمدی"]],
+  // Copied from a messenger, with invisible direction marks. The half-space of a name is no such mark.
+  ["\u202A+98912 123 4567\u202C", ["9121234567"]],
+  ["NXO-1024\u200E", ["NXO-1024"]],
+  ["علی\u200Cرضا", ["علی\u200Cرضا"]],
   // Nothing to search.
   ["", []],
   ["   ", []],
