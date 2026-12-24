@@ -237,10 +237,270 @@
   color: var(--foreground);
 }
 
+/* The panel at the top of an order page. It draws its cards itself, and the gaps between the parts own all space. */
+.staff-panel,
+.next-step,
+.panel-card,
+.panel-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.staff-panel {
+  gap: var(--space-24);
+}
+
+.panel-card {
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.next-step > *,
+.panel-card > *,
+.panel-block > * {
+  margin: 0;
+}
+
+.panel-card__title {
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+}
+
+.panel-card__subtitle {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.panel-note {
+  color: var(--muted);
+}
+
+.panel-error {
+  color: var(--danger);
+}
+
+/* While the view loads there is one card of about the height of the card that comes. */
+.staff-panel__loading {
+  min-height: 248px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .staff-panel__loading {
+    background: linear-gradient(
+        100deg,
+        var(--surface-secondary) 40%,
+        var(--surface-tertiary) 50%,
+        var(--surface-secondary) 60%
+      )
+      0 0 / 300% 100%;
+    animation: panel-shimmer 1.75s linear infinite;
+  }
+}
+
+@keyframes panel-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Status of the order and its date, above the card */
+.next-step__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+/* The coloured name of a status. Orange is only for work that waits for staff. */
+.status-label {
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-soft-sm);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.status-label--waiting {
+  background: var(--event);
+  color: var(--accent);
+}
+
+.status-label--neutral {
+  background: var(--border);
+  color: var(--foreground);
+}
+
+.status-label--success {
+  background: var(--theme-success-50);
+  color: var(--success-soft-foreground);
+}
+
+.status-label--danger {
+  background: var(--theme-error-50);
+  color: var(--danger);
+}
+
+/* Label and value in two columns, as wide as the longest label */
+.summary-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+}
+
+.summary-list__row {
+  display: contents;
+}
+
+.summary-list dt {
+  color: var(--muted);
+}
+
+.summary-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A code or a reason is short, so its box does not cross the whole card. */
+.panel-field {
+  max-width: 480px;
+}
+
+.panel-field > .panel-error {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-caption);
+}
+
+.panel-field > .panel-input {
+  display: block;
+}
+
+.panel-field__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.panel-field__line > .panel-input {
+  flex: 1 1 240px;
+  width: auto;
+  min-width: 0;
+}
+
+/* The main button first, then the quiet ones. An open question or correction takes a line of its own. */
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.panel-actions > .panel-block {
+  flex: 1 0 100%;
+  margin-block-start: var(--space-16);
+}
+
+/* Its buttons stand apart from the ones of the card below them. */
+.panel-block > .panel-block {
+  margin-block-end: var(--space-8);
+}
+
+.panel-button {
+  margin: 0;
+}
+
+.panel-button:disabled {
+  cursor: not-allowed;
+}
+
+/* The fill of a quiet button elsewhere is nearly the colour of the card. */
+.panel-card .panel-button.btn--style-secondary {
+  --bg-color: var(--border);
+  --hover-bg: color-mix(in srgb, var(--border) 90%, var(--foreground));
+}
+
+.panel-card .panel-button.btn--style-secondary:disabled {
+  --hover-bg: var(--bg-color);
+}
+
+.panel-button--danger {
+  --bg-color: var(--danger);
+  --hover-bg: color-mix(in srgb, var(--danger) 85%, var(--foreground));
+}
+
+.panel-button--danger:disabled {
+  --bg-color: color-mix(in srgb, var(--danger) 60%, var(--background));
+  --hover-bg: var(--bg-color);
+}
+
+@media (max-width: 768px) {
+  .panel-button--main {
+    inline-size: 100%;
+  }
+}
+
+.panel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-control);
+  margin-inline-end: var(--space-8);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The history: a line that opens, on the ground of the page */
+.timeline > summary {
+  width: fit-content;
+  padding-block: 10px;
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.timeline__entries {
+  display: grid;
+  gap: var(--space-16);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__title,
+.timeline__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-12);
+}
+
+.timeline__note {
+  overflow-wrap: anywhere;
+}
+
+.timeline__meta {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
 /* The person's own colours replace the fills, so an edge marks the card and the number. */
 @media (forced-colors: active) {
   .widget-card,
   .start-page__search,
+  .panel-card,
+  .status-label,
   .queue-count {
     border: 1px solid var(--accent);
   }

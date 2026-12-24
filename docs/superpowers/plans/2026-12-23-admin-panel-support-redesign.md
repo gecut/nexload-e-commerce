@@ -873,20 +873,20 @@ SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
 ```
 
-- [ ] **Step 1: Write the failing tests.** All texts: copy file, §کد رهگیری to §وقتی کاری انجام نمی‌شود.
+- [x] **Step 1: Write the failing tests.** All texts: copy file, §کد رهگیری to §وقتی کاری انجام نمی‌شود.
   - `operationErrorText`: a `CMSOperationError` of each of the six codes gives its row; `CONFLICT` with a second argument gives that argument; `new Error("x")` gives the row «خطای بی‌نام».
   - `checkTrackingCode`: `" ۱۲۳۴-AB "` gives `{ code: "1234-AB", ok: true }`; `""` is ok when not required and the "empty" sentence when required; `"ab"`, 65 letters and `"کد۱۲"` give the "wrong code" sentence. `orderBounds.trackingCode` deep-equals `customOrderBounds.trackingCode`; the check reads the first.
   - `runPanelCall`: success with `done` calls `toast(done)`, `reload`, `refresh` once each, in this order; success without `done` calls none of them (file download); a refusal gives `{ place, text }`, calls `reload` once, and neither `toast` nor `refresh`.
   - `staff-panel.comp.test.tsx` (`renderToStaticMarkup`): the frame shows the waiting text, the failure with its button, and the view; the card shows the receiver's four rows only with `receiver`: `+989121234567` prints as `<bdi dir="ltr">0912 123 4567</bdi>` (`formatIranMobile`), the postal code with Latin digits in `<bdi dir="ltr">`; `notice` has `role="alert"`; `Timeline` renders `<details>` without `open`, prints «همکار» for `staff` and «سامانه» for `service` and `system`, and the empty text for `[]`; `TrackingCorrection` without `canCorrect` and without `trackingUrl` renders nothing.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/shared/ui src/shared/lib/operation-error-text.util.test.ts src/shared/lib/tracking-code.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Only `staff-panel.hook.ts` imports from `@payloadcms/ui` (`toast`, `useFormModified`, `useRouteCache`); it is the only place that calls `clearRouteCache()`.
+- [x] **Step 2:** Run `cd apps/cms && bun test src/shared/ui src/shared/lib/operation-error-text.util.test.ts src/shared/lib/tracking-code.util.test.ts`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Only `staff-panel.hook.ts` imports from `@payloadcms/ui` (`toast`, `useFormModified`, `useRouteCache`); it is the only place that calls `clearRouteCache()`.
   - A reload keeps the state `ready` until the new view is there, so typed text survives. `load` must be a stable callback. A failed first load sets `failed`; keep the comment of `panel.comp.tsx` on why the browser does not log.
   - `blocked` is the sentence for unsaved form changes, or `null`. The panels pass `notice = blocked ?? refusal of the place "main"`.
   - `ConfirmBlock` draws the open block; the parent owns open and closed. An empty reason shows its sentence and calls nothing; `maxLength` is 500; the reason is trimmed.
   - `TrackingCorrection`: the first click on the quiet button opens the field with the stored code and the help text; «ذخیره کد» then saves, and «انصراف» closes. An unchanged code closes without a call; `onSave` returning `true` closes.
-- [ ] **Step 4: Styles in `panel.css`**, tokens only: card padding `--card-pad`, 24 px between cards, 8 px from label to field; `kind="danger"` uses the danger token; up to 768 px the main button has `inline-size: 100%` and at least 44 px height, and quiet buttons sit under it; the loading shimmer has the height of the card and stops under `prefers-reduced-motion`. Run the token check of Task 6.
-- [ ] **Step 5:** Run the command of Step 2, `pnpm check-types`, `pnpm lint`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat(cms): add the shared pieces of the order panels`
+- [x] **Step 4: Styles in `panel.css`**, tokens only: card padding `--card-pad`, 24 px between cards, 8 px from label to field; `kind="danger"` uses the danger token; up to 768 px the main button has `inline-size: 100%` and at least 44 px height, and quiet buttons sit under it; the loading shimmer has the height of the card and stops under `prefers-reduced-motion`. Run the token check of Task 6.
+- [x] **Step 5:** Run the command of Step 2, `pnpm check-types`, `pnpm lint`. Expected: PASS.
+- [x] **Step 6: Commit** `feat(cms): add the shared pieces of the order panels`
 
 ### Task 25: Normal order panel with the refund card
 

@@ -1,0 +1,106 @@
+import { toast, useFormModified, useRouteCache } from "@payloadcms/ui";
+import { useEffect, useRef, useState } from "react";
+
+import { runPanelCall } from "./_panel-call.service";
+
+export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
+
+/** Why a deed was refused, and beside which button the sentence stands. */
+export type PanelRefusal = { place: string; text: string };
+
+/**
+ * Runs one deed. `done` is the short message after a change; a call without it changes nothing. `conflict` is the own
+ * sentence of the deed for a conflict. The result says whether the call went through.
+ */
+export type RunPanelCall = (
+  call: () => Promise<unknown>,
+  options: { conflict?: string; done?: string; place: string },
+) => Promise<boolean>;
+
+async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<View>> {
+  try {
+    return { kind: "ready", view: await load() };
+  } catch {
+    // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
+    // browser log transport. The CMS operation logs its own failure there; the panel only shows the state.
+    return { kind: "failed" };
+  }
+}
+
+/**
+ * Loads the staff view of an order page and runs the deeds of its buttons, one at a time. `load` must be a stable
+ * callback: a new one loads the view again. `blocked` says why no button may work now, or is null.
+ */
+export function useStaffPanel<View>(load: () => Promise<View>): {
+  blocked: string | null;
+  busy: boolean;
+  refusal: PanelRefusal | null;
+  retry: () => void;
+  run: RunPanelCall;
+  state: PanelState<View>;
+} {
+  const { clearRouteCache } = useRouteCache();
+  const isFormModified = useFormModified();
+  const [state, setState] = useState<PanelState<View>>({ kind: "loading" });
+  const [busy, setBusy] = useState(false);
+  const [refusal, setRefusal] = useState<PanelRefusal | null>(null);
+  // The state reaches the buttons one render later, and a second fast click must not send the deed twice.
+  const isRunning = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+
+    void readPanel(load).then((next) => {
+      if (active) setState(next);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [load]);
+
+  const reload = async () => {
+    const next = await readPanel(load);
+
+    // A view on the screen stays until there is a newer one, so typed text and the reason of a refusal survive.
+    setState((current) => (next.kind === "failed" && current.kind === "ready" ? current : next));
+  };
+
+  const retry = () => {
+    setState({ kind: "loading" });
+    void reload();
+  };
+
+  const run: RunPanelCall = async (call, options) => {
+    if (isRunning.current) return false;
+    isRunning.current = true;
+    setBusy(true);
+    setRefusal(null);
+    try {
+      const refused = await runPanelCall(call, options, {
+        refresh: clearRouteCache,
+        reload,
+        toast: (text) => {
+          toast.success(text);
+        },
+      });
+
+      setRefusal(refused);
+
+      return refused === null;
+    } finally {
+      isRunning.current = false;
+      setBusy(false);
+    }
+  };
+
+  return {
+    // The refresh after a deed would drop what an admin typed into the form.
+    blocked: isFormModified ? "اول تغییرهای فرم را ذخیره کنید." : null,
+    busy,
+    refusal,
+    retry,
+    run,
+    state,
+  };
+}

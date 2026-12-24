@@ -404,8 +404,8 @@
 |---|---|---|---|---|
 | نام کادر | کد رهگیری مرسوله | کد رهگیری | — | shared/ui/tracking-code-field.comp.client.tsx |
 | نام کادر، وقتی لازم نیست | — | کد رهگیری (اختیاری) | — | shared/ui/tracking-code-field.comp.client.tsx |
-| کد خالی، وقتی لازم است | — | کد رهگیری را بنویسید. | — | shared/ui/tracking-code-field.comp.client.tsx |
-| کد اشتباه | — | کد رهگیری باید ۳ تا ۶۴ حرف انگلیسی، عدد یا خط تیره باشد. | — | shared/ui/tracking-code-field.comp.client.tsx |
+| کد خالی، وقتی لازم است | — | کد رهگیری را بنویسید. | — | shared/lib/tracking-code.util.ts |
+| کد اشتباه | — | کد رهگیری باید ۳ تا ۶۴ حرف انگلیسی، عدد یا خط تیره باشد. | — | shared/lib/tracking-code.util.ts |
 | دکمه آرام، سفارش اختصاصی آماده ارسال | ثبت کد رهگیری | فقط ذخیره کد | — | shared/ui/tracking-code-field.comp.client.tsx |
 | دکمه آرام، هر دو نوع بعد از ارسال | ثبت / ویرایش کد رهگیری | اصلاح کد رهگیری | برای کد تازه، پیامکی به مشتری فرستاده نمی‌شود. | shared/ui/tracking-code-field.comp.client.tsx |
 | کادر اصلاح کد: دکمه ذخیره | — | ذخیره کد | — | shared/ui/tracking-code-field.comp.client.tsx |
