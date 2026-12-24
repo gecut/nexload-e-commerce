@@ -7,7 +7,7 @@ import { captureLogs } from "@repo/observability/testing";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
 
-import { createWidgetProps, linksOf, renderCard, textOf } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, linksOf, renderCard, textOf, tonesOf } from "../../../test/dashboard-fixtures";
 import { StartPageHeader } from "./header.comp";
 
 const RESULTS = "نتیجه جست‌وجو";
@@ -78,6 +78,8 @@ void test("each collection with a match has a row that opens its list with the s
     { href: listUrl("customers", undefined, text), text: "؟ مشتری تعداد خوانده نشد. فهرست را باز کنید." },
     { href: listUrl("inquiries", undefined, text), text: "۱ پیام" },
   ]);
+  // Orange is only for work that waits, and a match is none.
+  assert.deepEqual(tonesOf(html), ["neutral", "neutral", "neutral"]);
 });
 
 void test("the row of a custom order has its own name", async () => {

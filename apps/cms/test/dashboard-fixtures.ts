@@ -40,3 +40,8 @@ export const linksOf = (html: string) => (
     text: (groups?.content ?? "").replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ").trim(),
   }))
 );
+
+/** The colour of every counted row in the markup, in their order. */
+export const tonesOf = (html: string) => (
+  [...html.matchAll(/queue-count--(?<tone>[\w-]+)/gu)].map(({ groups }) => groups?.tone)
+);

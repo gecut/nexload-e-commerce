@@ -6,7 +6,7 @@ import type { QueueCount } from "@/admin/work-queues/count.service";
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { workQueues } from "@/admin/work-queues/queues.constants";
 
-import { createWidgetProps, linksOf, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, linksOf, renderCard, tonesOf } from "../../../test/dashboard-fixtures";
 import { QueueRows } from "./_queue-rows.comp";
 import { OngoingWorkWidget } from "./ongoing-work.comp";
 import { WaitingWorkWidget } from "./waiting-work.comp";
@@ -58,15 +58,17 @@ void test("only zeros give the sentence", () => {
   assert.equal(html.replace(/<[^>]*>/gu, ""), EMPTY);
 });
 
-void test("each queue widget shows the rows of its own stage", async () => {
+void test("each queue widget shows the rows of its own stage, and only waiting work is orange", async () => {
   const props = createWidgetProps("employee", payloadWith({ "orders:paid": 5, "orders:shipped": 4 }));
   const waiting = renderCard(await WaitingWorkWidget(props));
   const ongoing = renderCard(await OngoingWorkWidget(props));
 
   assert.match(waiting, /<h2[^>]*>کارهای منتظر شما<\/h2>/u);
   assert.deepEqual(linksOf(waiting).map(({ text }) => text), ["۵ سفارش تازه"]);
+  assert.deepEqual(tonesOf(waiting), ["waiting"]);
   assert.match(ongoing, /<h2[^>]*>در جریان<\/h2>/u);
   assert.deepEqual(linksOf(ongoing).map(({ text }) => text), ["۴ سفارش در راه"]);
+  assert.deepEqual(tonesOf(ongoing), ["neutral"]);
 });
 
 void test("on the first day each queue widget says that there is no work", async () => {
