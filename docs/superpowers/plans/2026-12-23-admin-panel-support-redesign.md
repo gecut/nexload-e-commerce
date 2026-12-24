@@ -608,17 +608,17 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 - Consumes: `workQueues`, `listUrl`, `ListFilter`, `formatAge` (Task 9); `readCommercePolicy` from `@/modules/settings`; `loadWidget`, `WidgetCard`
 - Produces: `readOldestOrders`, `readLowStock` (ledger); `lowStockFilter(threshold: number): ListFilter`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `readOldestOrders` with a stubbed `payload.find`: the statuses it asks for equal those of the `waiting` rows of `workQueues` for `orders` and `custom-orders`; rows of both lists come back mixed, oldest first, at most 5, each with the title of its queue. No rows → `[]`, and the card shows its empty sentence.
   - `readLowStock` with stubs, no saved setting (`findGlobal` gives `{}`) and no variant → `{ rows: [], threshold: 5 }`.
   - Integration, limit 10 000: a variant at the threshold is in; at threshold + 1, inactive, or of a draft product is out; the lowest stock comes first.
   - `OldestOrdersWidget` and `LowStockWidget`, each with a `payload.find` that rejects: title and failure sentence of the copy file, nothing thrown, exactly one log record. Stock 0 shows «ناموجود», 2 shows «۲ عدد».
   - Setting: in the entity, `lowStockThreshold` has the label and help of the copy file (§قواعد خرید و لغو سفارش). In the loaded config the field is in the global `commerce-policy`, not hidden, with the same two texts.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/widgets src/shared/lib/payload-config.util.test.ts && cd ../../packages/schema && bun test src/modules/settings`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Local API with `overrideAccess: false`, `user: req.user` and **no** `req`: the cards share one `req` at the same time, and a Local API call writes to the `req` it gets. `lowStockFilter` returns `{ active: { equals: true }, "product.status": { equals: "published" }, stockQuantity: { less_than_equal: threshold } }`; the read uses it as `where` and the card's link uses it in `listUrl("product-variants", …)`, so both show the same rows. An order row opens `${listUrl(collection)}/${id}`, a stock row its variant. The buyer is the first and last name in `customerSnapshot`.
-- [ ] **Step 4:** Register both as `medium`, after the queue widgets, for every staff member. Generate the import map and the types. Run step 2 and the integration test. Expected: PASS.
-- [ ] **Step 5: Check in the panel** as employee at 1280: four widgets (check 21); set the limit to 1 as admin and the card follows. To prove: the variants list keeps the filter `product.status` from the link, and its total equals the number of low models. Fallback: leave `product.status` out of the link only.
-- [ ] **Step 6: Commit** `feat(cms): show the oldest orders and low stock on the start page`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/widgets src/shared/lib/payload-config.util.test.ts && cd ../../packages/schema && bun test src/modules/settings`. Expected: FAIL.
+- [x] **Step 3: Implement.** Local API with `overrideAccess: false`, `user: req.user` and **no** `req`: the cards share one `req` at the same time, and a Local API call writes to the `req` it gets. `lowStockFilter` returns `{ active: { equals: true }, "product.status": { equals: "published" }, stockQuantity: { less_than_equal: threshold } }`; the read uses it as `where` and the card's link uses it in `listUrl("product-variants", …)`, so both show the same rows. An order row opens `${listUrl(collection)}/${id}`, a stock row its variant. The buyer is the first and last name in `customerSnapshot`.
+- [x] **Step 4:** Register both as `medium`, after the queue widgets, for every staff member. Generate the import map and the types. Run step 2 and the integration test. Expected: PASS.
+- [x] **Step 5: Check in the panel** as employee at 1280: four widgets (check 21); set the limit to 1 as admin and the card follows. To prove: the variants list keeps the filter `product.status` from the link, and its total equals the number of low models. Fallback: leave `product.status` out of the link only.
+- [x] **Step 6: Commit** `feat(cms): show the oldest orders and low stock on the start page`
 
 ### Task 17: Income and best sellers
 

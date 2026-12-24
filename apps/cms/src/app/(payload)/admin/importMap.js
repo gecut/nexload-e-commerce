@@ -45,6 +45,8 @@ import { BrandLoginHeader as BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355 }
 import { DailyLinks as DailyLinks_3675232e090ac99d1726392c3904e3ea } from '@/admin/rail/daily-links.comp'
 import { WaitingWorkWidget as WaitingWorkWidget_7d5d9a395dbe1ba9d6fd6219bf346715 } from '@/admin/widgets/waiting-work.comp'
 import { OngoingWorkWidget as OngoingWorkWidget_ab040c9ee51e608653874b090284c3c1 } from '@/admin/widgets/ongoing-work.comp'
+import { OldestOrdersWidget as OldestOrdersWidget_c755415ca487710ab6b5b5a7911f1870 } from '@/admin/widgets/oldest-orders.comp'
+import { LowStockWidget as LowStockWidget_6b406461d7e9f6e671c6c57616f78997 } from '@/admin/widgets/low-stock.comp'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -96,5 +98,7 @@ export const importMap = {
   "@/admin/rail/daily-links.comp#DailyLinks": DailyLinks_3675232e090ac99d1726392c3904e3ea,
   "@/admin/widgets/waiting-work.comp#WaitingWorkWidget": WaitingWorkWidget_7d5d9a395dbe1ba9d6fd6219bf346715,
   "@/admin/widgets/ongoing-work.comp#OngoingWorkWidget": OngoingWorkWidget_ab040c9ee51e608653874b090284c3c1,
+  "@/admin/widgets/oldest-orders.comp#OldestOrdersWidget": OldestOrdersWidget_c755415ca487710ab6b5b5a7911f1870,
+  "@/admin/widgets/low-stock.comp#LowStockWidget": LowStockWidget_6b406461d7e9f6e671c6c57616f78997,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

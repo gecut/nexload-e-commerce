@@ -29,3 +29,11 @@ export function createWidgetProps(role: "admin" | "employee", payload: object): 
 export function renderCard(node: ReactNode): string {
   return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, node));
 }
+
+/** The address and the text of every link in the markup, in their order. */
+export const linksOf = (html: string) => (
+  [...html.matchAll(/<a (?<attributes>[^>]*)>(?<content>.*?)<\/a>/gu)].map(({ groups }) => ({
+    href: /href="(?<href>[^"]*)"/u.exec(groups?.attributes ?? "")?.groups?.href,
+    text: (groups?.content ?? "").replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ").trim(),
+  }))
+);

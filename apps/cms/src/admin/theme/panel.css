@@ -57,13 +57,14 @@
   font-size: var(--text-caption);
 }
 
-/* At the end of the card, so that it stands at the same height in two cards of one row */
+/* At the end of the card, so that it stands at the same height in two cards of one row. Its touch */
+/* height reaches into the padding of the card as far as the rows do, so the last text ends at about the same place. */
 .widget-card__link {
   display: inline-flex;
   align-items: center;
   align-self: start;
   min-height: var(--spacing-control);
-  margin-block-start: auto;
+  margin-block: auto calc(-1 * var(--space-12));
   color: var(--accent);
   font-weight: 600;
 }
@@ -106,6 +107,27 @@
   display: block;
   color: var(--muted);
   font-size: var(--text-caption);
+}
+
+/* Two short facts beside each other, or below each other where they do not fit */
+.widget-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-12);
+}
+
+.widget-row__line--spread {
+  justify-content: space-between;
+}
+
+.widget-row__number,
+.widget-row__value {
+  font-weight: 600;
+}
+
+.widget-row__value {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .widget-row__arrow {

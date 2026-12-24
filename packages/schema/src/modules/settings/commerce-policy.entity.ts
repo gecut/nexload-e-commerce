@@ -206,7 +206,13 @@ export const commercePolicyEntity = defineEntity({
           defaultValue: defaults.inventory.lowStockThreshold,
           ...bounds.inventory.lowStockThreshold,
           integer: true,
-          payload: { label: "آستانه کمبود موجودی", },
+          payload: {
+            label: "از چه تعدادی «رو به پایان» است؟",
+            admin: {
+              description:
+                "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.",
+            },
+          },
         }),
         hideOutOfStock: field.boolean({
           defaultValue: defaults.inventory.hideOutOfStock,

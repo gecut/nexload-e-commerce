@@ -6,7 +6,7 @@ import type { QueueCount } from "@/admin/work-queues/count.service";
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { workQueues } from "@/admin/work-queues/queues.constants";
 
-import { createWidgetProps, renderCard } from "../../../test/dashboard-fixtures";
+import { createWidgetProps, linksOf, renderCard } from "../../../test/dashboard-fixtures";
 import { QueueRows } from "./_queue-rows.comp";
 import { OngoingWorkWidget } from "./ongoing-work.comp";
 import { WaitingWorkWidget } from "./waiting-work.comp";
@@ -25,13 +25,6 @@ const countsOf = (...counts: (number | null)[]): QueueCount[] => {
     return { count, queue };
   });
 };
-
-const linksOf = (html: string) => (
-  [...html.matchAll(/<a (?<attributes>[^>]*)>(?<content>.*?)<\/a>/gu)].map(({ groups }) => ({
-    href: /href="(?<href>[^"]*)"/u.exec(groups?.attributes ?? "")?.groups?.href,
-    text: (groups?.content ?? "").replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ").trim(),
-  }))
-);
 
 /** A database with these rows by `collection:status`. A queue that is not named has none. */
 const payloadWith = (rows: Record<string, number>) => ({

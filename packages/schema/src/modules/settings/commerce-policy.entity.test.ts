@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+
 import { commercePolicyDefaults, commercePolicyEntity } from "./commerce-policy.entity";
 
 const returnsDefaults = {
@@ -86,6 +88,20 @@ test("inventory group rejects a low stock threshold above 100000", () => {
 
 test("inventory group rejects a negative low stock threshold", () => {
   assert.throws(() => commercePolicyEntity.fields.inventory.schema.parse({ lowStockThreshold: -1, }));
+});
+
+test("the low stock limit says in the panel what it does and what it leaves alone", () => {
+  const inventory = payloadFields(commercePolicyEntity).field("inventory");
+  const limit = "fields" in inventory
+    ? inventory.fields.find((field) => "name" in field && field.name === "lowStockThreshold")
+    : undefined;
+
+  assert.ok(limit?.type === "number");
+  assert.equal(limit.label, "از چه تعدادی «رو به پایان» است؟");
+  assert.equal(
+    limit.admin?.description,
+    "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.",
+  );
 });
 
 test("cart group accepts the defaults", () => {

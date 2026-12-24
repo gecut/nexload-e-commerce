@@ -1,4 +1,4 @@
-import type { Config, DocumentTabCondition, FieldHook, PayloadRequest } from "payload";
+import type { Config, DocumentTabCondition, Field, FieldHook, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -232,6 +232,29 @@ test("support does not see the ten pages of B3", async () => {
     assert.equal(hiddenFor({ user: fixtureStaffUser("employee") }), true, `${slug} is hidden for an employee`);
     assert.equal(hiddenFor({ user: fixtureStaffUser("admin") }), false, `${slug} is shown to an admin`);
   }
+});
+
+test("the limit of the low stock card can be changed, and its help says what it does", async () => {
+  const config = await configPromise;
+  const policy = config.globals.find(({ slug }) => slug === "commerce-policy");
+  const found: Field[] = [];
+
+  mapFields(policy?.fields ?? [], (field, path) => {
+    if (path === "inventory.lowStockThreshold") found.push(field);
+
+    return field;
+  });
+
+  const [limit] = found;
+
+  assert.ok(limit?.type === "number");
+  assert.notEqual(limit.hidden, true);
+  assert.notEqual(limit.admin?.hidden, true);
+  assert.equal(limit.label, "از چه تعدادی «رو به پایان» است؟");
+  assert.equal(
+    limit.admin?.description,
+    "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.",
+  );
 });
 
 test("the daily pages have the names of the menu", async () => {

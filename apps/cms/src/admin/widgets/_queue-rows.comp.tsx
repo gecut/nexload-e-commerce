@@ -1,10 +1,10 @@
-import { ChevronIcon, Link } from "@payloadcms/ui";
-
 import type { QueueCount } from "@/admin/work-queues/count.service";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { COUNT_FAILED, type QueueStage } from "@/admin/work-queues/queues.constants";
 import { formatStaffNumber } from "@/shared/lib/staff-format.util";
+
+import { WidgetRow } from "./_widget-row.comp";
 
 type QueueRowsProps = {
   counts: QueueCount[];
@@ -22,22 +22,18 @@ export function QueueRows({ counts, empty, stage }: QueueRowsProps) {
   return (
     <ul className="widget-rows">
       {rows.map(({ count, queue }) => (
-        <li key={`${queue.collection}:${queue.status}`}>
-          <Link
-            className="widget-row"
-            href={listUrl(queue.collection, { status: { equals: queue.status } })}
-            prefetch={false}
-          >
-            <span className={`queue-count queue-count--${stage}`}>
-              {count === null ? "؟" : formatStaffNumber(count)}
-            </span>
-            <span className="widget-row__text">
-              {queue.title}
-              {count === null && <span className="widget-row__help">{COUNT_FAILED}</span>}
-            </span>
-            <ChevronIcon className="widget-row__arrow" direction="left" />
-          </Link>
-        </li>
+        <WidgetRow
+          href={listUrl(queue.collection, { status: { equals: queue.status } })}
+          key={`${queue.collection}:${queue.status}`}
+        >
+          <span className={`queue-count queue-count--${stage}`}>
+            {count === null ? "؟" : formatStaffNumber(count)}
+          </span>
+          <span className="widget-row__text">
+            {queue.title}
+            {count === null && <span className="widget-row__help">{COUNT_FAILED}</span>}
+          </span>
+        </WidgetRow>
       ))}
     </ul>
   );

@@ -252,6 +252,8 @@ export interface Config {
   widgets: {
     'waiting-work': WaitingWorkWidget;
     'ongoing-work': OngoingWorkWidget;
+    'oldest-orders': OldestOrdersWidget;
+    'low-stock': LowStockWidget;
     collections: CollectionsWidget;
   };
   user: Staff | ServiceAccount;
@@ -3939,6 +3941,9 @@ export interface CommercePolicy {
     approvalRequired?: boolean | null;
   };
   inventory?: {
+    /**
+     * مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.
+     */
     lowStockThreshold?: number | null;
     hideOutOfStock?: boolean | null;
   };
@@ -4489,6 +4494,26 @@ export interface WaitingWorkWidget {
  * via the `definition` "ongoing-work_widget".
  */
 export interface OngoingWorkWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oldest-orders_widget".
+ */
+export interface OldestOrdersWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "low-stock_widget".
+ */
+export interface LowStockWidget {
   data?: {
     [k: string]: unknown;
   };
