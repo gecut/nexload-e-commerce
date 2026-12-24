@@ -56,6 +56,18 @@ for (const operation of ["read", "count", "readDistinct", "update", "delete"]) {
   });
 }
 
+/** The entries of a query without the `and` groups around them, which only say how often it was translated. */
+const conditions = (where: Where): Where[] => (Array.isArray(where.and) ? where.and.flatMap(conditions) : [where]);
+
+for (const text of ["مریم 0912-123-0077", "مریم 989121230077", "۰۹۱۲ ۱۲۳ ۰۰۷۷", "مریم احمدی", "0912"]) {
+  test(`the start page counts ${JSON.stringify(text)} with the query of the list`, () => {
+    const page = run({ where: expected(text) }, { operation: "count" }) as { where: Where };
+    const list = run({ where: searched(text) }) as { where: Where };
+
+    assert.deepEqual(conditions(page.where), conditions(list.where));
+  });
+}
+
 // The three places where the panel builds such a query, each in its own order.
 test("the list view puts the text after the filter of the address", () => {
   const where = searched("0912", combineWhereConstraints([paidFilter, undefined]));

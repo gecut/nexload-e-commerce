@@ -26,6 +26,15 @@ const typed: [text: string, words: string[]][] = [
   ["091", ["091"]],
   // Names, numbers of orders, and both together.
   ["09121234567 احمدی", ["9121234567", "احمدی"]],
+  ["مریم 0912-123-4567", ["مریم", "9121234567"]],
+  ["مریم ۰۹۱۲.۱۲۳.۴۵۶۷", ["مریم", "9121234567"]],
+  ["(0912)123–4567 مریم", ["9121234567", "مریم"]],
+  ["مریم 989121234567", ["مریم", "9121234567"]],
+  ["مریم +989121234567", ["مریم", "9121234567"]],
+  ["مریم%00989121234567", ["مریم", "9121234567"]],
+  // The country code after a zero, or typed twice.
+  ["0989121234567", ["9121234567"]],
+  ["مریم +98989121234567", ["مریم", "9121234567"]],
   [" مریم   احمدی", ["مریم", "احمدی"]],
   ["NXO-۱۰۲۴", ["NXO-1024"]],
   ["مریم%احمدی", ["مریم", "احمدی"]],
@@ -46,6 +55,11 @@ const typed: [text: string, words: string[]][] = [
 for (const [text, words] of typed) {
   test(`searchWords reads ${JSON.stringify(text)} as ${JSON.stringify(words)}`, () => {
     assert.deepEqual(searchWords(text), words);
+  });
+
+  // The hook of the lists also reads each word that the start page sends.
+  test(`each word of ${JSON.stringify(text)} stays the same when it is read again`, () => {
+    for (const word of searchWords(text)) assert.deepEqual(searchWords(word), [word]);
   });
 }
 
