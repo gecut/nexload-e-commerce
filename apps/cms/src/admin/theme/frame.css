@@ -215,6 +215,13 @@ html,
   content: none;
 }
 
+/* The sentence of a collection explains its list, so a document has none. A global has no list and keeps its own. */
+/* Only the edit view of a global has a class `global-edit--<slug>`; both kinds have `collection-edit`. */
+.doc-header:not(:has(~ [class*="global-edit--"])) .doc-header__after-header,
+.doc-drawer__after-header {
+  display: none;
+}
+
 .doc-header__title,
 .template-default__wrap .list-header__title,
 .template-default__wrap :is(.not-found, .unauthorized) h1 {
@@ -274,6 +281,18 @@ html,
 
 /* The two Gregorian dates. The status has another class and stays. */
 .doc-controls__value-wrap {
+  display: none;
+}
+
+/* A row with nothing but those dates, as on an order that the person only reads, would be an empty band. */
+.doc-controls:not(
+  :has(
+    .doc-controls__controls:not(:empty),
+    .doc-controls__dots,
+    .doc-controls__meta-icons,
+    .doc-controls__list-item:not(.doc-controls__value-wrap)
+  )
+) {
   display: none;
 }
 
