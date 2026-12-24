@@ -98,7 +98,7 @@ textarea.panel-input {
     > .field-type__wrap
     > .textarea-outer
     > textarea:read-write:hover,
-  .field-type:not(.error, :has(> .field-error)) > input:read-write:hover,
+  .field-type:not(.error) > input:read-write:hover,
   .jalali-date-field:not(.error) .jalali-date-field__input:read-write:hover,
   .react-select:not(.react-select--error) .rs__control:hover,
   .start-page__input:hover,
@@ -111,7 +111,10 @@ textarea.panel-input {
   }
 }
 
-/* Error. A money field has no class for it, only the message. Our own inputs carry the state themselves. */
+/*
+ * Error. The rule of a date or an amount may not weigh more than the focus rule below, or the input has two rings when it
+ * has the focus. So the date names its extra wrapper in :where(). Our own inputs carry the state themselves.
+ */
 .field-type.error > input,
 .field-type.error > :where(.jalali-date-field__control) > input,
 .field-type.error > .field-type__wrap > input,
@@ -127,7 +130,6 @@ textarea.panel-input {
 .field-type.error
   > .upload__dropzoneAndUpload
   > :is(.dropzone, .upload-field-card),
-.money-field:has(> .field-error) > input,
 .panel-field .panel-input[aria-invalid="true"],
 .panel-file:has(> input[aria-invalid="true"]) {
   background: var(--box-fill, var(--field-background));
@@ -163,8 +165,9 @@ textarea.panel-input {
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
  * The money field of the package has neither class, only the lock of its input. The three documents in the last rule are
  * the ones with stored amounts, so there the lock counts from the first paint. The phone of a customer is open only in a
- * new one. A stored date is text, not an input.
+ * new one. A stored date is text in a class of its own.
  */
+:where(.jalali-date-field:has(> .jalali-date-field__text)),
 :where(
     .field-stored,
     form[data-form-ready="true"],
@@ -349,17 +352,18 @@ label.field-label:not(.unstyled),
   content: none;
 }
 
-/* The package prints its message about a badly typed date after the input. */
+/* The package prints its message about an unreadable date or amount after the input. */
 .jalali-date-field {
   display: flex;
   flex-direction: column;
 }
 
-.jalali-date-field > :is(label, .field-error, p[role="alert"]) {
+:is(.jalali-date-field, .money-field)
+  > :is(label, .field-error, p[role="alert"]) {
   order: -1;
 }
 
-.jalali-date-field > p[role="alert"] {
+:is(.jalali-date-field, .money-field) > p[role="alert"] {
   margin: 0 0 var(--space-8);
   color: var(--danger);
   font-size: var(--text-caption);
@@ -476,9 +480,16 @@ label.field-label:not(.unstyled),
   font-size: var(--text-field);
 }
 
-/* The calendar floats. Its surface is in overlay.css. */
+/*
+ * The calendar floats, below the input or, without room there, above it. Its corners and its shadow are in overlay.css,
+ * its ground is an inline style of the package.
+ */
 .jalali-date-field__calendar {
   margin-block-start: var(--space-8);
+}
+
+.jalali-date-field__calendar[data-side="above"] {
+  margin-block: 0 var(--space-8);
 }
 
 /* The package takes its clear button away while a form loads or saves. This keeps its place, so nothing jumps. */
@@ -941,6 +952,13 @@ form:not([data-form-ready="true"])
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8) var(--space-24);
+}
+
+/* A link reads from left to right, as in the address bar, but stands at the edge of every other value. */
+.slug-field-component__text,
+.slug-field-component .field-type.text input {
+  direction: ltr;
+  text-align: end;
 }
 
 .slug-field-component__text {
