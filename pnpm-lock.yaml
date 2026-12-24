@@ -118,8 +118,8 @@ importers:
         specifier: 2.1.0
         version: 2.1.0(@payloadcms/richtext-lexical@3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.94.2(@types/react@19.3.3)(graphql@16.12.0)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.27))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
       '@nexload-sdk/payload-fields':
-        specifier: file:../../.superpowers/trial/payload-fields-c13edd3.tgz
-        version: file:.superpowers/trial/payload-fields-c13edd3.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: file:../../.superpowers/trial/payload-fields-6d5bb3a.tgz
+        version: file:.superpowers/trial/payload-fields-6d5bb3a.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/payload-hooks':
         specifier: 3.2.0
         version: 3.2.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))
@@ -518,8 +518,8 @@ importers:
   packages/schema:
     dependencies:
       '@nexload-sdk/payload-fields':
-        specifier: file:../../.superpowers/trial/payload-fields-c13edd3.tgz
-        version: file:.superpowers/trial/payload-fields-c13edd3.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: file:../../.superpowers/trial/payload-fields-6d5bb3a.tgz
+        version: file:.superpowers/trial/payload-fields-6d5bb3a.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@nexload-sdk/payload-schema':
         specifier: 3.1.0
         version: 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
@@ -1783,8 +1783,8 @@ packages:
       zod:
         optional: true
 
-  '@nexload-sdk/payload-fields@file:.superpowers/trial/payload-fields-c13edd3.tgz':
-    resolution: {integrity: sha512-9UYPzb1UKx6iWm3EakjRRHxG09W4kMgsEBjgP/+HhQVmbbj7ybHcINE2arxg80eJj6M2g2WimvmVET0sd1AD2w==, tarball: file:.superpowers/trial/payload-fields-c13edd3.tgz}
+  '@nexload-sdk/payload-fields@file:.superpowers/trial/payload-fields-6d5bb3a.tgz':
+    resolution: {integrity: sha512-EIPLYjT8riFnWrm+ntLMwZO05cRAGxHCt6UOSkJA1vlnYWYYMqhWk3ZkVgkA+2N71k1oxBWV32Ui6TDKo1NZmw==, tarball: file:.superpowers/trial/payload-fields-6d5bb3a.tgz}
     version: 4.2.0
     peerDependencies:
       '@nexload-sdk/payload-schema': '>=3.0.0'
@@ -6706,7 +6706,7 @@ snapshots:
       '@nexload-sdk/payload-schema': 3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7)
       zod: 4.6.7
 
-  '@nexload-sdk/payload-fields@file:.superpowers/trial/payload-fields-c13edd3.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@nexload-sdk/payload-fields@file:.superpowers/trial/payload-fields-6d5bb3a.tgz(@nexload-sdk/payload-schema@3.1.0(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(zod@4.6.7))(@payloadcms/ui@3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@nexload-sdk/persian': 1.2.0(zod@4.6.7)
       '@payloadcms/ui': 3.94.2(@types/react@19.3.3)(monaco-editor@0.54.0)(next@16.5.0(@types/node@25.9.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.94.1))(payload@3.94.2(graphql@16.12.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)

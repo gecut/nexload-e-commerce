@@ -51,7 +51,7 @@
     "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
-    "@nexload-sdk/payload-fields": "file:../../.superpowers/trial/payload-fields-c13edd3.tgz",
+    "@nexload-sdk/payload-fields": "file:../../.superpowers/trial/payload-fields-6d5bb3a.tgz",
     "@nexload-sdk/payload-schema": "3.1.0",
     "@nexload-sdk/persian": "1.2.0",
     "payload": "3.94.2",
