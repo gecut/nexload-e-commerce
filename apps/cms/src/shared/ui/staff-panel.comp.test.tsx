@@ -5,6 +5,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import type { PanelRefusal, PanelState } from "./staff-panel.hook";
+
 import { textOf } from "../../../test/dashboard-fixtures";
 import { ConfirmBlock } from "./confirm-block.comp.client";
 import { NextStepCard } from "./next-step-card.comp.client";
@@ -34,6 +36,7 @@ const correction = {
   busy: false,
   canCorrect: true,
   code: "1234-AB",
+  dismiss: noop,
   onSave: async () => true,
   refusal: null,
   trackingUrl: "https://example.com/?code=1234-AB",
@@ -41,8 +44,8 @@ const correction = {
 
 const entry = { actor: "علی رضایی", actorType: "staff", at: "2026-12-23T11:00:00.000Z", title: "ارسال" } as const;
 
-const frame = (state: Parameters<typeof PanelFrame<string>>[0]["state"]) => renderToStaticMarkup(
-  <PanelFrame className="order-actions" retry={noop} state={state}>{(view) => <p>{view}</p>}</PanelFrame>,
+const frame = (state: PanelState<string>, refusal: PanelRefusal | null = null) => renderToStaticMarkup(
+  <PanelFrame className="order-actions" refusal={refusal} retry={noop} state={state}>{(view) => <p>{view}</p>}</PanelFrame>,
 );
 
 void test("the frame asks to wait, says that the read failed, or shows the view", () => {
@@ -50,6 +53,12 @@ void test("the frame asks to wait, says that the read failed, or shows the view"
   assert.equal(textOf(frame({ kind: "failed" })), "|اطلاعات سفارش خوانده نشد.|تلاش دوباره|");
   assert.match(frame({ kind: "failed" }), /role="alert"[^>]*>اطلاعات سفارش خوانده نشد\.</u);
   assert.equal(textOf(frame({ kind: "ready", view: "نما" })), "|نما|");
+});
+
+void test("a failed read after a deed also says what became of the deed", () => {
+  const html = frame({ kind: "failed" }, { place: "amount", text: "معلوم نیست." });
+
+  assert.equal(textOf(html), "|معلوم نیست.|اطلاعات سفارش خوانده نشد.|تلاش دوباره|");
 });
 
 void test("the frame carries the class of its page in every state", () => {
@@ -102,8 +111,19 @@ void test("no button of a panel sends the form of the page", () => {
     const html = renderToStaticMarkup(<PanelButton disabled kind={kind} onClick={noop}>ثبت</PanelButton>);
 
     assert.match(html, /^<button[^>]*type="button"[^>]*>ثبت<\/button>$/u);
-    assert.match(html, /disabled=""/u);
   }
+});
+
+void test("a button that has to wait keeps the focus, so it is marked and not switched off", () => {
+  const html = renderToStaticMarkup(<PanelButton disabled kind="main" onClick={noop}>ثبت</PanelButton>);
+
+  assert.match(html, /aria-disabled="true"/u);
+  assert.doesNotMatch(html, / disabled=/u);
+  assert.doesNotMatch(renderToStaticMarkup(<PanelButton kind="main" onClick={noop}>ثبت</PanelButton>), /disabled/u);
+});
+
+void test("the title of the card can take the focus when the button of a closed block is gone", () => {
+  assert.match(renderToStaticMarkup(<NextStepCard {...card} />), /<h2[^>]*tabindex="-1"[^>]*>کار بعدی</u);
 });
 
 void test("the confirmation shows the consequence, the reason, the red button and the way back", () => {
@@ -145,6 +165,15 @@ void test("a wrong code marks the field and says why", () => {
   assert.match(html, /<input[^>]*aria-describedby="code-error"[^>]*aria-invalid="true"/u);
 });
 
+void test("the help text belongs to the code field, together with its error", () => {
+  const html = renderToStaticMarkup(
+    <TrackingCodeField busy={false} error="کد غلط" help="راهنما" id="code" onChange={noop} required value="" />,
+  );
+
+  assert.match(html, /<input[^>]*aria-describedby="code-error code-help"/u);
+  assert.match(html, /<p[^>]*id="code-help"[^>]*>راهنما<\/p>/u);
+});
+
 void test("after the shipping there is a link and a closed correction", () => {
   const html = renderToStaticMarkup(<TrackingCorrection {...correction} />);
 
@@ -155,6 +184,10 @@ void test("after the shipping there is a link and a closed correction", () => {
 void test("without a right to correct only the link stands there, and without a link nothing", () => {
   assert.equal(textOf(renderToStaticMarkup(<TrackingCorrection {...correction} canCorrect={false} />)), "|پیگیری مرسوله|");
   assert.equal(renderToStaticMarkup(<TrackingCorrection {...correction} canCorrect={false} trackingUrl={null} />), "");
+});
+
+void test("a closed correction does not repeat an old refusal", () => {
+  assert.doesNotMatch(renderToStaticMarkup(<TrackingCorrection {...correction} refusal="انجام نشد." />), /انجام نشد/u);
 });
 
 void test("the reason of a refused correction stays when the reload took the right to correct", () => {

@@ -384,6 +384,10 @@
   display: block;
 }
 
+.panel-field > .panel-note {
+  margin: var(--space-8) 0 0;
+}
+
 .panel-field__line {
   display: flex;
   flex-wrap: wrap;
@@ -418,17 +422,13 @@
   margin: 0;
 }
 
-.panel-button:disabled {
-  cursor: not-allowed;
-}
-
 /* The fill of a quiet button elsewhere is nearly the colour of the card. */
 .panel-card .panel-button.btn--style-secondary {
   --bg-color: var(--border);
   --hover-bg: color-mix(in srgb, var(--border) 90%, var(--foreground));
 }
 
-.panel-card .panel-button.btn--style-secondary:disabled {
+.panel-card .panel-button.btn--style-secondary.btn--disabled {
   --hover-bg: var(--bg-color);
 }
 
@@ -437,7 +437,7 @@
   --hover-bg: color-mix(in srgb, var(--danger) 85%, var(--foreground));
 }
 
-.panel-button--danger:disabled {
+.panel-button--danger.btn--disabled {
   --bg-color: color-mix(in srgb, var(--danger) 60%, var(--background));
   --hover-bg: var(--bg-color);
 }

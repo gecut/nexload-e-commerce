@@ -841,7 +841,7 @@ export function customOrderNextStep(input: {
 
 **Files:**
 
-- Create in `apps/cms/src/shared/ui/`: `staff-panel.hook.ts`, `_panel-call.service.ts`, `panel-frame.comp.client.tsx`, `next-step-card.comp.client.tsx`, `confirm-block.comp.client.tsx`, `tracking-code-field.comp.client.tsx`, `panel-button.comp.tsx`, `summary-list.comp.tsx`, `timeline.comp.tsx`
+- Create in `apps/cms/src/shared/ui/`: `staff-panel.hook.ts`, `panel-block.hook.ts`, `_panel-call.service.ts`, `panel-frame.comp.client.tsx`, `next-step-card.comp.client.tsx`, `confirm-block.comp.client.tsx`, `tracking-code-field.comp.client.tsx`, `panel-button.comp.tsx`, `summary-list.comp.tsx`, `timeline.comp.tsx`
 - Create in `apps/cms/src/shared/lib/`: `operation-error-text.util.ts`, `tracking-code.util.ts`
 - Modify: `apps/cms/src/admin/theme/panel.css`
 - Test: `shared/ui/_panel-call.service.test.ts`, `shared/ui/staff-panel.comp.test.tsx`, `shared/lib/operation-error-text.util.test.ts`, `shared/lib/tracking-code.util.test.ts`
@@ -856,19 +856,22 @@ export function customOrderNextStep(input: {
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 export type PanelRefusal = { place: string; text: string };
 export type RunPanelCall = (call: () => Promise<unknown>, options: { conflict?: string; done?: string; place: string }) => Promise<boolean>;
-export function useStaffPanel<View>(load: () => Promise<View>): { blocked: string | null; busy: boolean; refusal: PanelRefusal | null; retry: () => void; run: RunPanelCall; state: PanelState<View> };
+export function useStaffPanel<View>(load: () => Promise<View>): { blocked: string | null; busy: boolean; dismiss: () => void; refusal: PanelRefusal | null; retry: () => void; run: RunPanelCall; state: PanelState<View> };
+// panel-block.hook.ts: open and closed state of a block. Lives outside the block; `opener` is the `ref` of the button that opens it
+export function usePanelBlock(dismiss: () => void): { close: () => void; isOpen: boolean; open: () => void; opener: RefObject<HTMLButtonElement | null> };
 // _panel-call.service.ts
-export function runPanelCall(call: () => Promise<unknown>, options: Parameters<RunPanelCall>[1], effects: { refresh: () => void; reload: () => Promise<void>; toast: (text: string) => void }): Promise<PanelRefusal | null>;
+export function runPanelCall(call: () => Promise<unknown>, options: Parameters<RunPanelCall>[1], effects: { refresh: () => void; reload: (mayKeepOldView: boolean) => Promise<void>; toast: (text: string) => void }): Promise<PanelRefusal | null>;
+export function stateAfterReload<View>(current: PanelState<View>, next: PanelState<View>, mayKeepOldView: boolean): PanelState<View>;
 // shared/lib
-export function operationErrorText(error: unknown, conflict?: string): string;
+export function operationErrorText(error: unknown, conflict?: string, unnamed?: string): string;
 export function checkTrackingCode(text: string, required: boolean): { code: string; ok: true } | { message: string; ok: false };
 // components
-PanelFrame<View>({ children: (view: View) => ReactNode; className: string; retry: () => void; state: PanelState<View> })
+PanelFrame<View>({ children: (view: View) => ReactNode; className: string; refusal: PanelRefusal | null; retry: () => void; state: PanelState<View> })
 NextStepCard({ children?: ReactNode; createdAt: string; followUp?: string; mainButton?: ReactNode; notice: string | null; quietButtons?: ReactNode; receiver?: StaffReceiver; sentence: string; status: { label: string; tone: StatusTone } })
 ConfirmBlock({ busy: boolean; confirmLabel: string; consequence: string; onCancel: () => void; onConfirm: (reason: string) => void; reasonLabel: string; refusal: string | null })
-TrackingCodeField({ busy: boolean; error: string | null; id: string; onChange: (text: string) => void; onSaveOnly?: () => void; required: boolean; value: string })
-TrackingCorrection({ busy: boolean; canCorrect: boolean; code: string | null; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
-PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void })
+TrackingCodeField({ busy: boolean; error: string | null; help?: string; id: string; onChange: (text: string) => void; onSaveOnly?: () => void; required: boolean; value: string })
+TrackingCorrection({ busy: boolean; canCorrect: boolean; code: string | null; dismiss: () => void; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
+PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
 SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
 ```

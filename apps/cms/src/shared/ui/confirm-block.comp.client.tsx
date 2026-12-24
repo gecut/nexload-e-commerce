@@ -18,7 +18,7 @@ type ConfirmBlockProps = {
   refusal: string | null;
 };
 
-/** Asks before a deed that has no way back, and takes its reason. The parent draws it only while the question is open. */
+/** Asks before a deed that has no way back, and takes its reason. The parent draws it only while the question is open, with `usePanelBlock`. */
 export function ConfirmBlock({
   busy,
   confirmLabel,
@@ -64,7 +64,7 @@ export function ConfirmBlock({
           value={reason}
         />
       </div>
-      {refusal && <p className="panel-error" role="alert">{refusal}</p>}
+      {refusal && !isReasonMissing && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="danger" onClick={confirm}>{confirmLabel}</PanelButton>
         <PanelButton disabled={busy} kind="quiet" onClick={onCancel}>انصراف</PanelButton>

@@ -62,7 +62,7 @@ export function NextStepCard({
         <span>ثبت سفارش: <time dateTime={createdAt}>{formatStaffDateTime(createdAt)}</time></span>
       </p>
       <section className="panel-card">
-        <h2 className="panel-card__title">کار بعدی</h2>
+        <h2 className="panel-card__title" tabIndex={-1}>کار بعدی</h2>
         <p className="next-step__sentence">{sentence}</p>
         {receiver && <ReceiverSummary receiver={receiver} />}
         {children}

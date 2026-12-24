@@ -1,7 +1,7 @@
 import { toast, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
-import { runPanelCall } from "./_panel-call.service";
+import { runPanelCall, stateAfterReload } from "./_panel-call.service";
 
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 
@@ -29,11 +29,13 @@ async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<Vi
 
 /**
  * Loads the staff view of an order page and runs the deeds of its buttons, one at a time. `load` must be a stable
- * callback: a new one loads the view again. `blocked` says why no button may work now, or is null.
+ * callback: a new one loads the view again. `blocked` says why no button may work now, or is null. `dismiss` clears
+ * the refusal; a block does that when it opens or closes.
  */
 export function useStaffPanel<View>(load: () => Promise<View>): {
   blocked: string | null;
   busy: boolean;
+  dismiss: () => void;
   refusal: PanelRefusal | null;
   retry: () => void;
   run: RunPanelCall;
@@ -46,6 +48,16 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   const [refusal, setRefusal] = useState<PanelRefusal | null>(null);
   // The state reaches the buttons one render later, and a second fast click must not send the deed twice.
   const isRunning = useRef(false);
+  // A deed takes a while. What counts at its end is the form and the page of that moment, not of the click.
+  const mayRefresh = useRef(false);
+
+  useEffect(() => {
+    mayRefresh.current = !isFormModified;
+
+    return () => {
+      mayRefresh.current = false;
+    };
+  }, [isFormModified]);
 
   useEffect(() => {
     let active = true;
@@ -59,16 +71,16 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     };
   }, [load]);
 
-  const reload = async () => {
+  // The view on the screen stays until the read is over, so typed text survives.
+  const reload = async (mayKeepOldView: boolean) => {
     const next = await readPanel(load);
 
-    // A view on the screen stays until there is a newer one, so typed text and the reason of a refusal survive.
-    setState((current) => (next.kind === "failed" && current.kind === "ready" ? current : next));
+    setState((current) => stateAfterReload(current, next, mayKeepOldView));
   };
 
   const retry = () => {
     setState({ kind: "loading" });
-    void reload();
+    void reload(false);
   };
 
   const run: RunPanelCall = async (call, options) => {
@@ -78,7 +90,10 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     setRefusal(null);
     try {
       const refused = await runPanelCall(call, options, {
-        refresh: clearRouteCache,
+        refresh: () => {
+          // It would drop what an admin typed meanwhile, or read a page that the person has gone on to.
+          if (mayRefresh.current) clearRouteCache();
+        },
         reload,
         toast: (text) => {
           toast.success(text);
@@ -98,6 +113,9 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     // The refresh after a deed would drop what an admin typed into the form.
     blocked: isFormModified ? "اول تغییرهای فرم را ذخیره کنید." : null,
     busy,
+    dismiss: () => {
+      setRefusal(null);
+    },
     refusal,
     retry,
     run,

@@ -2,8 +2,11 @@ import { match } from "ts-pattern";
 
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
-/** The sentence for a failed operation of an order panel; `conflict` is the own sentence of the deed for `CONFLICT`. */
-export function operationErrorText(error: unknown, conflict?: string): string {
+/**
+ * The sentence for a failed operation of an order panel. A deed may bring its own sentence for `CONFLICT`, and one for
+ * a failure that has no name here.
+ */
+export function operationErrorText(error: unknown, conflict?: string, unnamed?: string): string {
   const code = isCMSOperationError(error) ? error.code : null;
 
   return match(code)
@@ -15,5 +18,5 @@ export function operationErrorText(error: unknown, conflict?: string): string {
     .with("RATE_LIMITED", () => "کمی صبر کنید و دوباره تلاش کنید.")
     .with("UNAUTHORIZED", () => "از پنل خارج شده‌اید. دوباره وارد شوید.")
     // Open input: the framework has more codes (a timeout, a server error), and a lost connection has none.
-    .otherwise(() => "انجام نشد. دوباره تلاش کنید؛ اگر باز هم نشد، به مسئول فنی سایت خبر دهید.");
+    .otherwise(() => unnamed ?? "انجام نشد. دوباره تلاش کنید؛ اگر باز هم نشد، به مسئول فنی سایت خبر دهید.");
 }

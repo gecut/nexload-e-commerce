@@ -4,12 +4,14 @@ import { useEffect, useId, useState } from "react";
 
 import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
 
+import { usePanelBlock } from "./panel-block.hook";
 import { PanelButton } from "./panel-button.comp";
 
 type TrackingCodeFieldProps = {
   busy: boolean;
   /** Why the typed code was not sent. */
   error: string | null;
+  help?: string;
   id: string;
   onChange: (text: string) => void;
   /** Saves the code without the shipping; the button for it stands there only with this. */
@@ -19,14 +21,25 @@ type TrackingCodeFieldProps = {
 };
 
 /** The box for the tracking code. The parent checks the text with `checkTrackingCode` before it sends it. */
-export function TrackingCodeField({ busy, error, id, onChange, onSaveOnly, required, value }: TrackingCodeFieldProps) {
+export function TrackingCodeField({
+  busy,
+  error,
+  help,
+  id,
+  onChange,
+  onSaveOnly,
+  required,
+  value,
+}: TrackingCodeFieldProps) {
+  const describedBy = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
+
   return (
     <div className="panel-field">
       <label className="field-label" htmlFor={id}>{required ? "کد رهگیری" : "کد رهگیری (اختیاری)"}</label>
       {error && <p className="panel-error" id={`${id}-error`} role="alert">{error}</p>}
       <div className="panel-field__line">
         <input
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={describedBy || undefined}
           aria-invalid={error !== null}
           autoCapitalize="none"
           autoComplete="off"
@@ -43,6 +56,7 @@ export function TrackingCodeField({ busy, error, id, onChange, onSaveOnly, requi
         />
         {onSaveOnly && <PanelButton disabled={busy} kind="quiet" onClick={onSaveOnly}>فقط ذخیره کد</PanelButton>}
       </div>
+      {help && <p className="panel-note" id={`${id}-help`}>{help}</p>}
     </div>
   );
 }
@@ -80,6 +94,7 @@ const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionForm
       <TrackingCodeField
         busy={busy}
         error={error}
+        help="برای کد تازه، پیامکی به مشتری فرستاده نمی‌شود."
         id={id}
         onChange={(next) => {
           setText(next);
@@ -88,8 +103,7 @@ const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionForm
         required
         value={text}
       />
-      <p className="panel-note">برای کد تازه، پیامکی به مشتری فرستاده نمی‌شود.</p>
-      {refusal && <p className="panel-error" role="alert">{refusal}</p>}
+      {refusal && !error && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="quiet" onClick={() => void save()}>ذخیره کد</PanelButton>
         <PanelButton disabled={busy} kind="quiet" onClick={onClose}>انصراف</PanelButton>
@@ -103,6 +117,8 @@ type TrackingCorrectionProps = {
   canCorrect: boolean;
   /** The stored code. */
   code: string | null;
+  /** Clears the refusal. */
+  dismiss: () => void;
   /** Gives `true` when the code is saved; then the field closes. */
   onSave: (code: string) => Promise<boolean>;
   refusal: string | null;
@@ -110,9 +126,16 @@ type TrackingCorrectionProps = {
 };
 
 /** After the shipping: the link to the carrier and, behind a quiet button, the correction of the code. */
-export function TrackingCorrection({ busy, canCorrect, code, onSave, refusal, trackingUrl }: TrackingCorrectionProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const isCorrecting = canCorrect && isOpen;
+export function TrackingCorrection({
+  busy,
+  canCorrect,
+  code,
+  dismiss,
+  onSave,
+  refusal,
+  trackingUrl,
+}: TrackingCorrectionProps) {
+  const { close, isOpen, open, opener } = usePanelBlock(dismiss);
 
   if (!canCorrect && !trackingUrl && !refusal) return null;
 
@@ -122,15 +145,15 @@ export function TrackingCorrection({ busy, canCorrect, code, onSave, refusal, tr
         <div className="panel-actions">
           {trackingUrl && <a className="panel-link" href={trackingUrl} rel="noreferrer" target="_blank">پیگیری مرسوله</a>}
           {canCorrect && !isOpen && (
-            <PanelButton disabled={busy} kind="quiet" onClick={() => setIsOpen(true)}>اصلاح کد رهگیری</PanelButton>
+            <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>اصلاح کد رهگیری</PanelButton>
           )}
         </div>
       )}
-      {isCorrecting && (
-        <CorrectionForm busy={busy} code={code} onClose={() => setIsOpen(false)} onSave={onSave} refusal={refusal} />
+      {canCorrect && isOpen && (
+        <CorrectionForm busy={busy} code={code} onClose={close} onSave={onSave} refusal={refusal} />
       )}
       {/* The order may have moved on meanwhile: then the field is gone, and its sentence stays. */}
-      {!isCorrecting && refusal && <p className="panel-error" role="alert">{refusal}</p>}
+      {!canCorrect && refusal && <p className="panel-error" role="alert">{refusal}</p>}
     </div>
   );
 }

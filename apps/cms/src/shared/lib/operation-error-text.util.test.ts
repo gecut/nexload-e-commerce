@@ -37,3 +37,9 @@ test("every other failure has the sentence without a name", () => {
     assert.equal(operationErrorText(error), UNNAMED);
   }
 });
+
+test("a deed with its own sentence for a failure without a name gets that one, and only for such a failure", () => {
+  assert.equal(operationErrorText(new Error("x"), undefined, "معلوم نیست."), "معلوم نیست.");
+  assert.equal(operationErrorText(refusal("TIMEOUT"), undefined, "معلوم نیست."), "معلوم نیست.");
+  assert.equal(operationErrorText(refusal("BAD_REQUEST"), undefined, "معلوم نیست."), WRONG_INPUT);
+});
