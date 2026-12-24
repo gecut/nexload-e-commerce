@@ -7,6 +7,7 @@ import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
 import type { PanelBlock } from "./panel-block.hook";
 
 import { PanelButton } from "./panel-button.comp";
+import { PanelTextField } from "./panel-text-field.comp";
 
 type TrackingCodeFieldProps = {
   busy: boolean;
@@ -22,43 +23,14 @@ type TrackingCodeFieldProps = {
 };
 
 /** The box for the tracking code. The parent checks the text with `checkTrackingCode` before it sends it. */
-export function TrackingCodeField({
-  busy,
-  error,
-  help,
-  id,
-  onChange,
-  onSaveOnly,
-  required,
-  value,
-}: TrackingCodeFieldProps) {
-  const describedBy = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
-
+export function TrackingCodeField({ busy, onSaveOnly, required, ...field }: TrackingCodeFieldProps) {
   return (
-    <div className="panel-field">
-      <label className="field-label" htmlFor={id}>{required ? "کد رهگیری" : "کد رهگیری (اختیاری)"}</label>
-      {error && <p className="panel-error" id={`${id}-error`} role="alert">{error}</p>}
-      <div className="panel-field__line">
-        <input
-          aria-describedby={describedBy || undefined}
-          aria-invalid={error !== null}
-          autoCapitalize="none"
-          autoComplete="off"
-          className="panel-input"
-          dir="ltr"
-          id={id}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-          readOnly={busy}
-          spellCheck={false}
-          type="text"
-          value={value}
-        />
-        {onSaveOnly && <PanelButton disabled={busy} kind="quiet" onClick={onSaveOnly}>فقط ذخیره کد</PanelButton>}
-      </div>
-      {help && <p className="panel-note" id={`${id}-help`}>{help}</p>}
-    </div>
+    <PanelTextField
+      {...field}
+      action={onSaveOnly && <PanelButton disabled={busy} kind="quiet" onClick={onSaveOnly}>فقط ذخیره کد</PanelButton>}
+      busy={busy}
+      label={required ? "کد رهگیری" : "کد رهگیری (اختیاری)"}
+    />
   );
 }
 
