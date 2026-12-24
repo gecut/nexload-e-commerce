@@ -20,7 +20,11 @@ export const pageEntity = defineEntity({
     publishedAt: canonicalJalaliDate(
       "publishedAt", {
         nullable: true,
-        overrides: { admin: { disableBulkEdit: true, readOnly: true, }, label: "زمان انتشار", },
+        overrides: {
+          label: "زمان انتشار",
+          admin: { disableBulkEdit: true, readOnly: true, },
+          disableDuplicate: true,
+        },
       }
     ),
     seoTitle: field.text({
