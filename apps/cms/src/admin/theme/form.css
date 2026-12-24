@@ -230,12 +230,14 @@
 .array-field__row {
   --row-fill: var(--field-background);
   --box-fill: var(--surface-secondary);
+  --box-placeholder: var(--muted);
   border-radius: var(--radius-control);
   background: var(--row-fill);
 
   & .array-field__row {
     --row-fill: var(--surface-secondary);
     --box-fill: var(--field-background);
+    --box-placeholder: var(--field-placeholder);
   }
 
   & > .collapsible__toggle-wrap {

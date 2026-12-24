@@ -12,6 +12,8 @@
 .nav__scroll {
   padding-block: 0 var(--space-24);
   padding-inline: var(--rail-pad);
+  /* A row that gets the focus stops below the shop's name, not behind it. */
+  scroll-padding-block-start: calc(var(--app-header-height) + var(--space-4));
 }
 
 /* Also for the button that stands on the open rail, but outside its box */
@@ -171,7 +173,8 @@
 
 /*
  * Up to 1024px the rail is closed when a page opens, but the first HTML and the first paint after it say "open".
- * Payload sets --nav-animate 100ms later, when that is over. Until then there is no rail, and no arrow in its button.
+ * Payload sets --nav-animate 100ms later, when that is over. Until then there is no rail, and the icon in its button
+ * is the one of a closed menu, not the arrow. Its lines are those of Payload's own icon, so nothing moves afterwards.
  */
 @media (max-width: 1024px) {
   .template-default:not(.template-default--nav-animate) {
@@ -185,8 +188,22 @@
   .template-default__nav-toggler-wrapper:not(
       :has(+ .template-default--nav-animate)
     )
-    .hamburger {
-    visibility: hidden;
+    .hamburger__close-icon {
+    & svg {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.66667 10H15.3333M4.66667 6H15.3333M4.66667 14H15.3333' stroke='black' stroke-linecap='square'/%3E%3C/svg%3E");
+
+      @media (forced-colors: active) {
+        background: ButtonText;
+      }
+    }
   }
 
   /* The button that opened the rail stands on it and closes it. */

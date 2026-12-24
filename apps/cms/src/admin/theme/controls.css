@@ -73,6 +73,7 @@
 .edit-many__form,
 .edit-many-bulk-uploads__form {
   --box-fill: var(--surface-secondary);
+  --box-placeholder: var(--muted);
 }
 
 /* Payload draws this grey box until its select is ready. It has the look of the select, so nothing jumps. */
@@ -714,7 +715,7 @@ form:not([data-form-ready="true"])
 .preview-btn {
   width: var(--spacing-control);
   height: var(--spacing-control);
-  border: 0;
+  border: var(--box-edge, 0);
   border-radius: var(--radius-control);
   background: var(--surface-tertiary);
 }
@@ -722,7 +723,7 @@ form:not([data-form-ready="true"])
 .doc-controls__dots:hover,
 .doc-controls .popup--active .doc-controls__dots,
 .preview-btn:hover {
-  border: 0;
+  border: var(--box-edge, 0);
   background: var(--border);
 }
 
@@ -798,12 +799,25 @@ form:not([data-form-ready="true"])
   .toolbar-popup__button,
   .toolbar-popup__dropdown,
   .relationship--single-value__drawer-toggler,
-  .drawer-link__doc-drawer-toggler {
+  .drawer-link__doc-drawer-toggler,
+  .list-selection__button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: var(--spacing-control);
     min-height: var(--spacing-control);
+  }
+
+  /* The brand mark stays where it is, and only the box around it grows, up to the menu button. */
+  .step-nav__home {
+    margin: calc(-1 * var(--space-8));
+    padding: var(--space-8);
+    border-radius: var(--radius-control);
+  }
+
+  /* The button would cover one side of a ring outside the box. */
+  .step-nav__home:focus-visible {
+    outline-offset: -2px;
   }
 
   .fixed-toolbar__group {
@@ -836,5 +850,12 @@ form:not([data-form-ready="true"])
     --box-pad: var(--space-16);
     --box-flex: 1 1 0;
     --unit-side: flex-end;
+  }
+}
+
+/* The three dots of the menu are fills, which a system palette removes. */
+@media (forced-colors: active) {
+  .doc-controls__dots > div {
+    background: ButtonText;
   }
 }
