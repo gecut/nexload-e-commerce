@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
+import { customOrderStaffViewSchema } from "@repo/contracts/custom-orders";
 import { createLocalReq } from "payload";
+import { z } from "zod";
 
 import type { CustomOrder } from "../../generated/payload-types";
 
@@ -266,9 +268,9 @@ if (!payload) {
     assert.equal(own.mimeType, "application/pdf");
   });
 
-  test("getStaffView carries the captured balance apart from the balance owed, and the file metadata", async () => {
+  test("getStaffView carries the captured balance apart from the balance owed, the file metadata and the receiver", async () => {
     const { getStaffViewHandler } = await import("./_staff-view.operations");
-    const { customOrder, } = await customOrderIn(payload, "awaiting-balance");
+    const { customer, customOrder, } = await customOrderIn(payload, "awaiting-balance");
 
     await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: customOrder.depositAmount, purpose: "deposit", });
     await createFixtureCustomOrderPayment(payload, { amount: 200_000, customOrder, paidAmount: 200_000, purpose: "balance", });
@@ -288,5 +290,13 @@ if (!payload) {
       view.files.map(({ filename, id, mimeType, }) => ({ filename, id, mimeType, })),
       [{ filename: file.filename, id: file.id, mimeType: "application/pdf", }],
     );
+    assert.deepEqual(view.receiver, {
+      address: "تهران، تهران، خیابان آزمایش، پلاک 1",
+      mobile: customer.phone,
+      name: "مشتری آزمایشی",
+      postalCode: "1234567890",
+    });
+    // The endpoint encodes the view; a schema with a one-way transform would throw here.
+    assert.deepEqual((await z.encodeAsync(customOrderStaffViewSchema, view)).receiver, view.receiver);
   });
 }

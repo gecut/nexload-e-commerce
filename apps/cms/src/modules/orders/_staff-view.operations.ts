@@ -12,7 +12,8 @@ import { isAdmin } from "@/shared/lib";
 import type { OrderRefund } from "../../generated/payload-types";
 
 import { staffActions } from "./lifecycle.service";
-import { toOrderSummary } from "./order.mapper";
+import { orderTrackingUrl, toOrderSummary } from "./order.mapper";
+import { staffReceiver } from "./receiver.mapper";
 import { hasVerifyingAttempt, orderSummaryContext } from "./summary-context.service";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
@@ -91,7 +92,9 @@ export const getStaffViewHandler: OrderHandlers["getStaffView"] = async ({ error
         verifying,
       })),
       trackingCode: order.trackingCode ?? null,
+      trackingUrl: orderTrackingUrl(order),
     },
+    receiver: staffReceiver(order.shippingAddressSnapshot),
     refunds: refunds.map(staffRefund),
     trackingRequired,
   };

@@ -5,6 +5,7 @@ export { type OrderStatus } from "./lifecycle.service";
 export { Orders } from "./order.collection";
 export { toOrderSummary } from "./order.mapper";
 export { orderHandlers } from "./order.operations";
+export { staffReceiver } from "./receiver.mapper";
 export { hasVerifyingAttempt, orderSummaryContext } from "./summary-context.service";
 export { type TaxSnapshot } from "./tax-snapshot.util";
 export { trackingUrl } from "./tracking.util";

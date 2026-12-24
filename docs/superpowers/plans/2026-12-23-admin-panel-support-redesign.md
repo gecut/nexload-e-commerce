@@ -777,15 +777,15 @@ _Tasks 21 to 27._ An order page says in one sentence what to do next and has one
 - Produces: `receiver` in `staffOrderViewSchema` and `customOrderStaffViewSchema`, for every status; `order.trackingUrl: z.url().nullable()` in `staffOrderViewSchema`; `"set-tracking-code"` as last member of `staffOrderActions`.
 - Produces: `staffReceiver(snapshot: Order["shippingAddressSnapshot"]): StaffReceiver`, exported from `@/modules/orders`; `orderTrackingUrl(order: Order): string | null` becomes an export of `order.mapper.ts`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `receiver.mapper.test.ts`: province «تهران», city «ری», line «خیابان آزادی», plaque `12`, unit `3` give the address «تهران، ری، خیابان آزادی، پلاک 12، واحد 3»; with `unit: null` the last part is missing; the name is first and last name with one space.
   - `lifecycle.service.test.ts:335`: for both roles a shipped order gives `["delivered", "set-tracking-code"]`; `processing` does not contain `"set-tracking-code"`.
   - Both integration tests: `view.receiver` equals the fixture address («تهران، تهران، خیابان آزمایش، پلاک 1»); the normal order also has `trackingUrl: null`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/modules/orders/receiver.mapper.test.ts src/modules/orders/lifecycle.service.test.ts`. Expected: FAIL with "Cannot find module './receiver.mapper'" and with the missing `"set-tracking-code"`.
-- [ ] **Step 3: Implement** schema, mapper and both handlers. `customers/index.ts` exports schema and type; `cms/index.ts` exports only the type (`export type { StaffReceiver }`), so `public-surface.util.test.ts` stays as it is. `staffActions` adds the new action when `status === "shipped"`.
-- [ ] **Step 4: Keep the old panel compiling.** In `panel.comp.tsx`, `actionLabels` and `callAction` take `Exclude<StaffOrderAction, "set-tracking-code">`, and the list of buttons leaves this action out. No correction form here; Task 25 replaces the file. Add a `receiver` to `baseView` in the custom order panel test.
-- [ ] **Step 5:** Run `cd packages/contracts && bun test`, `cd apps/cms && bun test src/modules/orders src/modules/custom-orders src/admin` (with `TEST_DATABASE_URL`), then from the repo root `pnpm check-types`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat(cms): return the receiver and the tracking link in the staff order views`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/modules/orders/receiver.mapper.test.ts src/modules/orders/lifecycle.service.test.ts`. Expected: FAIL with "Cannot find module './receiver.mapper'" and with the missing `"set-tracking-code"`.
+- [x] **Step 3: Implement** schema, mapper and both handlers. `customers/index.ts` exports schema and type; `cms/index.ts` exports only the type (`export type { StaffReceiver }`), so `public-surface.util.test.ts` stays as it is. `staffActions` adds the new action when `status === "shipped"`.
+- [x] **Step 4: Keep the old panel compiling.** In `panel.comp.tsx`, `actionLabels` and `callAction` take `Exclude<StaffOrderAction, "set-tracking-code">`, and the list of buttons leaves this action out. No correction form here; Task 25 replaces the file. Add a `receiver` to `baseView` in the custom order panel test.
+- [x] **Step 5:** Run `cd packages/contracts && bun test`, `cd apps/cms && bun test src/modules/orders src/modules/custom-orders src/admin` (with `TEST_DATABASE_URL`), then from the repo root `pnpm check-types`. Expected: PASS.
+- [x] **Step 6: Commit** `feat(cms): return the receiver and the tracking link in the staff order views`
 
 If the owner answers "no" to B5: leave out the action, its test and the narrowing of Step 4. The rest stays.
 

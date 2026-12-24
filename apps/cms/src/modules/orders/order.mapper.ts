@@ -57,7 +57,7 @@ export function projectOrderItem(item: OrderItem) {
 }
 
 /** The tracking link of the order; a template that does not give a valid URL yields no link. */
-function orderTrackingUrl(order: Order): string | null {
+export function orderTrackingUrl(order: Order): string | null {
   const url = trackingUrl(order.shippingMethodSnapshot.trackingUrlTemplate ?? null, order.trackingCode ?? null);
 
   return url !== null && z.url().safeParse(url).success ? url : null;

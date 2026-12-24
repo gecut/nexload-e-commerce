@@ -164,7 +164,10 @@ function isOffered(decision: TransitionDecision): boolean {
     .exhaustive();
 }
 
-/** The moves a staff member may make on an order, from the lifecycle rules; no other rule source exists. */
+/**
+ * What a staff member may do with an order. The moves come from the lifecycle rules; no other rule source exists.
+ * A shipped order also offers the correction of its tracking code; before that, the code goes with the shipping itself.
+ */
 export function staffActions(input: {
   hasVerifyingAttempt: boolean;
   role: "admin" | "employee";
@@ -183,7 +186,10 @@ export function staffActions(input: {
   const shipped = decide("shipped");
 
   return {
-    actions: STAFF_TARGETS.filter((to) => isOffered(decide(to))).map(staffActionOf),
+    actions: [
+      ...STAFF_TARGETS.filter((to) => isOffered(decide(to))).map(staffActionOf),
+      ...(input.status === "shipped" ? ["set-tracking-code" as const] : []),
+    ],
     trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",
   };
 }

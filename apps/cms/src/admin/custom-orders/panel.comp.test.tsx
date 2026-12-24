@@ -70,6 +70,12 @@ const baseView: CustomOrderStaffView = {
     trackingUrl: null,
   },
   payments: [],
+  receiver: {
+    address: "تهران، تهران، خیابان آزادی، پلاک 1",
+    mobile: "+989123456789",
+    name: "علی رضایی",
+    postalCode: "1234567890",
+  },
   shippingAmount: 0,
   shippingMethod: {
     deliveryEstimate: "۳ روز کاری",

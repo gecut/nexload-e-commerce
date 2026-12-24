@@ -332,9 +332,9 @@ test("staffActions: an admin on a processing order can ship or cancel", () => {
   assert.deepEqual(staffActions({ ...staffBase, role: "admin", status: "processing" }).actions, ["shipped", "cancel"]);
 });
 
-test("staffActions: a shipped order can only be delivered", () => {
+test("staffActions: a shipped order can be delivered or get a corrected tracking code", () => {
   for (const role of ["admin", "employee"] as const) {
-    assert.deepEqual(staffActions({ ...staffBase, role, status: "shipped" }).actions, ["delivered"]);
+    assert.deepEqual(staffActions({ ...staffBase, role, status: "shipped" }).actions, ["delivered", "set-tracking-code"]);
   }
 });
 
