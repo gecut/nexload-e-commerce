@@ -704,14 +704,14 @@ Empty: `now` in 2001 gives three rows of zeros (numbers, not strings) and `[]` f
 - Consumes: `searchWhere` (Task 13), `listUrl` (Task 9), `WidgetCard` (Task 15); the slot gives `payload`, `user`, `permissions` and a resolved `searchParams`
 - Produces: `StartPageHeader`, `findEverywhere` (ledger), `RefreshOnReturn(): null`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `findEverywhere`: the order is orders, custom-orders, customers, inquiries. Every count uses `searchWhere`, `overrideAccess: false` and `user`. A collection without read permission is missing, and nothing is counted for it. `%` and `   ` give `[]` with 0 counts. A count that throws gives `count: null` and one `warn` record `admin.search.failed` with the collection; no record holds the typed text.
   - `StartPageHeader`, rendered inside `AppRouterContext.Provider` (`next/dist/shared/lib/app-router-context.shared-runtime`): a `GET` form to `/admin` with the field `search`, which keeps the typed text. Without `search`, or with an empty one: no result card. Counts 2, 0, `null`, 1 → three rows: «۲», «؟», «۱», each linked to `listUrl(collection, undefined, text)`. `%`, three spaces, or only zeros → the sentence "بدون نتیجه". `search` given twice in the address → the first value.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/start-page`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Texts: copy file, §شروع کار and §جست‌وجو در شروع کار. The title is the only `h1`. The form needs no JavaScript. `RefreshOnReturn` calls `router.refresh()` when `visibilitychange` fires and the page is `visible`; no timer.
-- [ ] **Step 4:** Generate the import map. Run step 2. Expected: PASS.
-- [ ] **Step 5: Check in the panel** as employee at 390 and 1280: «مریم احمدی», `0912…` and «۰۹۱۲…» give the same numbers here and in the lists they open (check 18); title, search and cards share both edges within 1 px (check 6); the field is at least 44 px high. Change an order's status in a second tab and come back: the numbers change without a reload, and the typed text stays.
-- [ ] **Step 6: Commit** `feat(cms): search every order and person from the start page`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/start-page`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Texts: copy file, §شروع کار and §جست‌وجو در شروع کار. The title is the only `h1`. The form needs no JavaScript. `RefreshOnReturn` calls `router.refresh()` when `visibilitychange` fires and the page is `visible`; no timer.
+- [x] **Step 4:** Generate the import map. Run step 2. Expected: PASS.
+- [x] **Step 5: Check in the panel** as employee at 390 and 1280: «مریم احمدی», `0912…` and «۰۹۱۲…» give the same numbers here and in the lists they open (check 18); title, search and cards share both edges within 1 px (check 6); the field is at least 44 px high. Change an order's status in a second tab and come back: the numbers change without a reload, and the typed text stays.
+- [x] **Step 6: Commit** `feat(cms): search every order and person from the start page`
 
 ### Task 20: `orderLink` on refunds
 

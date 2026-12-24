@@ -1,10 +1,9 @@
 import type { QueueCount } from "@/admin/work-queues/count.service";
+import type { QueueStage } from "@/admin/work-queues/queues.constants";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
-import { COUNT_FAILED, type QueueStage } from "@/admin/work-queues/queues.constants";
-import { formatStaffNumber } from "@/shared/lib/staff-format.util";
 
-import { WidgetRow } from "./_widget-row.comp";
+import { CountRow } from "./count-row.comp";
 
 type QueueRowsProps = {
   counts: QueueCount[];
@@ -22,18 +21,13 @@ export function QueueRows({ counts, empty, stage }: QueueRowsProps) {
   return (
     <ul className="widget-rows">
       {rows.map(({ count, queue }) => (
-        <WidgetRow
+        <CountRow
+          count={count}
           href={listUrl(queue.collection, { status: { equals: queue.status } })}
           key={`${queue.collection}:${queue.status}`}
-        >
-          <span className={`queue-count queue-count--${stage}`}>
-            {count === null ? "؟" : formatStaffNumber(count)}
-          </span>
-          <span className="widget-row__text">
-            {queue.title}
-            {count === null && <span className="widget-row__help">{COUNT_FAILED}</span>}
-          </span>
-        </WidgetRow>
+          stage={stage}
+          title={queue.title}
+        />
       ))}
     </ul>
   );

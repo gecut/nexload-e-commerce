@@ -41,6 +41,7 @@ import { SmsCredit as SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656 } from '@/admin
 import { BrandIcon as BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a } from '@/admin/brand/icon.comp'
 import { BrandLogo as BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21 } from '@/admin/brand/logo.comp'
 import { BrandLoginHelp as BrandLoginHelp_7e54226f94acfe6987c2f70d878f7355 } from '@/admin/brand/login-header.comp'
+import { StartPageHeader as StartPageHeader_653d8a0f97bc29dbf3d19392ba25a4b5 } from '@/admin/start-page/header.comp'
 import { BrandLoginHeader as BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355 } from '@/admin/brand/login-header.comp'
 import { DailyLinks as DailyLinks_3675232e090ac99d1726392c3904e3ea } from '@/admin/rail/daily-links.comp'
 import { WaitingWorkWidget as WaitingWorkWidget_7d5d9a395dbe1ba9d6fd6219bf346715 } from '@/admin/widgets/waiting-work.comp'
@@ -97,6 +98,7 @@ export const importMap = {
   "@/admin/brand/icon.comp#BrandIcon": BrandIcon_d096d2becf468bc1fabf6dd2a62acc7a,
   "@/admin/brand/logo.comp#BrandLogo": BrandLogo_d0ba3ab6d5accc1cdaa7cc5324731e21,
   "@/admin/brand/login-header.comp#BrandLoginHelp": BrandLoginHelp_7e54226f94acfe6987c2f70d878f7355,
+  "@/admin/start-page/header.comp#StartPageHeader": StartPageHeader_653d8a0f97bc29dbf3d19392ba25a4b5,
   "@/admin/brand/login-header.comp#BrandLoginHeader": BrandLoginHeader_7e54226f94acfe6987c2f70d878f7355,
   "@/admin/rail/daily-links.comp#DailyLinks": DailyLinks_3675232e090ac99d1726392c3904e3ea,
   "@/admin/widgets/waiting-work.comp#WaitingWorkWidget": WaitingWorkWidget_7d5d9a395dbe1ba9d6fd6219bf346715,

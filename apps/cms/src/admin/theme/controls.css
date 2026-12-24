@@ -18,6 +18,7 @@
 .relationship-add-new__add-button:not(
   .relationship-add-new__add-button--unstyled
 ),
+.start-page__input,
 :is(.sms-test-send, .order-actions, .custom-order-actions)
   input:not([type="checkbox"], [type="radio"]) {
   box-sizing: border-box;
@@ -40,6 +41,7 @@
 .field-type__wrap input::placeholder,
 .field-type textarea::placeholder,
 .jalali-date-field > input::placeholder,
+.start-page__input::placeholder,
 .react-select .rs__placeholder {
   color: var(--box-placeholder, var(--field-placeholder));
   font-size: inherit;
@@ -95,6 +97,7 @@
     > textarea:read-write:hover,
   .field-type:not(.error, :has(> .field-error)) > input:read-write:hover,
   .react-select:not(.react-select--error) .rs__control:hover,
+  .start-page__input:hover,
   .rich-text-lexical:not(.error, .rich-text-lexical--read-only)
     > .rich-text-lexical__wrap
     > .editor-container:hover {
@@ -127,6 +130,7 @@
 .field-type textarea:focus-visible,
 .condition-value-text:focus-visible,
 .condition-value-number:focus-visible,
+.start-page__input:focus-visible,
 .relationship-add-new__add-button:focus-visible,
 .react-select:has(.rs__input:focus-visible),
 .editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible) {
@@ -137,6 +141,7 @@
 
 .field-type input:focus-visible,
 .field-type textarea:focus-visible,
+.start-page__input:focus-visible,
 .react-select:has(.rs__input:focus-visible) .rs__control,
 .editor-container:has(> .editor-scroller .ContentEditable__root:focus-visible) {
   box-shadow: none;
