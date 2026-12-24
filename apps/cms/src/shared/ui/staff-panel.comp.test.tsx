@@ -13,6 +13,7 @@ import { ConfirmBlock } from "./confirm-block.comp.client";
 import { NextStepCard } from "./next-step-card.comp.client";
 import { PanelButton } from "./panel-button.comp";
 import { PanelFrame } from "./panel-frame.comp.client";
+import { PanelTextField } from "./panel-text-field.comp";
 import { SummaryList } from "./summary-list.comp";
 import { Timeline } from "./timeline.comp";
 import { TrackingCodeField, TrackingCorrection } from "./tracking-code-field.comp.client";
@@ -246,4 +247,14 @@ void test("a history without entries says so", () => {
     textOf(renderToStaticMarkup(<Timeline entries={[]} />)),
     "|تاریخچه سفارش|هنوز کاری برای این سفارش ثبت نشده است.|",
   );
+});
+
+void test("a field that reads a number says below the box what it has read", () => {
+  const field = { busy: false, error: null, help: "راهنما", id: "amount", label: "مبلغ", onChange: () => {}, value: "50000-" };
+  const html = renderToStaticMarkup(<PanelTextField {...field} reading="-۵۰٬۰۰۰ تومان" />);
+
+  assert.equal(textOf(html), "|مبلغ|-۵۰٬۰۰۰ تومان|راهنما|");
+  assert.match(html, /<p[^>]*role="status"[^>]*>-۵۰٬۰۰۰ تومان</u);
+  assert.match(renderToStaticMarkup(<PanelTextField {...field} reading="" />), /role="status"/u, "it is there before it speaks");
+  assert.doesNotMatch(renderToStaticMarkup(<PanelTextField {...field} />), /role="status"/u);
 });

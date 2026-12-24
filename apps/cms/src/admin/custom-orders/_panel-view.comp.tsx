@@ -3,7 +3,7 @@
 import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { customOrderStatusLabels } from "@repo/schema/custom-orders/labels";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { match } from "ts-pattern";
 
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
@@ -119,6 +119,11 @@ export function CustomOrderPanelView({
   const correction = usePanelBlock(dismiss, canCorrect);
   const amountChange = usePanelBlock(dismiss, canChangeAmount);
 
+  // The design stands open while a file may still be replaced; later a person may open it.
+  const [design, setDesign] = useState({ canReplaceFile, isOpen: canReplaceFile });
+
+  if (design.canReplaceFile !== canReplaceFile) setDesign({ canReplaceFile, isOpen: canReplaceFile });
+
   const step = customOrderNextStep({
     balanceDue: view.balanceAmount - view.balancePaid,
     isAdmin,
@@ -160,12 +165,12 @@ export function CustomOrderPanelView({
 
   const changeAmount = (change: { amount: number; reason: string }) => run(
     () => addAdjustment({ ...change, customOrderId }),
-    { done: "تغییر مبلغ ثبت شد.", place: "amount" },
+    { done: "تغییر مبلغ ثبت شد.", onLost: amountChange.close, place: "amount" },
   );
 
-  const replaceFile = (replacement: FileReplacement) => run(
+  const replaceFile = ({ onLost, ...replacement }: FileReplacement) => run(
     () => replaceArtwork({ ...replacement, customOrderId }),
-    { done: "فایل طرح عوض شد.", place: filePlaces.replace(replacement.placementCode) },
+    { done: "فایل طرح عوض شد.", onLost, place: filePlaces.replace(replacement.placementCode) },
   );
 
   const mainButton = mainAction && (
@@ -225,7 +230,7 @@ export function CustomOrderPanelView({
             ...(cancellation.isOpen ? ["cancel"] : []),
             ...(correction.isOpen ? ["tracking"] : []),
             ...(amountChange.isOpen ? ["amount"] : []),
-            ...drawnFilePlaces(view, canReplaceFile),
+            ...(design.isOpen ? drawnFilePlaces(view, canReplaceFile) : []),
           ],
           refusal,
         })}
@@ -247,9 +252,13 @@ export function CustomOrderPanelView({
       <DesignCard
         busy={isWaiting}
         canReplaceFile={canReplaceFile}
+        isOpen={design.isOpen}
         onDownloadFile={onDownloadFile}
         onReplaceFile={replaceFile}
-        refusal={refusal}
+        onToggle={(isOpen) => {
+          setDesign({ canReplaceFile, isOpen });
+        }}
+        refusal={design.isOpen ? refusal : null}
         view={view}
       />
       <AccountCard

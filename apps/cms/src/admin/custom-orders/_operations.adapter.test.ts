@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 
+import { UnsentError } from "@/shared/lib/unsent.errors";
+
 import {
   addAdjustment,
   cancelCustomOrder,
@@ -12,14 +14,20 @@ import {
 const { fetch: realFetch } = globalThis;
 let sent: { body: unknown; path: string }[] = [];
 
+const UNREADABLE = "gone.png";
+
 /** Reads a file as the browser does. Bun has no `FileReader`. */
 class BrowserFileReader {
-  error = null;
   onerror: (() => void) | null = null;
   onload: (() => void) | null = null;
   result = "";
 
   readAsDataURL(file: File) {
+    if (file.name === UNREADABLE) {
+      this.onerror?.();
+
+      return;
+    }
     void file.arrayBuffer().then((bytes) => {
       this.result = `data:${file.type};base64,${Buffer.from(bytes).toString("base64")}`;
       this.onload?.();
@@ -103,3 +111,13 @@ for (const { body, call, name, operation } of cases) {
     assert.deepEqual(sent, [{ body, path: `/api/commerce/customOrders/${operation}` }]);
   });
 }
+
+void test("a file that the browser cannot read sends nothing and says so", async () => {
+  const file = new File([], UNREADABLE);
+
+  await assert.rejects(
+    replaceArtwork({ customOrderId, file, fileId: 3, placementCode: "front", reason: "کیفیت پایین" }),
+    new UnsentError("این فایل خوانده نشد. دوباره انتخابش کنید."),
+  );
+  assert.deepEqual(sent, []);
+});

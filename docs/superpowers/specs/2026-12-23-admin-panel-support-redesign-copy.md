@@ -467,6 +467,7 @@
 | تعویض فایل | جایگزینی فایل طرح / دلیل جایگزینی (الزامی) | تعویض فایل طرح / دلیل تعویض | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه تعویض | ثبت جایگزینی فایل | تعویض فایل | — | admin/custom-orders/_placements.comp.tsx |
 | فایل انتخاب نشده است | — | فایل تازه را انتخاب کنید. | — | admin/custom-orders/_placements.comp.tsx |
+| فایل خوانده نمی‌شود | — | این فایل خوانده نشد. دوباره انتخابش کنید. | — | admin/custom-orders/_operations.adapter.ts |
 | فایل‌های قبلی | تاریخچه فایل‌های قبلی / جایگزین‌شده | فایل‌های قبلی / تعویض‌شده | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه فایل قبلی | دانلود | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
 | یادداشت مشتری | یادداشت سفارش | یادداشت مشتری | — | admin/custom-orders/_design-card.comp.tsx |
@@ -484,6 +485,8 @@
 | کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه | ثبت تعدیل | ثبت تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_account-card.comp.tsx |
+| کم کردن بیشتر از کل مبلغ | — | این مبلغ از کل مبلغ سفارش بیشتر است. | — | admin/custom-orders/_account-card.comp.tsx |
+| زیر کادر، وقتی مبلغ خوانده شد | — | مبلغی که ثبت می‌شود: {مبلغ} | — | admin/custom-orders/_account-card.comp.tsx |
 | دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
 
 ### تاریخچه سفارش

@@ -10,7 +10,7 @@ import type { PanelRefusal } from "@/shared/ui/staff-panel.hook";
 import { formatToman } from "@/shared/lib/staff-format.util";
 
 import { textOf } from "../../../test/dashboard-fixtures";
-import { parseAdjustmentAmount } from "./_account-card.comp";
+import { checkAdjustment, parseAdjustmentAmount } from "./_account-card.comp";
 import { CustomOrderPanelView, type CustomOrderPanelViewProps } from "./_panel-view.comp";
 
 const baseView: CustomOrderStaffView = {
@@ -320,11 +320,30 @@ void test("the typed amount of a change is read as people write it", () => {
     ["125هزار", null],
     ["-125000-", null],
     ["125.5", null],
+    ["1,250٬000", 1_250_000],
+    ["12 500", 12_500],
+    ["125,5", null],
+    ["۱۲۵،۵", null],
+    ["1,25", null],
+    ["12,5000", null],
+    ["1250,000", null],
+    ["125,,000", null],
+    [",125", null],
     ["۱۲۵/۰۰۰", null],
     ["99999999999999999999", null],
   ];
 
   for (const [typed, amount] of cases) assert.equal(parseAdjustmentAmount(typed), amount, JSON.stringify(typed));
+});
+
+void test("a change takes away no more than the whole amount of the order", () => {
+  const tooMuch = { message: "این مبلغ از کل مبلغ سفارش بیشتر است.", ok: false };
+
+  assert.deepEqual(checkAdjustment("-500,001", 500_000), tooMuch);
+  assert.deepEqual(checkAdjustment("500,000-", 500_000), { amount: -500_000, ok: true });
+  assert.deepEqual(checkAdjustment("900,000", 500_000), { amount: 900_000, ok: true });
+  assert.deepEqual(checkAdjustment("1,000", -5_000), { amount: 1_000, ok: true }, "a way back from an old mistake");
+  assert.deepEqual(checkAdjustment("", 500_000), { message: "مبلغ را به تومان وارد کنید؛ صفر قبول نیست.", ok: false });
 });
 
 void test("unsaved changes of the form stop every button and are explained once", () => {
@@ -353,7 +372,12 @@ void test("a refusal stands once: beside the file, or in the first card when its
   assert.equal(isInDesign(refusedAt("file-front")), true);
   assert.equal(isInDesign(refusedAt("download-1")), true);
   assert.equal(isInDesign(refusedAt("amount")), false);
-  assert.equal(isInDesign(refusedAt("file-front", { actions: [] })), false);
+  for (const place of ["file-front", "download-1"]) {
+    const html = refusedAt(place, { actions: [] });
+
+    assert.equal(isInDesign(html), false, "the design is closed");
+    assert.equal(countOf(html, "انجام نشد."), 1, place);
+  }
 });
 
 void test("the history names a saved and a corrected code, each with the code", () => {

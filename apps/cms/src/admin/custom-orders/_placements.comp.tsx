@@ -33,12 +33,12 @@ export function drawnFilePlaces(view: CustomOrderStaffView, canReplaceFile: bool
     ]);
 }
 
-export type FileReplacement = { file: File; fileId: FileId; placementCode: string; reason: string };
+export type FileReplacement = { file: File; fileId: FileId; onLost: () => void; placementCode: string; reason: string };
 
 type ReplaceFormProps = {
   busy: boolean;
-  /** Gives `true` when the new file is saved; then the form is empty again. */
-  onReplace: (input: { file: File; reason: string }) => Promise<boolean>;
+  /** Gives `true` when the new file is saved. `onLost` empties the form when nobody knows that. */
+  onReplace: (input: Pick<FileReplacement, "file" | "onLost" | "reason">) => Promise<boolean>;
   refusal: string | null;
 };
 
@@ -49,15 +49,19 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState({ file: false, reason: false });
 
-  const replace = async () => {
-    const trimmed = reason.trim();
-
-    setMissing({ file: file === null, reason: trimmed === "" });
-    if (file === null || trimmed === "" || !(await onReplace({ file, reason: trimmed }))) return;
+  const forget = () => {
     setFile(null);
     setReason("");
     // The browser keeps the name of the file in its own box.
     if (chooser.current) chooser.current.value = "";
+  };
+
+  const replace = async () => {
+    const trimmed = reason.trim();
+
+    setMissing({ file: file === null, reason: trimmed === "" });
+    if (file === null || trimmed === "") return;
+    if (await onReplace({ file, onLost: forget, reason: trimmed })) forget();
   };
 
   return (

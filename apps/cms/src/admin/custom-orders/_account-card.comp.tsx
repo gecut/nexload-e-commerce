@@ -11,21 +11,41 @@ import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { PanelReasonField } from "@/shared/ui/panel-reason-field.comp";
 import { PanelTextField } from "@/shared/ui/panel-text-field.comp";
 import { SummaryList } from "@/shared/ui/summary-list.comp";
+import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 import { parseMoney } from "@nexload-sdk/persian/money";
 import { stripInvisible } from "@nexload-sdk/persian/text";
+
+/** Digits alone, or in groups of three. In every other place a comma may mean a fraction, as in «125,5». */
+const WHOLE_AMOUNT = /^(?:\d+|\d{1,3}(?:[,٬،\s]\d{3})+)$/u;
 
 /**
  * The typed change in toman, or null for a text that is no whole amount other than zero. The minus may stand on
  * either side: in a left-to-right box many people type it after a Persian amount.
  */
 export function parseAdjustmentAmount(raw: string): number | null {
-  const text = stripInvisible(raw).trim()
-    .replaceAll("،", ",")
+  const text = toEnglishDigits(stripInvisible(raw)).trim()
     .replaceAll(/[−–]/gu, "-");
-  const signedText = /^[^-]+-$/u.test(text) ? `-${text.slice(0, -1)}` : text;
-  const amount = parseMoney(signedText, "IRT")?.amount ?? 0;
+  const digits = text.replace(/^-|-$/u, "").trim();
 
-  return amount === 0 ? null : amount;
+  if (!WHOLE_AMOUNT.test(digits)) return null;
+  const amount = parseMoney(digits.replaceAll(/\D/gu, ""), "IRT")?.amount ?? 0;
+
+  if (amount === 0) return null;
+
+  return text.includes("-") ? -amount : amount;
+}
+
+/** The change as it is sent, or the sentence that says what is wrong with it. No order costs less than nothing. */
+export function checkAdjustment(
+  raw: string,
+  total: number,
+): { amount: number; ok: true } | { message: string; ok: false } {
+  const amount = parseAdjustmentAmount(raw);
+
+  if (amount === null) return { message: "مبلغ را به تومان وارد کنید؛ صفر قبول نیست.", ok: false };
+  if (amount < 0 && total + amount < 0) return { message: "این مبلغ از کل مبلغ سفارش بیشتر است.", ok: false };
+
+  return { amount, ok: true };
 }
 
 function formatSignedToman(amount: number): string {
@@ -39,53 +59,59 @@ type AmountFormProps = {
   onClose: () => void;
   onSave: (change: AmountChange) => Promise<boolean>;
   refusal: string | null;
+  /** The whole amount of the order now. */
+  total: number;
 };
 
-/** The open change of the amount. A refused one keeps what was typed. */
-const AmountForm = ({ busy, onClose, onSave, refusal }: AmountFormProps) => {
+/** The open change of the amount. A refused one keeps what was typed. Nobody can delete a saved one, so the form says what it has read. */
+const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) => {
   const id = useId();
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const [wrong, setWrong] = useState({ amount: false, reason: false });
+  const [amountError, setAmountError] = useState<string | null>(null);
+  const [isReasonMissing, setIsReasonMissing] = useState(false);
+  const read = parseAdjustmentAmount(amount);
 
   // The button that opened the form is gone, and the keyboard would start at the top of the page again.
   useEffect(() => document.getElementById(`${id}-amount`)?.focus(), [id]);
 
   const save = async () => {
-    const parsed = parseAdjustmentAmount(amount);
+    const checked = checkAdjustment(amount, total);
     const trimmed = reason.trim();
 
-    setWrong({ amount: parsed === null, reason: trimmed === "" });
-    if (parsed === null || trimmed === "") return;
-    if (await onSave({ amount: parsed, reason: trimmed })) onClose();
+    setAmountError(checked.ok ? null : checked.message);
+    setIsReasonMissing(trimmed === "");
+    if (!checked.ok || trimmed === "") return;
+    if (await onSave({ amount: checked.amount, reason: trimmed })) onClose();
   };
 
   return (
     <div className="panel-block">
       <PanelTextField
         busy={busy}
-        error={wrong.amount ? "مبلغ را به تومان وارد کنید؛ صفر قبول نیست." : null}
+        error={amountError}
         help="برای کم کردن، عدد منفی وارد کنید."
         id={`${id}-amount`}
         label="مبلغ به تومان"
         onChange={(text) => {
           setAmount(text);
-          setWrong((current) => ({ ...current, amount: false }));
+          setAmountError(null);
         }}
+        reading={read === null ? "" : `مبلغی که ثبت می‌شود: ${formatSignedToman(read)}`}
         value={amount}
       />
       <PanelReasonField
         busy={busy}
         id={`${id}-reason`}
-        isMissing={wrong.reason}
+        isMissing={isReasonMissing}
         label="دلیل تغییر مبلغ"
         onChange={(text) => {
           setReason(text);
-          setWrong((current) => ({ ...current, reason: false }));
+          setIsReasonMissing(false);
         }}
         value={reason}
       />
-      {refusal && !wrong.amount && !wrong.reason && <p className="panel-error" role="alert">{refusal}</p>}
+      {refusal && !amountError && !isReasonMissing && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="quiet" onClick={() => void save()}>ثبت تغییر مبلغ</PanelButton>
         <PanelButton disabled={busy} kind="quiet" onClick={onClose}>انصراف</PanelButton>
@@ -131,6 +157,7 @@ export type AccountCardProps = {
 /** The money of a custom order: the whole amount, what is paid, what is left, and why the amount changed. */
 export function AccountCard({ block, busy, canChange, onSave, refusal, view }: AccountCardProps) {
   const { adjustments, balanceAmount, balancePaid, depositPaid } = view;
+  const total = balanceAmount + depositPaid;
   const { close, isOpen, open, opener } = block;
 
   return (
@@ -138,13 +165,13 @@ export function AccountCard({ block, busy, canChange, onSave, refusal, view }: A
       <h2 className="panel-card__title" tabIndex={-1}>حساب سفارش</h2>
       <SummaryList
         rows={[
-          { label: "مبلغ کل", value: formatSignedToman(balanceAmount + depositPaid) },
+          { label: "مبلغ کل", value: formatSignedToman(total) },
           { label: "پرداخت‌شده", value: formatToman(depositPaid + balancePaid) },
           { label: "باقی‌مانده", value: <strong>{formatSignedToman(balanceAmount - balancePaid)}</strong> },
         ]}
       />
       <Changes adjustments={adjustments} />
-      {canChange && (isOpen ? <AmountForm busy={busy} onClose={close} onSave={onSave} refusal={refusal} /> : (
+      {canChange && (isOpen ? <AmountForm busy={busy} onClose={close} onSave={onSave} refusal={refusal} total={total} /> : (
         <div className="panel-actions">
           <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>تغییر مبلغ</PanelButton>
         </div>

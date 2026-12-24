@@ -5,17 +5,27 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 import { CustomOrderPlacements, type CustomOrderPlacementsProps } from "./_placements.comp";
 import { FabricNeedSection } from "./fabric-need.comp";
 
-export type DesignCardProps = Omit<CustomOrderPlacementsProps, "files" | "placements"> & { view: CustomOrderStaffView };
+export type DesignCardProps = Omit<CustomOrderPlacementsProps, "files" | "placements"> & {
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
+  view: CustomOrderStaffView;
+};
 
 /**
- * What the workshop makes: colours, sizes, fabric, artwork and the note of the customer. It stands open while a file
- * may still be replaced. The summary has the class of a card title, because it can take the focus by itself.
+ * What the workshop makes: colours, sizes, fabric, artwork and the note of the customer. The parent knows whether it
+ * is open, because a refusal inside a closed card is not seen. The summary has the class of a card title, because it can take the focus by itself.
  */
-export function DesignCard({ canReplaceFile, view, ...placements }: DesignCardProps) {
+export function DesignCard({ canReplaceFile, isOpen, onToggle, view, ...placements }: DesignCardProps) {
   const { configurationSnapshot: snapshot, files, notes, order } = view;
 
   return (
-    <details className="panel-card" open={canReplaceFile}>
+    <details
+      className="panel-card"
+      onToggle={(event) => {
+        onToggle(event.currentTarget.open);
+      }}
+      open={isOpen}
+    >
       <summary className="panel-card__title"><h2>کلاه و طرح</h2></summary>
       <div className="design-card__parts">
         <FabricNeedSection snapshot={snapshot} totalQuantity={order.totalQuantity} />

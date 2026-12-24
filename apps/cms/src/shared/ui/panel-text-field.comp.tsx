@@ -11,11 +11,13 @@ type PanelTextFieldProps = {
   label: string;
   maxLength?: number;
   onChange: (text: string) => void;
+  /** What the panel has read from the typed text; empty while it has read nothing. */
+  reading?: string;
   value: string;
 };
 
 /** One line of an order panel for a code, a number or a date. Staff copy these, so the box is left to right. */
-export function PanelTextField({ action, busy, error, help, id, label, maxLength, onChange, value }: PanelTextFieldProps) {
+export function PanelTextField({ action, busy, error, help, id, label, maxLength, onChange, reading, value }: PanelTextFieldProps) {
   const describedBy = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
 
   return (
@@ -42,6 +44,7 @@ export function PanelTextField({ action, busy, error, help, id, label, maxLength
         />
         {action}
       </div>
+      {reading !== undefined && <p className="panel-field__reading" role="status">{reading}</p>}
       {help && <p className="panel-note" id={`${id}-help`}>{help}</p>}
     </div>
   );

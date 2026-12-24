@@ -1,4 +1,5 @@
 import { operationErrorText } from "@/shared/lib/operation-error-text.util";
+import { UnsentError } from "@/shared/lib/unsent.errors";
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import type { PanelRefusal, PanelState, RunPanelCall } from "./staff-panel.hook";
@@ -15,7 +16,12 @@ type PanelEffects = {
 
 /** A refusal that was declared, or an input that was never sent. Every other failure may hide a saved deed. */
 function isCertainRefusal(error: unknown): boolean {
-  return isCMSOperationError(error) && (error.defined || error.code === "INPUT_VALIDATION_FAILED");
+  return error instanceof UnsentError || isCMSOperationError(error) && (error.defined || error.code === "INPUT_VALIDATION_FAILED");
+}
+
+/** The sentence for a failure. A deed without a certain answer may be saved, and says so. */
+function refusalText(error: unknown, conflict: string | undefined, isDeed: boolean): string {
+  return error instanceof UnsentError ? error.message : operationErrorText(error, conflict, isDeed ? UNKNOWN_OUTCOME : undefined);
 }
 
 /** Refused because the order is not what the screen said. */
@@ -50,14 +56,15 @@ export async function readPanelAgain(
 /**
  * Runs one deed of a panel and brings the page up to date. A call without `done` changes nothing on the server, so
  * nothing is read again. A failure comes back as a sentence, and the panel is read again: the state on the screen may
- * be the reason, or the deed is saved and only its answer is lost.
+ * be the reason, or the deed is saved and only its answer is lost. A deed with `onLost` has no form any more then, and
+ * its sentence stands at the place `main`.
  */
 export async function runPanelCall(
   call: () => Promise<unknown>,
   options: Parameters<RunPanelCall>[1],
   effects: PanelEffects,
 ): Promise<PanelRefusal | null> {
-  const { conflict, done, place } = options;
+  const { conflict, done, onLost, place } = options;
 
   try {
     await call();
@@ -69,7 +76,12 @@ export async function runPanelCall(
     if (!isUnchanged || isConflict(error)) await readPanelAgain(effects, isUnchanged);
     else await effects.reload(isUnchanged);
 
-    return { place, text: operationErrorText(error, conflict, isDeed ? UNKNOWN_OUTCOME : undefined) };
+    const text = refusalText(error, conflict, isDeed);
+
+    if (isUnchanged || !onLost) return { place, text };
+    onLost();
+
+    return { place: "main", text };
   }
 
   if (done !== undefined) {

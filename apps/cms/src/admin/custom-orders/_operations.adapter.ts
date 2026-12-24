@@ -1,5 +1,6 @@
 import { cmsOperations } from "@repo/contracts/cms";
 
+import { UnsentError } from "@/shared/lib/unsent.errors";
 import { createOperationsClient } from "@nexload-sdk/payload-operations/client";
 
 /** Calls the CMS custom-order operations from the admin panel with the staff session cookie of this origin. */
@@ -34,7 +35,7 @@ function readFileAsBase64(file: File): Promise<string> {
       resolve(dataUrl.slice(dataUrl.indexOf(",") + 1));
     };
     reader.onerror = () => {
-      reject(reader.error ?? new Error("File read failed"));
+      reject(new UnsentError("این فایل خوانده نشد. دوباره انتخابش کنید.", { cause: reader.error }));
     };
     reader.readAsDataURL(file);
   });

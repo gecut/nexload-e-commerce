@@ -10,11 +10,12 @@ export type PanelRefusal = { place: string; text: string };
 
 /**
  * Runs one deed. `done` is the short message after a change; a call without it changes nothing. `conflict` is the own
- * sentence of the deed for a conflict. The result says whether the call went through.
+ * sentence of the deed for a conflict. `onLost` runs when nobody knows whether the deed is saved: a form whose second
+ * send would do the deed twice forgets its text there. The result says whether the call went through.
  */
 export type RunPanelCall = (
   call: () => Promise<unknown>,
-  options: { conflict?: string; done?: string; place: string },
+  options: { conflict?: string; done?: string; onLost?: () => void; place: string },
 ) => Promise<boolean>;
 
 async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<View>> {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { UnsentError } from "@/shared/lib/unsent.errors";
 import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
@@ -98,6 +99,40 @@ test("a deed without a certain answer may be saved: it says so, no old view stay
     assert.deepEqual(refusal, { place: "amount", text: UNKNOWN_OUTCOME });
     assert.deepEqual(steps, ["reload", "refresh"]);
   }
+});
+
+test("a form that must not be sent twice is gone after a lost answer, and the sentence goes to the first card", async () => {
+  const { effects, steps } = recordEffects();
+  const options = {
+    done: "تغییر مبلغ ثبت شد.",
+    onLost: () => {
+      steps.push("lost");
+    },
+    place: "amount",
+  };
+  const lost = await runPanelCall(async () => {
+    throw new Error("x");
+  }, options, effects);
+
+  assert.deepEqual(lost, { place: "main", text: UNKNOWN_OUTCOME });
+  assert.deepEqual(steps, ["reload", "refresh", "lost"]);
+
+  steps.length = 0;
+  for (const code of ["FORBIDDEN", "CONFLICT"]) {
+    assert.equal((await runPanelCall(refuse(code), options, effects))?.place, "amount", code);
+  }
+  assert.equal(await runPanelCall(async () => ({}), options, effects), null);
+  assert.equal(steps.includes("lost"), false);
+});
+
+test("a deed that stopped before it was sent says why, and the old view may stay", async () => {
+  const { effects, steps } = recordEffects();
+  const refusal = await runPanelCall(async () => {
+    throw new UnsentError("این فایل خوانده نشد. دوباره انتخابش کنید.");
+  }, { done: "فایل طرح عوض شد.", place: "file-front" }, effects);
+
+  assert.deepEqual(refusal, { place: "file-front", text: "این فایل خوانده نشد. دوباره انتخابش کنید." });
+  assert.deepEqual(steps, ["reload, or keep the old view"]);
 });
 
 test("the form waits for a read that works, also when a person asks for it", async () => {

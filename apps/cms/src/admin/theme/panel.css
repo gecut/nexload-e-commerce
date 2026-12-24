@@ -495,6 +495,16 @@ details.panel-card {
   cursor: pointer;
 }
 
+/* What was read from the typed text. It stands there from the start, so that a screen reader hears it change. */
+.panel-field__reading {
+  margin: var(--space-8) 0 0;
+  font-weight: 600;
+}
+
+.panel-field__reading:empty {
+  margin: 0;
+}
+
 .panel-field__line {
   display: flex;
   flex-wrap: wrap;
