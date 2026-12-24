@@ -42,12 +42,18 @@ async function readWaiting(collection: OrderCollection, req: PayloadRequest, lim
     where: { status: { in: queues.map(({ status }) => status) } },
   });
 
-  return docs.map(({ createdAt, customerSnapshot, id, number, status }) => ({
-    buyer: `${customerSnapshot.firstName} ${customerSnapshot.lastName}`,
-    collection,
-    createdAt,
-    id,
-    number,
-    queueTitle: queues.find((queue) => queue.status === status)?.title ?? "",
-  }));
+  return docs.map(({ createdAt, customerSnapshot, id, number, status }) => {
+    const queue = queues.find((candidate) => candidate.status === status);
+
+    if (!queue) throw new Error("ORDER_WITHOUT_QUEUE");
+
+    return {
+      buyer: `${customerSnapshot.firstName} ${customerSnapshot.lastName}`,
+      collection,
+      createdAt,
+      id,
+      number,
+      queueTitle: queue.title,
+    };
+  });
 }

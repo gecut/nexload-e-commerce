@@ -37,12 +37,11 @@ export async function readLowStock(req: PayloadRequest, limit = 5): Promise<LowS
   });
 
   return {
-    rows: docs.map(({ id, product, stockQuantity, title }) => ({
-      id,
-      product: typeof product === "number" ? "" : product.title,
-      stock: stockQuantity ?? 0,
-      title,
-    })),
+    rows: docs.map(({ id, product, stockQuantity, title }) => {
+      if (typeof product === "number") throw new Error("VARIANT_PRODUCT_NOT_READ");
+
+      return { id, product: product.title, stock: stockQuantity ?? 0, title };
+    }),
     threshold,
   };
 }

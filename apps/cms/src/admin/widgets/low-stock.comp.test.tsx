@@ -28,10 +28,10 @@ void test("on the first day nothing is low, and the limit is the one the shop sh
 });
 
 void test("reading the limit and the models leaves the request of the widget as it was", async () => {
-  const requests: unknown[] = [];
+  const calls: { overrideAccess?: boolean; req?: unknown; user?: unknown }[] = [];
   const { req } = createWidgetProps("employee", {
-    find: async (call: { req?: unknown }) => {
-      requests.push(call.req);
+    find: async (call: (typeof calls)[number]) => {
+      calls.push(call);
 
       return { docs: [] };
     },
@@ -47,7 +47,14 @@ void test("reading the limit and the models leaves the request of the widget as 
   await readLowStock(req);
 
   assert.deepEqual({ ...req }, before);
-  assert.deepEqual(requests, [undefined]);
+
+  const [call, ...rest] = calls;
+
+  assert.equal(rest.length, 0);
+  assert.equal(call?.req, undefined);
+  // With the rights of the person who looks.
+  assert.equal(call?.overrideAccess, false);
+  assert.equal(call.user, req.user);
 });
 
 void test("a row names product, model and stock and opens the model; the link opens the same rows as a list", async () => {
@@ -85,6 +92,12 @@ void test("a failed read leaves the title and one sentence, and one log line", a
   assert.deepEqual(capture.records().map(({ event, widget }) => [event, widget]), [
     ["admin.widget.failed", "low-stock"],
   ]);
+});
+
+void test("a model without its product fails the card instead of showing a row without a name", async () => {
+  const { req } = createWidgetProps("employee", shopWith([{ ...variantOf(1, "مشکی", 0), product: 901 }]));
+
+  await assert.rejects(readLowStock(req), /VARIANT_PRODUCT_NOT_READ/u);
 });
 
 void test("a person who may not read the models gets no card, no read and no log line", async () => {
