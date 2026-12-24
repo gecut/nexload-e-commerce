@@ -62,20 +62,26 @@
 }
 
 /* A field that gets the focus stops below the action row, not behind it. On a phone the row can take two lines. */
-html,
-.drawer__content-children {
-  scroll-padding-block-start: calc(
-    var(--doc-controls-height) + var(--space-12)
-  );
+:root {
+  --below-doc-controls: calc(var(--doc-controls-height) + var(--space-12));
 }
 
 @media (max-width: 768px) {
-  html,
-  .drawer__content-children {
-    scroll-padding-block-start: calc(
+  :root {
+    --below-doc-controls: calc(
       var(--doc-controls-height) + var(--spacing-control) + var(--space-12)
     );
   }
+}
+
+html,
+.drawer__content-children {
+  scroll-padding-block-start: var(--below-doc-controls);
+}
+
+/* The row itself is always in view, so the focus on one of its buttons must not scroll the page. */
+.doc-controls :is(a, button) {
+  scroll-margin-block-start: calc(-1 * var(--below-doc-controls));
 }
 
 /* The header has a menu button of its own, which no keyboard reaches. The button of the frame is the only one. */
@@ -190,7 +196,7 @@ html,
   margin-block-start: var(--space-8);
 }
 
-/* "No access" is the title of its page. The title above it would be of an entry that nobody sees. */
+/* "No access" is the title of its page. Payload puts the title of the entry above it, «[بدون عنوان]» for a new one. */
 .doc-header:has(~ .unauthorized) {
   display: none;
 }
