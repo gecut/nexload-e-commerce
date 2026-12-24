@@ -7,7 +7,8 @@ export type SearchableCollection = "custom-orders" | "customers" | "inquiries" |
 
 const MOBILE_DIGITS = 10;
 const WHOLE_MOBILE = /^(?:\+98|0098|98|0)?9\d{9}$/;
-const PREFIXED_MOBILE_START = /^(?:\+98|0098|0)(9\d*)$/;
+// At least three digits stay: `09` cut to `9` would match every mobile number.
+const PREFIXED_MOBILE_START = /^(?:\+98|0098|0)(9\d{2,})$/;
 
 const orderSearchFields = [
   "number",
@@ -32,7 +33,7 @@ export const listSearchFields: Record<SearchableCollection, readonly string[]> =
  */
 export function searchWords(text: string): string[] {
   const latin = toEnglishDigits(stripInvisible(text));
-  const compact = latin.replaceAll(/[\s().–-]/g, "");
+  const compact = latin.replaceAll(/[\s().–—-]/g, "");
 
   if (WHOLE_MOBILE.test(compact)) return [compact.slice(-MOBILE_DIGITS)];
 
