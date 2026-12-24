@@ -454,6 +454,9 @@
 | عنوان کارت | — | کلاه و طرح | — | admin/custom-orders/_design-card.comp.tsx |
 | جدول تعداد | نیاز پارچه و جدول رنگ × سایز | تعداد هر رنگ و سایز، و پارچه لازم | — | admin/custom-orders/fabric-need.comp.tsx |
 | مدل و پارچه بالای جدول | مدل / پارچه (هر طاقه {طول}) | بدون تغییر | — | admin/custom-orders/fabric-need.comp.tsx |
+| ستون‌های جدول | رنگ / {سایزها} / تعداد / متر لازم / طاقهٔ کامل + متر اضافه | بدون تغییر | — | admin/custom-orders/_color-size-table.comp.tsx |
+| ردیف آخر جدول | تعداد کل سفارش | بدون تغییر | — | admin/custom-orders/_color-size-table.comp.tsx |
+| پارچه لازم در جدول | {تعداد} طاقه کامل / {تعداد} طاقه + {متر} متر / {متر} متر | بدون تغییر | — | admin/custom-orders/fabric-need.util.ts |
 | بخش چاپ | تزئینات و فایل‌های طرح | چاپ، گلدوزی و فایل‌ها | — | admin/custom-orders/_placements.comp.tsx |
 | بدون چاپ | بدون تزئین | بدون چاپ و گلدوزی | — | admin/custom-orders/_placements.comp.tsx |
 | هزینه هر چاپ | {مبلغ} برای هر عدد | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
