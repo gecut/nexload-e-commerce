@@ -97,7 +97,7 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
           setAmount(text);
           setAmountError(null);
         }}
-        reading={read === null ? "" : `مبلغی که ثبت می‌شود: ${formatSignedToman(read)}`}
+        reading={read === null || amountError ? "" : `مبلغی که ثبت می‌شود: ${formatSignedToman(read)}`}
         value={amount}
       />
       <PanelReasonField
