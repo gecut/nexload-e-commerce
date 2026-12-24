@@ -105,7 +105,7 @@
 
 /* Error. A money field has no class for it, only the message. */
 .field-type.error > input,
-.jalali-date-field.error .jalali-date-field__input,
+.field-type.error > :where(.jalali-date-field__control) > input,
 .field-type.error > .field-type__wrap > input,
 .field-type.error > .field-type__wrap > div > input,
 .field-type.error > .field-type__wrap > .textarea-outer > textarea,
