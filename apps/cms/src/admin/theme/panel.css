@@ -322,6 +322,7 @@
 
 /* The coloured name of a status. Orange is only for work that waits for staff. */
 .status-label {
+  display: inline-block;
   padding-inline: var(--space-12);
   border-radius: var(--radius-soft-sm);
   font-size: var(--text-caption);
@@ -353,6 +354,7 @@
 .summary-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
   gap: var(--space-8) var(--space-16);
   margin: 0;
 }
@@ -368,6 +370,21 @@
 .summary-list dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* One refund of the card. An order rarely has two, and the space between them says where the next one starts. */
+.refund {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.refund + .refund {
+  margin-block-start: var(--space-24);
+}
+
+.refund p {
+  margin: 0;
 }
 
 /* A code or a reason is short, so its box does not cross the whole card. */
@@ -410,12 +427,10 @@
 
 .panel-actions > .panel-block {
   flex: 1 0 100%;
-  margin-block-start: var(--space-16);
 }
 
-/* Its buttons stand apart from the ones of the card below them. */
-.panel-block > .panel-block {
-  margin-block-end: var(--space-8);
+.panel-actions > * + .panel-block {
+  margin-block-start: var(--space-16);
 }
 
 .panel-button {

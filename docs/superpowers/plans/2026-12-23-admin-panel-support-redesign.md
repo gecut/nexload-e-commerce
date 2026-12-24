@@ -874,6 +874,7 @@ NextStepCard({ children?: ReactNode; createdAt: string; followUp?: string; mainB
 ConfirmBlock({ busy: boolean; confirmLabel: string; consequence: string; onCancel: () => void; onConfirm: (reason: string) => void; reasonLabel: string; refusal: string | null })
 TrackingCodeField({ busy: boolean; error: string | null; help?: string; id: string; onChange: (text: string) => void; onSaveOnly?: () => void; required: boolean; value: string })
 TrackingCorrection({ block: PanelBlock; busy: boolean; canCorrect: boolean; code: string | null; onSave: (code: string) => Promise<boolean>; refusal: string | null; trackingUrl: string | null }) // same file as TrackingCodeField
+PanelTextField({ action?: ReactNode; busy: boolean; error: string | null; help?: string; id: string; label: string; maxLength?: number; onChange: (text: string) => void; value: string }) // one line, left to right; added in Task 25
 PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
 SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
@@ -898,24 +899,24 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 
 **Files:**
 
-- Create: `apps/cms/src/admin/order-actions/_panel-view.comp.tsx`, `_refund-card.comp.tsx`, `panel.comp.test.tsx` (same folder)
+- Create: `apps/cms/src/admin/order-actions/_panel-view.comp.tsx`, `_refund-card.comp.tsx`, `_settlement-check.util.ts` with its test, `panel.comp.test.tsx` (same folder); `apps/cms/src/shared/ui/panel-text-field.comp.tsx`
 - Modify: `panel.comp.tsx` (rewrite), `_events.comp.tsx` (maps events to `Timeline`)
 - Delete: `_refund-list.comp.tsx`, `_pending-refund-forms.comp.tsx`
 
 **Interfaces:**
 
 - Consumes: everything of Tasks 21 to 24; `statusTone("orders", status)`; `isAdmin` from `@/shared/lib/principal.access` (this file, not the index with server code)
-- Produces: `OrderPanelView(props: { blocked: string | null; busy: boolean; isAdmin: boolean; refusal: PanelRefusal | null; run: RunPanelCall; view: StaffOrderView })`; `RefundCard({ blocked, busy, refunds, refusal, run })`. The export `OrderActionsPanel`, its path and the root class `order-actions` stay: `order.collection.ts:57` and `form.css` find the panel by them.
+- Produces: `OrderPanelView(props: { blocked: string | null; busy: boolean; dismiss: () => void; isAdmin: boolean; refusal: PanelRefusal | null; run: RunPanelCall; view: StaffOrderView })`; `RefundCard({ blocked, busy, dismiss, refunds, refusal, run })`. The export `OrderActionsPanel`, its path and the root class `order-actions` stay: `order.collection.ts:57` and `form.css` find the panel by them.
 
-- [ ] **Step 1: Write the failing tests** (`renderToStaticMarkup`, a `baseView` with status `paid`):
+- [x] **Step 1: Write the failing tests** (`renderToStaticMarkup`, a `baseView` with status `paid`):
   - Employee on `paid`: the sentence, one main button «شروع آماده‌سازی», the quiet line, no «لغو سفارش», no receiver. Admin with `actions: ["processing", "cancel"]`: «لغو سفارش», no quiet line.
   - `processing` with `trackingRequired: true`: receiver rows and the code field; with `false`: receiver rows, no code field. No other status shows the receiver.
   - `shipped` with `set-tracking-code` and a `trackingUrl`: «اصلاح کد رهگیری» and the link with `rel="noreferrer"`; without the action only the link.
   - A `mainAction` that is missing in `view.actions` draws no button. `blocked` disables every panel button and shows its sentence once.
   - Refund card: missing for an employee and for `refunds: []`; a pending refund shows amount, cause, status, the account and both fields; without an account the sentence of the copy file; a paid refund shows its reference and date and no field.
   - An event with `metadata.trackingCode` has the title «اصلاح کد رهگیری» and the code in `<bdi dir="ltr">`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement the view.** Order on the page: `NextStepCard`, `RefundCard`, `Timeline`. `hasOpenRefund` is `view.refunds.some(({ status }) => status === "pending")`. Every member of `view.actions` has one place, through `match(action)…exhaustive()`. Texts and toasts: copy file §۳. `run` places: `main`, `cancel`, `tracking`, `refund-<id>-settle`, `refund-<id>-reject`; the refusal appears beside the button of its place.
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement the view.** Order on the page: `NextStepCard`, `RefundCard`, `Timeline`. `hasOpenRefund` is `view.refunds.some(({ status }) => status === "pending")`. Every member of `view.actions` has one place, through `match(action)…exhaustive()`. Texts and toasts: copy file §۳. `run` places: `main`, `cancel`, `tracking`, `refund-<id>-settle`, `refund-<id>-reject`; the refusal appears beside the button of its place.
 
 | Deed             | Call (`orderOperationsClient()`)                                                                                  | Own `CONFLICT` sentence |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------- |
@@ -927,11 +928,11 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 
 Before a call, `checkTrackingCode`, an empty reference and an unreadable date show their sentence and send nothing. Sheba and card number print through `formatSheba` and `formatCardNumber` (`@nexload-sdk/persian/bank`).
 
-- [ ] **Step 4: Implement `panel.comp.tsx`:** `useDocumentInfo().id` (no id: `null`), `useAuth()`, `useStaffPanel`, `PanelFrame` with class `order-actions`, `OrderPanelView`.
-- [ ] **Step 5:** Run the command of Step 2, `pnpm check-types`, `pnpm lint`. Expected: PASS.
-- [ ] **Step 6: Check in the running panel** at 390 and 1280 px. A grey panel card inside the grey form card is expected until Task 27 adds the tabs; do not repair it here. As employee: take a paid test order with the provider `post` to delivered with three clicks and one code; status, dates in the form and the menu count change without a reload; repeat an old step in a second tab and read the conflict sentence (proves check 10). As admin: cancel a paid order; the refund card appears and settles (proves check 11). At 390 px the main button is as wide as the card's content and at least 44 px high (`getBoundingClientRect`; part of checks 14 and 15).
-- [ ] **Step 7: To prove:** after `clearRouteCache()` the form fields show the new values. Fallback: the hook calls `window.location.reload()` instead of `clearRouteCache()`, for calls with `done` only.
-- [ ] **Step 8: Commit** `feat(cms): show the next step and the refund on the order page`
+- [x] **Step 4: Implement `panel.comp.tsx`:** `useDocumentInfo().id` (no id: `null`), `useAuth()`, `useStaffPanel`, `PanelFrame` with class `order-actions`, `OrderPanelView`.
+- [x] **Step 5:** Run the command of Step 2, `pnpm check-types`, `pnpm lint`. Expected: PASS.
+- [x] **Step 6: Check in the running panel** at 390 and 1280 px. A grey panel card inside the grey form card is expected until Task 27 adds the tabs; do not repair it here. As employee: take a paid test order with the provider `post` to delivered with three clicks and one code; status, dates in the form and the menu count change without a reload; repeat an old step in a second tab and read the conflict sentence (proves check 10). As admin: cancel a paid order; the refund card appears and settles (proves check 11). At 390 px the main button is as wide as the card's content and at least 44 px high (`getBoundingClientRect`; part of checks 14 and 15).
+- [x] **Step 7: To prove:** after `clearRouteCache()` the form fields show the new values. Fallback: the hook calls `window.location.reload()` instead of `clearRouteCache()`, for calls with `done` only.
+- [x] **Step 8: Commit** `feat(cms): show the next step and the refund on the order page`
 
 ### Task 26: Custom order panel
 

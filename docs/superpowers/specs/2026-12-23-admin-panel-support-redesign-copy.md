@@ -417,16 +417,16 @@
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| لغو سفارش پرداخت‌نشده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. | — | shared/ui/confirm-block.comp.client.tsx |
-| لغو سفارش پرداخت‌شده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید. | — | shared/ui/confirm-block.comp.client.tsx |
+| لغو سفارش پرداخت‌نشده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. | — | admin/order-actions/_panel-view.comp.tsx |
+| لغو سفارش پرداخت‌شده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید. | — | admin/order-actions/_panel-view.comp.tsx |
 | لغو سفارش اختصاصی | — | سفارش بسته می‌شود. پول خودکار برنمی‌گردد؛ اگر مشتری پولی داده است، جداگانه برگردانید. | — | shared/ui/confirm-block.comp.client.tsx |
-| رد بازگشت وجه | — | این کار برگشت ندارد و پولی به مشتری داده نمی‌شود. | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل لغو سفارش | دلیل لغو | دلیل لغو (فقط همکاران می‌بینند) | — | shared/ui/confirm-block.comp.client.tsx |
+| رد بازگشت وجه | — | این کار برگشت ندارد و پولی به مشتری داده نمی‌شود. | — | admin/order-actions/_refund-card.comp.tsx |
+| دلیل لغو سفارش | دلیل لغو | دلیل لغو (فقط همکاران می‌بینند) | — | admin/order-actions/_panel-view.comp.tsx |
 | دلیل لغو سفارش اختصاصی | دلیل لغو سفارش | دلیل لغو (مشتری این متن را می‌بیند) | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل رد بازگشت وجه | دلیل رد | بدون تغییر | — | shared/ui/confirm-block.comp.client.tsx |
+| دلیل رد بازگشت وجه | دلیل رد | بدون تغییر | — | admin/order-actions/_refund-card.comp.tsx |
 | دلیل خالی | — | دلیل را بنویسید. | — | shared/ui/confirm-block.comp.client.tsx |
-| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | shared/ui/confirm-block.comp.client.tsx |
-| دکمه قرمز رد | — | بله، بازگشت وجه رد شود | — | shared/ui/confirm-block.comp.client.tsx |
+| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | admin/order-actions/_panel-view.comp.tsx |
+| دکمه قرمز رد | — | بله، بازگشت وجه رد شود | — | admin/order-actions/_refund-card.comp.tsx |
 | دکمه برگشت | — | انصراف | — | shared/ui/confirm-block.comp.client.tsx |
 
 ### کارت بازگشت وجه
@@ -442,8 +442,8 @@
 | حساب مشتری ثبت نشده است | مقصد بازپرداخت هنوز ثبت نشده است. | مشتری هنوز شماره شبا یا کارت نداده است. با او تماس بگیرید. | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر اول | شناسه انتقال | شماره پیگیری واریز | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر دوم | تاریخ انتقال (خالی یعنی امروز) | تاریخ واریز | اگر خالی بماند، تاریخ امروز ثبت می‌شود. | admin/order-actions/_refund-card.comp.tsx |
-| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | admin/order-actions/_refund-card.comp.tsx |
-| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | admin/order-actions/_refund-card.comp.tsx |
+| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | admin/order-actions/_settlement-check.util.ts |
+| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | admin/order-actions/_settlement-check.util.ts |
 | دکمه اصلی | ثبت پرداخت بازپرداخت | ثبت واریز | بعد از ثبت، دیگر نمی‌توانید آن را تغییر دهید. | admin/order-actions/_refund-card.comp.tsx |
 | دکمه آرام | رد بازپرداخت | رد بازگشت وجه | — | admin/order-actions/_refund-card.comp.tsx |
 
@@ -485,6 +485,7 @@
 | عنوان | رویدادهای سفارش | تاریخچه سفارش | — | shared/ui/timeline.comp.tsx |
 | خالی | رویدادی ثبت نشده است. | هنوز کاری برای این سفارش ثبت نشده است. | — | shared/ui/timeline.comp.tsx |
 | انجام‌دهنده | کارمند / سرویس / سیستم | همکار / سامانه / سامانه | — | shared/ui/timeline.comp.tsx |
+| اصلاح کد بعد از ارسال | — | اصلاح کد رهگیری | — | admin/order-actions/_events.comp.tsx |
 
 ### پیام کوتاه بعد از هر کار
 
@@ -494,7 +495,7 @@
 | ثبت ارسال، هر دو نوع | — | ارسال ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
 | ثبت تحویل، هر دو نوع | — | تحویل ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
 | لغو، هر دو نوع | — | سفارش لغو شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | shared/ui/tracking-code-field.comp.client.tsx |
+| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | admin/order-actions/_panel-view.comp.tsx |
 | ثبت واریز | — | واریز ثبت شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | رد بازگشت وجه | — | بازگشت وجه رد شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | شروع بررسی طرح | — | بررسی طرح شروع شد. | — | admin/custom-orders/_panel-view.comp.tsx |
