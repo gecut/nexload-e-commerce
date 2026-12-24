@@ -363,7 +363,7 @@
 /* File names are Latin: keep them LTR so truncation hides the tail */
 .file__filename,
 .upload-relationship-details__filename,
-.file-details__filename {
+.file-meta__url a {
   direction: ltr;
   text-align: end;
   unicode-bidi: plaintext;

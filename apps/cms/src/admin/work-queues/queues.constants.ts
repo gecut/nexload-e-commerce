@@ -16,6 +16,9 @@ export type WorkQueue = {
   };
 }[QueueCollection];
 
+/** Stands beside the question mark when a count is null, in the menu and on the start page. */
+export const COUNT_FAILED = "تعداد خوانده نشد. فهرست را باز کنید.";
+
 /** The only list of waiting and ongoing work, in the order in which staff see it. */
 export const workQueues: readonly WorkQueue[] = [
   {

@@ -5,7 +5,7 @@ import { getTranslation } from "@payloadcms/translations";
 import { BrandIcon } from "@/admin/brand/icon.comp";
 import { countQueues, type QueueCount } from "@/admin/work-queues/count.service";
 import { listUrl } from "@/admin/work-queues/list-url.util";
-import { dailyCollections, START_PAGE_LABEL } from "@/shared/lib/daily-collections.constants";
+import { dailyCollections, START_PAGE_LABEL, START_PAGE_PATH } from "@/shared/lib/daily-collections.constants";
 
 import { DailyLink } from "./_daily-link.comp.client";
 import { KeepOpen } from "./_keep-open.comp.client";
@@ -39,7 +39,7 @@ export async function DailyLinks({ i18n, payload, permissions, user }: ServerPro
         <BrandIcon />
         <span>کلاهت‌باکس</span>
       </div>
-      <DailyLink href="/admin" label={START_PAGE_LABEL} />
+      <DailyLink href={START_PAGE_PATH} label={START_PAGE_LABEL} />
       {visibleCollections.map((slug) => (
         <DailyLink
           count={sumOf(counts.filter(({ queue }) => queue.collection === slug))}

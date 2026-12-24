@@ -136,10 +136,6 @@
   color: var(--background);
 }
 
-.nav-group__toggle:focus-visible {
-  outline: var(--accessibility-outline);
-}
-
 .nav-group__toggle svg {
   display: block;
   margin-block-start: 0;
@@ -212,9 +208,8 @@
 
     & .hamburger {
       color: inherit;
-      transform: scaleX(
-        -1
-      ); /* The arrow points to the side where the rail goes. */
+      /* The arrow points to the side where the rail goes. */
+      transform: scaleX(-1);
     }
   }
 

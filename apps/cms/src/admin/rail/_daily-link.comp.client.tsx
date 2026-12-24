@@ -3,10 +3,9 @@
 import { Link } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
 
+import { COUNT_FAILED } from "@/admin/work-queues/queues.constants";
+import { START_PAGE_PATH } from "@/shared/lib/daily-collections.constants";
 import { formatStaffNumber } from "@/shared/lib/staff-format.util";
-
-const COUNT_FAILED = "تعداد خوانده نشد. فهرست را باز کنید.";
-const START_PAGE_PATH = "/admin";
 
 type DailyLinkProps = {
   /** Work that waits in this list; null when it could not be counted. */

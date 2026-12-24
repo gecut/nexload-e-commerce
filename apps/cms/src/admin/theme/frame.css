@@ -192,10 +192,6 @@
   align-items: center;
 }
 
-.list-header__title-actions {
-  margin-block-end: 0;
-}
-
 .doc-header__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
