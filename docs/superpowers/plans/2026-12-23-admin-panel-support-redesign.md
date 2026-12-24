@@ -524,7 +524,7 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 - Consumes: `toEnglishDigits` from `@nexload-sdk/persian/digits`
 - Produces: `SearchableCollection`, `searchWords`, `searchWhere` (ledger), and `listSearchFields: Record<SearchableCollection, readonly string[]>` with the search columns of design Appendix B. The view entries of Task 14 read it, so the fields have one source.
 
-- [ ] **Step 1: Write the failing test.** `searchWords`:
+- [x] **Step 1: Write the failing test.** `searchWords`:
 
 | Typed                                                                               | Words                     |
 | ----------------------------------------------------------------------------------- | ------------------------- |
@@ -537,10 +537,10 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 
 `searchWhere("customers", "مریم احمدی")` deep-equals `{ and: [G("مریم"), G("احمدی")] }` with `G(w) = { or: [{ firstName: { like: w } }, { lastName: { like: w } }, { phone: { like: w } }] }`. `searchWhere("orders", "%")` and `searchWhere("orders", "   ")` are `null`.
 
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/list-search.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement**, in this order: Latin digits; if the text without spaces, dashes and parentheses matches `/^(?:\+98|0098|98|0)?9\d{9}$/`, the only word is its last ten digits; otherwise split at white space, `%`, `_` and `\`, and cut `+98`, `0098` or `0` from a word that matches `/^(?:\+98|0098|0)9\d*$/`. The three signs are separators because Payload's `like` does not escape them, so `%` would match every row.
-- [ ] **Step 4:** Run step 2 again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(cms): turn typed search text into a query for four lists`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/list-search.util.test.ts`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement**, in this order: Latin digits; if the text without spaces, dashes and parentheses matches `/^(?:\+98|0098|98|0)?9\d{9}$/`, the only word is its last ten digits; otherwise split at white space, `%`, `_` and `\`, and cut `+98`, `0098` or `0` from a word that matches `/^(?:\+98|0098|0)9\d*$/`. The three signs are separators because Payload's `like` does not escape them, so `%` would match every row.
+- [x] **Step 4:** Run step 2 again. Expected: PASS.
+- [x] **Step 5: Commit** `feat(cms): turn typed search text into a query for four lists`
 
 ### Task 14: List half of the view entries, search hook (B1)
 
