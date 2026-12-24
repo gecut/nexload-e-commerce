@@ -16,16 +16,19 @@ async function layoutFor(role: "admin" | "employee") {
   return layout.map(({ widgetSlug, width }) => [widgetSlug, width]);
 }
 
-void test("everybody on the staff sees the work first, then the oldest orders beside the low stock", async () => {
-  const expected = [
-    ["waiting-work", "large"],
-    ["ongoing-work", "small"],
-    ["oldest-orders", "medium"],
-    ["low-stock", "medium"],
-  ];
+const everybody = [
+  ["waiting-work", "large"],
+  ["ongoing-work", "small"],
+  ["oldest-orders", "medium"],
+  ["low-stock", "medium"],
+];
 
-  assert.deepEqual(await layoutFor("employee"), expected);
-  assert.deepEqual(await layoutFor("admin"), expected);
+void test("everybody on the staff sees the work first, then the oldest orders beside the low stock", async () => {
+  assert.deepEqual(await layoutFor("employee"), everybody);
+});
+
+void test("an admin sees the same cards, and the money below them", async () => {
+  assert.deepEqual(await layoutFor("admin"), [...everybody, ["income", "full"], ["best-sellers", "medium"]]);
 });
 
 void test("the layout names only registered widgets", async () => {

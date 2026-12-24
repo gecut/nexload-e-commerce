@@ -90,8 +90,9 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
+/* Only a row that opens something answers to the pointer. */
 @media (hover: hover) {
-  .widget-row:hover {
+  a.widget-row:hover {
     background: var(--surface-tertiary);
   }
 }
@@ -135,6 +136,40 @@
   width: 20px;
   height: 20px;
   color: var(--muted);
+}
+
+/* Three sums beside each other, or below each other where a long amount would not fit in a third of the card */
+.widget-sums {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+}
+
+@container (min-width: 720px) {
+  .widget-sums {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.widget-sums dt,
+.widget-sums__note {
+  color: var(--muted);
+}
+
+/* A number never stands on another line than its word. */
+.widget-sums dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.widget-sums__amount {
+  font-size: var(--text-section-title);
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.widget-sums__note {
+  font-size: var(--text-caption);
 }
 
 /* The number of a queue. Orange is only for work that waits for staff. */

@@ -13,6 +13,7 @@ import type {
   Order,
   Payment,
   PaymentAttempt,
+  PaymentSettlement,
   ProductVariant,
   ShippingMethod,
   Staff,
@@ -180,13 +181,14 @@ export async function createFixtureCart(
 export async function createFixtureOrder(
   payload: Payload,
   input: {
+    createdAt?: Date;
     customer: Customer;
     finalAmount?: number;
     items: Array<{ quantity: number; variant: ProductVariant }>;
     paymentDeadline?: string;
     paymentMode?: Order["shippingMethodSnapshot"]["paymentMode"];
     shippingProvider?: Order["shippingMethodSnapshot"]["provider"];
-    status?: "pending-payment" | "paid" | "processing" | "shipped";
+    status?: Order["status"];
     taxSnapshot?: Order["taxSnapshot"];
   },
 ): Promise<Order> {
@@ -225,6 +227,7 @@ export async function createFixtureOrder(
       status: input.status ?? "pending-payment",
       subtotal: 0,
       taxAmount: 0,
+      ...(input.createdAt ? { createdAt: input.createdAt.toISOString(), } : {}),
       ...("taxSnapshot" in input ? { taxSnapshot: input.taxSnapshot, } : {}),
     },
     overrideAccess: true,
@@ -401,6 +404,37 @@ export async function createFixtureSdkAttempt(
       status: input.status,
       ...(input.authority ? { authority: input.authority, } : {}),
       ...(input.createdAt ? { createdAt: input.createdAt.toISOString(), } : {}),
+    },
+    overrideAccess: true,
+  });
+}
+
+/**
+ * A booked capture of the order's payment, `paid` unless `kind` says otherwise. Two calls for one order are two
+ * captures of one payment. The order needs a `finalAmount` above 0, because its invoice does.
+ */
+export async function createFixtureSettlement(
+  payload: Payload,
+  input: { amount: number; createdAt: Date; kind?: PaymentSettlement["kind"]; order: Order },
+): Promise<PaymentSettlement> {
+  const { ensureTargetInvoice } = await import("@/shared/lib");
+  const req = await createLocalReq({ context: FIXTURE_CONTEXT, }, payload);
+  const { invoiceId, paymentId, } = await ensureTargetInvoice(req, {
+    orderId: input.order.id,
+    purpose: "full",
+    targetType: "order",
+  });
+
+  return payload.create({
+    collection: "payment-settlements",
+    context: FIXTURE_CONTEXT,
+    data: {
+      amount: input.amount,
+      attempt: randomUUID(),
+      createdAt: input.createdAt.toISOString(),
+      invoice: Number(invoiceId),
+      kind: input.kind ?? "paid",
+      payment: paymentId,
     },
     overrideAccess: true,
   });

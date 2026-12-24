@@ -633,7 +633,7 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 - Consumes: `readPostgres`, `startOfTehranDay` (Task 12); `isAdmin`; `formatToman`, `formatStaffNumber`
 - Produces: `readIncome`, `readBestSellers` (ledger); fixture `createFixtureSettlement(payload, input: { amount: number; createdAt: Date; kind?: "late" | "mismatch" | "paid"; order: Order }): Promise<PaymentSettlement>`. It takes invoice and payment from `ensureTargetInvoice`, so two calls for one order are two captures of one payment. The order needs a `finalAmount` above 0.
 
-- [ ] **Step 1: Write the failing integration tests.** The test database is shared, so each file uses its own time: `now = new Date(Date.UTC(2100, 0, 1, 21) + randomInt(0, 580_000) * 86_400_000)`. `D = startOfTehranDay(now)` is that day at 20:30:00Z.
+- [x] **Step 1: Write the failing integration tests.** The test database is shared, so each file uses its own time: `now = new Date(Date.UTC(2100, 0, 1, 21) + randomInt(0, 580_000) * 86_400_000)`. `D = startOfTehranDay(now)` is that day at 20:30:00Z.
 
 | Row in `payment_settlements`         | Amount          | Counts in |
 | ------------------------------------ | --------------- | --------- |
@@ -657,12 +657,12 @@ assert.deepEqual(await readIncome(req, now), [
 
 Empty: `now` in 2001 gives three rows of zeros (numbers, not strings) and `[]` from `readBestSellers`. Best sellers: model A sold 3 (`paid`) and 2 (`delivered`, `D` − 29 days), B 4 (`processing`), C 100 (`pending-payment` and `cancelled`), A 50 more one second before the window → A 5, B 4; with `limit` 1 only A. A title that changed between two orders shows the newer one.
 
-- [ ] **Step 2: Write the failing access test.** For `IncomeWidget` and `BestSellersWidget` as **employee**, which is what `render-widget` calls when somebody asks for the slug: the result is `null`, a spy on `payload.db.drizzle.execute` has 0 calls, and there are 0 log records. As admin with zeros: no «NaN», no "بازگشت وجه" line. As admin with an `execute` that rejects, for each of the two: title and failure sentence, nothing thrown, exactly one log record.
-- [ ] **Step 3:** Run `cd apps/cms && bun test src/admin/widgets`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 4: Implement.** The first line of both widgets is `if (!isAdmin(req.user)) return null;`. Income is one statement with a `FILTER` per window, for `payment_settlements` and for `order_refunds`; every window ends at `startOfTehranDay(now, -1)`, because staff type `transferred_at`. Use `cause IS DISTINCT FROM 'verification-incident'`: `<>` would lose rows without a cause. Best sellers groups `order_items` by `product_snapshot_variant_id`, most pieces first, then by that id. Amounts are Toman.
-- [ ] **Step 5:** Register `income` (full) and `best-sellers` (medium) for admins only; extend the layout test: employee 4, admin 6. Generate the import map and the types. Run step 3 with `TEST_DATABASE_URL`. Expected: PASS.
-- [ ] **Step 6: Check in the panel** as admin: a paid test order raises «امروز» by its amount once, and sending the same payment event again changes nothing (check 22). At 390 the three tiles stand under each other.
-- [ ] **Step 7: Commit** `feat(cms): show received money and best sellers to admins`
+- [x] **Step 2: Write the failing access test.** For `IncomeWidget` and `BestSellersWidget` as **employee**, which is what `render-widget` calls when somebody asks for the slug: the result is `null`, a spy on `payload.db.drizzle.execute` has 0 calls, and there are 0 log records. As admin with zeros: no «NaN», no "بازگشت وجه" line. As admin with an `execute` that rejects, for each of the two: title and failure sentence, nothing thrown, exactly one log record.
+- [x] **Step 3:** Run `cd apps/cms && bun test src/admin/widgets`. Expected: FAIL with "Cannot find module".
+- [x] **Step 4: Implement.** The first line of both widgets is `if (!isAdmin(req.user)) return null;`. Income is one statement with a `FILTER` per window, for `payment_settlements` and for `order_refunds`; every window ends at `startOfTehranDay(now, -1)`, because staff type `transferred_at`. Use `cause IS DISTINCT FROM 'verification-incident'`: `<>` would lose rows without a cause. Best sellers groups `order_items` by `product_snapshot_variant_id`, most pieces first, then by that id. Amounts are Toman.
+- [x] **Step 5:** Register `income` (full) and `best-sellers` (medium) for admins only; extend the layout test: employee 4, admin 6. Generate the import map and the types. Run step 3 with `TEST_DATABASE_URL`. Expected: PASS.
+- [x] **Step 6: Check in the panel** as admin: a paid test order raises «امروز» by its amount once, and sending the same payment event again changes nothing (check 22). At 390 the three tiles stand under each other.
+- [x] **Step 7: Commit** `feat(cms): show received money and best sellers to admins`
 
 ### Task 18: System health
 

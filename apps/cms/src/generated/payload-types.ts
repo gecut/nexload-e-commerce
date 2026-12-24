@@ -254,6 +254,8 @@ export interface Config {
     'ongoing-work': OngoingWorkWidget;
     'oldest-orders': OldestOrdersWidget;
     'low-stock': LowStockWidget;
+    income: IncomeWidget;
+    'best-sellers': BestSellersWidget;
     collections: CollectionsWidget;
   };
   user: Staff | ServiceAccount;
@@ -4514,6 +4516,26 @@ export interface OldestOrdersWidget {
  * via the `definition` "low-stock_widget".
  */
 export interface LowStockWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "income_widget".
+ */
+export interface IncomeWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "best-sellers_widget".
+ */
+export interface BestSellersWidget {
   data?: {
     [k: string]: unknown;
   };
