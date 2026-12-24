@@ -825,17 +825,17 @@ export function customOrderNextStep(input: {
 
 `OrderStatus` is `(typeof orderStatuses)[number]` (`@repo/schema/orders/order`); `CustomOrderStatus` comes from `@repo/schema/custom-orders/custom-order`.
 
-- [ ] **Step 1: Write the failing tests.** Loop over `orderStatuses` and `customOrderStatuses` with both roles:
+- [x] **Step 1: Write the failing tests.** Loop over `orderStatuses` and `customOrderStatuses` with both roles:
   - The sentence is not empty and equals the row of the copy file, §جمله کار بعدی (both tables), for both values of `trackingRequired`.
   - `mainAction` is `null` or a member of the server's actions; every action of the server except `cancel`/`cancelled` and `set-tracking-code` equals `mainAction`. So there is at most one main button.
   - `followUp` for an employee is as in design §4.4, decision 7, and `undefined` in all other statuses.
   - `in-production` and `awaiting-balance` with `balanceDue: 1_250_000` contain `formatToman(1_250_000)`; `in-production` with `0` and with `-1` gives the sentence without an amount.
   - `cancelled` with `hasOpenRefund: true` gives the longer sentence to an admin only.
   - Queues: the statuses of `workQueues` for `orders` equal, each exactly once, the statuses where an employee has a `mainAction`; the same for `custom-orders`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions src/admin/custom-orders/_next-step.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement** both with `match(status)…exhaustive()`.
-- [ ] **Step 4:** Run the command of Step 2. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(cms): say the next step of each order status`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions src/admin/custom-orders/_next-step.util.test.ts`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement** both with `match(status)…exhaustive()`.
+- [x] **Step 4:** Run the command of Step 2. Expected: PASS.
+- [x] **Step 5: Commit** `feat(cms): say the next step of each order status`
 
 ### Task 24: Shared panel pieces
 
