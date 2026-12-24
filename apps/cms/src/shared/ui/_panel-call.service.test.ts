@@ -58,11 +58,20 @@ test("a refused deed gives its sentence for its place, may keep the old view, an
   assert.deepEqual(steps, ["reload, or keep the old view"]);
 });
 
-test("a refused deed uses its own sentence for a conflict", async () => {
-  const { effects } = recordEffects();
+test("a refused deed uses its own sentence for a conflict, and the form follows the order that moved on", async () => {
+  const { effects, steps } = recordEffects();
   const refusal = await runPanelCall(refuse("CONFLICT"), { conflict: "لغو نشد.", place: "cancel" }, effects);
 
   assert.deepEqual(refusal, { place: "cancel", text: "لغو نشد." });
+  assert.deepEqual(steps, ["reload, or keep the old view", "refresh"]);
+});
+
+test("a conflict leaves the form alone when the panel cannot be read", async () => {
+  const { effects, steps } = recordEffects(false);
+
+  await runPanelCall(refuse("CONFLICT"), { done: "سفارش لغو شد.", place: "cancel" }, effects);
+
+  assert.deepEqual(steps, ["reload, or keep the old view"]);
 });
 
 test("an input that the client refused was never sent, so the old view may stay", async () => {

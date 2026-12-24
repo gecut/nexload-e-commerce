@@ -18,6 +18,11 @@ function isCertainRefusal(error: unknown): boolean {
   return isCMSOperationError(error) && (error.defined || error.code === "INPUT_VALIDATION_FAILED");
 }
 
+/** Refused because the order is not what the screen said. */
+function isConflict(error: unknown): boolean {
+  return isCMSOperationError(error) && error.code === "CONFLICT";
+}
+
 /**
  * The state after a reload. When the read failed, an old view may stay only if the deed surely changed nothing:
  * then typed text survives. Otherwise its buttons and amounts could repeat a deed that is already saved.
@@ -31,11 +36,15 @@ export function stateAfterReload<View>(
 }
 
 /**
- * Reads the panel and then the form of the page, after a deed that may be saved: its form would keep the old amounts.
- * A panel that cannot be read leaves the form alone; the person tries again, and that comes here, too.
+ * Reads the panel and then the form of the page, which would keep the old values below the new card: after a deed that
+ * may be saved, and after a conflict, when the order has moved on. A panel that cannot be read leaves the form alone;
+ * the person tries again, and that comes here, too.
  */
-export async function readPanelAgain({ refresh, reload }: Pick<PanelEffects, "refresh" | "reload">): Promise<void> {
-  if (await reload(false)) refresh();
+export async function readPanelAgain(
+  { refresh, reload }: Pick<PanelEffects, "refresh" | "reload">,
+  mayKeepOldView = false,
+): Promise<void> {
+  if (await reload(mayKeepOldView)) refresh();
 }
 
 /**
@@ -55,9 +64,10 @@ export async function runPanelCall(
   } catch (error) {
     // The CMS operation logs its own failure; the browser has no log transport, so the panel only shows the sentence.
     const isDeed = done !== undefined;
+    const isUnchanged = !isDeed || isCertainRefusal(error);
 
-    if (!isDeed || isCertainRefusal(error)) await effects.reload(true);
-    else await readPanelAgain(effects);
+    if (!isUnchanged || isConflict(error)) await readPanelAgain(effects, isUnchanged);
+    else await effects.reload(isUnchanged);
 
     return { place, text: operationErrorText(error, conflict, isDeed ? UNKNOWN_OUTCOME : undefined) };
   }
