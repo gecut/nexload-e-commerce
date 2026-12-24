@@ -1,22 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { payloadFields } from "@nexload-sdk/payload-schema/payload";
-
+import { optionsOf, wordsAsOptions } from "../../shared/lib/select-options.util";
 import { orderEventEntity, orderEventTypes } from "./event.entity";
 import { orderEventLabels, orderStatusLabels } from "./labels.constants";
 import { orderEntity, orderStatuses } from "./order.entity";
 
 const PERSIAN_LETTER = /[\u0600-\u06ff]/u;
-
-function optionsOf (entity: Parameters<typeof payloadFields>[0], name: string) {
-  const found = payloadFields(entity).all()
-    .find((candidate) => "name" in candidate && candidate.name === name);
-
-  return found?.type === "select" ? found.options : undefined;
-}
-
-const wordsAsOptions = (values: readonly string[], labels: Record<string, string>) => values.map((value) => ({ label: labels[value], value, }));
 
 test("every order status has a Persian word", () => {
   assert.deepEqual(new Set(Object.keys(orderStatusLabels)), new Set(orderStatuses));
