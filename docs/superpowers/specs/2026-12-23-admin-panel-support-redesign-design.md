@@ -158,17 +158,17 @@ its order in many places, and its content only in `discounts`. Regenerate it, an
 `apps/cms/src/admin/theme/`, in Payload's own layer `payload`, which comes after `payload-default`, so
 they win without `!important`.
 
-| File            | Job                                                          |
-| --------------- | ------------------------------------------------------------ |
-| `tokens.css`    | The only file with hex values                                |
-| `base.css`      | Body, type, focus, reduced motion                            |
-| `frame.css`     | Page edges, header, login and other pages without the rail   |
-| `rail.css`      | Rail, daily block, counts                                    |
-| `controls.css`  | Fields, buttons, rich text, with every state; forced colours |
-| `form.css`      | Cards, groups, tabs, arrays                                  |
-| `list.css`      | Search, table, phone cards, tabs, status labels, pager       |
-| `overlay.css`   | Menu, drawer, dialog, toast                                  |
-| `panel.css`     | Our own components: start page, widgets, order panels        |
+| File            | Job                                                                         |
+| --------------- | --------------------------------------------------------------------------- |
+| `tokens.css`    | The only file with hex values                                               |
+| `base.css`      | Body, type, focus, reduced motion                                           |
+| `frame.css`     | Page edges, header, login and other pages without the rail                  |
+| `rail.css`      | Rail, daily block, counts                                                   |
+| `controls.css`  | Fields, buttons, rich text, with every state; forced colours                |
+| `form.css`      | Cards, groups, tabs, arrays                                                 |
+| `list.css`      | Search, table, phone cards, tabs, status labels, pager                      |
+| `overlay.css`   | Menu, drawer, dialog, toast                                                 |
+| `panel.css`     | Our own components: start page, widgets, order panels                       |
 | `unlayered.css` | Overrides of styles outside any layer: calendar, select, code editor, toast |
 
 Rejected: Tailwind classes (they cannot reach Payload's markup) and variables only (they cannot fix
