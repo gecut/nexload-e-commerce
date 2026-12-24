@@ -1,0 +1,7 @@
+import type { AdminView } from "./admin-view.util";
+
+import { customerViews } from "./_admin-view-customers.constants";
+import { orderViews } from "./_admin-view-orders.constants";
+
+/** One entry per screen of the panel, by the slug of its collection. A list has its columns and search fields here only. */
+export const adminViews: Record<string, AdminView> = { ...orderViews, ...customerViews };

@@ -306,7 +306,7 @@ export interface ServiceAccountAuthOperations {
   };
 }
 /**
- * پروفایل و وضعیت مشتریان فروشگاه؛ شماره همراه شناسه یکتای هر مشتری است.
+ * مشتریان فروشگاه. برای پیدا کردن هر مشتری، شماره موبایل یا نام او را جست‌وجو کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "customers".
@@ -650,7 +650,7 @@ export interface ProductMedia {
   createdAt: string;
 }
 /**
- * سفارش‌های مشتریان؛ وضعیت و مبالغ را فقط مطابق فرایند عملیاتی تغییر دهید.
+ * سفارش را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
@@ -840,6 +840,8 @@ export interface Payment {
   createdAt: string;
 }
 /**
+ * سفارش را باز کنید تا طرح، مبلغ‌ها و کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "custom-orders".
  */
@@ -1442,6 +1444,8 @@ export interface DiscountRedemption {
   createdAt: string;
 }
 /**
+ * پیام‌هایی که از فرم تماس یا فرم همکاری سایت رسیده است. بعد از جواب دادن، وضعیت را «رسیدگی‌شده» کنید.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */

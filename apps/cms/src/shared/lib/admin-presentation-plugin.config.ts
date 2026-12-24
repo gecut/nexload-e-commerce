@@ -5,8 +5,10 @@ import { deepMergeSimple } from "@payloadcms/translations/utilities";
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
 import { adminTranslations } from "./_admin-translations.constants";
+import { adminViews } from "./_admin-views.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
+import { applyListView } from "./admin-view.util";
 
 /*
  * Runs after the SDK plugins have added their collections (they run at the default order 0) and before the preset's
@@ -54,7 +56,9 @@ const withEditTabCondition = <Components extends { views?: { edit?: EditConfig }
 function presentCollection(collection: CollectionConfig): CollectionConfig {
   const localized = localizeCollection(collection);
   const named = withExplicitTimestamps({ ...localized, fields: nameInvalidFields(localized.fields) });
-  const presented = { ...named, fields: attachFieldComponents(named.fields) };
+  const attached = { ...named, fields: attachFieldComponents(named.fields) };
+  const view = adminViews[collection.slug];
+  const presented = view ? applyListView(attached, view.list) : attached;
   const group = adminCollectionGroups[collection.slug];
 
   return {
