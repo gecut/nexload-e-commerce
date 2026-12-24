@@ -503,13 +503,13 @@ _Tasks 12 to 20._ After the login a person sees the waiting work, the oldest ord
 - Consumes: `toJalali`, `fromJalali` from `@nexload-sdk/persian/date` (both default to `Asia/Tehran`); `type SQL` from `@payloadcms/db-postgres/drizzle`
 - Produces: `startOfTehranDay(now: Date, daysBack = 0): Date`; `readPostgres<Row extends Record<string, unknown>>(payload: Payload, query: SQL): Promise<Row[]>`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - Unit, ISO results: `2026-12-23T20:29:59Z` → `2026-12-22T20:30:00.000Z`; `2026-12-23T20:30:00Z` → `2026-12-23T20:30:00.000Z`; the second with `daysBack` 6 → `2026-12-17T20:30:00.000Z`, 29 → `2026-11-24T20:30:00.000Z`, -1 → `2026-12-24T20:30:00.000Z`.
   - Integration: ``readPostgres(payload, sql`SELECT ${1250}::int AS total`)`` gives `[{ total: 1250 }]`. Then `initTransaction(req)` and `claimDispatchKey(req, key)` (from `@/modules/sms`) with a random key: a select of that key from `sms_dispatch_keys` through `readPostgres` gives `[]`, because the pool does not see an open transaction. End with `killTransaction(req)`.
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/tehran-day.util.test.ts && TZ=America/New_York bun test src/shared/lib/tehran-day.util.test.ts`. Expected: FAIL with "Cannot find module".
-- [ ] **Step 3: Implement.** Midnight of the Jalali parts of `now`, minus `daysBack` × 24 hours (Tehran has no clock change since 2022). `readPostgres` runs `payload.db.drizzle.execute(query)` and returns `rows`. Its doc comment says: numeric columns arrive as strings, and SQL knows no access rule, so the caller checks the role first.
-- [ ] **Step 4:** Run step 2 again, and the integration test with `TEST_DATABASE_URL`. Expected: PASS in both time zones.
-- [ ] **Step 5: Commit** `feat(cms): add the start of a Tehran day and a read-only SQL helper`
+- [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/tehran-day.util.test.ts && TZ=America/New_York bun test src/shared/lib/tehran-day.util.test.ts`. Expected: FAIL with "Cannot find module".
+- [x] **Step 3: Implement.** Midnight of the Jalali parts of `now`, minus `daysBack` × 24 hours (Tehran has no clock change since 2022). `readPostgres` runs `payload.db.drizzle.execute(query)` and returns `rows`. Its doc comment says: numeric columns arrive as strings, and SQL knows no access rule, so the caller checks the role first.
+- [x] **Step 4:** Run step 2 again, and the integration test with `TEST_DATABASE_URL`. Expected: PASS in both time zones.
+- [x] **Step 5: Commit** `feat(cms): add the start of a Tehran day and a read-only SQL helper`
 
 ### Task 13: Search function and `searchWhere`
 
