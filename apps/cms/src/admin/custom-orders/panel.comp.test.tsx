@@ -234,9 +234,11 @@ void test("a shipped order has the link of the carrier and the correction of its
   assert.match(html, /<a [^>]*rel="noreferrer"[^>]*>پیگیری مرسوله</u);
   assert.equal(html.includes("<input"), false);
 
-  const pickup = draw({ actions: ["delivered", "set-tracking-code"], order: inStatus("shipped") });
+  // A courier leaves without a code, and may give one later.
+  const courier = draw({ actions: ["delivered", "set-tracking-code"], order: inStatus("shipped") });
 
-  assert.deepEqual(buttonsOf(pickup), ["ثبت تحویل", PRINT]);
+  assert.deepEqual(buttonsOf(courier), ["ثبت تحویل", PRINT, "ثبت کد رهگیری"]);
+  assert.deepEqual(buttonsOf(draw({ actions: ["delivered"], order: inStatus("shipped") })), ["ثبت تحویل", PRINT]);
 });
 
 void test("the hat and its design stand open only while a file may still be replaced", () => {

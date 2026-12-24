@@ -3,13 +3,12 @@
 import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { customOrderStatusLabels } from "@repo/schema/custom-orders/labels";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { match } from "ts-pattern";
 
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 
 import { statusTone } from "@/shared/lib/status-tones.constants";
-import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
 import { CancelOrder } from "@/shared/ui/cancel-order.comp.client";
 import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
 import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
@@ -32,6 +31,7 @@ import {
   saveTrackingCode,
 } from "./_operations.adapter";
 import { drawnFilePlaces, filePlaces, type FileReplacement } from "./_placements.comp";
+import { useTrackingCode } from "./_tracking-code.hook";
 import { WorkshopPrintCard } from "./print-card.comp";
 
 type StaffAction = CustomOrderStaffView["actions"][number];
@@ -105,14 +105,13 @@ export function CustomOrderPanelView({
   const { actions, order, receiver, trackingRequired } = view;
   const { id: customOrderId, trackingCode: storedCode } = order;
   const codeId = useId();
-  const [code, setCode] = useState(storedCode ?? "");
-  const [codeError, setCodeError] = useState<string | null>(null);
+  const code = useTrackingCode({ dismiss, required: trackingRequired, stored: storedCode });
 
   const places = actions.map(placeOf);
   const isPacked = order.status === "ready-to-ship";
   const canSaveCode = places.includes("tracking");
-  // As on a normal order: without a code there is nothing to correct.
-  const canCorrect = canSaveCode && !isPacked && storedCode !== null;
+  // A courier may have left without a code and give one later.
+  const canCorrect = canSaveCode && !isPacked;
   const canCancel = places.includes("cancel");
   const canChangeAmount = places.includes("amount");
   const canReplaceFile = places.includes("file");
@@ -132,30 +131,19 @@ export function CustomOrderPanelView({
   const isWaiting = busy || blocked !== null;
   const refusalAt = (place: string) => (refusal?.place === place ? refusal.text : null);
 
-  /** The typed code as it is sent, or null after its sentence. The box then shows what was sent. */
-  const readCode = (required: boolean): string | null => {
-    const checked = checkTrackingCode(code, required);
-
-    if (!checked.ok) {
-      dismiss();
-      setCodeError(checked.message);
-
-      return null;
-    }
-    setCode(checked.code);
-
-    return checked.code;
+  const move = (status: CustomOrderMainAction, trackingCode?: string) => {
+    void run(
+      () => moveCustomOrder({ customOrderId, status, trackingCode }),
+      { done: mainSteps[status].done, place: "main" },
+    );
   };
 
   const goOn = (status: CustomOrderMainAction) => {
-    // The server cannot forget a stored code: with an empty box the parcel would leave with it all the same.
-    const trackingCode = asksCode ? readCode(trackingRequired || storedCode !== null) : "";
-
-    if (trackingCode === null) return;
-    void run(
-      () => moveCustomOrder({ customOrderId, status, ...(trackingCode === "" ? {} : { trackingCode }) }),
-      { done: mainSteps[status].done, place: "main" },
-    );
+    if (status === "shipped") {
+      code.ship((trackingCode) => {
+        move(status, trackingCode);
+      });
+    } else move(status);
   };
 
   const cancel = (reason: string) => {
@@ -169,12 +157,6 @@ export function CustomOrderPanelView({
     () => saveTrackingCode({ customOrderId, trackingCode }),
     { done: sharedDeedTexts.codeSaved, place: "tracking" },
   );
-
-  const saveCodeOnly = () => {
-    const trackingCode = readCode(true);
-
-    if (trackingCode !== null) void saveCode(trackingCode);
-  };
 
   const changeAmount = (change: { amount: number; reason: string }) => run(
     () => addAdjustment({ ...change, customOrderId }),
@@ -254,16 +236,11 @@ export function CustomOrderPanelView({
       >
         {asksCode && (
           <TrackingCodeField
+            {...code.field}
             busy={isWaiting}
-            error={codeError}
             id={codeId}
-            onChange={(text) => {
-              setCode(text);
-              setCodeError(null);
-            }}
-            onSaveOnly={canSaveCode ? saveCodeOnly : undefined}
+            onSaveOnly={canSaveCode ? () => void code.saveOnly(saveCode) : undefined}
             required={trackingRequired}
-            value={code}
           />
         )}
       </NextStepCard>

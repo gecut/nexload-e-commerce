@@ -42,7 +42,7 @@ type CorrectionFormProps = {
   refusal: string | null;
 };
 
-/** The open correction. It starts with the stored code each time it opens. */
+/** The open correction. It starts with the stored code each time it opens, or empty when there is none. */
 const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionFormProps) => {
   const id = useId();
   const [text, setText] = useState(code ?? "");
@@ -90,7 +90,7 @@ type TrackingCorrectionProps = {
   block: PanelBlock;
   busy: boolean;
   canCorrect: boolean;
-  /** The stored code. */
+  /** The stored code; without one the button offers to save the first. */
   code: string | null;
   /** Gives `true` when the code is saved; then the field closes. */
   onSave: (code: string) => Promise<boolean>;
@@ -118,7 +118,9 @@ export function TrackingCorrection({
         <div className="panel-actions">
           {trackingUrl && <a className="panel-link" href={trackingUrl} rel="noreferrer" target="_blank">پیگیری مرسوله</a>}
           {canCorrect && !isOpen && (
-            <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>اصلاح کد رهگیری</PanelButton>
+            <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>
+              {code === null ? "ثبت کد رهگیری" : "اصلاح کد رهگیری"}
+            </PanelButton>
           )}
         </div>
       )}

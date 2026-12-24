@@ -188,6 +188,12 @@ void test("after the shipping there is a link and a closed correction", () => {
   assert.match(html, /<a [^>]*href="https:\/\/example\.com\/\?code=1234-AB"[^>]*rel="noreferrer"/u);
 });
 
+void test("a parcel that left without a code can still get one", () => {
+  const html = renderToStaticMarkup(<TrackingCorrection {...correction} code={null} trackingUrl={null} />);
+
+  assert.equal(textOf(html), "|ثبت کد رهگیری|");
+});
+
 void test("without a right to correct only the link stands there, and without a link nothing", () => {
   assert.equal(textOf(renderToStaticMarkup(<TrackingCorrection {...correction} canCorrect={false} />)), "|پیگیری مرسوله|");
   assert.equal(renderToStaticMarkup(<TrackingCorrection {...correction} canCorrect={false} trackingUrl={null} />), "");
