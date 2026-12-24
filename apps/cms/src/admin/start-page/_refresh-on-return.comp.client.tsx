@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { onReturn } from "./_on-return.util";
+
 /**
  * Reads the numbers of the page again when the person comes back to this browser tab, without a reload: what stands
  * in the search box stays.
@@ -10,17 +12,9 @@ import { useEffect } from "react";
 export function RefreshOnReturn(): null {
   const router = useRouter();
 
-  useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === "visible") router.refresh();
-    };
-
-    document.addEventListener("visibilitychange", refresh);
-
-    return () => {
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [router]);
+  useEffect(() => onReturn(document, () => {
+    router.refresh();
+  }), [router]);
 
   return null;
 }
