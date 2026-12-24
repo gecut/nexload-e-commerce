@@ -11,9 +11,10 @@ import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
-import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
+import { CancelOrder } from "@/shared/ui/cancel-order.comp.client";
 import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
-import { type PanelBlock, usePanelBlock } from "@/shared/ui/panel-block.hook";
+import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
+import { usePanelBlock } from "@/shared/ui/panel-block.hook";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { panelNotice } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
@@ -28,12 +29,9 @@ type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = StaffOrderView["actions"][number];
 
 const mainSteps = {
-  delivered: { done: "تحویل ثبت شد.", label: "ثبت تحویل" },
+  ...sharedSteps,
   processing: { done: "آماده‌سازی شروع شد.", label: "شروع آماده‌سازی" },
-  shipped: { done: "ارسال ثبت شد.", label: "ثبت ارسال" },
 } as const satisfies Record<OrderMainAction, { done: string; label: string }>;
-
-const CANCEL_CONFLICT = "لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است.";
 
 /** The one place of the card where an action of the server stands; its refusal has the same name. */
 function placeOf(action: StaffOrderAction): "cancel" | "main" | "tracking" {
@@ -51,33 +49,6 @@ function wasSent(status: StaffOrderView["order"]["status"]): boolean {
     .with("pending-payment", "paid", "processing", "cancelled", "expired", () => false)
     .exhaustive();
 }
-
-type CancelPartProps = {
-  block: PanelBlock;
-  busy: boolean;
-  consequence: string;
-  onConfirm: (reason: string) => void;
-  refusal: string | null;
-};
-
-/** The quiet button, and in its place the question before the cancel. */
-const CancelPart = ({ block, busy, consequence, onConfirm, refusal }: CancelPartProps) => {
-  const { close, isOpen, open, opener } = block;
-
-  if (!isOpen) return <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>لغو سفارش</PanelButton>;
-
-  return (
-    <ConfirmBlock
-      busy={busy}
-      confirmLabel="بله، سفارش لغو شود"
-      consequence={consequence}
-      onCancel={close}
-      onConfirm={onConfirm}
-      reasonLabel="دلیل لغو (فقط همکاران می‌بینند)"
-      refusal={refusal}
-    />
-  );
-};
 
 export type OrderPanelViewProps = {
   /** Why no button may work now. */
@@ -140,13 +111,13 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const cancel = (reason: string) => {
     void run(
       () => cancelOrder({ orderId, reason }),
-      { conflict: CANCEL_CONFLICT, done: "سفارش لغو شد.", place: "cancel" },
+      { conflict: sharedDeedTexts.cancelConflict, done: sharedDeedTexts.cancelled, place: "cancel" },
     );
   };
 
   const saveCode = (trackingCode: string) => run(
     () => correctTrackingCode({ orderId, trackingCode }),
-    { done: "کد رهگیری ذخیره شد.", place: "tracking" },
+    { done: sharedDeedTexts.codeSaved, place: "tracking" },
   );
 
   const mainButton = mainAction && (
@@ -162,11 +133,12 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   );
 
   const cancelPart = canCancel && (
-    <CancelPart
+    <CancelOrder
       block={cancellation}
       busy={isWaiting}
       consequence={cancelConsequence(order.status)}
       onConfirm={cancel}
+      reasonLabel="دلیل لغو (فقط همکاران می‌بینند)"
       refusal={refusalAt("cancel")}
     />
   );

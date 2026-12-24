@@ -3,8 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { PanelButton } from "./panel-button.comp";
-
-const REASON_LENGTH = 500;
+import { PanelReasonField } from "./panel-reason-field.comp";
 
 type ConfirmBlockProps = {
   busy: boolean;
@@ -46,24 +45,18 @@ export function ConfirmBlock({
   return (
     <div aria-labelledby={`${id}-consequence`} className="panel-block" role="group">
       <p id={`${id}-consequence`}>{consequence}</p>
-      <div className="panel-field">
-        <label className="field-label" htmlFor={id}>{reasonLabel}</label>
-        {isReasonMissing && <p className="panel-error" id={`${id}-error`} role="alert">دلیل را بنویسید.</p>}
-        <textarea
-          aria-describedby={isReasonMissing ? `${id}-error` : undefined}
-          aria-invalid={isReasonMissing}
-          className="panel-input"
-          id={id}
-          maxLength={REASON_LENGTH}
-          onChange={(event) => {
-            setReason(event.target.value);
-            setIsReasonMissing(false);
-          }}
-          readOnly={busy}
-          ref={field}
-          value={reason}
-        />
-      </div>
+      <PanelReasonField
+        busy={busy}
+        id={id}
+        isMissing={isReasonMissing}
+        label={reasonLabel}
+        onChange={(text) => {
+          setReason(text);
+          setIsReasonMissing(false);
+        }}
+        ref={field}
+        value={reason}
+      />
       {refusal && !isReasonMissing && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="danger" onClick={confirm}>{confirmLabel}</PanelButton>
