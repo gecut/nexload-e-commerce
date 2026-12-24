@@ -49,14 +49,16 @@ if (!payload) {
         category: category.id,
         content,
         excerpt: "خلاصه",
-        slug: `کلاه-زمستانی-${id}`,
-        slugLock: true,
+        // Typed by hand. That choice belongs to this article, not to its copy.
+        slug: `winter-cap-${id}`,
+        slugLock: false,
         title: `کلاه زمستانی ${id}`,
       },
       overrideAccess: true,
       user,
     });
 
+    assert.equal(source.slug, `winter-cap-${id}`);
     assert.ok(source.publishedAt);
     assert.ok(source.publishedBy);
 
@@ -79,7 +81,8 @@ if (!payload) {
       id: copy.id,
       collection: "articles",
       context,
-      data: { title: `کلاه تابستانی ${id}`, },
+      // The panel sends the stored link and its lock with every save.
+      data: { slug: copy.slug, slugLock: copy.slugLock, title: `کلاه تابستانی ${id}`, },
       draft: true,
       overrideAccess: true,
       user,
