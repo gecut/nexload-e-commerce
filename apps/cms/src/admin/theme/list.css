@@ -368,6 +368,11 @@
   align-items: center;
 }
 
+/* A mobile in the first column still starts where the column starts, with the button after it. */
+.relationship-table [dir="ltr"] > .drawer-link {
+  flex-direction: row-reverse;
+}
+
 .table .file {
   align-items: center;
 }

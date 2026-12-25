@@ -1,29 +1,36 @@
-import type { DefaultCellComponentProps, GroupFieldClient } from "payload";
+import type { ClientConfig, DefaultCellComponentProps, GroupFieldClient } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { renderToStaticMarkup } from "react-dom/server";
+import { ConfigProvider } from "@payloadcms/ui";
 
-import { textOf } from "../../../test/dashboard-fixtures";
+import { renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { BuyerCell } from "./buyer-cell.comp.client";
 
-const cell = (cellData: unknown) => renderToStaticMarkup(
-  <BuyerCell
-    {...({
-      cellData,
-      collectionSlug: "orders",
-      field: { fields: [], name: "customerSnapshot", type: "group" },
-      rowData: { id: 1 },
-    } as DefaultCellComponentProps<GroupFieldClient>)}
-  />,
+const config = { collections: [{ slug: "orders" }], globals: [], routes: { admin: "/admin" } } as unknown as ClientConfig;
+
+const cell = (cellData: unknown) => renderCard(
+  <ConfigProvider config={config}>
+    <BuyerCell
+      {...({
+        cellData,
+        collectionSlug: "orders",
+        field: { fields: [], name: "customerSnapshot", type: "group" },
+        rowData: { id: 1 },
+      } as DefaultCellComponentProps<GroupFieldClient>)}
+    />
+  </ConfigProvider>,
 );
+
+/** A mobile stands alone in an element that is read from left to right, whatever element prints it. */
+const mobileFromLeftToRight = /<\w+[^>]* dir="ltr"[^>]*>(?:<\w+[^>]*>)*0912 123 4567<\//u;
 
 void test("the buyer is the name and the mobile, and the mobile is read from left to right", () => {
   const html = cell({ firstName: "مریم", lastName: "احمدی", phone: "+989121234567" });
 
   assert.equal(textOf(html), "|مریم احمدی|0912 123 4567|");
-  assert.match(html, /<(\w+)[^>]* dir="ltr"[^>]*>0912 123 4567<\/\1>/u);
+  assert.match(html, mobileFromLeftToRight);
 });
 
 void test("a buyer without a name has only the mobile, and one without a mobile only the name", () => {
