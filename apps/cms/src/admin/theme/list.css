@@ -327,6 +327,17 @@
   }
 }
 
+/* Payload gives every column 150px. A count and a buyer need less, or the list of custom orders does not fit beside the rail. */
+@media (min-width: 769px) {
+  .table :is(#heading-totalQuantity, .cell-totalQuantity) {
+    min-width: 0;
+  }
+
+  .table :is(#heading-customerSnapshot, .cell-customerSnapshot) {
+    min-width: 140px;
+  }
+}
+
 /* The same mark as in a form: what staff copy, such as a mobile or a code, is read from left to right. */
 .table .ltr-field {
   direction: ltr;
