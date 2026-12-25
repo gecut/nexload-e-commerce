@@ -700,10 +700,3 @@ html:has(.collection-list__list-selection .list-selection),
     background: var(--field-background);
   }
 }
-
-/* In a very narrow window, or with a large zoom, the longest status takes two lines instead of covering the number. */
-@media (max-width: 360px) {
-  .table .status-label {
-    white-space: normal;
-  }
-}

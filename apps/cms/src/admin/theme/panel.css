@@ -340,6 +340,15 @@
   vertical-align: middle;
 }
 
+/* On a card a long status takes two lines in its column instead of covering what stands beside it. */
+@media (max-width: 768px) {
+  .table .status-label,
+  .table .bool-cell,
+  .table .cell-_status [class*="selected--"] {
+    white-space: normal;
+  }
+}
+
 .status-label--waiting {
   background: var(--event);
   color: var(--accent);
