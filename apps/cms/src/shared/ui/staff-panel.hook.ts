@@ -1,7 +1,8 @@
 import { toast, useDocumentInfo, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
-import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
+import { readPanelAgain, runPanelCall } from "./_panel-call.service";
+import { createPanelReads } from "./_panel-reads.service";
 
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 
@@ -18,16 +19,6 @@ export type RunPanelCall = (
   call: () => Promise<unknown>,
   options: { conflict?: string; done?: string; onLost?: () => void; onUnsent?: () => void; place: string },
 ) => Promise<boolean>;
-
-async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<View>> {
-  try {
-    return { kind: "ready", view: await load() };
-  } catch {
-    // No admin-side logger exists: `@repo/observability` logs on the server only and the CMS ships no
-    // browser log transport. The CMS operation logs its own failure there; the panel only shows the state.
-    return { kind: "failed" };
-  }
-}
 
 /**
  * Loads the staff view of an order page and runs the deeds of its buttons, one at a time. `load` must be a stable
@@ -49,6 +40,7 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   const { data } = useDocumentInfo();
   const savedAt: unknown = data?.updatedAt;
   const [state, setState] = useState<PanelState<View>>({ kind: "loading" });
+  const [reads] = useState(() => createPanelReads<View>(setState));
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<PanelRefusal | null>(null);
   // The state reaches the buttons one render later, and a second fast click must not send the deed twice.
@@ -58,38 +50,30 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
 
   useEffect(() => {
     mayRefresh.current = !isFormModified;
+    // What changes next is this form, once it is saved.
+    if (isFormModified) reads.forgetRefresh();
 
     return () => {
       mayRefresh.current = false;
     };
-  }, [isFormModified]);
+  }, [isFormModified, reads]);
 
   // A saved form may hold what the panel shows, such as the address of the receiver. The view on the screen stays until
   // the new one is there. When that cannot be read, the old one must go: somebody would copy the old address.
   useEffect(() => {
-    let active = true;
+    void reads.readAfterChange(load);
 
-    void readPanel(load).then((next) => {
-      if (active) setState(next);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [load, savedAt]);
+    return reads.cancel;
+  }, [load, reads, savedAt]);
 
   // The view on the screen stays until the read is over, so typed text survives.
-  const reload = async (mayKeepOldView: boolean) => {
-    const next = await readPanel(load);
-
-    setState((current) => stateAfterReload(current, next, mayKeepOldView));
-
-    return next.kind === "ready";
-  };
+  const reload = (mayKeepOldView: boolean) => reads.read(load, mayKeepOldView);
 
   const refresh = () => {
     // It would drop what an admin typed meanwhile, or read a page that the person has gone on to.
-    if (mayRefresh.current) clearRouteCache();
+    if (!mayRefresh.current) return;
+    reads.expectRefresh();
+    clearRouteCache();
   };
 
   const retry = () => {
