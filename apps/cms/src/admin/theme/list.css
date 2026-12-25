@@ -476,11 +476,24 @@ html:has(.collection-list__list-selection .list-selection),
 }
 
 /* Pager */
+.paginator {
+  flex-wrap: wrap;
+  row-gap: var(--space-8);
+}
+
 .clickable-arrow,
 .paginator__page {
+  flex-shrink: 0;
+  align-items: center;
   width: var(--spacing-control-sm);
   height: var(--spacing-control-sm);
+  padding: 0;
   border-radius: var(--radius-control);
+}
+
+/* The next page stands on the left, and Payload draws its arrow to the right. */
+.clickable-arrow .icon {
+  scale: -1 1;
 }
 
 /*
