@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isFormUnsaved } from "./_unsaved-form.util";
+import { isFormUnsaved } from "./unsaved-form.util";
 
 test("typed text is not stored before the save", () => {
   assert.equal(isFormUnsaved({ isModified: true, isSubmitted: false }), true);

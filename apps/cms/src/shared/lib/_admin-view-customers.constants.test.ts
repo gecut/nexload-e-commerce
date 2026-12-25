@@ -44,7 +44,7 @@ const outlines = {
     { پیام: ["subject", "message"] },
     "createdAt",
     { فرستنده: ["fullName", ["phone", "email"]] },
-    { رسیدگی: ["status", "kind"] },
+    { رسیدگی: ["status", "kind", "menuRefresh"] },
     { همکاری: [["businessName", "city"], "productCategories", ["monthlyCapacity", "website"]] },
   ],
   reviews: [

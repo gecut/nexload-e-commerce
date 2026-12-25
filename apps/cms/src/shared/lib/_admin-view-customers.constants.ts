@@ -83,7 +83,14 @@ export const customerViews: Record<string, AdminView> = {
         fields: ["fullName", ["phone", "email"]],
         section: "فرستنده",
       },
-      { fields: ["status", "kind"], section: "رسیدگی" },
+      {
+        fields: [
+          "status",
+          "kind",
+          { component: "@/admin/inquiries/menu-refresh.comp.client#InquiryMenuRefresh", ui: "menuRefresh" },
+        ],
+        section: "رسیدگی",
+      },
       {
         fields: [["businessName", "city"], "productCategories", ["monthlyCapacity", "website"]],
         section: "همکاری",
