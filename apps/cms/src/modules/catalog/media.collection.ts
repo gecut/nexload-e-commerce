@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, ImageSize, TextFieldSingleValidation } from "payload";
+import type { CollectionConfig, ImageSize, TextFieldSingleValidation } from "payload";
 
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -7,7 +7,7 @@ import { mediaEntity } from "@repo/schema/catalog/media";
 import { APIError } from "payload";
 import { validateMimeType } from "payload/shared";
 
-import { nobody, publicRead, staffOnly } from "@/shared/lib";
+import { nobody, publicRead, quietFileFields, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 const immutableFields = ["crop", "focalX", "focalY", "filename", "mimeType", "filesize", "width", "height", "sizes"];
@@ -40,36 +40,14 @@ export const protectMediaBytes: NonNullable<NonNullable<CollectionConfig["hooks"
 
 const mimeTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
-/**
- * Payload gives a declared text field the check of a text, and that one would replace its own check of the file type.
- */
+/** What Payload itself checks for a file. */
 const checkFileType: TextFieldSingleValidation = (value, { req, siblingData }) => (
   !("filename" in siblingData && siblingData.filename)
   || validateMimeType(value ?? "", mimeTypes)
   || req.t("error:invalidFileType")
 );
 
-const offTheList = { disableListColumn: true, disableListFilter: true };
-
-/*
- * Payload adds the fields of a file after the plugins ran and merges a field of the same name into its own. These six
- * say nothing to staff, so the list offers only the name of the file. Without `hidden` the page would have to place them.
- */
-const fileFields = ([
-  { name: "url", label: "لینک فایل", type: "text" },
-  { name: "thumbnailURL", label: "لینک تصویر کوچک", type: "text" },
-  {
-    name: "mimeType",
-    label: "نوع فایل",
-    type: "text",
-    validate: checkFileType,
-  },
-  { name: "filesize", label: ({ t }) => t("upload:fileSize"), type: "number" },
-  { name: "width", label: ({ t }) => t("upload:width"), type: "number" },
-  { name: "height", label: ({ t }) => t("upload:height"), type: "number" },
-] satisfies Field[]).map((field): Field => ({ ...field, admin: { ...offTheList, hidden: true } }));
-
-const sizeAdmin: ImageSize["admin"] = { ...offTheList, disableGroupBy: true };
+const sizeAdmin: ImageSize["admin"] = { disableGroupBy: true, disableListColumn: true, disableListFilter: true };
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -84,7 +62,7 @@ export const Media: CollectionConfig = {
     useAsTitle: "filename",
   },
   labels: { plural: "تصویرها", singular: "تصویر", },
-  fields: [...payloadFields(mediaEntity).all(), ...fileFields],
+  fields: [...payloadFields(mediaEntity).all(), ...quietFileFields({ validateType: checkFileType })],
   hooks: { beforeOperation: [protectMediaBytes] },
   upload: {
     crop: false,

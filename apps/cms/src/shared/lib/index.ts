@@ -54,6 +54,7 @@ export {
   staffOnly,
   staffOnlyField,
 } from "./principal.access";
+export { quietFileFields } from "./quiet-file-fields.util";
 export { relationId } from "./relation-id.util";
 export { configureRichTextEditor, createShopEditor } from "./rich-text-editor.util";
 export { formatStaffNumber } from "./staff-format.util";
