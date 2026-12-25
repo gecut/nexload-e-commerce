@@ -133,3 +133,30 @@ test("a year that the calendar does not know is refused", () => {
   assert.throws(() => save({ endsAt: noon, startsAt: "0001-01-01T08:30:00.000Z" }), refusal);
   assert.throws(() => save({ endsAt: "9999-12-31T08:30:00.000Z", startsAt: noon }), refusal);
 });
+
+test("a refusal names its field, so the page can go to it, and keeps its sentence for a bulk edit", () => {
+  const [validate] = Discounts.hooks?.beforeValidate ?? [];
+  const percentage = { ...wholeDay, basisPoints: 1500, kind: "percentage" };
+  const refusals: [path: string, data: object][] = [
+    ["kind", { ...percentage, kind: null }],
+    ["basisPoints", { ...percentage, basisPoints: null }],
+    ["fixedAmount", { ...percentage, fixedAmount: 0, kind: "fixed" }],
+    ["maxDiscount", { ...percentage, maxDiscount: 0 }],
+    ["endsAt", { ...percentage, endsAt: "2026-12-20T08:30:00.000Z" }],
+    ["startsAt", { ...percentage, startsAt: "0001-01-01T08:30:00.000Z" }],
+    ["endsAt", { ...percentage, endsAt: "9999-12-31T08:30:00.000Z" }],
+  ];
+
+  for (const [path, data] of refusals) {
+    assert.throws(
+      () => validate?.({ data, operation: "create" } as never),
+      (error) => {
+        assert.ok(error instanceof APIError);
+        assert.equal(error.status, 400);
+        assert.deepEqual(error.data, { errors: [{ message: error.message, path }] });
+
+        return true;
+      },
+    );
+  }
+});
