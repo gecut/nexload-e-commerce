@@ -1047,8 +1047,8 @@ _Tasks 28 to 32._ Four repairs in the package of the owner. This part runs in an
 
 - Produces: `JalaliDateCell`, same props; Payload's `DefaultCell` now always receives `field.type === "text"`
 
-- [ ] **Step 1:** Work in the SDK repository as the line above says: all paths are relative to it, the work goes on its `main` (its `AGENTS.md` wants no feature branch), commits stay local, and the tests are Node tests against `dist` (the `test` script builds first). Read its `AGENTS.md` and `skills/payload-fields/{jalali-date,money,slug}/SKILL.md`. Run `git status --short` (leave the untracked `docs/prompts/faralist-nexload-adoption.md` alone; stage by path in every task) and `enola doctor`.
-- [ ] **Step 2: Write the failing test** in the existing test "Jalali date cell forwards Payload cell props"; its call without `field` stays as it is:
+- [x] **Step 1:** Work in the SDK repository as the line above says: all paths are relative to it, the work goes on its `main` (its `AGENTS.md` wants no feature branch), commits stay local, and the tests are Node tests against `dist` (the `test` script builds first). Read its `AGENTS.md` and `skills/payload-fields/{jalali-date,money,slug}/SKILL.md`. Run `git status --short` (leave the untracked `docs/prompts/faralist-nexload-adoption.md` alone; stage by path in every task) and `enola doctor`.
+- [x] **Step 2: Write the failing test** in the existing test "Jalali date cell forwards Payload cell props"; its call without `field` stays as it is:
 
 ```js
 const cell = (field) =>
@@ -1075,11 +1075,11 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 }); // the shop's workaround
 ```
 
-- [ ] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, `type: 'date'` instead of `'text'`.
-- [ ] **Step 4: Implement**: pass `field={{ ...props.field, type: "text" }}` (with a cast) to `DefaultCell`. Reason for the comment: Payload's own date cell parses `cellData` again and throws `RangeError: Invalid time value`.
-- [ ] **Step 5:** Run the test again and `pnpm -C packages/payload-fields lint`. Expected: PASS.
+- [x] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, `type: 'date'` instead of `'text'`.
+- [x] **Step 4: Implement**: pass `field={{ ...props.field, type: "text" }}` (with a cast) to `DefaultCell`. Reason for the comment: Payload's own date cell parses `cellData` again and throws `RangeError: Invalid time value`.
+- [x] **Step 5:** Run the test again and `pnpm -C packages/payload-fields lint`. Expected: PASS.
 - [x] **Step 6: To prove** in Task 33: the lists of customers, discounts, articles and notifications open without the `field` workaround of Task 2. This is a trial: take the workaround out by hand, look at the lists, and put it back before the commit. Its removal is later work.
-- [ ] **Step 7: Commit** `fix(payload-fields): keep Payload's date cell away from formatted Jalali text`
+- [x] **Step 7: Commit** `fix(payload-fields): keep Payload's date cell away from formatted Jalali text`
 
 ### Task 29: An unreadable date or amount reaches the server
 
@@ -1096,8 +1096,8 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - Produces: `export const UNREADABLE_ENTRY = "ناخوانا"` from the package root. Both fields put it into the form state in place of a text they cannot read. An empty field stays `null`.
 - Produces for tests: `mountAdmin(file, exportName, props, state?): Promise<{ all(): ReactElement[]; find(type): ReactElement | undefined; state }>`
 
-- [ ] **Step 1: Build the harness** on the pattern of `loadAdmin` in `money.test.mjs:32-48`, which holds only one state. New: it drops the line `import "react-day-picker/style.css";`; `useState`, `useRef` and `useEffect` keep one slot per call order (an effect runs on every render, after its previous cleanup); `all()` renders once and returns the flat list of elements; `find` takes a tag, a component or the name of a stubbed one. `state` holds `value`, `field` (what `useField` returns besides `value` and `setValue`), `data` (for `getDataByPath`), `fields` (for `useFormFields`) and `dispatched`.
-- [ ] **Step 2: Write the failing tests.** Date cases use `value: "2025-09-24T06:45:00.000Z"` (۱۴۰۴/۰۷/۰۲، ۱۰:۱۵) and `display: { digits: "latin", timeZone: "Asia/Tehran" }`:
+- [x] **Step 1: Build the harness** on the pattern of `loadAdmin` in `money.test.mjs:32-48`, which holds only one state. New: it drops the line `import "react-day-picker/style.css";`; `useState`, `useRef` and `useEffect` keep one slot per call order (an effect runs on every render, after its previous cleanup); `all()` renders once and returns the flat list of elements; `find` takes a tag, a component or the name of a stubbed one. `state` holds `value`, `field` (what `useField` returns besides `value` and `setValue`), `data` (for `getDataByPath`), `fields` (for `useFormFields`) and `dispatched`.
+- [x] **Step 2: Write the failing tests.** Date cases use `value: "2025-09-24T06:45:00.000Z"` (۱۴۰۴/۰۷/۰۲، ۱۰:۱۵) and `display: { digits: "latin", timeZone: "Asia/Tehran" }`:
   - `money.test.mjs:62` now expects `UNREADABLE_ENTRY`; line 64 stays and proves that the typed text stays visible. New: `125هزار` gives `UNREADABLE_ENTRY`, never `125`.
   - "an unreadable date is sent": in `dayAndTime`, typing `1404/07` gives `UNREADABLE_ENTRY`, the input still shows `1404/07`, and one `role="alert"` shows `messages.fa["date.invalid"]`. `DayPicker.onSelect(new Date(2025, 8, 25, 12))` then gives `2025-09-25T06:45:00.000Z`: the time survives.
   - "a half-typed time keeps the day": in `timeOnly`, `11:` and then `11:30` gives `2025-09-24T08:00:00.000Z`.
@@ -1105,12 +1105,12 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
   - "one message": with `field: { showError: true, errorMessage: "x" }` and an unreadable value, the alert shows and `FieldError` gets `showError: false`. Clearing the input gives `null` and no alert.
   - `validated-text-admin.test.mjs:49`: the dependency list in the pattern becomes `[invalidMessage]`.
   - `sqlite.test.mjs`, case 7, with a new collection `notes` (title, `credit`, `birthDate`, `versions: { drafts: { validate: true } }`): `create` with `UNREADABLE_ENTRY` in `credit`, then in `birthDate`, is refused with exactly that path in `err.data.errors`, in `customers` and as a draft (`draft: true`) in `notes`.
-- [ ] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, `UNREADABLE_ENTRY` is not exported.
-- [ ] **Step 4: Implement.** Load `skills/logger/SKILL.md` before the `catch` of `money-field.tsx:38` changes; a typing mistake is not logged. In the date field the client rule becomes "the value is `UNREADABLE_ENTRY`", and day, time and selection come from the **last readable value**: the newest value that was not `UNREADABLE_ENTRY`, at first `value`, or `initialValue` of `useField` after a remount. Without it a half-typed entry would lose the day or the time.
-- [ ] **Step 5: README caveat and skills**: a draft save skips validation unless `versions.drafts.validate` is `true`; without it an unreadable amount is stored as `null` and an unreadable date ends in a server error (measured with 4.2.0 on SQLite).
-- [ ] **Step 6:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
+- [x] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, `UNREADABLE_ENTRY` is not exported.
+- [x] **Step 4: Implement.** Load `skills/logger/SKILL.md` before the `catch` of `money-field.tsx:38` changes; a typing mistake is not logged. In the date field the client rule becomes "the value is `UNREADABLE_ENTRY`", and day, time and selection come from the **last readable value**: the newest value that was not `UNREADABLE_ENTRY`, at first `value`, or `initialValue` of `useField` after a remount. Without it a half-typed entry would lose the day or the time.
+- [x] **Step 5: README caveat and skills**: a draft save skips validation unless `versions.drafts.validate` is `true`; without it an unreadable amount is stored as `null` and an unreadable date ends in a server error (measured with 4.2.0 on SQLite).
+- [x] **Step 6:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
 - [x] **Step 7: To prove** in Task 33: with the fixed word in a date field, a change of tab and back and a form-state refresh throw nothing. Fallback: a 4.3.1 that guards the failing read.
-- [ ] **Step 8: Commit** `fix(payload-fields): refuse unreadable dates and amounts instead of saving something else`
+- [x] **Step 8: Commit** `fix(payload-fields): refuse unreadable dates and amounts instead of saving something else`
 
 ### Task 30: The calendar opens on demand and offers later years
 
@@ -1128,7 +1128,7 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - Produces: option `calendarYearsAhead?: number` of `jalaliDateField` and `jalaliDateRangeField`, and the prop of the same name on `JalaliDateFieldComponent`. Default `0`, the range of today. The last selectable month is Esfand of the current Jalali year plus this number, computed in the browser. A fixed month in the config would be out of date after Nowruz.
 - Produces for CSS: `jalali-date-field__control` (relative box around input and calendar), `__input`, `__calendar`, `__text`, `__clear`
 
-- [ ] **Step 1: Write the failing tests** in `jalali-admin.test.mjs`; the `dayAndTime` test of Task 29 now opens the calendar first. `globalThis.document = new EventTarget()` after mounting:
+- [x] **Step 1: Write the failing tests** in `jalali-admin.test.mjs`; the `dayAndTime` test of Task 29 now opens the calendar first. `globalThis.document = new EventTarget()` after mounting:
   - No `DayPicker` at first. `onClick` of the input opens it, and so does `onKeyDown` with `ArrowDown`. The input has `role="combobox"`, `aria-haspopup="dialog"` and the right `aria-expanded`; in `timeOnly` it has none of them and never opens.
   - A chosen day sets the value and closes. `DayPicker` has `required: true`: today a second click on the chosen day clears the date in silence.
   - `Escape` on `__control` closes and calls `event.nativeEvent.stopImmediatePropagation()` once; when the calendar is closed it does nothing, so a drawer still closes.
@@ -1136,11 +1136,11 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
   - `calendarYearsAhead: 1`: `endMonth` is 1 Esfand of next Jalali year. With the value `2050-01-01T08:30:00.000Z` it is `{ year: 1428, month: 10, day: 1 }`: a later stored date widens the range.
   - `readOnly` prop: no input, no calendar, no button; `__text` shows `۲ مهر ۱۴۰۴، ۱۰:۱۵` (`digits: "persian"`, `dateStyle: "medium"`, `timeStyle: "short"`), and `—` for `null`. `field: { disabled: true }` keeps the input with `readOnly`, because Payload sets `disabled` during every save.
   - `jalali.test.mjs`: the option reaches `clientProps`, for both dates of a range too; without it the key is absent, so config snapshots of consumers stay equal; `-1` and `1.5` throw `/calendarYearsAhead/`.
-- [ ] **Step 2:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, the calendar is there before a click.
-- [ ] **Step 3: Implement.** Focus goes back to the input after a chosen day and after `Escape`. The calendar floats: inline `position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: var(--z-popup); background: var(--theme-elevation-0)`. Everything else is left to the consumer's CSS.
-- [ ] **Step 4:** Run `pnpm -C packages/payload-fields test`, `test:tz` and `lint`. Expected: PASS.
+- [x] **Step 2:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, the calendar is there before a click.
+- [x] **Step 3: Implement.** Focus goes back to the input after a chosen day and after `Escape`. The calendar floats: inline `position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: var(--z-popup); background: var(--theme-elevation-0)`. Everything else is left to the consumer's CSS.
+- [x] **Step 4:** Run `pnpm -C packages/payload-fields test`, `test:tz` and `lint`. Expected: PASS.
 - [x] **Step 5: To prove** in Task 33: (a) `Escape` in a document drawer closes only the calendar (fallback: a `keydown` listener on `window` in the capture phase while the calendar is open); (b) no drawer, array row or card cuts the calendar off (fallback: `position: static`, so it pushes the content down); (c) an editable date does not flash as plain text while a page loads or saves (fallback: `readOnly` counts only when `useField` reports no `formInitializing` or `formProcessing`).
-- [ ] **Step 6: Commit** `feat(payload-fields): open the Jalali calendar on demand and let it reach later years`
+- [x] **Step 6: Commit** `feat(payload-fields): open the Jalali calendar on demand and let it reach later years`
 
 ### Task 31: The slug field has one button and a follow rule
 
@@ -1157,17 +1157,17 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - Produces: `export type SlugFollowRule = boolean | ((storedDocument: Record<string, unknown>) => boolean)`, from the root and `./slug`; `regenerateOnSourceChange?: SlugFollowRule` (default `true`), asked with the document as it was before the save (the latest draft), only on an update with an active lock and a changed source; creating always builds the slug
 - Produces: `labels?: { change?: { fa: string; en: string }; generate?: { fa: string; en: string } }`, defaults `ui.edit` and `ui.generateSlug`. `schemaFields.slug` gets both options through its types.
 
-- [ ] **Step 1: Write the failing hook tests** in `slug.test.mjs`. Rule `(doc) => !doc.publishedAt`, `unique: false`, update of the title to `نو`: stored `{ title: "کهنه", slug: "کهنه" }` gives `نو`; the same with `publishedAt` gives `کهنه`; stored `{ title: "", slug: null }` (saved by itself before the title) gives `نو`. `slugLock: false` with the value `لینک من` gives `لینک-من` and never asks the rule. `clientProps` holds no function, and `labels` only when given.
-- [ ] **Step 2: Write the failing component tests** in `slug-admin.test.mjs`, with `source: "title"`, `lockName: "slugLock"`, `value: "کهنه"`, `data: { title: "کلاه نمدی" }`, a true lock, and `labels.change.fa: "تغییر لینک"`, `labels.generate.fa: "ساخت خودکار از عنوان"`:
+- [x] **Step 1: Write the failing hook tests** in `slug.test.mjs`. Rule `(doc) => !doc.publishedAt`, `unique: false`, update of the title to `نو`: stored `{ title: "کهنه", slug: "کهنه" }` gives `نو`; the same with `publishedAt` gives `کهنه`; stored `{ title: "", slug: null }` (saved by itself before the title) gives `نو`. `slugLock: false` with the value `لینک من` gives `لینک-من` and never asks the rule. `clientProps` holds no function, and `labels` only when given.
+- [x] **Step 2: Write the failing component tests** in `slug-admin.test.mjs`, with `source: "title"`, `lockName: "slugLock"`, `value: "کهنه"`, `data: { title: "کلاه نمدی" }`, a true lock, and `labels.change.fa: "تغییر لینک"`, `labels.generate.fa: "ساخت خودکار از عنوان"`:
   - At first the slug is text (`slug-field-component__text`, `—` when empty), there is no `TextInput`, and exactly one `Button` «تغییر لینک». A click shows the `TextInput` and exactly one `Button` «ساخت خودکار از عنوان»; the click alone changes neither value nor lock.
   - That button sets `کلاه-نمدی` at once and dispatches `{ type: "UPDATE", path: "slugLock", value: false }`. Typing does the same with the typed text. An empty title changes nothing.
   - With `generator` it still posts to `/api/payload-fields/generate-slug` (stub `globalThis.fetch`) and sets the returned slug. `readOnly` shows no button.
   - `FieldError` gets `showError` and `errorMessage`, `FieldDescription` the description, `FieldLabel` `required`; 4.2.0 shows none of them.
-- [ ] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, two buttons and a function that counts as `true`.
-- [ ] **Step 4: Implement.** Open or closed is local state and starts closed, whatever lock is stored. The lock **stays false** after «ساخت خودکار از عنوان»: with a true lock and an unchanged title, `format-slug.ts:75` returns the stored slug and the new link is lost (measured). Without `generator` the browser uses `formatSlug` from `../slug/format-slug`.
-- [ ] **Step 5:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
+- [x] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, two buttons and a function that counts as `true`.
+- [x] **Step 4: Implement.** Open or closed is local state and starts closed, whatever lock is stored. The lock **stays false** after «ساخت خودکار از عنوان»: with a true lock and an unchanged title, `format-slug.ts:75` returns the stored slug and the new link is lost (measured). Without `generator` the browser uses `formatSlug` from `../slug/format-slug`.
+- [x] **Step 5:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
 - [x] **Step 6: To prove** in Task 33: «ساخت خودکار از عنوان» and a save with an unchanged title keep the new link after a reload. Fallback: a 4.3.1; until then the link is typed by hand.
-- [ ] **Step 7: Commit** `feat(payload-fields): give the slug field one button, labels and a follow rule`
+- [x] **Step 7: Commit** `feat(payload-fields): give the slug field one button, labels and a follow rule`
 
 ### Task 32: Release notes and hand-over (STOP)
 
@@ -1178,12 +1178,12 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - Create: `.changeset/payload-fields-admin-repairs.md`
 - Modify: `apps/docs/src/generated/**`, `apps/docs/public/**` (generators only)
 
-- [ ] **Step 1: Write the changeset by hand** (`"@nexload-sdk/payload-fields": minor`): the four repairs, the new names `UNREADABLE_ENTRY`, `calendarYearsAhead`, `SlugFollowRule` and `labels`, the draft caveat, and "no data, option or import path changes". It also names what changes in the admin without an option: the calendar is closed at first, a read-only date is text, a click cannot unselect a day, and a slug cannot be locked again by hand. The owner judges whether that is still a minor version. Do not run `pnpm changeset` or `changeset version`; do not touch `CHANGELOG.md` or a version number.
-- [ ] **Step 2:** Run `pnpm build`, then `pnpm --filter docs content:api:write` and `pnpm --filter docs content:llms:write`: CI compares these files. Only `payload-fields` entries may differ in content.
-- [ ] **Step 3:** Run `pnpm lint`, `pnpm test`, `pnpm skills:check`, `pnpm -C packages/payload-fields test:sqlite`, `pnpm -C packages/payload-fields test:tz`, `pnpm --filter docs content:examples`, `pnpm --filter docs test`. Expected: PASS.
-- [ ] **Step 4:** Run `enola --generate`, then `enola check`. Expected: exit 0. Exit 3 (baseline not comparable, as `enola doctor` said on 2026-12-23) goes into the report; never pin the owner's baseline again.
-- [ ] **Step 5: Commit** `chore(changeset): add the payload-fields 4.3.0 notes`. Then `pnpm exec changeset status --verbose` lists `@nexload-sdk/payload-fields` with `4.3.0`.
-- [ ] **Step 6: STOP.** Nobody but the owner runs `changeset version`, publishes, tags or pushes. Report the commits, the test results, and these points: the changeset exists already, but `pnpm cublish` always starts the interactive `changeset` step and then runs `git add .`, which also stages the untracked file of Task 28, so the owner runs the steps of that script one by one, without a second changeset and with only the release files staged; after `changeset version` the version is new, so `pnpm --filter docs content:llms:write` runs once more (as in `f4e0728`), or the Docs workflow fails; this repository has no Payload panel, so list, drawer and focus behaviour is first seen in the shop in Task 33, and a fault found there needs a 4.3.1; Task 33 waits for `npm view @nexload-sdk/payload-fields version` to print `4.3.0`.
+- [x] **Step 1: Write the changeset by hand** (`"@nexload-sdk/payload-fields": minor`): the four repairs, the new names `UNREADABLE_ENTRY`, `calendarYearsAhead`, `SlugFollowRule` and `labels`, the draft caveat, and "no data, option or import path changes". It also names what changes in the admin without an option: the calendar is closed at first, a read-only date is text, a click cannot unselect a day, and a slug cannot be locked again by hand. The owner judges whether that is still a minor version. Do not run `pnpm changeset` or `changeset version`; do not touch `CHANGELOG.md` or a version number.
+- [x] **Step 2:** Run `pnpm build`, then `pnpm --filter docs content:api:write` and `pnpm --filter docs content:llms:write`: CI compares these files. Only `payload-fields` entries may differ in content.
+- [x] **Step 3:** Run `pnpm lint`, `pnpm test`, `pnpm skills:check`, `pnpm -C packages/payload-fields test:sqlite`, `pnpm -C packages/payload-fields test:tz`, `pnpm --filter docs content:examples`, `pnpm --filter docs test`. Expected: PASS.
+- [x] **Step 4:** Run `enola --generate`, then `enola check`. Expected: exit 0. Exit 3 (baseline not comparable, as `enola doctor` said on 2026-12-23) goes into the report; never pin the owner's baseline again.
+- [x] **Step 5: Commit** `chore(changeset): add the payload-fields 4.3.0 notes`. Then `pnpm exec changeset status --verbose` lists `@nexload-sdk/payload-fields` with `4.3.0`.
+- [x] **Step 6: STOP.** Nobody but the owner runs `changeset version`, publishes, tags or pushes. Report the commits, the test results, and these points: the changeset exists already, but `pnpm cublish` always starts the interactive `changeset` step and then runs `git add .`, which also stages the untracked file of Task 28, so the owner runs the steps of that script one by one, without a second changeset and with only the release files staged; after `changeset version` the version is new, so `pnpm --filter docs content:llms:write` runs once more (as in `f4e0728`), or the Docs workflow fails; this repository has no Payload panel, so list, drawer and focus behaviour is first seen in the shop in Task 33, and a fault found there needs a 4.3.1; Task 33 waits for `npm view @nexload-sdk/payload-fields version` to print `4.3.0`.
 
 ---
 

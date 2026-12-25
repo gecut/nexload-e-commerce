@@ -169,9 +169,9 @@ they win without `!important`.
 | `rail.css`      | Rail, daily block, counts                                                   |
 | `controls.css`  | Fields, buttons, rich text, with every state; forced colours                |
 | `form.css`      | Cards, groups, tabs, arrays                                                 |
-| `list.css`      | Search, table, phone cards, tabs, status labels, pager                      |
+| `list.css`      | Search, table, phone cards, tabs, pager                                     |
 | `overlay.css`   | Menu, drawer, dialog, toast                                                 |
-| `panel.css`     | Our own components: start page, widgets, order panels                       |
+| `panel.css`     | Our own components: start page, widgets, order panels; status labels        |
 | `unlayered.css` | Overrides of styles outside any layer: calendar, select, code editor, toast |
 
 Rejected: Tailwind classes (they cannot reach Payload's markup) and variables only (they cannot fix
@@ -624,8 +624,8 @@ One resolver, `shared/lib/_admin-field-components.util.ts`, attaches fields and 
 collection, SDK collections included. `packages/schema` holds no path of an admin component.
 
 1. **The crash.** The SDK's Jalali cell feeds a formatted text into Payload's date cell. The resolver
-   adds `field: { name, type: "text", admin: {} }` to its `clientProps`, so Payload's date cell is never
-   reached. An empty date prints «—». Checked in source; to prove in the four affected lists.
+   added `field: { name, type: "text", admin: {} }` to its `clientProps`, so Payload's date cell was never
+   reached. Version 4.3.0 of the package does this itself, and the workaround is gone. An empty date prints «—».
 2. **Every `type: "date"` field gets the Jalali cell and field**, also `createdAt`, `updatedAt` and the
    dates of the payment and SMS collections. Explicit timestamps are top level, `index: true`,
    `updatedAt` before `createdAt`, and hidden from the form unless an entry names them. A collection that
@@ -668,7 +668,8 @@ collection, SDK collections included. `packages/schema` holds no path of an admi
 document is saved. A wrong date today saves the old date without a word, `15%` stores 0.15 percent, and
 `125هزار` stores 125 Toman. The rule: a date, percent or amount that cannot be read refuses the save and
 says why beside the field, and the typed text stays visible while the field stays on the page. Exception:
-Payload does not validate a draft save, so the publish date of articles and pages is read-only in the form.
+Payload does not validate a draft save, so the publish date of articles is read-only in the form; pages do
+not show theirs.
 
 How: the field sends one fixed text without any digit instead of the typed text. The server then refuses.
 Checked offline with the hooks and validators of the real config: every visible date, money and percent field
@@ -944,7 +945,6 @@ adds the test.
 # Later, not part of this work
 
 - Ask the payment and SMS packages for a labels option, so their admin buttons can be Persian.
-- Remove the date-cell workaround of §5.1 when the new package version is in use.
 - Connect or delete the settings that no code reads. The storefront still uses a fixed 5 for "little stock"; it
   could read the limit that the start page now uses.
 - Open a refund when a paid custom order is cancelled.
