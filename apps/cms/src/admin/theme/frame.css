@@ -39,6 +39,17 @@
   }
 }
 
+/* Comparing two versions: the button to go back needs more than half a phone, so the two stand one below the other. */
+@media (max-width: 768px) {
+  .view-version-controls-bottom__wrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-version-controls-bottom::after {
+    content: none;
+  }
+}
+
 /* Payload's box is 18px and cuts the mark; with the size of the mark the focus ring also stands around it. */
 .step-nav__home {
   width: auto;
