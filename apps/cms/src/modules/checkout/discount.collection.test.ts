@@ -63,6 +63,24 @@ test("an amount or a percent that is missing is refused with its own sentence", 
   refuse({ basisPoints: 0, kind: "percentage" }, "درصد تخفیف باید بین ۰٫۰۱ تا ۱۰۰ باشد.");
 });
 
+test("a cap of zero is refused, because an empty cap is the one that means no cap", () => {
+  const [validate] = Discounts.hooks?.beforeValidate ?? [];
+  const saveCap = (maxDiscount: unknown, kind = "percentage") => validate?.({
+    data: { ...wholeDay, basisPoints: 1500, fixedAmount: 50_000, kind, maxDiscount },
+    operation: "create",
+  } as never) as { maxDiscount?: unknown };
+
+  assert.throws(() => saveCap(0), {
+    message: "سقف مبلغ تخفیف باید بیشتر از صفر باشد. اگر سقف ندارد، آن را خالی بگذارید.",
+    status: 400,
+  });
+  for (const cap of [undefined, null, 1, 500_000]) {
+    assert.equal(saveCap(cap).maxDiscount, cap);
+  }
+  // A fixed amount has no cap: what is left from a percentage goes.
+  assert.equal(saveCap(0, "fixed").maxDiscount, null);
+});
+
 test("a code without a kind is refused, switched on or off", () => {
   const [validate] = Discounts.hooks?.beforeValidate ?? [];
   const message = "برای «نوع تخفیف» یکی از گزینه‌ها را انتخاب کنید.";

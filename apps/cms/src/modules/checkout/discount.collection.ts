@@ -42,6 +42,10 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
         || value.basisPoints > 10_000) {
         throw new APIError("درصد تخفیف باید بین ۰٫۰۱ تا ۱۰۰ باشد.", 400);
       }
+      // Not turned into "no cap": that would give more than the person typed.
+      if (value.maxDiscount === 0) {
+        throw new APIError("سقف مبلغ تخفیف باید بیشتر از صفر باشد. اگر سقف ندارد، آن را خالی بگذارید.", 400);
+      }
 
       return { fixedAmount: null, };
     })
