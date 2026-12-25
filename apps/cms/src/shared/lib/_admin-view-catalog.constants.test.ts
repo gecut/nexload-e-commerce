@@ -57,7 +57,8 @@ const outlines = {
     { sidebar: ["active"] },
     { مشخصات: ["product", ["title", "sku"]] },
     { "قیمت و موجودی": [["price", "compareAtPrice"], "stockQuantity"] },
-    { "تخفیف خرید تعدادی": ["pricingTiers"] },
+    // The list is its own heading, so it stands in no section.
+    "pricingTiers",
   ],
   products: [
     { sidebar: ["status", "reviewCount"] },

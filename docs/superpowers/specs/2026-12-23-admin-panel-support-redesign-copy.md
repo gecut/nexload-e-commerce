@@ -1109,7 +1109,6 @@
 | `pricingTiers.discountBasisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | catalog/product-variant.entity.ts |
 | بخش | — | مشخصات | — | shared/lib/_admin-view-catalog.constants.ts |
 | بخش | — | قیمت و موجودی | — | shared/lib/_admin-view-catalog.constants.ts |
-| بخش | — | تخفیف خرید تعدادی | — | shared/lib/_admin-view-catalog.constants.ts |
 
 ### دسته‌بندی‌ها — `categories`
 
@@ -1506,7 +1505,6 @@
 | ↳ `svg` | گزینه svg | فایل SVG | — | custom-orders/settings.entity.ts |
 | ↳ `eps` | گزینه eps | فایل EPS | — | custom-orders/settings.entity.ts |
 | `maxFileSizeMb` | حداکثر حجم فایل (مگابایت) | حداکثر حجم هر فایل (مگابایت) | — | custom-orders/settings.entity.ts |
-| بخش | — | تخفیف خرید تعدادی | — | shared/lib/_admin-view-settings.constants.ts |
 | بخش | — | بیعانه | — | shared/lib/_admin-view-settings.constants.ts |
 | بخش | — | فایل طرح | — | shared/lib/_admin-view-settings.constants.ts |
 

@@ -33,7 +33,8 @@ export const catalogViews: Record<string, AdminView> = {
       { sidebar: ["active"] },
       { fields: ["product", ["title", "sku"]], section: "مشخصات" },
       { fields: [["price", "compareAtPrice"], "stockQuantity"], section: "قیمت و موجودی" },
-      { fields: ["pricingTiers"], section: "تخفیف خرید تعدادی" },
+      // A list is its own heading.
+      "pricingTiers",
     ],
     list: {
       columns: ["sku", "active", "product", "price", "stockQuantity", "title"],
