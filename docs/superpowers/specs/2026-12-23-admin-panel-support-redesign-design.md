@@ -191,17 +191,17 @@ Values come from `apps/web/src/styles/globals.css` with the same names, unless m
 | Card; hover fill                  | `#f0f3f8`; `#e9edf4`                                             |
 | Ink, muted, placeholder           | `#202638`, `#596477`, `#6b7689`                                  |
 | Accent, focus, rail               | `#001b65`                                                        |
-| Waiting work: fill, text          | `#f46622`, `#aa3700`                                             |
+| Waiting work: fill, text          | `#f46622`, `#001b65`                                             |
 | Danger, success, warning text     | `#c8292e`, `#246f4c`, `#795525`                                  |
 | Rail text, rail group title (new) | `#d6dcea`, `#9aa6c8`                                             |
 | `--page-edge`, `--card-pad` (new) | 16 up to 768, 24 up to 1024, then 32                             |
 | `--page-max`, `--nav-width` (new) | 1280 centred; 256, and `100vw` up to 768                         |
 | Space (new)                       | 4, 8, 12, 16, 24, 32, 48                                         |
-| Radius                            | soft-sm 8, control 10, soft and card 14, surface 20              |
+| Radius                            | soft-sm 8, control 10, card 14, surface 20                       |
 | Type                              | 12/600, 13/400, 15/400, 20/700, title 28/800 (20 on phones, new) |
 | Field label (new); input on touch | 13/600; 16, which stops the iOS zoom                             |
 | Control height                    | 44; 36 only in dense places with a mouse; 52 on the login page   |
-| Motion                            | 120, 200, 320 ms, `cubic-bezier(0.23, 1, 0.32, 1)`               |
+| Motion                            | 120, 320 ms, `cubic-bezier(0.23, 1, 0.32, 1)`                    |
 
 Rhythm: label to field 8, field to field 24, group to group 32, card to card 24. Sizes are in px, and
 the root font is fixed at 13 px, because Payload's `rem` values expect 13 and it drops to 12 at 1024.
@@ -596,7 +596,8 @@ list and search. So staff can copy it and compare it with what the customer send
    Working: all panel buttons wait. Success: a toast names the result, then the panel, the form and the
    menu count refresh (`clearRouteCache()`). Refusal: a red message beside the button, and the panel
    reloads. A conflict says that the state changed meanwhile. Unsaved form changes of an admin block the
-   buttons, because the refresh would drop them.
+   buttons, because the refresh would drop them. After a deed in a drawer, the numbers of the menu and the
+   section «لغو سفارش» follow at the next page change: a refresh behind a drawer would lose unsaved text.
 9. **Phone:** the main button has the full width and at least 44 px, quiet buttons sit under it, and item
    and payment rows become cards by the one rule of §5.3.
 
