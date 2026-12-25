@@ -1101,7 +1101,7 @@
 | `title` | عنوان | نام مدل | مثلاً «مشکی، سایز بزرگ». | catalog/product-variant.entity.ts |
 | `price` | قیمت | قیمت فروش | قیمتی که مشتری برای یک عدد می‌پردازد. | catalog/product-variant.entity.ts |
 | `compareAtPrice` | قیمت پیش از تخفیف | قیمت قبل از تخفیف | فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد. | catalog/product-variant.entity.ts |
-| `stockQuantity` | موجودی | بدون تغییر | تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. | catalog/product-variant.entity.ts |
+| `stockQuantity` | موجودی | بدون تغییر | تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. عدد را با رقم انگلیسی وارد کنید. | catalog/product-variant.entity.ts |
 | `active` | فعال | بدون تغییر | اگر خاموش باشد، مشتری این مدل را نمی‌بیند. | catalog/product-variant.entity.ts |
 | `pricingTiers` | سطح‌های قیمت تعدادی | تخفیف خرید تعدادی | از کمترین تعداد شروع کنید؛ مثلاً از ۱۰ عدد ۵ درصد و از ۵۰ عدد ۱۰ درصد. | catalog/product-variant.entity.ts |
 | ↳ نام ردیف | پله قیمت / پله‌های قیمت | پله تخفیف / پله‌های تخفیف | — | catalog/product-variant.entity.ts |

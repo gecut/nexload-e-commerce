@@ -41,4 +41,6 @@ test("a switch says whether the entry is on", () => {
 test("the address that a customer uses first says so, and no other one does", () => {
   assert.deepEqual(view(checkbox("isDefault"), true, "addresses"), { text: "نشانی پیش‌فرض", tone: "neutral" });
   assert.deepEqual(view(checkbox("isDefault"), false, "addresses"), { text: "—", tone: "neutral" });
+  assert.deepEqual(view(checkbox("isPrimary"), true, "product-media"), { text: "تصویر اصلی", tone: "neutral" });
+  assert.deepEqual(view(checkbox("isPrimary"), false, "product-media"), { text: "—", tone: "neutral" });
 });

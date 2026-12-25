@@ -190,7 +190,7 @@ export function postalCodeField (options: SemanticTextOptions = {}) {
 }
 
 export function inverseJoinField (
-  collection: string, on: string, label?: string
+  collection: string, on: string, label?: string, description?: string
 ) {
   return field.native({
     payload: {
@@ -199,7 +199,7 @@ export function inverseJoinField (
       on,
       ...(label ? { label, } : {}),
       maxDepth: 1,
-      admin: { allowCreate: true, },
+      admin: { allowCreate: true, ...(description ? { description, } : {}), },
     } as Omit<JoinField, "name">,
   });
 }

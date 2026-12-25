@@ -539,20 +539,25 @@ export interface OrderItem {
   createdAt: string;
 }
 /**
- * اطلاعات اصلی محصولات، انتشار، سئو و ارتباط با تنوع‌ها و رسانه‌ها.
+ * محصولات فروشگاه. برای نمایش در سایت، هر محصول حداقل یک مدل فعال و یک دسته‌بندی لازم دارد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
   id: number;
+  /**
+   * فقط محصول «منتشرشده» در سایت دیده می‌شود. برای انتشار، حداقل یک مدل فعال و یک دسته‌بندی لازم است.
+   */
   status?: ('draft' | 'published' | 'retired') | null;
   reviewCount: number;
-  ratingSum: number;
+  /**
+   * مشتری همین نام را در سایت می‌بیند.
+   */
   title: string;
-  slug: string;
-  slugLock?: boolean | null;
-  searchKey?: string | null;
+  /**
+   * آنچه مشتری قبل از خرید باید بداند؛ مثل جنس، اندازه و کاربرد.
+   */
   description?: {
     root: {
       type: string;
@@ -568,33 +573,49 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * مشتری محصول را در این دسته‌بندی‌ها می‌بیند. حداقل یکی لازم است.
+   */
   categories?: {
     docs?: (number | ProductCategory)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * برچسب‌ها به مشتری کمک می‌کنند محصول را راحت‌تر پیدا کند.
+   */
   tags?: {
     docs?: (number | ProductTag)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * برای هر رنگ یا سایز یک مدل بسازید و قیمت و موجودی آن را وارد کنید. محصول بدون مدل فروخته نمی‌شود.
+   */
   variants?: {
     docs?: (number | ProductVariant)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * تصویرهای محصول را اضافه کنید و یکی را «تصویر اصلی» کنید.
+   */
   media?: {
     docs?: (number | ProductMedia)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  slug: string;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  ratingSum: number;
+  slugLock?: boolean | null;
+  searchKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * ارتباط داخلی محصولات و دسته‌بندی‌ها.
+ * دسته‌بندی‌هایی که این محصول در آن‌ها دیده می‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-categories".
@@ -603,29 +624,41 @@ export interface ProductCategory {
   id: number;
   product: number | Product;
   category: number | Category;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
   sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * ساختار دسته‌بندی کاتالوگ؛ تغییر نشانی می‌تواند روی لینک‌های فروشگاه اثر بگذارد.
+ * دسته‌بندی‌هایی که مشتری محصولات را با آن‌ها پیدا می‌کند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: number;
-  title: string;
-  slug: string;
-  slugLock?: boolean | null;
-  description?: string | null;
-  image?: (number | null) | Media;
-  parent?: (number | null) | Category;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
   active?: boolean | null;
   showOnHome?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
   sortOrder?: number | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
+  title: string;
+  /**
+   * اگر زیرمجموعه دسته‌بندی دیگری است، آن را انتخاب کنید. وگرنه خالی بگذارید.
+   */
+  parent?: (number | null) | Category;
+  /**
+   * مشتری این تصویر را کنار نام دسته‌بندی می‌بیند.
+   */
+  image?: (number | null) | Media;
+  description?: string | null;
+  slug: string;
   children?: {
     docs?: (number | Category)[];
     hasNextPage?: boolean;
@@ -636,17 +669,23 @@ export interface Category {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * تصاویر و فایل‌های کاتالوگ؛ متن جایگزین برای دسترس‌پذیری الزامی است.
+ * تصویرهای سایت. تصویر بارگذاری‌شده عوض نمی‌شود؛ برای تغییر، تصویر تازه‌ای بارگذاری کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * در چند کلمه بنویسید در تصویر چه دیده می‌شود؛ مثلاً «کلاه نقاب‌دار مشکی».
+   */
   alt: string;
   caption?: string | null;
   updatedAt: string;
@@ -688,7 +727,7 @@ export interface Media {
   };
 }
 /**
- * ارتباط داخلی محصولات و برچسب‌ها.
+ * برچسب‌های این محصول.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-tags".
@@ -701,7 +740,7 @@ export interface ProductTag {
   createdAt: string;
 }
 /**
- * برچسب‌های کمکی برای گروه‌بندی و جست‌وجوی محصولات.
+ * برچسب‌هایی مثل فصل و جنس که به مشتری کمک می‌کنند محصول را راحت‌تر پیدا کند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
@@ -709,30 +748,57 @@ export interface ProductTag {
 export interface Tag {
   id: number;
   title: string;
+  /**
+   * برچسب «سبک» در فیلتر فروشگاه با نام «مدل» دیده می‌شود.
+   */
+  group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
   slug: string;
   slugLock?: boolean | null;
-  group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
   updatedAt: string;
   createdAt: string;
 }
 /**
- * تنوع‌های قابل‌فروش محصول شامل قیمت، موجودی و شناسه انبار.
+ * قیمت و موجودی هر مدل. برای تغییر قیمت یا موجودی، مدل را باز کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-variants".
  */
 export interface ProductVariant {
   id: number;
-  product: number | Product;
-  sku: string;
-  title: string;
-  price: number;
-  compareAtPrice?: number | null;
-  stockQuantity?: number | null;
+  /**
+   * اگر خاموش باشد، مشتری این مدل را نمی‌بیند.
+   */
   active?: boolean | null;
+  product: number | Product;
+  /**
+   * مثلاً «مشکی، سایز بزرگ».
+   */
+  title: string;
+  /**
+   * کدی که این مدل را در انبار با آن می‌شناسید. کد هر مدل باید با بقیه فرق داشته باشد.
+   */
+  sku: string;
+  /**
+   * قیمتی که مشتری برای یک عدد می‌پردازد.
+   */
+  price: number;
+  /**
+   * فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد.
+   */
+  compareAtPrice?: number | null;
+  /**
+   * تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. عدد را با رقم انگلیسی وارد کنید.
+   */
+  stockQuantity?: number | null;
+  /**
+   * از کمترین تعداد شروع کنید؛ مثلاً از ۱۰ عدد ۵ درصد و از ۵۰ عدد ۱۰ درصد.
+   */
   pricingTiers?:
     | {
         minimumQuantity: number;
+        /**
+         * مثلاً ۱۵ یعنی ۱۵ درصد.
+         */
         discountBasisPoints: number;
         id?: string | null;
       }[]
@@ -741,7 +807,7 @@ export interface ProductVariant {
   createdAt: string;
 }
 /**
- * ارتباط و ترتیب تصاویر هر محصول.
+ * تصویرهای این محصول و ترتیب آن‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-media".
@@ -750,7 +816,13 @@ export interface ProductMedia {
   id: number;
   product: number | Product;
   media: number | Media;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
   sortOrder?: number | null;
+  /**
+   * این تصویر در فهرست محصولات دیده می‌شود.
+   */
   isPrimary?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -2586,18 +2658,18 @@ export interface AuthChallengesSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   status?: T;
   reviewCount?: T;
-  ratingSum?: T;
   title?: T;
-  slug?: T;
-  slugLock?: T;
-  searchKey?: T;
   description?: T;
   categories?: T;
   tags?: T;
   variants?: T;
   media?: T;
+  slug?: T;
   seoTitle?: T;
   seoDescription?: T;
+  ratingSum?: T;
+  slugLock?: T;
+  searchKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3092,19 +3164,19 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  description?: T;
-  image?: T;
-  parent?: T;
   active?: T;
   showOnHome?: T;
   sortOrder?: T;
-  seoTitle?: T;
-  seoDescription?: T;
+  title?: T;
+  parent?: T;
+  image?: T;
+  description?: T;
+  slug?: T;
   children?: T;
   products?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3113,13 +3185,13 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "product-variants_select".
  */
 export interface ProductVariantsSelect<T extends boolean = true> {
+  active?: T;
   product?: T;
-  sku?: T;
   title?: T;
+  sku?: T;
   price?: T;
   compareAtPrice?: T;
   stockQuantity?: T;
-  active?: T;
   pricingTiers?:
     | T
     | {
@@ -3136,9 +3208,9 @@ export interface ProductVariantsSelect<T extends boolean = true> {
  */
 export interface TagsSelect<T extends boolean = true> {
   title?: T;
+  group?: T;
   slug?: T;
   slugLock?: T;
-  group?: T;
   updatedAt?: T;
   createdAt?: T;
 }

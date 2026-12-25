@@ -12,7 +12,7 @@ export function searchKeyFromField (source: string) {
     payload: {
       type: "text",
       index: true,
-      label: "کلید جست‌وجو",
+      label: "متن کمکی جست‌وجو",
       admin: { hidden: true, readOnly: true, },
       // The key is derived on the server; no API write may set it.
       access: { update: () => false, },

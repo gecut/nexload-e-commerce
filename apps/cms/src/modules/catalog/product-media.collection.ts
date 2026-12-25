@@ -17,7 +17,7 @@ function relationId(value: unknown): number {
       : undefined;
 
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
-    throw new APIError("رسانه محصول معتبر نیست.", 400);
+    throw new APIError("این تصویر معتبر نیست؛ دوباره انتخاب کنید.", 400);
   }
 
   return id;
@@ -47,7 +47,7 @@ export const synchronizePrimaryProductMedia: CollectionBeforeChangeHook = async 
   }
 
   if (operation === "update" && originalDoc?.isPrimary === true && data.isPrimary === false) {
-    throw new APIError("برای تغییر تصویر اصلی، رسانه جدید را اصلی کنید.", 400);
+    throw new APIError("برای تغییر تصویر اصلی، تصویر دیگری را «تصویر اصلی» کنید.", 400);
   }
   if (primary !== true) return data;
 
@@ -71,9 +71,9 @@ export const synchronizePrimaryProductMedia: CollectionBeforeChangeHook = async 
 
 export const ProductMedia: CollectionConfig = {
   slug: "product-media",
-  labels: { plural: "رسانه‌های محصول", singular: "رسانه محصول", },
+  labels: { plural: "تصویرهای محصول", singular: "تصویر محصول", },
   access: { create: staffOnly, delete: staffOnly, read: publicRead, update: staffOnly },
-  admin: { hidden: true },
+  admin: { description: "تصویرهای این محصول و ترتیب آن‌ها.", hidden: true },
   fields: payloadFields(productMediaEntity).all(),
   hooks: {
     ...revalidator.hooks("product-media", {

@@ -600,6 +600,7 @@ html:has(.collection-list__list-selection .list-selection),
       .cell-totalQuantity,
       .cell-minimumOrderQuantity,
       .cell-rating,
+      .cell-sortOrder,
       .cell-tries
     ) {
     &::before {
@@ -628,12 +629,16 @@ html:has(.collection-list__list-selection .list-selection),
     --count-of: "امتیاز";
   }
 
+  .table .cell-sortOrder {
+    --count-of: "ترتیب نمایش";
+  }
+
   .table .cell-tries {
     --count-of: "تعداد تلاش";
   }
 
-  /* A dash without the heading of its column says nothing. Only the default address is marked. */
-  .table .cell-isDefault .status-label--nothing {
+  /* A dash without the heading of its column says nothing. Only the default address and the main picture are marked. */
+  .table :is(.cell-isDefault, .cell-isPrimary) .status-label--nothing {
     display: none;
   }
 

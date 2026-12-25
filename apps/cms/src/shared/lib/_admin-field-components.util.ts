@@ -79,7 +79,7 @@ function attachPercentComponent(field: NumberField): NumberField {
   } as NumberField;
 }
 
-const switches = new Set(["active", "isActive", "isDefault", "isEnabled", "published", "showOnHome"]);
+const switches = new Set(["active", "isActive", "isDefault", "isEnabled", "isPrimary", "published", "showOnHome"]);
 const mobiles = new Set(["phone", "recipientPhone"]);
 const listCell = (name: string) => `@/admin/lists/${name}`;
 

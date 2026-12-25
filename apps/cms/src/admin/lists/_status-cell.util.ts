@@ -37,6 +37,8 @@ export function statusCellView({
     .with({ name: "showOnHome", value: false }, () => NOTHING)
     .with({ name: "isDefault", value: true }, () => ({ text: "نشانی پیش‌فرض", tone: "neutral" }))
     .with({ name: "isDefault", value: false }, () => NOTHING)
+    .with({ name: "isPrimary", value: true }, () => ({ text: "تصویر اصلی", tone: "neutral" }))
+    .with({ name: "isPrimary", value: false }, () => NOTHING)
     .with({ name: "published", value: true }, () => ({ text: "منتشرشده", tone: "success" }))
     .with({ name: "published", value: false }, () => ({ text: "پیش‌نویس", tone: "neutral" }))
     .with({ value: true }, () => ({ text: "فعال", tone: "success" }))

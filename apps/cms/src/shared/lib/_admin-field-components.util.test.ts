@@ -137,7 +137,7 @@ const MOBILE_CELL = {
 test("a list shows a status and a switch as a word", () => {
   assert.equal(cellOf({ name: "status", type: "select", options: ["paid"] }), STATUS_CELL);
   assert.equal(cellOf({ name: "kind", type: "select", options: ["fixed"] }), undefined);
-  for (const name of ["active", "isActive", "isDefault", "isEnabled", "published", "showOnHome"]) {
+  for (const name of ["active", "isActive", "isDefault", "isEnabled", "isPrimary", "published", "showOnHome"]) {
     assert.equal(cellOf({ name, type: "checkbox" }), STATUS_CELL, name);
   }
   assert.equal(cellOf({ name: "verifiedPurchase", type: "checkbox" }), undefined);

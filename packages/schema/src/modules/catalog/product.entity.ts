@@ -60,23 +60,46 @@ function reviewAggregateField(label: string) {
 export const productEntity = defineEntity({
   name: "Product",
   fields: {
-    title: field.text({ required: true, trim: true, }),
+    title: field.text({
+      payload: {
+        admin: { description: "مشتری همین نام را در سایت می‌بیند.", },
+        label: "نام محصول",
+      },
+      required: true,
+      trim: true,
+    }),
     slug,
     slugLock,
     searchKey: searchKeyFromField("title"),
     description: field.richText({
       nullable: true,
+      payload: {
+        admin: { description: "آنچه مشتری قبل از خرید باید بداند؛ مثل جنس، اندازه و کاربرد.", },
+        label: "توضیحات",
+      },
       schema: lexicalDocumentSchema,
     }),
     status: field.select({
       defaultValue: "draft",
-      payload: { index: true, },
+      labels: {
+        draft: "پیش‌نویس",
+        published: "منتشرشده",
+        retired: "دیگر فروخته نمی‌شود",
+      },
+      payload: {
+        admin: {
+          description: "فقط محصول «منتشرشده» در سایت دیده می‌شود. برای انتشار، حداقل یک مدل فعال و یک دسته‌بندی لازم است.",
+        },
+        index: true,
+        label: "وضعیت",
+      },
       values: [
         "draft",
         "published",
         "retired"
       ] as const,
     }),
+    // No page of the shop reads the two texts for Google, so the panel does not show them.
     seoTitle: field.text({ maxLength: 70, nullable: true, trim: true, }),
     seoDescription: field.textarea({
       maxLength: 170,
@@ -84,19 +107,31 @@ export const productEntity = defineEntity({
       trim: true,
     }),
     variants: inverseJoinField(
-      "product-variants", "product"
+      "product-variants",
+      "product",
+      "مدل‌ها",
+      "برای هر رنگ یا سایز یک مدل بسازید و قیمت و موجودی آن را وارد کنید. محصول بدون مدل فروخته نمی‌شود."
     ),
     categories: inverseJoinField(
-      "product-categories", "product"
+      "product-categories",
+      "product",
+      "دسته‌بندی‌ها",
+      "مشتری محصول را در این دسته‌بندی‌ها می‌بیند. حداقل یکی لازم است."
     ),
     media: inverseJoinField(
-      "product-media", "product"
+      "product-media",
+      "product",
+      "تصویرها",
+      "تصویرهای محصول را اضافه کنید و یکی را «تصویر اصلی» کنید."
     ),
     tags: inverseJoinField(
-      "product-tags", "product"
+      "product-tags",
+      "product",
+      "برچسب‌ها",
+      "برچسب‌ها به مشتری کمک می‌کنند محصول را راحت‌تر پیدا کند."
     ),
-    reviewCount: reviewAggregateField("تعداد دیدگاه‌های تأییدشده"),
-    ratingSum: reviewAggregateField("مجموع امتیاز دیدگاه‌های تأییدشده"),
+    reviewCount: reviewAggregateField("تعداد نظرهای تأییدشده"),
+    ratingSum: reviewAggregateField("مجموع امتیازها"),
   },
 });
 

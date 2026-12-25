@@ -10,23 +10,36 @@ const { slug, slugLock, } = canonicalSlug({
 export const categoryEntity = defineEntity({
   name: "Category",
   fields: {
-    title: field.text({ required: true, trim: true, }),
+    title: field.text({ payload: { label: "نام دسته‌بندی", }, required: true, trim: true, }),
     slug,
     slugLock,
-    description: field.textarea({ nullable: true, trim: true, }),
+    description: field.textarea({ nullable: true, payload: { label: "توضیحات", }, trim: true, }),
     image: field.upload({
       nullable: true,
-      payload: { label: "تصویر", maxDepth: 1, },
+      payload: {
+        admin: { description: "مشتری این تصویر را کنار نام دسته‌بندی می‌بیند.", },
+        label: "تصویر",
+        maxDepth: 1,
+      },
       relationTo: "media",
     }),
     parent: field.relationship({
       nullable: true,
-      payload: { index: true, label: "دسته والد", maxDepth: 1, },
+      payload: {
+        admin: { description: "اگر زیرمجموعه دسته‌بندی دیگری است، آن را انتخاب کنید. وگرنه خالی بگذارید.", },
+        index: true,
+        label: "دسته‌بندی بالاتر",
+        maxDepth: 1,
+      },
       relationTo: "categories",
     }),
     active: field.boolean({
       defaultValue: true,
-      payload: { index: true, label: "فعال", },
+      payload: {
+        admin: { description: "اگر خاموش باشد، مشتری آن را نمی‌بیند.", },
+        index: true,
+        label: "فعال",
+      },
     }),
     // The landing «دسته‌بندی‌ها» grid shows only categories with this tick (owner decision 2026-12-08).
     showOnHome: field.boolean({
@@ -37,15 +50,20 @@ export const categoryEntity = defineEntity({
     sortOrder: field.number({
       defaultValue: 0,
       integer: true,
-      payload: { index: true, label: "ترتیب نمایش", },
+      payload: {
+        admin: { description: "عدد کوچک‌تر، زودتر دیده می‌شود.", },
+        index: true,
+        label: "ترتیب نمایش",
+      },
     }),
+    // No page of the shop reads the two texts for Google, so the panel does not show them.
     seoTitle: field.text({ maxLength: 70, nullable: true, trim: true, }),
     seoDescription: field.textarea({ maxLength: 170, nullable: true, trim: true, }),
     children: inverseJoinField(
-      "categories", "parent"
+      "categories", "parent", "زیردسته‌ها"
     ),
     products: inverseJoinField(
-      "product-categories", "category"
+      "product-categories", "category", "محصولات"
     ),
   },
 });
