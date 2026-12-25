@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { APIError } from "payload";
+import { APIError, ValidationError } from "payload";
 
 import { Discounts } from "./discount.collection";
 
@@ -158,5 +158,65 @@ test("a refusal names its field, so the page can go to it, and its message is th
         return true;
       },
     );
+  }
+});
+
+type Data = Record<string, unknown>;
+
+/** Runs the hook of the whole operation and then those of the fields, in the order of Payload. */
+async function saveThroughFields(data: Data, operation: "create" | "update" = "create"): Promise<Data> {
+  let args = { data: { ...data } };
+
+  for (const hook of (Discounts.hooks?.beforeOperation ?? []) as unknown as ((arg: object) => unknown)[]) {
+    args = (await hook({ args, operation }) as typeof args | undefined) ?? args;
+  }
+  for (const field of Discounts.fields) {
+    if (!("name" in field) || !("hooks" in field) || !(field.name in args.data)) continue;
+    for (const hook of (field.hooks?.beforeValidate ?? []) as ((arg: object) => unknown)[]) {
+      args.data[field.name] = await hook({
+        data: args.data,
+        field,
+        operation,
+        path: [field.name],
+        req: { i18n: { language: "fa" }, t: (key: string) => key },
+        siblingData: args.data,
+        value: args.data[field.name],
+      });
+    }
+  }
+
+  return args.data;
+}
+
+// What payload-fields keeps in the form for an amount that it cannot read.
+const UNREADABLE = "ناخوانا";
+const percentage = { ...wholeDay, basisPoints: 1500, fixedAmount: null, kind: "percentage", maxDiscount: null };
+const fixed = { ...wholeDay, basisPoints: null, fixedAmount: 50_000, kind: "fixed", maxDiscount: null };
+
+test("what was typed for the other kind does not refuse a code, because its box is no longer on the page", async () => {
+  const leftOvers: [Data, Data][] = [
+    [fixed, { basisPoints: 5_000_000 }],
+    [fixed, { basisPoints: 0 }],
+    [fixed, { basisPoints: UNREADABLE }],
+    [fixed, { maxDiscount: UNREADABLE }],
+    [percentage, { fixedAmount: UNREADABLE }],
+  ];
+
+  for (const operation of ["create", "update"] as const) {
+    for (const [data, left] of leftOvers) {
+      assert.deepEqual(await saveThroughFields({ ...data, ...left }, operation), data);
+    }
+  }
+});
+
+test("a wrong entry of the chosen kind is refused at its box", async () => {
+  for (const wrong of [{ ...fixed, fixedAmount: UNREADABLE }, { ...percentage, basisPoints: 5_000_000 }, { ...percentage, maxDiscount: UNREADABLE }]) {
+    await assert.rejects(saveThroughFields(wrong), ValidationError);
+  }
+});
+
+test("a save that does not send the kind, or clears it, keeps what it sends", async () => {
+  for (const data of [{ fixedAmount: 1000 }, { basisPoints: 1500, maxDiscount: 1000 }, { basisPoints: 1500, kind: null }]) {
+    assert.deepEqual(await saveThroughFields(data, "update"), data);
   }
 });

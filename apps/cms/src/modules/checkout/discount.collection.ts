@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, CollectionConfig, JoinField } from "payload";
+import type { CollectionBeforeOperationHook, CollectionBeforeValidateHook, CollectionConfig, JoinField } from "payload";
 
 import { discountEntity } from "@repo/schema/checkout/discount";
 import { APIError } from "payload";
@@ -37,6 +37,28 @@ function edgeOfChosenDay(
   }
 }
 
+const noPercentage = { basisPoints: null, maxDiscount: null, };
+const noFixedAmount = { fixedAmount: null, };
+
+/** What belongs to the other kind only. The page shows no box for it. */
+const emptyForKind = (kind: unknown) => match(kind)
+  .with("fixed", () => noPercentage)
+  .with("percentage", () => noFixedAmount)
+  // Open input: a call may send no kind, or a wrong one, and the checks below answer that.
+  .otherwise(() => undefined);
+
+/**
+ * Empties what a person typed before they changed the kind. Payload sends a field without a box, too, and the checks
+ * of the fields run before `validateDiscount`: they would refuse a value that nobody can see or correct.
+ */
+const dropOtherKind: CollectionBeforeOperationHook = ({ args, }) => {
+  const data: unknown = "data" in args ? args.data : undefined;
+
+  return typeof data === "object" && data !== null && "kind" in data
+    ? { ...args, data: { ...data, ...emptyForKind(data.kind), }, }
+    : args;
+};
+
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {
   const value = { ...originalDoc, ...data, };
 
@@ -46,7 +68,7 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
         throw refusal("fixedAmount", "مبلغ تخفیف را وارد کنید؛ صفر قبول نیست.");
       }
 
-      return { basisPoints: null, maxDiscount: null, };
+      return noPercentage;
     })
     .with("percentage", () => {
       if (!Number.isInteger(value.basisPoints)
@@ -59,7 +81,7 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
         throw refusal("maxDiscount", "سقف مبلغ تخفیف باید بیشتر از صفر باشد. اگر سقف ندارد، آن را خالی بگذارید.");
       }
 
-      return { fixedAmount: null, };
+      return noFixedAmount;
     })
     // Open input: a row or a call may have no kind. The column allows that, so nothing else asks for it.
     .otherwise(() => {
@@ -124,6 +146,7 @@ export const Discounts: CollectionConfig = {
   fields: [...payloadFields(discountEntity).all(), ...targetTables],
   hooks: {
     beforeChange: [validateDiscountScopeChange],
+    beforeOperation: [dropOtherKind],
     beforeValidate: [validateDiscount],
   },
 };
