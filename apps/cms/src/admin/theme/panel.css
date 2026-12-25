@@ -322,14 +322,20 @@
   gap: var(--space-8) var(--space-12);
 }
 
-/* The coloured name of a status. Orange is only for work that waits for staff. */
-.status-label {
+/*
+ * The coloured name of a status. Orange is only for work that waits for staff. Payload adds the column `_status` of an
+ * article or a page after our plugin, so its own classes say there which colour it has.
+ */
+.status-label,
+.table .cell-_status [class*="selected--"] {
   display: inline-block;
   padding-inline: var(--space-12);
   border-radius: var(--radius-soft-sm);
   font-size: var(--text-caption);
   font-weight: 600;
   line-height: 28px;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .status-label--waiting {
@@ -337,12 +343,14 @@
   color: var(--accent);
 }
 
-.status-label--neutral {
+.status-label--neutral,
+.table .cell-_status :is(.selected--draft, .selected--changed) {
   background: var(--border);
   color: var(--foreground);
 }
 
-.status-label--success {
+.status-label--success,
+.table .cell-_status .selected--published {
   background: var(--theme-success-50);
   color: var(--success-soft-foreground);
 }
@@ -654,6 +662,7 @@ details.panel-card {
   .start-page__search,
   .panel-card,
   .status-label,
+  .table .cell-_status [class*="selected--"],
   .queue-count {
     border: 1px solid var(--accent);
   }

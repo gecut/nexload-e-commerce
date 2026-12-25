@@ -1,5 +1,9 @@
+import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
+import { NumberCell as NumberCell_077f3d56f24cf2309a462484eefc2875 } from '@/admin/lists/number-cell.comp.client'
 import { JalaliDateCell as JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b } from '@nexload-sdk/payload-fields/admin/jalali-date-cell'
 import { JalaliDateFieldComponent as JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4 } from '@nexload-sdk/payload-fields/admin/jalali-date-field'
+import { StatusCell as StatusCell_953300768c5f12a6190b515ad20c939a } from '@/admin/lists/status-cell.comp.client'
+import { CustomerCell as CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69 } from '@/admin/lists/customer-cell.comp.client'
 import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -18,7 +22,9 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
 import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
 import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
+import { BuyerCell as BuyerCell_150d1eddaa38eca09f0f235a2bee671e } from '@/admin/lists/buyer-cell.comp.client'
 import { PercentField as PercentField_4308fe79d5cff679f8ef38dc4274bf4a } from '@/admin/fields/percent-field.comp.client'
+import { StatusTabs as StatusTabs_54c9e2a425b8e63a152a238373734d51 } from '@/admin/lists/status-tabs.comp.client'
 import { CustomOrderActionsPanel as CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874 } from '@/admin/custom-orders/panel.comp'
 import { BoltCapacityField as BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46 } from '@/admin/custom-orders/bolt-capacity.comp'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -28,7 +34,6 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { RefundOrderLinkCell as RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
 import { RefundOrderLinkField as RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
-import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
 import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
 import { RefundAction as RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { SavedFilters as SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
@@ -57,8 +62,12 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
+  "@/admin/lists/number-cell.comp.client#NumberCell": NumberCell_077f3d56f24cf2309a462484eefc2875,
   "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell": JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b,
   "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent": JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4,
+  "@/admin/lists/status-cell.comp.client#StatusCell": StatusCell_953300768c5f12a6190b515ad20c939a,
+  "@/admin/lists/customer-cell.comp.client#CustomerCell": CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69,
   "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -77,7 +86,9 @@ export const importMap = {
   "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
   "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
   "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,
+  "@/admin/lists/buyer-cell.comp.client#BuyerCell": BuyerCell_150d1eddaa38eca09f0f235a2bee671e,
   "@/admin/fields/percent-field.comp.client#PercentField": PercentField_4308fe79d5cff679f8ef38dc4274bf4a,
+  "@/admin/lists/status-tabs.comp.client#StatusTabs": StatusTabs_54c9e2a425b8e63a152a238373734d51,
   "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel": CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874,
   "@/admin/custom-orders/bolt-capacity.comp#BoltCapacityField": BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -87,7 +98,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkCell": RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkField": RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a,
-  "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
   "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
   "@nexload-sdk/payment/payload/client#RefundAction": RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@nexload-sdk/payment/payload/client#SavedFilters": SavedFilters_cbf3c1a61fa235860dfd5fbaab6ec672,

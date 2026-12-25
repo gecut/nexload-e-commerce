@@ -37,10 +37,59 @@ test("the hint of a list view stands under the title of the list", () => {
   assert.equal(applyListView(collection, { columns: ["title"], hint: "راهنما" }).admin?.description, "راهنما");
 });
 
+const all = [
+  { label: "پرداخت‌شده", value: "paid" },
+  { label: "ارسال‌شده", value: "shipped" },
+];
+const withStatus = (admin?: CollectionConfig["admin"]): CollectionConfig => ({
+  slug: "things",
+  admin,
+  // The layout step has put the field into a container before the list half is read.
+  fields: [{ type: "row", fields: [{ name: "status", label: "وضعیت", type: "select", options: all }] }],
+});
+const statusTabs = (tabs: { label: string; value: string }[]) => ({
+  clientProps: { label: "وضعیت", tabs },
+  path: "@/admin/lists/status-tabs.comp.client#StatusTabs",
+});
+
+test("tabs stand above the table, with the words of the status and in the order of the entry", () => {
+  const { admin } = applyListView(withStatus(), { columns: ["status"], tabs: ["shipped", "paid"] });
+
+  assert.deepEqual(admin?.components, { beforeListTable: [statusTabs([...all].reverse())] });
+});
+
+test("our tabs take the place of the filter buttons of a package, and the other slots stay", () => {
+  const { admin } = applyListView(
+    withStatus({
+      components: { beforeList: ["@/a#A"], beforeListTable: [{ path: "@nexload-sdk/payment/payload/client#SavedFilters" }] },
+    }),
+    { columns: ["status"], tabs: ["paid"] },
+  );
+
+  assert.deepEqual(admin?.components, {
+    beforeList: ["@/a#A"],
+    beforeListTable: [statusTabs([{ label: "پرداخت‌شده", value: "paid" }])],
+  });
+});
+
+test("a tab that is no status stops the start and is named", () => {
+  assert.throws(
+    () => applyListView(withStatus(), { columns: ["status"], tabs: ["paid", "lost"] }),
+    /things.*"lost"/u,
+  );
+  assert.throws(() => applyListView(collection, { columns: ["title"], tabs: ["paid"] }), /things.*"paid"/u);
+});
+
+test("a list without tabs keeps its slot", () => {
+  const components = { beforeListTable: ["@/a#A"] };
+
+  assert.deepEqual(applyListView(withStatus({ components }), { columns: ["status"] }).admin?.components, components);
+});
+
 // The words under the title come from the copy file, the columns from Appendix B of the design.
 const lists = {
   "custom-orders": {
-    columns: ["number", "status", "customer", "orderTotal", "createdAt", "totalQuantity"],
+    columns: ["number", "status", "customerSnapshot", "orderTotal", "createdAt", "totalQuantity"],
     description:
       "سفارش را باز کنید تا طرح، مبلغ‌ها و کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.",
     tabs: ["deposit-paid", "design-review", "in-production", "ready-to-ship", "shipped"],
@@ -57,7 +106,7 @@ const lists = {
     tabs: ["new", "in-review", "resolved"],
   },
   orders: {
-    columns: ["number", "status", "customer", "finalAmount", "createdAt"],
+    columns: ["number", "status", "customerSnapshot", "finalAmount", "createdAt"],
     description:
       "سفارش را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.",
     tabs: ["paid", "processing", "shipped", "delivered"],
@@ -74,6 +123,38 @@ for (const slug of ["custom-orders", "customers", "inquiries", "orders"] as cons
     assert.deepEqual(admin.listSearchableFields, listSearchFields[slug]);
     assert.deepEqual(admin.pagination, { defaultLimit: 25, limits: [25, 50, 100] });
     assert.deepEqual(adminViews[slug]?.list.tabs, lists[slug].tabs);
+  });
+}
+
+// The words of the copy file, «زبانه‌های بالای فهرست‌ها»; «همه» belongs to the component.
+const tabWords = {
+  "custom-orders": {
+    "deposit-paid": "بیعانه پرداخت‌شده",
+    "design-review": "در حال بررسی طرح",
+    "in-production": "در حال تولید",
+    "ready-to-ship": "آماده ارسال",
+    shipped: "ارسال‌شده",
+  },
+  "order-refunds": { paid: "واریزشده", pending: "در انتظار واریز", rejected: "ردشده" },
+  orders: {
+    delivered: "تحویل‌شده",
+    paid: "پرداخت‌شده",
+    processing: "در حال آماده‌سازی",
+    shipped: "ارسال‌شده",
+  },
+};
+
+for (const [slug, words] of Object.entries(tabWords)) {
+  test(`the tabs of ${slug} have the words of its statuses`, async () => {
+    const { collections } = await configPromise;
+    const components = collections.find((candidate) => candidate.slug === slug)?.admin.components;
+    const tabs = (adminViews[slug]?.list.tabs ?? []).map((value) => ({
+      label: (words as Record<string, string>)[value],
+      value,
+    }));
+
+    assert.equal(tabs.length, Object.keys(words).length);
+    assert.deepEqual(components?.beforeListTable, [statusTabs(tabs as { label: string; value: string }[])]);
   });
 }
 

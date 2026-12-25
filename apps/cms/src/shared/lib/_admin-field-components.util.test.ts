@@ -125,6 +125,52 @@ test("a field that somebody may change stays without the class", () => {
   assert.deepEqual(attachFieldComponents(fields), fields);
 });
 
+const cellOf = (field: Field) => (
+  attachFieldComponents([field])[0]?.admin?.components as undefined | { Cell?: unknown }
+)?.Cell;
+const STATUS_CELL = "@/admin/lists/status-cell.comp.client#StatusCell";
+const MOBILE_CELL = {
+  clientProps: { kind: "mobile" },
+  path: "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell",
+};
+
+test("a list shows a status and a switch as a word", () => {
+  assert.equal(cellOf({ name: "status", type: "select", options: ["paid"] }), STATUS_CELL);
+  assert.equal(cellOf({ name: "kind", type: "select", options: ["fixed"] }), undefined);
+  for (const name of ["active", "isActive", "isEnabled", "published", "showOnHome"]) {
+    assert.equal(cellOf({ name, type: "checkbox" }), STATUS_CELL, name);
+  }
+  assert.equal(cellOf({ name: "verifiedPurchase", type: "checkbox" }), undefined);
+});
+
+test("a list shows people by name and mobile", () => {
+  assert.equal(
+    cellOf({ name: "customerSnapshot", type: "group", fields: [] }),
+    "@/admin/lists/buyer-cell.comp.client#BuyerCell",
+  );
+  assert.equal(cellOf({ name: "shippingAddressSnapshot", type: "group", fields: [] }), undefined);
+  assert.deepEqual(cellOf({ name: "phone", type: "text" }), MOBILE_CELL);
+  assert.deepEqual(cellOf({ name: "recipientPhone", type: "text" }), MOBILE_CELL);
+  assert.equal(cellOf({ name: "title", type: "text" }), undefined);
+  assert.equal(
+    cellOf({ name: "owner", type: "relationship", relationTo: "customers" }),
+    "@/admin/lists/customer-cell.comp.client#CustomerCell",
+  );
+  assert.equal(cellOf({ name: "product", type: "relationship", relationTo: "products" }), undefined);
+});
+
+test("a list shows every other number with Persian digits", () => {
+  assert.equal(cellOf({ name: "stockQuantity", type: "number" }), "@/admin/lists/number-cell.comp.client#NumberCell");
+  assert.equal(cellOf({ name: "basisPoints", type: "number" }), undefined, "a percent is no column");
+});
+
+test("a cell of its own stays, as the one of an amount", () => {
+  const own = { path: "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell" };
+
+  assert.equal(cellOf({ name: "price", type: "number", admin: { components: { Cell: own } } }), own);
+  assert.equal(cellOf({ name: "phone", type: "text", admin: { components: { Cell: own } } }), own);
+});
+
 const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as undefined | { className?: string })?.className;
 
 test("a relationship to an entry whose title is a code or a mobile is read from left to right", () => {
@@ -188,10 +234,9 @@ test("a stored text with a component of its own hands its lock to that component
 });
 
 test("a number that holds basis points gets the percent field, and no column or filter", () => {
-  const [discount, tax, price] = attachFieldComponents([
+  const [discount, tax] = attachFieldComponents([
     { name: "basisPoints", type: "number", min: 1 },
     { name: "tax", type: "group", fields: [{ name: "rateBasisPoints", type: "number", admin: { readOnly: true } }] },
-    { name: "price", type: "number" },
   ]);
   const admin = {
     components: { Field: "@/admin/fields/percent-field.comp.client#PercentField" },
@@ -205,7 +250,6 @@ test("a number that holds basis points gets the percent field, and no column or 
     type: "group",
     fields: [{ name: "rateBasisPoints", type: "number", admin: { ...admin, className: "field-stored", readOnly: true } }],
   });
-  assert.deepEqual(price, { name: "price", type: "number" });
 });
 
 test("a text whose name ends like a percent stays as it is", () => {

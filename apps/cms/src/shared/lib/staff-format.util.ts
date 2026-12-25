@@ -1,5 +1,6 @@
 import { formatJalali, TEHRAN_TIME_ZONE } from "@nexload-sdk/persian/date";
 import { formatNumber } from "@nexload-sdk/persian/digits";
+import { formatIranMobile } from "@nexload-sdk/persian/mobile";
 import { formatMoney, money } from "@nexload-sdk/persian/money";
 import { formatRelativeTime } from "@nexload-sdk/persian/relative";
 
@@ -14,6 +15,11 @@ export function formatStaffNumber(value: number): string {
 /** «۱٬۲۵۰٬۰۰۰ تومان». Toman are whole: a fraction throws a `RangeError`, so round the sum of an SQL read first. */
 export function formatToman(value: number): string {
   return formatMoney(money(value, "IRT")) ?? formatNumber(value);
+}
+
+/** «0912 123 4567» for a stored mobile. Any other number stays as it is stored. */
+export function formatStaffMobile(value: string): string {
+  return formatIranMobile(value) ?? value;
 }
 
 /** «۲ دی ۱۴۰۵، ۱۴:۳۰», on the Tehran clock. */

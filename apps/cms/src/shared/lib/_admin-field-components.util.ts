@@ -79,6 +79,33 @@ function attachPercentComponent(field: NumberField): NumberField {
   } as NumberField;
 }
 
+const switches = new Set(["active", "isActive", "isEnabled", "published", "showOnHome"]);
+const mobiles = new Set(["phone", "recipientPhone"]);
+const listCell = (name: string) => `@/admin/lists/${name}`;
+
+/** The cell of a list for this field, or nothing when the one of Payload is right. */
+const readableCell = (field: Field) => match(field)
+  .with({ name: "status", type: "select" }, () => listCell("status-cell.comp.client#StatusCell"))
+  .with({ name: P.when((name) => switches.has(name)), type: "checkbox" }, () => listCell("status-cell.comp.client#StatusCell"))
+  .with({ name: "customerSnapshot", type: "group" }, () => listCell("buyer-cell.comp.client#BuyerCell"))
+  .with({ name: P.when((name) => mobiles.has(name)), type: "text" }, () => ({
+    clientProps: { kind: "mobile" },
+    path: "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell",
+  }))
+  .with({ relationTo: "customers", type: "relationship" }, () => listCell("customer-cell.comp.client#CustomerCell"))
+  .with({ type: "number" }, () => listCell("number-cell.comp.client#NumberCell"))
+  // Fields are open: every other type and name keeps the cell of Payload.
+  .otherwise(() => undefined);
+
+function attachCell(field: Field): Field {
+  const Cell = readableCell(field);
+  const own = field.admin?.components;
+
+  return Cell === undefined || (own && "Cell" in own && own.Cell)
+    ? field
+    : { ...field, admin: { ...field.admin, components: { ...own, Cell } } } as Field;
+}
+
 /** A component of the package, such as the one for a Sheba, gets only the lock of the permissions, as a date does. */
 function handOnLock(field: TextField): TextField {
   const component = field.admin?.components?.Field;
@@ -103,11 +130,11 @@ function attachComponents(field: Field): Field {
   if (field.type === "date") {
     return attachDateComponents(field);
   }
-  if (field.type === "text") {
-    return handOnLock(field);
+  if (holdsBasisPoints(field)) {
+    return attachPercentComponent(field);
   }
 
-  return holdsBasisPoints(field) ? attachPercentComponent(field) : field;
+  return attachCell(field.type === "text" ? handOnLock(field) : field);
 }
 
 const isStored = (field: Field) => (

@@ -1266,7 +1266,7 @@ export function statusCellView(
 // StatusCell, BuyerCell, CustomerCell, NumberCell: (props: DefaultCellComponentProps) => ReactNode
 ```
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `activeTab`: `undefined`, `{}` and `{ or: [] }` (what Payload leaves after the last filter is removed) give `null`. `{ status: { equals: "paid" } }` and `{ or: [{ and: [{ status: { equals: "paid" } }] }] }` (the form of the filter panel) give `"paid"`. `{ status: { in: ["paid"] } }` and status plus a second condition, in either form, give `undefined`.
   - `applyListView` for `orders`: `admin.components.beforeListTable` is exactly one entry, `@/admin/lists/status-tabs.comp.client#StatusTabs`, whose `clientProps.tabs` have the values of Appendix B and the words of the copy file, §زبانه‌های بالای فهرست‌ها. A collection that already has a `SavedFilters` entry there keeps only ours. A tab that is no option of `status` throws an error naming the collection and the tab. Without `tabs` the slot is untouched. The columns of `orders` and `custom-orders` now equal Appendix B.
   - `statusCellView`: status `paid` of `orders` gives the option's label and `waiting`; an unknown value prints itself; `null` gives «—», `neutral`. `active`, `isActive`, `isEnabled`: true «فعال» `success`, false «غیرفعال» `neutral`. `published`: «منتشرشده» `success`, «پیش‌نویس» `neutral`. `showOnHome`: «در صفحه اصلی» and «—», both `neutral`.
@@ -1281,20 +1281,20 @@ export function statusCellView(
 | relationship with `relationTo: "customers"`                                            | `CustomerCell`: the mobile of the loaded customer, same form, `dir="ltr"`                           |
 | every other `number`                                                                   | `NumberCell`: `formatStaffNumber`, «—» when empty                                                   |
 
-- [ ] **Step 2:** Run `cd apps/cms && bun test src/admin/lists src/shared/lib`. Expected: FAIL, "Cannot find module './_status-tabs.util'".
-- [ ] **Step 3: Implement the tabs:** a `role="group"` named by the label of the `status` field, with one `<button type="button" aria-pressed>` per tab, «همه» first. A click calls `handleWhereChange?.(tabWhere(value))`: it replaces the filters of the panel and keeps the typed search. Always the short form of `tabWhere`; the long form would open Payload's filter panel after a reload. No counts. `applyListView` finds `status` with `mapFields`, because the layout step has already put it into a container.
-- [ ] **Step 4: Implement the cells.** `StatusCell` and `NumberCell` render `DefaultCell` with the finished text and `field: { name, type: "text", admin: {} }`, so the link survives when a person moves the column to the front. `StatusCell` passes `className="status-label status-label--<tone>"`. `CustomerCell` asks `getRelationships([{ relationTo: "customers", value: id }])` once and reads `documents.customers?.[id]`; «—» while it loads or when it may not be read.
-- [ ] **Step 5: Write `list.css`,** colours only from tokens:
+- [x] **Step 2:** Run `cd apps/cms && bun test src/admin/lists src/shared/lib`. Expected: FAIL, "Cannot find module './_status-tabs.util'".
+- [x] **Step 3: Implement the tabs:** a `role="group"` named by the label of the `status` field, with one `<button type="button" aria-pressed>` per tab, «همه» first. A click calls `handleWhereChange?.(tabWhere(value))`: it replaces the filters of the panel and keeps the typed search. Always the short form of `tabWhere`; the long form would open Payload's filter panel after a reload. No counts. `applyListView` finds `status` with `mapFields`, because the layout step has already put it into a container.
+- [x] **Step 4: Implement the cells.** `StatusCell` and `NumberCell` render `DefaultCell` with the finished text and `field: { name, type: "text", admin: {} }`, so the link survives when a person moves the column to the front. `StatusCell` passes `className="status-label status-label--<tone>"`. `CustomerCell` asks `getRelationships([{ relationTo: "customers", value: id }])` once and reads `documents.customers?.[id]`; «—» while it loads or when it may not be read.
+- [x] **Step 5: Write `list.css`,** colours only from tokens:
   - `status-label` with four tones; `.cell-_status .selected--published` looks like `success`, `.selected--draft` and `.selected--changed` like `neutral` (Payload adds `_status` after our plugin). `.cell-phone > *` and `.cell-recipientPhone > *`: `direction: ltr; unicode-bidi: isolate`, or the three number groups swap places.
   - Tabs: one line that scrolls inside itself; 44 px high on touch.
   - Up to 768 px one rule for every `.table table` (lists, drawers, tables inside a page): `thead` only for screen readers, each `tr` a two-column grid card with `position: relative`. Count cells with `:nth-child(n of :not(.cell-_select))`, which also works when the select box is missing: 1 and 2 share the first line, 3 the second, 4 and 5 the third, 6 and later are hidden. `.cell-_select` stands at the end of the second line. The link or button of cell 1 gets `::after { position: absolute; inset: 0 }`, so the whole card opens the document; `.cell-_select` lies above it with 44 px.
   - The short words of the copy file, §فهرست‌ها و جدول‌های داخل صفحه, as `::before` of `.cell-stockQuantity`, `.cell-quantity` and `.cell-totalQuantity`, `.cell-minimumOrderQuantity`, `.cell-rating`, `.cell-tries`; only up to 768 px.
   - In an empty `.relationship-table` the `h3` of the no-results block is hidden, so one sentence stays.
-- [ ] **Step 6:** Run `generate:importmap`, the tests of Step 2, `pnpm check-types`, `node scripts/check-design-tokens.mjs`. Expected: PASS.
+- [x] **Step 6:** Run `generate:importmap`, the tests of Step 2, `pnpm check-types`, `node scripts/check-design-tokens.mjs`. Expected: PASS.
 - [ ] **Step 7: Check in the panel.** First press «برگشت چیدمان پنل به حالت اول» on the account page of both users: saved columns win over the new defaults. Then as employee, `orders` and `custom-orders`, at 390, 768 and 1280 px: a tab filters, `?where[status][equals]=…` survives a reload with the same tab pressed, the filter panel stays closed, a typed search stays, «همه» shows everything again. A link of the start page presses its tab. At 390 px `document.documentElement.scrollWidth === innerWidth`, and an order card shows number, state, buyer, amount and date (proves check 14 for lists, 15 for tabs).
   - A customer without an address shows one sentence in the empty table.
   - To prove: `:nth-child(… of …)` and the stretched link in Safari on an iPhone simulator. Fallback: mark the cells with `.cell-_select ~ td:nth-child(…)` in a second rule set.
-- [ ] **Step 8: Commit** `feat(cms): add status tabs, readable cells and phone cards to every list`
+- [x] **Step 8: Commit** `feat(cms): add status tabs, readable cells and phone cards to every list`
 
 ### Task 35: Customers, reviews (B4) and messages
 

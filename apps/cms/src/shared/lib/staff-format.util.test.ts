@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatAge, formatStaffDate, formatStaffDateTime, formatStaffNumber, formatToman } from "./staff-format.util";
+import {
+  formatAge,
+  formatStaffDate,
+  formatStaffDateTime,
+  formatStaffMobile,
+  formatStaffNumber,
+  formatToman,
+} from "./staff-format.util";
 
 const now = new Date("2026-12-23T11:00:00.000Z");
 const HOUR_MS = 60 * 60_000;
@@ -15,6 +22,11 @@ test("a date with time is Jalali, in Persian digits and on the Tehran clock", ()
 test("a date without time is the day in Tehran", () => {
   assert.equal(formatStaffDate(now), "۲ دی ۱۴۰۵");
   assert.equal(formatStaffDate("2026-12-23T21:00:00.000Z"), "۳ دی ۱۴۰۵");
+});
+
+test("a mobile is read in three groups, and any other number as it is stored", () => {
+  assert.equal(formatStaffMobile("+989121234567"), "0912 123 4567");
+  assert.equal(formatStaffMobile("+4915112345678"), "+4915112345678");
 });
 
 test("a number has Persian digits and groups", () => {

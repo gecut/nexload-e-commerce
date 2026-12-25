@@ -21,7 +21,8 @@
 /* A button of 44px beside a title line of 42px does not push the title and the sentence down. On a phone the line has */
 /* 30px, and there the button keeps its height, else it would touch the sentence. */
 @media (min-width: 769px) {
-  .template-default__wrap :is(.list-header__title-actions, .list-header__actions) {
+  .template-default__wrap
+    :is(.list-header__title-actions, .list-header__actions) {
     margin-block: -1px;
   }
 }
@@ -97,6 +98,71 @@
 @media (max-width: 768px) {
   .search-bar__actions {
     padding-inline-start: 0;
+  }
+}
+
+/* Statuses above a table: one line that scrolls inside itself. The space around the buttons is for the focus ring. */
+.status-tabs {
+  display: flex;
+  gap: var(--space-8);
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--space-4);
+  scrollbar-width: none;
+}
+
+.collection-list__wrap > .status-tabs {
+  margin-block-end: var(--space-12);
+}
+
+/* On a phone the line reaches the edge of the screen, so a button that is cut there says that more follow. */
+@media (max-width: 768px) {
+  .status-tabs {
+    margin-inline: calc(-1 * var(--page-edge));
+    padding-inline: var(--page-edge);
+    scroll-padding-inline: var(--page-edge);
+  }
+}
+
+.status-tabs__tab {
+  flex-shrink: 0;
+  min-height: var(--spacing-control-sm);
+  padding-inline: var(--space-16);
+  border: var(--box-edge, 0);
+  border-radius: var(--radius-control);
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .status-tabs__tab:hover {
+    background: var(--surface-tertiary);
+  }
+}
+
+.status-tabs__tab:active {
+  background: var(--border);
+}
+
+.status-tabs__tab[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--background);
+}
+
+/* The colours of the person replace the fill that marks the pressed tab. */
+@media (forced-colors: active) {
+  .status-tabs__tab[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }
 
@@ -243,12 +309,37 @@
   white-space: normal;
 }
 
-.table .cell-filename {
-  min-width: 240px;
+@media (min-width: 769px) {
+  .table .cell-filename {
+    min-width: 240px;
+  }
+
+  .relationship-table td:first-child {
+    min-width: 160px;
+  }
 }
 
-.relationship-table td:first-child {
-  min-width: 160px;
+/* The same mark as in a form: what staff copy, such as a mobile or a code, is read from left to right. */
+.table .ltr-field {
+  direction: ltr;
+  text-align: end;
+  unicode-bidi: isolate;
+}
+
+.buyer-cell {
+  display: grid;
+  line-height: 1.5;
+}
+
+.buyer-cell__mobile {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  text-align: end;
+}
+
+/* Payload prints two sentences in an empty table, and the second one says it all. */
+.relationship-table .no-results h3 {
+  display: none;
 }
 
 .relationship-table .drawer-link {
@@ -310,4 +401,211 @@
   width: var(--spacing-control-sm);
   height: var(--spacing-control-sm);
   border-radius: var(--radius-control);
+}
+
+/*
+ * On a phone every row is a card: first and second column on the first line, the third on the second, the fourth and
+ * fifth on the third. The columns are counted without the box for selecting, which a table inside a page does not have.
+ */
+@media (max-width: 768px) {
+  .table,
+  .collection-list .table {
+    display: block;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .collection-list .table::after {
+    content: none;
+  }
+
+  .table table {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Only for screen readers. Its buttons would take a focus that nobody sees. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    & :is(button, input) {
+      visibility: hidden;
+    }
+  }
+
+  .table tbody {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    align-items: center;
+    gap: var(--space-4) var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    border: var(--box-edge, 0);
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+  }
+
+  /* A cell is no box of its own, so the link of the first one can fill the card. */
+  .table tbody td {
+    position: static;
+    z-index: auto;
+    display: none;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    padding: 0;
+  }
+
+  .table tbody td:nth-child(-n + 5 of :not(.cell-_select, .cell-_dragHandle)) {
+    display: block;
+  }
+
+  .table tbody td:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 1 / 1;
+    font-weight: 600;
+
+    & :is(a, button) {
+      position: static;
+    }
+
+    & :is(a, button)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+    }
+
+    /* The ring stands around what a tap opens: the card. */
+    & :is(a, button):focus-visible {
+      outline: 0;
+    }
+
+    & :is(a, button):focus-visible::after {
+      outline: var(--accessibility-outline);
+      outline-offset: var(--accessibility-outline-offset);
+    }
+  }
+
+  .table tbody td:nth-child(2 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .table tbody td:nth-child(3 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  /* Its line ends before the box for selecting. */
+  .table
+    tbody
+    .cell-_select
+    ~ td:nth-child(3 of :not(.cell-_select, .cell-_dragHandle)) {
+    padding-inline-end: var(--spacing-control);
+  }
+
+  .table tbody td:nth-child(4 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 3 / 1;
+  }
+
+  .table tbody td:nth-child(5 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 3 / 2;
+    justify-self: end;
+    color: var(--muted);
+    text-align: end;
+  }
+
+  /* The box itself ends where the words above and below it end, and the finger has 44px around it. */
+  .table tbody .cell-_select {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-area: 2 / 2;
+    justify-self: end;
+    place-items: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    margin-inline-end: calc((20px - var(--spacing-control)) / 2);
+
+    & .checkbox-input__input {
+      margin: 0;
+    }
+  }
+
+  /* A link in a later column has its own goal, so it stands above the one of the card. */
+  .table
+    tbody
+    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)))
+    a {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The heading of a column is not on the card, so a bare number says what it counts. */
+  .table
+    :is(
+      .cell-stockQuantity,
+      .cell-quantity,
+      .cell-totalQuantity,
+      .cell-minimumOrderQuantity,
+      .cell-rating,
+      .cell-tries
+    ) {
+    &::before {
+      content: var(--count-of) " ";
+      color: var(--muted);
+    }
+
+    & > * {
+      display: inline;
+    }
+  }
+
+  .table .cell-stockQuantity {
+    --count-of: "موجودی";
+  }
+
+  .table :is(.cell-quantity, .cell-totalQuantity) {
+    --count-of: "تعداد";
+  }
+
+  .table .cell-minimumOrderQuantity {
+    --count-of: "حداقل سفارش";
+  }
+
+  .table .cell-rating {
+    --count-of: "امتیاز";
+  }
+
+  .table .cell-tries {
+    --count-of: "تعداد تلاش";
+  }
+
+  /* Inside a page the cards stand on the grey card of the form, so they are white and need no white ground. */
+  .relationship-table .table {
+    padding: 0;
+    background: none;
+  }
+
+  .relationship-table .table tbody tr {
+    background: var(--field-background);
+  }
+}
+
+/* In a very narrow window, or with a large zoom, the longest status takes two lines instead of covering the number. */
+@media (max-width: 360px) {
+  .table .status-label {
+    white-space: normal;
+  }
 }

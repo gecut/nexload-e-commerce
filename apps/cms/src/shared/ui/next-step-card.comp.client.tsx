@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
 
 import type { StatusTone } from "@/shared/lib/status-tones.constants";
 
-import { formatStaffDateTime } from "@/shared/lib/staff-format.util";
-import { formatIranMobile } from "@nexload-sdk/persian/mobile";
+import { formatStaffDateTime, formatStaffMobile } from "@/shared/lib/staff-format.util";
 
 import { usePanelBlocked } from "./panel-blocked.provider";
 import { SummaryList } from "./summary-list.comp";
@@ -20,7 +19,7 @@ const ReceiverSummary = ({ receiver }: ReceiverSummaryProps) => (
     <SummaryList
       rows={[
         { label: "نام", value: receiver.name },
-        { label: "شماره موبایل", value: <bdi dir="ltr">{formatIranMobile(receiver.mobile) ?? receiver.mobile}</bdi> },
+        { label: "شماره موبایل", value: <bdi dir="ltr">{formatStaffMobile(receiver.mobile)}</bdi> },
         { label: "نشانی", value: receiver.address },
         { label: "کد پستی", value: <bdi dir="ltr">{receiver.postalCode}</bdi> },
       ]}

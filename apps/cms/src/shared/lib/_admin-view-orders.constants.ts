@@ -35,7 +35,6 @@ const receiverAndShipping: FormEntry[] = [
   { fields: [["firstName", "lastName"], "phone"], group: "customerSnapshot" },
 ];
 
-// The buyer is the column `customer`: the stored snapshot is a group, and Payload shows no group without its own cell.
 export const orderViews: Record<string, AdminView> = {
   "custom-order-adjustments": {
     form: ["customOrder", "amount", "reason", "actorName", { technical: ["actorId"] }],
@@ -104,7 +103,7 @@ export const orderViews: Record<string, AdminView> = {
       { offForm: ["status", "events", "adjustments", "files", "createdAt"] },
     ],
     list: {
-      columns: ["number", "status", "customer", "orderTotal", "createdAt", "totalQuantity"],
+      columns: ["number", "status", "customerSnapshot", "orderTotal", "createdAt", "totalQuantity"],
       search: listSearchFields["custom-orders"],
       tabs: ["deposit-paid", "design-review", "in-production", "ready-to-ship", "shipped"],
     },
@@ -185,7 +184,7 @@ export const orderViews: Record<string, AdminView> = {
       { offForm: ["status", "events", "createdAt"] },
     ],
     list: {
-      columns: ["number", "status", "customer", "finalAmount", "createdAt"],
+      columns: ["number", "status", "customerSnapshot", "finalAmount", "createdAt"],
       search: listSearchFields.orders,
       tabs: ["paid", "processing", "shipped", "delivered"],
     },
