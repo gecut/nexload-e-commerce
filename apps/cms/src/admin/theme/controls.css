@@ -350,10 +350,17 @@ label.field-label:not(.unstyled) {
   text-align: end;
 }
 
-/* The title of a document is a name, a number or a mobile, so its own first letter gives the direction. */
+/*
+ * The title of a document is a name, a number or a mobile, so its own first letter gives the direction: on its page,
+ * in a relationship and in the menu of one. `start` would follow the letter, too, so the side comes from the parent;
+ * Chrome and Safari know that word only with their prefix.
+ */
 .relationship--single-value__text,
-.doc-header__title,
+.react-select .rs__option,
+.render-title,
 .step-nav__last {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
   unicode-bidi: plaintext;
 }
 
