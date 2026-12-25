@@ -4,6 +4,7 @@ import { useForm, useFormProcessing, useFormSubmitted } from "@payloadcms/ui";
 import { useEffect, useRef } from "react";
 
 import { lookFor } from "./_look-for.util";
+import { WRONG_FIELD_SENTENCE } from "./_wrong-field.constants";
 
 const isDrawn = (element: Element) => element.getClientRects().length > 0;
 
@@ -20,7 +21,7 @@ const controls = [
 
 /** A list and an open section count the errors in them, too, so the mark of what is closed comes before theirs. */
 const marks = [
-  ".field-error",
+  WRONG_FIELD_SENTENCE,
   ":is(.collapsible--collapsed > .collapsible__toggle-wrap, .tabs-field__tab-button:not(.tabs-field__tab-button--active)) .error-pill",
   ".error-pill",
 ];
