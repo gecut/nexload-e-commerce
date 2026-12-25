@@ -483,22 +483,48 @@ details.panel-card {
   margin: var(--space-8) 0 0;
 }
 
-/* The button of the browser inside the box: as high as the box, less the same edge on every side */
-.panel-input--file {
-  padding: 4px;
+/* The choice of a file: a button and the name inside the box, with the same edge on every side. The input of the */
+/* browser lies over them and is not seen, because it would show words in the language of the browser. */
+.panel-field > .panel-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: auto;
+  min-height: var(--spacing-control);
+  padding: var(--space-4);
 }
 
-.panel-input--file::file-selector-button {
-  height: calc(var(--spacing-control) - 8px);
-  margin: 0;
-  margin-inline-end: var(--space-12);
-  padding: 0 var(--space-12);
-  border: 0;
+.panel-file__button {
+  flex-shrink: 0;
+  padding-inline: var(--space-12);
   border-radius: var(--radius-soft-sm);
   background: var(--surface-tertiary);
-  color: var(--foreground);
-  font: inherit;
+  line-height: calc(var(--spacing-control) - 2 * var(--space-4));
+}
+
+.panel-file__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-file__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   cursor: pointer;
+}
+
+/* The button of the browser would keep the arrow over a part of the box. */
+.panel-file__input::file-selector-button {
+  cursor: pointer;
+}
+
+.panel-file__input[aria-disabled="true"],
+.panel-file__input[aria-disabled="true"]::file-selector-button {
+  cursor: auto;
 }
 
 /* What was read from the typed text. It stands there from the start, so that a screen reader hears it change. */

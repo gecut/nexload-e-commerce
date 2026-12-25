@@ -307,6 +307,18 @@ void test("the open change of the amount is a named group", () => {
   assert.deepEqual(groupsOf(drawOpenChange()), ["تغییر مبلغ"]);
 });
 
+void test("the choice of a file speaks Persian in every browser", () => {
+  const html = draw({ configurationSnapshot: withPlacement, files: [file] });
+  const input = /<input[^>]*type="file"[^>]*>/u.exec(html)?.[0] ?? "";
+  const idOf = (attribute: string) => new RegExp(` ${attribute}="([^"]+)"`, "u").exec(input)?.[1] ?? "";
+
+  assert.ok(textOf(html).includes("|تعویض فایل طرح|انتخاب فایل|فایلی انتخاب نشده است|"), textOf(html));
+  assert.ok(html.includes(`for="${idOf("id")}">تعویض فایل طرح</label>`));
+  assert.match(html, new RegExp(`id="${idOf("aria-describedby")}"[^>]*>فایلی انتخاب نشده است<`, "u"));
+  // The browser would show its own English words as a tooltip.
+  assert.equal(idOf("title"), "فایلی انتخاب نشده است");
+});
+
 void test("the account has the whole amount, what is paid and what is left", () => {
   const html = draw({ balanceAmount: 2_500_000, balancePaid: 1_000_000, depositPaid: 2_500_000 });
   const [total, paid, left] = [formatToman(5_000_000), formatToman(3_500_000), formatToman(1_500_000)];

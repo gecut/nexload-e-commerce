@@ -466,7 +466,9 @@
 | بدون فایل | فایل فعالی ثبت نشده است. | هنوز فایلی فرستاده نشده است. | — | admin/custom-orders/_placements.comp.tsx |
 | تعویض فایل | جایگزینی فایل طرح / دلیل جایگزینی (الزامی) | تعویض فایل طرح / دلیل تعویض | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه تعویض | ثبت جایگزینی فایل | تعویض فایل | — | admin/custom-orders/_placements.comp.tsx |
-| فایل انتخاب نشده است | — | فایل تازه را انتخاب کنید. | — | admin/custom-orders/_placements.comp.tsx |
+| دکمه انتخاب فایل | متن مرورگر، مثل Choose File | انتخاب فایل | — | admin/custom-orders/_file-field.comp.tsx |
+| کنار دکمه، قبل از انتخاب | متن مرورگر، مثل No file chosen | فایلی انتخاب نشده است | — | admin/custom-orders/_file-field.comp.tsx |
+| فایل انتخاب نشده است | — | فایل تازه را انتخاب کنید. | — | admin/custom-orders/_file-field.comp.tsx |
 | فایل خوانده نمی‌شود | — | این فایل خوانده نشد. دوباره انتخابش کنید. | — | admin/custom-orders/_operations.adapter.ts |
 | فایل‌های قبلی | تاریخچه فایل‌های قبلی / جایگزین‌شده | فایل‌های قبلی / تعویض‌شده | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه فایل قبلی | دانلود | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |

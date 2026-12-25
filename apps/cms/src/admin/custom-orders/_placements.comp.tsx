@@ -7,11 +7,12 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import type { PanelRefusal } from "@/shared/ui/staff-panel.hook";
 
 import { formatStaffDateTime, formatToman } from "@/shared/lib/staff-format.util";
-import { usePanelBlocked } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { refusalAt } from "@/shared/ui/panel-notice.util";
 import { PanelReasonField } from "@/shared/ui/panel-reason-field.comp";
 import { SummaryList } from "@/shared/ui/summary-list.comp";
+
+import { FileField } from "./_file-field.comp";
 
 type Placement = CustomOrderStaffView["configurationSnapshot"]["placements"][number];
 type StaffFile = CustomOrderStaffView["files"][number];
@@ -54,13 +55,11 @@ type ReplaceFormProps = {
 const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
   const id = useId();
   const chooser = useRef<HTMLInputElement>(null);
-  const blocked = usePanelBlocked();
-  const isWaiting = busy || blocked !== null;
   const [file, setFile] = useState<File | null>(null);
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState({ file: false, reason: false });
 
-  // The browser keeps the file in its own box, too, and would say nothing when a person chooses the same one again.
+  // The file input keeps the file, too, and would say nothing when a person chooses the same one again.
   const forgetFile = () => {
     setFile(null);
     if (chooser.current) chooser.current.value = "";
@@ -81,27 +80,18 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
 
   return (
     <>
-      <div className="panel-field">
-        <label className="field-label" htmlFor={`${id}-file`}>تعویض فایل طرح</label>
-        {missing.file && <p className="panel-error" id={`${id}-error`} role="alert">فایل تازه را انتخاب کنید.</p>}
-        <input
-          accept=".png,.jpeg,.jpg,.pdf,.ai,.svg,.eps"
-          aria-describedby={[missing.file && `${id}-error`, blocked?.id].filter(Boolean).join(" ") || undefined}
-          aria-disabled={isWaiting || undefined}
-          aria-invalid={missing.file}
-          className="panel-input panel-input--file"
-          id={`${id}-file`}
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null);
-            setMissing((current) => ({ ...current, file: false }));
-          }}
-          onClick={(event) => {
-            if (isWaiting) event.preventDefault();
-          }}
-          ref={chooser}
-          type="file"
-        />
-      </div>
+      <FileField
+        busy={busy}
+        file={file}
+        id={`${id}-file`}
+        isMissing={missing.file}
+        label="تعویض فایل طرح"
+        onChange={(next) => {
+          setFile(next);
+          setMissing((current) => ({ ...current, file: false }));
+        }}
+        ref={chooser}
+      />
       <PanelReasonField
         busy={busy}
         id={`${id}-reason`}
