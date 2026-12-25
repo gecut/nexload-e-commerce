@@ -19,6 +19,7 @@ const statusTones: ToneMap = {
     "design-review": "waiting",
     "ready-to-ship": "waiting",
   },
+  customers: { active: "success" },
   inquiries: { new: "waiting", resolved: "success" },
   "order-refunds": { paid: "success", pending: "waiting" },
   orders: { delivered: "success", paid: "waiting", processing: "waiting" },
@@ -30,9 +31,10 @@ const statusTones: ToneMap = {
   products: { published: "success" },
   reviews: { approved: "success", pending: "waiting" },
   "sms-messages": { failed: "danger", sent: "success" },
+  staff: { active: "success" },
 };
 
-/** The colour of a status: orange waits for staff, green finished well, red failed, and everything else is grey. */
+/** The colour of a status: orange waits for staff, green finished well or is open, red failed, and everything else is grey. */
 export function statusTone(collection: string, status: string): StatusTone {
   const tones: Record<string, Record<string, StatusTone> | undefined> = statusTones;
 

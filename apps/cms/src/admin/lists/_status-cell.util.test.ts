@@ -20,6 +20,13 @@ test("a status shows the words of its option and the colour of its collection", 
   assert.deepEqual(view(status, "paid", "order-refunds"), { text: "پرداخت‌شده", tone: "success" });
 });
 
+test("an account that is open has the colour of a switch that is on, and an open cart has none", () => {
+  for (const [collection, tone] of [["customers", "success"], ["staff", "success"], ["carts", "neutral"]] as const) {
+    assert.equal(view(status, "active", collection).tone, tone, collection);
+  }
+  for (const closed of ["locked", "inactive"]) assert.equal(view(status, closed, "customers").tone, "neutral", closed);
+});
+
 test("a status without words prints itself, and nothing is a dash", () => {
   assert.deepEqual(view(status, "raw"), { text: "raw", tone: "neutral" });
   assert.deepEqual(view(status, "unknown"), { text: "unknown", tone: "neutral" });

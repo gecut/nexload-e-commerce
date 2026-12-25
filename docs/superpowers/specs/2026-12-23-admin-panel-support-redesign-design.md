@@ -210,9 +210,10 @@ the root font is fixed at 13 px, because Payload's `rem` values expect 13 and it
   `refund-labels.constants.ts` in `payments`. The entities, both panels and the lists read them. The two
   maps of custom orders move out of their entity files; the others are new.
 - **Colours.** `shared/lib/status-tones.constants.ts` maps each status to one tone. Orange: work that
-  waits for staff. Green: finished well. Red: failed. Grey: the rest, `awaiting-review` of the payment
-  screens included _(my call)_: card-to-card payment is off, and no queue covers it. A test compares orange with the
-  work queues, so orange has one meaning.
+  waits for staff. Green: finished well, or switched on: a switch that says «فعال», and an open account of a
+  customer or a colleague, so the word has one colour. Red: failed. Grey: the rest. An open cart is grey, because
+  it is no switch, and so is `awaiting-review` of the payment screens _(my call)_: card-to-card payment is off, and
+  no queue covers it. A test compares orange with the work queues, so orange has one meaning.
 - **Queues.** `admin/work-queues/queues.constants.ts` is the only list of waiting and ongoing work. The
   start page, the rail and the colour test read it. Each status is typed from the generated types, so a
   renamed status fails `check-types`.
