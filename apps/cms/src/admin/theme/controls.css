@@ -382,6 +382,12 @@ label.field-label:not(.unstyled) {
   text-align: var(--title-side, inherit);
 }
 
+/* An entry without a title is called «ID: 34» in Payload, in its header and in a list. */
+.id-label,
+.table .cell-id .code-cell {
+  direction: ltr;
+}
+
 /* The date fields say direction: ltr on the input, which puts the time before the day. */
 .jalali-date-field > input {
   direction: rtl;
