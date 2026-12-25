@@ -442,7 +442,8 @@ html,
 
 .admin-login-header__hint,
 .admin-login-help,
-.template-minimal .form-header p {
+.template-minimal .form-header p,
+.create-first-user > p {
   margin: var(--space-8) 0 0;
   color: var(--muted);
   font-size: var(--text-caption);
