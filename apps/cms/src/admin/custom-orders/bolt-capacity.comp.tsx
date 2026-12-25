@@ -1,22 +1,11 @@
 "use client";
 
 import { useFormFields } from "@payloadcms/ui";
-import { boltCapacity, CustomOrderPricingError } from "@repo/schema/custom-orders/pricing";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
-import { formatNumber } from "@nexload-sdk/persian/digits";
-
-type FabricSummary = {
-  boltLengthCm: number;
-  id: number | string;
-  title: string;
-};
-
-/** The chosen fabrics, or the reason why they are not there. */
-type FabricRead = { fabrics: FabricSummary[]; kind: "read" } | { kind: "failed" } | { kind: "loading" };
-
-const FAILED = "حساب نشد. صفحه را دوباره باز کنید.";
+import { type FabricRead, readFabrics } from "./_bolt-fabrics.adapter";
+import { hatsOfBolt, NO_RESULT } from "./_hats-of-bolt.util";
 
 const isLength = (value: unknown): value is number => (
   typeof value === "number" && Number.isSafeInteger(value) && value >= 1
@@ -35,34 +24,6 @@ function extractFabricIds(value: unknown): (number | string)[] {
 
     return [];
   });
-}
-
-async function readFabrics(ids: string[]): Promise<FabricRead> {
-  const params = new URLSearchParams({ depth: "0", limit: "100" });
-
-  for (const [index, id] of ids.entries()) {
-    params.set(`where[id][in][${index}]`, id);
-  }
-
-  try {
-    const response = await fetch(`/api/fabrics?${params.toString()}`, { credentials: "include" });
-    const { docs } = (await response.json()) as { docs?: FabricSummary[] };
-
-    return response.ok && Array.isArray(docs) ? { fabrics: docs, kind: "read" } : { kind: "failed" };
-  } catch {
-    // The API of the CMS logs its own failure; the panel only says that there is no result.
-    return { kind: "failed" };
-  }
-}
-
-function hatsOfBolt(boltLengthCm: number, consumptionCm: number): string {
-  try {
-    return `${formatNumber(boltCapacity(boltLengthCm, consumptionCm))} کلاه از هر طاقه`;
-  } catch (error) {
-    return error instanceof CustomOrderPricingError && error.code === "INVALID_CAPACITY"
-      ? "هیچ؛ این طاقه برای یک کلاه هم کافی نیست."
-      : FAILED;
-  }
 }
 
 /** One line on the page of a hat model: how many hats each chosen fabric gives per bolt. It stores nothing. */
@@ -93,7 +54,7 @@ export const BoltCapacityField = () => {
 
     return match(read)
       .with({ kind: "loading" }, () => <p>کمی صبر کنید…</p>)
-      .with({ kind: "failed" }, () => <p>{FAILED}</p>)
+      .with({ kind: "failed" }, () => <p>{NO_RESULT}</p>)
       .with({ kind: "read" }, ({ fabrics }) => (
         <ul>
           {fabrics.map(({ boltLengthCm, id, title }) => (
