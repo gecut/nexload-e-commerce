@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from "payload";
+import type { CollectionConfig, Condition, Field } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -40,7 +40,7 @@ function fieldOf(slug: string, name: string) {
 
 const adminOf = (slug: string, name: string) => fieldOf(slug, name).admin as Record<string, unknown> | undefined;
 
-// Appendix A of the design. The three that open only from a parent keep the order of their entity.
+// Appendix A of the design. What opens only from a parent keeps the order of its entity.
 const outlines = {
   categories: [
     { sidebar: ["active", "showOnHome", "sortOrder"] },
@@ -48,6 +48,15 @@ const outlines = {
     { "لینک صفحه": ["slug"] },
     "children",
     "products",
+  ],
+  "discount-categories": ["discount", "category"],
+  "discount-products": ["discount", "product"],
+  "discount-redemptions": ["discount", "customer", "order", "amount"],
+  discounts: [
+    { sidebar: ["active"] },
+    { "کد و مقدار": ["code", "kind", ["fixedAmount"], ["basisPoints", "maxDiscount"], "minSubtotal"] },
+    { "زمان و سقف مصرف": [["startsAt", "endsAt"], ["usageLimit", "perCustomerLimit"]] },
+    { "کالاهای مشمول تخفیف": ["scope", ["targetProducts"], ["targetCategories"]] },
   ],
   media: ["alt"],
   "product-categories": ["product", "category", "sortOrder"],
@@ -91,6 +100,7 @@ test("the four jobs of a product page are tabs", () => {
 // Appendix B, with the search fields and the sorts of before where it says so.
 const lists = {
   categories: { columns: ["title", "active", "parent", "showOnHome"], search: ["title", "slug"], sort: "sortOrder" },
+  discounts: { columns: ["code", "active", "kind", "scope", "endsAt"], search: ["code"], sort: "-createdAt" },
   // Nothing says how the pictures are sorted: Payload takes the newest first.
   media: { columns: ["filename", "alt", "createdAt"], search: ["filename", "alt"], sort: undefined },
   "product-variants": {
@@ -114,16 +124,26 @@ for (const [slug, { columns, search, sort }] of Object.entries(lists)) {
 }
 
 test("the lists that open only from a parent have the columns of the design", () => {
+  assert.deepEqual(collection("discount-categories").admin?.defaultColumns, ["category"]);
+  assert.deepEqual(collection("discount-products").admin?.defaultColumns, ["product"]);
+  assert.deepEqual(
+    collection("discount-redemptions").admin?.defaultColumns,
+    ["order", "customer", "amount", "createdAt"],
+  );
   assert.deepEqual(collection("product-categories").admin?.defaultColumns, ["category", "product", "sortOrder"]);
   assert.deepEqual(collection("product-media").admin?.defaultColumns, ["media", "isPrimary", "sortOrder"]);
   assert.deepEqual(collection("product-tags").admin?.defaultColumns, ["tag", "product"]);
 });
 
-test("every table of a product and of a category has its columns and can take a new row", () => {
+test("every table of a product, a category and a code has its columns and can take a new row", () => {
   const joinsOf = (slug: string) => Object.fromEntries([...fieldsOf(slug)].flatMap(([name, field]) => (
     field.type === "join" ? [[name, { canAdd: field.admin?.allowCreate, columns: field.admin?.defaultColumns }]] : []
   )));
 
+  assert.deepEqual(joinsOf("discounts"), {
+    targetCategories: { canAdd: true, columns: ["category"] },
+    targetProducts: { canAdd: true, columns: ["product"] },
+  });
   assert.deepEqual(joinsOf("products"), {
     categories: { canAdd: true, columns: ["category"] },
     media: { canAdd: true, columns: ["media", "isPrimary", "sortOrder"] },
@@ -146,6 +166,55 @@ test("each table of a product says what to do with it", () => {
     helpOf("variants"),
     "برای هر رنگ یا سایز یک مدل بسازید و قیمت و موجودی آن را وارد کنید. محصول بدون مدل فروخته نمی‌شود.",
   );
+});
+
+/** Where the page of a code shows the row that holds this field: with which kind, or with which scope. */
+function shownWith(name: string, key: "kind" | "scope", values: string[]): string[] {
+  const rows: Condition[] = [];
+  const visit = (fields: Field[]) => {
+    for (const field of fields) {
+      if (!("fields" in field)) continue;
+      if (field.type === "row" && field.admin?.condition && field.fields.some((child) => "name" in child && child.name === name)) {
+        rows.push(field.admin.condition);
+      }
+      visit(field.fields);
+    }
+  };
+
+  visit(collection("discounts").fields);
+  assert.equal(rows.length, 1, name);
+
+  return values.filter((value) => rows[0]?.({ [key]: value }, {}, {} as never));
+}
+
+test("the page of a code shows only what its kind and its goods need", () => {
+  const kinds = ["fixed", "percentage"];
+  const scopes = ["all", "products", "categories"];
+
+  assert.deepEqual(shownWith("fixedAmount", "kind", kinds), ["fixed"]);
+  assert.deepEqual(shownWith("basisPoints", "kind", kinds), ["percentage"]);
+  assert.deepEqual(shownWith("maxDiscount", "kind", kinds), ["percentage"]);
+  assert.deepEqual(shownWith("targetProducts", "scope", scopes), ["products"]);
+  assert.deepEqual(shownWith("targetCategories", "scope", scopes), ["categories"]);
+});
+
+test("the two tables of a code read its targets and say what to do first", () => {
+  const products = fieldOf("discounts", "targetProducts");
+  const categories = fieldOf("discounts", "targetCategories");
+
+  assert.ok(products.type === "join" && categories.type === "join");
+  assert.deepEqual([products.collection, products.on], ["discount-products", "discount"]);
+  assert.deepEqual([categories.collection, categories.on], ["discount-categories", "discount"]);
+  assert.deepEqual([products.label, categories.label], ["محصولات مشمول تخفیف", "دسته‌بندی‌های مشمول تخفیف"]);
+  assert.equal(products.admin?.description, "اول کد را ذخیره کنید. بعد محصولات را اینجا اضافه کنید.");
+  assert.equal(categories.admin?.description, "اول کد را ذخیره کنید. بعد دسته‌بندی‌ها را اینجا اضافه کنید.");
+});
+
+test("the percent of a code is explained as a percent", () => {
+  const percent = fieldOf("discounts", "basisPoints");
+
+  assert.equal((percent as { label?: unknown }).label, "درصد تخفیف");
+  assert.equal(percent.admin && "description" in percent.admin && percent.admin.description, "مثلاً ۱۵ یعنی ۱۵ درصد.");
 });
 
 test("the link of a page stands in the main area", () => {

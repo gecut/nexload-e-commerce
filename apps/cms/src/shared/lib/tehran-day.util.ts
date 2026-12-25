@@ -11,3 +11,8 @@ export function startOfTehranDay(now: Date, daysBack = 0): Date {
 
   return new Date(fromJalali({ day, month, year }).getTime() - daysBack * DAY_MS);
 }
+
+/** The last millisecond in Tehran of the day that holds `day`. */
+export function endOfTehranDay(day: Date): Date {
+  return new Date(startOfTehranDay(day, -1).getTime() - 1);
+}

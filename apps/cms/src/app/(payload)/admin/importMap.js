@@ -5,7 +5,6 @@ import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from 
 import { NumberCell as NumberCell_077f3d56f24cf2309a462484eefc2875 } from '@/admin/lists/number-cell.comp.client'
 import { FirstWrongField as FirstWrongField_2214d366d702932c8aab27b970fc1ae4 } from '@/admin/fields/first-wrong-field.comp.client'
 import { CustomerCell as CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69 } from '@/admin/lists/customer-cell.comp.client'
-import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -20,6 +19,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
 import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
 import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
@@ -71,7 +71,6 @@ export const importMap = {
   "@/admin/lists/number-cell.comp.client#NumberCell": NumberCell_077f3d56f24cf2309a462484eefc2875,
   "@/admin/fields/first-wrong-field.comp.client#FirstWrongField": FirstWrongField_2214d366d702932c8aab27b970fc1ae4,
   "@/admin/lists/customer-cell.comp.client#CustomerCell": CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69,
-  "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -86,6 +85,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
   "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
   "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,

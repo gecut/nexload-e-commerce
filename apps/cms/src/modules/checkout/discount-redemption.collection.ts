@@ -13,8 +13,8 @@ export const DiscountRedemptions: CollectionConfig = {
     read: serviceOrAdmin,
     update: () => false,
   },
-  admin: { hidden: true, },
-  labels: { plural: "مصرف‌های تخفیف", singular: "مصرف تخفیف", },
+  admin: { description: "هر بار که مشتری از یک کد تخفیف استفاده کرده است.", hidden: true, },
+  labels: { plural: "استفاده از کد تخفیف", singular: "استفاده از کد تخفیف", },
   fields: payloadFields(discountRedemptionEntity).all(),
   indexes: [{ fields: ["discount", "order"], unique: true }],
 };

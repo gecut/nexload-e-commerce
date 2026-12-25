@@ -17,44 +17,101 @@ export const discountEntity = defineEntity({
   fields: {
     code: field.text({
       lowercase: true,
-      payload: { index: true, unique: true, },
+      payload: {
+        admin: { description: "مشتری همین کد را هنگام خرید وارد می‌کند.", },
+        index: true,
+        label: "کد تخفیف",
+        unique: true,
+      },
       required: true,
       trim: true,
     }),
     kind: field.select({
+      labels: {
+        fixed: "مبلغ ثابت",
+        percentage: "درصدی",
+      },
+      payload: { label: "نوع تخفیف", },
       values: [
         "fixed",
         "percentage"
       ] as const,
     }),
     fixedAmount: canonicalMoney(
-      "fixedAmount", { nullable: true, }
+      "fixedAmount", { nullable: true, overrides: { label: "مبلغ تخفیف", }, }
     ),
     basisPoints: field.number({
       integer: true,
       maximum: 10_000,
       minimum: 1,
       nullable: true,
+      payload: { admin: { description: "مثلاً ۱۵ یعنی ۱۵ درصد.", }, label: "درصد تخفیف", },
     }),
-    minSubtotal: canonicalMoney("minSubtotal"),
-    maxDiscount: canonicalMoney(
-      "maxDiscount", { nullable: true, }
-    ),
-    startsAt: canonicalJalaliDate(
-      "startsAt", { overrides: { index: true, required: true, }, }
-    ),
-    endsAt: canonicalJalaliDate(
-      "endsAt", { overrides: { index: true, required: true, }, }
-    ),
-    usageLimit: field.number({ integer: true, minimum: 1, nullable: true, }),
-    perCustomerLimit: field.number({ integer: true, minimum: 1, nullable: true, }),
+    minSubtotal: canonicalMoney("minSubtotal", {
+      overrides: {
+        admin: { description: "کد فقط برای خرید از این مبلغ به بالا کار می‌کند. بدون حداقل، صفر وارد کنید.", },
+        label: "حداقل مبلغ خرید",
+      },
+    }),
+    maxDiscount: canonicalMoney("maxDiscount", {
+      nullable: true,
+      overrides: {
+        admin: { description: "خالی یعنی بدون سقف.", },
+        label: "سقف مبلغ تخفیف",
+      },
+    }),
+    // The CMS stores the first and the last moment of the chosen days in Tehran.
+    startsAt: canonicalJalaliDate("startsAt", {
+      overrides: {
+        admin: { description: "کد از ابتدای این روز کار می‌کند.", },
+        index: true,
+        label: "شروع اعتبار",
+        required: true,
+      },
+    }),
+    endsAt: canonicalJalaliDate("endsAt", {
+      overrides: {
+        admin: { description: "کد تا پایان این روز کار می‌کند.", },
+        index: true,
+        label: "پایان اعتبار",
+        required: true,
+      },
+    }),
+    usageLimit: field.number({
+      integer: true,
+      minimum: 1,
+      nullable: true,
+      payload: { admin: { description: "خالی یعنی بدون محدودیت.", }, label: "حداکثر دفعات استفاده", },
+    }),
+    perCustomerLimit: field.number({
+      integer: true,
+      minimum: 1,
+      nullable: true,
+      payload: { admin: { description: "خالی یعنی بدون محدودیت.", }, label: "حداکثر دفعات برای هر مشتری", },
+    }),
     scope: field.select({
       defaultValue: "all",
-      payload: { index: true, },
+      labels: {
+        all: "همه کالاها",
+        categories: "فقط بعضی دسته‌بندی‌ها",
+        products: "فقط بعضی محصولات",
+      },
+      payload: {
+        admin: { description: "اگر فقط بعضی کالاها را می‌خواهید، اول کد را خاموش ذخیره کنید. بعد کالاها را اضافه و کد را روشن کنید.", },
+        index: true,
+        label: "کد برای کدام کالاها کار کند؟",
+      },
       required: true,
       values: discountScopeSchema.options,
     }),
-    active: field.boolean({ defaultValue: false, payload: { index: true, }, }),
+    active: field.boolean({
+      defaultValue: false,
+      payload: {
+        admin: { description: "کد تازه خاموش است. اگر فقط برای بعضی کالاهاست، اول ذخیره کنید، کالاها را اضافه کنید و بعد روشن کنید.", },
+        index: true,
+        label: "فعال",
+      },
+    }),
   },
 });
 

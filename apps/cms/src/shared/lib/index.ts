@@ -74,5 +74,5 @@ export {
   targetAmountDue,
   TargetInvoiceSettlingError,
 } from "./target-invoice.service";
-export { startOfTehranDay } from "./tehran-day.util";
+export { endOfTehranDay, startOfTehranDay } from "./tehran-day.util";
 export { configurePersianValidation } from "./validation-messages.config";

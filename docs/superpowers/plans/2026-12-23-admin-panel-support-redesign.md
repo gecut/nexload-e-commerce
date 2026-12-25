@@ -1394,7 +1394,7 @@ Further asserts: `admin.readOnly: true` on `phoneVerifiedAt` of customers, on `s
 - Produces: `endOfTehranDay(day: Date): Date`, the last millisecond of that day in Tehran, exported from `@/shared/lib`
 - Produces: two virtual join fields of `discounts`: `targetProducts` and `targetCategories`
 
-- [ ] **Step 1: Write the failing unit tests.**
+- [x] **Step 1: Write the failing unit tests.**
   - `endOfTehranDay(new Date("2026-12-24T08:30:00.000Z"))` is `2026-12-24T20:29:59.999Z`, and the same for its own result.
   - `discount.collection.test.ts` calls `Discounts.hooks.beforeValidate[0]` with a percentage of 1500:
 
@@ -1406,24 +1406,24 @@ Further asserts: `admin.readOnly: true` on `phoneVerifiedAt` of customers, on `s
 | missing, or no date        | any                        | no error from this hook and the value unchanged; the field's own check answers     |
 
 - `validateDiscountTargetChange("products")` with a stubbed `req.payload.findByID` asks for `discounts` with `joins: false`.
-- [ ] **Step 2: Write the integration test** (needs `TEST_DATABASE_URL`). Create that one-day code with a random code, 1500 basis points, `minSubtotal: 0`, `scope: "all"`, `active: true`. The buyer is `createFixtureCustomer`, the only item one piece of `createFixtureVariant({ published: true, stockQuantity: 1 })`. `resolveDiscountEvaluation` with `req.user = fixtureServiceUser()` gives, by `now`:
+- [x] **Step 2: Write the integration test** (needs `TEST_DATABASE_URL`). Create that one-day code with a random code, 1500 basis points, `minSubtotal: 0`, `scope: "all"`, `active: true`. The buyer is `createFixtureCustomer`, the only item one piece of `createFixtureVariant({ published: true, stockQuantity: 1 })`. `resolveDiscountEvaluation` with `req.user = fixtureServiceUser()` gives, by `now`:
   - `2026-12-23T20:29:59.000Z`: `rejected`, reason `not-started`.
   - `2026-12-24T04:30:00.000Z` (08:00), `2026-12-24T19:30:00.000Z` (23:00) and `2026-12-24T20:29:30.000Z`: `applied`.
   - `2026-12-24T20:30:00.000Z`: `rejected`, reason `expired`.
   - With and without `lockDiscount: true` `discount.targetProducts` and `discount.targetCategories` are `undefined`.
   - `payload.update` of only `active` leaves both stored dates as they are. (Checked with the real config: field hooks and validators accept both instants unchanged, in two server time zones.)
-- [ ] **Step 3: Write the failing config test:** the outlines of `discounts` and of its three child collections (entity order) equal Appendix A, the columns equal Appendix B. The amount row shows for `{ kind: "fixed" }` only, the percent row for `{ kind: "percentage" }` only, each table for its own `scope` only. Both joins have `on: "discount"`, `allowCreate: true` and the columns `["product"]` and `["category"]`. `basisPoints` has the Persian label and help of the copy file.
-- [ ] **Step 4:** Run `cd apps/cms && bun test src/modules/checkout src/shared/lib`. Expected: FAIL with "endOfTehranDay" not found.
-- [ ] **Step 5: Implement the dates** in `validateDiscount`, before the comparison: `startsAt` becomes `startOfTehranDay(day)`, `endsAt` becomes `endOfTehranDay(day)`, both as ISO text. Test with `Number.isNaN(date.getTime())` first: an invalid date must never reach `Intl`, or the person gets a server error. The end is 23:59:59.999 and not 23:59:00, because `packages/schema/src/modules/checkout/discount-evaluation.service.ts:178` refuses from `endsAt` on; the last minute would be lost. Codes that are stored today keep 12:00 until their next save.
-- [ ] **Step 6: Implement the tables.** The collection gets `fields: [...payloadFields(discountEntity).all(), <two joins>]`; keep that call as it is, `check-payload-schema-coverage` searches for it. The three reads pass `joins: false`. The read in `_discount-target-delete.service.ts:13` stays: it loads the discount through `depth: 1`, runs only when a person removes a target, and needs its `active`.
-- [ ] **Step 7: Write the four entries and the final texts:** copy file, §کدهای تخفیف to §استفاده از کد تخفیف, and the rows "کد تخفیف" of chapter ۱۰. `defaultColumns` and `listSearchableFields` leave the collection file, the sort stays.
-- [ ] **Step 8:** Run `generate:importmap`, `generate:types`, the migration check, the tests of Step 4, the same again with `TZ=America/New_York`, and `pnpm check-payload-schema-coverage`. Expected: PASS, no migration file. `payload-types.ts` differs after `sort` here, and only in `discounts`: it gets the two joins.
-- [ ] **Step 9: Check in the panel** as employee at 390 and 1280 px (proves check 12 and, for this screen, 5 and 13):
+- [x] **Step 3: Write the failing config test:** the outlines of `discounts` and of its three child collections (entity order) equal Appendix A, the columns equal Appendix B. The amount row shows for `{ kind: "fixed" }` only, the percent row for `{ kind: "percentage" }` only, each table for its own `scope` only. Both joins have `on: "discount"`, `allowCreate: true` and the columns `["product"]` and `["category"]`. `basisPoints` has the Persian label and help of the copy file.
+- [x] **Step 4:** Run `cd apps/cms && bun test src/modules/checkout src/shared/lib`. Expected: FAIL with "endOfTehranDay" not found.
+- [x] **Step 5: Implement the dates** in `validateDiscount`, before the comparison: `startsAt` becomes `startOfTehranDay(day)`, `endsAt` becomes `endOfTehranDay(day)`, both as ISO text. Test with `Number.isNaN(date.getTime())` first: an invalid date must never reach `Intl`, or the person gets a server error. The end is 23:59:59.999 and not 23:59:00, because `packages/schema/src/modules/checkout/discount-evaluation.service.ts:178` refuses from `endsAt` on; the last minute would be lost. Codes that are stored today keep 12:00 until their next save.
+- [x] **Step 6: Implement the tables.** The collection gets `fields: [...payloadFields(discountEntity).all(), <two joins>]`; keep that call as it is, `check-payload-schema-coverage` searches for it. The three reads pass `joins: false`. The read in `_discount-target-delete.service.ts:13` stays: it loads the discount through `depth: 1`, runs only when a person removes a target, and needs its `active`.
+- [x] **Step 7: Write the four entries and the final texts:** copy file, §کدهای تخفیف to §استفاده از کد تخفیف, and the rows "کد تخفیف" of chapter ۱۰. `defaultColumns` and `listSearchableFields` leave the collection file, the sort stays.
+- [x] **Step 8:** Run `generate:importmap`, `generate:types`, the migration check, the tests of Step 4, the same again with `TZ=America/New_York`, and `pnpm check-payload-schema-coverage`. Expected: PASS, no migration file. `payload-types.ts` differs after `sort` here, and only in `discounts`: it gets the two joins.
+- [x] **Step 9: Check in the panel** as employee at 390 and 1280 px (proves check 12 and, for this screen, 5 and 13):
   - A new code, `15` percent, «فقط بعضی محصولات», switched off, today as first and last day: save. Add one product in the table, switch the code on, save, all on one page. `GET /api/discounts/<id>?depth=0` prints `basisPoints: 1500` and the two dates of today.
   - Switching it on before the product is there, and removing the only product of an active code, each show the new sentence.
   - The form still shows the chosen day for both dates after a reload, without a time (Task 2).
   - To prove: a table inside a conditional row has the full width of the card. Fallback: the join gets the condition itself in the collection file; a join has no column, so nothing drifts.
-- [ ] **Step 10: Commit** `feat(cms): let a discount run for whole days and pick its products on the page`
+- [x] **Step 10: Commit** `feat(cms): let a discount run for whole days and pick its products on the page`
 
 ### Task 38: Custom order options, content, editor, B8
 

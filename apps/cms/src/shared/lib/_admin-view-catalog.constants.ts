@@ -12,6 +12,49 @@ export const catalogViews: Record<string, AdminView> = {
     ],
     list: { columns: ["title", "active", "parent", "showOnHome"], search: ["title", "slug"] },
   },
+  "discount-categories": {
+    form: ["discount", "category"],
+    list: { columns: ["category"] },
+  },
+  "discount-products": {
+    form: ["discount", "product"],
+    list: { columns: ["product"] },
+  },
+  "discount-redemptions": {
+    form: ["discount", "customer", "order", "amount"],
+    list: { columns: ["order", "customer", "amount", "createdAt"] },
+  },
+  discounts: {
+    form: [
+      { sidebar: ["active"] },
+      {
+        fields: [
+          "code",
+          "kind",
+          { row: ["fixedAmount"], when: ({ kind }) => kind === "fixed" },
+          { row: ["basisPoints", "maxDiscount"], when: ({ kind }) => kind === "percentage" },
+          "minSubtotal",
+        ],
+        section: "کد و مقدار",
+      },
+      { fields: [["startsAt", "endsAt"], ["usageLimit", "perCustomerLimit"]], section: "زمان و سقف مصرف" },
+      {
+        fields: [
+          "scope",
+          {
+            row: [{ canAdd: true, columns: ["product"], join: "targetProducts" }],
+            when: ({ scope }) => scope === "products",
+          },
+          {
+            row: [{ canAdd: true, columns: ["category"], join: "targetCategories" }],
+            when: ({ scope }) => scope === "categories",
+          },
+        ],
+        section: "کالاهای مشمول تخفیف",
+      },
+    ],
+    list: { columns: ["code", "active", "kind", "scope", "endsAt"], search: ["code"] },
+  },
   media: {
     form: ["alt", { removed: ["caption"] }],
     list: { columns: ["filename", "alt", "createdAt"], search: ["filename", "alt"] },

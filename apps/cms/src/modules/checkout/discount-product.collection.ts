@@ -16,8 +16,8 @@ export const DiscountProducts: CollectionConfig = {
     read: serviceOrStaff,
     update: staffOnly,
   },
-  admin: { hidden: true, },
-  labels: { plural: "محصول‌های تخفیف", singular: "محصول تخفیف", },
+  admin: { description: "محصولاتی که این کد تخفیف روی آن‌ها کار می‌کند.", hidden: true, },
+  labels: { plural: "محصولات مشمول تخفیف", singular: "محصول مشمول تخفیف", },
   fields: payloadFields(discountProductEntity).all(),
   hooks: {
     beforeChange: [validateDiscountTargetChange("products")],

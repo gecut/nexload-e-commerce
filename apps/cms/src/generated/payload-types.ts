@@ -163,6 +163,10 @@ export interface Config {
       children: 'categories';
       products: 'product-categories';
     };
+    discounts: {
+      targetProducts: 'discount-products';
+      targetCategories: 'discount-categories';
+    };
   };
   collectionsSelect: {
     customers: CustomersSelect<false> | CustomersSelect<true>;
@@ -1483,7 +1487,7 @@ export interface AuthChallenge {
   createdAt: string;
 }
 /**
- * محصول‌های هدف هر تخفیف محدود به محصول.
+ * محصولاتی که این کد تخفیف روی آن‌ها کار می‌کند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discount-products".
@@ -1496,30 +1500,76 @@ export interface DiscountProduct {
   createdAt: string;
 }
 /**
- * قوانین کدهای تخفیف، بازه اعتبار و محدودیت مصرف آن‌ها.
+ * کدهایی که مشتری هنگام خرید وارد می‌کند. تاریخ، مبلغ و دفعات استفاده را اینجا تعیین کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts".
  */
 export interface Discount {
   id: number;
+  /**
+   * کد تازه خاموش است. اگر فقط برای بعضی کالاهاست، اول ذخیره کنید، کالاها را اضافه کنید و بعد روشن کنید.
+   */
+  active?: boolean | null;
+  /**
+   * مشتری همین کد را هنگام خرید وارد می‌کند.
+   */
   code: string;
   kind?: ('fixed' | 'percentage') | null;
   fixedAmount?: number | null;
+  /**
+   * مثلاً ۱۵ یعنی ۱۵ درصد.
+   */
   basisPoints?: number | null;
-  minSubtotal: number;
+  /**
+   * خالی یعنی بدون سقف.
+   */
   maxDiscount?: number | null;
+  /**
+   * کد فقط برای خرید از این مبلغ به بالا کار می‌کند. بدون حداقل، صفر وارد کنید.
+   */
+  minSubtotal: number;
+  /**
+   * کد از ابتدای این روز کار می‌کند.
+   */
   startsAt: string;
+  /**
+   * کد تا پایان این روز کار می‌کند.
+   */
   endsAt: string;
+  /**
+   * خالی یعنی بدون محدودیت.
+   */
   usageLimit?: number | null;
+  /**
+   * خالی یعنی بدون محدودیت.
+   */
   perCustomerLimit?: number | null;
+  /**
+   * اگر فقط بعضی کالاها را می‌خواهید، اول کد را خاموش ذخیره کنید. بعد کالاها را اضافه و کد را روشن کنید.
+   */
   scope: 'all' | 'products' | 'categories';
-  active?: boolean | null;
+  /**
+   * اول کد را ذخیره کنید. بعد محصولات را اینجا اضافه کنید.
+   */
+  targetProducts?: {
+    docs?: (number | DiscountProduct)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * اول کد را ذخیره کنید. بعد دسته‌بندی‌ها را اینجا اضافه کنید.
+   */
+  targetCategories?: {
+    docs?: (number | DiscountCategory)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
 /**
- * دسته‌های هدف هر تخفیف محدود به دسته‌بندی.
+ * دسته‌بندی‌هایی که این کد تخفیف روی آن‌ها کار می‌کند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discount-categories".
@@ -1532,7 +1582,7 @@ export interface DiscountCategory {
   createdAt: string;
 }
 /**
- * سوابق مصرف کدهای تخفیف برای کنترل محدودیت‌ها و گزارش‌گیری.
+ * هر بار که مشتری از یک کد تخفیف استفاده کرده است.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discount-redemptions".
@@ -3219,18 +3269,20 @@ export interface TagsSelect<T extends boolean = true> {
  * via the `definition` "discounts_select".
  */
 export interface DiscountsSelect<T extends boolean = true> {
+  active?: T;
   code?: T;
   kind?: T;
   fixedAmount?: T;
   basisPoints?: T;
-  minSubtotal?: T;
   maxDiscount?: T;
+  minSubtotal?: T;
   startsAt?: T;
   endsAt?: T;
   usageLimit?: T;
   perCustomerLimit?: T;
   scope?: T;
-  active?: T;
+  targetProducts?: T;
+  targetCategories?: T;
   updatedAt?: T;
   createdAt?: T;
 }

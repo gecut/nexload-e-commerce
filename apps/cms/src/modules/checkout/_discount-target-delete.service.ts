@@ -20,13 +20,13 @@ export function preventActiveDiscountTargetDelete(kind: DiscountTargetKind): Col
     });
 
     if (typeof target.discount === "number") {
-      throw new APIError("رابطه تخفیف به‌درستی بارگذاری نشد.", 409);
+      throw new APIError("این مورد برای این کد تخفیف قابل انتخاب نیست. آن را بردارید و مورد دیگری انتخاب کنید.", 409);
     }
     if (target.discount.active !== true) return;
     const count = await countDiscountTargets(req, discountTargetCollection(kind), target.discount.id);
 
     if (count <= 1) {
-      throw new APIError("حذف آخرین هدف تخفیف فعال مجاز نیست؛ ابتدا تخفیف را غیرفعال کنید.", 400);
+      throw new APIError("این تنها مورد این کد است. اول کد را خاموش و ذخیره کنید.", 400);
     }
   };
 }

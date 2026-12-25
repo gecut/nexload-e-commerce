@@ -37,6 +37,7 @@ async function findDiscount(
   const found = await req.payload.find({
     collection: "discounts",
     depth: 0,
+    joins: false,
     limit: 1,
     overrideAccess: false,
     req,
@@ -54,6 +55,7 @@ async function findDiscount(
     collection: "discounts",
     depth: 0,
     id: initial.id,
+    joins: false,
     overrideAccess: false,
     req,
     user: req.user,
