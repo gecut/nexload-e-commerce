@@ -701,6 +701,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 The sources record explicit owner approval for release 1, CRM-A to CRM-F, and W-3, W-6 and O-2 (D-26). For the other blocks here the verdict is the author's and was not rejected by the owner.
 
 ### P-ORD-1 — Order work queue for staff
+- **Status:** **Partly implemented.** Built: the start page counts paid orders and orders in preparation, each with a link to its list, and shows the five orders that have waited longest, custom orders included. An admin also sees the pending refunds. The order list has the tabs paid, in preparation, shipped and delivered. The next action is one button on the order page, and shipping asks for the tracking code there. Open: the next action as a button in a list row, a list of shipped orders without a tracking code, and the bulk action that moves several orders at once. None of the three exists.
 - **Priority / release:** Verdict Now; release 2. Rank 1. Effort M (author estimate).
 - **Area:** One Payload admin view; `orders.transition`.
 - **Problem:** Staff use the raw Payload collection. A paid order can be forgotten.
@@ -762,6 +763,7 @@ The sources record explicit owner approval for release 1, CRM-A to CRM-F, and W-
 - **Proposed solution:** "Same category" and "recently viewed" rows. Rule-based only; no recommendation engine.
 
 ### P-INV-1 / O-1 — Inventory ledger and low-stock alert
+- **Status:** **Only the panel list is implemented**, on the owner's order of 2026-12-23. The start page shows all staff the five active variants of published products with the lowest stock, at or below `commerce-policy.inventory.lowStockThreshold`, with a link to the full list. Open: the ledger, a level per variant, and the `admin-low-stock` SMS, which no code queues.
 - **Priority / release:** Verdict Now; release 2. Rank 5. Effort M (author estimate).
 - **Area:** Every stock-changing path in `apps/cms` (including `reserveStock` in `apps/cms/src/modules/checkout/checkout.operations.ts`).
 - **Problem:** Stock is one number per variant with no record of why it changed.
@@ -820,6 +822,7 @@ The sources record explicit owner approval for release 1, CRM-A to CRM-F, and W-
 - **Proposed solution:** Not designed.
 
 ### O-2 — Sales reports
+- **Status:** **A small part is implemented**, on the owner's order of 2026-12-23. The start page shows an admin the received money of today, 7 days and 30 days, with the number of payments and the money returned, and the five best-selling variants of 30 days. Open: the report per period, product and category, retail against wholesale, and CSV export.
 - **Priority / release:** Later. Kept by the owner, 2026-12-04 (D-26). One plain table (period, product, category) for the finance manager; no charts, no dashboard (P-RPT-1 is rejected).
 - **Area:** Admin.
 - **Problem:** No revenue reports.
@@ -1338,7 +1341,7 @@ Current state: globals `navigation` and `store-settings`; collections `pages` (t
 | Marketing consent and SMS campaigns | O-8 | Rejected with CRM-G: no marketing SMS, so no consent flag. |
 | Message to a segment | CRM-G (part G of P-CRM-1) | Rejected 2026-12-04. |
 | Customer segment export (CSV) | CRM-H (part H of P-CRM-1) | Rejected 2026-12-04. |
-| Operations dashboard | P-RPT-1 | Rejected: P-ORD-1 shows waiting orders and refunds; customer figures move to P-CRM-1. |
+| Operations dashboard | P-RPT-1 | Rejected: P-ORD-1 shows waiting orders and refunds; customer figures move to P-CRM-1. On the owner's order of 2026-12-23 the start page shows received money for 1, 7 and 30 days, five best sellers and low stock. Reports stay in O-2. |
 | Voice-call fallback for the login code | — | D-9. |
 | Gateway refund | — | D-16: refunds are manual. |
 | `nexloadSeo` plugin step of F-2 | F-2 (second step) | P-SEO-2 says "no plugin". |

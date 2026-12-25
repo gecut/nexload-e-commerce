@@ -191,7 +191,9 @@ A refund opens in the same transaction as its cause:
 
 - Cause `order-cancelled`: a cancel of a `paid` or `processing` order (by the customer, while `commerce-policy.cancellation.customerCancelUntil` allows it, or by an admin through `orders.cancelByStaff`) cancels the order, restores stock and opens one refund of what is still refundable on the order's payment. Its reason is the cancel reason, or «لغو سفارش». An order with no payment, or with nothing left to refund, opens none and the cancel proceeds. With `customerCancelUntil: "pending-payment"` the customer cancel of a paid order answers `CONFLICT` and opens nothing.
 - Cause `verification-incident`: a captured payment the order cannot take: it arrived late, was a second capture, or had the wrong amount (section 2, "Events and the settlement ledger"). A non-whole-Toman capture is refunded rounded up.
-- There is no manual refund (cause `other`) and no admin refund panel yet; admins settle and reject through the operations only.
+- There is no manual refund: no operation opens a refund with the cause `other`, and nobody can create a row of `order-refunds` in the panel.
+
+An admin settles or rejects a pending refund in the card «بازگشت وجه» on the order page (`apps/cms/src/admin/order-actions/_refund-card.comp.tsx`), which calls the two operations below. The list `order-refunds` shows every refund and links to its order.
 
 Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
 

@@ -1,9 +1,9 @@
 # Admin panel for the support staff — design
 
-Date: 2026-12-23. Status: **approved by the owner, B1–B8 included**. The owner chose the look (flat) in
-chat, and later asked for real widgets on the start page (Part 3). Calls marked _(my call)_ were not discussed. Calls marked **B1**–**B8** change what the panel
-does, or where the work is done. The owner said yes to all of them; the text still says
-what a "no" would have changed.
+Date: 2026-12-23. Status: **built, 2026-12-26**. The owner approved the design on 2026-12-23 and said yes to
+all eight calls B1–B8. The owner chose the look (flat) in chat, and later asked for real widgets on the start
+page (Part 3). Calls marked _(my call)_ were not discussed. Calls marked **B1**–**B8** change what the panel
+does, or where the work is done. The text still says what a "no" would have changed. "Today" in this document means the panel before this work (commit `00d4596f`).
 
 All panel texts are in the appendix file `2026-12-23-admin-panel-support-redesign-copy.md`.
 
@@ -88,6 +88,9 @@ the panel and another name in the shop.
   busier.
 
 ## Behaviour changes that need the owner's yes
+
+Answers of the owner, 2026-12-23: B1 yes, B2 yes, B3 yes, B4 yes, B5 yes, B6 yes, B7 yes, B8 yes. All eight are
+built. The version of B7 is `@nexload-sdk/payload-fields` 4.3.0.
 
 |        | Change                                                                                                                                                                                                                | Today                                                                                                              | If "no"                                                                                                                     |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
