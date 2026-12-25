@@ -45,7 +45,7 @@ export const customOrdersCmsContract = {
     input: z.object({
       amount: z.number().int()
         .safe()
-        .refine((value) => value !== 0, "مبلغ تعدیل نمی‌تواند صفر باشد."),
+        .refine((value) => value !== 0, "مبلغ را وارد کنید؛ صفر قبول نیست."),
       customOrderId: customOrderEntity.idSchema,
       reason: z.string().trim()
         .min(1)

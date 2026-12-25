@@ -19,7 +19,7 @@ export const customOrderAdjustmentEntity = defineEntity({
         required: true,
         type: "number",
       },
-      schema: z.number().int().safe().refine((value) => value !== 0, "مبلغ تعدیل نمی‌تواند صفر باشد."),
+      schema: z.number().int().safe().refine((value) => value !== 0, "مبلغ را وارد کنید؛ صفر قبول نیست."),
     }),
     reason: field.textarea({
       maxLength: 500,

@@ -13,8 +13,8 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 function settingsErrorMessage(code: CustomOrderPricingError["code"]): string {
   return match(code)
     .with("INVALID_TIER", () => "تعداد هر پله باید از پله قبلی بیشتر و تخفیف آن بین ۰٫۰۱ تا ۱۰۰ درصد باشد.")
-    .with("INVALID_RATE", () => "نرخ تخفیف طاقهٔ کامل یا بیعانه خارج از بازهٔ مجاز است.")
-    .with("INVALID_CAPACITY", "INVALID_MONEY", "INVALID_QUANTITY", "UNSAFE_INTEGER", () => "تنظیمات قیمت‌گذاری نامعتبر است.")
+    .with("INVALID_RATE", () => "درصد بیعانه یا تخفیف طاقه معتبر نیست.")
+    .with("INVALID_CAPACITY", "INVALID_MONEY", "INVALID_QUANTITY", "UNSAFE_INTEGER", () => "یکی از عددها معتبر نیست.")
     .exhaustive();
 }
 
@@ -31,7 +31,7 @@ const validateCustomOrderSettings: GlobalBeforeValidateHook = ({
     ?? customOrderSettingsDefaults.depositRateBasisPoints;
 
   if (!Array.isArray(quantityTiersRaw)) {
-    throw new APIError("پله‌های تخفیف تعدادی باید آرایه باشند.", 400);
+    throw new APIError("پله‌های تخفیف ذخیره نشد. دوباره تلاش کنید.", 400);
   }
 
   const quantityTiers = quantityTiersRaw.map((tier) => {

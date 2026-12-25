@@ -541,7 +541,7 @@ test("a refused field is named in Persian", async () => {
 test("a schema's own message stays", async () => {
   const refusal = await refusalOf("orders", "trackingCode", "کدرهگیری");
 
-  assert.equal(refusal.data.errors[0]?.message, "فقط حروف و ارقام لاتین مجاز است.");
+  assert.equal(refusal.data.errors[0]?.message, "فقط حرف و عدد انگلیسی وارد کنید.");
 });
 
 test("a field that breaks two rules is named once, with the first sentence", async () => {
@@ -574,10 +574,10 @@ test("a refused mobile number or postal code is named like every other field", a
 
   assert.equal(phone.message, "فیلد زیر نامعتبر است: شماره موبایل");
   assert.deepEqual(phone.data.errors, [
-    { label: "شماره موبایل", message: "شماره همراه معتبر نیست.", path: "phone" },
+    { label: "شماره موبایل", message: "شماره موبایل معتبر نیست.", path: "phone" },
   ]);
   assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کد پستی");
   assert.deepEqual(postalCode.data.errors, [
-    { label: "کد پستی", message: "کدپستی باید ۱۰ رقم معتبر باشد.", path: "postalCode" },
+    { label: "کد پستی", message: "کد پستی باید ۱۰ رقم باشد، بدون خط تیره.", path: "postalCode" },
   ]);
 });

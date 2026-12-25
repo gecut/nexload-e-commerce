@@ -23,7 +23,7 @@ const basisPointsSchema = z.number().int()
   .max(10_000);
 const nonZeroAdjustmentSchema = z.number().int()
   .safe()
-  .refine((value) => value !== 0, "مبلغ تعدیل نمی‌تواند صفر باشد.");
+  .refine((value) => value !== 0, "مبلغ را وارد کنید؛ صفر قبول نیست.");
 
 const quantityTierSchema = z.object({
   discountBasisPoints: z.number().int()

@@ -33,8 +33,8 @@ type BankFieldOptions = Omit<FieldOptions, "name"> & {
   required?: boolean
 };
 
-const INVALID_MOBILE_MESSAGE = "شماره همراه معتبر نیست.";
-const INVALID_POSTAL_CODE_MESSAGE = "کدپستی باید ۱۰ رقم معتبر باشد.";
+const INVALID_MOBILE_MESSAGE = "شماره موبایل معتبر نیست.";
+const INVALID_POSTAL_CODE_MESSAGE = "کد پستی باید ۱۰ رقم باشد، بدون خط تیره.";
 
 // Cleans the input the same way `@nexload-sdk/persian` does before it matches a prefix.
 function compactMobile (input: string): string {
