@@ -770,6 +770,14 @@ form:not([data-form-ready="true"])
   animation: none;
 }
 
+/*
+ * The editor finds the direction of every block in its letters. A block without letters would be read from left to
+ * right, with its bar, its bullet and the cursor on the left, so it takes the direction of the page.
+ */
+.ContentEditable__root [dir="auto"]:not(:has([data-lexical-text])) {
+  direction: inherit;
+}
+
 .rich-text-lexical .ContentEditable__root::before {
   content: none;
 }
