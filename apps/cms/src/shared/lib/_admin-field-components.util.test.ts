@@ -109,8 +109,6 @@ test("other fields stay as they are and nested dates are attached", () => {
 });
 
 test("a field that nobody may change gets the class field-stored after its own class", () => {
-  const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as { className?: string }).className;
-
   assert.equal(classOf({ name: "title", type: "text", admin: { className: "x", readOnly: true } }), "x field-stored");
   assert.equal(classOf({ name: "title", type: "text", admin: { readOnly: true } }), "field-stored");
   assert.equal(classOf({ name: "title", type: "text", access: { update: serverOnlyField } }), "field-stored");
@@ -125,6 +123,36 @@ test("a field that somebody may change stays without the class", () => {
   ];
 
   assert.deepEqual(attachFieldComponents(fields), fields);
+});
+
+const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as undefined | { className?: string })?.className;
+
+test("a relationship to an entry whose title is a code or a mobile is read from left to right", () => {
+  const to = (relationTo: string, className?: string): Field => ({
+    name: "target",
+    type: "relationship",
+    relationTo,
+    ...(className === undefined ? {} : { admin: { className } }),
+  } as Field);
+
+  for (const slug of ["customers", "custom-orders", "discounts", "orders", "product-variants", "sms-messages"]) {
+    assert.equal(classOf(to(slug)), "ltr-field", slug);
+  }
+  for (const slug of ["articles", "categories", "products", "staff"]) {
+    assert.equal(classOf(to(slug)), undefined, `the title of ${slug} is free text`);
+  }
+  assert.equal(classOf(to("customers", "x")), "x ltr-field");
+});
+
+test("a text that staff copy is read from left to right, and a mark of its own is not repeated", () => {
+  for (const name of ["code", "email", "phone", "receptor", "refNumber", "sku", "trackingCode"]) {
+    assert.equal(classOf({ name, type: "text" }), "ltr-field", name);
+  }
+  assert.equal(classOf({ name: "title", type: "text" }), undefined);
+  assert.equal(
+    classOf({ name: "trackingCode", type: "text", admin: { className: "ltr-field ltr-field--monospace" } }),
+    "ltr-field ltr-field--monospace",
+  );
 });
 
 test("a read-only field inside a tab gets the class field-stored", () => {

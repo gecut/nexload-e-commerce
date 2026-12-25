@@ -340,8 +340,10 @@ label.field-label:not(.unstyled) {
 
 /*
  * What staff copy, such as a code or a mobile, is read from left to right, and its text still starts at the edge where
- * the label starts. Payload has a mark for such a field, but no style. In the direction of the page the plus of a mobile
- * would stand at its end, and `190870-AC` would show as `AC-190870`.
+ * the label starts. In the direction of the page the plus of a mobile would stand at its end, and `190870-AC` would show
+ * as `AC-190870`. Free text, such as a name, always has the direction of the page: when its first letter decides, a
+ * Persian title that begins with «New Era» shows its words in the wrong order. No rule here can see what a value is, so
+ * the mark comes from the field (`_admin-field-components.util.ts`), and for the title of a page from its collection.
  */
 .ltr-field input,
 .field-type.text input[dir="ltr"],
@@ -350,18 +352,31 @@ label.field-label:not(.unstyled) {
   text-align: end;
 }
 
-/*
- * The title of a document is a name, a number or a mobile, so its own first letter gives the direction: on its page,
- * in a relationship and in the menu of one. `start` would follow the letter, too, so the side comes from the parent;
- * Chrome and Safari know that word only with their prefix.
- */
-.relationship--single-value__text,
-.react-select .rs__option,
+.ltr-field :is(.relationship--single-value__text, .rs__option) {
+  direction: ltr;
+  text-align: end;
+  unicode-bidi: isolate;
+}
+
+:is(.template-default__wrap, .drawer__content-children):has(
+  > :is(
+      .collection-edit--custom-orders,
+      .collection-edit--customers,
+      .collection-edit--discounts,
+      .collection-edit--media,
+      .collection-edit--orders,
+      .collection-edit--product-variants,
+      .collection-edit--sms-messages
+    )
+) {
+  --title-direction: ltr;
+  --title-side: end;
+}
+
 .render-title,
 .step-nav__last {
-  text-align: match-parent;
-  text-align: -webkit-match-parent;
-  unicode-bidi: plaintext;
+  direction: var(--title-direction, inherit);
+  text-align: var(--title-side, inherit);
 }
 
 /* The date fields say direction: ltr on the input, which puts the time before the day. */

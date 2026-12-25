@@ -115,26 +115,51 @@ const isStored = (field: Field) => (
   || (field.admin && "readOnly" in field.admin && field.admin.readOnly === true)
 );
 
+const withClass = (field: Field, name: string): Field => {
+  const own = field.admin && "className" in field.admin ? field.admin.className : undefined;
+
+  return own?.split(" ").includes(name)
+    ? field
+    : { ...field, admin: { ...field.admin, className: [own, name].filter(Boolean).join(" ") } } as Field;
+};
+
+/*
+ * The one rule for directions: free text, such as a name or a title, has the direction of the page; what staff copy is
+ * read from left to right. The theme does that for the class `ltr-field`, in a box and in a list. Most entities set it
+ * themselves; these are the texts that do not, and the collections whose title is such a text. The theme names the same
+ * collections for the title of their pages.
+ */
+const copiedTexts = new Set(["code", "email", "phone", "receptor", "refNumber", "sku", "trackingCode"]);
+const codeTitledCollections = new Set<string>([
+  "custom-order-files",
+  "custom-orders",
+  "customers",
+  "discounts",
+  "media",
+  "orders",
+  "product-variants",
+  "sms-messages",
+]);
+
+const isCopied = (field: Field) => (
+  (field.type === "text" && copiedTexts.has(field.name))
+  || (field.type === "relationship" && typeof field.relationTo === "string" && codeTitledCollections.has(field.relationTo))
+);
+
+const markCopied = (field: Field): Field => (isCopied(field) ? withClass(field, "ltr-field") : field);
+
 /*
  * Payload marks every field as read-only while a form loads or saves, so its own class cannot say which fields stay
  * that way. The theme draws no box around a field with this class.
  */
-function markStored(field: Field): Field {
-  if (!isStored(field)) {
-    return field;
-  }
-  const ownClass = field.admin && "className" in field.admin ? field.admin.className : undefined;
-  const className = [ownClass, "field-stored"].filter(Boolean).join(" ");
-
-  return { ...field, admin: { ...field.admin, className } } as Field;
-}
+const markStored = (field: Field): Field => (isStored(field) ? withClass(field, "field-stored") : field);
 
 /**
- * Attaches the panel's field and cell components by field type, and by name for percents, and marks the fields that
- * nobody may change, at every depth.
+ * Attaches the panel's field and cell components by field type, and by name for percents, and marks what is read from
+ * left to right and what nobody may change, at every depth.
  */
 export function attachFieldComponents(fields: Field[]): Field[] {
-  return mapFields(fields, (field) => markStored(attachComponents(field)));
+  return mapFields(fields, (field) => markStored(markCopied(attachComponents(field))));
 }
 
 function timestampField(name: "createdAt" | "updatedAt"): DateField {
