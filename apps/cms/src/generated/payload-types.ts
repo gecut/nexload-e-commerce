@@ -609,6 +609,9 @@ export interface Product {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   seoTitle?: string | null;
   seoDescription?: string | null;
@@ -662,6 +665,9 @@ export interface Category {
    */
   image?: (number | null) | Media;
   description?: string | null;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   children?: {
     docs?: (number | Category)[];
@@ -756,6 +762,9 @@ export interface Tag {
    * برچسب «سبک» در فیلتر فروشگاه با نام «مدل» دیده می‌شود.
    */
   group: 'season' | 'material' | 'style' | 'customization' | 'audience' | 'promo' | 'other';
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   updatedAt: string;
@@ -1780,6 +1789,9 @@ export interface HatModel {
    */
   image: number | Media;
   description?: string | null;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   consumptionCm: number;
   laborPrice: number;
@@ -1900,6 +1912,9 @@ export interface ArticleCategory {
   active?: boolean | null;
   title: string;
   description?: string | null;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   slugLock?: boolean | null;
   updatedAt: string;
@@ -1941,6 +1956,9 @@ export interface Article {
     };
     [k: string]: unknown;
   };
+  /**
+   * تا اولین انتشار از عنوان ساخته می‌شود و بعد ثابت می‌ماند. با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   /**
    * حداکثر ۷۰ حرف.
@@ -1979,6 +1997,9 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
   slug: string;
   /**
    * حداکثر ۷۰ حرف.
