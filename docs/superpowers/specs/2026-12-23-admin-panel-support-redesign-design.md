@@ -704,7 +704,8 @@ the field in front (`shared/lib/_validation-messages.util.ts`).
   `store-settings.defaultSeoTitle` and `defaultSeoDescription`, `seoTitle` and `seoDescription` of products
   and categories, `media.caption`, `pages.publishedAt`, `sms-settings.events.adminLowStock` and
   `sms-settings.events.otp`. So does `commerce-policy.cancellation.reasonRequired`: the order service reads it, but the
-  shop never sends a cancellation without a reason. None is required (checked). The login code is always sent, also when the SMS switch is off; the help text of
+  shop never sends a cancellation without a reason. `sms-settings.credit` leaves the form for another
+  reason: `smsCredit` shows it with its time, and as a field every save sent an old credit back. None is required (checked). The login code is always sent, also when the SMS switch is off; the help text of
   the switch says so.
 - **Staff mobile** can never be read again after creation (access rule). The field shows only on the create
   form; later a sentence says so. The password block has Persian labels, because a new password from an
@@ -1007,7 +1008,7 @@ Admin-only payment and SMS screens:
 | contact-channels      | channels, bannerText                                                                                                                                                                              |
 | store-settings        | «فروشگاه»: storeName. «سفارش»: orderNumberPrefix + paymentTimeoutMinutes. Then tax, productPage, trust. Removed: defaultSeoTitle, defaultSeoDescription                                           |
 | commerce-policy       | cancellation (customerCancelUntil), shipping, reviews (buyersOnly, approvalRequired), cart (maxQuantityPerLine), inventory (lowStockThreshold). Removed: returns, cancellation.reasonRequired, hideOutOfStock, storeReviewsEnabled, cartLifetimeDays |
-| sms-settings          | Sidebar: enabled, credit. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: otp, adminLowStock                         |
+| sms-settings          | Sidebar: enabled. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: credit (smsCredit shows it), otp, adminLowStock |
 | legal-pages           | Tabs terms, privacy, returns. Each: title + updatedOn, content, seoTitle, seoDescription                                                                                                          |
 | custom-order-settings | quantityTiers (a list with its own heading), fullBoltDiscountBasisPoints. «بیعانه»: depositRateBasisPoints + depositTimeoutHours. «فایل طرح»: allowedFileExtensions + maxFileSizeMb               |
 

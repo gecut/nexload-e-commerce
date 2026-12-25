@@ -221,7 +221,7 @@ const globalOutlines = {
   ],
   navigation: ["items"],
   "sms-settings": [
-    { sidebar: ["enabled", { credit: ["value", "readAt"] }] },
+    { sidebar: ["enabled"] },
     { "گیرنده‌ها": ["adminPhones", "dailyLimitPerPhone"] },
     { "اعتبار و پیامک آزمایشی": ["smsCredit", "smsTestSend"] },
     {
@@ -346,6 +346,7 @@ test("a setting without an effect is stored, but stands nowhere in the panel", (
     ["commerce-policy", "cart.cartLifetimeDays"],
     ["store-settings", "defaultSeoTitle"],
     ["store-settings", "defaultSeoDescription"],
+    ["sms-settings", "credit"],
     ["sms-settings", "events.otp"],
     ["sms-settings", "events.adminLowStock"],
   ] as const;

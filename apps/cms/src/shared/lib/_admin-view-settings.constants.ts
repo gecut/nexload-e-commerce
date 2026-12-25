@@ -39,7 +39,9 @@ export const settingsGlobalViews: Record<string, FormEntry[]> = {
     { fields: [["allowedFileExtensions", "maxFileSizeMb"]], section: "فایل طرح" },
   ],
   "sms-settings": [
-    { sidebar: ["enabled", "credit"] },
+    { sidebar: ["enabled"] },
+    // The component `smsCredit` shows it. As a field, every save would send the credit back that the form was opened with.
+    { removed: ["credit"] },
     { fields: ["adminPhones", "dailyLimitPerPhone"], section: "گیرنده‌ها" },
     { fields: ["smsCredit", "smsTestSend"], section: "اعتبار و پیامک آزمایشی" },
     {
