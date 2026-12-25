@@ -728,6 +728,7 @@ Appendix A places every field of every screen.
 4. **Status is a coloured label,** from the tone map of §1.5. `_status` is added after our plugin, so one
    CSS rule colours it. Switches read «فعال / غیرفعال».
 5. **On a phone a row becomes a card** with columns 1 to 5, by one CSS rule for all lists up to 768 px.
+   The list of product models alone has one more line, for the name of the model.
    Bare numbers get a short word before them. The whole card opens the document. Today the orders list
    shows only the number at 390 px.
 6. **Buyer:** orders and custom orders show the buyer's name and mobile from the stored snapshot, through

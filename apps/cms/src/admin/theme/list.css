@@ -566,6 +566,15 @@ html:has(.collection-list__list-selection .list-selection),
     text-align: end;
   }
 
+  /* Models of one product differ only by code and name, so this list alone has a fourth line for the name. */
+  .collection-list--product-variants
+    .table
+    tbody
+    .cell-title:nth-child(n + 6 of :not(.cell-_select, .cell-_dragHandle)) {
+    display: block;
+    grid-area: 4 / 1 / auto / -1;
+  }
+
   /* The box itself ends where the words above and below it end, and the finger has 44px around it. */
   .table tbody .cell-_select {
     position: relative;
