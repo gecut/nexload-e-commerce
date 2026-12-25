@@ -209,11 +209,20 @@ test("a cell of its own stays, as the one of an amount", () => {
 
   assert.equal(cellOf({ name: "price", type: "number", admin: { components: { Cell: own } } }), own);
   assert.equal(cellOf({ name: "phone", type: "text", admin: { components: { Cell: own } } }), own);
-  assert.equal(
-    cellOf({ name: "freeAbove", type: "number", admin: { components: { Cell: own } } }),
-    "@/admin/lists/amount-cell.comp.client#AmountCell",
-    "the cell of the SDK does not mark an empty amount, and on a card a word stands before this one",
-  );
+});
+
+test("a limit for free shipping keeps the currency of its cell, at the top and inside a group", () => {
+  const clientProps = { currency: "IRT", display: { digits: "persian" } };
+  const field: Field = {
+    admin: { components: { Cell: { clientProps, path: "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell" } } },
+    name: "freeAbove",
+    type: "number",
+  };
+  const [group] = attachFieldComponents([{ fields: [field], name: "shippingMethodSnapshot", type: "group" }]) as unknown as [{ fields: Field[] }];
+  const marked = { clientProps, path: "@/admin/lists/money-cell.comp.client#MarkedMoneyCell" };
+
+  assert.deepEqual(cellOf(field), marked);
+  assert.deepEqual((group.fields[0]?.admin?.components as { Cell?: unknown }).Cell, marked);
 });
 
 const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as undefined | { className?: string })?.className;

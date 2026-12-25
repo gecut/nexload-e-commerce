@@ -12,7 +12,8 @@ type TextCellProps = DefaultCellComponentProps & { text: string };
  * A column that a person moves to the front opens the row, and Payload decides how: the page in a list, the choice in a
  * list of a drawer, the drawer of the document in a table of related documents. The last two set a class of their own.
  *
- * A dash gets a class, because the theme leaves it out on a card.
+ * A dash gets a class, and the theme leaves a cell with nothing but that dash out on a card. The cells of a customer and
+ * of a buyer put their text in a box of their own, so they keep their dash.
  */
 export function TextCell({ text, ...props }: TextCellProps) {
   const name = "name" in props.field && props.field.name ? props.field.name : "";

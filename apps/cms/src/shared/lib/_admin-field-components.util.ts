@@ -115,15 +115,30 @@ function attachCell(field: Field): Field {
     : { ...field, admin: { ...field.admin, components: { ...own, Cell } } } as Field;
 }
 
+/**
+ * The only amount that a card of a phone puts a word before and that can be empty. The currency stays with the cell,
+ * because the copy inside an order stores no unit beside the amount.
+ */
+function markEmptyAmount(field: NumberField): NumberField {
+  const own = field.admin?.components?.Cell;
+
+  return typeof own === "object"
+    ? {
+        ...field,
+        admin: {
+          ...field.admin,
+          components: { ...field.admin?.components, Cell: { ...own, path: listCell("money-cell.comp.client#MarkedMoneyCell") } },
+        },
+      }
+    : field;
+}
+
 function attachComponents(field: Field): Field {
   if (field.type === "date") {
     return attachDateComponents(field);
   }
-  // The only amount that a card of a phone puts a word before and that can be empty, and the SDK's cell does not mark it.
   if (field.type === "number" && field.name === "freeAbove") {
-    const Cell = listCell("amount-cell.comp.client#AmountCell");
-
-    return { ...field, admin: { ...field.admin, components: { ...field.admin?.components, Cell } } };
+    return markEmptyAmount(field);
   }
   if (holdsBasisPoints(field)) {
     return attachPercentComponent(field);
