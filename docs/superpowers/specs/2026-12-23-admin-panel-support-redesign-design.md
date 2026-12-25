@@ -144,8 +144,9 @@ list options.
 | `{ removed }`                                                  | not in the form, the columns, the filters or the bulk edit  |
 
 **The helper throws when the config loads** if an entry names an unknown field, places a field twice,
-or leaves a visible field out. So a new entity field stops dev, tests and build until somebody places
-it. A field that is already hidden and is not named stays as it is. Payload adds `_status`, `sessions`,
+or leaves a visible field out. So a new entity field stops dev, tests and `generate:importmap` until
+somebody places it. `next build` does not stop: with a config that does not load it prints the error
+and ends with exit code 0 (measured on 2026-12-26 with a broken text map). A field that is already hidden and is not named stays as it is. Payload adds `_status`, `sessions`,
 API-key, upload and staff `email` fields later; the helper does not know them, and the test skips them.
 
 `technical` uses `!isStaff(user) || isAdmin(user)` (`unlessSupport`), so services and jobs still validate the
