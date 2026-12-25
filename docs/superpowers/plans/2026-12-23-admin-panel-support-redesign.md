@@ -861,7 +861,10 @@ export function useStaffPanel<View>(load: () => Promise<View>): { blocked: strin
 export type PanelBlock = { close: () => void; isOpen: boolean; open: () => void; opener: RefObject<HTMLButtonElement | null> };
 export function usePanelBlock(dismiss: () => void, isOffered: boolean): PanelBlock;
 // panel-notice.util.ts: the `notice` of the first card. `drawnPlaces`: the places that show their own refusal now
-export function panelNotice(input: { blocked: string | null; drawnPlaces: readonly string[]; refusal: PanelRefusal | null }): string | null;
+export function panelNotice(input: { drawnPlaces: readonly string[]; refusal: PanelRefusal | null }): string | null;
+export function refusalAt(refusal: PanelRefusal | null, place: string): string | null;
+// panel-blocked.provider.tsx: tells every button and box of a panel why it waits; `PanelBlockedNote` is the quiet line in a lower card
+PanelBlockedProvider, usePanelBlocked, PanelBlockedNote
 // _panel-call.service.ts
 export function runPanelCall(call: () => Promise<unknown>, options: Parameters<RunPanelCall>[1], effects: { refresh: () => void; reload: (mayKeepOldView: boolean) => Promise<boolean>; toast: (text: string) => void }): Promise<PanelRefusal | null>; // reload: whether the read worked
 export function stateAfterReload<View>(current: PanelState<View>, next: PanelState<View>, mayKeepOldView: boolean): PanelState<View>;
@@ -877,7 +880,7 @@ TrackingCorrection({ block: PanelBlock; busy: boolean; canCorrect: boolean; code
 PanelTextField({ action?: ReactNode; busy: boolean; error: string | null; help?: string; id: string; label: string; maxLength?: number; onChange: (text: string) => void; reading?: string; value: string }) // one line, left to right; added in Task 25
 PanelReasonField({ busy: boolean; id: string; isMissing: boolean; label: string; onChange: (text: string) => void; ref?: Ref<HTMLTextAreaElement>; value: string }) // added in Task 26
 CancelOrder({ block: PanelBlock; busy: boolean; consequence: string; onConfirm: (reason: string) => void; reasonLabel: string; refusal: string | null }) // the quiet button and its question; added in Task 26
-PanelButton({ children: ReactNode; disabled?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
+PanelButton({ children: ReactNode; disabled?: boolean; sendsNothing?: boolean; kind: "danger" | "main" | "quiet"; onClick: () => void; ref?: Ref<HTMLButtonElement> }) // disabled: `aria-disabled` and an ignored click
 SummaryList({ rows: { label: string; value: ReactNode }[] })
 Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff" | "system"; at: string; code?: string; note?: string; title: string }[] })
 ```
@@ -920,7 +923,7 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 - [x] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions`. Expected: FAIL with "Cannot find module".
 - [x] **Step 3: Implement the view.** Order on the page: `NextStepCard`, `RefundCard`, `Timeline`. `hasOpenRefund` is `view.refunds.some(({ status }) => status === "pending")`. Every member of `view.actions` has one place, through `match(action)…exhaustive()`. Texts and toasts: copy file §۳. `run` places: `main`, `cancel`, `tracking`, `refund-<id>-settle`, `refund-<id>-reject`; the refusal appears beside the button of its place.
 
-| Deed             | Call (`orderOperationsClient()`)                                                                                                                         | Own `CONFLICT` sentence |
+| Deed             | Call (`panelOperationsClient()`, `shared/lib/panel-operations.adapter.ts`)                                                                               | Own `CONFLICT` sentence |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | Forward step     | `orders.transition({ orderId, status, trackingCode? })`; the code only for `shipped` and only when not empty                                             | no                      |
 | Cancel           | `orders.cancelByStaff({ orderId, reason })`; consequence "unpaid" for `pending-payment`, "paid" for all others                                           | yes                     |
@@ -948,7 +951,7 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 **Interfaces:**
 
 - Consumes: Tasks 21 to 24; `formatToman`, `formatStaffDateTime`, `statusTone("custom-orders", status)` (Task 9)
-- Produces: `CustomOrderPanelView` with the props of `OrderPanelView` (its `view` is `CustomOrderStaffView`) plus `filePreviews` and `onDownloadFile` as today; `DesignCard`, `AccountCard`; `parseAdjustmentAmount(raw: string): number | null` moves to `_account-card.comp.tsx`. `CustomOrderActionsPanel`, its path and the root class `custom-order-actions` stay.
+- Produces: `CustomOrderPanelView` with the props of `OrderPanelView` (its `view` is `CustomOrderStaffView`) plus `filePreviews` and `onDownloadFile` as today; `DesignCard`, `AccountCard`; `parseAdjustmentAmount(raw: string): number | null` moves to `_adjustment-check.util.ts`, with its tests. `CustomOrderActionsPanel`, its path and the root class `custom-order-actions` stay.
 
 - [x] **Step 1: Print the old card, then change the tests.** Before any change, open a custom order in the running panel (make one with `createFixtureCustomOrder` if there is none) and print its workshop card to `.superpowers/print-before.pdf`; Step 5 and check 16 need it. Then remove the assertions on the texts and the payments table that go. Add:
   - `design-review`, employee: main button «شروع تولید», the quiet line, no «تغییر مبلغ»; admin with `add-adjustment`: «تغییر مبلغ».
