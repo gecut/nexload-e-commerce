@@ -67,13 +67,13 @@ test("several banner rows are allowed", () => {
 });
 
 test("an invalid handle gives its message", () => {
-  assert.equal(contactChannelsRuleError([{ kind: "email", handle: "nope", }]), "نشانی ایمیل معتبر نیست.");
+  assert.equal(contactChannelsRuleError([{ kind: "email", handle: "nope", }]), "ایمیل معتبر نیست.");
 });
 
 test("a repeated kind and handle gives the duplicate message", () => {
   assert.equal(
     contactChannelsRuleError([{ kind: "telegram", handle: "@a12345", }, { kind: "telegram", handle: "a12345", }]),
-    "تلگرام با این شناسه دو بار وارد شده است."
+    "تلگرام با این نام یا شماره دو بار وارد شده است. یکی را پاک کنید."
   );
 });
 

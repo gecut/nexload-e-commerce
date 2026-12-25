@@ -16,15 +16,15 @@ type SendState =
 
 const resultText = {
   "invalid-receptor": "شماره موبایل معتبر نیست.",
-  queued: "پیامک آزمایشی در صف ارسال قرار گرفت.",
+  queued: "پیامک آزمایشی در صف ارسال است. نتیجه را در «پیامک‌ها» ببینید.",
 } as const satisfies Record<"invalid-receptor" | "queued", string>;
 
 function statusText(state: SendState): string {
   return match(state)
     .with({ kind: "idle", }, () => "")
-    .with({ kind: "sending", }, () => "در حال ارسال…")
+    .with({ kind: "sending", }, () => "کمی صبر کنید…")
     .with({ kind: "invalid-phone", }, () => "شماره موبایل معتبر نیست.")
-    .with({ kind: "error", }, () => "ارسال پیامک آزمایشی ناموفق بود.")
+    .with({ kind: "error", }, () => "پیامک فرستاده نشد. تنظیمات سرویس پیامک را بررسی کنید.")
     .with({ kind: "result", }, ({ result, }) => resultText[result])
     .exhaustive();
 }

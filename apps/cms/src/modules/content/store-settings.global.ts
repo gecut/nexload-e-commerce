@@ -10,9 +10,12 @@ import { validateTrustBadgePairs } from "./_trust-badges.before-validate";
 
 export const StoreSettingsGlobal: GlobalConfig = {
   slug: "store-settings",
-  label: "تنظیمات فروشگاه",
+  label: "مشخصات فروشگاه",
   access: { read: publicRead, update: adminOnly },
-  admin: { hidden: hiddenUnlessAdmin },
+  admin: {
+    description: "نام فروشگاه، مهلت پرداخت، مالیات و نمادهای اعتماد.",
+    hidden: hiddenUnlessAdmin,
+  },
   fields: payloadFields(storeSettingsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("store-settings", {

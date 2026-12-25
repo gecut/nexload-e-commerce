@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
 import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
-import { formatJalali } from "@nexload-sdk/persian/date";
+import { formatStaffDateTime } from "@/shared/lib/staff-format.util";
 import { formatNumber } from "@nexload-sdk/persian/digits";
 
 type CreditState =
@@ -15,8 +15,8 @@ type CreditState =
 
 function creditText(state: CreditState): string {
   return match(state)
-    .with({ kind: "loading", }, () => "در حال دریافت…")
-    .with({ kind: "unknown", }, () => "نامشخص")
+    .with({ kind: "loading", }, () => "کمی صبر کنید…")
+    .with({ kind: "unknown", }, () => "هنوز خوانده نشده")
     .with({ kind: "known", }, ({ credit, }) => `${formatNumber(credit)} ریال`)
     .exhaustive();
 }
@@ -35,7 +35,7 @@ async function readCredit(): Promise<CreditState> {
 function readAtText(state: CreditState): string | null {
   if (state.kind === "loading" || state.readAt === null) return null;
 
-  return formatJalali(state.readAt, { format: "short", time: "short", timeZone: "Asia/Tehran", });
+  return formatStaffDateTime(state.readAt);
 }
 
 /** Read-only provider credit snapshot that apps/api stores every 15 minutes, fetched on open and on reload. */
@@ -68,7 +68,7 @@ export const SmsCredit = () => {
       </p>
       {readAtText(state) !== null && (
         <p>
-          آخرین به‌روزرسانی:
+          آخرین بررسی:
           {" "}
           <output>{readAtText(state)}</output>
         </p>
@@ -79,7 +79,7 @@ export const SmsCredit = () => {
         onClick={refresh}
         size="small"
       >
-        بارگذاری دوباره
+        خواندن دوباره
       </Button>
     </div>
   );

@@ -14,7 +14,7 @@ export type PaymentSettlementKind = (typeof paymentSettlementKinds)[number];
 export const paymentSettlementEntity = defineEntity({
   name: "PaymentSettlement",
   fields: {
-    attempt: ltrTextField({ index: true, label: "تلاش پرداخت", required: true, unique: true, }),
+    attempt: ltrTextField({ index: true, label: "تلاش برای پرداخت", required: true, unique: true, }),
     invoice: field.relationship({
       payload: { index: true, label: "صورت‌حساب", },
       relationTo: "payment-invoices",
@@ -26,8 +26,8 @@ export const paymentSettlementEntity = defineEntity({
       required: true,
     }),
     kind: field.select({
-      labels: { late: "پس از بسته‌شدن", mismatch: "مبلغ نادرست", paid: "پرداخت‌شده", },
-      payload: { index: true, label: "نوع تسویه", },
+      labels: { late: "دیر رسیده", mismatch: "مبلغ نادرست", paid: "درست دریافت شد", },
+      payload: { index: true, label: "نتیجه دریافت", },
       required: true,
       values: paymentSettlementKinds,
     }),

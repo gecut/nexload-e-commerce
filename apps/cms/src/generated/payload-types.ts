@@ -1098,6 +1098,9 @@ export interface CustomOrderFile {
  */
 export interface PaymentInvoice {
   id: number;
+  status: 'open' | 'awaiting-review' | 'paid' | 'partially-refunded' | 'refunded' | 'cancelled';
+  paidAt?: string | null;
+  expiresAt?: string | null;
   /**
    * موجودیتی که این صورت‌حساب برای پرداخت آن صادر شده است.
    */
@@ -1122,9 +1125,6 @@ export interface PaymentInvoice {
         id?: string | null;
       }[]
     | null;
-  status: 'open' | 'awaiting-review' | 'paid' | 'partially-refunded' | 'refunded' | 'cancelled';
-  paidAttempt?: (number | null) | PaymentAttempt;
-  paidAt?: string | null;
   paidAmount?: {
     amount?: number | null;
     unit?: ('IRR' | 'IRT') | null;
@@ -1133,7 +1133,7 @@ export interface PaymentInvoice {
     amount?: number | null;
     unit?: ('IRR' | 'IRT') | null;
   };
-  expiresAt?: string | null;
+  paidAttempt?: (number | null) | PaymentAttempt;
   delivery: {
     status: 'not-required' | 'pending' | 'queued' | 'delivered' | 'failed';
     deliveredAt?: string | null;
@@ -1150,6 +1150,19 @@ export interface PaymentInvoice {
  */
 export interface PaymentAttempt {
   id: number;
+  status:
+    | 'created'
+    | 'redirected'
+    | 'verifying'
+    | 'paid'
+    | 'failed'
+    | 'cancelled'
+    | 'expired'
+    | 'awaiting-review'
+    | 'rejected';
+  submittedAt?: string | null;
+  reviewedBy?: (number | null) | Staff;
+  reviewedAt?: string | null;
   invoice: number | PaymentInvoice;
   method?: (number | null) | PaymentMethod;
   methodSnapshot: {
@@ -1169,10 +1182,19 @@ export interface PaymentAttempt {
     amount: number;
     unit: 'IRR' | 'IRT';
   };
+  destinationCard?: {
+    number?: string | null;
+    holderName?: string | null;
+    bankName?: string | null;
+  };
+  trackingCode?: string | null;
+  payerCardLast4?: string | null;
+  paidAtClaimed?: string | null;
+  rejectReason?: string | null;
+  failureCode?: string | null;
   idempotencyKey: string;
   idempotencyScope: string;
   authority?: string | null;
-  authorityKey?: string | null;
   redirect?:
     | {
         [k: string]: unknown;
@@ -1191,108 +1213,33 @@ export interface PaymentAttempt {
     | number
     | boolean
     | null;
-  status:
-    | 'created'
-    | 'redirected'
-    | 'verifying'
-    | 'paid'
-    | 'failed'
-    | 'cancelled'
-    | 'expired'
-    | 'awaiting-review'
-    | 'rejected';
-  failureCode?: string | null;
   expiresAt: string;
-  destinationCard?: {
-    number?: string | null;
-    holderName?: string | null;
-    bankName?: string | null;
-  };
-  trackingCode?: string | null;
-  payerCardLast4?: string | null;
-  paidAtClaimed?: string | null;
-  submittedAt?: string | null;
   overdueNotifiedAt?: string | null;
-  reviewedBy?: (number | null) | Staff;
-  reviewedAt?: string | null;
-  rejectReason?: string | null;
+  authorityKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * روش‌های پرداخت قابل‌انتخاب برای مشتری، حدود مبلغ و اطلاعات اتصال درگاه.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-methods".
- */
-export interface PaymentMethod {
-  id: number;
-  type: 'zibal' | 'mock';
-  title: string;
-  /**
-   * نشانی تصویر لوگو که به مشتری نشان داده می‌شود.
-   */
-  logo?: string | null;
-  sortOrder?: number | null;
-  isEnabled?: boolean | null;
-  /**
-   * درصدی که به مبلغ صورت‌حساب اضافه می‌شود (عدد منفی یعنی کسر)؛ بیشتر از ۱۰۰- و حداکثر ۱۰۰.
-   */
-  adjustmentPercent: number;
-  minAmount?: {
-    amount?: number | null;
-    unit?: ('IRR' | 'IRT') | null;
-  };
-  maxAmount?: {
-    amount?: number | null;
-    unit?: ('IRR' | 'IRT') | null;
-  };
-  mode: 'sandbox' | 'live';
-  /**
-   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
-   */
-  credentialsInput?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  sealedCredentials?: string | null;
-  hasCredentials?: boolean | null;
-  cards?:
-    | {
-        number: string;
-        holderName: string;
-        bankName: string;
-        isEnabled?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  reviewDeadlineHours?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * حساب‌های ورود مدیران و کارکنان پنل؛ شماره همراه برای ورود استفاده می‌شود.
+ * افرادی که وارد این پنل می‌شوند. هر همکار با شماره موبایل خودش وارد می‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "staff".
  */
 export interface Staff {
   id: number;
+  role?: ('admin' | 'employee') | null;
+  /**
+   * همکار «غیرفعال» نمی‌تواند وارد پنل شود.
+   */
+  status?: ('active' | 'disabled') | null;
   firstName: string;
   lastName: string;
   fullName?: string | null;
-  role?: ('admin' | 'employee') | null;
-  status?: ('active' | 'disabled') | null;
   updatedAt: string;
   createdAt: string;
   email?: string | null;
   /**
-   * شماره همراه با قالب 09، 98، 0098 یا ‎+98 قابل ورود است.
+   * همکار با این شماره وارد پنل می‌شود. با ۰۹ بنویسید. فقط هنگام ساخت حساب دیده می‌شود.
    */
   username: string;
   resetPasswordToken?: string | null;
@@ -1311,6 +1258,62 @@ export interface Staff {
     | null;
   password?: string | null;
   collection: 'staff';
+}
+/**
+ * روش‌های پرداخت قابل‌انتخاب برای مشتری، حدود مبلغ و اطلاعات اتصال درگاه.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-methods".
+ */
+export interface PaymentMethod {
+  id: number;
+  isEnabled?: boolean | null;
+  mode: 'sandbox' | 'live';
+  sortOrder?: number | null;
+  title: string;
+  type: 'zibal' | 'mock';
+  /**
+   * نشانی تصویر لوگو که به مشتری نشان داده می‌شود.
+   */
+  logo?: string | null;
+  /**
+   * درصدی که به مبلغ صورت‌حساب اضافه می‌شود (عدد منفی یعنی کسر)؛ بیشتر از ۱۰۰- و حداکثر ۱۰۰.
+   */
+  adjustmentPercent: number;
+  minAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  maxAmount?: {
+    amount?: number | null;
+    unit?: ('IRR' | 'IRT') | null;
+  };
+  /**
+   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
+   */
+  credentialsInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  hasCredentials?: boolean | null;
+  cards?:
+    | {
+        number: string;
+        holderName: string;
+        bankName: string;
+        isEnabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  reviewDeadlineHours?: number | null;
+  sealedCredentials?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * پول‌هایی که باید به مشتری برگردد. بعد از واریز، شماره پیگیری را داخل همان سفارش ثبت کنید.
@@ -1674,8 +1677,14 @@ export interface SmsDispatchKey {
  */
 export interface SmsMessage {
   id: number;
-  template: string;
+  status: 'queued' | 'claimed' | 'sent' | 'failed';
+  tries: number;
+  sentAt?: string | null;
   receptor: string;
+  template: string;
+  lastError?: string | null;
+  provider?: (number | null) | SmsProvider;
+  providerType?: string | null;
   /**
    * برای قالب‌های حساس نمایش داده نمی‌شود و پس از ارسال یا شکست پیام حساس پاک می‌شود.
    */
@@ -1690,8 +1699,6 @@ export interface SmsMessage {
     | null;
   sensitive?: boolean | null;
   mode: 'queued' | 'immediate';
-  status: 'queued' | 'claimed' | 'sent' | 'failed';
-  tries: number;
   /**
    * تلاش‌هایی که به‌خاطر اشکال در تنظیم سرویس‌دهنده (حساب، اطلاعات اتصال، قالب) نگه داشته شده‌اند و از سقف تلاش کم نمی‌کنند.
    */
@@ -1703,11 +1710,7 @@ export interface SmsMessage {
   nextAttemptAt?: string | null;
   claimedAt?: string | null;
   expiresAt?: string | null;
-  provider?: (number | null) | SmsProvider;
-  providerType?: string | null;
   providerMessageId?: string | null;
-  sentAt?: string | null;
-  lastError?: string | null;
   providerData?:
     | {
         [k: string]: unknown;
@@ -1728,16 +1731,16 @@ export interface SmsMessage {
  */
 export interface SmsProvider {
   id: number;
-  type: 'kavenegar' | 'mock';
-  title: string;
-  /**
-   * شماره خط ارسال، اگر سرویس‌دهنده به آن نیاز دارد (برای الگوهای کاوه‌نگار لازم نیست).
-   */
-  sender?: string | null;
   /**
    * همیشه دقیقاً یک سرویس‌دهنده فعال است؛ فعال‌کردن این مورد بقیه را غیرفعال می‌کند.
    */
   isActive?: boolean | null;
+  title: string;
+  type: 'kavenegar' | 'mock';
+  /**
+   * شماره خط ارسال، اگر سرویس‌دهنده به آن نیاز دارد (برای الگوهای کاوه‌نگار لازم نیست).
+   */
+  sender?: string | null;
   /**
    * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
    */
@@ -1750,8 +1753,8 @@ export interface SmsProvider {
     | number
     | boolean
     | null;
-  sealedCredentials?: string | null;
   hasCredentials?: boolean | null;
+  sealedCredentials?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2025,6 +2028,8 @@ export interface Faq {
   createdAt: string;
 }
 /**
+ * هر پولی که فروشگاه دریافت کرده است. موردهای «دیر رسیده» و «مبلغ نادرست» را بررسی کنید.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-settlements".
  */
@@ -2046,6 +2051,9 @@ export interface PaymentSettlement {
  */
 export interface PaymentRefund {
   id: number;
+  status: 'recorded' | 'queued' | 'succeeded' | 'failed';
+  kind: 'manual' | 'provider';
+  recordedBy?: (number | null) | Staff;
   invoice: number | PaymentInvoice;
   attempt: number | PaymentAttempt;
   amount: {
@@ -2057,9 +2065,6 @@ export interface PaymentRefund {
     unit: 'IRR' | 'IRT';
   };
   reason?: string | null;
-  kind: 'manual' | 'provider';
-  status: 'recorded' | 'queued' | 'succeeded' | 'failed';
-  recordedBy?: (number | null) | Staff;
   items?:
     | {
         [k: string]: unknown;
@@ -2082,25 +2087,50 @@ export interface PaymentRefund {
   createdAt: string;
 }
 /**
- * روش‌های ارسال، هزینه، ترتیب نمایش و شرایط ارسال رایگان.
+ * روش‌هایی که مشتری برای ارسال سفارش انتخاب می‌کند، با هزینه و استان‌های هر کدام.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shipping-methods".
  */
 export interface ShippingMethod {
   id: number;
-  code: string;
+  /**
+   * اگر خاموش باشد، مشتری این روش را نمی‌بیند.
+   */
+  active?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
+  /**
+   * مشتری همین نام را می‌بیند.
+   */
   title: string;
+  /**
+   * یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً post.
+   */
+  code: string;
   provider: 'post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other';
   description?: string | null;
+  /**
+   * همان‌طور که مشتری می‌بیند بنویسید؛ مثلاً «۲ تا ۴ روز کاری».
+   */
+  deliveryEstimate: string;
+  /**
+   * مبلغی که مشتری برای ارسال می‌پردازد.
+   */
+  price: number;
+  /**
+   * خرید از این مبلغ به بالا، ارسال رایگان دارد. خالی یعنی مبلغ کلی فروشگاه حساب می‌شود.
+   */
+  freeAbove?: number | null;
+  /**
+   * ارسال رایگان فقط با «همراه سفارش» کار می‌کند.
+   */
   paymentMode: 'prepaid' | 'pay-on-delivery';
   availableIn: 'storefront' | 'custom-order' | 'both';
   /**
-   * نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.
-   */
-  trackingUrlTemplate?: string | null;
-  /**
-   * اگر خالی باشد، روش ارسال برای همه استان‌ها نمایش داده می‌شود.
+   * خالی یعنی همه استان‌ها.
    */
   provinces?:
     | (
@@ -2137,32 +2167,37 @@ export interface ShippingMethod {
         | 'sistan-baluchestan'
       )[]
     | null;
-  price: number;
-  freeAbove?: number | null;
+  /**
+   * برای سفارش‌های کمتر از این مبلغ، این روش نمایش داده نمی‌شود.
+   */
   minimumOrderAmount?: number | null;
   /**
-   * باید از حداقل مبلغ سفارش بیشتر باشد.
+   * باید از حداقل مبلغ بیشتر باشد. برای سفارش‌های بیشتر از این مبلغ، این روش نمایش داده نمی‌شود.
    */
   maximumOrderAmount?: number | null;
+  /**
+   * اگر تعداد کالاهای سفارش کمتر باشد، این روش نمایش داده نمی‌شود.
+   */
   minimumItemCount?: number | null;
-  active?: boolean | null;
-  deliveryEstimate: string;
-  sortOrder?: number | null;
+  /**
+   * لینک سایت شرکت ارسال را وارد کنید و به جای کد رهگیری، {code} بگذارید.
+   */
+  trackingUrlTemplate?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * حساب‌های فنی سرویس‌ها و سطح دسترسی API آن‌ها؛ فقط مدیران تغییر دهند.
+ * حساب‌هایی که بخش‌های سایت با آن‌ها به هم وصل می‌شوند. بدون هماهنگی با مسئول فنی سایت تغییر ندهید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "service-accounts".
  */
 export interface ServiceAccount {
   id: number;
+  active?: boolean | null;
   name: string;
   identifier: string;
   scopes?: ('catalog:read' | 'commerce:write' | 'content:read' | 'health:diagnostics' | 'payments:verify')[] | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -2172,16 +2207,13 @@ export interface ServiceAccount {
   collection: 'service-accounts';
 }
 /**
- * اعلان‌های داخل حساب مشتریان و وضعیت خوانده‌شدن آن‌ها.
+ * پیام‌هایی که مشتری در حساب خود می‌بیند. خودکار ساخته می‌شوند و کاری لازم ندارند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
  */
 export interface Notification {
   id: number;
-  customer: number | Customer;
-  order?: (number | null) | Order;
-  customOrder?: (number | null) | CustomOrder;
   type:
     | 'order-placed'
     | 'payment-confirmed'
@@ -2195,12 +2227,16 @@ export interface Notification {
     | 'custom-order-deposit-paid'
     | 'custom-order-balance-ready'
     | 'custom-order-shipped';
+  readAt?: string | null;
+  createdAt: string;
   title: string;
   body: string;
+  customer: number | Customer;
+  order?: (number | null) | Order;
+  customOrder?: (number | null) | CustomOrder;
   actionUrl?: string | null;
   routeKey?: ('order-detail' | 'custom-order-detail') | null;
   eventKey: string;
-  readAt?: string | null;
   metadata:
     | {
         [k: string]: unknown;
@@ -2211,7 +2247,6 @@ export interface Notification {
     | boolean
     | null;
   updatedAt: string;
-  createdAt: string;
 }
 /**
  * پاسخ‌های استعلام تراکنش از درگاه؛ فقط برای پیگیری و حسابرسی.
@@ -2221,17 +2256,17 @@ export interface Notification {
  */
 export interface PaymentVerification {
   id: number;
+  outcome: 'succeeded' | 'failed';
+  receivedAt: string;
   attempt: number | PaymentAttempt;
   provider: string;
-  authority?: string | null;
-  outcome: 'succeeded' | 'failed';
   verifiedAmount?: {
     amount?: number | null;
     unit?: ('IRR' | 'IRT') | null;
   };
   refNumber?: string | null;
   cardMasked?: string | null;
-  receivedAt: string;
+  authority?: string | null;
   providerData?:
     | {
         [k: string]: unknown;
@@ -2256,8 +2291,13 @@ export interface PaymentVerification {
  */
 export interface PaymentTask {
   id: number;
+  status: 'queued' | 'claimed' | 'succeeded' | 'failed';
+  tries: number;
+  runAfter?: string | null;
+  claimedAt?: string | null;
   kind: 'deliver' | 'cancel' | 'update';
   attempt: number | PaymentAttempt;
+  lastError?: string | null;
   payload?:
     | {
         [k: string]: unknown;
@@ -2267,11 +2307,6 @@ export interface PaymentTask {
     | number
     | boolean
     | null;
-  status: 'queued' | 'claimed' | 'succeeded' | 'failed';
-  claimedAt?: string | null;
-  runAfter?: string | null;
-  tries: number;
-  lastError?: string | null;
   result?:
     | {
         [k: string]: unknown;
@@ -2292,6 +2327,8 @@ export interface PaymentTask {
  */
 export interface PaymentEvent {
   id: number;
+  dispatchedAt?: string | null;
+  tries: number;
   name:
     | 'onInvoicePaid'
     | 'onInvoicePaidLate'
@@ -2304,6 +2341,7 @@ export interface PaymentEvent {
     | 'onCardToCardReviewOverdue'
     | 'onTaskFailed';
   invoice?: (number | null) | PaymentInvoice;
+  lastError?: string | null;
   payload?:
     | {
         [k: string]: unknown;
@@ -2313,9 +2351,6 @@ export interface PaymentEvent {
     | number
     | boolean
     | null;
-  dispatchedAt?: string | null;
-  tries: number;
-  lastError?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3549,6 +3584,9 @@ export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
  * via the `definition` "payment-invoices_select".
  */
 export interface PaymentInvoicesSelect<T extends boolean = true> {
+  status?: T;
+  paidAt?: T;
+  expiresAt?: T;
   ref?:
     | T
     | {
@@ -3576,9 +3614,6 @@ export interface PaymentInvoicesSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  status?: T;
-  paidAttempt?: T;
-  paidAt?: T;
   paidAmount?:
     | T
     | {
@@ -3591,7 +3626,7 @@ export interface PaymentInvoicesSelect<T extends boolean = true> {
         amount?: T;
         unit?: T;
       };
-  expiresAt?: T;
+  paidAttempt?: T;
   delivery?:
     | T
     | {
@@ -3607,6 +3642,10 @@ export interface PaymentInvoicesSelect<T extends boolean = true> {
  * via the `definition` "payment-attempts_select".
  */
 export interface PaymentAttemptsSelect<T extends boolean = true> {
+  status?: T;
+  submittedAt?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
   invoice?: T;
   method?: T;
   methodSnapshot?:
@@ -3634,15 +3673,6 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
         amount?: T;
         unit?: T;
       };
-  idempotencyKey?: T;
-  idempotencyScope?: T;
-  authority?: T;
-  authorityKey?: T;
-  redirect?: T;
-  providerRef?: T;
-  status?: T;
-  failureCode?: T;
-  expiresAt?: T;
   destinationCard?:
     | T
     | {
@@ -3653,11 +3683,16 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
   trackingCode?: T;
   payerCardLast4?: T;
   paidAtClaimed?: T;
-  submittedAt?: T;
-  overdueNotifiedAt?: T;
-  reviewedBy?: T;
-  reviewedAt?: T;
   rejectReason?: T;
+  failureCode?: T;
+  idempotencyKey?: T;
+  idempotencyScope?: T;
+  authority?: T;
+  redirect?: T;
+  providerRef?: T;
+  expiresAt?: T;
+  overdueNotifiedAt?: T;
+  authorityKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3666,6 +3701,9 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
  * via the `definition` "payment-refunds_select".
  */
 export interface PaymentRefundsSelect<T extends boolean = true> {
+  status?: T;
+  kind?: T;
+  recordedBy?: T;
   invoice?: T;
   attempt?: T;
   amount?:
@@ -3681,9 +3719,6 @@ export interface PaymentRefundsSelect<T extends boolean = true> {
         unit?: T;
       };
   reason?: T;
-  kind?: T;
-  status?: T;
-  recordedBy?: T;
   items?: T;
   providerData?: T;
   updatedAt?: T;
@@ -3694,22 +3729,22 @@ export interface PaymentRefundsSelect<T extends boolean = true> {
  * via the `definition` "shipping-methods_select".
  */
 export interface ShippingMethodsSelect<T extends boolean = true> {
-  code?: T;
+  active?: T;
+  sortOrder?: T;
   title?: T;
+  code?: T;
   provider?: T;
   description?: T;
-  paymentMode?: T;
-  availableIn?: T;
-  trackingUrlTemplate?: T;
-  provinces?: T;
+  deliveryEstimate?: T;
   price?: T;
   freeAbove?: T;
+  paymentMode?: T;
+  availableIn?: T;
+  provinces?: T;
   minimumOrderAmount?: T;
   maximumOrderAmount?: T;
   minimumItemCount?: T;
-  active?: T;
-  deliveryEstimate?: T;
-  sortOrder?: T;
+  trackingUrlTemplate?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3718,13 +3753,13 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
  * via the `definition` "sms-providers_select".
  */
 export interface SmsProvidersSelect<T extends boolean = true> {
-  type?: T;
-  title?: T;
-  sender?: T;
   isActive?: T;
+  title?: T;
+  type?: T;
+  sender?: T;
   credentialsInput?: T;
-  sealedCredentials?: T;
   hasCredentials?: T;
+  sealedCredentials?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3733,11 +3768,12 @@ export interface SmsProvidersSelect<T extends boolean = true> {
  * via the `definition` "payment-methods_select".
  */
 export interface PaymentMethodsSelect<T extends boolean = true> {
-  type?: T;
-  title?: T;
-  logo?: T;
-  sortOrder?: T;
   isEnabled?: T;
+  mode?: T;
+  sortOrder?: T;
+  title?: T;
+  type?: T;
+  logo?: T;
   adjustmentPercent?: T;
   minAmount?:
     | T
@@ -3751,9 +3787,7 @@ export interface PaymentMethodsSelect<T extends boolean = true> {
         amount?: T;
         unit?: T;
       };
-  mode?: T;
   credentialsInput?: T;
-  sealedCredentials?: T;
   hasCredentials?: T;
   cards?:
     | T
@@ -3765,6 +3799,7 @@ export interface PaymentMethodsSelect<T extends boolean = true> {
         id?: T;
       };
   reviewDeadlineHours?: T;
+  sealedCredentials?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3773,11 +3808,11 @@ export interface PaymentMethodsSelect<T extends boolean = true> {
  * via the `definition` "staff_select".
  */
 export interface StaffSelect<T extends boolean = true> {
+  role?: T;
+  status?: T;
   firstName?: T;
   lastName?: T;
   fullName?: T;
-  role?: T;
-  status?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -3802,10 +3837,10 @@ export interface StaffSelect<T extends boolean = true> {
  * via the `definition` "service-accounts_select".
  */
 export interface ServiceAccountsSelect<T extends boolean = true> {
+  active?: T;
   name?: T;
   identifier?: T;
   scopes?: T;
-  active?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;
@@ -3818,42 +3853,42 @@ export interface ServiceAccountsSelect<T extends boolean = true> {
  * via the `definition` "notifications_select".
  */
 export interface NotificationsSelect<T extends boolean = true> {
+  type?: T;
+  readAt?: T;
+  createdAt?: T;
+  title?: T;
+  body?: T;
   customer?: T;
   order?: T;
   customOrder?: T;
-  type?: T;
-  title?: T;
-  body?: T;
   actionUrl?: T;
   routeKey?: T;
   eventKey?: T;
-  readAt?: T;
   metadata?: T;
   updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sms-messages_select".
  */
 export interface SmsMessagesSelect<T extends boolean = true> {
-  template?: T;
+  status?: T;
+  tries?: T;
+  sentAt?: T;
   receptor?: T;
+  template?: T;
+  lastError?: T;
+  provider?: T;
+  providerType?: T;
   tokens?: T;
   sensitive?: T;
   mode?: T;
-  status?: T;
-  tries?: T;
   heldTries?: T;
   claims?: T;
   nextAttemptAt?: T;
   claimedAt?: T;
   expiresAt?: T;
-  provider?: T;
-  providerType?: T;
   providerMessageId?: T;
-  sentAt?: T;
-  lastError?: T;
   providerData?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3863,10 +3898,10 @@ export interface SmsMessagesSelect<T extends boolean = true> {
  * via the `definition` "payment-verifications_select".
  */
 export interface PaymentVerificationsSelect<T extends boolean = true> {
+  outcome?: T;
+  receivedAt?: T;
   attempt?: T;
   provider?: T;
-  authority?: T;
-  outcome?: T;
   verifiedAmount?:
     | T
     | {
@@ -3875,7 +3910,7 @@ export interface PaymentVerificationsSelect<T extends boolean = true> {
       };
   refNumber?: T;
   cardMasked?: T;
-  receivedAt?: T;
+  authority?: T;
   providerData?: T;
   successKey?: T;
   updatedAt?: T;
@@ -3886,14 +3921,14 @@ export interface PaymentVerificationsSelect<T extends boolean = true> {
  * via the `definition` "payment-tasks_select".
  */
 export interface PaymentTasksSelect<T extends boolean = true> {
+  status?: T;
+  tries?: T;
+  runAfter?: T;
+  claimedAt?: T;
   kind?: T;
   attempt?: T;
-  payload?: T;
-  status?: T;
-  claimedAt?: T;
-  runAfter?: T;
-  tries?: T;
   lastError?: T;
+  payload?: T;
   result?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3903,12 +3938,12 @@ export interface PaymentTasksSelect<T extends boolean = true> {
  * via the `definition` "payment-events_select".
  */
 export interface PaymentEventsSelect<T extends boolean = true> {
-  name?: T;
-  invoice?: T;
-  payload?: T;
   dispatchedAt?: T;
   tries?: T;
+  name?: T;
+  invoice?: T;
   lastError?: T;
+  payload?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3985,7 +4020,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * پیوندهای منوی اصلی فروشگاه و ترتیب نمایش آن‌ها.
+ * لینک‌هایی که مشتری در منوی بالای سایت می‌بیند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
@@ -3996,7 +4031,13 @@ export interface Navigation {
     | {
         label: string;
         newTab?: boolean | null;
+        /**
+         * مثلاً ‎/products، یا یک لینک کامل که با ‎https:// شروع می‌شود.
+         */
         url: string;
+        /**
+         * عدد کوچک‌تر، زودتر دیده می‌شود.
+         */
         sortOrder?: number | null;
         id?: string | null;
       }[]
@@ -4005,17 +4046,13 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
- * راه‌های ارتباطی فروشگاه و جاهایی از سایت که هر کدام نمایش داده می‌شود.
+ * شماره‌ها و شبکه‌های اجتماعی فروشگاه. برای هر کدام تعیین کنید کجای سایت دیده شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-channels".
  */
 export interface ContactChannel {
   id: number;
-  /**
-   * پیام نوار بالای صفحه؛ اگر خالی باشد بنر نمایش داده نمی‌شود. آیکون شبکه‌هایی که «بنر بالای صفحه» را دارند کنار آن می‌آید.
-   */
-  bannerText?: string | null;
   channels?:
     | {
         kind:
@@ -4032,16 +4069,23 @@ export interface ContactChannel {
           | 'x'
           | 'phone'
           | 'email';
+        /**
+         * لینک صفحه را هم می‌توانید وارد کنید.
+         */
         handle: string;
         placements?: ('banner' | 'fab' | 'footer' | 'contact-page')[] | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * این متن بالای همه صفحه‌ها دیده می‌شود. برای برداشتن نوار، خالی بگذارید.
+   */
+  bannerText?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * تنظیمات عمومی فروشگاه؛ تغییر این مقادیر روی سفارش و نمایش فروشگاه اثر می‌گذارد.
+ * نام فروشگاه، مهلت پرداخت، مالیات و نمادهای اعتماد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "store-settings".
@@ -4049,13 +4093,17 @@ export interface ContactChannel {
 export interface StoreSetting {
   id: number;
   storeName: string;
-  defaultSeoTitle?: string | null;
-  defaultSeoDescription?: string | null;
+  /**
+   * چند حرف یا رقم انگلیسی. فقط روی سفارش‌های بعدی اثر دارد.
+   */
   orderNumberPrefix: string;
+  /**
+   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
+   */
   paymentTimeoutMinutes?: number | null;
   tax?: {
     /**
-     * اگر روشن باشد، مالیات بر ارزش افزوده در سفارش محاسبه و نمایش داده می‌شود.
+     * اگر روشن باشد، مالیات بر ارزش افزوده در سفارش حساب می‌شود.
      */
     enabled?: boolean | null;
     /**
@@ -4063,49 +4111,77 @@ export interface StoreSetting {
      */
     rateBasisPoints?: number | null;
     /**
-     * اگر روشن باشد، مالیات داخل قیمت کالا حساب شده و به مبلغ سفارش اضافه نمی‌شود.
+     * اگر روشن باشد، مالیات دوباره به مبلغ سفارش اضافه نمی‌شود.
      */
     pricesIncludeTax?: boolean | null;
   };
   productPage?: {
     /**
-     * ادعاهایی که برای همه محصولات درست است، مثل روش ارسال یا مهلت بازگشت؛ هر خط یک یادداشت. زیر دکمه خرید در یک خط نمایش داده می‌شود.
+     * نکته‌هایی که برای همه محصولات درست است؛ هر نکته در یک خط.
      */
     purchaseNotes?: string | null;
     /**
-     * راهنمایی که برای همه محصولات درست است؛ هر خط یک بند. در پایین صفحه محصول نمایش داده می‌شود.
+     * هر نکته در یک خط. پایین صفحه همه محصولات دیده می‌شود.
      */
     careGuide?: string | null;
   };
   trust?: {
     /**
-     * شناسه نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.
+     * عددی که در پنل اینماد می‌بینید.
      */
     enamadId?: string | null;
     /**
-     * کد نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.
+     * کدی که در پنل اینماد می‌بینید؛ فقط حرف و عدد انگلیسی.
      */
     enamadCode?: string | null;
     /**
-     * شناسه نماد ساماندهی؛ فقط حروف و ارقام لاتین.
+     * عددی که در پنل ساماندهی می‌بینید.
      */
     samandehiId?: string | null;
     /**
-     * کد نماد ساماندهی؛ فقط حروف و ارقام لاتین.
+     * کدی که در پنل ساماندهی می‌بینید؛ فقط حرف و عدد انگلیسی.
      */
     samandehiCode?: string | null;
   };
+  defaultSeoTitle?: string | null;
+  defaultSeoDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * قواعد مرجوعی، لغو سفارش، ارسال رایگان، نظرات، موجودی و سبد خرید؛ این قواعد به مشتری نشان داده و در سفارش اعمال می‌شوند.
+ * شرایط لغو سفارش، ارسال رایگان، ثبت نظر و سبد خرید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "commerce-policy".
  */
 export interface CommercePolicy {
   id: number;
+  cancellation?: {
+    customerCancelUntil?: ('pending-payment' | 'paid') | null;
+    reasonRequired?: boolean | null;
+  };
+  shipping?: {
+    /**
+     * فقط برای روش‌های ارسالی که مبلغ جداگانه ندارند. خالی یعنی این روش‌ها ارسال رایگان ندارند.
+     */
+    freeShippingThreshold?: number | null;
+  };
+  reviews?: {
+    buyersOnly?: boolean | null;
+    approvalRequired?: boolean | null;
+    storeReviewsEnabled?: boolean | null;
+  };
+  cart?: {
+    maxQuantityPerLine?: number | null;
+    cartLifetimeDays?: number | null;
+  };
+  inventory?: {
+    /**
+     * مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.
+     */
+    lowStockThreshold?: number | null;
+    hideOutOfStock?: boolean | null;
+  };
   returns?: {
     /**
      * اگر خاموش باشد، مشتری نمی‌تواند درخواست مرجوعی ثبت کند.
@@ -4144,43 +4220,11 @@ export interface CommercePolicy {
      */
     acceptedReasons?: ('defect' | 'wrong-item' | 'size' | 'change-of-mind')[] | null;
   };
-  cancellation?: {
-    /**
-     * مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.
-     */
-    customerCancelUntil?: ('pending-payment' | 'paid') | null;
-    /**
-     * اگر روشن باشد، مشتری برای لغو سفارش باید دلیل لغو را بنویسد.
-     */
-    reasonRequired?: boolean | null;
-  };
-  shipping?: {
-    /**
-     * اگر خالی باشد، ارسال رایگان فعال نیست.
-     */
-    freeShippingThreshold?: number | null;
-  };
-  reviews?: {
-    buyersOnly?: boolean | null;
-    storeReviewsEnabled?: boolean | null;
-    approvalRequired?: boolean | null;
-  };
-  inventory?: {
-    /**
-     * مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.
-     */
-    lowStockThreshold?: number | null;
-    hideOutOfStock?: boolean | null;
-  };
-  cart?: {
-    maxQuantityPerLine?: number | null;
-    cartLifetimeDays?: number | null;
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * ارسال پیامک، شماره‌های مدیران، سقف روزانه هر شماره و روشن یا خاموش بودن هر رویداد.
+ * تعیین کنید کدام پیامک‌ها فرستاده شود و هشدارها به کدام مدیران برسد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sms-settings".
@@ -4188,33 +4232,30 @@ export interface CommercePolicy {
 export interface SmsSetting {
   id: number;
   /**
-   * اگر خاموش باشد، هیچ پیامکی ارسال نمی‌شود.
+   * اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود مشتری همچنان فرستاده می‌شود.
    */
   enabled?: boolean | null;
+  credit?: {
+    value?: number | null;
+    readAt?: string | null;
+  };
   /**
-   * پیامک‌های مدیریتی به این شماره‌ها ارسال می‌شوند؛ حداکثر ۱۰ شماره.
+   * هشدارهای فروشگاه به این شماره‌ها می‌رسد؛ حداکثر ۱۰ شماره.
    */
   adminPhones?:
     | {
         /**
-         * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+         * با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود.
          */
         phone: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * بیشترین تعداد پیامکی که در یک روز به یک شماره ارسال می‌شود.
+   * کد ورود هم حساب می‌شود. شماره‌ای که در ۲۴ ساعت به این تعداد برسد، کد ورود هم نمی‌گیرد.
    */
   dailyLimitPerPhone?: number | null;
-  credit?: {
-    value?: number | null;
-    readAt?: string | null;
-  };
   events?: {
-    otp?: {
-      enabled?: boolean | null;
-    };
     orderPlaced?: {
       enabled?: boolean | null;
     };
@@ -4260,13 +4301,16 @@ export interface SmsSetting {
     adminRefundRequired?: {
       enabled?: boolean | null;
     };
-    adminLowStock?: {
-      enabled?: boolean | null;
-    };
     adminSmsFailing?: {
       enabled?: boolean | null;
     };
     adminNewInquiry?: {
+      enabled?: boolean | null;
+    };
+    otp?: {
+      enabled?: boolean | null;
+    };
+    adminLowStock?: {
       enabled?: boolean | null;
     };
   };
@@ -4274,7 +4318,7 @@ export interface SmsSetting {
   createdAt?: string | null;
 }
 /**
- * متن قوانین، حریم خصوصی و رویه بازگرداندن کالا؛ هر صفحه فقط وقتی محتوا دارد در فروشگاه نمایش داده می‌شود.
+ * متن قوانین، حریم خصوصی و بازگرداندن کالا. صفحه‌ای که متن ندارد، در سایت دیده نمی‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "legal-pages".
@@ -4282,6 +4326,11 @@ export interface SmsSetting {
 export interface LegalPage {
   id: number;
   terms: {
+    title: string;
+    /**
+     * مشتری این تاریخ را بالای متن می‌بیند.
+     */
+    updatedOn?: string | null;
     content?: {
       root: {
         type: string;
@@ -4297,12 +4346,21 @@ export interface LegalPage {
       };
       [k: string]: unknown;
     } | null;
-    title: string;
-    updatedOn?: string | null;
-    seoDescription?: string | null;
+    /**
+     * حداکثر ۷۰ حرف.
+     */
     seoTitle?: string | null;
+    /**
+     * یک یا دو جمله؛ حداکثر ۱۷۰ حرف.
+     */
+    seoDescription?: string | null;
   };
   privacy: {
+    title: string;
+    /**
+     * مشتری این تاریخ را بالای متن می‌بیند.
+     */
+    updatedOn?: string | null;
     content?: {
       root: {
         type: string;
@@ -4318,12 +4376,21 @@ export interface LegalPage {
       };
       [k: string]: unknown;
     } | null;
-    title: string;
-    updatedOn?: string | null;
-    seoDescription?: string | null;
+    /**
+     * حداکثر ۷۰ حرف.
+     */
     seoTitle?: string | null;
+    /**
+     * یک یا دو جمله؛ حداکثر ۱۷۰ حرف.
+     */
+    seoDescription?: string | null;
   };
   returns: {
+    title: string;
+    /**
+     * مشتری این تاریخ را بالای متن می‌بیند.
+     */
+    updatedOn?: string | null;
     content?: {
       root: {
         type: string;
@@ -4339,23 +4406,35 @@ export interface LegalPage {
       };
       [k: string]: unknown;
     } | null;
-    title: string;
-    updatedOn?: string | null;
-    seoDescription?: string | null;
+    /**
+     * حداکثر ۷۰ حرف.
+     */
     seoTitle?: string | null;
+    /**
+     * یک یا دو جمله؛ حداکثر ۱۷۰ حرف.
+     */
+    seoDescription?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * بیعانه، تخفیف خرید تعدادی و فایل‌های قابل قبول.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "custom-order-settings".
  */
 export interface CustomOrderSetting {
   id: number;
+  /**
+   * از کمترین تعداد شروع کنید.
+   */
   quantityTiers?:
     | {
         minimumQuantity: number;
+        /**
+         * مثلاً ۱۵ یعنی ۱۵ درصد.
+         */
         discountBasisPoints: number;
         id?: string | null;
       }[]
@@ -4415,7 +4494,6 @@ export interface NavigationSelect<T extends boolean = true> {
  * via the `definition` "contact-channels_select".
  */
 export interface ContactChannelsSelect<T extends boolean = true> {
-  bannerText?: T;
   channels?:
     | T
     | {
@@ -4424,6 +4502,7 @@ export interface ContactChannelsSelect<T extends boolean = true> {
         placements?: T;
         id?: T;
       };
+  bannerText?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -4434,8 +4513,6 @@ export interface ContactChannelsSelect<T extends boolean = true> {
  */
 export interface StoreSettingsSelect<T extends boolean = true> {
   storeName?: T;
-  defaultSeoTitle?: T;
-  defaultSeoDescription?: T;
   orderNumberPrefix?: T;
   paymentTimeoutMinutes?: T;
   tax?:
@@ -4459,6 +4536,8 @@ export interface StoreSettingsSelect<T extends boolean = true> {
         samandehiId?: T;
         samandehiCode?: T;
       };
+  defaultSeoTitle?: T;
+  defaultSeoDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -4468,19 +4547,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
  * via the `definition` "commerce-policy_select".
  */
 export interface CommercePolicySelect<T extends boolean = true> {
-  returns?:
-    | T
-    | {
-        enabled?: T;
-        windowDays?: T;
-        windowStartsAt?: T;
-        conditionText?: T;
-        excludedCategories?: T;
-        excludeCustomMade?: T;
-        defectShippingPaidBy?: T;
-        changeOfMindShippingPaidBy?: T;
-        acceptedReasons?: T;
-      };
   cancellation?:
     | T
     | {
@@ -4496,8 +4562,14 @@ export interface CommercePolicySelect<T extends boolean = true> {
     | T
     | {
         buyersOnly?: T;
-        storeReviewsEnabled?: T;
         approvalRequired?: T;
+        storeReviewsEnabled?: T;
+      };
+  cart?:
+    | T
+    | {
+        maxQuantityPerLine?: T;
+        cartLifetimeDays?: T;
       };
   inventory?:
     | T
@@ -4505,11 +4577,18 @@ export interface CommercePolicySelect<T extends boolean = true> {
         lowStockThreshold?: T;
         hideOutOfStock?: T;
       };
-  cart?:
+  returns?:
     | T
     | {
-        maxQuantityPerLine?: T;
-        cartLifetimeDays?: T;
+        enabled?: T;
+        windowDays?: T;
+        windowStartsAt?: T;
+        conditionText?: T;
+        excludedCategories?: T;
+        excludeCustomMade?: T;
+        defectShippingPaidBy?: T;
+        changeOfMindShippingPaidBy?: T;
+        acceptedReasons?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4521,6 +4600,12 @@ export interface CommercePolicySelect<T extends boolean = true> {
  */
 export interface SmsSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  credit?:
+    | T
+    | {
+        value?: T;
+        readAt?: T;
+      };
   adminPhones?:
     | T
     | {
@@ -4528,20 +4613,9 @@ export interface SmsSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   dailyLimitPerPhone?: T;
-  credit?:
-    | T
-    | {
-        value?: T;
-        readAt?: T;
-      };
   events?:
     | T
     | {
-        otp?:
-          | T
-          | {
-              enabled?: T;
-            };
         orderPlaced?:
           | T
           | {
@@ -4617,17 +4691,22 @@ export interface SmsSettingsSelect<T extends boolean = true> {
           | {
               enabled?: T;
             };
-        adminLowStock?:
-          | T
-          | {
-              enabled?: T;
-            };
         adminSmsFailing?:
           | T
           | {
               enabled?: T;
             };
         adminNewInquiry?:
+          | T
+          | {
+              enabled?: T;
+            };
+        otp?:
+          | T
+          | {
+              enabled?: T;
+            };
+        adminLowStock?:
           | T
           | {
               enabled?: T;
@@ -4645,29 +4724,29 @@ export interface LegalPagesSelect<T extends boolean = true> {
   terms?:
     | T
     | {
-        content?: T;
         title?: T;
         updatedOn?: T;
-        seoDescription?: T;
+        content?: T;
         seoTitle?: T;
+        seoDescription?: T;
       };
   privacy?:
     | T
     | {
-        content?: T;
         title?: T;
         updatedOn?: T;
-        seoDescription?: T;
+        content?: T;
         seoTitle?: T;
+        seoDescription?: T;
       };
   returns?:
     | T
     | {
-        content?: T;
         title?: T;
         updatedOn?: T;
-        seoDescription?: T;
+        content?: T;
         seoTitle?: T;
+        seoDescription?: T;
       };
   updatedAt?: T;
   createdAt?: T;

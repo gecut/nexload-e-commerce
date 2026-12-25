@@ -64,9 +64,12 @@ const validateCustomOrderSettings: GlobalBeforeValidateHook = ({
 
 export const CustomOrderSettingsGlobal: GlobalConfig = {
   slug: "custom-order-settings",
-  label: "تنظیمات سفارش اختصاصی",
+  label: "قواعد سفارش اختصاصی",
   access: { read: publicRead, update: adminOnly },
-  admin: { hidden: hiddenUnlessAdmin },
+  admin: {
+    description: "بیعانه، تخفیف خرید تعدادی و فایل‌های قابل قبول.",
+    hidden: hiddenUnlessAdmin,
+  },
   fields: payloadFields(customOrderSettingsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("custom-order-settings", {

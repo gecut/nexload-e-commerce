@@ -46,7 +46,7 @@ function normalizeSocial(kind: SocialKind, cleaned: string): ContactHandleResult
     .replace(/[?#].*$/u, "")
     .replace(/\/+$/u, "");
 
-  return pattern.test(handle) ? { ok: true, handle, } : fail(`شناسه ${contactChannelKindLabels[kind]} معتبر نیست.`);
+  return pattern.test(handle) ? { ok: true, handle, } : fail(`نام کاربری یا لینک ${contactChannelKindLabels[kind]} درست نیست.`);
 }
 
 export function normalizeContactHandle(kind: ContactChannelKind, input: string): ContactHandleResult {
@@ -61,12 +61,12 @@ export function normalizeContactHandle(kind: ContactChannelKind, input: string):
     .with("whatsapp", () => {
       const handle = toE164Mobile(cleaned);
 
-      return handle ? { ok: true, handle, } as const : fail("شماره واتس‌اپ باید یک موبایل معتبر باشد.");
+      return handle ? { ok: true, handle, } as const : fail("برای واتس‌اپ، شماره موبایل وارد کنید.");
     })
     .with("email", () => {
       const handle = cleaned.toLowerCase();
 
-      return emailSchema.safeParse(handle).success ? { ok: true, handle, } as const : fail("نشانی ایمیل معتبر نیست.");
+      return emailSchema.safeParse(handle).success ? { ok: true, handle, } as const : fail("ایمیل معتبر نیست.");
     })
     .with("instagram", "telegram", "eitaa", "bale", "rubika", "soroush", "aparat", "linkedin", "youtube", "x", (social) => normalizeSocial(social, cleaned))
     .exhaustive();

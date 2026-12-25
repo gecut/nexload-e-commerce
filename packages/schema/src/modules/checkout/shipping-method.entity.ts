@@ -38,11 +38,11 @@ export function trackingUrlTemplateField (options: { description?: string } = {}
     maxLength: 500,
     nullable: true,
     pattern: trackingUrlTemplatePattern,
-    patternMessage: "نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد.",
+    patternMessage: "لینک باید با ‎https:// شروع شود و یک بار {code} داشته باشد.",
   });
 }
 
-const maximumBelowMinimumMessage = "حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد.";
+const maximumBelowMinimumMessage = "«حداکثر مبلغ سفارش» باید از «حداقل مبلغ سفارش» بیشتر باشد.";
 
 // A bound pair where the maximum does not exceed the minimum matches no order, so the method would hide silently.
 function maximumAboveMinimum (value: unknown, { siblingData, }: { siblingData: Partial<Record<string, unknown>> }): string | true {
@@ -58,11 +58,15 @@ export const shippingMethodEntity = defineEntity({
   fields: {
     code: field.text({
       lowercase: true,
-      payload: { index: true, label: "کد", unique: true, },
+      payload: { index: true, label: "کد داخلی", unique: true, admin: { description: "یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً post.", }, },
       required: true,
       trim: true,
     }),
-    title: field.text({ required: true, trim: true, }),
+    title: field.text({
+      payload: { label: "نام روش ارسال", admin: { description: "مشتری همین نام را می‌بیند.", }, },
+      required: true,
+      trim: true,
+    }),
     provider: field.select({
       defaultValue: "other",
       labels: shippingProviderLabels,
@@ -79,40 +83,64 @@ export const shippingMethodEntity = defineEntity({
     paymentMode: field.select({
       defaultValue: "prepaid",
       labels: shippingPaymentModeLabels,
-      payload: { label: "شیوه پرداخت هزینه ارسال", },
+      payload: {
+        label: "زمان پرداخت هزینه ارسال",
+        admin: { description: "ارسال رایگان فقط با «همراه سفارش» کار می‌کند.", },
+      },
       required: true,
       values: shippingPaymentModes,
     }),
     availableIn: field.select({
       defaultValue: "storefront",
-      labels: { storefront: "فروشگاه", "custom-order": "سفارش اختصاصی", both: "هر دو" },
-      payload: { index: true, label: "کانال فروش" },
+      labels: { storefront: "سفارش‌های معمولی", "custom-order": "سفارش‌های اختصاصی", both: "هر دو" },
+      payload: { index: true, label: "برای کدام سفارش‌ها؟" },
       required: true,
       values: shippingAvailabilities,
     }),
-    trackingUrlTemplate: trackingUrlTemplateField({ description: "نشانی صفحه پیگیری مرسوله؛ {code} با کد رهگیری جایگزین می‌شود.", }),
+    trackingUrlTemplate: trackingUrlTemplateField({
+      description: "لینک سایت شرکت ارسال را وارد کنید و به جای کد رهگیری، {code} بگذارید.",
+    }),
     provinces: field.select({
       defaultValue: [],
       hasMany: true,
       labels: provinceLabels,
       payload: {
-        label: "استان‌های قابل ارسال",
-        admin: { description: "اگر خالی باشد، روش ارسال برای همه استان‌ها نمایش داده می‌شود.", },
+        label: "استان‌های زیر پوشش",
+        admin: { description: "خالی یعنی همه استان‌ها.", },
       },
       values: PROVINCE_CODES,
     }),
-    price: canonicalMoney("price"),
+    price: canonicalMoney(
+      "price", { overrides: { label: "هزینه ارسال", admin: { description: "مبلغی که مشتری برای ارسال می‌پردازد.", }, }, }
+    ),
     freeAbove: canonicalMoney(
-      "freeAbove", { nullable: true, }
+      "freeAbove", {
+        nullable: true,
+        overrides: {
+          admin: {
+            description: "خرید از این مبلغ به بالا، ارسال رایگان دارد. خالی یعنی مبلغ کلی فروشگاه حساب می‌شود.",
+          },
+          label: "رایگان برای خرید از",
+        },
+      }
     ),
     minimumOrderAmount: canonicalMoney(
-      "minimumOrderAmount", { nullable: true, overrides: { label: "حداقل مبلغ سفارش", }, }
+      "minimumOrderAmount", {
+        nullable: true,
+        overrides: {
+          admin: { description: "برای سفارش‌های کمتر از این مبلغ، این روش نمایش داده نمی‌شود.", },
+          label: "حداقل مبلغ سفارش",
+        },
+      }
     ),
     maximumOrderAmount: canonicalMoney(
       "maximumOrderAmount", {
         nullable: true,
         overrides: {
-          admin: { description: "باید از حداقل مبلغ سفارش بیشتر باشد.", },
+          admin: {
+            description:
+              "باید از حداقل مبلغ بیشتر باشد. برای سفارش‌های بیشتر از این مبلغ، این روش نمایش داده نمی‌شود.",
+          },
           label: "حداکثر مبلغ سفارش",
           validate: maximumAboveMinimum,
         },
@@ -122,10 +150,27 @@ export const shippingMethodEntity = defineEntity({
       integer: true,
       minimum: 1,
       nullable: true,
-      payload: { label: "حداقل تعداد کالا", },
+      payload: {
+        label: "حداقل تعداد کالا",
+        admin: { description: "اگر تعداد کالاهای سفارش کمتر باشد، این روش نمایش داده نمی‌شود.", },
+      },
     }),
-    active: field.boolean({ defaultValue: true, payload: { index: true, }, }),
-    deliveryEstimate: field.text({ required: true, trim: true, }),
-    sortOrder: field.number({ defaultValue: 0, integer: true, payload: { index: true, }, }),
+    active: field.boolean({
+      defaultValue: true,
+      payload: { index: true, label: "فعال", admin: { description: "اگر خاموش باشد، مشتری این روش را نمی‌بیند.", }, },
+    }),
+    deliveryEstimate: field.text({
+      payload: {
+        label: "زمان تقریبی تحویل",
+        admin: { description: "همان‌طور که مشتری می‌بیند بنویسید؛ مثلاً «۲ تا ۴ روز کاری».", },
+      },
+      required: true,
+      trim: true,
+    }),
+    sortOrder: field.number({
+      defaultValue: 0,
+      integer: true,
+      payload: { index: true, label: "ترتیب نمایش", admin: { description: "عدد کوچک‌تر، زودتر دیده می‌شود.", }, },
+    }),
   },
 });

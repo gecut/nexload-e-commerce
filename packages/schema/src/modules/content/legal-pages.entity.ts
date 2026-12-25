@@ -17,21 +17,31 @@ export const legalPageDefaultTitles = {
   returns: "رویه بازگرداندن کالا",
 } as const satisfies Record<LegalPageKey, string>;
 
+/** What the panel calls the pages. The titles above are stored and shown on the site, so they stay as they are. */
+export const legalPageLabels = {
+  terms: "قوانین و مقررات",
+  privacy: "حریم خصوصی",
+  returns: "بازگرداندن کالا",
+} as const satisfies Record<LegalPageKey, string>;
+
 // The fields of one legal page; each key in `legalPageKeys` is a group of these.
 export const legalPageFields = {
-  content: field.richText({ payload: { label: "محتوا", }, schema: z.unknown(), }),
+  content: field.richText({ payload: { label: "متن", }, schema: z.unknown(), }),
   title: limitedText(120, { label: "عنوان", required: true, },),
   updatedOn: canonicalJalaliDate(
     "updatedOn", {
       nullable: true,
-      overrides: { label: "تاریخ به‌روزرسانی", },
+      overrides: {
+        admin: { description: "مشتری این تاریخ را بالای متن می‌بیند.", },
+        label: "تاریخ آخرین تغییر",
+      },
     }
   ),
   ...seoFields(),
 } as const;
 
 function legalPageGroup(key: LegalPageKey,) {
-  return field.group({ fields: legalPageFields, payload: { label: legalPageDefaultTitles[key], }, },);
+  return field.group({ fields: legalPageFields, payload: { label: legalPageLabels[key], }, },);
 }
 
 // One group per key; every group has the same type, so the mapped record keeps the exact key union.

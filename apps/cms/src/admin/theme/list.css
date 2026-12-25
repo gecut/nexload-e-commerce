@@ -435,6 +435,16 @@ html:has(.collection-list__list-selection .list-selection),
   scroll-padding-block-end: calc(var(--spacing-control) + var(--space-48));
 }
 
+/* The lock of a row: Payload prints the number of the account, so our sentence stands in its place. `::after` is the arrow. */
+.locked__tooltip {
+  font-size: 0;
+}
+
+.locked__tooltip::before {
+  content: "همکار دیگری در حال ویرایش است";
+  font-size: var(--text-caption);
+}
+
 /* Pager */
 .clickable-arrow,
 .paginator__page {

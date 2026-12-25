@@ -118,6 +118,11 @@
   gap: var(--space-8);
 }
 
+/* Who else edits: Payload prints the number of the account, which says nothing. The sentence after it is complete. */
+.document-locked__content p:first-of-type > strong {
+  display: none;
+}
+
 /* Drawer: it comes from the end edge, and up to 768px it is the whole screen. */
 .drawer__blur-bg::before {
   background: var(--foreground);

@@ -12,6 +12,9 @@ export const ContactChannelsGlobal: GlobalConfig = {
   slug: "contact-channels",
   label: "راه‌های ارتباطی",
   access: { read: publicRead, update: staffOnly },
+  admin: {
+    description: "شماره‌ها و شبکه‌های اجتماعی فروشگاه. برای هر کدام تعیین کنید کجای سایت دیده شود.",
+  },
   fields: payloadFields(contactChannelsEntity).all(),
   hooks: {
     ...revalidator.globalHooks("contact-channels", { tags: contactChannelsTags, },),

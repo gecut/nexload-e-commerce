@@ -1857,6 +1857,7 @@
 | راه ارتباطی، واتس‌اپ | شماره واتس‌اپ باید یک موبایل معتبر باشد. | برای واتس‌اپ، شماره موبایل وارد کنید. | — | packages/schema/src/modules/content/contact-channel-handle.util.ts:64 |
 | راه ارتباطی، ایمیل | نشانی ایمیل معتبر نیست. | ایمیل معتبر نیست. | — | packages/schema/src/modules/content/contact-channel-handle.util.ts:69 |
 | راه ارتباطی، تکراری | {اینستاگرام} با این شناسه دو بار وارد شده است. | {اینستاگرام} با این نام یا شماره دو بار وارد شده است. یکی را پاک کنید. | — | packages/schema/src/modules/content/contact-channels.entity.ts:69 |
+| راه ارتباطی، ناقص | نوع و شناسه راه ارتباطی را وارد کنید. | نوع و نام کاربری، شماره یا ایمیل هر راه ارتباطی را وارد کنید. | — | packages/schema/src/modules/content/contact-channels.entity.ts:78 |
 
 ## ۱۱. متن‌های خود پی‌لود
 

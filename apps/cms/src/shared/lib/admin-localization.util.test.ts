@@ -22,17 +22,17 @@ test("the contact channels global has Persian labels and descriptions", () => {
   const channels = fieldNamed(localized.fields, "channels");
   const rows = channels.fields ?? [];
 
-  assert.equal(localized.admin?.description, "راه‌های ارتباطی فروشگاه و جاهایی از سایت که هر کدام نمایش داده می‌شود.");
-  assert.equal(channels.label, "کانال‌ها");
-  assert.equal(fieldNamed(rows, "handle").label, "شناسه");
-  assert.equal(fieldNamed(localized.fields, "bannerText").label, "متن بنر اطلاع‌رسانی");
+  assert.equal(localized.admin?.description, "شماره‌ها و شبکه‌های اجتماعی فروشگاه. برای هر کدام تعیین کنید کجای سایت دیده شود.");
+  assert.equal(channels.label, "راه‌های ارتباطی");
+  assert.equal(fieldNamed(rows, "handle").label, "نام کاربری، شماره یا ایمیل");
+  assert.equal(fieldNamed(localized.fields, "bannerText").label, "متن نوار بالای سایت");
   assert.equal(
     fieldNamed(localized.fields, "bannerText").admin?.description,
-    "پیام نوار بالای صفحه؛ اگر خالی باشد بنر نمایش داده نمی‌شود. آیکون شبکه‌هایی که «بنر بالای صفحه» را دارند کنار آن می‌آید.",
+    "این متن بالای همه صفحه‌ها دیده می‌شود. برای برداشتن نوار، خالی بگذارید.",
   );
   assert.equal(rows.some((row) => "name" in row && row.name === "bannerText"), false);
-  assert.equal(fieldNamed(rows, "placements").label, "محل نمایش");
-  assert.equal(fieldNamed(rows, "handle").admin?.description, undefined);
+  assert.equal(fieldNamed(rows, "placements").label, "محل نمایش در سایت");
+  assert.equal(fieldNamed(rows, "handle").admin?.description, "لینک صفحه را هم می‌توانید وارد کنید.");
 });
 
 test("a bare field name brings no help text", () => {

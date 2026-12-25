@@ -7,8 +7,11 @@ import { managedGlobal } from "./managed-global.service";
 
 export const LegalPagesGlobal = managedGlobal({
   access: { update: adminOnly, },
-  admin: { hidden: hiddenUnlessAdmin, },
+  admin: {
+    description: "متن قوانین، حریم خصوصی و بازگرداندن کالا. صفحه‌ای که متن ندارد، در سایت دیده نمی‌شود.",
+    hidden: hiddenUnlessAdmin,
+  },
   fields: configureRichTextEditor(payloadFields(legalPagesEntity).all(), "content", "long"),
-  label: "صفحات حقوقی",
+  label: "قوانین و حریم خصوصی",
   slug: "legal-pages",
 },);

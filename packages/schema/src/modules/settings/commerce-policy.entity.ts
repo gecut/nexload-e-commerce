@@ -154,19 +154,13 @@ export const commercePolicyEntity = defineEntity({
       fields: {
         customerCancelUntil: field.select({
           defaultValue: defaults.cancellation.customerCancelUntil,
-          labels: { paid: "تا پس از پرداخت", "pending-payment": "تا پیش از پرداخت", },
-          payload: {
-            label: "مهلت لغو توسط مشتری",
-            admin: { description: "مرحله‌ای از سفارش که مشتری تا آن می‌تواند سفارش را لغو کند.", },
-          },
+          labels: { paid: "تا قبل از شروع آماده‌سازی", "pending-payment": "فقط قبل از پرداخت", },
+          payload: { label: "مشتری تا کی می‌تواند لغو کند؟", },
           values: customerCancelStages,
         }),
         reasonRequired: field.boolean({
           defaultValue: defaults.cancellation.reasonRequired,
-          payload: {
-            label: "ثبت دلیل لغو الزامی است",
-            admin: { description: "اگر روشن باشد، مشتری برای لغو سفارش باید دلیل لغو را بنویسد.", },
-          },
+          payload: { label: "مشتری باید دلیل لغو را بنویسد", },
         }),
       },
     }),
@@ -176,18 +170,21 @@ export const commercePolicyEntity = defineEntity({
         freeShippingThreshold: canonicalMoney("freeShippingThreshold", {
           nullable: true,
           overrides: {
-            label: "حداقل خرید برای ارسال رایگان",
-            admin: { description: "اگر خالی باشد، ارسال رایگان فعال نیست.", },
+            label: "ارسال رایگان برای خرید از",
+            admin: {
+              description:
+                "فقط برای روش‌های ارسالی که مبلغ جداگانه ندارند. خالی یعنی این روش‌ها ارسال رایگان ندارند.",
+            },
           },
         }),
       },
     }),
     reviews: field.group({
-      payload: { label: "نظرات", },
+      payload: { label: "نظرها", },
       fields: {
         buyersOnly: field.boolean({
           defaultValue: defaults.reviews.buyersOnly,
-          payload: { label: "فقط خریداران نظر بدهند", },
+          payload: { label: "فقط خریداران نظر بنویسند", },
         }),
         storeReviewsEnabled: field.boolean({
           defaultValue: defaults.reviews.storeReviewsEnabled,
@@ -195,7 +192,7 @@ export const commercePolicyEntity = defineEntity({
         }),
         approvalRequired: field.boolean({
           defaultValue: defaults.reviews.approvalRequired,
-          payload: { label: "نظرات پس از تأیید منتشر شوند", },
+          payload: { label: "نظرها بعد از تأیید شما نمایش داده شوند", },
         }),
       },
     }),
@@ -227,7 +224,7 @@ export const commercePolicyEntity = defineEntity({
           defaultValue: defaults.cart.maxQuantityPerLine,
           ...bounds.cart.maxQuantityPerLine,
           integer: true,
-          payload: { label: "حداکثر تعداد هر ردیف سبد", },
+          payload: { label: "حداکثر تعداد از هر کالا در سبد", },
         }),
         cartLifetimeDays: field.number({
           defaultValue: defaults.cart.cartLifetimeDays,

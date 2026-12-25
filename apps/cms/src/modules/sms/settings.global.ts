@@ -10,11 +10,13 @@ const uiFields: Field[] = [
   {
     name: "smsTestSend",
     type: "ui",
+    label: "ارسال پیامک آزمایشی",
     admin: { components: { Field: "@/admin/sms-settings/test-send.comp#SmsTestSend", }, },
   },
   {
     name: "smsCredit",
     type: "ui",
+    label: "اعتبار پیامک",
     admin: { components: { Field: "@/admin/sms-settings/credit.comp#SmsCredit", }, },
   },
 ];
@@ -24,5 +26,6 @@ export const SmsSettingsGlobal: GlobalConfig = {
   slug: "sms-settings",
   label: "تنظیمات پیامک",
   access: { read: adminOnly, update: adminOnly },
+  admin: { description: "تعیین کنید کدام پیامک‌ها فرستاده شود و هشدارها به کدام مدیران برسد." },
   fields: [...payloadFields(smsSettingsEntity).all(), ...uiFields],
 };

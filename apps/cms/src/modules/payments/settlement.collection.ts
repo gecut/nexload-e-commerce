@@ -14,13 +14,16 @@ export const PAYMENT_SETTLEMENTS_SLUG = "payment-settlements";
  */
 export const PaymentSettlements: CollectionConfig = {
   slug: PAYMENT_SETTLEMENTS_SLUG,
-  labels: { plural: "تسویه‌های پرداخت", singular: "تسویه پرداخت", },
+  labels: { plural: "دریافتی‌های ثبت‌شده", singular: "دریافتی ثبت‌شده", },
   access: {
     create: nobody,
     delete: nobody,
     read: adminOnly,
     update: nobody,
   },
-  admin: { hidden: hiddenUnlessAdmin, },
+  admin: {
+    description: "هر پولی که فروشگاه دریافت کرده است. موردهای «دیر رسیده» و «مبلغ نادرست» را بررسی کنید.",
+    hidden: hiddenUnlessAdmin,
+  },
   fields: payloadFields(paymentSettlementEntity).all(),
 };

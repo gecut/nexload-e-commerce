@@ -29,14 +29,35 @@ export const contactChannelsEntity = defineEntity({
       nullable: true,
       trim: true,
       maxLength: contactChannelBounds.bannerText.maxLength,
-      payload: { admin: { description: "پیام نوار بالای صفحه؛ اگر خالی باشد بنر نمایش داده نمی‌شود. آیکون شبکه‌هایی که «بنر بالای صفحه» را دارند کنار آن می‌آید.", }, },
+      payload: {
+        label: "متن نوار بالای سایت",
+        admin: { description: "این متن بالای همه صفحه‌ها دیده می‌شود. برای برداشتن نوار، خالی بگذارید.", },
+      },
     }),
     channels: field.array({
       maxRows: contactChannelBounds.channels.maxRows,
+      payload: { label: "راه‌های ارتباطی", labels: { plural: "راه‌های ارتباطی", singular: "راه ارتباطی", }, },
       fields: {
-        kind: field.select({ required: true, values: contactChannelKinds, labels: contactChannelKindLabels, }),
-        handle: field.text({ required: true, trim: true, payload: { admin: { rtl: false, className: "ltr-field", }, }, }),
-        placements: field.select({ hasMany: true, values: contactChannelPlacements, labels: contactChannelPlacementLabels, }),
+        kind: field.select({
+          required: true,
+          values: contactChannelKinds,
+          labels: contactChannelKindLabels,
+          payload: { label: "نوع", },
+        }),
+        handle: field.text({
+          required: true,
+          trim: true,
+          payload: {
+            label: "نام کاربری، شماره یا ایمیل",
+            admin: { rtl: false, className: "ltr-field", description: "لینک صفحه را هم می‌توانید وارد کنید.", },
+          },
+        }),
+        placements: field.select({
+          hasMany: true,
+          values: contactChannelPlacements,
+          labels: contactChannelPlacementLabels,
+          payload: { label: "محل نمایش در سایت", },
+        }),
       },
     }),
   },
@@ -54,7 +75,7 @@ export function contactChannelsRuleError(channels: ReadonlyArray<RuleRow>): stri
 
   for (const row of channels) {
     if (!isKind(row.kind) || typeof row.handle !== "string") {
-      return "نوع و شناسه راه ارتباطی را وارد کنید.";
+      return "نوع و نام کاربری، شماره یا ایمیل هر راه ارتباطی را وارد کنید.";
     }
 
     const result = normalizeContactHandle(row.kind, row.handle);
@@ -66,7 +87,7 @@ export function contactChannelsRuleError(channels: ReadonlyArray<RuleRow>): stri
     const key = `${row.kind}:${result.handle}`;
 
     if (seen.has(key)) {
-      return `${contactChannelKindLabels[row.kind]} با این شناسه دو بار وارد شده است.`;
+      return `${contactChannelKindLabels[row.kind]} با این نام یا شماره دو بار وارد شده است. یکی را پاک کنید.`;
     }
     seen.add(key);
   }

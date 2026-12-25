@@ -387,6 +387,11 @@
   content: none;
 }
 
+/* The button that opens a locked account shows only while the account is locked. */
+#force-unlock:disabled {
+  display: none;
+}
+
 /* A file without a picture: Payload draws its icon on black with an inline style, */
 /* and a background image covers that without !important. */
 .thumbnail svg[style*="background-color"] {

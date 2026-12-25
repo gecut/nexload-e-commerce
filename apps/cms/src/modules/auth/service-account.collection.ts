@@ -11,7 +11,7 @@ export const ServiceAccounts: CollectionConfig = {
     disableLocalStrategy: true,
     useAPIKey: true,
   },
-  labels: { plural: "حساب‌های سرویس", singular: "حساب سرویس", },
+  labels: { plural: "حساب‌های اتصال فنی", singular: "حساب اتصال فنی", },
   access: {
     admin: ({ req }) => isAdmin(req.user),
     create: adminOnly,
@@ -20,7 +20,8 @@ export const ServiceAccounts: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["name", "identifier", "active", "updatedAt"],
+    description:
+      "حساب‌هایی که بخش‌های سایت با آن‌ها به هم وصل می‌شوند. بدون هماهنگی با مسئول فنی سایت تغییر ندهید.",
     hidden: hiddenUnlessAdmin,
     useAsTitle: "name",
   },

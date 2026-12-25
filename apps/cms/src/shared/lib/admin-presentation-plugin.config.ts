@@ -5,7 +5,7 @@ import { deepMergeSimple } from "@payloadcms/translations/utilities";
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
 import { adminTranslations } from "./_admin-translations.constants";
-import { adminViews } from "./_admin-views.constants";
+import { adminGlobalViews, adminViews } from "./_admin-views.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { applyFormView } from "./admin-form-view.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
@@ -88,7 +88,9 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
 
 function presentGlobal(global: GlobalConfig): GlobalConfig {
   const localized = localizeGlobal(global);
-  const presented = { ...localized, fields: attachFieldComponents(nameInvalidFields(localized.fields)) };
+  const fields = attachFieldComponents(nameInvalidFields(localized.fields));
+  const form = adminGlobalViews[global.slug];
+  const presented = { ...localized, fields: form ? applyFormView(fields, form, global.slug) : fields };
   const group = adminGlobalGroups[global.slug];
 
   return {

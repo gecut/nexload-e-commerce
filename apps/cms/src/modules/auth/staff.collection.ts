@@ -75,7 +75,7 @@ export const Staff: CollectionConfig = {
     lockTime: 15 * 60 * 1_000,
     maxLoginAttempts: 5,
   },
-  labels: { plural: "کارکنان", singular: "کارمند" },
+  labels: { plural: "همکاران", singular: "همکار" },
   defaultSort: "lastName",
   access: {
     admin: ({ req }) => isStaff(req.user),
@@ -89,9 +89,8 @@ export const Staff: CollectionConfig = {
     },
   },
   admin: {
-    defaultColumns: ["fullName", "username", "role", "status", "updatedAt"],
+    description: "افرادی که وارد این پنل می‌شوند. هر همکار با شماره موبایل خودش وارد می‌شود.",
     hidden: hiddenUnlessAdmin,
-    listSearchableFields: ["firstName", "lastName", "username"],
     useAsTitle: "fullName",
   },
   fields: payloadFields(staffEntity).all(),

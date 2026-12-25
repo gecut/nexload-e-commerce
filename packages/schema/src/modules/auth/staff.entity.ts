@@ -5,6 +5,11 @@ import {
   virtualFullNameField
 } from "../fields/index";
 
+/**
+ * Payload draws the box of the mobile itself and leaves this text out, so the page of a new colleague says it in a note.
+ */
+export const staffUsernameHelp = "همکار با این شماره وارد پنل می‌شود. با ۰۹ بنویسید. فقط هنگام ساخت حساب دیده می‌شود.";
+
 /** Field access for a value only the server reads or writes (through `overrideAccess: true`). */
 const serverOnly = () => false;
 
@@ -15,9 +20,9 @@ export const staffEntity = defineEntity({
   name: "Staff",
   fields: {
     username: iranianMobileField({
-      description: "شماره همراه با قالب 09، 98، 0098 یا ‎+98 قابل ورود است.",
+      description: staffUsernameHelp,
       index: true,
-      label: "شماره همراه",
+      label: "شماره موبایل",
       required: true,
       unique: true,
       access: { read: serverOnly, update: serverOnly, },
@@ -35,10 +40,10 @@ export const staffEntity = defineEntity({
     fullName: virtualFullNameField(),
     role: field.select({
       defaultValue: "employee",
-      labels: { admin: "مدیر", employee: "کارمند", },
+      labels: { admin: "مدیر", employee: "پشتیبان", },
       payload: {
         index: true,
-        label: "نقش",
+        label: "سطح دسترسی",
         access: { update: adminOnly, },
       },
       values: [
@@ -53,6 +58,7 @@ export const staffEntity = defineEntity({
         index: true,
         label: "وضعیت",
         access: { update: adminOnly, },
+        admin: { description: "همکار «غیرفعال» نمی‌تواند وارد پنل شود.", },
       },
       values: [
         "active",

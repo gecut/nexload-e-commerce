@@ -8,8 +8,9 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const Navigation: GlobalConfig = {
   slug: "navigation",
-  label: "منو",
+  label: "منوی سایت",
   access: { read: publicRead, update: staffOnly },
+  admin: { description: "لینک‌هایی که مشتری در منوی بالای سایت می‌بیند." },
   fields: payloadFields(navigationEntity).all(),
   hooks: revalidator.globalHooks("navigation", {
     tags: navigationTags,

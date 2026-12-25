@@ -40,7 +40,7 @@ test("telegram rejects a too short username", () => {
 });
 
 test("social handle message names the kind", () => {
-  assert.deepEqual(normalizeContactHandle("telegram", "abc"), { ok: false, message: "شناسه تلگرام معتبر نیست.", });
+  assert.deepEqual(normalizeContactHandle("telegram", "abc"), { ok: false, message: "نام کاربری یا لینک تلگرام درست نیست.", });
 });
 
 test("phone with Persian digits and spaces is stored as E.164", () => {
@@ -62,7 +62,7 @@ test("phone rejects garbage", () => {
 });
 
 test("whatsapp rejects a landline", () => {
-  assert.deepEqual(normalizeContactHandle("whatsapp", "02188776655"), { ok: false, message: "شماره واتس‌اپ باید یک موبایل معتبر باشد.", });
+  assert.deepEqual(normalizeContactHandle("whatsapp", "02188776655"), { ok: false, message: "برای واتس‌اپ، شماره موبایل وارد کنید.", });
 });
 
 test("whatsapp accepts a mobile", () => {
@@ -74,7 +74,7 @@ test("email is trimmed and lowercased", () => {
 });
 
 test("email rejects a bad address", () => {
-  assert.deepEqual(normalizeContactHandle("email", "nope"), { ok: false, message: "نشانی ایمیل معتبر نیست.", });
+  assert.deepEqual(normalizeContactHandle("email", "nope"), { ok: false, message: "ایمیل معتبر نیست.", });
 });
 
 test("hrefs per kind", () => {

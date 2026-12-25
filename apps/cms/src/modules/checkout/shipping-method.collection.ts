@@ -17,8 +17,7 @@ export const ShippingMethods: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "code", "price", "freeAbove", "active"],
-    listSearchableFields: ["title", "code"],
+    description: "روش‌هایی که مشتری برای ارسال سفارش انتخاب می‌کند، با هزینه و استان‌های هر کدام.",
     useAsTitle: "title",
   },
   fields: payloadFields(shippingMethodEntity).all(),

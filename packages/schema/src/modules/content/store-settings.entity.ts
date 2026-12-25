@@ -41,11 +41,11 @@ const trustCodeOptions = {
 
 // Each badge needs both its id and its code. The reader and the global's validation share these pairs.
 export const storeSettingsTrustPairs = [
-  { id: "enamadId", code: "enamadCode", idLabel: "شناسه اینماد", codeLabel: "کد اینماد", badgeLabel: "اینماد", },
+  { id: "enamadId", code: "enamadCode", idLabel: "شماره اینماد", codeLabel: "کد اینماد", badgeLabel: "اینماد", },
   {
     id: "samandehiId",
     code: "samandehiCode",
-    idLabel: "شناسه ساماندهی",
+    idLabel: "شماره ساماندهی",
     codeLabel: "کد ساماندهی",
     badgeLabel: "ساماندهی",
   },
@@ -58,16 +58,14 @@ function isFilled(value: unknown,): boolean {
   return typeof value === "string" ? value.trim() !== "" : value !== null && value !== undefined;
 }
 
-// The Persian message naming the missing field of the first half-filled badge pair, or null when every pair is whole.
+// The Persian message for the first half-filled badge pair, or null when every pair is whole.
 export function trustBadgePairError(trust: TrustValues,): string | null {
   for (const pair of storeSettingsTrustPairs) {
     const hasId = isFilled(trust[pair.id],);
     const hasCode = isFilled(trust[pair.code],);
 
     if (hasId !== hasCode) {
-      const missing = hasId ? pair.codeLabel : pair.idLabel;
-
-      return `${missing} را هم وارد کنید؛ شناسه و کد ${pair.badgeLabel} باید با هم پر شوند.`;
+      return `شماره و کد ${pair.badgeLabel} را با هم وارد کنید.`;
     }
   }
 
@@ -77,15 +75,19 @@ export function trustBadgePairError(trust: TrustValues,): string | null {
 export const storeSettingsEntity = defineEntity({
   name: "StoreSettings",
   fields: {
-    storeName: field.text({ required: true, trim: true, }),
+    storeName: field.text({ payload: { label: "نام فروشگاه", }, required: true, trim: true, }),
     defaultSeoTitle: field.text({ maxLength: 70, nullable: true, }),
     defaultSeoDescription: field.textarea({ maxLength: 170, nullable: true, }),
     orderNumberPrefix: field.text({
       ...storeSettingsBounds.orderNumberPrefix,
       defaultValue: storeSettingsDefaults.orderNumberPrefix,
       payload: {
-        admin: { rtl: false, className: "ltr-field ltr-field--monospace", },
-        label: "پیشوند شماره سفارش",
+        admin: {
+          rtl: false,
+          className: "ltr-field ltr-field--monospace",
+          description: "چند حرف یا رقم انگلیسی. فقط روی سفارش‌های بعدی اثر دارد.",
+        },
+        label: "حروف اول شماره سفارش",
       },
       required: true,
       trim: true,
@@ -95,7 +97,10 @@ export const storeSettingsEntity = defineEntity({
       ...storeSettingsBounds.paymentTimeoutMinutes,
       defaultValue: storeSettingsDefaults.paymentTimeoutMinutes,
       integer: true,
-      payload: { label: "مهلت پرداخت (دقیقه)", },
+      payload: {
+        label: "مهلت پرداخت (دقیقه)",
+        admin: { description: "اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.", },
+      },
     }),
     tax: field.group({
       payload: { label: "مالیات", },
@@ -103,8 +108,8 @@ export const storeSettingsEntity = defineEntity({
         enabled: field.boolean({
           defaultValue: storeSettingsTaxDefaults.enabled,
           payload: {
-            label: "مالیات بر ارزش افزوده فعال است",
-            admin: { description: "اگر روشن باشد، مالیات بر ارزش افزوده در سفارش محاسبه و نمایش داده می‌شود.", },
+            label: "مالیات حساب شود",
+            admin: { description: "اگر روشن باشد، مالیات بر ارزش افزوده در سفارش حساب می‌شود.", },
           },
         }),
         rateBasisPoints: field.number({
@@ -119,8 +124,8 @@ export const storeSettingsEntity = defineEntity({
         pricesIncludeTax: field.boolean({
           defaultValue: storeSettingsTaxDefaults.pricesIncludeTax,
           payload: {
-            label: "قیمت‌ها شامل مالیات است",
-            admin: { description: "اگر روشن باشد، مالیات داخل قیمت کالا حساب شده و به مبلغ سفارش اضافه نمی‌شود.", },
+            label: "مالیات داخل قیمت‌ها حساب شده است",
+            admin: { description: "اگر روشن باشد، مالیات دوباره به مبلغ سفارش اضافه نمی‌شود.", },
           },
         }),
       },
@@ -133,10 +138,8 @@ export const storeSettingsEntity = defineEntity({
           nullable: true,
           trim: true,
           payload: {
-            label: "یادداشت‌های خرید",
-            admin: {
-              description: "ادعاهایی که برای همه محصولات درست است، مثل روش ارسال یا مهلت بازگشت؛ هر خط یک یادداشت. زیر دکمه خرید در یک خط نمایش داده می‌شود.",
-            },
+            label: "نکته‌های زیر دکمه خرید",
+            admin: { description: "نکته‌هایی که برای همه محصولات درست است؛ هر نکته در یک خط.", },
           },
         }),
         careGuide: field.textarea({
@@ -145,7 +148,7 @@ export const storeSettingsEntity = defineEntity({
           trim: true,
           payload: {
             label: "راهنمای سایز و نگهداری",
-            admin: { description: "راهنمایی که برای همه محصولات درست است؛ هر خط یک بند. در پایین صفحه محصول نمایش داده می‌شود.", },
+            admin: { description: "هر نکته در یک خط. پایین صفحه همه محصولات دیده می‌شود.", },
           },
         }),
       },
@@ -155,22 +158,22 @@ export const storeSettingsEntity = defineEntity({
       fields: {
         enamadId: ltrTextField({
           ...trustCodeOptions,
-          description: "شناسه نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.",
+          description: "عددی که در پنل اینماد می‌بینید.",
           label: storeSettingsTrustPairs[0].idLabel,
         }),
         enamadCode: ltrTextField({
           ...trustCodeOptions,
-          description: "کد نماد اعتماد الکترونیکی (اینماد)؛ فقط حروف و ارقام لاتین.",
+          description: "کدی که در پنل اینماد می‌بینید؛ فقط حرف و عدد انگلیسی.",
           label: storeSettingsTrustPairs[0].codeLabel,
         }),
         samandehiId: ltrTextField({
           ...trustCodeOptions,
-          description: "شناسه نماد ساماندهی؛ فقط حروف و ارقام لاتین.",
+          description: "عددی که در پنل ساماندهی می‌بینید.",
           label: storeSettingsTrustPairs[1].idLabel,
         }),
         samandehiCode: ltrTextField({
           ...trustCodeOptions,
-          description: "کد نماد ساماندهی؛ فقط حروف و ارقام لاتین.",
+          description: "کدی که در پنل ساماندهی می‌بینید؛ فقط حرف و عدد انگلیسی.",
           label: storeSettingsTrustPairs[1].codeLabel,
         }),
       },
