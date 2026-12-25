@@ -233,6 +233,10 @@ textarea.panel-input {
   --check-mark: initial;
   --calendar: block;
   --required-star: inline;
+}
+
+/* Until the form is ready the server's boxes are empty, also those of a stored amount. Nothing is known to be missing. */
+form:not([data-form-ready="true"]) .field-type {
   --no-value: none;
 }
 
@@ -260,11 +264,21 @@ textarea.panel-input {
   color: var(--foreground);
 }
 
-/* The hint of an empty select is transparent there, and the dash stands at its start. */
+/*
+ * The hint of an empty select is transparent there, and the dash stands at its start. Payload shows the same hint while
+ * it fetches the title of a chosen entry, so the dash waits for that. It appears at once and does not move.
+ */
 .react-select .rs__placeholder::before {
   content: var(--no-value, none);
   position: absolute;
   color: var(--foreground);
+  animation: no-value-appears 1ms 1s backwards;
+}
+
+@keyframes no-value-appears {
+  from {
+    visibility: hidden;
+  }
 }
 
 /* The two order pages are the exception: stored values are white boxes there. A code editor carries its own mark. */
