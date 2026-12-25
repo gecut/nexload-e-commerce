@@ -395,7 +395,10 @@ details.panel-card {
   display: block;
 }
 
+/* As high as a finger. The margin takes the added height back, so that the card does not grow. */
 .panel-card > summary {
+  margin-block: -7px;
+  padding-block: 7px;
   cursor: pointer;
 }
 
