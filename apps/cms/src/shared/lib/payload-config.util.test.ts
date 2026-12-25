@@ -1,6 +1,7 @@
 import type { Config, DocumentTabCondition, Field, FieldHook, FlattenedField, PayloadRequest, TextField } from "payload";
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { initI18n } from "@payloadcms/translations";
@@ -10,6 +11,7 @@ import { z } from "zod";
 
 import { fixtureStaffUser } from "../../../test/commerce-fixtures";
 import configPromise from "../../payload.config";
+import { attachFieldComponents } from "./_admin-field-components.util";
 import { mapFields } from "./_map-fields.util";
 import { adminPresentationPlugin } from "./admin-presentation-plugin.config";
 
@@ -462,6 +464,21 @@ test("every form goes to its first wrong field after a refused save, and keeps t
     beforeDocumentControls: ["@/a#A", step],
     SaveButton: "@/b#B",
   });
+});
+
+test("the title of a page and a relationship to it are read in the same direction", async () => {
+  const { collections } = await configPromise;
+  const theme = await readFile(new URL("../../admin/theme/controls.css", import.meta.url), "utf8");
+  const [, titles = ""] = /:has\(\s*> :is\((?<slugs>[^)]*)\)\s*\)\s*\{\s*--title-direction: ltr;/u.exec(theme) ?? [];
+  const inTheme = [...titles.matchAll(/\.collection-edit--(?<slug>[\w-]+)/gu)].map(({ groups }) => groups?.slug);
+  const inFields = collections.map(({ slug }) => slug).filter((slug) => {
+    const [field] = attachFieldComponents([{ name: "other", relationTo: slug, type: "relationship" }]);
+
+    return field?.admin && "className" in field.admin && field.admin.className?.split(" ").includes("ltr-field");
+  });
+
+  assert.ok(inFields.length > 0);
+  assert.deepEqual(inTheme.toSorted(), inFields.toSorted());
 });
 
 test("support does not see the refunds of a payment, which only an admin may read", async () => {
