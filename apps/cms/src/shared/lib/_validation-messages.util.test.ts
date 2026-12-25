@@ -66,7 +66,7 @@ test("what has no row is left to the locale", () => {
 
 const req = {
   i18n: { language: "fa" },
-  t: (key: string) => (key === "general:createdAt" ? "تاریخ ایجاد" : "فیلد زیر نامعتبر است:"),
+  t: (key: string) => (key === "general:createdAt" ? "تاریخ ثبت" : "این بخش را درست کنید:"),
 } as unknown as PayloadRequest;
 
 const refuse = (...paths: string[]): FieldHook => () => {
@@ -111,7 +111,7 @@ test("a label is a text, an object with a Persian text, or a function", async ()
     type: "date",
   });
 
-  assert.equal(created?.message, "«تاریخ ایجاد» بد است.");
+  assert.equal(created?.message, "«تاریخ ثبت» بد است.");
 });
 
 test("without a label the sentence stays as it is", async () => {

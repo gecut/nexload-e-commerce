@@ -25,5 +25,15 @@ export const ServiceAccounts: CollectionConfig = {
     hidden: hiddenUnlessAdmin,
     useAsTitle: "name",
   },
-  fields: payloadFields(serviceAccountEntity).all(),
+  fields: [
+    ...payloadFields(serviceAccountEntity).all(),
+    // Payload's own field, which has no label and no key for one. Payload merges this entry into it.
+    {
+      name: "hasAPIKey",
+      type: "checkbox",
+      admin: { hidden: true },
+      label: "کلید اتصال ثبت شده است",
+      virtual: true,
+    },
+  ],
 };

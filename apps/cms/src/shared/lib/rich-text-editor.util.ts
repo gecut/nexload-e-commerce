@@ -2,6 +2,7 @@ import type { Field, RichTextField } from "payload";
 
 import { createEditor, defineEditorPreset, type EditorPreset } from "@nexload-sdk/payload-editor";
 
+import { editorTranslations } from "./_admin-translations.constants";
 import { headingSizes, keepHeadingSizes } from "./_heading-sizes.before-validate";
 import { mapFields } from "./_map-fields.util";
 
@@ -35,9 +36,14 @@ const long = defineEditorPreset({
 
 const presets: Record<ShopEditorPreset, EditorPreset> = { long, short };
 
-/** The only place that makes an editor for the panel. */
+/**
+ * The only place that makes an editor for the panel. Payload merges the `i18n` of the adapter after the editor has put
+ * its own words into the config, so the shop's words win only from here. One editor made elsewhere brings the old back.
+ */
 export function createShopEditor(preset: ShopEditorPreset): ReturnType<typeof createEditor> {
-  return createEditor({ preset: presets[preset] });
+  const createAdapter = createEditor({ preset: presets[preset] });
+
+  return async (options) => ({ ...await createAdapter(options), i18n: { fa: { lexical: editorTranslations } } });
 }
 
 function withEditor(field: RichTextField, preset: ShopEditorPreset): RichTextField {

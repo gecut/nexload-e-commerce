@@ -13,6 +13,7 @@ import { fixtureStaffUser } from "../../../test/commerce-fixtures";
 import { sdkCollections } from "../../../test/sdk-collections";
 import configPromise from "../../payload.config";
 import { attachFieldComponents } from "./_admin-field-components.util";
+import { adminTranslations } from "./_admin-translations.constants";
 import { mapFields } from "./_map-fields.util";
 import { adminPresentationPlugin } from "./admin-presentation-plugin.config";
 
@@ -91,6 +92,47 @@ test("the login, the logout and the account speak with the texts of the copy fil
   }
 });
 
+test("the panel and its editor speak plain Persian, and English keeps its words", async () => {
+  const { collections, i18n } = await configPromise;
+  const { t } = await initI18n({ config: i18n, context: "client", language: "fa" });
+  const say = t as (key: string, vars?: Record<string, unknown>) => string;
+  const translations = i18n.translations as Record<string, { lexical: Record<string, Record<string, string>> }>;
+  const { heading, link } = translations.fa?.lexical ?? {};
+
+  assert.equal(link?.label, "لینک");
+  assert.equal(heading?.label, "تیتر {{headingLevel}}");
+  assert.ok(translations.en?.lexical.link?.label);
+
+  assert.equal(say("error:followingFieldsInvalid", { count: 1 }), "این بخش را درست کنید:");
+  assert.equal(say("error:followingFieldsInvalid", { count: 7 }), "این بخش‌ها را درست کنید:");
+  assert.equal(say("authentication:apiKey"), "کلید اتصال");
+  assert.equal(say("general:dashboard"), "شروع کار");
+  assert.equal(say("general:searchBy", { label: "نام" }), "جست‌وجو: نام");
+
+  const fields = collections.find(({ slug }) => slug === "service-accounts")?.fields ?? [];
+  const mark = fields.filter((field) => "name" in field && field.name === "hasAPIKey");
+
+  assert.equal(mark.length, 1);
+  assert.ok(mark[0] && "label" in mark[0] && "virtual" in mark[0]);
+  assert.equal(mark[0].label, "کلید اتصال ثبت شده است");
+  assert.equal(mark[0].virtual, true);
+});
+
+const partsOf = (text = "") => new Set(text.match(/\{\{.*?\}\}|<\/?\d+>/gu));
+
+test("every text of the bundle answers a text of Payload and asks for no value that Payload does not give", () => {
+  const known = fa.translations as unknown as Record<string, Record<string, string>>;
+
+  for (const [group, texts] of Object.entries(adminTranslations.fa)) {
+    for (const [key, text] of Object.entries(texts)) {
+      const theirs = known[group]?.[key];
+
+      assert.ok(theirs, `Payload knows ${group}:${key}`);
+      assert.deepEqual([...partsOf(text)].filter((part) => !partsOf(theirs).has(part)), [], `${group}:${key}`);
+    }
+  }
+});
+
 test("no text of the bundle is empty, because Payload would print its key", async () => {
   const config = await configPromise;
   const { authentication, lexical, ...groups } = config.i18n.translations.fa as Record<string, Record<string, string>>;
@@ -106,7 +148,7 @@ test("the plugin keeps the texts of other sources", async () => {
     i18n: {
       translations: {
         en: { validation: { required: "Fill this in" } },
-        fa: { lexical: { link: "پیوند" }, validation: { required: "پر کنید", username: "نام" } },
+        fa: { lexical: { link: "پیوند" }, validation: { timezoneRequired: "پر کنید", username: "نام" } },
       },
     },
   } as unknown as Config) as { i18n: { translations: Record<"en" | "fa", Record<string, object>> } };
@@ -114,7 +156,8 @@ test("the plugin keeps the texts of other sources", async () => {
   assert.deepEqual(i18n.translations.en, { validation: { required: "Fill this in" } });
   assert.deepEqual(i18n.translations.fa.lexical, { link: "پیوند" });
   assert.deepEqual(i18n.translations.fa.validation, {
-    required: "پر کنید",
+    ...adminTranslations.fa.validation,
+    timezoneRequired: "پر کنید",
     username: "یک شماره موبایل معتبر وارد کنید.",
   });
 });
@@ -534,7 +577,7 @@ async function refusalOf(slug: string, fieldPath: string, value: unknown): Promi
 test("a refused field is named in Persian", async () => {
   const refusal = await refusalOf("discounts", "basisPoints", Number.NaN);
 
-  assert.equal(refusal.message, "فیلد زیر نامعتبر است: درصد تخفیف");
+  assert.equal(refusal.message, "این بخش را درست کنید: درصد تخفیف");
   assert.deepEqual(refusal.data.errors, [
     { label: "درصد تخفیف", message: "«درصد تخفیف» باید عدد باشد؛ مثلاً ۱۲.", path: "basisPoints" },
   ]);
@@ -549,7 +592,7 @@ test("a schema's own message stays", async () => {
 test("a field that breaks two rules is named once, with the first sentence", async () => {
   const refusal = await refusalOf("orders", "trackingCode", "کد");
 
-  assert.equal(refusal.message, "فیلد زیر نامعتبر است: کد رهگیری");
+  assert.equal(refusal.message, "این بخش را درست کنید: کد رهگیری");
   assert.deepEqual(refusal.data.errors.map(({ message }) => message), [
     "«کد رهگیری» کوتاه است. حداقل ۳ حرف بنویسید.",
   ]);
@@ -558,7 +601,7 @@ test("a field that breaks two rules is named once, with the first sentence", asy
 test("a field inside a group of a global is named too", async () => {
   const refusal = await refusalOf("store-settings", "tax.rateBasisPoints", "abc");
 
-  assert.equal(refusal.message, "فیلد زیر نامعتبر است: درصد مالیات");
+  assert.equal(refusal.message, "این بخش را درست کنید: درصد مالیات");
   assert.deepEqual(refusal.data.errors, [
     { label: "درصد مالیات", message: "«درصد مالیات» باید عدد باشد؛ مثلاً ۱۲.", path: "tax.rateBasisPoints" },
   ]);
@@ -574,11 +617,11 @@ test("a refused mobile number or postal code is named like every other field", a
   const phone = await refusalOf("customers", "phone", "0912");
   const postalCode = await refusalOf("addresses", "postalCode", "12");
 
-  assert.equal(phone.message, "فیلد زیر نامعتبر است: شماره موبایل");
+  assert.equal(phone.message, "این بخش را درست کنید: شماره موبایل");
   assert.deepEqual(phone.data.errors, [
     { label: "شماره موبایل", message: "شماره موبایل معتبر نیست.", path: "phone" },
   ]);
-  assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کد پستی");
+  assert.equal(postalCode.message, "این بخش را درست کنید: کد پستی");
   assert.deepEqual(postalCode.data.errors, [
     { label: "کد پستی", message: "کد پستی باید ۱۰ رقم باشد، بدون خط تیره.", path: "postalCode" },
   ]);
