@@ -163,6 +163,46 @@ if (!payload) {
     assert.deepEqual(await eventsOf(payload, customOrder.id), []);
   });
 
+  test("the first tracking code of a shipped order is no correction, the next one is", async () => {
+    const { staffHandlers } = await import("./_staff.operations");
+    const { customOrder, } = await customOrderIn(payload, "shipped");
+
+    for (const trackingCode of ["ABC-1", "ABC-2"]) {
+      await staffHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { customOrderId: customOrder.id, trackingCode, },
+        operation,
+        req: await staffReq(payload, "employee"),
+      });
+    }
+    const events = await eventsOf(payload, customOrder.id);
+
+    assert.deepEqual(events.map(({ metadata, type, }) => ({ metadata, type, })), [
+      { metadata: { correction: false, trackingCode: "ABC-1", }, type: "shipped", },
+      { metadata: { correction: true, trackingCode: "ABC-2", }, type: "shipped", },
+    ]);
+  });
+
+  test("a code saved before the shipping is no correction, also when it replaces one", async () => {
+    const { staffHandlers } = await import("./_staff.operations");
+    const { customOrder, } = await customOrderIn(payload, "ready-to-ship");
+
+    for (const trackingCode of ["ABC-1", "ABC-2"]) {
+      await staffHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { customOrderId: customOrder.id, trackingCode, },
+        operation,
+        req: await staffReq(payload, "employee"),
+      });
+    }
+    const events = await eventsOf(payload, customOrder.id);
+
+    assert.deepEqual(events.map(({ metadata, type, }) => ({ metadata, type, })), [
+      { metadata: { correction: false, trackingCode: "ABC-1", }, type: "ready-to-ship", },
+      { metadata: { correction: false, trackingCode: "ABC-2", }, type: "ready-to-ship", },
+    ]);
+  });
+
   test("balance <= 0 skips awaiting-balance", async () => {
     const { staffHandlers } = await import("./_staff.operations");
     const customer = await createFixtureCustomer(payload);

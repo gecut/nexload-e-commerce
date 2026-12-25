@@ -187,11 +187,11 @@ export function acceptsFileReplacement(status: CustomOrderStatus): boolean {
     .exhaustive();
 }
 
-/** Whether staff may set the tracking code in the given status; on a shipped order the write is a correction. */
-export function trackingCodeWrite(status: CustomOrderStatus): { correction: boolean } | null {
+/** The event of a tracking code that staff set in the given status, or null where they may not set one. */
+export function trackingCodeEvent(status: CustomOrderStatus): "ready-to-ship" | "shipped" | null {
   return match(status)
-    .with("ready-to-ship", () => ({ correction: false }))
-    .with("shipped", () => ({ correction: true }))
+    .returnType<"ready-to-ship" | "shipped" | null>()
+    .with("ready-to-ship", "shipped", (event) => event)
     .with(
       P.union(
         "awaiting-deposit",

@@ -27,7 +27,7 @@ import {
   type CustomOrderStatus,
   decideCustomOrderTransition,
   staffCustomOrderActions,
-  trackingCodeWrite,
+  trackingCodeEvent,
 } from "./lifecycle.service";
 
 type StaffView = Awaited<ReturnType<CustomOrderHandlers["getStaffView"]>>;
@@ -50,7 +50,7 @@ function staffActions(status: CustomOrderStatus, actor: StaffActor, verifying: b
     ...transitions,
     ...(canAddAdjustment(status, actor) ? ["add-adjustment" as const] : []),
     ...(acceptsFileReplacement(status) ? ["replace-file" as const] : []),
-    ...(trackingCodeWrite(status) ? ["set-tracking-code" as const] : []),
+    ...(trackingCodeEvent(status) ? ["set-tracking-code" as const] : []),
   ];
 }
 
