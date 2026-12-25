@@ -420,8 +420,11 @@
   list-style: none;
 }
 
-/* The dialog of a link in a text: its kind has one choice only, so there is nothing to choose. */
-.lexical-link-edit-drawer .radio-group {
+/*
+ * The dialog of a link in a text: its kind has one choice only, so there is nothing to choose. An old link to another
+ * entry has a kind that is gone. There the choice shows with its message, and one click repairs the link.
+ */
+.lexical-link-edit-drawer .radio-group:has(input:checked) {
   display: none;
 }
 
