@@ -15,7 +15,7 @@ import {
 } from "@nexload-sdk/payload-fields";
 import { field } from "@nexload-sdk/payload-schema";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
-import * as persianIdentity from "@nexload-sdk/persian/identity";
+import { normalizePostalCode } from "@nexload-sdk/persian/identity";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
 import { stripInvisible } from "@nexload-sdk/persian/text";
 import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";
@@ -53,16 +53,6 @@ export function normalizeIranianMobile (input: string): string {
 
   if (!normalized) {
     throw new Error(INVALID_MOBILE_MESSAGE);
-  }
-
-  return normalized;
-}
-
-export function normalizePostalCode (input: string): string {
-  const normalized = persianIdentity.normalizePostalCode(input);
-
-  if (!normalized) {
-    throw new Error(INVALID_POSTAL_CODE_MESSAGE);
   }
 
   return normalized;
@@ -175,7 +165,7 @@ export function iranianMobileField (options: SemanticTextOptions = {}) {
 }
 
 export function postalCodeField (options: SemanticTextOptions = {}) {
-  const schema = normalizedText(persianIdentity.normalizePostalCode, INVALID_POSTAL_CODE_MESSAGE);
+  const schema = normalizedText(normalizePostalCode, INVALID_POSTAL_CODE_MESSAGE);
 
   return semanticTextField(
     options.nullable ? schema.nullable() : schema, {

@@ -40,7 +40,7 @@ All six workspaces also load `doctrineConfig` from `@nexload-sdk/eslint-config/d
 
 - The owner of Persian digit, text, mobile, postal code, national code, money, Jalali date and bank helpers is `@nexload-sdk/persian` (adopted).
 - Do not add a new Persian or Arabic digit table (**checked**; hard error).
-- Reuse `normalizeIranianMobile` and `normalizePostalCode` in `packages/schema/src/modules/fields/semantic-fields.util.ts`, and the formatters in `apps/web/src/shared/lib/format.util.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.util.ts`.
+- Reuse `normalizeIranianMobile` and `postalCodeField` in `packages/schema/src/modules/fields/semantic-fields.util.ts`, and the formatters in `apps/web/src/shared/lib/format.util.ts`. In `apps/web`, ESLint allows `Intl` and `toLocale*` calls only in `src/shared/lib/format.util.ts`.
 - Store canonical values (Latin digits, `+989XXXXXXXXX` mobile numbers, ISO dates). Convert to Persian digits and Jalali dates only at presentation boundaries.
 
 ## Money helpers

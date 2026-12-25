@@ -6,7 +6,6 @@ import {
   canonicalSheba,
   iranianMobileField,
   normalizeIranianMobile,
-  normalizePostalCode,
   postalCodeField
 } from "./semantic-fields.util";
 
@@ -52,18 +51,7 @@ test("normalizeIranianMobile rejects a bare national number without a prefix", (
 test("SDK-owned cleaning widens accepted input: dots and invisible characters", () => {
   assert.equal(normalizeIranianMobile("0912.123.4567"), "+989121234567");
   assert.equal(normalizeIranianMobile("​09121234567"), "+989121234567");
-  assert.equal(normalizePostalCode("‎1234567890"), "1234567890");
-});
-
-test("normalizePostalCode returns ten Latin digits", () => {
-  assert.equal(normalizePostalCode("۱۲۳۴۵-۶۷۸۹۰"), "1234567890");
-  assert.equal(normalizePostalCode("12345 67890"), "1234567890");
-});
-
-test("normalizePostalCode rejects ten equal digits and wrong lengths", () => {
-  for (const input of ["1111111111", "123456789", "12345678901"]) {
-    assert.throws(() => normalizePostalCode(input), INVALID_POSTAL_CODE);
-  }
+  assert.equal(postalCodeField().schema.parse("‎1234567890"), "1234567890");
 });
 
 test("canonicalSheba stores the canonical form of a Persian-digit Sheba", () => {
@@ -99,7 +87,7 @@ test("iranianMobileField reports a refused number as one issue with the Persian 
 
 test("postalCodeField reports a refused code as one issue with the Persian message", () => {
   for (const options of [{}, { nullable: true, }]) {
-    for (const input of ["12", "1111111111", ""]) {
+    for (const input of ["12", "1111111111", "123456789", "12345678901", ""]) {
       const { error, success, } = postalCodeField(options).schema.safeParse(input);
 
       assert.equal(success, false);
@@ -112,6 +100,7 @@ test("mobile and postal code fields give the normalized form, and null only when
   for (const options of [{}, { nullable: true, }]) {
     assert.equal(iranianMobileField(options).schema.parse(" ۰۹۱۲۱۲۳۴۵۶۷ "), "+989121234567");
     assert.equal(postalCodeField(options).schema.parse(" ۱۲۳۴۵-۶۷۸۹۰ "), "1234567890");
+    assert.equal(postalCodeField(options).schema.parse("12345 67890"), "1234567890");
   }
   assert.equal(iranianMobileField({ nullable: true, }).schema.parse(null), null);
   assert.equal(postalCodeField({ nullable: true, }).schema.parse(null), null);

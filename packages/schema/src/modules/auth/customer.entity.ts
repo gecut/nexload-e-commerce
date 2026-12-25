@@ -102,7 +102,7 @@ export const customerEntity = defineEntity({
         nullable: true,
         overrides: {
           label: "زمان تأیید شماره موبایل",
-          admin: { date: { displayFormat: "yyyy/MM/dd HH:mm", }, readOnly: true, },
+          admin: { readOnly: true, },
         },
       }
     ),
