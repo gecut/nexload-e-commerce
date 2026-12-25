@@ -63,6 +63,42 @@ test("the link of an article that was published once stays", async () => {
   assert.equal(await save(articleSlug, { ...published, title: summer, }, published), "کلاه-زمستانی");
 });
 
+test("a save that sends only the title keeps the link, as the bulk edit does", async () => {
+  const published = { ...stored, publishedAt: "2026-12-01T08:00:00.000Z", };
+
+  assert.equal(await save(defaultSlug, { title: summer, }, stored), "کلاه-زمستانی");
+  assert.equal(await save(articleSlug, { title: summer, }, published), "کلاه-زمستانی");
+});
+
+test("a rule that is passed as undefined does not switch the stable link off", async () => {
+  const { slug, } = canonicalSlug({ regenerateOnSourceChange: undefined, });
+  const field = payloadFields(defineEntity({ name: "Unset", fields: { slug, }, })).field("slug") as TextField;
+
+  assert.equal(await save(field, { ...stored, title: summer, }, stored), "کلاه-زمستانی");
+});
+
+const emptied = { ...stored, slug: "", slugLock: false, };
+
+for (const [rule, slugField] of [["the default rule", defaultSlug], ["the rule of articles", articleSlug]] as const) {
+  test(`${rule}: an emptied link does not stop the save of a draft, but it stops the publication`, async () => {
+    assert.equal(await save(slugField, { ...emptied, _status: "draft", }, stored), null);
+    await assert.rejects(save(slugField, { ...emptied, _status: "published", }, stored), { name: "ValidationError", });
+    await assert.rejects(save(slugField, emptied, stored), { name: "ValidationError", }, "a collection without drafts");
+  });
+
+  test(`${rule}: a title without letters gives a draft no link, and the next title builds it`, async () => {
+    const wordless = { _status: "draft", publishedAt: null, slug: null, slugLock: true, title: "!!!", };
+
+    assert.equal(await save(slugField, { _status: "draft", slugLock: true, title: "!!!", }), null);
+    assert.equal(await save(slugField, { ...wordless, title: "؟", }, wordless), null);
+    assert.equal(await save(slugField, { ...wordless, title: winter, }, wordless), "کلاه-زمستانی");
+  });
+}
+
+test("an article that was never published loses its link with a title without letters, and the draft is saved", async () => {
+  assert.equal(await save(articleSlug, { ...stored, _status: "draft", title: "!!!", }, stored), null);
+});
+
 // Saving a draft skips the validation, so a document can be stored before it has a title.
 const untitled = { publishedAt: null, slug: null, slugLock: true, title: null, };
 
