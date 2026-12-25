@@ -3,6 +3,8 @@
 import { useForm, useFormProcessing, useFormSubmitted } from "@payloadcms/ui";
 import { useEffect, useRef } from "react";
 
+import { lookFor } from "./_look-for.util";
+
 const isDrawn = (element: Element) => element.getClientRects().length > 0;
 
 /** The first of the selectors that finds something visible decides, not the order in the page. */
@@ -48,20 +50,14 @@ export function FirstWrongField() {
 
     // The messages are drawn after the form has said that the save is over, and the mark of a closed tab later still:
     // Payload counts the wrong fields of a tab at most four times a second.
-    let looks = 0;
-    const interval = setInterval(() => {
-      const mark = firstDrawn(formRef.current, marks);
-
-      looks += 1;
-      if (mark || looks === 5) clearInterval(interval);
-      if (!mark) return;
-      mark.scrollIntoView({ block: "center" });
-      controlFor(mark)?.focus({ preventScroll: true });
-    }, 100);
-
-    return () => {
-      clearInterval(interval);
-    };
+    return lookFor(
+      () => firstDrawn(formRef.current, marks),
+      (mark) => {
+        mark.scrollIntoView({ block: "center" });
+        controlFor(mark)?.focus({ preventScroll: true });
+      },
+      { every: 100, page: document, times: 5 },
+    );
   }, [formRef, isProcessing, isRefused]);
 
   return null;
