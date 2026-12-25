@@ -675,6 +675,11 @@ html:has(.collection-list__list-selection .list-selection),
     }
   }
 
+  /* The number of a version. Nobody needs it, and without its heading it says nothing. */
+  .versions .table tbody td.cell-id {
+    display: none;
+  }
+
   .table .cell-stockQuantity {
     --card-word: "موجودی";
   }
