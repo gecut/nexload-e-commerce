@@ -1,9 +1,10 @@
-import { toast, useDocumentInfo, useFormModified, useRouteCache } from "@payloadcms/ui";
+import { toast, useDocumentInfo, useFormModified, useFormSubmitted, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
 import { useDrawerRefresh } from "./_drawer-refresh.hook";
 import { readPanelAgain, runPanelCall } from "./_panel-call.service";
 import { createPanelReads } from "./_panel-reads.service";
+import { isFormUnsaved } from "./_unsaved-form.util";
 
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 
@@ -37,7 +38,9 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   state: PanelState<View>;
 } {
   const { clearRouteCache } = useRouteCache();
-  const isFormModified = useFormModified();
+  const isModified = useFormModified();
+  const isSubmitted = useFormSubmitted();
+  const isUnsaved = isFormUnsaved({ isModified, isSubmitted });
   const { data } = useDocumentInfo();
   const savedAt: unknown = data?.updatedAt;
   const [state, setState] = useState<PanelState<View>>({ kind: "loading" });
@@ -51,14 +54,14 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   const refreshDrawer = useDrawerRefresh(reads.expectRefresh);
 
   useEffect(() => {
-    mayRefresh.current = !isFormModified;
+    mayRefresh.current = !isUnsaved;
     // What changes next is this form, once it is saved.
-    if (isFormModified) reads.forgetRefresh();
+    if (isUnsaved) reads.forgetRefresh();
 
     return () => {
       mayRefresh.current = false;
     };
-  }, [isFormModified, reads]);
+  }, [isUnsaved, reads]);
 
   // A saved form may hold what the panel shows, such as the address of the receiver. The view on the screen stays until
   // the new one is there. When that cannot be read, the old one must go: somebody would copy the old address.
@@ -119,7 +122,7 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
 
   return {
     // The refresh after a deed would drop what an admin typed into the form.
-    blocked: isFormModified ? "اول تغییرهای فرم را ذخیره کنید." : null,
+    blocked: isUnsaved ? "اول تغییرهای فرم را ذخیره کنید." : null,
     busy,
     dismiss: () => {
       setRefusal(null);
