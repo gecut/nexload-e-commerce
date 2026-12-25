@@ -75,8 +75,7 @@
   font-weight: 700;
 }
 
-.jalali-date-field .rdp-outside,
-.jalali-date-field .rdp-disabled {
+.jalali-date-field .rdp-outside {
   opacity: 0.4;
 }
 

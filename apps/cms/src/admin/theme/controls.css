@@ -163,9 +163,9 @@ textarea.panel-input {
 /*
  * No box and no star: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
- * The money field of the package has neither class, only the lock of its input. The three documents in the last rule are
- * the ones with stored amounts, so there the lock counts from the first paint. The phone of a customer is open only in a
- * new one. A stored date is text in a class of its own.
+ * The money field of the package has neither class, only the lock of its input. An order and a custom order have stored
+ * amounts, so there the lock counts from the first paint. The phone of a customer is open only in a new one. A stored date
+ * is text in a class of its own.
  */
 :where(.jalali-date-field:has(> .jalali-date-field__text)),
 :where(
@@ -189,11 +189,7 @@ textarea.panel-input {
   .checkbox--read-only,
   .radio-group--read-only
 ),
-:where(
-    .collection-edit--orders,
-    .collection-edit--custom-orders,
-    .global-edit--sms-settings
-  )
+:where(.collection-edit--orders, .collection-edit--custom-orders)
   :where(.money-field:has(> input:read-only)),
 :where(.collection-edit--customers.collection-edit--is-editing)
   :where(.read-only:has(> .field-type__wrap #field-phone)) {
