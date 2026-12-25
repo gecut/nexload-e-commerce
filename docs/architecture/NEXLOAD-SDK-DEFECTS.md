@@ -184,7 +184,7 @@
 - **چه می‌شود:** همهٔ تاریخ‌های پنل با فیلد خود Payload و تقویم میلادی نشان داده می‌شوند.
 - **کجا:** `packages/payment/src/payload/collections/fields.ts:57-59` و `packages/payment/src/payload/collections/tasks.ts:26-32` (`runAfter`). ستون‌های `createdAt` و `updatedAt` هم از خود Payload می‌آیند.
 - **چطور دیده می‌شود:** `paidAt` یک صورت‌حساب را در پنل ببینید.
-- **فروشگاه امروز:** روی همهٔ فیلدهای تاریخ، از جمله این‌ها، جزء جلالی می‌گذارد: `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-60`.
+- **فروشگاه امروز:** روی همهٔ فیلدهای تاریخ، از جمله این‌ها، جزء جلالی می‌گذارد: `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-53`.
 - **پیشنهاد:** `readOnlyDate` و `runAfter` از `jalaliDateField` ساخته شوند یا میزبان بتواند سازندهٔ تاریخ بدهد، و دو ستون زمان هم جزء جلالی بگیرند. راه اول وابستگی تازه به `payload-fields` (4.3.0 یا بالاتر، برای `readOnly`) می‌آورد: یا وابستگی همتا (peer) شود، یا جزءها از `@nexload-sdk/payment/payload/client` دوباره صادر شوند؛ وگرنه import map میزبان در pnpm سخت‌گیر آن‌ها را پیدا نمی‌کند. شکل داده و رابط عمومی عوض نمی‌شود، ولی import map باید دوباره ساخته شود.
 - **اعتبار:** سورس.
 
@@ -321,7 +321,7 @@
 - **چه می‌شود:** مثل PAY-10.
 - **کجا:** `packages/sms/src/payload/collections/fields.ts:4-6`.
 - **چطور دیده می‌شود:** `nextAttemptAt` یک پیام را در پنل ببینید.
-- **فروشگاه امروز:** `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-60`.
+- **فروشگاه امروز:** `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-53`.
 - **پیشنهاد:** همان PAY-10؛ `sms` هم امروز به `payload-fields` وابسته نیست و جزءها باید از وابستگی همتا یا از `@nexload-sdk/sms/payload/client` بیایند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -426,7 +426,7 @@
 - **چه می‌شود:** از 4.3.0 تاریخ و اسلاگ با قفل دائمی متن شده‌اند، ولی مبلغ همچنان `<input readOnly>` است و متن ایرانی `<input disabled>` با کلاس `read-only` روی عنصر بیرونی. قفل دائمی و قفل گذرا هنگام بارگذاری یا ذخیره در HTML یک شکل دارند، پس CSS نمی‌تواند آن‌ها را از هم جدا کند.
 - **کجا:** `packages/payload-fields/src/admin/money-field.tsx:20,68` و `packages/payload-fields/src/admin/validated-text-field.tsx:13,21`.
 - **چطور دیده می‌شود:** یک مبلغ با `admin.readOnly: true` را با مبلغی مقایسه کنید که فرمش در حال ذخیره است.
-- **فروشگاه امروز:** کلاس `field-stored` می‌سازد (`apps/cms/src/shared/lib/_admin-field-components.util.ts:178-182`) و در CSS برای مبلغ به `input:read-only` و نام سندها تکیه می‌کند (`apps/cms/src/admin/theme/controls.css:163-208`).
+- **فروشگاه امروز:** کلاس `field-stored` می‌سازد (`apps/cms/src/shared/lib/_admin-field-components.util.ts:171-175`) و در CSS برای مبلغ به `input:read-only` و نام سندها تکیه می‌کند (`apps/cms/src/admin/theme/controls.css:163-208`).
 - **پیشنهاد:** مقدار با قفل دائمی مثل تاریخ متن شود، یا عنصر بیرونی کلاس جدا بگیرد. امضاها نمی‌شکنند، ولی انتخابگرهای CSS میزبان شاید عوض شوند.
 - **اعتبار:** سورس.
 

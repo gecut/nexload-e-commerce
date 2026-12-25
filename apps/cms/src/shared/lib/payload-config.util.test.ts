@@ -283,9 +283,14 @@ test("nobody can type into the account of a stored refund", async () => {
   assert.ok(destination && "flattenedFields" in destination);
   for (const [name, kind] of [["sheba", "sheba"], ["cardNumber", "card"]]) {
     const field: FlattenedField | undefined = destination.flattenedFields.find((one) => one.name === name);
-    const component = (field as TextField | undefined)?.admin?.components?.Field as { clientProps: object } | undefined;
+    const admin: TextField["admin"] = (field as TextField | undefined)?.admin;
 
-    assert.deepEqual(component?.clientProps, { kind, readOnly: true }, name);
+    // The component of the package reads the lock of the field.
+    assert.deepEqual(admin?.components?.Field, {
+      clientProps: { kind },
+      path: "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent",
+    }, name);
+    assert.equal(admin?.readOnly, true, name);
   }
 });
 
@@ -350,11 +355,8 @@ test("every date of the shop has the Jalali cell", async () => {
   for (const { fields, kind, slug } of entities) {
     mapFields(fields, (field, path) => {
       if (field.type === "date" && !isAddedByPayload(kind, slug, path)) {
-        const cell = field.admin?.components?.Cell as
-          | { clientProps?: { field?: { type?: string } }; path?: string }
-          | undefined;
-        const isJalali = cell?.path === "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell"
-          && cell.clientProps?.field?.type === "text";
+        const cell = field.admin?.components?.Cell as { path?: string } | undefined;
+        const isJalali = cell?.path === "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell";
 
         checked.push(`${slug}.${path}`);
         if (!isJalali) {
