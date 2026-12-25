@@ -13,8 +13,8 @@ import type { Discount } from "../../generated/payload-types";
 import { validateDiscountScopeChange } from "./_discount-scope.before-change";
 
 /**
- * A refusal that Payload shows at its field. It is no `ValidationError`, whose own message only names the field: a bulk
- * edit shows nothing but that message.
+ * A refusal that Payload shows at its field. It is no `ValidationError`: the edit form shows the message of an
+ * `APIError` as it is, while the message of a `ValidationError` only names the field.
  */
 const refusal = (path: keyof Discount, message: string) => new APIError(message, 400, { errors: [{ message, path, }], });
 

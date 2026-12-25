@@ -134,7 +134,7 @@ test("a year that the calendar does not know is refused", () => {
   assert.throws(() => save({ endsAt: "9999-12-31T08:30:00.000Z", startsAt: noon }), refusal);
 });
 
-test("a refusal names its field, so the page can go to it, and keeps its sentence for a bulk edit", () => {
+test("a refusal names its field, so the page can go to it, and its message is the sentence that the edit form shows", () => {
   const [validate] = Discounts.hooks?.beforeValidate ?? [];
   const percentage = { ...wholeDay, basisPoints: 1500, kind: "percentage" };
   const refusals: [path: string, data: object][] = [
