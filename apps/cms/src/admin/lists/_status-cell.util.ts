@@ -6,7 +6,10 @@ import { type StatusTone, statusTone } from "@/shared/lib/status-tones.constants
 
 type StatusCellView = { text: string; tone: StatusTone };
 
-const NOTHING: StatusCellView = { text: "—", tone: "neutral" };
+/** What a cell without a value says. */
+export const NO_VALUE = "—";
+
+const NOTHING: StatusCellView = { text: NO_VALUE, tone: "neutral" };
 
 function optionText(field: ClientField, value: string): string {
   const options = field.type === "select" ? field.options : [];
@@ -32,6 +35,8 @@ export function statusCellView({
     ))
     .with({ name: "showOnHome", value: true }, () => ({ text: "در صفحه اصلی", tone: "neutral" }))
     .with({ name: "showOnHome", value: false }, () => NOTHING)
+    .with({ name: "isDefault", value: true }, () => ({ text: "نشانی پیش‌فرض", tone: "neutral" }))
+    .with({ name: "isDefault", value: false }, () => NOTHING)
     .with({ name: "published", value: true }, () => ({ text: "منتشرشده", tone: "success" }))
     .with({ name: "published", value: false }, () => ({ text: "پیش‌نویس", tone: "neutral" }))
     .with({ value: true }, () => ({ text: "فعال", tone: "success" }))

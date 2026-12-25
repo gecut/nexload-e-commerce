@@ -632,6 +632,11 @@ html:has(.collection-list__list-selection .list-selection),
     --count-of: "تعداد تلاش";
   }
 
+  /* A dash without the heading of its column says nothing. Only the default address is marked. */
+  .table .cell-isDefault .status-label--nothing {
+    display: none;
+  }
+
   /* Inside a page the cards stand on the grey card of the form, so they are white and need no white ground. */
   .relationship-table .table {
     padding: 0;

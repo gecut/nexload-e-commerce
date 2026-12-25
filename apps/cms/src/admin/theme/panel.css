@@ -324,9 +324,11 @@
 
 /*
  * The coloured name of a status. Orange is only for work that waits for staff. Payload adds the column `_status` of an
- * article or a page after our plugin, so its own classes say there which colour it has.
+ * article or a page after our plugin, so its own classes say there which colour it has. «بله» and «خیر» of a checkbox are
+ * `code` in Payload, whose font parts the letters.
  */
 .status-label,
+.table .bool-cell,
 .table .cell-_status [class*="selected--"] {
   display: inline-block;
   padding-inline: var(--space-12);
@@ -343,7 +345,13 @@
   color: var(--accent);
 }
 
+.table .bool-cell {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
 .status-label--neutral,
+.table .bool-cell,
 .table .cell-_status :is(.selected--draft, .selected--changed) {
   background: var(--border);
   color: var(--foreground);
@@ -690,6 +698,7 @@ details.panel-card {
   .start-page__search,
   .panel-card,
   .status-label,
+  .table .bool-cell,
   .table .cell-_status [class*="selected--"],
   .queue-count {
     border: 1px solid var(--accent);
