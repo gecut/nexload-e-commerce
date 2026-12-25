@@ -4,7 +4,7 @@ import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import type { PanelRefusal, PanelState, RunPanelCall } from "./staff-panel.hook";
 
-const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه. وضعیت و مبلغ‌های همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید.";
+const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه. همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید.";
 
 type PanelEffects = {
   /** Reads the form and the counts of the menu again. */

@@ -6,7 +6,7 @@ import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
 
-const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه. وضعیت و مبلغ‌های همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید.";
+const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه. همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید.";
 const UNNAMED = "انجام نشد. دوباره تلاش کنید؛ اگر باز هم نشد، به مسئول فنی سایت خبر دهید.";
 
 /** Writes down what a call does to the page, in its order. `isReadable` says whether the panel can be read again. */
