@@ -35,8 +35,8 @@ test("a date gets the Jalali field and cell", () => {
   });
 
   assert.deepEqual(admin?.components, {
-    Cell: { path: CELL_PATH, clientProps: { display, field: { name: "paidAt", type: "text", admin: {} } } },
-    Field: { path: FIELD_PATH, clientProps: { appearance: "dayAndTime", display, readOnly: true, timeZone: "Asia/Tehran" } },
+    Cell: { path: CELL_PATH, clientProps: { display } },
+    Field: { path: FIELD_PATH, clientProps: { appearance: "dayAndTime", calendarYearsAhead: 1, display, timeZone: "Asia/Tehran" } },
   });
   assert.equal(admin.readOnly, true);
   assert.equal(admin.disableListFilter, true);
@@ -48,7 +48,7 @@ test("a date without admin.readOnly has no readOnly key, so the permissions stil
   assert.equal("readOnly" in component.clientProps, false);
 });
 
-test("the calendar offers next year for every date that is not read-only", () => {
+test("the calendar offers next year", () => {
   const yearsAheadOf = (admin: DateField["admin"]) => {
     const component = attachDate({ name: "startsAt", type: "date", admin }).admin?.components?.Field as {
       clientProps: { calendarYearsAhead?: number };
@@ -61,7 +61,6 @@ test("the calendar offers next year for every date that is not read-only", () =>
   for (const pickerAppearance of ["dayAndTime", "dayOnly", "monthOnly", "timeOnly"] as const) {
     assert.equal(yearsAheadOf({ date: { pickerAppearance }, readOnly: false }), 1);
   }
-  assert.equal(yearsAheadOf({ readOnly: true }), undefined);
 });
 
 test("appearance: the four SDK values stay, anything else picks a day", () => {
@@ -90,7 +89,7 @@ test("an SDK component is replaced", () => {
   });
 
   assert.deepEqual(admin?.components, {
-    Cell: { path: CELL_PATH, clientProps: { display, field: { name: "readAt", type: "text", admin: {} } } },
+    Cell: { path: CELL_PATH, clientProps: { display } },
     Field: { path: FIELD_PATH, clientProps: { appearance: "dayOnly", calendarYearsAhead: 1, display, timeZone: "Asia/Tehran" } },
   });
 });
@@ -100,7 +99,7 @@ test("a date that means a whole day shows no time", () => {
     const { admin } = attachDate({ name, type: "date" });
 
     assert.deepEqual(admin?.components, {
-      Cell: { path: CELL_PATH, clientProps: { display: dayDisplay, field: { name, type: "text", admin: {} } } },
+      Cell: { path: CELL_PATH, clientProps: { display: dayDisplay } },
       Field: {
         path: FIELD_PATH,
         clientProps: { appearance: "dayOnly", calendarYearsAhead: 1, display: dayDisplay, timeZone: "Asia/Tehran" },
@@ -255,23 +254,6 @@ test("a read-only field inside a tab gets the class field-stored", () => {
       fields: [{ name: "title", type: "text", admin: { className: "field-stored", readOnly: true } }],
     }],
   });
-});
-
-test("a stored text with a component of its own hands its lock to that component", () => {
-  const path = "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent";
-  const sheba = (readOnly?: boolean): Field => ({
-    name: "sheba",
-    type: "text",
-    admin: { components: { Field: { clientProps: { kind: "sheba" }, path } }, ...(readOnly === undefined ? {} : { readOnly }) },
-  });
-  const propsOf = (field: Field) => {
-    const [attached] = attachFieldComponents([field]);
-
-    return (attached?.admin?.components as { Field: { clientProps: object; path: string } }).Field;
-  };
-
-  assert.deepEqual(propsOf(sheba(true)), { clientProps: { kind: "sheba", readOnly: true }, path });
-  assert.deepEqual(propsOf(sheba()), { clientProps: { kind: "sheba" }, path }, "the permissions lock it");
 });
 
 test("a number that holds basis points gets the percent field, and no column or filter", () => {

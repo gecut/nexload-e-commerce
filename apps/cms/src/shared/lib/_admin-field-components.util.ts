@@ -31,23 +31,16 @@ function attachDateComponents(field: DateField): DateField {
       ...field.admin,
       components: {
         ...field.admin?.components,
-        /*
-         * The SDK cell hands its formatted text to Payload's default cell, which reads the text of a date field as a
-         * date and throws. As the cell of a text field it prints the text.
-         */
         Cell: {
-          clientProps: { display, field: { admin: {}, name: field.name, type: "text" } },
+          clientProps: { display },
           path: "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell",
         },
         Field: {
           clientProps: {
             appearance: resolveAppearance(field.admin?.date?.pickerAppearance),
+            // The calendar ends with next year. A date that nobody may change is plain text and has none.
+            calendarYearsAhead: 1,
             display,
-            /*
-             * Payload hands a custom field only the lock of the permissions, not `admin.readOnly`. The key is absent
-             * for other dates, because `false` would override that lock. Those have a calendar, and it ends with next year.
-             */
-            ...(field.admin?.readOnly ? { readOnly: true } : { calendarYearsAhead: 1 }),
             timeZone: TEHRAN_TIME_ZONE,
           },
           path: "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent",
@@ -122,26 +115,6 @@ function attachCell(field: Field): Field {
     : { ...field, admin: { ...field.admin, components: { ...own, Cell } } } as Field;
 }
 
-/** A component of the package, such as the one for a Sheba, gets only the lock of the permissions, as a date does. */
-function handOnLock(field: TextField): TextField {
-  const component = field.admin?.components?.Field;
-
-  if (!field.admin?.readOnly || !component || typeof component === "string") {
-    return field;
-  }
-
-  return {
-    ...field,
-    admin: {
-      ...field.admin,
-      components: {
-        ...field.admin.components,
-        Field: { ...component, clientProps: { ...component.clientProps, readOnly: true } },
-      },
-    },
-  };
-}
-
 function attachComponents(field: Field): Field {
   if (field.type === "date") {
     return attachDateComponents(field);
@@ -154,7 +127,7 @@ function attachComponents(field: Field): Field {
     return attachCell(attachSmsTemplateComponent(field));
   }
 
-  return attachCell(field.type === "text" ? handOnLock(field) : field);
+  return attachCell(field);
 }
 
 const isStored = (field: Field) => (
