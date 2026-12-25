@@ -14,8 +14,9 @@ export const customerEntity = defineEntity({
   name: "Customer",
   fields: {
     phone: iranianMobileField({
-      description: "شماره همراه مشتری؛ شناسه اصلی ورود و اطلاع‌رسانی.",
+      description: "مشتری با این شماره وارد سایت می‌شود و پیامک می‌گیرد.",
       index: true,
+      label: "شماره موبایل",
       required: true,
       unique: true,
       access: { update: serverOnly, },
@@ -23,7 +24,7 @@ export const customerEntity = defineEntity({
     passwordHash: field.text({
       nullable: true,
       payload: {
-        label: "اعتبارنامه رمز",
+        label: "رمز ذخیره‌شده",
         admin: {
           description: "مقدار امنیتی داخلی است و در پنل نمایش داده نمی‌شود.",
           hidden: true,
@@ -74,7 +75,7 @@ export const customerEntity = defineEntity({
       minimum: 1,
       required: true,
       payload: {
-        label: "نسخه نشست",
+        label: "شمارنده ورود",
         admin: {
           description: "با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.",
           hidden: true,
@@ -100,7 +101,11 @@ export const customerEntity = defineEntity({
         disabled: "غیرفعال",
         locked: "قفل‌شده",
       },
-      payload: { index: true, label: "وضعیت", },
+      payload: {
+        index: true,
+        label: "وضعیت",
+        admin: { description: "فقط مشتری «فعال» می‌تواند وارد حساب خود شود.", },
+      },
       values: [
         "active",
         "locked",
@@ -111,25 +116,25 @@ export const customerEntity = defineEntity({
       "phoneVerifiedAt", {
         nullable: true,
         overrides: {
-          label: "زمان تأیید شماره همراه",
-          admin: { date: { displayFormat: "yyyy/MM/dd HH:mm", }, },
+          label: "زمان تأیید شماره موبایل",
+          admin: { date: { displayFormat: "yyyy/MM/dd HH:mm", }, readOnly: true, },
         },
       }
     ),
     addresses: inverseJoinField(
-      "addresses", "customer"
+      "addresses", "customer", "نشانی‌ها"
     ),
     carts: inverseJoinField(
-      "carts", "customer"
+      "carts", "customer", "سبدهای خرید"
     ),
     orders: inverseJoinField(
-      "orders", "customer"
+      "orders", "customer", "سفارش‌ها"
     ),
     reviews: inverseJoinField(
-      "reviews", "customer"
+      "reviews", "customer", "نظرها"
     ),
     wishlist: inverseJoinField(
-      "wishlist-items", "customer"
+      "wishlist-items", "customer", "علاقه‌مندی‌ها"
     ),
   },
 });

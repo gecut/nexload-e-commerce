@@ -14,7 +14,11 @@ export const Addresses: CollectionConfig = {
     read: ownerOrPrivileged("customer"),
     update: ownerOrPrivileged("customer"),
   },
-  admin: { hidden: true, useAsTitle: "label", },
+  admin: {
+    description: "نشانی‌هایی که مشتری برای دریافت سفارش ثبت کرده است.",
+    hidden: true,
+    useAsTitle: "label",
+  },
   fields: payloadFields(addressEntity).all(),
   indexes: [{ fields: ["customer", "isDefault"] }],
 };

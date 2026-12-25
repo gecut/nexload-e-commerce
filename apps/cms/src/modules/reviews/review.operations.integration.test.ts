@@ -88,6 +88,21 @@ async function listForProduct(database: Payload, productId: number, caller: "ano
   });
 }
 
+/** `moderate` as the buttons of the panel call it: the caller stands on the request. */
+async function moderate(database: Payload, user: unknown, reviewId: number) {
+  const { reviewHandlers } = await import("./review.operations");
+  const req = await createLocalReq({ context, }, database);
+
+  req.user = user as PayloadRequest["user"];
+
+  return reviewHandlers.moderate({
+    errors: fixtureOperationErrors,
+    input: { reviewId, status: "approved", },
+    operation,
+    req,
+  });
+}
+
 if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
@@ -102,6 +117,42 @@ if (!payload) {
     await moderateInPanel(payload, staff, review.id, "approved");
 
     assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 4, reviewCount: 1, });
+  });
+
+  test("moderate records the person and the time", async () => {
+    const staff = await createFixtureStaff(payload, "employee");
+    const { productId, review } = await pendingReview(payload, 4);
+    const result = await moderate(payload, { ...staff, collection: "staff", }, review.id);
+    const stored = await payload.findByID({ collection: "reviews", depth: 0, id: review.id, overrideAccess: true, });
+    const age = Date.now() - new Date(stored.moderatedAt ?? 0).getTime();
+
+    assert.deepEqual(result, { reviewId: review.id, status: "approved", });
+    assert.equal(stored.status, "approved");
+    assert.equal(stored.moderatedBy, staff.id);
+    assert.ok(age >= 0 && age < 60_000, `${age} ms`);
+    assert.deepEqual(await aggregateOf(payload, productId), { ratingSum: 4, reviewCount: 1, });
+  });
+
+  test("the person who decided has a name where the panel asks for the title alone", async () => {
+    const staff = await createFixtureStaff(payload, "employee");
+    const found = await payload.findByID({
+      collection: "staff",
+      depth: 0,
+      id: staff.id,
+      overrideAccess: true,
+      select: { fullName: true, },
+    });
+
+    assert.equal(found.fullName, "کارمند آزمایشی");
+  });
+
+  test("moderate refuses a service, because no person decides then", async () => {
+    const { review } = await pendingReview(payload, 4);
+
+    await assert.rejects(moderate(payload, fixtureServiceUser(), review.id), { code: "FORBIDDEN", });
+    const stored = await payload.findByID({ collection: "reviews", depth: 0, id: review.id, overrideAccess: true, });
+
+    assert.equal(stored.status, "pending");
   });
 
   test("rejecting an approved review removes it from the product aggregate", async () => {

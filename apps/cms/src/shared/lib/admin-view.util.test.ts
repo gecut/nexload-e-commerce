@@ -135,6 +135,7 @@ const tabWords = {
     "ready-to-ship": "آماده ارسال",
     shipped: "ارسال‌شده",
   },
+  inquiries: { "in-review": "در حال بررسی", new: "تازه", resolved: "رسیدگی‌شده" },
   "order-refunds": { paid: "واریزشده", pending: "در انتظار واریز", rejected: "ردشده" },
   orders: {
     delivered: "تحویل‌شده",
@@ -142,6 +143,7 @@ const tabWords = {
     processing: "در حال آماده‌سازی",
     shipped: "ارسال‌شده",
   },
+  reviews: { approved: "تأییدشده", pending: "در انتظار بررسی", rejected: "ردشده" },
 };
 
 for (const [slug, words] of Object.entries(tabWords)) {

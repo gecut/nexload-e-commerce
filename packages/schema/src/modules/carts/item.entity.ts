@@ -4,16 +4,16 @@ export const cartItemEntity = defineEntity({
   name: "CartItem",
   fields: {
     cart: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "سبد خرید", },
       relationTo: "carts",
       required: true,
     }),
     variant: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "مدل محصول", },
       relationTo: "product-variants",
       required: true,
     }),
-    quantity: field.number({ integer: true, minimum: 1, required: true, }),
+    quantity: field.number({ integer: true, minimum: 1, payload: { label: "تعداد", }, required: true, }),
   },
 });
 

@@ -578,12 +578,12 @@ details.panel-card {
 }
 
 /* The fill of a quiet button elsewhere is nearly the colour of the card. */
-.panel-card .panel-button.btn--style-secondary {
+:is(.panel-card, .moderation-actions) .panel-button.btn--style-secondary {
   --bg-color: var(--border);
   --hover-bg: color-mix(in srgb, var(--border) 90%, var(--foreground));
 }
 
-.panel-card .panel-button.btn--style-secondary.btn--disabled {
+:is(.panel-card, .moderation-actions) .panel-button.btn--style-secondary.btn--disabled {
   --hover-bg: var(--bg-color);
 }
 
@@ -600,6 +600,34 @@ details.panel-card {
 @media (max-width: 768px) {
   .panel-button--main {
     inline-size: 100%;
+  }
+}
+
+/* The two decisions on a review, in the middle of its form. Each button has its own line of help. */
+.moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+
+  & p {
+    margin: 0;
+  }
+
+  & > .panel-error {
+    flex: 1 0 100%;
+  }
+}
+
+.moderation-actions__choice {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .moderation-actions__choice {
+    flex: 1 0 100%;
   }
 }
 

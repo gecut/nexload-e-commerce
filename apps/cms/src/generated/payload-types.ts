@@ -131,10 +131,10 @@ export interface Config {
   collectionsJoins: {
     customers: {
       addresses: 'addresses';
-      carts: 'carts';
       orders: 'orders';
       reviews: 'reviews';
       wishlist: 'wishlist-items';
+      carts: 'carts';
     };
     products: {
       categories: 'product-categories';
@@ -321,9 +321,42 @@ export interface ServiceAccountAuthOperations {
 export interface Customer {
   id: number;
   /**
-   * شماره همراه مشتری؛ شناسه اصلی ورود و اطلاع‌رسانی.
+   * فقط مشتری «فعال» می‌تواند وارد حساب خود شود.
+   */
+  status?: ('active' | 'locked' | 'disabled') | null;
+  phoneVerifiedAt?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  /**
+   * مشتری با این شماره وارد سایت می‌شود و پیامک می‌گیرد.
    */
   phone: string;
+  addresses?: {
+    docs?: (number | Address)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  orders?: {
+    docs?: (number | Order)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  reviews?: {
+    docs?: (number | Review)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  wishlist?: {
+    docs?: (number | WishlistItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  carts?: {
+    docs?: (number | Cart)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  fullName?: string | null;
   /**
    * مقدار امنیتی داخلی است و در پنل نمایش داده نمی‌شود.
    */
@@ -344,41 +377,11 @@ export interface Customer {
    * با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.
    */
   sessionVersion: number;
-  firstName?: string | null;
-  lastName?: string | null;
-  fullName?: string | null;
-  status?: ('active' | 'locked' | 'disabled') | null;
-  phoneVerifiedAt?: string | null;
-  addresses?: {
-    docs?: (number | Address)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  carts?: {
-    docs?: (number | Cart)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  orders?: {
-    docs?: (number | Order)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  reviews?: {
-    docs?: (number | Review)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  wishlist?: {
-    docs?: (number | WishlistItem)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   updatedAt: string;
   createdAt: string;
 }
 /**
- * نشانی‌های مشتریان که در فرایند ارسال سفارش استفاده می‌شوند.
+ * نشانی‌هایی که مشتری برای دریافت سفارش ثبت کرده است.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "addresses".
@@ -386,17 +389,20 @@ export interface Customer {
 export interface Address {
   id: number;
   customer: number | Customer;
+  /**
+   * مثلاً خانه یا محل کار.
+   */
   label?: string | null;
   recipientFirstName: string;
   recipientLastName: string;
   /**
-   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+   * با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود.
    */
   recipientPhone: string;
   province: string;
   city: string;
   /**
-   * کدپستی ۱۰ رقمی
+   * ۱۰ رقم، بدون خط تیره.
    */
   postalCode: string;
   addressLine: string;
@@ -407,60 +413,128 @@ export interface Address {
   createdAt: string;
 }
 /**
- * سبدهای خرید فعال و تبدیل‌شده مشتریان.
+ * سفارش را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "carts".
+ * via the `definition` "orders".
  */
-export interface Cart {
+export interface Order {
   id: number;
-  anonymousSessionId?: string | null;
-  customer?: (number | null) | Customer;
-  status?: ('active' | 'converted' | 'abandoned') | null;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
   items?: {
-    docs?: (number | CartItem)[];
+    docs?: (number | OrderItem)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * اقلام داخلی سبدهای خرید؛ تغییر مستقیم این داده‌ها توصیه نمی‌شود.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "cart-items".
- */
-export interface CartItem {
-  id: number;
-  cart: number | Cart;
-  variant: number | ProductVariant;
-  quantity: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * تنوع‌های قابل‌فروش محصول شامل قیمت، موجودی و شناسه انبار.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-variants".
- */
-export interface ProductVariant {
-  id: number;
-  product: number | Product;
-  sku: string;
-  title: string;
-  price: number;
-  compareAtPrice?: number | null;
-  stockQuantity?: number | null;
-  active?: boolean | null;
-  pricingTiers?:
+  subtotal: number;
+  discountAmount: number;
+  shippingAmount: number;
+  taxAmount: number;
+  finalAmount: number;
+  shippingAddressSnapshot: {
+    recipientFirstName: string;
+    recipientLastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    recipientPhone: string;
+    /**
+     * کدپستی ۱۰ رقمی
+     */
+    postalCode: string;
+    province: string;
+    city: string;
+    addressLine: string;
+    plaque: string;
+    unit?: string | null;
+  };
+  shippingMethodSnapshot: {
+    title: string;
+    price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
+    deliveryEstimate: string;
+    code: string;
+    freeAbove?: number | null;
+    trackingUrlTemplate?: string | null;
+  };
+  trackingCode?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  customer: number | Customer;
+  customerSnapshot: {
+    firstName: string;
+    lastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    phone: string;
+  };
+  payment?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
+   */
+  paymentDeadline: string;
+  number: string;
+  idempotencyKey: string;
+  sourceCart?: (number | null) | Cart;
+  stockReleasedAt?: string | null;
+  taxSnapshot?: {
+    rateBasisPoints: number | null;
+    pricesIncludeTax: boolean;
+  } | null;
+  discountSnapshot?:
     | {
-        minimumQuantity: number;
-        discountBasisPoints: number;
-        id?: string | null;
-      }[]
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
+  status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
+  events?: {
+    docs?: (number | OrderEvent)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+/**
+ * کالاهای این سفارش با قیمت زمان خرید.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-items".
+ */
+export interface OrderItem {
+  id: number;
+  order: number | Order;
+  product?: (number | null) | Product;
+  variant?: (number | null) | ProductVariant;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  pricingSnapshot: {
+    source: 'base' | 'tier';
+    baseUnitPrice: number;
+    effectiveUnitPrice: number;
+    minimumQuantity?: number | null;
+    discountBasisPoints?: number | null;
+  };
+  productSnapshot: {
+    sku: string;
+    title: string;
+    variantTitle: string;
+    productId: string;
+    variantId: string;
+    slug: string;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -642,6 +716,31 @@ export interface Tag {
   createdAt: string;
 }
 /**
+ * تنوع‌های قابل‌فروش محصول شامل قیمت، موجودی و شناسه انبار.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-variants".
+ */
+export interface ProductVariant {
+  id: number;
+  product: number | Product;
+  sku: string;
+  title: string;
+  price: number;
+  compareAtPrice?: number | null;
+  stockQuantity?: number | null;
+  active?: boolean | null;
+  pricingTiers?:
+    | {
+        minimumQuantity: number;
+        discountBasisPoints: number;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * ارتباط و ترتیب تصاویر هر محصول.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -653,132 +752,6 @@ export interface ProductMedia {
   media: number | Media;
   sortOrder?: number | null;
   isPrimary?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * سفارش را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders".
- */
-export interface Order {
-  id: number;
-  cancellationReason?: string | null;
-  cancelledAt?: string | null;
-  items?: {
-    docs?: (number | OrderItem)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  subtotal: number;
-  discountAmount: number;
-  shippingAmount: number;
-  taxAmount: number;
-  finalAmount: number;
-  shippingAddressSnapshot: {
-    recipientFirstName: string;
-    recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    recipientPhone: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
-    postalCode: string;
-    province: string;
-    city: string;
-    addressLine: string;
-    plaque: string;
-    unit?: string | null;
-  };
-  shippingMethodSnapshot: {
-    title: string;
-    price: number;
-    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
-    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    deliveryEstimate: string;
-    code: string;
-    freeAbove?: number | null;
-    trackingUrlTemplate?: string | null;
-  };
-  trackingCode?: string | null;
-  shippedAt?: string | null;
-  deliveredAt?: string | null;
-  customer: number | Customer;
-  customerSnapshot: {
-    firstName: string;
-    lastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    phone: string;
-  };
-  payment?: {
-    docs?: (number | Payment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
-   */
-  paymentDeadline: string;
-  number: string;
-  idempotencyKey: string;
-  sourceCart?: (number | null) | Cart;
-  stockReleasedAt?: string | null;
-  taxSnapshot?: {
-    rateBasisPoints: number | null;
-    pricesIncludeTax: boolean;
-  } | null;
-  discountSnapshot?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
-  events?: {
-    docs?: (number | OrderEvent)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  createdAt: string;
-  updatedAt: string;
-}
-/**
- * کالاهای این سفارش با قیمت زمان خرید.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-items".
- */
-export interface OrderItem {
-  id: number;
-  order: number | Order;
-  product?: (number | null) | Product;
-  variant?: (number | null) | ProductVariant;
-  quantity: number;
-  unitPrice: number;
-  lineTotal: number;
-  pricingSnapshot: {
-    source: 'base' | 'tier';
-    baseUnitPrice: number;
-    effectiveUnitPrice: number;
-    minimumQuantity?: number | null;
-    discountBasisPoints?: number | null;
-  };
-  productSnapshot: {
-    sku: string;
-    title: string;
-    variantTitle: string;
-    productId: string;
-    variantId: string;
-    slug: string;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1302,6 +1275,39 @@ export interface OrderRefund {
   createdAt: string;
 }
 /**
+ * سبد خرید مشتریان.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "carts".
+ */
+export interface Cart {
+  id: number;
+  customer?: (number | null) | Customer;
+  status?: ('active' | 'converted' | 'abandoned') | null;
+  items?: {
+    docs?: (number | CartItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  anonymousSessionId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * کالاهای داخل سبد خرید مشتری.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cart-items".
+ */
+export interface CartItem {
+  id: number;
+  cart: number | Cart;
+  variant: number | ProductVariant;
+  quantity: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1340,28 +1346,37 @@ export interface OrderEvent {
   createdAt: string;
 }
 /**
- * دیدگاه‌های مشتریان و وضعیت بررسی و انتشار آن‌ها.
+ * نظر مشتریان درباره محصولات. فقط نظرهای «تأییدشده» در سایت دیده می‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews".
  */
 export interface Review {
   id: number;
+  rating: number;
+  /**
+   * متن مشتری است؛ آن را تغییر ندهید.
+   */
+  title?: string | null;
+  /**
+   * متن مشتری است؛ آن را تغییر ندهید.
+   */
+  body: string;
+  /**
+   * با دکمه «تأیید نظر» یا «رد نظر» عوض می‌شود.
+   */
+  status?: ('pending' | 'approved' | 'rejected') | null;
+  moderatedBy?: (number | null) | Staff;
+  moderatedAt?: string | null;
   customer: number | Customer;
   product: number | Product;
   orderItem?: (number | null) | OrderItem;
   verifiedPurchase?: boolean | null;
-  rating: number;
-  title?: string | null;
-  body: string;
-  status?: ('pending' | 'approved' | 'rejected') | null;
-  moderatedBy?: (number | null) | Staff;
-  moderatedAt?: string | null;
-  updatedAt: string;
   createdAt: string;
+  updatedAt: string;
 }
 /**
- * اقلام ذخیره‌شده در فهرست علاقه‌مندی مشتریان.
+ * محصولاتی که مشتری به علاقه‌مندی‌هایش اضافه کرده است.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "wishlist-items".
@@ -1467,20 +1482,26 @@ export interface DiscountRedemption {
  */
 export interface Inquiry {
   id: number;
-  kind: 'contact' | 'supplier';
+  subject?: string | null;
+  /**
+   * متن مشتری است؛ آن را تغییر ندهید.
+   */
+  message: string;
+  createdAt: string;
   fullName: string;
   phone: string;
   email?: string | null;
-  subject?: string | null;
-  message: string;
+  /**
+   * بعد از جواب دادن، «رسیدگی‌شده» را انتخاب کنید.
+   */
+  status: 'new' | 'in-review' | 'resolved' | 'rejected';
+  kind: 'contact' | 'supplier';
   businessName?: string | null;
   city?: string | null;
   productCategories?: string | null;
   monthlyCapacity?: string | null;
   website?: string | null;
-  status: 'new' | 'in-review' | 'resolved' | 'rejected';
   updatedAt: string;
-  createdAt: string;
 }
 /**
  * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
@@ -2523,22 +2544,22 @@ export interface PayloadMigration {
  * via the `definition` "customers_select".
  */
 export interface CustomersSelect<T extends boolean = true> {
+  status?: T;
+  phoneVerifiedAt?: T;
+  firstName?: T;
+  lastName?: T;
   phone?: T;
+  addresses?: T;
+  orders?: T;
+  reviews?: T;
+  wishlist?: T;
+  carts?: T;
+  fullName?: T;
   passwordHash?: T;
   passwordFailedAttempts?: T;
   passwordLockUntil?: T;
   passwordChangedAt?: T;
   sessionVersion?: T;
-  firstName?: T;
-  lastName?: T;
-  fullName?: T;
-  status?: T;
-  phoneVerifiedAt?: T;
-  addresses?: T;
-  carts?: T;
-  orders?: T;
-  reviews?: T;
-  wishlist?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2638,10 +2659,10 @@ export interface AddressesSelect<T extends boolean = true> {
  * via the `definition` "carts_select".
  */
 export interface CartsSelect<T extends boolean = true> {
-  anonymousSessionId?: T;
   customer?: T;
   status?: T;
   items?: T;
+  anonymousSessionId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2836,38 +2857,38 @@ export interface PaymentsSelect<T extends boolean = true> {
  * via the `definition` "reviews_select".
  */
 export interface ReviewsSelect<T extends boolean = true> {
-  customer?: T;
-  product?: T;
-  orderItem?: T;
-  verifiedPurchase?: T;
   rating?: T;
   title?: T;
   body?: T;
   status?: T;
   moderatedBy?: T;
   moderatedAt?: T;
-  updatedAt?: T;
+  customer?: T;
+  product?: T;
+  orderItem?: T;
+  verifiedPurchase?: T;
   createdAt?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries_select".
  */
 export interface InquiriesSelect<T extends boolean = true> {
-  kind?: T;
+  subject?: T;
+  message?: T;
+  createdAt?: T;
   fullName?: T;
   phone?: T;
   email?: T;
-  subject?: T;
-  message?: T;
+  status?: T;
+  kind?: T;
   businessName?: T;
   city?: T;
   productCategories?: T;
   monthlyCapacity?: T;
   website?: T;
-  status?: T;
   updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

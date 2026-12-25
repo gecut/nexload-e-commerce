@@ -570,9 +570,9 @@ test("a refused mobile number or postal code is named like every other field", a
   const phone = await refusalOf("customers", "phone", "0912");
   const postalCode = await refusalOf("addresses", "postalCode", "12");
 
-  assert.equal(phone.message, "فیلد زیر نامعتبر است: شماره همراه");
+  assert.equal(phone.message, "فیلد زیر نامعتبر است: شماره موبایل");
   assert.deepEqual(phone.data.errors, [
-    { label: "شماره همراه", message: "شماره همراه معتبر نیست.", path: "phone" },
+    { label: "شماره موبایل", message: "شماره همراه معتبر نیست.", path: "phone" },
   ]);
   assert.equal(postalCode.message, "فیلد زیر نامعتبر است: کد پستی");
   assert.deepEqual(postalCode.data.errors, [

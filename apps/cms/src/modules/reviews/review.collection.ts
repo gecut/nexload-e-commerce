@@ -133,7 +133,7 @@ export const Reviews: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["product", "customer", "rating", "status", "createdAt"],
+    description: "نظر مشتریان درباره محصولات. فقط نظرهای «تأییدشده» در سایت دیده می‌شوند.",
     useAsTitle: "title",
   },
   fields,

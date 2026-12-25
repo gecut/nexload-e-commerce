@@ -28,17 +28,24 @@ export const addressEntity = defineEntity({
   name: "Address",
   fields: {
     customer: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "مشتری", },
       relationTo: "customers",
       required: true,
     }),
     label: field.text({
       ...addressBounds.label,
       nullable: true,
-      payload: { label: "عنوان نشانی", },
+      payload: { label: "نام نشانی", admin: { description: "مثلاً خانه یا محل کار.", }, },
       trim: true,
     }),
     ...addressSnapshotFields,
+    // Only an address is written by hand; the order pages show their copy of it without these two hints.
+    recipientPhone: iranianMobileField({
+      description: "با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود.",
+      label: "شماره موبایل گیرنده",
+      required: true,
+    }),
+    postalCode: postalCodeField({ description: "۱۰ رقم، بدون خط تیره.", label: "کد پستی", required: true, }),
     isDefault: field.boolean({
       defaultValue: false,
       payload: { index: true, label: "نشانی پیش‌فرض", },

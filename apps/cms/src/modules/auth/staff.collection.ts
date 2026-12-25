@@ -95,6 +95,8 @@ export const Staff: CollectionConfig = {
     useAsTitle: "fullName",
   },
   fields: payloadFields(staffEntity).all(),
+  // `fullName` is made of these two. A box that names a person asks for the title alone, and would show «بدون نام».
+  forceSelect: { firstName: true, lastName: true },
   hooks: {
     beforeOperation: [normalizePhoneLogin],
     beforeValidate: [syncPhoneIdentity],
