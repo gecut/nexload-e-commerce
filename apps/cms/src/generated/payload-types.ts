@@ -439,13 +439,7 @@ export interface Order {
   shippingAddressSnapshot: {
     recipientFirstName: string;
     recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
     recipientPhone: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
     postalCode: string;
     province: string;
     city: string;
@@ -470,9 +464,6 @@ export interface Order {
   customerSnapshot: {
     firstName: string;
     lastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
     phone: string;
   };
   payment?: {
@@ -886,13 +877,7 @@ export interface CustomOrder {
   shippingAddressSnapshot: {
     recipientFirstName: string;
     recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
     recipientPhone: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
     postalCode: string;
     province: string;
     city: string;
@@ -917,9 +902,6 @@ export interface CustomOrder {
   customerSnapshot: {
     firstName: string;
     lastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
     phone: string;
   };
   payments?: {
@@ -1486,9 +1468,6 @@ export interface AuthChallenge {
   id: number;
   token: string;
   customer?: (number | null) | Customer;
-  /**
-   * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-   */
   phone: string;
   purpose?: ('login' | 'signup' | 'change-password' | 'reset-password') | null;
   codeHash: string;

@@ -168,10 +168,7 @@ export function iranianMobileField (options: SemanticTextOptions = {}) {
 
   return semanticTextField(
     options.nullable ? schema.nullable() : schema, {
-      description:
-        options.description
-        ?? "شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000",
-      label: options.label ?? "شماره همراه",
+      label: options.label ?? "شماره موبایل",
       ...options,
     }
   );
@@ -182,8 +179,7 @@ export function postalCodeField (options: SemanticTextOptions = {}) {
 
   return semanticTextField(
     options.nullable ? schema.nullable() : schema, {
-      description: options.description ?? "کدپستی ۱۰ رقمی",
-      label: options.label ?? "کدپستی",
+      label: options.label ?? "کد پستی",
       ...options,
     }
   );
