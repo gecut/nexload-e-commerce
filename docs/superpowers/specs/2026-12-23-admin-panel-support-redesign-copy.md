@@ -2227,6 +2227,7 @@
 | پی‌لود، حساب‌های اتصال فنی | Are you sure you want to generate an API key for user …? This will take effect immediately. | برای این حساب کلید اتصال ساخته شود؟ کلید از همین حالا کار می‌کند. |
 | پی‌لود، حساب‌های اتصال فنی | Make sure to copy your API key. You may not have access to reveal it again. / Make sure to copy your API key. It will not be displayed again. | کلید را همین حالا کپی کنید. شاید دیگر آن را نبینید. / کلید را همین حالا کپی کنید. دیگر نمایش داده نمی‌شود. |
 | پی‌لود، حساب‌های اتصال فنی | Revoke API key? | کلید اتصال باطل شود؟ |
+| پی‌لود، حساب‌های اتصال فنی، دکمه | Revoke | بله، باطل شود |
 | پی‌لود، حساب‌های اتصال فنی | Are you sure you want to revoke the API key for user …? The key will no longer be usable, and this action cannot be undone. | کلید این حساب دیگر کار نمی‌کند و برنمی‌گردد. |
 | پی‌لود، حساب‌های اتصال فنی | API key revoked successfully. | کلید اتصال باطل شد. |
 | پی‌لود، حساب‌های اتصال فنی | Failed to update the API key. / Failed to reveal the API key. | کلید اتصال ذخیره نشد. / کلید اتصال نمایش داده نشد. |
