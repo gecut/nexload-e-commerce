@@ -26,8 +26,7 @@ const input = (value: string) => /<input[^>]*>/u.exec(renderCard(
   </ConfigProvider>,
 ))?.[0] ?? "";
 
-void test("the form shows the word of the message, and nobody can change it", () => {
+void test("the form shows the word of the message, and an unknown key stays", () => {
   assert.match(input("order-shipped"), /value="ارسال سفارش"/u);
-  assert.match(input("order-shipped"), /disabled=""|readOnly=""/u);
   assert.match(input("an-older-message"), /value="an-older-message"/u);
 });

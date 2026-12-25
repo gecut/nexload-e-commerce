@@ -5,11 +5,16 @@ import { match, P } from "ts-pattern";
 
 import { formatStaffNumber, formatToman, NO_VALUE } from "@/shared/lib/staff-format.util";
 
-/** The unit that is stored beside the amount, or Toman for an amount outside a group: the shop stores nothing else. */
+/**
+ * The unit that is stored beside the amount. An amount that stands in the row itself is Toman: the shop stores nothing
+ * else.
+ */
 function unitOf(accessor: string, row: Record<string, unknown>): unknown {
   const group = accessor.split(".").slice(0, -1);
 
-  return group.length === 0 ? "IRT" : getObjectDotNotation<unknown>(row, [...group, "unit"].join("."));
+  if (group.length > 0) return getObjectDotNotation<unknown>(row, [...group, "unit"].join("."));
+
+  return typeof row[accessor] === "number" ? "IRT" : undefined;
 }
 
 /** What the column of an amount says. */
