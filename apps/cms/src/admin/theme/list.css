@@ -456,6 +456,20 @@ html:has(.collection-list__list-selection .list-selection),
   transform: translate3d(0, 100%, 0);
 }
 
+/* The action row of a document sticks to the top of the window, which would cut a tooltip above its lock. */
+/* Payload always opens this one upwards, so here it stands below the lock, which is in the middle of the row. */
+.doc-controls__locked-controls .locked__tooltip {
+  top: calc(50% + var(--base) / 2);
+  transform: translate3d(0, var(--caret-size), 0);
+}
+
+.doc-controls__locked-controls .locked__tooltip::after {
+  bottom: 100%;
+  border-top: 0;
+  border-bottom: var(--caret-size) solid var(--foreground);
+  transform: none;
+}
+
 .locked__tooltip::before {
   content: "همکار دیگری در حال ویرایش است";
 }
