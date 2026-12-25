@@ -36,8 +36,10 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
 
       return { fixedAmount: null, };
     })
-    // CollectionBeforeValidateHook receives untyped input before field validation runs.
-    .otherwise(() => ({}));
+    // Open input: a row or a call may have no kind. The column allows that, so nothing else asks for it.
+    .otherwise(() => {
+      throw new APIError("برای «نوع تخفیف» یکی از گزینه‌ها را انتخاب کنید.", 400);
+    });
 
   Object.assign(value, patch);
 

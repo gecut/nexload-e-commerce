@@ -7,7 +7,7 @@ import {
   normalizedDiscountCodeSchema,
 } from "@repo/schema";
 
-import { lockDiscountForUpdate, relationId } from "@/shared/lib";
+import { lockDiscountForUpdate, relationId, writeCmsEvent } from "@/shared/lib";
 
 import type { Discount } from "../../generated/payload-types";
 
@@ -79,15 +79,26 @@ export async function resolveDiscountEvaluation({
     ? null
     : normalizedDiscountCodeSchema.parse(discountCode);
   const discount = code === null ? null : await findDiscount(req, code, lockDiscount);
+  const evaluateWithoutDiscount = () => evaluateDiscount({
+    discount: null,
+    items: items.map((item) => ({ ...item, categoryIds: [], })),
+    now,
+  });
 
   if (discount === null) {
+    return { discount: null, result: evaluateWithoutDiscount(), };
+  }
+  if (!discount.kind) {
+    // The panel asks for a kind, but the column allows none. For the customer such a row is a code that is switched off.
+    writeCmsEvent(
+      "warn",
+      { discountId: discount.id, event: "checkout.discount.refused", reason: "kind-missing", },
+      "Discount without a kind refused",
+    );
+
     return {
-      discount: null,
-      result: evaluateDiscount({
-        discount: null,
-        items: items.map((item) => ({ ...item, categoryIds: [], })),
-        now,
-      }),
+      discount,
+      result: { ...evaluateWithoutDiscount(), reason: "inactive", scope: discount.scope, status: "rejected", },
     };
   }
 
@@ -153,9 +164,6 @@ export async function resolveDiscountEvaluation({
     ? targetLinks.docs.map((link) => relationId((link as { category: number | { id: number } }).category))
     : [];
 
-  if (discount.kind !== "fixed" && discount.kind !== "percentage") {
-    throw new Error("DISCOUNT_CONFIGURATION_INVALID");
-  }
   const result = evaluateDiscount({
     discount: {
       active: discount.active === true,

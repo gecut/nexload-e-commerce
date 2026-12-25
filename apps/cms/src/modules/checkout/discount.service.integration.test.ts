@@ -4,13 +4,17 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
 import { createLocalReq, initTransaction, killTransaction } from "payload";
 
 import type { ProductVariant } from "../../generated/payload-types";
 
 import {
+  createFixtureCart,
   createFixtureCustomer,
   createFixtureVariant,
+  customerAssertionHeaders,
+  fixtureOperationErrors,
   fixtureServiceUser,
   fixtureStaffUser,
 } from "../../../test/commerce-fixtures";
@@ -152,4 +156,98 @@ test("a code for some products is switched on after its product is there", { ski
     payload.delete({ ...asSupport, collection: "discount-products", id: target.id }),
     { message: "این تنها مورد این کد است. اول کد را خاموش و ذخیره کنید." },
   );
+});
+
+const NO_KIND = "برای «نوع تخفیف» یکی از گزینه‌ها را انتخاب کنید.";
+
+/** A row as it could be stored before a kind was asked for. No check of the panel runs here. */
+async function storeWithoutKind(database: Payload, active: boolean) {
+  const { code, id } = await createCode(database, { active: true, scope: "all" });
+
+  await database.db.updateOne({ collection: "discounts", data: { active, basisPoints: null, kind: null }, id });
+  const stored = await database.findByID({ collection: "discounts", id });
+
+  assert.equal(stored.kind, null);
+  assert.equal(stored.active, active);
+
+  return { code, id };
+}
+
+test("no way of saving a code leaves its kind empty", { skip: !payload }, async () => {
+  assert.ok(payload);
+  const { id } = await createCode(payload, { active: true, scope: "all" });
+
+  await assert.rejects(
+    payload.create({
+      ...asSupport,
+      collection: "discounts",
+      data: { active: false, code: `fixture-${randomUUID()}`, endsAt: NOON, minSubtotal: 0, scope: "all", startsAt: NOON },
+    }),
+    { message: NO_KIND },
+  );
+  await assert.rejects(
+    payload.update({ ...asSupport, collection: "discounts", data: { kind: null }, id }),
+    { message: NO_KIND },
+  );
+  const bulk = await payload.update({
+    ...asSupport,
+    collection: "discounts",
+    data: { kind: null },
+    where: { id: { equals: id } },
+  });
+
+  assert.deepEqual(bulk.docs, []);
+  assert.deepEqual(bulk.errors.map(({ message }) => message), [NO_KIND]);
+  assert.equal((await payload.findByID({ collection: "discounts", id })).kind, "percentage");
+
+  const old = await storeWithoutKind(payload, false);
+
+  await assert.rejects(payload.duplicate({ ...asSupport, collection: "discounts", id: old.id }), { message: NO_KIND });
+});
+
+test("a stored code without a kind is a code that is switched off for a customer", { skip: !payload }, async () => {
+  assert.ok(payload);
+  const { cartHandlers } = await import("@/modules/carts/cart.operations");
+  const { checkoutHandlers } = await import("./order-placement.operations");
+  const variant = await createFixtureVariant(payload, { published: true, stockQuantity: 2 });
+  const customer = await createFixtureCustomer(payload);
+
+  await createFixtureCart(payload, { customer, items: [{ quantity: 1, variant }] });
+  const switchedOff = await createCode(payload, { active: false, scope: "all" });
+
+  const ask = async (discountCode: string) => {
+    assert.ok(payload);
+    const req = await createLocalReq({ context: { skipRevalidate: true } }, payload);
+
+    req.headers = await customerAssertionHeaders(customer.id);
+    req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+    const input = { customerId: customer.id, discountCode };
+    const call = { errors: fixtureOperationErrors, input, operation: undefined as never, req };
+
+    return {
+      preview: (await checkoutHandlers.preview(call)).discountResult,
+      quote: (await cartHandlers.quote(call)).discountResult,
+    };
+  };
+  const expected = await ask(switchedOff.code);
+
+  assert.ok(expected.quote.status === "rejected");
+  assert.equal(expected.quote.reason, "inactive");
+
+  for (const active of [true, false]) {
+    const { code, id } = await storeWithoutKind(payload, active);
+    const capture = captureLogs("cms");
+
+    assert.deepEqual(await ask(code), expected);
+    const warnings = capture.records().filter(({ event }) => event === "checkout.discount.refused");
+
+    // One for the quote and one for the preview.
+    assert.equal(warnings.length, 2);
+    for (const warning of warnings) {
+      assert.equal(warning.discountId, id);
+      assert.equal(warning.reason, "kind-missing");
+      assert.equal(warning.level, "warn");
+    }
+    assert.ok(capture.lines.every((line) => !line.includes(code) && !line.includes(customer.phone)));
+  }
 });

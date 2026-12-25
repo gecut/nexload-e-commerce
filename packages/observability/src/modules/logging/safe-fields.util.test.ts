@@ -55,3 +55,10 @@ test("safeLogFields keeps a refund id", () => {
     { event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 },
   );
 });
+
+test("safeLogFields keeps the id of a discount and drops its code", () => {
+  assert.deepEqual(
+    safeLogFields({ code: "welcome10", discountId: 4, event: "checkout.discount.refused", reason: "kind-missing" }),
+    { discountId: 4, event: "checkout.discount.refused", reason: "kind-missing" },
+  );
+});

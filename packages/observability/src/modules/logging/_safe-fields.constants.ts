@@ -8,6 +8,7 @@ export const safeKeySet = new Set([
   "commerceQueueBacklog",
   "delivered",
   "digest",
+  "discountId",
   "durationMs",
   "event",
   "eventName",

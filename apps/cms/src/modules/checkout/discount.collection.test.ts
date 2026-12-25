@@ -61,3 +61,20 @@ test("an amount or a percent that is missing is refused with its own sentence", 
   refuse({ kind: "fixed" }, "مبلغ تخفیف را وارد کنید؛ صفر قبول نیست.");
   refuse({ basisPoints: 0, kind: "percentage" }, "درصد تخفیف باید بین ۰٫۰۱ تا ۱۰۰ باشد.");
 });
+
+test("a code without a kind is refused, switched on or off", () => {
+  const [validate] = Discounts.hooks?.beforeValidate ?? [];
+  const message = "برای «نوع تخفیف» یکی از گزینه‌ها را انتخاب کنید.";
+
+  assert.ok(validate);
+  for (const active of [true, false]) {
+    for (const kind of [undefined, null]) {
+      assert.throws(() => validate({ data: { ...wholeDay, active, kind }, operation: "create" } as never), { message });
+    }
+    // An update sends only what changes: the kind that is cleared, or another field of a row that never had one.
+    const update = (data: object, originalDoc: object) => () => validate({ data, operation: "update", originalDoc } as never);
+
+    assert.throws(update({ kind: null }, { ...wholeDay, active, basisPoints: 1500, kind: "percentage" }), { message });
+    assert.throws(update({ active }, { ...wholeDay, kind: null }), { message });
+  }
+});
