@@ -64,11 +64,16 @@ function takeField(scope: FormScope, name: string): Field {
   return field;
 }
 
-/** A field with a visible place. What was hidden before shows now. */
+/** A field with a visible place. What was hidden in the form before shows now; what Payload never draws is refused. */
 function takeVisible(scope: FormScope, name: string): Field {
   const field = takeField(scope, name);
+  const visible = isHidden(field) ? withAdmin(field, { hidden: false }) : field;
 
-  return isHidden(field) ? withAdmin(field, { hidden: false }) : field;
+  if (!isShown(visible)) {
+    throw refusal(scope.slug, `field "${scope.prefix}${name}" cannot show`);
+  }
+
+  return visible;
 }
 
 function placeField(scope: FormScope, name: string): Field {

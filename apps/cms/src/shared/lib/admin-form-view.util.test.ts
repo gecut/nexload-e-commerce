@@ -66,6 +66,16 @@ test("a hidden field that an entry places becomes visible", () => {
   assert.deepEqual(placed, { ...hiddenField, admin: { hidden: false } });
 });
 
+test("a form view refuses to place a field that Payload hides from everybody", () => {
+  refuses([{ ...fieldA, hidden: true }], ["a"], 'field "a" cannot show');
+});
+
+test("a form view refuses to place a field that is switched off in the panel", () => {
+  const disabledField: Field = { ...codeField, admin: { disabled: true } };
+
+  refuses([{ ...addressGroup, fields: [disabledField] }], [{ fields: ["code"], group: "address" }], 'field "address.code" cannot show');
+});
+
 test("two names are a row, and a section is a group without a name", () => {
   assert.deepEqual(demo([fieldA, fieldB], [["a", "b"]]), [{ fields: [fieldA, fieldB], type: "row" }]);
   assert.deepEqual(demo([fieldA], [{ description: "راهنما", fields: ["a"], section: "بخش" }]), [
