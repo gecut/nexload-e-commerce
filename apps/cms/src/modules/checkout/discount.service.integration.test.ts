@@ -153,6 +153,12 @@ test("a code for some products is switched on after its product is there", { ski
   assert.equal((await other.evaluate(code, NOON)).result.status, "rejected");
 
   await assert.rejects(
+    payload.update({ ...asSupport, collection: "discounts", data: { scope: "all" }, id }),
+    {
+      message: "این کد هنوز محصول یا دسته‌بندی انتخاب‌شده دارد. گزینه قبلی را برگردانید، آن‌ها را از جدول بردارید و بعد گزینه تازه را انتخاب کنید.",
+    },
+  );
+  await assert.rejects(
     payload.delete({ ...asSupport, collection: "discount-products", id: target.id }),
     { message: "این تنها مورد این کد است. اول کد را خاموش و ذخیره کنید." },
   );

@@ -33,8 +33,9 @@ export function validateDiscountTargetChange(kind: DiscountTargetKind): Collecti
       user: req.user,
     });
 
+    // The page shows the table of an unsaved choice, so what is missing is a save of the code and not another product.
     if (discount.scope !== kind) {
-      throw new APIError("این مورد برای این کد تخفیف قابل انتخاب نیست. آن را بردارید و مورد دیگری انتخاب کنید.", 400);
+      throw new APIError("انتخاب تازه شما برای کالاهای این کد هنوز ذخیره نشده است. اول کد را ذخیره کنید، بعد کالا یا دسته‌بندی را اضافه کنید.", 400);
     }
 
     return data;

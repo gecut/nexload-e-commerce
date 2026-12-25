@@ -42,7 +42,7 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
       : productTargets > 0;
 
   if (incompatible) {
-    throw new APIError("اول محصولات یا دسته‌بندی‌های قبلی این کد را بردارید.", 400);
+    throw new APIError("این کد هنوز محصول یا دسته‌بندی انتخاب‌شده دارد. گزینه قبلی را برگردانید، آن‌ها را از جدول بردارید و بعد گزینه تازه را انتخاب کنید.", 400);
   }
   if (active && scope === "products" && productTargets === 0) {
     throw new APIError("برای روشن کردن کد، حداقل یک محصول انتخاب کنید.", 400);
