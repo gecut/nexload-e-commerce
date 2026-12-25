@@ -210,6 +210,7 @@ textarea.panel-input {
   --box-flex: 0 1 auto;
   --unit-side: flex-start;
   --required-star: none;
+  --no-value: "—";
 }
 
 /* A new entry of these three takes values that are stored later, so its boxes stand there while the form loads. */
@@ -232,6 +233,38 @@ textarea.panel-input {
   --check-mark: initial;
   --calendar: block;
   --required-star: inline;
+  --no-value: none;
+}
+
+/*
+ * An empty value that nobody may change is a dash, as in the lists. It lies on the empty box, also on a white one of an
+ * order, because an input takes no text from the theme. React keeps the attribute `value`, and the content of a
+ * textarea, equal to what the box shows.
+ */
+.field-type__wrap:has(> input[value=""])::before,
+.field-type__wrap:has(> .textarea-outer > textarea:empty)::before,
+.jalali-date-field:has(> input[value=""])::before {
+  content: var(--no-value, none);
+  display: block;
+  position: relative;
+  height: 0;
+  padding-inline: var(--box-pad, var(--space-16));
+  line-height: var(--spacing-control);
+}
+
+/* Beside a unit the dash is part of the unit, which stands where the amount ends. */
+.money-field > input[value=""] + span::before,
+.percent-field__box > input[value=""] + .percent-field__sign::before {
+  content: var(--no-value, none);
+  margin-inline: calc(-1 * var(--space-8)) var(--space-4);
+  color: var(--foreground);
+}
+
+/* The hint of an empty select is transparent there, and the dash stands at its start. */
+.react-select .rs__placeholder::before {
+  content: var(--no-value, none);
+  position: absolute;
+  color: var(--foreground);
 }
 
 /* The two order pages are the exception: stored values are white boxes there. A code editor carries its own mark. */
