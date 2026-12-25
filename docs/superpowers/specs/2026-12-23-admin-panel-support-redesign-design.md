@@ -125,13 +125,15 @@ Rejected: a call in each collection file (the nine SDK collections have no file)
 
 One entry per screen holds its columns, search fields, tabs, sections and sidebar. `defaultColumns` and
 `listSearchableFields` leave the collection files, so a list has one source. A default sort stays there.
-`shared/lib/admin-view.util.ts` turns an entry into Payload fields and list options.
+`shared/lib/admin-form-view.util.ts` turns an entry into Payload fields, `shared/lib/admin-view.util.ts` into
+list options.
 
 | Word in an entry                                               | Result                                                      |
 | -------------------------------------------------------------- | ----------------------------------------------------------- |
 | `"name"`, `["a", "b"]`                                         | one field; two or more side by side                         |
 | `{ section, fields, open?, when? }`, `{ tabs }`, `{ sidebar }` | containers; `when` sits on the container                    |
-| `{ group, fields }`                                            | order inside a named group that exists                      |
+| `{ row, when }`                                                | fields side by side that show only under a condition        |
+| `{ group, fields, label? }`                                    | order inside a named group; `label: false`: no heading      |
 | `{ ui, component }`                                            | a component without data, for example the buttons of B4     |
 | `{ join, columns, sort?, canAdd? }`                            | the only way to place a join; no add button unless `canAdd` |
 | `{ technical }`                                                | a closed last section «اطلاعات فنی», for admins only        |
@@ -143,7 +145,8 @@ or leaves a visible field out. So a new entity field stops dev, tests and build 
 it. A field that is already hidden and is not named stays as it is. Payload adds `_status`, `sessions`,
 API-key, upload and staff `email` fields later; the helper does not know them, and the test skips them.
 
-`technical` uses `!isStaff(user) || isAdmin(user)`, so services and jobs still validate the fields.
+`technical` uses `!isStaff(user) || isAdmin(user)` (`unlessSupport`), so services and jobs still validate the
+fields. A join that only admins may read stands in a row with the same condition.
 
 The entries are one file per domain, `_admin-view-<domain>.constants.ts`: orders, customers (with
 reviews and inquiries), catalog, custom-order-options, content, payments, settings, access, reports.
@@ -597,14 +600,16 @@ static tests keep working. `match(...).exhaustive()` covers statuses and actions
 
 Shared primitives in the new folder `shared/ui` (import the file itself, not an index with server code):
 
-| File                                         | Job                                                                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `staff-panel.hook.ts`                        | `useStaffPanel(load)` gives `state`, `busy`, `refusal`, `run(call, { place, done?, conflict? })`; `place` says where a refusal shows |
-| `panel-frame.comp.client.tsx`                | Loading, failure, retry                                                                                                              |
-| `next-step-card.comp.client.tsx`             | Status line, sentence, buttons, refusal                                                                                              |
-| `confirm-block.comp.client.tsx`              | Ending steps                                                                                                                         |
-| `tracking-code-field.comp.client.tsx`        | The code field and its check                                                                                                         |
-| `summary-list.comp.tsx`, `timeline.comp.tsx` | Label and value pairs; closed history                                                                                                |
+| File                                                                                                                | Job                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `staff-panel.hook.ts`                                                                                               | `useStaffPanel(load)` gives `state`, `busy`, `blocked`, `refusal`, `dismiss`, `retry`, `run(call, { place, done?, conflict?, onLost?, onUnsent? })`; `place` says where a refusal shows |
+| `panel-frame.comp.client.tsx`                                                                                       | Loading, failure, retry                                                                                                                                                                 |
+| `next-step-card.comp.client.tsx`                                                                                    | Status line, sentence, buttons, refusal                                                                                                                                                 |
+| `confirm-block.comp.client.tsx`                                                                                     | Ending steps                                                                                                                                                                            |
+| `tracking-code-field.comp.client.tsx`                                                                               | The code field and its check                                                                                                                                                            |
+| `panel-block.hook.ts`, `panel-notice.util.ts`                                                                       | Open and closed state of a block with its focus; where a refusal shows when its block is gone                                                                                           |
+| `cancel-order.comp.client.tsx`, `panel-text-field.comp.tsx`, `panel-reason-field.comp.tsx`, `panel-button.comp.tsx` | The question before a cancel; one line of text; a reason; a button                                                                                                                      |
+| `summary-list.comp.tsx`, `timeline.comp.tsx`                                                                        | Label and value pairs; closed history                                                                                                                                                   |
 
 `shared/lib/operation-error-text.util.ts` turns an operation error code into a staff sentence. The six
 shared messages in `packages/contracts` stay as they are, because one message cannot name the action.
@@ -787,7 +792,7 @@ If the answer to B7 is "no", the four repairs become `jalali-date-field`, `money
 # Part 6. Titles and descriptions
 
 1. **A text lives beside the thing it names.** A field keeps its label, help and options in its entity in
-   `packages/schema`. A join, tab, section and screen name lives in the CMS. The nine SDK collections have
+   `packages/schema`, the label of a join too. A tab, section and screen name lives in the CMS. The nine SDK collections have
    no file here, so one map holds their texts, by collection and field path. The three maps by bare field
    name go. They are the reason that a help text about variants shows on shipping methods today.
 2. **Payload's own strings and the editor strings** live in `_admin-translations.constants.ts`. Editor
@@ -827,7 +832,7 @@ Paths are under `apps/cms/src` unless they start with `packages` or `docs`. New 
 
 | File                                                                                                                                                                                                                                                              | Job                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| add `shared/lib/admin-view.util.ts`, `_admin-view-<domain>.constants.ts`                                                                                                                                                                                          | §1.2                                                                                                                     |
+| add `shared/lib/admin-view.util.ts`, `admin-form-view.util.ts`, `_form-fields.util.ts`, `_admin-view-<domain>.constants.ts`                                                                                                                                       | §1.2                                                                                                                     |
 | add `shared/lib/_admin-field-components.util.ts`, `_map-fields.util.ts`                                                                                                                                                                                           | §5.1; one field walker instead of two copies                                                                             |
 | add `shared/lib/status-tones.constants.ts`, `staff-format.util.ts`, `list-search.util.ts`, `list-search.service.ts`, `operation-error-text.util.ts`, `tracking-code.util.ts`, `daily-collections.constants.ts`                                                    | Tones; one date and Toman format; search and its hook; sentences for a refusal; the check of a code; the six daily lists |
 | add `shared/lib/_admin-sdk-copy.constants.ts`, `_admin-sdk-copy.util.ts`, `_admin-translations.constants.ts`, `_validation-messages.util.ts`, `validation-messages.config.ts`                                                                                     | Texts of SDK collections; Payload and editor strings; validation sentences                                               |
@@ -1005,7 +1010,7 @@ Admin-only payment and SMS screens:
 
 The entries of the globals stand in a map of their own, `adminGlobalViews`, and have only a `form`.
 
-Covered with no layout change (entity order, opened only from a parent): addresses, product-categories, product-tags, product-media, discount-products, discount-categories, discount-redemptions, carts, cart-items, wishlist-items, order-items, order-events, payments, custom-order-events, custom-order-files. Their view entry names every visible field in entity order; every field that the copy file marks «(فنی)» is `offForm`. The order forms belong to Part 4.
+Covered with no layout change (entity order, opened only from a parent): addresses, product-categories, product-tags, product-media, discount-products, discount-categories, discount-redemptions, carts, cart-items, wishlist-items, order-items, order-events, payments, custom-order-events, custom-order-files. Their view entry names every visible field in entity order; every field that the copy file marks «(فنی)» is `offForm`. `payments.refunds` shows only to admins. The order forms belong to Part 4.
 
 System collections that stay hidden: auth-challenges, outbox-events, sms-dispatch-keys, payload-kv, payload-jobs, payload-locked-documents, payload-preferences, payload-migrations, and the global payload-jobs-stats.
 

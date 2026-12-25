@@ -793,7 +793,7 @@ If the owner answers "no" to B5: leave out the action, its test and the narrowin
 
 **Files:**
 
-- Create: `apps/cms/src/shared/ui/next-step.types.ts`, `apps/cms/src/admin/order-actions/_next-step.util.ts`, `apps/cms/src/admin/custom-orders/_next-step.util.ts`
+- Create: `apps/cms/src/shared/ui/next-step.types.ts`, `apps/cms/src/admin/order-actions/_next-step.util.ts`, `apps/cms/src/admin/custom-orders/_next-step.util.ts`, `apps/cms/src/shared/ui/next-step.constants.ts` (texts that both order kinds share)
 - Test: `_next-step.util.test.ts` beside each util
 
 **Interfaces:**
@@ -855,7 +855,7 @@ export function customOrderNextStep(input: {
 // staff-panel.hook.ts
 export type PanelState<View> = { kind: "failed" } | { kind: "loading" } | { kind: "ready"; view: View };
 export type PanelRefusal = { place: string; text: string };
-export type RunPanelCall = (call: () => Promise<unknown>, options: { conflict?: string; done?: string; onLost?: () => void; onUnsent?: () => void; place: string }) => Promise<boolean>; // onUnsent: stopped in the browser with an UnsentError. onLost: nobody knows whether it is saved; the form forgets its text, and the sentence goes to `main`
+export type RunPanelCall = (call: () => Promise<unknown>, options: { conflict?: string; done?: string; onLost?: () => void; onUnsent?: () => void; place: string }) => Promise<boolean>; // onUnsent: stopped in the browser with an `UnsentError` (`shared/lib/unsent.errors.ts`). onLost: nobody knows whether it is saved; the form forgets its text, and the sentence goes to `main`
 export function useStaffPanel<View>(load: () => Promise<View>): { blocked: string | null; busy: boolean; dismiss: () => void; refusal: PanelRefusal | null; retry: () => void; run: RunPanelCall; state: PanelState<View> };
 // panel-block.hook.ts: open and closed state of a block. Lives outside the block; `opener` is the `ref` of the button that opens it; a block that is no longer offered closes by itself and keeps its refusal
 export type PanelBlock = { close: () => void; isOpen: boolean; open: () => void; opener: RefObject<HTMLButtonElement | null> };
@@ -920,13 +920,13 @@ Timeline({ entries: { actor: string; actorType: "customer" | "service" | "staff"
 - [x] **Step 2:** Run `cd apps/cms && bun test src/admin/order-actions`. Expected: FAIL with "Cannot find module".
 - [x] **Step 3: Implement the view.** Order on the page: `NextStepCard`, `RefundCard`, `Timeline`. `hasOpenRefund` is `view.refunds.some(({ status }) => status === "pending")`. Every member of `view.actions` has one place, through `match(action)…exhaustive()`. Texts and toasts: copy file §۳. `run` places: `main`, `cancel`, `tracking`, `refund-<id>-settle`, `refund-<id>-reject`; the refusal appears beside the button of its place.
 
-| Deed             | Call (`orderOperationsClient()`)                                                                                  | Own `CONFLICT` sentence |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Forward step     | `orders.transition({ orderId, status, trackingCode? })`; the code only for `shipped` and only when not empty      | no                      |
-| Cancel           | `orders.cancelByStaff({ orderId, reason })`; consequence "unpaid" for `pending-payment`, "paid" for all others    | yes                     |
-| Correct the code | `orders.setTrackingCode({ orderId, trackingCode })`                                                               | no                      |
+| Deed             | Call (`orderOperationsClient()`)                                                                                                                         | Own `CONFLICT` sentence |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Forward step     | `orders.transition({ orderId, status, trackingCode? })`; the code only for `shipped` and only when not empty                                             | no                      |
+| Cancel           | `orders.cancelByStaff({ orderId, reason })`; consequence "unpaid" for `pending-payment`, "paid" for all others                                           | yes                     |
+| Correct the code | `orders.setTrackingCode({ orderId, trackingCode })`                                                                                                      | no                      |
 | Settle           | `payments.settleRefund({ refundId, transferReference, transferredAt })`; empty date = now, else `parseJalaliDate`, from the day of the order until today | yes                     |
-| Reject           | `payments.rejectRefund({ note, refundId })`, through `ConfirmBlock`                                               | no                      |
+| Reject           | `payments.rejectRefund({ note, refundId })`, through `ConfirmBlock`                                                                                      | no                      |
 
 Before a call, `checkTrackingCode`, an empty reference and an unreadable date show their sentence and send nothing. Sheba and card number print through `formatSheba` and `formatCardNumber` (`@nexload-sdk/persian/bank`).
 
@@ -977,7 +977,7 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 **Interfaces:**
 
 - Consumes: `mapFields`, `withExplicitTimestamps` (Task 2); `applyListView` and the entries `orders` and `custom-orders` with their `list` (Task 14); the entry `order-refunds` with its `list`, and the field `orderLink` (Task 20)
-- Produces, in `shared/lib/admin-form-view.util.ts`: `applyFormView(fields: Field[], form: FormEntry[], slug: string): Field[]` and:
+- Produces, in `shared/lib/admin-form-view.util.ts`: `unlessSupport: Condition` (true for an admin, a service account and `null`; for a section, tab or row that support must not see), `applyFormView(fields: Field[], form: FormEntry[], slug: string): Field[]` and:
 
 ```ts
 export type FormEntry =
