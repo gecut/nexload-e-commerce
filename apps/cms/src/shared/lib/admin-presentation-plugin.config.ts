@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config, DocumentTabCondition, EditConfig, GlobalConfig, Plugin } from "payload";
+import type { CollectionConfig, Config, CustomComponent, DocumentTabCondition, EditConfig, GlobalConfig, Plugin } from "payload";
 
 import { deepMergeSimple } from "@payloadcms/translations/utilities";
 
@@ -54,6 +54,15 @@ const withEditTabCondition = <Components extends { views?: { edit?: EditConfig }
   },
 });
 
+/** After a refused save every form goes to its first wrong field. Payload has no such step. */
+const withFirstWrongField = <Slots extends { beforeDocumentControls?: CustomComponent[] }>(slots?: Slots) => ({
+  ...slots,
+  beforeDocumentControls: [
+    ...slots?.beforeDocumentControls ?? [],
+    "@/admin/fields/first-wrong-field.comp.client#FirstWrongField",
+  ],
+});
+
 function presentCollection(collection: CollectionConfig): CollectionConfig {
   const localized = localizeCollection(collection);
   const named = withExplicitTimestamps({ ...localized, fields: nameInvalidFields(localized.fields) });
@@ -68,7 +77,10 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
     admin: {
       ...presented.admin,
       ...(group === undefined ? {} : { group }),
-      components: withEditTabCondition(presented.admin?.components),
+      components: {
+        ...withEditTabCondition(presented.admin?.components),
+        edit: withFirstWrongField(presented.admin?.components?.edit),
+      },
       hideAPIURL: true,
     },
   };
@@ -84,7 +96,11 @@ function presentGlobal(global: GlobalConfig): GlobalConfig {
     admin: {
       ...presented.admin,
       ...(group ? { group } : {}),
-      components: withEditTabCondition(presented.admin?.components),
+      components: {
+        ...withEditTabCondition(presented.admin?.components),
+        // The name that Payload gives this slot in a global.
+        elements: withFirstWrongField(presented.admin?.components?.elements),
+      },
       hideAPIURL: true,
     },
   };

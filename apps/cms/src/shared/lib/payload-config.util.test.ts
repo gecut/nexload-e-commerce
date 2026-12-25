@@ -442,6 +442,28 @@ for (const { panel, slug } of orderPages) {
   });
 }
 
+test("every form goes to its first wrong field after a refused save, and keeps the slots of its own", async () => {
+  const { collections, globals } = await configPromise;
+  const step = "@/admin/fields/first-wrong-field.comp.client#FirstWrongField";
+  // Payload adds its own entities after the plugins.
+  const isOurs = ({ slug }: { slug: string }) => !slug.startsWith("payload-");
+  const slots = [
+    ...collections.filter(isOurs).map(({ admin, slug }) => [slug, admin.components?.edit] as const),
+    ...globals.filter(isOurs).map(({ admin, slug }) => [slug, admin.components.elements] as const),
+  ];
+
+  for (const [slug, slot] of slots) assert.ok(slot?.beforeDocumentControls?.includes(step), slug);
+
+  const [presented] = (await adminPresentationPlugin({
+    collections: [{ slug: "things", admin: { components: { edit: { beforeDocumentControls: ["@/a#A"], SaveButton: "@/b#B" } } }, fields: [] }],
+  } as unknown as Config)).collections ?? [];
+
+  assert.deepEqual(presented?.admin?.components?.edit, {
+    beforeDocumentControls: ["@/a#A", step],
+    SaveButton: "@/b#B",
+  });
+});
+
 test("support does not see the refunds of a payment, which only an admin may read", async () => {
   const config = await configPromise;
   const payments = config.collections.find(({ slug }) => slug === "payments");

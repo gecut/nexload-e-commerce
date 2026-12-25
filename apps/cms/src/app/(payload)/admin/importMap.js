@@ -3,6 +3,7 @@ import { NumberCell as NumberCell_077f3d56f24cf2309a462484eefc2875 } from '@/adm
 import { JalaliDateCell as JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b } from '@nexload-sdk/payload-fields/admin/jalali-date-cell'
 import { JalaliDateFieldComponent as JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4 } from '@nexload-sdk/payload-fields/admin/jalali-date-field'
 import { StatusCell as StatusCell_953300768c5f12a6190b515ad20c939a } from '@/admin/lists/status-cell.comp.client'
+import { FirstWrongField as FirstWrongField_2214d366d702932c8aab27b970fc1ae4 } from '@/admin/fields/first-wrong-field.comp.client'
 import { CustomerCell as CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69 } from '@/admin/lists/customer-cell.comp.client'
 import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -67,6 +68,7 @@ export const importMap = {
   "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell": JalaliDateCell_cac34202b5a7d5380a17c5422d28f58b,
   "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent": JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4,
   "@/admin/lists/status-cell.comp.client#StatusCell": StatusCell_953300768c5f12a6190b515ad20c939a,
+  "@/admin/fields/first-wrong-field.comp.client#FirstWrongField": FirstWrongField_2214d366d702932c8aab27b970fc1ae4,
   "@/admin/lists/customer-cell.comp.client#CustomerCell": CustomerCell_a0a253923e2e4e22c2bdbf1c66896a69,
   "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
