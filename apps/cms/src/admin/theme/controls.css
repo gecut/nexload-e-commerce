@@ -297,6 +297,7 @@ label.field-label:not(.unstyled),
 /* The star asks a person to fill the field. */
 .field-label .required {
   display: var(--required-star, inline);
+  margin-inline-start: 5px;
   color: var(--theme-error-500);
 }
 
