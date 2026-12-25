@@ -640,7 +640,7 @@ html:has(.collection-list__list-selection .list-selection),
     z-index: 1;
   }
 
-  /* The heading of a column is not on the card, so a bare number says what it counts. */
+  /* The heading of a column is not on the card, so a bare number, a second amount and a second date say what they are. */
   .table
     :is(
       .cell-stockQuantity,
@@ -649,40 +649,72 @@ html:has(.collection-list__list-selection .list-selection),
       .cell-minimumOrderQuantity,
       .cell-rating,
       .cell-sortOrder,
-      .cell-tries
+      .cell-tries,
+      .cell-invoice,
+      .cell-unitPrice,
+      .cell-lineTotal,
+      .cell-refundedAmount,
+      .cell-freeAbove,
+      .cell-readAt
     ) {
     &::before {
-      content: var(--count-of) " ";
+      content: var(--card-word) " ";
       color: var(--muted);
     }
 
+    /* In a narrow card the line breaks after the word, not inside the amount. */
     & > * {
       display: inline;
+      white-space: nowrap;
     }
   }
 
   .table .cell-stockQuantity {
-    --count-of: "موجودی";
+    --card-word: "موجودی";
   }
 
   .table :is(.cell-quantity, .cell-totalQuantity) {
-    --count-of: "تعداد";
+    --card-word: "تعداد";
   }
 
   .table .cell-minimumOrderQuantity {
-    --count-of: "حداقل سفارش";
+    --card-word: "حداقل سفارش";
   }
 
   .table .cell-rating {
-    --count-of: "امتیاز";
+    --card-word: "امتیاز";
   }
 
   .table .cell-sortOrder {
-    --count-of: "ترتیب نمایش";
+    --card-word: "ترتیب نمایش";
   }
 
   .table .cell-tries {
-    --count-of: "تعداد تلاش";
+    --card-word: "تعداد تلاش";
+  }
+
+  .table .cell-invoice {
+    --card-word: "صورت‌حساب";
+  }
+
+  .table .cell-unitPrice {
+    --card-word: "هر عدد";
+  }
+
+  .table .cell-lineTotal {
+    --card-word: "جمع";
+  }
+
+  .table .cell-refundedAmount {
+    --card-word: "بازگشت وجه";
+  }
+
+  .table .cell-freeAbove {
+    --card-word: "رایگان از";
+  }
+
+  .table .cell-readAt {
+    --card-word: "زمان دیدن";
   }
 
   /* A dash without the heading of its column says nothing. In the first column it is the link of the card, so it stays. */
