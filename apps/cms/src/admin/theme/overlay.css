@@ -1,5 +1,7 @@
-/* Floating layers: the only surfaces with a shadow, and none of them has a line. The calendar has its ground from an */
-/* inline style of the package. */
+/*
+ * Floating layers: the only surfaces with a shadow, and none of them has a line. The ground of the calendar is an inline
+ * style of the package.
+ */
 .popup__content,
 .react-select .rs__menu,
 .toolbar-popup__dropdown-items,
