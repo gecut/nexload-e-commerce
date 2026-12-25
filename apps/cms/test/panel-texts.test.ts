@@ -340,6 +340,20 @@ test("three old words are forbidden as a whole word only", () => {
   }
 });
 
+test("a mark after a whole word does not hide it", () => {
+  // The marks as code points, because they are easy to lose in an editor: hamza above, and kasra.
+  assert.deepEqual(oldWords({ key: "مانده\u0654 حساب" }), ["key: «مانده»"]);
+  assert.deepEqual(oldWords({ key: "سند\u0650 خرید" }), ["key: «سند»"]);
+  // A joiner or a letter after the mark still makes a longer word.
+  assert.deepEqual(oldWords({ joined: "مانده\u200cی حساب", longer: "سند\u0650ی" }), []);
+});
+
+test("an old word is found also with Arabic letters and in another case", () => {
+  assert.deepEqual(oldWords({ key: "پ\u064aوند" }), ["key: «پیوند»"]);
+  assert.deepEqual(oldWords({ key: "\u0643ارمند" }), ["key: «کارمند»"]);
+  assert.deepEqual(oldWords({ key: "یک slug و url و Api" }), ["key: «Slug»", "key: «URL»", "key: «API»"]);
+});
+
 test("a snapshot is not a picture", () => {
   const snapshot = (label: string, name = "productSnapshot", help?: string) => (
     oldWords(panelTexts([collection([text(name, { help, label })])], smallI18n))
@@ -523,6 +537,18 @@ const repeatedHelpAllowed = [
 test("the walk sees the whole panel", () => {
   assert.equal(screens.length, 57);
   assert.ok(screens.flatMap(visibleFields).length > 600);
+});
+
+test("the walk reaches every type of field that the panel shows, and its tabs and sections", () => {
+  const types = new Set(screens.flatMap(visibleFields).map(({ field }) => field.type));
+  const keys = Object.keys(panelTexts(screens, i18n));
+
+  assert.deepEqual([...types].sort(), [
+    "array", "checkbox", "date", "email", "group", "join", "json", "number", "relationship", "richText", "select",
+    "text", "textarea", "ui", "upload",
+  ]);
+  assert.ok(keys.some((key) => / \d+ label$/u.test(key) && key.includes(".tab ")));
+  assert.ok(keys.some((key) => / \d+ label$/u.test(key) && key.includes(".section ")));
 });
 
 test("every place of the allowed list exists", () => {

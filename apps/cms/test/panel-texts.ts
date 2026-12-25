@@ -205,20 +205,30 @@ const oldAnywhere = [
   "لغو انتشار", "لطفا", "با موفقیت",
 ];
 
-/** Right words contain these: باقی‌مانده, مسئول, نویسنده. `\b` knows no Persian letter, and a joiner is part of a word. */
+/**
+ * Right words contain these: باقی‌مانده, مسئول, نویسنده. `\b` knows no Persian letter, and a joiner is part of a word.
+ * A mark at the end of a word, as in «سندِ خرید», does not make another word of it.
+ */
 const oldWholeWords = ["مانده", "سئو", "سند"].map((word) => ({
-  pattern: new RegExp(`(?<![\\p{L}\\p{M}\\p{N}\\u200c])${word}(?![\\p{L}\\p{M}\\p{N}\\u200c])`, "u"),
+  pattern: new RegExp(`(?<![\\p{L}\\p{M}\\p{N}\\u200c])${word}(?!\\p{M}*[\\p{L}\\p{N}\\u200c])`, "u"),
   word,
 }));
 
+/** The same word typed with the Arabic yeh and kaf, or in another case. */
+const foldLetters = (text: string) => text.replaceAll("\u064a", "ی").replaceAll("\u0643", "ک").toLowerCase();
+
 /** 2. No text says a word that the shop gave up. The key of a text is its place, as `panelTexts` gives it. */
 export function oldWords(texts: Record<string, string>): string[] {
-  return Object.entries(texts).flatMap(([key, text]) => [
-    ...oldAnywhere.filter((word) => text.includes(word)),
-    ...oldWholeWords.filter(({ pattern }) => pattern.test(text)).map(({ word }) => word),
-    // In an order «تصویر» meant the copy of a product or a customer. Everywhere else it is a picture.
-    ...(key.endsWith("Snapshot label") && text.startsWith("تصویر") ? ["تصویر"] : []),
-  ].map((word) => `${key}: «${word}»`));
+  return Object.entries(texts).flatMap(([key, written]) => {
+    const text = foldLetters(written);
+
+    return [
+      ...oldAnywhere.filter((word) => text.includes(foldLetters(word))),
+      ...oldWholeWords.filter(({ pattern }) => pattern.test(text)).map(({ word }) => word),
+      // In an order «تصویر» meant the copy of a product or a customer. Everywhere else it is a picture.
+      ...(key.endsWith("Snapshot label") && text.startsWith("تصویر") ? ["تصویر"] : []),
+    ].map((word) => `${key}: «${word}»`);
+  });
 }
 
 /**
