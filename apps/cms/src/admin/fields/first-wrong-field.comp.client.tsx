@@ -1,29 +1,51 @@
 "use client";
 
 import { useForm, useFormProcessing, useFormSubmitted } from "@payloadcms/ui";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const isDrawn = (element: Element) => element.getClientRects().length > 0;
 
+/** The first of the selectors that finds something visible decides, not the order in the page. */
+const firstDrawn = (root: Element | null | undefined, selectors: string[]) => (
+  selectors.flatMap((selector) => [...root?.querySelectorAll<HTMLElement>(selector) ?? []].filter(isDrawn))[0]
+);
+
+/** A field may have a button before its box, for example the lock of an address, so the box comes first. */
+const controls = [
+  ":is(input, textarea, select):not(:disabled), [contenteditable='true']",
+  "button:not(:disabled)",
+];
+
+/** What a person has to use next: the box of the wrong field, or the button that opens the closed tab or section. */
+const controlFor = (mark: Element) => (
+  mark.closest<HTMLElement>("button") ?? firstDrawn(mark.closest(".collapsible__toggle-wrap, .field-type"), controls)
+);
+
 /**
- * After a refused save the page goes to the first wrong field: on a phone it is often off the screen, and a person sees
- * only that nothing was saved. When every wrong field stands in a closed tab or section, the page goes to its mark.
+ * After a refused save the page goes to the first wrong field and the field gets the focus: on a phone it is often off
+ * the screen, and a person sees only that nothing was saved. When every wrong field stands in a closed tab or section,
+ * the page goes to its mark.
  */
 export function FirstWrongField() {
   const { formRef } = useForm();
   const isProcessing = useFormProcessing();
   const isRefused = useFormSubmitted();
+  // An autosave can be refused too, while the person types. It never locks the form, so it is never "processing".
+  const wasProcessing = useRef(false);
 
   useEffect(() => {
-    if (isProcessing || !isRefused) return;
+    const isSaveOver = wasProcessing.current && !isProcessing;
+
+    wasProcessing.current = isProcessing;
+    if (!isSaveOver || !isRefused) return;
 
     // The messages are drawn after the form has said that the save is over.
     const timeout = setTimeout(() => {
-      const [message] = [".field-error", ".error-pill"].flatMap((name) => (
-        [...formRef.current.querySelectorAll(name)].filter(isDrawn)
-      ));
+      const mark = firstDrawn(formRef.current, [".field-error", ".error-pill"]);
 
-      message?.scrollIntoView({ block: "center" });
+      if (!mark) return;
+      mark.scrollIntoView({ block: "center" });
+      controlFor(mark)?.focus({ preventScroll: true });
     }, 100);
 
     return () => {
