@@ -29,7 +29,6 @@ h6 {
   /* Our own rules take their durations from these names. */
   :root {
     --duration-fast: 0.01ms;
-    --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
   }
 

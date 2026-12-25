@@ -91,7 +91,7 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
   };
 
   return (
-    <PanelFrame className="custom-order-actions" refusal={refusal} retry={retry} state={state}>
+    <PanelFrame refusal={refusal} retry={retry} state={state}>
       {(view) => (
         <CustomOrderPanelView
           blocked={blocked}

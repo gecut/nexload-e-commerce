@@ -18,7 +18,7 @@ const LoadedPanel = ({ orderId }: LoadedPanelProps) => {
   const { blocked, busy, dismiss, refusal, retry, run, state } = useStaffPanel(load);
 
   return (
-    <PanelFrame className="order-actions" refusal={refusal} retry={retry} state={state}>
+    <PanelFrame refusal={refusal} retry={retry} state={state}>
       {(view) => (
         <OrderPanelView
           blocked={blocked}

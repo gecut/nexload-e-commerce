@@ -20,7 +20,6 @@
   --accent: #001b65;
   --focus: var(--accent);
   --event: #f46622;
-  --event-soft-foreground: #aa3700;
 
   /* Status text */
   --danger: #c8292e;
@@ -50,7 +49,6 @@
   /* Radius */
   --radius-soft-sm: 8px;
   --radius-control: 10px;
-  --radius-soft: 14px;
   --radius-card: 14px;
   --radius-surface: 20px;
 
@@ -66,7 +64,6 @@
   --text-field-label--font-weight: 600;
   --text-field: 15px; /* what people type */
   --text-caption: 13px;
-  --text-caption--font-weight: 400;
   --text-body: 15px;
   --text-body--font-weight: 400;
   --text-section-title: 20px;
@@ -81,7 +78,6 @@
 
   /* Motion */
   --duration-fast: 120ms;
-  --duration-base: 200ms;
   --duration-slow: 320ms;
   --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
 

@@ -10,8 +10,6 @@ import { PanelButton } from "./panel-button.comp";
 
 type PanelFrameProps<View> = {
   children: (view: View) => ReactNode;
-  /** The class of the page; the stylesheet finds the panel by it. */
-  className: string;
   /** Stands beside the failed read: the card that would show it is not there. */
   refusal: PanelRefusal | null;
   retry: () => void;
@@ -19,7 +17,7 @@ type PanelFrameProps<View> = {
 };
 
 /** What stands at the top of an order page while its view loads, when that failed, and when it is there. */
-export function PanelFrame<View>({ children, className, refusal, retry, state }: PanelFrameProps<View>) {
+export function PanelFrame<View>({ children, refusal, retry, state }: PanelFrameProps<View>) {
   const { onFocus, root } = useKeptFocus(state);
 
   // The sentence of a closed form stands in the first card, and on a phone nobody would see it from the last one.
@@ -31,7 +29,7 @@ export function PanelFrame<View>({ children, className, refusal, retry, state }:
   }, [refusal, root]);
 
   return (
-    <div className={`${className} field-type staff-panel`} onFocus={onFocus} ref={root}>
+    <div className="field-type staff-panel" onFocus={onFocus} ref={root}>
       {match(state)
         .with({ kind: "loading" }, () => <p className="panel-card staff-panel__loading" role="status">کمی صبر کنید…</p>)
         .with({ kind: "failed" }, () => (

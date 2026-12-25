@@ -50,7 +50,7 @@ const correction = {
 const entry = { actor: "علی رضایی", actorType: "staff", at: "2026-12-23T11:00:00.000Z", title: "ارسال" } as const;
 
 const frame = (state: PanelState<string>, refusal: PanelRefusal | null = null) => renderToStaticMarkup(
-  <PanelFrame className="order-actions" refusal={refusal} retry={noop} state={state}>{(view) => <p>{view}</p>}</PanelFrame>,
+  <PanelFrame refusal={refusal} retry={noop} state={state}>{(view) => <p>{view}</p>}</PanelFrame>,
 );
 
 void test("the frame asks to wait, says that the read failed, or shows the view", () => {
@@ -70,9 +70,9 @@ void test("the failed card can take the focus of a view that is gone", () => {
   assert.match(frame({ kind: "failed" }), /<div class="panel-card" tabindex="-1">/u);
 });
 
-void test("the frame carries the class of its page in every state", () => {
+void test("the frame carries the class of the panels in every state", () => {
   for (const state of [{ kind: "loading" }, { kind: "failed" }, { kind: "ready", view: "نما" }] as const) {
-    assert.match(frame(state), /^<div class="[^"]*\border-actions\b/u);
+    assert.match(frame(state), /^<div class="[^"]*\bstaff-panel\b/u);
   }
 });
 

@@ -641,10 +641,8 @@ form:not([data-form-ready="true"])
   outline-offset: var(--accessibility-outline-offset);
 }
 
-/* These have the ring of base.css, without Payload's second one. */
-.date-time-picker .react-datepicker__day--keyboard-selected:focus,
-.LexicalEditorTheme__listItemUnchecked:focus::before,
-.LexicalEditorTheme__listItemChecked:focus::before {
+/* It has the ring of base.css, without Payload's second one. */
+.date-time-picker .react-datepicker__day--keyboard-selected:focus {
   box-shadow: none;
 }
 
