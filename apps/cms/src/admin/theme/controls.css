@@ -156,7 +156,7 @@ textarea.panel-input {
 }
 
 /*
- * No box: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
+ * No box and no star: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
  * The money and date fields of the package have neither class, only the lock of their input. The three documents in
  * the last rule are the ones with stored amounts or dates, so there the lock counts from the first paint,
@@ -208,6 +208,7 @@ textarea.panel-input {
   --box-placeholder: transparent;
   --box-flex: 0 1 auto;
   --unit-side: flex-start;
+  --required-star: none;
 }
 
 /* A new entry of these three takes values that are stored later, so its boxes stand there while the form loads. */
@@ -229,6 +230,7 @@ textarea.panel-input {
   --check-fill: initial;
   --check-mark: initial;
   --calendar: block;
+  --required-star: inline;
 }
 
 /* The two order pages are the exception: stored values are white boxes there. A code editor carries its own mark. */
@@ -255,6 +257,11 @@ label.field-label:not(.unstyled) {
   font-size: var(--text-field-label);
   font-weight: var(--text-field-label--font-weight);
   line-height: 1.5;
+}
+
+/* The star asks a person to fill the field. */
+.field-label .required {
+  display: var(--required-star, inline);
 }
 
 .field-error.tooltip {
