@@ -28,7 +28,12 @@
 }
 
 @media (max-width: 768px) {
-  .step-nav > a:not(.step-nav__home):nth-last-child(3) {
+  /* Payload keeps space for a fade at the end. The ellipsis says the same. */
+  .step-nav::after {
+    content: none;
+  }
+
+  .step-nav:not(:has(> a ~ a ~ a)) > a:not(.step-nav__home) {
     flex-shrink: var(--list-crumb-shrink, 0);
     min-width: 40px;
   }

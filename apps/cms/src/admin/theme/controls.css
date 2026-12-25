@@ -360,6 +360,7 @@ label.field-label:not(.unstyled) {
 
 :is(.template-default__wrap, .drawer__content-children):has(
   > :is(
+      .collection-edit--custom-order-files,
       .collection-edit--custom-orders,
       .collection-edit--customers,
       .collection-edit--discounts,
