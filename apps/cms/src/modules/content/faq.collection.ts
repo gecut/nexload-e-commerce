@@ -17,12 +17,11 @@ export const Faqs: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["question", "category", "published", "sortOrder", "updatedAt"],
-    listSearchableFields: ["question"],
+    description: "پرسش‌هایی که مشتریان زیاد می‌پرسند و پاسخ آن‌ها.",
     useAsTitle: "question",
   },
   fields: configureRichTextEditor(
-    payloadFields(faqEntity).all(), "answer", "standard"
+    payloadFields(faqEntity).all(), "answer", "short"
   ),
   hooks: revalidator.hooks("faqs", {
     isPublic: (doc,) => doc.published === true,

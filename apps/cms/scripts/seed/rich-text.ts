@@ -30,13 +30,14 @@ function paragraph(text: string): RichTextNode {
   };
 }
 
+/** The editor has two sizes of headings, so a deeper one of the source becomes the smaller of them. */
 function heading(text: string, level: number): RichTextNode {
   return {
     children: [textNode(text)],
     direction: "rtl",
     format: "",
     indent: 0,
-    tag: `h${level}`,
+    tag: level === 2 ? "h2" : "h3",
     type: "heading",
     version: 1,
   };

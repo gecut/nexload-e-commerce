@@ -76,7 +76,7 @@ export const Products: CollectionConfig = {
   fields: configureRichTextEditor(
     payloadFields(productEntity).all(),
     "description",
-    "product-description",
+    "long",
   ),
   hooks: mergeSearchHooks({
     ...revalidator.hooks("products", {

@@ -43,15 +43,14 @@ export const Articles: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "category", "_status", "publishedAt", "updatedAt"],
-    listSearchableFields: ["title", "slug", "excerpt"],
+    description: "مقاله‌های سایت. تا وقتی مقاله را منتشر نکنید، مشتری آن را نمی‌بیند.",
     preview: storefrontPreview("/blogs"),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
     articleFields,
     "content",
-    "article",
+    "long",
   ),
   hooks: {
     ...articlePublicationHooks,

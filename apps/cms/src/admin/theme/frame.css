@@ -321,6 +321,16 @@ html,
   overflow: visible;
 }
 
+/* The arrow beside «انتشار» holds only the later publication, whose calendar is Gregorian (B8). */
+#action-save-popup {
+  display: none;
+}
+
+/* Without the arrow the button ends itself. Payload makes its end side flat. */
+.btn--withPopup > #action-save {
+  border-radius: var(--radius-control);
+}
+
 /* On a phone the action row can take two lines and would cover the toolbar of a text that sticks below it. */
 @media (max-width: 768px) {
   .fixed-toolbar {

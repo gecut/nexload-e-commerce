@@ -19,7 +19,7 @@ export const articleCategoryEntity = defineEntity({
   name: "ArticleCategory",
   fields: {
     title: field.text({
-      payload: { label: "عنوان", },
+      payload: { label: "نام دسته‌بندی", },
       required: true,
       trim: true,
     }),
@@ -32,7 +32,11 @@ export const articleCategoryEntity = defineEntity({
     }),
     active: field.boolean({
       defaultValue: true,
-      payload: { index: true, label: "فعال", },
+      payload: {
+        admin: { description: "اگر خاموش باشد، مشتری آن را نمی‌بیند.", },
+        index: true,
+        label: "فعال",
+      },
     }),
   },
 });

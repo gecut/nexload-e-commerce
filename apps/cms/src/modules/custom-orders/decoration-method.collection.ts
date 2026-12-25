@@ -17,9 +17,8 @@ export const DecorationMethods: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["title", "unitPrice", "active", "sortOrder"],
+    description: "روش‌های چاپ و گلدوزی و هزینه هر کدام برای یک کلاه.",
     hidden: hiddenUnlessAdmin,
-    listSearchableFields: ["title"],
     useAsTitle: "title",
   },
   fields: payloadFields(decorationMethodEntity).all(),

@@ -54,7 +54,7 @@ export {
   staffOnlyField,
 } from "./principal.access";
 export { relationId } from "./relation-id.util";
-export { configureRichTextEditor, editorFeatures } from "./rich-text-editor.util";
+export { configureRichTextEditor, createShopEditor } from "./rich-text-editor.util";
 export { formatStaffNumber } from "./staff-format.util";
 export { storefrontPreview } from "./storefront-preview.util";
 export {

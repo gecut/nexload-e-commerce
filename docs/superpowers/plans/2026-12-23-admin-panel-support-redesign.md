@@ -1454,7 +1454,7 @@ export function configureRichTextEditor(
 
 `editorFeatures` and its export go.
 
-- [ ] **Step 1: Write the failing editor test** on the loaded config: the sorted keys of `field.editor.editorConfig.resolvedFeatureMap`.
+- [x] **Step 1: Write the failing editor test** on the loaded config: the sorted keys of `field.editor.editorConfig.resolvedFeatureMap`.
 
 | Editor                                                                            | Keys                                                                             |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -1463,24 +1463,24 @@ export function configureRichTextEditor(
 
 `heading` has `sanitizedServerFeatureProps.enabledHeadingSizes` `["h2", "h3"]`. `link` has the fields `text, linkType, url, newTab` and one option in `linkType`: no internal links.
 
-- [ ] **Step 2: Write the failing config tests** in the manner of Task 35: outlines of the eight collections equal Appendix A, columns and search equal Appendix B, default sorts are unchanged. Further asserts:
+- [x] **Step 2: Write the failing config tests** in the manner of Task 35: outlines of the eight collections equal Appendix A, columns and search equal Appendix B, default sorts are unchanged. Further asserts:
   - `articles.publishedAt` and `articles.publishedBy`: `admin.readOnly` and `admin.disableBulkEdit` are `true`, because Payload's bulk edit ignores `readOnly`. `publishedAt` still has `index: true` (`article.collection.ts:19-23` stays).
   - `pages.publishedAt` exists and is out of form, columns, filters and bulk edit.
   - `articles` still has `versions.drafts.schedulePublish: true` and `autosave: true`. Removing the first changes a database enum.
   - `hat-models.boltCapacityPreview` has a label, `disableBulkEdit` and `disableListColumn`.
-- [ ] **Step 3:** Run `cd apps/cms && bun test src/shared/lib src/modules/custom-orders`. Expected: FAIL, `faqs.answer` still has `blockquote`, `italic`, `relationship` and `upload`.
-- [ ] **Step 4: Implement the editor.** Two module constants made with `defineEditorPreset`. `short`: `paragraph`, `bold`, `unorderedList`, `orderedList`, `link: { allowedCollections: [], maxDepth: 1 }`, both toolbars. `long` adds `heading: { sizes: ["h2", "h3"] }`, `blockquote`, `upload: { allowedCollections: ["media"], maxDepth: 1 }`. FAQ and root use `short`; product, article, page and legal pages use `long`.
-- [ ] **Step 5: Write the eight entries** from Appendix A and B. `articles.publishedAt` and `publishedBy` get `admin: { disableBulkEdit: true, readOnly: true }` (`publishedAt` is read-only already if Task 33 has run). `defaultColumns` and `listSearchableFields` leave the eight collection files. No screen needs the word `technical`.
-- [ ] **Step 6: B8.** In `frame.css`: `#action-save-popup { display: none; }`. This is the arrow beside «انتشار»; its menu holds only the later publication, because the panel has no second language. `.btn--withPopup > #action-save` gets the button radius token on all corners, because Payload flattens the end side. `display: none` also takes the arrow out of the tab order.
-- [ ] **Step 7: Set the final texts:** copy file, §مدل‌های کلاه to §روش‌های چاپ و گلدوزی, §مقاله‌ها to §پرسش‌های متداول, the first seven rows of §ابزارهای «مدل‌های کلاه» و «تنظیمات پیامک», and in chapter ۱۰ the reserved link, the short bolt and the colour code. `slug` and `slugLock` belong to Task 33. Page and FAQ have no label in their entity today, so every field gets one, the four FAQ options too.
-- [ ] **Step 8:** Run `generate:importmap`, `generate:types`, the migration check, the tests of Step 3, and `bun test` in `packages/schema`. Expected: PASS, no migration file.
-- [ ] **Step 9: Check in the panel**, 390 and 1280 px, as employee (content) and as admin (options). Proves check 5 for these screens.
+- [x] **Step 3:** Run `cd apps/cms && bun test src/shared/lib src/modules/custom-orders`. Expected: FAIL, `faqs.answer` still has `blockquote`, `italic`, `relationship` and `upload`.
+- [x] **Step 4: Implement the editor.** Two module constants made with `defineEditorPreset`. `short`: `paragraph`, `bold`, `unorderedList`, `orderedList`, `link: { allowedCollections: [], maxDepth: 1 }`, both toolbars. `long` adds `heading: { sizes: ["h2", "h3"] }`, `blockquote`, `upload: { allowedCollections: ["media"], maxDepth: 1 }`. FAQ and root use `short`; product, article, page and legal pages use `long`.
+- [x] **Step 5: Write the eight entries** from Appendix A and B. `articles.publishedAt` and `publishedBy` get `admin: { disableBulkEdit: true, readOnly: true }` (`publishedAt` is read-only already if Task 33 has run). `defaultColumns` and `listSearchableFields` leave the eight collection files. No screen needs the word `technical`.
+- [x] **Step 6: B8.** In `frame.css`: `#action-save-popup { display: none; }`. This is the arrow beside «انتشار»; its menu holds only the later publication, because the panel has no second language. `.btn--withPopup > #action-save` gets the button radius token on all corners, because Payload flattens the end side. `display: none` also takes the arrow out of the tab order.
+- [x] **Step 7: Set the final texts:** copy file, §مدل‌های کلاه to §روش‌های چاپ و گلدوزی, §مقاله‌ها to §پرسش‌های متداول, the first seven rows of §ابزارهای «مدل‌های کلاه» و «تنظیمات پیامک», and in chapter ۱۰ the reserved link, the short bolt and the colour code. `slug` and `slugLock` belong to Task 33. Page and FAQ have no label in their entity today, so every field gets one, the four FAQ options too.
+- [x] **Step 8:** Run `generate:importmap`, `generate:types`, the migration check, the tests of Step 3, and `bun test` in `packages/schema`. Expected: PASS, no migration file.
+- [x] **Step 9: Check in the panel**, 390 and 1280 px, as employee (content) and as admin (options). Proves check 5 for these screens.
   - Article: the button «انتشار» has four round corners and no arrow, before and after the first save. Typing saves by itself, `publishedAt` cannot be typed, and publishing fills it.
   - The link dialog asks for text, address and new tab only.
   - Hat model: the bolt line answers with the new sentences without fabrics, without a length and with a bolt that is too short.
   - To prove: old texts still open. An editor fails on a stored block that it no longer knows. The seed writes only paragraphs, headings and quotes (`scripts/seed/rich-text.ts:21-60`), but a text made by hand may hold a line or a linked document. Search `articles`, `pages`, `products`, `faqs` and `legal_pages` of the plan's own database for `"type":"horizontalrule"` and `"type":"relationship"`, and `faqs` also for `heading`, `quote` and `upload`. Fallback, only if something is found: give that preset `horizontalRule: true` or `relationship: true` and correct the design, §5.1 item 13.
   - To prove: an image, a quote and a heading of a new article show on its storefront page (`apps/web` on a free port, never 3000–3003). Fallback, when no storefront runs: `GET /api/articles/<id>` holds the nodes `upload`, `quote` and `heading`; `apps/web/src/shared/ui/cms-rich-text.comp.tsx` renders with Payload's default converters, which know all three.
-- [ ] **Step 10: Commit** `feat(cms): order the content and custom order screens and reduce the text editor to two sets`
+- [x] **Step 10: Commit** `feat(cms): order the content and custom order screens and reduce the text editor to two sets`
 
 ### Task 39: Settings, access, payments, reports; every screen has an entry
 

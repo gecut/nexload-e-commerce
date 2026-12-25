@@ -53,5 +53,8 @@ export const adminTranslations: { fa: Record<string, Record<string, string>> } =
     validation: {
       username: "یک شماره موبایل معتبر وارد کنید.",
     },
+    version: {
+      published: "منتشرشده",
+    },
   },
 };

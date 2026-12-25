@@ -11,7 +11,7 @@ export const hatModelEntity = defineEntity({
   name: "HatModel",
   fields: {
     title: field.text({
-      payload: { label: "عنوان" },
+      payload: { label: "نام مدل کلاه" },
       required: true,
       trim: true,
     }),
@@ -23,55 +23,62 @@ export const hatModelEntity = defineEntity({
       trim: true,
     }),
     image: field.upload({
-      payload: { label: "تصویر", maxDepth: 1 },
+      payload: {
+        admin: { description: "مشتری این تصویر را هنگام انتخاب مدل می‌بیند." },
+        label: "تصویر",
+        maxDepth: 1,
+      },
       relationTo: "media",
       required: true,
     }),
     consumptionCm: field.number({
       integer: true,
       minimum: 1,
-      payload: { label: "مصرف پارچه (سانتی‌متر)" },
+      payload: { label: "پارچه لازم برای هر کلاه (سانتی‌متر)" },
       required: true,
       safe: true,
     }),
     laborPrice: canonicalMoney("laborPrice", {
-      overrides: { label: "اجرت دوخت (تومان)" },
+      overrides: { label: "اجرت دوخت هر کلاه" },
     }),
     minimumOrderQuantity: field.number({
       integer: true,
       minimum: 1,
-      payload: { label: "حداقل تیراژ سفارش" },
+      payload: { label: "حداقل تعداد سفارش" },
       required: true,
       safe: true,
     }),
     allowedFabrics: field.relationship({
       hasMany: true,
-      payload: { label: "پارچه‌های مجاز", maxDepth: 1 },
+      payload: { label: "پارچه‌های قابل انتخاب", maxDepth: 1 },
       relationTo: "fabrics",
       required: true,
     }),
     allowedSizes: field.relationship({
       hasMany: true,
-      payload: { label: "سایزهای مجاز", maxDepth: 1 },
+      payload: { label: "سایزهای قابل انتخاب", maxDepth: 1 },
       relationTo: "hat-sizes",
       required: true,
     }),
     placements: field.array({
       fields: {
         code: ltrTextField({
-          description: "کد یکتای جایگاه به حروف لاتین؛ مثلاً front یا back",
+          description: "یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً front.",
           label: "کد جایگاه",
           maxLength: 64,
         }),
         title: field.text({
-          payload: { label: "عنوان جایگاه" },
+          payload: {
+            admin: { description: "مثلاً «جلوی کلاه»." },
+            label: "نام جایگاه",
+          },
           required: true,
           trim: true,
         }),
         allowedMethods: field.relationship({
           hasMany: true,
           payload: {
-            label: "روش‌های چاپ مجاز",
+            label: "روش‌های قابل انتخاب",
             maxDepth: 1,
             minRows: 1,
           },
@@ -79,16 +86,28 @@ export const hatModelEntity = defineEntity({
           required: true,
         }),
       },
-      payload: { label: "جایگاه‌های چاپ و گلدوزی" },
+      payload: {
+        admin: { description: "جاهایی از کلاه که می‌شود روی آن‌ها چاپ یا گلدوزی کرد." },
+        label: "جایگاه‌های طرح",
+        labels: { plural: "جایگاه‌های طرح", singular: "جایگاه طرح" },
+      },
     }),
     active: field.boolean({
       defaultValue: true,
-      payload: { index: true, label: "فعال" },
+      payload: {
+        admin: { description: "اگر خاموش باشد، مشتری آن را نمی‌بیند." },
+        index: true,
+        label: "فعال",
+      },
     }),
     sortOrder: field.number({
       defaultValue: 0,
       integer: true,
-      payload: { index: true, label: "ترتیب نمایش" },
+      payload: {
+        admin: { description: "عدد کوچک‌تر، زودتر دیده می‌شود." },
+        index: true,
+        label: "ترتیب نمایش",
+      },
     }),
   },
 });

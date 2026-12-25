@@ -83,11 +83,10 @@ import {
   cmsEnv,
   cmsOperationAccess,
   configurePersianValidation,
-  editorFeatures,
+  createShopEditor,
   instrumentCmsOperationHandlers,
   serviceOperationAccess,
 } from "@/shared/lib";
-import { createEditor } from "@nexload-sdk/payload-editor";
 import { type CMSOperationHandlers, createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
 import { nexloadPreset } from "@nexload-sdk/payload-preset";
 
@@ -260,7 +259,7 @@ export default buildConfig({
     push: false,
   }),
   endpoints: operationEndpoints,
-  editor: createEditor({ preset: "standard", features: editorFeatures, }),
+  editor: createShopEditor("short"),
   globals: commerceGlobals,
   i18n: {
     fallbackLanguage: "fa",

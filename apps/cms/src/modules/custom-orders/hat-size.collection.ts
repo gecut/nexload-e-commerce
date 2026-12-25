@@ -17,9 +17,8 @@ export const HatSizes: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["title", "sortOrder", "active"],
+    description: "سایزهایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.",
     hidden: hiddenUnlessAdmin,
-    listSearchableFields: ["title"],
     useAsTitle: "title",
   },
   fields: payloadFields(hatSizeEntity).all(),

@@ -68,7 +68,7 @@ test("HatModel beforeValidate rejects a fabric with boltLengthCm 20 when consump
     (error: unknown) =>
       error instanceof APIError
       && error.status === 400
-      && error.message === "ظرفیت طاقهٔ این پارچه برای این مدل صفر است",
+      && error.message === "طاقه یکی از این پارچه‌ها برای یک کلاه هم کافی نیست. پارچه دیگری انتخاب کنید.",
   );
 });
 

@@ -8,7 +8,7 @@ import { managedGlobal } from "./managed-global.service";
 export const LegalPagesGlobal = managedGlobal({
   access: { update: adminOnly, },
   admin: { hidden: hiddenUnlessAdmin, },
-  fields: configureRichTextEditor(payloadFields(legalPagesEntity).all(), "content", "article"),
+  fields: configureRichTextEditor(payloadFields(legalPagesEntity).all(), "content", "long"),
   label: "صفحات حقوقی",
   slug: "legal-pages",
 },);

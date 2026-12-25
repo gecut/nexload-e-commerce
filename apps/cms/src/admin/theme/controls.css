@@ -75,7 +75,8 @@ textarea.panel-input {
 
 /* On a white ground, without the grey card, the boxes take the colour of the card. */
 .edit-many__form,
-.edit-many-bulk-uploads__form {
+.edit-many-bulk-uploads__form,
+.lexical-link-edit-drawer {
   --box-fill: var(--surface-secondary);
   --box-placeholder: var(--muted);
 }
@@ -251,7 +252,8 @@ textarea.panel-input {
 }
 
 /* Label, then the message, then the box, then the help text */
-label.field-label:not(.unstyled) {
+label.field-label:not(.unstyled),
+.bolt-capacity > .field-label {
   padding-block-end: var(--space-8);
   color: var(--foreground);
   font-size: var(--text-field-label);
@@ -262,6 +264,7 @@ label.field-label:not(.unstyled) {
 /* The star asks a person to fill the field. */
 .field-label .required {
   display: var(--required-star, inline);
+  color: var(--theme-error-500);
 }
 
 /*
@@ -680,6 +683,12 @@ form:not([data-form-ready="true"])
 .rich-text-lexical {
   display: flex;
   flex-direction: column;
+}
+
+/* On a phone Payload draws a second red frame around the tools and the box. */
+.rich-text-lexical.error > .rich-text-lexical__wrap {
+  border: 0;
+  background: none;
 }
 
 /* Payload prints the message above the label. */

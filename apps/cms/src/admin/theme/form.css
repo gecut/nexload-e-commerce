@@ -412,3 +412,21 @@
   text-align: end;
   unicode-bidi: plaintext;
 }
+
+/* One line for every chosen fabric on the page of a hat model. */
+.bolt-capacity ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The dialog of a link in a text: its kind has one choice only, so there is nothing to choose. */
+.lexical-link-edit-drawer .radio-group {
+  display: none;
+}
+
+/* An address reads from left to right, so «https://» of a new link keeps its order. */
+.lexical-link-edit-drawer input[id*="url"] {
+  direction: ltr;
+  text-align: end;
+}

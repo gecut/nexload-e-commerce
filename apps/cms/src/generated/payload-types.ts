@@ -1756,107 +1756,154 @@ export interface SmsProvider {
   createdAt: string;
 }
 /**
+ * مدل‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hat-models".
  */
 export interface HatModel {
   id: number;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
+  active?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
   title: string;
-  slug: string;
-  slugLock?: boolean | null;
-  description?: string | null;
+  /**
+   * مشتری این تصویر را هنگام انتخاب مدل می‌بیند.
+   */
   image: number | Media;
+  description?: string | null;
+  slug: string;
   consumptionCm: number;
   laborPrice: number;
   minimumOrderQuantity: number;
   allowedFabrics: (number | Fabric)[];
   allowedSizes: (number | HatSize)[];
+  /**
+   * جاهایی از کلاه که می‌شود روی آن‌ها چاپ یا گلدوزی کرد.
+   */
   placements?:
     | {
         /**
-         * کد یکتای جایگاه به حروف لاتین؛ مثلاً front یا back
+         * یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً front.
          */
         code: string;
+        /**
+         * مثلاً «جلوی کلاه».
+         */
         title: string;
         allowedMethods: (number | DecorationMethod)[];
         id?: string | null;
       }[]
     | null;
-  active?: boolean | null;
-  sortOrder?: number | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * پارچه‌ها و رنگ‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "fabrics".
  */
 export interface Fabric {
   id: number;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
+  active?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
   title: string;
   boltLengthCm: number;
   boltPrice: number;
   colors: {
     /**
-     * کد یکتای رنگ به حروف لاتین؛ مثلاً black
+     * یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً black.
      */
     code: string;
     title: string;
     /**
-     * کد هگز رنگ؛ مثلاً #1A1A1A
+     * رنگی که مشتری در سایت می‌بیند؛ مثلاً ‎#1A1A1A برای مشکی.
      */
     hex: string;
+    /**
+     * اگر خاموش باشد، مشتری نمی‌تواند این رنگ را انتخاب کند.
+     */
     available?: boolean | null;
     id?: string | null;
   }[];
-  active?: boolean | null;
-  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * سایزهایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hat-sizes".
  */
 export interface HatSize {
   id: number;
-  title: string;
-  sortOrder?: number | null;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
   active?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
+  title: string;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * روش‌های چاپ و گلدوزی و هزینه هر کدام برای یک کلاه.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "decoration-methods".
  */
 export interface DecorationMethod {
   id: number;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
+  active?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
   title: string;
   unitPrice: number;
-  active?: boolean | null;
-  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * دسته‌بندی مقاله‌ها برای مرتب‌سازی و فیلتر محتوای منتشرشده.
+ * دسته‌بندی مقاله‌ها. اگر یکی غیرفعال شود، مقاله‌های آن در سایت دیده نمی‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "article-categories".
  */
 export interface ArticleCategory {
   id: number;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
+  active?: boolean | null;
   title: string;
+  description?: string | null;
   slug: string;
   slugLock?: boolean | null;
-  description?: string | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * مقاله‌های مستقل فروشگاه با گردش‌کار پیش‌نویس، زمان‌بندی و انتشار.
+ * مقاله‌های سایت. تا وقتی مقاله را منتشر نکنید، مشتری آن را نمی‌بیند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
@@ -1864,10 +1911,18 @@ export interface ArticleCategory {
 export interface Article {
   id: number;
   category: number | ArticleCategory;
+  author?: (number | null) | Staff;
+  /**
+   * هنگام انتشار، خودکار پر می‌شود.
+   */
+  publishedAt?: string | null;
+  publishedBy?: (number | null) | Staff;
   title: string;
-  slug: string;
-  slugLock?: boolean | null;
+  /**
+   * یک یا دو جمله که زیر عنوان مقاله دیده می‌شود.
+   */
   excerpt: string;
+  featuredImage?: (number | null) | Media;
   content: {
     root: {
       type: string;
@@ -1883,18 +1938,22 @@ export interface Article {
     };
     [k: string]: unknown;
   };
-  featuredImage?: (number | null) | Media;
-  author?: (number | null) | Staff;
-  publishedAt?: string | null;
-  publishedBy?: (number | null) | Staff;
+  slug: string;
+  /**
+   * حداکثر ۷۰ حرف.
+   */
   seoTitle?: string | null;
+  /**
+   * یک یا دو جمله؛ حداکثر ۱۷۰ حرف.
+   */
   seoDescription?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * صفحه‌های محتوایی فروشگاه و تنظیمات انتشار و سئوی آن‌ها.
+ * صفحه‌های ثابت سایت، مثل «درباره ما». تا وقتی صفحه را منتشر نکنید، مشتری آن را نمی‌بیند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -1902,8 +1961,6 @@ export interface Article {
 export interface Page {
   id: number;
   title: string;
-  slug: string;
-  slugLock?: boolean | null;
   content?: {
     root: {
       type: string;
@@ -1919,21 +1976,34 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
-  publishedAt?: string | null;
+  slug: string;
+  /**
+   * حداکثر ۷۰ حرف.
+   */
   seoTitle?: string | null;
+  /**
+   * یک یا دو جمله؛ حداکثر ۱۷۰ حرف.
+   */
   seoDescription?: string | null;
+  publishedAt?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * پرسش‌ها و پاسخ‌های متداول قابل‌نمایش در فروشگاه.
+ * پرسش‌هایی که مشتریان زیاد می‌پرسند و پاسخ آن‌ها.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
  */
 export interface Faq {
   id: number;
+  published?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
   question: string;
   answer?: {
     root: {
@@ -1951,8 +2021,6 @@ export interface Faq {
     [k: string]: unknown;
   } | null;
   category: 'general' | 'shipping' | 'orders' | 'pricing';
-  sortOrder?: number | null;
-  published?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3291,11 +3359,12 @@ export interface DiscountsSelect<T extends boolean = true> {
  * via the `definition` "hat-models_select".
  */
 export interface HatModelsSelect<T extends boolean = true> {
+  active?: T;
+  sortOrder?: T;
   title?: T;
-  slug?: T;
-  slugLock?: T;
-  description?: T;
   image?: T;
+  description?: T;
+  slug?: T;
   consumptionCm?: T;
   laborPrice?: T;
   minimumOrderQuantity?: T;
@@ -3309,8 +3378,7 @@ export interface HatModelsSelect<T extends boolean = true> {
         allowedMethods?: T;
         id?: T;
       };
-  active?: T;
-  sortOrder?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3319,6 +3387,8 @@ export interface HatModelsSelect<T extends boolean = true> {
  * via the `definition` "fabrics_select".
  */
 export interface FabricsSelect<T extends boolean = true> {
+  active?: T;
+  sortOrder?: T;
   title?: T;
   boltLengthCm?: T;
   boltPrice?: T;
@@ -3331,8 +3401,6 @@ export interface FabricsSelect<T extends boolean = true> {
         available?: T;
         id?: T;
       };
-  active?: T;
-  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3341,9 +3409,9 @@ export interface FabricsSelect<T extends boolean = true> {
  * via the `definition` "hat-sizes_select".
  */
 export interface HatSizesSelect<T extends boolean = true> {
-  title?: T;
-  sortOrder?: T;
   active?: T;
+  sortOrder?: T;
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3352,10 +3420,10 @@ export interface HatSizesSelect<T extends boolean = true> {
  * via the `definition` "decoration-methods_select".
  */
 export interface DecorationMethodsSelect<T extends boolean = true> {
-  title?: T;
-  unitPrice?: T;
   active?: T;
   sortOrder?: T;
+  title?: T;
+  unitPrice?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3364,11 +3432,11 @@ export interface DecorationMethodsSelect<T extends boolean = true> {
  * via the `definition` "article-categories_select".
  */
 export interface ArticleCategoriesSelect<T extends boolean = true> {
+  active?: T;
   title?: T;
+  description?: T;
   slug?: T;
   slugLock?: T;
-  description?: T;
-  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3378,17 +3446,17 @@ export interface ArticleCategoriesSelect<T extends boolean = true> {
  */
 export interface ArticlesSelect<T extends boolean = true> {
   category?: T;
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  excerpt?: T;
-  content?: T;
-  featuredImage?: T;
   author?: T;
   publishedAt?: T;
   publishedBy?: T;
+  title?: T;
+  excerpt?: T;
+  featuredImage?: T;
+  content?: T;
+  slug?: T;
   seoTitle?: T;
   seoDescription?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3399,12 +3467,12 @@ export interface ArticlesSelect<T extends boolean = true> {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  slugLock?: T;
   content?: T;
-  publishedAt?: T;
+  slug?: T;
   seoTitle?: T;
   seoDescription?: T;
+  publishedAt?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3414,11 +3482,11 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "faqs_select".
  */
 export interface FaqsSelect<T extends boolean = true> {
+  published?: T;
+  sortOrder?: T;
   question?: T;
   answer?: T;
   category?: T;
-  sortOrder?: T;
-  published?: T;
   updatedAt?: T;
   createdAt?: T;
 }

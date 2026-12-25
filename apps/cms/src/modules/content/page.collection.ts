@@ -15,7 +15,7 @@ import { rejectReservedPageSlug } from "./_reserved-slug.before-validate";
 
 export const Pages: CollectionConfig = {
   slug: "pages",
-  labels: { plural: "صفحه‌ها", singular: "صفحه", },
+  labels: { plural: "صفحه‌های سایت", singular: "صفحه سایت", },
   defaultSort: "-updatedAt",
   access: {
     create: staffOnly,
@@ -24,13 +24,12 @@ export const Pages: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "slug", "_status", "updatedAt"],
-    listSearchableFields: ["title", "slug"],
+    description: "صفحه‌های ثابت سایت، مثل «درباره ما». تا وقتی صفحه را منتشر نکنید، مشتری آن را نمی‌بیند.",
     preview: storefrontPreview(""),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
-    payloadFields(pageEntity).all(), "content", "article"
+    payloadFields(pageEntity).all(), "content", "long"
   ),
   hooks: {
     ...revalidator.hooks("pages", {

@@ -17,9 +17,8 @@ export const Fabrics: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["title", "boltLengthCm", "boltPrice", "active", "sortOrder"],
+    description: "پارچه‌ها و رنگ‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.",
     hidden: hiddenUnlessAdmin,
-    listSearchableFields: ["title"],
     useAsTitle: "title",
   },
   fields: payloadFields(fabricEntity).all(),

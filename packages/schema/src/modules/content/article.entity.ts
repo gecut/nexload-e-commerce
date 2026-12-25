@@ -17,6 +17,9 @@ const { slug, slugLock, } = canonicalSlug({
   },
 });
 
+/** The server writes both at the publication. The bulk edit of Payload ignores `readOnly`. */
+const publication = { disableBulkEdit: true, readOnly: true, };
+
 export const articleEntity = defineEntity({
   name: "Article",
   fields: {
@@ -30,25 +33,28 @@ export const articleEntity = defineEntity({
       required: true,
     }),
     title: field.text({
-      payload: { label: "عنوان", },
+      payload: { label: "عنوان مقاله", },
       required: true,
       trim: true,
     }),
     slug,
     slugLock,
     excerpt: field.textarea({
-      payload: { label: "خلاصه", },
+      payload: {
+        admin: { description: "یک یا دو جمله که زیر عنوان مقاله دیده می‌شود.", },
+        label: "خلاصه مقاله",
+      },
       required: true,
       trim: true,
     }),
     content: field.richText({
-      payload: { label: "محتوا", },
+      payload: { label: "متن مقاله", },
       required: true,
       schema: z.unknown(),
     }),
     featuredImage: field.upload({
       nullable: true,
-      payload: { label: "تصویر شاخص", maxDepth: 1, },
+      payload: { label: "تصویر اصلی مقاله", maxDepth: 1, },
       relationTo: "media",
     }),
     author: field.relationship({
@@ -59,24 +65,27 @@ export const articleEntity = defineEntity({
     publishedAt: canonicalJalaliDate(
       "publishedAt", {
         nullable: true,
-        overrides: { label: "زمان انتشار", },
+        overrides: {
+          label: "زمان انتشار",
+          admin: { ...publication, description: "هنگام انتشار، خودکار پر می‌شود.", },
+        },
       }
     ),
     publishedBy: field.relationship({
       nullable: true,
-      payload: { label: "منتشرکننده", maxDepth: 1, },
+      payload: { label: "منتشرکننده", maxDepth: 1, admin: publication, },
       relationTo: "staff",
     }),
     seoTitle: field.text({
       maxLength: 70,
       nullable: true,
-      payload: { label: "عنوان سئو", },
+      payload: { admin: { description: "حداکثر ۷۰ حرف.", }, label: "عنوان در گوگل", },
       trim: true,
     }),
     seoDescription: field.textarea({
       maxLength: 170,
       nullable: true,
-      payload: { label: "توضیحات سئو", },
+      payload: { admin: { description: "یک یا دو جمله؛ حداکثر ۱۷۰ حرف.", }, label: "توضیح در گوگل", },
       trim: true,
     }),
   },
