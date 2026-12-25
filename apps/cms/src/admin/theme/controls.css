@@ -555,13 +555,15 @@ form:not([data-form-ready="true"])
   box-shadow: none;
 }
 
-.checkbox-input:not(.checkbox-input--read-only):is(
-    :hover,
-    :focus-within,
-    :active
-  )
+.checkbox-input:not(.checkbox-input--read-only):is(:focus-within, :active)
   .checkbox-input__input {
   border-color: var(--accent);
+}
+
+@media (hover: hover) {
+  .checkbox-input:not(.checkbox-input--read-only):hover .checkbox-input__input {
+    border-color: var(--accent);
+  }
 }
 
 /* The invisible native box is as large as a finger. */
@@ -887,11 +889,16 @@ form:not([data-form-ready="true"])
   background: var(--surface-tertiary);
 }
 
-.doc-controls__dots:hover,
-.doc-controls .popup--active .doc-controls__dots,
-.preview-btn:hover {
+.doc-controls .popup--active .doc-controls__dots {
   border: var(--box-edge, 0);
   background: var(--border);
+}
+
+@media (hover: hover) {
+  .doc-controls__dots:hover,
+  .preview-btn:hover {
+    background: var(--border);
+  }
 }
 
 /* A main button with a menu: Payload rounds the physical sides. */
@@ -927,9 +934,11 @@ form:not([data-form-ready="true"])
   cursor: pointer;
 }
 
-.jalali-date-field__clear:hover,
-.slug-field-component .btn:not(:disabled):hover {
-  background: var(--surface-tertiary);
+@media (hover: hover) {
+  .jalali-date-field__clear:hover,
+  .slug-field-component .btn:not(:disabled):hover {
+    background: var(--surface-tertiary);
+  }
 }
 
 .slug-field-component .btn:disabled {

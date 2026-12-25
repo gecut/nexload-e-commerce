@@ -115,8 +115,10 @@ html,
     background: var(--surface-secondary);
   }
 
-  .template-default__nav-toggler:hover {
-    background: var(--surface-tertiary);
+  @media (hover: hover) {
+    .template-default__nav-toggler:hover {
+      background: var(--surface-tertiary);
+    }
   }
 
   .template-default__nav-toggler .hamburger {
@@ -152,8 +154,11 @@ html,
   fill: var(--muted);
 }
 
-.app-header__account:hover :is(.graphic-account__head, .graphic-account__body) {
-  fill: var(--accent);
+@media (hover: hover) {
+  .app-header__account:hover
+    :is(.graphic-account__head, .graphic-account__body) {
+    fill: var(--accent);
+  }
 }
 
 .graphic-account--active .graphic-account__bg {

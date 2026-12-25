@@ -32,12 +32,19 @@
   min-height: var(--spacing-control-sm);
   padding: 0 var(--space-12);
   border-radius: var(--radius-control);
+  background: none;
   text-align: start;
 }
 
-.popup-button-list__button:is(:hover, :focus-visible, :focus-within),
+.popup-button-list__button:is(:focus-visible, :focus-within),
 .popup-button-list__button--selected {
   background: var(--surface-tertiary);
+}
+
+@media (hover: hover) {
+  .popup-button-list__button:hover {
+    background: var(--surface-tertiary);
+  }
 }
 
 /* Select menu */

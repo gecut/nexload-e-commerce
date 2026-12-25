@@ -71,8 +71,11 @@
 }
 
 /* The open page keeps its white row under the mouse. */
-.nav a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
-  background: var(--rail-hover);
+@media (hover: hover) {
+  .nav
+    a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
+    background: var(--rail-hover);
+  }
 }
 
 /* The page that is open. Payload marks its own entry with a line, ours has the attribute. */
@@ -133,9 +136,14 @@
   text-align: start;
 }
 
-.nav-group__toggle:hover,
 .nav-group__toggle:focus-visible {
   color: var(--background);
+}
+
+@media (hover: hover) {
+  .nav-group__toggle:hover {
+    color: var(--background);
+  }
 }
 
 .nav-group__toggle svg {
@@ -143,8 +151,7 @@
   margin-block-start: 0;
 }
 
-.nav-group__toggle svg .stroke,
-.nav-group__toggle:is(:hover, :focus-visible) .stroke {
+.nav-group__toggle svg .stroke {
   stroke: currentColor;
 }
 
@@ -162,8 +169,10 @@
   color: var(--rail-text);
 }
 
-.nav__log-out:hover {
-  background: var(--rail-hover);
+@media (hover: hover) {
+  .nav__log-out:hover {
+    background: var(--rail-hover);
+  }
 }
 
 /* Payload's second button to close the rail. The button of the frame does it, and a keyboard reaches that one first. */
@@ -219,8 +228,10 @@
       color: var(--rail-text);
     }
 
-    & .template-default__nav-toggler:hover {
-      background: var(--rail-hover);
+    @media (hover: hover) {
+      & .template-default__nav-toggler:hover {
+        background: var(--rail-hover);
+      }
     }
 
     & .hamburger {

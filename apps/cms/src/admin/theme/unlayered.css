@@ -34,10 +34,12 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.jalali-date-field .rdp-day_button:hover,
-.jalali-date-field .rdp-button_previous:hover,
-.jalali-date-field .rdp-button_next:hover {
-  background: var(--surface-tertiary);
+@media (hover: hover) {
+  .jalali-date-field .rdp-day_button:hover,
+  .jalali-date-field .rdp-button_previous:hover,
+  .jalali-date-field .rdp-button_next:hover {
+    background: var(--surface-tertiary);
+  }
 }
 
 /* A finger needs 44px: seven days are 308px, and the card is 326px wide at 390px. */

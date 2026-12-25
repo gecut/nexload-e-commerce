@@ -282,8 +282,10 @@
     font-weight: 600;
   }
 
-  & > .collapsible__toggle-wrap:not(.toggle-disabled):hover {
-    background: var(--surface-tertiary);
+  @media (hover: hover) {
+    & > .collapsible__toggle-wrap:not(.toggle-disabled):hover {
+      background: var(--surface-tertiary);
+    }
   }
 
   & > .rah-static > div > .collapsible__content {
@@ -347,9 +349,14 @@
   opacity: 1;
 }
 
-.tabs-field__tab-button:hover,
 .tabs-field__tab-button--active {
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .tabs-field__tab-button:hover {
+    color: var(--accent);
+  }
 }
 
 .tabs-field__tab-button:not(.tabs-field__tab-button--active)::after {

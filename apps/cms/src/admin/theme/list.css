@@ -38,8 +38,10 @@
   font-weight: 600;
 }
 
-.list-header__create-new-button .pill:hover {
-  background: var(--border);
+@media (hover: hover) {
+  .list-header__create-new-button .pill:hover {
+    background: var(--border);
+  }
 }
 
 /* Everything in the bar and in the rows may be 36px high with a mouse. */
@@ -187,8 +189,10 @@
   font-weight: 600;
 }
 
-.pill.pill--has-action:hover {
-  background: var(--border);
+@media (hover: hover) {
+  .pill.pill--has-action:hover {
+    background: var(--border);
+  }
 }
 
 /* The filters and the choice of columns open as one more grey card. */
@@ -285,8 +289,10 @@
   font-weight: 600;
 }
 
-.relationship-table__add-new:hover {
-  background: var(--border);
+@media (hover: hover) {
+  .relationship-table__add-new:hover {
+    background: var(--border);
+  }
 }
 
 .relationship-table .table {
