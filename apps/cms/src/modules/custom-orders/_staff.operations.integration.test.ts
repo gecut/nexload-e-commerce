@@ -338,5 +338,9 @@ if (!payload) {
     });
     // The endpoint encodes the view; a schema with a one-way transform would throw here.
     assert.deepEqual((await z.encodeAsync(customOrderStaffViewSchema, view)).receiver, view.receiver);
+    // The tabs of the form show these, so the panel does not get them a second time.
+    for (const name of ["adjustmentTotal", "customer", "goodsTotal", "payments", "shippingAmount", "shippingMethod"]) {
+      assert.ok(!(name in view), name);
+    }
   });
 }

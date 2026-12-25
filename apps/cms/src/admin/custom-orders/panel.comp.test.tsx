@@ -16,7 +16,6 @@ import { CustomOrderPanelView, type CustomOrderPanelViewProps } from "./_panel-v
 const baseView: CustomOrderStaffView = {
   actions: ["in-production", "replace-file"],
   adjustments: [],
-  adjustmentTotal: 0,
   balanceAmount: 2_500_000,
   balancePaid: 0,
   configurationSnapshot: {
@@ -48,15 +47,9 @@ const baseView: CustomOrderStaffView = {
     },
     placements: [],
   },
-  customer: {
-    fullName: "علی رضایی",
-    id: 1,
-    phone: "09123456789",
-  },
   depositPaid: 2_500_000,
   events: [],
   files: [],
-  goodsTotal: 5_000_000,
   notes: null,
   order: {
     availableActions: [],
@@ -73,19 +66,11 @@ const baseView: CustomOrderStaffView = {
     trackingCode: null,
     trackingUrl: null,
   },
-  payments: [],
   receiver: {
     address: "تهران، تهران، خیابان آزادی، پلاک 1",
     mobile: "+989123456789",
     name: "علی رضایی",
     postalCode: "1234567890",
-  },
-  shippingAmount: 0,
-  shippingMethod: {
-    deliveryEstimate: "۳ روز کاری",
-    paymentMode: "prepaid",
-    provider: "post",
-    title: "پست پیشتاز",
   },
   trackingRequired: false,
 };
