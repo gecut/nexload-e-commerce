@@ -273,6 +273,19 @@ test("the daily pages have the names of the menu", async () => {
   assert.deepEqual(namesOf("inquiries"), { plural: "پیام‌ها", singular: "پیام" });
 });
 
+test("payload config names the parts of a custom order as its customer reads them", async () => {
+  const config = await configPromise;
+  const labelOf = (slug: string, name: string) => {
+    const field = config.collections.find((collection) => collection.slug === slug)?.flattenedFields.find((one) => one.name === name);
+
+    return field && "label" in field ? field.label : undefined;
+  };
+
+  // «مبلغ کل» of the panel is another amount: with the shipping and the changes.
+  assert.equal(labelOf("custom-orders", "orderTotal"), "جمع سفارش");
+  assert.equal(labelOf("custom-order-adjustments", "reason"), "دلیل تغییر مبلغ (مشتری این متن را می‌بیند)");
+});
+
 test("payload config gives the SDK collections Persian names and field labels", async () => {
   const config = await configPromise;
   const methods = config.collections.find((collection) => collection.slug === "payment-methods");

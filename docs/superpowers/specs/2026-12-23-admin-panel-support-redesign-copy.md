@@ -482,7 +482,7 @@
 | فهرست خالی | — | مبلغ این سفارش تغییر نکرده است. | — | admin/custom-orders/_account-card.comp.tsx |
 | جدول پرداخت‌های داخل کارت | پرداختی ثبت نشده است. | بدون متن | — | admin/custom-orders/_account-card.comp.tsx |
 | کادر مبلغ، فقط مدیر | مبلغ تعدیل (تومان، مثبت یا منفی) | مبلغ به تومان | برای کم کردن، عدد منفی وارد کنید. | admin/custom-orders/_account-card.comp.tsx |
-| کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
+| کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ (مشتری این متن را می‌بیند) | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه | ثبت تعدیل | ثبت تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_account-card.comp.tsx |
 | کم کردن بیشتر از کل مبلغ | — | این مبلغ از کل مبلغ سفارش بیشتر است. | — | admin/custom-orders/_account-card.comp.tsx |
@@ -740,7 +740,7 @@
 | `goodsTotal` | جمع کالا (تومان) | جمع کالاها | — | custom-orders/custom-order.entity.ts |
 | `taxAmount` | مالیات بر ارزش افزوده (تومان) | مالیات بر ارزش افزوده | (فنی) | custom-orders/custom-order.entity.ts |
 | `taxAddedToTotal` | مالیات اضافه‌شده به جمع (تومان) | مالیات اضافه‌شده به مبلغ سفارش | — | custom-orders/custom-order.entity.ts |
-| `orderTotal` | مبلغ کل سفارش (تومان) | مبلغ کل سفارش | — | custom-orders/custom-order.entity.ts |
+| `orderTotal` | مبلغ کل سفارش (تومان) | جمع سفارش | — | custom-orders/custom-order.entity.ts |
 | `depositRateBasisPoints` | نرخ بیعانه (صدم درصد) | درصد بیعانه | (فنی) | custom-orders/custom-order.entity.ts |
 | `depositAmount` | مبلغ بیعانه (تومان) | مبلغ بیعانه | — | custom-orders/custom-order.entity.ts |
 | `shippingAmount` | هزینه ارسال (تومان) | هزینه ارسال | — | custom-orders/custom-order.entity.ts |
@@ -862,7 +862,7 @@
 | نام صفحه | تعدیل سفارش اختصاصی / تعدیل‌های سفارش اختصاصی | تغییر مبلغ / تغییرهای مبلغ سفارش اختصاصی | مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید. | custom-orders/adjustment.collection.ts |
 | `customOrder` | سفارش اختصاصی | بدون تغییر | — | custom-orders/adjustment.entity.ts |
 | `amount` | مبلغ تعدیل (تومان) | مبلغ اضافه یا کم‌شده (تومان) | برای کم کردن مبلغ، عدد منفی وارد کنید. | custom-orders/adjustment.entity.ts |
-| `reason` | دلیل تعدیل | دلیل تغییر مبلغ | — | custom-orders/adjustment.entity.ts |
+| `reason` | دلیل تعدیل | دلیل تغییر مبلغ (مشتری این متن را می‌بیند) | — | custom-orders/adjustment.entity.ts |
 | `actorId` | شناسه اقدام‌کننده | کد داخلی انجام‌دهنده | (فنی) | custom-orders/adjustment.entity.ts |
 | `actorName` | نام اقدام‌کننده | انجام‌دهنده | — | custom-orders/adjustment.entity.ts |
 

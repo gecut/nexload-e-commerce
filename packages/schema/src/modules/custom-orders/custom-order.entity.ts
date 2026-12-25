@@ -85,7 +85,7 @@ export const customOrderEntity = defineEntity({
       overrides: { defaultValue: 0, label: "مالیات اضافه‌شده به مبلغ سفارش" },
     }),
     orderTotal: canonicalMoney("orderTotal", {
-      overrides: { label: "مبلغ کل سفارش" },
+      overrides: { label: "جمع سفارش" },
     }),
     depositRateBasisPoints: field.number({
       integer: true,

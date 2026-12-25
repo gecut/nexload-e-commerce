@@ -10,7 +10,7 @@ import type { PanelRefusal } from "@/shared/ui/staff-panel.hook";
 import { formatToman } from "@/shared/lib/staff-format.util";
 
 import { textOf } from "../../../test/dashboard-fixtures";
-import { adjustmentReading, checkAdjustment, parseAdjustmentAmount } from "./_account-card.comp";
+import { AccountCard, adjustmentReading, checkAdjustment, parseAdjustmentAmount } from "./_account-card.comp";
 import { CustomOrderPanelView, type CustomOrderPanelViewProps } from "./_panel-view.comp";
 
 const baseView: CustomOrderStaffView = {
@@ -296,6 +296,22 @@ void test("a changed amount says how much, why and who; less has a minus", () =>
   assert.ok(text.includes(`|${formatToman(350_000)}|گلدوزی پشت|`));
   assert.ok(text.includes(`|باقی‌مانده|-${formatToman(200_000)}|`));
   assert.equal(html.includes("مبلغ این سفارش تغییر نکرده است."), false);
+});
+
+/** The account with the form of a change open. */
+const drawOpenChange = () => renderToStaticMarkup(
+  <AccountCard
+    block={{ close: () => {}, isOpen: true, open: () => {}, opener: { current: null } }}
+    busy={false}
+    canChange
+    onSave={async () => true}
+    refusal={null}
+    view={baseView}
+  />,
+);
+
+void test("the form of a change says that the customer reads the reason", () => {
+  assert.ok(textOf(drawOpenChange()).includes("|دلیل تغییر مبلغ (مشتری این متن را می‌بیند)|"), textOf(drawOpenChange()));
 });
 
 void test("the typed amount of a change is read as people write it", () => {

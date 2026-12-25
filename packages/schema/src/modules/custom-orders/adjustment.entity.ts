@@ -24,7 +24,7 @@ export const customOrderAdjustmentEntity = defineEntity({
     reason: field.textarea({
       maxLength: 500,
       minLength: 1,
-      payload: { label: "دلیل تغییر مبلغ" },
+      payload: { label: "دلیل تغییر مبلغ (مشتری این متن را می‌بیند)" },
       required: true,
       trim: true,
     }),

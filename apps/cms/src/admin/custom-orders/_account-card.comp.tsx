@@ -110,7 +110,7 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
         busy={busy}
         id={`${id}-reason`}
         isMissing={isReasonMissing}
-        label="دلیل تغییر مبلغ"
+        label="دلیل تغییر مبلغ (مشتری این متن را می‌بیند)"
         onChange={(text) => {
           setReason(text);
           setIsReasonMissing(false);
