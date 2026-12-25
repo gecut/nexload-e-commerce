@@ -9,7 +9,7 @@ import { StaffLoginNote } from "./login-note.comp";
 
 const USERNAME = "همکار با این شماره وارد پنل می‌شود. با ۰۹ بنویسید. فقط هنگام ساخت حساب دیده می‌شود.";
 const MOBILE = "شماره موبایل بعد از ساخت حساب نمایش داده نمی‌شود.";
-const MOBILE_TO_SAVE = "برای ذخیره، شماره موبایل خودتان را وارد کنید. شماره حساب عوض نمی‌شود.";
+const MOBILE_TO_SAVE = "برای ذخیره، شماره موبایل خودتان را وارد کنید. شماره موبایل حساب شما عوض نمی‌شود.";
 const PASSWORD = "رمز تازه را خودتان به همکار بگویید.";
 
 const admin = { collection: "staff", id: 1, role: "admin", status: "active" };
