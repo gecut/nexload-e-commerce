@@ -73,6 +73,14 @@
   font-size: var(--text-field);
 }
 
+/* A person types a name or a mobile here, so what stands in the box decides on its direction: «+98912…», not «…98912+». */
+.search-bar .search-filter__input,
+.start-page__input {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+  unicode-bidi: plaintext;
+}
+
 .search-filter__input::placeholder {
   color: var(--field-placeholder);
   font-size: inherit;
