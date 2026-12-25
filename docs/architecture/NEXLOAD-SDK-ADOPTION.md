@@ -10,6 +10,8 @@ SDK guides are in the SDK repository under [`docs/packages/`](https://github.com
 
 `pnpm check-nexload-adoption` verifies the adopted owner files and lists the planned ones as warnings.
 
+Known defects of the packages, and what the shop does about each one: [NEXLOAD-SDK-DEFECTS.md](NEXLOAD-SDK-DEFECTS.md).
+
 ## Matrix
 
 | Package (installed version)                                  | Workspace                     | Status                                                                               | Owner file                                                                                                                                                                                                                                                                                                     | SDK guide         |
