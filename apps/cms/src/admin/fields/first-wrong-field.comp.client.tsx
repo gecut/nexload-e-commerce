@@ -16,15 +16,22 @@ const controls = [
   "button:not(:disabled)",
 ];
 
-/** What a person has to use next: the box of the wrong field, or the button that opens the closed tab or section. */
+/** A list and an open section count the errors in them, too, so the mark of what is closed comes before theirs. */
+const marks = [
+  ".field-error",
+  ":is(.collapsible--collapsed > .collapsible__toggle-wrap, .tabs-field__tab-button:not(.tabs-field__tab-button--active)) .error-pill",
+  ".error-pill",
+];
+
+/** What a person has to use next: the box of the wrong field, or the button that opens the closed tab, section or row. */
 const controlFor = (mark: Element) => (
   mark.closest<HTMLElement>("button") ?? firstDrawn(mark.closest(".collapsible__toggle-wrap, .field-type"), controls)
 );
 
 /**
  * After a refused save the page goes to the first wrong field and the field gets the focus: on a phone it is often off
- * the screen, and a person sees only that nothing was saved. When every wrong field stands in a closed tab or section,
- * the page goes to its mark.
+ * the screen, and a person sees only that nothing was saved. When every wrong field stands in a closed tab, section or
+ * row, the page goes to its mark.
  */
 export function FirstWrongField() {
   const { formRef } = useForm();
@@ -41,7 +48,7 @@ export function FirstWrongField() {
 
     // The messages are drawn after the form has said that the save is over.
     const timeout = setTimeout(() => {
-      const mark = firstDrawn(formRef.current, [".field-error", ".error-pill"]);
+      const mark = firstDrawn(formRef.current, marks);
 
       if (!mark) return;
       mark.scrollIntoView({ block: "center" });
