@@ -256,11 +256,18 @@ form:not([data-form-ready="true"]) .field-type {
   line-height: var(--spacing-control);
 }
 
-/* Beside a unit the dash is part of the unit, which stands where the amount ends. */
+/* The unit draws the dash of an amount, because it follows the input. The dash stands where the number would start. */
+.money-field > input[value=""] + span,
+.percent-field__box > input[value=""] + .percent-field__sign {
+  position: static;
+  padding-inline-start: var(--space-24);
+}
+
 .money-field > input[value=""] + span::before,
 .percent-field__box > input[value=""] + .percent-field__sign::before {
   content: var(--no-value, none);
-  margin-inline: calc(-1 * var(--space-8)) var(--space-4);
+  position: absolute;
+  inset-inline-start: var(--box-pad, var(--space-16));
   color: var(--foreground);
 }
 
