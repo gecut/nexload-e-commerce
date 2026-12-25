@@ -7,8 +7,9 @@ import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavG
 import { adminTranslations } from "./_admin-translations.constants";
 import { adminViews } from "./_admin-views.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
+import { applyFormView } from "./admin-form-view.util";
 import { localizeCollection, localizeGlobal } from "./admin-localization.util";
-import { applyFormView, applyListView } from "./admin-view.util";
+import { applyListView } from "./admin-view.util";
 
 /*
  * Runs after the SDK plugins have added their collections (they run at the default order 0) and before the preset's

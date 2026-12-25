@@ -1,4 +1,5 @@
-import type { AdminView, FormEntry } from "./admin-view.util";
+import type { FormEntry } from "./admin-form-view.util";
+import type { AdminView } from "./admin-view.util";
 
 import { listSearchFields } from "./list-search.util";
 

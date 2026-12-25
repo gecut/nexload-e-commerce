@@ -78,7 +78,7 @@ searchWords(text: string): string[];
 searchWhere(collection: SearchableCollection, text: string): Where | null; // null: nothing to search
 // Task 14: shared/lib/admin-view.util.ts and _admin-views.constants.ts
 type ListView = { columns: string[]; hint?: string; search?: readonly string[]; tabs?: string[] }; // tabs: values of `status`
-type AdminView = { form?: FormEntry[]; list: ListView }; // `form` and FormEntry come with Task 27
+type AdminView = { form?: FormEntry[]; list: ListView }; // `form` comes with Task 27, FormEntry from admin-form-view.util.ts
 applyListView(collection: CollectionConfig, list: ListView): CollectionConfig;
 const adminViews: Record<string, AdminView>; // key: slug of the collection
 // Task 15: admin/widgets/_load-widget.service.ts, widget-card.comp.tsx, dashboard.config.ts
@@ -970,13 +970,14 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 
 **Files:**
 
+- Create: `apps/cms/src/shared/lib/admin-form-view.util.ts` (`applyFormView`, `FormEntry`)
 - Modify: `apps/cms/src/shared/lib/admin-view.util.ts`, `_admin-view-orders.constants.ts`, `_admin-view-payments.constants.ts`, `_admin-views.constants.ts`, `admin-presentation-plugin.config.ts:22-34` (same folder); `apps/cms/src/admin/theme/form.css`
-- Test: `apps/cms/src/shared/lib/admin-view.util.test.ts`, `payload-config.util.test.ts`
+- Test: `apps/cms/src/shared/lib/admin-form-view.util.test.ts`, `admin-view.util.test.ts`, `payload-config.util.test.ts`
 
 **Interfaces:**
 
 - Consumes: `mapFields`, `withExplicitTimestamps` (Task 2); `applyListView` and the entries `orders` and `custom-orders` with their `list` (Task 14); the entry `order-refunds` with its `list`, and the field `orderLink` (Task 20)
-- Produces: `applyFormView(fields: Field[], form: FormEntry[], slug: string): Field[]` and:
+- Produces, in `shared/lib/admin-form-view.util.ts`: `applyFormView(fields: Field[], form: FormEntry[], slug: string): Field[]` and:
 
 ```ts
 export type FormEntry =
@@ -1010,7 +1011,7 @@ export type FormEntry =
   - `{ ui: "x", component: "@/a#B" }` creates `{ name: "x", type: "ui", admin: { components: { Field: "@/a#B" }, disableBulkEdit: true, disableListColumn: true } }` at its place; the name of a field that exists throws "is placed twice".
   - `when` is the same function as `admin.condition` of the section, of the tab and of the row. `{ row: ["a", "b"], when }` gives `type: "row"` and no condition on `a` or `b`. `description` becomes `admin.description` of the section; `label: false` on a `{ group }` removes the heading of that group.
   - After the call no field with a `name` has an `admin.condition` that it did not have before, and the input array is unchanged.
-- [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/admin-view.util.test.ts`. Expected: FAIL with "applyFormView" not found in the module.
+- [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/admin-form-view.util.test.ts`. Expected: FAIL with "applyFormView" not found in the module.
 - [x] **Step 3: Implement.** Names inside `{ group }` are relative to the group, and all its visible children must be placed; a group named by a plain string is placed whole. An unnamed container of the input (today only the tabs in `product.collection.ts:101`) is opened, and its fields are placed by name. `when` exists only on sections, tabs and untitled rows: on a named group or a required field, Payload makes the database column nullable. The plugin calls `applyFormView` after texts, timestamps and components and before `applyListView`, only when the entry has a `form`. This task wires collections; the first task with a global entry (Task 39) wires globals.
 - [x] **Step 4: Write the entries.** `orders` and `custom-orders` get a `form`; `order-refunds` stays in `_admin-view-payments.constants.ts` and gets only its `form` (Appendix A). The other six are new in `_admin-view-orders.constants.ts`.
   - `orders`, `custom-orders`: design §4.3, table and the bullet "Address". `"orderActions"` and `"customOrderActions"` come first, at the top level. «لغو سفارش» has `when: (data) => data?.status === "cancelled"`. The bracketed names of `items`, `payment` and `payments` are the `columns` of `{ join }`; nested names have a dot (`productSnapshot.title`).
