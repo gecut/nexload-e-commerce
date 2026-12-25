@@ -16,9 +16,13 @@ export const refundCauses = ["order-cancelled", "return", "verification-incident
 // Fields kept only so rows recorded before the refund lifecycle still load; no code writes them.
 const legacyAdmin = { hidden: true, } as const;
 
+// Only the refund operations write a refund. The two package fields do not notice that by themselves: the group has an
+// update rule of its own, and their component sees that rule, not the one of the collection.
+const storedAdmin = { readOnly: true, } as const;
+
 const refundDestinationFields = {
-  sheba: canonicalSheba("sheba", { nullable: true, overrides: { label: "شماره شبا", }, }),
-  cardNumber: canonicalCardNumber("cardNumber", { nullable: true, overrides: { label: "شماره کارت", }, }),
+  sheba: canonicalSheba("sheba", { nullable: true, overrides: { admin: storedAdmin, label: "شماره شبا", }, }),
+  cardNumber: canonicalCardNumber("cardNumber", { nullable: true, overrides: { admin: storedAdmin, label: "شماره کارت", }, }),
   holderName: field.text({ maxLength: 120, nullable: true, payload: { label: "نام صاحب حساب", }, trim: true, }),
 } as const;
 

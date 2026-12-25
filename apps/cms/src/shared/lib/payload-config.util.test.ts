@@ -1,4 +1,4 @@
-import type { Config, DocumentTabCondition, Field, FieldHook, PayloadRequest } from "payload";
+import type { Config, DocumentTabCondition, Field, FieldHook, FlattenedField, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -271,6 +271,21 @@ test("the daily pages have the names of the menu", async () => {
   assert.deepEqual(namesOf("custom-orders"), { plural: "سفارش اختصاصی", singular: "سفارش اختصاصی" });
   assert.deepEqual(namesOf("reviews"), { plural: "نظرها", singular: "نظر" });
   assert.deepEqual(namesOf("inquiries"), { plural: "پیام‌ها", singular: "پیام" });
+});
+
+test("nobody can type into the account of a stored refund", async () => {
+  const config = await configPromise;
+  const fields = config.collections.find(({ slug }) => slug === "order-refunds")?.flattenedFields ?? [];
+  const destination = fields.find(({ name }) => name === "destination");
+
+  assert.ok(destination && "flattenedFields" in destination);
+  for (const name of ["sheba", "cardNumber"]) {
+    const field: FlattenedField | undefined = destination.flattenedFields.find((one) => one.name === name);
+    const component = field?.type === "text" ? field.admin?.components?.Field : undefined;
+
+    assert.ok(component && typeof component === "object" && component.clientProps, name);
+    assert.equal("readOnly" in component.clientProps && component.clientProps.readOnly, true, name);
+  }
 });
 
 test("payload config names the parts of a custom order as its customer reads them", async () => {

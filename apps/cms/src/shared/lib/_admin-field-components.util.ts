@@ -1,4 +1,4 @@
-import type { CollectionConfig, DateField, Field, NumberField } from "payload";
+import type { CollectionConfig, DateField, Field, NumberField, TextField } from "payload";
 
 import { match, P } from "ts-pattern";
 
@@ -79,9 +79,32 @@ function attachPercentComponent(field: NumberField): NumberField {
   } as NumberField;
 }
 
+/** A component of the package, such as the one for a Sheba, gets only the lock of the permissions, as a date does. */
+function handOnLock(field: TextField): TextField {
+  const component = field.admin?.components?.Field;
+
+  if (!field.admin?.readOnly || !component || typeof component === "string") {
+    return field;
+  }
+
+  return {
+    ...field,
+    admin: {
+      ...field.admin,
+      components: {
+        ...field.admin.components,
+        Field: { ...component, clientProps: { ...component.clientProps, readOnly: true } },
+      },
+    },
+  };
+}
+
 function attachComponents(field: Field): Field {
   if (field.type === "date") {
     return attachDateComponents(field);
+  }
+  if (field.type === "text") {
+    return handOnLock(field);
   }
 
   return holdsBasisPoints(field) ? attachPercentComponent(field) : field;

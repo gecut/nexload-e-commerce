@@ -142,6 +142,23 @@ test("a read-only field inside a tab gets the class field-stored", () => {
   });
 });
 
+test("a stored text with a component of its own hands its lock to that component", () => {
+  const path = "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent";
+  const sheba = (readOnly?: boolean): Field => ({
+    name: "sheba",
+    type: "text",
+    admin: { components: { Field: { clientProps: { kind: "sheba" }, path } }, ...(readOnly === undefined ? {} : { readOnly }) },
+  });
+  const propsOf = (field: Field) => {
+    const [attached] = attachFieldComponents([field]);
+
+    return (attached?.admin?.components as { Field: { clientProps: object; path: string } }).Field;
+  };
+
+  assert.deepEqual(propsOf(sheba(true)), { clientProps: { kind: "sheba", readOnly: true }, path });
+  assert.deepEqual(propsOf(sheba()), { clientProps: { kind: "sheba" }, path }, "the permissions lock it");
+});
+
 test("a number that holds basis points gets the percent field, and no column or filter", () => {
   const [discount, tax, price] = attachFieldComponents([
     { name: "basisPoints", type: "number", min: 1 },
