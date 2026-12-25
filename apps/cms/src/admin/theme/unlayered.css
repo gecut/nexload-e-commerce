@@ -115,3 +115,18 @@
     transition: none;
   }
 }
+
+/* The cross of a list drawer. Payload loads its own style after this one, also without a layer, so `button` counts. */
+@media (pointer: coarse) {
+  button.close-modal-button {
+    display: grid;
+    place-content: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    margin: calc((20px - var(--spacing-control)) / 2);
+  }
+
+  button.close-modal-button svg {
+    inset: auto;
+  }
+}
