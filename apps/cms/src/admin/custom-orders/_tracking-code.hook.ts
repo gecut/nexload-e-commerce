@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { checkCodeToSend } from "./_code-to-send.util";
+import { checkCodeToSave, checkCodeToSend } from "./_code-to-send.util";
 
 type TrackingCodeInput = {
   /** Clears the refusal of the panel. */
@@ -38,7 +38,7 @@ export function useTrackingCode({ dismiss, required, stored }: TrackingCodeInput
       value,
     },
     saveOnly: async (send) => {
-      const checked = checkCodeToSend(value, { required: true, stored });
+      const checked = checkCodeToSave(value, stored);
 
       if (!checked.ok) refuse(checked.message);
       else if (checked.trackingCode === undefined) {

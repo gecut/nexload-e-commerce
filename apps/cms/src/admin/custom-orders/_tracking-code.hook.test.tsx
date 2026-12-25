@@ -37,14 +37,3 @@ void test("the button that only saves sends no unchanged code: a colleague may h
   });
   assert.deepEqual(steps, ["dismiss"]);
 });
-
-void test("the button that only saves needs a code", async () => {
-  const { box, steps } = untouchedBox(null);
-
-  await box.saveOnly(async (code) => {
-    steps.push(`send ${code}`);
-
-    return true;
-  });
-  assert.deepEqual(steps, ["dismiss"]);
-});

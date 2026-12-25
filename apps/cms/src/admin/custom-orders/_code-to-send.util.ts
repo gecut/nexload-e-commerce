@@ -17,3 +17,8 @@ export function checkCodeToSend(
 
   return { ok: true, trackingCode: checked.code === "" || checked.code === stored ? undefined : checked.code };
 }
+
+/** The same for the button that only saves the code. It always needs one, also where the shipping does not. */
+export function checkCodeToSave(text: string, stored: string | null): CodeCheck {
+  return checkCodeToSend(text, { required: true, stored });
+}

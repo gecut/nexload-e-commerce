@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkCodeToSend } from "./_code-to-send.util";
+import { checkCodeToSave, checkCodeToSend } from "./_code-to-send.util";
 
 const EMPTY = "کد رهگیری را بنویسید.";
 
@@ -23,4 +23,10 @@ void test("an empty box ships only when no code is needed and none is stored", (
 
 void test("a wrong code never ships", () => {
   assert.equal(checkCodeToSend("ab", { required: false, stored: null }).ok, false);
+});
+
+void test("the button that only saves needs a code, sends a new one and leaves the stored one alone", () => {
+  assert.deepEqual(checkCodeToSave("", null), { message: EMPTY, ok: false });
+  assert.deepEqual(checkCodeToSave("1234-AC", "1234-AB"), { ok: true, trackingCode: "1234-AC" });
+  assert.deepEqual(checkCodeToSave("1234-AB", "1234-AB"), { ok: true, trackingCode: undefined });
 });
