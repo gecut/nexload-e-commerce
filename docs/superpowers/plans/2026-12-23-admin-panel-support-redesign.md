@@ -1078,7 +1078,7 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - [ ] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, `type: 'date'` instead of `'text'`.
 - [ ] **Step 4: Implement**: pass `field={{ ...props.field, type: "text" }}` (with a cast) to `DefaultCell`. Reason for the comment: Payload's own date cell parses `cellData` again and throws `RangeError: Invalid time value`.
 - [ ] **Step 5:** Run the test again and `pnpm -C packages/payload-fields lint`. Expected: PASS.
-- [ ] **Step 6: To prove** in Task 33: the lists of customers, discounts, articles and notifications open without the `field` workaround of Task 2. This is a trial: take the workaround out by hand, look at the lists, and put it back before the commit. Its removal is later work.
+- [x] **Step 6: To prove** in Task 33: the lists of customers, discounts, articles and notifications open without the `field` workaround of Task 2. This is a trial: take the workaround out by hand, look at the lists, and put it back before the commit. Its removal is later work.
 - [ ] **Step 7: Commit** `fix(payload-fields): keep Payload's date cell away from formatted Jalali text`
 
 ### Task 29: An unreadable date or amount reaches the server
@@ -1109,7 +1109,7 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - [ ] **Step 4: Implement.** Load `skills/logger/SKILL.md` before the `catch` of `money-field.tsx:38` changes; a typing mistake is not logged. In the date field the client rule becomes "the value is `UNREADABLE_ENTRY`", and day, time and selection come from the **last readable value**: the newest value that was not `UNREADABLE_ENTRY`, at first `value`, or `initialValue` of `useField` after a remount. Without it a half-typed entry would lose the day or the time.
 - [ ] **Step 5: README caveat and skills**: a draft save skips validation unless `versions.drafts.validate` is `true`; without it an unreadable amount is stored as `null` and an unreadable date ends in a server error (measured with 4.2.0 on SQLite).
 - [ ] **Step 6:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
-- [ ] **Step 7: To prove** in Task 33: with the fixed word in a date field, a change of tab and back and a form-state refresh throw nothing. Fallback: a 4.3.1 that guards the failing read.
+- [x] **Step 7: To prove** in Task 33: with the fixed word in a date field, a change of tab and back and a form-state refresh throw nothing. Fallback: a 4.3.1 that guards the failing read.
 - [ ] **Step 8: Commit** `fix(payload-fields): refuse unreadable dates and amounts instead of saving something else`
 
 ### Task 30: The calendar opens on demand and offers later years
@@ -1139,7 +1139,7 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - [ ] **Step 2:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, the calendar is there before a click.
 - [ ] **Step 3: Implement.** Focus goes back to the input after a chosen day and after `Escape`. The calendar floats: inline `position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: var(--z-popup); background: var(--theme-elevation-0)`. Everything else is left to the consumer's CSS.
 - [ ] **Step 4:** Run `pnpm -C packages/payload-fields test`, `test:tz` and `lint`. Expected: PASS.
-- [ ] **Step 5: To prove** in Task 33: (a) `Escape` in a document drawer closes only the calendar (fallback: a `keydown` listener on `window` in the capture phase while the calendar is open); (b) no drawer, array row or card cuts the calendar off (fallback: `position: static`, so it pushes the content down); (c) an editable date does not flash as plain text while a page loads or saves (fallback: `readOnly` counts only when `useField` reports no `formInitializing` or `formProcessing`).
+- [x] **Step 5: To prove** in Task 33: (a) `Escape` in a document drawer closes only the calendar (fallback: a `keydown` listener on `window` in the capture phase while the calendar is open); (b) no drawer, array row or card cuts the calendar off (fallback: `position: static`, so it pushes the content down); (c) an editable date does not flash as plain text while a page loads or saves (fallback: `readOnly` counts only when `useField` reports no `formInitializing` or `formProcessing`).
 - [ ] **Step 6: Commit** `feat(payload-fields): open the Jalali calendar on demand and let it reach later years`
 
 ### Task 31: The slug field has one button and a follow rule
@@ -1166,7 +1166,7 @@ assert.deepEqual(cell({ name: "createdAt", type: "text", admin: {} }).field, {
 - [ ] **Step 3:** Run `pnpm -C packages/payload-fields test`. Expected: FAIL, two buttons and a function that counts as `true`.
 - [ ] **Step 4: Implement.** Open or closed is local state and starts closed, whatever lock is stored. The lock **stays false** after «ساخت خودکار از عنوان»: with a true lock and an unchanged title, `format-slug.ts:75` returns the stored slug and the new link is lost (measured). Without `generator` the browser uses `formatSlug` from `../slug/format-slug`.
 - [ ] **Step 5:** Run `pnpm -C packages/payload-fields test`, `test:sqlite` and `lint`. Expected: PASS.
-- [ ] **Step 6: To prove** in Task 33: «ساخت خودکار از عنوان» and a save with an unchanged title keep the new link after a reload. Fallback: a 4.3.1; until then the link is typed by hand.
+- [x] **Step 6: To prove** in Task 33: «ساخت خودکار از عنوان» and a save with an unchanged title keep the new link after a reload. Fallback: a 4.3.1; until then the link is typed by hand.
 - [ ] **Step 7: Commit** `feat(payload-fields): give the slug field one button, labels and a follow rule`
 
 ### Task 32: Release notes and hand-over (STOP)
@@ -1208,8 +1208,8 @@ If not, start with Task 34, finish the rest of phase 5 and do this task last. Ne
 - Consumes from 4.3.0: `calendarYearsAhead?: number`, `SlugFollowRule = boolean | ((storedDocument) => boolean)` for `regenerateOnSourceChange`, `labels?: { change?; generate? }` with `{ fa, en }`, the class names of Tasks 30 and 31
 - Produces: `canonicalSlug(options?: SlugFieldOptions)`, same name and return type. New defaults: the link does not follow the title; label, help text, lock label and both button labels come from the copy file, §لینک صفحه. `options` override each of them.
 
-- [ ] **Step 1:** Set both versions to exactly `4.3.0`, run `pnpm install`, then `pnpm check-types`. Expected: PASS before any other change.
-- [ ] **Step 2: Write the failing tests.** `canonical-slug.util.test.ts` compiles an entity with `payloadFields(entity).field("slug")` and runs its `beforeValidate` hooks without `req` (then no database is asked):
+- [x] **Step 1:** Set both versions to exactly `4.3.0`, run `pnpm install`, then `pnpm check-types`. Expected: PASS before any other change.
+- [x] **Step 2: Write the failing tests.** `canonical-slug.util.test.ts` compiles an entity with `payloadFields(entity).field("slug")` and runs its `beforeValidate` hooks without `req` (then no database is asked):
 
 | Case                                     | Stored                                              | Sent                             | Result          |
 | ---------------------------------------- | --------------------------------------------------- | -------------------------------- | --------------- |
@@ -1221,12 +1221,12 @@ If not, start with Task 34, finish the rest of phase 5 and do this task last. Ne
 
 Also: the label is «لینک صفحه», for `hatModelEntity` «لینک مدل», the help of `articles.slug` is its own text, for all seven screens the lock label «قفل لینک». In the resolver test every `date` field that is not read-only has `calendarYearsAhead: 1` in the `clientProps` of its `Field` component.
 
-- [ ] **Step 3:** Run `cd packages/schema && bun test src/modules/fields/canonical-slug.util.test.ts`. Expected: FAIL, the second and fourth case give `کلاه-تابستانی`.
-- [ ] **Step 4: Implement.** `canonicalSlug` puts `regenerateOnSourceChange: false` and the texts before `options`; `overrides.slug` and `overrides.lock` are merged key by key. Articles pass `(stored) => stored.publishedAt == null`: `publishedAt` is written at the first publication and survives taking the article off the site (`article-publication.before-change.ts:38-51`). Articles and article categories lose their own «نامک» labels. `articles` passes its own help (copy file, §مقاله‌ها, row `slug`) as `overrides.slug.admin.description`; hat models pass the label «لینک مدل».
+- [x] **Step 3:** Run `cd packages/schema && bun test src/modules/fields/canonical-slug.util.test.ts`. Expected: FAIL, the second and fourth case give `کلاه-تابستانی`.
+- [x] **Step 4: Implement.** `canonicalSlug` puts `regenerateOnSourceChange: false` and the texts before `options`; `overrides.slug` and `overrides.lock` are merged key by key. Articles pass `(stored) => stored.publishedAt == null`: `publishedAt` is written at the first publication and survives taking the article off the site (`article-publication.before-change.ts:38-51`). Articles and article categories lose their own «نامک» labels. `articles` passes its own help (copy file, §مقاله‌ها, row `slug`) as `overrides.slug.admin.description`; hat models pass the label «لینک مدل».
   - In the same commit `articles.publishedAt` and `pages.publishedAt` get `admin.readOnly: true`. Both collections save drafts without validation, so an unreadable date would reach the database and end in a server error.
-- [ ] **Step 5:** In `controls.css` replace the rules for the always-open calendar and the two slug buttons by rules for the new class names: the box, ring and read-only rules of Task 8 move from `.jalali-date-field > input` to `.jalali-date-field__input`, because the input is no longer a direct child; the calendar floats with the shadow token of the overlays, the link is ink text, its button is a quiet button of at least 44 px on touch. The rule that hides the calendar of read-only dates (Task 2, step 5) goes, because 4.3.0 shows them as text. The date-cell workaround of Task 2 stays; the design lists its removal under "Later".
-- [ ] **Step 6:** Run `generate:importmap`, `generate:types`, the migration check, `bun test` in `packages/schema` and `apps/cms`, `pnpm check-nexload-adoption`. Expected: PASS, no migration file. Set `4.3.0` in the two adoption rows.
-- [ ] **Step 7: Check in the panel**, 390 and 1280 px, as employee (a new product, its variant, a discount) and as admin (an article):
+- [x] **Step 5:** In `controls.css` replace the rules for the always-open calendar and the two slug buttons by rules for the new class names: the box, ring and read-only rules of Task 8 move from `.jalali-date-field > input` to `.jalali-date-field__input`, because the input is no longer a direct child; the calendar floats with the shadow token of the overlays, the link is ink text, its button is a quiet button of at least 44 px on touch. The rule that hides the calendar of read-only dates (Task 2, step 5) goes, because 4.3.0 shows them as text. The date-cell workaround of Task 2 stays; the design lists its removal under "Later".
+- [x] **Step 6:** Run `generate:importmap`, `generate:types`, the migration check, `bun test` in `packages/schema` and `apps/cms`, `pnpm check-nexload-adoption`. Expected: PASS, no migration file. Set `4.3.0` in the two adoption rows.
+- [x] **Step 7: Check in the panel**, 390 and 1280 px, as employee (a new product, its variant, a discount) and as admin (an article):
   - An unreadable date and `125هزار` as a price refuse the save, the reason stands beside the field and the typed text stays (proves check 13 for dates and amounts).
   - `publishedAt` of an article and of a page is text and cannot be typed.
   - The sentence beside a wrong date comes from the package: «تاریخ معتبر نیست.». Task 29 has no option for this text, so a longer sentence cannot be set from here. The copy file has the short sentence of the package; do not wrap the component.
@@ -1234,7 +1234,7 @@ Also: the label is «لینک صفحه», for `hatModelEntity` «لینک مدل
   - A new article typed slowly gets its link from the whole title; after publication a new title keeps the link (proves check 17). A new title of a saved product keeps its link.
   - «ساخت خودکار از عنوان», then save and reload: the new link is there.
   - To prove: every point above and the points that Tasks 28 to 31 hand to this task, each with its fallback there; the package was never seen in a panel before. Any fallback inside the package needs a 4.3.1 from the owner: write the fault down, set both versions back to `4.2.0` and leave this task open. No local repair.
-- [ ] **Step 8: Commit** `feat(cms): adopt payload-fields 4.3.0 and keep public links stable`
+- [x] **Step 8: Commit** `feat(cms): adopt payload-fields 4.3.0 and keep public links stable`
 
 ### Task 34: Status tabs, cells and phone cards
 
