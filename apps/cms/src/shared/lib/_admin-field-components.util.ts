@@ -84,7 +84,7 @@ const listCell = (name: string) => `@/admin/lists/${name}`;
 
 /** The cell of a list for this field, or nothing when the one of Payload is right. */
 const readableCell = (field: Field) => match(field)
-  .with({ name: "status", type: "select" }, { type: "checkbox" }, () => listCell("status-cell.comp.client#StatusCell"))
+  .with({ name: P.union("outcome", "status"), type: "select" }, { type: "checkbox" }, () => listCell("status-cell.comp.client#StatusCell"))
   .with({ name: "customerSnapshot", type: "group" }, () => listCell("buyer-cell.comp.client#BuyerCell"))
   .with({ name: P.when((name) => mobiles.has(name)), type: "text" }, () => ({
     clientProps: { kind: "mobile" },

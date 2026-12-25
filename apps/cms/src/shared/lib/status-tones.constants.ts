@@ -3,9 +3,10 @@ import type { Config } from "@/generated/payload-types";
 export type StatusTone = "danger" | "neutral" | "success" | "waiting";
 
 type Collections = Config["collections"];
+/** The values of the field `status`; the check of a gateway calls it `outcome`. */
 type StatusOf<Slug extends keyof Collections> = Collections[Slug] extends { status?: infer Status }
   ? Extract<Status, string>
-  : never;
+  : Collections[Slug] extends { outcome: infer Outcome } ? Extract<Outcome, string> : never;
 type ToneMap = { [Slug in keyof Collections]?: { [Status in StatusOf<Slug>]?: Exclude<StatusTone, "neutral"> } };
 
 /*
@@ -27,6 +28,7 @@ const statusTones: ToneMap = {
   "payment-invoices": { paid: "success" },
   "payment-refunds": { failed: "danger", succeeded: "success" },
   "payment-tasks": { failed: "danger", succeeded: "success" },
+  "payment-verifications": { failed: "danger", succeeded: "success" },
   payments: { failed: "danger", paid: "success" },
   products: { published: "success" },
   reviews: { approved: "success", pending: "waiting" },

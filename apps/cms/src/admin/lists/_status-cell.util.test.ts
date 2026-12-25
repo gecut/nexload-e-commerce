@@ -20,6 +20,11 @@ test("a status shows the words of its option and the colour of its collection", 
   assert.deepEqual(view(status, "paid", "order-refunds"), { text: "پرداخت‌شده", tone: "success" });
 });
 
+test("the result of a gateway check has the colours of a payment", () => {
+  assert.equal(view(status, "succeeded", "payment-verifications").tone, "success");
+  assert.equal(view(status, "failed", "payment-verifications").tone, "danger");
+});
+
 test("an account that is open has the colour of a switch that is on, and an open cart has none", () => {
   for (const [collection, tone] of [["customers", "success"], ["staff", "success"], ["carts", "neutral"]] as const) {
     assert.equal(view(status, "active", collection).tone, tone, collection);
