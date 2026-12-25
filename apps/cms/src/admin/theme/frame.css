@@ -27,6 +27,13 @@
   white-space: nowrap;
 }
 
+@media (max-width: 768px) {
+  .step-nav > a:not(.step-nav__home):nth-last-child(3) {
+    flex-shrink: var(--list-crumb-shrink, 0);
+    min-width: 40px;
+  }
+}
+
 /* Payload's box is 18px and cuts the mark; with the size of the mark the focus ring also stands around it. */
 .step-nav__home {
   width: auto;

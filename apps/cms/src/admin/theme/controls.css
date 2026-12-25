@@ -371,6 +371,8 @@ label.field-label:not(.unstyled) {
 ) {
   --title-direction: ltr;
   --title-side: end;
+  /* On a phone the name of the list gives way first: the end of a number tells one order from the next. */
+  --list-crumb-shrink: 1000;
 }
 
 .render-title,
