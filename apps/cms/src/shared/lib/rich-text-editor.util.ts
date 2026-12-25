@@ -1,7 +1,8 @@
-import type { Field } from "payload";
+import type { Field, RichTextField } from "payload";
 
 import { createEditor, defineEditorPreset, type EditorPreset } from "@nexload-sdk/payload-editor";
 
+import { headingSizes, keepHeadingSizes } from "./_heading-sizes.before-validate";
 import { mapFields } from "./_map-fields.util";
 
 /** `short` is for an answer of a few sentences, `long` for the text of a page. */
@@ -27,7 +28,7 @@ const long = defineEditorPreset({
   features: {
     ...short.features,
     blockquote: true,
-    heading: { sizes: ["h2", "h3"] },
+    heading: { sizes: [...headingSizes] },
     upload: { allowedCollections: ["media"], maxDepth: 1 },
   },
 });
@@ -39,14 +40,22 @@ export function createShopEditor(preset: ShopEditorPreset): ReturnType<typeof cr
   return createEditor({ preset: presets[preset] });
 }
 
+function withEditor(field: RichTextField, preset: ShopEditorPreset): RichTextField {
+  const editor = createShopEditor(preset);
+
+  if (preset === "short") return { ...field, editor };
+
+  const beforeValidate = [...field.hooks?.beforeValidate ?? [], keepHeadingSizes];
+
+  return { ...field, editor, hooks: { ...field.hooks, beforeValidate } };
+}
+
 export function configureRichTextEditor(
   fields: Field[],
   fieldName: string,
   preset: ShopEditorPreset,
 ): Field[] {
   return mapFields(fields, (field) => (
-    field.type === "richText" && field.name === fieldName
-      ? { ...field, editor: createShopEditor(preset) }
-      : field
+    field.type === "richText" && field.name === fieldName ? withEditor(field, preset) : field
   ));
 }
