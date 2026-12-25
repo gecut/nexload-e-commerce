@@ -17,6 +17,7 @@ function save(dates: Dates) {
 }
 
 const noon = "2026-12-24T08:30:00.000Z";
+const WRONG_ORDER = "تاریخ پایان نباید قبل از تاریخ شروع باشد.";
 const wholeDay = { endsAt: "2026-12-24T20:29:59.999Z", startsAt: "2026-12-23T20:30:00.000Z" };
 
 test("a code for one day runs from the first to the last moment of that day in Tehran", () => {
@@ -37,7 +38,7 @@ test("a code that ends before it starts is refused", () => {
     (error) => (
       error instanceof APIError
       && error.status === 400
-      && error.message === "تاریخ پایان نباید قبل از تاریخ شروع باشد."
+      && error.message === WRONG_ORDER
     ),
   );
 });
@@ -77,4 +78,40 @@ test("a code without a kind is refused, switched on or off", () => {
     assert.throws(update({ kind: null }, { ...wholeDay, active, basisPoints: 1500, kind: "percentage" }), { message });
     assert.throws(update({ active }, { ...wholeDay, kind: null }), { message });
   }
+});
+
+test("a date that is sent alone is checked against the stored one, and both become whole days", () => {
+  const [validate] = Discounts.hooks?.beforeValidate ?? [];
+  const stored = { basisPoints: 1500, endsAt: "2026-12-26T08:30:00.000Z", kind: "percentage", startsAt: noon };
+  const update = (data: Dates) => validate?.({ data, operation: "update", originalDoc: stored } as never) as Dates;
+
+  const { endsAt, startsAt } = update({ startsAt: "2026-12-25T08:30:00.000Z" });
+
+  assert.deepEqual({ endsAt, startsAt }, { endsAt: "2026-12-26T20:29:59.999Z", startsAt: "2026-12-24T20:30:00.000Z" });
+  assert.throws(() => update({ startsAt: "2026-12-27T08:30:00.000Z" }), { message: WRONG_ORDER });
+  assert.throws(() => update({ endsAt: "2026-12-23T08:30:00.000Z" }), { message: WRONG_ORDER });
+});
+
+test("a code that was stored at noon gets its whole days when another field is saved", () => {
+  const [validate] = Discounts.hooks?.beforeValidate ?? [];
+  const originalDoc = { basisPoints: 1500, endsAt: noon, kind: "percentage", startsAt: noon };
+  const { endsAt, startsAt } = validate?.({ data: { usageLimit: 5 }, operation: "update", originalDoc } as never) as Dates;
+
+  assert.deepEqual({ endsAt, startsAt }, wholeDay);
+});
+
+test("a date is read in Tehran, however it is written", () => {
+  for (const day of [new Date(noon), "2026-12-24T23:00:00", "2026-12-24"]) {
+    const { endsAt, startsAt } = save({ endsAt: day, startsAt: day });
+
+    assert.deepEqual({ endsAt, startsAt }, wholeDay);
+  }
+  assert.throws(() => save({ endsAt: new Date("2026-12-23T08:30:00.000Z"), startsAt: noon }), { message: WRONG_ORDER });
+});
+
+test("a year that the calendar does not know is refused", () => {
+  const refusal = { message: "تاریخ شروع یا پایان درست نیست. تاریخ دیگری انتخاب کنید.", status: 400 };
+
+  assert.throws(() => save({ endsAt: noon, startsAt: "0001-01-01T08:30:00.000Z" }), refusal);
+  assert.throws(() => save({ endsAt: "9999-12-31T08:30:00.000Z", startsAt: noon }), refusal);
 });

@@ -6,14 +6,23 @@ import { match } from "ts-pattern";
 
 import { endOfTehranDay, nobody, serviceOrStaff, staffOnly, startOfTehranDay } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
+import { type DateInput, TEHRAN_TIME_ZONE, toValidDate } from "@nexload-sdk/persian/date";
 
 import { validateDiscountScopeChange } from "./_discount-scope.before-change";
 
-/** The date that a person chose, or nothing. A cleared date is `null`, which `Date` would read as a day in 1970. */
-function chosenDay(value: unknown): Date | null {
-  const day = typeof value === "string" ? new Date(value) : null;
+/** The first or the last moment of the day that a person chose, or `null` when the value is no date. */
+function edgeOfChosenDay(value: DateInput | null | undefined, edgeOf: (day: Date) => Date): Date | null {
+  const day = toValidDate(value, { timeZone: TEHRAN_TIME_ZONE, });
 
-  return day && !Number.isNaN(day.getTime()) ? day : null;
+  try {
+    return day && edgeOf(day);
+  }
+  catch (error) {
+    // The calendar knows the years from about 622 to 3177. The panel sends no other, but a call may.
+    throw error instanceof RangeError
+      ? new APIError("تاریخ شروع یا پایان درست نیست. تاریخ دیگری انتخاب کنید.", 400)
+      : error;
+  }
 }
 
 const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) => {
@@ -44,11 +53,9 @@ const validateDiscount: CollectionBeforeValidateHook = ({ data, originalDoc, }) 
   Object.assign(value, patch);
 
   // A code runs for whole days in Tehran. What is no date stays as it is, and the check of its own field answers.
-  const firstDay = chosenDay(value.startsAt);
-  const lastDay = chosenDay(value.endsAt);
-  const startsAt = firstDay && startOfTehranDay(firstDay);
+  const startsAt = edgeOfChosenDay(value.startsAt, startOfTehranDay);
   // The shop refuses a code from `endsAt` on, so this is the last moment of the day and not its last minute.
-  const endsAt = lastDay && endOfTehranDay(lastDay);
+  const endsAt = edgeOfChosenDay(value.endsAt, endOfTehranDay);
 
   if (startsAt && endsAt && endsAt <= startsAt) {
     throw new APIError("تاریخ پایان نباید قبل از تاریخ شروع باشد.", 400);
