@@ -108,6 +108,11 @@ test("the panel and its editor speak plain Persian, and English keeps its words"
   assert.equal(say("authentication:apiKey"), "کلید اتصال");
   assert.equal(say("general:dashboard"), "شروع کار");
   assert.equal(say("general:searchBy", { label: "نام" }), "جست‌وجو: نام");
+  // The browser title of a page for a new entry: «افزودن - مدل کلاه - …».
+  assert.equal(say("general:creating"), "افزودن");
+  assert.equal(say("general:confirmDeletion"), "حذف");
+  // Payload writes `...` after this one itself.
+  assert.equal(say("general:loading"), "کمی صبر کنید");
 
   const fields = collections.find(({ slug }) => slug === "service-accounts")?.fields ?? [];
   const mark = fields.filter((field) => "name" in field && field.name === "hasAPIKey");
@@ -116,6 +121,7 @@ test("the panel and its editor speak plain Persian, and English keeps its words"
   assert.ok(mark[0] && "label" in mark[0] && "virtual" in mark[0]);
   assert.equal(mark[0].label, "کلید اتصال ثبت شده است");
   assert.equal(mark[0].virtual, true);
+  assert.equal(mark[0].admin?.disableBulkEdit, true, "nobody can set it, so several rows at once cannot either");
 });
 
 const partsOf = (text = "") => new Set(text.match(/\{\{.*?\}\}|<\/?\d+>/gu));

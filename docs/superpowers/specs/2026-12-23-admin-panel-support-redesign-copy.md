@@ -1872,13 +1872,13 @@
 | `general:saving` | در حال ذخیره... | در حال ذخیره… | — | bundle |
 | `general:submitting` | در حال ارسال... | کمی صبر کنید… | — | bundle |
 | `general:submissionSuccessful` | با موفقیت ارسال شد. | ثبت شد. | — | bundle |
-| `general:creating` | در حال ایجاد... | کمی صبر کنید… | — | bundle |
+| `general:creating` | در حال ایجاد... | افزودن | — | bundle |
 | `general:updating` | در حال به‌روزرسانی... | در حال ذخیره… | — | bundle |
 | `general:updatedSuccessfully` | با موفقیت به‌روزرسانی شد. | ذخیره شد. | — | bundle |
 | `general:updatedLabelSuccessfully` | {{label}} با موفقیت به‌روزرسانی شد. | {{label}} ذخیره شد. | — | bundle |
 | `general:successfullyCreated` | {{label}} با موفقیت ایجاد شد. | {{label}} اضافه شد. | — | bundle |
 | `general:updatedCountSuccessfully` | {{count}} {{label}} با موفقیت به‌روزرسانی شد. | {{count}} مورد ذخیره شد. | — | bundle |
-| `general:loading` | در حال بارگذاری... | کمی صبر کنید… | — | bundle |
+| `general:loading` | در حال بارگذاری... | کمی صبر کنید | — | bundle |
 | `general:leaveWithoutSaving` | خروج بدون ذخیره | بدون ذخیره خارج می‌شوید؟ | — | bundle |
 | `general:changesNotSaved` | تغییرات شما ذخیره نشده‌اند. … | تغییرات شما ذخیره نشده است. اگر خارج شوید، از بین می‌رود. | — | bundle |
 | `general:leaveAnyway` | بله، خارج شو | خارج می‌شوم | — | bundle |
@@ -1888,7 +1888,7 @@
 | `general:duplicateWithoutSaving` | ایجاد کپی بدون ذخیره تغییرات | ساختن کپی بدون تغییرات | — | bundle |
 | `general:duplicate` | ایجاد کپی | ساختن کپی | — | bundle |
 | `general:successfullyDuplicated` | کپی از {{label}} با موفقیت ایجاد شد. | کپی {{label}} ساخته شد. | — | bundle |
-| `general:confirmDeletion` | تأیید حذف | حذف این مورد | — | bundle |
+| `general:confirmDeletion` | تأیید حذف | حذف | — | bundle |
 | `general:aboutToDelete` | آیا از حذف {{label}} "{{title}}" مطمئن هستید؟ | {{label}} «{{title}}» حذف شود؟ | — | bundle |
 | `general:aboutToDeleteCount_one` | آیا از حذف {{count}} {{label}} مطمئن هستید؟ | {{count}} مورد حذف شود؟ | — | bundle |
 | `general:aboutToDeleteCount_many` | همان | {{count}} مورد حذف شود؟ | — | bundle |
