@@ -1309,7 +1309,7 @@ export function statusCellView(
 **Interfaces:**
 
 - Consumes: `FormEntry`, `applyFormView` (Task 27); the entries `customers` and `inquiries` with their `list` (Task 14); `inverseJoinField(collection, on, label?)` (Task 21); `useStaffPanel(load)` → `{ blocked, busy, refusal, run }` with `run(call, { done, place })`, `PanelButton` (Task 24); the existing operation `reviews.moderate({ reviewId, status: "approved" | "rejected" })` → `{ reviewId, status }` (`packages/contracts/src/modules/reviews/cms.contract.ts:30-46`)
-- Produces: `formOutline(fields: Field[]): unknown[]` in `test/admin-form.ts`: visible fields only; a name for a field, an array for a row, `{ [label]: […] }` for a section or tab, `{ sidebar: […] }` first. Tasks 36 to 39 use it.
+- Produces: `formOutline(fields: Field[]): unknown[]` in `test/admin-form.ts`: visible fields only; a name for a field, an array for a row, `{ [label]: […] }` for a section or tab, `{ sidebar: […] }` first. Tasks 36 to 39 use it. A named group is `{ [name]: […] }`, a technical part `{ "اطلاعات فنی": […] }`, a row with `when` an array, each tab an object of its own, a list (`array`) one name. It throws for a section or tab without a plain label; the test skips what Payload adds later.
 - Produces: `moderationChoices(status: Review["status"] | null | undefined): readonly ("approved" | "rejected")[]`
 
 - [x] **Step 1: Write the failing config tests** against `await configPromise` of `payload.config.ts`. For `customers`, `reviews`, `inquiries` the outline equals the row of Appendix A, and columns, search and tabs equal the row of Appendix B; for `addresses`, `carts`, `cart-items`, `wishlist-items` the outline is the entity order. One written out, the others in the same way:
