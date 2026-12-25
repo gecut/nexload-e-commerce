@@ -163,6 +163,8 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
           discount: checkout.discount.id,
           order: order.id,
         },
+        // Nobody reads the answer. Without this it would load the code with its tables while the code is locked.
+        depth: 0,
         overrideAccess: false,
         req,
         user: req.user,
