@@ -31,6 +31,6 @@ export const paymentSettlementEntity = defineEntity({
       required: true,
       values: paymentSettlementKinds,
     }),
-    amount: canonicalMoney("amount"),
+    amount: canonicalMoney("amount", { overrides: { label: "مبلغ", }, }),
   },
 });
