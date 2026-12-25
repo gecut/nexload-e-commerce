@@ -4,7 +4,7 @@ import test from "node:test";
 import { captureLogs } from "@repo/observability/testing";
 import { notFound, redirect } from "next/navigation";
 
-import { renderCard, textOf } from "../../../test/dashboard-fixtures";
+import { renderCard, resultAfterTimeLimit, textOf } from "../../../test/dashboard-fixtures";
 import { loadWidget } from "./_load-widget.service";
 import { WidgetCard } from "./widget-card.comp";
 
@@ -39,6 +39,16 @@ void test("a load that throws is failed, writes one log line, and its card says 
 
   assert.match(html, /<h2[^>]*>موجودی<\/h2>/u);
   assert.ok(html.includes(FAILED));
+});
+
+void test("a load that never answers is failed after 5 seconds, with one log line", async (context) => {
+  const capture = captureLogs("cms", "trace");
+  const result = await resultAfterTimeLimit(context, () => loadWidget("income", () => new Promise(() => {})));
+
+  assert.deepEqual(result, { status: "failed" });
+  assert.deepEqual(capture.records().map(({ event, level, widget }) => [event, level, widget]), [
+    ["admin.widget.failed", "warn", "income"],
+  ]);
 });
 
 void test("a load that throws before it returns a promise is failed, too", async () => {

@@ -28,7 +28,7 @@ void test("on the first day nothing is low, and the limit is the one the shop sh
 });
 
 void test("reading the limit and the models leaves the request of the widget as it was", async () => {
-  const calls: { overrideAccess?: boolean; req?: unknown; user?: unknown }[] = [];
+  const calls: { overrideAccess?: boolean; req: { user: unknown } }[] = [];
   const { req } = createWidgetProps("employee", {
     find: async (call: (typeof calls)[number]) => {
       calls.push(call);
@@ -51,10 +51,10 @@ void test("reading the limit and the models leaves the request of the widget as 
   const [call, ...rest] = calls;
 
   assert.equal(rest.length, 0);
-  assert.equal(call?.req, undefined);
+  assert.notEqual(call?.req, req);
   // With the rights of the person who looks.
   assert.equal(call?.overrideAccess, false);
-  assert.equal(call.user, req.user);
+  assert.equal(call.req.user, req.user);
 });
 
 void test("a row names product, model and stock and opens the model; the link opens the same rows as a list", async () => {

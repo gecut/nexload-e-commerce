@@ -3,15 +3,15 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
+import { createStubDatabase, createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { BestSellersWidget } from "./best-sellers.comp";
 
-const databaseWith = (rows: object[]) => ({ db: { drizzle: { execute: async () => ({ rows }) } } });
+const databaseWith = (rows: object[]) => ({ db: createStubDatabase(async () => ({ rows })) });
 
 void test("an employee who asks for the card by its slug gets nothing, no read and no log line", async () => {
   const capture = captureLogs("cms", "trace");
   let calls = 0;
-  const payload = { db: { drizzle: { execute: async () => { calls += 1; } } } };
+  const payload = { db: createStubDatabase(async () => { calls += 1; }) };
 
   assert.equal(await BestSellersWidget(createWidgetProps("employee", payload)), null);
   assert.equal(calls, 0);
@@ -40,7 +40,7 @@ void test("without a sale the card says so", async () => {
 
 void test("a failed read leaves the title and one sentence, and one log line", async () => {
   const capture = captureLogs("cms", "trace");
-  const payload = { db: { drizzle: { execute: () => Promise.reject(new Error("table locked")) } } };
+  const payload = { db: createStubDatabase(() => Promise.reject(new Error("table locked"))) };
   const html = renderCard(await BestSellersWidget(createWidgetProps("admin", payload)));
 
   assert.equal(textOf(html), "|پرفروش‌های ۳۰ روز گذشته|این بخش خوانده نشد. صفحه را دوباره باز کنید.|");

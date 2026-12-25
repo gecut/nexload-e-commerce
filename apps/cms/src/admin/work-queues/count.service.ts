@@ -2,7 +2,7 @@ import type { Payload, ServerProps } from "payload";
 
 import { cache } from "react";
 
-import { currentCmsLogger } from "@/shared/lib";
+import { currentCmsLogger, panelRead } from "@/shared/lib";
 
 import { type QueueStage, type WorkQueue, workQueues } from "./queues.constants";
 
@@ -49,12 +49,15 @@ async function countStage(
   const queues = workQueues.filter((queue) => (
     queue.stage === stage && permissions?.collections?.[queue.collection]?.read
   ));
-  const results = await Promise.allSettled(queues.map(async (queue) => payload.count({
-    collection: queue.collection,
-    overrideAccess: false,
-    user,
-    where: { status: { equals: queue.status } },
-  })));
+  // Each count has a transaction of its own, so that one that fails does not take the others along.
+  const results = await Promise.allSettled(queues.map(async (queue) => panelRead({ payload, user }, (req) => (
+    payload.count({
+      collection: queue.collection,
+      overrideAccess: false,
+      req,
+      where: { status: { equals: queue.status } },
+    })
+  ))));
 
   const failedQueues = queues.filter((_, index) => results[index]?.status === "rejected");
   const firstFailure = results.find((result) => result.status === "rejected");

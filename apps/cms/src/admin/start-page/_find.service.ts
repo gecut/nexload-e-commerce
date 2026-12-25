@@ -1,6 +1,6 @@
 import type { Payload, ServerProps } from "payload";
 
-import { currentCmsLogger, type SearchableCollection, searchWhere } from "@/shared/lib";
+import { currentCmsLogger, panelRead, type SearchableCollection, searchWhere } from "@/shared/lib";
 
 /** `count` is null when the count failed, so that nobody reads a failure as "nothing found". */
 export type FoundCount = { collection: SearchableCollection; count: null | number };
@@ -43,7 +43,7 @@ export async function findEverywhere(
     return where ? [{ collection, where }] : [];
   });
   const results = await Promise.allSettled(searches.map(async ({ collection, where }) => (
-    payload.count({ collection, overrideAccess: false, user, where })
+    panelRead({ payload, user }, (req) => payload.count({ collection, overrideAccess: false, req, where }))
   )));
   const firstFailure = results.find((result) => result.status === "rejected");
 

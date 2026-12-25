@@ -9,6 +9,7 @@ import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/a
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { createStubDatabase } from "../../../test/dashboard-fixtures";
 import { DailyLinks } from "./daily-links.comp";
 
 type Hidden = ((args: { user: unknown }) => boolean) | boolean;
@@ -49,6 +50,7 @@ async function renderLinks({ counts = {}, hidden = {}, isSignedOut = false, path
 
       return { totalDocs: count };
     },
+    db: createStubDatabase(),
   };
   const props = {
     payload,

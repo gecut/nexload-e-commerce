@@ -1,9 +1,7 @@
 import type { CollectionSlug, PayloadRequest, Where } from "payload";
 
 import { readSmsCredit, readSmsSettings } from "@/modules/sms";
-import { startOfTehranDay } from "@/shared/lib";
-
-import { ownRequest } from "./_own-request.util";
+import { panelRead, startOfTehranDay } from "@/shared/lib";
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -28,8 +26,8 @@ export type SystemHealth = {
  */
 export async function readSystemHealth(req: PayloadRequest, now = new Date()): Promise<SystemHealth> {
   const [{ enabled }, { credit, readAt }, failedSms, unusualPayments, stuckPayments] = await Promise.all([
-    readSmsSettings(ownRequest(req)),
-    readSmsCredit(ownRequest(req)),
+    panelRead(req, readSmsSettings),
+    panelRead(req, readSmsCredit),
     countRows(req, "sms-messages", {
       status: { equals: "failed" },
       // The time it failed. It may have been queued long before.
@@ -49,8 +47,10 @@ export async function readSystemHealth(req: PayloadRequest, now = new Date()): P
   return { credit, creditReadAt: readAt, failedSms, smsEnabled: enabled, stuckPayments, unusualPayments };
 }
 
-async function countRows(req: PayloadRequest, collection: CollectionSlug, where: Where): Promise<number> {
-  const { totalDocs } = await req.payload.count({ collection, overrideAccess: false, user: req.user, where });
+async function countRows(pageRequest: PayloadRequest, collection: CollectionSlug, where: Where): Promise<number> {
+  const { totalDocs } = await panelRead(pageRequest, (req) => (
+    req.payload.count({ collection, overrideAccess: false, req, where })
+  ));
 
   return totalDocs;
 }

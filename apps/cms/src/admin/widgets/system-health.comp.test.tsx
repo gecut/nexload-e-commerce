@@ -7,7 +7,7 @@ import { createWidgetProps, renderCard, textOf } from "../../../test/dashboard-f
 import { readSystemHealth } from "./_system-health.service";
 import { SystemHealthWidget } from "./system-health.comp";
 
-type CountCall = { collection: string; overrideAccess?: boolean; req?: unknown; user?: unknown; where: object };
+type CountCall = { collection: string; overrideAccess?: boolean; req: { user: unknown }; where: object };
 
 type OwnRequest = { query?: { depth?: number } };
 
@@ -24,11 +24,13 @@ const shopWith = (settings: object, faults: Record<string, number> = {}) => ({
 const cardOf = async (shop: object) => renderCard(await SystemHealthWidget(createWidgetProps("admin", shop)));
 
 void test("each fault is counted in its own window, with the rights of the admin", async () => {
-  const calls: CountCall[] = [];
+  const calls: object[] = [];
   const { req } = createWidgetProps("admin", {
     ...shopWith(SMS_ON),
-    count: async (call: CountCall) => {
-      calls.push(call);
+    count: async ({ req: ownRequest, ...call }: CountCall) => {
+      // The cards share the request of the page, and Payload writes to the one it gets.
+      assert.notEqual(ownRequest, req);
+      calls.push({ ...call, user: ownRequest.user });
 
       return { totalDocs: calls.length };
     },
@@ -42,7 +44,6 @@ void test("each fault is counted in its own window, with the rights of the admin
     stuckPayments: 3,
     unusualPayments: 2,
   });
-  // No `req` in a call: Payload would write to it, and the cards share it.
   assert.deepEqual(calls, [
     {
       collection: "sms-messages",

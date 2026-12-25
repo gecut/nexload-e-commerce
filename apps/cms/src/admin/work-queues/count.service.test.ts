@@ -5,9 +5,10 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
+import { createStubDatabase, resultAfterTimeLimit } from "../../../test/dashboard-fixtures";
 import { countQueues } from "./count.service";
 
-type CountCall = { collection: string; where: { status: { equals: string } } };
+type CountCall = { collection: string; req: { user: unknown }; where: { status: { equals: string } } };
 
 const user = { collection: "staff", id: 1, role: "employee", status: "active" } as unknown as ServerProps["user"];
 
@@ -21,14 +22,15 @@ function permissionsFor(slugs: string[]): ServerProps["permissions"] {
 }
 
 /** A database that answers every count through `answer` and keeps the calls. */
-function stubPayload(answer: (collection: string) => number) {
-  const calls: CountCall[] = [];
+function stubPayload(answer: (collection: string) => number | Promise<number>) {
+  const calls: object[] = [];
   const payload = {
-    count: async (call: CountCall) => {
-      calls.push(call);
+    count: async ({ req, ...call }: CountCall) => {
+      calls.push({ ...call, user: req.user });
 
-      return { totalDocs: answer(call.collection) };
+      return { totalDocs: await answer(call.collection) };
     },
+    db: createStubDatabase(),
   } as unknown as Payload;
 
   return { calls, payload };
@@ -119,6 +121,21 @@ test("one failed count is null and the others stay", async () => {
   assert.equal(record.stage, "waiting");
   assert.deepEqual(record.failedQueues, ["inquiries:new"]);
   assert.match(JSON.stringify(record.err), /table locked/u);
+});
+
+test("a count that never answers is null after 5 seconds, and the others stay", async (context) => {
+  const capture = captureLogs("cms", "trace");
+  const { payload } = stubPayload((collection) => (
+    collection === "inquiries" ? new Promise<number>(() => {}) : 4
+  ));
+  const counts = await resultAfterTimeLimit(context, () => (
+    countQueues("waiting", payload, user, permissionsFor(EMPLOYEE_COLLECTIONS))
+  ));
+
+  assert.deepEqual(counts.map(({ count }) => count), [4, 4, 4, 4, 4, null, 4]);
+  assert.deepEqual(capture.records().map(({ event, failedQueues }) => [event, failedQueues]), [
+    ["admin.work_queue.count_failed", ["inquiries:new"]],
+  ]);
 });
 
 test("a database that is down writes one line", async () => {

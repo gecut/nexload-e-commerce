@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { captureLogs } from "@repo/observability/testing";
 
-import { createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
+import { createStubDatabase, createWidgetProps, renderCard, textOf } from "../../../test/dashboard-fixtures";
 import { IncomeWidget } from "./income.comp";
 
 /**
@@ -11,19 +11,15 @@ import { IncomeWidget } from "./income.comp";
  * the second one. PostgreSQL sends sums as text.
  */
 const databaseWith = (value: string, returned = value) => ({
-  db: {
-    drizzle: {
-      execute: async () => ({
-        rows: [new Proxy({}, { get: (_, column) => (String(column).startsWith("returned_") ? returned : value) })],
-      }),
-    },
-  },
+  db: createStubDatabase(async () => ({
+    rows: [new Proxy({}, { get: (_, column) => (String(column).startsWith("returned_") ? returned : value) })],
+  })),
 });
 
 void test("an employee who asks for the card by its slug gets nothing, no read and no log line", async () => {
   const capture = captureLogs("cms", "trace");
   let calls = 0;
-  const payload = { db: { drizzle: { execute: async () => { calls += 1; } } } };
+  const payload = { db: createStubDatabase(async () => { calls += 1; }) };
 
   assert.equal(await IncomeWidget(createWidgetProps("employee", payload)), null);
   assert.equal(calls, 0);
@@ -51,7 +47,7 @@ void test("an amount has its unit once, and returned money has a line of its own
 
 void test("a failed read leaves the title and one sentence, and one log line", async () => {
   const capture = captureLogs("cms", "trace");
-  const payload = { db: { drizzle: { execute: () => Promise.reject(new Error("table locked")) } } };
+  const payload = { db: createStubDatabase(() => Promise.reject(new Error("table locked"))) };
   const html = renderCard(await IncomeWidget(createWidgetProps("admin", payload)));
 
   assert.equal(textOf(html), "|دریافتی فروشگاه|این بخش خوانده نشد. صفحه را دوباره باز کنید.|");

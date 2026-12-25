@@ -19,6 +19,7 @@ export {
   cmsOperationAccess,
   serviceOperationAccess,
 } from "./operation.access";
+export { panelRead, withinPanelLimit } from "./panel-read.service";
 export { PAYMENT_METHOD_TYPES } from "./payment-method-types.constants";
 export { isUniqueViolation } from "./postgres-errors.util";
 export { readPostgres } from "./postgres-read.service";

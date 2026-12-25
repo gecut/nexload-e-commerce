@@ -15,8 +15,7 @@ type FindCall = {
   collection: string;
   limit: number;
   overrideAccess: boolean;
-  req?: unknown;
-  user: unknown;
+  req: { user: unknown };
   where: { status: { in: string[] } };
 };
 
@@ -61,8 +60,9 @@ void test("only orders that wait for staff are read, with the rights of the pers
   );
   for (const call of calls) {
     assert.equal(call.overrideAccess, false);
-    assert.equal(call.user, req.user);
-    assert.equal(call.req, undefined);
+    assert.equal(call.req.user, req.user);
+    // The cards share the request of the page at the same time, and Payload writes to the one it gets.
+    assert.notEqual(call.req, req);
   }
 });
 

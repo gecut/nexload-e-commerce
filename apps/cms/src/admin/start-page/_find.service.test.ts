@@ -7,9 +7,10 @@ import { captureLogs } from "@repo/observability/testing";
 
 import { searchWhere } from "@/shared/lib/list-search.util";
 
+import { createStubDatabase, resultAfterTimeLimit } from "../../../test/dashboard-fixtures";
 import { findEverywhere } from "./_find.service";
 
-type CountCall = { collection: string; overrideAccess?: boolean; user?: unknown; where: object };
+type CountCall = { collection: string; overrideAccess?: boolean; req: { user: unknown }; where: object };
 
 const COLLECTIONS = ["orders", "custom-orders", "customers", "inquiries"] as const;
 
@@ -20,14 +21,17 @@ const permissionsFor = (slugs: readonly string[]) => ({
 }) as unknown as ServerProps["permissions"];
 
 /** A database that answers every count through `answer` and keeps the calls. */
-function stubPayload(answer: (call: CountCall) => number) {
-  const calls: CountCall[] = [];
+function stubPayload(answer: (call: CountCall) => number | Promise<number>) {
+  const calls: { collection: string }[] = [];
   const payload = {
     count: async (call: CountCall) => {
-      calls.push(call);
+      const { req, ...rest } = call;
 
-      return { totalDocs: answer(call) };
+      calls.push({ ...rest, user: req.user } as { collection: string });
+
+      return { totalDocs: await answer(call) };
     },
+    db: createStubDatabase(),
   } as unknown as Payload;
 
   return { calls, payload };
@@ -101,6 +105,21 @@ test("a failed count is null, and its log line names the collection but never wh
   assert.deepEqual(record.failedCollections, ["customers"]);
   assert.deepEqual(record.errorKinds, ["Error", "Error 55P03"]);
   for (const typed of ["مریم", "۰۹۱۲۳۴۵", "912345"]) assert.ok(!capture.lines.join("").includes(typed), typed);
+});
+
+test("a count that never answers is null after 5 seconds, and the others stay", async (context) => {
+  const capture = captureLogs("cms", "trace");
+  const { payload } = stubPayload(({ collection }) => (
+    collection === "customers" ? new Promise<number>(() => {}) : 2
+  ));
+  const found = await resultAfterTimeLimit(context, () => (
+    findEverywhere(payload, user, permissionsFor(COLLECTIONS), "مریم")
+  ));
+
+  assert.deepEqual(found.map(({ count }) => count), [2, 2, null, 2]);
+  assert.deepEqual(capture.records().map(({ errorKinds, failedCollections }) => [errorKinds, failedCollections]), [
+    [["TimeoutError"], ["customers"]],
+  ]);
 });
 
 test("a database that is down writes one line", async () => {
