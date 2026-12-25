@@ -7,7 +7,7 @@ import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-co
 import { serverOnlyField } from "./principal.access";
 
 const FIELD_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent";
-const CELL_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell";
+const CELL_PATH = "@/admin/lists/date-cell.comp.client#DateCell";
 const display = { dateStyle: "medium", digits: "persian", timeStyle: "short", timeZone: "Asia/Tehran" };
 const dayDisplay = { dateStyle: "medium", digits: "persian", timeZone: "Asia/Tehran" };
 
@@ -209,6 +209,11 @@ test("a cell of its own stays, as the one of an amount", () => {
 
   assert.equal(cellOf({ name: "price", type: "number", admin: { components: { Cell: own } } }), own);
   assert.equal(cellOf({ name: "phone", type: "text", admin: { components: { Cell: own } } }), own);
+  assert.equal(
+    cellOf({ name: "freeAbove", type: "number", admin: { components: { Cell: own } } }),
+    "@/admin/lists/amount-cell.comp.client#AmountCell",
+    "the cell of the SDK does not mark an empty amount, and on a card a word stands before this one",
+  );
 });
 
 const classOf = (field: Field) => (attachFieldComponents([field])[0]?.admin as undefined | { className?: string })?.className;

@@ -723,11 +723,15 @@ html:has(.collection-list__list-selection .list-selection),
     --card-word: "زمان دیدن";
   }
 
-  /* A dash without the heading of its column says nothing. In the first column it is the link of the card, so it stays. */
+  /*
+   * A dash without the heading of its column says nothing, and neither does the word before it. In the first column it is
+   * the link of the card, so it stays.
+   */
   .table
     tbody
-    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)))
-    .status-label--nothing {
+    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle))):has(
+      > .no-value
+    ) {
     display: none;
   }
 

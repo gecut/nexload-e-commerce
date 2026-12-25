@@ -58,6 +58,12 @@ test("a column that does not say its group shows the bare number too", () => {
   assert.equal(amountText({ cellData: 5000, field, rowData: { amount: { amount: 5000, unit: "IRR" } } }), "۵٬۰۰۰");
 });
 
+test("an amount with a fraction shows the bare number, because no such Toman or Rial exists", () => {
+  assert.equal(cell("amount", { amount: 1250.5 }, 1250.5), "۱٬۲۵۰٫۵");
+  assert.equal(cell("amount.amount", { amount: { amount: 1250.5, unit: "IRT" } }, 1250.5), "۱٬۲۵۰٫۵");
+  assert.equal(cell("amount.amount", { amount: { amount: 1250.5, unit: "IRR" } }, 1250.5), "۱٬۲۵۰٫۵");
+});
+
 test("no amount is a dash", () => {
   assert.equal(cell("amount.amount", { amount: null }, null), "—");
   assert.equal(cell("amount.amount", {}, undefined), "—");

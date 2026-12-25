@@ -889,11 +889,6 @@ form:not([data-form-ready="true"])
   background: var(--surface-tertiary);
 }
 
-.doc-controls .popup--active .doc-controls__dots {
-  border: var(--box-edge, 0);
-  background: var(--border);
-}
-
 @media (hover: hover) {
   .doc-controls__dots:hover,
   .preview-btn:hover {

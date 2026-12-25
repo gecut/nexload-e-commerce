@@ -33,7 +33,7 @@ function attachDateComponents(field: DateField): DateField {
         ...field.admin?.components,
         Cell: {
           clientProps: { display },
-          path: "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell",
+          path: "@/admin/lists/date-cell.comp.client#DateCell",
         },
         Field: {
           clientProps: {
@@ -118,6 +118,12 @@ function attachCell(field: Field): Field {
 function attachComponents(field: Field): Field {
   if (field.type === "date") {
     return attachDateComponents(field);
+  }
+  // The only amount that a card of a phone puts a word before and that can be empty, and the SDK's cell does not mark it.
+  if (field.type === "number" && field.name === "freeAbove") {
+    const Cell = listCell("amount-cell.comp.client#AmountCell");
+
+    return { ...field, admin: { ...field.admin, components: { ...field.admin?.components, Cell } } };
   }
   if (holdsBasisPoints(field)) {
     return attachPercentComponent(field);

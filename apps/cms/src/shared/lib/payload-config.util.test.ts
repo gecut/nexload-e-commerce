@@ -356,7 +356,7 @@ test("every date of the shop has the Jalali cell", async () => {
     mapFields(fields, (field, path) => {
       if (field.type === "date" && !isAddedByPayload(kind, slug, path)) {
         const cell = field.admin?.components?.Cell as { path?: string } | undefined;
-        const isJalali = cell?.path === "@nexload-sdk/payload-fields/admin/jalali-date-cell#JalaliDateCell";
+        const isJalali = cell?.path === "@/admin/lists/date-cell.comp.client#DateCell";
 
         checked.push(`${slug}.${path}`);
         if (!isJalali) {

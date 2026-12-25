@@ -26,6 +26,8 @@ export function amountText({
   const value: unknown = cellData;
 
   if (typeof value !== "number") return NO_VALUE;
+  // Money is whole, so an amount with a fraction has no words. The list must open all the same.
+  if (!Number.isSafeInteger(value)) return formatStaffNumber(value);
 
   const name = "name" in field ? field.name : "";
   const accessor = "accessor" in field && typeof field.accessor === "string" ? field.accessor : name;

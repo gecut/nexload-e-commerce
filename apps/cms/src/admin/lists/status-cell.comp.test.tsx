@@ -35,5 +35,5 @@ void test("no value is a dash without the shape of a label", () => {
   const html = cell(false);
 
   assert.equal(textOf(html), "|—|");
-  assert.match(html, /class="status-label--nothing"/u);
+  assert.match(html, /class="no-value"/u);
 });
