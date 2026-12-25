@@ -10,6 +10,8 @@ type OrderStatus = (typeof orderStatuses)[number];
 
 export type OrderMainAction = "delivered" | "processing" | "shipped";
 
+const REFUND_WAITS = "واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
+
 /** The next step of a normal order: what the page says and which button it offers first. */
 export function orderNextStep(input: {
   hasOpenRefund: boolean;
@@ -18,12 +20,14 @@ export function orderNextStep(input: {
   trackingRequired: boolean;
 }): NextStep<OrderMainAction> {
   const cancelByAdmin = input.isAdmin ? undefined : nextStepTexts.cancelByAdmin;
+  // A payment that came late, twice or with a wrong amount opens one in any status. Only an admin sees its card.
+  const hasRefundCard = input.isAdmin && input.hasOpenRefund;
 
-  return match(input.status)
+  const step = match(input.status)
     .returnType<NextStep<OrderMainAction>>()
     .with("pending-payment", () => ({
       mainAction: null,
-      sentence: "منتظر پرداخت مشتری است. فعلاً کاری لازم نیست.",
+      sentence: hasRefundCard ? "منتظر پرداخت مشتری است." : "منتظر پرداخت مشتری است. فعلاً کاری لازم نیست.",
     }))
     .with("paid", () => ({
       followUp: cancelByAdmin,
@@ -36,14 +40,13 @@ export function orderNextStep(input: {
       sentence: input.trackingRequired ? nextStepTexts.shipWithCode : nextStepTexts.ship,
     }))
     .with("shipped", () => ({ mainAction: "delivered", sentence: nextStepTexts.shipped }))
-    .with("delivered", () => ({ mainAction: null, sentence: nextStepTexts.delivered }))
-    .with("cancelled", () => ({
+    .with("delivered", () => ({
       mainAction: null,
-      // Only an admin sees the refund card that the longer sentence points to.
-      sentence: input.isAdmin && input.hasOpenRefund
-        ? `${nextStepTexts.cancelled} واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.`
-        : nextStepTexts.cancelled,
+      sentence: hasRefundCard ? "سفارش به دست مشتری رسیده است." : nextStepTexts.delivered,
     }))
+    .with("cancelled", () => ({ mainAction: null, sentence: nextStepTexts.cancelled }))
     .with("expired", () => ({ mainAction: null, sentence: nextStepTexts.expired }))
     .exhaustive();
+
+  return hasRefundCard ? { ...step, sentence: `${step.sentence} ${REFUND_WAITS}` } : step;
 }

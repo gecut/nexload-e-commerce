@@ -62,16 +62,21 @@ test("an employee is sent to the admin for a cancel while an order is paid or pr
   }
 });
 
-test("an open refund lengthens the sentence of a cancelled order, for an admin only", () => {
+test("an open refund stands in the sentence of every status, for an admin only", () => {
+  const refund = "واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
+  // These two say that nothing is left to do, which is wrong while money waits.
+  const shortened: Partial<Record<OrderStatus, string>> = {
+    delivered: "سفارش به دست مشتری رسیده است.",
+    "pending-payment": "منتظر پرداخت مشتری است.",
+  };
+
   for (const status of orderStatuses) {
-    assert.equal(
-      orderNextStep({ ...base, hasOpenRefund: true, isAdmin: true, status }).sentence,
-      status === "cancelled"
-        ? "این سفارش لغو شده است. واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید."
-        : sentences[status],
-      status,
-    );
-    assert.equal(orderNextStep({ ...base, hasOpenRefund: true, status }).sentence, sentences[status], status);
+    const input = { ...base, hasOpenRefund: true, status };
+    const forAdmin = orderNextStep({ ...input, isAdmin: true });
+
+    assert.equal(forAdmin.sentence, `${shortened[status] ?? sentences[status]} ${refund}`, status);
+    assert.equal(forAdmin.mainAction, orderNextStep({ ...base, isAdmin: true, status }).mainAction, status);
+    assert.equal(orderNextStep(input).sentence, sentences[status], status);
   }
 });
 
