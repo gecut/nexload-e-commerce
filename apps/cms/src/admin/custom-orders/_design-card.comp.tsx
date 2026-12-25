@@ -2,7 +2,9 @@
 
 import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
-import { CustomOrderPlacements, type CustomOrderPlacementsProps } from "./_placements.comp";
+import { PanelBlockedNote } from "@/shared/ui/panel-blocked-note.comp";
+
+import { CustomOrderPlacements, type CustomOrderPlacementsProps, drawnFilePlaces } from "./_placements.comp";
 import { FabricNeedSection } from "./fabric-need.comp";
 
 export type DesignCardProps = Omit<CustomOrderPlacementsProps, "files" | "placements"> & {
@@ -28,6 +30,7 @@ export function DesignCard({ canReplaceFile, isOpen, onToggle, view, ...placemen
     >
       <summary className="panel-card__title"><h2>کلاه و طرح</h2></summary>
       <div className="design-card__parts">
+        {drawnFilePlaces(view, canReplaceFile).length > 0 && <PanelBlockedNote />}
         <FabricNeedSection snapshot={snapshot} totalQuantity={order.totalQuantity} />
         <CustomOrderPlacements
           {...placements}

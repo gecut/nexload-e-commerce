@@ -11,6 +11,7 @@ import type { PanelRefusal, PanelState } from "./staff-panel.hook";
 import { textOf } from "../../../test/dashboard-fixtures";
 import { ConfirmBlock } from "./confirm-block.comp.client";
 import { NextStepCard } from "./next-step-card.comp.client";
+import { PanelBlockedProvider } from "./panel-blocked.provider";
 import { PanelButton } from "./panel-button.comp";
 import { PanelFrame } from "./panel-frame.comp.client";
 import { PanelTextField } from "./panel-text-field.comp";
@@ -150,6 +151,40 @@ void test("the confirmation shows the consequence, the reason, the red button an
   assert.equal(textOf(html), "|سفارش بسته می‌شود.|دلیل لغو|لغو نشد.|بله، سفارش لغو شود|انصراف|");
   assert.match(html, /<p[^>]*role="alert"[^>]*>لغو نشد\.<\/p>/u);
   assert.match(html, /<textarea[^>]*maxLength="500"/u);
+});
+
+void test("unsaved changes of the form stop a deed and its boxes, but not the way back", () => {
+  const html = renderToStaticMarkup(
+    <PanelBlockedProvider blocked="اول ذخیره کنید.">
+      <ConfirmBlock
+        busy={false}
+        confirmLabel="بله، سفارش لغو شود"
+        consequence="سفارش بسته می‌شود."
+        onCancel={noop}
+        onConfirm={noop}
+        reasonLabel="دلیل لغو"
+        refusal={null}
+      />
+      <TrackingCorrection {...correction} block={{ ...closedBlock, isOpen: true }} />
+    </PanelBlockedProvider>,
+  );
+  const waits = [...html.matchAll(/<button(?<mark>[^>]*)>(?<text>[^<]*)</gu)]
+    .map(({ groups }) => [groups?.text, groups?.mark?.includes('aria-disabled="true"')]);
+
+  assert.deepEqual(waits, [
+    ["بله، سفارش لغو شود", true],
+    ["انصراف", false],
+    ["ذخیره کد", true],
+    ["انصراف", false],
+  ]);
+  assert.match(html, /<textarea[^>]*readOnly=""/u);
+  assert.match(html, /<input[^>]*readOnly=""/u);
+});
+
+void test("a running deed also stops the way back", () => {
+  const html = renderToStaticMarkup(<TrackingCorrection {...correction} block={{ ...closedBlock, isOpen: true }} busy />);
+
+  assert.match(html, /<button[^>]*aria-disabled="true"[^>]*>انصراف</u);
 });
 
 void test("the code field says when no code is needed, and offers to save only the code when it may", () => {

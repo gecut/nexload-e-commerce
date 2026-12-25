@@ -13,6 +13,7 @@ import { CancelOrder } from "@/shared/ui/cancel-order.comp.client";
 import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
 import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
 import { usePanelBlock } from "@/shared/ui/panel-block.hook";
+import { PanelBlockedProvider } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { panelNotice, refusalAt } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
@@ -133,8 +134,6 @@ export function CustomOrderPanelView({
   const mainAction = step.mainAction !== null && actions.includes(step.mainAction) ? step.mainAction : null;
   const asksCode = mainAction === "shipped";
 
-  const isWaiting = busy || blocked !== null;
-
   const move = (status: CustomOrderMainAction, trackingCode?: string) => {
     void run(
       () => moveCustomOrder({ customOrderId, status, trackingCode }),
@@ -174,7 +173,7 @@ export function CustomOrderPanelView({
 
   const mainButton = mainAction && (
     <PanelButton
-      disabled={isWaiting}
+      disabled={busy}
       kind="main"
       onClick={() => {
         goOn(mainAction);
@@ -187,7 +186,7 @@ export function CustomOrderPanelView({
   const quietButtons = (
     <>
       <PanelButton
-        disabled={isWaiting}
+        disabled={busy}
         kind="quiet"
         onClick={() => {
           window.print();
@@ -198,7 +197,7 @@ export function CustomOrderPanelView({
       {canCancel && (
         <CancelOrder
           block={cancellation}
-          busy={isWaiting}
+          busy={busy}
           consequence={CANCEL_CONSEQUENCE}
           onConfirm={cancel}
           reasonLabel="دلیل لغو (مشتری این متن را می‌بیند)"
@@ -207,7 +206,7 @@ export function CustomOrderPanelView({
       )}
       <TrackingCorrection
         block={correction}
-        busy={isWaiting}
+        busy={busy}
         canCorrect={canCorrect}
         code={storedCode}
         onSave={saveCode}
@@ -218,13 +217,12 @@ export function CustomOrderPanelView({
   );
 
   return (
-    <>
+    <PanelBlockedProvider blocked={blocked}>
       <NextStepCard
         createdAt={order.createdAt}
         followUp={step.followUp}
         mainButton={mainButton}
         notice={panelNotice({
-          blocked,
           drawnPlaces: [
             ...(cancellation.isOpen ? ["cancel"] : []),
             ...(correction.isOpen ? ["tracking"] : []),
@@ -241,7 +239,7 @@ export function CustomOrderPanelView({
         {asksCode && (
           <TrackingCodeField
             {...code.field}
-            busy={isWaiting}
+            busy={busy}
             id={codeId}
             onSaveOnly={canSaveCode ? () => void code.saveOnly(saveCode) : undefined}
             required={trackingRequired}
@@ -249,7 +247,7 @@ export function CustomOrderPanelView({
         )}
       </NextStepCard>
       <DesignCard
-        busy={isWaiting}
+        busy={busy}
         canReplaceFile={canReplaceFile}
         isOpen={design.isOpen}
         onDownloadFile={onDownloadFile}
@@ -262,7 +260,7 @@ export function CustomOrderPanelView({
       />
       <AccountCard
         block={amountChange}
-        busy={isWaiting}
+        busy={busy}
         canChange={canChangeAmount}
         onSave={changeAmount}
         refusal={refusalAt(refusal, "amount")}
@@ -270,6 +268,6 @@ export function CustomOrderPanelView({
       />
       <CustomOrderEvents events={view.events} />
       <WorkshopPrintCard filePreviews={filePreviews} view={view} />
-    </>
+    </PanelBlockedProvider>
   );
 }

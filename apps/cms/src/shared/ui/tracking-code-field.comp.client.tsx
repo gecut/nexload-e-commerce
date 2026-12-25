@@ -79,7 +79,7 @@ const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionForm
       {refusal && !error && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="quiet" onClick={() => void save()}>ذخیره کد</PanelButton>
-        <PanelButton disabled={busy} kind="quiet" onClick={onClose}>انصراف</PanelButton>
+        <PanelButton disabled={busy} kind="quiet" onClick={onClose} sendsNothing>انصراف</PanelButton>
       </div>
     </div>
   );

@@ -325,16 +325,20 @@ void test("the form of a change says that the customer reads the reason", () => 
   assert.ok(textOf(drawOpenChange()).includes("|دلیل تغییر مبلغ (مشتری این متن را می‌بیند)|"), textOf(drawOpenChange()));
 });
 
-void test("unsaved changes of the form stop every button and are explained once", () => {
+void test("unsaved changes of the form stop every button, and the cards say why", () => {
   const blocked = "اول تغییرهای فرم را ذخیره کنید.";
   const html = draw(
     { actions: ["in-production", "cancel", "add-adjustment", "replace-file"], configurationSnapshot: withPlacement, files: [file] },
     { blocked, isAdmin: true },
   );
+  const text = textOf(html);
 
-  assert.equal(countOf(html, blocked), 1);
+  assert.equal(countOf(html, 'role="alert"'), 1);
+  assert.equal(countOf(html, blocked), 3, "the first card, the design and the account");
+  assert.ok(text.includes(`|کلاه و طرح|${blocked}|`) && text.includes(`|حساب سفارش|${blocked}|`), text);
   assert.equal(buttonsOf(html).length, 6);
   assert.equal(countOf(html, 'aria-disabled="true"'), 7, "the six buttons and the choice of a file");
+  assert.equal(countOf(draw({ actions: ["delivered"], order: inStatus("shipped") }, { blocked }), blocked), 1, "nothing waits below");
 });
 
 void test("a refusal stands once: beside the file, or in the first card when its place is closed or gone", () => {

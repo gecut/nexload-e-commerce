@@ -60,7 +60,7 @@ export function ConfirmBlock({
       {refusal && !isReasonMissing && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="danger" onClick={confirm}>{confirmLabel}</PanelButton>
-        <PanelButton disabled={busy} kind="quiet" onClick={onCancel}>انصراف</PanelButton>
+        <PanelButton disabled={busy} kind="quiet" onClick={onCancel} sendsNothing>انصراف</PanelButton>
       </div>
     </div>
   );

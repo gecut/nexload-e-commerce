@@ -15,6 +15,7 @@ import { CancelOrder } from "@/shared/ui/cancel-order.comp.client";
 import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
 import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
 import { usePanelBlock } from "@/shared/ui/panel-block.hook";
+import { PanelBlockedProvider } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { panelNotice, refusalAt } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
@@ -90,8 +91,6 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const mainAction = step.mainAction !== null && actions.includes(step.mainAction) ? step.mainAction : null;
   const asksCode = mainAction === "shipped" && trackingRequired;
 
-  const isWaiting = busy || blocked !== null;
-
   const goOn = (status: OrderMainAction) => {
     const checked = asksCode ? checkTrackingCode(code, true) : null;
 
@@ -121,7 +120,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
 
   const mainButton = mainAction && (
     <PanelButton
-      disabled={isWaiting}
+      disabled={busy}
       kind="main"
       onClick={() => {
         goOn(mainAction);
@@ -134,7 +133,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const cancelPart = canCancel && (
     <CancelOrder
       block={cancellation}
-      busy={isWaiting}
+      busy={busy}
       consequence={cancelConsequence(order.status)}
       onConfirm={cancel}
       reasonLabel="دلیل لغو (فقط همکاران می‌بینند)"
@@ -146,7 +145,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const trackingPart = (canCorrect || trackingUrl !== null) && (
     <TrackingCorrection
       block={correction}
-      busy={isWaiting}
+      busy={busy}
       canCorrect={canCorrect}
       code={order.trackingCode}
       onSave={saveCode}
@@ -156,13 +155,12 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   );
 
   return (
-    <>
+    <PanelBlockedProvider blocked={blocked}>
       <NextStepCard
         createdAt={order.createdAt}
         followUp={step.followUp}
         mainButton={mainButton}
         notice={panelNotice({
-          blocked,
           drawnPlaces: [
             ...(cancellation.isOpen ? ["cancel"] : []),
             ...(correction.isOpen ? ["tracking"] : []),
@@ -183,7 +181,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       >
         {asksCode && (
           <TrackingCodeField
-            busy={isWaiting}
+            busy={busy}
             error={codeError}
             id={codeId}
             onChange={(text) => {
@@ -197,7 +195,6 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       </NextStepCard>
       {refunds.length > 0 && (
         <RefundCard
-          blocked={blocked}
           busy={busy}
           dismiss={dismiss}
           orderedAt={order.createdAt}
@@ -215,6 +212,6 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
         />
       )}
       <OrderEvents events={view.events} />
-    </>
+    </PanelBlockedProvider>
   );
 }

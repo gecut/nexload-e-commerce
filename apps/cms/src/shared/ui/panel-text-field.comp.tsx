@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { usePanelBlocked } from "./panel-blocked.provider";
+
 type PanelTextFieldProps = {
   /** Stands beside the box, such as a button that saves only this text. */
   action?: ReactNode;
@@ -18,6 +20,7 @@ type PanelTextFieldProps = {
 
 /** One line of an order panel for a code, a number or a date. Staff copy these, so the box is left to right. */
 export function PanelTextField({ action, busy, error, help, id, label, maxLength, onChange, reading, value }: PanelTextFieldProps) {
+  const blocked = usePanelBlocked();
   const describedBy = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ");
 
   return (
@@ -37,7 +40,7 @@ export function PanelTextField({ action, busy, error, help, id, label, maxLength
           onChange={(event) => {
             onChange(event.target.value);
           }}
-          readOnly={busy}
+          readOnly={busy || blocked !== null}
           spellCheck={false}
           type="text"
           value={value}

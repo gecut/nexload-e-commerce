@@ -7,6 +7,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import type { PanelRefusal } from "@/shared/ui/staff-panel.hook";
 
 import { formatStaffDateTime, formatToman } from "@/shared/lib/staff-format.util";
+import { usePanelBlocked } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { refusalAt } from "@/shared/ui/panel-notice.util";
 import { PanelReasonField } from "@/shared/ui/panel-reason-field.comp";
@@ -53,6 +54,8 @@ type ReplaceFormProps = {
 const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
   const id = useId();
   const chooser = useRef<HTMLInputElement>(null);
+  const blocked = usePanelBlocked();
+  const isWaiting = busy || blocked !== null;
   const [file, setFile] = useState<File | null>(null);
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState({ file: false, reason: false });
@@ -83,8 +86,8 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
         {missing.file && <p className="panel-error" id={`${id}-error`} role="alert">فایل تازه را انتخاب کنید.</p>}
         <input
           accept=".png,.jpeg,.jpg,.pdf,.ai,.svg,.eps"
-          aria-describedby={missing.file ? `${id}-error` : undefined}
-          aria-disabled={busy || undefined}
+          aria-describedby={[missing.file && `${id}-error`, blocked?.id].filter(Boolean).join(" ") || undefined}
+          aria-disabled={isWaiting || undefined}
           aria-invalid={missing.file}
           className="panel-input panel-input--file"
           id={`${id}-file`}
@@ -93,7 +96,7 @@ const ReplaceForm = ({ busy, onReplace, refusal }: ReplaceFormProps) => {
             setMissing((current) => ({ ...current, file: false }));
           }}
           onClick={(event) => {
-            if (busy) event.preventDefault();
+            if (isWaiting) event.preventDefault();
           }}
           ref={chooser}
           type="file"
@@ -211,7 +214,7 @@ const PlacementPart = ({
 };
 
 export type CustomOrderPlacementsProps = {
-  /** All buttons wait. */
+  /** A deed runs, and all buttons wait. */
   busy: boolean;
   canReplaceFile: boolean;
   files: StaffFile[];

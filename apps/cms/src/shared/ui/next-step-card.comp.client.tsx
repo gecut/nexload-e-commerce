@@ -8,6 +8,7 @@ import type { StatusTone } from "@/shared/lib/status-tones.constants";
 import { formatStaffDateTime } from "@/shared/lib/staff-format.util";
 import { formatIranMobile } from "@nexload-sdk/persian/mobile";
 
+import { usePanelBlocked } from "./panel-blocked.provider";
 import { SummaryList } from "./summary-list.comp";
 
 type ReceiverSummaryProps = { receiver: StaffReceiver };
@@ -34,7 +35,7 @@ type NextStepCardProps = {
   /** What this person has to leave to an admin. */
   followUp?: string;
   mainButton?: ReactNode;
-  /** Why the main button did not work or may not work now. */
+  /** Why a deed did not work, when no other place says it. */
   notice: string | null;
   quietButtons?: ReactNode;
   /** Only while the parcel is packed. */
@@ -55,6 +56,8 @@ export function NextStepCard({
   sentence,
   status,
 }: NextStepCardProps) {
+  const blocked = usePanelBlocked();
+
   return (
     <div className="next-step">
       <p className="next-step__status">
@@ -66,7 +69,13 @@ export function NextStepCard({
         <p className="next-step__sentence">{sentence}</p>
         {receiver && <ReceiverSummary receiver={receiver} />}
         {children}
-        {notice && <p className="panel-error" role="alert">{notice}</p>}
+        {(blocked || notice) && (
+          <p className="panel-error" role="alert">
+            {blocked && <span id={blocked.id}>{blocked.text}</span>}
+            {blocked && notice && " "}
+            {notice}
+          </p>
+        )}
         {(mainButton || quietButtons) && (
           <div className="panel-actions">
             {mainButton}

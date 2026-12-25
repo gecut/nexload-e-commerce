@@ -146,13 +146,26 @@ void test("the server decides about the main button, not the status", () => {
   assert.equal(html.includes("<input"), false);
 });
 
-void test("unsaved changes of the form stop every button and are explained once", () => {
+void test("unsaved changes of the form stop every button, and the cards say why", () => {
   const blocked = "اول تغییرهای فرم را ذخیره کنید.";
   const html = draw({ actions: ["processing", "cancel"], refunds: [pendingRefund] }, { blocked, isAdmin: true });
+  const id = /<span id="(?<id>[^"]+)">اول تغییرهای فرم/u.exec(html)?.groups?.id;
 
-  assert.equal(countOf(html, blocked), 1);
+  assert.equal(countOf(html, 'role="alert"'), 1);
+  assert.equal(countOf(html, blocked), 2, "the first card and the refund card");
+  assert.ok(textOf(html).includes(`|بازگشت وجه|${blocked}|`), textOf(html));
   assert.equal(buttonsOf(html).length, 4);
   assert.equal(countOf(html, 'aria-disabled="true"'), 4);
+  assert.ok(id);
+  assert.equal(countOf(html, `aria-describedby="${id}"`), 4);
+  // Nothing waits in the card of a closed refund.
+  assert.equal(countOf(draw({ refunds: [{ ...pendingRefund, status: "rejected" }] }, { blocked, isAdmin: true }), blocked), 1);
+});
+
+void test("unsaved changes do not hide a refusal", () => {
+  const html = draw({}, { blocked: "اول ذخیره کنید.", refusal: { place: "main", text: "انجام نشد." } });
+
+  assert.ok(textOf(html).includes("|اول ذخیره کنید.| انجام نشد.|"), textOf(html));
 });
 
 void test("a refusal without a block on the screen stands in the first card", () => {

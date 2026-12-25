@@ -12,6 +12,7 @@ import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 import { formatStaffDate, formatToman } from "@/shared/lib/staff-format.util";
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
+import { PanelBlockedNote } from "@/shared/ui/panel-blocked-note.comp";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { refusalAt } from "@/shared/ui/panel-notice.util";
 import { PanelTextField } from "@/shared/ui/panel-text-field.comp";
@@ -59,7 +60,7 @@ const Account = ({ destination }: AccountProps) => {
 export type RefundRejection = { ask: (refundId: RefundId) => void; block: PanelBlock; refundId: RefundId | null };
 
 type RefundDeedsProps = {
-  /** All buttons wait. */
+  /** A deed runs, and all buttons wait. */
   busy: boolean;
   dismiss: () => void;
   orderedAt: string;
@@ -176,7 +177,6 @@ function refundRows(refund: StaffRefund): { label: string; value: ReactNode }[] 
 }
 
 export type RefundCardProps = {
-  blocked: string | null;
   busy: boolean;
   /** Clears the refusal. */
   dismiss: () => void;
@@ -190,7 +190,6 @@ export type RefundCardProps = {
 
 /** The money that goes back to the customer of this order. Only for an admin, and only when there is a refund. */
 export function RefundCard({
-  blocked,
   busy,
   dismiss,
   orderedAt,
@@ -202,6 +201,7 @@ export function RefundCard({
   return (
     <section className="panel-card">
       <h2 className="panel-card__title" tabIndex={-1}>بازگشت وجه</h2>
+      {refunds.some(({ status }) => status === "pending") && <PanelBlockedNote />}
       {refunds.map((refund) => (
         <div className="refund" key={refund.id}>
           <SummaryList rows={refundRows(refund)} />
@@ -209,7 +209,7 @@ export function RefundCard({
             <>
               <Account destination={refund.destination} />
               <RefundDeeds
-                busy={busy || blocked !== null}
+                busy={busy}
                 dismiss={dismiss}
                 orderedAt={orderedAt}
                 refundId={refund.id}

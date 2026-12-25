@@ -8,6 +8,7 @@ import { match } from "ts-pattern";
 import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 
 import { formatStaffDateTime, formatToman } from "@/shared/lib/staff-format.util";
+import { PanelBlockedNote } from "@/shared/ui/panel-blocked-note.comp";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { PanelReasonField } from "@/shared/ui/panel-reason-field.comp";
 import { PanelTextField } from "@/shared/ui/panel-text-field.comp";
@@ -76,7 +77,7 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
       {refusal && !amountError && !isReasonMissing && <p className="panel-error" role="alert">{refusal}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="quiet" onClick={() => void save()}>ثبت تغییر مبلغ</PanelButton>
-        <PanelButton disabled={busy} kind="quiet" onClick={onClose}>انصراف</PanelButton>
+        <PanelButton disabled={busy} kind="quiet" onClick={onClose} sendsNothing>انصراف</PanelButton>
       </div>
     </div>
   );
@@ -125,7 +126,7 @@ function takesRest(status: CustomOrderStaffView["order"]["status"]): boolean {
 export type AccountCardProps = {
   /** From `usePanelBlock` of the panel: the form of a change. */
   block: PanelBlock;
-  /** All buttons wait. */
+  /** A deed runs, and all buttons wait. */
   busy: boolean;
   canChange: boolean;
   /** Gives `true` when the change is saved; then the form closes. */
@@ -143,6 +144,7 @@ export function AccountCard({ block, busy, canChange, onSave, refusal, view }: A
   return (
     <section className="panel-card">
       <h2 className="panel-card__title" tabIndex={-1}>حساب سفارش</h2>
+      {canChange && <PanelBlockedNote />}
       <SummaryList
         rows={[
           { label: "مبلغ کل", value: formatSignedToman(total) },
