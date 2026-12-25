@@ -97,6 +97,32 @@ if (!payload) {
     await payload.delete({ id: user.id, collection: "staff", context, overrideAccess: true, });
   });
 
+  // The bulk edit sends only the fields that change. The link of an unpublished article follows its title, but not this one.
+  test("a save that sends only a new title keeps a link typed by hand", async () => {
+    const id = randomUUID();
+    const draft = await payload.create({
+      collection: "articles",
+      context,
+      data: { _status: "draft", slug: `winter-cap-${id}`, slugLock: false, title: `کلاه زمستانی ${id}`, },
+      draft: true,
+      overrideAccess: true,
+    });
+    const renamed = await payload.update({
+      id: draft.id,
+      collection: "articles",
+      context,
+      data: { title: `کلاه تابستانی ${id}`, },
+      draft: true,
+      overrideAccess: true,
+    });
+
+    assert.equal(renamed.title, `کلاه تابستانی ${id}`);
+    assert.equal(renamed.slug, `winter-cap-${id}`);
+    assert.equal(renamed.slugLock, false);
+
+    await payload.delete({ id: draft.id, collection: "articles", context, overrideAccess: true, });
+  });
+
   test("the copy of a page has no publish time", async () => {
     const id = randomUUID();
     const source = await payload.create({
