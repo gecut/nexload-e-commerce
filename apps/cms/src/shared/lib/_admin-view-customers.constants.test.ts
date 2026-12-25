@@ -1,42 +1,11 @@
-import type { CollectionConfig, Field } from "payload";
-
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formOutline } from "../../../test/admin-form";
+import { formOutline, pagesOf } from "../../../test/admin-form";
 import configPromise from "../../payload.config";
 import { mapFields } from "./_map-fields.util";
 
-const { collections } = await configPromise;
-
-function collection(slug: string) {
-  const found = collections.find((candidate) => candidate.slug === slug);
-
-  assert.ok(found, slug);
-
-  return found as unknown as CollectionConfig;
-}
-
-/** Every field of a page by its path, containers without a name left out. */
-function fieldsOf(slug: string): Map<string, Field> {
-  const found = new Map<string, Field>();
-
-  mapFields(collection(slug).fields, (field, path) => {
-    if ("name" in field) found.set(path, field);
-
-    return field;
-  });
-
-  return found;
-}
-
-function adminOf(slug: string, name: string) {
-  const field = fieldsOf(slug).get(name);
-
-  assert.ok(field, `${slug}.${name}`);
-
-  return field.admin as Record<string, unknown> | undefined;
-}
+const { adminOf, collection, fieldsOf } = pagesOf(await configPromise);
 
 const section = (slug: string, label: string) => {
   const found = collection(slug).fields.find((field) => field.type === "group" && field.label === label);

@@ -1,8 +1,11 @@
-import type { Field, Tab } from "payload";
+import type { CollectionConfig, Field, SanitizedConfig, Tab } from "payload";
+
+import assert from "node:assert/strict";
 
 import { match, P } from "ts-pattern";
 
 import { isShown } from "../src/shared/lib/_form-fields.util";
+import { mapFields } from "../src/shared/lib/_map-fields.util";
 
 function heading(label: Tab["label"] | false): string {
   if (typeof label !== "string") {
@@ -37,4 +40,47 @@ export function formOutline(fields: Field[]): unknown[] {
   const main = outline(fields.filter((field) => !isBeside(field)));
 
   return beside.length > 0 ? [{ sidebar: beside }, ...main] : main;
+}
+
+/** Finds pages and fields in the built config by their names, and fails when one is not there. */
+export function pagesOf({ collections, globals }: SanitizedConfig) {
+  const collection = (slug: string) => {
+    const found = collections.find((candidate) => candidate.slug === slug);
+
+    assert.ok(found, slug);
+
+    return found as unknown as CollectionConfig;
+  };
+
+  /** Every field of a collection or a global by its path, containers without a name left out. */
+  const fieldsOf = (slug: string) => {
+    const page = [...collections, ...globals].find((candidate) => candidate.slug === slug);
+    const found = new Map<string, Field>();
+
+    assert.ok(page, slug);
+    mapFields(page.fields as Field[], (field, path) => {
+      if ("name" in field) {
+        assert.ok(!found.has(path), `${slug}.${path} stands there once`);
+        found.set(path, field);
+      }
+
+      return field;
+    });
+
+    return found;
+  };
+
+  const fieldOf = (slug: string, name: string) => {
+    const field = fieldsOf(slug).get(name);
+
+    assert.ok(field, `${slug}.${name}`);
+
+    return field as Field & { index?: boolean; label?: unknown };
+  };
+
+  const adminOf = (slug: string, name: string) => (
+    fieldOf(slug, name).admin as Record<string, unknown> | undefined
+  );
+
+  return { adminOf, collection, fieldOf, fieldsOf };
 }

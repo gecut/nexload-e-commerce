@@ -1,37 +1,10 @@
-import type { CollectionConfig, Field } from "payload";
-
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formOutline } from "../../../test/admin-form";
+import { formOutline, pagesOf } from "../../../test/admin-form";
 import configPromise from "../../payload.config";
-import { mapFields } from "./_map-fields.util";
 
-const { collections } = await configPromise;
-
-function collection(slug: string) {
-  const found = collections.find((candidate) => candidate.slug === slug);
-
-  assert.ok(found, slug);
-
-  return found as unknown as CollectionConfig;
-}
-
-function fieldOf(slug: string, name: string) {
-  const found: Field[] = [];
-
-  mapFields(collection(slug).fields, (field, path) => {
-    if ("name" in field && path === name) found.push(field);
-
-    return field;
-  });
-
-  assert.equal(found.length, 1, `${slug}.${name}`);
-
-  return found[0] as Field & { index?: boolean; label?: unknown };
-}
-
-const adminOf = (slug: string, name: string) => fieldOf(slug, name).admin as Record<string, unknown> | undefined;
+const { adminOf, collection, fieldOf } = pagesOf(await configPromise);
 
 // Appendix A of the design.
 const outlines = {

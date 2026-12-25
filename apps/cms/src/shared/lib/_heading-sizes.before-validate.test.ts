@@ -3,12 +3,13 @@ import type { Field, FieldHook, RichTextField } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { pagesOf } from "../../../test/admin-form";
 import configPromise from "../../payload.config";
 import { keepHeadingSizes } from "./_heading-sizes.before-validate";
-import { mapFields } from "./_map-fields.util";
 import { configureRichTextEditor } from "./rich-text-editor.util";
 
 const config = await configPromise;
+const { fieldOf } = pagesOf(config);
 
 const words = (text: string) => ({ detail: 0, format: 0, mode: "normal", style: "", text, type: "text", version: 1 });
 const block = (type: string, extra: object = {}) => ({
@@ -65,23 +66,6 @@ test("the hooks of a field stay, before the one for the headings", () => {
   assert.deepEqual(short.hooks, { afterRead: [own], beforeValidate: [own] });
 });
 
-/** The text of a page or of a global in the built config, with everything that the plugins did to it. */
-function builtText(slug: string, wanted: string): RichTextField {
-  const entity = [...config.collections, ...config.globals].find((one) => one.slug === slug);
-  const found: RichTextField[] = [];
-
-  assert.ok(entity, slug);
-  mapFields(entity.fields as Field[], (field, path) => {
-    if (field.type === "richText" && path === wanted) found.push(field);
-
-    return field;
-  });
-
-  assert.equal(found.length, 1, `${slug}.${wanted}`);
-
-  return found[0] as RichTextField;
-}
-
 async function answerOf(field: RichTextField, value: unknown): Promise<unknown> {
   const options = { ...field, data: {}, req: { payload: { config }, t: (key: string) => key }, siblingData: {} };
 
@@ -95,7 +79,7 @@ for (const [slug, path] of [
   ["legal-pages", "terms.content"],
 ] as const) {
   test(`${slug}.${path}: a stored heading of size 4 passes, and another wrong node is still refused`, async () => {
-    const field = builtText(slug, path);
+    const field = fieldOf(slug, path) as RichTextField;
     const heal = async (value: unknown) => {
       let healed = value;
 
