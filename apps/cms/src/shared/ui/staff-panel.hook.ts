@@ -1,4 +1,4 @@
-import { toast, useFormModified, useRouteCache } from "@payloadcms/ui";
+import { toast, useDocumentInfo, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
 import { readPanelAgain, runPanelCall, stateAfterReload } from "./_panel-call.service";
@@ -31,7 +31,7 @@ async function readPanel<View>(load: () => Promise<View>): Promise<PanelState<Vi
 
 /**
  * Loads the staff view of an order page and runs the deeds of its buttons, one at a time. `load` must be a stable
- * callback: a new one loads the view again. `blocked` says why no button may work now, or is null. `dismiss` clears
+ * callback: a new one loads the view again. So does a save of the form below. `blocked` says why no button may work now, or is null. `dismiss` clears
  * the refusal; a block does that when it opens or closes. After `retry` a refusal has the place `main`, because the
  * block that it stood in went with the old view.
  */
@@ -46,6 +46,8 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
 } {
   const { clearRouteCache } = useRouteCache();
   const isFormModified = useFormModified();
+  const { data } = useDocumentInfo();
+  const savedAt: unknown = data?.updatedAt;
   const [state, setState] = useState<PanelState<View>>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<PanelRefusal | null>(null);
@@ -62,6 +64,8 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     };
   }, [isFormModified]);
 
+  // A saved form may hold what the panel shows, such as the address of the receiver. The view on the screen stays until
+  // the new one is there. When that cannot be read, the old one must go: somebody would copy the old address.
   useEffect(() => {
     let active = true;
 
@@ -72,7 +76,7 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, savedAt]);
 
   // The view on the screen stays until the read is over, so typed text survives.
   const reload = async (mayKeepOldView: boolean) => {
