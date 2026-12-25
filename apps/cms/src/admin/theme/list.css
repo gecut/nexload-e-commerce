@@ -350,10 +350,13 @@
   line-height: 1.5;
 }
 
+.buyer-cell > [dir="ltr"] {
+  text-align: end;
+}
+
 .buyer-cell__mobile {
   color: var(--muted);
   font-size: var(--text-caption);
-  text-align: end;
 }
 
 /* Payload prints two sentences in an empty table, and the second one says it all. */
