@@ -201,7 +201,7 @@ const event = (name: string) => ({ [name]: ["enabled"] });
 
 const globalOutlines = {
   "commerce-policy": [
-    { cancellation: ["customerCancelUntil", "reasonRequired"] },
+    { cancellation: ["customerCancelUntil"] },
     { shipping: ["freeShippingThreshold"] },
     { reviews: ["buyersOnly", "approvalRequired"] },
     { cart: ["maxQuantityPerLine"] },
@@ -337,9 +337,10 @@ test("the limit of the low stock can be set, with the words of the copy file", (
   );
 });
 
-test("a setting that no code reads is stored, but stands nowhere in the panel", () => {
+test("a setting without an effect is stored, but stands nowhere in the panel", () => {
   const removed = [
     ["commerce-policy", "returns"],
+    ["commerce-policy", "cancellation.reasonRequired"],
     ["commerce-policy", "inventory.hideOutOfStock"],
     ["commerce-policy", "reviews.storeReviewsEnabled"],
     ["commerce-policy", "cart.cartLifetimeDays"],

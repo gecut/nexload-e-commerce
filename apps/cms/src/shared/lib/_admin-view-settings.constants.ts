@@ -23,7 +23,8 @@ export const settingsViews: Record<string, AdminView> = {
 
 export const settingsGlobalViews: Record<string, FormEntry[]> = {
   "commerce-policy": [
-    "cancellation",
+    // The shop always asks the customer for a reason, so switching this off changes nothing.
+    { fields: ["customerCancelUntil", { removed: ["reasonRequired"] }], group: "cancellation" },
     "shipping",
     { fields: ["buyersOnly", "approvalRequired", { removed: ["storeReviewsEnabled"] }], group: "reviews" },
     { fields: ["maxQuantityPerLine", { removed: ["cartLifetimeDays"] }], group: "cart" },
