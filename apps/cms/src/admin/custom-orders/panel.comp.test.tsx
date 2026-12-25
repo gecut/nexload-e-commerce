@@ -281,6 +281,17 @@ void test("the account has the whole amount, what is paid and what is left", () 
   assert.equal(html.includes("پرداختی ثبت نشده است."), false);
 });
 
+void test("a closed order leaves nothing that the customer still has to pay", () => {
+  for (const status of ["cancelled", "expired"] as const) {
+    const text = textOf(draw({ actions: [], order: inStatus(status) }));
+
+    assert.ok(text.includes(`|پرداخت‌شده|${formatToman(2_500_000)}|تغییرهای مبلغ|`), text);
+  }
+  for (const status of ["awaiting-deposit", "awaiting-balance", "delivered"] as const) {
+    assert.ok(textOf(draw({ actions: [], order: inStatus(status) })).includes("|باقی‌مانده|"), status);
+  }
+});
+
 void test("a changed amount says how much, why and who; less has a minus", () => {
   const change = { actorName: "مدیر", createdAt: "2026-12-03T10:00:00.000Z" };
   const html = draw({

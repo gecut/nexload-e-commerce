@@ -3,6 +3,7 @@
 import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 
 import { useEffect, useId, useState } from "react";
+import { match } from "ts-pattern";
 
 import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 
@@ -103,6 +104,24 @@ const Changes = ({ adjustments }: ChangesProps) => (
   </div>
 );
 
+/** Whether the customer may still pay the rest. Nobody pays for a closed order, and its deposit goes back by hand. */
+function takesRest(status: CustomOrderStaffView["order"]["status"]): boolean {
+  return match(status)
+    .with(
+      "awaiting-deposit",
+      "deposit-paid",
+      "design-review",
+      "in-production",
+      "awaiting-balance",
+      "ready-to-ship",
+      "shipped",
+      "delivered",
+      () => true,
+    )
+    .with("cancelled", "expired", () => false)
+    .exhaustive();
+}
+
 export type AccountCardProps = {
   /** From `usePanelBlock` of the panel: the form of a change. */
   block: PanelBlock;
@@ -112,12 +131,12 @@ export type AccountCardProps = {
   /** Gives `true` when the change is saved; then the form closes. */
   onSave: (change: AmountChange) => Promise<boolean>;
   refusal: string | null;
-  view: Pick<CustomOrderStaffView, "adjustments" | "balanceAmount" | "balancePaid" | "depositPaid">;
+  view: Pick<CustomOrderStaffView, "adjustments" | "balanceAmount" | "balancePaid" | "depositPaid" | "order">;
 };
 
 /** The money of a custom order: the whole amount, what is paid, what is left, and why the amount changed. */
 export function AccountCard({ block, busy, canChange, onSave, refusal, view }: AccountCardProps) {
-  const { adjustments, balanceAmount, balancePaid, depositPaid } = view;
+  const { adjustments, balanceAmount, balancePaid, depositPaid, order } = view;
   const total = balanceAmount + depositPaid;
   const { close, isOpen, open, opener } = block;
 
@@ -128,7 +147,9 @@ export function AccountCard({ block, busy, canChange, onSave, refusal, view }: A
         rows={[
           { label: "مبلغ کل", value: formatSignedToman(total) },
           { label: "پرداخت‌شده", value: formatToman(depositPaid + balancePaid) },
-          { label: "باقی‌مانده", value: <strong>{formatSignedToman(balanceAmount - balancePaid)}</strong> },
+          ...(takesRest(order.status)
+            ? [{ label: "باقی‌مانده", value: <strong>{formatSignedToman(balanceAmount - balancePaid)}</strong> }]
+            : []),
         ]}
       />
       <Changes adjustments={adjustments} />
