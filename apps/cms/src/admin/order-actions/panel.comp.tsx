@@ -3,18 +3,18 @@
 import { useAuth, useDocumentInfo } from "@payloadcms/ui";
 import { useCallback } from "react";
 
+import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { isAdmin } from "@/shared/lib/principal.access";
 import { PanelFrame } from "@/shared/ui/panel-frame.comp.client";
 import { useStaffPanel } from "@/shared/ui/staff-panel.hook";
 
-import { orderOperationsClient } from "./_operations.adapter";
 import { OrderPanelView } from "./_panel-view.comp";
 
 type LoadedPanelProps = { orderId: number | string };
 
 const LoadedPanel = ({ orderId }: LoadedPanelProps) => {
   const { user } = useAuth();
-  const load = useCallback(() => orderOperationsClient().orders.getStaffView({ orderId }), [orderId]);
+  const load = useCallback(() => panelOperationsClient().orders.getStaffView({ orderId }), [orderId]);
   const { blocked, busy, dismiss, refusal, retry, run, state } = useStaffPanel(load);
 
   return (

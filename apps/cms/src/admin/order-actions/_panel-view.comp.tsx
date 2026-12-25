@@ -16,7 +16,7 @@ import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
 import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
 import { usePanelBlock } from "@/shared/ui/panel-block.hook";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
-import { panelNotice } from "@/shared/ui/panel-notice.util";
+import { panelNotice, refusalAt } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
 
 import { cancelConsequence } from "./_cancel-consequence.util";
@@ -91,7 +91,6 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const asksCode = mainAction === "shipped" && trackingRequired;
 
   const isWaiting = busy || blocked !== null;
-  const refusalAt = (place: string) => (refusal?.place === place ? refusal.text : null);
 
   const goOn = (status: OrderMainAction) => {
     const checked = asksCode ? checkTrackingCode(code, true) : null;
@@ -139,7 +138,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       consequence={cancelConsequence(order.status)}
       onConfirm={cancel}
       reasonLabel="دلیل لغو (فقط همکاران می‌بینند)"
-      refusal={refusalAt("cancel")}
+      refusal={refusalAt(refusal, "cancel")}
     />
   );
 
@@ -151,7 +150,7 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
       canCorrect={canCorrect}
       code={order.trackingCode}
       onSave={saveCode}
-      refusal={refusalAt("tracking")}
+      refusal={refusalAt(refusal, "tracking")}
       trackingUrl={trackingUrl}
     />
   );

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { panelNotice } from "./panel-notice.util";
+import { panelNotice, refusalAt } from "./panel-notice.util";
 
 const blocked = "اول تغییرهای فرم را ذخیره کنید.";
 const refusal = { place: "cancel", text: "لغو نشد." };
@@ -22,4 +22,10 @@ void test("a refusal beside its own button is not said twice", () => {
 
 void test("unsaved changes do not hide a refusal", () => {
   assert.equal(panelNotice({ blocked, drawnPlaces: [], refusal }), `${blocked} لغو نشد.`);
+});
+
+void test("a refusal stands only at its own place", () => {
+  assert.equal(refusalAt(refusal, "cancel"), "لغو نشد.");
+  assert.equal(refusalAt(refusal, "main"), null);
+  assert.equal(refusalAt(null, "cancel"), null);
 });

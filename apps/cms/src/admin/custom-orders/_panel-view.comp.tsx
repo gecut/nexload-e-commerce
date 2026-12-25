@@ -14,7 +14,7 @@ import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
 import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
 import { usePanelBlock } from "@/shared/ui/panel-block.hook";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
-import { panelNotice } from "@/shared/ui/panel-notice.util";
+import { panelNotice, refusalAt } from "@/shared/ui/panel-notice.util";
 import { TrackingCodeField, TrackingCorrection } from "@/shared/ui/tracking-code-field.comp.client";
 
 import type { DownloadedFilePreview } from "./_file-preview.util";
@@ -134,7 +134,6 @@ export function CustomOrderPanelView({
   const asksCode = mainAction === "shipped";
 
   const isWaiting = busy || blocked !== null;
-  const refusalAt = (place: string) => (refusal?.place === place ? refusal.text : null);
 
   const move = (status: CustomOrderMainAction, trackingCode?: string) => {
     void run(
@@ -203,7 +202,7 @@ export function CustomOrderPanelView({
           consequence={CANCEL_CONSEQUENCE}
           onConfirm={cancel}
           reasonLabel="دلیل لغو (مشتری این متن را می‌بیند)"
-          refusal={refusalAt("cancel")}
+          refusal={refusalAt(refusal, "cancel")}
         />
       )}
       <TrackingCorrection
@@ -212,7 +211,7 @@ export function CustomOrderPanelView({
         canCorrect={canCorrect}
         code={storedCode}
         onSave={saveCode}
-        refusal={refusalAt("tracking")}
+        refusal={refusalAt(refusal, "tracking")}
         trackingUrl={wasSent(order.status) ? order.trackingUrl : null}
       />
     </>
@@ -266,7 +265,7 @@ export function CustomOrderPanelView({
         busy={isWaiting}
         canChange={canChangeAmount}
         onSave={changeAmount}
-        refusal={refusalAt("amount")}
+        refusal={refusalAt(refusal, "amount")}
         view={view}
       />
       <CustomOrderEvents events={view.events} />

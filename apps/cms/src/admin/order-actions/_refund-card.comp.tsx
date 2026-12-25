@@ -13,6 +13,7 @@ import { formatStaffDate, formatToman } from "@/shared/lib/staff-format.util";
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
+import { refusalAt } from "@/shared/ui/panel-notice.util";
 import { PanelTextField } from "@/shared/ui/panel-text-field.comp";
 import { SummaryList } from "@/shared/ui/summary-list.comp";
 import { formatCardNumber, formatSheba } from "@nexload-sdk/persian/bank";
@@ -77,7 +78,6 @@ const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, r
   const { close, isOpen, opener } = rejection.block;
   const isAsked = rejection.refundId === refundId;
   const places = refundPlaces(refundId);
-  const refusalAt = (place: string) => (refusal?.place === place ? refusal.text : null);
 
   const settle = () => {
     const checked = checkSettlement({ date, reference }, { now: new Date(), orderedAt });
@@ -127,7 +127,7 @@ const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, r
         value={date}
       />
       <p className="panel-note">بعد از ثبت، دیگر نمی‌توانید آن را تغییر دهید.</p>
-      {refusalAt(places.settle) && <p className="panel-error" role="alert">{refusalAt(places.settle)}</p>}
+      {refusalAt(refusal, places.settle) && <p className="panel-error" role="alert">{refusalAt(refusal, places.settle)}</p>}
       <div className="panel-actions">
         <PanelButton disabled={busy} kind="main" onClick={settle}>ثبت واریز</PanelButton>
         {isAsked && isOpen ? (
@@ -138,7 +138,7 @@ const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, r
             onCancel={close}
             onConfirm={reject}
             reasonLabel="دلیل رد"
-            refusal={refusalAt(places.reject)}
+            refusal={refusalAt(refusal, places.reject)}
           />
         ) : (
           <PanelButton

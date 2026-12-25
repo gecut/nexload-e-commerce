@@ -1,29 +1,18 @@
-import { cmsOperations } from "@repo/contracts/cms";
-
+import { type PanelOperationsClient, panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { UnsentError } from "@/shared/lib/unsent.errors";
-import { createOperationsClient } from "@nexload-sdk/payload-operations/client";
 
-/** Calls the CMS custom-order operations from the admin panel with the staff session cookie of this origin. */
-export function customOrderOperationsClient() {
-  return createOperationsClient({
-    basePath: "/commerce",
-    baseURL: `${window.location.origin}/api`,
-    operations: cmsOperations,
-  });
-}
-
-type CustomOrdersClient = ReturnType<typeof customOrderOperationsClient>["customOrders"];
+type CustomOrdersClient = PanelOperationsClient["customOrders"];
 type InputOf<Name extends keyof CustomOrdersClient> = Parameters<CustomOrdersClient[Name]>[0];
 
 /** Takes a custom order one step forward; only a shipping brings a tracking code. */
-export const moveCustomOrder = (input: InputOf<"transition">) => customOrderOperationsClient().customOrders.transition(input);
+export const moveCustomOrder = (input: InputOf<"transition">) => panelOperationsClient().customOrders.transition(input);
 
-export const cancelCustomOrder = (input: InputOf<"cancel">) => customOrderOperationsClient().customOrders.cancel(input);
+export const cancelCustomOrder = (input: InputOf<"cancel">) => panelOperationsClient().customOrders.cancel(input);
 
 /** Before the shipping it only saves the code; after it, it corrects the one that the customer has. */
-export const saveTrackingCode = (input: InputOf<"setTrackingCode">) => customOrderOperationsClient().customOrders.setTrackingCode(input);
+export const saveTrackingCode = (input: InputOf<"setTrackingCode">) => panelOperationsClient().customOrders.setTrackingCode(input);
 
-export const addAdjustment = (input: InputOf<"addAdjustment">) => customOrderOperationsClient().customOrders.addAdjustment(input);
+export const addAdjustment = (input: InputOf<"addAdjustment">) => panelOperationsClient().customOrders.addAdjustment(input);
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -50,7 +39,7 @@ type ReplaceArtworkInput = Pick<InputOf<"replaceFile">, "customOrderId" | "fileI
 export async function replaceArtwork({ file, placementCode, ...input }: ReplaceArtworkInput) {
   const contentBase64 = await readFileAsBase64(file);
 
-  return customOrderOperationsClient().customOrders.replaceFile({
+  return panelOperationsClient().customOrders.replaceFile({
     ...input,
     file: { contentBase64, filename: file.name, placementCode },
   });

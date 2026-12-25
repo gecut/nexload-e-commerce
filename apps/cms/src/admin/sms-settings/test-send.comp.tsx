@@ -4,9 +4,8 @@ import { Button } from "@payloadcms/ui";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
+import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
-
-import { smsOperationsClient } from "./_operations.adapter";
 
 type SendState =
   | { kind: "error" }
@@ -45,7 +44,7 @@ export const SmsTestSend = () => {
     }
     setState({ kind: "sending", });
     try {
-      const { result, } = await smsOperationsClient().sms.sendTest({ phone: canonical, });
+      const { result, } = await panelOperationsClient().sms.sendTest({ phone: canonical, });
 
       setState({ kind: "result", result, });
     } catch {

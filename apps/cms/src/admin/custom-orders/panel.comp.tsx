@@ -5,12 +5,12 @@ import type { CustomOrderStaffView } from "@repo/contracts/custom-orders";
 import { useAuth, useDocumentInfo } from "@payloadcms/ui";
 import { useCallback, useEffect, useState } from "react";
 
+import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { isAdmin } from "@/shared/lib/principal.access";
 import { PanelFrame } from "@/shared/ui/panel-frame.comp.client";
 import { useStaffPanel } from "@/shared/ui/staff-panel.hook";
 
 import { type DownloadedFilePreview, previewFileIds } from "./_file-preview.util";
-import { customOrderOperationsClient } from "./_operations.adapter";
 import { CustomOrderPanelView } from "./_panel-view.comp";
 import { filePlaces } from "./_placements.comp";
 
@@ -39,7 +39,7 @@ type LoadedPanelProps = { customOrderId: CustomOrderId };
 const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
   const { user } = useAuth();
   const load = useCallback(
-    () => customOrderOperationsClient().customOrders.getStaffView({ customOrderId }),
+    () => panelOperationsClient().customOrders.getStaffView({ customOrderId }),
     [customOrderId],
   );
   const { blocked, busy, dismiss, refusal, retry, run, state } = useStaffPanel(load);
@@ -57,7 +57,7 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
     void Promise.all(
       ids.map(async (id) => {
         try {
-          const downloaded = await customOrderOperationsClient().customOrders.downloadFile({ fileId: id });
+          const downloaded = await panelOperationsClient().customOrders.downloadFile({ fileId: id });
 
           return [id, downloaded] as const;
         } catch {
@@ -84,7 +84,7 @@ const LoadedPanel = ({ customOrderId }: LoadedPanelProps) => {
   const downloadFile = (fileId: FileId) => {
     void run(
       async () => {
-        triggerBrowserDownload(await customOrderOperationsClient().customOrders.downloadFile({ fileId }));
+        triggerBrowserDownload(await panelOperationsClient().customOrders.downloadFile({ fileId }));
       },
       { place: filePlaces.download(fileId) },
     );

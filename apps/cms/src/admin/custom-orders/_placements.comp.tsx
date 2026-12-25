@@ -8,6 +8,7 @@ import type { PanelRefusal } from "@/shared/ui/staff-panel.hook";
 
 import { formatStaffDateTime, formatToman } from "@/shared/lib/staff-format.util";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
+import { refusalAt } from "@/shared/ui/panel-notice.util";
 import { PanelReasonField } from "@/shared/ui/panel-reason-field.comp";
 import { SummaryList } from "@/shared/ui/summary-list.comp";
 
@@ -122,12 +123,12 @@ type DownloadProps = {
   children: ReactNode;
   fileId: FileId;
   onDownload: (fileId: FileId) => void;
-  refusal: PanelRefusal | null;
+  refusal: string | null;
 };
 
 const Download = ({ busy, children, fileId, onDownload, refusal }: DownloadProps) => (
   <>
-    {refusal?.place === filePlaces.download(fileId) && <p className="panel-error" role="alert">{refusal.text}</p>}
+    {refusal && <p className="panel-error" role="alert">{refusal}</p>}
     <div className="panel-actions">
       <PanelButton
         disabled={busy}
@@ -157,8 +158,12 @@ const PlacementPart = ({
   const own = files.filter(({ placementCode }) => placementCode === placement.code);
   const current = own.find(({ active }) => active);
   const earlier = own.filter(({ active }) => !active);
-  const replacePlace = filePlaces.replace(placement.code);
-  const download = { busy, onDownload: onDownloadFile, refusal };
+  const download = (fileId: FileId) => ({
+    busy,
+    fileId,
+    onDownload: onDownloadFile,
+    refusal: refusalAt(refusal, filePlaces.download(fileId)),
+  });
 
   return (
     <div className="design-part">
@@ -174,14 +179,14 @@ const PlacementPart = ({
               { label: "فرستنده", value: current.uploadedBy.name },
             ]}
           />
-          <Download {...download} fileId={current.id}>دانلود فایل فعلی</Download>
+          <Download {...download(current.id)}>دانلود فایل فعلی</Download>
         </>
       ) : <p className="panel-note">هنوز فایلی فرستاده نشده است.</p>}
       {canReplaceFile && current && (
         <ReplaceForm
           busy={busy}
           onReplace={(input) => onReplaceFile({ ...input, fileId: current.id, placementCode: placement.code })}
-          refusal={refusal?.place === replacePlace ? refusal.text : null}
+          refusal={refusalAt(refusal, filePlaces.replace(placement.code))}
         />
       )}
       {earlier.length > 0 && (
@@ -195,7 +200,7 @@ const PlacementPart = ({
                   <span>{uploadedBy.name}</span>
                   {replacedAt && <time dateTime={replacedAt}>{formatStaffDateTime(replacedAt)}</time>}
                 </p>
-                <Download {...download} fileId={id}>دانلود</Download>
+                <Download {...download(id)}>دانلود</Download>
               </li>
             ))}
           </ul>

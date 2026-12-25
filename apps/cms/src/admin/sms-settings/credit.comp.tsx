@@ -4,10 +4,9 @@ import { Button } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
+import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { formatJalali } from "@nexload-sdk/persian/date";
 import { formatNumber } from "@nexload-sdk/persian/digits";
-
-import { smsOperationsClient } from "./_operations.adapter";
 
 type CreditState =
   | { credit: number; kind: "known"; readAt: string | null }
@@ -24,7 +23,7 @@ function creditText(state: CreditState): string {
 
 async function readCredit(): Promise<CreditState> {
   try {
-    const { credit, readAt, } = await smsOperationsClient().sms.getCredit({});
+    const { credit, readAt, } = await panelOperationsClient().sms.getCredit({});
 
     return credit === null ? { kind: "unknown", readAt, } : { credit, kind: "known", readAt, };
   } catch {
