@@ -430,6 +430,7 @@ html,
 
 .admin-login-header__title,
 .template-minimal .form-header h1,
+.create-first-user > h1,
 .logout__wrap h2 {
   margin: 0;
   color: var(--foreground);
@@ -446,6 +447,10 @@ html,
   color: var(--muted);
   font-size: var(--text-caption);
   text-align: center;
+}
+
+.create-first-user > p {
+  margin-block-end: var(--space-24);
 }
 
 .login__form__inputWrap {
