@@ -79,6 +79,22 @@ function attachPercentComponent(field: NumberField): NumberField {
   } as NumberField;
 }
 
+/** Only the log of the SMS has a field with this name. It stores the key of the message, and staff read its word. */
+function attachSmsTemplateComponent(field: TextField): TextField {
+  return {
+    ...field,
+    admin: {
+      ...field.admin,
+      components: {
+        ...field.admin?.components,
+        Field: "@/admin/fields/sms-template-field.comp.client#SmsTemplateField",
+      },
+      // The filter would ask for the key, which stands nowhere in the panel.
+      disableListFilter: true,
+    },
+  } as TextField;
+}
+
 const mobiles = new Set(["phone", "recipientPhone"]);
 const listCell = (name: string) => `@/admin/lists/${name}`;
 
@@ -90,6 +106,7 @@ const readableCell = (field: Field) => match(field)
     clientProps: { kind: "mobile" },
     path: "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell",
   }))
+  .with({ name: "template", type: "text" }, () => listCell("sms-template-cell.comp.client#SmsTemplateCell"))
   .with({ relationTo: "customers", type: "relationship" }, () => listCell("customer-cell.comp.client#CustomerCell"))
   .with({ name: P.union("adjustmentTotal", "amount"), type: "number" }, () => listCell("amount-cell.comp.client#AmountCell"))
   .with({ type: "number" }, () => listCell("number-cell.comp.client#NumberCell"))
@@ -131,6 +148,10 @@ function attachComponents(field: Field): Field {
   }
   if (holdsBasisPoints(field)) {
     return attachPercentComponent(field);
+  }
+
+  if (field.type === "text" && field.name === "template") {
+    return attachCell(attachSmsTemplateComponent(field));
   }
 
   return attachCell(field.type === "text" ? handOnLock(field) : field);

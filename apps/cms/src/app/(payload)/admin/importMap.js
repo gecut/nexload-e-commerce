@@ -38,6 +38,8 @@ import { SealedCredentialsField as SealedCredentialsField_993c0f8ea9de85215eeab2
 import { SealedCredentialsField as SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { StaffLoginNote as StaffLoginNote_8ddd2f2d518972566eb6d818188f3bcf } from '@/admin/staff/login-note.comp'
 import { MessageRetryAction as MessageRetryAction_993c0f8ea9de85215eeab2974746004d } from '@nexload-sdk/sms/payload/client'
+import { SmsTemplateCell as SmsTemplateCell_278517101452ef4d45e55e27bac04a36 } from '@/admin/lists/sms-template-cell.comp.client'
+import { SmsTemplateField as SmsTemplateField_769d5b4662830cd0974109bbf137b76a } from '@/admin/fields/sms-template-field.comp.client'
 import { TaskRetryAction as TaskRetryAction_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { SmsCredit as SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656 } from '@/admin/sms-settings/credit.comp'
 import { SmsTestSend as SmsTestSend_6a0a7619ec647432b2ed99c6dc50de43 } from '@/admin/sms-settings/test-send.comp'
@@ -98,6 +100,8 @@ export const importMap = {
   "@nexload-sdk/payment/payload/client#SealedCredentialsField": SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@/admin/staff/login-note.comp#StaffLoginNote": StaffLoginNote_8ddd2f2d518972566eb6d818188f3bcf,
   "@nexload-sdk/sms/payload/client#MessageRetryAction": MessageRetryAction_993c0f8ea9de85215eeab2974746004d,
+  "@/admin/lists/sms-template-cell.comp.client#SmsTemplateCell": SmsTemplateCell_278517101452ef4d45e55e27bac04a36,
+  "@/admin/fields/sms-template-field.comp.client#SmsTemplateField": SmsTemplateField_769d5b4662830cd0974109bbf137b76a,
   "@nexload-sdk/payment/payload/client#TaskRetryAction": TaskRetryAction_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@/admin/sms-settings/credit.comp#SmsCredit": SmsCredit_0f9b33bcfe16dfaaf28da81e530c7656,
   "@/admin/sms-settings/test-send.comp#SmsTestSend": SmsTestSend_6a0a7619ec647432b2ed99c6dc50de43,

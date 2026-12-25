@@ -49,6 +49,13 @@ export const smsTemplateLabels: Record<SmsTemplateKey, string> = {
   "admin-new-inquiry": "مدیر: پیام تازه",
 };
 
+/** The label for a stored key, or the key itself: the log also keeps messages of templates that no longer exist. */
+export function smsTemplateText(key: string): string {
+  const known = smsTemplateKeySchema.safeParse(key);
+
+  return known.success ? smsTemplateLabels[known.data] : key;
+}
+
 const smsTokenValue = z.string().min(1);
 
 /** The tokens of one template message, as built for the provider and stored on its delivery. */

@@ -191,6 +191,20 @@ test("a list shows an amount with its unit", () => {
   assert.equal((group.fields[0]?.admin?.components as { Cell?: unknown }).Cell, AMOUNT_CELL);
 });
 
+test("the key of an SMS gets the word of the message, in the list and in the form", () => {
+  const [field] = attachFieldComponents([{ name: "template", type: "text", admin: { readOnly: true } }]);
+
+  assert.deepEqual(field?.admin, {
+    className: "field-stored",
+    components: {
+      Cell: "@/admin/lists/sms-template-cell.comp.client#SmsTemplateCell",
+      Field: "@/admin/fields/sms-template-field.comp.client#SmsTemplateField",
+    },
+    disableListFilter: true,
+    readOnly: true,
+  });
+});
+
 test("a cell of its own stays, as the one of an amount", () => {
   const own = { path: "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell" };
 
