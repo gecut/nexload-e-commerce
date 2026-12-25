@@ -2,7 +2,9 @@
 
 import type { DefaultCellComponentProps } from "payload";
 
-import { NO_VALUE, statusCellView } from "./_status-cell.util";
+import { NO_VALUE } from "@/shared/lib/staff-format.util";
+
+import { statusCellView } from "./_status-cell.util";
 import { TextCell } from "./_text-cell.comp";
 
 /** A status or a switch as a coloured word. */

@@ -2,7 +2,7 @@
 
 import type { DefaultCellComponentProps } from "payload";
 
-import { formatStaffNumber } from "@/shared/lib/staff-format.util";
+import { formatStaffNumber, NO_VALUE } from "@/shared/lib/staff-format.util";
 
 import { TextCell } from "./_text-cell.comp";
 
@@ -10,5 +10,5 @@ import { TextCell } from "./_text-cell.comp";
 export function NumberCell(props: DefaultCellComponentProps) {
   const value: unknown = props.cellData;
 
-  return <TextCell {...props} text={typeof value === "number" ? formatStaffNumber(value) : "—"} />;
+  return <TextCell {...props} text={typeof value === "number" ? formatStaffNumber(value) : NO_VALUE} />;
 }

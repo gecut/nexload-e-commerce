@@ -6,7 +6,7 @@ import { useListRelationships } from "@payloadcms/ui";
 import { useEffect } from "react";
 
 import { relationId } from "@/shared/lib/relation-id.util";
-import { formatStaffMobile } from "@/shared/lib/staff-format.util";
+import { formatStaffMobile, NO_VALUE } from "@/shared/lib/staff-format.util";
 
 import { TextCell } from "./_text-cell.comp";
 
@@ -26,7 +26,7 @@ export function CustomerCell(props: DefaultCellComponentProps) {
 
   return (
     <div dir="ltr">
-      <TextCell {...props} className="ltr-field" text={typeof mobile === "string" ? formatStaffMobile(mobile) : "—"} />
+      <TextCell {...props} className="ltr-field" text={typeof mobile === "string" ? formatStaffMobile(mobile) : NO_VALUE} />
     </div>
   );
 }

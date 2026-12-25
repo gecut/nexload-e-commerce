@@ -2,12 +2,10 @@ import type { ClientField, DefaultCellComponentProps } from "payload";
 
 import { match, P } from "ts-pattern";
 
+import { NO_VALUE } from "@/shared/lib/staff-format.util";
 import { type StatusTone, statusTone } from "@/shared/lib/status-tones.constants";
 
 type StatusCellView = { text: string; tone: StatusTone };
-
-/** What a cell without a value says. */
-export const NO_VALUE = "—";
 
 const NOTHING: StatusCellView = { text: NO_VALUE, tone: "neutral" };
 

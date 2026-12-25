@@ -2,7 +2,7 @@
 
 import type { DefaultCellComponentProps } from "payload";
 
-import { formatStaffMobile } from "@/shared/lib/staff-format.util";
+import { formatStaffMobile, NO_VALUE } from "@/shared/lib/staff-format.util";
 
 import { TextCell } from "./_text-cell.comp";
 
@@ -20,7 +20,7 @@ export function BuyerCell(props: DefaultCellComponentProps) {
 
   return (
     <div className="buyer-cell">
-      <div dir={name || !mobile ? undefined : "ltr"}><TextCell {...props} text={name || mobile || "—"} /></div>
+      <div dir={name || !mobile ? undefined : "ltr"}><TextCell {...props} text={name || mobile || NO_VALUE} /></div>
       {name && mobile && <span className="buyer-cell__mobile" dir="ltr">{mobile}</span>}
     </div>
   );

@@ -3,9 +3,7 @@ import type { DefaultCellComponentProps } from "payload";
 import { getObjectDotNotation } from "payload/shared";
 import { match, P } from "ts-pattern";
 
-import { formatStaffNumber, formatToman } from "@/shared/lib/staff-format.util";
-
-import { NO_VALUE } from "./_status-cell.util";
+import { formatStaffNumber, formatToman, NO_VALUE } from "@/shared/lib/staff-format.util";
 
 /** The unit that is stored beside the amount, or Toman for an amount outside a group: the shop stores nothing else. */
 function unitOf(accessor: string, row: Record<string, unknown>): unknown {

@@ -4,9 +4,9 @@ import { Button, Link } from "@payloadcms/ui";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { isAdmin, relationId } from "@/shared/lib";
+import { NO_VALUE } from "@/shared/lib/staff-format.util";
 
 const LABEL = "باز کردن سفارش";
-const NOTHING = "—";
 
 /** What this needs of a refund: a list row and a form hold its payment as an id or as the whole document. */
 type Refund = { payment?: number | { id: number } | null };
@@ -45,7 +45,7 @@ export async function RefundOrderLinkCell({
   // hand-made call, so show only what all staff may read: the order of a payment.
   const href = await orderUrl(payload, rowData, { overrideAccess: true });
 
-  return href ? <Link href={href} prefetch={false}>{LABEL}</Link> : NOTHING;
+  return href ? <Link href={href} prefetch={false}>{LABEL}</Link> : NO_VALUE;
 }
 
 /**
@@ -67,7 +67,7 @@ export async function RefundOrderLinkField({ data, payload, req }: UIFieldServer
             <div className="field-description">واریز یا رد را داخل سفارش ثبت کنید.</div>
           )}
         </>
-      ) : NOTHING}
+      ) : NO_VALUE}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 
-import { formatStaffDate, formatToman } from "@/shared/lib/staff-format.util";
+import { formatStaffDate, formatToman, NO_VALUE } from "@/shared/lib/staff-format.util";
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
 import { PanelBlockedNote } from "@/shared/ui/panel-blocked-note.comp";
@@ -163,7 +163,7 @@ function refundRows(refund: StaffRefund, id: string): ComponentProps<typeof Summ
   const { amount, cause, status, transferReference, transferredAt } = refund;
 
   return [
-    { id, label: "مبلغ", value: amount === null ? "—" : formatToman(amount) },
+    { id, label: "مبلغ", value: amount === null ? NO_VALUE : formatToman(amount) },
     { label: "علت", value: refundCauseLabels[cause] },
     {
       label: "وضعیت",
