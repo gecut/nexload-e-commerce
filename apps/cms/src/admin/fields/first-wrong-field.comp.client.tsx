@@ -46,17 +46,21 @@ export function FirstWrongField() {
     wasProcessing.current = isProcessing;
     if (!isSaveOver || !isRefused) return;
 
-    // The messages are drawn after the form has said that the save is over.
-    const timeout = setTimeout(() => {
+    // The messages are drawn after the form has said that the save is over, and the mark of a closed tab later still:
+    // Payload counts the wrong fields of a tab at most four times a second.
+    let looks = 0;
+    const interval = setInterval(() => {
       const mark = firstDrawn(formRef.current, marks);
 
+      looks += 1;
+      if (mark || looks === 5) clearInterval(interval);
       if (!mark) return;
       mark.scrollIntoView({ block: "center" });
       controlFor(mark)?.focus({ preventScroll: true });
     }, 100);
 
     return () => {
-      clearTimeout(timeout);
+      clearInterval(interval);
     };
   }, [formRef, isProcessing, isRefused]);
 
