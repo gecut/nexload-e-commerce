@@ -484,9 +484,9 @@
 | کادر مبلغ، فقط مدیر | مبلغ تعدیل (تومان، مثبت یا منفی) | مبلغ به تومان | برای کم کردن، عدد منفی وارد کنید. | admin/custom-orders/_account-card.comp.tsx |
 | کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ (مشتری این متن را می‌بیند) | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه | ثبت تعدیل | ثبت تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
-| مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_account-card.comp.tsx |
-| کم کردن بیشتر از کل مبلغ | — | این مبلغ از کل مبلغ سفارش بیشتر است. | — | admin/custom-orders/_account-card.comp.tsx |
-| زیر کادر، وقتی مبلغ خوانده شد | — | مبلغی که ثبت می‌شود: {مبلغ} | — | admin/custom-orders/_account-card.comp.tsx |
+| مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_adjustment-check.util.ts |
+| کم کردن بیشتر از کل مبلغ | — | این مبلغ از کل مبلغ سفارش بیشتر است. | — | admin/custom-orders/_adjustment-check.util.ts |
+| زیر کادر، وقتی مبلغ خوانده شد | — | مبلغی که ثبت می‌شود: {مبلغ} | — | admin/custom-orders/_adjustment-check.util.ts |
 | دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
 
 ### تاریخچه سفارش
