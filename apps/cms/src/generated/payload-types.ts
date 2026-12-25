@@ -4032,7 +4032,7 @@ export interface Navigation {
         label: string;
         newTab?: boolean | null;
         /**
-         * مثلاً ‎/products، یا یک لینک کامل که با ‎https:// شروع می‌شود.
+         * مثلاً ‎/products، یا یک لینک کامل که با ‎https://‎ شروع می‌شود.
          */
         url: string;
         /**

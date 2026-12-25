@@ -38,7 +38,7 @@ export function trackingUrlTemplateField (options: { description?: string } = {}
     maxLength: 500,
     nullable: true,
     pattern: trackingUrlTemplatePattern,
-    patternMessage: "لینک باید با ‎https:// شروع شود و یک بار {code} داشته باشد.",
+    patternMessage: "لینک باید با \u200Ehttps://\u200E شروع شود و یک بار {code} داشته باشد.",
   });
 }
 

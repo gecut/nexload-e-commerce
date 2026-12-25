@@ -50,7 +50,7 @@ export const smsSettingsEntity = defineEntity({
       },
       fields: {
         phone: iranianMobileField({
-          description: "با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود.",
+          description: "با ۰۹ بنویسید. بعد از ذخیره با \u200E+98 نمایش داده می‌شود.",
           label: "شماره موبایل",
           required: true,
         }),

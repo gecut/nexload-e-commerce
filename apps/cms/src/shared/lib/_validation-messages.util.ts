@@ -40,7 +40,7 @@ export function persianIssueMessage(issue: z.core.$ZodRawIssue): string | undefi
     ))
     .with({ code: "invalid_format", format: P.union("date", "datetime") }, () => WRONG_DATE)
     .with({ code: "invalid_format", format: "email" }, () => "ایمیل درست نوشته نشده است؛ مثلاً name@example.com.")
-    .with({ code: "invalid_format", format: "url" }, () => "لینک را کامل وارد کنید؛ با \u200Ehttps:// شروع می‌شود.")
+    .with({ code: "invalid_format", format: "url" }, () => "لینک را کامل وارد کنید؛ با \u200Ehttps://\u200E شروع می‌شود.")
     .with({ code: "invalid_format" }, () => `${UNNAMED_FIELD} درست نوشته نشده است. دوباره بررسی کنید.`)
     .with({ code: "invalid_value" }, () => `برای ${UNNAMED_FIELD} یکی از گزینه‌ها را انتخاب کنید.`)
     // Open input: the expected types and the origins of zod are open texts, and the copy file has no row for the rest.

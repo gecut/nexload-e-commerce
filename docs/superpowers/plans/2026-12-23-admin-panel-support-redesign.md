@@ -1549,7 +1549,7 @@ Every key of both records is a slug of the config. A small global with a field t
   - Payload prints the internal number of a colleague in two places. Dialog, in `overlay.css`: `.document-locked__content p:first-of-type > strong { display: none; }`. Tooltip of the lock in a list, in `list.css`: number and words are one text, so `.locked__tooltip` gets `font-size: 0` and a `::before` with the whole sentence of the copy file (§وقتی همکار دیگری همان صفحه را باز کرده است) at 13 px; `::after` is the arrow.
 - [x] **Step 8: Set the final texts** of the shop's own screens: copy file, chapter ۸, §منوی سایت, §قوانین و حریم خصوصی, §اعلان‌های مشتریان, §همکاران, §حساب‌های اتصال فنی, the SMS rows of §ابزارهای «مدل‌های کلاه» و «تنظیمات پیامک», and in chapter ۱۰ the rows of shipping, trust badges and contact channels. `payment-settlements` belongs to the shop, so §دریافتی‌های ثبت‌شده comes here too. The nine screens of the payment and SMS packages keep today's words until Task 41, which builds `adminSdkCopy` and its test; only their section words come now.
 - [x] **Step 9:** Run `generate:importmap`, `generate:types`, the migration check, `bun test` in `apps/cms` and `packages/schema`, `pnpm check-types`, `pnpm check-payload-schema-coverage`. Expected: PASS, no migration file.
-- [ ] **Step 10: Check in the panel** as admin at 390 and 1280 px, and every screen that support sees as employee (proves check 5 for these screens, check 14 for forms, check 19):
+- [x] **Step 10: Check in the panel** as admin at 390 and 1280 px, and every screen that support sees as employee (proves check 5 for these screens, check 14 for forms, check 19):
   - An admin creates a colleague, then sets a new password for that person; the colleague logs in with it in a private window. The page of the colleague shows no mobile, no dead button and both sentences.
   - Save `commerce-policy` with a new stock limit. `GET /api/globals/commerce-policy` before and after differs only in that limit and `updatedAt`: the removed settings keep their values.
   - Invoices, attempts and messages show our tabs and no English filter button.
@@ -1557,7 +1557,7 @@ Every key of both records is a slug of the config. A small global with a field t
   - With an admin and an employee on the same order, neither the dialog nor the lock in the list shows a number.
   - The pages of design §5.4 (versions and publish bar, bulk edit, bulk delete, account), once per role at both widths.
   - To prove: the columns `amount.amount`, `methodSnapshot.title` and `payableAmount.amount` show values. Payload prints both labels in such a heading («مبلغ > مبلغ»); that stays. Fallback: a column that stays empty leaves the entry and Appendix B.
-- [ ] **Step 11: Commit** `feat(cms): give every settings, access, payment and report screen one ordered entry`
+- [x] **Step 11: Commit** `feat(cms): give every settings, access, payment and report screen one ordered entry`
 
 ---
 

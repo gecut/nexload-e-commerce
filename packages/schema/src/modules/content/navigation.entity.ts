@@ -7,7 +7,7 @@ export const navigationItemFields = {
     payload: {
       admin: {
         className: "ltr-field",
-        description: "مثلاً ‎/products، یا یک لینک کامل که با ‎https:// شروع می‌شود.",
+        description: "مثلاً \u200E/products، یا یک لینک کامل که با \u200Ehttps://\u200E شروع می‌شود.",
         rtl: false,
       },
       label: "لینک",

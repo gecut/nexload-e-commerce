@@ -312,7 +312,7 @@
 | تاریخ اشتباه | Invalid ISO datetime | «{نام بخش}» تاریخ درستی نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | shared/lib/_validation-messages.util.ts |
 | شکل اشتباه | Invalid string: must match pattern /^a/ | «{نام بخش}» درست نوشته نشده است. دوباره بررسی کنید. | — | shared/lib/_validation-messages.util.ts |
 | ایمیل اشتباه | Invalid email address | ایمیل درست نوشته نشده است؛ مثلاً name@example.com. | — | shared/lib/_validation-messages.util.ts |
-| لینک اشتباه | Invalid URL | لینک را کامل وارد کنید؛ با ‎https:// شروع می‌شود. | — | shared/lib/_validation-messages.util.ts |
+| لینک اشتباه | Invalid URL | لینک را کامل وارد کنید؛ با ‎https://‎ شروع می‌شود. | — | shared/lib/_validation-messages.util.ts |
 | گزینه اشتباه | Invalid option: expected one of "a"\|"b" | برای «{نام بخش}» یکی از گزینه‌ها را انتخاب کنید. | — | shared/lib/_validation-messages.util.ts |
 | تعداد مورد کم | Too small: expected array to have >=1 items | به «{نام بخش}» حداقل {کمترین} مورد اضافه کنید. | — | shared/lib/_validation-messages.util.ts |
 
@@ -1373,7 +1373,7 @@
 | ↳ نام ردیف | پیوند / پیوندها | لینک / لینک‌ها | — | content/navigation.entity.ts |
 | `items.label` | عنوان | عنوان لینک | — | content/navigation.entity.ts |
 | `items.newTab` | بازشدن در زبانه جدید | در پنجره دیگری باز شود | — | content/navigation.entity.ts |
-| `items.url` | پیوند | لینک | مثلاً ‎/products، یا یک لینک کامل که با ‎https:// شروع می‌شود. | content/navigation.entity.ts |
+| `items.url` | پیوند | لینک | مثلاً ‎/products، یا یک لینک کامل که با ‎https://‎ شروع می‌شود. | content/navigation.entity.ts |
 | `items.sortOrder` | ترتیب نمایش | بدون تغییر | عدد کوچک‌تر، زودتر دیده می‌شود. | content/navigation.entity.ts |
 
 ### قوانین و حریم خصوصی — `legal-pages` (فقط مدیر)
@@ -1848,7 +1848,7 @@
 | شماره موبایل | شماره همراه معتبر نیست. | شماره موبایل معتبر نیست. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:36 |
 | متن انگلیسی | فقط حروف و ارقام لاتین مجاز است. | فقط حرف و عدد انگلیسی وارد کنید. | — | packages/schema/src/modules/fields/ltr-text.util.ts:9 |
 | کد پستی | کدپستی باید ۱۰ رقم معتبر باشد. | کد پستی باید ۱۰ رقم باشد، بدون خط تیره. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:37 |
-| روش ارسال، لینک پیگیری | نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد. | لینک باید با ‎https:// شروع شود و یک بار {code} داشته باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:41 |
+| روش ارسال، لینک پیگیری | نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد. | لینک باید با ‎https://‎ شروع شود و یک بار {code} داشته باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:41 |
 | روش ارسال، حداکثر مبلغ | حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد. | «حداکثر مبلغ سفارش» باید از «حداقل مبلغ سفارش» بیشتر باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:45 |
 | پارچه، کد نمایش رنگ | کد هگز باید به شکل #RRGGBB باشد. | کد نمایش رنگ یک # و شش حرف یا عدد انگلیسی دارد؛ مثلاً ‎#1A1A1A. | — | packages/schema/src/modules/custom-orders/fabric.entity.ts:41 |
 | نماد اعتماد، نیمه‌کاره | {x} را هم وارد کنید؛ شناسه و کد {اینماد} باید با هم پر شوند. | شماره و کد {اینماد} را با هم وارد کنید. | — | packages/schema/src/modules/content/store-settings.entity.ts:70 |

@@ -436,13 +436,28 @@ html:has(.collection-list__list-selection .list-selection),
 }
 
 /* The lock of a row: Payload prints the number of the account, so our sentence stands in its place. `::after` is the arrow. */
+/* It grows away from the edge of the table, which would cut it, and it is dark, or it would vanish on a tinted row. */
 .locked__tooltip {
-  font-size: 0;
+  inset-inline: 0 auto;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-caption);
+  /* Its own `title` holds the number too, and would show under a pointer. */
+  pointer-events: none;
+}
+
+.locked__tooltip .tooltip-content {
+  display: none;
+}
+
+.locked__tooltip::after {
+  inset-inline: calc(var(--base) * 0.25) auto;
+  border-top-color: var(--foreground);
+  transform: translate3d(0, 100%, 0);
 }
 
 .locked__tooltip::before {
   content: "همکار دیگری در حال ویرایش است";
-  font-size: var(--text-caption);
 }
 
 /* Pager */

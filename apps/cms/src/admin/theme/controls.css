@@ -246,6 +246,7 @@ form:not([data-form-ready="true"]) .field-type {
  * textarea, equal to what the box shows.
  */
 .field-type__wrap:has(> input[value=""])::before,
+.field-type__wrap:has(> div > input[type="number"][value=""])::before,
 .field-type__wrap:has(> .textarea-outer > textarea:empty)::before,
 .jalali-date-field:has(> input[value=""])::before {
   content: var(--no-value, none);

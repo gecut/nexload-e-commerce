@@ -24,7 +24,7 @@ test("every row of the copy file has its sentence", () => {
     ["wrong date", z.iso.datetime(), "x", "«این بخش» تاریخ درستی نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید."],
     ["wrong form", z.string().regex(/^a/u), "b", "«این بخش» درست نوشته نشده است. دوباره بررسی کنید."],
     ["wrong email", z.email(), "x", "ایمیل درست نوشته نشده است؛ مثلاً name@example.com."],
-    ["wrong link", z.url(), "x", "لینک را کامل وارد کنید؛ با \u200Ehttps:// شروع می‌شود."],
+    ["wrong link", z.url(), "x", "لینک را کامل وارد کنید؛ با \u200Ehttps://\u200E شروع می‌شود."],
     ["wrong option", z.enum(["a", "b"]), "c", "برای «این بخش» یکی از گزینه‌ها را انتخاب کنید."],
     ["few items", z.array(z.string()).min(2), ["a"], "به «این بخش» حداقل ۲ مورد اضافه کنید."],
   ];
