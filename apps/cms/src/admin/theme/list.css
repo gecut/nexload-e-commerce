@@ -685,8 +685,11 @@ html:has(.collection-list__list-selection .list-selection),
     --count-of: "تعداد تلاش";
   }
 
-  /* A dash without the heading of its column says nothing. Only the default address and the main picture are marked. */
-  .table :is(.cell-isDefault, .cell-isPrimary) .status-label--nothing {
+  /* A dash without the heading of its column says nothing. In the first column it is the link of the card, so it stays. */
+  .table
+    tbody
+    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)))
+    .status-label--nothing {
     display: none;
   }
 

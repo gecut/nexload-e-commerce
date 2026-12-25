@@ -10,7 +10,7 @@ const status = {
   type: "select",
   options: [{ label: "پرداخت‌شده", value: "paid" }, "raw"],
 } as ClientField;
-const checkbox = (name: string) => ({ name, type: "checkbox" }) as ClientField;
+const checkbox = (name: string, label?: string) => ({ label, name, type: "checkbox" }) as ClientField;
 const view = (field: ClientField, cellData: unknown, collectionSlug: CollectionSlug = "orders") => (
   statusCellView({ cellData, collectionSlug, field })
 );
@@ -38,9 +38,16 @@ test("a switch says whether the entry is on", () => {
   assert.deepEqual(view(checkbox("showOnHome"), false), { text: "—", tone: "neutral" });
 });
 
-test("the address that a customer uses first says so, and no other one does", () => {
-  assert.deepEqual(view(checkbox("isDefault"), true, "addresses"), { text: "نشانی پیش‌فرض", tone: "neutral" });
-  assert.deepEqual(view(checkbox("isDefault"), false, "addresses"), { text: "—", tone: "neutral" });
-  assert.deepEqual(view(checkbox("isPrimary"), true, "product-media"), { text: "تصویر اصلی", tone: "neutral" });
-  assert.deepEqual(view(checkbox("isPrimary"), false, "product-media"), { text: "—", tone: "neutral" });
+test("every other checkbox says its own label when it is on, and nothing when it is off", () => {
+  const ownLabel = (name: string, label: string, value: unknown) => view(checkbox(name, label), value, "reviews");
+
+  for (const [name, label] of [
+    ["isDefault", "نشانی پیش‌فرض"],
+    ["isPrimary", "تصویر اصلی"],
+    ["verifiedPurchase", "این محصول را خریده است"],
+    ["hasCredentials", "اطلاعات اتصال ثبت شده"],
+  ] as const) {
+    assert.deepEqual(ownLabel(name, label, true), { text: label, tone: "neutral" });
+    for (const value of [false, null, undefined]) assert.deepEqual(ownLabel(name, label, value), { text: "—", tone: "neutral" });
+  }
 });

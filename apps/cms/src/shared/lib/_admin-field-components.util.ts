@@ -79,14 +79,12 @@ function attachPercentComponent(field: NumberField): NumberField {
   } as NumberField;
 }
 
-const switches = new Set(["active", "isActive", "isDefault", "isEnabled", "isPrimary", "published", "showOnHome"]);
 const mobiles = new Set(["phone", "recipientPhone"]);
 const listCell = (name: string) => `@/admin/lists/${name}`;
 
 /** The cell of a list for this field, or nothing when the one of Payload is right. */
 const readableCell = (field: Field) => match(field)
-  .with({ name: "status", type: "select" }, () => listCell("status-cell.comp.client#StatusCell"))
-  .with({ name: P.when((name) => switches.has(name)), type: "checkbox" }, () => listCell("status-cell.comp.client#StatusCell"))
+  .with({ name: "status", type: "select" }, { type: "checkbox" }, () => listCell("status-cell.comp.client#StatusCell"))
   .with({ name: "customerSnapshot", type: "group" }, () => listCell("buyer-cell.comp.client#BuyerCell"))
   .with({ name: P.when((name) => mobiles.has(name)), type: "text" }, () => ({
     clientProps: { kind: "mobile" },

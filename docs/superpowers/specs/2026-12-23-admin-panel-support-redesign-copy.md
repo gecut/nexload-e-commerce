@@ -259,6 +259,7 @@
 | ستون فعال بودن | — | فعال / غیرفعال | — | admin/lists/status-cell.comp.client.tsx |
 | ستون نمایش پرسش در سایت | — | منتشرشده / پیش‌نویس | — | admin/lists/status-cell.comp.client.tsx |
 | ستون نمایش دسته‌بندی در صفحه اصلی | — | در صفحه اصلی | — | admin/lists/status-cell.comp.client.tsx |
+| ستون هر تیک دیگر، وقتی روشن است | بله | نام همان بخش، مثل «نشانی پیش‌فرض» | — | admin/lists/status-cell.comp.client.tsx |
 | کلمه کنار عدد در موبایل | — | موجودی / تعداد / حداقل سفارش / امتیاز / تعداد تلاش | — | admin/theme/list.css |
 
 ### لینک صفحه

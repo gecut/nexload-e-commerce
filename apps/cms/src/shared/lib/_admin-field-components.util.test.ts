@@ -150,13 +150,12 @@ const MOBILE_CELL = {
   path: "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell",
 };
 
-test("a list shows a status and a switch as a word", () => {
+test("a list shows a status and every checkbox as a word", () => {
   assert.equal(cellOf({ name: "status", type: "select", options: ["paid"] }), STATUS_CELL);
   assert.equal(cellOf({ name: "kind", type: "select", options: ["fixed"] }), undefined);
-  for (const name of ["active", "isActive", "isDefault", "isEnabled", "isPrimary", "published", "showOnHome"]) {
+  for (const name of ["active", "isDefault", "published", "verifiedPurchase", "hasCredentials", "sensitive"]) {
     assert.equal(cellOf({ name, type: "checkbox" }), STATUS_CELL, name);
   }
-  assert.equal(cellOf({ name: "verifiedPurchase", type: "checkbox" }), undefined);
 });
 
 test("a list shows people by name and mobile", () => {

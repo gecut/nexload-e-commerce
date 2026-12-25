@@ -16,7 +16,7 @@ const cell = (cellData: unknown) => renderCard(
       {...({
         cellData,
         collectionSlug: "product-media",
-        field: { name: "isPrimary", type: "checkbox" },
+        field: { label: "تصویر اصلی", name: "isPrimary", type: "checkbox" },
         link: false,
         rowData: { id: 1 },
       } as DefaultCellComponentProps)}
