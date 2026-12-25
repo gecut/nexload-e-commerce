@@ -1,4 +1,4 @@
-import type { Config, DocumentTabCondition, Field, FieldHook, FlattenedField, PayloadRequest } from "payload";
+import type { Config, DocumentTabCondition, Field, FieldHook, FlattenedField, PayloadRequest, TextField } from "payload";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -279,12 +279,11 @@ test("nobody can type into the account of a stored refund", async () => {
   const destination = fields.find(({ name }) => name === "destination");
 
   assert.ok(destination && "flattenedFields" in destination);
-  for (const name of ["sheba", "cardNumber"]) {
+  for (const [name, kind] of [["sheba", "sheba"], ["cardNumber", "card"]]) {
     const field: FlattenedField | undefined = destination.flattenedFields.find((one) => one.name === name);
-    const component = field?.type === "text" ? field.admin?.components?.Field : undefined;
+    const component = (field as TextField | undefined)?.admin?.components?.Field as { clientProps: object } | undefined;
 
-    assert.ok(component && typeof component === "object" && component.clientProps, name);
-    assert.equal("readOnly" in component.clientProps && component.clientProps.readOnly, true, name);
+    assert.deepEqual(component?.clientProps, { kind, readOnly: true }, name);
   }
 });
 
