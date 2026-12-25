@@ -1,5 +1,7 @@
 "use client";
 
+import type { MouseEvent } from "react";
+
 import { Link } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
 
@@ -19,15 +21,27 @@ const isCurrentPage = (pathname: string, href: string) => (
   pathname === href || (href !== START_PAGE_PATH && pathname.startsWith(`${href}/`))
 );
 
-/** One row of the daily block, in the shape of Payload's own rows. */
+/** `Link` acts on the click after this and would open the page inside the page. Without it the browser loads anew. */
+const leaveToBrowser = (event: MouseEvent) => {
+  event.stopPropagation();
+};
+
+/**
+ * One row of the daily block, in the shape of Payload's own rows.
+ *
+ * The link of the open list means "show all of it again". Payload keeps the old filter and the typed search while the
+ * path stays the same, so the table would show every row under a pressed status tab. A new load drops both.
+ */
 export function DailyLink({ count = 0, href, label }: DailyLinkProps) {
   const pathname = usePathname();
+  const isOpenList = pathname === href && href !== START_PAGE_PATH;
 
   return (
     <Link
       aria-current={isCurrentPage(pathname, href) ? "page" : undefined}
       className="nav__link"
       href={href}
+      onClickCapture={isOpenList ? leaveToBrowser : undefined}
       prefetch={false}
     >
       <span className="nav__link-label">{label}</span>
