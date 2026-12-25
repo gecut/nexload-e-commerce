@@ -264,6 +264,17 @@ label.field-label:not(.unstyled) {
   display: var(--required-star, inline);
 }
 
+/*
+ * The same star for a field that is needed, but whose column may be empty. A screen reader reads it with the label. The
+ * amount of a discount is named here, because the money field of the SDK drops the class.
+ */
+:is(.field-needed, .money-field:has(> #field-fixedAmount)) > .field-label::after {
+  display: var(--required-star, inline);
+  margin-inline-start: 5px;
+  color: var(--theme-error-500);
+  content: "*";
+}
+
 .field-error.tooltip {
   position: static;
   display: block;

@@ -12,6 +12,9 @@ export const discountScopeSchema = z.enum([
 
 export type DiscountScope = z.infer<typeof discountScopeSchema>;
 
+/** The CMS asks for these values, but their columns allow none. The class gives them the star of a required field. */
+const neededField = { className: "field-needed", };
+
 export const discountEntity = defineEntity({
   name: "Discount",
   fields: {
@@ -31,7 +34,7 @@ export const discountEntity = defineEntity({
         fixed: "مبلغ ثابت",
         percentage: "درصدی",
       },
-      payload: { label: "نوع تخفیف", },
+      payload: { admin: neededField, label: "نوع تخفیف", },
       values: [
         "fixed",
         "percentage"
@@ -45,7 +48,7 @@ export const discountEntity = defineEntity({
       maximum: 10_000,
       minimum: 1,
       nullable: true,
-      payload: { admin: { description: "مثلاً ۱۵ یعنی ۱۵ درصد.", }, label: "درصد تخفیف", },
+      payload: { admin: { ...neededField, description: "مثلاً ۱۵ یعنی ۱۵ درصد.", }, label: "درصد تخفیف", },
     }),
     minSubtotal: canonicalMoney("minSubtotal", {
       overrides: {

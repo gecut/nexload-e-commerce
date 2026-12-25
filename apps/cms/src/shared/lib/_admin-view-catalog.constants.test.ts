@@ -217,6 +217,21 @@ test("the percent of a code is explained as a percent", () => {
   assert.equal(percent.admin && "description" in percent.admin && percent.admin.description, "مثلاً ۱۵ یعنی ۱۵ درصد.");
 });
 
+test("what a code needs, but the database lets out, asks for a value like a required field", () => {
+  const classesOf = (name: string) => {
+    const { admin } = fieldOf("discounts", name);
+
+    return admin && "className" in admin ? admin.className?.split(" ") ?? [] : [];
+  };
+
+  // The third, `fixedAmount`, is named in the theme: the money field of the SDK drops the class.
+  for (const name of ["kind", "basisPoints"]) {
+    assert.ok(classesOf(name).includes("field-needed"), name);
+    assert.ok(!("required" in fieldOf("discounts", name) && (fieldOf("discounts", name) as { required?: boolean }).required), name);
+  }
+  assert.ok(!classesOf("maxDiscount").includes("field-needed"));
+});
+
 test("the link of a page stands in the main area", () => {
   for (const slug of ["categories", "products", "tags"]) {
     for (const name of ["slug", "slugLock"]) {
