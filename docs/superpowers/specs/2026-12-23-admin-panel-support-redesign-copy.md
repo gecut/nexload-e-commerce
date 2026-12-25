@@ -1200,7 +1200,7 @@
 | ↳ گزینه‌های دیگر | مبلغ ثابت، درصدی | بدون تغییر | — | checkout/discount.entity.ts |
 | `fixedAmount` | مبلغ ثابت تخفیف | مبلغ تخفیف | — | checkout/discount.entity.ts |
 | `basisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | checkout/discount.entity.ts |
-| `minSubtotal` | حداقل مبلغ سفارش | حداقل مبلغ خرید | کد فقط برای خرید از این مبلغ به بالا کار می‌کند. بدون حداقل، صفر وارد کنید. | checkout/discount.entity.ts |
+| `minSubtotal` | حداقل مبلغ سفارش | حداقل مبلغ خرید | جمع کالاهای مشمول این کد باید حداقل این مبلغ باشد. بدون حداقل، صفر وارد کنید. | checkout/discount.entity.ts |
 | `maxDiscount` | حداکثر تخفیف | سقف مبلغ تخفیف | خالی یعنی بدون سقف. | checkout/discount.entity.ts |
 | `startsAt` | شروع اعتبار | بدون تغییر | کد از ابتدای این روز کار می‌کند. | checkout/discount.entity.ts |
 | `endsAt` | پایان اعتبار | بدون تغییر | کد تا پایان این روز کار می‌کند. | checkout/discount.entity.ts |

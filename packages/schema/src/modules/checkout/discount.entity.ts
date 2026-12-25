@@ -52,7 +52,7 @@ export const discountEntity = defineEntity({
     }),
     minSubtotal: canonicalMoney("minSubtotal", {
       overrides: {
-        admin: { description: "کد فقط برای خرید از این مبلغ به بالا کار می‌کند. بدون حداقل، صفر وارد کنید.", },
+        admin: { description: "جمع کالاهای مشمول این کد باید حداقل این مبلغ باشد. بدون حداقل، صفر وارد کنید.", },
         label: "حداقل مبلغ خرید",
       },
     }),
