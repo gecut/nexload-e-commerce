@@ -338,6 +338,25 @@ label.field-label:not(.unstyled) {
   pointer-events: none;
 }
 
+/*
+ * What staff copy, such as a code or a mobile, is read from left to right, and its text still starts at the edge where
+ * the label starts. Payload has a mark for such a field, but no style. In the direction of the page the plus of a mobile
+ * would stand at its end, and `190870-AC` would show as `AC-190870`.
+ */
+.ltr-field input,
+.field-type.text input[dir="ltr"],
+.panel-input[dir="ltr"] {
+  direction: ltr;
+  text-align: end;
+}
+
+/* The title of a document is a name, a number or a mobile, so its own first letter gives the direction. */
+.relationship--single-value__text,
+.doc-header__title,
+.step-nav__last {
+  unicode-bidi: plaintext;
+}
+
 /* The date fields say direction: ltr on the input, which puts the time before the day. */
 .jalali-date-field > input {
   direction: rtl;
