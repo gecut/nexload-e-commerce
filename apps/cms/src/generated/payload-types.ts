@@ -361,25 +361,10 @@ export interface Customer {
     totalDocs?: number;
   };
   fullName?: string | null;
-  /**
-   * مقدار امنیتی داخلی است و در پنل نمایش داده نمی‌شود.
-   */
   passwordHash?: string | null;
-  /**
-   * برای کنترل قفل موقت ورود با رمز نگهداری می‌شود.
-   */
   passwordFailedAttempts?: number | null;
-  /**
-   * زمان پایان قفل موقت ورود با رمز است.
-   */
   passwordLockUntil?: string | null;
-  /**
-   * زمان آخرین تنظیم موفق رمز مشتری است.
-   */
   passwordChangedAt?: string | null;
-  /**
-   * با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.
-   */
   sessionVersion: number;
   updatedAt: string;
   createdAt: string;

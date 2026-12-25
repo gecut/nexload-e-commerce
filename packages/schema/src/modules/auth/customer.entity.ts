@@ -25,10 +25,7 @@ export const customerEntity = defineEntity({
       nullable: true,
       payload: {
         label: "رمز ذخیره‌شده",
-        admin: {
-          description: "مقدار امنیتی داخلی است و در پنل نمایش داده نمی‌شود.",
-          hidden: true,
-        },
+        admin: { hidden: true, },
         access: { read: serverOnly, },
       },
     }),
@@ -38,10 +35,7 @@ export const customerEntity = defineEntity({
       minimum: 0,
       payload: {
         label: "تلاش‌های ناموفق ورود",
-        admin: {
-          description: "برای کنترل قفل موقت ورود با رمز نگهداری می‌شود.",
-          hidden: true,
-        },
+        admin: { hidden: true, },
         access: { read: serverOnly, },
       },
     }),
@@ -49,10 +43,7 @@ export const customerEntity = defineEntity({
       nullable: true,
       payload: {
         label: "پایان قفل ورود",
-        admin: {
-          description: "زمان پایان قفل موقت ورود با رمز است.",
-          hidden: true,
-        },
+        admin: { hidden: true, },
         access: { read: serverOnly, },
       },
     }),
@@ -61,10 +52,7 @@ export const customerEntity = defineEntity({
         nullable: true,
         overrides: {
           label: "زمان تغییر رمز",
-          admin: {
-            description: "زمان آخرین تنظیم موفق رمز مشتری است.",
-            hidden: true,
-          },
+          admin: { hidden: true, },
           access: { read: serverOnly, },
         },
       }
@@ -76,10 +64,7 @@ export const customerEntity = defineEntity({
       required: true,
       payload: {
         label: "شمارنده ورود",
-        admin: {
-          description: "با افزایش آن همه نشست‌های فعلی مشتری پایان می‌یابد.",
-          hidden: true,
-        },
+        admin: { hidden: true, },
         access: { read: serverOnly, update: serverOnly, },
       },
     }),
