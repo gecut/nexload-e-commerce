@@ -8,6 +8,7 @@ import type { Review } from "@/generated/payload-types";
 import { PanelBlockedProvider, usePanelBlocked } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
 import { useStaffPanel } from "@/shared/ui/staff-panel.hook";
+import { useUnsentFields } from "@/shared/ui/unsent-fields.hook";
 
 import { type ModerationChoice, moderationChoices } from "./_moderation-choices.util";
 import { moderateReview, readReview } from "./_operations.adapter";
@@ -26,6 +27,9 @@ const deeds = {
     label: "رد نظر",
   },
 } as const satisfies Record<ModerationChoice, { done: string; help: string; kind: "main" | "quiet"; label: string }>;
+
+/** What only a decision writes. A save that sent it would bring back an older one, without its person. */
+const decidedFields = ["status", "moderatedBy", "moderatedAt"];
 
 /** The form below shows the whole review, so this panel reads nothing of its own. */
 const loadNothing = () => Promise.resolve(null);
@@ -46,6 +50,7 @@ function Decision({ reviewId, status }: DecisionProps) {
   const { blocked, busy, refusal, run } = useStaffPanel(loadNothing);
   const { reset } = useForm();
   const { onSave: tellOpener } = useDocumentDrawerContext();
+  useUnsentFields(decidedFields);
   const root = useRef<HTMLDivElement>(null);
   const hadFocus = useRef(false);
 
