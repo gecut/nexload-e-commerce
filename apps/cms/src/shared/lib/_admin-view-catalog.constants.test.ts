@@ -136,9 +136,15 @@ test("every table of a product and of a category has its columns and can take a 
 });
 
 test("each table of a product says what to do with it", () => {
-  for (const name of ["categories", "media", "tags", "variants"]) {
-    assert.match(String(adminOf("products", name)?.description), /\.$/u, name);
-  }
+  const helpOf = (name: string) => adminOf("products", name)?.description;
+
+  assert.equal(helpOf("categories"), "مشتری محصول را در این دسته‌بندی‌ها می‌بیند. حداقل یکی لازم است.");
+  assert.equal(helpOf("media"), "تصویرهای محصول را اضافه کنید و یکی را «تصویر اصلی» کنید.");
+  assert.equal(helpOf("tags"), "برچسب‌ها به مشتری کمک می‌کنند محصول را راحت‌تر پیدا کند.");
+  assert.equal(
+    helpOf("variants"),
+    "برای هر رنگ یا سایز یک مدل بسازید و قیمت و موجودی آن را وارد کنید. محصول بدون مدل فروخته نمی‌شود.",
+  );
 });
 
 test("the link of a page stands in the main area", () => {
