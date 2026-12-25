@@ -305,7 +305,7 @@ test("timestamps: a collection without them gets updatedAt, then createdAt, as i
 
     assert.deepEqual(options, {
       type: "date",
-      admin: { disableBulkEdit: true, hidden: true, readOnly: true },
+      admin: { hidden: true, readOnly: true },
       index: true,
     });
     assert.equal((label as (args: typeof translate) => string)(translate), `general:${name}`);

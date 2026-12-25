@@ -431,6 +431,35 @@ test("the panel is light only", async () => {
   assert.equal(config.admin.theme, "light");
 });
 
+test("the edit of several rows offers no field that the page hides or locks", async () => {
+  const { collections } = await (await import("@/payload.config")).default;
+  // The picker of Payload itself. The package has no export for it, only for its neighbour.
+  const picker = new URL("reduceFieldOptions.js", import.meta.resolve("@payloadcms/ui/elements/FieldSelect"));
+  const { reduceFieldOptions } = await import(picker.href) as {
+    reduceFieldOptions: (input: { fields: Field[]; permissions: true }) => { value: { field: Field; path: string } }[];
+  };
+  const offers = (slug: string) => reduceFieldOptions({
+    fields: collections.find((collection) => collection.slug === slug)?.fields ?? [],
+    permissions: true,
+  });
+  const ofPicture = /^(?:focal[XY]|sizes\..*)$/u;
+  // The collections of Payload itself have no page here.
+  const own = collections.filter(({ slug }) => !slug.startsWith("payload-"));
+  const wrong = own.flatMap(({ slug, upload }) => offers(slug).flatMap(({ value: { field, path } }) => {
+    const { hidden, readOnly } = { hidden: false, readOnly: false, ...field.admin };
+
+    // Payload adds the sizes of a picture after every plugin, and they take no such setting.
+    return (hidden || readOnly) && !(upload && ofPicture.test(path)) ? [`${slug}.${path}`] : [];
+  }));
+
+  assert.deepEqual(wrong, []);
+  assert.deepEqual(offers("media").map(({ value }) => value.path).filter((path) => !ofPicture.test(path)), ["alt"]);
+  // What staff may change stays.
+  for (const [slug, path] of [["customers", "firstName"], ["products", "title"], ["discounts", "endsAt"]] as const) {
+    assert.ok(offers(slug).some(({ value }) => value.path === path), `${slug}.${path}`);
+  }
+});
+
 test("no screen has an API tab", async () => {
   const config = await configPromise;
   const withApiTab = [...config.collections, ...config.globals]

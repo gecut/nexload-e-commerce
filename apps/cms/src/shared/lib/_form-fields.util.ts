@@ -4,6 +4,10 @@ export const refusal = (slug: string, reason: string) => new Error(`admin view "
 
 export const isHidden = (field: Pick<Field, "admin">) => Boolean(field.admin && "hidden" in field.admin && field.admin.hidden);
 
+export const isReadOnly = (field: Pick<Field, "admin">) => Boolean(
+  field.admin && "readOnly" in field.admin && field.admin.readOnly,
+);
+
 export const isShown = (field: Pick<Field, "admin">) => !(
   isHidden(field)
   || ("hidden" in field && field.hidden)

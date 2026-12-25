@@ -185,7 +185,6 @@ test("a removed field is nowhere in the panel", () => {
     {
       ...fieldA,
       admin: {
-        disableBulkEdit: true,
         disabled: true,
         disableListColumn: true,
         disableListFilter: true,

@@ -7,6 +7,7 @@ import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavG
 import { applySdkCopy } from "./_admin-sdk-copy.util";
 import { adminTranslations } from "./_admin-translations.constants";
 import { adminGlobalViews, adminViews } from "./_admin-views.constants";
+import { withoutLockedBulkEdit } from "./_locked-bulk-edit.util";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { applyFormView } from "./admin-form-view.util";
 import { applyListView } from "./admin-view.util";
@@ -67,7 +68,8 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
   const named = withExplicitTimestamps({ ...collection, fields: nameInvalidFields(collection.fields) });
   const view = adminViews[collection.slug];
   const fields = attachFieldComponents(named.fields);
-  const attached = { ...named, fields: view?.form ? applyFormView(fields, view.form, collection.slug) : fields };
+  const arranged = view?.form ? applyFormView(fields, view.form, collection.slug) : fields;
+  const attached = { ...named, fields: withoutLockedBulkEdit(arranged) };
   const presented = view ? applyListView(attached, view.list) : attached;
   const group = adminCollectionGroups[collection.slug];
 

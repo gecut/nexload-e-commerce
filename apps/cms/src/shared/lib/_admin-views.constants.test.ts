@@ -354,7 +354,7 @@ test("a setting without an effect is stored, but stands nowhere in the panel", (
   ] as const;
 
   for (const [slug, name] of removed) {
-    for (const option of ["disableBulkEdit", "disabled", "disableListColumn", "disableListFilter", "hidden"]) {
+    for (const option of ["disabled", "disableListColumn", "disableListFilter", "hidden"]) {
       assert.equal(adminOf(slug, name)?.[option], true, `${slug}.${name} ${option}`);
     }
   }

@@ -20,8 +20,8 @@ const { slug, slugLock, } = canonicalSlug({
   },
 });
 
-/** The server writes both at the publication. The bulk edit of Payload ignores `readOnly`. */
-const publication = { disableBulkEdit: true, readOnly: true, };
+/** The server writes both at the publication. */
+const publication = { readOnly: true, };
 
 export const articleEntity = defineEntity({
   name: "Article",

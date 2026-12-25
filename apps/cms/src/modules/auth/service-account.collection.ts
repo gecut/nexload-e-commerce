@@ -31,7 +31,7 @@ export const ServiceAccounts: CollectionConfig = {
     {
       name: "hasAPIKey",
       type: "checkbox",
-      admin: { disableBulkEdit: true, hidden: true },
+      admin: { hidden: true },
       label: "کلید اتصال ثبت شده است",
       virtual: true,
     },

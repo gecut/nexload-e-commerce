@@ -183,7 +183,6 @@ function placeEntry(scope: FormScope, entry: FormEntry): Field[] {
       offForm.map((name) => withAdmin(takeField(scope, name), { hidden: true }))
     ))
     .with({ removed: P.array() }, ({ removed }) => removed.map((name) => withAdmin(takeField(scope, name), {
-      disableBulkEdit: true,
       disabled: true,
       disableListColumn: true,
       disableListFilter: true,

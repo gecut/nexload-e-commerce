@@ -5,7 +5,7 @@ import { canonicalJalaliDate } from "../fields/index";
 const CUSTOMER_WORDS = "متن مشتری است؛ آن را تغییر ندهید.";
 
 /** The buttons of the panel write the decision together with its person and time; a change by hand would record nobody. */
-const decision = { disableBulkEdit: true, readOnly: true, };
+const decision = { readOnly: true, };
 
 export const reviewEntity = defineEntity({
   name: "Review",

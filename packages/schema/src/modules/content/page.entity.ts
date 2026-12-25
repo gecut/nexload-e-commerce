@@ -22,7 +22,7 @@ export const pageEntity = defineEntity({
         nullable: true,
         overrides: {
           label: "زمان انتشار",
-          admin: { disableBulkEdit: true, readOnly: true, },
+          admin: { readOnly: true, },
           disableDuplicate: true,
         },
       }

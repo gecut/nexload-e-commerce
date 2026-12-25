@@ -4,6 +4,7 @@ import { match, P } from "ts-pattern";
 
 import { TEHRAN_TIME_ZONE } from "@nexload-sdk/persian/date";
 
+import { isReadOnly } from "./_form-fields.util";
 import { mapFields } from "./_map-fields.util";
 import { serverOnlyField } from "./principal.access";
 
@@ -153,7 +154,7 @@ function attachComponents(field: Field): Field {
 
 const isStored = (field: Field) => (
   ("access" in field && field.access?.update === serverOnlyField)
-  || (field.admin && "readOnly" in field.admin && field.admin.readOnly === true)
+  || isReadOnly(field)
 );
 
 const withClass = (field: Field, name: string): Field => {
@@ -205,7 +206,7 @@ export function attachFieldComponents(fields: Field[]): Field[] {
 
 function timestampField(name: "createdAt" | "updatedAt"): DateField {
   return {
-    admin: { disableBulkEdit: true, hidden: true, readOnly: true },
+    admin: { hidden: true, readOnly: true },
     index: true,
     label: ({ t }) => t(`general:${name}`),
     name,
