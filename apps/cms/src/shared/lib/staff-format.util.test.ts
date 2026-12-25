@@ -40,6 +40,12 @@ test("an amount is whole Toman with its unit", () => {
   assert.throws(() => formatToman(1.5), RangeError);
 });
 
+test("an amount that is stored in Rial is shown as its Toman, and never as a wrong amount", () => {
+  assert.equal(formatToman(12_500_000, "IRR"), "۱٬۲۵۰٬۰۰۰ تومان");
+  assert.equal(formatToman(-12_500_000, "IRR"), "-۱٬۲۵۰٬۰۰۰ تومان");
+  assert.equal(formatToman(15, "IRR"), "۱۵ ریال", "it is no whole Toman");
+});
+
 test("an age is relative for a week and a date after that", () => {
   assert.equal(formatAge(now, now), "همین حالا");
   assert.equal(formatAge(hoursBefore(3), now), "۳ ساعت پیش");

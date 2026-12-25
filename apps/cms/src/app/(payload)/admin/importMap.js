@@ -27,6 +27,7 @@ import { PercentField as PercentField_4308fe79d5cff679f8ef38dc4274bf4a } from '@
 import { StatusTabs as StatusTabs_54c9e2a425b8e63a152a238373734d51 } from '@/admin/lists/status-tabs.comp.client'
 import { ModerationActions as ModerationActions_94a7aa479a0ebd24a40ae623d4364013 } from '@/admin/reviews/moderation-actions.comp.client'
 import { CustomOrderActionsPanel as CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874 } from '@/admin/custom-orders/panel.comp'
+import { AmountCell as AmountCell_5e25e185ee51c5e7801ec3d63597ea44 } from '@/admin/lists/amount-cell.comp.client'
 import { BoltCapacityField as BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46 } from '@/admin/custom-orders/bolt-capacity.comp'
 import { RefundOrderLinkCell as RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
 import { RefundOrderLinkField as RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
@@ -86,6 +87,7 @@ export const importMap = {
   "@/admin/lists/status-tabs.comp.client#StatusTabs": StatusTabs_54c9e2a425b8e63a152a238373734d51,
   "@/admin/reviews/moderation-actions.comp.client#ModerationActions": ModerationActions_94a7aa479a0ebd24a40ae623d4364013,
   "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel": CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874,
+  "@/admin/lists/amount-cell.comp.client#AmountCell": AmountCell_5e25e185ee51c5e7801ec3d63597ea44,
   "@/admin/custom-orders/bolt-capacity.comp#BoltCapacityField": BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkCell": RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkField": RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a,

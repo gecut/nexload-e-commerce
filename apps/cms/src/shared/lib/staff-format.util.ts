@@ -1,7 +1,7 @@
 import { formatJalali, TEHRAN_TIME_ZONE } from "@nexload-sdk/persian/date";
 import { formatNumber } from "@nexload-sdk/persian/digits";
 import { formatIranMobile } from "@nexload-sdk/persian/mobile";
-import { formatMoney, money } from "@nexload-sdk/persian/money";
+import { type CurrencyUnit, formatMoney, money } from "@nexload-sdk/persian/money";
 import { formatRelativeTime } from "@nexload-sdk/persian/relative";
 
 /** Stands where a stored value is no date. */
@@ -12,9 +12,12 @@ export function formatStaffNumber(value: number): string {
   return formatNumber(value);
 }
 
-/** «۱٬۲۵۰٬۰۰۰ تومان». Toman are whole: a fraction throws a `RangeError`, so round the sum of an SQL read first. */
-export function formatToman(value: number): string {
-  return formatMoney(money(value, "IRT")) ?? formatNumber(value);
+/**
+ * «۱٬۲۵۰٬۰۰۰ تومان». Toman are whole: a fraction throws a `RangeError`, so round the sum of an SQL read first. `unit` is
+ * the one that the amount is stored in; Rial that are no whole Toman stay Rial.
+ */
+export function formatToman(value: number, unit: CurrencyUnit = "IRT"): string {
+  return formatMoney(money(value, unit), { displayUnit: "IRT" }) ?? formatNumber(value);
 }
 
 /** «0912 123 4567» for a stored mobile. Any other number stays as it is stored. */

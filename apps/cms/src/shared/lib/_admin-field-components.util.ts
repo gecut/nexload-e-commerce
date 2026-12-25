@@ -93,6 +93,7 @@ const readableCell = (field: Field) => match(field)
     path: "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell",
   }))
   .with({ relationTo: "customers", type: "relationship" }, () => listCell("customer-cell.comp.client#CustomerCell"))
+  .with({ name: P.union("adjustmentTotal", "amount"), type: "number" }, () => listCell("amount-cell.comp.client#AmountCell"))
   .with({ type: "number" }, () => listCell("number-cell.comp.client#NumberCell"))
   // Fields are open: every other type and name keeps the cell of Payload.
   .otherwise(() => undefined);

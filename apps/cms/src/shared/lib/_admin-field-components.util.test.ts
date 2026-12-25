@@ -180,6 +180,17 @@ test("a list shows every other number with Persian digits", () => {
   assert.equal(cellOf({ name: "basisPoints", type: "number" }), undefined, "a percent is no column");
 });
 
+test("a list shows an amount with its unit", () => {
+  const AMOUNT_CELL = "@/admin/lists/amount-cell.comp.client#AmountCell";
+  const [group] = attachFieldComponents([
+    { name: "payableAmount", type: "group", fields: [{ name: "amount", type: "number" }, { name: "unit", type: "select", options: ["IRR", "IRT"] }] },
+  ]) as unknown as [{ fields: Field[] }];
+
+  assert.equal(cellOf({ name: "amount", type: "number" }), AMOUNT_CELL);
+  assert.equal(cellOf({ name: "adjustmentTotal", type: "number" }), AMOUNT_CELL);
+  assert.equal((group.fields[0]?.admin?.components as { Cell?: unknown }).Cell, AMOUNT_CELL);
+});
+
 test("a cell of its own stays, as the one of an amount", () => {
   const own = { path: "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell" };
 
