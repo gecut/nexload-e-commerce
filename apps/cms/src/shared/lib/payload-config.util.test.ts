@@ -10,6 +10,7 @@ import { ValidationError } from "payload";
 import { z } from "zod";
 
 import { fixtureStaffUser } from "../../../test/commerce-fixtures";
+import { sdkCollections } from "../../../test/sdk-collections";
 import configPromise from "../../payload.config";
 import { attachFieldComponents } from "./_admin-field-components.util";
 import { mapFields } from "./_map-fields.util";
@@ -99,8 +100,9 @@ test("no text of the bundle is empty, because Payload would print its key", asyn
   assert.ok(lexical && Object.keys(lexical).length > 1, "the texts of the editor are still there");
 });
 
-test("the plugin keeps the texts of other sources", () => {
+test("the plugin keeps the texts of other sources", async () => {
   const { i18n } = adminPresentationPlugin({
+    collections: await sdkCollections(),
     i18n: {
       translations: {
         en: { validation: { required: "Fill this in" } },
@@ -459,7 +461,7 @@ test("every form goes to its first wrong field after a refused save, and keeps t
   for (const [slug, slot] of slots) assert.ok(slot?.beforeDocumentControls?.includes(step), slug);
 
   const [presented] = (await adminPresentationPlugin({
-    collections: [{ slug: "things", admin: { components: { edit: { beforeDocumentControls: ["@/a#A"], SaveButton: "@/b#B" } } }, fields: [] }],
+    collections: [{ slug: "things", admin: { components: { edit: { beforeDocumentControls: ["@/a#A"], SaveButton: "@/b#B" } } }, fields: [] }, ...await sdkCollections()],
   } as unknown as Config)).collections ?? [];
 
   assert.deepEqual(presented?.admin?.components?.edit, {

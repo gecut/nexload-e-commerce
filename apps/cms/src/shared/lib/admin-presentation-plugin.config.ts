@@ -4,17 +4,17 @@ import { deepMergeSimple } from "@payloadcms/translations/utilities";
 
 import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
+import { applySdkCopy } from "./_admin-sdk-copy.util";
 import { adminTranslations } from "./_admin-translations.constants";
 import { adminGlobalViews, adminViews } from "./_admin-views.constants";
 import { nameInvalidFields } from "./_validation-messages.util";
 import { applyFormView } from "./admin-form-view.util";
-import { localizeCollection, localizeGlobal } from "./admin-localization.util";
 import { applyListView } from "./admin-view.util";
 
 /*
  * Runs after the SDK plugins have added their collections (they run at the default order 0) and before the preset's
- * fields and audit plugins (900, 1000), so every collection, the SDK's included, gets the same Persian labels,
- * the same field and cell components and one nav group from one map. No stored field, type or option value changes.
+ * fields and audit plugins (900, 1000), so the SDK's collections can get their Persian texts, and every collection the
+ * same field and cell components and one nav group from one map. No stored field, type or option value changes.
  *
  * The collection order is not free: Postgres index names that would collide get a `_1` suffix in collection order
  * (`customer_product_idx` on `wishlist_items`, `customer_product_1_idx` on `reviews`; `customer_idempotencyKey_idx` on
@@ -64,8 +64,7 @@ const withFirstWrongField = <Slots extends { beforeDocumentControls?: CustomComp
 });
 
 function presentCollection(collection: CollectionConfig): CollectionConfig {
-  const localized = localizeCollection(collection);
-  const named = withExplicitTimestamps({ ...localized, fields: nameInvalidFields(localized.fields) });
+  const named = withExplicitTimestamps({ ...collection, fields: nameInvalidFields(collection.fields) });
   const view = adminViews[collection.slug];
   const fields = attachFieldComponents(named.fields);
   const attached = { ...named, fields: view?.form ? applyFormView(fields, view.form, collection.slug) : fields };
@@ -87,10 +86,9 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
 }
 
 function presentGlobal(global: GlobalConfig): GlobalConfig {
-  const localized = localizeGlobal(global);
-  const fields = attachFieldComponents(nameInvalidFields(localized.fields));
+  const fields = attachFieldComponents(nameInvalidFields(global.fields));
   const form = adminGlobalViews[global.slug];
-  const presented = { ...localized, fields: form ? applyFormView(fields, form, global.slug) : fields };
+  const presented = { ...global, fields: form ? applyFormView(fields, form, global.slug) : fields };
   const group = adminGlobalGroups[global.slug];
 
   return {
@@ -112,7 +110,7 @@ export const adminPresentationPlugin: Plugin = Object.assign(
   (config: Config): Config => ({
     ...config,
     // Payload orders nav groups by the first collection it meets in each, so the collections follow the group order.
-    collections: (config.collections ?? [])
+    collections: applySdkCopy(config.collections ?? [])
       .map(presentCollection)
       .map((collection, index) => ({ collection, index, rank: groupRank(adminCollectionGroups[collection.slug]) }))
       .sort((left, right) => left.rank - right.rank || left.index - right.index)

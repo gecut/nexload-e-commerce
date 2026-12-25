@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { formOutline, pagesOf } from "../../../test/admin-form";
+import { sdkCollections } from "../../../test/sdk-collections";
 import configPromise from "../../payload.config";
 import { adminGlobalViews, adminViews } from "./_admin-views.constants";
 import { adminPresentationPlugin } from "./admin-presentation-plugin.config";
@@ -42,13 +43,14 @@ test("every entry belongs to a screen", () => {
   assert.deepEqual(Object.keys(adminGlobalViews).filter((slug) => !globals.has(slug)), []);
 });
 
-test("a global whose entry forgets a field stops the load", () => {
+test("a global whose entry forgets a field stops the load", async () => {
+  const collections = await sdkCollections();
   const demo: GlobalConfig = { fields: [{ name: "a", type: "text" }, { name: "b", type: "text" }], slug: "demo" };
 
   adminGlobalViews.demo = ["a"];
   try {
     assert.throws(
-      () => adminPresentationPlugin({ collections: [], globals: [demo] } as unknown as Parameters<typeof adminPresentationPlugin>[0]),
+      () => adminPresentationPlugin({ collections, globals: [demo] } as unknown as Parameters<typeof adminPresentationPlugin>[0]),
       { message: 'admin view "demo": field "b" is not placed' },
     );
   } finally {

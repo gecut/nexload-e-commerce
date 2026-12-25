@@ -166,7 +166,7 @@
   - دکمه‌ها و پنجره‌ها: `client/actions.tsx:55-218`
   - پیام‌های دکمه‌ها: `client/helpers.ts:5-27`
 - **چطور دیده می‌شود:** پنل را با زبان فارسی باز کنید و به «payment-invoices» بروید.
-- **فروشگاه امروز:** برچسب‌ها و توضیح‌ها را از بیرون می‌گذارد: `apps/cms/src/shared/lib/_admin-entity-labels.constants.ts:5-51` و `apps/cms/src/shared/lib/admin-localization.util.ts:78-142`. فیلترهای آماده را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts:34-48`. متن دکمه‌ها و پیام‌های مرورگر از فروشگاه عوض نمی‌شود و انگلیسی مانده است. متن فارسی خواسته‌شده در پیوست ۳ فایل `docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-copy.md:2171` هست.
+- **فروشگاه امروز:** برچسب‌ها و توضیح‌ها را از بیرون می‌گذارد: `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts` و `apps/cms/src/shared/lib/_admin-sdk-copy.util.ts`. فیلترهای آماده را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts:34-48`. متن دکمه‌ها و پیام‌های مرورگر از فروشگاه عوض نمی‌شود و انگلیسی مانده است. متن فارسی خواسته‌شده در پیوست ۳ فایل `docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-copy.md:2171` هست.
 - **پیشنهاد:** برچسب‌ها با کلیدهای `fa` و `en` در پیکربندی بیایند و متن‌های مرورگر از `i18n.language` انتخاب شوند، مثل `payload-fields`. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -368,7 +368,7 @@
 - **چه می‌شود:** «Set»، «Replace»، «Keep stored credentials» و پیام‌های خطا همیشه انگلیسی‌اند و گزینه‌ای برای آن‌ها نیست. برچسب و توضیح فقط پیش‌فرض انگلیسی دارند و با `label` و `description` عوض می‌شوند.
 - **کجا:** `packages/seal/src/payload/client/sealed-credentials-field.tsx:41,46,157,160,193` و `packages/seal/src/payload/sealed-credentials-field.ts:91-92`؛ پیش‌فرض برچسب و توضیح در `:210,217` همان فایل.
 - **چطور دیده می‌شود:** یک روش پرداخت را در پنل فارسی باز کنید.
-- **فروشگاه امروز:** برچسب و توضیح را فارسی کرده است: `apps/cms/src/shared/lib/_admin-field-labels.constants.ts:191,200` و `apps/cms/src/shared/lib/_admin-entity-labels.constants.ts:35,47`. دکمه‌ها و پیام‌ها انگلیسی مانده‌اند.
+- **فروشگاه امروز:** برچسب و توضیح را فارسی کرده است: `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts`. دکمه‌ها و پیام‌ها انگلیسی مانده‌اند.
 - **پیشنهاد:** متن‌ها از زبان پنل انتخاب شوند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -386,7 +386,7 @@
 - **چه می‌شود:** فقط برچسب رشته‌ای دیده می‌شود. برچسبی مثل `{ fa, en }` به «Credentials» تبدیل می‌شود. `payment` و `sms` هم گزینه‌های `label` و `description` را به `sealedCredentialsField` نمی‌دهند.
 - **کجا:** `packages/seal/src/payload/client/sealed-credentials-field.tsx:144`، `packages/payment/src/payload/collections/methods.ts:35-50` و `packages/sms/src/payload/collections/providers.ts:52-67`.
 - **چطور دیده می‌شود:** روی فیلدی که `sealedCredentialsField` برمی‌گرداند برچسب `{ fa: "…", en: "…" }` بگذارید.
-- **فروشگاه امروز:** برچسب رشته‌ای فارسی را از بیرون می‌گذارد: `apps/cms/src/shared/lib/admin-localization.util.ts:93-99`.
+- **فروشگاه امروز:** برچسب رشته‌ای فارسی را از بیرون می‌گذارد: `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts`.
 - **پیشنهاد:** از `FieldLabel` خود Payload استفاده شود، نوع `label` و `description` (`packages/seal/src/payload/sealed-credentials-field.ts:38,40`) از `string` به نوع‌های خود Payload برسد، و دو پکیج برچسب را عبور دهند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 

@@ -1067,7 +1067,7 @@ export interface CustomOrderFile {
   height?: number | null;
 }
 /**
- * صورت‌حساب هر سفارش یا بیعانه و وضعیت پرداخت و بازپرداخت آن.
+ * صورت‌حساب هر سفارش یا بیعانه، با مبلغ پرداخت‌شده و مبلغ بازگشت وجه.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-invoices".
@@ -1078,7 +1078,7 @@ export interface PaymentInvoice {
   paidAt?: string | null;
   expiresAt?: string | null;
   /**
-   * موجودیتی که این صورت‌حساب برای پرداخت آن صادر شده است.
+   * سفارش یا بیعانه‌ای که این صورت‌حساب برای آن است.
    */
   ref: {
     type: string;
@@ -1119,7 +1119,7 @@ export interface PaymentInvoice {
   createdAt: string;
 }
 /**
- * هر بار که مشتری برای پرداخت یک صورت‌حساب اقدام می‌کند؛ رسیدهای کارت‌به‌کارت همین‌جا بررسی می‌شوند.
+ * هر بار که مشتری خواسته است پرداخت کند، با نتیجه آن.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-attempts".
@@ -1236,24 +1236,33 @@ export interface Staff {
   collection: 'staff';
 }
 /**
- * روش‌های پرداخت قابل‌انتخاب برای مشتری، حدود مبلغ و اطلاعات اتصال درگاه.
+ * روش‌هایی که مشتری با آن‌ها پرداخت می‌کند. قبل از تغییر «کلیدهای اتصال» با مسئول فنی سایت هماهنگ کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-methods".
  */
 export interface PaymentMethod {
   id: number;
+  /**
+   * اگر خاموش باشد، مشتری این روش را نمی‌بیند.
+   */
   isEnabled?: boolean | null;
   mode: 'sandbox' | 'live';
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
   sortOrder?: number | null;
+  /**
+   * مشتری همین نام را می‌بیند.
+   */
   title: string;
   type: 'zibal' | 'mock';
   /**
-   * نشانی تصویر لوگو که به مشتری نشان داده می‌شود.
+   * لینک تصویر لوگویی که مشتری می‌بیند.
    */
   logo?: string | null;
   /**
-   * درصدی که به مبلغ صورت‌حساب اضافه می‌شود (عدد منفی یعنی کسر)؛ بیشتر از ۱۰۰- و حداکثر ۱۰۰.
+   * درصدی که به مبلغ اضافه می‌شود. برای تخفیف، عدد منفی وارد کنید؛ مثلاً ‎-۵ یعنی ۵ درصد کمتر.
    */
   adjustmentPercent: number;
   minAmount?: {
@@ -1265,7 +1274,7 @@ export interface PaymentMethod {
     unit?: ('IRR' | 'IRT') | null;
   };
   /**
-   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
+   * کلیدهایی که از شرکت درگاه گرفته‌اید. بعد از ذخیره دیده نمی‌شوند. برای نگه‌داشتن کلیدهای فعلی، خالی بگذارید.
    */
   credentialsInput?:
     | {
@@ -1444,8 +1453,6 @@ export interface WishlistItem {
   createdAt: string;
 }
 /**
- * سوابق یک‌بارمصرف احراز هویت مشتریان؛ این اطلاعات به‌صورت سیستمی مدیریت می‌شود.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth-challenges".
  */
@@ -1602,8 +1609,6 @@ export interface Inquiry {
   updatedAt: string;
 }
 /**
- * صف رویدادهای یکپارچه‌سازی؛ این داده‌ها توسط پردازش‌های پس‌زمینه مدیریت می‌شوند.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "outbox-events".
  */
@@ -1643,7 +1648,7 @@ export interface SmsDispatchKey {
   createdAt: string;
 }
 /**
- * پیامک‌های صف‌شده و ارسال‌شده و نتیجه هر ارسال.
+ * پیامک‌هایی که برای مشتریان و مدیران فرستاده شده و نتیجه هر کدام.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sms-messages".
@@ -1659,7 +1664,7 @@ export interface SmsMessage {
   provider?: (number | null) | SmsProvider;
   providerType?: string | null;
   /**
-   * برای قالب‌های حساس نمایش داده نمی‌شود و پس از ارسال یا شکست پیام حساس پاک می‌شود.
+   * برای پیامک‌های محرمانه، مثل کد ورود، نمایش داده نمی‌شود.
    */
   tokens?:
     | {
@@ -1673,12 +1678,9 @@ export interface SmsMessage {
   sensitive?: boolean | null;
   mode: 'queued' | 'immediate';
   /**
-   * تلاش‌هایی که به‌خاطر اشکال در تنظیم سرویس‌دهنده (حساب، اطلاعات اتصال، قالب) نگه داشته شده‌اند و از سقف تلاش کم نمی‌کنند.
+   * ارسال‌هایی که به‌خاطر مشکل سرویس پیامک متوقف شده‌اند. تنظیمات سرویس پیامک را بررسی کنید.
    */
   heldTries: number;
-  /**
-   * دفعاتی که پردازشگر از آخرین گزارش، پیام را برداشته است؛ اگر بیش از حد برداشته شود و گزارشی نیاید، ناموفق می‌شود.
-   */
   claims: number;
   nextAttemptAt?: string | null;
   claimedAt?: string | null;
@@ -1697,7 +1699,7 @@ export interface SmsMessage {
   createdAt: string;
 }
 /**
- * سرویس‌دهنده‌های ارسال پیامک و اطلاعات اتصال آن‌ها.
+ * سرویسی که پیامک‌های فروشگاه با آن فرستاده می‌شود. همیشه فقط یک سرویس فعال است.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sms-providers".
@@ -1705,17 +1707,17 @@ export interface SmsMessage {
 export interface SmsProvider {
   id: number;
   /**
-   * همیشه دقیقاً یک سرویس‌دهنده فعال است؛ فعال‌کردن این مورد بقیه را غیرفعال می‌کند.
+   * با روشن کردن این سرویس، بقیه خاموش می‌شوند.
    */
   isActive?: boolean | null;
   title: string;
   type: 'kavenegar' | 'mock';
   /**
-   * شماره خط ارسال، اگر سرویس‌دهنده به آن نیاز دارد (برای الگوهای کاوه‌نگار لازم نیست).
+   * پیامک از این شماره فرستاده می‌شود. برای کاوه‌نگار لازم نیست.
    */
   sender?: string | null;
   /**
-   * فقط‌نوشتنی؛ در مرورگر رمز می‌شود. برای نگه‌داشتن اطلاعات ثبت‌شده خالی بگذارید.
+   * کلیدهایی که از شرکت پیامک گرفته‌اید. بعد از ذخیره دیده نمی‌شوند. برای نگه‌داشتن کلیدهای فعلی، خالی بگذارید.
    */
   credentialsInput?:
     | {
@@ -2029,7 +2031,7 @@ export interface PaymentSettlement {
   createdAt: string;
 }
 /**
- * بازپرداخت‌های ثبت‌شده روی صورت‌حساب‌ها.
+ * بازگشت وجه‌هایی که روی صورت‌حساب‌ها ثبت شده است. برای پیگیری هر مورد، سفارش آن را باز کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-refunds".
@@ -2234,7 +2236,7 @@ export interface Notification {
   updatedAt: string;
 }
 /**
- * پاسخ‌های استعلام تراکنش از درگاه؛ فقط برای پیگیری و حسابرسی.
+ * پاسخ درگاه درباره هر پرداخت. فقط برای پیگیری مشکل است و کاری لازم ندارد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-verifications".
@@ -2261,15 +2263,12 @@ export interface PaymentVerification {
     | number
     | boolean
     | null;
-  /**
-   * فقط در استعلام‌های موفق پر می‌شود تا برای هر شناسه درگاه بیش از یک موفقیت ثبت نشود.
-   */
   successKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * کارهای پس‌زمینه پرداخت؛ سیستمی اجرا می‌شوند و فقط برای پیگیری خطا هستند.
+ * کارهایی که سامانه بعد از پرداخت خودش انجام می‌دهد. فقط اگر کاری «ناموفق» است، آن را بررسی کنید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-tasks".
@@ -2305,7 +2304,7 @@ export interface PaymentTask {
   createdAt: string;
 }
 /**
- * سابقه رویدادهای پرداخت که به سفارش‌ها اطلاع داده شده‌اند؛ فقط برای پیگیری خطا.
+ * خبرهای پرداخت که روی سفارش‌ها ثبت شده است. فقط برای پیگیری مشکل است.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-events".

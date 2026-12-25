@@ -1,5 +1,4 @@
 export { staffLoginTexts } from "./_admin-view-access.constants";
-export { localizeCollection, localizeGlobal } from "./admin-localization.util";
 export { adminPresentationPlugin } from "./admin-presentation-plugin.config";
 export { capturedAmount, customOrderBalance, customOrderPayments } from "./custom-order-balance.service";
 export { cmsEnv } from "./env.constants";
