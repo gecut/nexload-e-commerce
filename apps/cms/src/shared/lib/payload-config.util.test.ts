@@ -14,6 +14,7 @@ import { sdkCollections } from "../../../test/sdk-collections";
 import configPromise from "../../payload.config";
 import { attachFieldComponents } from "./_admin-field-components.util";
 import { adminTranslations } from "./_admin-translations.constants";
+import { isHidden, isReadOnly } from "./_form-fields.util";
 import { mapFields } from "./_map-fields.util";
 import { adminPresentationPlugin } from "./admin-presentation-plugin.config";
 
@@ -445,11 +446,9 @@ test("the edit of several rows offers no field that the page hides or locks", as
   const ofPicture = /^(?:focal[XY]|sizes\..*)$/u;
   // The collections of Payload itself have no page here.
   const own = collections.filter(({ slug }) => !slug.startsWith("payload-"));
-  const wrong = own.flatMap(({ slug, upload }) => offers(slug).flatMap(({ value: { field, path } }) => {
-    const { hidden, readOnly } = { hidden: false, readOnly: false, ...field.admin };
-
+  const wrong = own.flatMap(({ slug }) => offers(slug).flatMap(({ value: { field, path } }) => {
     // Payload adds the sizes of a picture after every plugin, and they take no such setting.
-    return (hidden || readOnly) && !(upload && ofPicture.test(path)) ? [`${slug}.${path}`] : [];
+    return (isHidden(field) || isReadOnly(field)) && !ofPicture.test(path) ? [`${slug}.${path}`] : [];
   }));
 
   assert.deepEqual(wrong, []);
