@@ -3,6 +3,7 @@ import type { AdminView } from "./admin-view.util";
 /** What the page of a colleague says about the login, beside the help of the mobile itself. */
 export const staffLoginTexts = {
   mobile: "شماره موبایل بعد از ساخت حساب نمایش داده نمی‌شود.",
+  mobileToSave: "برای ذخیره، شماره موبایل خودتان را وارد کنید. شماره حساب عوض نمی‌شود.",
   password: "رمز تازه را خودتان به همکار بگویید.",
 } as const;
 

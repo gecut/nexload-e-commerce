@@ -387,7 +387,7 @@
   content: none;
 }
 
-/* The button that opens a locked account shows only while the account is locked. */
+/* The button that opens a locked account needs the mobile, which nobody may read, so it can never be pressed. */
 #force-unlock:disabled {
   display: none;
 }
