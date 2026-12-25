@@ -290,7 +290,7 @@ test("nobody can type into the account of a stored refund", async () => {
       clientProps: { kind },
       path: "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent",
     }, name);
-    assert.equal(admin?.readOnly, true, name);
+    assert.equal(admin.readOnly, true, name);
   }
 });
 
