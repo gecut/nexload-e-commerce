@@ -129,12 +129,14 @@ const outlines = {
 
 // Payload adds the fields of a file after the plugins ran.
 const addedByPayload = new Set(["file", "filename", "filesize", "focalX", "focalY", "height", "mimeType", "thumbnailURL", "url", "width"]);
-const isOurs = (field: Field) => !("name" in field && addedByPayload.has(field.name));
+const isAddedByPayload = (slug: string, field: Field) => (
+  slug === "custom-order-files" && "name" in field && addedByPayload.has(field.name)
+);
 
 for (const [slug, expected] of Object.entries(outlines)) {
   test(`the page of ${slug} has the order of the design`, () => {
     const fields = collections.find((candidate) => candidate.slug === slug)?.fields as Field[];
 
-    assert.deepEqual(formOutline(fields.filter(isOurs)), expected);
+    assert.deepEqual(formOutline(fields.filter((field) => !isAddedByPayload(slug, field))), expected);
   });
 }
