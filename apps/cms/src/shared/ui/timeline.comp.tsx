@@ -27,7 +27,7 @@ type TimelineProps = { entries: TimelineEntry[] };
 export function Timeline({ entries }: TimelineProps) {
   return (
     <details className="timeline">
-      <summary>تاریخچه سفارش</summary>
+      <summary><h2>تاریخچه سفارش</h2></summary>
       {entries.length === 0 ? <p className="panel-note">هنوز کاری برای این سفارش ثبت نشده است.</p> : (
         <ol className="timeline__entries">
           {entries.map((entry, index) => (

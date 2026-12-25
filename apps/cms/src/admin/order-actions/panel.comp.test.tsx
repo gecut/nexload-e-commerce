@@ -216,6 +216,16 @@ void test("an open refund says what to pay, to which account, and takes the tran
   assert.deepEqual(buttonsOf(html), ["ثبت واریز", "رد بازگشت وجه"]);
 });
 
+void test("with two open refunds, each box and button belongs to a named amount", () => {
+  const html = draw({ refunds: [pendingRefund, { ...pendingRefund, amount: 90_000, id: 4 }] }, { isAdmin: true });
+  const names = [...html.matchAll(/<div [^>]*aria-labelledby="(?<id>[^"]+)"[^>]*>/gu)].map(({ 0: tag, groups }) => [
+    tag.includes('role="group"'),
+    html.split(`id="${groups?.id}"`)[1]?.split("</dd>")[0]?.replace(/^[^>]*>/u, "").replaceAll(/<[^>]*>/gu, " ").trim(),
+  ]);
+
+  assert.deepEqual(names, [[true, "مبلغ  ۱٬۲۵۰٬۰۰۰ تومان"], [true, "مبلغ  ۹۰٬۰۰۰ تومان"]]);
+});
+
 void test("an open refund without an account says whom to call", () => {
   const destination = { cardNumber: null, holderName: null, sheba: null };
   const html = draw({ refunds: [{ ...pendingRefund, destination, hasDestination: false }] }, { isAdmin: true });

@@ -246,7 +246,14 @@ void test("an open correction shows its field, and its refusal once", () => {
 
   assert.match(html, /<input[^>]*value="1234-AB"/u);
   assert.equal(html.split("انجام نشد.").length, 2);
-  assert.doesNotMatch(html, /اصلاح کد رهگیری/u);
+  assert.equal(textOf(html).includes("اصلاح کد رهگیری"), false);
+});
+
+void test("an open code field is a group with the name of its button", () => {
+  const open = { ...correction, block: { ...closedBlock, isOpen: true } };
+
+  assert.match(renderToStaticMarkup(<TrackingCorrection {...open} />), /<div aria-label="اصلاح کد رهگیری"[^>]*role="group"/u);
+  assert.match(renderToStaticMarkup(<TrackingCorrection {...open} code={null} />), /<div aria-label="ثبت کد رهگیری"[^>]*role="group"/u);
 });
 
 void test("the summary pairs each label with its value", () => {
@@ -260,7 +267,7 @@ void test("the history is closed and says who did what and when", () => {
     <Timeline entries={[{ ...entry, code: "1234-AB", note: "با پیک" }, { ...entry, actor: "سارا", actorType: "customer" }]} />,
   );
 
-  assert.match(html, /^<details(?![^>]*\bopen\b)[^>]*><summary[^>]*>تاریخچه سفارش<\/summary>/u);
+  assert.match(html, /^<details(?![^>]*\bopen\b)[^>]*><summary[^>]*><h2>تاریخچه سفارش<\/h2><\/summary>/u);
   assert.ok(html.includes('<bdi dir="ltr">1234-AB</bdi>'));
   assert.ok(html.includes("با پیک"));
   assert.ok(html.includes("همکار: علی رضایی"));

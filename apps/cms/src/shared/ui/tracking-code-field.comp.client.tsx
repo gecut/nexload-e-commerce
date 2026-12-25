@@ -37,13 +37,15 @@ export function TrackingCodeField({ busy, onSaveOnly, required, ...field }: Trac
 type CorrectionFormProps = {
   busy: boolean;
   code: string | null;
+  /** The words of the button that opened the form. */
+  name: string;
   onClose: () => void;
   onSave: (code: string) => Promise<boolean>;
   refusal: string | null;
 };
 
 /** The open correction. It starts with the stored code each time it opens, or empty when there is none. */
-const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionFormProps) => {
+const CorrectionForm = ({ busy, code, name, onClose, onSave, refusal }: CorrectionFormProps) => {
   const id = useId();
   const [text, setText] = useState(code ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +65,7 @@ const CorrectionForm = ({ busy, code, onClose, onSave, refusal }: CorrectionForm
   };
 
   return (
-    <div className="panel-block">
+    <div aria-label={name} className="panel-block" role="group">
       <TrackingCodeField
         busy={busy}
         error={error}
@@ -109,6 +111,7 @@ export function TrackingCorrection({
   trackingUrl,
 }: TrackingCorrectionProps) {
   const { close, isOpen, open, opener } = block;
+  const name = code === null ? "ثبت کد رهگیری" : "اصلاح کد رهگیری";
 
   if (!canCorrect && !trackingUrl) return null;
 
@@ -118,14 +121,12 @@ export function TrackingCorrection({
         <div className="panel-actions">
           {trackingUrl && <a className="panel-link" href={trackingUrl} rel="noreferrer" target="_blank">پیگیری مرسوله</a>}
           {canCorrect && !isOpen && (
-            <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>
-              {code === null ? "ثبت کد رهگیری" : "اصلاح کد رهگیری"}
-            </PanelButton>
+            <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>{name}</PanelButton>
           )}
         </div>
       )}
       {canCorrect && isOpen && (
-        <CorrectionForm busy={busy} code={code} onClose={close} onSave={onSave} refusal={refusal} />
+        <CorrectionForm busy={busy} code={code} name={name} onClose={close} onSave={onSave} refusal={refusal} />
       )}
     </div>
   );

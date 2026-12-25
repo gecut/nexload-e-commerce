@@ -272,6 +272,41 @@ void test("a file has its sender, a download and, while it may change, a place f
   assert.ok(draw({ configurationSnapshot: withPlacement }).includes("هنوز فایلی فرستاده نشده است."));
 });
 
+/** The account with the form of a change open. */
+const drawOpenChange = () => renderToStaticMarkup(
+  <AccountCard
+    block={{ close: () => {}, isOpen: true, open: () => {}, opener: { current: null } }}
+    busy={false}
+    canChange
+    onSave={async () => true}
+    refusal={null}
+    view={baseView}
+  />,
+);
+
+/** The names of the groups on the page, each from its label or from the text of the element that names it. */
+const groupsOf = (html: string) => [...html.matchAll(/<div (?=[^>]*role="group")(?<attributes>[^>]*)>/gu)].map(({ groups }) => {
+  const { id, label } = /aria-labelledby="(?<id>[^"]+)"|aria-label="(?<label>[^"]+)"/u.exec(groups?.attributes ?? "")?.groups ?? {};
+  const named = label ?? html.split(`id="${id}"`)[1]?.replace(/^[^>]*>/u, "").split(/<\/(?:h4|p|div)>/u)[0];
+
+  return named?.replaceAll(/<[^>]*>/gu, "");
+});
+
+void test("with two places on the hat, each file and its buttons belong to a named place", () => {
+  const back = { ...placement, code: "back", title: "پشت" };
+  const html = draw({
+    configurationSnapshot: { ...withPlacement, placements: [placement, back] },
+    files: [file, { ...file, id: 2, placementCode: "back" }],
+  });
+  const price = `گلدوزی (${formatToman(10_000)} برای هر عدد)`;
+
+  assert.deepEqual(groupsOf(html), [`جلو — ${price}`, `پشت — ${price}`]);
+});
+
+void test("the open change of the amount is a named group", () => {
+  assert.deepEqual(groupsOf(drawOpenChange()), ["تغییر مبلغ"]);
+});
+
 void test("the account has the whole amount, what is paid and what is left", () => {
   const html = draw({ balanceAmount: 2_500_000, balancePaid: 1_000_000, depositPaid: 2_500_000 });
   const [total, paid, left] = [formatToman(5_000_000), formatToman(3_500_000), formatToman(1_500_000)];
@@ -308,18 +343,6 @@ void test("a changed amount says how much, why and who; less has a minus", () =>
   assert.ok(text.includes(`|باقی‌مانده|-${formatToman(200_000)}|`));
   assert.equal(html.includes("مبلغ این سفارش تغییر نکرده است."), false);
 });
-
-/** The account with the form of a change open. */
-const drawOpenChange = () => renderToStaticMarkup(
-  <AccountCard
-    block={{ close: () => {}, isOpen: true, open: () => {}, opener: { current: null } }}
-    busy={false}
-    canChange
-    onSave={async () => true}
-    refusal={null}
-    view={baseView}
-  />,
-);
 
 void test("the form of a change says that the customer reads the reason", () => {
   assert.ok(textOf(drawOpenChange()).includes("|دلیل تغییر مبلغ (مشتری این متن را می‌بیند)|"), textOf(drawOpenChange()));

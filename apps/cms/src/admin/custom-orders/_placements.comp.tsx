@@ -158,6 +158,7 @@ const PlacementPart = ({
   placement,
   refusal,
 }: PlacementPartProps) => {
+  const titleId = useId();
   const own = files.filter(({ placementCode }) => placementCode === placement.code);
   const current = own.find(({ active }) => active);
   const earlier = own.filter(({ active }) => !active);
@@ -169,8 +170,8 @@ const PlacementPart = ({
   });
 
   return (
-    <div className="design-part">
-      <h4 className="design-part__title">
+    <div aria-labelledby={titleId} className="design-part" role="group">
+      <h4 className="design-part__title" id={titleId}>
         <strong>{placement.title}</strong>
         {` — ${placement.methodTitle} (${formatToman(placement.unitPrice)} برای هر عدد)`}
       </h4>

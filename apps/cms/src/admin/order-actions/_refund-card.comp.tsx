@@ -4,7 +4,7 @@ import type { staffOrderViewSchema } from "@repo/contracts/cms";
 import type { z } from "zod";
 
 import { refundCauseLabels, refundStatusLabels } from "@repo/schema/payments/refund-labels";
-import { type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
@@ -158,12 +158,12 @@ const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, r
   );
 };
 
-/** What the shop knows about a refund. A paid one has its receipt. */
-function refundRows(refund: StaffRefund): { label: string; value: ReactNode }[] {
+/** What the shop knows about a refund. A paid one has its receipt. The row of the amount gets the `id`. */
+function refundRows(refund: StaffRefund, id: string): ComponentProps<typeof SummaryList>["rows"] {
   const { amount, cause, status, transferReference, transferredAt } = refund;
 
   return [
-    { label: "مبلغ", value: amount === null ? "—" : formatToman(amount) },
+    { id, label: "مبلغ", value: amount === null ? "—" : formatToman(amount) },
     { label: "علت", value: refundCauseLabels[cause] },
     {
       label: "وضعیت",
@@ -198,13 +198,15 @@ export function RefundCard({
   rejection,
   run,
 }: RefundCardProps) {
+  const id = useId();
+
   return (
     <section className="panel-card">
       <h2 className="panel-card__title" tabIndex={-1}>بازگشت وجه</h2>
       {refunds.some(({ status }) => status === "pending") && <PanelBlockedNote />}
       {refunds.map((refund) => (
-        <div className="refund" key={refund.id}>
-          <SummaryList rows={refundRows(refund)} />
+        <div aria-labelledby={`${id}-${refund.id}`} className="refund" key={refund.id} role="group">
+          <SummaryList rows={refundRows(refund, `${id}-${refund.id}`)} />
           {refund.status === "pending" && (
             <>
               <Account destination={refund.destination} />

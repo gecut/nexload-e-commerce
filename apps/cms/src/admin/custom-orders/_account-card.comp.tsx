@@ -16,6 +16,9 @@ import { SummaryList } from "@/shared/ui/summary-list.comp";
 
 import { adjustmentReading, checkAdjustment, formatSignedToman } from "./_adjustment-check.util";
 
+/** The button that opens the form of a change, and the name of the open form. */
+const CHANGE = "تغییر مبلغ";
+
 type AmountChange = { amount: number; reason: string };
 
 type AmountFormProps = {
@@ -49,7 +52,7 @@ const AmountForm = ({ busy, onClose, onSave, refusal, total }: AmountFormProps) 
   };
 
   return (
-    <div className="panel-block">
+    <div aria-label={CHANGE} className="panel-block" role="group">
       <PanelTextField
         busy={busy}
         error={amountError}
@@ -157,7 +160,7 @@ export function AccountCard({ block, busy, canChange, onSave, refusal, view }: A
       <Changes adjustments={adjustments} />
       {canChange && (isOpen ? <AmountForm busy={busy} onClose={close} onSave={onSave} refusal={refusal} total={total} /> : (
         <div className="panel-actions">
-          <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>تغییر مبلغ</PanelButton>
+          <PanelButton disabled={busy} kind="quiet" onClick={open} ref={opener}>{CHANGE}</PanelButton>
         </div>
       ))}
     </section>

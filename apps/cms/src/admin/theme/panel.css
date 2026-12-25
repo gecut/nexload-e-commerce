@@ -399,7 +399,8 @@ details.panel-card {
   cursor: pointer;
 }
 
-.panel-card > summary > h2 {
+.panel-card > summary > h2,
+.timeline > summary > h2 {
   display: inline;
   margin: 0;
   font: inherit;
