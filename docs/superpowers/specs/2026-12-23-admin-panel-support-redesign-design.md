@@ -638,6 +638,7 @@ collection, SDK collections included. `packages/schema` holds no path of an admi
 5. **The calendar offers next year** (package). Today it ends with the current Jalali year, and staff must
    type a later date.
 6. **The date filter** is hidden, because it uses a Gregorian calendar. Lists sort by date instead.
+   The filter for the kind of an SMS is hidden too: it compares with the stored key, and the panel shows words.
 7. **The versions list and the "document is locked" dialog stay Gregorian.** Payload has no slot there.
    `admin.dateFormat: "d MMMM yyyy، HH:mm"` at least puts the parts of the versions list in the right order;
    the dialog ignores it and prints a fixed English date (seen in Phase 1). The third such place, the time of a later publication in articles, is hidden (B8) by one CSS rule: that menu holds
