@@ -815,6 +815,11 @@ form:not([data-form-ready="true"])
   direction: inherit;
 }
 
+/* Payload keeps the room for a number or a bullet on the physical left, unless the item names its direction. */
+.LexicalEditorTheme__listItem {
+  margin-inline: 40px 0;
+}
+
 .rich-text-lexical .ContentEditable__root::before {
   content: none;
 }
