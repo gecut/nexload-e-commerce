@@ -360,15 +360,15 @@ label.field-label:not(.unstyled) {
 
 :is(.template-default__wrap, .drawer__content-children):has(
   > :is(
-      .collection-edit--custom-order-files,
-      .collection-edit--custom-orders,
-      .collection-edit--customers,
-      .collection-edit--discounts,
-      .collection-edit--media,
-      .collection-edit--orders,
-      .collection-edit--product-variants,
-      .collection-edit--sms-messages
-    )
+    .collection-edit--custom-order-files,
+    .collection-edit--custom-orders,
+    .collection-edit--customers,
+    .collection-edit--discounts,
+    .collection-edit--media,
+    .collection-edit--orders,
+    .collection-edit--product-variants,
+    .collection-edit--sms-messages
+  )
 ) {
   --title-direction: ltr;
   --title-side: end;
@@ -859,12 +859,35 @@ form:not([data-form-ready="true"])
   .toolbar-popup__dropdown,
   .relationship--single-value__drawer-toggler,
   .drawer-link__doc-drawer-toggler,
-  .list-selection__button {
+  .list-selection__button,
+  .sort-column__button,
+  .condition__actions .btn,
+  .per-page .popup-button,
+  .step-nav > a:not(.step-nav__home),
+  .react-select
+    :is(.dropdown-indicator, .clear-indicator, .multi-value-remove) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: var(--spacing-control);
     min-height: var(--spacing-control);
+  }
+
+  /* These draw their icon in the middle, so it keeps its place at the end of the box. */
+  .react-select .rs__indicators {
+    margin-inline-end: calc((20px - var(--spacing-control)) / 2);
+  }
+
+  .react-select .multi-value-remove svg {
+    width: 20px;
+  }
+
+  .sort-column {
+    gap: 0;
+  }
+
+  .table td:not(.cell-_select) > a {
+    padding-block: var(--space-12);
   }
 
   /* The brand mark stays where it is, and only the box around it grows, up to the menu button. */
@@ -896,6 +919,8 @@ form:not([data-form-ready="true"])
   }
 
   .search-filter__input,
+  .template-default__nav-toggler,
+  .btn--withPopup .popup-button,
   .btn:not(.btn--style-none) {
     border: var(--box-edge);
   }

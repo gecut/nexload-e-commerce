@@ -261,6 +261,12 @@
     grid-template-columns: auto;
   }
 
+  /* Nobody sees that page, so the keyboard does not walk through it, either. */
+  .template-default--nav-animate.template-default--nav-open
+    .template-default__wrap {
+    visibility: hidden;
+  }
+
   .nav.nav--nav-open {
     position: fixed;
     z-index: var(--z-status);

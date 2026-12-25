@@ -403,6 +403,19 @@
   color: var(--foreground);
 }
 
+/* Payload draws a dash before each part of the bar, also before the deeds of a person who may do none. */
+.list-selection > span:has(+ .list-selection__actions:empty) {
+  display: none;
+}
+
+/* The bar lies over the foot of the list, so a row that gets the focus stops above it. */
+html:has(.collection-list__list-selection .list-selection),
+.drawer__content-children:has(
+  .collection-list__list-selection .list-selection
+) {
+  scroll-padding-block-end: calc(var(--spacing-control) + var(--space-48));
+}
+
 /* Pager */
 .clickable-arrow,
 .paginator__page {
