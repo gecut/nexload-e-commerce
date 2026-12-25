@@ -147,17 +147,17 @@ export interface Config {
     };
     orders: {
       items: 'order-items';
-      events: 'order-events';
       payment: 'payments';
+      events: 'order-events';
     };
     payments: {
       refunds: 'order-refunds';
     };
     'custom-orders': {
-      files: 'custom-order-files';
-      adjustments: 'custom-order-adjustments';
-      events: 'custom-order-events';
       payments: 'payments';
+      events: 'custom-order-events';
+      adjustments: 'custom-order-adjustments';
+      files: 'custom-order-files';
     };
     categories: {
       children: 'categories';
@@ -664,30 +664,49 @@ export interface ProductMedia {
  */
 export interface Order {
   id: number;
-  customer: number | Customer;
-  number: string;
-  idempotencyKey: string;
-  /**
-   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
-   */
-  paymentDeadline: string;
-  stockReleasedAt?: string | null;
-  cancelledAt?: string | null;
   cancellationReason?: string | null;
-  sourceCart?: (number | null) | Cart;
-  status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
+  cancelledAt?: string | null;
+  items?: {
+    docs?: (number | OrderItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  subtotal: number;
+  discountAmount: number;
+  shippingAmount: number;
+  taxAmount: number;
+  finalAmount: number;
+  shippingAddressSnapshot: {
+    recipientFirstName: string;
+    recipientLastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    recipientPhone: string;
+    /**
+     * کدپستی ۱۰ رقمی
+     */
+    postalCode: string;
+    province: string;
+    city: string;
+    addressLine: string;
+    plaque: string;
+    unit?: string | null;
+  };
+  shippingMethodSnapshot: {
+    title: string;
+    price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
+    deliveryEstimate: string;
+    code: string;
+    freeAbove?: number | null;
+    trackingUrlTemplate?: string | null;
+  };
   trackingCode?: string | null;
   shippedAt?: string | null;
   deliveredAt?: string | null;
-  subtotal: number;
-  shippingAmount: number;
-  discountAmount: number;
-  taxAmount: number;
-  finalAmount: number;
-  taxSnapshot?: {
-    rateBasisPoints: number | null;
-    pricesIncludeTax: boolean;
-  } | null;
+  customer: number | Customer;
   customerSnapshot: {
     firstName: string;
     lastName: string;
@@ -696,33 +715,23 @@ export interface Order {
      */
     phone: string;
   };
-  shippingAddressSnapshot: {
-    recipientFirstName: string;
-    recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    recipientPhone: string;
-    province: string;
-    city: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
-    postalCode: string;
-    addressLine: string;
-    plaque: string;
-    unit?: string | null;
+  payment?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
   };
-  shippingMethodSnapshot: {
-    code: string;
-    deliveryEstimate: string;
-    freeAbove?: number | null;
-    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    price: number;
-    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
-    title: string;
-    trackingUrlTemplate?: string | null;
-  };
+  /**
+   * اگر مشتری تا این زمان پرداخت نکند، سفارش منقضی می‌شود.
+   */
+  paymentDeadline: string;
+  number: string;
+  idempotencyKey: string;
+  sourceCart?: (number | null) | Cart;
+  stockReleasedAt?: string | null;
+  taxSnapshot?: {
+    rateBasisPoints: number | null;
+    pricesIncludeTax: boolean;
+  } | null;
   discountSnapshot?:
     | {
         [k: string]: unknown;
@@ -732,23 +741,14 @@ export interface Order {
     | number
     | boolean
     | null;
-  items?: {
-    docs?: (number | OrderItem)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
+  status?: ('pending-payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired') | null;
   events?: {
     docs?: (number | OrderEvent)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  payment?: {
-    docs?: (number | Payment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
   createdAt: string;
+  updatedAt: string;
 }
 /**
  * کالاهای این سفارش با قیمت زمان خرید.
@@ -772,51 +772,13 @@ export interface OrderItem {
     discountBasisPoints?: number | null;
   };
   productSnapshot: {
-    productId: string;
-    variantId: string;
     sku: string;
-    slug: string;
     title: string;
     variantTitle: string;
+    productId: string;
+    variantId: string;
+    slug: string;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-events".
- */
-export interface OrderEvent {
-  id: number;
-  order: number | Order;
-  type?:
-    | (
-        | 'placed'
-        | 'payment-attempted'
-        | 'payment-rejected'
-        | 'paid'
-        | 'processing'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-        | 'refunded'
-      )
-    | null;
-  actorType?: ('customer' | 'staff' | 'service' | 'system') | null;
-  actorId?: string | null;
-  actorName: string;
-  metadata?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -854,9 +816,81 @@ export interface Payment {
  */
 export interface CustomOrder {
   id: number;
-  number: string;
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
+  totalQuantity: number;
+  goodsTotal: number;
+  taxAddedToTotal: number;
+  orderTotal: number;
+  shippingAmount: number;
+  adjustmentTotal: number;
+  notes?: string | null;
+  shippingAddressSnapshot: {
+    recipientFirstName: string;
+    recipientLastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    recipientPhone: string;
+    /**
+     * کدپستی ۱۰ رقمی
+     */
+    postalCode: string;
+    province: string;
+    city: string;
+    addressLine: string;
+    plaque: string;
+    unit?: string | null;
+  };
+  shippingMethodSnapshot: {
+    title: string;
+    price: number;
+    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
+    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
+    deliveryEstimate: string;
+    code: string;
+    freeAbove?: number | null;
+    trackingUrlTemplate?: string | null;
+  };
+  trackingCode?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
   customer: number | Customer;
+  customerSnapshot: {
+    firstName: string;
+    lastName: string;
+    /**
+     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
+     */
+    phone: string;
+  };
+  payments?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  depositAmount: number;
+  /**
+   * اگر مشتری تا این زمان بیعانه را نپردازد، سفارش منقضی می‌شود.
+   */
+  depositDeadline: string;
+  number: string;
   idempotencyKey: string;
+  depositRateBasisPoints: number;
+  taxAmount: number;
+  taxSnapshot?: {
+    rateBasisPoints: number | null;
+    pricesIncludeTax: boolean;
+  } | null;
+  configurationSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   status?:
     | (
         | 'awaiting-deposit'
@@ -871,75 +905,8 @@ export interface CustomOrder {
         | 'expired'
       )
     | null;
-  /**
-   * اگر مشتری تا این زمان بیعانه را نپردازد، سفارش منقضی می‌شود.
-   */
-  depositDeadline: string;
-  totalQuantity: number;
-  goodsTotal: number;
-  taxAmount: number;
-  taxAddedToTotal: number;
-  orderTotal: number;
-  depositRateBasisPoints: number;
-  depositAmount: number;
-  shippingAmount: number;
-  adjustmentTotal: number;
-  taxSnapshot?: {
-    rateBasisPoints: number | null;
-    pricesIncludeTax: boolean;
-  } | null;
-  customerSnapshot: {
-    firstName: string;
-    lastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    phone: string;
-  };
-  shippingAddressSnapshot: {
-    recipientFirstName: string;
-    recipientLastName: string;
-    /**
-     * شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000
-     */
-    recipientPhone: string;
-    province: string;
-    city: string;
-    /**
-     * کدپستی ۱۰ رقمی
-     */
-    postalCode: string;
-    addressLine: string;
-    plaque: string;
-    unit?: string | null;
-  };
-  shippingMethodSnapshot: {
-    code: string;
-    deliveryEstimate: string;
-    freeAbove?: number | null;
-    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    price: number;
-    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
-    title: string;
-    trackingUrlTemplate?: string | null;
-  };
-  configurationSnapshot:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  notes?: string | null;
-  trackingCode?: string | null;
-  cancellationReason?: string | null;
-  cancelledAt?: string | null;
-  shippedAt?: string | null;
-  deliveredAt?: string | null;
-  files?: {
-    docs?: (number | CustomOrderFile)[];
+  events?: {
+    docs?: (number | CustomOrderEvent)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -948,65 +915,13 @@ export interface CustomOrder {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  events?: {
-    docs?: (number | CustomOrderEvent)[];
+  files?: {
+    docs?: (number | CustomOrderFile)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  payments?: {
-    docs?: (number | Payment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
   createdAt: string;
-}
-/**
- * فایل‌های طرحی که برای سفارش‌های اختصاصی فرستاده شده است.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-files".
- */
-export interface CustomOrderFile {
-  id: number;
-  customOrder: number | CustomOrder;
-  placementCode: string;
-  active?: boolean | null;
-  uploadedBy: {
-    type: 'customer' | 'staff';
-    actorId: string;
-    name: string;
-  };
-  replacementReason?: string | null;
-  replacedAt?: string | null;
   updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-}
-/**
- * مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-adjustments".
- */
-export interface CustomOrderAdjustment {
-  id: number;
-  customOrder: number | CustomOrder;
-  /**
-   * برای کم کردن مبلغ، عدد منفی وارد کنید.
-   */
-  amount: number;
-  reason: string;
-  actorId: string;
-  actorName: string;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
@@ -1064,9 +979,9 @@ export interface CustomOrderEvent {
       )
     | null;
   actor: 'customer' | 'staff' | 'system';
-  actorId?: string | null;
   actorName: string;
   note?: string | null;
+  actorId?: string | null;
   metadata:
     | {
         [k: string]: unknown;
@@ -1078,6 +993,53 @@ export interface CustomOrderEvent {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-adjustments".
+ */
+export interface CustomOrderAdjustment {
+  id: number;
+  customOrder: number | CustomOrder;
+  /**
+   * برای کم کردن مبلغ، عدد منفی وارد کنید.
+   */
+  amount: number;
+  reason: string;
+  actorName: string;
+  actorId: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * فایل‌های طرحی که برای سفارش‌های اختصاصی فرستاده شده است.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-order-files".
+ */
+export interface CustomOrderFile {
+  id: number;
+  customOrder: number | CustomOrder;
+  placementCode: string;
+  active?: boolean | null;
+  uploadedBy: {
+    type: 'customer' | 'staff';
+    name: string;
+    actorId: string;
+  };
+  replacementReason?: string | null;
+  replacedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * صورت‌حساب هر سفارش یا بیعانه و وضعیت پرداخت و بازپرداخت آن.
@@ -1312,10 +1274,6 @@ export interface OrderRefund {
   payment: number | Payment;
   amount: number;
   /**
-   * تا وقتی «در انتظار واریز» است، پول به مشتری نرسیده است.
-   */
-  status?: ('pending' | 'paid' | 'rejected') | null;
-  /**
    * چرا باید پول برگردد؟
    */
   cause?: ('order-cancelled' | 'return' | 'verification-incident' | 'other') | null;
@@ -1326,16 +1284,58 @@ export interface OrderRefund {
     holderName?: string | null;
   };
   providerReference?: string | null;
+  rejectionNote?: string | null;
+  /**
+   * تا وقتی «در انتظار واریز» است، پول به مشتری نرسیده است.
+   */
+  status?: ('pending' | 'paid' | 'rejected') | null;
   transferredAt?: string | null;
   /**
    * اگر خالی است، مشتری یا سامانه آن را ثبت کرده است.
    */
   requestedBy?: (number | null) | Staff;
-  rejectionNote?: string | null;
   outcome?: ('succeeded' | 'failed') | null;
   restock?: boolean | null;
   recordedBy?: (number | null) | Staff;
   recordedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-events".
+ */
+export interface OrderEvent {
+  id: number;
+  order: number | Order;
+  type?:
+    | (
+        | 'placed'
+        | 'payment-attempted'
+        | 'payment-rejected'
+        | 'paid'
+        | 'processing'
+        | 'shipped'
+        | 'delivered'
+        | 'cancelled'
+        | 'expired'
+        | 'refunded'
+      )
+    | null;
+  actorType?: ('customer' | 'staff' | 'service' | 'system') | null;
+  actorName: string;
+  actorId?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2703,45 +2703,23 @@ export interface DiscountRedemptionsSelect<T extends boolean = true> {
  * via the `definition` "orders_select".
  */
 export interface OrdersSelect<T extends boolean = true> {
-  customer?: T;
-  number?: T;
-  idempotencyKey?: T;
-  paymentDeadline?: T;
-  stockReleasedAt?: T;
-  cancelledAt?: T;
   cancellationReason?: T;
-  sourceCart?: T;
-  status?: T;
-  trackingCode?: T;
-  shippedAt?: T;
-  deliveredAt?: T;
+  cancelledAt?: T;
+  items?: T;
   subtotal?: T;
-  shippingAmount?: T;
   discountAmount?: T;
+  shippingAmount?: T;
   taxAmount?: T;
   finalAmount?: T;
-  taxSnapshot?:
-    | T
-    | {
-        rateBasisPoints?: T;
-        pricesIncludeTax?: T;
-      };
-  customerSnapshot?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        phone?: T;
-      };
   shippingAddressSnapshot?:
     | T
     | {
         recipientFirstName?: T;
         recipientLastName?: T;
         recipientPhone?: T;
+        postalCode?: T;
         province?: T;
         city?: T;
-        postalCode?: T;
         addressLine?: T;
         plaque?: T;
         unit?: T;
@@ -2749,21 +2727,43 @@ export interface OrdersSelect<T extends boolean = true> {
   shippingMethodSnapshot?:
     | T
     | {
-        code?: T;
-        deliveryEstimate?: T;
-        freeAbove?: T;
-        paymentMode?: T;
+        title?: T;
         price?: T;
         provider?: T;
-        title?: T;
+        paymentMode?: T;
+        deliveryEstimate?: T;
+        code?: T;
+        freeAbove?: T;
         trackingUrlTemplate?: T;
       };
-  discountSnapshot?: T;
-  items?: T;
-  events?: T;
+  trackingCode?: T;
+  shippedAt?: T;
+  deliveredAt?: T;
+  customer?: T;
+  customerSnapshot?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        phone?: T;
+      };
   payment?: T;
-  updatedAt?: T;
+  paymentDeadline?: T;
+  number?: T;
+  idempotencyKey?: T;
+  sourceCart?: T;
+  stockReleasedAt?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  discountSnapshot?: T;
+  status?: T;
+  events?: T;
   createdAt?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2788,12 +2788,12 @@ export interface OrderItemsSelect<T extends boolean = true> {
   productSnapshot?:
     | T
     | {
-        productId?: T;
-        variantId?: T;
         sku?: T;
-        slug?: T;
         title?: T;
         variantTitle?: T;
+        productId?: T;
+        variantId?: T;
+        slug?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -2806,8 +2806,8 @@ export interface OrderEventsSelect<T extends boolean = true> {
   order?: T;
   type?: T;
   actorType?: T;
-  actorId?: T;
   actorName?: T;
+  actorId?: T;
   metadata?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2874,42 +2874,24 @@ export interface InquiriesSelect<T extends boolean = true> {
  * via the `definition` "custom-orders_select".
  */
 export interface CustomOrdersSelect<T extends boolean = true> {
-  number?: T;
-  customer?: T;
-  idempotencyKey?: T;
-  status?: T;
-  depositDeadline?: T;
+  cancellationReason?: T;
+  cancelledAt?: T;
   totalQuantity?: T;
   goodsTotal?: T;
-  taxAmount?: T;
   taxAddedToTotal?: T;
   orderTotal?: T;
-  depositRateBasisPoints?: T;
-  depositAmount?: T;
   shippingAmount?: T;
   adjustmentTotal?: T;
-  taxSnapshot?:
-    | T
-    | {
-        rateBasisPoints?: T;
-        pricesIncludeTax?: T;
-      };
-  customerSnapshot?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        phone?: T;
-      };
+  notes?: T;
   shippingAddressSnapshot?:
     | T
     | {
         recipientFirstName?: T;
         recipientLastName?: T;
         recipientPhone?: T;
+        postalCode?: T;
         province?: T;
         city?: T;
-        postalCode?: T;
         addressLine?: T;
         plaque?: T;
         unit?: T;
@@ -2917,28 +2899,46 @@ export interface CustomOrdersSelect<T extends boolean = true> {
   shippingMethodSnapshot?:
     | T
     | {
-        code?: T;
-        deliveryEstimate?: T;
-        freeAbove?: T;
-        paymentMode?: T;
+        title?: T;
         price?: T;
         provider?: T;
-        title?: T;
+        paymentMode?: T;
+        deliveryEstimate?: T;
+        code?: T;
+        freeAbove?: T;
         trackingUrlTemplate?: T;
       };
-  configurationSnapshot?: T;
-  notes?: T;
   trackingCode?: T;
-  cancellationReason?: T;
-  cancelledAt?: T;
   shippedAt?: T;
   deliveredAt?: T;
-  files?: T;
-  adjustments?: T;
-  events?: T;
+  customer?: T;
+  customerSnapshot?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        phone?: T;
+      };
   payments?: T;
-  updatedAt?: T;
+  depositAmount?: T;
+  depositDeadline?: T;
+  number?: T;
+  idempotencyKey?: T;
+  depositRateBasisPoints?: T;
+  taxAmount?: T;
+  taxSnapshot?:
+    | T
+    | {
+        rateBasisPoints?: T;
+        pricesIncludeTax?: T;
+      };
+  configurationSnapshot?: T;
+  status?: T;
+  events?: T;
+  adjustments?: T;
+  files?: T;
   createdAt?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2952,8 +2952,8 @@ export interface CustomOrderFilesSelect<T extends boolean = true> {
     | T
     | {
         type?: T;
-        actorId?: T;
         name?: T;
+        actorId?: T;
       };
   replacementReason?: T;
   replacedAt?: T;
@@ -2977,9 +2977,9 @@ export interface CustomOrderEventsSelect<T extends boolean = true> {
   fromStatus?: T;
   toStatus?: T;
   actor?: T;
-  actorId?: T;
   actorName?: T;
   note?: T;
+  actorId?: T;
   metadata?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3284,7 +3284,6 @@ export interface FaqsSelect<T extends boolean = true> {
 export interface OrderRefundsSelect<T extends boolean = true> {
   payment?: T;
   amount?: T;
-  status?: T;
   cause?: T;
   reason?: T;
   destination?:
@@ -3295,9 +3294,10 @@ export interface OrderRefundsSelect<T extends boolean = true> {
         holderName?: T;
       };
   providerReference?: T;
+  rejectionNote?: T;
+  status?: T;
   transferredAt?: T;
   requestedBy?: T;
-  rejectionNote?: T;
   outcome?: T;
   restock?: T;
   recordedBy?: T;
@@ -3326,8 +3326,8 @@ export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
   customOrder?: T;
   amount?: T;
   reason?: T;
-  actorId?: T;
   actorName?: T;
+  actorId?: T;
   updatedAt?: T;
   createdAt?: T;
 }

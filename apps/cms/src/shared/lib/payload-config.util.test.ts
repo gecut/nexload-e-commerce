@@ -376,6 +376,45 @@ test("the edit tab shows only beside the versions tab", async () => {
   assert.equal(showsEditTab("store-settings", { globals: { "store-settings": { readVersions: true } } }), false);
 });
 
+const orderPages = [
+  { panel: "orderActions", slug: "orders" },
+  { panel: "customOrderActions", slug: "custom-orders" },
+];
+
+for (const { panel, slug } of orderPages) {
+  test(`the page of ${slug} is the panel, the three tabs and what only some need`, async () => {
+    const config = await configPromise;
+    const fields = config.collections.find((collection) => collection.slug === slug)?.fields ?? [];
+    const [first, cancellation, tabs, technical] = fields;
+    const tabFields = fields.filter((field) => field.type === "tabs");
+
+    assert.ok(first && "name" in first);
+    assert.equal(first.name, panel);
+    assert.ok(cancellation?.type === "group");
+    assert.equal(cancellation.label, "لغو سفارش");
+    assert.equal(tabFields.length, 1);
+    assert.equal(tabFields[0], tabs);
+    assert.deepEqual(tabFields[0]?.tabs.map(({ label }) => label), ["کالاها و مبلغ", "گیرنده و ارسال", "پرداخت"]);
+    assert.ok(technical?.type === "collapsible");
+    assert.equal(technical.label, "اطلاعات فنی");
+
+    const isShownFor = (status: string) => (
+      cancellation.admin?.condition?.({ status }, {}, { blockData: {}, operation: "update", path: [], user: null })
+    );
+
+    assert.equal(isShownFor("cancelled"), true);
+    assert.equal(isShownFor("paid"), false);
+  });
+
+  test(`nothing of ${slug} stands beside the form`, async () => {
+    const config = await configPromise;
+    const fields = config.collections.find((collection) => collection.slug === slug)?.fields ?? [];
+    const beside = fields.filter(({ admin }) => admin && "position" in admin && admin.position === "sidebar");
+
+    assert.deepEqual(beside, []);
+  });
+}
+
 async function refusalOf(slug: string, fieldPath: string, value: unknown): Promise<ValidationError> {
   const config = await configPromise;
   const i18n = await initI18n({ config: config.i18n, context: "api", language: "fa" });

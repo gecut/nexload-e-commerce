@@ -227,9 +227,9 @@ textarea.panel-input {
   --calendar: block;
 }
 
-/* The two order pages are the exception: stored values are white boxes there. */
+/* The two order pages are the exception: stored values are white boxes there. A code editor carries its own mark. */
 :is(.collection-edit--orders, .collection-edit--custom-orders):has(.tabs-field)
-  .field-type {
+  :is(.field-type, .code-editor) {
   --box-fill: var(--field-background);
   --box-pad: var(--space-16);
   --box-flex: 1 1 0;
@@ -304,7 +304,7 @@ label.field-label:not(.unstyled) {
 .percent-field__box,
 .money-field {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
 }
 
 .money-field > :not(input, input + span) {
@@ -573,6 +573,8 @@ form:not([data-form-ready="true"])
 /* Code. The ground that the editor draws itself is in unlayered.css. */
 .code-editor {
   position: relative;
+  /* The scrollbar of the editor stays under the action row. */
+  isolation: isolate;
   overflow: hidden;
   border: var(--box-edge, 0);
   border-radius: var(--radius-control);
