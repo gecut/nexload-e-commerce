@@ -1,6 +1,6 @@
 "use client";
 
-import { useDocumentDrawerContext, useDocumentInfo, useForm, useFormFields } from "@payloadcms/ui";
+import { useDocumentInfo, useForm, useFormFields } from "@payloadcms/ui";
 import { useEffect, useRef } from "react";
 
 import type { Review } from "@/generated/payload-types";
@@ -11,7 +11,7 @@ import { useStaffPanel } from "@/shared/ui/staff-panel.hook";
 import { useUnsentFields } from "@/shared/ui/unsent-fields.hook";
 
 import { type ModerationChoice, moderationChoices } from "./_moderation-choices.util";
-import { moderateReview, readReview } from "./_operations.adapter";
+import { moderateReview } from "./_operations.adapter";
 
 const deeds = {
   approved: {
@@ -48,8 +48,7 @@ type DecisionProps = { reviewId: number | string; status: Review["status"] | nul
 
 function Decision({ reviewId, status }: DecisionProps) {
   const { blocked, busy, refusal, run } = useStaffPanel(loadNothing);
-  const { reset } = useForm();
-  const { onSave: tellOpener } = useDocumentDrawerContext();
+  const { dispatchFields } = useForm();
   useUnsentFields(decidedFields);
   const root = useRef<HTMLDivElement>(null);
   const hadFocus = useRef(false);
@@ -62,13 +61,8 @@ function Decision({ reviewId, status }: DecisionProps) {
 
   const decide = async (choice: ModerationChoice) => {
     await moderateReview({ reviewId, status: choice });
-    // The refresh after a deed reaches the page, but not a drawer such as the one of a customer. Its form would keep
-    // the old status, and the next save there would write it back and forget who decided.
-    if (!tellOpener) return;
-    const stored = await readReview(reviewId);
-
-    await reset(stored);
-    await tellOpener({ doc: stored, operation: "update", result: stored });
+    // Its person and time come with the refresh. The buttons follow at once, also when that cannot be read.
+    dispatchFields({ initialValue: choice, path: "status", type: "UPDATE", value: choice });
   };
 
   return (

@@ -1,6 +1,7 @@
 import { toast, useDocumentInfo, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef, useState } from "react";
 
+import { useDrawerRefresh } from "./_drawer-refresh.hook";
 import { readPanelAgain, runPanelCall } from "./_panel-call.service";
 import { createPanelReads } from "./_panel-reads.service";
 
@@ -47,6 +48,7 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   const isRunning = useRef(false);
   // A deed takes a while. What counts at its end is the form and the page of that moment, not of the click.
   const mayRefresh = useRef(false);
+  const refreshDrawer = useDrawerRefresh(reads.expectRefresh);
 
   useEffect(() => {
     mayRefresh.current = !isFormModified;
@@ -69,7 +71,17 @@ export function useStaffPanel<View>(load: () => Promise<View>): {
   // The view on the screen stays until the read is over, so typed text survives.
   const reload = (mayKeepOldView: boolean) => reads.read(load, mayKeepOldView);
 
-  const refresh = () => {
+  const refresh = async () => {
+    if (refreshDrawer) {
+      try {
+        await refreshDrawer();
+      } catch {
+        // The browser has no log transport. What became of the deed is said already; a panel with a view offers to try again.
+        setState({ kind: "failed" });
+      }
+
+      return;
+    }
     // It would drop what an admin typed meanwhile, or read a page that the person has gone on to.
     if (!mayRefresh.current) return;
     reads.expectRefresh();

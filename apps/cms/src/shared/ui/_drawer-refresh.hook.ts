@@ -1,0 +1,43 @@
+import { useDocumentDrawerContext, useDocumentInfo, useForm } from "@payloadcms/ui";
+import { useEffect, useRef } from "react";
+
+import { storedChanges } from "./_stored-changes.util";
+import { readStoredDocument } from "./_stored-document.adapter";
+
+/**
+ * Brings a form in a drawer up to date after a deed; null when the form is a page of its own. A route refresh does not
+ * reach the drawer, and it would drop unsaved text of the page behind. So the entry is read, its new values go into
+ * the form beside what the person has typed, and the opener hears of it as after a save. `onNewDate` runs before the
+ * date of the entry changes. The promise fails when the entry cannot be read.
+ */
+export function useDrawerRefresh(onNewDate: () => void): (() => Promise<void>) | null {
+  const { onSave: tellOpener } = useDocumentDrawerContext();
+  const { collectionSlug, data, id, setData } = useDocumentInfo();
+  const { dispatchFields, getFields } = useForm();
+  const isOpen = useRef(false);
+
+  useEffect(() => {
+    isOpen.current = true;
+
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
+
+  if (!tellOpener || !collectionSlug || id === undefined) return null;
+
+  return async () => {
+    const stored = await readStoredDocument(collectionSlug, id);
+
+    // The drawer may be closed by now, or show another entry. The table behind it still has the old row.
+    if (isOpen.current) {
+      for (const { path, value } of storedChanges(getFields(), stored)) {
+        dispatchFields({ initialValue: value, path, type: "UPDATE", value });
+      }
+      if (stored.updatedAt !== data?.updatedAt) onNewDate();
+      // Payload compares this date at the next typing, and would take the deed for a change by somebody else.
+      setData(stored);
+    }
+    await tellOpener({ doc: stored, operation: "update", result: stored });
+  };
+}

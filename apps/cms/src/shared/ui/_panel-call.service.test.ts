@@ -44,6 +44,19 @@ test("a deed that is done says so, then reads the panel again, then the page", a
   assert.deepEqual(steps, ["toast: ارسال ثبت شد.", "reload", "refresh"]);
 });
 
+test("a deed is over only when the page has its new values", async () => {
+  const { effects, steps } = recordEffects();
+  const refresh = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+    steps.push("the new values are there");
+  };
+
+  await runPanelCall(async () => ({}), { done: "ارسال ثبت شد.", place: "main" }, { ...effects, refresh });
+  steps.push("over");
+  assert.deepEqual(steps.slice(-2), ["the new values are there", "over"]);
+});
+
 test("a call that changes nothing, such as a download, leaves the page alone", async () => {
   const { effects, steps } = recordEffects();
 

@@ -8,7 +8,7 @@ const UNKNOWN_OUTCOME = "معلوم نیست این کار ثبت شد یا نه
 
 type PanelEffects = {
   /** Reads the form and the counts of the menu again. */
-  refresh: () => void;
+  refresh: () => Promise<void> | void;
   /** Reads the view of the panel again and says whether that worked; `mayKeepOldView` counts when it did not. */
   reload: (mayKeepOldView: boolean) => Promise<boolean>;
   toast: (text: string) => void;
@@ -50,7 +50,7 @@ export async function readPanelAgain(
   { refresh, reload }: Pick<PanelEffects, "refresh" | "reload">,
   mayKeepOldView = false,
 ): Promise<void> {
-  if (await reload(mayKeepOldView)) refresh();
+  if (await reload(mayKeepOldView)) await refresh();
 }
 
 /**
@@ -88,7 +88,7 @@ export async function runPanelCall(
   if (done !== undefined) {
     effects.toast(done);
     await effects.reload(false);
-    effects.refresh();
+    await effects.refresh();
   }
 
   return null;
