@@ -1850,7 +1850,7 @@
 | تغییر مبلغ سفارش اختصاصی، صفر | مبلغ تعدیل نمی‌تواند صفر باشد. | مبلغ را وارد کنید؛ صفر قبول نیست. | — | packages/schema/src/modules/custom-orders/adjustment.entity.ts:21 |
 | شماره موبایل | شماره همراه معتبر نیست. | شماره موبایل معتبر نیست. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:36 |
 | متن انگلیسی | فقط حروف و ارقام لاتین مجاز است. | فقط حرف و عدد انگلیسی وارد کنید. | — | packages/schema/src/modules/fields/ltr-text.util.ts:9 |
-| کد پستی | کدپستی باید ۱۰ رقم معتبر باشد. | کد پستی باید ۱۰ رقم باشد، بدون خط تیره. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:37 |
+| کد پستی | کدپستی باید ۱۰ رقم معتبر باشد. | کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:37 |
 | روش ارسال، لینک پیگیری | نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد. | لینک باید با ‎https://‎ شروع شود و یک بار {code} داشته باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:41 |
 | روش ارسال، حداکثر مبلغ | حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد. | «حداکثر مبلغ سفارش» باید از «حداقل مبلغ سفارش» بیشتر باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:45 |
 | پارچه، کد نمایش رنگ | کد هگز باید به شکل #RRGGBB باشد. | کد نمایش رنگ یک # و شش حرف یا عدد انگلیسی دارد؛ مثلاً ‎#1A1A1A. | — | packages/schema/src/modules/custom-orders/fabric.entity.ts:41 |

@@ -10,7 +10,7 @@ import {
 } from "./semantic-fields.util";
 
 const INVALID_MOBILE = { message: "شماره موبایل معتبر نیست.", };
-const INVALID_POSTAL_CODE = { message: "کد پستی باید ۱۰ رقم باشد، بدون خط تیره.", };
+const INVALID_POSTAL_CODE = { message: "کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید.", };
 
 const mobiles: [string, string][] = [
   ["09121234567", "+989121234567"],

@@ -658,6 +658,6 @@ test("a refused mobile number or postal code is named like every other field", a
   ]);
   assert.equal(postalCode.message, "این بخش را درست کنید: کد پستی");
   assert.deepEqual(postalCode.data.errors, [
-    { label: "کد پستی", message: "کد پستی باید ۱۰ رقم باشد، بدون خط تیره.", path: "postalCode" },
+    { label: "کد پستی", message: "کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید.", path: "postalCode" },
   ]);
 });
