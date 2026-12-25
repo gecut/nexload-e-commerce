@@ -415,6 +415,22 @@ for (const { panel, slug } of orderPages) {
   });
 }
 
+test("support does not see the refunds of a payment, which only an admin may read", async () => {
+  const config = await configPromise;
+  const payments = config.collections.find(({ slug }) => slug === "payments");
+  const around = payments?.fields.find((field) => (
+    "fields" in field && field.fields.some((child) => "name" in child && child.name === "refunds")
+  ));
+  const isShownTo = (user: unknown) => (
+    around?.admin?.condition?.({}, {}, { blockData: {}, operation: "update", path: [], user } as never)
+  );
+
+  assert.equal(isShownTo(fixtureStaffUser("employee")), false);
+  assert.equal(isShownTo(fixtureStaffUser("admin")), true);
+  assert.equal(isShownTo({ active: true, collection: "service-accounts", id: 1, scopes: [] }), true);
+  assert.equal(isShownTo(null), true);
+});
+
 async function refusalOf(slug: string, fieldPath: string, value: unknown): Promise<ValidationError> {
   const config = await configPromise;
   const i18n = await initI18n({ config: config.i18n, context: "api", language: "fa" });

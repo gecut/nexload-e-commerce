@@ -1,6 +1,6 @@
-import type { FormEntry } from "./admin-form-view.util";
 import type { AdminView } from "./admin-view.util";
 
+import { type FormEntry, unlessSupport } from "./admin-form-view.util";
 import { listSearchFields } from "./list-search.util";
 
 const cancellation: FormEntry = {
@@ -202,8 +202,12 @@ export const orderViews: Record<string, AdminView> = {
       "refundedAmount",
       "status",
       "paidAt",
-      // The first column has no cell of its own, because Payload hangs the button that opens a row on it.
-      { columns: ["id", "status", "amount", "cause", "transferredAt"], join: "refunds" },
+      // Only an admin may read a refund. The first column has no cell of its own, because Payload hangs the button
+      // that opens a row on it.
+      {
+        row: [{ columns: ["id", "status", "amount", "cause", "transferredAt"], join: "refunds" }],
+        when: unlessSupport,
+      },
     ],
     list: { columns: ["purpose", "status", "paidAmount", "paidAt"] },
   },
