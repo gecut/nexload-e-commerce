@@ -31,6 +31,7 @@ export const onRequestError: OnRequestError = (error, request, context) => {
   writeError(
     createServiceLogger("cms", "page"),
     {
+      component: "page",
       durationMs: 0,
       event: "cms.page.failed",
       method: request.method,
