@@ -231,3 +231,55 @@ test("a form view gives no field a condition and leaves its input alone", () => 
   assert.deepEqual(withCondition, ["secret"]);
   assert.deepEqual(fields, [{ ...hiddenField, admin: { condition: own, hidden: true } }, ...before]);
 });
+
+test("a container that would lose something when it is opened is refused", () => {
+  const when = () => true;
+  const text = (type: string) => `a ${type} without a name has a condition or is hidden`;
+
+  refuses([{ type: "row", admin: { condition: when }, fields: [fieldA] }], ["a"], text("row"));
+  refuses([{ type: "row", admin: { hidden: true }, fields: [fieldA] }], ["a"], text("row"));
+  refuses(
+    [{ type: "collapsible", admin: { condition: when }, fields: [fieldA], label: "بخش" }],
+    ["a"],
+    text("collapsible"),
+  );
+  refuses([{ type: "tabs", admin: { condition: when }, tabs: [{ fields: [fieldA], label: "یک" }] }], ["a"], text("tabs"));
+  refuses([{ type: "tabs", tabs: [{ admin: { condition: when }, fields: [fieldA], label: "یک" }] }], ["a"], text("tab"));
+});
+
+test("a tab with a name is refused, because its fields would lose it", () => {
+  refuses([{ type: "tabs", tabs: [{ name: "seo", fields: [fieldA] }] }], ["a"], 'tab "seo" has a name');
+});
+
+test("a group with an empty name counts as one without a name", () => {
+  refuses([{ name: "", type: "group", fields: [fieldA, fieldB] }], ["a"], 'field "b" is not placed');
+  assert.deepEqual(demo([{ name: "", type: "group", fields: [fieldA] }], ["a"]), [fieldA]);
+});
+
+test("a field that has no name, or one of two with the same name, is not lost in silence", () => {
+  refuses([fieldA, { name: "", type: "text" }], ["a"], "a field has no name or shares it with another");
+  refuses([fieldA, { name: "", type: "array", fields: [fieldB] }], ["a"], "a field has no name or shares it with another");
+  refuses([fieldA, { type: "row", fields: [fieldA] }], ["a"], "a field has no name or shares it with another");
+  refuses([{ ...addressGroup, fields: [cityField, cityField] }] as Field[], [{ fields: ["city"], group: "address" }], "a field has no name or shares it with another");
+});
+
+test("only a sidebar entry puts a field into the side card", () => {
+  const beside: Field = { ...fieldA, admin: { description: "راهنما", position: "sidebar" } };
+  const hiddenBeside: Field = { ...hiddenField, admin: { hidden: true, position: "sidebar" } };
+
+  assert.deepEqual(demo([beside, hiddenBeside], ["a"]), [
+    { ...fieldA, admin: { description: "راهنما" } },
+    { ...hiddenField, admin: { hidden: true } },
+  ]);
+  assert.deepEqual(demo([beside], [{ sidebar: ["a"] }]), [beside]);
+  assert.deepEqual(demo([beside], [{ offForm: ["a"] }]), [
+    { ...fieldA, admin: { description: "راهنما", hidden: true } },
+  ]);
+});
+
+test("a row has at least two names", () => {
+  // @ts-expect-error -- one name is a field, not a row
+  const alone: FormEntry = ["a"];
+
+  assert.deepEqual(alone, ["a"]);
+});

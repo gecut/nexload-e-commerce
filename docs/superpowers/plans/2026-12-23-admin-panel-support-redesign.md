@@ -982,7 +982,7 @@ Before a call, `checkTrackingCode`, an empty reference and an unreadable date sh
 ```ts
 export type FormEntry =
   | string
-  | string[]
+  | [string, string, ...string[]] // a row
   | {
       description?: string;
       fields: FormEntry[];
@@ -1012,7 +1012,7 @@ export type FormEntry =
   - `when` is the same function as `admin.condition` of the section, of the tab and of the row. `{ row: ["a", "b"], when }` gives `type: "row"` and no condition on `a` or `b`. `description` becomes `admin.description` of the section; `label: false` on a `{ group }` removes the heading of that group.
   - After the call no field with a `name` has an `admin.condition` that it did not have before, and the input array is unchanged.
 - [x] **Step 2:** Run `cd apps/cms && bun test src/shared/lib/admin-form-view.util.test.ts`. Expected: FAIL with "applyFormView" not found in the module.
-- [x] **Step 3: Implement.** Names inside `{ group }` are relative to the group, and all its visible children must be placed; a group named by a plain string is placed whole. An unnamed container of the input (today only the tabs in `product.collection.ts:101`) is opened, and its fields are placed by name. `when` exists only on sections, tabs and untitled rows: on a named group or a required field, Payload makes the database column nullable. The plugin calls `applyFormView` after texts, timestamps and components and before `applyListView`, only when the entry has a `form`. This task wires collections; the first task with a global entry (Task 39) wires globals.
+- [x] **Step 3: Implement.** Names inside `{ group }` are relative to the group, and all its visible children must be placed; a group named by a plain string is placed whole. An unnamed container of the input (today only the tabs in `product.collection.ts:101`) is opened, and its fields are placed by name. What this would lose throws: a named tab, a container with a condition or a hidden one, two fields of one name. A field loses its own `admin.position`, unless `{ sidebar }` names it. `when` exists only on sections, tabs and untitled rows: on a named group or a required field, Payload makes the database column nullable. The plugin calls `applyFormView` after texts, timestamps and components and before `applyListView`, only when the entry has a `form`. This task wires collections; the first task with a global entry (Task 39) wires globals.
 - [x] **Step 4: Write the entries.** `orders` and `custom-orders` get a `form`; `order-refunds` stays in `_admin-view-payments.constants.ts` and gets only its `form` (Appendix A). The other six are new in `_admin-view-orders.constants.ts`.
   - `orders`, `custom-orders`: design §4.3, table and the bullet "Address". `"orderActions"` and `"customOrderActions"` come first, at the top level. «لغو سفارش» has `when: (data) => data?.status === "cancelled"`. The bracketed names of `items`, `payment` and `payments` are the `columns` of `{ join }`; nested names have a dot (`productSnapshot.title`).
   - `custom-order-adjustments`: form of Appendix A, list of Appendix B.
@@ -1353,8 +1353,8 @@ Further asserts: `admin.readOnly: true` on `phoneVerifiedAt` of customers, on `s
 
 - Create: `apps/cms/src/shared/lib/_admin-view-catalog.constants.ts`; add it to `_admin-views.constants.ts`
 - Modify in `apps/cms/src/modules/catalog/`: `product.collection.ts:66-157`, `product-variant.collection.ts`, `category.collection.ts`, `tag.collection.ts`, `media.collection.ts:48-92`, `product-media.collection.ts`, `product-category.collection.ts`, `product-tag.collection.ts`
-- Modify: the eight entities in `packages/schema/src/modules/catalog/`, `packages/schema/src/modules/fields/semantic-fields.util.ts:192-204`, `apps/cms/src/shared/lib/admin-view.util.ts`
-- Test: create `apps/cms/src/shared/lib/_admin-view-catalog.constants.test.ts`; extend `admin-view.util.test.ts` beside it
+- Modify: the eight entities in `packages/schema/src/modules/catalog/`, `packages/schema/src/modules/fields/semantic-fields.util.ts:192-204`
+- Test: create `apps/cms/src/shared/lib/_admin-view-catalog.constants.test.ts`
 
 **Interfaces:**
 
@@ -1362,7 +1362,7 @@ Further asserts: `admin.readOnly: true` on `phoneVerifiedAt` of customers, on `s
 - Produces: `inverseJoinField(collection: string, on: string, label?: string, description?: string)`, because the four joins of `products` have a help text; entries for `products`, `product-variants`, `categories`, `tags`, `media`, `product-media`, `product-categories`, `product-tags`
 
 - [ ] **Step 1: Write the failing test** in the manner of Task 35: outlines equal Appendix A (the three join collections: entity order), columns and search equal Appendix B. Further asserts:
-  - `slug` stands in the main area of all three screens. The package puts it into the side card by default (`admin.position: "sidebar"`), and Payload obeys that for a field at the top level (tags). So `applyFormView` now clears `admin.position` of every field that no `{ sidebar }` names; one test of its own with a hand-made field.
+  - `slug` stands in the main area of all three screens. The package puts it into the side card by default (`admin.position: "sidebar"`), and Payload obeys that for a field at the top level (tags). `applyFormView` clears `admin.position` of every field that no `{ sidebar }` names, also of a hidden one (built and tested in Task 27).
   - `seoTitle` and `seoDescription` (products, categories), `ratingSum` and `caption` still exist, and are out of form, columns, filters and bulk edit.
   - `allowCreate` is true for all six joins of products and categories. `tags.defaultSort` is `"title"`; the sorts of products, variants and categories are unchanged.
   - `products.description` still has an editor of its own.
@@ -1488,7 +1488,7 @@ export function configureRichTextEditor(
 - Modify in the same `shared/lib`: `_admin-view-payments.constants.ts` (invoices, attempts, refunds, settlements, methods), `_admin-view-content.constants.ts` (navigation, legal-pages), `_admin-views.constants.ts`, `admin-presentation-plugin.config.ts` (`presentGlobal`), `index.ts`
 - Modify in `apps/cms/src/modules/`: `checkout/shipping-method.collection.ts:20-21`, `auth/{staff,service-account}.collection.ts`, `notifications/notification.collection.ts:45`, `payments/settlement.collection.ts:17`, `content/{navigation,legal-pages,contact-channels,store-settings}.global.ts`, `settings/commerce-policy.global.ts:11`, `custom-orders/settings.global.ts`, `sms/settings.global.ts:9-25`
 - Modify the entities of these screens in `packages/schema/src/modules/`, and there `content/contact-channel-kinds.constants.ts:26-31`, `content/contact-channel-handle.util.ts:49-69`, `notifications/sms-template.schema.ts:30-50`; `apps/cms/src/admin/sms-settings/{credit,test-send}.comp.tsx`; `apps/cms/src/admin/theme/{form,list,overlay}.css`
-- Test: create `_admin-views.constants.test.ts` in `shared/lib` and `apps/cms/src/admin/staff/login-note.comp.test.tsx`; extend `admin-view.util.test.ts`. Pinned texts change in `admin-localization.util.test.ts:25-38`, `contact-channel-handle.util.test.ts:43,65,77`, `contact-channels.entity.test.ts:70`, `shipping-method.entity.test.ts:108`
+- Test: create `_admin-views.constants.test.ts` in `shared/lib` and `apps/cms/src/admin/staff/login-note.comp.test.tsx`; extend `admin-form-view.util.test.ts`. Pinned texts change in `admin-localization.util.test.ts:25-38`, `contact-channel-handle.util.test.ts:43,65,77`, `contact-channels.entity.test.ts:70`, `shipping-method.entity.test.ts:108`
 
 **Interfaces:**
 

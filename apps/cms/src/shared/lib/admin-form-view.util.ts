@@ -2,6 +2,7 @@ import type { Condition, Field } from "payload";
 
 import { match, P } from "ts-pattern";
 
+import { isHidden, isShown, namedFields, refusal } from "./_form-fields.util";
 import { isAdmin, isStaff } from "./principal.access";
 
 /**
@@ -11,7 +12,7 @@ import { isAdmin, isStaff } from "./principal.access";
  */
 export type FormEntry =
   | string
-  | string[]
+  | [string, string, ...string[]]
   | {
       description?: string;
       fields: FormEntry[];
@@ -45,36 +46,15 @@ type FormScope = {
   slug: string;
 };
 
-const refusal = ({ slug }: FormScope, reason: string) => new Error(`admin view "${slug}": ${reason}`);
-
 const withAdmin = (field: Field, admin: object) => ({ ...field, admin: { ...field.admin, ...admin } }) as Field;
 
-const isHidden = (field: Field) => Boolean(field.admin && "hidden" in field.admin && field.admin.hidden);
-
-const isShown = (field: Field) => !(
-  isHidden(field)
-  || ("hidden" in field && field.hidden)
-  || (field.admin && "disabled" in field.admin && field.admin.disabled)
-);
-
-/** Opens the containers without a name, so that every field stands under its own name. No entity has a named tab. */
-function openContainers(fields: Field[]): Field[] {
-  return fields.flatMap((field) => {
-    if (field.type === "tabs") {
-      return openContainers(field.tabs.flatMap((tab) => tab.fields));
-    }
-
-    return "fields" in field && !("name" in field) ? openContainers(field.fields) : [field];
-  });
-}
-
-const placedTwice = (scope: FormScope, name: string) => refusal(scope, `field "${scope.prefix}${name}" is placed twice`);
+const placedTwice = (scope: FormScope, name: string) => refusal(scope.slug, `field "${scope.prefix}${name}" is placed twice`);
 
 function takeField(scope: FormScope, name: string): Field {
   const field = scope.fields.get(name);
 
   if (!field) {
-    throw refusal(scope, `unknown field "${scope.prefix}${name}"`);
+    throw refusal(scope.slug, `unknown field "${scope.prefix}${name}"`);
   }
   if (scope.placed.has(name)) {
     throw placedTwice(scope, name);
@@ -93,7 +73,7 @@ function takeVisible(scope: FormScope, name: string): Field {
 
 function placeField(scope: FormScope, name: string): Field {
   if (scope.fields.get(name)?.type === "join") {
-    throw refusal(scope, `join "${scope.prefix}${name}" needs { join }`);
+    throw refusal(scope.slug, `join "${scope.prefix}${name}" needs { join }`);
   }
 
   return takeVisible(scope, name);
@@ -103,7 +83,7 @@ function placeJoin(scope: FormScope, entry: Extract<FormEntry, { join: string }>
   const field = takeVisible(scope, entry.join);
 
   if (field.type !== "join") {
-    throw refusal(scope, `field "${scope.prefix}${entry.join}" is no join`);
+    throw refusal(scope.slug, `field "${scope.prefix}${entry.join}" is no join`);
   }
 
   return {
@@ -117,7 +97,7 @@ function placeGroup(scope: FormScope, entry: Extract<FormEntry, { group: string 
   const field = takeVisible(scope, entry.group);
 
   if (field.type !== "group") {
-    throw refusal(scope, `field "${scope.prefix}${entry.group}" is no group`);
+    throw refusal(scope.slug, `field "${scope.prefix}${entry.group}" is no group`);
   }
 
   return {
@@ -162,8 +142,8 @@ function placeSection(scope: FormScope, entry: Extract<FormEntry, { section: str
     : { ...containerAdmin({ description, initCollapsed: !open, when }), fields, label, type: "collapsible" };
 }
 
-/** Services and jobs still validate the fields that support does not see. */
-const isTechnicalReader: Condition = (_data, _siblingData, { user }) => !isStaff(user) || isAdmin(user);
+/** The `when` of what support does not see. Services and jobs still validate the fields in it. */
+export const unlessSupport: Condition = (_data, _siblingData, { user }) => !isStaff(user) || isAdmin(user);
 
 function placeEntry(scope: FormScope, entry: FormEntry): Field[] {
   return match(entry)
@@ -183,13 +163,13 @@ function placeEntry(scope: FormScope, entry: FormEntry): Field[] {
       { ...containerAdmin({ when }), fields: placeInside(scope, row), type: "row" },
     ])
     .with({ sidebar: P.array() }, () => {
-      throw refusal(scope, "{ sidebar } stands only at the top level");
+      throw refusal(scope.slug, "{ sidebar } stands only at the top level");
     })
     .with({ group: P.string }, (group) => [placeGroup(scope, group)])
     .with({ ui: P.string }, ({ component, ui }) => [placeUi(scope, ui, component)])
     .with({ join: P.string }, (join) => [placeJoin(scope, join)])
     .with({ technical: P.array() }, ({ technical }) => [{
-      ...containerAdmin({ initCollapsed: true, when: isTechnicalReader }),
+      ...containerAdmin({ initCollapsed: true, when: unlessSupport }),
       fields: placeInside(scope, technical),
       label: "اطلاعات فنی",
       type: "collapsible",
@@ -217,14 +197,14 @@ const placeAtTop = (scope: FormScope, form: FormEntry[]) => form.flatMap((entry)
 ));
 
 function arrange(fields: Field[], form: FormEntry[], prefix: string, slug: string): Field[] {
-  const named = openContainers(fields).flatMap((field) => ("name" in field && field.name ? [[field.name, field] as const] : []));
-  const scope: FormScope = { fields: new Map(named), placed: new Set(), prefix, slug };
+  const named = namedFields(slug, fields);
+  const scope: FormScope = { fields: named, placed: new Set(), prefix, slug };
   const arranged = prefix === "" ? placeAtTop(scope, form) : placeInside(scope, form);
-  const rest = named.filter(([name]) => !scope.placed.has(name));
+  const rest = [...named].filter(([name]) => !scope.placed.has(name));
   const forgotten = rest.find(([, field]) => isShown(field));
 
   if (forgotten) {
-    throw refusal(scope, `field "${prefix}${forgotten[0]}" is not placed`);
+    throw refusal(slug, `field "${prefix}${forgotten[0]}" is not placed`);
   }
 
   return [...arranged, ...rest.map(([, field]) => field)];
