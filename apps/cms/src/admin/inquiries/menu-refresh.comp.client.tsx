@@ -1,15 +1,7 @@
 "use client";
 
-import {
-  useDocumentDrawerContext,
-  useDocumentInfo,
-  useFormModified,
-  useFormSubmitted,
-  useRouteCache,
-} from "@payloadcms/ui";
+import { useDocumentDrawerContext, useDocumentInfo, useFormModified, useRouteCache } from "@payloadcms/ui";
 import { useEffect, useRef } from "react";
-
-import { isFormUnsaved } from "@/shared/ui/unsaved-form.util";
 
 import { shouldCountAgain } from "./_menu-refresh.util";
 
@@ -21,16 +13,19 @@ export function InquiryMenuRefresh() {
   const { clearRouteCache } = useRouteCache();
   const { onSave: tellOpener } = useDocumentDrawerContext();
   const { data } = useDocumentInfo();
-  const isUnsaved = isFormUnsaved({ isModified: useFormModified(), isSubmitted: useFormSubmitted() });
+  const isModified = useFormModified();
   const isInDrawer = Boolean(tellOpener);
   const savedStatus: unknown = data?.status;
   const countedStatus = useRef(savedStatus);
 
   useEffect(() => {
-    if (!shouldCountAgain({ countedStatus: countedStatus.current, isInDrawer, isUnsaved, savedStatus })) return;
+    const mustCount = shouldCountAgain({ countedStatus: countedStatus.current, isInDrawer, isModified, savedStatus });
+
+    // The status changes only after a save, while the form is still closed. A refresh that may not run now never runs
+    // later: the text of that moment would be lost.
     countedStatus.current = savedStatus;
-    clearRouteCache();
-  }, [clearRouteCache, isInDrawer, isUnsaved, savedStatus]);
+    if (mustCount) clearRouteCache();
+  }, [clearRouteCache, isInDrawer, isModified, savedStatus]);
 
   return null;
 }
