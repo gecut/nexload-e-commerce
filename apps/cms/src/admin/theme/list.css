@@ -209,6 +209,18 @@
   box-shadow: none;
 }
 
+/* The name of a column that lies in a group can be longer than a phone is wide: it takes a second line. */
+.pill-selector .pill-selector__pill {
+  max-width: 100%;
+  padding-block: var(--space-4);
+  text-align: start;
+}
+
+.pill-selector .pill__label {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .pill-selector .pill-selector__pill--selected,
 .pill-selector .pill-selector__pill--selected:hover {
   background: var(--field-background);

@@ -130,3 +130,10 @@
     inset: auto;
   }
 }
+
+/* Fields to choose from: react-select writes its styles without a layer. The long name of a filter takes a second line. */
+.where-builder .rs__single-value {
+  padding-block: var(--space-8);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
