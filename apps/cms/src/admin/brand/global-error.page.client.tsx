@@ -1,8 +1,8 @@
 "use client";
 
 /*
- * Next shows this page when a page of the panel and its layout both fail, for example without a database. The styles of
- * the panel may be what failed, so everything stands in this file. The colours are those of `theme/tokens.css`.
+ * Next shows this page for every uncaught error of a page or its layout, because there is no `error.tsx`. The styles of
+ * the panel may be missing then, so everything stands in this file. The colours are those of `theme/tokens.css`.
  */
 const styles = `
   :root { color-scheme: light; }
