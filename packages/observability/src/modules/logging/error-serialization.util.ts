@@ -30,6 +30,22 @@ export type SerializedLogError = {
   status?: number
 };
 
+/** The database layer writes the parameters of a query behind it, and one of them may be a name that somebody typed. */
+const QUERY_PARAMETERS = "(Failed query:[\\s\\S]*?\\nparams:)[\\s\\S]*";
+const PARAMETERS_OF_MESSAGE = new RegExp(`${QUERY_PARAMETERS}$`, "u");
+const PARAMETERS_OF_STACK = new RegExp(`${QUERY_PARAMETERS}?(?=\\n {4}at |$)`, "gu");
+
+function withoutParameters (message: string): string {
+  return message.replace(PARAMETERS_OF_MESSAGE, "$1 [REDACTED]");
+}
+
+/** The stack repeats the message, which can hold lines of its own. What is left belongs to an earlier message. */
+function stackWithoutParameters (stack: string, message: string): string {
+  return stack
+    .replace(message, () => withoutParameters(message))
+    .replace(PARAMETERS_OF_STACK, "$1 [REDACTED]");
+}
+
 function redactText (value: string): string {
   return value
     .replace(
@@ -120,13 +136,13 @@ function serialize (
       error, "cause"
     );
   const result: SerializedLogError = {
-    message: redactText(message),
+    message: redactText(withoutParameters(message)),
     name: redactText(name).slice(
       0, 256
     ),
   };
 
-  if (stack) result.stack = redactText(stack);
+  if (stack) result.stack = redactText(stackWithoutParameters(stack, message));
   if (typeof codeValue === "string" && (/^[A-Z][A-Z0-9_ -]{0,127}$/u).test(codeValue)) {
     result.code = codeValue;
   }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { DrizzleQueryError } from "@payloadcms/db-postgres/drizzle";
+
 import { onRequestError } from "../src/instrumentation";
 
 const failed = async (routeType: "action" | "render" | "route", error = new Error("no database")) => {
@@ -40,6 +42,13 @@ test("a layout and its page that fail for one reason leave one line", async () =
 
   assert.notEqual(await failed("render", error), "");
   assert.equal(await failed("render", error), "");
+});
+
+test("a failed search leaves a line without the name that somebody typed", async () => {
+  const line = await failed("action", new DrizzleQueryError("select 1 where name ilike $1", ["%مریم رضایی%"]));
+
+  assert.match(line, /Failed query: select 1/u);
+  assert.doesNotMatch(line, /مریم/u);
 });
 
 test("a route logs its own failure, so it gets no second line", async () => {
