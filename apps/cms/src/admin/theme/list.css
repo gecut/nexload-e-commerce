@@ -420,6 +420,11 @@
   color: var(--foreground);
 }
 
+/* On a phone Payload draws the bar also without a selection, as an empty strip over the last row. */
+.collection-list__list-selection:not(:has(.list-selection)) {
+  display: none;
+}
+
 .collection-list__list-selection:has(.list-selection) {
   inset-inline: var(--page-edge);
   bottom: var(--space-8);
