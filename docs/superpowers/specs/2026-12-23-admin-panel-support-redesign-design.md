@@ -528,8 +528,10 @@ list and search. So staff can copy it and compare it with what the customer send
 - In `processing` and `ready-to-ship` the card also shows the receiver's name, mobile and address under
   the sentence, because that is the moment they are needed. Neither staff view returns an address today,
   so both get one additive field (§4.4, decision 2).
-- While a refund of a normal order is open, the admin's sentence adds in every status that the refund waits
-  below, because a payment that came late, twice or with a wrong amount opens one in any status. In
+- While a refund of a normal order is open, the admin's sentence adds in every status: «پول مشتری باید
+  برگردد. واریز آن را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.» The direction of the money stands
+  first, because the sentence can follow «منتظر پرداخت مشتری است.» A payment that came late, twice or with
+  a wrong amount opens a refund in any status. In
   `pending-payment` and `delivered` this replaces the half that says nothing is left to do. An employee does
   not see refunds and keeps the sentences above. A custom order never gets a refund here (its money goes back
   outside the site), so its sentences do not change.
