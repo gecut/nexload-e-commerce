@@ -10,7 +10,7 @@ type OrderStatus = (typeof orderStatuses)[number];
 
 export type OrderMainAction = "delivered" | "processing" | "shipped";
 
-const REFUND_WAITS = "واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
+const REFUND_WAITS = "پول مشتری باید برگردد. واریز آن را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
 
 /** The next step of a normal order: what the page says and which button it offers first. */
 export function orderNextStep(input: {

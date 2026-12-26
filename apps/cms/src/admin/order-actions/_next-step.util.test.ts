@@ -63,7 +63,7 @@ test("an employee is sent to the admin for a cancel while an order is paid or pr
 });
 
 test("an open refund stands in the sentence of every status, for an admin only", () => {
-  const refund = "واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
+  const refund = "پول مشتری باید برگردد. واریز آن را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید.";
   // These two say that nothing is left to do, which is wrong while money waits.
   const shortened: Partial<Record<OrderStatus, string>> = {
     delivered: "سفارش به دست مشتری رسیده است.",
