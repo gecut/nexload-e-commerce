@@ -239,7 +239,7 @@ The API to web `/payment/result` redirect (section 2) carries `outcome`, `reason
 
 ## 5. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261215_144609_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261216_194156_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
 
 1. Generate the seal key pair and set `NEXLOAD_SEAL_PUBLIC_KEY` on the CMS and `NEXLOAD_SEAL_PRIVATE_KEY` on the API only (`docs/operations/SMS.md` section 12, step 1). SMS and payment share the pair.
 2. Set `PAYMENT_SERVICE_TOKEN` to the same random value (at least 32 characters) on the CMS and the API.

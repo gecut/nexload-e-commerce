@@ -1,5 +1,13 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
+// The baseline: the whole schema in one migration, generated from the Payload config. It runs
+// only on an empty database (reset it with scripts/reset-db.ts). Two parts are written by hand
+// because the Payload config cannot express them; keep them when you regenerate this file
+// (test/migration-baseline.test.ts checks them):
+// - the partial `WHERE ... IS NOT NULL` on `order_purpose_idx` and `customOrder_purpose_idx`;
+// - `commerce_order_number_seq` (starts at 1001) and `commerce_custom_order_number_seq`,
+//   read with nextval() by checkout and by custom orders.
+
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_staff_role" AS ENUM('admin', 'employee');
@@ -1687,8 +1695,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payments_status_idx" ON "payments" USING btree ("status");
   CREATE INDEX "payments_updated_at_idx" ON "payments" USING btree ("updated_at");
   CREATE INDEX "payments_created_at_idx" ON "payments" USING btree ("created_at");
-  CREATE UNIQUE INDEX "order_purpose_idx" ON "payments" USING btree ("order_id","purpose");
-  CREATE UNIQUE INDEX "customOrder_purpose_idx" ON "payments" USING btree ("custom_order_id","purpose");
+  CREATE UNIQUE INDEX "order_purpose_idx" ON "payments" USING btree ("order_id","purpose") WHERE "order_id" IS NOT NULL;
+  CREATE UNIQUE INDEX "customOrder_purpose_idx" ON "payments" USING btree ("custom_order_id","purpose") WHERE "custom_order_id" IS NOT NULL;
   CREATE INDEX "order_refunds_payment_idx" ON "order_refunds" USING btree ("payment_id");
   CREATE INDEX "order_refunds_status_idx" ON "order_refunds" USING btree ("status");
   CREATE INDEX "order_refunds_cause_idx" ON "order_refunds" USING btree ("cause");
@@ -1990,6 +1998,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "custom_order_settings_quantity_tiers_parent_id_idx" ON "custom_order_settings_quantity_tiers" USING btree ("_parent_id");
   CREATE INDEX "custom_order_settings_allowed_file_extensions_order_idx" ON "custom_order_settings_allowed_file_extensions" USING btree ("order");
   CREATE INDEX "custom_order_settings_allowed_file_extensions_parent_idx" ON "custom_order_settings_allowed_file_extensions" USING btree ("parent_id");`)
+  await db.execute(sql`
+  CREATE SEQUENCE IF NOT EXISTS "commerce_order_number_seq" START WITH 1001;
+  CREATE SEQUENCE IF NOT EXISTS "commerce_custom_order_number_seq" START WITH 1;`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -2165,4 +2176,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_commerce_policy_returns_change_of_mind_shipping_paid_by";
   DROP TYPE "public"."enum_commerce_policy_cancellation_customer_cancel_until";
   DROP TYPE "public"."enum_custom_order_settings_allowed_file_extensions";`)
+  await db.execute(sql`
+  DROP SEQUENCE IF EXISTS "commerce_order_number_seq";
+  DROP SEQUENCE IF EXISTS "commerce_custom_order_number_seq";`)
 }

@@ -1,4 +1,5 @@
 /* Rules live in src/admin/theme. The layer `payload` comes after Payload's own `payload-default`. */
+@import "../../admin/theme/layers.css";
 @import "../../admin/theme/tokens.css" layer(payload);
 @import "../../admin/theme/base.css" layer(payload);
 @import "../../admin/theme/frame.css" layer(payload);

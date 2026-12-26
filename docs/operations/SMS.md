@@ -239,7 +239,7 @@ Not in the list: marketing messages and back-in-stock messages.
 
 ## 12. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261215_144609_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261216_194156_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
 
 1. **Generate the seal key pair once** (X25519, from `apps/api/.env.example`):
 

@@ -164,6 +164,18 @@
       "port": 3001
     },
     {
+      "name": "cms-dev",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd apps/cms && NODE_OPTIONS=--max-old-space-size=2560 exec nice -n 10 ./node_modules/.bin/next dev --webpack --port 3001"],
+      "port": 3001
+    },
+    {
+      "name": "api-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "api", "dev"],
+      "port": 3002
+    },
+    {
       "name": "cms-admin",
       "runtimeExecutable": "sh",
       "runtimeArgs": [

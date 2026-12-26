@@ -1,0 +1,3 @@
+/* The first mention of a layer sets its place, and a later layer wins: the theme beats Payload's own styles. */
+/* Without this line the order of the files decides, and `next dev` has another order than `next build`. */
+@layer payload-default, payload;
