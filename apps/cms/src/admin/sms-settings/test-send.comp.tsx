@@ -4,9 +4,8 @@ import { Button } from "@payloadcms/ui";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
+import { panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
-
-import { smsOperationsClient } from "./_operations.adapter";
 
 type SendState =
   | { kind: "error" }
@@ -17,15 +16,15 @@ type SendState =
 
 const resultText = {
   "invalid-receptor": "شماره موبایل معتبر نیست.",
-  queued: "پیامک آزمایشی در صف ارسال قرار گرفت.",
+  queued: "پیامک آزمایشی در صف ارسال است. نتیجه را در «پیامک‌ها» ببینید.",
 } as const satisfies Record<"invalid-receptor" | "queued", string>;
 
 function statusText(state: SendState): string {
   return match(state)
     .with({ kind: "idle", }, () => "")
-    .with({ kind: "sending", }, () => "در حال ارسال…")
+    .with({ kind: "sending", }, () => "کمی صبر کنید…")
     .with({ kind: "invalid-phone", }, () => "شماره موبایل معتبر نیست.")
-    .with({ kind: "error", }, () => "ارسال پیامک آزمایشی ناموفق بود.")
+    .with({ kind: "error", }, () => "پیامک فرستاده نشد. تنظیمات سرویس پیامک را بررسی کنید.")
     .with({ kind: "result", }, ({ result, }) => resultText[result])
     .exhaustive();
 }
@@ -45,7 +44,7 @@ export const SmsTestSend = () => {
     }
     setState({ kind: "sending", });
     try {
-      const { result, } = await smsOperationsClient().sms.sendTest({ phone: canonical, });
+      const { result, } = await panelOperationsClient().sms.sendTest({ phone: canonical, });
 
       setState({ kind: "result", result, });
     } catch {

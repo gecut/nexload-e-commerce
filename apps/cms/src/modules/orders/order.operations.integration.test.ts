@@ -3,7 +3,9 @@ import type { Payload, PayloadRequest } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { staffOrderViewSchema } from "@repo/contracts/cms";
 import { createLocalReq } from "payload";
+import { z } from "zod";
 
 import {
   createFixtureCustomer,
@@ -98,6 +100,50 @@ if (!payload) {
     assert.equal(view.trackingRequired, true);
     assert.equal(view.order.id, order.id);
     assert.equal(view.order.trackingCode, null);
+    assert.equal(view.order.trackingUrl, null);
+    assert.deepEqual(view.receiver, {
+      address: "تهران، تهران، خیابان آزمایش، پلاک 1",
+      mobile: customer.phone,
+      name: "مشتری آزمایشی",
+      postalCode: "1234567890",
+    });
+    // The endpoint encodes the view; a schema with a one-way transform would throw here.
+    assert.deepEqual((await z.encodeAsync(staffOrderViewSchema, view)).receiver, view.receiver);
+  });
+
+  test("getStaffView gives a shipped order its tracking link and offers the correction of its code", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const variant = await createFixtureVariant(database, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(database);
+    const order = await createFixtureOrder(database, {
+      customer,
+      items: [{ quantity: 1, variant, }],
+      shippingProvider: "post",
+      status: "shipped",
+    });
+
+    await database.update({
+      collection: "orders",
+      context: { skipRevalidate: true, },
+      data: {
+        shippingMethodSnapshot: {
+          ...order.shippingMethodSnapshot,
+          trackingUrlTemplate: "https://tracking.post.ir/?id={code}",
+        },
+        trackingCode: "ABC-1",
+      },
+      id: order.id,
+      overrideAccess: true,
+    });
+    const view = await orderHandlers.getStaffView({
+      errors: fixtureOperationErrors,
+      input: { orderId: order.id, },
+      operation,
+      req: await staffReq(database, fixtureStaffUser("employee")),
+    });
+
+    assert.deepEqual(view.actions, ["delivered", "set-tracking-code"]);
+    assert.equal(view.order.trackingUrl, "https://tracking.post.ir/?id=ABC-1");
   });
 
   test("getStaffView gives an admin the events in time order and the pending refund with its destination", async () => {

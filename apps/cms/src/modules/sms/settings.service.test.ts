@@ -76,6 +76,14 @@ test("readSmsSettings reads the switch, the admin phones, the limit and each eve
   assert.deepEqual(settings.events.otp, { enabled: false });
 });
 
+test("readSmsSettings drops an admin phone that is not a mobile number and keeps the others", async () => {
+  const settings = await readSmsSettings(fakeRequest({
+    adminPhones: [{ id: "a", phone: "0912" }, { id: "b", phone: "" }, { id: "c", phone: "+989120000000" }],
+  }).req);
+
+  assert.deepEqual(settings.adminPhones, ["+989120000000"]);
+});
+
 test("readSmsSettings reads an empty document as disabled with the default limit", async () => {
   const settings = await readSmsSettings(fakeRequest({}).req);
 

@@ -3,7 +3,7 @@ import type { CollectionConfig } from "payload";
 import { hatSizeEntity } from "@repo/schema/custom-orders/hat-size";
 
 import { customOrderCatalogTags, revalidator } from "@/modules/integration";
-import { adminOnly, publicRead } from "@/shared/lib";
+import { adminOnly, hiddenUnlessAdmin, publicRead } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const HatSizes: CollectionConfig = {
@@ -17,8 +17,8 @@ export const HatSizes: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["title", "sortOrder", "active"],
-    listSearchableFields: ["title"],
+    description: "سایزهایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.",
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "title",
   },
   fields: payloadFields(hatSizeEntity).all(),

@@ -1,0 +1,300 @@
+/* The navy rail. The navy ring of base.css cannot be seen on it, so everything in here has a white one. */
+.nav {
+  --accessibility-outline: 2px solid var(--background);
+  /* Side space of the rail, and again inside each row */
+  --rail-pad: var(--space-12);
+
+  border: 0;
+  background: var(--rail);
+  color: var(--rail-text);
+}
+
+.nav__scroll {
+  padding-block: 0 var(--space-24);
+  padding-inline: var(--rail-pad);
+  /* A row that gets the focus stops below the shop's name, not behind it. */
+  scroll-padding-block-start: calc(var(--app-header-height) + var(--space-4));
+}
+
+/* Also for the button that stands on the open rail, but outside its box */
+.nav,
+.template-default__nav-toggler-wrapper {
+  --rail-hover: color-mix(in srgb, var(--rail-text) 14%, var(--rail));
+}
+
+/* The block has no box of its own, so that the shop's name can stay on top of the whole rail. */
+.daily-links {
+  display: contents;
+}
+
+/* Shop name: on the line of the rows, and above them when they scroll */
+.daily-links__brand {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: var(--app-header-height);
+  margin-block-end: var(--space-4);
+  padding-inline-start: var(--rail-pad);
+  background: var(--rail);
+  color: var(--background);
+  font-weight: 700;
+}
+
+/* Rows: the daily links and Payload's own entries */
+.nav__wrap,
+.nav-group__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.nav__link {
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--spacing-control);
+  padding-block: var(--space-8);
+  padding-inline: var(--rail-pad);
+  border-radius: var(--radius-control);
+  color: var(--rail-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  text-decoration: none;
+}
+
+/* The open page keeps its white row under the mouse. */
+@media (hover: hover) {
+  .nav
+    a.nav__link:not([aria-current="page"], :has(.nav__link-indicator)):hover {
+    background: var(--rail-hover);
+  }
+}
+
+/* The page that is open. Payload marks its own entry with a line, ours has the attribute. */
+.nav .nav__link:is([aria-current="page"], :has(.nav__link-indicator)) {
+  background: var(--background);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav__link-indicator {
+  display: none;
+}
+
+.nav__link-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Work that waits */
+.rail-count {
+  flex-shrink: 0;
+  min-width: 28px;
+  margin-inline-start: auto;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-soft-sm);
+  background: var(--event);
+  color: var(--accent);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+/* Only for screen readers */
+.rail-count__help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Groups */
+.nav-group {
+  margin-block: var(--space-12) 0;
+}
+
+.nav-group__toggle {
+  align-items: center;
+  min-height: var(--spacing-control-sm);
+  margin-block-end: var(--space-4);
+  padding-inline: var(--rail-pad);
+  border-radius: var(--radius-control);
+  color: var(--rail-group-title);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  text-align: start;
+}
+
+.nav-group__toggle:focus-visible {
+  color: var(--background);
+}
+
+@media (hover: hover) {
+  .nav-group__toggle:hover {
+    color: var(--background);
+  }
+}
+
+.nav-group__toggle svg {
+  display: block;
+  margin-block-start: 0;
+}
+
+.nav-group__toggle svg .stroke {
+  stroke: currentColor;
+}
+
+/* Log out */
+.nav__controls > :first-child {
+  margin-block-start: var(--space-16);
+}
+
+.nav__log-out {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  border-radius: var(--radius-control);
+  color: var(--rail-text);
+}
+
+@media (hover: hover) {
+  .nav__log-out:hover {
+    background: var(--rail-hover);
+  }
+}
+
+/* Payload's second button to close the rail. The button of the frame does it, and a keyboard reaches that one first. */
+.nav__header {
+  display: none;
+}
+
+/*
+ * Up to 1024px the rail is closed when a page opens, but the first HTML and the first paint after it say "open".
+ * Payload sets --nav-animate 100ms later, when that is over. Until then there is no rail, and the icon in its button
+ * is the one of a closed menu, not the arrow. Its lines are those of Payload's own icon, so nothing moves afterwards.
+ */
+@media (max-width: 1024px) {
+  .template-default:not(.template-default--nav-animate) {
+    grid-template-columns: auto;
+
+    & .nav {
+      display: none;
+    }
+  }
+
+  .template-default__nav-toggler-wrapper:not(
+      :has(+ .template-default--nav-animate)
+    )
+    .hamburger__close-icon {
+    & svg {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.66667 10H15.3333M4.66667 6H15.3333M4.66667 14H15.3333' stroke='black' stroke-linecap='square'/%3E%3C/svg%3E");
+
+      @media (forced-colors: active) {
+        background: ButtonText;
+      }
+    }
+  }
+
+  /* The button that opened the rail stands on it and closes it. */
+  .template-default__nav-toggler-wrapper:has(
+    + .template-default--nav-animate.template-default--nav-open
+  ) {
+    position: fixed;
+    inset-inline-start: var(--space-12);
+
+    & .template-default__nav-toggler {
+      --accessibility-outline: 2px solid var(--background);
+      background: none;
+      color: var(--rail-text);
+    }
+
+    @media (hover: hover) {
+      & .template-default__nav-toggler:hover {
+        background: var(--rail-hover);
+      }
+    }
+
+    & .hamburger {
+      color: inherit;
+      /* The arrow points to the side where the rail goes. */
+      transform: scaleX(-1);
+    }
+  }
+
+  .daily-links__brand {
+    padding-inline-start: var(--spacing-control);
+  }
+}
+
+@media (min-width: 1025px) {
+  /* The first HTML already shows the rail, whatever the state class says. */
+  .template-default {
+    grid-template-columns: var(--nav-width) auto;
+  }
+
+  .template-default .nav {
+    display: unset;
+    opacity: 1;
+  }
+}
+
+/* On a tablet the open rail stands beside the page. Its button has left the header, which needs no space for it. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .template-default--nav-animate.template-default--nav-open
+    .app-header__content {
+    padding-inline-start: 0;
+  }
+}
+
+/* On a phone the open rail lies over the page and fills the screen. The page below keeps its width. */
+@media (max-width: 768px) {
+  .template-default--nav-animate.template-default--nav-open {
+    grid-template-columns: auto;
+  }
+
+  /* Nobody sees that page, so the keyboard does not walk through it, either. */
+  .template-default--nav-animate.template-default--nav-open
+    .template-default__wrap {
+    visibility: hidden;
+  }
+
+  .nav.nav--nav-open {
+    position: fixed;
+    z-index: var(--z-status);
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+  }
+}
+
+/* The person's own colours replace the fills, so an edge marks the rail, the open page and the numbers. */
+@media (forced-colors: active) {
+  .nav {
+    border-inline-end: 1px solid var(--rail-text);
+  }
+
+  .nav .nav__link:is([aria-current="page"], :has(.nav__link-indicator)),
+  .rail-count {
+    border: 1px solid var(--accent);
+  }
+}

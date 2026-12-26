@@ -14,22 +14,23 @@ export const cartEntity = defineEntity({
   fields: {
     anonymousSessionId: field.text({
       nullable: true,
-      payload: { index: true, },
+      payload: { index: true, label: "کد داخلی مهمان", },
       required: false,
     }),
     customer: field.relationship({
       nullable: true,
-      payload: { index: true, },
+      payload: { index: true, label: "مشتری", },
       relationTo: "customers",
       required: false,
     }),
     status: field.select({
       defaultValue: "active",
-      payload: { index: true, },
+      labels: { abandoned: "رهاشده", active: "فعال", converted: "به سفارش تبدیل شد", },
+      payload: { index: true, label: "وضعیت", },
       values: cartStatuses,
     }),
     items: inverseJoinField(
-      "cart-items", "cart"
+      "cart-items", "cart", "کالاها"
     ),
   },
 });

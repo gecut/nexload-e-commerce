@@ -17,12 +17,12 @@ export function seoFields() {
     seoDescription: field.textarea({
       maxLength: 170,
       nullable: true,
-      payload: { label: "توضیح سئو", },
+      payload: { admin: { description: "یک یا دو جمله؛ حداکثر ۱۷۰ حرف.", }, label: "توضیح در گوگل", },
     }),
     seoTitle: field.text({
       maxLength: 70,
       nullable: true,
-      payload: { label: "عنوان سئو", },
+      payload: { admin: { description: "حداکثر ۷۰ حرف.", }, label: "عنوان در گوگل", },
       trim: true,
     }),
   };

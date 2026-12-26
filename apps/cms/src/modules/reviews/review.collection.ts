@@ -124,7 +124,7 @@ const reviewRevalidation = revalidator.hooks("reviews", {
 
 export const Reviews: CollectionConfig = {
   slug: "reviews",
-  labels: { plural: "دیدگاه‌ها", singular: "دیدگاه", },
+  labels: { plural: "نظرها", singular: "نظر", },
   defaultSort: "-createdAt",
   access: {
     create: createVerifiedReview,
@@ -133,7 +133,7 @@ export const Reviews: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["product", "customer", "rating", "status", "createdAt"],
+    description: "نظر مشتریان درباره محصولات. فقط نظرهای «تأییدشده» در سایت دیده می‌شوند.",
     useAsTitle: "title",
   },
   fields,

@@ -15,7 +15,7 @@ import {
 } from "@nexload-sdk/payload-fields";
 import { field } from "@nexload-sdk/payload-schema";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
-import * as persianIdentity from "@nexload-sdk/persian/identity";
+import { normalizePostalCode } from "@nexload-sdk/persian/identity";
 import { toE164Mobile } from "@nexload-sdk/persian/mobile";
 import { stripInvisible } from "@nexload-sdk/persian/text";
 import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";
@@ -33,8 +33,8 @@ type BankFieldOptions = Omit<FieldOptions, "name"> & {
   required?: boolean
 };
 
-const INVALID_MOBILE_MESSAGE = "شماره همراه معتبر نیست.";
-const INVALID_POSTAL_CODE_MESSAGE = "کدپستی باید ۱۰ رقم معتبر باشد.";
+const INVALID_MOBILE_MESSAGE = "شماره موبایل معتبر نیست.";
+const INVALID_POSTAL_CODE_MESSAGE = "کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید.";
 
 // Cleans the input the same way `@nexload-sdk/persian` does before it matches a prefix.
 function compactMobile (input: string): string {
@@ -43,13 +43,13 @@ function compactMobile (input: string): string {
   );
 }
 
-export function normalizeIranianMobile (input: string): string {
+function toIranianMobile (input: string): string | null {
   // A bare national number without the leading zero or a country code was never accepted here.
-  if ((/^9\d{9}$/u).test(compactMobile(input))) {
-    throw new Error(INVALID_MOBILE_MESSAGE);
-  }
+  return (/^9\d{9}$/u).test(compactMobile(input)) ? null : toE164Mobile(input);
+}
 
-  const normalized = toE164Mobile(input);
+export function normalizeIranianMobile (input: string): string {
+  const normalized = toIranianMobile(input);
 
   if (!normalized) {
     throw new Error(INVALID_MOBILE_MESSAGE);
@@ -58,14 +58,22 @@ export function normalizeIranianMobile (input: string): string {
   return normalized;
 }
 
-export function normalizePostalCode (input: string): string {
-  const normalized = persianIdentity.normalizePostalCode(input);
+// A refused value is an issue, not an exception: an exception leaves `safeParse`, and the panel cannot name the field.
+function normalizedText (
+  normalize: (input: string) => string | null,
+  message: string
+) {
+  return z.string().trim()
+    .transform((value, context) => {
+      const normalized = normalize(value);
 
-  if (!normalized) {
-    throw new Error(INVALID_POSTAL_CODE_MESSAGE);
-  }
+      if (normalized) {
+        return normalized;
+      }
+      context.issues.push({ code: "custom", input: value, message, });
 
-  return normalized;
+      return z.NEVER;
+    });
 }
 
 function semanticTextField (
@@ -146,53 +154,38 @@ export function canonicalCardNumber (
 }
 
 export function iranianMobileField (options: SemanticTextOptions = {}) {
-  const baseSchema = z.string().trim()
-    .transform(normalizeIranianMobile);
+  const schema = normalizedText(toIranianMobile, INVALID_MOBILE_MESSAGE);
 
   return semanticTextField(
-    options.nullable
-      ? z.union([
-        baseSchema,
-        z.null()
-      ])
-      : baseSchema, {
-      description:
-        options.description
-        ?? "شماره همراه با کد ایران ذخیره می‌شود؛ نمونه: ‎+989120000000",
-      label: options.label ?? "شماره همراه",
+    options.nullable ? schema.nullable() : schema, {
+      label: options.label ?? "شماره موبایل",
       ...options,
     }
   );
 }
 
 export function postalCodeField (options: SemanticTextOptions = {}) {
-  const baseSchema = z.string().trim()
-    .transform(normalizePostalCode);
+  const schema = normalizedText(normalizePostalCode, INVALID_POSTAL_CODE_MESSAGE);
 
   return semanticTextField(
-    options.nullable
-      ? z.union([
-        baseSchema,
-        z.null()
-      ])
-      : baseSchema, {
-      description: options.description ?? "کدپستی ۱۰ رقمی",
-      label: options.label ?? "کدپستی",
+    options.nullable ? schema.nullable() : schema, {
+      label: options.label ?? "کد پستی",
       ...options,
     }
   );
 }
 
 export function inverseJoinField (
-  collection: string, on: string
+  collection: string, on: string, label?: string, description?: string
 ) {
   return field.native({
     payload: {
       type: "join",
       collection,
       on,
+      ...(label ? { label, } : {}),
       maxDepth: 1,
-      admin: { allowCreate: true, },
+      admin: { allowCreate: true, ...(description ? { description, } : {}), },
     } as Omit<JoinField, "name">,
   });
 }

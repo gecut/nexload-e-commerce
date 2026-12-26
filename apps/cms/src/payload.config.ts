@@ -7,6 +7,7 @@ import { cmsOperations } from "@repo/contracts/cms";
 import { buildConfig, type JobsConfig } from "payload";
 import sharp from "sharp";
 
+import { shopDashboard } from "@/admin/widgets/dashboard.config";
 import { AuthChallenges, authHandlers, Customers, ServiceAccounts, Staff } from "@/modules/auth";
 import { cartHandlers, CartItems, Carts } from "@/modules/carts";
 import {
@@ -81,11 +82,11 @@ import {
   artworkOperationAccess,
   cmsEnv,
   cmsOperationAccess,
-  editorFeatures,
+  configurePersianValidation,
+  createShopEditor,
   instrumentCmsOperationHandlers,
   serviceOperationAccess,
 } from "@/shared/lib";
-import { createEditor } from "@nexload-sdk/payload-editor";
 import { type CMSOperationHandlers, createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
 import { nexloadPreset } from "@nexload-sdk/payload-preset";
 
@@ -225,20 +226,31 @@ export const commerceGlobals = [
   CustomOrderSettingsGlobal,
 ];
 
+configurePersianValidation();
+
 export default buildConfig({
   admin: {
+    avatar: "default",
     components: {
+      afterLogin: ["@/admin/brand/login-header.comp#BrandLoginHelp"],
+      beforeDashboard: ["@/admin/start-page/header.comp#StartPageHeader"],
       beforeLogin: ["@/admin/brand/login-header.comp#BrandLoginHeader"],
+      beforeNavLinks: ["@/admin/rail/daily-links.comp#DailyLinks"],
       graphics: {
         Icon: "@/admin/brand/icon.comp#BrandIcon",
         Logo: "@/admin/brand/logo.comp#BrandLogo",
       },
     },
+    // Payload adds a widget of its own to the array that it gets, so it gets a copy.
+    dashboard: { ...shopDashboard, widgets: [...shopDashboard.widgets] },
+    // For the dates without a slot for a component: the document header and the versions list.
+    dateFormat: "d MMMM yyyy، HH:mm",
     importMap: { baseDir: directory },
     meta: {
-      description: "پنل مدیریت سفارش‌ها، کاتالوگ و محتوای فروشگاه کلاهت‌باکس",
+      description: "پنل مدیریت فروشگاه کلاهت‌باکس",
       titleSuffix: " - پنل مدیریت کلاهت‌باکس",
     },
+    theme: "light",
     user: "staff",
   },
   collections: [...commerceCollections],
@@ -247,31 +259,11 @@ export default buildConfig({
     push: false,
   }),
   endpoints: operationEndpoints,
-  editor: createEditor({ preset: "standard", features: editorFeatures, }),
+  editor: createShopEditor("short"),
   globals: commerceGlobals,
   i18n: {
     fallbackLanguage: "fa",
     supportedLanguages: { fa, },
-    translations: {
-      fa: {
-        authentication: {
-          emailOrUsername: "شماره همراه",
-          forgotPasswordUsernameInstructions:
-            "شماره همراه خود را وارد کنید.",
-          username: "شماره همراه",
-          usernameNotValid: "شماره همراه واردشده معتبر نیست.",
-        },
-        error: {
-          usernameAlreadyRegistered:
-            "کاربری با این شماره همراه قبلاً ثبت‌نام کرده است.",
-          usernameOrPasswordIncorrect:
-            "شماره همراه یا رمز عبور اشتباه است.",
-        },
-        validation: {
-          username: "یک شماره همراه معتبر وارد کنید.",
-        },
-      },
-    },
   },
   jobs,
   plugins: [

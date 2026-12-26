@@ -6,7 +6,7 @@ import { field } from "@nexload-sdk/payload-schema";
 
 import type { NativeFieldPayload, SemanticTextOptions } from "./_native-payload.types";
 
-const INVALID_PATTERN_MESSAGE = "فقط حروف و ارقام لاتین مجاز است.";
+const INVALID_PATTERN_MESSAGE = "فقط حرف و عدد انگلیسی وارد کنید.";
 
 export function ltrTextField (options: SemanticTextOptions & {
   defaultValue?: string

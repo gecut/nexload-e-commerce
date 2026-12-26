@@ -1,0 +1,279 @@
+/*
+ * Floating layers: the only surfaces with a shadow, and none of them has a line. The ground of the calendar is an inline
+ * style of the package.
+ */
+.popup__content,
+.react-select .rs__menu,
+.toolbar-popup__dropdown-items,
+.jalali-date-field__calendar,
+.confirmation-modal__wrapper,
+.document-locked__wrapper,
+.document-take-over__wrapper,
+.document-stale-data__wrapper {
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--overlay);
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Menu */
+.popup__content,
+.toolbar-popup__dropdown-items {
+  padding: var(--space-8);
+}
+
+.popup__caret {
+  display: none;
+}
+
+.popup-button-list__button {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-control-sm);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: start;
+}
+
+.popup-button-list__button:is(:focus-visible, :focus-within),
+.popup-button-list__button--selected {
+  background: var(--surface-tertiary);
+}
+
+@media (hover: hover) {
+  .popup-button-list__button:hover {
+    background: var(--surface-tertiary);
+  }
+}
+
+/* Select menu */
+.react-select .rs__menu {
+  margin-block: var(--space-4);
+  padding: var(--space-8);
+  overflow: hidden;
+}
+
+.react-select .rs__option {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-control-sm);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-soft-sm);
+  color: var(--foreground);
+  font-size: var(--text-body);
+}
+
+.react-select .rs__option--is-focused {
+  background: var(--surface-secondary);
+}
+
+.react-select .rs__option--is-selected {
+  background: var(--surface-tertiary);
+}
+
+.react-select .rs__option--is-selected {
+  font-weight: 600;
+}
+
+/* Dialog */
+.confirmation-modal,
+.document-locked,
+.document-take-over,
+.document-stale-data {
+  padding: var(--page-edge);
+}
+
+:is(
+  .confirmation-modal,
+  .document-locked,
+  .document-take-over,
+  .document-stale-data
+)::before {
+  background: var(--foreground);
+  opacity: 0.3;
+}
+
+:is(
+  .confirmation-modal,
+  .document-locked,
+  .document-take-over,
+  .document-stale-data
+)::after {
+  content: none;
+}
+
+.confirmation-modal__wrapper,
+.document-locked__wrapper,
+.document-take-over__wrapper,
+.document-stale-data__wrapper {
+  gap: var(--space-24);
+  max-width: 520px;
+  padding: var(--space-24);
+}
+
+.confirmation-modal__content h1,
+.document-locked__content h1,
+.document-take-over__content h1,
+.document-stale-data__content h1 {
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+}
+
+.confirmation-modal__controls,
+.document-locked__controls,
+.document-take-over__controls,
+.document-stale-data__controls {
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* Who else edits: Payload prints the number of the account, which says nothing. The sentence after it is complete. */
+.document-locked__content p:first-of-type > strong {
+  display: none;
+}
+
+/* Drawer: it comes from the end edge, and up to 768px it is the whole screen. */
+.drawer__blur-bg::before {
+  background: var(--foreground);
+  opacity: 0.3;
+}
+
+.drawer__blur-bg::after {
+  content: none;
+}
+
+.drawer__blur-bg,
+.drawer__content {
+  transition:
+    opacity var(--duration-slow) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-standard);
+}
+
+.drawer__content {
+  border-start-start-radius: var(--radius-surface);
+  border-end-start-radius: var(--radius-surface);
+  background: var(--overlay);
+  box-shadow: var(--shadow-overlay);
+}
+
+[dir="rtl"] .drawer:not(.drawer--is-open) > .drawer__content {
+  transform: translateX(-80px);
+}
+
+@media (max-width: 768px) {
+  .drawer__content {
+    min-width: 100vw;
+    border-radius: 0;
+  }
+}
+
+/* Toast */
+.payload-toast-container .payload-toast-item {
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--overlay);
+  box-shadow: var(--shadow-overlay);
+  color: var(--foreground);
+  font-size: var(--text-body);
+}
+
+.payload-toast-container .payload-toast-item .payload-toast-close-button {
+  color: var(--muted);
+}
+
+/* Payload keeps the space beside the close button on the wrong side in RTL. */
+.file-field__previewDrawer h2 {
+  margin-inline: 0 var(--space-16);
+}
+
+.preview-sizes__imageWrap {
+  border-inline: 0;
+}
+
+/* Changing several entries at once: the button stands beside the fields without a line. */
+.edit-many__sidebar-wrap {
+  border-inline: 0;
+}
+
+.field-select > .field-label {
+  display: block;
+  margin-block-end: var(--space-8);
+  font-size: var(--text-field-label);
+  font-weight: var(--text-field-label--font-weight);
+}
+
+.edit-many__form .render-fields {
+  margin-block-start: var(--space-24);
+}
+
+/* Bulk upload: Payload takes the inner space of the file list from the gutter, which is 0 in a drawer. */
+/* Its line stands on the outer side in RTL, and the space to the form is enough. */
+.file-selections {
+  --file-gutter-h: var(--space-16);
+  border-inline: 0;
+}
+
+.file-selections__headerTopRow,
+.file-selections__header__mobileDocActions {
+  border-block-start: 0;
+}
+
+.bulk-upload--drawer-header,
+.bulk-upload--actions-bar {
+  border-block-end: 0;
+}
+
+.bulk-upload--add-files .dropzone {
+  border: 0;
+  border-radius: var(--radius-card);
+}
+
+.file-selections__header__mobileDocActions > div button {
+  flex: 1;
+}
+
+/* The button that opens the file list exists only where the list is a bar. */
+@media (min-width: 1025px) {
+  .btn.file-selections__toggler {
+    display: none;
+  }
+}
+
+.file-selections__headerTopRow {
+  align-items: center;
+}
+
+/* Payload puts the remove button and the count of errors on a physical side: over the picture in RTL. */
+.file-selections__remove--overlay {
+  inset-inline: auto var(--rowPadding);
+}
+
+.file-selections__errorCount {
+  inset-inline: auto 0;
+  transform: translate(-50%, -50%);
+}
+
+/* Up to 1024px the file list is a bar below the form. */
+@media (min-width: 1025px) {
+  .bulk-upload--file-manager {
+    gap: var(--space-24);
+  }
+}
+
+/* A shadow is no edge for people who ask for more contrast, and a system palette removes it. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .popup__content,
+  .react-select .rs__menu,
+  .toolbar-popup__dropdown-items,
+  .jalali-date-field__calendar,
+  .confirmation-modal__wrapper,
+  .document-locked__wrapper,
+  .document-take-over__wrapper,
+  .document-stale-data__wrapper,
+  .drawer__content,
+  .payload-toast-container .payload-toast-item {
+    border: 1px solid var(--muted);
+  }
+}

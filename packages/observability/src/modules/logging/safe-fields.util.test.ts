@@ -55,3 +55,24 @@ test("safeLogFields keeps a refund id", () => {
     { event: "payment.refund.settled", orderId: 1, paymentId: 2, refundId: 3 },
   );
 });
+
+test("safeLogFields keeps the id of a discount and drops its code", () => {
+  assert.deepEqual(
+    safeLogFields({ code: "welcome10", discountId: 4, event: "checkout.discount.refused", reason: "kind-missing" }),
+    { discountId: 4, event: "checkout.discount.refused", reason: "kind-missing" },
+  );
+});
+
+test("safeLogFields keeps whether a tracking code was corrected, and drops the code", () => {
+  assert.deepEqual(
+    safeLogFields({ correction: true, event: "order.tracking-code.set", orderId: 3, trackingCode: "1234" }),
+    { correction: true, event: "order.tracking-code.set", orderId: 3 },
+  );
+});
+
+test("safeLogFields keeps the id of an amount change", () => {
+  assert.deepEqual(
+    safeLogFields({ adjustmentId: 4, customOrderId: 2, event: "custom-order.adjustment.added" }),
+    { adjustmentId: 4, customOrderId: 2, event: "custom-order.adjustment.added" },
+  );
+});

@@ -1,16 +1,15 @@
 "use client";
 
 import { useFormFields } from "@payloadcms/ui";
-import { boltCapacity, CustomOrderPricingError } from "@repo/schema/custom-orders/pricing";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { match } from "ts-pattern";
 
-import { formatNumber } from "@nexload-sdk/persian/digits";
+import { type FabricRead, readFabrics } from "./_bolt-fabrics.adapter";
+import { hatsOfBolt, NO_RESULT } from "./_hats-of-bolt.util";
 
-type FabricSummary = {
-  boltLengthCm: number;
-  id: number | string;
-  title: string;
-};
+const isLength = (value: unknown): value is number => (
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 1
+);
 
 function extractFabricIds(value: unknown): (number | string)[] {
   if (!Array.isArray(value)) return [];
@@ -27,78 +26,51 @@ function extractFabricIds(value: unknown): (number | string)[] {
   });
 }
 
-function formatCapacity(boltLengthCm: number, consumptionCm: unknown): string {
-  if (typeof consumptionCm !== "number" || !Number.isSafeInteger(consumptionCm) || consumptionCm < 1) {
-    return "ابتدا مصرف پارچه معتبر وارد کنید.";
-  }
-
-  try {
-    const capacity = boltCapacity(boltLengthCm, consumptionCm);
-
-    return `${formatNumber(capacity)} عدد در هر طاقه`;
-  } catch (error) {
-    if (error instanceof CustomOrderPricingError && error.code === "INVALID_CAPACITY") {
-      return "۰ (نامعتبر — طول طاقه کمتر از مصرف مدل است)";
-    }
-
-    return "نامشخص";
-  }
-}
-
+/** One line on the page of a hat model: how many hats each chosen fabric gives per bolt. It stores nothing. */
 export const BoltCapacityField = () => {
   const consumptionCm = useFormFields(([fields]) => fields.consumptionCm?.value);
-  const allowedFabricsValue = useFormFields(([fields]) => fields.allowedFabrics?.value);
-
-  const fabricIds = useMemo(() => extractFabricIds(allowedFabricsValue), [allowedFabricsValue]);
-  const fabricKey = fabricIds.map(String).join(",");
-
-  const [loaded, setLoaded] = useState<{ docs: FabricSummary[]; key: string }>({ docs: [], key: "" });
-  const loading = fabricKey !== "" && loaded.key !== fabricKey;
-  const fabrics = loaded.key === fabricKey ? loaded.docs : [];
+  const allowedFabrics = useFormFields(([fields]) => fields.allowedFabrics?.value);
+  const fabricKey = extractFabricIds(allowedFabrics).join(",");
+  const [loaded, setLoaded] = useState<{ key: string; read: FabricRead }>({ key: "", read: { kind: "loading" } });
+  const read: FabricRead = loaded.key === fabricKey ? loaded.read : { kind: "loading" };
 
   useEffect(() => {
     if (fabricKey === "") return;
 
     let active = true;
-    const params = new URLSearchParams({ depth: "0", limit: "100" });
 
-    for (const [index, id] of fabricKey.split(",").entries()) {
-      params.set(`where[id][in][${index}]`, id);
-    }
-
-    void fetch(`/api/fabrics?${params.toString()}`, { credentials: "include" })
-      .then(async (response) => {
-        if (!response.ok) return [];
-        const body = (await response.json()) as { docs?: FabricSummary[] };
-
-        return Array.isArray(body.docs) ? body.docs : [];
-      })
-      .catch((): FabricSummary[] => [])
-      .then((docs) => {
-        if (active) setLoaded({ docs, key: fabricKey });
-      });
+    void readFabrics(fabricKey.split(",")).then((next) => {
+      if (active) setLoaded({ key: fabricKey, read: next });
+    });
 
     return () => {
       active = false;
     };
   }, [fabricKey]);
 
-  return (
-    <div className="field-type">
-      <div className="field-label">ظرفیت هر طاقه برای پارچه‌های مجاز</div>
-      {fabricIds.length === 0 ? (
-        <p>پارچه‌ای انتخاب نشده است.</p>
-      ) : loading ? (
-        <p>در حال محاسبه…</p>
-      ) : (
+  const answer = () => {
+    if (fabricKey === "") return <p>اول پارچه‌ها را انتخاب کنید.</p>;
+    if (!isLength(consumptionCm)) return <p>اول «پارچه لازم برای هر کلاه» را وارد کنید.</p>;
+
+    return match(read)
+      .with({ kind: "loading" }, () => <p>کمی صبر کنید…</p>)
+      .with({ kind: "failed" }, () => <p>{NO_RESULT}</p>)
+      .with({ kind: "read" }, ({ fabrics }) => (
         <ul>
-          {fabrics.map((fabric) => (
-            <li key={String(fabric.id)}>
-              {fabric.title}: {formatCapacity(fabric.boltLengthCm, consumptionCm)}
+          {fabrics.map(({ boltLengthCm, id, title }) => (
+            <li key={id}>
+              {title}: {hatsOfBolt(boltLengthCm, consumptionCm)}
             </li>
           ))}
         </ul>
-      )}
+      ))
+      .exhaustive();
+  };
+
+  return (
+    <div className="field-type bolt-capacity">
+      <div className="field-label">از هر طاقه چند کلاه درمی‌آید؟</div>
+      {answer()}
     </div>
   );
 };

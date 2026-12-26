@@ -32,7 +32,7 @@ export const rejectReservedPageSlug: CollectionBeforeValidateHook = ({ data, },)
   const slug: unknown = data?.slug;
 
   if (typeof slug === "string" && isReservedPageSlug(slug,)) {
-    throw new APIError("این نشانی برای صفحه‌های ثابت سایت رزرو شده است.", 400,);
+    throw new APIError("این لینک برای یکی از صفحه‌های اصلی سایت است. لینک دیگری وارد کنید.", 400,);
   }
 
   return data;

@@ -3,34 +3,42 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 import { canonicalMoney, ltrTextField } from "../fields/index";
 
 export const productSnapshotFields = {
-  productId: ltrTextField({ label: "شناسه محصول", required: true, }),
-  variantId: ltrTextField({ label: "شناسه تنوع", required: true, }),
-  sku: ltrTextField({ label: "SKU", required: true, }),
-  slug: ltrTextField({ label: "Slug", required: true, }),
-  title: field.text({ required: true, }),
-  variantTitle: field.text({ required: true, }),
+  productId: ltrTextField({ label: "کد داخلی محصول", required: true, }),
+  variantId: ltrTextField({ label: "کد داخلی مدل", required: true, }),
+  sku: ltrTextField({ label: "کد انبار", required: true, }),
+  slug: ltrTextField({ label: "لینک صفحه محصول", required: true, }),
+  title: field.text({ payload: { label: "نام محصول", }, required: true, }),
+  variantTitle: field.text({ payload: { label: "نام مدل", }, required: true, }),
 } as const;
 
 export const pricingSnapshotFields = {
   source: field.select({
     labels: {
-      base: "قیمت پایه",
-      tier: "قیمت تعدادی",
+      base: "قیمت عادی",
+      tier: "قیمت خرید تعدادی",
     },
+    payload: { label: "نوع قیمت", },
     required: true,
     values: [
       "base",
       "tier"
     ] as const,
   }),
-  baseUnitPrice: canonicalMoney("baseUnitPrice"),
-  effectiveUnitPrice: canonicalMoney("effectiveUnitPrice"),
-  minimumQuantity: field.number({ integer: true, minimum: 1, nullable: true, safe: true, }),
+  baseUnitPrice: canonicalMoney("baseUnitPrice", { overrides: { label: "قیمت عادی هر عدد", }, }),
+  effectiveUnitPrice: canonicalMoney("effectiveUnitPrice", { overrides: { label: "قیمت نهایی هر عدد", }, }),
+  minimumQuantity: field.number({
+    integer: true,
+    minimum: 1,
+    nullable: true,
+    payload: { label: "حداقل تعداد برای این قیمت", },
+    safe: true,
+  }),
   discountBasisPoints: field.number({
     integer: true,
     maximum: 10_000,
     minimum: 1,
     nullable: true,
+    payload: { label: "درصد تخفیف", },
     safe: true,
   }),
 } as const;
@@ -39,24 +47,28 @@ export const orderItemEntity = defineEntity({
   name: "OrderItem",
   fields: {
     order: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "سفارش", },
       relationTo: "orders",
       required: true,
     }),
     product: field.relationship({
       nullable: true,
-      payload: { index: true, },
+      payload: { index: true, label: "محصول", },
       relationTo: "products",
     }),
     variant: field.relationship({
       nullable: true,
-      payload: { index: true, },
+      payload: { index: true, label: "مدل محصول", },
       relationTo: "product-variants",
     }),
-    quantity: field.number({ integer: true, minimum: 1, required: true, }),
-    unitPrice: canonicalMoney("unitPrice"),
-    lineTotal: canonicalMoney("lineTotal"),
-    pricingSnapshot: field.group({ fields: pricingSnapshotFields, required: true, }),
-    productSnapshot: field.group({ fields: productSnapshotFields, required: true, }),
+    quantity: field.number({ integer: true, minimum: 1, payload: { label: "تعداد", }, required: true, }),
+    unitPrice: canonicalMoney("unitPrice", { overrides: { label: "قیمت هر عدد", }, }),
+    lineTotal: canonicalMoney("lineTotal", { overrides: { label: "جمع این کالا", }, }),
+    pricingSnapshot: field.group({
+      fields: pricingSnapshotFields,
+      payload: { label: "قیمت هنگام خرید", },
+      required: true,
+    }),
+    productSnapshot: field.group({ fields: productSnapshotFields, payload: { label: "کالا", }, required: true, }),
   },
 });

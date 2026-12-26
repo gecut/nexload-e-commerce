@@ -51,31 +51,31 @@ test("trust badge pairs accept neither field of a pair", () => {
   assert.equal(trustBadgePairError({}), null);
 });
 
-test("trust badge pairs reject an enamad id without its code and name the code", () => {
+test("trust badge pairs reject an enamad id without its code", () => {
   assert.equal(
     trustBadgePairError({ enamadId: "abc", enamadCode: null, }),
-    "کد اینماد را هم وارد کنید؛ شناسه و کد اینماد باید با هم پر شوند.",
+    "شماره و کد اینماد را با هم وارد کنید.",
   );
 });
 
-test("trust badge pairs reject an enamad code without its id and name the id", () => {
+test("trust badge pairs reject an enamad code without its id", () => {
   assert.equal(
     trustBadgePairError({ enamadCode: "def", }),
-    "شناسه اینماد را هم وارد کنید؛ شناسه و کد اینماد باید با هم پر شوند.",
+    "شماره و کد اینماد را با هم وارد کنید.",
   );
 });
 
 test("trust badge pairs reject a samandehi id without its code", () => {
   assert.equal(
     trustBadgePairError({ samandehiId: "abc", samandehiCode: "  ", }),
-    "کد ساماندهی را هم وارد کنید؛ شناسه و کد ساماندهی باید با هم پر شوند.",
+    "شماره و کد ساماندهی را با هم وارد کنید.",
   );
 });
 
 test("trust badge pairs reject a samandehi code without its id", () => {
   assert.equal(
     trustBadgePairError({ samandehiId: "", samandehiCode: "def", }),
-    "شناسه ساماندهی را هم وارد کنید؛ شناسه و کد ساماندهی باید با هم پر شوند.",
+    "شماره و کد ساماندهی را با هم وارد کنید.",
   );
 });
 

@@ -2,7 +2,7 @@ import type { Access, CollectionConfig } from "payload";
 
 import { notificationEntity } from "@repo/schema/notifications/notification";
 
-import { isAdmin, isCustomer, isService, isStaff, nobody } from "@/shared/lib";
+import { hiddenUnlessAdmin, isAdmin, isCustomer, isService, isStaff, nobody } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 const notificationStorageAccess: Access = ({ req, }) =>
@@ -33,7 +33,7 @@ for (const field of fields) {
 
 export const Notifications: CollectionConfig = {
   slug: "notifications",
-  labels: { plural: "اعلان‌ها", singular: "اعلان", },
+  labels: { plural: "اعلان‌های مشتریان", singular: "اعلان", },
   defaultSort: "-createdAt",
   access: {
     create: notificationStorageAccess,
@@ -42,7 +42,8 @@ export const Notifications: CollectionConfig = {
     update: notificationStorageAccess,
   },
   admin: {
-    defaultColumns: ["customer", "type", "title", "readAt", "createdAt"],
+    description: "پیام‌هایی که مشتری در حساب خود می‌بیند. خودکار ساخته می‌شوند و کاری لازم ندارند.",
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "title",
   },
   fields,

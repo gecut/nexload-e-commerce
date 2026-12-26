@@ -24,9 +24,9 @@ export const contactChannelKindLabels: Record<ContactChannelKind, string> = {
 };
 
 export const contactChannelPlacementLabels: Record<ContactChannelPlacement, string> = {
-  banner: "بنر بالای صفحه",
-  fab: "دکمه شناور",
-  footer: "فوتر",
+  banner: "نوار بالای سایت",
+  fab: "دکمه گوشه صفحه",
+  footer: "پایین سایت",
   "contact-page": "صفحه تماس",
 };
 

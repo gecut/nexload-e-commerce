@@ -8,7 +8,7 @@ import type {
 import { staffEntity } from "@repo/schema/auth/staff";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 
-import { isAdmin, isStaff, nobody, staffOnly } from "@/shared/lib";
+import { hiddenUnlessAdmin, isAdmin, isStaff, nobody, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export function syncStaffPhoneIdentity({
@@ -75,7 +75,7 @@ export const Staff: CollectionConfig = {
     lockTime: 15 * 60 * 1_000,
     maxLoginAttempts: 5,
   },
-  labels: { plural: "کارکنان", singular: "کارمند" },
+  labels: { plural: "همکاران", singular: "همکار" },
   defaultSort: "lastName",
   access: {
     admin: ({ req }) => isStaff(req.user),
@@ -89,11 +89,13 @@ export const Staff: CollectionConfig = {
     },
   },
   admin: {
-    defaultColumns: ["fullName", "username", "role", "status", "updatedAt"],
-    listSearchableFields: ["firstName", "lastName", "username"],
+    description: "افرادی که وارد این پنل می‌شوند. هر همکار با شماره موبایل خودش وارد می‌شود.",
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "fullName",
   },
   fields: payloadFields(staffEntity).all(),
+  // `fullName` is made of these two. A box that names a person asks for the title alone, and would show «بدون نام».
+  forceSelect: { firstName: true, lastName: true },
   hooks: {
     beforeOperation: [normalizePhoneLogin],
     beforeValidate: [syncPhoneIdentity],

@@ -1,4 +1,4 @@
-import { addressEntity, customerEntity, paymentEntity, paymentPurposes, shippingMethodEntity } from "@repo/schema";
+import { addressEntity, paymentEntity, paymentPurposes, shippingMethodEntity } from "@repo/schema";
 import { shippingPaymentModes, shippingProviders } from "@repo/schema/checkout/shipping-method";
 import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configuration-snapshot";
 import { customOrderBounds, customOrderEntity } from "@repo/schema/custom-orders/custom-order";
@@ -14,7 +14,7 @@ import { z } from "zod";
 
 import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { mediaProjectionSchema } from "../catalog/index";
-import { addressOutputSchema } from "../customers/index";
+import { addressOutputSchema, staffReceiverSchema } from "../customers/index";
 
 const positiveIntSchema = z.number().int()
   .positive();
@@ -23,7 +23,7 @@ const basisPointsSchema = z.number().int()
   .max(10_000);
 const nonZeroAdjustmentSchema = z.number().int()
   .safe()
-  .refine((value) => value !== 0, "مبلغ تعدیل نمی‌تواند صفر باشد.");
+  .refine((value) => value !== 0, "مبلغ را وارد کنید؛ صفر قبول نیست.");
 
 const quantityTierSchema = z.object({
   discountBasisPoints: z.number().int()
@@ -329,16 +329,10 @@ export const customOrderStaffViewSchema = z.object({
   adjustments: z.array(customOrderAdjustmentSummarySchema.extend({
     actorName: z.string(),
   })),
-  adjustmentTotal: z.number().int(),
   balanceAmount: z.number().int(),
   /** The balance money captured so far: the paid amount of every balance payment. */
   balancePaid: moneyAmountSchema,
   configurationSnapshot: configurationSnapshotSchema,
-  customer: z.object({
-    fullName: z.string(),
-    id: customerEntity.idSchema,
-    phone: z.string(),
-  }),
   depositPaid: moneyAmountSchema,
   events: z.array(z.object({
     actor: customOrderEventEntity.fields.actor.schema,
@@ -364,15 +358,12 @@ export const customOrderStaffViewSchema = z.object({
       type: z.enum(["customer", "staff"]),
     }),
   })),
-  goodsTotal: moneyAmountSchema,
   notes: z.string().nullable(),
   order: customOrderSummarySchema.extend({
     trackingCode: z.string().nullable(),
     trackingUrl: z.url().nullable(),
   }),
-  payments: z.array(customOrderPaymentSummarySchema),
-  shippingAmount: moneyAmountSchema,
-  shippingMethod: customOrderShippingMethodSchema,
+  receiver: staffReceiverSchema,
   trackingRequired: z.boolean(),
 });
 

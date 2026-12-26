@@ -105,7 +105,7 @@ test("the maximum order amount must exceed the minimum when both are set", () =>
     req: { t: (key: string) => key, },
     siblingData: { minimumOrderAmount: minimum, },
   });
-  const message = "حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد.";
+  const message = "«حداکثر مبلغ سفارش» باید از «حداقل مبلغ سفارش» بیشتر باشد.";
 
   assert.equal(check(1_000_000, 500_000), true);
   assert.equal(check(500_000, 500_000), message);

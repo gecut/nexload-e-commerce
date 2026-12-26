@@ -1,12 +1,15 @@
-import { cmsOperations } from "@repo/contracts/cms";
+import { type PanelOperationsClient, panelOperationsClient } from "@/shared/lib/panel-operations.adapter";
 
-import { createOperationsClient } from "@nexload-sdk/payload-operations/client";
+type OrdersClient = PanelOperationsClient["orders"];
+type PaymentsClient = PanelOperationsClient["payments"];
 
-/** Calls the CMS order and refund operations from the admin panel with the staff session cookie of this origin. */
-export function orderOperationsClient() {
-  return createOperationsClient({
-    basePath: "/commerce",
-    baseURL: `${window.location.origin}/api`,
-    operations: cmsOperations,
-  });
-}
+/** Takes an order one step forward; only a shipping brings a tracking code. */
+export const moveOrder = (input: Parameters<OrdersClient["transition"]>[0]) => panelOperationsClient().orders.transition(input);
+
+export const cancelOrder = (input: Parameters<OrdersClient["cancelByStaff"]>[0]) => panelOperationsClient().orders.cancelByStaff(input);
+
+export const correctTrackingCode = (input: Parameters<OrdersClient["setTrackingCode"]>[0]) => panelOperationsClient().orders.setTrackingCode(input);
+
+export const settleRefund = (input: Parameters<PaymentsClient["settleRefund"]>[0]) => panelOperationsClient().payments.settleRefund(input);
+
+export const rejectRefund = (input: Parameters<PaymentsClient["rejectRefund"]>[0]) => panelOperationsClient().payments.rejectRefund(input);

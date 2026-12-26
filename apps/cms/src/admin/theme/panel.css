@@ -1,0 +1,715 @@
+/* Start page. Everybody has the same cards: a layout that a person saved would never show a card that comes later. */
+/* The menu to edit the cards is the last crumb, and the line before it would lead to nothing. */
+.step-nav:has(.dashboard-breadcrumb-select) > :not(.step-nav__home) {
+  display: none;
+}
+
+/* Payload pads each widget by 6px in its style attribute. With 6px more the gap is 24px, and the margin takes back */
+/* the outer 12px, so that the cards stand on the page edge. */
+.modular-dashboard {
+  margin: calc(-1 * var(--space-12));
+}
+
+.widget-content {
+  padding: 6px;
+}
+
+/* On a tablet, or beside the rail in a small window, a third of the page breaks every name into three lines. */
+/* There a wide and a narrow card share their row equally. The two limits win over the width in Payload's style */
+/* attribute. On a phone Payload gives each card the full width. */
+.dashboard {
+  container-type: inline-size;
+}
+
+@media (min-width: 769px) {
+  @container (max-width: 900px) {
+    .widget:is([data-width="large"], [data-width="small"]) {
+      min-width: 50%;
+      max-width: 50%;
+    }
+  }
+}
+
+/* Title, search and results above the cards. Its last margin and the one of the cards leave 24px between them. */
+.start-page {
+  display: grid;
+  gap: var(--space-24);
+  margin-block-end: var(--space-24);
+}
+
+.start-page__title {
+  margin: 0;
+  font-size: var(--text-page-title);
+  font-weight: var(--text-page-title--font-weight);
+  line-height: 1.5;
+}
+
+.start-page__help {
+  margin: var(--space-8) 0 0;
+}
+
+/* The same bar as above a list: a white box on a grey ground */
+.start-page__search {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.start-page__input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+}
+
+/* Beside the button a phone would cut the hint in the box. */
+@container (max-width: 480px) {
+  .start-page__search {
+    flex-direction: column;
+  }
+
+  .start-page__input {
+    flex: none;
+  }
+}
+
+.widget-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  height: 100%;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.widget-card__title {
+  margin: 0;
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+}
+
+.widget-card__help,
+.widget-card__note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.widget-card__help {
+  font-size: var(--text-caption);
+}
+
+/* Right below the rows, also when a longer card beside it stretches this one. Its touch height reaches into the */
+/* padding of the card as far as the rows do, so the last text ends at about the same place. */
+.widget-card__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  min-height: var(--spacing-control);
+  margin-block-end: calc(-1 * var(--space-12));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Rows. The space inside a row lies outside the edges of the content, so the hover fill is wider than the text, */
+/* and the last number ends where the padding of the card begins. */
+.widget-rows {
+  margin: calc(-1 * var(--space-12));
+  margin-block-start: calc(-1 * var(--space-8));
+  padding: 0;
+  list-style: none;
+}
+
+.widget-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* Only a row that opens something answers to the pointer. */
+@media (hover: hover) {
+  a.widget-row:hover {
+    background: var(--surface-tertiary);
+  }
+}
+
+.widget-row__text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.widget-row__help {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* Two short facts beside each other, or below each other where they do not fit */
+.widget-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-12);
+}
+
+.widget-row__line--spread {
+  justify-content: space-between;
+}
+
+.widget-row__number,
+.widget-row__value {
+  font-weight: 600;
+}
+
+.widget-row__value {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.widget-row__arrow {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+/* Three sums beside each other, or below each other where a long amount would not fit in a third of the card */
+.widget-sums {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+}
+
+@container (min-width: 720px) {
+  .widget-sums {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.widget-sums dt,
+.widget-sums__note {
+  color: var(--muted);
+}
+
+/* A number never stands on another line than its word. */
+.widget-sums dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.widget-sums__amount {
+  font-size: var(--text-section-title);
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.widget-sums__note {
+  font-size: var(--text-caption);
+}
+
+/* The number of a queue. Orange is only for work that waits for staff. */
+.queue-count {
+  flex-shrink: 0;
+  min-width: 40px;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-soft-sm);
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+}
+
+.queue-count--waiting {
+  background: var(--event);
+  color: var(--accent);
+}
+
+.queue-count--neutral {
+  background: var(--border);
+  color: var(--foreground);
+}
+
+/* The panel at the top of an order page. It draws its cards itself, and the gaps between the parts own all space. */
+.staff-panel,
+.next-step,
+.panel-card,
+.panel-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.staff-panel {
+  gap: var(--space-24);
+}
+
+.panel-card {
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.next-step > *,
+.panel-card > *,
+.panel-block > * {
+  margin: 0;
+}
+
+.panel-card__title {
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+}
+
+.panel-card__subtitle {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.panel-note {
+  color: var(--muted);
+}
+
+/* The page moves to a new sentence, and the bar with the save button would cover it at the edge. */
+.panel-error {
+  scroll-margin-block: 96px;
+  color: var(--danger);
+}
+
+/* While the view loads there is one card of about the height of the card that comes. */
+.staff-panel__loading {
+  min-height: 248px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .staff-panel__loading {
+    background: linear-gradient(
+        100deg,
+        var(--surface-secondary) 40%,
+        var(--surface-tertiary) 50%,
+        var(--surface-secondary) 60%
+      )
+      0 0 / 300% 100%;
+    animation: panel-shimmer 1.75s linear infinite;
+  }
+}
+
+@keyframes panel-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Status of the order and its date, above the card */
+.next-step__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+/*
+ * The coloured name of a status. Orange is only for work that waits for staff. Payload adds the column `_status` of an
+ * article or a page after our plugin, so its own classes say there which colour it has. «بله» and «خیر» of a checkbox are
+ * `code` in Payload, whose font parts the letters.
+ */
+.status-label,
+.table .bool-cell,
+.table .cell-_status [class*="selected--"] {
+  display: inline-block;
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-soft-sm);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 28px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* On a card a long status takes two lines in its column instead of covering what stands beside it. */
+@media (max-width: 768px) {
+  .table .status-label,
+  .table .bool-cell,
+  .table .cell-_status [class*="selected--"] {
+    white-space: normal;
+  }
+}
+
+.status-label--waiting {
+  background: var(--event);
+  color: var(--accent);
+}
+
+.table .bool-cell {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.status-label--neutral,
+.table .bool-cell,
+.table .cell-_status :is(.selected--draft, .selected--changed) {
+  background: var(--border);
+  color: var(--foreground);
+}
+
+.status-label--success,
+.table .cell-_status .selected--published {
+  background: var(--theme-success-50);
+  color: var(--success-soft-foreground);
+}
+
+.status-label--danger {
+  background: var(--theme-error-50);
+  color: var(--danger);
+}
+
+/* Label and value in two columns, as wide as the longest label */
+.summary-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+}
+
+.summary-list__row {
+  display: contents;
+}
+
+.summary-list dt {
+  color: var(--muted);
+}
+
+.summary-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* One refund of the card. An order rarely has two, and the space between them says where the next one starts. */
+.refund {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.refund + .refund {
+  margin-block-start: var(--space-24);
+}
+
+.refund p {
+  margin: 0;
+}
+
+/* The design of a custom order: a card that closes. Its parts have a wrapper of their own, because a closed card */
+/* would keep the gap of the grid below its title. */
+details.panel-card {
+  display: block;
+}
+
+/* As high as a finger. The margin takes the added height back, so that the card does not grow. */
+.panel-card > summary {
+  margin-block: -7px;
+  padding-block: 7px;
+  cursor: pointer;
+}
+
+.panel-card > summary > h2,
+.timeline > summary > h2 {
+  display: inline;
+  margin: 0;
+  font: inherit;
+}
+
+.design-card__parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  margin-block-start: var(--space-16);
+}
+
+.design-card__note {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.design-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.design-part > *,
+.design-part > .panel-card__subtitle {
+  margin: 0;
+}
+
+.design-part > .design-part + .design-part {
+  margin-block-start: var(--space-16);
+}
+
+.design-part__title {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: inherit;
+}
+
+/* The table is wider than a phone and moves alone, not the page. */
+.design-part__table {
+  overflow-x: auto;
+}
+
+.panel-entries {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-entries p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-entries .panel-actions {
+  margin-block-start: var(--space-8);
+}
+
+/* A code or a reason is short, so its box does not cross the whole card. */
+.panel-field {
+  max-width: 480px;
+}
+
+.panel-field > .panel-error {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-caption);
+}
+
+.panel-field > .panel-input {
+  display: block;
+}
+
+.panel-field > .panel-note {
+  margin: var(--space-8) 0 0;
+}
+
+/* The choice of a file: a button and the name inside the box, with the same edge on every side. The input of the */
+/* browser lies over them and is not seen, because it would show words in the language of the browser. */
+.panel-field > .panel-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: auto;
+  min-height: var(--spacing-control);
+  padding: var(--space-4);
+}
+
+.panel-file__button {
+  flex-shrink: 0;
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-soft-sm);
+  background: var(--surface-tertiary);
+  line-height: calc(var(--spacing-control) - 2 * var(--space-4));
+}
+
+.panel-file__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-file__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The button of the browser would keep the arrow over a part of the box. */
+.panel-file__input::file-selector-button {
+  cursor: pointer;
+}
+
+.panel-file__input[aria-disabled="true"],
+.panel-file__input[aria-disabled="true"]::file-selector-button {
+  cursor: auto;
+}
+
+/* What was read from the typed text. It stands there from the start, so that a screen reader hears it change. */
+.panel-field__reading {
+  margin: var(--space-8) 0 0;
+  font-weight: 600;
+}
+
+.panel-field__reading:empty {
+  margin: 0;
+}
+
+.panel-field__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.panel-field__line > .panel-input {
+  flex: 1 1 240px;
+  width: auto;
+  min-width: 0;
+}
+
+/* The main button first, then the quiet ones. An open question or correction takes a line of its own. */
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.panel-actions > .panel-block {
+  flex: 1 0 100%;
+}
+
+.panel-actions > * + .panel-block {
+  margin-block-start: var(--space-16);
+}
+
+.panel-button {
+  margin: 0;
+}
+
+/* The fill of a quiet button elsewhere is nearly the colour of the card. */
+:is(.panel-card, .moderation-actions) .panel-button.btn--style-secondary {
+  --bg-color: var(--border);
+  --hover-bg: color-mix(in srgb, var(--border) 90%, var(--foreground));
+}
+
+:is(.panel-card, .moderation-actions) .panel-button.btn--style-secondary.btn--disabled {
+  --hover-bg: var(--bg-color);
+}
+
+.panel-button--danger {
+  --bg-color: var(--danger);
+  --hover-bg: color-mix(in srgb, var(--danger) 85%, var(--foreground));
+}
+
+.panel-button--danger.btn--disabled {
+  --bg-color: color-mix(in srgb, var(--danger) 60%, var(--background));
+  --hover-bg: var(--bg-color);
+}
+
+@media (max-width: 768px) {
+  .panel-button--main {
+    inline-size: 100%;
+  }
+}
+
+/* The two decisions on a review, in the middle of its form. Each button has its own line of help. */
+.moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+
+  & p {
+    margin: 0;
+  }
+
+  & > .panel-error {
+    flex: 1 0 100%;
+  }
+}
+
+.moderation-actions__choice {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .moderation-actions__choice {
+    flex: 1 0 100%;
+  }
+}
+
+.panel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-control);
+  margin-inline-end: var(--space-8);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The history: a line that opens, on the ground of the page */
+.timeline > summary {
+  width: fit-content;
+  padding-block: 10px;
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timeline p {
+  margin: 0;
+}
+
+/* In line with the words of the summary, which stand behind its arrow */
+.timeline > :not(summary) {
+  margin: var(--space-8) 0 0;
+  padding-inline-start: var(--space-16);
+}
+
+.timeline__entries {
+  display: grid;
+  gap: var(--space-16);
+  list-style: none;
+}
+
+.timeline__title,
+.timeline__meta,
+.panel-entries__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-12);
+}
+
+.timeline__note {
+  overflow-wrap: anywhere;
+}
+
+.timeline__meta,
+.panel-entries__meta {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* The person's own colours replace the fills, so an edge marks the card and the number. */
+@media (forced-colors: active) {
+  .widget-card,
+  .start-page__search,
+  .panel-card,
+  .status-label,
+  .table .bool-cell,
+  .table .cell-_status [class*="selected--"],
+  .queue-count {
+    border: 1px solid var(--accent);
+  }
+}

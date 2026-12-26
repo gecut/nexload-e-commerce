@@ -30,6 +30,42 @@ export type SerializedLogError = {
   status?: number
 };
 
+const FAILED_QUERY = "Failed query:";
+const QUERY_PARAMETERS = "\nparams:";
+const STACK_FRAME = "\n    at ";
+
+/**
+ * The database layer writes the parameters of a query behind it, and one of them may be a name that somebody typed.
+ * Two plain searches and no pattern: a pattern takes quadratic time on a text that repeats its start.
+ */
+function findParameters (text: string): number {
+  const query = text.indexOf(FAILED_QUERY);
+  const parameters = query < 0 ? -1 : text.indexOf(QUERY_PARAMETERS, query);
+
+  return parameters < 0 ? -1 : parameters + QUERY_PARAMETERS.length;
+}
+
+function withoutParameters (message: string): string {
+  const parameters = findParameters(message);
+
+  return parameters < 0 ? message : `${message.slice(0, parameters)} [REDACTED]`;
+}
+
+/** The stack repeats the message, which can hold lines of its own. What is left belongs to an earlier message. */
+function stackWithoutParameters (stack: string, message: string): string {
+  let rest = stack.replace(message, () => withoutParameters(message));
+  let safe = "";
+
+  for (let parameters = findParameters(rest); parameters >= 0; parameters = findParameters(rest)) {
+    const frame = rest.indexOf(STACK_FRAME, parameters);
+
+    safe += `${rest.slice(0, parameters)} [REDACTED]`;
+    rest = frame < 0 ? "" : rest.slice(frame);
+  }
+
+  return safe + rest;
+}
+
 function redactText (value: string): string {
   return value
     .replace(
@@ -120,13 +156,13 @@ function serialize (
       error, "cause"
     );
   const result: SerializedLogError = {
-    message: redactText(message),
+    message: redactText(withoutParameters(message)),
     name: redactText(name).slice(
       0, 256
     ),
   };
 
-  if (stack) result.stack = redactText(stack);
+  if (stack) result.stack = redactText(stackWithoutParameters(stack, message));
   if (typeof codeValue === "string" && (/^[A-Z][A-Z0-9_ -]{0,127}$/u).test(codeValue)) {
     result.code = codeValue;
   }

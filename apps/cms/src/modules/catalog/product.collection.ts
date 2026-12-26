@@ -1,9 +1,4 @@
-import type {
-  CollectionBeforeChangeHook,
-  CollectionConfig,
-  Field,
-  SelectField,
-} from "payload";
+import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 
 import { productEntity } from "@repo/schema/catalog/product";
 import { APIError } from "payload";
@@ -30,7 +25,7 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   if (status !== "published") return data;
 
   if (operation === "create") {
-    throw new APIError("ابتدا محصول را ذخیره و حداقل یک تنوع فعال ایجاد کنید.", 400);
+    throw new APIError("اول محصول را ذخیره کنید و یک مدل فعال بسازید، بعد منتشر کنید.", 400);
   }
 
   const variants = await req.payload.count({
@@ -46,7 +41,7 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   });
 
   if (variants.totalDocs === 0) {
-    throw new APIError("انتشار محصول بدون تنوع فعال مجاز نیست.", 400);
+    throw new APIError("برای انتشار، اول یک مدل فعال بسازید.", 400);
   }
 
   const categories = await req.payload.count({
@@ -57,82 +52,11 @@ const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   });
 
   if (categories.totalDocs === 0) {
-    throw new APIError("انتشار محصول بدون دسته‌بندی مجاز نیست.", 400);
+    throw new APIError("برای انتشار، اول یک دسته‌بندی انتخاب کنید.", 400);
   }
 
   return data;
 };
-
-const availableProductFields = new Map(payloadFields(productEntity).all().map((field) => {
-  if (!("name" in field)) {
-    throw new Error("Product entity compiled an unnamed field.");
-  }
-
-  return [field.name, field] as const;
-}));
-
-function takeProductFields(names: readonly string[]): Field[] {
-  return names.map((name) => {
-    const field = availableProductFields.get(name);
-
-    if (!field) throw new Error(`Product field "${name}" is missing or already mapped.`);
-    availableProductFields.delete(name);
-
-    return field;
-  });
-}
-
-const [statusFieldCandidate] = takeProductFields(["status"]);
-
-if (!statusFieldCandidate || statusFieldCandidate.type !== "select") {
-  throw new Error("Product status must compile to a select field.");
-}
-const statusField: SelectField = statusFieldCandidate;
-statusField.admin = { ...statusField.admin, position: "sidebar" };
-
-const reviewAggregateFields = takeProductFields(["reviewCount", "ratingSum"]).map((field): Field => (
-  "admin" in field ? { ...field, admin: { ...field.admin, position: "sidebar" } } as Field : field
-));
-
-const productFormFields: Field[] = [
-  statusField,
-  ...reviewAggregateFields,
-  {
-    type: "tabs",
-    tabs: [
-      {
-        label: "اطلاعات اصلی",
-        fields: takeProductFields([
-          "title",
-          "slug",
-          "slugLock",
-          "searchKey",
-          "description",
-        ]),
-      },
-      {
-        label: "دسته‌بندی و برچسب",
-        fields: takeProductFields(["categories", "tags"]),
-      },
-      {
-        label: "تنوع و قیمت‌گذاری",
-        fields: takeProductFields(["variants"]),
-      },
-      {
-        label: "رسانه",
-        fields: takeProductFields(["media"]),
-      },
-      {
-        label: "سئو",
-        fields: takeProductFields(["seoTitle", "seoDescription"]),
-      },
-    ],
-  },
-];
-
-if (availableProductFields.size > 0) {
-  throw new Error(`Unmapped product fields: ${[...availableProductFields.keys()].join(", ")}`);
-}
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -145,15 +69,14 @@ export const Products: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "status", "slug", "updatedAt"],
-    listSearchableFields: ["title", "slug"],
+    description: "محصولات فروشگاه. برای نمایش در سایت، هر محصول حداقل یک مدل فعال و یک دسته‌بندی لازم دارد.",
     preview: storefrontPreview("/shop"),
     useAsTitle: "title",
   },
   fields: configureRichTextEditor(
-    productFormFields,
+    payloadFields(productEntity).all(),
     "description",
-    "product-description",
+    "long",
   ),
   hooks: mergeSearchHooks({
     ...revalidator.hooks("products", {

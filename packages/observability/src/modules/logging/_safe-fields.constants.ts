@@ -1,13 +1,16 @@
 export const sensitiveKeyPattern = /(?:authorization|body|callback|cookie|email|input|merchant|metadata|otp|password|payload|phone|providerdata|query|recipient|secret|token|url)/iu;
 export const safeKeySet = new Set([
   "actorKind",
+  "adjustmentId",
   "attemptId",
   "completed",
   "component",
+  "correction",
   "customOrderId",
   "commerceQueueBacklog",
   "delivered",
   "digest",
+  "discountId",
   "durationMs",
   "event",
   "eventName",

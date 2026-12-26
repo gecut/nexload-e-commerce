@@ -3,13 +3,17 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Design token check for apps/web (rules: docs/design/DESIGN-SYSTEM.md).
-// Every violation is counted per file and rule;
+// Design token check (rules: docs/design/DESIGN-SYSTEM.md).
+// apps/web: every violation is counted per file and rule;
 // scripts/design-token-allowlist.json holds today's counts and may only shrink.
+// Admin theme of apps/cms: every finding fails, no allowlist, and the tokens it
+// shares with apps/web have the same values.
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const sourceRoot = join(root, "apps/web/src");
 const globalsCss = join(sourceRoot, "styles/globals.css");
+const adminThemeRoot = join(root, "apps/cms/src/admin/theme");
+const adminTokensCss = join(adminThemeRoot, "tokens.css");
 const allowlistPath = join(root, "scripts/design-token-allowlist.json");
 const tightenMessage =
   "tighten the allowlist: node scripts/check-design-tokens.mjs --update";
@@ -183,6 +187,222 @@ export function scanSource(path, source) {
   return violations;
 }
 
+/** Blanks CSS comments out and keeps every line where it is. */
+function withoutComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+    comment.replace(/[^\n]/g, " "),
+  );
+}
+
+// A property with its value up to `;`, `}` or the end. A selector such as
+// `a:hover {` ends at `{` and does not match.
+const cssDeclaration = /(?<=^|[{};])(\s*)([\w-]+)\s*:([^;{}]*)(?=[;}]|$)/g;
+
+// Every named colour of CSS. `transparent` and `currentColor` are keywords.
+const namedColours = `
+  aliceblue antiquewhite aqua aquamarine azure beige bisque black
+  blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
+  chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
+  darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+  darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+  darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink
+  deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen
+  fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey
+  honeydew hotpink indianred indigo ivory khaki lavender lavenderblush
+  lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow
+  lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen
+  lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime
+  limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid
+  mediumpurple mediumseagreen mediumslateblue mediumspringgreen
+  mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin
+  navajowhite navy oldlace olive olivedrab orange orangered orchid
+  palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff
+  peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+  saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+  slateblue slategray slategrey snow springgreen steelblue tan teal thistle
+  tomato turquoise violet wheat white whitesmoke yellow yellowgreen
+`
+  .trim()
+  .split(/\s+/);
+
+const adminThemeRules = [
+  {
+    rule: "physical-direction",
+    pattern:
+      /^((padding|margin|border)-(left|right)(-\w+)?|border-(top|bottom)-(left|right)-radius|left|right)(?=\s*:)|^(text-align|float)\s*:\s*(left|right)\b/g,
+  },
+  {
+    rule: "raw-colour",
+    // The hash of `url(#name)` is a reference. `color-mix(` is no raw colour.
+    pattern:
+      /(?<!url\(["']?)#[\da-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi,
+  },
+  {
+    rule: "raw-colour",
+    // A whole word only: not `var(--white)`, `white-space` or `url(red.png)`.
+    pattern: new RegExp(
+      `(?<![\\w./"'-])(${namedColours.join("|")})(?![\\w./("'-])`,
+      "gi",
+    ),
+  },
+  { rule: "important", pattern: /!\s*important\b/gi },
+];
+
+/**
+ * Scans one stylesheet of the admin theme. Only `tokens.css` holds raw colours.
+ * @returns {Array<{ line: number; rule: "important" | "physical-direction" | "raw-colour"; text: string }>}
+ */
+export function scanAdminTheme(path, source) {
+  const css = withoutComments(source);
+  const rules = adminThemeRules.filter(
+    ({ rule }) => rule !== "raw-colour" || !path.endsWith("/tokens.css"),
+  );
+  return [...css.matchAll(cssDeclaration)].flatMap((found) => {
+    const declaration = found[0].slice(found[1].length);
+    const start = found.index + found[1].length;
+    return rules.flatMap(({ pattern, rule }) =>
+      [...declaration.matchAll(pattern)].map((match) => ({
+        line: css.slice(0, start + match.index).split("\n").length,
+        rule,
+        text: declaration.trim().replace(/\s+/g, " "),
+      })),
+    );
+  });
+}
+
+/** Linear sRGB to a hex colour; a channel outside the gamut is clipped. */
+function linearToHex(channels) {
+  const digits = channels.map((channel) => {
+    const linear = Math.min(1, Math.max(0, channel));
+    const encoded =
+      linear <= 0.0031308
+        ? 12.92 * linear
+        : 1.055 * linear ** (1 / 2.4) - 0.055;
+    return Math.round(encoded * 255)
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${digits.join("")}`;
+}
+
+const multiply = (matrix, vector) =>
+  matrix.map((row) =>
+    row.reduce((sum, factor, index) => sum + factor * vector[index], 0),
+  );
+
+// XYZ D50 (the white point of lab()) to linear sRGB, Bradford adaptation.
+const xyzD50ToLinear = [
+  [3.1341358529001178, -1.6173863321612538, -0.4906619460083532],
+  [-0.978795502912089, 1.916254567259524, 0.03344273116131949],
+  [0.07195537988411677, -0.2289768264158322, 1.405386058324125],
+];
+
+function labToHex([lightness, a, b]) {
+  const y = (lightness + 16) / 116;
+  const decode = (value) =>
+    value ** 3 > 216 / 24389 ? value ** 3 : ((116 * value - 16) * 27) / 24389;
+  const white = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585];
+  const xyz = [y + a / 500, y, y - b / 200].map(
+    (value, index) => decode(value) * white[index],
+  );
+  return linearToHex(multiply(xyzD50ToLinear, xyz));
+}
+
+// Björn Ottosson, "A perceptual color space for image processing".
+const oklabToLms = [
+  [1, 0.3963377774, 0.2158037573],
+  [1, -0.1055613458, -0.0638541728],
+  [1, -0.0894841775, -1.291485548],
+];
+const lmsToLinear = [
+  [4.0767416621, -3.3077115913, 0.2309699292],
+  [-1.2684380046, 2.6097574011, -0.3413193965],
+  [-0.0041960863, -0.7034186147, 1.707614701],
+];
+
+function oklchToHex([lightness, chroma, hue]) {
+  const angle = (hue * Math.PI) / 180;
+  const lms = multiply(oklabToLms, [
+    lightness / 100,
+    chroma * Math.cos(angle),
+    chroma * Math.sin(angle),
+  ]);
+  return linearToHex(
+    multiply(
+      lmsToLinear,
+      lms.map((value) => value ** 3),
+    ),
+  );
+}
+
+const number = "(-?[\\d.]+)";
+const labColour = new RegExp(`^lab\\(${number}%? ${number} ${number}\\)$`);
+const oklchColour = new RegExp(`^oklch\\(${number}% ${number} ${number}\\)$`);
+
+/** One spelling per value: px for rem, sRGB hex for lab() and oklch(). */
+function normalizeTokenValue(value) {
+  const text = value
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/([\d.]+)rem\b/g, (_, size) => `${Number(size) * 16}px`)
+    .trim();
+  const lab = labColour.exec(text);
+  if (lab) return labToHex(lab.slice(1).map(Number));
+  const oklch = oklchColour.exec(text);
+  if (oklch) return oklchToHex(oklch.slice(1).map(Number));
+  return text;
+}
+
+/** The first value of every custom property, with one var() hop followed. */
+function readTokens(css) {
+  const raw = new Map();
+  for (const [, , name, value] of withoutComments(css).matchAll(
+    cssDeclaration,
+  )) {
+    if (name.startsWith("--") && !raw.has(name)) raw.set(name, value.trim());
+  }
+  return new Map(
+    [...raw].map(([name, value]) => {
+      const target = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+      return [name, normalizeTokenValue(raw.get(target) ?? value)];
+    }),
+  );
+}
+
+/**
+ * Compares the tokens that the storefront and the admin theme both declare.
+ * @returns {string[]} one message per difference
+ */
+export function compareSharedTokens(storefrontCss, adminCss) {
+  const storefront = readTokens(storefrontCss);
+  return [...readTokens(adminCss)]
+    .filter(
+      ([name, value]) => storefront.has(name) && storefront.get(name) !== value,
+    )
+    .map(
+      ([name, value]) =>
+        `${name}: ${storefront.get(name)} in globals.css, ${value} in tokens.css`,
+    );
+}
+
+/** Findings of the admin theme. They never reach the allowlist. */
+async function checkAdminTheme() {
+  const errors = [];
+  for (const absolute of await listSourceFiles(adminThemeRoot)) {
+    const path = relative(root, absolute).split(sep).join("/");
+    const source = await readFile(absolute, "utf8");
+    for (const { line, rule, text } of scanAdminTheme(path, source)) {
+      errors.push(`${path}:${line} ${rule} ${text}`);
+    }
+  }
+  const differences = compareSharedTokens(
+    await readFile(globalsCss, "utf8"),
+    await readFile(adminTokensCss, "utf8"),
+  );
+  return [...errors, ...differences];
+}
+
 async function listSourceFiles(directory) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -293,6 +513,12 @@ export function planUpdate(results, allowlist) {
 }
 
 async function main() {
+  const adminErrors = await checkAdminTheme();
+  if (adminErrors.length > 0) {
+    console.error(`Admin theme violations:\n${adminErrors.join("\n")}`);
+    process.exitCode = 1;
+  }
+
   const results = await scanRepository();
   const allowlist = existsSync(allowlistPath)
     ? JSON.parse(await readFile(allowlistPath, "utf8"))
@@ -312,8 +538,8 @@ async function main() {
 
   const { exitCode, errors } = checkAllowlist(results, allowlist ?? {});
   for (const error of errors) console.error(error);
-  process.exitCode = exitCode;
-  if (exitCode === 0) console.log("Design tokens match the allowlist.");
+  if (exitCode === 1) process.exitCode = 1;
+  if (!process.exitCode) console.log("Design tokens match the allowlist.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

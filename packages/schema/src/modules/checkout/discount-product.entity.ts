@@ -4,12 +4,12 @@ export const discountProductEntity = defineEntity({
   name: "DiscountProduct",
   fields: {
     discount: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "کد تخفیف", },
       relationTo: "discounts",
       required: true,
     }),
     product: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "محصول", },
       relationTo: "products",
       required: true,
     }),

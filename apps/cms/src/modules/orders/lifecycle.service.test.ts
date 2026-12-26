@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customerActions, decideTransition, type LifecycleActor, staffActions, type TransitionTarget } from "./lifecycle.service";
+import { customerActions, decideTransition, type LifecycleActor, staffActions, trackingCodeWrite, type TransitionTarget } from "./lifecycle.service";
 
 const base = {
   hasVerifyingAttempt: false,
@@ -332,9 +332,9 @@ test("staffActions: an admin on a processing order can ship or cancel", () => {
   assert.deepEqual(staffActions({ ...staffBase, role: "admin", status: "processing" }).actions, ["shipped", "cancel"]);
 });
 
-test("staffActions: a shipped order can only be delivered", () => {
+test("staffActions: a shipped order can be delivered or get a corrected tracking code", () => {
   for (const role of ["admin", "employee"] as const) {
-    assert.deepEqual(staffActions({ ...staffBase, role, status: "shipped" }).actions, ["delivered"]);
+    assert.deepEqual(staffActions({ ...staffBase, role, status: "shipped" }).actions, ["delivered", "set-tracking-code"]);
   }
 });
 
@@ -353,4 +353,13 @@ test("staffActions: both roles can cancel a pending-payment order", () => {
 test("staffActions: a verifying payment attempt removes cancel", () => {
   assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "admin", status: "paid" }).actions, ["processing"]);
   assert.deepEqual(staffActions({ ...staffBase, hasVerifyingAttempt: true, role: "employee", status: "pending-payment" }).actions, []);
+});
+
+test("trackingCodeWrite: the first code goes with a processing order, a correction with a shipped one", () => {
+  assert.deepEqual(trackingCodeWrite("processing"), { correction: false });
+  assert.deepEqual(trackingCodeWrite("shipped"), { correction: true });
+
+  for (const status of ["pending-payment", "paid", "delivered", "cancelled", "expired"] as const) {
+    assert.equal(trackingCodeWrite(status), null, status);
+  }
 });

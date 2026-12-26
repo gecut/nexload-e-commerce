@@ -6,13 +6,13 @@ export const serviceAccountEntity = defineEntity({
   name: "ServiceAccount",
   fields: {
     name: field.text({
-      payload: { label: "نام سرویس", },
+      payload: { label: "نام حساب", },
       required: true,
       trim: true,
     }),
     identifier: ltrTextField({
       index: true,
-      label: "شناسه سرویس",
+      label: "کد داخلی حساب",
       required: true,
       unique: true,
     }),
@@ -20,10 +20,10 @@ export const serviceAccountEntity = defineEntity({
       defaultValue: [],
       hasMany: true,
       labels: {
-        "catalog:read": "خواندن کاتالوگ",
-        "commerce:write": "عملیات فروش",
-        "content:read": "خواندن محتوا",
-        "health:diagnostics": "تشخیص سلامت",
+        "catalog:read": "دیدن محصولات",
+        "commerce:write": "ثبت سفارش و خرید",
+        "content:read": "دیدن محتوای سایت",
+        "health:diagnostics": "بررسی وضعیت سایت",
         "payments:verify": "تأیید پرداخت",
       },
       payload: { label: "دسترسی‌ها", },

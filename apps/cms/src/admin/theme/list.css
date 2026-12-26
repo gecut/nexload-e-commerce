@@ -1,0 +1,777 @@
+/* Header: the button for a new entry stands at the end edge, where a document has its save button. */
+.template-default__wrap .list-header__title-and-actions {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.list-header__title-actions,
+.list-header__actions {
+  margin-block-end: 0;
+}
+
+/* The distances of the start page: 8px from the title to the sentence and 24px to the search bar */
+.collection-list__sub-header {
+  padding-block-start: var(--space-8);
+}
+
+.collection-list__wrap > .list-header {
+  margin-block-end: var(--space-24);
+}
+
+/* A button of 44px beside a title line of 42px does not push the title and the sentence down. On a phone the line has */
+/* 30px, and there the button keeps its height, else it would touch the sentence. */
+@media (min-width: 769px) {
+  .template-default__wrap
+    :is(.list-header__title-actions, .list-header__actions) {
+    margin-block: -1px;
+  }
+}
+
+/* The button for a new entry in a list that opens in a drawer is a label in Payload. */
+.list-header__create-new-button .pill {
+  min-height: var(--spacing-control);
+  padding-inline: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .list-header__create-new-button .pill:hover {
+    background: var(--border);
+  }
+}
+
+/* Everything in the bar and in the rows may be 36px high with a mouse. */
+.list-controls,
+.table,
+.page-controls,
+.collection-list__list-selection {
+  --button-height: var(--spacing-control-sm);
+}
+
+/* Search: a white box on a grey bar */
+.search-bar {
+  row-gap: var(--space-8);
+  min-height: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.search-bar .search-filter {
+  border-radius: var(--radius-control);
+  background: none;
+}
+
+.search-bar .search-filter .search-filter__input {
+  height: var(--spacing-control);
+  padding-block: 0;
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+  color: var(--foreground);
+  font-size: var(--text-field);
+}
+
+/* A person types a name or a mobile here, so what stands in the box decides on its direction: «+98912…», not «…98912+». */
+.search-bar .search-filter__input,
+.start-page__input {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+  unicode-bidi: plaintext;
+}
+
+.search-filter__input::placeholder {
+  color: var(--field-placeholder);
+  font-size: inherit;
+}
+
+.search-bar .search-filter .search-filter__input:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .search-bar .search-filter .search-filter__input:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px var(--field-border);
+  }
+}
+
+.search-bar__actions {
+  gap: var(--space-8);
+  padding: 0;
+  padding-inline-start: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .search-bar__actions {
+    padding-inline-start: 0;
+  }
+}
+
+/* Statuses above a table: one line that scrolls inside itself. The space around the buttons is for the focus ring. */
+.status-tabs {
+  display: flex;
+  gap: var(--space-8);
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--space-4);
+  scrollbar-width: none;
+}
+
+.collection-list__wrap > .status-tabs {
+  margin-block-end: var(--space-12);
+}
+
+/* On a phone the line reaches the edge of the screen, so a button that is cut there says that more follow. */
+@media (max-width: 768px) {
+  .status-tabs {
+    margin-inline: calc(-1 * var(--page-edge));
+    padding-inline: var(--page-edge);
+    scroll-padding-inline: var(--page-edge);
+  }
+}
+
+.status-tabs__tab {
+  flex-shrink: 0;
+  min-height: var(--spacing-control-sm);
+  padding-inline: var(--space-16);
+  border: var(--box-edge, 0);
+  border-radius: var(--radius-control);
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .status-tabs__tab:hover {
+    background: var(--surface-tertiary);
+  }
+}
+
+.status-tabs__tab:active {
+  background: var(--border);
+}
+
+.status-tabs__tab[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--background);
+}
+
+/* The colours of the person replace the fill that marks the pressed tab. */
+@media (forced-colors: active) {
+  .status-tabs__tab[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+/* Buttons that Payload draws as labels */
+.pill--has-action,
+.edit-many-bulk-uploads__toggle {
+  min-height: var(--spacing-control-sm);
+  padding-inline: var(--space-12);
+  border: var(--box-edge, 0);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .pill.pill--has-action:hover {
+    background: var(--border);
+  }
+}
+
+/* The filters and the choice of columns open as one more grey card. */
+.where-builder,
+.pill-selector {
+  padding: var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.pill-selector .pill-selector__pill,
+.pill-selector .pill-selector__pill:hover {
+  background: none;
+  box-shadow: none;
+}
+
+/* The name of a column that lies in a group can be longer than a phone is wide: it takes a second line. */
+.pill-selector .pill-selector__pill {
+  max-width: 100%;
+  padding-block: var(--space-4);
+  text-align: start;
+}
+
+.pill-selector .pill__label {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.pill-selector .pill-selector__pill--selected,
+.pill-selector .pill-selector__pill--selected:hover {
+  background: var(--field-background);
+}
+
+/* Table: no lines, rows of 52px */
+.table table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  vertical-align: middle;
+}
+
+.table th {
+  height: var(--spacing-control);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Payload rounds the physical sides, which are the wrong ones in RTL. */
+.table tbody tr:nth-child(odd) :is(td:first-child, td:last-child) {
+  border-radius: 0;
+}
+
+.table tbody tr:nth-child(odd) td:first-child {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+
+.table tbody tr:nth-child(odd) td:last-child {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+
+@media (hover: hover) {
+  .table tbody tr:hover {
+    background: var(--surface-tertiary);
+  }
+
+  .table tbody tr:hover td:first-child {
+    border-start-start-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-control);
+  }
+
+  .table tbody tr:hover td:last-child {
+    border-start-end-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-control);
+  }
+}
+
+/* The list inside a form is white on the card. */
+.relationship-table__header {
+  align-items: center;
+}
+
+.relationship-table__header .field-label:not(.unstyled) {
+  padding: 0;
+}
+
+.relationship-table__actions {
+  gap: var(--space-8);
+}
+
+.relationship-table__add-new {
+  min-height: var(--spacing-control-sm);
+  margin: 0;
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .relationship-table__add-new:hover {
+    background: var(--border);
+  }
+}
+
+.relationship-table .table {
+  padding: var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--field-background);
+}
+
+.table--appearance-condensed thead {
+  background: none;
+}
+
+.table .checkbox-input {
+  min-height: 0;
+}
+
+/* A long word, for example the name of a file, breaks inside its column. */
+.table td {
+  overflow-wrap: anywhere;
+}
+
+/* The first cell of a list in a drawer is a button, and those do not break their text. */
+.table .default-cell__first-cell {
+  max-width: 100%;
+  min-height: var(--button-height);
+  text-align: start;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+@media (min-width: 769px) {
+  .table .cell-filename {
+    min-width: 240px;
+  }
+
+  .relationship-table td:first-child {
+    min-width: 160px;
+  }
+}
+
+/* Payload gives every column 150px. A count and a buyer need less, or the list of custom orders does not fit beside the rail. */
+@media (min-width: 769px) {
+  .table :is(#heading-totalQuantity, .cell-totalQuantity) {
+    min-width: 0;
+  }
+
+  .table :is(#heading-customerSnapshot, .cell-customerSnapshot) {
+    min-width: 140px;
+  }
+}
+
+/* The same mark as in a form: what staff copy, such as a mobile or a code, is read from left to right. */
+.table .ltr-field {
+  direction: ltr;
+  text-align: end;
+  unicode-bidi: isolate;
+}
+
+.buyer-cell {
+  display: grid;
+  line-height: 1.5;
+}
+
+.buyer-cell > [dir="ltr"] {
+  text-align: end;
+}
+
+.buyer-cell__mobile {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* Payload prints two sentences in an empty table, and the second one says it all. */
+.relationship-table .no-results h3 {
+  display: none;
+}
+
+.relationship-table .drawer-link {
+  align-items: center;
+}
+
+/* A mobile in the first column still starts where the column starts, with the button after it. */
+.relationship-table [dir="ltr"] > .drawer-link {
+  flex-direction: row-reverse;
+}
+
+.table .file {
+  align-items: center;
+}
+
+.table .file__thumbnail {
+  flex-shrink: 0;
+  max-width: none;
+  width: 40px;
+}
+
+.table .file__filename {
+  min-width: 0;
+}
+
+.relationship-table .paginator {
+  margin-block-start: var(--space-8);
+}
+
+/* The bar for the selected rows: beside the title with a mouse, at the foot of the screen on a phone */
+.list-header__actions .list-selection {
+  min-height: var(--spacing-control);
+  margin: 0;
+  margin-inline-start: var(--space-16);
+  padding-inline: var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+}
+
+/* On a phone Payload draws the bar also without a selection, as an empty strip over the last row. */
+.collection-list__list-selection:not(:has(.list-selection)) {
+  display: none;
+}
+
+.collection-list__list-selection:has(.list-selection) {
+  inset-inline: var(--page-edge);
+  bottom: var(--space-8);
+  width: auto;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--surface-tertiary);
+}
+
+.collection-list__list-selection .list-selection {
+  min-height: var(--spacing-control);
+  margin: 0;
+  color: var(--foreground);
+}
+
+/* Payload draws a dash before each part of the bar, also before the deeds of a person who may do none. */
+.list-selection > span:has(+ .list-selection__actions:empty) {
+  display: none;
+}
+
+/* The bar lies over the foot of the list, so a row that gets the focus stops above it. */
+html:has(.collection-list__list-selection .list-selection),
+.drawer__content-children:has(
+  .collection-list__list-selection .list-selection
+) {
+  scroll-padding-block-end: calc(var(--spacing-control) + var(--space-48));
+}
+
+/* The lock of a row: Payload prints the number of the account, so our sentence stands in its place. `::after` is the arrow. */
+/* It grows away from the edge of the table, which would cut it, and it is dark, or it would vanish on a tinted row. */
+.locked__tooltip {
+  inset-inline: 0 auto;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-caption);
+  /* Its own `title` holds the number too, and would show under a pointer. */
+  pointer-events: none;
+}
+
+.locked__tooltip .tooltip-content {
+  display: none;
+}
+
+.locked__tooltip::after {
+  inset-inline: calc(var(--base) * 0.25) auto;
+  border-top-color: var(--foreground);
+  transform: translate3d(0, 100%, 0);
+}
+
+/* The action row of a document sticks to the top of the window, which would cut a tooltip above its lock. */
+/* Payload always opens this one upwards, so here it stands below the lock, which is in the middle of the row. */
+.doc-controls__locked-controls .locked__tooltip {
+  top: calc(50% + var(--base) / 2);
+  transform: translate3d(0, var(--caret-size), 0);
+}
+
+.doc-controls__locked-controls .locked__tooltip::after {
+  bottom: 100%;
+  border-top: 0;
+  border-bottom: var(--caret-size) solid var(--foreground);
+  transform: none;
+}
+
+.locked__tooltip::before {
+  content: "همکار دیگری در حال ویرایش است";
+}
+
+/* Pager */
+.paginator {
+  flex-wrap: wrap;
+  row-gap: var(--space-8);
+}
+
+.clickable-arrow,
+.paginator__page {
+  flex-shrink: 0;
+  align-items: center;
+  width: var(--spacing-control-sm);
+  height: var(--spacing-control-sm);
+  padding: 0;
+  border-radius: var(--radius-control);
+}
+
+/* The next page stands on the left, and Payload draws its arrow to the right. */
+.clickable-arrow .icon {
+  scale: -1 1;
+}
+
+/*
+ * On a phone every row is a card: first and second column on the first line, the third on the second, the fourth and
+ * fifth on the third. The columns are counted without the box for selecting, which a table inside a page does not have.
+ */
+@media (max-width: 768px) {
+  .table,
+  .collection-list .table {
+    display: block;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .collection-list .table::after {
+    content: none;
+  }
+
+  .table table {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Only for screen readers. Its buttons would take a focus that nobody sees. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    & :is(button, input) {
+      visibility: hidden;
+    }
+  }
+
+  .table tbody {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    align-items: center;
+    gap: var(--space-4) var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    border: var(--box-edge, 0);
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+  }
+
+  /* A cell is no box of its own, so the link of the first one can fill the card. */
+  .table tbody td {
+    position: static;
+    z-index: auto;
+    display: none;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    padding: 0;
+  }
+
+  .table tbody td:nth-child(-n + 5 of :not(.cell-_select, .cell-_dragHandle)) {
+    display: block;
+  }
+
+  .table tbody td:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 1 / 1;
+    font-weight: 600;
+
+    & :is(a, button) {
+      position: static;
+    }
+
+    & :is(a, button)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+    }
+
+    /* The ring stands around what a tap opens: the card. */
+    & :is(a, button):focus-visible {
+      outline: 0;
+    }
+
+    & :is(a, button):focus-visible::after {
+      outline: var(--accessibility-outline);
+      outline-offset: var(--accessibility-outline-offset);
+    }
+  }
+
+  .table tbody td:nth-child(2 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .table tbody td:nth-child(3 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  /* Its line ends before the box for selecting. */
+  .table
+    tbody
+    .cell-_select
+    ~ td:nth-child(3 of :not(.cell-_select, .cell-_dragHandle)) {
+    padding-inline-end: var(--spacing-control);
+  }
+
+  .table tbody td:nth-child(4 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 3 / 1;
+  }
+
+  .table tbody td:nth-child(5 of :not(.cell-_select, .cell-_dragHandle)) {
+    grid-area: 3 / 2;
+    justify-self: end;
+    color: var(--muted);
+    text-align: end;
+  }
+
+  /* Models of one product differ only by code and name, so this list alone has a fourth line for the name. */
+  .collection-list--product-variants
+    .table
+    tbody
+    .cell-title:nth-child(n + 6 of :not(.cell-_select, .cell-_dragHandle)) {
+    display: block;
+    grid-area: 4 / 1 / auto / -1;
+  }
+
+  /* The box itself ends where the words above and below it end, and the finger has 44px around it. */
+  .table tbody .cell-_select {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-area: 2 / 2;
+    justify-self: end;
+    place-items: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    margin-inline-end: calc((20px - var(--spacing-control)) / 2);
+
+    & .checkbox-input__input {
+      margin: 0;
+    }
+  }
+
+  /* A link in a later column has its own goal, so it stands above the one of the card. */
+  .table
+    tbody
+    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle)))
+    a {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The heading of a column is not on the card, so a bare number, a second amount and a second date say what they are. */
+  .table
+    :is(
+      .cell-stockQuantity,
+      .cell-quantity,
+      .cell-totalQuantity,
+      .cell-minimumOrderQuantity,
+      .cell-rating,
+      .cell-sortOrder,
+      .cell-tries,
+      .cell-invoice,
+      .cell-unitPrice,
+      .cell-lineTotal,
+      .cell-refundedAmount,
+      .cell-freeAbove,
+      .cell-readAt
+    ) {
+    &::before {
+      content: var(--card-word) " ";
+      color: var(--muted);
+    }
+
+    /* In a narrow card the line breaks after the word, not inside the amount. */
+    & > * {
+      display: inline;
+      white-space: nowrap;
+    }
+  }
+
+  /* The number of a version. Nobody needs it, and without its heading it says nothing. */
+  .versions .table tbody td.cell-id {
+    display: none;
+  }
+
+  .table .cell-stockQuantity {
+    --card-word: "موجودی";
+  }
+
+  .table :is(.cell-quantity, .cell-totalQuantity) {
+    --card-word: "تعداد";
+  }
+
+  .table .cell-minimumOrderQuantity {
+    --card-word: "حداقل سفارش";
+  }
+
+  .table .cell-rating {
+    --card-word: "امتیاز";
+  }
+
+  .table .cell-sortOrder {
+    --card-word: "ترتیب نمایش";
+  }
+
+  .table .cell-tries {
+    --card-word: "تعداد تلاش";
+  }
+
+  .table .cell-invoice {
+    --card-word: "صورت‌حساب";
+  }
+
+  .table .cell-unitPrice {
+    --card-word: "هر عدد";
+  }
+
+  .table .cell-lineTotal {
+    --card-word: "جمع";
+  }
+
+  .table .cell-refundedAmount {
+    --card-word: "بازگشت وجه";
+  }
+
+  .table .cell-freeAbove {
+    --card-word: "رایگان از";
+  }
+
+  .table .cell-readAt {
+    --card-word: "زمان دیدن";
+  }
+
+  /*
+   * A dash without the heading of its column says nothing, and neither does the word before it. In the first column it is
+   * the link of the card, so it stays.
+   */
+  .table
+    tbody
+    td:not(:nth-child(1 of :not(.cell-_select, .cell-_dragHandle))):has(
+      > .no-value
+    ) {
+    display: none;
+  }
+
+  /* Inside a page the cards stand on the grey card of the form, so they are white and need no white ground. */
+  .relationship-table .table {
+    padding: 0;
+    background: none;
+  }
+
+  .relationship-table .table tbody tr {
+    background: var(--field-background);
+  }
+}

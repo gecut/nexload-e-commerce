@@ -162,6 +162,15 @@
         "set -a; . /private/tmp/claude-501/s/751669049126/scratchpad/preview-secrets.env; set +a; exec pnpm --filter cms dev"
       ],
       "port": 3001
+    },
+    {
+      "name": "cms-admin",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/cms && { [ -f .next/BUILD_ID ] && [ -z \"$(find src package.json ../../packages -newer .next/BUILD_ID -type f -not -path '*/node_modules/*' -not -path '*/dist/*' | head -1)\" ] || nice -n 10 pnpm build; } && NODE_ENV=production NODE_OPTIONS=--max-old-space-size=768 exec nice -n 10 ./node_modules/.bin/next start --port 3011"
+      ],
+      "port": 3011
     }
   ]
 }

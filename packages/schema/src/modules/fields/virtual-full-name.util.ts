@@ -11,7 +11,7 @@ export function virtualFullNameField () {
     payload: {
       type: "text",
       virtual: true,
-      label: "نام کامل",
+      label: "نام و نام خانوادگی",
       admin: { readOnly: true, },
       hooks: {
         afterRead: [

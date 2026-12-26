@@ -21,11 +21,11 @@ const preventCategoryCycle: CollectionBeforeChangeHook = async ({
     const parentId = typeof parent === "object" ? parent.id : parent;
 
     if (parentId === categoryId || visited.has(parentId)) {
-      throw new APIError("انتخاب این والد باعث ایجاد چرخه در دسته‌بندی می‌شود.", 400);
+      throw new APIError("یک دسته‌بندی نمی‌تواند زیرمجموعه خودش باشد. مورد دیگری انتخاب کنید.", 400);
     }
     visited.add(parentId);
     if (visited.size > 100) {
-      throw new APIError("عمق دسته‌بندی بیش از حد مجاز است.", 400);
+      throw new APIError("دسته‌بندی‌ها بیش از حد داخل هم رفته‌اند. دسته‌بندی بالاتری انتخاب کنید.", 400);
     }
     const parentCategory = await req.payload.findByID({
       collection: "categories",
@@ -51,8 +51,7 @@ export const Categories: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "parent", "sortOrder", "showOnHome", "active", "updatedAt"],
-    listSearchableFields: ["title", "slug"],
+    description: "دسته‌بندی‌هایی که مشتری محصولات را با آن‌ها پیدا می‌کند.",
     useAsTitle: "title",
   },
   fields: payloadFields(categoryEntity).all(),

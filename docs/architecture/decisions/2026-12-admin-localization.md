@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted, 2026-12-03.
+Superseded by the design of 2026-12-23 (`docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-design.md`), Part 6, item 1. That item replaces the decision to keep every label and description map: a shop screen owns its texts, and the nine SDK collections have theirs in `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts`. The label maps and `admin-localization.util.ts` are deleted. The section "Slug uniqueness" stays valid.
+
+Before that: accepted, 2026-12-03.
 
 ## Context
 

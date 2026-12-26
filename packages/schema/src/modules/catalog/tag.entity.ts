@@ -19,7 +19,7 @@ export type TagGroup = (typeof tagGroups)[number];
 export const tagEntity = defineEntity({
   name: "Tag",
   fields: {
-    title: field.text({ required: true, trim: true, }),
+    title: field.text({ payload: { label: "نام برچسب", }, required: true, trim: true, }),
     slug,
     slugLock,
     group: field.select({
@@ -31,9 +31,13 @@ export const tagEntity = defineEntity({
         other: "سایر",
         promo: "فروش و تبلیغ",
         season: "فصل",
-        style: "مدل",
+        style: "سبک",
       },
-      payload: { index: true, label: "گروه", },
+      payload: {
+        admin: { description: "برچسب «سبک» در فیلتر فروشگاه با نام «مدل» دیده می‌شود.", },
+        index: true,
+        label: "نوع برچسب",
+      },
       required: true,
       values: tagGroups,
     }),

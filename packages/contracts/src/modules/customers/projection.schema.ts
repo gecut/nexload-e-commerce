@@ -39,3 +39,16 @@ export const addressOutputSchema = addressProjectionSchema.extend({
   phone: canonicalPhoneSchema,
   postalCode: canonicalPostalCode,
 });
+
+/**
+ * To whom and where a parcel goes, for the staff views only. The address stands in one line, and the mobile
+ * stays in its stored form; the panel formats it.
+ */
+export const staffReceiverSchema = z.object({
+  address: z.string().min(1),
+  mobile: canonicalPhoneSchema,
+  name: z.string().min(1),
+  postalCode: canonicalPostalCode,
+});
+
+export type StaffReceiver = z.infer<typeof staffReceiverSchema>;

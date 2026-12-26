@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { customerEntity } from "@repo/schema/auth/customer";
 
-import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff } from "@/shared/lib";
+import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff, staffListSearch } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import {
@@ -23,20 +23,14 @@ export const Customers: CollectionConfig = {
     update: ownCustomerRecord,
   },
   admin: {
-    defaultColumns: [
-      "fullName",
-      "phone",
-      "status",
-      "phoneVerifiedAt",
-      "createdAt",
-    ],
+    description: "مشتریان فروشگاه. برای پیدا کردن هر مشتری، شماره موبایل یا نام او را جست‌وجو کنید.",
     hidden: hiddenUnlessStaff,
-    listSearchableFields: ["firstName", "lastName", "phone"],
     useAsTitle: "phone",
   },
   fields: withSessionVersionValidation(payloadFields(customerEntity).all()),
   hooks: {
     afterChange: [bumpSessionVersionOnLeavingActive],
     beforeChange: [omitSessionVersionOnUpdate],
+    beforeOperation: [staffListSearch("customers")],
   },
 };

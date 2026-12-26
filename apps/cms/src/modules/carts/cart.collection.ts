@@ -14,6 +14,6 @@ export const Carts: CollectionConfig = {
     read: ownerOrPrivileged("customer"),
     update: ownerOrPrivileged("customer"),
   },
-  admin: { hidden: true, },
+  admin: { description: "سبد خرید مشتریان.", hidden: true, },
   fields: payloadFields(cartEntity).all(),
 };

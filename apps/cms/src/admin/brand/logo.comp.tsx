@@ -5,10 +5,7 @@ export function BrandLogo() {
   return (
     <span className="admin-brand">
       <BrandTile size="logo" />
-      <span className="admin-brand__text">
-        <span className="admin-brand__name">کلاهت‌باکس</span>
-        <span className="admin-brand__tagline">پنل مدیریت فروشگاه</span>
-      </span>
+      <span className="admin-brand__name">کلاهت‌باکس</span>
     </span>
   );
 }

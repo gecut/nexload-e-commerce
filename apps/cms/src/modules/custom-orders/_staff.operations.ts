@@ -18,7 +18,7 @@ import {
   canAddAdjustment,
   type CustomOrderRefusal,
   type CustomOrderTarget,
-  trackingCodeWrite,
+  trackingCodeEvent,
 } from "./lifecycle.service";
 import { applyCustomOrderTransition, logCustomOrderTransitioned } from "./transition.service";
 
@@ -139,9 +139,13 @@ export const staffHandlers: StaffHandlers = {
     return writeCustomOrder(req, {
       async apply() {
         const locked = await lockOrRefuse(req, errors, customOrder.id);
-        const write = trackingCodeWrite(locked.status);
+        const type = trackingCodeEvent(locked.status);
 
-        if (!write) throw errors.CONFLICT();
+        if (!type) throw errors.CONFLICT();
+        // The lock returns no code; the read under the lock sees one that a colleague has just saved.
+        const current = await findStaffCustomOrder(req, errors, locked.id);
+        // The customer has seen the code of a shipped order. A courier may have left without one.
+        const correction = type === "shipped" && Boolean(current.trackingCode);
         const updated = await req.payload.update({
           collection: "custom-orders",
           data: { trackingCode: input.trackingCode, },
@@ -154,9 +158,9 @@ export const staffHandlers: StaffHandlers = {
         // The event carries the status the code was set in and writes no outbox row, so no second SMS is sent.
         await writeStaffEvent(req, staff, {
           customOrder: locked.id,
-          metadata: { correction: write.correction, trackingCode: input.trackingCode, },
+          metadata: { correction, trackingCode: input.trackingCode, },
           note: null,
-          type: write.correction ? "shipped" : "ready-to-ship",
+          type,
         });
 
         return {
@@ -164,7 +168,7 @@ export const staffHandlers: StaffHandlers = {
           // The code itself is not logged.
           log: () => writeCmsEvent(
             "success",
-            { correction: write.correction, customOrderId: locked.id, event: "custom-order.tracking-code.set", },
+            { correction, customOrderId: locked.id, event: "custom-order.tracking-code.set", },
             "Custom-order tracking code set",
           ),
         };

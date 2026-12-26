@@ -5,10 +5,10 @@ import { boltCapacity, CustomOrderPricingError } from "@repo/schema/custom-order
 import { APIError } from "payload";
 
 import { customOrderCatalogTags, revalidator } from "@/modules/integration";
-import { adminOnly, publicRead } from "@/shared/lib";
+import { adminOnly, hiddenUnlessAdmin, publicRead } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
-const ZERO_CAPACITY_MESSAGE = "ظرفیت طاقهٔ این پارچه برای این مدل صفر است";
+const ZERO_CAPACITY_MESSAGE = "طاقه یکی از این پارچه‌ها برای یک کلاه هم کافی نیست. پارچه دیگری انتخاب کنید.";
 
 function extractId(value: unknown): number | string | null {
   if (typeof value === "number" || typeof value === "string") return value;
@@ -93,8 +93,8 @@ export const HatModels: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    defaultColumns: ["title", "consumptionCm", "laborPrice", "minimumOrderQuantity", "active", "sortOrder"],
-    listSearchableFields: ["title", "slug"],
+    description: "مدل‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.",
+    hidden: hiddenUnlessAdmin,
     useAsTitle: "title",
   },
   fields: [
@@ -106,7 +106,10 @@ export const HatModels: CollectionConfig = {
         components: {
           Field: "@/admin/custom-orders/bolt-capacity.comp#BoltCapacityField",
         },
+        disableBulkEdit: true,
+        disableListColumn: true,
       },
+      label: "از هر طاقه چند کلاه درمی‌آید؟",
     },
   ],
   hooks: {

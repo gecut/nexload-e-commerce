@@ -3,7 +3,8 @@ import { z } from "zod";
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { ltrTextField } from "../fields/index";
-import { customOrderStatuses, customOrderStatusLabels } from "./custom-order.entity";
+import { customOrderStatuses } from "./custom-order.entity";
+import { customOrderEventLabels, customOrderStatusLabels } from "./labels.constants";
 
 export const customOrderEventTypes = [
   "placed",
@@ -27,26 +28,6 @@ export const customOrderEventTypes = [
 
 export type CustomOrderEventType = (typeof customOrderEventTypes)[number];
 
-const customOrderEventTypeLabels: Record<CustomOrderEventType, string> = {
-  placed: "ثبت سفارش",
-  "deposit-attempted": "تلاش برای پرداخت بیعانه",
-  "deposit-rejected": "رد پرداخت بیعانه",
-  "deposit-paid": "پرداخت بیعانه",
-  "design-review": "شروع بررسی طرح",
-  "in-production": "شروع تولید",
-  "awaiting-balance": "درخواست تسویه حساب",
-  "balance-attempted": "تلاش برای تسویه حساب",
-  "balance-rejected": "رد پرداخت تسویه",
-  "ready-to-ship": "آماده ارسال",
-  shipped: "ارسال",
-  delivered: "تحویل",
-  cancelled: "لغو",
-  expired: "انقضا",
-  "file-replaced": "جایگزینی فایل طرح",
-  "adjustment-added": "ثبت تعدیل مبلغ",
-  refunded: "بازپرداخت",
-};
-
 export const customOrderEventEntity = defineEntity({
   name: "CustomOrderEvent",
   fields: {
@@ -56,8 +37,8 @@ export const customOrderEventEntity = defineEntity({
       required: true,
     }),
     type: field.select({
-      labels: customOrderEventTypeLabels,
-      payload: { index: true, label: "نوع رویداد" },
+      labels: customOrderEventLabels,
+      payload: { index: true, label: "چه کاری انجام شد؟" },
       required: true,
       values: customOrderEventTypes,
     }),
@@ -70,33 +51,34 @@ export const customOrderEventEntity = defineEntity({
     toStatus: field.select({
       labels: customOrderStatusLabels,
       nullable: true,
-      payload: { label: "وضعیت جدید" },
+      payload: { label: "وضعیت تازه" },
       values: customOrderStatuses,
     }),
     actor: field.select({
-      payload: { label: "نوع اقدام‌کننده" },
+      labels: { customer: "مشتری", staff: "همکار", system: "سامانه" },
+      payload: { label: "نقش انجام‌دهنده" },
       required: true,
       values: ["customer", "staff", "system"] as const,
     }),
     actorId: ltrTextField({
-      label: "شناسه اقدام‌کننده",
+      label: "کد داخلی انجام‌دهنده",
       nullable: true,
     }),
     actorName: field.text({
-      payload: { label: "نام اقدام‌کننده" },
+      payload: { label: "انجام‌دهنده" },
       required: true,
       trim: true,
     }),
     note: field.textarea({
       maxLength: 1_000,
       nullable: true,
-      payload: { label: "توضیحات" },
+      payload: { label: "توضیح" },
       trim: true,
     }),
     metadata: field.native({
       defaultValue: {},
       payload: {
-        label: "فراداده",
+        label: "اطلاعات فنی",
         required: true,
         type: "json",
       },

@@ -7,14 +7,14 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const CartItems: CollectionConfig = {
   slug: "cart-items",
-  labels: { plural: "اقلام سبد", singular: "قلم سبد", },
+  labels: { plural: "کالاهای سبد", singular: "کالای سبد", },
   access: {
     create: serviceOrAdmin,
     delete: serviceOrAdmin,
     read: ownerThroughOrPrivileged("cart.customer"),
     update: serviceOrAdmin,
   },
-  admin: { hidden: true, },
+  admin: { description: "کالاهای داخل سبد خرید مشتری.", hidden: true, },
   fields: payloadFields(cartItemEntity).all(),
   indexes: [{ fields: ["cart", "variant"], unique: true }],
 };

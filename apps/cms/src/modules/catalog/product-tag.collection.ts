@@ -11,7 +11,7 @@ export const ProductTags: CollectionConfig = {
   slug: "product-tags",
   labels: { plural: "برچسب‌های محصول", singular: "برچسب محصول", },
   access: { create: staffOnly, delete: staffOnly, read: publicRead, update: staffOnly },
-  admin: { hidden: true },
+  admin: { description: "برچسب‌های این محصول.", hidden: true },
   hooks: mergeSearchHooks(revalidator.hooks("product-tags", {
     isPublic: () => true,
     tags: ({ doc, },) => productRelationTags(doc,),

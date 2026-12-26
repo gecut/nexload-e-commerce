@@ -45,18 +45,18 @@ export const notificationEntity = defineEntity({
     }),
     type: field.select({
       labels: {
-        "order-placed": "ثبت سفارش",
-        "payment-confirmed": "تأیید پرداخت",
-        "order-processing": "آماده‌سازی سفارش",
-        "order-shipped": "ارسال سفارش",
-        "order-delivered": "تحویل سفارش",
-        "order-cancelled": "لغو سفارش",
-        "order-expired": "انقضای سفارش",
-        "payment-not-accepted": "پرداخت ثبت‌نشده",
-        "refund-issued": "بازگشت وجه",
-        "custom-order-deposit-paid": "پرداخت بیعانه سفارش اختصاصی",
-        "custom-order-balance-ready": "آماده تسویه سفارش اختصاصی",
-        "custom-order-shipped": "ارسال سفارش اختصاصی",
+        "order-placed": "سفارش ثبت شد",
+        "payment-confirmed": "پرداخت تأیید شد",
+        "order-processing": "در حال آماده‌سازی",
+        "order-shipped": "سفارش ارسال شد",
+        "order-delivered": "سفارش تحویل شد",
+        "order-cancelled": "سفارش لغو شد",
+        "order-expired": "سفارش منقضی شد",
+        "payment-not-accepted": "پرداخت ثبت نشد",
+        "refund-issued": "بازگشت وجه انجام شد",
+        "custom-order-deposit-paid": "سفارش اختصاصی: بیعانه پرداخت شد",
+        "custom-order-balance-ready": "سفارش اختصاصی: نوبت پرداخت باقی‌مانده",
+        "custom-order-shipped": "سفارش اختصاصی: ارسال شد",
       },
       payload: { index: true, label: "نوع اعلان", },
       required: true,
@@ -77,7 +77,7 @@ export const notificationEntity = defineEntity({
     actionUrl: field.text({
       maxLength: 2_048,
       nullable: true,
-      payload: { label: "پیوند اقدام", },
+      payload: { label: "لینک اعلان", },
       trim: true,
     }),
     routeKey: field.select({
@@ -86,22 +86,26 @@ export const notificationEntity = defineEntity({
         "order-detail": "جزئیات سفارش",
       },
       nullable: true,
-      payload: { label: "مسیر اقدام", },
+      payload: { label: "صفحه مقصد اعلان", },
       values: notificationRouteKeySchema.options,
     }),
     eventKey: field.text({
       maxLength: 500,
-      payload: { index: true, label: "کلید رویداد", unique: true, },
+      payload: { index: true, label: "کد داخلی اعلان", unique: true, },
       required: true,
       trim: true,
     }),
     readAt: canonicalJalaliDate(
-      "readAt", { nullable: true, overrides: { index: true, label: "زمان مطالعه", }, }
+      "readAt", {
+        nullable: true,
+        // The customer's own page writes it.
+        overrides: { admin: { readOnly: true, }, index: true, label: "زمانی که مشتری آن را دید", },
+      }
     ),
     metadata: field.native({
       defaultValue: {},
       payload: {
-        label: "فراداده",
+        label: "اطلاعات فنی",
         required: true,
         type: "json",
       },

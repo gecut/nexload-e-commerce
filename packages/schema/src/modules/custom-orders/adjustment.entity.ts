@@ -14,25 +14,26 @@ export const customOrderAdjustmentEntity = defineEntity({
     }),
     amount: field.native({
       payload: {
-        label: "مبلغ تعدیل (تومان)",
+        admin: { description: "برای کم کردن مبلغ، عدد منفی وارد کنید." },
+        label: "مبلغ اضافه یا کم‌شده (تومان)",
         required: true,
         type: "number",
       },
-      schema: z.number().int().safe().refine((value) => value !== 0, "مبلغ تعدیل نمی‌تواند صفر باشد."),
+      schema: z.number().int().safe().refine((value) => value !== 0, "مبلغ را وارد کنید؛ صفر قبول نیست."),
     }),
     reason: field.textarea({
       maxLength: 500,
       minLength: 1,
-      payload: { label: "دلیل تعدیل" },
+      payload: { label: "دلیل تغییر مبلغ (مشتری این متن را می‌بیند)" },
       required: true,
       trim: true,
     }),
     actorId: ltrTextField({
-      label: "شناسه اقدام‌کننده",
+      label: "کد داخلی انجام‌دهنده",
       required: true,
     }),
     actorName: field.text({
-      payload: { label: "نام اقدام‌کننده" },
+      payload: { label: "انجام‌دهنده" },
       required: true,
       trim: true,
     }),

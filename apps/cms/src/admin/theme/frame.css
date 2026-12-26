@@ -1,0 +1,499 @@
+/* A screen without versions has no tab at all. Up to 1024px Payload's fade after the tabs would keep a gap open. */
+.doc-tabs:not(:has(.doc-tab)) {
+  display: none;
+}
+
+/* A long breadcrumb shrinks and is cut, so it never pushes the account button off a phone's screen. */
+.app-header__wrapper,
+.app-header__controls-wrapper,
+.app-header__step-nav-wrapper,
+.step-nav {
+  min-width: 0;
+}
+
+.step-nav > :not(.step-nav__last) {
+  flex-shrink: 0;
+}
+
+/* Only the pages of versions have more crumbs than a phone has room for. There the others shrink, too. */
+.step-nav:has(> a ~ a ~ a) > a:not(.step-nav__home) {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.step-nav__last {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  /* Payload keeps space for a fade at the end. The ellipsis says the same. */
+  .step-nav::after {
+    content: none;
+  }
+
+  .step-nav:not(:has(> a ~ a ~ a)) > a:not(.step-nav__home) {
+    flex-shrink: var(--list-crumb-shrink, 0);
+    min-width: 40px;
+  }
+}
+
+/* Comparing two versions: the button to go back needs more than half a phone, so the two stand one below the other. */
+@media (max-width: 768px) {
+  .view-version-controls-bottom__wrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-version-controls-bottom::after {
+    content: none;
+  }
+}
+
+/* Payload's box is 18px and cuts the mark; with the size of the mark the focus ring also stands around it. */
+.step-nav__home {
+  width: auto;
+  height: auto;
+}
+
+/* Payload draws the focus ring of these two with a pseudo element. They have the ring of base.css. */
+.step-nav__home:focus-visible::after,
+.app-header__account:focus-visible::after {
+  content: none;
+}
+
+/* Page edge. The frame owns it, and nothing inside adds a gutter of its own. */
+/* The unit of 0px is needed: Payload uses the variable in calc(). */
+.template-default__wrap,
+.drawer__content-children {
+  --gutter-h: 0px;
+  padding-inline: var(--page-edge);
+}
+
+/* A wide window centres the page instead of stretching it. */
+.template-default__wrap {
+  padding-inline: max(var(--page-edge), calc((100% - var(--page-max)) / 2));
+}
+
+/* Payload takes the space below a page from its gutter, and the bar of buttons is lower up to 1024px. */
+:root {
+  --spacing-view-bottom: var(--space-48);
+  --doc-controls-height: calc(var(--spacing-control) + var(--space-16));
+}
+
+/* A field that gets the focus stops below the action row, not behind it. On a phone the row can take two lines. */
+:root {
+  --below-doc-controls: calc(var(--doc-controls-height) + var(--space-12));
+}
+
+@media (max-width: 768px) {
+  :root {
+    --below-doc-controls: calc(
+      var(--doc-controls-height) + var(--spacing-control) + var(--space-12)
+    );
+  }
+}
+
+html,
+.drawer__content-children {
+  scroll-padding-block-start: var(--below-doc-controls);
+}
+
+/* The row itself is always in view, so the focus on one of its buttons must not scroll the page. */
+.doc-controls :is(a, button) {
+  scroll-margin-block-start: calc(-1 * var(--below-doc-controls));
+}
+
+/* The header has a menu button of its own, which no keyboard reaches. The button of the frame is the only one. */
+.app-header__mobile-nav-toggler {
+  display: none;
+}
+
+/* Menu button, up to 1024px: on the page edge inside the header. It scrolls away with the header, */
+/* so it never meets the action row, which sticks to the top. rail.css places it on the open rail. */
+@media (max-width: 1024px) {
+  .template-default__nav-toggler-wrapper {
+    position: absolute;
+    inset-inline-start: var(--page-edge);
+    width: auto;
+  }
+
+  .template-default__nav-toggler {
+    justify-content: center;
+    width: var(--spacing-control);
+    height: var(--spacing-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-secondary);
+  }
+
+  @media (hover: hover) {
+    .template-default__nav-toggler:hover {
+      background: var(--surface-tertiary);
+    }
+  }
+
+  .template-default__nav-toggler .hamburger {
+    display: block;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-header__content {
+    padding-inline-start: calc(var(--spacing-control) + var(--space-8));
+  }
+}
+
+/* Link to the account: 44px for a finger, with the icon itself on the page edge. Payload draws the icon almost white. */
+.app-header__account {
+  --icon-size: 25px;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  margin-inline-end: calc((var(--icon-size) - var(--spacing-control)) / 2);
+  border-radius: var(--radius-control);
+}
+
+.graphic-account .graphic-account__bg {
+  fill: var(--surface-tertiary);
+  stroke: none;
+}
+
+.graphic-account :is(.graphic-account__head, .graphic-account__body) {
+  fill: var(--muted);
+}
+
+@media (hover: hover) {
+  .app-header__account:hover
+    :is(.graphic-account__head, .graphic-account__body) {
+    fill: var(--accent);
+  }
+}
+
+.graphic-account--active .graphic-account__bg {
+  fill: var(--accent);
+}
+
+.app-header__account
+  .graphic-account--active
+  :is(.graphic-account__head, .graphic-account__body) {
+  fill: var(--background);
+}
+
+/* The header is 48px high up to 1024px, so the ring of these two 44px boxes touches them, else its top is cut. */
+.template-default__nav-toggler:focus-visible,
+.app-header__account:focus-visible {
+  outline-offset: 0;
+}
+
+/* From 1025px the rail is always open. */
+@media (min-width: 1025px) {
+  .template-default__nav-toggler-wrapper {
+    display: none;
+  }
+}
+
+/* Up to 1024px this row of buttons is fixed to the drawer, outside its padding. */
+@media (max-width: 1024px) {
+  .edit-many__document-actions,
+  .edit-many-bulk-uploads__document-actions {
+    padding-inline: var(--page-edge);
+  }
+}
+
+/* The toasts stand outside the frame, and their offset is half of the gutter. */
+.payload-toast-container {
+  --gutter-h: calc(var(--page-edge) * 2);
+}
+
+/* Title: the same place and size on every page, on a document at most two lines */
+.doc-header,
+.template-default__wrap .dashboard,
+.template-default__wrap .collection-list,
+.template-default__wrap .not-found,
+.template-default__wrap > .unauthorized {
+  margin-block-start: var(--space-8);
+}
+
+/* "No access" is the title of its page. Payload puts the title of the entry above it, «[بدون عنوان]» for a new one. */
+.doc-header:has(~ .unauthorized) {
+  display: none;
+}
+
+/* The same steps as on the page that was not found */
+.template-default__wrap .unauthorized .form-header {
+  gap: var(--space-8);
+  margin-block-end: calc(var(--space-16) + var(--space-24));
+}
+
+.doc-header {
+  padding-block-end: var(--space-12);
+}
+
+.doc-header::after {
+  content: none;
+}
+
+/* The sentence of a collection explains its list, so a document has none. A global has no list and keeps its own. */
+/* Only the edit view of a global has a class `global-edit--<slug>`; both kinds have `collection-edit`. */
+.doc-header:not(:has(~ [class*="global-edit--"])) .doc-header__after-header,
+.doc-drawer__after-header {
+  display: none;
+}
+
+/* On a global: the distance of the sentence on the start page and on the lists */
+.doc-header__after-header {
+  padding-block-start: var(--space-8);
+}
+
+.doc-header__title,
+.template-default__wrap .list-header__title,
+.template-default__wrap :is(.not-found, .unauthorized) h1 {
+  font-size: var(--text-page-title);
+  font-weight: var(--text-page-title--font-weight);
+  line-height: 1.5;
+}
+
+.list-header__title-and-actions {
+  align-items: center;
+}
+
+.doc-header__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.doc-drawer__header {
+  border-block-end: 0;
+}
+
+/* Action row: one line at every width, and it stays on scroll */
+.doc-controls,
+.doc-controls.gutter {
+  top: 0;
+  background: var(--background);
+}
+
+.doc-controls::before,
+.doc-controls::after,
+.doc-controls__meta::after,
+.doc-controls__controls::after {
+  content: none;
+}
+
+.doc-controls__divider {
+  display: none;
+}
+
+.doc-controls__wrapper {
+  flex-flow: row wrap;
+  align-items: center;
+  height: auto;
+  min-height: var(--doc-controls-height);
+  padding-block: var(--space-8);
+}
+
+.doc-controls__content {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 0;
+}
+
+/* The two Gregorian dates. The status has another class and stays. */
+.doc-controls__value-wrap {
+  display: none;
+}
+
+/* A row with nothing but those dates, as on an order that the person only reads, would be an empty band. */
+.doc-controls:not(
+  :has(
+    .doc-controls__controls:not(:empty),
+    .doc-controls__dots,
+    .doc-controls__meta-icons,
+    .doc-controls__list-item:not(.doc-controls__value-wrap)
+  )
+) {
+  display: none;
+}
+
+.doc-controls__controls-wrapper {
+  width: auto;
+  height: auto;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: none;
+}
+
+.doc-controls__controls {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* The arrow beside «انتشار» holds only the later publication, whose calendar is Gregorian (B8). */
+#action-save-popup {
+  display: none;
+}
+
+/* Without the arrow the button ends itself. Payload makes its end side flat. */
+.btn--withPopup > #action-save {
+  border-radius: var(--radius-control);
+}
+
+/* On a phone the action row can take two lines and would cover the toolbar of a text that sticks below it. */
+@media (max-width: 768px) {
+  .fixed-toolbar {
+    position: static;
+  }
+}
+
+/* Brand block */
+.admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  user-select: none;
+}
+
+.admin-brand__tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+}
+
+.admin-brand__tile svg {
+  width: 26px;
+  height: auto;
+}
+
+.admin-brand__tile--icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-soft-sm);
+}
+
+.admin-brand__tile--icon svg {
+  width: 18px;
+}
+
+.admin-brand__name {
+  color: var(--foreground);
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* Login and the other pages without the rail: one card in the middle */
+.template-minimal {
+  padding: var(--space-32) var(--page-edge);
+}
+
+.template-minimal__wrap {
+  --spacing-control: var(--spacing-control-lg);
+  max-width: 440px;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+.template-minimal__wrap .btn {
+  width: 100%;
+  margin-block: var(--space-24) 0;
+}
+
+.template-minimal .form-header + .btn {
+  margin-block-start: 0;
+}
+
+.login__brand {
+  margin-block-end: var(--space-24);
+}
+
+/* The heading and the sentence below it */
+.admin-login-header,
+.template-minimal .form-header {
+  display: block;
+  margin-block-end: var(--space-24);
+  text-align: center;
+}
+
+.admin-login-header__title,
+.template-minimal .form-header h1,
+.create-first-user > h1,
+.logout__wrap h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-login-header__hint,
+.admin-login-help,
+.template-minimal .form-header p,
+.create-first-user > p {
+  margin: var(--space-8) 0 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.create-first-user > p {
+  margin-block-end: var(--space-24);
+}
+
+.login__form__inputWrap {
+  gap: var(--space-24);
+  margin-block-end: 0;
+}
+
+.admin-login-help {
+  margin-block-start: var(--space-16);
+}
+
+/* The shop sends no email, so the link to a new password leads nowhere (an empty text would show its key). */
+/* The page behind it still opens, without the form that would promise an email. */
+.login__form > a,
+.forgot-password__form > :is(.field-type, .form-submit) {
+  display: none;
+}
+
+.forgot-password__form {
+  text-align: center;
+}
+
+.logout__wrap {
+  align-items: stretch;
+  gap: 0;
+}
+
+/* While the logout runs, its message stands in the card instead of covering the page. */
+.logout .loading-overlay {
+  position: static;
+}
+
+.logout .loading-overlay::after {
+  content: none;
+}
+
+/* Payload spreads the letters of this text, which breaks the joins of Persian letters. */
+.loading-overlay__text {
+  letter-spacing: normal;
+}
+
+/* Account: the panel has one language. */
+.payload-settings__language {
+  display: none;
+}

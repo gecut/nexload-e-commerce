@@ -28,7 +28,7 @@ export const customOrderQuantityTierFields = {
   minimumQuantity: field.number({
     integer: true,
     minimum: 1,
-    payload: { label: "حداقل تعداد" },
+    payload: { label: "از چند عدد به بالا" },
     required: true,
     safe: true,
   }),
@@ -36,14 +36,7 @@ export const customOrderQuantityTierFields = {
     integer: true,
     maximum: 10_000,
     minimum: 1,
-    payload: {
-      admin: {
-        components: {
-          Field: { path: "@/admin/percentage-discount-field.comp#PercentageDiscountField" },
-        },
-      },
-      label: "درصد تخفیف",
-    },
+    payload: { admin: { description: "مثلاً ۱۵ یعنی ۱۵ درصد." }, label: "درصد تخفیف" },
     required: true,
     safe: true,
   }),
@@ -54,7 +47,11 @@ export const customOrderSettingsEntity = defineEntity({
   fields: {
     quantityTiers: field.array({
       fields: customOrderQuantityTierFields,
-      payload: { label: "پله‌های تخفیف تعدادی" },
+      payload: {
+        admin: { description: "از کمترین تعداد شروع کنید." },
+        label: "تخفیف خرید تعدادی",
+        labels: { plural: "پله‌های تخفیف", singular: "پله تخفیف" },
+      },
     }),
     fullBoltDiscountBasisPoints: field.number({
       defaultValue: customOrderSettingsDefaults.fullBoltDiscountBasisPoints,
@@ -62,9 +59,9 @@ export const customOrderSettingsEntity = defineEntity({
       integer: true,
       payload: {
         admin: {
-          description: "تخفیف تکمیل طاقه بر پایه صدم درصد؛ مثلاً ۵۰۰ یعنی ۵ درصد.",
+          description: "اگر سفارش یک طاقه کامل را پر کند، مشتری این تخفیف را می‌گیرد. مثلاً ۵ یعنی ۵ درصد.",
         },
-        label: "تخفیف طاقه کامل (صدم درصد)",
+        label: "درصد تخفیف طاقه کامل",
       },
       required: true,
       safe: true,
@@ -75,9 +72,9 @@ export const customOrderSettingsEntity = defineEntity({
       integer: true,
       payload: {
         admin: {
-          description: "نرخ بیعانه بر پایه صدم درصد؛ مثلاً ۳۰۰۰ یعنی ۳۰ درصد.",
+          description: "مشتری اول این درصد از مبلغ سفارش را می‌پردازد. مثلاً ۳۰ یعنی ۳۰ درصد.",
         },
-        label: "نرخ بیعانه (صدم درصد)",
+        label: "درصد بیعانه",
       },
       required: true,
       safe: true,
@@ -94,14 +91,14 @@ export const customOrderSettingsEntity = defineEntity({
       defaultValue: [...customOrderSettingsDefaults.allowedFileExtensions],
       hasMany: true,
       labels: {
-        ai: "AI",
-        eps: "EPS",
-        jpeg: "JPEG",
-        pdf: "PDF",
-        png: "PNG",
-        svg: "SVG",
+        ai: "فایل Illustrator (AI)",
+        eps: "فایل EPS",
+        jpeg: "تصویر JPEG",
+        pdf: "فایل PDF",
+        png: "تصویر PNG",
+        svg: "فایل SVG",
       },
-      payload: { label: "پسوندهای مجاز فایل" },
+      payload: { label: "نوع فایل‌های قابل قبول" },
       required: true,
       values: customOrderFileExtensions,
     }),
@@ -109,7 +106,7 @@ export const customOrderSettingsEntity = defineEntity({
       defaultValue: customOrderSettingsDefaults.maxFileSizeMb,
       ...customOrderSettingsBounds.maxFileSizeMb,
       integer: true,
-      payload: { label: "حداکثر حجم فایل (مگابایت)" },
+      payload: { label: "حداکثر حجم هر فایل (مگابایت)" },
       required: true,
       safe: true,
     }),

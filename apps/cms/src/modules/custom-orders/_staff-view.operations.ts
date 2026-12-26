@@ -4,7 +4,8 @@ import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configur
 import { customOrderEventEntity } from "@repo/schema/custom-orders/custom-order-event";
 import { match, P } from "ts-pattern";
 
-import { capturedAmount, customOrderBalance, customOrderPayments, relationId } from "@/shared/lib";
+import { staffReceiver } from "@/modules/orders";
+import { capturedAmount, customOrderBalance, customOrderPayments } from "@/shared/lib";
 
 import type { CustomOrderFile } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
@@ -12,11 +13,9 @@ import type { CustomOrderHandlers } from "./custom-order.types";
 import { hasVerifyingCustomOrderAttempt } from "./_payment-state.service";
 import { findStaffCustomOrder, requireStaff } from "./_staff-write.service";
 import {
-  customOrderShippingMethod,
   customOrderTrackingUrl,
   projectCustomOrderAdjustment,
   projectCustomOrderFile,
-  projectCustomOrderPayment,
   toCustomOrderSummary,
 } from "./custom-order.mapper";
 import {
@@ -26,7 +25,7 @@ import {
   type CustomOrderStatus,
   decideCustomOrderTransition,
   staffCustomOrderActions,
-  trackingCodeWrite,
+  trackingCodeEvent,
 } from "./lifecycle.service";
 
 type StaffView = Awaited<ReturnType<CustomOrderHandlers["getStaffView"]>>;
@@ -49,7 +48,7 @@ function staffActions(status: CustomOrderStatus, actor: StaffActor, verifying: b
     ...transitions,
     ...(canAddAdjustment(status, actor) ? ["add-adjustment" as const] : []),
     ...(acceptsFileReplacement(status) ? ["replace-file" as const] : []),
-    ...(trackingCodeWrite(status) ? ["set-tracking-code" as const] : []),
+    ...(trackingCodeEvent(status) ? ["set-tracking-code" as const] : []),
   ];
 }
 
@@ -138,15 +137,9 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
       ...projectCustomOrderAdjustment(adjustment),
       actorName: adjustment.actorName,
     })),
-    adjustmentTotal: order.adjustmentTotal,
     balanceAmount: customOrderBalance(order, depositPaid),
     balancePaid: capturedAmount(payments, "balance"),
     configurationSnapshot: configurationSnapshotSchema.parse(order.configurationSnapshot),
-    customer: {
-      fullName: `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`.trim(),
-      id: relationId(order.customer),
-      phone: order.customerSnapshot.phone,
-    },
     depositPaid,
     events,
     files: files.docs.map((file) => ({
@@ -154,16 +147,13 @@ export const getStaffViewHandler: CustomOrderHandlers["getStaffView"] = async ({
       ...uploadMetadata(file),
       uploadedBy: { id: file.uploadedBy.actorId, name: file.uploadedBy.name, type: file.uploadedBy.type, },
     })),
-    goodsTotal: order.goodsTotal,
     notes: order.notes ?? null,
     order: {
       ...toCustomOrderSummary(order),
       trackingCode: order.trackingCode ?? null,
       trackingUrl: customOrderTrackingUrl(order),
     },
-    payments: payments.map(projectCustomOrderPayment),
-    shippingAmount: order.shippingAmount,
-    shippingMethod: customOrderShippingMethod(order),
+    receiver: staffReceiver(order.shippingAddressSnapshot),
     trackingRequired: !shipped.allowed && shipped.reason === "tracking-required",
   };
 };

@@ -1,0 +1,447 @@
+/* The form is one grey card, and the side card stands under it. */
+.document-fields {
+  --main-border: none;
+  --main-field-margin: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-block: var(--space-12) var(--spacing-view-bottom);
+}
+
+.document-fields__main,
+.document-fields__sidebar-wrap {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+}
+
+.document-fields__sidebar-wrap {
+  position: static;
+}
+
+.document-fields__edit,
+.document-fields__sidebar-wrap {
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+}
+
+/* Without a scroll box of its own the open list of a select is not cut. */
+.document-fields__sidebar {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.document-fields__sidebar-fields {
+  padding: 0;
+}
+
+.document-fields__sidebar-wrap:has(
+  .document-fields__sidebar-fields > .render-fields:empty
+) {
+  display: none;
+}
+
+@media (min-width: 1281px) {
+  .document-fields:not(.document-fields--force-sidebar-wrap) {
+    flex-direction: row;
+    align-items: flex-start;
+
+    & > .document-fields__main {
+      flex: 1;
+    }
+
+    & > .document-fields__sidebar-wrap {
+      position: sticky;
+      top: calc(var(--doc-controls-height) + var(--space-12));
+      flex-shrink: 0;
+      width: 320px;
+    }
+  }
+}
+
+/* The last field ends the card and adds no space of its own. Hidden inputs can follow it. */
+.document-fields .render-fields > .field-type:not(:has(~ .field-type)),
+.document-fields .render-fields > .join:not(:has(~ .field-type)) .table,
+.payload-settings > :last-child,
+.payload-settings > :last-child .btn {
+  margin-block-end: 0;
+}
+
+/* The password box of a staff account has a grey ground of its own. */
+.document-fields__edit .auth-fields {
+  padding: 0;
+  background: none;
+}
+
+/* An order page has a card for each part: the cards of its panel, the body of its tabs, and each section beside them. */
+/* The column owns the space between them. */
+.collection-edit--orders:has(.tabs-field),
+.collection-edit--custom-orders:has(.tabs-field) {
+  & .document-fields__edit {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  & .document-fields__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+
+  & .document-fields__edit > .document-fields__fields > .field-type {
+    margin-block: 0;
+  }
+
+  & .tabs-field__content-wrap,
+  & .document-fields__fields > :is(.group-field, .collapsible-field) {
+    padding: var(--card-pad);
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+  }
+}
+
+/* Rhythm: field to field 24, group to group 32. The margins of two neighbours collapse. */
+.render-fields:not(.render-fields--margins-none) {
+  --spacing-field: var(--space-24);
+}
+
+.render-fields:not(.render-fields--margins-none)
+  > .field-type:is(.group-field, .array-field, .collapsible-field) {
+  margin-block: var(--space-32);
+
+  &:first-child {
+    margin-block-start: 0;
+  }
+
+  &:last-of-type {
+    margin-block-end: 0;
+  }
+}
+
+/* A group is a heading and space: no line, no card inside the card. */
+.group-field {
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A group inside a group starts further in. */
+.group-field--gutter {
+  padding-inline-start: var(--space-16);
+}
+
+.group-field__header,
+.array-field__header {
+  margin-block-end: var(--space-16);
+}
+
+.array-field {
+  gap: 0;
+}
+
+.array-field__header-wrap {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.array-field__header-actions {
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.array-field__header-action {
+  min-height: var(--spacing-control);
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.array-field__header-actions .popup-button {
+  align-items: center;
+  min-height: var(--spacing-control);
+}
+
+.group-field__title,
+.array-field__title,
+.collapsible-field > .collapsible > .collapsible__toggle-wrap .row-label {
+  font-size: var(--text-section-title);
+  font-weight: var(--text-section-title--font-weight);
+  line-height: 1.5;
+}
+
+.group-field--within-group .group-field__title,
+.group-field
+  .collapsible-field
+  > .collapsible
+  > .collapsible__toggle-wrap
+  .row-label,
+.array-field__row .group-field__title,
+.array-field__row .array-field__title {
+  font-size: var(--text-body);
+}
+
+/* Fields side by side: from 1025px in equal columns, below that under each other (Payload sets the width there). */
+.field-type.row .row__fields {
+  row-gap: var(--space-24);
+  margin-block-end: var(--space-24);
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 1025px) {
+  .field-type.row .row__fields {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    align-items: start;
+    column-gap: var(--space-24);
+    margin-inline: 0;
+
+    & > * {
+      margin-inline: 0;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .field-type.row .row__fields {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+}
+
+.field-type.row:last-of-type > .row__fields {
+  margin-block-end: 0;
+}
+
+/* Collapsible: a heading that opens, on the ground of the card */
+.collapsible {
+  border: 0;
+}
+
+.collapsible:hover {
+  border: 0;
+}
+
+.collapsible > .collapsible__toggle-wrap,
+.collapsible > .collapsible__toggle-wrap:hover {
+  min-height: var(--spacing-control);
+  border-radius: var(--radius-control);
+  background: none;
+}
+
+.collapsible__toggle {
+  border-radius: var(--radius-control);
+}
+
+.collapsible-field > .collapsible > .collapsible__toggle-wrap {
+  padding: 0;
+
+  /* The space inside the icon lies outside the edge of the content. */
+  & > .collapsible__actions-wrap {
+    margin-inline-end: calc(-1 * var(--space-8));
+  }
+}
+
+.collapsible__content {
+  padding: var(--space-16) 0 0;
+  background: none;
+}
+
+/* Array rows are white, so the boxes in them have the colour of the card. A row inside a row turns this round. */
+.array-field__draggable-rows {
+  gap: var(--space-12);
+}
+
+.array-field__row {
+  --row-fill: var(--field-background);
+  --box-fill: var(--surface-secondary);
+  --box-placeholder: var(--muted);
+  border-radius: var(--radius-control);
+  background: var(--row-fill);
+
+  & .array-field__row {
+    --row-fill: var(--surface-secondary);
+    --box-fill: var(--field-background);
+    --box-placeholder: var(--field-placeholder);
+  }
+
+  & > .collapsible__toggle-wrap {
+    padding-inline: var(--space-16);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    & > .collapsible__toggle-wrap:not(.toggle-disabled):hover {
+      background: var(--surface-tertiary);
+    }
+  }
+
+  & > .rah-static > div > .collapsible__content {
+    padding: var(--space-8) var(--space-16) var(--space-16);
+  }
+}
+
+.array-field__row > .collapsible__toggle-wrap .row-label {
+  color: var(--foreground);
+}
+
+.collapsible--style-error > .collapsible__toggle-wrap .row-label {
+  color: var(--danger);
+}
+
+.error-pill {
+  color: var(--background);
+}
+
+/* Its sign stands on the edge of the rows, and the space around it reaches outside. */
+.array-field__add-row.btn {
+  margin-block: var(--space-8) 0;
+  margin-inline-start: calc(-1 * var(--space-16));
+}
+
+/* Tabs: one line that scrolls inside itself. Only the open tab has a line. */
+.tabs-field {
+  margin-block-start: var(--space-32);
+  margin-inline: 0;
+}
+
+.tabs-field:first-child {
+  margin-block-start: 0;
+}
+
+/* The space beside the words is for the focus ring. The strip reaches out by it, so the words stay on the page edge. */
+.tabs-field__tabs-wrap {
+  margin-block-end: var(--space-24);
+  margin-inline: calc(-1 * var(--space-8));
+  scrollbar-width: none;
+}
+
+.tabs-field__tabs {
+  gap: var(--space-8);
+  border: 0;
+}
+
+.tabs-field__tabs::before,
+.tabs-field__tabs::after {
+  content: none;
+}
+
+.tabs-field__tab-button {
+  align-items: center;
+  min-height: var(--spacing-control);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--muted);
+  font-size: var(--text-body);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .tabs-field__tab-button:hover {
+    color: var(--accent);
+  }
+}
+
+.tabs-field__tab-button:not(.tabs-field__tab-button--active)::after {
+  content: none;
+}
+
+.tabs-field__tab-button::after {
+  inset-inline: var(--space-8);
+  bottom: 0;
+  width: auto;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* The strip cuts everything outside it. */
+.tabs-field__tab-button:focus-visible {
+  border-radius: var(--radius-soft-sm);
+  outline-offset: -2px;
+}
+
+@media (max-width: 768px) {
+  .doc-tabs__tabs {
+    gap: var(--space-16);
+  }
+}
+
+/* The settings of an account are the end of its card, without lines above and below them. */
+.payload-settings {
+  margin-block: var(--space-32) 0;
+  padding-block: 0;
+}
+
+.payload-settings::before,
+.payload-settings::after {
+  content: none;
+}
+
+/* The button that opens a locked account needs the mobile, which nobody may read, so it can never be pressed. */
+#force-unlock:disabled {
+  display: none;
+}
+
+/* A file without a picture: Payload draws its icon on black with an inline style, */
+/* and a background image covers that without !important. */
+.thumbnail svg[style*="background-color"] {
+  background-image: linear-gradient(
+    var(--surface-tertiary),
+    var(--surface-tertiary)
+  );
+}
+
+.thumbnail svg[style*="background-color"] path:first-of-type {
+  fill: var(--accent);
+}
+
+.thumbnail {
+  border-radius: var(--radius-control);
+}
+
+/* File names are Latin: keep them LTR so truncation hides the tail */
+.file__filename,
+.upload-relationship-details__filename,
+.file-meta__url a {
+  direction: ltr;
+  text-align: end;
+  unicode-bidi: plaintext;
+}
+
+/* One line for every chosen fabric on the page of a hat model. */
+.bolt-capacity ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * The dialog of a link in a text: its kind has one choice only, so there is nothing to choose. An old link to another
+ * entry has a kind that is gone. There the choice shows with its message, and one click repairs the link.
+ */
+.lexical-link-edit-drawer .radio-group:has(input:checked) {
+  display: none;
+}
+
+/* An address reads from left to right, so «https://» of a new link keeps its order. */
+.lexical-link-edit-drawer input[id*="url"] {
+  direction: ltr;
+  text-align: end;
+}

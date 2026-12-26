@@ -1,0 +1,44 @@
+/* Payload's rem values expect 13px. Its own rule drops to 12px at 1024px. */
+html {
+  font-size: 13px;
+}
+
+body {
+  background: var(--background);
+  font-size: var(--text-body);
+  font-weight: var(--text-body--font-weight);
+  line-height: 1.6;
+}
+
+/* Payload tightens some headings, which breaks the joins of Persian letters. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: normal;
+}
+
+:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Our own rules take their durations from these names. */
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+
+  /* This layer comes after payload-default, so it also stops Payload's own motion. */
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

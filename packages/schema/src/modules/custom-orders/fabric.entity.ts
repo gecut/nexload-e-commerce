@@ -6,7 +6,7 @@ export const fabricEntity = defineEntity({
   name: "Fabric",
   fields: {
     title: field.text({
-      payload: { label: "عنوان" },
+      payload: { label: "نام پارچه" },
       required: true,
       trim: true,
     }),
@@ -18,12 +18,12 @@ export const fabricEntity = defineEntity({
       safe: true,
     }),
     boltPrice: canonicalMoney("boltPrice", {
-      overrides: { label: "قیمت طاقه (تومان)" },
+      overrides: { label: "قیمت هر طاقه" },
     }),
     colors: field.array({
       fields: {
         code: ltrTextField({
-          description: "کد یکتای رنگ به حروف لاتین؛ مثلاً black",
+          description: "یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً black.",
           label: "کد رنگ",
           maxLength: 64,
         }),
@@ -33,32 +33,42 @@ export const fabricEntity = defineEntity({
           trim: true,
         }),
         hex: ltrTextField({
-          description: "کد هگز رنگ؛ مثلاً #1A1A1A",
-          label: "کد هگز",
-          maxLength: 7,
-          minLength: 7,
+          description: "رنگی که مشتری در سایت می‌بیند؛ مثلاً ‎#1A1A1A برای مشکی.",
+          label: "کد نمایش رنگ",
           pattern: /^#[0-9a-f]{6}$/i,
-          patternMessage: "کد هگز باید به شکل #RRGGBB باشد.",
+          patternMessage: "کد نمایش رنگ یک # و شش حرف یا عدد انگلیسی دارد؛ مثلاً ‎#1A1A1A.",
         }),
         available: field.boolean({
           defaultValue: true,
-          payload: { label: "موجود" },
+          payload: {
+            admin: { description: "اگر خاموش باشد، مشتری نمی‌تواند این رنگ را انتخاب کند." },
+            label: "موجود",
+          },
         }),
       },
       minRows: 1,
       payload: {
         label: "رنگ‌ها",
+        labels: { plural: "رنگ‌ها", singular: "رنگ" },
       },
       required: true,
     }),
     active: field.boolean({
       defaultValue: true,
-      payload: { index: true, label: "فعال" },
+      payload: {
+        admin: { description: "اگر خاموش باشد، مشتری آن را نمی‌بیند." },
+        index: true,
+        label: "فعال",
+      },
     }),
     sortOrder: field.number({
       defaultValue: 0,
       integer: true,
-      payload: { index: true, label: "ترتیب نمایش" },
+      payload: {
+        admin: { description: "عدد کوچک‌تر، زودتر دیده می‌شود." },
+        index: true,
+        label: "ترتیب نمایش",
+      },
     }),
   },
 });

@@ -7,13 +7,16 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const OrderEvents: CollectionConfig = {
   slug: "order-events",
-  labels: { plural: "رویدادهای سفارش", singular: "رویداد سفارش", },
+  labels: { plural: "تاریخچه سفارش", singular: "مرحله سفارش", },
   access: {
     create: serviceOrStaff,
     delete: nobody,
     read: ownerThroughOrPrivileged("order.customer"),
     update: () => false,
   },
-  admin: { hidden: true, },
+  admin: {
+    description: "هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.",
+    hidden: true,
+  },
   fields: payloadFields(orderEventEntity).all(),
 };

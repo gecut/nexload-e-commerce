@@ -2,11 +2,11 @@
 
 <!-- prettier-ignore-start -->
 
-این فایل همه متن‌های پنل فروشگاه را نشان می‌دهد: آنچه امروز در پنل هست و آنچه جای آن می‌آید. متن‌های تازه برای همکارانی نوشته شده‌اند که دانش فنی ندارند. هر متن یک چیز را می‌گوید: چه کار کنید، یا چه اتفاقی می‌افتد.
+این فایل همه متن‌های پنل فروشگاه را نشان می‌دهد: آنچه پیش از این کار در پنل بود (ستون «متن فعلی») و آنچه جای آن آمده است. متن‌های تازه برای همکارانی نوشته شده‌اند که دانش فنی ندارند. هر متن یک چیز را می‌گوید: چه کار کنید، یا چه اتفاقی می‌افتد.
 
-هنوز چیزی در پنل عوض نشده است. اگر متنی را نمی‌پسندید، همان ردیف را در ستون «متن تازه» یا «راهنمای تازه» عوض کنید.
+متن‌های تازه در پنل هستند. اگر متنی را نمی‌پسندید، همان ردیف را در ستون «متن تازه» یا «راهنمای تازه» عوض کنید. پنل با عوض کردن این فایل عوض نمی‌شود؛ همان متن باید در کد هم عوض شود.
 
-**هشت تصمیم منتظر تأیید شماست.** متن‌ها برای حالتی نوشته شده‌اند که شما موافق باشید. شماره‌ها همان شماره‌های سند طراحی است (`2026-12-23-admin-panel-support-redesign-design.md`). اگر با یکی موافق نباشید، فقط متن‌های همان مورد عوض می‌شود.
+**هشت تصمیم زیر را تأیید کرده‌اید** و متن‌ها بر همین اساس نوشته شده‌اند. شماره‌ها همان شماره‌های سند طراحی است (`2026-12-23-admin-panel-support-redesign-design.md`).
 
 - **B1:** جست‌وجو شماره موبایل با ۰۹، رقم فارسی، و نام و نام خانوادگی با هم را پیدا کند.
 - **B2:** کد تخفیف در تمام روز اول و تمام روز آخر کار کند.
@@ -70,7 +70,7 @@
 - «(فقط مدیر)» کنار نام یک صفحه یعنی پشتیبان آن صفحه را در منو ندارد.
 - آنچه داخل { } آمده است، هنگام نمایش با مقدار واقعی پر می‌شود. فقط {code} فرق دارد: همکار همین نوشته را در «لینک پیگیری مرسوله» می‌گذارد.
 
-**برای سازنده.** `x/y.entity.ts`، `x/y.util.ts` و `x/y.constants.ts` در `packages/schema/src/modules/` است. `x/y.collection.ts`، `x/y.global.ts`، `x/y.before-change.ts` و `x/y.service.ts` در `apps/cms/src/modules/` است. `admin/…`، `shared/…` و `payload.config.ts` در `apps/cms/src/` است. «SDK» یعنی `shared/lib/_admin-sdk-copy.constants.ts` و «bundle» یعنی `shared/lib/_admin-translations.constants.ts`. این فایل‌ها هنوز ساخته نشده‌اند و در سند طراحی نام دارند: `admin/custom-orders/_account-card.comp.tsx`، `admin/custom-orders/_design-card.comp.tsx`، `admin/custom-orders/_next-step.util.ts`، `shared/lib/_admin-field-components.util.ts`، `admin/fields/percent-field.comp.client.tsx`، `fields/canonical-slug.util.ts`، `admin/lists/refund-order-link.comp.tsx`، `admin/lists/status-cell.comp.client.tsx`، `admin/lists/status-tabs.comp.client.tsx`، `admin/order-actions/_next-step.util.ts`، `admin/order-actions/_panel-view.comp.tsx`، `admin/order-actions/_refund-card.comp.tsx`، `admin/reviews/moderation-actions.comp.client.tsx`، `admin/start-page/view.comp.tsx`، `admin/theme/list.css`، `admin/work-queues/queues.constants.ts`، `custom-orders/labels.constants.ts`، `orders/labels.constants.ts`، `payments/refund-labels.constants.ts`، `shared/lib/_admin-sdk-copy.constants.ts`، `shared/lib/_admin-translations.constants.ts`، `shared/lib/_admin-view-<domain>.constants.ts`، `shared/lib/operation-error-text.util.ts`، `shared/ui/confirm-block.comp.client.tsx`، `shared/ui/next-step-card.comp.client.tsx`، `shared/ui/panel-frame.comp.client.tsx`، `shared/ui/staff-panel.hook.ts`، `shared/ui/timeline.comp.tsx`، `shared/ui/tracking-code-field.comp.client.tsx`. شماره بعد از «:» خط همان متن در کد امروز است و ممکن است جابه‌جا شود. متن‌هایی که در دو صفحه یکی هستند، یک فایل دارند.
+**برای سازنده.** `x/y.entity.ts`، `x/y.util.ts` و `x/y.constants.ts` در `packages/schema/src/modules/` است. `x/y.collection.ts`، `x/y.global.ts`، `x/y.before-change.ts` و `x/y.service.ts` در `apps/cms/src/modules/` است. `admin/…`، `shared/…` و `payload.config.ts` در `apps/cms/src/` است. «SDK» یعنی `shared/lib/_admin-sdk-copy.constants.ts` و «bundle» یعنی `shared/lib/_admin-translations.constants.ts`. شماره بعد از «:» خط همان متن در کد امروز است و ممکن است جابه‌جا شود. متن‌هایی که در دو صفحه یکی هستند، یک فایل دارند.
 
 ## ۱. منو، شروع کار و ورود
 
@@ -80,7 +80,8 @@
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| ورودی روزانه ۱ | داشبورد | شروع کار | — | shared/lib/_admin-navigation.constants.ts |
+| نام فروشگاه، بالای منو | — | کلاهت‌باکس | — | admin/rail/daily-links.comp.tsx |
+| ورودی روزانه ۱ | داشبورد | شروع کار | — | shared/lib/daily-collections.constants.ts |
 | ورودی روزانه ۲ | سفارش‌ها | بدون تغییر | — | orders/order.collection.ts |
 | ورودی روزانه ۳ | سفارش‌های اختصاصی | سفارش اختصاصی | — | custom-orders/custom-order.collection.ts |
 | ورودی روزانه ۴ | دیدگاه‌ها | نظرها | — | reviews/review.collection.ts |
@@ -100,13 +101,13 @@
 
 ### شروع کار
 
-این صفحه جای داشبورد را می‌گیرد. هر ردیف یک عدد و یک نام دارد و با یک کلیک همان فهرست را باز می‌کند. ردیفی که عددش صفر است، دیده نمی‌شود. زیر ردیف‌ها راهنمایی نمی‌آید، چون صفحه سفارش خودش کار بعدی را می‌گوید.
+این صفحه جای داشبورد را می‌گیرد. در دو کارت اول، هر ردیف یک عدد و یک نام دارد و با یک کلیک همان فهرست را باز می‌کند. ردیفی که عددش صفر است، دیده نمی‌شود. زیر ردیف‌ها راهنمایی نمی‌آید، چون صفحه سفارش خودش کار بعدی را می‌گوید.
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| عنوان صفحه | — | شروع کار | کارهایی که منتظر شماست، به ترتیب اهمیت. | admin/start-page/view.comp.tsx |
-| کارت اول | — | کارهای منتظر شما | — | admin/start-page/view.comp.tsx |
-| کارت دوم | — | در جریان | — | admin/start-page/view.comp.tsx |
+| عنوان صفحه | — | شروع کار | کارهایی که منتظر شماست، به ترتیب اهمیت. | admin/start-page/header.comp.tsx |
+| کارت اول | — | کارهای منتظر شما | — | admin/widgets/waiting-work.comp.tsx |
+| کارت دوم | — | در جریان | — | admin/widgets/ongoing-work.comp.tsx |
 | ردیف بازگشت وجه، فقط مدیر | — | بازگشت وجه در انتظار واریز | — | admin/work-queues/queues.constants.ts |
 | ردیف سفارش پرداخت‌شده | — | سفارش تازه | — | admin/work-queues/queues.constants.ts |
 | ردیف سفارش در حال آماده‌سازی | — | سفارش در حال آماده‌سازی | — | admin/work-queues/queues.constants.ts |
@@ -119,19 +120,50 @@
 | ردیف سفارش ارسال‌شده | — | سفارش در راه | — | admin/work-queues/queues.constants.ts |
 | ردیف سفارش اختصاصی ارسال‌شده | — | سفارش اختصاصی در راه | — | admin/work-queues/queues.constants.ts |
 | ردیف پیام در حال بررسی | — | پیام در حال بررسی | — | admin/work-queues/queues.constants.ts |
-| وقتی کاری نمانده است | — | فعلاً کاری منتظر شما نیست. | — | admin/start-page/view.comp.tsx |
-| وقتی عدد خوانده نشد | — | ؟ | تعداد خوانده نشد. فهرست را باز کنید. | admin/start-page/view.comp.tsx |
+| وقتی کاری نمانده است | — | فعلاً کاری منتظر شما نیست. | — | admin/widgets/waiting-work.comp.tsx |
+| وقتی چیزی در جریان نیست | — | فعلاً کاری در جریان نیست. | — | admin/widgets/ongoing-work.comp.tsx |
+| وقتی عدد خوانده نشد | — | ؟ | تعداد خوانده نشد. فهرست را باز کنید. | admin/work-queues |
+
+### کارت‌های دیگر شروع کار
+
+سه کارت آخر را فقط مدیر می‌بیند. «امروز» یعنی از نیمه‌شب تهران.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| وقتی یک کارت خوانده نشد | — | این بخش خوانده نشد. صفحه را دوباره باز کنید. | — | admin/widgets/widget-card.comp.tsx |
+| کارت سوم | — | قدیمی‌ترین سفارش‌های منتظر | — | admin/widgets/oldest-orders.comp.tsx |
+| زمان هر سفارش | — | ثبت سفارش: {۳ روز پیش} | — | admin/widgets/oldest-orders.comp.tsx |
+| کارت سوم، بدون سفارش | — | سفارشی منتظر رسیدگی نیست. | — | admin/widgets/oldest-orders.comp.tsx |
+| کارت چهارم | — | موجودی رو به پایان | — | admin/widgets/low-stock.comp.tsx |
+| موجودی هر مدل | — | {۲} عدد / ناموجود | — | admin/widgets/low-stock.comp.tsx |
+| پیوند به فهرست | — | همه مدل‌های رو به پایان | — | admin/widgets/low-stock.comp.tsx |
+| کارت چهارم، بدون کالا | — | موجودی هیچ کالایی رو به پایان نیست. | — | admin/widgets/low-stock.comp.tsx |
+| کارت پنجم، فقط مدیر | — | دریافتی فروشگاه | پولی که مشتریان پرداخت کرده‌اند. پرداخت دیرهنگام یا با مبلغ نادرست در آن نیست. | admin/widgets/income.comp.tsx |
+| سه عدد | — | امروز / ۷ روز گذشته / ۳۰ روز گذشته | — | admin/widgets/income.comp.tsx |
+| زیر هر عدد | — | {۱۲} پرداخت | — | admin/widgets/income.comp.tsx |
+| زیر هر عدد، اگر پولی برگشته باشد | — | بازگشت وجه: {مبلغ} تومان | — | admin/widgets/income.comp.tsx |
+| کارت ششم، فقط مدیر | — | پرفروش‌های ۳۰ روز گذشته | — | admin/widgets/best-sellers.comp.tsx |
+| فروش هر مدل | — | {۳۴} عدد | — | admin/widgets/best-sellers.comp.tsx |
+| کارت ششم، بدون فروش | — | در ۳۰ روز گذشته فروشی ثبت نشده است. | — | admin/widgets/best-sellers.comp.tsx |
+| کارت هفتم، فقط مدیر | — | پیامک و پرداخت | — | admin/widgets/system-health.comp.tsx |
+| اعتبار پیامک | — | اعتبار پیامک: {۱۲٬۰۰۰} ریال | آخرین بررسی: {زمان} | admin/widgets/system-health.comp.tsx |
+| اعتبار پیامک، بدون مقدار | — | خوانده نشده است | — | admin/widgets/system-health.comp.tsx |
+| پیامک خاموش | — | ارسال پیامک خاموش است. فقط کد ورود فرستاده می‌شود. | — | admin/widgets/system-health.comp.tsx |
+| پیامک ناموفق | — | پیامک ناموفق در ۲۴ ساعت گذشته | — | admin/widgets/system-health.comp.tsx |
+| پرداخت نامعمول | — | پرداخت دیرهنگام یا با مبلغ نادرست در ۳۰ روز گذشته | — | admin/widgets/system-health.comp.tsx |
+| پرداخت ثبت‌نشده | — | پرداختی که هنوز روی سفارش ثبت نشده است | — | admin/widgets/system-health.comp.tsx |
+| کارت هفتم، بدون مشکل | — | مشکلی دیده نشد. | — | admin/widgets/system-health.comp.tsx |
 
 ### جست‌وجو در شروع کار
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| نام کادر، برای صفحه‌خوان | — | جست‌وجو | — | admin/start-page/view.comp.tsx |
-| متن داخل کادر | — | شماره سفارش، موبایل یا نام مشتری | — | admin/start-page/view.comp.tsx |
-| دکمه | — | جست‌وجو | — | admin/start-page/view.comp.tsx |
-| عنوان کارت نتیجه | — | نتیجه جست‌وجو | — | admin/start-page/view.comp.tsx |
-| ردیف‌های نتیجه | — | سفارش / سفارش اختصاصی / مشتری / پیام | — | admin/start-page/view.comp.tsx |
-| بدون نتیجه | — | چیزی پیدا نشد. شماره یا نام را کامل بنویسید. | — | admin/start-page/view.comp.tsx |
+| نام کادر، برای صفحه‌خوان | — | جست‌وجو | — | admin/start-page/header.comp.tsx |
+| متن داخل کادر | — | شماره سفارش، موبایل یا نام مشتری | — | admin/start-page/header.comp.tsx |
+| دکمه | — | جست‌وجو | — | admin/start-page/header.comp.tsx |
+| عنوان کارت نتیجه | — | نتیجه جست‌وجو | — | admin/start-page/header.comp.tsx |
+| ردیف‌های نتیجه | — | سفارش / سفارش اختصاصی / مشتری / پیام | — | admin/start-page/header.comp.tsx |
+| بدون نتیجه | — | چیزی پیدا نشد. شماره یا نام را کامل بنویسید. | — | admin/start-page/header.comp.tsx |
 
 ### ورود به پنل
 
@@ -147,9 +179,9 @@
 | `authentication:username` | شماره همراه | شماره موبایل | — | bundle |
 | `general:password` | رمز عبور | رمز | — | bundle |
 | `authentication:login` | ورود | بدون تغییر | — | bundle |
-| `authentication:forgotPasswordQuestion` | رمز عبور خود را فراموش کرده‌اید؟ | بدون متن | — | payload.config.ts |
+| `authentication:forgotPasswordQuestion` | رمز عبور خود را فراموش کرده‌اید؟ | بدون متن؛ لینک با CSS پنهان است | — | admin/theme/frame.css |
 | `authentication:forgotPassword` | فراموشی رمز عبور | فراموشی رمز | — | bundle |
-| `authentication:forgotPasswordUsernameInstructions`، در صفحه فراموشی رمز | شماره همراه خود را وارد کنید. | رمز را فراموش کرده‌اید؟ به مدیر فروشگاه بگویید. | — | payload.config.ts |
+| `authentication:forgotPasswordUsernameInstructions`، در صفحه فراموشی رمز | شماره همراه خود را وارد کنید. | رمز را فراموش کرده‌اید؟ به مدیر فروشگاه بگویید. | — | bundle |
 | `error:usernameOrPasswordIncorrect` | شماره همراه یا رمز عبور اشتباه است. | شماره موبایل یا رمز اشتباه است. | — | bundle |
 | `error:userLocked` | این حساب به دلیل تلاش‌های ناموفق متعدد برای ورود، قفل شده است. | ورود این حساب تا ۱۵ دقیقه بسته است. بعد دوباره تلاش کنید یا به مدیر بگویید. | — | bundle |
 | `authentication:usernameNotValid` | شماره همراه واردشده معتبر نیست. | شماره موبایل معتبر نیست. | — | bundle |
@@ -174,6 +206,15 @@
 | `general:nothingFound` | موردی یافت نشد | این صفحه پیدا نشد | — | bundle |
 | `general:sorryNotFound` | متأسفانه، موردی مطابق با درخواست شما پیدا نشد. | شاید لینک آن عوض شده باشد یا اجازه دیدنش را نداشته باشید. | — | bundle |
 | `general:backToDashboard` | بازگشت به داشبورد | بازگشت به شروع کار | — | bundle |
+
+### صفحه‌ای که باز نشد
+
+وقتی سرور صفحه را نمی‌سازد، مثلاً چون پایگاه داده در دسترس نیست، این صفحه به جای صفحه انگلیسی Next می‌آید.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| عنوان | This page couldn’t load | صفحه باز نشد. | چند دقیقه دیگر دوباره تلاش کنید. اگر باز هم نشد، به مسئول فنی سایت خبر دهید. | admin/brand/global-error.page.client.tsx |
+| دکمه | Reload | تلاش دوباره | — | admin/brand/global-error.page.client.tsx |
 
 ### حساب من و بخش رمز
 
@@ -227,7 +268,10 @@
 | ستون فعال بودن | — | فعال / غیرفعال | — | admin/lists/status-cell.comp.client.tsx |
 | ستون نمایش پرسش در سایت | — | منتشرشده / پیش‌نویس | — | admin/lists/status-cell.comp.client.tsx |
 | ستون نمایش دسته‌بندی در صفحه اصلی | — | در صفحه اصلی | — | admin/lists/status-cell.comp.client.tsx |
-| کلمه کنار عدد در موبایل | — | موجودی / تعداد / حداقل سفارش / امتیاز / تعداد تلاش | — | admin/theme/list.css |
+| ستون هر تیک دیگر، وقتی روشن است | بله | نام همان بخش، مثل «نشانی پیش‌فرض» | — | admin/lists/status-cell.comp.client.tsx |
+| کلمه کنار عدد در موبایل | — | موجودی / تعداد / حداقل سفارش / امتیاز / ترتیب نمایش / تعداد تلاش / صورت‌حساب | — | admin/theme/list.css |
+| کلمه کنار مبلغ دوم در موبایل | — | هر عدد / جمع / بازگشت وجه / رایگان از | — | admin/theme/list.css |
+| کلمه کنار زمان دیدن اعلان در موبایل | — | زمان دیدن | — | admin/theme/list.css |
 
 ### لینک صفحه
 
@@ -254,12 +298,12 @@
 
 ### تاریخ و زمان
 
-همه تاریخ‌هایی که پنل خودش ثبت می‌کند، به شکل «۲ دی ۱۴۰۵، ۱۴:۳۰» دیده می‌شوند. فقط «تاریخ آخرین تغییر» قوانین و «تاریخ واریز» ساعت ندارند. سه جا هنوز تاریخ میلادی دارد: فهرست نسخه‌های قبلی، پیام «این مورد الان باز است» و پنجره انتشار مقاله در زمان دیگر.
+همه تاریخ‌هایی که پنل خودش ثبت می‌کند، به شکل «۲ دی ۱۴۰۵، ۱۴:۳۰» دیده می‌شوند. فقط «تاریخ آخرین تغییر» قوانین، «تاریخ واریز» و «شروع اعتبار» و «پایان اعتبار» کد تخفیف ساعت ندارند. سه جا هنوز تاریخ میلادی دارد: فهرست نسخه‌های قبلی، پیام «این مورد الان باز است» و پنجره انتشار مقاله در زمان دیگر.
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
 | راهنمای تقویم، فقط اگر با B7 موافق نباشید | — | برای سال بعد، تاریخ را بنویسید؛ مثلاً ۱۴۰۶/۰۱/۱۵. | — | shared/lib/_admin-field-components.util.ts |
-| تاریخ اشتباه | — | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | shared/lib/_admin-field-components.util.ts |
+| تاریخ اشتباه | — | تاریخ معتبر نیست. | — | @nexload-sdk/payload-fields |
 | `validation:notValidDate` | "{{value}}" یک تاریخ معتبر نیست. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | bundle |
 | `general:createdAt` | تاریخ ایجاد | تاریخ ثبت | — | bundle |
 | `general:updatedAt` | تاریخ به‌روزرسانی | آخرین تغییر | — | bundle |
@@ -270,19 +314,19 @@
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| خالی مانده | Invalid input: expected string, received undefined | «{نام بخش}» خالی است. آن را پر کنید. | — | payload.config.ts |
-| عدد نیست | Invalid input: expected number, received NaN | «{نام بخش}» باید عدد باشد؛ مثلاً ۱۲. | — | payload.config.ts |
-| عدد اعشاری | Invalid input: expected int, received number | «{نام بخش}» را بدون اعشار وارد کنید. | — | payload.config.ts |
-| عدد کوچک | Too small: expected number to be >=1 | «{نام بخش}» باید {کمترین} یا بیشتر باشد. | — | payload.config.ts |
-| عدد بزرگ | Too big: expected number to be <=10 | «{نام بخش}» باید {بیشترین} یا کمتر باشد. | — | payload.config.ts |
-| متن کوتاه | Too small: expected string to have >=3 characters | «{نام بخش}» کوتاه است. حداقل {کمترین} حرف بنویسید. | — | payload.config.ts |
-| متن بلند | Too big: expected string to have <=3 characters | «{نام بخش}» بلند است. حداکثر {بیشترین} حرف بنویسید. | — | payload.config.ts |
-| تاریخ اشتباه | Invalid ISO datetime | «{نام بخش}» تاریخ درستی نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | payload.config.ts |
-| شکل اشتباه | Invalid string: must match pattern /^a/ | «{نام بخش}» درست نوشته نشده است. دوباره بررسی کنید. | — | payload.config.ts |
-| ایمیل اشتباه | Invalid email address | ایمیل درست نوشته نشده است؛ مثلاً name@example.com. | — | payload.config.ts |
-| لینک اشتباه | Invalid URL | لینک را کامل وارد کنید؛ با ‎https:// شروع می‌شود. | — | payload.config.ts |
-| گزینه اشتباه | Invalid option: expected one of "a"\|"b" | برای «{نام بخش}» یکی از گزینه‌ها را انتخاب کنید. | — | payload.config.ts |
-| تعداد مورد کم | Too small: expected array to have >=1 items | به «{نام بخش}» حداقل {کمترین} مورد اضافه کنید. | — | payload.config.ts |
+| خالی مانده | Invalid input: expected string, received undefined | «{نام بخش}» خالی است. آن را پر کنید. | — | shared/lib/_validation-messages.util.ts |
+| عدد نیست | Invalid input: expected number, received NaN | «{نام بخش}» باید عدد باشد؛ مثلاً ۱۲. | — | shared/lib/_validation-messages.util.ts |
+| عدد اعشاری | Invalid input: expected int, received number | «{نام بخش}» را بدون اعشار وارد کنید. | — | shared/lib/_validation-messages.util.ts |
+| عدد کوچک | Too small: expected number to be >=1 | «{نام بخش}» باید {کمترین} یا بیشتر باشد. | — | shared/lib/_validation-messages.util.ts |
+| عدد بزرگ | Too big: expected number to be <=10 | «{نام بخش}» باید {بیشترین} یا کمتر باشد. | — | shared/lib/_validation-messages.util.ts |
+| متن کوتاه | Too small: expected string to have >=3 characters | «{نام بخش}» کوتاه است. حداقل {کمترین} حرف بنویسید. | — | shared/lib/_validation-messages.util.ts |
+| متن بلند | Too big: expected string to have <=3 characters | «{نام بخش}» بلند است. حداکثر {بیشترین} حرف بنویسید. | — | shared/lib/_validation-messages.util.ts |
+| تاریخ اشتباه | Invalid ISO datetime | «{نام بخش}» تاریخ درستی نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | shared/lib/_validation-messages.util.ts |
+| شکل اشتباه | Invalid string: must match pattern /^a/ | «{نام بخش}» درست نوشته نشده است. دوباره بررسی کنید. | — | shared/lib/_validation-messages.util.ts |
+| ایمیل اشتباه | Invalid email address | ایمیل درست نوشته نشده است؛ مثلاً name@example.com. | — | shared/lib/_validation-messages.util.ts |
+| لینک اشتباه | Invalid URL | لینک را کامل وارد کنید؛ با ‎https://‎ شروع می‌شود. | — | shared/lib/_validation-messages.util.ts |
+| گزینه اشتباه | Invalid option: expected one of "a"\|"b" | برای «{نام بخش}» یکی از گزینه‌ها را انتخاب کنید. | — | shared/lib/_validation-messages.util.ts |
+| تعداد مورد کم | Too small: expected array to have >=1 items | به «{نام بخش}» حداقل {کمترین} مورد اضافه کنید. | — | shared/lib/_validation-messages.util.ts |
 
 ### ابزارهای «مدل‌های کلاه» و «تنظیمات پیامک»
 
@@ -319,14 +363,16 @@
 |---|---|---|---|---|
 | در انتظار پرداخت | — | منتظر پرداخت مشتری است. فعلاً کاری لازم نیست. | — | admin/order-actions/_next-step.util.ts |
 | پرداخت‌شده | — | مبلغ پرداخت شده است. آماده‌سازی را شروع کنید. | — | admin/order-actions/_next-step.util.ts |
-| در حال آماده‌سازی، کد رهگیری لازم است | — | بسته را بفرستید، کد رهگیری را بنویسید و ارسال را ثبت کنید. | — | admin/order-actions/_next-step.util.ts |
-| در حال آماده‌سازی، کد رهگیری لازم نیست | — | بسته را بفرستید و ارسال را ثبت کنید. | — | admin/order-actions/_next-step.util.ts |
-| ارسال‌شده | — | وقتی بسته به مشتری رسید، تحویل را ثبت کنید. | — | admin/order-actions/_next-step.util.ts |
-| تحویل‌شده | — | سفارش به دست مشتری رسیده است و کار دیگری ندارد. | — | admin/order-actions/_next-step.util.ts |
-| لغوشده | — | این سفارش لغو شده است. | — | admin/order-actions/_next-step.util.ts |
-| لغوشده، وقتی بازگشت وجه باز است، فقط مدیر | — | این سفارش لغو شده است. واریز پول مشتری را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید. | — | admin/order-actions/_next-step.util.ts |
-| منقضی‌شده | — | مهلت پرداخت تمام شده و سفارش بسته شده است. | — | admin/order-actions/_next-step.util.ts |
-| خط آرام برای پشتیبان: پرداخت‌شده و در حال آماده‌سازی | — | برای لغو این سفارش به مدیر بگویید. | — | admin/order-actions/_next-step.util.ts |
+| در حال آماده‌سازی، کد رهگیری لازم است | — | بسته را بفرستید، کد رهگیری را بنویسید و ارسال را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| در حال آماده‌سازی، کد رهگیری لازم نیست | — | بسته را بفرستید و ارسال را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| ارسال‌شده | — | وقتی بسته به مشتری رسید، تحویل را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| تحویل‌شده | — | سفارش به دست مشتری رسیده است و کار دیگری ندارد. | — | shared/ui/next-step.constants.ts |
+| لغوشده | — | این سفارش لغو شده است. | — | shared/ui/next-step.constants.ts |
+| منقضی‌شده | — | مهلت پرداخت تمام شده و سفارش بسته شده است. | — | shared/ui/next-step.constants.ts |
+| هر وضعیتی، وقتی بازگشت وجه باز است، فقط مدیر: بعد از جمله همان وضعیت می‌آید | — | پول مشتری باید برگردد. واریز آن را در کارت «بازگشت وجه»، پایین همین صفحه، ثبت کنید. | — | admin/order-actions/_next-step.util.ts |
+| ↳ قبل از آن، در انتظار پرداخت | — | منتظر پرداخت مشتری است. | — | admin/order-actions/_next-step.util.ts |
+| ↳ قبل از آن، تحویل‌شده | — | سفارش به دست مشتری رسیده است. | — | admin/order-actions/_next-step.util.ts |
+| خط آرام برای پشتیبان: پرداخت‌شده و در حال آماده‌سازی | — | برای لغو این سفارش به مدیر بگویید. | — | shared/ui/next-step.constants.ts |
 
 ### جمله کار بعدی: سفارش اختصاصی
 
@@ -338,14 +384,14 @@
 | در حال تولید، مبلغی باقی مانده است | — | وقتی تولید تمام شد، آن را ثبت کنید. بعد از آن، مشتری باید {مبلغ} پرداخت کند. | — | admin/custom-orders/_next-step.util.ts |
 | در حال تولید، همه مبلغ پرداخت شده است | — | وقتی تولید تمام شد، آن را ثبت کنید. بعد از آن، سفارش آماده ارسال می‌شود. | — | admin/custom-orders/_next-step.util.ts |
 | در انتظار پرداخت باقی‌مانده | — | منتظر پرداخت {مبلغ} باقی‌مانده است. بعد از پرداخت، سفارش خودش آماده ارسال می‌شود. | — | admin/custom-orders/_next-step.util.ts |
-| آماده ارسال، کد رهگیری لازم است | — | بسته را بفرستید، کد رهگیری را بنویسید و ارسال را ثبت کنید. | — | admin/custom-orders/_next-step.util.ts |
-| آماده ارسال، کد رهگیری لازم نیست | — | بسته را بفرستید و ارسال را ثبت کنید. | — | admin/custom-orders/_next-step.util.ts |
-| ارسال‌شده | — | وقتی بسته به مشتری رسید، تحویل را ثبت کنید. | — | admin/custom-orders/_next-step.util.ts |
-| تحویل‌شده | — | سفارش به دست مشتری رسیده است و کار دیگری ندارد. | — | admin/custom-orders/_next-step.util.ts |
-| لغوشده | — | این سفارش لغو شده است. | — | admin/custom-orders/_next-step.util.ts |
-| منقضی‌شده | — | مهلت پرداخت تمام شده و سفارش بسته شده است. | — | admin/custom-orders/_next-step.util.ts |
+| آماده ارسال، کد رهگیری لازم است | — | بسته را بفرستید، کد رهگیری را بنویسید و ارسال را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| آماده ارسال، کد رهگیری لازم نیست | — | بسته را بفرستید و ارسال را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| ارسال‌شده | — | وقتی بسته به مشتری رسید، تحویل را ثبت کنید. | — | shared/ui/next-step.constants.ts |
+| تحویل‌شده | — | سفارش به دست مشتری رسیده است و کار دیگری ندارد. | — | shared/ui/next-step.constants.ts |
+| لغوشده | — | این سفارش لغو شده است. | — | shared/ui/next-step.constants.ts |
+| منقضی‌شده | — | مهلت پرداخت تمام شده و سفارش بسته شده است. | — | shared/ui/next-step.constants.ts |
 | خط آرام برای پشتیبان: بیعانه پرداخت‌شده، در حال بررسی طرح، در حال تولید | — | لغو و تغییر مبلغ این سفارش فقط با مدیر است. | — | admin/custom-orders/_next-step.util.ts |
-| خط آرام برای پشتیبان: در انتظار بیعانه، در انتظار باقی‌مانده، آماده ارسال | — | برای لغو این سفارش به مدیر بگویید. | — | admin/custom-orders/_next-step.util.ts |
+| خط آرام برای پشتیبان: در انتظار بیعانه، در انتظار باقی‌مانده، آماده ارسال | — | برای لغو این سفارش به مدیر بگویید. | — | shared/ui/next-step.constants.ts |
 
 ### کارت سفارش و دکمه‌ها
 
@@ -357,12 +403,12 @@
 | کارت گیرنده، در حال آماده‌سازی و آماده ارسال | — | گیرنده | — | shared/ui/next-step-card.comp.client.tsx |
 | ردیف‌های کارت گیرنده | — | نام / شماره موبایل / نشانی / کد پستی | — | shared/ui/next-step-card.comp.client.tsx |
 | دکمه سفارش | شروع آماده‌سازی | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
-| دکمه هر دو نوع | ثبت ارسال | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
-| دکمه هر دو نوع | ثبت تحویل | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
+| دکمه هر دو نوع | ثبت ارسال | بدون تغییر | — | shared/ui/order-deeds.constants.ts |
+| دکمه هر دو نوع | ثبت تحویل | بدون تغییر | — | shared/ui/order-deeds.constants.ts |
 | دکمه سفارش اختصاصی | شروع بررسی طرح | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 | دکمه سفارش اختصاصی | شروع تولید | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 | دکمه سفارش اختصاصی، در حال تولید | ارسال برای تسویه حساب / آماده ارسال | ثبت پایان تولید | — | admin/custom-orders/_panel-view.comp.tsx |
-| دکمه آرام، هر دو نوع | لغو سفارش | بدون تغییر | — | admin/order-actions/_panel-view.comp.tsx |
+| دکمه آرام، هر دو نوع | لغو سفارش | بدون تغییر | — | shared/ui/cancel-order.comp.client.tsx |
 | دکمه آرام، فقط مدیر | ثبت تعدیل | تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه آرام، سفارش اختصاصی | چاپ کارت کارگاه | بدون تغییر | — | admin/custom-orders/_panel-view.comp.tsx |
 
@@ -372,10 +418,12 @@
 |---|---|---|---|---|
 | نام کادر | کد رهگیری مرسوله | کد رهگیری | — | shared/ui/tracking-code-field.comp.client.tsx |
 | نام کادر، وقتی لازم نیست | — | کد رهگیری (اختیاری) | — | shared/ui/tracking-code-field.comp.client.tsx |
-| کد خالی، وقتی لازم است | — | کد رهگیری را بنویسید. | — | shared/ui/tracking-code-field.comp.client.tsx |
-| کد اشتباه | — | کد رهگیری باید ۳ تا ۶۴ حرف انگلیسی، عدد یا خط تیره باشد. | — | shared/ui/tracking-code-field.comp.client.tsx |
+| کد خالی، وقتی لازم است | — | کد رهگیری را بنویسید. | — | shared/lib/tracking-code.util.ts |
+| کد اشتباه | — | کد رهگیری باید ۳ تا ۶۴ حرف انگلیسی، عدد یا خط تیره باشد. | — | shared/lib/tracking-code.util.ts |
 | دکمه آرام، سفارش اختصاصی آماده ارسال | ثبت کد رهگیری | فقط ذخیره کد | — | shared/ui/tracking-code-field.comp.client.tsx |
 | دکمه آرام، هر دو نوع بعد از ارسال | ثبت / ویرایش کد رهگیری | اصلاح کد رهگیری | برای کد تازه، پیامکی به مشتری فرستاده نمی‌شود. | shared/ui/tracking-code-field.comp.client.tsx |
+| دکمه آرام، سفارش اختصاصی که بدون کد فرستاده شده است | ثبت / ویرایش کد رهگیری | ثبت کد رهگیری | برای کد تازه، پیامکی به مشتری فرستاده نمی‌شود. | shared/ui/tracking-code-field.comp.client.tsx |
+| کادر اصلاح کد: دکمه ذخیره | — | ذخیره کد | — | shared/ui/tracking-code-field.comp.client.tsx |
 | لینک، بعد از ارسال | پیگیری مرسوله | بدون تغییر | — | shared/ui/tracking-code-field.comp.client.tsx |
 
 ### پرسش قبل از لغو یا رد
@@ -384,16 +432,16 @@
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| لغو سفارش پرداخت‌نشده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. | — | shared/ui/confirm-block.comp.client.tsx |
-| لغو سفارش پرداخت‌شده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید. | — | shared/ui/confirm-block.comp.client.tsx |
-| لغو سفارش اختصاصی | — | سفارش بسته می‌شود. پول خودکار برنمی‌گردد؛ اگر مشتری پولی داده است، جداگانه برگردانید. | — | shared/ui/confirm-block.comp.client.tsx |
-| رد بازگشت وجه | — | این کار برگشت ندارد و پولی به مشتری داده نمی‌شود. | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل لغو سفارش | دلیل لغو | دلیل لغو (فقط همکاران می‌بینند) | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل لغو سفارش اختصاصی | دلیل لغو سفارش | دلیل لغو (مشتری این متن را می‌بیند) | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل رد بازگشت وجه | دلیل رد | بدون تغییر | — | shared/ui/confirm-block.comp.client.tsx |
-| دلیل خالی | — | دلیل را بنویسید. | — | shared/ui/confirm-block.comp.client.tsx |
-| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | shared/ui/confirm-block.comp.client.tsx |
-| دکمه قرمز رد | — | بله، بازگشت وجه رد شود | — | shared/ui/confirm-block.comp.client.tsx |
+| لغو سفارش پرداخت‌نشده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. | — | admin/order-actions/_cancel-consequence.util.ts |
+| لغو سفارش پرداخت‌شده | — | سفارش بسته می‌شود و کالاها دوباره قابل فروش می‌شوند. یک «بازگشت وجه» هم باز می‌شود تا پول مشتری را برگردانید. | — | admin/order-actions/_cancel-consequence.util.ts |
+| لغو سفارش اختصاصی | — | سفارش بسته می‌شود. پول خودکار برنمی‌گردد؛ اگر مشتری پولی داده است، جداگانه برگردانید. | — | admin/custom-orders/_panel-view.comp.tsx |
+| رد بازگشت وجه | — | این کار برگشت ندارد و پولی به مشتری داده نمی‌شود. | — | admin/order-actions/_refund-card.comp.tsx |
+| دلیل لغو سفارش | دلیل لغو | دلیل لغو (فقط همکاران می‌بینند) | — | admin/order-actions/_panel-view.comp.tsx |
+| دلیل لغو سفارش اختصاصی | دلیل لغو سفارش | دلیل لغو (مشتری این متن را می‌بیند) | — | admin/custom-orders/_panel-view.comp.tsx |
+| دلیل رد بازگشت وجه | دلیل رد | بدون تغییر | — | admin/order-actions/_refund-card.comp.tsx |
+| دلیل خالی | — | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
+| دکمه قرمز لغو | — | بله، سفارش لغو شود | — | shared/ui/cancel-order.comp.client.tsx |
+| دکمه قرمز رد | — | بله، بازگشت وجه رد شود | — | admin/order-actions/_refund-card.comp.tsx |
 | دکمه برگشت | — | انصراف | — | shared/ui/confirm-block.comp.client.tsx |
 
 ### کارت بازگشت وجه
@@ -409,8 +457,8 @@
 | حساب مشتری ثبت نشده است | مقصد بازپرداخت هنوز ثبت نشده است. | مشتری هنوز شماره شبا یا کارت نداده است. با او تماس بگیرید. | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر اول | شناسه انتقال | شماره پیگیری واریز | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر دوم | تاریخ انتقال (خالی یعنی امروز) | تاریخ واریز | اگر خالی بماند، تاریخ امروز ثبت می‌شود. | admin/order-actions/_refund-card.comp.tsx |
-| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۱۰/۳۰ بنویسید. | — | admin/order-actions/_refund-card.comp.tsx |
-| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | admin/order-actions/_refund-card.comp.tsx |
+| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۰۷/۱۵ بنویسید. | — | admin/order-actions/_settlement-check.util.ts |
+| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | admin/order-actions/_settlement-check.util.ts |
 | دکمه اصلی | ثبت پرداخت بازپرداخت | ثبت واریز | بعد از ثبت، دیگر نمی‌توانید آن را تغییر دهید. | admin/order-actions/_refund-card.comp.tsx |
 | دکمه آرام | رد بازپرداخت | رد بازگشت وجه | — | admin/order-actions/_refund-card.comp.tsx |
 
@@ -420,14 +468,24 @@
 |---|---|---|---|---|
 | عنوان کارت | — | کلاه و طرح | — | admin/custom-orders/_design-card.comp.tsx |
 | جدول تعداد | نیاز پارچه و جدول رنگ × سایز | تعداد هر رنگ و سایز، و پارچه لازم | — | admin/custom-orders/fabric-need.comp.tsx |
+| مدل و پارچه بالای جدول | مدل / پارچه (هر طاقه {طول}) | بدون تغییر | — | admin/custom-orders/fabric-need.comp.tsx |
+| ستون‌های جدول | رنگ / {سایزها} / تعداد / متر لازم / طاقهٔ کامل + متر اضافه | بدون تغییر | — | admin/custom-orders/_color-size-table.comp.tsx |
+| ردیف آخر جدول | تعداد کل سفارش | بدون تغییر | — | admin/custom-orders/_color-size-table.comp.tsx |
+| پارچه لازم در جدول | {تعداد} طاقه کامل / {تعداد} طاقه + {متر} متر / {متر} متر | بدون تغییر | — | admin/custom-orders/fabric-need.util.ts |
 | بخش چاپ | تزئینات و فایل‌های طرح | چاپ، گلدوزی و فایل‌ها | — | admin/custom-orders/_placements.comp.tsx |
 | بدون چاپ | بدون تزئین | بدون چاپ و گلدوزی | — | admin/custom-orders/_placements.comp.tsx |
+| هزینه هر چاپ | {مبلغ} برای هر عدد | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
 | فایل طرح | فایل فعال / آپلودکننده | فایل فعلی / فرستنده | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه فایل | دانلود فایل فعال | دانلود فایل فعلی | — | admin/custom-orders/_placements.comp.tsx |
 | بدون فایل | فایل فعالی ثبت نشده است. | هنوز فایلی فرستاده نشده است. | — | admin/custom-orders/_placements.comp.tsx |
 | تعویض فایل | جایگزینی فایل طرح / دلیل جایگزینی (الزامی) | تعویض فایل طرح / دلیل تعویض | — | admin/custom-orders/_placements.comp.tsx |
 | دکمه تعویض | ثبت جایگزینی فایل | تعویض فایل | — | admin/custom-orders/_placements.comp.tsx |
+| دکمه انتخاب فایل | متن مرورگر، مثل Choose File | انتخاب فایل | — | admin/custom-orders/_file-field.comp.tsx |
+| کنار دکمه، قبل از انتخاب | متن مرورگر، مثل No file chosen | فایلی انتخاب نشده است | — | admin/custom-orders/_file-field.comp.tsx |
+| فایل انتخاب نشده است | — | فایل تازه را انتخاب کنید. | — | admin/custom-orders/_file-field.comp.tsx |
+| فایل خوانده نمی‌شود | — | این فایل خوانده نشد. دوباره انتخابش کنید. | — | admin/custom-orders/_operations.adapter.ts |
 | فایل‌های قبلی | تاریخچه فایل‌های قبلی / جایگزین‌شده | فایل‌های قبلی / تعویض‌شده | — | admin/custom-orders/_placements.comp.tsx |
+| دکمه فایل قبلی | دانلود | بدون تغییر | — | admin/custom-orders/_placements.comp.tsx |
 | یادداشت مشتری | یادداشت سفارش | یادداشت مشتری | — | admin/custom-orders/_design-card.comp.tsx |
 
 ### کارت «حساب سفارش» در سفارش اختصاصی
@@ -440,10 +498,12 @@
 | فهرست خالی | — | مبلغ این سفارش تغییر نکرده است. | — | admin/custom-orders/_account-card.comp.tsx |
 | جدول پرداخت‌های داخل کارت | پرداختی ثبت نشده است. | بدون متن | — | admin/custom-orders/_account-card.comp.tsx |
 | کادر مبلغ، فقط مدیر | مبلغ تعدیل (تومان، مثبت یا منفی) | مبلغ به تومان | برای کم کردن، عدد منفی وارد کنید. | admin/custom-orders/_account-card.comp.tsx |
-| کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
+| کادر دلیل | دلیل تعدیل (الزامی) | دلیل تغییر مبلغ (مشتری این متن را می‌بیند) | — | admin/custom-orders/_account-card.comp.tsx |
 | دکمه | ثبت تعدیل | ثبت تغییر مبلغ | — | admin/custom-orders/_account-card.comp.tsx |
-| مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_account-card.comp.tsx |
-| دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | admin/custom-orders/_account-card.comp.tsx |
+| مبلغ اشتباه | مبلغ تعدیل باید عدد صحیح غیرصفر (به تومان) باشد. | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/custom-orders/_adjustment-check.util.ts |
+| کم کردن بیشتر از کل مبلغ | — | این مبلغ از کل مبلغ سفارش بیشتر است. | — | admin/custom-orders/_adjustment-check.util.ts |
+| زیر کادر، وقتی مبلغ خوانده شد | — | مبلغی که ثبت می‌شود: {مبلغ} | — | admin/custom-orders/_adjustment-check.util.ts |
+| دلیل خالی | دلیل تعدیل الزامی است. | دلیل را بنویسید. | — | shared/ui/panel-reason-field.comp.tsx |
 
 ### تاریخچه سفارش
 
@@ -452,23 +512,26 @@
 | عنوان | رویدادهای سفارش | تاریخچه سفارش | — | shared/ui/timeline.comp.tsx |
 | خالی | رویدادی ثبت نشده است. | هنوز کاری برای این سفارش ثبت نشده است. | — | shared/ui/timeline.comp.tsx |
 | انجام‌دهنده | کارمند / سرویس / سیستم | همکار / سامانه / سامانه | — | shared/ui/timeline.comp.tsx |
+| اصلاح کد بعد از ارسال | — | اصلاح کد رهگیری | — | admin/order-actions/_events.comp.tsx |
+| ذخیره کد قبل از ارسال، سفارش اختصاصی | ثبت کد رهگیری | بدون تغییر | — | admin/custom-orders/_events.comp.tsx |
+| اصلاح کد، سفارش اختصاصی | اصلاح کد رهگیری | بدون تغییر | — | admin/custom-orders/_events.comp.tsx |
 
 ### پیام کوتاه بعد از هر کار
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
 | شروع آماده‌سازی | — | آماده‌سازی شروع شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ثبت ارسال، هر دو نوع | — | ارسال ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ثبت تحویل، هر دو نوع | — | تحویل ثبت شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| لغو، هر دو نوع | — | سفارش لغو شد. | — | admin/order-actions/_panel-view.comp.tsx |
-| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | shared/ui/tracking-code-field.comp.client.tsx |
+| ثبت ارسال، هر دو نوع | — | ارسال ثبت شد. | — | shared/ui/order-deeds.constants.ts |
+| ثبت تحویل، هر دو نوع | — | تحویل ثبت شد. | — | shared/ui/order-deeds.constants.ts |
+| لغو، هر دو نوع | — | سفارش لغو شد. | — | shared/ui/order-deeds.constants.ts |
+| ذخیره یا اصلاح کد، هر دو نوع | — | کد رهگیری ذخیره شد. | — | shared/ui/order-deeds.constants.ts |
 | ثبت واریز | — | واریز ثبت شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | رد بازگشت وجه | — | بازگشت وجه رد شد. | — | admin/order-actions/_refund-card.comp.tsx |
 | شروع بررسی طرح | — | بررسی طرح شروع شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 | شروع تولید | — | تولید شروع شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 | ثبت پایان تولید | — | پایان تولید ثبت شد. | — | admin/custom-orders/_panel-view.comp.tsx |
-| ثبت تغییر مبلغ | — | تغییر مبلغ ثبت شد. | — | admin/custom-orders/_account-card.comp.tsx |
-| تعویض فایل | — | فایل طرح عوض شد. | — | admin/custom-orders/_design-card.comp.tsx |
+| ثبت تغییر مبلغ | — | تغییر مبلغ ثبت شد. | — | admin/custom-orders/_panel-view.comp.tsx |
+| تعویض فایل | — | فایل طرح عوض شد. | — | admin/custom-orders/_panel-view.comp.tsx |
 
 ### وقتی کاری انجام نمی‌شود
 
@@ -481,7 +544,7 @@
 | دکمه کنار آن | — | تلاش دوباره | — | shared/ui/panel-frame.comp.client.tsx |
 | فرم ذخیره‌نشده، فقط مدیر | — | اول تغییرهای فرم را ذخیره کنید. | — | shared/ui/staff-panel.hook.ts |
 | `CONFLICT` | درخواست با وضعیت فعلی سازگار نیست. | انجام نشد؛ وضعیت این سفارش عوض شده است. دوباره نگاه کنید. | — | shared/lib/operation-error-text.util.ts |
-| `CONFLICT` هنگام لغو | — | لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است. | — | admin/order-actions/_panel-view.comp.tsx |
+| `CONFLICT` هنگام لغو | — | لغو نشد. یا وضعیت سفارش عوض شده، یا پرداخت مشتری در حال بررسی است. | — | shared/ui/order-deeds.constants.ts |
 | `CONFLICT` هنگام ثبت واریز | — | ثبت نشد. یا این شماره پیگیری قبلاً ثبت شده، یا وضعیت بازگشت وجه عوض شده است. | — | admin/order-actions/_refund-card.comp.tsx |
 | `BAD_REQUEST` | درخواست ارسال‌شده نامعتبر است. | بخشی از اطلاعات خالی یا نادرست است. دوباره بررسی کنید. | — | shared/lib/operation-error-text.util.ts |
 | `FORBIDDEN` | اجازه انجام این عملیات را ندارید. | شما اجازه این کار را ندارید. از مدیر بخواهید انجام دهد. | — | shared/lib/operation-error-text.util.ts |
@@ -489,6 +552,7 @@
 | `RATE_LIMITED` | تعداد درخواست‌ها بیش از حد مجاز است. | کمی صبر کنید و دوباره تلاش کنید. | — | shared/lib/operation-error-text.util.ts |
 | `UNAUTHORIZED` | ابتدا وارد حساب کاربری شوید. | از پنل خارج شده‌اید. دوباره وارد شوید. | — | shared/lib/operation-error-text.util.ts |
 | خطای بی‌نام | انجام عملیات ناموفق بود. | انجام نشد. دوباره تلاش کنید؛ اگر باز هم نشد، به مسئول فنی سایت خبر دهید. | — | shared/lib/operation-error-text.util.ts |
+| جواب یک کار نرسیده است | — | معلوم نیست این کار ثبت شد یا نه. همین صفحه را نگاه کنید و اگر ثبت نشده بود، دوباره انجام دهید. | — | shared/ui/_panel-call.service.ts |
 
 ## ۴. صفحه‌های سفارش
 
@@ -692,7 +756,7 @@
 | `goodsTotal` | جمع کالا (تومان) | جمع کالاها | — | custom-orders/custom-order.entity.ts |
 | `taxAmount` | مالیات بر ارزش افزوده (تومان) | مالیات بر ارزش افزوده | (فنی) | custom-orders/custom-order.entity.ts |
 | `taxAddedToTotal` | مالیات اضافه‌شده به جمع (تومان) | مالیات اضافه‌شده به مبلغ سفارش | — | custom-orders/custom-order.entity.ts |
-| `orderTotal` | مبلغ کل سفارش (تومان) | مبلغ کل سفارش | — | custom-orders/custom-order.entity.ts |
+| `orderTotal` | مبلغ کل سفارش (تومان) | جمع سفارش | — | custom-orders/custom-order.entity.ts |
 | `depositRateBasisPoints` | نرخ بیعانه (صدم درصد) | درصد بیعانه | (فنی) | custom-orders/custom-order.entity.ts |
 | `depositAmount` | مبلغ بیعانه (تومان) | مبلغ بیعانه | — | custom-orders/custom-order.entity.ts |
 | `shippingAmount` | هزینه ارسال (تومان) | هزینه ارسال | — | custom-orders/custom-order.entity.ts |
@@ -814,7 +878,7 @@
 | نام صفحه | تعدیل سفارش اختصاصی / تعدیل‌های سفارش اختصاصی | تغییر مبلغ / تغییرهای مبلغ سفارش اختصاصی | مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید. | custom-orders/adjustment.collection.ts |
 | `customOrder` | سفارش اختصاصی | بدون تغییر | — | custom-orders/adjustment.entity.ts |
 | `amount` | مبلغ تعدیل (تومان) | مبلغ اضافه یا کم‌شده (تومان) | برای کم کردن مبلغ، عدد منفی وارد کنید. | custom-orders/adjustment.entity.ts |
-| `reason` | دلیل تعدیل | دلیل تغییر مبلغ | — | custom-orders/adjustment.entity.ts |
+| `reason` | دلیل تعدیل | دلیل تغییر مبلغ (مشتری این متن را می‌بیند) | — | custom-orders/adjustment.entity.ts |
 | `actorId` | شناسه اقدام‌کننده | کد داخلی انجام‌دهنده | (فنی) | custom-orders/adjustment.entity.ts |
 | `actorName` | نام اقدام‌کننده | انجام‌دهنده | — | custom-orders/adjustment.entity.ts |
 
@@ -991,6 +1055,7 @@
 | `email` | ایمیل | بدون تغییر | (فنی) | bundle |
 | `username` | شماره همراه | شماره موبایل | همکار با این شماره وارد پنل می‌شود. با ۰۹ بنویسید. فقط هنگام ساخت حساب دیده می‌شود. | auth/staff.entity.ts |
 | به جای شماره، در حساب ساخته‌شده | — | شماره موبایل بعد از ساخت حساب نمایش داده نمی‌شود. | — | shared/lib/_admin-view-access.constants.ts |
+| به جای جمله بالا، در حساب خودِ پشتیبان | — | برای ذخیره، شماره موبایل خودتان را وارد کنید. شماره موبایل حساب شما عوض نمی‌شود. | — | shared/lib/_admin-view-access.constants.ts |
 
 ### حساب‌های اتصال فنی — `service-accounts` (فقط مدیر)
 
@@ -1008,7 +1073,7 @@
 | `active` | فعال | بدون تغییر | — | auth/service-account.entity.ts |
 | `enableAPIKey` | فعال‌سازی کلید API | کلید اتصال فعال باشد | — | bundle |
 | `apiKey` | کلید API | کلید اتصال | — | bundle |
-| `hasAPIKey` | — | کلید اتصال ثبت شده است | — | bundle |
+| `hasAPIKey` | — | کلید اتصال ثبت شده است | — | auth/service-account.collection.ts |
 | `authentication:generateNewAPIKey` | تولید کلید API جدید | ساختن کلید اتصال تازه | — | bundle |
 | `authentication:confirmGeneration` | تأیید تولید | ساختن کلید تازه | — | bundle |
 | `authentication:generatingNewAPIKeyWillInvalidate` | با تولید کلید جدید، کلید API فعلی شما <1>باطل</1> خواهد شد. … | با ساختن کلید تازه، کلید قبلی <1>از کار می‌افتد</1>. ادامه می‌دهید؟ | — | bundle |
@@ -1051,15 +1116,14 @@
 | `title` | عنوان | نام مدل | مثلاً «مشکی، سایز بزرگ». | catalog/product-variant.entity.ts |
 | `price` | قیمت | قیمت فروش | قیمتی که مشتری برای یک عدد می‌پردازد. | catalog/product-variant.entity.ts |
 | `compareAtPrice` | قیمت پیش از تخفیف | قیمت قبل از تخفیف | فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد. | catalog/product-variant.entity.ts |
-| `stockQuantity` | موجودی | بدون تغییر | تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. | catalog/product-variant.entity.ts |
+| `stockQuantity` | موجودی | بدون تغییر | تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. عدد را با رقم انگلیسی وارد کنید. | catalog/product-variant.entity.ts |
 | `active` | فعال | بدون تغییر | اگر خاموش باشد، مشتری این مدل را نمی‌بیند. | catalog/product-variant.entity.ts |
 | `pricingTiers` | سطح‌های قیمت تعدادی | تخفیف خرید تعدادی | از کمترین تعداد شروع کنید؛ مثلاً از ۱۰ عدد ۵ درصد و از ۵۰ عدد ۱۰ درصد. | catalog/product-variant.entity.ts |
-| ↳ نام ردیف | پله قیمت / پله‌های قیمت | پله تخفیف / پله‌های تخفیف | — | catalog/product-variant.collection.ts |
+| ↳ نام ردیف | پله قیمت / پله‌های قیمت | پله تخفیف / پله‌های تخفیف | — | catalog/product-variant.entity.ts |
 | `pricingTiers.minimumQuantity` | حداقل تعداد خرید | از چند عدد به بالا | — | catalog/product-variant.entity.ts |
 | `pricingTiers.discountBasisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | catalog/product-variant.entity.ts |
 | بخش | — | مشخصات | — | shared/lib/_admin-view-catalog.constants.ts |
 | بخش | — | قیمت و موجودی | — | shared/lib/_admin-view-catalog.constants.ts |
-| بخش | — | تخفیف خرید تعدادی | — | shared/lib/_admin-view-catalog.constants.ts |
 
 ### دسته‌بندی‌ها — `categories`
 
@@ -1147,7 +1211,7 @@
 | ↳ گزینه‌های دیگر | مبلغ ثابت، درصدی | بدون تغییر | — | checkout/discount.entity.ts |
 | `fixedAmount` | مبلغ ثابت تخفیف | مبلغ تخفیف | — | checkout/discount.entity.ts |
 | `basisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | checkout/discount.entity.ts |
-| `minSubtotal` | حداقل مبلغ سفارش | حداقل مبلغ خرید | کد فقط برای خرید از این مبلغ به بالا کار می‌کند. بدون حداقل، صفر وارد کنید. | checkout/discount.entity.ts |
+| `minSubtotal` | حداقل مبلغ سفارش | حداقل مبلغ خرید | جمع کالاهای مشمول این کد باید حداقل این مبلغ باشد. بدون حداقل، صفر وارد کنید. | checkout/discount.entity.ts |
 | `maxDiscount` | حداکثر تخفیف | سقف مبلغ تخفیف | خالی یعنی بدون سقف. | checkout/discount.entity.ts |
 | `startsAt` | شروع اعتبار | بدون تغییر | کد از ابتدای این روز کار می‌کند. | checkout/discount.entity.ts |
 | `endsAt` | پایان اعتبار | بدون تغییر | کد تا پایان این روز کار می‌کند. | checkout/discount.entity.ts |
@@ -1205,7 +1269,7 @@
 | `allowedFabrics` | پارچه‌های مجاز | پارچه‌های قابل انتخاب | — | custom-orders/hat-model.entity.ts |
 | `allowedSizes` | سایزهای مجاز | سایزهای قابل انتخاب | — | custom-orders/hat-model.entity.ts |
 | `placements` | جایگاه‌های چاپ و گلدوزی | جایگاه‌های طرح | جاهایی از کلاه که می‌شود روی آن‌ها چاپ یا گلدوزی کرد. | custom-orders/hat-model.entity.ts |
-| ↳ نام ردیف | محل چاپ / محل‌های چاپ | جایگاه طرح / جایگاه‌های طرح | — | custom-orders/hat-model.collection.ts |
+| ↳ نام ردیف | محل چاپ / محل‌های چاپ | جایگاه طرح / جایگاه‌های طرح | — | custom-orders/hat-model.entity.ts |
 | `placements.code` | کد جایگاه | بدون تغییر | یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً front. | custom-orders/hat-model.entity.ts |
 | `placements.title` | عنوان جایگاه | نام جایگاه | مثلاً «جلوی کلاه». | custom-orders/hat-model.entity.ts |
 | `placements.allowedMethods` | روش‌های چاپ مجاز | روش‌های قابل انتخاب | — | custom-orders/hat-model.entity.ts |
@@ -1225,7 +1289,7 @@
 | `boltLengthCm` | طول طاقه (سانتی‌متر) | بدون تغییر | — | custom-orders/fabric.entity.ts |
 | `boltPrice` | قیمت طاقه (تومان) | قیمت هر طاقه | — | custom-orders/fabric.entity.ts |
 | `colors` | رنگ‌ها | بدون تغییر | — | custom-orders/fabric.entity.ts |
-| ↳ نام ردیف | رنگ / رنگ‌ها | بدون تغییر | — | custom-orders/fabric.collection.ts |
+| ↳ نام ردیف | رنگ / رنگ‌ها | بدون تغییر | — | custom-orders/fabric.entity.ts |
 | `colors.code` | کد رنگ | بدون تغییر | یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً black. | custom-orders/fabric.entity.ts |
 | `colors.title` | نام رنگ | بدون تغییر | — | custom-orders/fabric.entity.ts |
 | `colors.hex` | کد هگز | کد نمایش رنگ | رنگی که مشتری در سایت می‌بیند؛ مثلاً ‎#1A1A1A برای مشکی. | custom-orders/fabric.entity.ts |
@@ -1321,10 +1385,10 @@
 |---|---|---|---|---|
 | نام صفحه | منو | منوی سایت | لینک‌هایی که مشتری در منوی بالای سایت می‌بیند. | content/navigation.global.ts |
 | `items` | اقلام | لینک‌های منو | — | content/navigation.entity.ts |
-| ↳ نام ردیف | پیوند / پیوندها | لینک / لینک‌ها | — | content/navigation.global.ts |
+| ↳ نام ردیف | پیوند / پیوندها | لینک / لینک‌ها | — | content/navigation.entity.ts |
 | `items.label` | عنوان | عنوان لینک | — | content/navigation.entity.ts |
 | `items.newTab` | بازشدن در زبانه جدید | در پنجره دیگری باز شود | — | content/navigation.entity.ts |
-| `items.url` | پیوند | لینک | مثلاً ‎/products، یا یک لینک کامل که با ‎https:// شروع می‌شود. | content/navigation.entity.ts |
+| `items.url` | پیوند | لینک | مثلاً ‎/products، یا یک لینک کامل که با ‎https://‎ شروع می‌شود. | content/navigation.entity.ts |
 | `items.sortOrder` | ترتیب نمایش | بدون تغییر | عدد کوچک‌تر، زودتر دیده می‌شود. | content/navigation.entity.ts |
 
 ### قوانین و حریم خصوصی — `legal-pages` (فقط مدیر)
@@ -1340,7 +1404,6 @@
 | همه `*.seoTitle` | عنوان سئو | عنوان در گوگل | حداکثر ۷۰ حرف. | content/legal-pages.entity.ts |
 | `privacy` | حریم خصوصی | بدون تغییر | — | content/legal-pages.entity.ts |
 | `returns` | رویه بازگرداندن کالا | بازگرداندن کالا | — | content/legal-pages.entity.ts |
-| بخش، در هر سه زبانه | — | لینک و گوگل | — | shared/lib/_admin-view-content.constants.ts |
 
 ## ۸. تنظیمات فروشگاه
 
@@ -1384,7 +1447,7 @@
 | نام صفحه | راه‌های ارتباطی | بدون تغییر | شماره‌ها و شبکه‌های اجتماعی فروشگاه. برای هر کدام تعیین کنید کجای سایت دیده شود. | content/contact-channels.global.ts |
 | `bannerText` | متن بنر اطلاع‌رسانی | متن نوار بالای سایت | این متن بالای همه صفحه‌ها دیده می‌شود. برای برداشتن نوار، خالی بگذارید. | content/contact-channels.entity.ts |
 | `channels` | کانال‌ها | راه‌های ارتباطی | — | content/contact-channels.entity.ts |
-| ↳ نام ردیف | کانال / کانال‌ها | راه ارتباطی / راه‌های ارتباطی | — | content/contact-channels.global.ts |
+| ↳ نام ردیف | کانال / کانال‌ها | راه ارتباطی / راه‌های ارتباطی | — | content/contact-channels.entity.ts |
 | `channels.kind` | نوع | بدون تغییر | — | content/contact-channels.entity.ts |
 | ↳ گزینه‌های دیگر | اینستاگرام، تلگرام، واتس‌اپ، ایتا، بله، روبیکا، سروش، آپارات، لینکدین، یوتیوب، ایکس، تلفن، ایمیل | بدون تغییر | — | content/contact-channels.entity.ts |
 | `channels.handle` | شناسه | نام کاربری، شماره یا ایمیل | لینک صفحه را هم می‌توانید وارد کنید. | content/contact-channels.entity.ts |
@@ -1426,12 +1489,13 @@
 | `cancellation.customerCancelUntil` | مهلت لغو توسط مشتری | مشتری تا کی می‌تواند لغو کند؟ | — | settings/commerce-policy.entity.ts |
 | ↳ `pending-payment` | تا پیش از پرداخت | فقط قبل از پرداخت | — | settings/commerce-policy.entity.ts |
 | ↳ `paid` | تا پس از پرداخت | تا قبل از شروع آماده‌سازی | — | settings/commerce-policy.entity.ts |
-| `cancellation.reasonRequired` | ثبت دلیل لغو الزامی است | مشتری باید دلیل لغو را بنویسد | — | settings/commerce-policy.entity.ts |
 | `shipping` | ارسال | بدون تغییر | — | settings/commerce-policy.entity.ts |
 | `shipping.freeShippingThreshold` | حداقل خرید برای ارسال رایگان | ارسال رایگان برای خرید از | فقط برای روش‌های ارسالی که مبلغ جداگانه ندارند. خالی یعنی این روش‌ها ارسال رایگان ندارند. | settings/commerce-policy.entity.ts |
 | `reviews` | نظرات | نظرها | — | settings/commerce-policy.entity.ts |
 | `reviews.buyersOnly` | فقط خریداران نظر بدهند | فقط خریداران نظر بنویسند | — | settings/commerce-policy.entity.ts |
 | `reviews.approvalRequired` | نظرات پس از تأیید منتشر شوند | نظرها بعد از تأیید شما نمایش داده شوند | — | settings/commerce-policy.entity.ts |
+| `inventory` | موجودی | بدون تغییر | — | settings/commerce-policy.entity.ts |
+| `inventory.lowStockThreshold` | آستانه کمبود موجودی | از چه تعدادی «رو به پایان» است؟ | مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند. | settings/commerce-policy.entity.ts |
 | `cart` | سبد خرید | بدون تغییر | — | settings/commerce-policy.entity.ts |
 | `cart.maxQuantityPerLine` | حداکثر تعداد هر ردیف سبد | حداکثر تعداد از هر کالا در سبد | — | settings/commerce-policy.entity.ts |
 
@@ -1441,7 +1505,7 @@
 |---|---|---|---|---|
 | نام صفحه | تنظیمات سفارش اختصاصی | قواعد سفارش اختصاصی | بیعانه، تخفیف خرید تعدادی و فایل‌های قابل قبول. | custom-orders/settings.global.ts |
 | `quantityTiers` | پله‌های تخفیف تعدادی | تخفیف خرید تعدادی | از کمترین تعداد شروع کنید. | custom-orders/settings.entity.ts |
-| ↳ نام ردیف | پله تعداد / پله‌های تعداد | پله تخفیف / پله‌های تخفیف | — | custom-orders/settings.global.ts |
+| ↳ نام ردیف | پله تعداد / پله‌های تعداد | پله تخفیف / پله‌های تخفیف | — | custom-orders/settings.entity.ts |
 | `quantityTiers.minimumQuantity` | حداقل تعداد | از چند عدد به بالا | — | custom-orders/settings.entity.ts |
 | `quantityTiers.discountBasisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | custom-orders/settings.entity.ts |
 | `fullBoltDiscountBasisPoints` | تخفیف طاقه کامل (صدم درصد) | درصد تخفیف طاقه کامل | اگر سفارش یک طاقه کامل را پر کند، مشتری این تخفیف را می‌گیرد. مثلاً ۵ یعنی ۵ درصد. | custom-orders/settings.entity.ts |
@@ -1455,7 +1519,6 @@
 | ↳ `svg` | گزینه svg | فایل SVG | — | custom-orders/settings.entity.ts |
 | ↳ `eps` | گزینه eps | فایل EPS | — | custom-orders/settings.entity.ts |
 | `maxFileSizeMb` | حداکثر حجم فایل (مگابایت) | حداکثر حجم هر فایل (مگابایت) | — | custom-orders/settings.entity.ts |
-| بخش | — | تخفیف خرید تعدادی | — | shared/lib/_admin-view-settings.constants.ts |
 | بخش | — | بیعانه | — | shared/lib/_admin-view-settings.constants.ts |
 | بخش | — | فایل طرح | — | shared/lib/_admin-view-settings.constants.ts |
 
@@ -1466,12 +1529,9 @@
 | نام صفحه | تنظیمات پیامک | بدون تغییر | تعیین کنید کدام پیامک‌ها فرستاده شود و هشدارها به کدام مدیران برسد. | sms/settings.global.ts |
 | `enabled` | ارسال پیامک فعال است | پیامک‌ها فرستاده شوند | اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود مشتری همچنان فرستاده می‌شود. | settings/sms-settings.entity.ts |
 | `adminPhones` | شماره‌های مدیران | بدون تغییر | هشدارهای فروشگاه به این شماره‌ها می‌رسد؛ حداکثر ۱۰ شماره. | settings/sms-settings.entity.ts |
-| ↳ نام ردیف | شماره مدیر / شماره‌های مدیران | بدون تغییر | — | sms/settings.global.ts |
+| ↳ نام ردیف | شماره مدیر / شماره‌های مدیران | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `adminPhones.phone` | شماره همراه | شماره موبایل | با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود. | settings/sms-settings.entity.ts |
 | `dailyLimitPerPhone` | سقف روزانه پیامک برای هر شماره | حداکثر پیامک روزانه برای هر شماره | کد ورود هم حساب می‌شود. شماره‌ای که در ۲۴ ساعت به این تعداد برسد، کد ورود هم نمی‌گیرد. | settings/sms-settings.entity.ts |
-| `credit` | اعتبار پیامک | بدون تغییر | — | settings/sms-settings.entity.ts |
-| `credit.value` | اعتبار باقی‌مانده | بدون تغییر | — | settings/sms-settings.entity.ts |
-| `credit.readAt` | زمان آخرین دریافت | زمان آخرین بررسی اعتبار | — | settings/sms-settings.entity.ts |
 | `events` | رویدادها | کدام پیامک‌ها فرستاده شود؟ | — | settings/sms-settings.entity.ts |
 | همه `events.*.enabled` | ارسال فعال است | این پیامک فرستاده شود | — | settings/sms-settings.entity.ts |
 | `events.orderPlaced` | ثبت سفارش | بدون تغییر | — | settings/sms-settings.entity.ts |
@@ -1734,6 +1794,7 @@
 |---|---|---|---|---|
 | نام صفحه | پیامک ارسالی / پیامک‌های ارسالی | پیامک / پیامک‌ها | پیامک‌هایی که برای مشتریان و مدیران فرستاده شده و نتیجه هر کدام. | SDK |
 | `template` | قالب پیام | نوع پیامک | — | SDK |
+| ↳ مقدار، در فهرست و فرم | کلید انگلیسی، مثل `order-shipped` | نام همان پیامک در «تنظیمات پیامک»، مثل «ارسال سفارش»؛ کلید ناشناخته همان‌طور می‌ماند | — | notifications/sms-template.schema.ts |
 | `receptor` | گیرنده | شماره گیرنده | — | SDK |
 | `tokens` | مقادیر قالب | اطلاعات داخل پیامک | (فنی) برای پیامک‌های محرمانه، مثل کد ورود، نمایش داده نمی‌شود. | SDK |
 | `sensitive` | محتوای حساس | پیامک محرمانه | (فنی) | SDK |
@@ -1777,15 +1838,19 @@
 | محصول، انتشار قبل از ذخیره | ابتدا محصول را ذخیره و حداقل یک تنوع فعال ایجاد کنید. | اول محصول را ذخیره کنید و یک مدل فعال بسازید، بعد منتشر کنید. | — | catalog/product.collection.ts:33 |
 | محصول، انتشار بدون مدل | انتشار محصول بدون تنوع فعال مجاز نیست. | برای انتشار، اول یک مدل فعال بسازید. | — | catalog/product.collection.ts:49 |
 | محصول، انتشار بدون دسته‌بندی | انتشار محصول بدون دسته‌بندی مجاز نیست. | برای انتشار، اول یک دسته‌بندی انتخاب کنید. | — | catalog/product.collection.ts:60 |
+| کد تخفیف، بدون نوع | — | برای «نوع تخفیف» یکی از گزینه‌ها را انتخاب کنید. | — | checkout/discount.collection.ts |
 | کد تخفیف، مبلغ صفر | مبلغ تخفیف ثابت باید بیشتر از صفر باشد. | مبلغ تخفیف را وارد کنید؛ صفر قبول نیست. | — | checkout/discount.collection.ts:18 |
 | کد تخفیف، درصد | درصد تخفیف معتبر نیست. | درصد تخفیف باید بین ۰٫۰۱ تا ۱۰۰ باشد. | — | checkout/discount.collection.ts:27 |
+| کد تخفیف، سقف صفر | — | سقف مبلغ تخفیف باید بیشتر از صفر باشد. اگر سقف ندارد، آن را خالی بگذارید. | — | checkout/discount.collection.ts |
 | کد تخفیف، تاریخ‌ها | زمان پایان تخفیف باید بعد از زمان شروع باشد. | تاریخ پایان نباید قبل از تاریخ شروع باشد. | — | checkout/discount.collection.ts:37 |
+| کد تخفیف، تاریخ بیرون از تقویم | — | تاریخ شروع یا پایان درست نیست. تاریخ دیگری انتخاب کنید. | — | checkout/discount.collection.ts |
 | کد تخفیف، کالاها | محدوده تخفیف معتبر نیست. | مشخص کنید کد برای کدام کالاها کار کند. | — | checkout/_discount-scope.before-change.ts:23 |
 | کد تخفیف، روشن کردن پیش از انتخاب کالا | تخفیف محدود را ابتدا غیرفعال ذخیره و هدف‌های آن را تعیین کنید. | اول کد را خاموش ذخیره کنید. بعد محصولات یا دسته‌بندی‌ها را اضافه کنید و کد را روشن کنید. | — | checkout/_discount-scope.before-change.ts:27 |
-| کد تخفیف، عوض کردن نوع کالاها | پیش از تغییر محدوده، رابطه‌های قبلی تخفیف را حذف کنید. | اول محصولات یا دسته‌بندی‌های قبلی این کد را بردارید. | — | checkout/_discount-scope.before-change.ts:45 |
+| کد تخفیف، عوض کردن نوع کالاها | پیش از تغییر محدوده، رابطه‌های قبلی تخفیف را حذف کنید. | این کد هنوز محصول یا دسته‌بندی انتخاب‌شده دارد. گزینه قبلی را برگردانید، آن‌ها را از جدول بردارید و بعد گزینه تازه را انتخاب کنید. | — | checkout/_discount-scope.before-change.ts:45 |
 | کد تخفیف، روشن کردن بدون کالا | برای فعال‌سازی این تخفیف حداقل یک محصول (دسته) انتخاب کنید. | برای روشن کردن کد، حداقل یک محصول (دسته‌بندی) انتخاب کنید. | — | checkout/_discount-scope.before-change.ts:48 / :51 |
 | کد تخفیف، برداشتن آخرین مورد | حذف آخرین هدف تخفیف فعال مجاز نیست؛ … | این تنها مورد این کد است. اول کد را خاموش و ذخیره کنید. | — | checkout/_discount-target-delete.service.ts:29 |
-| کد تخفیف، انتخاب ناجور | رابطه … / نوع هدف … | این مورد برای این کد تخفیف قابل انتخاب نیست. آن را بردارید و مورد دیگری انتخاب کنید. | — | checkout/_discount-target-delete.service.ts:23؛ _discount-target.before-change.ts:23, :36؛ _discount-target.service.ts:16 |
+| کد تخفیف، انتخاب ناجور | رابطه … / نوع هدف … | این مورد برای این کد تخفیف قابل انتخاب نیست. آن را بردارید و مورد دیگری انتخاب کنید. | — | checkout/_discount-target-delete.service.ts:23؛ _discount-target.before-change.ts:23؛ _discount-target.service.ts:16 |
+| کد تخفیف، اضافه کردن پیش از ذخیره کد | نوع هدف با محدوده تخفیف سازگار نیست. | انتخاب تازه شما برای کالاهای این کد هنوز ذخیره نشده است. اول کد را ذخیره کنید، بعد کالا یا دسته‌بندی را اضافه کنید. | — | checkout/_discount-target.before-change.ts |
 | مقاله یا صفحه، لینک تکراری سایت | این نشانی برای صفحه‌های ثابت سایت رزرو شده است. | این لینک برای یکی از صفحه‌های اصلی سایت است. لینک دیگری وارد کنید. | — | content/_reserved-slug.before-validate.ts:35 |
 | مدل کلاه، طاقه کوتاه | ظرفیت طاقهٔ این پارچه برای این مدل صفر است | طاقه یکی از این پارچه‌ها برای یک کلاه هم کافی نیست. پارچه دیگری انتخاب کنید. | — | custom-orders/hat-model.collection.ts:11 |
 | مدل کلاه، کد جایگاه | کد جایگاه «…» تکراری است. | بدون تغییر | — | custom-orders/hat-model.collection.ts:76 |
@@ -1794,8 +1859,8 @@
 | تغییر مبلغ سفارش اختصاصی، صفر | مبلغ تعدیل نمی‌تواند صفر باشد. | مبلغ را وارد کنید؛ صفر قبول نیست. | — | packages/schema/src/modules/custom-orders/adjustment.entity.ts:21 |
 | شماره موبایل | شماره همراه معتبر نیست. | شماره موبایل معتبر نیست. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:36 |
 | متن انگلیسی | فقط حروف و ارقام لاتین مجاز است. | فقط حرف و عدد انگلیسی وارد کنید. | — | packages/schema/src/modules/fields/ltr-text.util.ts:9 |
-| کد پستی | کدپستی باید ۱۰ رقم معتبر باشد. | کد پستی باید ۱۰ رقم باشد، بدون خط تیره. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:37 |
-| روش ارسال، لینک پیگیری | نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد. | لینک باید با ‎https:// شروع شود و یک بار {code} داشته باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:41 |
+| کد پستی | کدپستی باید ۱۰ رقم معتبر باشد. | کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید. | — | packages/schema/src/modules/fields/semantic-fields.util.ts:37 |
+| روش ارسال، لینک پیگیری | نشانی باید با https:// شروع شود و دقیقاً یک بار {code} داشته باشد. | لینک باید با ‎https://‎ شروع شود و یک بار {code} داشته باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:41 |
 | روش ارسال، حداکثر مبلغ | حداکثر مبلغ سفارش باید از حداقل مبلغ سفارش بیشتر باشد. | «حداکثر مبلغ سفارش» باید از «حداقل مبلغ سفارش» بیشتر باشد. | — | packages/schema/src/modules/checkout/shipping-method.entity.ts:45 |
 | پارچه، کد نمایش رنگ | کد هگز باید به شکل #RRGGBB باشد. | کد نمایش رنگ یک # و شش حرف یا عدد انگلیسی دارد؛ مثلاً ‎#1A1A1A. | — | packages/schema/src/modules/custom-orders/fabric.entity.ts:41 |
 | نماد اعتماد، نیمه‌کاره | {x} را هم وارد کنید؛ شناسه و کد {اینماد} باید با هم پر شوند. | شماره و کد {اینماد} را با هم وارد کنید. | — | packages/schema/src/modules/content/store-settings.entity.ts:70 |
@@ -1804,6 +1869,7 @@
 | راه ارتباطی، واتس‌اپ | شماره واتس‌اپ باید یک موبایل معتبر باشد. | برای واتس‌اپ، شماره موبایل وارد کنید. | — | packages/schema/src/modules/content/contact-channel-handle.util.ts:64 |
 | راه ارتباطی، ایمیل | نشانی ایمیل معتبر نیست. | ایمیل معتبر نیست. | — | packages/schema/src/modules/content/contact-channel-handle.util.ts:69 |
 | راه ارتباطی، تکراری | {اینستاگرام} با این شناسه دو بار وارد شده است. | {اینستاگرام} با این نام یا شماره دو بار وارد شده است. یکی را پاک کنید. | — | packages/schema/src/modules/content/contact-channels.entity.ts:69 |
+| راه ارتباطی، ناقص | نوع و شناسه راه ارتباطی را وارد کنید. | نوع و نام کاربری، شماره یا ایمیل هر راه ارتباطی را وارد کنید. | — | packages/schema/src/modules/content/contact-channels.entity.ts:78 |
 
 ## ۱۱. متن‌های خود پی‌لود
 
@@ -1817,13 +1883,13 @@
 | `general:saving` | در حال ذخیره... | در حال ذخیره… | — | bundle |
 | `general:submitting` | در حال ارسال... | کمی صبر کنید… | — | bundle |
 | `general:submissionSuccessful` | با موفقیت ارسال شد. | ثبت شد. | — | bundle |
-| `general:creating` | در حال ایجاد... | کمی صبر کنید… | — | bundle |
+| `general:creating` | در حال ایجاد... | افزودن | — | bundle |
 | `general:updating` | در حال به‌روزرسانی... | در حال ذخیره… | — | bundle |
 | `general:updatedSuccessfully` | با موفقیت به‌روزرسانی شد. | ذخیره شد. | — | bundle |
 | `general:updatedLabelSuccessfully` | {{label}} با موفقیت به‌روزرسانی شد. | {{label}} ذخیره شد. | — | bundle |
 | `general:successfullyCreated` | {{label}} با موفقیت ایجاد شد. | {{label}} اضافه شد. | — | bundle |
 | `general:updatedCountSuccessfully` | {{count}} {{label}} با موفقیت به‌روزرسانی شد. | {{count}} مورد ذخیره شد. | — | bundle |
-| `general:loading` | در حال بارگذاری... | کمی صبر کنید… | — | bundle |
+| `general:loading` | در حال بارگذاری... | کمی صبر کنید | — | bundle |
 | `general:leaveWithoutSaving` | خروج بدون ذخیره | بدون ذخیره خارج می‌شوید؟ | — | bundle |
 | `general:changesNotSaved` | تغییرات شما ذخیره نشده‌اند. … | تغییرات شما ذخیره نشده است. اگر خارج شوید، از بین می‌رود. | — | bundle |
 | `general:leaveAnyway` | بله، خارج شو | خارج می‌شوم | — | bundle |
@@ -1833,7 +1899,7 @@
 | `general:duplicateWithoutSaving` | ایجاد کپی بدون ذخیره تغییرات | ساختن کپی بدون تغییرات | — | bundle |
 | `general:duplicate` | ایجاد کپی | ساختن کپی | — | bundle |
 | `general:successfullyDuplicated` | کپی از {{label}} با موفقیت ایجاد شد. | کپی {{label}} ساخته شد. | — | bundle |
-| `general:confirmDeletion` | تأیید حذف | حذف این مورد | — | bundle |
+| `general:confirmDeletion` | تأیید حذف | حذف | — | bundle |
 | `general:aboutToDelete` | آیا از حذف {{label}} "{{title}}" مطمئن هستید؟ | {{label}} «{{title}}» حذف شود؟ | — | bundle |
 | `general:aboutToDeleteCount_one` | آیا از حذف {{count}} {{label}} مطمئن هستید؟ | {{count}} مورد حذف شود؟ | — | bundle |
 | `general:aboutToDeleteCount_many` | همان | {{count}} مورد حذف شود؟ | — | bundle |
@@ -1853,7 +1919,7 @@
 
 ### وقتی همکار دیگری همان صفحه را باز کرده است
 
-پی‌لود قبل از جمله «همکار دیگری الان …» کد داخلی آن همکار را چاپ می‌کند. در فهرست‌ها هم کنار نشانه قفل، همین کد قبل از «در حال ویرایش است» می‌آید. این کد باید در هر دو جا با CSS پنهان شود.
+پی‌لود قبل از جمله «همکار دیگری الان …» کد داخلی آن همکار را چاپ می‌کند. در فهرست‌ها هم کنار نشانه قفل، همین کد قبل از «در حال ویرایش است» می‌آید. در پنجره، CSS این کد را پنهان می‌کند. در فهرست، کد و جمله یک متن هستند؛ پس CSS کل متن را پنهان می‌کند و به جایش می‌نویسد: «همکار دیگری در حال ویرایش است».
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
@@ -2004,7 +2070,7 @@
 | `fields:addNew` | افزودن مورد جدید | افزودن | — | bundle |
 | `fields:addNewLabel` | افزودن {{label}} جدید | افزودن {{label}} | — | bundle |
 | `general:perPage` | تعداد در هر صفحه: {{limit}} | {{limit}} مورد در هر صفحه | — | bundle |
-| `general:searchBy` | جستجو بر اساس {{label}} | جست‌وجو | — | bundle |
+| `general:searchBy` | جستجو بر اساس {{label}} | جست‌وجو: {{label}} | — | bundle |
 | `general:noFiltersSet` | هیچ فیلتری اعمال نشده است. | فیلتری انتخاب نشده است. | — | bundle |
 | `general:collections` | مجموعه‌ها | بخش‌ها | — | bundle |
 | `general:globals` | سراسری‌ها (Globals) | تنظیمات | — | bundle |
@@ -2079,12 +2145,13 @@
 
 ## پیوست ۱. بخش‌هایی که از پنل برداشته می‌شود
 
-هیچ بخشی از سایت این مقدارها را نمی‌خواند، پس پر کردن آن‌ها اثری ندارد. این بخش‌ها از فرم، ستون‌ها، فیلترها و ویرایش گروهی برداشته می‌شوند. اطلاعاتی که قبلاً ذخیره شده است، پاک نمی‌شود.
+پر کردن این بخش‌ها اثری ندارد: سایت مقدار آن‌ها را نمی‌خواند، یا مثل دلیل لغو، همیشه یک کار را می‌کند، یا مثل اعتبار پیامک، خود سیستم آن را پر می‌کند. این بخش‌ها از فرم، ستون‌ها، فیلترها و ویرایش گروهی برداشته می‌شوند. اطلاعاتی که قبلاً ذخیره شده است، پاک نمی‌شود.
 
 | صفحه | بخش | کلید |
 |---|---|---|
 | قواعد خرید و لغو سفارش | همه بخش «مرجوعی» | `returns.*` |
-| قواعد خرید و لغو سفارش | آستانه کمبود موجودی، پنهان کردن کالاهای ناموجود | `inventory.*` |
+| قواعد خرید و لغو سفارش | اجباری بودن دلیل لغو (مشتری همیشه باید دلیل را بنویسد) | `cancellation.reasonRequired` |
+| قواعد خرید و لغو سفارش | پنهان کردن کالاهای ناموجود | `inventory.hideOutOfStock` |
 | قواعد خرید و لغو سفارش | نظر درباره فروشگاه | `reviews.storeReviewsEnabled` |
 | قواعد خرید و لغو سفارش | ماندگاری سبد خرید | `cart.cartLifetimeDays` |
 | مشخصات فروشگاه | عنوان و توضیح پیش‌فرض سئو | `defaultSeoTitle`، `defaultSeoDescription` |
@@ -2092,6 +2159,7 @@
 | دسته‌بندی‌ها | عنوان و توضیح سئو | `seoTitle`، `seoDescription` |
 | تصویرها | توضیح تصویر (متن دوم) | `caption` |
 | صفحه‌های سایت | زمان انتشار | `publishedAt` |
+| تنظیمات پیامک | اعتبار پیامک به شکل دو خانه (همین صفحه آن را با زمان آخرین بررسی نشان می‌دهد) | `credit.value`، `credit.readAt` |
 | تنظیمات پیامک | کد ورود (کد ورود همیشه فرستاده می‌شود) | `events.otp` |
 | تنظیمات پیامک | مدیر: کمبود موجودی | `events.adminLowStock` |
 
@@ -2167,6 +2235,14 @@
 | پی‌لود، عنوان صفحه در فهرست‌های پرداخت و بازگشت وجه | ID: … | شماره … |
 | پی‌لود، فهرست بدون ستون | No columns selected | ستونی انتخاب نشده است. |
 | پی‌لود، حساب‌های اتصال فنی | Revoke API key | باطل کردن کلید اتصال |
+| پی‌لود، حساب‌های اتصال فنی | Are you sure you want to generate an API key for user …? This will take effect immediately. | برای این حساب کلید اتصال ساخته شود؟ کلید از همین حالا کار می‌کند. |
+| پی‌لود، حساب‌های اتصال فنی | Make sure to copy your API key. You may not have access to reveal it again. / Make sure to copy your API key. It will not be displayed again. | کلید را همین حالا کپی کنید. شاید دیگر آن را نبینید. / کلید را همین حالا کپی کنید. دیگر نمایش داده نمی‌شود. |
+| پی‌لود، حساب‌های اتصال فنی | Revoke API key? | کلید اتصال باطل شود؟ |
+| پی‌لود، حساب‌های اتصال فنی، دکمه | Revoke | بله، باطل شود |
+| پی‌لود، حساب‌های اتصال فنی | Are you sure you want to revoke the API key for user …? The key will no longer be usable, and this action cannot be undone. | کلید این حساب دیگر کار نمی‌کند و برنمی‌گردد. |
+| پی‌لود، حساب‌های اتصال فنی | API key revoked successfully. | کلید اتصال باطل شد. |
+| پی‌لود، حساب‌های اتصال فنی | Failed to update the API key. / Failed to reveal the API key. | کلید اتصال ذخیره نشد. / کلید اتصال نمایش داده نشد. |
+| پی‌لود، حساب‌های اتصال فنی | Reveal API key / Toggle API key visibility | نمایش کلید اتصال / نمایش یا پنهان کردن کلید اتصال |
 
 ### متن‌های فارسی بسته `@nexload-sdk/payload-fields`
 

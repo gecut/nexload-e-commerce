@@ -10,6 +10,7 @@ import {
 } from "../fields/index";
 import { customerSnapshotFields, shippingMethodSnapshotFields } from "../orders/index";
 import { configurationSnapshotSchema } from "./configuration-snapshot.schema";
+import { customOrderStatusLabels } from "./labels.constants";
 
 export const customOrderStatuses = [
   "awaiting-deposit",
@@ -26,20 +27,6 @@ export const customOrderStatuses = [
 
 export type CustomOrderStatus = (typeof customOrderStatuses)[number];
 
-/** Admin label of each status; the custom order's events reuse it for their before and after status. */
-export const customOrderStatusLabels: Record<CustomOrderStatus, string> = {
-  "awaiting-balance": "در انتظار تسویه حساب",
-  "awaiting-deposit": "در انتظار پرداخت بیعانه",
-  cancelled: "لغوشده",
-  delivered: "تحویل‌شده",
-  "deposit-paid": "بیعانه پرداخت‌شده",
-  "design-review": "در حال بررسی طرح",
-  expired: "منقضی‌شده",
-  "in-production": "در حال تولید",
-  "ready-to-ship": "آماده ارسال",
-  shipped: "ارسال‌شده",
-};
-
 export const customOrderBounds = {
   cancellationReason: { maxLength: 500 },
   notes: { maxLength: 4_000 },
@@ -53,7 +40,7 @@ export const customOrderEntity = defineEntity({
     number: ltrTextField({
       ...customOrderBounds.number,
       index: true,
-      label: "شماره سفارش اختصاصی",
+      label: "شماره سفارش",
       required: true,
       unique: true,
     }),
@@ -64,7 +51,7 @@ export const customOrderEntity = defineEntity({
     }),
     idempotencyKey: ltrTextField({
       index: true,
-      label: "کلید تکرارناپذیری",
+      label: "کد داخلی ثبت",
       required: true,
     }),
     status: field.select({
@@ -74,45 +61,50 @@ export const customOrderEntity = defineEntity({
       values: customOrderStatuses,
     }),
     depositDeadline: canonicalJalaliDate("depositDeadline", {
-      overrides: { index: true, label: "مهلت پرداخت بیعانه", required: true },
+      overrides: {
+        admin: { description: "اگر مشتری تا این زمان بیعانه را نپردازد، سفارش منقضی می‌شود." },
+        index: true,
+        label: "مهلت پرداخت بیعانه",
+        required: true,
+      },
     }),
     totalQuantity: field.number({
       integer: true,
       minimum: 1,
-      payload: { label: "تعداد کل" },
+      payload: { label: "تعداد کلاه" },
       required: true,
       safe: true,
     }),
     goodsTotal: canonicalMoney("goodsTotal", {
-      overrides: { label: "جمع کالا (تومان)" },
+      overrides: { label: "جمع کالاها" },
     }),
     taxAmount: canonicalMoney("taxAmount", {
-      overrides: { defaultValue: 0, label: "مالیات بر ارزش افزوده (تومان)" },
+      overrides: { defaultValue: 0, label: "مالیات بر ارزش افزوده" },
     }),
     taxAddedToTotal: canonicalMoney("taxAddedToTotal", {
-      overrides: { defaultValue: 0, label: "مالیات اضافه‌شده به جمع (تومان)" },
+      overrides: { defaultValue: 0, label: "مالیات اضافه‌شده به مبلغ سفارش" },
     }),
     orderTotal: canonicalMoney("orderTotal", {
-      overrides: { label: "مبلغ کل سفارش (تومان)" },
+      overrides: { label: "جمع سفارش" },
     }),
     depositRateBasisPoints: field.number({
       integer: true,
       maximum: 10_000,
       minimum: 1,
-      payload: { label: "نرخ بیعانه (صدم درصد)" },
+      payload: { label: "درصد بیعانه" },
       required: true,
       safe: true,
     }),
     depositAmount: canonicalMoney("depositAmount", {
-      overrides: { label: "مبلغ بیعانه (تومان)" },
+      overrides: { label: "مبلغ بیعانه" },
     }),
     shippingAmount: canonicalMoney("shippingAmount", {
-      overrides: { defaultValue: 0, label: "هزینه ارسال (تومان)" },
+      overrides: { defaultValue: 0, label: "هزینه ارسال" },
     }),
     adjustmentTotal: field.number({
       defaultValue: 0,
       integer: true,
-      payload: { label: "جمع تعدیل‌ها (تومان)" },
+      payload: { label: "جمع تغییرهای مبلغ (تومان)" },
       required: true,
       safe: true,
     }),
@@ -121,17 +113,17 @@ export const customOrderEntity = defineEntity({
         rateBasisPoints: field.number({
           ...storeSettingsBounds.tax.rateBasisPoints,
           integer: true,
-          payload: { label: "نرخ (واحد پایه)" },
+          payload: { label: "درصد مالیات" },
           required: true,
         }),
         pricesIncludeTax: field.boolean({
-          payload: { label: "مالیات در قیمت‌ها لحاظ شده" },
+          payload: { label: "مالیات داخل قیمت‌ها حساب شده است" },
           required: true,
         }),
       },
       nullable: true,
       payload: {
-        label: "تصویر تنظیمات مالیات",
+        label: "مالیات هنگام سفارش",
         admin: {
           condition: (_data, siblingData) => typeof siblingData.taxSnapshot?.rateBasisPoints === "number",
         },
@@ -151,22 +143,22 @@ export const customOrderEntity = defineEntity({
     }),
     customerSnapshot: field.group({
       fields: customerSnapshotFields,
-      payload: { label: "تصویر مشتری" },
+      payload: { label: "خریدار" },
       required: true,
     }),
     shippingAddressSnapshot: field.group({
       fields: addressSnapshotFields,
-      payload: { label: "تصویر نشانی ارسال" },
+      payload: { label: "نشانی تحویل" },
       required: true,
     }),
     shippingMethodSnapshot: field.group({
       fields: shippingMethodSnapshotFields,
-      payload: { label: "تصویر روش ارسال" },
+      payload: { label: "روش ارسال" },
       required: true,
     }),
     configurationSnapshot: field.native({
       payload: {
-        label: "تصویر پیکربندی سفارش",
+        label: "مشخصات خام سفارش",
         required: true,
         type: "json",
       },
@@ -175,19 +167,19 @@ export const customOrderEntity = defineEntity({
     notes: field.textarea({
       maxLength: customOrderBounds.notes.maxLength,
       nullable: true,
-      payload: { label: "یادداشت سفارش" },
+      payload: { label: "یادداشت مشتری" },
       trim: true,
     }),
     trackingCode: ltrTextField({
       ...customOrderBounds.trackingCode,
       index: true,
-      label: "کد رهگیری مرسوله",
+      label: "کد رهگیری",
       nullable: true,
     }),
     cancellationReason: field.textarea({
       maxLength: customOrderBounds.cancellationReason.maxLength,
       nullable: true,
-      payload: { label: "دلیل لغو" },
+      payload: { label: "دلیل لغو (مشتری این متن را می‌بیند)" },
       trim: true,
     }),
     cancelledAt: canonicalJalaliDate("cancelledAt", {
@@ -202,9 +194,9 @@ export const customOrderEntity = defineEntity({
       nullable: true,
       overrides: { label: "زمان تحویل" },
     }),
-    files: inverseJoinField("custom-order-files", "customOrder"),
-    adjustments: inverseJoinField("custom-order-adjustments", "customOrder"),
-    events: inverseJoinField("custom-order-events", "customOrder"),
-    payments: inverseJoinField("payments", "customOrder"),
+    files: inverseJoinField("custom-order-files", "customOrder", "فایل‌های طرح"),
+    adjustments: inverseJoinField("custom-order-adjustments", "customOrder", "تغییرهای مبلغ"),
+    events: inverseJoinField("custom-order-events", "customOrder", "تاریخچه سفارش"),
+    payments: inverseJoinField("payments", "customOrder", "پرداخت‌ها"),
   },
 });

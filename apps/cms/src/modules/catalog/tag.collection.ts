@@ -10,10 +10,10 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 export const Tags: CollectionConfig = {
   slug: "tags",
   labels: { plural: "برچسب‌ها", singular: "برچسب", },
+  defaultSort: "title",
   access: { create: staffOnly, delete: nobody, read: publicRead, update: staffOnly },
   admin: {
-    defaultColumns: ["title", "group", "slug", "updatedAt"],
-    listSearchableFields: ["title", "slug"],
+    description: "برچسب‌هایی مثل فصل و جنس که به مشتری کمک می‌کنند محصول را راحت‌تر پیدا کند.",
     useAsTitle: "title",
   },
   fields: payloadFields(tagEntity).all(),

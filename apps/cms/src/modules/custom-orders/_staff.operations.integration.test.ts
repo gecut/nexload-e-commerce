@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
+import { customOrderStaffViewSchema } from "@repo/contracts/custom-orders";
 import { createLocalReq } from "payload";
+import { z } from "zod";
 
 import type { CustomOrder } from "../../generated/payload-types";
 
@@ -161,6 +163,46 @@ if (!payload) {
     assert.deepEqual(await eventsOf(payload, customOrder.id), []);
   });
 
+  test("the first tracking code of a shipped order is no correction, the next one is", async () => {
+    const { staffHandlers } = await import("./_staff.operations");
+    const { customOrder, } = await customOrderIn(payload, "shipped");
+
+    for (const trackingCode of ["ABC-1", "ABC-2"]) {
+      await staffHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { customOrderId: customOrder.id, trackingCode, },
+        operation,
+        req: await staffReq(payload, "employee"),
+      });
+    }
+    const events = await eventsOf(payload, customOrder.id);
+
+    assert.deepEqual(events.map(({ metadata, type, }) => ({ metadata, type, })), [
+      { metadata: { correction: false, trackingCode: "ABC-1", }, type: "shipped", },
+      { metadata: { correction: true, trackingCode: "ABC-2", }, type: "shipped", },
+    ]);
+  });
+
+  test("a code saved before the shipping is no correction, also when it replaces one", async () => {
+    const { staffHandlers } = await import("./_staff.operations");
+    const { customOrder, } = await customOrderIn(payload, "ready-to-ship");
+
+    for (const trackingCode of ["ABC-1", "ABC-2"]) {
+      await staffHandlers.setTrackingCode({
+        errors: fixtureOperationErrors,
+        input: { customOrderId: customOrder.id, trackingCode, },
+        operation,
+        req: await staffReq(payload, "employee"),
+      });
+    }
+    const events = await eventsOf(payload, customOrder.id);
+
+    assert.deepEqual(events.map(({ metadata, type, }) => ({ metadata, type, })), [
+      { metadata: { correction: false, trackingCode: "ABC-1", }, type: "ready-to-ship", },
+      { metadata: { correction: false, trackingCode: "ABC-2", }, type: "ready-to-ship", },
+    ]);
+  });
+
   test("balance <= 0 skips awaiting-balance", async () => {
     const { staffHandlers } = await import("./_staff.operations");
     const customer = await createFixtureCustomer(payload);
@@ -266,9 +308,9 @@ if (!payload) {
     assert.equal(own.mimeType, "application/pdf");
   });
 
-  test("getStaffView carries the captured balance apart from the balance owed, and the file metadata", async () => {
+  test("getStaffView carries the captured balance apart from the balance owed, the file metadata and the receiver", async () => {
     const { getStaffViewHandler } = await import("./_staff-view.operations");
-    const { customOrder, } = await customOrderIn(payload, "awaiting-balance");
+    const { customer, customOrder, } = await customOrderIn(payload, "awaiting-balance");
 
     await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: customOrder.depositAmount, purpose: "deposit", });
     await createFixtureCustomOrderPayment(payload, { amount: 200_000, customOrder, paidAmount: 200_000, purpose: "balance", });
@@ -288,5 +330,17 @@ if (!payload) {
       view.files.map(({ filename, id, mimeType, }) => ({ filename, id, mimeType, })),
       [{ filename: file.filename, id: file.id, mimeType: "application/pdf", }],
     );
+    assert.deepEqual(view.receiver, {
+      address: "تهران، تهران، خیابان آزمایش، پلاک 1",
+      mobile: customer.phone,
+      name: "مشتری آزمایشی",
+      postalCode: "1234567890",
+    });
+    // The endpoint encodes the view; a schema with a one-way transform would throw here.
+    assert.deepEqual((await z.encodeAsync(customOrderStaffViewSchema, view)).receiver, view.receiver);
+    // The tabs of the form show these, so the panel does not get them a second time.
+    for (const name of ["adjustmentTotal", "customer", "goodsTotal", "payments", "shippingAmount", "shippingMethod"]) {
+      assert.ok(!(name in view), name);
+    }
   });
 }

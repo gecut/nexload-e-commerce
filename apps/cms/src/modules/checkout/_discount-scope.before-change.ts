@@ -20,11 +20,11 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
   const active = effectiveDiscountField(data, previous, "active") === true;
 
   if (!scope || !["all", "products", "categories"].includes(scope)) {
-    throw new APIError("محدوده تخفیف معتبر نیست.", 400);
+    throw new APIError("مشخص کنید کد برای کدام کالاها کار کند.", 400);
   }
   if (operation === "create") {
     if (active && scope !== "all") {
-      throw new APIError("تخفیف محدود را ابتدا غیرفعال ذخیره و هدف‌های آن را تعیین کنید.", 400);
+      throw new APIError("اول کد را خاموش ذخیره کنید. بعد محصولات یا دسته‌بندی‌ها را اضافه کنید و کد را روشن کنید.", 400);
     }
 
     return data;
@@ -42,13 +42,13 @@ export const validateDiscountScopeChange: CollectionBeforeChangeHook = async ({
       : productTargets > 0;
 
   if (incompatible) {
-    throw new APIError("پیش از تغییر محدوده، رابطه‌های قبلی تخفیف را حذف کنید.", 400);
+    throw new APIError("این کد هنوز محصول یا دسته‌بندی انتخاب‌شده دارد. گزینه قبلی را برگردانید، آن‌ها را از جدول بردارید و بعد گزینه تازه را انتخاب کنید.", 400);
   }
   if (active && scope === "products" && productTargets === 0) {
-    throw new APIError("برای فعال‌سازی این تخفیف حداقل یک محصول انتخاب کنید.", 400);
+    throw new APIError("برای روشن کردن کد، حداقل یک محصول انتخاب کنید.", 400);
   }
   if (active && scope === "categories" && categoryTargets === 0) {
-    throw new APIError("برای فعال‌سازی این تخفیف حداقل یک دسته انتخاب کنید.", 400);
+    throw new APIError("برای روشن کردن کد، حداقل یک دسته‌بندی انتخاب کنید.", 400);
   }
 
   return data;

@@ -2,30 +2,37 @@ import { z } from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
+import { orderEventLabels } from "./labels.constants";
+
+export const orderEventTypes = [
+  "placed",
+  "payment-attempted",
+  "payment-rejected",
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "expired",
+  "refunded"
+] as const;
+
 export const orderEventEntity = defineEntity({
   name: "OrderEvent",
   fields: {
     order: field.relationship({
-      payload: { index: true, },
+      payload: { index: true, label: "سفارش", },
       relationTo: "orders",
       required: true,
     }),
     type: field.select({
-      payload: { index: true, },
-      values: [
-        "placed",
-        "payment-attempted",
-        "payment-rejected",
-        "paid",
-        "processing",
-        "shipped",
-        "delivered",
-        "cancelled",
-        "expired",
-        "refunded"
-      ] as const,
+      labels: orderEventLabels,
+      payload: { index: true, label: "چه کاری انجام شد؟", },
+      values: orderEventTypes,
     }),
     actorType: field.select({
+      labels: { customer: "مشتری", service: "سامانه", staff: "همکار", system: "سامانه", },
+      payload: { label: "نقش انجام‌دهنده", },
       values: [
         "customer",
         "staff",
@@ -33,10 +40,10 @@ export const orderEventEntity = defineEntity({
         "system"
       ] as const,
     }),
-    actorId: field.text({ nullable: true, trim: true, }),
-    actorName: field.text({ required: true, trim: true, }),
+    actorId: field.text({ nullable: true, payload: { label: "کد داخلی انجام‌دهنده", }, trim: true, }),
+    actorName: field.text({ payload: { label: "انجام‌دهنده", }, required: true, trim: true, }),
     metadata: field.native({
-      payload: { type: "json", },
+      payload: { label: "اطلاعات فنی", type: "json", },
       schema: z.record(
         z.string(), z.unknown()
       ),

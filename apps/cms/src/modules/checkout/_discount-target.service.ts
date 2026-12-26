@@ -13,7 +13,7 @@ export function discountRelationId(value: unknown): number {
       : undefined;
 
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
-    throw new APIError("رابطه تخفیف معتبر نیست.", 400);
+    throw new APIError("این مورد برای این کد تخفیف قابل انتخاب نیست. آن را بردارید و مورد دیگری انتخاب کنید.", 400);
   }
 
   return id;

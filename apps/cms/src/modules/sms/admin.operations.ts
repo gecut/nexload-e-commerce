@@ -4,7 +4,7 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { enqueueSms } from "@nexload-sdk/sms/payload";
 
-import { readSmsCredit, recordSmsCredit } from "./_credit.service";
+import { readSmsCredit, recordSmsCredit } from "./credit.service";
 import { buildSmsTokens } from "./tokens.util";
 
 type SmsHandlers = CMSOperationHandlers<typeof cmsOperations>["sms"];

@@ -3,7 +3,9 @@ import { test } from "node:test";
 
 import {
   checkAllowlist,
+  compareSharedTokens,
   planUpdate,
+  scanAdminTheme,
   scanSource,
 } from "./check-design-tokens.mjs";
 
@@ -351,5 +353,126 @@ test("outline as a class is still a decorative line", () => {
   assert.deepEqual(
     rulesOf("src/modules/cart/x.tsx", 'className="outline"'),
     ["decorative-border"],
+  );
+});
+
+const adminRulesOf = (source, file = "list.css") =>
+  scanAdminTheme(`apps/cms/src/admin/theme/${file}`, source).map((violation) => violation.rule);
+
+test("every raw colour notation in an admin stylesheet is reported", () => {
+  for (const colour of [
+    "#fff",
+    "rgb(0 0 0)",
+    "rgba(0, 0, 0, 0.5)",
+    "hsl(220 50% 20%)",
+    "lab(13 18 -46.96)",
+    "oklch(68% 0.19 42)",
+  ]) {
+    assert.deepEqual(adminRulesOf(`.table { color: ${colour}; }`), ["raw-colour"], colour);
+  }
+});
+
+test("a colour made of tokens passes in an admin stylesheet", () => {
+  assert.deepEqual(
+    adminRulesOf(".pill { background: color-mix(in srgb, var(--danger) 10%, var(--background)); }"),
+    [],
+  );
+});
+
+test("physical declarations are reported and logical ones pass in an admin stylesheet", () => {
+  assert.deepEqual(adminRulesOf(".table { margin-left: 1px; }"), ["physical-direction"]);
+  assert.deepEqual(adminRulesOf(".table { left: 0 }"), ["physical-direction"]);
+  assert.deepEqual(adminRulesOf(".table { margin-inline-start: 1px; }"), []);
+});
+
+test("a named colour is reported, a keyword or a token name that contains one is not", () => {
+  for (const declaration of ["color: white", "color: Black", "background: linear-gradient(tomato, var(--accent))"]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), ["raw-colour"], declaration);
+  }
+  for (const declaration of [
+    "background: transparent",
+    "color: currentColor",
+    "color: inherit",
+    "color: var(--white)",
+    "white-space: nowrap",
+    "background: url(red.png)",
+  ]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), [], declaration);
+  }
+  assert.deepEqual(adminRulesOf(":root { --background: white; }", "tokens.css"), []);
+});
+
+test("physical alignment, floats and corners are reported, their logical forms pass", () => {
+  for (const declaration of [
+    "text-align: left",
+    "text-align: right",
+    "float: left",
+    "float: right",
+    "border-top-left-radius: 8px",
+    "border-bottom-right-radius: 8px",
+  ]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), ["physical-direction"], declaration);
+  }
+  for (const declaration of ["text-align: start", "float: inline-end", "border-start-start-radius: 8px"]) {
+    assert.deepEqual(adminRulesOf(`.table { ${declaration}; }`), [], declaration);
+  }
+});
+
+test("!important is reported in an admin stylesheet", () => {
+  assert.deepEqual(adminRulesOf(".table { display: none !important; }"), ["important"]);
+});
+
+test("admin comments, selectors and references are not declarations", () => {
+  assert.deepEqual(adminRulesOf("/* focus ring, border, shadow */"), []);
+  assert.deepEqual(adminRulesOf("/* was:\n  color: #fff !important;\n  left: 0; */"), []);
+  assert.deepEqual(adminRulesOf("#add a:hover { mask: url(#fade); }"), []);
+});
+
+test("tokens.css may hold raw colours, but no !important", () => {
+  assert.deepEqual(adminRulesOf(":root { --accent: #001b65; }", "tokens.css"), []);
+  assert.deepEqual(adminRulesOf(":root { --accent: #001b65 !important; }", "tokens.css"), ["important"]);
+});
+
+test("an admin finding names the line where it stands, below a comment and inside a long value", () => {
+  assert.deepEqual(
+    scanAdminTheme(
+      "apps/cms/src/admin/theme/list.css",
+      "/* one\n   two */\n.table {\n  box-shadow:\n    0 0 1px\n    #fff;\n}",
+    ),
+    [{ line: 6, rule: "raw-colour", text: "box-shadow: 0 0 1px #fff" }],
+  );
+});
+
+const root = (declarations) => `:root { ${declarations} }`;
+
+test("shared tokens are equal across notations and one var() hop", () => {
+  for (const [storefront, admin] of [
+    ["--accent: var(--brand); --brand: lab(13 18 -46.96);", "--accent: #001b65;"],
+    ["--event: oklch(68% 0.19 42);", "--event: #f46622;"],
+    ["--event-soft-foreground: oklch(50% 0.16 40);", "--event-soft-foreground: #aa3700;"],
+    ["--radius-card: .875rem;", "--radius-card: 14px;"],
+    ["--ease-standard: cubic-bezier(0.23, 1, 0.32, 1);", "--ease-standard: cubic-bezier(0.23,1,0.32,1);"],
+  ]) {
+    assert.deepEqual(compareSharedTokens(root(storefront), root(admin)), []);
+  }
+});
+
+test("a different shared token gives one message with its name and both values", () => {
+  const messages = compareSharedTokens(root("--muted: #596477;"), root("--muted: #596478;"));
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /--muted\b.*#596477.*#596478/);
+});
+
+test("a token that stands in only one file is not compared", () => {
+  assert.deepEqual(compareSharedTokens(root("--segment: #ffffff;"), root("--rail: #001b65;")), []);
+});
+
+test("the first declaration of a shared token counts, not a later media override or a comment", () => {
+  assert.deepEqual(
+    compareSharedTokens(
+      `/* --muted: #000000; */ ${root("--muted: #596477;")} @media (pointer: coarse) { ${root("--muted: #000000;")} }`,
+      `${root("--muted: #596477;")} @media (width <= 768px) { ${root("--muted: #ffffff;")} }`,
+    ),
+    [],
   );
 });

@@ -1,4 +1,5 @@
 export { smsHandlers } from "./admin.operations";
+export { readSmsCredit } from "./credit.service";
 export { isUnderSmsDailyLimit } from "./daily-limit.service";
 export { SmsDispatchKeys } from "./dispatch-key.collection";
 export { claimDispatchKey } from "./dispatch-key.service";

@@ -17,8 +17,7 @@ export const ArticleCategories: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["title", "active", "slug", "updatedAt"],
-    listSearchableFields: ["title", "slug"],
+    description: "دسته‌بندی مقاله‌ها. اگر یکی غیرفعال شود، مقاله‌های آن در سایت دیده نمی‌شوند.",
     useAsTitle: "title",
   },
   fields: payloadFields(articleCategoryEntity).all(),

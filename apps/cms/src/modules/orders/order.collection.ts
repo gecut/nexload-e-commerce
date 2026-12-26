@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
-import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "@/shared/lib";
+import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin, staffListSearch } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { writeNullTaxSnapshot } from "./tax-snapshot.util";
@@ -46,20 +46,21 @@ export const Orders: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: {
-    defaultColumns: ["number", "customer", "status", "finalAmount", "createdAt"],
-    listSearchableFields: ["number"],
+    description:
+      "سفارش را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.",
     useAsTitle: "number",
   },
   fields: [
     {
       name: "orderActions",
       type: "ui",
+      label: "کار بعدی",
       admin: { components: { Field: "@/admin/order-actions/panel.comp#OrderActionsPanel", }, },
     },
     ...fields
   ],
   hooks: {
-    beforeOperation: [writeNullTaxSnapshot],
+    beforeOperation: [writeNullTaxSnapshot, staffListSearch("orders")],
   },
   indexes: [{ fields: ["customer", "idempotencyKey"], unique: true }],
 };

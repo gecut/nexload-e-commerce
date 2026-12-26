@@ -35,19 +35,26 @@ export const smsTemplateLabels: Record<SmsTemplateKey, string> = {
   "order-shipped": "ارسال سفارش",
   "order-delivered": "تحویل سفارش",
   "order-cancelled": "لغو سفارش",
-  "order-expired": "انقضای سفارش",
-  "payment-not-accepted": "پذیرفته‌نشدن پرداخت",
-  "refund-issued": "بازپرداخت وجه",
+  "order-expired": "پایان مهلت پرداخت",
+  "payment-not-accepted": "پرداخت ثبت نشد",
+  "refund-issued": "بازگشت وجه",
   "custom-order-deposit-paid": "سفارش اختصاصی: پرداخت بیعانه",
-  "custom-order-balance-ready": "سفارش اختصاصی: آماده تسویه",
+  "custom-order-balance-ready": "سفارش اختصاصی: نوبت پرداخت باقی‌مانده",
   "custom-order-shipped": "سفارش اختصاصی: ارسال",
-  "admin-new-order": "مدیر: سفارش جدید",
+  "admin-new-order": "مدیر: سفارش تازه",
   "admin-order-cancelled": "مدیر: لغو سفارش",
-  "admin-refund-required": "مدیر: نیاز به بازپرداخت",
+  "admin-refund-required": "مدیر: نیاز به بازگشت وجه",
   "admin-low-stock": "مدیر: کمبود موجودی",
   "admin-sms-failing": "مدیر: خطای ارسال پیامک",
-  "admin-new-inquiry": "مدیر: پیام تماس جدید",
+  "admin-new-inquiry": "مدیر: پیام تازه",
 };
+
+/** The label for a stored key, or the key itself: the log also keeps messages of templates that no longer exist. */
+export function smsTemplateText(key: string): string {
+  const known = smsTemplateKeySchema.safeParse(key);
+
+  return known.success ? smsTemplateLabels[known.data] : key;
+}
 
 const smsTokenValue = z.string().min(1);
 

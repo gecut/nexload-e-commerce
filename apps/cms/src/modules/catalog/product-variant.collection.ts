@@ -5,7 +5,7 @@ import { APIError } from "payload";
 
 import { productRelationTags, revalidator } from "@/modules/integration";
 import { mergeSearchHooks, productRelationSearchHooks } from "@/modules/search";
-import { publishedOrStaff, staffOnly } from "@/shared/lib";
+import { formatStaffNumber, publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 type PricingTierInput = {
@@ -45,7 +45,7 @@ const validateVariantPricing: CollectionBeforeChangeHook = ({
     && typeof compareAtPrice === "number"
     && compareAtPrice <= price) {
     throw new APIError(
-      "قیمت پیش از تخفیف باید از قیمت بیشتر باشد. اگر تخفیفی وجود ندارد، این فیلد را خالی بگذارید.",
+      "«قیمت قبل از تخفیف» باید از «قیمت فروش» بیشتر باشد. اگر تخفیف ندارید، آن را خالی بگذارید.",
       400,
     );
   }
@@ -54,30 +54,16 @@ const validateVariantPricing: CollectionBeforeChangeHook = ({
     return data;
   }
 
-  const tiers = data.pricingTiers;
-  const firstTierIndexByMinimumQuantity = new Map<number, number>();
   let previousTier: PricingTierInput | undefined;
 
-  for (const [index, tier] of tiers.entries()) {
+  for (const [index, tier] of data.pricingTiers.entries()) {
     if (!isPricingTierInput(tier)) continue;
-
-    const firstIndex = firstTierIndexByMinimumQuantity.get(tier.minimumQuantity);
-
-    if (firstIndex !== undefined) {
-      throw new APIError(
-        `حداقل تعداد «${tier.minimumQuantity}» در پله ${index + 1} تکراری است؛ این مقدار پیش‌تر در پله ${firstIndex + 1} ثبت شده است.`,
-        400,
-      );
-    }
-
     if (previousTier && tier.minimumQuantity <= previousTier.minimumQuantity) {
       throw new APIError(
-        `ترتیب پله‌های قیمت نامعتبر است: حداقل تعداد پله ${index + 1} («${tier.minimumQuantity}») باید بیشتر از پله ${index} («${previousTier.minimumQuantity}») باشد.`,
+        `تعداد هر پله باید از پله قبلی بیشتر باشد. پله ${formatStaffNumber(index + 1)} را درست کنید.`,
         400,
       );
     }
-
-    firstTierIndexByMinimumQuantity.set(tier.minimumQuantity, index);
     previousTier = tier;
   }
 
@@ -86,7 +72,7 @@ const validateVariantPricing: CollectionBeforeChangeHook = ({
 
 export const ProductVariants: CollectionConfig = {
   slug: "product-variants",
-  labels: { plural: "تنوع‌های محصول", singular: "تنوع محصول", },
+  labels: { plural: "مدل‌های محصول", singular: "مدل محصول", },
   defaultSort: "sku",
   access: {
     create: staffOnly,
@@ -95,8 +81,7 @@ export const ProductVariants: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["sku", "product", "price", "stockQuantity", "active"],
-    listSearchableFields: ["sku", "title"],
+    description: "قیمت و موجودی هر مدل. برای تغییر قیمت یا موجودی، مدل را باز کنید.",
     useAsTitle: "sku",
   },
   fields: payloadFields(productVariantEntity).all(),

@@ -1,49 +1,25 @@
 import type { staffOrderViewSchema } from "@repo/contracts/cms";
 import type { z } from "zod";
 
-import { formatJalali } from "@nexload-sdk/persian/date";
+import { orderEventLabels } from "@repo/schema/orders/labels";
+
+import { Timeline } from "@/shared/ui/timeline.comp";
 
 type OrderEvent = z.output<typeof staffOrderViewSchema>["events"][number];
 
-const eventTypeLabels = {
-  "cancelled": "لغو سفارش",
-  "delivered": "تحویل",
-  "expired": "انقضای مهلت پرداخت",
-  "paid": "پرداخت",
-  "payment-attempted": "تلاش برای پرداخت",
-  "payment-rejected": "رد پرداخت",
-  "placed": "ثبت سفارش",
-  "processing": "شروع آماده‌سازی",
-  "refunded": "بازپرداخت",
-  "shipped": "ارسال",
-} as const satisfies Record<OrderEvent["type"], string>;
+export type OrderEventsProps = { events: OrderEvent[] };
 
-const actorTypeLabels = {
-  customer: "مشتری",
-  service: "سرویس",
-  staff: "کارمند",
-  system: "سیستم",
-} as const satisfies Record<OrderEvent["actorType"], string>;
-
-export type OrderActionsEventsProps = { events: OrderEvent[] };
-
-/** The event history of the order, oldest first, with the actor and the Jalali time of each event. */
-export const OrderActionsEvents = ({ events, }: OrderActionsEventsProps) => {
-  if (events.length === 0) return <p>رویدادی ثبت نشده است.</p>;
-
+/** The history of the order, oldest first. A corrected tracking code is stored as one more shipping, with the code. */
+export function OrderEvents({ events }: OrderEventsProps) {
   return (
-    <ol className="order-actions__events">
-      {events.map((event, index) => (
-        <li key={`${event.createdAt}-${index}`}>
-          <strong>{eventTypeLabels[event.type]}</strong>
-          {" — "}
-          {actorTypeLabels[event.actorType]}: {event.actorName}
-          {" — "}
-          <time dateTime={event.createdAt}>
-            {formatJalali(event.createdAt, { format: "short", time: "short", timeZone: "Asia/Tehran", })}
-          </time>
-        </li>
-      ))}
-    </ol>
+    <Timeline
+      entries={events.map(({ actorName, actorType, createdAt, metadata, type }) => {
+        const entry = { actor: actorName, actorType, at: createdAt };
+
+        return typeof metadata.trackingCode === "string"
+          ? { ...entry, code: metadata.trackingCode, title: "اصلاح کد رهگیری" }
+          : { ...entry, title: orderEventLabels[type] };
+      })}
+    />
   );
-};
+}

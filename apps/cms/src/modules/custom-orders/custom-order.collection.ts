@@ -2,7 +2,7 @@ import type { CollectionBeforeOperationHook, CollectionConfig } from "payload";
 
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 
-import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin } from "@/shared/lib";
+import { nobody, ownerOrPrivileged, serverOnlyField, serviceOrAdmin, staffListSearch } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 const emptyStoredTaxSnapshot = { pricesIncludeTax: false, rateBasisPoints: null } as const;
@@ -49,7 +49,7 @@ for (const field of fields) {
 
 export const CustomOrders: CollectionConfig = {
   slug: "custom-orders",
-  labels: { plural: "سفارش‌های اختصاصی", singular: "سفارش اختصاصی" },
+  labels: { plural: "سفارش اختصاصی", singular: "سفارش اختصاصی" },
   defaultSort: "-createdAt",
   access: {
     create: serviceOrAdmin,
@@ -58,20 +58,21 @@ export const CustomOrders: CollectionConfig = {
     update: serviceOrAdmin,
   },
   admin: {
-    defaultColumns: ["number", "customer", "status", "totalQuantity", "orderTotal", "createdAt"],
-    listSearchableFields: ["number"],
+    description:
+      "سفارش را باز کنید تا طرح، مبلغ‌ها و کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.",
     useAsTitle: "number",
   },
   fields: [
     {
       name: "customOrderActions",
       type: "ui",
+      label: "کار بعدی",
       admin: { components: { Field: "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel" } },
     },
     ...fields,
   ],
   hooks: {
-    beforeOperation: [writeNullTaxSnapshot],
+    beforeOperation: [writeNullTaxSnapshot, staffListSearch("custom-orders")],
   },
   indexes: [{ fields: ["customer", "idempotencyKey"], unique: true }],
 };

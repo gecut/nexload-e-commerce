@@ -2,12 +2,12 @@ import type { CollectionConfig } from "payload";
 
 import { inquiryEntity } from "@repo/schema/inquiries/inquiry";
 
-import { serviceOrStaff, staffOnly } from "@/shared/lib";
+import { serviceOrStaff, staffListSearch, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",
-  labels: { plural: "پیام‌ها و درخواست‌های همکاری", singular: "پیام یا درخواست همکاری", },
+  labels: { plural: "پیام‌ها", singular: "پیام", },
   defaultSort: "-createdAt",
   access: {
     create: serviceOrStaff,
@@ -16,9 +16,12 @@ export const Inquiries: CollectionConfig = {
     update: staffOnly,
   },
   admin: {
-    defaultColumns: ["kind", "fullName", "phone", "status", "createdAt"],
-    listSearchableFields: ["fullName", "phone", "email", "businessName"],
+    description:
+      "پیام‌هایی که از فرم تماس یا فرم همکاری سایت رسیده است. بعد از جواب دادن، وضعیت را «رسیدگی‌شده» کنید.",
     useAsTitle: "fullName",
   },
   fields: payloadFields(inquiryEntity).all(),
+  hooks: {
+    beforeOperation: [staffListSearch("inquiries")],
+  },
 };

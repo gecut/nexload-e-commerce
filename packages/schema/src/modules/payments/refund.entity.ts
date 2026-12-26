@@ -7,14 +7,23 @@ import {
   canonicalSheba,
   ltrTextField
 } from "../fields/index";
+import { refundCauseLabels, refundStatusLabels } from "./refund-labels.constants";
+
+export const refundStatuses = ["pending", "paid", "rejected"] as const;
+
+export const refundCauses = ["order-cancelled", "return", "verification-incident", "other"] as const;
 
 // Fields kept only so rows recorded before the refund lifecycle still load; no code writes them.
 const legacyAdmin = { hidden: true, } as const;
 
+// Only the refund operations write a refund. The two package fields do not notice that by themselves: the group has an
+// update rule of its own, and their component sees that rule, not the one of the collection.
+const storedAdmin = { readOnly: true, } as const;
+
 const refundDestinationFields = {
-  sheba: canonicalSheba("sheba", { nullable: true, }),
-  cardNumber: canonicalCardNumber("cardNumber", { nullable: true, }),
-  holderName: field.text({ maxLength: 120, nullable: true, trim: true, }),
+  sheba: canonicalSheba("sheba", { nullable: true, overrides: { admin: storedAdmin, label: "شماره شبا", }, }),
+  cardNumber: canonicalCardNumber("cardNumber", { nullable: true, overrides: { admin: storedAdmin, label: "شماره کارت", }, }),
+  holderName: field.text({ maxLength: 120, nullable: true, payload: { label: "نام صاحب حساب", }, trim: true, }),
 } as const;
 
 export const paymentRefundEntity = defineEntity({
@@ -25,67 +34,51 @@ export const paymentRefundEntity = defineEntity({
       relationTo: "payments",
       required: true,
     }),
-    amount: canonicalMoney("amount"),
+    amount: canonicalMoney("amount", { overrides: { label: "مبلغ", }, }),
     status: field.select({
       defaultValue: "pending",
-      labels: { paid: "پرداخت‌شده", pending: "در انتظار", rejected: "ردشده", },
+      labels: refundStatusLabels,
       payload: {
         index: true,
         label: "وضعیت",
-        admin: {
-          description: "در انتظار یعنی مبلغ هنوز به مشتری برنگشته است؛ پرداخت‌شده و ردشده وضعیت نهایی‌اند.",
-        },
+        admin: { description: "تا وقتی «در انتظار واریز» است، پول به مشتری نرسیده است.", },
       },
-      values: [
-        "pending",
-        "paid",
-        "rejected"
-      ] as const,
+      values: refundStatuses,
     }),
     cause: field.select({
       defaultValue: "other",
-      labels: {
-        "order-cancelled": "لغو سفارش",
-        "other": "سایر",
-        "return": "مرجوعی",
-        "verification-incident": "رخداد پرداخت",
-      },
+      labels: refundCauseLabels,
       payload: {
         index: true,
         label: "علت",
-        admin: { description: "رویدادی که این بازپرداخت را ایجاد کرده است.", },
+        admin: { description: "چرا باید پول برگردد؟", },
       },
-      values: [
-        "order-cancelled",
-        "return",
-        "verification-incident",
-        "other"
-      ] as const,
+      values: refundCauses,
     }),
-    reason: field.textarea({ maxLength: 500, required: true, trim: true, }),
+    reason: field.textarea({ maxLength: 500, payload: { label: "توضیح", }, required: true, trim: true, }),
     destination: field.group({
       fields: refundDestinationFields,
-      payload: { label: "مقصد بازپرداخت", },
+      payload: { label: "حساب مشتری برای بازگشت وجه", },
     }),
     providerReference: ltrTextField({
       index: true,
-      label: "شناسه انتقال",
+      label: "شماره پیگیری واریز",
       nullable: true,
       unique: true,
     }),
     transferredAt: canonicalJalaliDate(
-      "transferredAt", { nullable: true, overrides: { label: "زمان انتقال", }, }
+      "transferredAt", { nullable: true, overrides: { label: "تاریخ واریز", }, }
     ),
     requestedBy: field.relationship({
       nullable: true,
       payload: {
         label: "درخواست‌کننده",
         maxDepth: 1,
-        admin: { description: "خالی یعنی سامانه یا مشتری این بازپرداخت را باز کرده است.", },
+        admin: { description: "اگر خالی است، مشتری یا سامانه آن را ثبت کرده است.", },
       },
       relationTo: "staff",
     }),
-    rejectionNote: field.textarea({ maxLength: 500, nullable: true, trim: true, }),
+    rejectionNote: field.textarea({ maxLength: 500, nullable: true, payload: { label: "دلیل رد", }, trim: true, }),
     outcome: field.select({
       labels: { failed: "ناموفق", succeeded: "موفق", },
       payload: { admin: legacyAdmin, index: true, label: "نتیجه", },
@@ -96,7 +89,7 @@ export const paymentRefundEntity = defineEntity({
     }),
     restock: field.boolean({
       defaultValue: false,
-      payload: { admin: legacyAdmin, label: "بازگشت موجودی", },
+      payload: { admin: legacyAdmin, label: "برگشت کالا به موجودی", },
     }),
     recordedBy: field.relationship({
       nullable: true,
