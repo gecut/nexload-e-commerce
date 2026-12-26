@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { captureLogs } from "@repo/observability/testing";
+
 import type { QueueCount } from "@/admin/work-queues/count.service";
 
 import { listUrl } from "@/admin/work-queues/list-url.util";
 import { workQueues } from "@/admin/work-queues/queues.constants";
 
-import { createWidgetProps, linksOf, renderCard, tonesOf } from "../../../test/dashboard-fixtures";
+import {
+  createStubDatabase,
+  createWidgetProps,
+  linksOf,
+  renderCard,
+  resultAfterTimeLimit,
+  tonesOf,
+} from "../../../test/dashboard-fixtures";
 import { QueueRows } from "./_queue-rows.comp";
 import { OngoingWorkWidget } from "./ongoing-work.comp";
 import { WaitingWorkWidget } from "./waiting-work.comp";
@@ -56,6 +65,17 @@ void test("only zeros give the sentence", () => {
 
   assert.deepEqual(linksOf(html), []);
   assert.equal(html.replace(/<[^>]*>/gu, ""), EMPTY);
+});
+
+void test("a database that gives no connection leaves a sign in every row and one log line", async (context) => {
+  const capture = captureLogs("cms", "trace");
+  const db = { ...createStubDatabase(), beginTransaction: () => new Promise(() => {}) };
+  const props = createWidgetProps("employee", { ...payloadWith({}), db });
+  const card = renderCard(await resultAfterTimeLimit(context, () => WaitingWorkWidget(props)));
+
+  assert.ok(linksOf(card).length > 1);
+  assert.ok(linksOf(card).every(({ text }) => text.startsWith("؟ ")));
+  assert.deepEqual(capture.records().map(({ event }) => event), ["admin.work_queue.count_failed"]);
 });
 
 void test("each queue widget shows the rows of its own stage, and only waiting work is orange", async () => {

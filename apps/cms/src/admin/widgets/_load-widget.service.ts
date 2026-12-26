@@ -10,8 +10,8 @@ export type WidgetResult<Data> = { data: Data; status: "ready" } | { status: "fa
  * Reads the data of one widget. An error in a widget would break the whole start page, so a read that fails or takes
  * longer than 5 seconds becomes a result that the card shows as one sentence, and one log line.
  *
- * It opens no transaction itself, because a load may count the queues, and each count takes a connection. So `load`
- * reads the database through `panelRead` or `readPostgres`.
+ * It opens no transaction itself: `load` reads the database through `panelRead` or `readPostgres`, and each of them
+ * takes a connection. The cards of the queues do not come here, because each count has a limit of its own.
  */
 export async function loadWidget<Data>(
   slug: ShopWidgetSlug,
