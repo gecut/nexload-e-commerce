@@ -44,3 +44,11 @@ test("a failed query is found as a cause, inside another message and in a change
 test("the word params in any other error stays", () => {
   assert.equal(serializeLogError(new Error("Wrong params: id")).message, "Wrong params: id");
 });
+
+test("a long text that repeats the start of a failed query does not hold up the process", () => {
+  const start = performance.now();
+
+  serializeLogError(new Error("Failed query: ".repeat(20_000)));
+
+  assert.ok(performance.now() - start < 500);
+});
