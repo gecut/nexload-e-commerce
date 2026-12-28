@@ -20,7 +20,6 @@ import {
   SEED_CONTEXT,
   upsert,
 } from "./seed-helpers";
-import { productTagTitles } from "./tag-groups";
 import { seedCategories, seedMedia, seedTags } from "./taxonomy";
 
 export type SeedCatalog = {
@@ -31,7 +30,7 @@ export type SeedCatalog = {
 };
 
 type ProductLinks = Pick<SeedCatalog, "categoriesByTitle" | "mediaByPath"> & {
-  brandByProductSlug: Map<string, Brand>
+  brandsBySlug: Map<string, Brand>
   tagsByTitle: Map<string, Tag>
 };
 
@@ -56,8 +55,8 @@ export async function seedCatalog(
   const mediaByPath = await seedMedia(runtime, products, posts);
   const categoriesByTitle = await seedCategories(runtime, products, mediaByPath);
   const tagsByTitle = await seedTags(runtime, products);
-  const brandByProductSlug = await seedBrandRows(runtime);
-  const links = { brandByProductSlug, categoriesByTitle, mediaByPath, tagsByTitle, };
+  const brandsBySlug = await seedBrandRows(runtime);
+  const links = { brandsBySlug, categoriesByTitle, mediaByPath, tagsByTitle, };
   const productsBySlug = new Map<string, Product>();
   const variantsByProductSlug = new Map<string, ProductVariant[]>();
 
@@ -86,7 +85,7 @@ async function seedProduct(
     "products",
     where,
     {
-      brand: links.brandByProductSlug.get(source.slug)?.id ?? null,
+      brand: source.brand === null ? null : requiredMapValue(links.brandsBySlug, source.brand).id,
       description: richTextFromParagraphs(source.description),
       seoDescription: source.shortDescription.slice(0, 170).trimEnd(),
       seoTitle: source.title.slice(0, 70).trimEnd(),
@@ -135,7 +134,7 @@ async function seedProductLinks(
       req,
     );
   }
-  for (const title of productTagTitles(source)) {
+  for (const title of source.tags) {
     const tag = requiredMapValue(tagsByTitle, title).id;
 
     await upsert(
@@ -180,10 +179,7 @@ async function seedProductVariants(
     const sku = index === 0
       ? source.sku
       : `${source.sku}-${String(index + 1).padStart(2, "0")}`;
-    // One size for everybody says nothing to the customer.
-    const title = size === undefined || size === "Free Size"
-      ? color
-      : `${color} / سایز ${String(size)}`;
+    const title = size === undefined ? color : `${color} / سایز ${size}`;
     const variant = await upsert(
       runtime,
       "product-variants",

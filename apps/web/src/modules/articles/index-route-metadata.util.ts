@@ -21,7 +21,7 @@ export async function generateArticleIndexRouteMetadata({
     alternates: {
       canonical: !filtered && page > 1 ? `/blogs?page=${page}` : "/blogs",
     },
-    description: `راهنماها و مقاله‌های ${BRAND_NAME} برای انتخاب، نگهداری و خرید بهتر کلاه.`,
+    description: `راهنماها و مقاله‌های ${BRAND_NAME} برای انتخاب، نگهداری و خرید بهتر.`,
     robots: filtered ? { follow: true, index: false } : undefined,
     title:
       page > 1

@@ -14,12 +14,6 @@ type ToneMap = { [Slug in keyof Collections]?: { [Status in StatusOf<Slug>]?: Ex
  * imports nothing from `admin/`; the test of the queues holds both together.
  */
 const statusTones: ToneMap = {
-  "custom-orders": {
-    delivered: "success",
-    "deposit-paid": "waiting",
-    "design-review": "waiting",
-    "ready-to-ship": "waiting",
-  },
   customers: { active: "success" },
   inquiries: { new: "waiting", resolved: "success" },
   "order-refunds": { paid: "success", pending: "waiting" },

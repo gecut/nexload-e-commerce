@@ -5,19 +5,8 @@ import { match } from "ts-pattern";
 
 import type { SmsTokenData } from "@/modules/sms";
 
-import { formatNumber, toPersianDigits } from "@nexload-sdk/persian/digits";
-
 export type EventContext = {
   adminPhones: string[];
-  customOrder?: {
-    balanceAmount: number;
-    carrier: string;
-    customerId: number;
-    customerPhone: string;
-    id: number;
-    number: string;
-    trackingCode: string | null;
-  };
   inquiry?: { fullName: string };
   order?: {
     carrier: string;
@@ -35,10 +24,8 @@ export type EventContext = {
 
 export type PlannedMessage =
   | { audience: "customer"; customerId: number; notificationType: NotificationType; orderId: number; recipient: string; sms: SmsTokenData }
-  | { audience: "customer"; customOrderId: number; customerId: number; notificationType: NotificationType; recipient: string; sms: SmsTokenData }
   | { audience: "admin"; recipient: string; sms: SmsTokenData };
 
-type EventCustomOrder = NonNullable<EventContext["customOrder"]>;
 type EventOrder = NonNullable<EventContext["order"]>;
 
 function required<T>(value: T | undefined): T {
@@ -46,19 +33,6 @@ function required<T>(value: T | undefined): T {
 
   return value;
 }
-
-const toCustomOrderCustomer = (
-  customOrder: EventCustomOrder,
-  notificationType: NotificationType,
-  sms: SmsTokenData,
-): PlannedMessage => ({
-  audience: "customer",
-  customOrderId: customOrder.id,
-  customerId: customOrder.customerId,
-  notificationType,
-  recipient: customOrder.customerPhone,
-  sms,
-});
 
 const toCustomer = (
   order: EventOrder,
@@ -166,33 +140,6 @@ export function planEventMessages(
       productName: required(context.variant).name,
       quantity: payload.quantity,
     }))
-    .with({ type: "custom-order.deposit-paid", }, () => {
-      const customOrder = required(context.customOrder);
-
-      return [toCustomOrderCustomer(customOrder, "custom-order-deposit-paid", {
-        key: "custom-order-deposit-paid",
-        orderNumber: customOrder.number,
-      })];
-    })
-    .with({ type: "custom-order.balance-ready", }, () => {
-      const customOrder = required(context.customOrder);
-
-      return [toCustomOrderCustomer(customOrder, "custom-order-balance-ready", {
-        amount: customOrder.balanceAmount,
-        key: "custom-order-balance-ready",
-        orderNumber: customOrder.number,
-      })];
-    })
-    .with({ type: "custom-order.shipped", }, () => {
-      const customOrder = required(context.customOrder);
-
-      return [toCustomOrderCustomer(customOrder, "custom-order-shipped", {
-        carrier: customOrder.carrier,
-        key: "custom-order-shipped",
-        orderNumber: customOrder.number,
-        trackingCode: customOrder.trackingCode,
-      })];
-    })
     .exhaustive();
 }
 
@@ -262,31 +209,9 @@ function orderCopy(
 /** The in-app notification for a customer message; the body names the order by its number. */
 export function notificationCopy(
   type: NotificationType,
-  order: { balanceAmount?: number; id: number; number: string; trackingCode?: string | null },
+  order: { id: number; number: string; trackingCode?: string | null },
 ): { actionUrl: string; body: string; routeKey: NotificationRouteKey; title: string } {
   return match(type)
-    .with("custom-order-deposit-paid", () => ({
-      actionUrl: `/profile/custom-orders/${order.id}`,
-      body: `سفارش ${toPersianDigits(order.number)} ثبت شد`,
-      routeKey: "custom-order-detail" as const,
-      title: "سفارش اختصاصی ثبت شد",
-    }))
-    .with("custom-order-balance-ready", () => ({
-      actionUrl: `/profile/custom-orders/${order.id}`,
-      body: `سفارش ${toPersianDigits(order.number)} آماده است؛ باقی‌مانده ${formatNumber(order.balanceAmount ?? 0)} تومان`,
-      routeKey: "custom-order-detail" as const,
-      title: "سفارش اختصاصی آماده است",
-    }))
-    .with("custom-order-shipped", () => {
-      const trackingSuffix = order.trackingCode ? `؛ کد رهگیری: ${toPersianDigits(order.trackingCode)}` : "";
-
-      return {
-        actionUrl: `/profile/custom-orders/${order.id}`,
-        body: `سفارش ${toPersianDigits(order.number)} ارسال شد${trackingSuffix}`,
-        routeKey: "custom-order-detail" as const,
-        title: "سفارش اختصاصی ارسال شد",
-      };
-    })
     .with(
       "order-cancelled",
       "order-delivered",

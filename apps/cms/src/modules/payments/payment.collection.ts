@@ -1,4 +1,4 @@
-import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from "payload";
+import type { Access, CollectionBeforeChangeHook, CollectionConfig } from "payload";
 
 import { paymentEntity } from "@repo/schema/payments/payment";
 import { APIError } from "payload";
@@ -8,18 +8,12 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 import { type PaymentTargetFields, paymentTargetOf } from "./target.util";
 
-/** A customer reads a payment of their own order or of their own custom order. */
+/** A customer reads a payment of their own order. */
 const ownerOfTargetOrPrivileged: Access = ({ req }) => {
   if (isStaff(req.user) || isService(req.user)) return true;
   if (!req.user || !isCustomer(req.user)) return false;
-  const customerId = req.user.id;
 
-  const ownedTargets: Where[] = [
-    { "order.customer": { equals: customerId, }, },
-    { "customOrder.customer": { equals: customerId, }, }
-  ];
-
-  return { or: ownedTargets, };
+  return { "order.customer": { equals: req.user.id, }, };
 };
 
 /** Every write keeps one valid target: the target type, its own relation only, and a purpose that type allows. */
@@ -30,7 +24,7 @@ const requireValidTarget: CollectionBeforeChangeHook = ({ data, originalDoc, }) 
     paymentTargetOf(merged);
   } catch {
     throw new APIError(
-      "هدف پرداخت نامعتبر است: پرداخت سفارش فقط «کامل» و پرداخت سفارش اختصاصی فقط «بیعانه» یا «تسویه حساب» است و هر پرداخت فقط به یک هدف تعلق دارد.",
+      "هدف پرداخت نامعتبر است: هر پرداخت برای کل مبلغ یک سفارش است.",
       400,
     );
   }
@@ -52,9 +46,8 @@ export const Payments: CollectionConfig = {
   hooks: {
     beforeChange: [requireValidTarget],
   },
-  // The `baseline` migration makes both indexes partial (`WHERE <relation> IS NOT NULL`).
+  // The `baseline` migration makes this index partial (`WHERE order_id IS NOT NULL`).
   indexes: [
     { fields: ["order", "purpose"], unique: true, },
-    { fields: ["customOrder", "purpose"], unique: true, },
   ],
 };

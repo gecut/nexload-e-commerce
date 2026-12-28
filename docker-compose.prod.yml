@@ -34,7 +34,7 @@ x-node-hardening: &node-hardening
 x-cms-env: &cms-env
   NODE_ENV: production
   # Public storefront address, for the preview links of the panel. WEB_URL below is for the CMS itself.
-  SITE_URL: ${SITE_URL:-https://kolahatbox.ir}
+  SITE_URL: ${SITE_URL:?SITE_URL is required}
   DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
   PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET is required}
   CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
@@ -50,7 +50,7 @@ services:
   # ----------------------------------------------------------------------------
   cms-migration:
     <<: *node-hardening
-    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/cms:${RELEASE_TAG:-latest}
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/cms:${RELEASE_TAG:-latest}
     restart: "no"
     command: ["pnpm", "--filter", "cms", "payload", "migrate"]
     environment:
@@ -68,11 +68,11 @@ services:
 
   # ----------------------------------------------------------------------------
   # CMS (Payload). Owns Postgres, uploads, SMS/payment state, search index.
-  # Dokploy domain: cms.kolahatbox.ir -> 3001
+  # Dokploy domain: cms.example.com -> 3001
   # ----------------------------------------------------------------------------
   cms:
     <<: *node-hardening
-    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/cms:${RELEASE_TAG:-latest}
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/cms:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose: ["3001"]
     labels:
@@ -86,7 +86,7 @@ services:
       HOSTNAME: 0.0.0.0
       NODE_OPTIONS: --max-old-space-size=576
       CMS_HEALTHCHECK_TOKEN: ${CMS_HEALTHCHECK_TOKEN:-}
-      CDN_URL: ${CDN_URL:-https://cdn.kolahatbox.ir}
+      CDN_URL: ${CDN_URL:?CDN_URL is required}
       WEB_URL: ${WEB_URL:-http://web:3000}
       MEILISEARCH_URL: ${MEILISEARCH_URL:-http://meilisearch:7700}
       MEILISEARCH_API_KEY: ${MEILISEARCH_API_KEY:-}
@@ -145,11 +145,11 @@ services:
 
   # ----------------------------------------------------------------------------
   # API BFF (Bun + oRPC). Sessions, customer mutations, OTP, payment callbacks.
-  # Dokploy domain: api.kolahatbox.ir -> 3002
+  # Dokploy domain: api.example.com -> 3002
   # ----------------------------------------------------------------------------
   api:
     <<: *node-hardening
-    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/api:${RELEASE_TAG:-latest}
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/api:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose: ["3002"]
     labels:
@@ -165,11 +165,11 @@ services:
       CMS_SERVICE_AUTHORIZATION: ${CMS_SERVICE_AUTHORIZATION}
       CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
       API_SESSION_SECRET: ${API_SESSION_SECRET:?API_SESSION_SECRET is required}
-      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-https://kolahatbox.ir}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:?API_ALLOWED_ORIGINS is required}
       # Header set by the edge proxy. Empty means: use the socket address.
       API_TRUSTED_PROXY_HEADER: ${API_TRUSTED_PROXY_HEADER:-cf-connecting-ip}
-      PUBLIC_WEB_URL: ${SITE_URL:-https://kolahatbox.ir}
-      SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN:-kolahatbox.ir}
+      PUBLIC_WEB_URL: ${SITE_URL:?SITE_URL is required}
+      SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN:?SESSION_COOKIE_DOMAIN is required}
       PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL:?PAYMENT_CALLBACK_URL is required}
       PAYMENT_RESULT_URL: ${PAYMENT_RESULT_URL:?PAYMENT_RESULT_URL is required}
       # X25519 private key (PKCS#8 PEM). Only the API gets it, never the CMS.
@@ -194,11 +194,11 @@ services:
 
   # ----------------------------------------------------------------------------
   # Storefront (Next.js). Presentation, SSR, ISR cache.
-  # Dokploy domain: kolahatbox.ir -> 3000
+  # Dokploy domain: example.com -> 3000
   # ----------------------------------------------------------------------------
   web:
     <<: *node-hardening
-    image: ${IMAGE_PREFIX:-ghcr.io/gecut/nexload-e-commerce}/web:${RELEASE_TAG:-latest}
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/web:${RELEASE_TAG:-latest}
     restart: unless-stopped
     expose: ["3000"]
     labels:
@@ -215,7 +215,7 @@ services:
       NODE_OPTIONS: --max-old-space-size=384
       API_INTERNAL_URL: ${INTERNAL_API_URL:-http://api:3002/rpc}
       CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
-      SITE_URL: ${SITE_URL:-https://kolahatbox.ir}
+      SITE_URL: ${SITE_URL:?SITE_URL is required}
       WEB_REVALIDATION_SECRET: ${WEB_REVALIDATION_SECRET:?WEB_REVALIDATION_SECRET is required}
       WEB_HEALTHCHECK_TOKEN: ${WEB_HEALTHCHECK_TOKEN:-}
     healthcheck:
@@ -235,7 +235,7 @@ services:
 
   # ----------------------------------------------------------------------------
   # Static media CDN (Gecut NGINX). Read-only view of the CMS media volume.
-  # Dokploy domain: cdn.kolahatbox.ir -> 80
+  # Dokploy domain: cdn.example.com -> 80
   # ----------------------------------------------------------------------------
   cdn:
     image: ghcr.io/gecut/nginx/cdn:2.0.0

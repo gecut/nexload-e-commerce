@@ -25,9 +25,7 @@ test("the default page has every section once, in the agreed order and state", (
     { key: "brands", variant: "marquee", visible: true, },
     { key: "categories", variant: "tiles", visible: true, },
     { key: "products", variant: "band", visible: true, },
-    { key: "custom-order", variant: "panel", visible: true, },
     { key: "banner", variant: "split", visible: true, },
-    { key: "portfolio", variant: "gallery", visible: false, },
     { key: "articles", variant: "carousel", visible: true, },
     { key: "faq", variant: "hub", visible: true, }
   ]);
@@ -112,7 +110,7 @@ test("a repair keeps the good rows and their order", () => {
 
 test("a repair replaces a wrong variant or visibility with the default of the section", () => {
   assert.deepEqual(repairHomeSections(withRow("articles", { variant: "tiles", })), { repaired: true, sections: defaults(), });
-  assert.deepEqual(repairHomeSections(withRow("portfolio", { visible: null, })), { repaired: true, sections: defaults(), });
+  assert.deepEqual(repairHomeSections(withRow("faq", { visible: null, })), { repaired: true, sections: defaults(), });
 });
 
 test("a banner photo is wide enough and close to 16:9", () => {

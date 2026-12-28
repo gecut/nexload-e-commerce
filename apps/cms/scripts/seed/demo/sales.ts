@@ -16,11 +16,11 @@ import { demoProducts } from "./order-scenarios";
 type DemoSale = { from: number; price: number; slug: string; until: number; variants?: readonly number[] };
 
 const demoSales: readonly DemoSale[] = [
-  { from: -8, price: 139_000, slug: demoProducts.printed, until: 5, },
-  { from: -4, price: 69_000, slug: demoProducts.heartbeat, until: 12, },
-  { from: -9, price: 199_000, slug: demoProducts.denim, until: 2, variants: [0], },
-  { from: 3, price: 289_000, slug: "girls-fleece-lined-knit-hat-50479", until: 10, },
-  { from: -30, price: 159_000, slug: demoProducts.colorFur, until: -20, },
+  { from: -8, price: 139_000, slug: demoProducts.tshirt, until: 5, },
+  { from: -4, price: 69_000, slug: demoProducts.cable, until: 12, },
+  { from: -9, price: 199_000, slug: demoProducts.lamp, until: 2, variants: [0], },
+  { from: 3, price: 289_000, slug: "folding-umbrella", until: 10, },
+  { from: -30, price: 159_000, slug: demoProducts.bowl, until: -20, },
 ];
 
 const HOUR = 3_600_000;
@@ -90,7 +90,7 @@ export async function refreshCatalogNumbers(runtime: SeedRuntime, clock: SeedClo
 
 /** One product that is not ready yet, and one that the shop sold and no longer sells. */
 export async function seedHiddenProducts(runtime: SeedRuntime, catalog: SeedCatalog): Promise<void> {
-  const statuses = [["kids-cotton-bandana-49732", "draft"], [demoProducts.safety, "retired"]] as const;
+  const statuses = [["portable-speaker", "draft"], [demoProducts.plant, "retired"]] as const;
 
   for (const [slug, status] of statuses) {
     const product = requiredMapValue(catalog.productsBySlug, slug);

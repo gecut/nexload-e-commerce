@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 
 import type { NextStep } from "@/shared/ui/next-step.types";
 
-import { nextStepTexts } from "@/shared/ui/next-step.constants";
+import { nextStepTexts } from "./_next-step.constants";
 
 type OrderStatus = (typeof orderStatuses)[number];
 

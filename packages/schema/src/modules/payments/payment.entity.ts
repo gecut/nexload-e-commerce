@@ -6,13 +6,13 @@ import {
   inverseJoinField
 } from "../fields/index";
 
-/** What a payment pays for: a storefront order, or a custom order. */
-export const paymentTargetTypes = ["order", "custom-order"] as const;
+/** What a payment pays for. A shop that sells something else besides orders adds its own target here. */
+export const paymentTargetTypes = ["order"] as const;
 
 export type PaymentTargetType = (typeof paymentTargetTypes)[number];
 
-/** Which part of the target's total a payment collects: an order pays `full`; a custom order pays `deposit`, then `balance`. */
-export const paymentPurposes = ["full", "deposit", "balance"] as const;
+/** Which part of the target's total a payment collects: an order pays `full`. */
+export const paymentPurposes = ["full"] as const;
 
 export type PaymentPurpose = (typeof paymentPurposes)[number];
 
@@ -21,32 +21,26 @@ export const paymentEntity = defineEntity({
   fields: {
     targetType: field.select({
       defaultValue: "order",
-      labels: { "custom-order": "سفارش اختصاصی", order: "سفارش", },
+      labels: { order: "سفارش", },
       payload: { index: true, label: "نوع سفارش", },
       required: true,
       values: paymentTargetTypes,
     }),
     purpose: field.select({
       defaultValue: "full",
-      labels: { balance: "باقی‌مانده", deposit: "بیعانه", full: "کل سفارش", },
+      labels: { full: "کل سفارش", },
       payload: { index: true, label: "بابت", },
       required: true,
       values: paymentPurposes,
     }),
-    // One payment per (target, purpose): partial unique indexes in the `baseline` migration.
+    // One payment per (target, purpose): a partial unique index in the `baseline` migration.
     order: field.relationship({
       nullable: true,
       payload: { index: true, label: "سفارش", },
       relationTo: "orders",
       required: false,
     }),
-    customOrder: field.relationship({
-      nullable: true,
-      payload: { index: true, label: "سفارش اختصاصی", },
-      relationTo: "custom-orders",
-      required: false,
-    }),
-    // The SDK invoice this payment collects now; a changed balance replaces it. Older invoices keep the target in `ref`.
+    // The SDK invoice this payment collects now; a changed amount replaces it. Older invoices keep the target in `ref`.
     invoice: field.relationship({
       nullable: true,
       payload: { index: true, label: "صورت‌حساب", unique: true, },

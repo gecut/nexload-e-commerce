@@ -57,23 +57,9 @@ The shop names a future sale only within one hour of its start. Before that, no 
 
 `checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended.
 
-## Custom-order pricing
-
-Custom-order pricing is implemented in `packages/schema/src/modules/custom-orders/pricing.service.ts` and recalculated authoritatively by `apps/cms` on order creation:
-
-- **Bolt capacity and minimum:** `capacity = floor(boltLengthCm / consumptionCm)` (must be at least 1). If `totalQuantity < model.minimumOrderQuantity`, `quoteCustomOrder` returns `below-minimum`.
-- **Global quantity tiers:** `custom-order-settings.quantityTiers` defines global tiers (strictly increasing `minimumQuantity`, `discountBasisPoints` `1..10,000`). The highest tier with `minimumQuantity <= totalQuantity` applies to all color lines.
-- **Full-bolt discount:** `custom-order-settings.fullBoltDiscountBasisPoints` (`0..10,000`) applies to each color line whose `quantity % capacity === 0`.
-- **Multiplicative line total:** Tier and full-bolt discounts are multiplicative with no cap, computed in BigInt and rounded half-up to whole Toman:
-  - `baseNumerator = boltPrice × consumptionCm + boltLengthCm × (laborPrice + sum(placementUnitPrices))`
-  - `lineTotal = roundHalfUp(quantity × baseNumerator × (10,000 − tierBps) × (10,000 − boltBps) / (boltLengthCm × 10,000 × 10,000))`
-- **VAT:** `goodsTotal = sum(lineTotal)`. VAT is computed on `goodsTotal` using the shared `computeVat` (`packages/schema/src/modules/checkout/tax-policy.service.ts`) and `StoreSettings.tax`; shipping is never taxed. `orderTotal = goodsTotal + taxAddedToTotal`.
-- **Deposit:** `depositAmount = ceil(orderTotal × depositRateBasisPoints / 10,000)` (`depositRateBasisPoints` `1..10,000`, default `3,000` = 30%).
-- **Shipping and balance:** `shippingAmount` is computed from `availableShippingMethods` / `shippingCost` using `goodsTotal` and `totalQuantity`. The remaining balance (`computeBalance`) is `orderTotal + adjustmentTotal + shippingAmount − depositPaid`, where `adjustmentTotal` is the sum of admin-recorded `custom-order-adjustments`.
-
 ## Free-shipping thresholds
 
-A prepaid method is free when `discountedSubtotal >= freeAbove` (the method threshold, else the commerce policy `freeShippingThreshold`): a threshold of 0 means shipping is always free, and `null` means there is no threshold. The rule is in `packages/schema/src/modules/checkout/shipping-policy.service.ts`; the CMS and the custom-order wizard of the storefront use the same functions.
+A prepaid method is free when `discountedSubtotal >= freeAbove` (the method threshold, else the commerce policy `freeShippingThreshold`): a threshold of 0 means shipping is always free, and `null` means there is no threshold. The rule is in `packages/schema/src/modules/checkout/shipping-policy.service.ts`.
 
 ## Tax (VAT)
 

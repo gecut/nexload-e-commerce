@@ -1,6 +1,5 @@
 export { staffLoginTexts } from "./_admin-view-access.constants";
 export { adminPresentationPlugin } from "./admin-presentation-plugin.config";
-export { capturedAmount, customOrderBalance, customOrderPayments } from "./custom-order-balance.service";
 export { cmsEnv } from "./env.constants";
 export { logCmsJobItemError, withCmsJob } from "./job-logging.service";
 export { staffListSearch } from "./list-search.service";
@@ -14,8 +13,6 @@ export {
 } from "./logging.service";
 export { instrumentCmsOperationHandlers } from "./operation-logging.service";
 export {
-  ARTWORK_OPERATION_MAX_BODY_BYTES,
-  artworkOperationAccess,
   cmsOperationAccess,
   RETURN_OPERATION_MAX_BODY_BYTES,
   returnPhotoOperationAccess,
@@ -27,13 +24,10 @@ export { isUniqueViolation } from "./postgres-errors.util";
 export { readPostgres } from "./postgres-read.service";
 export {
   lockCartsForUpdate,
-  lockCustomOrderForUpdate,
   lockDiscountForUpdate,
-  type LockedCustomOrder,
   lockNewestCartForCustomer,
   lockOrderForUpdate,
   lockProductsForPricing,
-  nextCustomOrderNumber,
   postgresTransaction,
 } from "./postgres-transaction.service";
 export {
@@ -69,7 +63,6 @@ export { type StaffActor, staffActor } from "./staff-actor.util";
 export { formatStaffNumber } from "./staff-format.util";
 export { storefrontPreview } from "./storefront-preview.util";
 export {
-  customOrderInvoiceRefs,
   hasPaidInvoice,
   hasVerifyingInvoiceAttempt,
   type InvoiceRef,

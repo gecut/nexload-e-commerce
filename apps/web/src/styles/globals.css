@@ -12,10 +12,10 @@
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
   --animate-catalog-sweep: catalog-sweep 1.4s cubic-bezier(0.45, 0, 0.55, 1)
     infinite;
-  /* Home hero: the hats drift a few pixels up and back, very slowly. Each */
+  /* Home hero: the cutouts drift a few pixels up and back, very slowly. Each */
   /* slot sets its own duration and a negative delay, so they never move in */
   /* step and are already mid-drift on the first frame. */
-  --animate-hat-float: hat-float 8s var(--ease-standard) infinite alternate;
+  --animate-cutout-float: cutout-float 8s var(--ease-standard) infinite alternate;
   /* Home hero: the arrow at the end of the hero nudges down once after load, */
   /* then stays still. */
   --animate-hero-arrow-nudge: hero-arrow-nudge 900ms var(--ease-standard) 1.2s 1
@@ -39,7 +39,7 @@
     }
   }
 
-  @keyframes hat-float {
+  @keyframes cutout-float {
     from {
       transform: translate3d(0, 0, 0) rotate(0deg);
     }
@@ -148,7 +148,7 @@
     /* Storefront light theme */
     /* The brand navy has its own name so a subtree that turns the accent white (tone-on-accent) */
     /* can still paint with it. */
-    --brand: lab(13 18 -46.96);
+    --brand: #001b65;
     --accent: var(--brand);
     --accent-foreground: oklch(99.11% 0 0);
     /* Owner rule: the page is pure white in every state (DESIGN-SKILLS.md §1.1). */
@@ -156,7 +156,7 @@
     --background-secondary: #ffffff;
     --border: #dce3ec;
     --danger: #c8292e;
-    --event: oklch(68% 0.19 42);
+    --event: #f46622;
     --event-foreground: oklch(99.11% 0 0);
     --event-soft-foreground: oklch(50% 0.16 40);
     --danger-foreground: oklch(99.11% 0 0);
@@ -240,25 +240,6 @@
   /* overscroll past the footer (iOS) shows blue, not a white strip. The body stays white. */
   html:has([data-site-footer]) {
     background: var(--accent);
-  }
-
-  /* The custom-order app shell fills the phone screen: the page itself never scrolls or */
-  /* rubber-bands behind it, and the site chrome (banner, header, footer, contact button) is hidden. */
-  /* The canvas stays white: it overrides the footer's blue canvas rule above. */
-  @media (width < 64rem) {
-    html:has([data-app-shell]) {
-      background: var(--background);
-    }
-
-    html:has([data-app-shell]),
-    body:has([data-app-shell]) {
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    body:has([data-app-shell]) :is([data-top-banner], [data-site-header], [data-site-footer], [data-contact-fab]) {
-      display: none;
-    }
   }
 
   body {
@@ -446,57 +427,6 @@
     }
   }
 
-  /*
-   * A form on the open page (.form-open): the custom-order builder, the one exception to one card
-   * per form (DESIGN-SKILLS, forms and task pages). Fields are the flat field of .form-card one
-   * plane lower: the surface-secondary fill on white, no edge, the accent focus indicator.
-   */
-  .form-open {
-    & .input,
-    & .input-group,
-    & .textarea,
-    & .input-otp__slot {
-      border-width: 0;
-      background-color: var(--surface-secondary);
-      box-shadow: none;
-    }
-
-    & .input-group__prefix,
-    & .input-group__suffix {
-      border-width: 0;
-    }
-
-    /* A field's label is a question of the step, as heavy as the option groups' titles. */
-    & .text-field > .label {
-      font-weight: 600;
-    }
-
-    & .textarea:focus-visible,
-    & .input:focus-visible,
-    & .input-group:focus-within,
-    & .input-otp__slot[data-active="true"] {
-      outline: 2px solid var(--accent);
-      outline-offset: 0;
-    }
-    /*
-     * A message is a tinted plane in its tone on the open page, not HeroUI's white card with a
-     * shadow: an error reads red where it stands, a note reads in the accent.
-     */
-    & .alert {
-      box-shadow: none;
-      background-color: color-mix(in oklch, var(--accent) 8%, transparent);
-    }
-
-    & .alert--danger {
-      background-color: color-mix(in oklch, var(--danger) 8%, transparent);
-
-      & .alert__title,
-      & .alert__description {
-        color: var(--danger);
-      }
-    }
-  }
-
   /* A multi-line field is pressable but not single-line: it keeps the control radius. */
   .textarea,
   .input-group:has([data-slot="input-group-textarea"]) {
@@ -654,7 +584,7 @@
   }
 
   /*
-   * A wizard step arriving: forward steps come from the inline end, a step back from the inline
+   * A step of a form arriving: forward steps come from the inline end, a step back from the inline
    * start, so the motion says which way the visitor went. No direction (the first render) means
    * no motion. Under reduced motion it only fades.
    */
@@ -689,20 +619,6 @@
           translate: none;
         }
       }
-    }
-  }
-
-  /* A stepper bar fills from the inline start when its step is reached and empties going back. */
-  .stepper-fill {
-    transform-origin: left;
-    transition: scale var(--duration-slow) var(--ease-standard);
-
-    &:dir(rtl) {
-      transform-origin: right;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: opacity var(--duration-fast) var(--ease-standard);
     }
   }
 
@@ -988,42 +904,42 @@
   }
 
   /*
-   * Home hero hats: on load each one slides in from its own side of the screen (`data-enter`:
+   * Home hero cutouts: on load each one slides in from its own side of the screen (`data-enter`:
    * the inline end or start) and settles, 900ms on the strong ease-out, the second 120ms behind
    * the first. `translate`, not `transform`: the float keyframes own `transform` on the inner
    * element, and the tilt classes own `rotate`. Reduced motion: a fade only.
    */
-  .hero-hat-enter {
-    --hat-enter: 0;
+  .hero-cutout-enter {
+    --cutout-enter: 0;
     transition:
       translate 900ms var(--ease-standard),
       opacity 500ms var(--ease-standard);
 
     @starting-style {
       opacity: 0;
-      translate: var(--hat-enter) 0;
+      translate: var(--cutout-enter) 0;
     }
 
     /* Inline end is the physical left in RTL. */
     &[data-enter="end"] {
-      --hat-enter: -60vw;
+      --cutout-enter: -60vw;
     }
 
     &[data-enter="start"] {
-      --hat-enter: 60vw;
+      --cutout-enter: 60vw;
       transition-delay: 120ms;
     }
 
     &:dir(ltr)[data-enter="end"] {
-      --hat-enter: 60vw;
+      --cutout-enter: 60vw;
     }
 
     &:dir(ltr)[data-enter="start"] {
-      --hat-enter: -60vw;
+      --cutout-enter: -60vw;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      --hat-enter: 0 !important;
+      --cutout-enter: 0 !important;
     }
   }
 
@@ -1257,20 +1173,6 @@
 }
 
 /*
- * flat-exception: content legibility. A catalog colour swatch light enough to vanish on white
- * (`isLightColor` in the custom-order module) takes a faint inset edge, so a white hat colour
- * stays visible. It marks the colour, not the layout.
- */
-@utility swatch-light-edge {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
-}
-
-/* flat-exception: the same legibility edge, light, for a dark swatch on a selected accent chip. */
-@utility swatch-accent-edge {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
-}
-
-/*
  * Hit area of a text or icon button whose visible box hugs its content
  * (`TextButton`). On a coarse pointer, a ::after layer grows the target
  * evenly on every side to the 44 px control size; the text keeps its size.
@@ -1406,55 +1308,29 @@
   }
 }
 
-/* A soft white halo behind each hero hat cutout, so it glows on the blue (owner decision */
+/* A soft white halo behind each hero cutout, so it glows on the blue (owner decision */
 /* 2026-12-08). Artwork, not elevation: it follows the cutout's alpha and never sits on UI. */
-@utility hero-hat-glow {
+@utility hero-cutout-glow {
   filter: drop-shadow(0 0 1.5rem rgb(255 255 255 / 0.28))
     drop-shadow(0 0.5rem 3rem rgb(255 255 255 / 0.14));
 }
 
-/* Home hero hats 1 and 2 from lg: a share of the hero width from its inline edge. A percentage */
+/* Home hero cutouts 1 and 2 from lg: a share of the hero width from its inline edge. A percentage */
 /* of the containing hero has no scale token; these place artwork, never UI. */
-@utility hero-hat-1-inset-lg {
+@utility hero-cutout-1-inset-lg {
   inset-inline-end: 2%;
 }
 
-@utility hero-hat-1-inset-xl {
+@utility hero-cutout-1-inset-xl {
   inset-inline-end: 8%;
 }
 
-@utility hero-hat-2-inset-lg {
+@utility hero-cutout-2-inset-lg {
   inset-inline-start: 7%;
 }
 
-@utility hero-hat-2-inset-xl {
+@utility hero-cutout-2-inset-xl {
   inset-inline-start: 12%;
-}
-
-/* The landing hat turns on the white page with no box (owner decision 2026-12-08). The hat */
-/* is white too, so a faint accent halo sits behind it and a soft floor shade sits under it: */
-/* both are gradients that fade to nothing, so no edge ever closes the hat in. */
-@utility hat-stage-halo {
-  position: absolute;
-  inset: -18%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, var(--accent) 11%, transparent) 0%,
-    color-mix(in oklab, var(--accent) 5%, transparent) 55%,
-    transparent 100%
-  );
-}
-
-@utility hat-stage-floor {
-  position: absolute;
-  inset-inline: 12%;
-  bottom: 6%;
-  height: 14%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, var(--accent) 16%, transparent) 0%,
-    transparent 100%
-  );
 }
 
 @utility focus-on-accent {
@@ -1689,11 +1565,6 @@
   max-height: calc(100svh - 7rem);
 }
 
-/* Top padding of the custom-order phone app bar: clears the notch / status bar safe area. */
-@utility app-bar-safe-padding {
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
 /* Bottom padding of the fixed mobile purchase bar: at least 0.75rem, more */
 /* on a phone with a home indicator so the buttons clear the safe area. */
 @utility purchase-bar-safe-padding {
@@ -1710,8 +1581,8 @@
 /* indicator. Below 64rem it rises above whichever mobile bottom bar the page */
 /* renders, found by the bar's own marker rather than by the route. */
 /* These offsets mirror the bar heights: keep them in step when a bar changes. */
-/* - [data-mobile-purchase-bar]: catalog _mobile-purchase-bar, carts */
-/*   _checkout-bar and custom-orders _pay-trigger. The button */
+/* - [data-mobile-purchase-bar]: catalog _mobile-purchase-bar and carts */
+/*   _checkout-bar. The button */
 /*   sits on the bar's reserved 5rem plus the safe area (the same value as the */
 /*   body:has([data-mobile-purchase-bar]) padding above). */
 /* - [data-mobile-filter-bar]: catalog _mobile-filters. The button sits 0.75rem */

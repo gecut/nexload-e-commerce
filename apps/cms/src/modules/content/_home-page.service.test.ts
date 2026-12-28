@@ -10,13 +10,11 @@ import { readHomePage } from "./_home-page.service";
 const defaultPage = {
   bannerImage: null,
   heroVariant: "full",
-  // The gallery of past work is hidden until staff show it.
   sections: [
     { key: "about", variant: "story" },
     { key: "brands", variant: "marquee" },
     { key: "categories", variant: "tiles" },
     { key: "products", variant: "band" },
-    { key: "custom-order", variant: "panel" },
     { key: "banner", variant: "split" },
     { key: "articles", variant: "carousel" },
     { key: "faq", variant: "hub" },
@@ -92,7 +90,7 @@ test("a broken list is repaired and gives one warning", async () => {
   });
 
   assert.equal(page.sections[0]?.key, "faq");
-  assert.equal(page.sections.length, 8);
+  assert.equal(page.sections.length, 7);
   assert.deepEqual(logged, [[
     "warn",
     { event: "content.home-page.repaired", scope: "sections", source: "published" },

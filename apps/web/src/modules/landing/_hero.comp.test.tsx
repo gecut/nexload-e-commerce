@@ -30,8 +30,8 @@ test("the hero ends in a curve with a down arrow linking to the first section be
   );
 });
 
-test("the hero shows the hats from the list and no person photo", () => {
-  assert.equal((markup.match(/data-hero-hat/g) ?? []).length, 2);
+test("the hero shows the cutouts from the list and no person photo", () => {
+  assert.equal((markup.match(/data-hero-cutout/g) ?? []).length, 2);
   assert.doesNotMatch(markup, /hero-person/);
 });
 
@@ -51,12 +51,12 @@ test("the arrow follows the first section, and a page without sections has no ar
   );
 });
 
-test("the compact hero keeps the title, the actions, the hats and the ground the header reads", () => {
+test("the compact hero keeps the title, the actions, the cutouts and the ground the header reads", () => {
   assert.match(compact, /data-landing-hero/);
   assert.match(compact, /pt-header-clear/);
   assert.match(compact, /bg-accent/);
   assert.equal((compact.match(/<h1\b/g) ?? []).length, 1);
-  assert.equal((compact.match(/data-hero-hat/g) ?? []).length, 2);
+  assert.equal((compact.match(/data-hero-cutout/g) ?? []).length, 2);
   assert.match(compact, /href="\/shop"/);
   assert.match(compact, /href="\/about-us"/);
 });

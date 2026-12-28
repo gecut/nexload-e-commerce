@@ -1,3 +1,4 @@
+import { shopIdentity } from "@repo/schema/content/shop-identity";
 import { returnReasonLabels } from "@repo/schema/returns/labels";
 import { match } from "ts-pattern";
 
@@ -39,7 +40,7 @@ function termsParagraphs({ cancellation }: CommercePolicy): string[] {
     .exhaustive();
 
   return [
-    "با ثبت سفارش در کلاهت‌باکس، این قوانین را می‌پذیرید.",
+    `با ثبت سفارش در ${shopIdentity.name}، این قوانین را می‌پذیرید.`,
     "قیمت‌ها به تومان است. قیمت و موجودی هنگام ثبت سفارش قطعی می‌شود.",
     "سفارش بعد از پرداخت آماده و فرستاده می‌شود. اگر در مهلت پرداخت پول آن را ندهید، سفارش خودبه‌خود بسته می‌شود.",
     cancel,

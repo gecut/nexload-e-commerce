@@ -212,29 +212,26 @@ Delivery is at-least-once: a timed-out send may have reached the provider and is
 
 ## 11. Templates
 
-Register one template per key, with the key as its name. The texts are drafts; the provider must approve each one. A changed text is safe while its variables stay the same. Variables are `%token`, `%token2`, `%token3`, `%token10` and `%token20`. `token`, `token2` and `token3` hold no spaces; `token10` and `token20` hold a limited number of spaces (section 6). An empty value is sent as `-`. The source writes `\n` for a line break; which form the provider accepts is not recorded, so use a real line break in the template editor.
+Register one template per key, with the key as its name. The texts are drafts; put the name of the shop in place of `<نام فروشگاه>`. The provider must approve each one. A changed text is safe while its variables stay the same. Variables are `%token`, `%token2`, `%token3`, `%token10` and `%token20`. `token`, `token2` and `token3` hold no spaces; `token10` and `token20` hold a limited number of spaces (section 6). An empty value is sent as `-`. The source writes `\n` for a line break; which form the provider accepts is not recorded, so use a real line break in the template editor.
 
 ### Customer templates
 
 | Key | Event | Tokens | Draft text |
 | --- | --- | --- | --- |
-| `otp` | Every code: login, sign-up, password reset, account change (direct path, not a notification) | `token` = code | کلاهت‌باکس\nکد ورود شما: %token |
-| `order-placed` | Order created, waiting for payment | `token` = order number | کلاهت‌باکس\nسفارش %token ثبت شد. برای نهایی شدن، پرداخت را کامل کنید. |
-| `payment-confirmed` | Payment captured and booked (`payment.verified`, succeeded) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token تأیید شد. |
-| `order-processing` | Staff started preparation | `token` = order number | کلاهت‌باکس\nسفارش %token در حال آماده‌سازی است. |
-| `order-shipped` | Order handed to the carrier | `token` = order number, `token2` = tracking code, `token10` = carrier | کلاهت‌باکس\nسفارش %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
-| `order-delivered` | Order delivered | `token` = order number | کلاهت‌باکس\nسفارش %token تحویل شد. نظر شما برای ما مهم است. |
-| `order-cancelled` | Order cancelled | `token` = order number | کلاهت‌باکس\nسفارش %token لغو شد. |
-| `order-expired` | Payment deadline passed | `token` = order number | کلاهت‌باکس\nمهلت پرداخت سفارش %token تمام شد و سفارش لغو شد. |
-| `payment-not-accepted` | A captured payment the order could not take, or a wrong amount (`payment.rejected`, `docs/operations/PAYMENTS.md` section 2) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
-| `refund-issued` | Refund settled by an admin, or recorded while a return is closed (`refund.settled`) | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
-| `custom-order-deposit-paid` | Custom-order deposit paid (`custom-order.deposit-paid`) | `token` = custom-order number | کلاهت‌باکس\nسفارش اختصاصی %token ثبت شد. |
-| `custom-order-balance-ready` | Custom order ready for balance payment | `token` = custom-order number, `token2` = balance in Toman | کلاهت‌باکس\nسفارش اختصاصی %token آماده است. باقی‌مانده: %token2 تومان |
-| `custom-order-shipped` | Custom order handed to the carrier | `token` = custom-order number, `token2` = tracking code, `token10` = carrier | کلاهت‌باکس\nسفارش اختصاصی %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
-| `return-approved` | An admin approved a return request (`return.decided`) | `token` = order number | کلاهت‌باکس\nدرخواست بازگرداندن کالای سفارش %token تأیید شد. پاسخ فروشگاه را در صفحه سفارش بخوانید. |
-| `return-rejected` | An admin rejected a return request (`return.decided`) | `token` = order number | کلاهت‌باکس\nدرخواست بازگرداندن کالای سفارش %token رد شد. دلیل آن را در صفحه سفارش بخوانید. |
-| `back-in-stock` | A variant the customer waits for can be bought again (section 10) | `token` = `-`, `token10` = product title, `token20` = variant title | کلاهت‌باکس\n%token10، مدل %token20 دوباره موجود شد. این پیام به معنی رزرو کالا نیست. |
-| `account-changed` | The password or the phone of the account changed; sent to the number before the change | `token` = `رمز` or `شماره` | کلاهت‌باکس\n%token ورود به حساب شما تغییر کرد. اگر این کار شما نبود، فوری با پشتیبانی تماس بگیرید. |
+| `otp` | Every code: login, sign-up, password reset, account change (direct path, not a notification) | `token` = code | <نام فروشگاه>\nکد ورود شما: %token |
+| `order-placed` | Order created, waiting for payment | `token` = order number | <نام فروشگاه>\nسفارش %token ثبت شد. برای نهایی شدن، پرداخت را کامل کنید. |
+| `payment-confirmed` | Payment captured and booked (`payment.verified`, succeeded) | `token` = order number | <نام فروشگاه>\nپرداخت سفارش %token تأیید شد. |
+| `order-processing` | Staff started preparation | `token` = order number | <نام فروشگاه>\nسفارش %token در حال آماده‌سازی است. |
+| `order-shipped` | Order handed to the carrier | `token` = order number, `token2` = tracking code, `token10` = carrier | <نام فروشگاه>\nسفارش %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
+| `order-delivered` | Order delivered | `token` = order number | <نام فروشگاه>\nسفارش %token تحویل شد. نظر شما برای ما مهم است. |
+| `order-cancelled` | Order cancelled | `token` = order number | <نام فروشگاه>\nسفارش %token لغو شد. |
+| `order-expired` | Payment deadline passed | `token` = order number | <نام فروشگاه>\nمهلت پرداخت سفارش %token تمام شد و سفارش لغو شد. |
+| `payment-not-accepted` | A captured payment the order could not take, or a wrong amount (`payment.rejected`, `docs/operations/PAYMENTS.md` section 2) | `token` = order number | <نام فروشگاه>\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
+| `refund-issued` | Refund settled by an admin, or recorded while a return is closed (`refund.settled`) | `token` = order number, `token2` = amount in Toman | <نام فروشگاه>\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
+| `return-approved` | An admin approved a return request (`return.decided`) | `token` = order number | <نام فروشگاه>\nدرخواست بازگرداندن کالای سفارش %token تأیید شد. پاسخ فروشگاه را در صفحه سفارش بخوانید. |
+| `return-rejected` | An admin rejected a return request (`return.decided`) | `token` = order number | <نام فروشگاه>\nدرخواست بازگرداندن کالای سفارش %token رد شد. دلیل آن را در صفحه سفارش بخوانید. |
+| `back-in-stock` | A variant the customer waits for can be bought again (section 10) | `token` = `-`, `token10` = product title, `token20` = variant title | <نام فروشگاه>\n%token10، مدل %token20 دوباره موجود شد. این پیام به معنی رزرو کالا نیست. |
+| `account-changed` | The password or the phone of the account changed; sent to the number before the change | `token` = `رمز` or `شماره` | <نام فروشگاه>\n%token ورود به حساب شما تغییر کرد. اگر این کار شما نبود، فوری با پشتیبانی تماس بگیرید. |
 
 `order-shipped` sends the order tracking code as `token2`. An order without a code (a carrier that needs none, such as pickup, or an order shipped without one) sends `-`.
 
@@ -254,7 +251,7 @@ Not in the list: marketing messages.
 
 ## 12. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261227_162407_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261228_161514_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
 
 1. **Generate the seal key pair once** (X25519, from `apps/api/.env.example`):
 

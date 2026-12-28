@@ -168,7 +168,7 @@ textarea.panel-input {
 /*
  * No box and no star: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
- * The money field of the package has neither class, only the lock of its input. An order and a custom order have stored
+ * The money field of the package has neither class, only the lock of its input. An order has stored
  * amounts, so there the lock counts from the first paint. The phone of a customer is open only in a new one. A stored date
  * is text in a class of its own.
  */
@@ -194,7 +194,7 @@ textarea.panel-input {
   .checkbox--read-only,
   .radio-group--read-only
 ),
-:where(.collection-edit--orders, .collection-edit--custom-orders)
+:where(.collection-edit--orders)
   :where(.money-field:has(> input:read-only)),
 :where(.collection-edit--customers.collection-edit--is-editing)
   :where(.read-only:has(> .field-type__wrap #field-phone)) {
@@ -212,10 +212,9 @@ textarea.panel-input {
   --no-value: "—";
 }
 
-/* A new entry of these three takes values that are stored later, so its boxes stand there while the form loads. */
+/* A new entry of these two takes values that are stored later, so its boxes stand there while the form loads. */
 :is(
     .collection-edit--orders,
-    .collection-edit--custom-orders,
     .collection-edit--reviews
   ):not(.collection-edit--is-editing)
   form:not([data-form-ready="true"])
@@ -286,8 +285,8 @@ form:not([data-form-ready="true"]) .field-type {
   }
 }
 
-/* The two order pages are the exception: stored values are white boxes there. A code editor carries its own mark. */
-:is(.collection-edit--orders, .collection-edit--custom-orders):has(.tabs-field)
+/* The order page is the exception: stored values are white boxes there. A code editor carries its own mark. */
+.collection-edit--orders:has(.tabs-field)
   :is(.field-type, .code-editor) {
   --box-fill: var(--field-background);
   --box-pad: var(--space-16);
@@ -436,8 +435,6 @@ label.field-label:not(.unstyled),
 
 :is(.template-default__wrap, .drawer__content-children):has(
   > :is(
-    .collection-edit--custom-order-files,
-    .collection-edit--custom-orders,
     .collection-edit--customers,
     .collection-edit--discounts,
     .collection-edit--media,

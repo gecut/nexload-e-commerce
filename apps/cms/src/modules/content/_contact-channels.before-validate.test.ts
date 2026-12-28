@@ -14,8 +14,8 @@ function runHook(data: Record<string, unknown>,): unknown {
 test("a duplicate channel is rejected with status 400", () => {
   const data = {
     channels: [
-      { handle: "kolahatbox", kind: "telegram", placements: ["banner",], },
-      { handle: "@kolahatbox", kind: "telegram", placements: ["banner",], },
+      { handle: "sampleshop", kind: "telegram", placements: ["banner",], },
+      { handle: "@sampleshop", kind: "telegram", placements: ["banner",], },
     ],
   };
 
@@ -28,8 +28,8 @@ test("a duplicate channel is rejected with status 400", () => {
 test("several banner rows pass", () => {
   const data = {
     channels: [
-      { handle: "kolahatbox", kind: "instagram", placements: ["banner",], },
-      { handle: "kolahatbox", kind: "telegram", placements: ["banner",], },
+      { handle: "sampleshop", kind: "instagram", placements: ["banner",], },
+      { handle: "sampleshop", kind: "telegram", placements: ["banner",], },
     ],
   };
 
@@ -37,9 +37,9 @@ test("several banner rows pass", () => {
 });
 
 test("a pasted handle is stored as the bare username", () => {
-  const result = runHook({ channels: [{ handle: "@kolahatbox", kind: "telegram", placements: ["fab",], },], },);
+  const result = runHook({ channels: [{ handle: "@sampleshop", kind: "telegram", placements: ["fab",], },], },);
 
-  assert.deepEqual(result, { channels: [{ handle: "kolahatbox", kind: "telegram", placements: ["fab",], },], },);
+  assert.deepEqual(result, { channels: [{ handle: "sampleshop", kind: "telegram", placements: ["fab",], },], },);
 });
 
 test("an update without channels passes untouched", () => {

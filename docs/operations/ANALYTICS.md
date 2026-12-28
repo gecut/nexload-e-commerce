@@ -56,8 +56,7 @@ How `purchase` works:
 
 - The page asks the shop for the order. The address of the page is never believed on its own.
 - A payment that the shop has not booked yet is checked again after 5, 25 and 85 seconds. A customer who leaves before that is not counted.
-- An order counts once in each browser. The browser keeps the numeric order ids, at most 50, under `kb:counted-purchases` in its local storage. They are never sent.
-- A payment for a custom order is not a purchase of the shop and is not counted.
+- An order counts once in each browser. The browser keeps the numeric order ids, at most 50, under `shop:counted-purchases` in its local storage. They are never sent.
 - A customer who comes back from the bank in another browser, without a session, is not counted.
 
 ## 4. What is not sent

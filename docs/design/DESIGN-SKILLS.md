@@ -214,10 +214,6 @@ visitor finishes a job: cart, checkout, sign-in, profile forms, contact.
 - **One card per form.** Wrap the form in `.form-card` (`globals.css`) on `surface-secondary`, at
   `rounded-surface`, `p-6 sm:p-8`. `.form-card` strips every field edge, prefix separator and field
   shadow, fills fields white and gives focus a 2px accent outline. Never nest a second card inside.
-- **Exception: a multi-step builder.** The custom order (`modules/custom-orders`) is not wrapped in a
-  card: it sits on the page; its options and fields carry the surface (`.form-open` fills fields with
-  `surface-secondary`, no edge), and its summary panel stays a panel. Spec:
-  `docs/superpowers/specs/2026-12-09-custom-order-open-flow-design.md`.
 - **Brand panel for gateway forms.** A form that is a door into the store (sign-in, sign-up) is a
   two-tone card: a solid accent panel with what the visitor gains and the brand's real cutouts
   beside the form half (`modules/auth/_brand-panel.comp.tsx`). Below lg the panel folds into a short
@@ -278,7 +274,7 @@ not copy its tokens, its shapes or its motion. Where a pattern here meets a rule
   (heading, one line and the actions on the start side; product artwork on the end side)~~.
   Superseded on 2026-12-07: the new hero is full accent blue, at least 90% of the viewport tall on a
   desktop (staff may pick a compact variant), with no grid pattern. It keeps start-aligned copy (heading, one line, actions) but replaces the
-  artwork card with real hat cutouts floating across the blue, and ends in a soft white curve with
+  artwork card with product cutouts floating across the blue, and ends in a soft white curve with
   a high-contrast arrow pointing down. It is still not a photo banner or a product grid.
 - **Customer reviews:** on the product page only. The home page has no reviews section and no
   review marquee.
@@ -302,11 +298,6 @@ not copy its tokens, its shapes or its motion. Where a pattern here meets a rule
   chips with counts, reset); sort as a row of chips with the active one filled; the result count
   beside the sort. On a phone the filters open in a bottom sheet.
 - **Categories:** square tiles with a real product photograph and a one-word label.
-- **Custom-order band:** one light grey panel (`surface-secondary/60`) by default right
-  after the featured-products band (staff may move it), with the hat cutouts, the wizard's three choosing steps and one accent
-  action, leading to the custom-order flow (`apps/web/src/modules/custom-orders`). Owner decision
-  2026-12-13: it left its slot before the footer, where it merged with the blue footer. The header
-  and the drawer always carry a «سفارش اختصاصی» entry.
 - **Real material only:** real product photographs and real reviews from the CMS.
 
 ### Not imitated

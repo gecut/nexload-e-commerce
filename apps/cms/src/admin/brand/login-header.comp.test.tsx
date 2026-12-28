@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { shopIdentity } from "@repo/schema/content/shop-identity";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { BrandLoginHeader, BrandLoginHelp } from "./login-header.comp";
@@ -25,5 +26,5 @@ void test("who forgot the password is sent to the manager, without a link", () =
 });
 
 void test("the logo is the shop's name once, without a second line", () => {
-  assert.equal(textOf(<BrandLogo />), "کلاهت‌باکس");
+  assert.equal(textOf(<BrandLogo />), shopIdentity.name);
 });

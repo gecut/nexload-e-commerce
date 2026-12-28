@@ -19,9 +19,7 @@ export const homeSections = {
   brands: { defaultVisible: true, label: "برندها", variants: ["marquee"], },
   categories: { defaultVisible: true, label: "دسته‌بندی‌ها", variants: ["tiles", "grid"], },
   products: { defaultVisible: true, label: "محصولات تازه", variants: ["band", "grid"], },
-  "custom-order": { defaultVisible: true, label: "سفارش اختصاصی", variants: ["panel"], },
   banner: { defaultVisible: true, label: "بنر", variants: ["split", "overlay"], },
-  portfolio: { defaultVisible: false, label: "نمونه‌کارها", variants: ["gallery"], },
   articles: { defaultVisible: true, label: "مقاله‌ها", variants: ["carousel", "grid"], },
   faq: { defaultVisible: true, label: "پرسش‌های متداول", variants: ["hub"], },
 } as const satisfies Record<string, { defaultVisible: boolean; label: string; variants: readonly [string, ...string[]] }>;
@@ -34,15 +32,13 @@ export const homeSectionKeys = Object.keys(homeSections) as HomeSectionKey[];
 
 /** The word staff read for each variant. Two sections that share a variant share its word. */
 export const homeVariantLabels = {
-  story: "متن و تصویر متحرک",
+  story: "متن و تصویر",
   marquee: "ردیف متحرک",
   tiles: "تصویرهای کوچک",
   grid: "کارت‌ها در چند ردیف",
   band: "یک ردیف با زمینه رنگی",
-  panel: "کادر رنگی",
   split: "متن کنار تصویر",
   overlay: "متن در گوشه تصویر",
-  gallery: "گالری تصویر",
   carousel: "یک ردیف ورق‌زدنی",
   hub: "پرسش‌ها با دسته‌بندی",
 } as const satisfies Record<HomeSectionVariant, string>;

@@ -38,11 +38,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/webp"],
     qualities: [75],
-    remotePatterns: [
-      { hostname: "localhost", pathname: "/**", protocol: "http" },
-      { hostname: "127.0.0.1", pathname: "/**", protocol: "http" },
-      { hostname: "cdn.kolahatbox.ir", pathname: "/media/**", protocol: "https" },
-    ],
   },
   experimental: {
     // Avoid multi-gigabyte disk cache accumulation in dev; use fast in-memory compilation
@@ -84,7 +79,7 @@ const nextConfig: NextConfig = {
       ...[
         "/favicon.ico", "/icon.svg", "/apple-touch-icon.png", "/brand/:path*",
         "/icon-192.png", "/icon-192-maskable.png", "/icon-512.png",
-        "/icon-512-maskable.png", "/manifest.webmanifest", "/og-image.png",
+        "/icon-512-maskable.png", "/manifest.webmanifest",
         "/gecut-typography.webp",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: stable }] })),
     ];

@@ -12,9 +12,9 @@ import { WidgetCard } from "./widget-card.comp";
 
 const TITLE = "قدیمی‌ترین سفارش‌های منتظر";
 
-/** The orders and custom orders that have waited longest for staff. */
+/** The orders that have waited longest for staff. */
 export async function OldestOrdersWidget({ permissions, req }: WidgetServerProps) {
-  if (!permissions.collections?.orders?.read || !permissions.collections["custom-orders"]?.read) return null;
+  if (!permissions.collections?.orders?.read) return null;
 
   const result = await loadWidget("oldest-orders", async () => {
     const now = new Date();
@@ -23,7 +23,7 @@ export async function OldestOrdersWidget({ permissions, req }: WidgetServerProps
     return orders.map((order) => ({
       ...order,
       age: formatAge(order.createdAt, now),
-      href: `${listUrl(order.collection)}/${order.id}`,
+      href: `${listUrl("orders")}/${order.id}`,
     }));
   });
 

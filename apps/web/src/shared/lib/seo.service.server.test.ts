@@ -3,6 +3,7 @@ import type { Metadata, MetadataRoute } from "next";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { shopIdentity } from "@repo/contracts/shop-identity";
 import {
   resolveRobots,
   resolveSitemap,
@@ -13,7 +14,8 @@ import {
 // step 2). The expected values below are literals: never edit them to fit a
 // new implementation. Changed on purpose since then: products and categories
 // take their search title and description from the panel (shop features spec,
-// 2026-12-27), and the automatic texts stay as recorded when those are empty.
+// 2026-12-27), and the automatic texts stay as recorded when those are empty. The name
+// of the shop is read from shopIdentity, because every shop made from this template has its own.
 
 type ModuleMocker = {
   module: (specifier: string, factory: () => Record<string, unknown>) => void;
@@ -23,13 +25,13 @@ type ModuleMocker = {
 const bunTestSpecifier = "bun:test";
 const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
-const storeDescriptionSuffix = `در فروشگاه کلاهت‌باکس؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+const storeDescriptionSuffix = `در ${shopIdentity.name}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 
 const feltHatImage = {
   alt: "کلاه شاپو نمدی مشکی",
   height: 800,
   id: 11,
-  url: "https://cms.kolahat.example/api/media/file/felt-hat.webp",
+  url: "https://cms.shop.example/api/media/file/felt-hat.webp",
   width: 800,
 };
 
@@ -101,7 +103,7 @@ const articleWithSeo = {
     alt: "متر خیاطی دور کلاه",
     height: 630,
     id: 12,
-    url: "https://cms.kolahat.example/api/media/file/measure.webp",
+    url: "https://cms.shop.example/api/media/file/measure.webp",
     width: 1200,
   },
   id: 21,
@@ -168,11 +170,11 @@ mock.module("server-only", () => ({}));
 mock.module("next/font/google", () => ({ Vazirmatn: () => ({ variable: "" }) }));
 mock.module("./env.constants.server", () => ({
   webEnv: {
-    cmsUrl: "https://cms.kolahat.example",
+    cmsUrl: "https://cms.shop.example",
     nodeEnv: "test",
     // Keeps webEnv complete, because this mock replaces the whole object.
     revalidationSecret: "s".repeat(32),
-    siteUrl: "https://kolahat.example",
+    siteUrl: "https://shop.example",
   },
 }));
 mock.module("@/modules/catalog/storefront.service.server", () => ({
@@ -203,15 +205,15 @@ mock.module("@/modules/content/cms-reads.service.server", () => ({
   getSiteChrome: async () => ({
     contactChannels: [
       {
-        handle: "kolahatbox",
-        href: "https://instagram.com/kolahatbox",
+        handle: "sampleshop",
+        href: "https://instagram.com/sampleshop",
         kind: "instagram",
         label: "اینستاگرام",
         placements: ["footer"],
       },
       {
-        handle: "kolahatbox",
-        href: "https://t.me/kolahatbox",
+        handle: "sampleshop",
+        href: "https://t.me/sampleshop",
         kind: "telegram",
         label: "تلگرام",
         placements: [],
@@ -290,7 +292,7 @@ test("product metadata takes the seoTitle and seoDescription of the panel", asyn
       openGraphImages: [
         {
           alt: "کلاه شاپو نمدی مشکی",
-          url: "https://cms.kolahat.example/api/media/file/felt-hat.webp",
+          url: "https://cms.shop.example/api/media/file/felt-hat.webp",
         },
       ],
       openGraphTitle: title,
@@ -301,7 +303,7 @@ test("product metadata takes the seoTitle and seoDescription of the panel", asyn
       twitter: {
         card: "summary_large_image",
         description,
-        images: ["https://cms.kolahat.example/api/media/file/felt-hat.webp"],
+        images: ["https://cms.shop.example/api/media/file/felt-hat.webp"],
         title,
       },
     },
@@ -338,7 +340,7 @@ test("article metadata with seoTitle and seoDescription matches the recorded sna
       openGraphImages: [
         {
           alt: "متر خیاطی دور کلاه",
-          url: "https://cms.kolahat.example/api/media/file/measure.webp",
+          url: "https://cms.shop.example/api/media/file/measure.webp",
         },
       ],
       openGraphTitle: "راهنمای اندازه کلاه",
@@ -349,7 +351,7 @@ test("article metadata with seoTitle and seoDescription matches the recorded sna
       twitter: {
         card: "summary_large_image",
         description: "راهنمای کامل اندازه‌گیری سر برای خرید کلاه.",
-        images: ["https://cms.kolahat.example/api/media/file/measure.webp"],
+        images: ["https://cms.shop.example/api/media/file/measure.webp"],
         title: "راهنمای اندازه کلاه",
       },
     },
@@ -425,21 +427,19 @@ test("filtered category metadata matches the recorded snapshot", async () => {
 });
 
 const expectedSitemapUrls = [
-  "https://kolahat.example/",
-  "https://kolahat.example/shop",
-  "https://kolahat.example/custom-order",
-  "https://kolahat.example/blogs",
-  "https://kolahat.example/portfolio",
-  "https://kolahat.example/about-us",
-  "https://kolahat.example/contact",
-  "https://kolahat.example/cooperation",
-  "https://kolahat.example/shop/felt-fedora",
-  "https://kolahat.example/shop/wool-beanie",
-  "https://kolahat.example/blogs/hat-size-guide",
-  "https://kolahat.example/blogs/hat-care",
-  "https://kolahat.example/shop/c/fedora",
-  "https://kolahat.example/shop/c/%DA%A9%D9%84%D8%A7%D9%87-%D8%A8%D8%A7%D9%81%D8%AA%D9%86%DB%8C",
-  "https://kolahat.example/shop/c/cap",
+  "https://shop.example/",
+  "https://shop.example/shop",
+  "https://shop.example/blogs",
+  "https://shop.example/about-us",
+  "https://shop.example/contact",
+  "https://shop.example/cooperation",
+  "https://shop.example/shop/felt-fedora",
+  "https://shop.example/shop/wool-beanie",
+  "https://shop.example/blogs/hat-size-guide",
+  "https://shop.example/blogs/hat-care",
+  "https://shop.example/shop/c/fedora",
+  "https://shop.example/shop/c/%DA%A9%D9%84%D8%A7%D9%87-%D8%A8%D8%A7%D9%81%D8%AA%D9%86%DB%8C",
+  "https://shop.example/shop/c/cap",
 ];
 
 test("sitemap lists the recorded URLs in the recorded order", async () => {
@@ -469,7 +469,7 @@ test("robots.txt matches the recorded text", async () => {
       "Disallow: /preview/",
       "Disallow: /profile",
       "",
-      "Sitemap: https://kolahat.example/sitemap.xml",
+      "Sitemap: https://shop.example/sitemap.xml",
       "",
     ].join("\n"),
   );
@@ -499,7 +499,7 @@ test("productSeo adds escaped Product JSON-LD without a price offer", async () =
   assert.equal(product.offers, undefined);
   assert.equal(product.name, "کلاه </script><b>");
   assert.deepEqual(product.image, [
-    "https://cms.kolahat.example/api/media/file/felt-hat.webp",
+    "https://cms.shop.example/api/media/file/felt-hat.webp",
   ]);
 });
 
@@ -527,10 +527,10 @@ test("productSeo adds only metadataBase and openGraph.siteName next to the recor
     "title",
     "twitter",
   ]);
-  assert.equal(String(metadata.metadataBase), "https://kolahat.example/");
+  assert.equal(String(metadata.metadataBase), "https://shop.example/");
   assert.equal(
     (metadata.openGraph as Record<string, unknown>).siteName,
-    "کلاهت‌باکس",
+    shopIdentity.name,
   );
 });
 
@@ -613,7 +613,7 @@ test("the organization lists the shown social channels as sameAs", async () => {
   )["@graph"].find((node) => node["@type"] === "Organization");
 
   assert.deepEqual(site.organization.sameAs, [
-    "https://instagram.com/kolahatbox",
+    "https://instagram.com/sampleshop",
   ]);
-  assert.deepEqual(organization?.sameAs, ["https://instagram.com/kolahatbox"]);
+  assert.deepEqual(organization?.sameAs, ["https://instagram.com/sampleshop"]);
 });

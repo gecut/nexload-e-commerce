@@ -16,19 +16,19 @@ const HOUR = 3_600_000;
 const DECIDED_AFTER_HOURS = 20;
 const CLOSED_AFTER_HOURS = 92;
 
-/** What a customer would photograph: the hat, and the place where it is broken. */
+/** What a customer would photograph: the product, and the place where it is broken. */
 async function takePhotos(count: number): Promise<{ contentBase64: string }[]> {
   if (count === 0) return [];
-  const hat = sharp(await readFile(seedAssetPath("/images/products/klt-50568-1.webp")));
-  const { height, width } = await hat.metadata();
-  const detail = hat.clone().extract({
+  const product = sharp(await readFile(seedAssetPath("/images/products/linen-cushion-front.webp")));
+  const { height, width } = await product.metadata();
+  const detail = product.clone().extract({
     height: Math.round(height / 2),
     left: Math.round(width / 4),
     top: 0,
     width: Math.round(width / 2),
   });
 
-  return Promise.all([hat, detail].slice(0, count).map(async (photo) => ({
+  return Promise.all([product, detail].slice(0, count).map(async (photo) => ({
     contentBase64: (await photo.webp().toBuffer()).toString("base64"),
   })));
 }

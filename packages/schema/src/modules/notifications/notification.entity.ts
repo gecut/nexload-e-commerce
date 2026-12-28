@@ -14,16 +14,13 @@ export const notificationTypeSchema = z.enum([
   "order-expired",
   "payment-not-accepted",
   "refund-issued",
-  "custom-order-deposit-paid",
-  "custom-order-balance-ready",
-  "custom-order-shipped",
   "return-approved",
   "return-rejected"
 ]);
 
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
-export const notificationRouteKeySchema = z.enum(["order-detail", "custom-order-detail"]);
+export const notificationRouteKeySchema = z.enum(["order-detail"]);
 
 export type NotificationRouteKey = z.infer<typeof notificationRouteKeySchema>;
 
@@ -40,11 +37,6 @@ export const notificationEntity = defineEntity({
       payload: { index: true, label: "سفارش", },
       relationTo: "orders",
     }),
-    customOrder: field.relationship({
-      nullable: true,
-      payload: { index: true, label: "سفارش اختصاصی", },
-      relationTo: "custom-orders",
-    }),
     type: field.select({
       labels: {
         "order-placed": "سفارش ثبت شد",
@@ -56,9 +48,6 @@ export const notificationEntity = defineEntity({
         "order-expired": "سفارش منقضی شد",
         "payment-not-accepted": "پرداخت ثبت نشد",
         "refund-issued": "بازگشت وجه انجام شد",
-        "custom-order-deposit-paid": "سفارش اختصاصی: بیعانه پرداخت شد",
-        "custom-order-balance-ready": "سفارش اختصاصی: نوبت پرداخت باقی‌مانده",
-        "custom-order-shipped": "سفارش اختصاصی: ارسال شد",
         "return-approved": "درخواست بازگرداندن کالا تأیید شد",
         "return-rejected": "درخواست بازگرداندن کالا رد شد",
       },
@@ -86,7 +75,6 @@ export const notificationEntity = defineEntity({
     }),
     routeKey: field.select({
       labels: {
-        "custom-order-detail": "جزئیات سفارش اختصاصی",
         "order-detail": "جزئیات سفارش",
       },
       nullable: true,

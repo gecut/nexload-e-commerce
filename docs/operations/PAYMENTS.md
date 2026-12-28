@@ -111,8 +111,8 @@ The API registers the Zibal adapter in every environment and the SDK `mockAdapte
 
 ### Starting a payment
 
-1. The storefront calls `POST /payments/attempts` on the API (`createAttempt`, `packages/contracts/src/modules/payments/api.contract.ts`) with an idempotency key and the target: an order (`targetType: "order"`, `orderId`) or a custom order (`targetType: "custom-order"`, `customOrderId`, `purpose`).
-2. The API calls the CMS operation `payments.resolveInvoice` with the session's customer id. The CMS locks the target and refuses with `FORBIDDEN` (not the customer's), `NOT_FOUND`, or `CONFLICT` with a reason: `not-payable` (order not `pending-payment` or past `paymentDeadline`; deposit not `awaiting-deposit` or past `depositDeadline`; balance not `awaiting-balance`), `payment-in-progress` (an attempt of the target is `verifying` inside its verify window, below, or its invoice is already `paid`) or `nothing-to-pay` (nothing due). Otherwise it creates the open invoice for what the target owes now, or reuses the open one that still matches the amount and deadline, or cancels a stale open one and creates a new one (`apps/cms/src/shared/lib/target-invoice.service.ts`).
+1. The storefront calls `POST /payments/attempts` on the API (`createAttempt`, `packages/contracts/src/modules/payments/api.contract.ts`) with an idempotency key and the target: an order (`targetType: "order"`, `orderId`).
+2. The API calls the CMS operation `payments.resolveInvoice` with the session's customer id. The CMS locks the target and refuses with `FORBIDDEN` (not the customer's), `NOT_FOUND`, or `CONFLICT` with a reason: `not-payable` (order not `pending-payment` or past `paymentDeadline`), `payment-in-progress` (an attempt of the target is `verifying` inside its verify window, below, or its invoice is already `paid`) or `nothing-to-pay` (nothing due). Otherwise it creates the open invoice for what the target owes now, or reuses the open one that still matches the amount and deadline, or cancels a stale open one and creates a new one (`apps/cms/src/shared/lib/target-invoice.service.ts`).
 3. The API lists the invoice's methods and takes the available `zibal` one; without one the answer is `CONFLICT`. It starts the attempt with the payable amount it listed as `expectedPayable`. Zibal's `request` returns a `trackId`; the browser is sent to `https://gateway.zibal.ir/start/<trackId>`.
 4. SDK refusals map to API errors (`_attempt-refusal.util.ts`): `NOT_OWNER` is `FORBIDDEN`; `INVOICE_NOT_OPEN`, `INVOICE_EXPIRED`, `METHOD_UNAVAILABLE`, `PRICE_CHANGED`, `IDEMPOTENCY_CONFLICT`, `REVIEW_PENDING`, `INVALID_TRANSITION` and `ATTEMPT_NOT_FOUND` are `CONFLICT`. A gateway or configuration failure passes through unchanged.
 
@@ -133,9 +133,9 @@ The result route (`apps/api/src/modules/payments/result.endpoint.ts`) validates 
 | `failed`, `cancelled`, `pending` | any | the same word |
 | `error` | any | `error` |
 
-The query also carries the target: `target=order&orderId=<id>`, or `target=custom-order&customOrderId=<id>&purpose=<deposit|balance>`. Rejection reasons: `order-expired`, `order-cancelled`, `order-already-paid`, `amount-mismatch`, `session-expired`. The page's text names no refund duration.
+The query also carries the target: `target=order&orderId=<id>`. Rejection reasons: `order-expired`, `order-cancelled`, `order-already-paid`, `amount-mismatch`, `session-expired`. The page's text names no refund duration.
 
-The address of the page is open to anybody, so the page does not trust `outcome=succeeded`. It reads the order of the signed-in customer (`apps/web/src/modules/checkout/_payment-confirmation.service.server.ts`) and shows the success only when the shop has booked the money: `paidAt` of an order, `depositPaid` or `balancePaid` of a custom order. Those are written in the same transaction as the `paid` settlement. An unpaid order, or one that cannot be read, is shown as `pending`; a signed-out visitor or another customer's order as `error`. The other outcomes are shown as they come.
+The address of the page is open to anybody, so the page does not trust `outcome=succeeded`. It reads the order of the signed-in customer (`apps/web/src/modules/checkout/_payment-confirmation.service.server.ts`) and shows the success only when the shop has booked the money: `paidAt` of the order. It is written in the same transaction as the `paid` settlement. An unpaid order, or one that cannot be read, is shown as `pending`; a signed-out visitor or another customer's order as `error`. The other outcomes are shown as they come.
 
 ### Verification and the worker
 
@@ -143,9 +143,9 @@ The address of the page is open to anybody, so the page does not trust `outcome=
 
 **Refused verify.** When Zibal answers `verify` with a result code the adapter does not recognise as a payment outcome (102, 103, 104, 115, 203, ...), the adapter throws and the callback records the attempt as retryable. The attempt stays `verifying`; it does not fail at once. The worker closes it later, when `inquiry` returns a final status.
 
-A `verifying` attempt blocks the target from closing: an order or custom order cannot be cancelled or expired while one of its invoices has a `verifying` attempt (the lifecycle refuses with `payment-in-progress`, and the expiry jobs skip it), and `resolveInvoice` refuses a new payment. The order expiry job (`expirePendingOrders`, every minute) also skips an order whose invoice the SDK already marked `paid`, so an order is not expired between the SDK capture and the shop's handler (`apps/cms/src/modules/orders/expiry.job.ts`).
+A `verifying` attempt blocks the target from closing: an order cannot be cancelled or expired while one of its invoices has a `verifying` attempt (the lifecycle refuses with `payment-in-progress`, and the expiry job skips it), and `resolveInvoice` refuses a new payment. The order expiry job (`expirePendingOrders`, every minute) also skips an order whose invoice the SDK already marked `paid`, so an order is not expired between the SDK capture and the shop's handler (`apps/cms/src/modules/orders/expiry.job.ts`).
 
-**Abandoned attempts.** A `verifying` attempt blocks only inside its verify window: its method type's `verifyDeadlineMs` plus 5 minutes, counted from the attempt's `createdAt` (`apps/cms/src/shared/lib/target-invoice-state.service.ts`). For Zibal that is 25 minutes. A method type the CMS no longer registers gets the largest registered deadline. The bound exists because Zibal's `inquiry` answers status -1 (`pending`) for a trackId nobody paid, and the SDK never ends such an attempt (SDK gap G-P10): a customer who leaves the gateway page would otherwise lock the order, and its reserved stock, for good. The 5 minutes let a payment made in the last second of Zibal's window be verified by the callback or the next worker pass. After the window the order or custom order can expire or be cancelled, and `resolveInvoice` lets the customer start a new attempt. The old attempt stays `verifying` in the SDK and the worker keeps asking `inquiry`. If Zibal later reports it paid, the SDK still settles it: on a cancelled or already-paid invoice it writes `onInvoicePaidLate`, and the shop books a `late` incident (below), with a refund for an order.
+**Abandoned attempts.** A `verifying` attempt blocks only inside its verify window: its method type's `verifyDeadlineMs` plus 5 minutes, counted from the attempt's `createdAt` (`apps/cms/src/shared/lib/target-invoice-state.service.ts`). For Zibal that is 25 minutes. A method type the CMS no longer registers gets the largest registered deadline. The bound exists because Zibal's `inquiry` answers status -1 (`pending`) for a trackId nobody paid, and the SDK never ends such an attempt (SDK gap G-P10): a customer who leaves the gateway page would otherwise lock the order, and its reserved stock, for good. The 5 minutes let a payment made in the last second of Zibal's window be verified by the callback or the next worker pass. After the window the order can expire or be cancelled, and `resolveInvoice` lets the customer start a new attempt. The old attempt stays `verifying` in the SDK and the worker keeps asking `inquiry`. If Zibal later reports it paid, the SDK still settles it: on a cancelled or already-paid invoice it writes `onInvoicePaidLate`, and the shop books a `late` incident (below), with a refund.
 
 **Alerts.** Two SDK error logs need an alert, because no shop event follows them:
 
@@ -156,11 +156,11 @@ A `verifying` attempt blocks the target from closing: an order or custom order c
 
 The SDK writes an event for each state change and delivers it after commit, at least once. The shop registers three handlers (`event-settlement.service.ts`, passed to `createShopPaymentPlugin({ events })` in `payload.config.ts`): `onInvoicePaid`, `onInvoicePaidLate` and `onAttemptFailed`. The SDK task `payment-redispatch-events` re-dispatches an event that is still undispatched after 60 seconds; the shop schedules it every minute on the queue `commerce-payments`. A handler that throws leaves the payment state intact and the event is dispatched again.
 
-Each handler runs in one transaction. It locks the target (order or custom order), then books the attempt in `payment-settlements` (`kind`: `paid`, `late` or `mismatch`; the unique `attempt` column turns a replay into a no-op), then writes what follows. Lock order: target, then payment, then refund.
+Each handler runs in one transaction. It locks the order, then books the attempt in `payment-settlements` (`kind`: `paid`, `late` or `mismatch`; the unique `attempt` column turns a replay into a no-op), then writes what follows. Lock order: order, then payment, then refund.
 
 | Event | What the shop does |
 | --- | --- |
-| `onInvoicePaid`, whole-Toman amount | Order: `applyOrderTransition` to `paid` with the `system` actor; custom order: `deposit-paid` for a deposit, `ready-to-ship` for a balance. When the move is applied: the amount is added to `paidAmount` (`paidAt` is set once, by the first capture), the payment becomes `paid`, an order writes a `payment.verified` outbox row (`succeeded: true`), and the transition milestone is logged after commit. |
+| `onInvoicePaid`, whole-Toman amount | `applyOrderTransition` to `paid` with the `system` actor. When the move is applied: the amount is added to `paidAmount` (`paidAt` is set once, by the first capture), the payment becomes `paid`, the order writes a `payment.verified` outbox row (`succeeded: true`), and the transition milestone is logged after commit. |
 | `onInvoicePaid` and the target refuses the move (expired, cancelled, already paid) | The settlement is re-booked `late`; the capture is booked as an incident (below). |
 | `onInvoicePaidLate` | A verified payment arrived after the invoice was no longer open, including a second capture for an invoice already `paid` (two tabs). Booked as a `late` incident. |
 | Either of the two, with an amount that is not a whole Toman | A Rial amount that is not a multiple of 10 cannot equal a Toman invoice: booked as a `mismatch` incident, rounded up to the next Toman so the refund never returns less than the customer paid. |
@@ -169,8 +169,7 @@ Each handler runs in one transaction. It locks the target (order or custom order
 
 An **incident** (`_incident.service.ts`) adds the captured amount to `paidAmount` and:
 
-- for an order, opens a refund of the captured amount with cause `verification-incident` and reason «پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.», and, for a `late` capture, writes a `payment.rejected` outbox row so the customer is told why (SMS `payment-not-accepted`);
-- for a custom order, opens no refund: custom-order refunds are handled outside the site;
+- opens a refund of the captured amount with cause `verification-incident` and reason «پرداخت برای سفارشی ثبت شد که قابل پرداخت نبود.», and, for a `late` capture, writes a `payment.rejected` outbox row so the customer is told why (SMS `payment-not-accepted`);
 - logs `payment.verification.incident` at `error` after commit, with ids and the settlement kind and no amount.
 
 The same customer paying an order twice therefore produces one `paid` settlement and one `late` incident with its own refund: `paidAmount` grows once per capture and the order moves to `paid` once.
@@ -218,33 +217,9 @@ The destination is cleared (Sheba, card number and holder name set to null) when
 
 `refund.opened` and `refund.settled` rows are written `pending`. The notification projector maps `refund.opened` to the admin alert `admin-refund-required` and `refund.settled` to the customer message `refund-issued` (`apps/cms/src/modules/notifications/message-plan.util.ts`). Until the projector claims a row it counts in the `outboxPending` backlog.
 
-## 4. Custom-order payments (deposit and balance)
+## 4. Operator setup
 
-The same flow serves two targets (`invoiceRefOf`, `apps/cms/src/shared/lib/target-invoice-state.service.ts`):
-
-- `targetType: "order"` with `purpose: "full"` (invoice ref type `order`).
-- `targetType: "custom-order"` with `purpose: "deposit" | "balance"` (invoice ref types `custom-order-deposit` and `custom-order-balance`; one custom order has both).
-
-### Eligibility and expiry
-
-- **Deposit:** accepted only while the custom order is `awaiting-deposit` and `depositDeadline` is in the future. The invoice expires at `depositDeadline`. The amount due is `depositAmount`.
-- **Balance:** accepted only while the custom order is `awaiting-balance`. The invoice has no deadline. The amount due is the balance after the captured deposit; a zero or negative balance answers `CONFLICT` with reason `nothing-to-pay`. A stale open balance invoice is cancelled and replaced when the balance changes.
-- A `verifying` attempt on either invoice blocks new payments and closing the custom order (section 2).
-
-### Settlement
-
-A captured deposit moves the custom order to `deposit-paid`; a captured balance moves it to `ready-to-ship`, both through `applyCustomOrderTransition` with the `system` actor. A custom-order payment writes no `payment.verified` or `payment.rejected` outbox row: custom orders notify through `custom-order.deposit-paid` and `custom-order.balance-ready`. When the lifecycle refuses the move or the amount does not match, `paidAmount` is recorded and no `order-refunds` row opens: custom-order refunds are handled outside the site. This includes a late capture (`onInvoicePaidLate`, for example a second deposit from another tab): it is added to `paidAmount` with no automatic refund row, so ops refunds it by hand. A second deposit capture also lowers the computed balance, because the balance is the order total minus every captured deposit.
-
-### Result redirect query
-
-The API to web `/payment/result` redirect (section 2) carries `outcome`, `reason` when present, and the target query:
-
-- Order: `target=order&orderId=<id>`
-- Custom order: `target=custom-order&customOrderId=<id>&purpose=<deposit|balance>`
-
-## 5. Operator setup
-
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261227_162407_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261228_161514_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
 
 1. Generate the seal key pair and set `NEXLOAD_SEAL_PUBLIC_KEY` on the CMS and `NEXLOAD_SEAL_PRIVATE_KEY` on the API only (`docs/operations/SMS.md` section 12, step 1). SMS and payment share the pair.
 2. Set `PAYMENT_SERVICE_TOKEN` to the same random value (at least 32 characters) on the CMS and the API.

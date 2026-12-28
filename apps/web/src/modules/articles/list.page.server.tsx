@@ -70,7 +70,7 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
               {activeCategory ? activeCategory.title : `مجله ${BRAND_NAME}`}
             </h1>
             <p className="type-body text-muted mt-2 max-w-xl text-pretty">
-              راهنمای انتخاب فرم و جنس کلاه، نکته‌های نگهداری و تازه‌های فروشگاه.
+              راهنمای انتخاب، نکته‌های نگهداری و تازه‌های فروشگاه.
             </p>
           </div>
           <BlogSearch

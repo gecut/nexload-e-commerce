@@ -17,7 +17,7 @@ const HOST_NAME = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:
 export const sessionCookieDomainSchema = z.string()
   .trim()
   .refine(
-    (value) => value === "" || HOST_NAME.test(value), { message: "Expected an empty value or a bare host name such as kolahatbox.ir", }
+    (value) => value === "" || HOST_NAME.test(value), { message: "Expected an empty value or a bare host name such as example.com", }
   )
   .default("");
 

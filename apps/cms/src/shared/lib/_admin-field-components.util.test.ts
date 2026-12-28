@@ -243,7 +243,7 @@ test("a relationship to an entry whose title is a code or a mobile is read from 
     ...(className === undefined ? {} : { admin: { className } }),
   } as Field);
 
-  for (const slug of ["customers", "custom-orders", "discounts", "order-returns", "orders", "product-variants", "sms-messages"]) {
+  for (const slug of ["customers", "discounts", "order-returns", "orders", "product-variants", "sms-messages"]) {
     assert.equal(classOf(to(slug)), "ltr-field", slug);
   }
   for (const slug of ["articles", "categories", "products", "staff"]) {

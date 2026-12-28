@@ -14,8 +14,6 @@ import { commitTransaction, createLocalReq, initTransaction, killTransaction } f
 
 import type { Media, Staff } from "@/generated/payload-types";
 
-import { formatSlug } from "@nexload-sdk/payload-fields";
-
 import { isSeedAssetUpload } from "./source-data";
 import { holdsData } from "./stored-data";
 
@@ -67,10 +65,6 @@ type SeedUpdate = <TSlug extends CollectionSlug>(options: {
   req?: PayloadRequest
   user: Staff | null
 }) => Promise<DataFromCollectionSlug<TSlug>>;
-
-export function seedSlug(value: string): string {
-  return formatSlug(value);
-}
 
 export function recordSeedAction(
   summary: SeedSummary,

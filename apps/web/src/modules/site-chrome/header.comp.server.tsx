@@ -84,18 +84,18 @@ export async function Header() {
             <Image
               alt=""
               className="header-tone group-data-[on-hero=true]/header:opacity-0"
-              height={30}
-              src={brandAssets.brandmark}
+              height={32}
+              src={brandAssets.mark}
               unoptimized
-              width={40}
+              width={32}
             />
             <Image
               alt=""
               className="header-tone absolute inset-0 opacity-0 group-data-[on-hero=true]/header:opacity-100"
-              height={30}
-              src={brandAssets.brandmarkWhite}
+              height={32}
+              src={brandAssets.markWhite}
               unoptimized
-              width={40}
+              width={32}
             />
           </span>
           {/* Same size and weight as the navigation links beside it. */}
@@ -138,10 +138,10 @@ export function HeaderFallback() {
         >
           <Image
             alt=""
-            height={30}
-            src={brandAssets.brandmark}
+            height={32}
+            src={brandAssets.mark}
             unoptimized
-            width={40}
+            width={32}
           />
           <span className="type-body font-semibold max-[23rem]:sr-only">
             {BRAND_NAME}

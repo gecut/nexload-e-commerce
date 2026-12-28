@@ -95,10 +95,7 @@ export const orderRules: readonly ShopRule[] = [
   {
     broken: sql`
       SELECT id FROM orders
-      WHERE regexp_replace(number, '^.*-', '')::bigint > (SELECT last_value FROM commerce_order_number_seq)
-      UNION ALL
-      SELECT id FROM custom_orders
-      WHERE regexp_replace(number, '^.*-', '')::bigint > (SELECT last_value FROM commerce_custom_order_number_seq)`,
+      WHERE regexp_replace(number, '^.*-', '')::bigint > (SELECT last_value FROM commerce_order_number_seq)`,
     rule: "the next order number is a new one",
   },
   {

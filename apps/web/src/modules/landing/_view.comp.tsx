@@ -11,10 +11,8 @@ import { BannerSection } from "./_banner.comp";
 import { BrandsSection } from "./_brands.comp";
 import { CategoriesSection } from "./_categories.comp";
 import { composeHome, type PlacedHomeSection } from "./_composition.util";
-import { CustomOrderBand } from "./_custom-order-band.comp";
 import { FaqSection } from "./_faq.comp";
 import { HeroSection } from "./_hero.comp";
-import { PortfolioSection } from "./_portfolio.comp";
 import { FeaturedProductsSection } from "./_products.comp";
 
 type HomeSectionViewProps = PlacedHomeSection & { landing: LandingData };
@@ -34,11 +32,9 @@ function HomeSectionView({ landing, section, space }: HomeSectionViewProps) {
         variant={variant}
       />
     ))
-    .with({ key: "custom-order", variant: "panel" }, () => <CustomOrderBand />)
     .with({ key: "banner" }, ({ variant }) => (
       <BannerSection image={landing.home.bannerImage} variant={variant} />
     ))
-    .with({ key: "portfolio", variant: "gallery" }, () => <PortfolioSection />)
     .with({ key: "articles" }, ({ variant }) => (
       <LatestArticlesSection articles={landing.latestArticles} variant={variant} />
     ))

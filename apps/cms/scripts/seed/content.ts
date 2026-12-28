@@ -1,16 +1,22 @@
+import { shopIdentity } from "@repo/schema/content/shop-identity";
+
 import type { SeedCatalog } from "./catalog";
 import type { SeedClock } from "./seed-clock";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
-import { daysBefore, requiredMapValue, seedSlug, upsert } from "./seed-helpers";
+import { daysBefore, requiredMapValue, requiredSeedValue, upsert } from "./seed-helpers";
 
 /** The articles went out one by one: the newest two days before the run, and one every nine days before that. */
 const NEWEST_ARTICLE_DAYS = 2;
 const ARTICLE_INTERVAL_DAYS = 9;
 
-const articleCategorySlugs: Record<string, string> = { "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide", };
+const articleCategorySlugs: Record<string, string> = {
+  "ایده و چیدمان": "ideas",
+  "راهنمای خرید": "buying-guides",
+  "نگهداری": "care",
+};
 
 const faqItems = [
   [
@@ -42,14 +48,14 @@ const faqItems = [
 
 const pages = [
   {
-    description: "داستان، رویکرد و معیارهای فروشگاه تخصصی کلاهت‌باکس.",
+    description: `داستان، رویکرد و معیارهای ${shopIdentity.name}.`,
     paragraphs: [
-      "کلاهت‌باکس یک فروشگاه تخصصی برای انتخاب و خرید کلاه است؛ با تمرکز بر اطلاعات روشن محصول، موجودی واقعی و قیمت‌گذاری شفاف.",
+      `${shopIdentity.name} یک فروشگاه اینترنتی است؛ با تمرکز بر اطلاعات روشن محصول، موجودی واقعی و قیمت‌گذاری شفاف.`,
       "هر محصول با تصویر، تنوع، موجودی و قیمت تعدادی ثبت می‌شود تا تصمیم‌گیری پیش از خرید ساده‌تر و دقیق‌تر باشد.",
       "هدف ما ساختن تجربه‌ای یکپارچه از انتخاب محصول تا پرداخت، ارسال و پیگیری سفارش است.",
     ],
     slug: "about-us",
-    title: "درباره کلاهت‌باکس",
+    title: `درباره ${shopIdentity.name}`,
   },
 ] as const;
 
@@ -104,8 +110,8 @@ async function seedArticles(
       "article-categories",
       { title: { equals: title, }, },
       {
-        description: `مقاله‌ها و راهنماهای کلاهت‌باکس در موضوع ${title}.`,
-        slug: articleCategorySlugs[title] ?? seedSlug(title),
+        description: `مقاله‌ها و راهنماهای ${shopIdentity.name} در موضوع ${title}.`,
+        slug: requiredSeedValue(articleCategorySlugs[title], `the slug of the article category ${title}`),
         slugLock: false,
         title,
       },

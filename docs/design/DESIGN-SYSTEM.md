@@ -1,6 +1,6 @@
-# KolahatBox Web Design System
+# Web design system
 
-This is the one design guideline for `apps/web`. It governs colour, type, space, radius, elevation, layers, controls, motion, RTL, icons and images in the Persian RTL storefront. The storefront uses HeroUI React 3.2.8 (`@heroui/react` and `@heroui/styles` 3.2.8) on Tailwind CSS 4. HeroUI's official API and token behavior are described in its [Theming](https://heroui.com/en/docs/react/getting-started/theming), [Colors](https://heroui.com/en/docs/react/getting-started/colors), [Button](https://heroui.com/en/docs/react/components/button), and [Chip](https://heroui.com/en/docs/react/components/chip) guides. The usage rules below are KolahatBox decisions, not additional HeroUI APIs.
+This is the one design guideline for `apps/web`. It governs colour, type, space, radius, elevation, layers, controls, motion, RTL, icons and images in the Persian RTL storefront. The storefront uses HeroUI React 3.2.8 (`@heroui/react` and `@heroui/styles` 3.2.8) on Tailwind CSS 4. HeroUI's official API and token behavior are described in its [Theming](https://heroui.com/en/docs/react/getting-started/theming), [Colors](https://heroui.com/en/docs/react/getting-started/colors), [Button](https://heroui.com/en/docs/react/components/button), and [Chip](https://heroui.com/en/docs/react/components/chip) guides. The usage rules below are decisions of this repository, not additional HeroUI APIs.
 
 All tokens live in `apps/web/src/styles/globals.css`. The tables below document intent; they are not a second token source. When a value here and the stylesheet differ, the stylesheet wins and this file must be corrected.
 
@@ -10,9 +10,9 @@ All tokens live in `apps/web/src/styles/globals.css`. The tables below document 
 
 - Owner rule (2026-12-06, `docs/design/DESIGN-SKILLS.md` §1.1): the page background is pure white `#ffffff` in every state, and there is no dark mode. Both `--background` and `--background-secondary` are `#ffffff`. The one approved coloured band is the accent-filled featured-products section on the home page.
 - Web has one light theme. Set `class="light"`, `data-theme="light"`, and `color-scheme: light` at the document root. Do not add a dark switch, system-theme listener, or a second page-level palette.
-- Keep `--accent: lab(13 18 -46.96)` (a deep navy; owner decision 2026-12-08, replacing `oklch(55% 0.22 264)`), `--accent-foreground: oklch(99.11% 0 0)`, and `--focus: lab(13 18 -46.96)` unchanged. Keep the browser and manifest `theme_color` at `#191f67`. These are existing brand decisions with different roles.
+- The two colours of a shop are `--brand` and `--event`. They stand in `shopIdentity.colors` (`packages/schema/src/modules/content/shop-identity.constants.ts`) and again in the stylesheets; `pnpm brand:check` fails when the places differ. `--accent` and `--focus` take `--brand`, `--accent-foreground` is `oklch(99.11% 0 0)`, and the `theme_color` of the browser and the manifest is the brand colour.
 - Use the cool-neutral palette for the canvas, content surfaces, controls, and separators.
-- Product colors in the custom-order demo are selectable merchandise data. Do not replace them with theme tokens.
+- Colours of product variants are merchandise data. Do not replace them with theme tokens.
 
 | HeroUI variable                   | Value                        | Role                                                                            |
 | --------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ All tokens live in `apps/web/src/styles/globals.css`. The tables below document 
 | `--border`                        | `#dce3ec`                    | HeroUI default border colour; flat UI draws no decorative border with it        |
 | `--field-border`                  | `#8490a2`                    | Form-field boundaries, the flat exception (3.23:1 on white)                     |
 | `--separator`                     | `#e7ecf2`                    | Row hairlines of a data table only (flat exception 4)                           |
-| `--event`                         | `oklch(68% 0.19 42)`         | Event colour: borders and fills of moments (tier price, discount, added, saved) |
+| `--event`                         | `#f46622`                    | Event colour: borders and fills of moments (tier price, discount, added, saved) |
 | `--event-soft-foreground`         | `oklch(50% 0.16 40)`         | Event-colour text on white                                                      |
 
 `--background-secondary` is defined by HeroUI 3.2.8 and redeclared as `#ffffff` in `globals.css`, because the owner rule forbids tinted page bands. Separate consecutive sections with spacing, not a band and not a hairline: text stands in space, and spacing separates. The event colour (`text-event-soft-foreground`, `border-event`, `bg-event`, `tone-event`) marks moments only and is never a button, a surface or a section.
@@ -150,7 +150,7 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `card-fluid-gap`             | padding-top: calc(var(--outer-padding) * 0.8)                                  | Gap between a `card-fluid` card's media frame and its text                                                    |
 | `radius-inner`               | border-radius: var(--inner-radius)                                             | The media frame inside a `card-fluid` card                                                                    |
 | `radius-outer`               | border-radius: var(--outer-radius)                                             | An overlay inside a `card-fluid` card (the stretched link's focus layer) that takes the card's corner         |
-| `hero-hat-{1,2}-inset-{lg,xl}` | inset-inline-end 2% / 8% (hat 1), inset-inline-start 7% / 12% (hat 2) | Home hero hat artwork from lg and xl: a share of the hero width from its inline edge |
+| `hero-cutout-{1,2}-inset-{lg,xl}` | inset-inline-end 2% / 8% (first), inset-inline-start 7% / 12% (second) | Home hero cutouts from lg and xl: a share of the hero width from its inline edge |
 
 A fixed bar at the bottom of the viewport covers the end of the page. The product page's mobile purchase bar carries `data-mobile-purchase-bar`; a base rule in `globals.css` then gives the body `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so the last footer line stays above the bar. A new fixed bottom bar follows the same pattern.
 
@@ -219,9 +219,9 @@ The receipt of an order is an A4 page in its own route group `(print)`, without 
 
 A listing page (shop, blog) opens with **steps, not a title block** (owner decision 2026-12-08; spec `docs/superpowers/specs/2026-12-08-shop-header-steps-design.md`).
 
-- **Each step is a short question as its label, with one control under it.** Label: `type-caption mb-2 font-semibold`, and the control is named by it (`aria-labelledby`). The shop's quantity ruler («قیمت‌ها را برای خرید چند عدد ببینم؟») is the reference; the category rail follows it («چه نوع کلاهی می‌خواهید؟»).
+- **Each step is a short question as its label, with one control under it.** Label: `type-caption mb-2 font-semibold`, and the control is named by it (`aria-labelledby`). The shop's quantity ruler («قیمت‌ها را برای خرید چند عدد ببینم؟») is the reference; the category rail follows it («چه نوع کالایی می‌خواهید؟»).
 - **No visible page title on the index.** The section's name repeats the header navigation, so the `h1` stays `sr-only`. A filtered page (a category) shows its name at `type-section-title`, because it tells the visitor where they are; an editor-written description may follow in `text-muted type-caption`. No generated summary sentence.
-- **The result count summarises the steps** and sits on the results: `{count} {noun}{ filter title}` in `font-semibold`, then ` · {detail}` in `text-muted` (shop: «۶۰ مدل کلاه · قیمت برای ۲۴+ عدد»). A count alone, floating between sections, has no meaning.
+- **The result count summarises the steps** and sits on the results: `{count} {noun}{ filter title}` in `font-semibold`, then ` · {detail}` in `text-muted` (shop: «۶۰ مدل لباس · قیمت برای ۲۴+ عدد»). A count alone, floating between sections, has no meaning.
 - **Order and rhythm:** breadcrumb → steps → results, one gap step (`gap-8` / `mt-8`) between them, the same on phone and desktop.
 
 ## Elevation and borders

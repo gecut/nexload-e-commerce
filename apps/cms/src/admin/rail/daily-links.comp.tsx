@@ -1,6 +1,7 @@
 import type { SanitizedCollectionConfig, ServerProps } from "payload";
 
 import { getTranslation } from "@payloadcms/translations";
+import { shopIdentity } from "@repo/schema/content/shop-identity";
 
 import { BrandIcon } from "@/admin/brand/icon.comp";
 import { countQueues, type QueueCount } from "@/admin/work-queues/count.service";
@@ -37,7 +38,7 @@ export async function DailyLinks({ i18n, payload, permissions, user }: ServerPro
       <KeepOpen />
       <div className="daily-links__brand">
         <BrandIcon />
-        <span>کلاهت‌باکس</span>
+        <span>{shopIdentity.name}</span>
       </div>
       <DailyLink href={START_PAGE_PATH} label={START_PAGE_LABEL} />
       {visibleCollections.map((slug) => (

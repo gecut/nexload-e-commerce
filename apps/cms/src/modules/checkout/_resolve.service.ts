@@ -10,11 +10,10 @@ import type { ShippingMethod } from "../../generated/payload-types";
 import type { ResolveCheckoutOptions, ResolvedCheckout, ResolvedItem, ShippingOption } from "./resolution.types";
 
 import { resolveDiscountEvaluation } from "./discount.service";
-import { isShippingMethodAvailableFor } from "./shipping-scope.util";
 import { computeTax } from "./tax-policy.util";
 
 /** The checkout rule of a stored method; nullable columns read as "no limit". */
-export function toShippingOption(method: ShippingMethod): ShippingOption {
+function toShippingOption(method: ShippingMethod): ShippingOption {
   return {
     active: method.active !== false,
     freeAbove: method.freeAbove ?? null,
@@ -219,7 +218,7 @@ export async function resolveCheckout(
   // Without an address no method can be offered.
   const shippingOptions = address
     ? availableShippingMethods(
-      shippingMethods.docs.filter((method) => isShippingMethodAvailableFor(method, "storefront")).map(toShippingOption),
+      shippingMethods.docs.map(toShippingOption),
       shippingContext,
     )
     : [];

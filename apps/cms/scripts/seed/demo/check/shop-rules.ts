@@ -65,7 +65,6 @@ export function shopRules(now: Date): readonly ShopRule[] {
       broken: sql`
         SELECT id FROM orders WHERE created_at > ${moment}
         UNION ALL SELECT id FROM order_events WHERE created_at > ${moment}
-        UNION ALL SELECT id FROM custom_order_events WHERE created_at > ${moment}
         UNION ALL SELECT id FROM order_returns WHERE created_at > ${moment} OR decided_at > ${moment} OR closed_at > ${moment}
         UNION ALL SELECT id FROM payments WHERE paid_at > ${moment}
         UNION ALL SELECT id FROM reviews WHERE created_at > ${moment} OR moderated_at > ${moment}
@@ -77,10 +76,7 @@ export function shopRules(now: Date): readonly ShopRule[] {
     {
       broken: sql`
         SELECT note.id FROM notifications AS note JOIN orders ON orders.id = note.order_id
-        WHERE note.created_at < orders.created_at
-        UNION ALL
-        SELECT note.id FROM notifications AS note JOIN custom_orders AS custom ON custom.id = note.custom_order_id
-        WHERE note.created_at < custom.created_at`,
+        WHERE note.created_at < orders.created_at`,
       rule: "a message to a customer comes after its order",
     },
     { broken: sql`SELECT id FROM outbox_events WHERE status <> 'delivered'`, rule: "every event is delivered", },

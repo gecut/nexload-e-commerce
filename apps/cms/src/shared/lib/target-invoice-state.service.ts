@@ -1,38 +1,19 @@
-import type { CustomOrderPaymentPurpose } from "@repo/contracts/custom-orders";
 import type { PayloadRequest, Where } from "payload";
 
 import { match } from "ts-pattern";
 
 import { PAYMENT_METHOD_TYPES } from "./payment-method-types.constants";
 
-/** What a payment pays for: a storefront order pays `full`; a custom order pays `deposit`, then `balance`. */
-export type InvoiceTarget =
-  | { targetType: "order"; orderId: number; purpose: "full" }
-  | { targetType: "custom-order"; customOrderId: number; purpose: CustomOrderPaymentPurpose };
+/** What a payment pays for: a storefront order pays `full`. */
+export type InvoiceTarget = { targetType: "order"; orderId: number; purpose: "full" };
 
-/** The SDK invoice `ref` of a payment target. The type names the purpose, so one custom order has two refs. */
-export type InvoiceRef = { type: "order" | "custom-order-deposit" | "custom-order-balance"; id: string };
+/** The SDK invoice `ref` of a payment target. */
+export type InvoiceRef = { type: "order"; id: string };
 
 export function invoiceRefOf(target: InvoiceTarget): InvoiceRef {
   return match(target)
     .with({ targetType: "order", }, ({ orderId, }): InvoiceRef => ({ id: String(orderId), type: "order", }))
-    .with({ purpose: "deposit", targetType: "custom-order", }, ({ customOrderId, }): InvoiceRef => ({
-      id: String(customOrderId),
-      type: "custom-order-deposit",
-    }))
-    .with({ purpose: "balance", targetType: "custom-order", }, ({ customOrderId, }): InvoiceRef => ({
-      id: String(customOrderId),
-      type: "custom-order-balance",
-    }))
     .exhaustive();
-}
-
-/** Every invoice ref of a custom order: its deposit and its balance. */
-export function customOrderInvoiceRefs(customOrderId: number): InvoiceRef[] {
-  return [
-    invoiceRefOf({ customOrderId, purpose: "deposit", targetType: "custom-order", }),
-    invoiceRefOf({ customOrderId, purpose: "balance", targetType: "custom-order", }),
-  ];
 }
 
 function refsWhere(refs: readonly InvoiceRef[]): Where {
@@ -42,8 +23,8 @@ function refsWhere(refs: readonly InvoiceRef[]): Where {
 }
 
 /**
- * Every invoice of the refs, whatever its status: a replaced balance invoice still names its target.
- * System read: the order and custom-order lifecycles run in jobs that have no user.
+ * Every invoice of the refs, whatever its status: a replaced invoice still names its target.
+ * System read: the order lifecycle runs in jobs that have no user.
  */
 export async function invoicesOfRefs(
   req: PayloadRequest,

@@ -11,7 +11,7 @@ import { normalizeIranMobile } from "@nexload-sdk/persian";
 
 import type { SmsSetting } from "../../generated/payload-types";
 
-import { createFixtureCustomer, createFixtureCustomOrder, createFixtureOrder, createFixtureVariant } from "../../../test/commerce-fixtures";
+import { createFixtureCustomer, createFixtureOrder, createFixtureVariant } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
@@ -295,37 +295,6 @@ if (!payload) {
       await Promise.all(adminPhones.map((phone) => messagesFor(payload, phone, "admin-new-order"))),
       [1, 1],
     );
-  });
-
-  test("custom-order.deposit-paid queues one custom-order-deposit-paid message for the customer", async () => {
-    const { projectClaimedNotificationEvent } = await import("./projector.job");
-
-    await freshAdminPhones(payload, {
-      events: { customOrderDepositPaid: { enabled: true, }, },
-    });
-    const workerId = randomUUID();
-    const customer = await createFixtureCustomer(payload);
-
-    testPhones.push(customer.phone);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, });
-    const event = await payload.create({
-      collection: "outbox-events",
-      data: {
-        aggregate: "custom-order",
-        aggregateId: String(customOrder.id),
-        attempts: 1,
-        claimedAt: new Date().toISOString(),
-        claimedBy: workerId,
-        nextAttemptAt: new Date().toISOString(),
-        payload: { customOrderId: customOrder.id, },
-        status: "processing",
-        type: "custom-order.deposit-paid",
-      },
-      overrideAccess: true,
-    });
-
-    assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), event.id, workerId), "delivered");
-    assert.equal(await messagesFor(payload, customer.phone, "custom-order-deposit-paid"), 1);
   });
 
   test("inventory.low-stock alerts each admin phone once a day for the same model", async () => {

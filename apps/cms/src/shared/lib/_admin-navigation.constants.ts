@@ -3,7 +3,7 @@ import { dailyCollections } from "./daily-collections.constants";
 /*
  * The admin navigation. The lists of the daily work stand above the groups, in a block of their own
  * (`admin/rail/daily-links.comp.tsx`). The groups follow what a store admin does with each entry rather than the code
- * module: what they maintain (catalog, custom-order options, content), then money, then the configuration they set
+ * module: what they maintain (catalog, content), then money, then the configuration they set
  * once, then the technical records they open only to investigate.
  *
  * The order of this list is the order of the groups in the nav and on the dashboard. Payload orders groups by the
@@ -11,7 +11,6 @@ import { dailyCollections } from "./daily-collections.constants";
  */
 export const adminNavGroups = [
   "محصولات و تخفیف",
-  "گزینه‌های سفارش اختصاصی",
   "محتوای سایت",
   "پرداخت و بازگشت وجه",
   "تنظیمات فروشگاه",
@@ -23,7 +22,7 @@ export type AdminNavGroup = (typeof adminNavGroups)[number];
 
 /**
  * Collection slug to nav group. `false` takes a collection out of Payload's groups and keeps its pages. A slug that is
- * not listed keeps no group: hidden system collections, and `custom-order-files`, which nobody may read.
+ * not listed keeps no group: hidden system collections.
  */
 export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
   ...Object.fromEntries(dailyCollections.map((slug) => [slug, false as const])),
@@ -35,10 +34,6 @@ export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
   media: "محصولات و تخفیف",
   discounts: "محصولات و تخفیف",
 
-  "hat-models": "گزینه‌های سفارش اختصاصی",
-  fabrics: "گزینه‌های سفارش اختصاصی",
-  "hat-sizes": "گزینه‌های سفارش اختصاصی",
-  "decoration-methods": "گزینه‌های سفارش اختصاصی",
 
   articles: "محتوای سایت",
   "article-categories": "محتوای سایت",
@@ -50,7 +45,6 @@ export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
   "payment-attempts": "پرداخت و بازگشت وجه",
   "payment-refunds": "پرداخت و بازگشت وجه",
   "payment-settlements": "پرداخت و بازگشت وجه",
-  "custom-order-adjustments": "پرداخت و بازگشت وجه",
 
   "shipping-methods": "تنظیمات فروشگاه",
   "payment-methods": "تنظیمات فروشگاه",
@@ -68,7 +62,6 @@ export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
 
 /** Global slug to nav group. */
 export const adminGlobalGroups: Record<string, AdminNavGroup> = {
-  "custom-order-settings": "گزینه‌های سفارش اختصاصی",
 
   "home-page": "محتوای سایت",
   navigation: "محتوای سایت",

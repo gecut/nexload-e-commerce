@@ -5,7 +5,7 @@ export const mediaEntity = defineEntity({
   fields: {
     alt: field.text({
       payload: {
-        admin: { description: "در چند کلمه بنویسید در تصویر چه دیده می‌شود؛ مثلاً «کلاه نقاب‌دار مشکی».", },
+        admin: { description: "در چند کلمه بنویسید در تصویر چه دیده می‌شود؛ مثلاً «ماگ سرامیکی مشکی».", },
         label: "توضیح تصویر",
       },
       required: true,

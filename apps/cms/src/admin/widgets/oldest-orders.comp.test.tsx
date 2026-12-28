@@ -53,10 +53,7 @@ void test("only orders that wait for staff are read, with the rights of the pers
   assert.deepEqual(await readOldestOrders(req), []);
   assert.deepEqual(
     Object.fromEntries(calls.map(({ collection, where }) => [collection, where.status.in])),
-    {
-      "custom-orders": ["deposit-paid", "design-review", "ready-to-ship"],
-      orders: ["paid", "processing"],
-    },
+    { orders: ["paid", "processing"] },
   );
   for (const call of calls) {
     assert.equal(call.overrideAccess, false);
@@ -66,24 +63,26 @@ void test("only orders that wait for staff are read, with the rights of the pers
   }
 });
 
-void test("the rows of both lists come back mixed, oldest first, five at most", async () => {
+void test("the rows come back oldest first, five at most", async () => {
   const { payload } = databaseWith({
-    "custom-orders": [
-      rowOf(1, "ready-to-ship", 1),
-      rowOf(2, "design-review", 50),
-      rowOf(3, "deposit-paid", 30),
-      rowOf(4, "in-production", 900),
+    orders: [
+      rowOf(1, "paid", 2),
+      rowOf(2, "processing", 40),
+      rowOf(3, "paid", 60),
+      rowOf(4, "shipped", 900),
+      rowOf(5, "paid", 1),
+      rowOf(6, "processing", 50),
+      rowOf(7, "paid", 30),
     ],
-    orders: [rowOf(1, "paid", 2), rowOf(2, "processing", 40), rowOf(3, "paid", 60), rowOf(4, "shipped", 900)],
   });
   const orders = await readOldestOrders(createWidgetProps("employee", payload).req);
 
-  assert.deepEqual(orders.map(({ collection, id, queueTitle }) => [collection, id, queueTitle]), [
-    ["orders", 3, "سفارش تازه"],
-    ["custom-orders", 2, "طرح در حال بررسی"],
-    ["orders", 2, "سفارش در حال آماده‌سازی"],
-    ["custom-orders", 3, "سفارش اختصاصی تازه"],
-    ["orders", 1, "سفارش تازه"],
+  assert.deepEqual(orders.map(({ id, queueTitle }) => [id, queueTitle]), [
+    [3, "سفارش تازه"],
+    [6, "سفارش در حال آماده‌سازی"],
+    [2, "سفارش در حال آماده‌سازی"],
+    [7, "سفارش تازه"],
+    [1, "سفارش تازه"],
   ]);
   assert.equal(orders[0]?.buyer, "مریم احمدی");
   assert.equal(orders[0].number, "NX-3");
@@ -91,8 +90,7 @@ void test("the rows of both lists come back mixed, oldest first, five at most", 
 
 void test("a row says who waits since when, and opens the order", async () => {
   const { payload } = databaseWith({
-    "custom-orders": [rowOf(7, "ready-to-ship", 1)],
-    orders: [rowOf(5, "paid", 72)],
+    orders: [rowOf(5, "paid", 72), rowOf(7, "processing", 1)],
   });
   const html = renderCard(await OldestOrdersWidget(createWidgetProps("employee", payload)));
 
@@ -100,8 +98,8 @@ void test("a row says who waits since when, and opens the order", async () => {
   assert.deepEqual(linksOf(html), [
     { href: "/admin/collections/orders/5", text: "NX-5 مریم احمدی سفارش تازه ثبت سفارش: ۳ روز پیش" },
     {
-      href: "/admin/collections/custom-orders/7",
-      text: "NX-7 مریم احمدی سفارش اختصاصی آماده ارسال ثبت سفارش: ۱ ساعت پیش",
+      href: "/admin/collections/orders/7",
+      text: "NX-7 مریم احمدی سفارش در حال آماده‌سازی ثبت سفارش: ۱ ساعت پیش",
     },
   ]);
 });

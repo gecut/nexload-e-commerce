@@ -5,7 +5,6 @@ import {
   writeWarn
 } from "@repo/observability";
 
-import { ARTWORK_DOWNLOAD_PATH, handleArtworkDownload } from "./modules/custom-orders";
 import {
   apiHealthCheck,
   createApiHealthRouteHandlers,
@@ -65,13 +64,6 @@ const server = Bun.serve({
       if (request.method === "GET" && url.pathname === PAYMENT_RESULT_PATH) {
         return handlePaymentResult(
           request, clientAddress
-        );
-      }
-      const artworkDownload = request.method === "GET" ? ARTWORK_DOWNLOAD_PATH.exec(url.pathname) : null;
-
-      if (artworkDownload) {
-        return handleArtworkDownload(
-          request, Number(artworkDownload[1])
         );
       }
       const returnPhoto = request.method === "GET" ? RETURN_PHOTO_PATH.exec(url.pathname) : null;

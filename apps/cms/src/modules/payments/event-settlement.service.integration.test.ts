@@ -8,12 +8,10 @@ import { commitTransaction, createLocalReq, initTransaction } from "payload";
 
 import type { InvoiceTarget } from "@/shared/lib";
 
-import type { CustomOrder, Order } from "../../generated/payload-types";
+import type { Order } from "../../generated/payload-types";
 
 import {
   createFixtureCustomer,
-  createFixtureCustomOrder,
-  createFixtureCustomOrderPayment,
   createFixtureOrder,
   createFixtureSdkAttempt,
   createFixtureVariant,
@@ -93,10 +91,6 @@ async function paymentOf(database: Payload, id: number) {
 
 async function orderStatus(database: Payload, id: number) {
   return (await database.findByID({ collection: "orders", depth: 0, id, overrideAccess: true, })).status;
-}
-
-async function customOrderStatus(database: Payload, id: number) {
-  return (await database.findByID({ collection: "custom-orders", depth: 0, id, overrideAccess: true, })).status;
 }
 
 async function settlementsOf(database: Payload, paymentId: number) {
@@ -200,9 +194,7 @@ if (!payload) {
 
   test("a handler that throws after recordSettlement rolls back everything; the next delivery settles (Review Focus 5)", async () => {
     const { createPaymentEventHandlers, paymentEventHandlers } = await import("./event-settlement.service");
-    const { applyCustomOrderTransition } = await import("@/modules/custom-orders");
     const failing = createPaymentEventHandlers({
-      applyCustomOrderTransition,
       applyOrderTransition: () => Promise.reject(new Error("STUBBED_TRANSITION_FAILURE")),
     });
     const order = await pendingOrder(payload);
@@ -440,70 +432,6 @@ if (!payload) {
     assert.equal((await settlementsOf(payload, paymentId))[0]?.kind, "mismatch");
   });
 
-  test("a custom-order deposit moves it to deposit-paid and a balance to ready-to-ship", async () => {
-    const { onInvoicePaid } = await handlers();
-    const customer = await createFixtureCustomer(payload);
-    const depositOrder: CustomOrder = await createFixtureCustomOrder(payload, { customer, });
-    const deposit = await attemptOn(payload, { customOrderId: depositOrder.id, purpose: "deposit", targetType: "custom-order", });
-
-    await markInvoicePaid(payload, deposit.invoiceId);
-    await onInvoicePaid(paidEvent("onInvoicePaid", deposit.invoiceId, deposit.attemptId, toman(depositOrder.depositAmount)), await eventReq(payload));
-
-    assert.equal(await customOrderStatus(payload, depositOrder.id), "deposit-paid");
-    assert.equal((await paymentOf(payload, deposit.paymentId)).paidAmount, depositOrder.depositAmount);
-
-    const balanceOrder = await createFixtureCustomOrder(payload, { customer, orderTotal: 1_000_000, status: "awaiting-balance", });
-
-    await createFixtureCustomOrderPayment(payload, { customOrder: balanceOrder, paidAmount: 500_000, purpose: "deposit", });
-    const balance = await attemptOn(payload, { customOrderId: balanceOrder.id, purpose: "balance", targetType: "custom-order", });
-
-    await markInvoicePaid(payload, balance.invoiceId);
-    await onInvoicePaid(paidEvent("onInvoicePaid", balance.invoiceId, balance.attemptId, toman(500_000)), await eventReq(payload));
-
-    assert.equal(await customOrderStatus(payload, balanceOrder.id), "ready-to-ship");
-    assert.equal((await paymentOf(payload, balance.paymentId)).paidAmount, 500_000);
-    assert.equal((await settlementsOf(payload, balance.paymentId))[0]?.kind, "paid");
-  });
-
-  test("a custom-order capture its lifecycle refuses, or a wrong amount, is recorded with no refund row", async () => {
-    const { onAttemptFailed, onInvoicePaid } = await handlers();
-    const customer = await createFixtureCustomer(payload);
-    const expired = await createFixtureCustomOrder(payload, { customer, });
-    const refused = await attemptOn(payload, { customOrderId: expired.id, purpose: "deposit", targetType: "custom-order", });
-
-    await payload.update({ collection: "custom-orders", data: { status: "expired", }, id: expired.id, overrideAccess: true, });
-    await onInvoicePaid(paidEvent("onInvoicePaid", refused.invoiceId, refused.attemptId, toman(expired.depositAmount)), await eventReq(payload));
-
-    assert.equal(await customOrderStatus(payload, expired.id), "expired");
-    assert.equal((await paymentOf(payload, refused.paymentId)).paidAmount, expired.depositAmount);
-    assert.equal((await refundsOf(payload, refused.paymentId)).length, 0);
-    assert.equal((await settlementsOf(payload, refused.paymentId))[0]?.kind, "late");
-
-    const mismatched = await createFixtureCustomOrder(payload, { customer, });
-    const wrong = await attemptOn(payload, { customOrderId: mismatched.id, purpose: "deposit", targetType: "custom-order", });
-
-    await payload.create({
-      collection: "payment-verifications",
-      data: {
-        attempt: Number(wrong.attemptId),
-        outcome: "failed",
-        provider: "zibal",
-        receivedAt: new Date().toISOString(),
-        verifiedAmount: { amount: 10_000, unit: "IRR", },
-      },
-      overrideAccess: true,
-    });
-    await onAttemptFailed(
-      { invoiceId: wrong.invoiceId, name: "onAttemptFailed", payload: { attemptId: wrong.attemptId, failureCode: "AMOUNT_MISMATCH", }, },
-      await eventReq(payload),
-    );
-
-    assert.equal(await customOrderStatus(payload, mismatched.id), "awaiting-deposit");
-    assert.equal((await paymentOf(payload, wrong.paymentId)).paidAmount, 1_000);
-    assert.equal((await refundsOf(payload, wrong.paymentId)).length, 0);
-    assert.equal((await settlementsOf(payload, wrong.paymentId))[0]?.kind, "mismatch");
-  });
-
   test("two attempts on one order settled at the same time both complete: paid once, one incident refund", async () => {
     const { onInvoicePaid, onInvoicePaidLate } = await handlers();
 
@@ -531,18 +459,6 @@ if (!payload) {
         { amount: ORDER_AMOUNT, cause: "verification-incident", },
       ]);
     }
-  });
-
-  test("a late balance payment on a custom order still awaiting its deposit is not order-already-paid", async () => {
-    const { lateRejection } = await import("./_invoice-target.service");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, });
-    const target = { customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", } as const;
-
-    assert.equal(customOrder.status, "awaiting-deposit");
-    assert.equal(await lateRejection(await serviceReq(payload), target), "session-expired");
-    await payload.update({ collection: "custom-orders", data: { status: "ready-to-ship", }, id: customOrder.id, overrideAccess: true, });
-    assert.equal(await lateRejection(await serviceReq(payload), target), "order-already-paid");
   });
 
   test("a malformed SDK payload is logged once as payment.event.payload_invalid and dropped without retry", async () => {

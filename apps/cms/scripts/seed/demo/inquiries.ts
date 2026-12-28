@@ -14,10 +14,10 @@ import { playStory } from "./shop-story";
 type Answer = { afterHours: number; status: Exclude<Inquiry["status"], "new"> };
 
 const contacts: readonly { answer?: Answer; day: number; fullName: string; message: string; phone: string; subject: string }[] = [
-  { answer: { afterHours: 5, status: "resolved", }, day: 38.3, fullName: "مهدی رحیمی", message: "برای تیم کوه‌نوردی حدود ۴۰ کلاه لازم داریم. آیا روی مدل آفتابی می‌شود لوگو دوخت؟", phone: "+989130000201", subject: "سفارش گروهی", },
+  { answer: { afterHours: 5, status: "resolved", }, day: 38.3, fullName: "مهدی رحیمی", message: "برای تیم کوه‌نوردی حدود ۴۰ کوله‌پشتی لازم داریم. برای این تعداد قیمت جدا می‌دهید؟", phone: "+989130000201", subject: "سفارش گروهی", },
   { answer: { afterHours: 21, status: "resolved", }, day: 16.2, fullName: "الهام پورمحمد", message: "رسید خرید من را برای حسابداری شرکت لازم دارم. از کجا بگیرم؟", phone: "+989130000007", subject: "رسید سفارش", },
-  { answer: { afterHours: 3, status: "in-review", }, day: 2.2, fullName: "نسرین فلاح", message: "کلاه بچگانه طرح‌دار برای سر ۵۰ سانتی‌متر مناسب است؟", phone: "+989130000202", subject: "راهنمای اندازه", },
-  { day: 0.5, fullName: "کامران وفایی", message: "کلاه پاپیونی طوسی کی دوباره موجود می‌شود؟", phone: "+989130000203", subject: "موجودی کلاه", },
+  { answer: { afterHours: 3, status: "in-review", }, day: 2.2, fullName: "نسرین فلاح", message: "تی‌شرت اندازه متوسط برای قد ۱۷۵ سانتی‌متر مناسب است؟", phone: "+989130000202", subject: "راهنمای اندازه", },
+  { day: 0.5, fullName: "کامران وفایی", message: "ماگ طوسی کی دوباره موجود می‌شود؟", phone: "+989130000203", subject: "موجودی ماگ", },
 ];
 
 const suppliers: readonly {
@@ -32,8 +32,8 @@ const suppliers: readonly {
   productCategories: string
 }[] = [
   { answer: { afterHours: 48, status: "rejected", }, businessName: "کیف‌دوزی مهتاب", city: "قزوین", day: 27.6, fullName: "پروین زارعی", message: "کیف پارچه‌ای تولید می‌کنیم و دنبال فروشگاه همکار هستیم.", monthlyCapacity: "۵۰۰ عدد", phone: "+989130000204", productCategories: "کیف پارچه‌ای", },
-  { answer: { afterHours: 26, status: "in-review", }, businessName: "بافندگی گل‌سنگ", city: "یزد", day: 6.4, fullName: "عباس دهقان", message: "کلاه و شال بافتنی با نخ ایرانی می‌بافیم و می‌توانیم نمونه بفرستیم.", monthlyCapacity: "۲۰۰۰ عدد", phone: "+989130000205", productCategories: "کلاه و شال بافتنی", },
-  { businessName: "گلدوزی نقش‌آرا", city: "تهران", day: 1.1, fullName: "شهرام کیانی", message: "گلدوزی صنعتی روی کلاه انجام می‌دهیم. تعداد کم هم قبول می‌کنیم.", monthlyCapacity: "۳۰۰۰ عدد", phone: "+989130000206", productCategories: "کلاه کپ گلدوزی", },
+  { answer: { afterHours: 26, status: "in-review", }, businessName: "بافندگی گل‌سنگ", city: "یزد", day: 6.4, fullName: "عباس دهقان", message: "شال و جوراب با نخ ایرانی می‌بافیم و می‌توانیم نمونه بفرستیم.", monthlyCapacity: "۲۰۰۰ عدد", phone: "+989130000205", productCategories: "شال و جوراب بافتنی", },
+  { businessName: "سفالگری نقش‌آرا", city: "تهران", day: 1.1, fullName: "شهرام کیانی", message: "ماگ و کاسه سرامیکی تولید می‌کنیم. تعداد کم هم قبول می‌کنیم.", monthlyCapacity: "۳۰۰۰ عدد", phone: "+989130000206", productCategories: "ظرف سرامیکی", },
 ];
 
 /** Messages of the contact form and offers of suppliers, some of them answered. */

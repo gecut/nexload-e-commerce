@@ -5,7 +5,7 @@ import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { RadioTile } from "@/shared/ui";
 
-/** A saved address as plain data, so the checkout and the custom-order review share the tiles. */
+/** A saved address as plain data. */
 export type CheckoutAddressOption = {
   city: string;
   fullAddress: string;

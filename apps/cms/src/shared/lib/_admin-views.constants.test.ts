@@ -66,7 +66,7 @@ const outlines = {
     "title",
     "body",
     "customer",
-    ["order", "customOrder"],
+    "order",
     { "اطلاعات فنی": ["actionUrl", "routeKey", "eventKey", "metadata"] },
   ],
   "payment-attempts": [
@@ -164,7 +164,6 @@ const outlines = {
     { هزینه: [["price", "freeAbove"], "paymentMode"] },
     {
       "محدودیت‌ها": [
-        "availableIn",
         "provinces",
         ["minimumOrderAmount", "maximumOrderAmount"],
         "minimumItemCount",
@@ -220,12 +219,6 @@ const globalOutlines = {
     { inventory: ["lowStockThreshold"] },
   ],
   "contact-channels": ["channels", "bannerText"],
-  "custom-order-settings": [
-    "quantityTiers",
-    "fullBoltDiscountBasisPoints",
-    { بیعانه: [["depositRateBasisPoints", "depositTimeoutHours"]] },
-    { "فایل طرح": [["allowedFileExtensions", "maxFileSizeMb"]] },
-  ],
   "home-page": ["sections", "bannerImage"],
   "legal-pages": [
     { "قوانین و مقررات": [{ terms: legalPage }] },
@@ -248,9 +241,6 @@ const globalOutlines = {
         "orderExpired",
         "paymentNotAccepted",
         "refundIssued",
-        "customOrderDepositPaid",
-        "customOrderBalanceReady",
-        "customOrderShipped",
         "returnApproved",
         "returnRejected",
         "backInStock",

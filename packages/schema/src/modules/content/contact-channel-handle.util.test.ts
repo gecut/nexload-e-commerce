@@ -7,32 +7,32 @@ import { contactChannelHref, normalizeContactHandle } from "./contact-channel-ha
 import { contactChannelKinds } from "./contact-channels.entity";
 
 test("instagram URL with query becomes the bare username", () => {
-  assert.deepEqual(normalizeContactHandle("instagram", "https://www.instagram.com/kolahatbox/?hl=fa"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("instagram", "https://www.instagram.com/sampleshop/?hl=fa"), { ok: true, handle: "sampleshop", });
 });
 
 test("telegram drops the leading at sign", () => {
-  assert.deepEqual(normalizeContactHandle("telegram", "@kolahatbox"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("telegram", "@sampleshop"), { ok: true, handle: "sampleshop", });
 });
 
 test("telegram URL becomes the bare username", () => {
-  assert.deepEqual(normalizeContactHandle("telegram", "https://t.me/kolahatbox"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("telegram", "https://t.me/sampleshop"), { ok: true, handle: "sampleshop", });
 });
 
 test("soroush URL on splus.ir becomes the bare username", () => {
-  assert.deepEqual(normalizeContactHandle("soroush", "https://splus.ir/kolahatbox"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("soroush", "https://splus.ir/sampleshop"), { ok: true, handle: "sampleshop", });
 });
 
 test("youtube handle URL keeps the name without its at sign", () => {
-  assert.deepEqual(normalizeContactHandle("youtube", "https://www.youtube.com/@kolahatbox"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("youtube", "https://www.youtube.com/@sampleshop"), { ok: true, handle: "sampleshop", });
 });
 
 test("twitter.com is an X host alias", () => {
-  assert.deepEqual(normalizeContactHandle("x", "https://twitter.com/kolahatbox"), { ok: true, handle: "kolahatbox", });
+  assert.deepEqual(normalizeContactHandle("x", "https://twitter.com/sampleshop"), { ok: true, handle: "sampleshop", });
 });
 
 test("linkedin keeps the company or in path", () => {
-  assert.deepEqual(normalizeContactHandle("linkedin", "https://www.linkedin.com/company/kolahat-box/"), { ok: true, handle: "company/kolahat-box", });
-  assert.equal(normalizeContactHandle("linkedin", "kolahat").ok, false);
+  assert.deepEqual(normalizeContactHandle("linkedin", "https://www.linkedin.com/company/sample-shop/"), { ok: true, handle: "company/sample-shop", });
+  assert.equal(normalizeContactHandle("linkedin", "sampleshop").ok, false);
 });
 
 test("telegram rejects a too short username", () => {
@@ -79,17 +79,17 @@ test("email rejects a bad address", () => {
 
 test("hrefs per kind", () => {
   const expected = {
-    instagram: ["kolahatbox", "https://instagram.com/kolahatbox"],
-    telegram: ["kolahatbox", "https://t.me/kolahatbox"],
+    instagram: ["sampleshop", "https://instagram.com/sampleshop"],
+    telegram: ["sampleshop", "https://t.me/sampleshop"],
     whatsapp: ["+989123456789", "https://wa.me/989123456789"],
-    eitaa: ["kolahatbox", "https://eitaa.com/kolahatbox"],
-    bale: ["kolahatbox", "https://ble.ir/kolahatbox"],
-    rubika: ["kolahatbox", "https://rubika.ir/kolahatbox"],
-    soroush: ["kolahatbox", "https://splus.ir/kolahatbox"],
-    aparat: ["kolahatbox", "https://www.aparat.com/kolahatbox"],
-    linkedin: ["company/kolahat", "https://www.linkedin.com/company/kolahat"],
-    youtube: ["kolahatbox", "https://www.youtube.com/@kolahatbox"],
-    x: ["kolahatbox", "https://x.com/kolahatbox"],
+    eitaa: ["sampleshop", "https://eitaa.com/sampleshop"],
+    bale: ["sampleshop", "https://ble.ir/sampleshop"],
+    rubika: ["sampleshop", "https://rubika.ir/sampleshop"],
+    soroush: ["sampleshop", "https://splus.ir/sampleshop"],
+    aparat: ["sampleshop", "https://www.aparat.com/sampleshop"],
+    linkedin: ["company/sampleshop", "https://www.linkedin.com/company/sampleshop"],
+    youtube: ["sampleshop", "https://www.youtube.com/@sampleshop"],
+    x: ["sampleshop", "https://x.com/sampleshop"],
     phone: ["+989123456789", "tel:+989123456789"],
     email: ["a@b.com", "mailto:a@b.com"],
   } as const;

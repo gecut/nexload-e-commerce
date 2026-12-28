@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
+import { shopIdentity } from "@repo/contracts/shop-identity";
 import { Vazirmatn } from "next/font/google";
 
-import { BRAND_NAME, storeDescription } from "@/shared/lib";
+import { BRAND_NAME, storeDescription, storeTitle } from "@/shared/lib";
 import "@/styles/globals.css";
 import { clientEnv, webEnv } from "@/shared/lib/server";
 
@@ -28,25 +29,25 @@ export const rootLayoutMetadata: Metadata = {
     description: storeDescription,
     locale: "fa_IR",
     siteName: BRAND_NAME,
-    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    title: storeTitle,
     type: "website",
   },
   title: {
-    default: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    default: storeTitle,
     template: `%s | ${BRAND_NAME}`,
   },
   twitter: {
     card: "summary",
     description: storeDescription,
-    title: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    title: storeTitle,
   },
 };
 
 export const rootLayoutViewport: Viewport = {
   colorScheme: "light",
-  // The brand navy (--brand, lab(13 18 -46.96)) for the first paint, when the top banner or the
+  // The brand navy (--brand) for the first paint, when the top banner or the
   // home hero holds the top; the header then keeps it in step with the screen (useBrowserThemeColor).
-  themeColor: "#001b65",
+  themeColor: shopIdentity.colors.brand,
   viewportFit: "cover",
 };
 

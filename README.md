@@ -1,6 +1,6 @@
 # Nexload Commerce Kit
 
-Production-oriented Persian/RTL commerce reference kit. pnpm 10 + Turborepo workspace, built on the `@nexload-sdk/*` packages.
+Neutral Persian/RTL shop template. To start a shop from it, follow [NEW-SHOP.md](docs/operations/NEW-SHOP.md). pnpm 10 + Turborepo workspace, built on the `@nexload-sdk/*` packages.
 
 ```text
 apps/web -> apps/api -> apps/cms -> PostgreSQL
@@ -84,6 +84,7 @@ pnpm check-cycles
 pnpm check-doctrine-names
 pnpm check-design-tokens
 pnpm check-unused
+pnpm brand:check
 pnpm build:ci
 ```
 
@@ -94,6 +95,6 @@ Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schem
 - Agent contract: [AGENTS.md](AGENTS.md)
 - Architecture: [knowledge base](docs/architecture/PROJECT-KNOWLEDGE-BASE.md), [service boundaries](docs/architecture/SERVICE-BOUNDARIES.md), [SDK adoption](docs/architecture/NEXLOAD-SDK-ADOPTION.md), [coding standards](docs/architecture/CODING-STANDARDS.md), [currency and pricing](docs/architecture/CURRENCY-AND-PRICING.md), [schema exceptions](docs/architecture/PAYLOAD-SCHEMA-EXCEPTIONS.md), [image guidelines](docs/architecture/IMAGE-GUIDELINES.md), [admin panel](docs/architecture/ADMIN-PANEL.md)
 - Design: [design system](docs/design/DESIGN-SYSTEM.md), [design skills and owner rules](docs/design/DESIGN-SKILLS.md)
-- Operations: [release](docs/operations/V2-RELEASE.md), [SMS](docs/operations/SMS.md), [payments](docs/operations/PAYMENTS.md), [search](docs/operations/meilisearch.md), [health and invalidation](docs/operations/HEALTH-AND-INVALIDATION.md), [MizbanCloud cache](docs/operations/MIZBANCLOUD-CACHE.md), [statistics](docs/operations/ANALYTICS.md)
+- Operations: [new shop](docs/operations/NEW-SHOP.md), [release](docs/operations/V2-RELEASE.md), [SMS](docs/operations/SMS.md), [payments](docs/operations/PAYMENTS.md), [search](docs/operations/meilisearch.md), [health and invalidation](docs/operations/HEALTH-AND-INVALIDATION.md), [MizbanCloud cache](docs/operations/MIZBANCLOUD-CACHE.md), [statistics](docs/operations/ANALYTICS.md)
 - Migration: [reference-kit cutover](docs/migration/REFERENCE-KIT-CUTOVER.md)
 - Plans and specs: `docs/superpowers/plans/`, `docs/superpowers/specs/`

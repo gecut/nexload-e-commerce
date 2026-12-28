@@ -4,6 +4,8 @@
   "scripts": {
     "build": "turbo run build",
     "build:ci": "turbo run build --cache= --ui stream",
+    "brand:build": "node scripts/build-brand.mjs",
+    "brand:check": "node scripts/build-brand.mjs --check",
     "build:deps": "turbo run build --filter @repo/schema --filter @repo/contracts --cache= --ui stream",
     "dev": "turbo run dev",
     "dev:safe": "pnpm install --frozen-lockfile && turbo run dev",

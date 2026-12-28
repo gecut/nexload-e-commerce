@@ -90,7 +90,7 @@ test("a CMS failure returns the default landing under the short cache profile on
   assert.equal(landing.home.bannerImage, null);
   assert.deepEqual(
     landing.home.sections.map(({ key }) => key),
-    ["about", "brands", "categories", "products", "custom-order", "banner", "articles", "faq"],
+    ["about", "brands", "categories", "products", "banner", "articles", "faq"],
   );
   assert.equal(cacheLifeCalls.at(-1), "volatile");
   assert.equal(loggedEvents.length, 1);

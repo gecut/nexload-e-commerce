@@ -4,8 +4,6 @@ import test from "node:test";
 import { type DescribeAttemptOutput, mapAttemptResult, paymentResultQuery, paymentResultRedirect } from "./_result-mapping.util";
 
 const order = { orderId: 7, purpose: "full", targetType: "order", } as const;
-const deposit = { customOrderId: 12, purpose: "deposit", targetType: "custom-order", } as const;
-const balance = { customOrderId: 12, purpose: "balance", targetType: "custom-order", } as const;
 
 function described (overrides: Partial<DescribeAttemptOutput> = {}): DescribeAttemptOutput {
   return { attemptStatus: "paid", rejectionReason: null, settlement: "paid", target: order, ...overrides, };
@@ -18,18 +16,6 @@ const cases: {
   status: Parameters<typeof mapAttemptResult>[0]["status"]
 }[] = [
   { description: described(), expected: "outcome=succeeded&target=order&orderId=7", name: "paid and booked", status: "paid", },
-  {
-    description: described({ target: deposit, }),
-    expected: "outcome=succeeded&target=custom-order&customOrderId=12&purpose=deposit",
-    name: "paid deposit",
-    status: "paid",
-  },
-  {
-    description: described({ target: balance, }),
-    expected: "outcome=succeeded&target=custom-order&customOrderId=12&purpose=balance",
-    name: "paid balance",
-    status: "paid",
-  },
   {
     description: described({ rejectionReason: "order-expired", settlement: "late", }),
     expected: "outcome=rejected&target=order&orderId=7&reason=order-expired",
@@ -67,8 +53,8 @@ const cases: {
     status: "failed",
   },
   {
-    description: described({ attemptStatus: "cancelled", settlement: null, target: deposit, }),
-    expected: "outcome=cancelled&target=custom-order&customOrderId=12&purpose=deposit",
+    description: described({ attemptStatus: "cancelled", settlement: null, }),
+    expected: "outcome=cancelled&target=order&orderId=7",
     name: "cancelled",
     status: "cancelled",
   },
@@ -99,17 +85,6 @@ test("the result query of an order names the order", () => {
   assert.equal(
     paymentResultQuery("succeeded", { reason: null, target: order, }).toString(),
     "outcome=succeeded&target=order&orderId=7",
-  );
-});
-
-test("the result query of a custom order names the custom order and the purpose", () => {
-  assert.equal(
-    paymentResultQuery("rejected", { reason: "order-expired", target: { customOrderId: 12, purpose: "deposit", targetType: "custom-order", }, }).toString(),
-    "outcome=rejected&target=custom-order&customOrderId=12&purpose=deposit&reason=order-expired",
-  );
-  assert.equal(
-    paymentResultQuery("pending", { reason: null, target: balance, }).toString(),
-    "outcome=pending&target=custom-order&customOrderId=12&purpose=balance",
   );
 });
 

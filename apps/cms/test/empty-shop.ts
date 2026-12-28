@@ -8,7 +8,7 @@ import path from "node:path";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sql } from "@payloadcms/db-postgres/drizzle";
 
-const uploadSlugs = ["custom-order-files", "media", "return-photos"] as const;
+const uploadSlugs = ["media", "return-photos"] as const;
 
 /**
  * Runs `work` on a migrated database of its own, next to the test database, and drops it afterwards. For what must see

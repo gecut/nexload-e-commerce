@@ -1,17 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { customOrderBounds } from "@repo/schema/custom-orders/custom-order";
-import { orderBounds } from "@repo/schema/orders/order";
-
 import { checkTrackingCode } from "./tracking-code.util";
 
 const EMPTY = "کد رهگیری را بنویسید.";
 const WRONG = "کد رهگیری باید ۳ تا ۶۴ حرف انگلیسی، عدد یا خط تیره باشد.";
-
-test("both kinds of order have the same bounds, so one check is enough", () => {
-  assert.deepEqual(orderBounds.trackingCode, customOrderBounds.trackingCode);
-});
 
 test("Persian digits become Latin, and the spaces around the code go", () => {
   assert.deepEqual(checkTrackingCode(" ۱۲۳۴-AB ", true), { code: "1234-AB", ok: true });

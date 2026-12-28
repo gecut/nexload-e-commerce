@@ -38,7 +38,7 @@ export function ReviewFormFields({
           className="rounded-control type-body min-h-28"
           maxLength={4000}
           onChange={(event) => onBodyChange(event.target.value)}
-          placeholder="درباره جنس کلاه، فرم نقاب، دوام رنگ و راحتی بند تنظیم توضیح دهید…"
+          placeholder="درباره کیفیت، دوام، اندازه و راحتی استفاده توضیح دهید…"
           value={body}
         />
       </FormField>

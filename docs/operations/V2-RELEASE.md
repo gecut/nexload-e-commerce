@@ -1,6 +1,6 @@
 # V2 release: fresh database
 
-V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), and the migrations were rebuilt from scratch when SMS and payments moved onto the `@nexload-sdk/seal`, `sms` and `payment` packages (2026-12-15) and again for the shop features (2026-12-27: brands, sales, returns, stock alerts). Any deployed database must be dropped and recreated; no data is carried over. The migration chain is one baseline, `apps/cms/src/migrations/20261227_162407_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
+V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), and the migrations were rebuilt from scratch when SMS and payments moved onto the `@nexload-sdk/seal`, `sms` and `payment` packages (2026-12-15), again for the shop features (2026-12-27: brands, sales, returns, stock alerts), and again when the repository became a neutral template (2026-12-28). Any deployed database must be dropped and recreated; no data is carried over. The migration chain is one baseline, `apps/cms/src/migrations/20261228_161514_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
 
 ## Steps
 
@@ -11,9 +11,9 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
 1. **Stop the CMS, API and web** so nothing writes during the reset.
 2. **Drop and recreate the database, and empty the upload volumes.**
    - Database: drop the server database and create it again, empty, with the same name and owner. From a machine that has the repository and reaches the database, `pnpm --filter cms db:reset --yes` does the same for the `public` schema; it needs the production `DATABASE_URL`, `NODE_ENV=production` and `CMS_RESET_ALLOW_PRODUCTION=true`.
-   - Uploads: empty the volumes `cms_media` (`apps/cms/media`) and `cms_private` (`apps/cms/private`, the files of custom orders and the photos of returns). An old picture left there makes Payload rename the new upload of the same name (`-1`, `-2`, …).
+   - Uploads: empty the volumes `cms_media` (`apps/cms/media`) and `cms_private` (`apps/cms/private`, the photos of returns). An old picture left there makes Payload rename the new upload of the same name (`-1`, `-2`, …).
    - Volume owner: the CMS runs as the user `nextjs` (uid 1001) and writes into both volumes. An empty volume takes this owner from the image; a volume that an older image made as `root` needs `chown -R 1001:1001` once.
-3. **Migrate:** `pnpm migrate:cms`, or let the service `cms-migration` of `docker-compose.prod.yml` do it. One migration runs: `20261227_162407_baseline`.
+3. **Migrate:** `pnpm migrate:cms`, or let the service `cms-migration` of `docker-compose.prod.yml` do it. One migration runs: `20261228_161514_baseline`.
 4. **Seed** with the CMS image, before the web starts, so the web never caches an empty shop:
 
    ```bash
@@ -29,7 +29,6 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
    Both need no staff account. `catalog` is sample content: leave it out when the shop enters its own products.
 5. **Start the CMS and create the first staff account** in the admin panel (`/admin`), and set its role to «مدیر»: the form starts with «پشتیبان», who cannot change settings or create accounts. Do it at once, because an empty database lets anybody who opens the address create this account.
 6. **Enter the owner's business data in the admin panel.** The seed does not write it:
-   - the custom-order catalog: hat models, fabrics with colours, sizes, decoration methods, and the custom-order settings (quantity tiers, full-bolt discount, deposit);
    - discount codes;
    - the seal key pair, the SMS provider and the payment method (operator steps in `SMS.md` section 12 and `PAYMENTS.md` section 5), the SMS settings global (master switch, event switches, admin phones, daily limit), legal pages text, support phone and email, trust codes;
    - the return rules in the commerce policy (open by default, 7 days), and the order and the banner of the home page, when the defaults do not fit.
@@ -43,7 +42,7 @@ Seen during the first full reset of a server (2026-12-26).
 - **A deployment waits or seems to hang.** The deployment tool runs one deployment after the other for all projects, and a new image layer can take minutes to download. Look at the queue and the log before you start it again.
 - **`403` from the service account endpoint** (`/api/service-accounts/me`) does not prove that the key is wrong: it came with a key that worked, and only admins may read that collection. Test with a request that the API really makes.
 
-Afterwards check from outside: the public pages answer 200, every picture address on them answers 200, a search finds a product, the log of the CMS and the API holds no error, and no job has failed. The seed leaves the legal pages empty, so `/terms`, `/privacy` and `/returns` show "not found" until step 6 is done, and `/custom-order` stays closed until its catalog exists.
+Afterwards check from outside: the public pages answer 200, every picture address on them answers 200, a search finds a product, the log of the CMS and the API holds no error, and no job has failed. The seed leaves the legal pages empty, so `/terms`, `/privacy` and `/returns` show "not found" until step 6 is done.
 
 ## Test environment
 
@@ -57,7 +56,7 @@ pnpm migrate:cms
 pnpm --filter cms seed
 ```
 
-`seed` without a level means `seed demo`: `catalog`, and a living shop with staff, customers, orders and custom orders in every status, payments, refunds, returns, reviews, discount codes and people who wait for sold-out models. It never runs with `NODE_ENV=production`; no setting changes that. Before it writes anything it also looks at the database and stops when that is not a demo shop: when there is an SMS provider or a payment method, or when there are staff but not the demo admin. The levels `essential` and `catalog` have no such check, because they are for a real shop.
+`seed` without a level means `seed demo`: `catalog`, and a living shop with staff, customers, orders in every status, payments, refunds, returns, reviews, discount codes and people who wait for sold-out models. It never runs with `NODE_ENV=production`; no setting changes that. Before it writes anything it also looks at the database and stops when that is not a demo shop: when there is an SMS provider or a payment method, or when there are staff but not the demo admin. The levels `essential` and `catalog` have no such check, because they are for a real shop.
 
 - **Logins.** The admin signs in with `09120000000` and the support with `09120000001`; the customers are in `apps/cms/scripts/seed/demo/people.ts`. All of them have the password in `CMS_SEED_ADMIN_PASSWORD`, and the seed stops when it is not set.
 - **Dates** count from the run. The seed plays every order through the operations of the shop with a moved clock, so its rows are the rows of a real order.
@@ -66,4 +65,4 @@ pnpm --filter cms seed
 
 ## Changing the schema after the baseline
 
-Create migrations as usual (`pnpm --filter cms payload migrate:create <name>`). The baseline has two hand-written parts the Payload config cannot express: the partial unique indexes `order_purpose_idx` and `customOrder_purpose_idx`, and the sequences `commerce_order_number_seq` (starts at 1001) and `commerce_custom_order_number_seq`. A regenerated baseline must keep them; `apps/cms/test/migration-baseline.test.ts` fails when one is missing.
+Create migrations as usual (`pnpm --filter cms payload migrate:create <name>`). The baseline has two hand-written parts the Payload config cannot express: the partial unique index `order_purpose_idx`, and the sequence `commerce_order_number_seq` (starts at 1001). A regenerated baseline must keep them; `apps/cms/test/migration-baseline.test.ts` fails when one is missing.

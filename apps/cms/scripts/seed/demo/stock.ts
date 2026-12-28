@@ -12,11 +12,11 @@ import { demoProducts } from "./order-scenarios";
  * others; every other product starts with the stock of the catalog.
  */
 const openingBySlug: Readonly<Record<string, readonly number[]>> = {
-  [demoProducts.bow]: [4, 4, 3],
-  [demoProducts.sportFleece]: [32, 5, 31],
-  [demoProducts.blackFur]: [14],
-  [demoProducts.beret]: [6, 5, 40],
-  [demoProducts.headband]: [4, 65, 65],
+  [demoProducts.mug]: [4, 4, 3],
+  [demoProducts.bottle]: [32, 5, 31],
+  [demoProducts.sneakers]: [14],
+  [demoProducts.watch]: [6, 5, 40],
+  [demoProducts.giftBox]: [4, 65, 65],
 };
 
 /** The opening stock of each variant of a seeded product, by SKU. */

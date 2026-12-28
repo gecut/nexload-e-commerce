@@ -90,13 +90,6 @@ for (const [name, cookie] of [["no session", null], ["a forged session", `${SESS
   });
 }
 
-test("a custom-order deposit keeps today's query", async () => {
-  const handle = setup(async () => ({ ...booked, target: { customOrderId: 12, purpose: "deposit", targetType: "custom-order", }, }));
-  const location = redirect(await handle(result("?attemptId=42&status=paid"), freshClient()));
-
-  assert.equal(location, `${WEB}/payment/result?outcome=succeeded&target=custom-order&customOrderId=12&purpose=deposit`);
-});
-
 for (const query of ["", "?status=paid", "?attemptId=abc&status=paid", "?attemptId=42", "?attemptId=42&status=won", "?attemptId=1234567890123&status=paid"]) {
   test(`a malformed query "${query}" redirects as error without any CMS call`, async () => {
     const location = redirect(await setup()(result(query), freshClient()));

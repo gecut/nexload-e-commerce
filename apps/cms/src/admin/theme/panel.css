@@ -414,80 +414,10 @@
   margin: 0;
 }
 
-/* The design of a custom order: a card that closes. Its parts have a wrapper of their own, because a closed card */
-/* would keep the gap of the grid below its title. */
-details.panel-card {
-  display: block;
-}
-
-/* As high as a finger. The margin takes the added height back, so that the card does not grow. */
-.panel-card > summary {
-  margin-block: -7px;
-  padding-block: 7px;
-  cursor: pointer;
-}
-
-.panel-card > summary > h2,
 .timeline > summary > h2 {
   display: inline;
   margin: 0;
   font: inherit;
-}
-
-.design-card__parts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-32);
-  margin-block-start: var(--space-16);
-}
-
-.design-card__note {
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.design-part {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-16);
-}
-
-.design-part > *,
-.design-part > .panel-card__subtitle {
-  margin: 0;
-}
-
-.design-part > .design-part + .design-part {
-  margin-block-start: var(--space-16);
-}
-
-.design-part__title {
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: inherit;
-}
-
-/* The table is wider than a phone and moves alone, not the page. */
-.design-part__table {
-  overflow-x: auto;
-}
-
-.panel-entries {
-  display: grid;
-  gap: var(--space-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.panel-entries p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.panel-entries .panel-actions {
-  margin-block-start: var(--space-8);
 }
 
 /* A code or a reason is short, so its box does not cross the whole card. */
@@ -506,50 +436,6 @@ details.panel-card {
 
 .panel-field > .panel-note {
   margin: var(--space-8) 0 0;
-}
-
-/* The choice of a file: a button and the name inside the box, with the same edge on every side. The input of the */
-/* browser lies over them and is not seen, because it would show words in the language of the browser. */
-.panel-field > .panel-file {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  height: auto;
-  min-height: var(--spacing-control);
-  padding: var(--space-4);
-}
-
-.panel-file__button {
-  flex-shrink: 0;
-  padding-inline: var(--space-12);
-  border-radius: var(--radius-soft-sm);
-  background: var(--surface-tertiary);
-  line-height: calc(var(--spacing-control) - 2 * var(--space-4));
-}
-
-.panel-file__name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.panel-file__input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-/* The button of the browser would keep the arrow over a part of the box. */
-.panel-file__input::file-selector-button {
-  cursor: pointer;
-}
-
-.panel-file__input[aria-disabled="true"],
-.panel-file__input[aria-disabled="true"]::file-selector-button {
-  cursor: auto;
 }
 
 /* What was read from the typed text. It stands there from the start, so that a screen reader hears it change. */

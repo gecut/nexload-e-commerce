@@ -2,7 +2,7 @@ import { z } from "zod";
 
 type MarkerStorage = Pick<Storage, "getItem" | "setItem">;
 
-const storageKey = "kb:counted-purchases";
+const storageKey = "shop:counted-purchases";
 const maxEntries = 50;
 const markerSchema = z.array(z.number());
 

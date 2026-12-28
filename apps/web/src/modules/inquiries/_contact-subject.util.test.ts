@@ -5,8 +5,8 @@ import { contactSubjectFromSearch } from "./_contact-subject.util";
 
 test("a subject in the query is returned trimmed", () => {
   assert.equal(
-    contactSubjectFromSearch({ subject: "  درخواست سفارش اختصاصی " }),
-    "درخواست سفارش اختصاصی",
+    contactSubjectFromSearch({ subject: "  پرسش دربارهٔ ارسال " }),
+    "پرسش دربارهٔ ارسال",
   );
 });
 

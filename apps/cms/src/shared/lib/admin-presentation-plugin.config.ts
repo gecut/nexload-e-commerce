@@ -18,8 +18,7 @@ import { applyListView } from "./admin-view.util";
  * same field and cell components and one nav group from one map. No stored field, type or option value changes.
  *
  * The collection order is not free: Postgres index names that would collide get a `_1` suffix in collection order
- * (`customer_product_idx` on `wishlist_items`, `customer_product_1_idx` on `reviews`; `customer_idempotencyKey_idx` on
- * `orders`, with the suffix on `custom_orders`). Collections without a group (the hidden ones) and the daily ones,
+ * (`customer_product_idx` on `wishlist_items`, `customer_product_1_idx` on `reviews`). Collections without a group (the hidden ones) and the daily ones,
  * whose group is `false`, therefore stay first, in their declared order, and the grouped ones keep their declared order
  * inside a group. Moving a collection between groups can rename an index: run
  * `pnpm payload migrate:create schema-check --skip-empty` afterwards; it must create no file.

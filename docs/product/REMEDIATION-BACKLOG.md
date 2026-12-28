@@ -1,5 +1,7 @@
 # Remediation backlog
 
+> History. This file was written while the repository was the shop Kolahatbox. Its custom orders, its portfolio and its hat texts were removed on 2026-12-28, when the repository became a neutral template; the blocks about them no longer apply.
+
 Date: 2026-12-04
 Status: a **Status** line in a block says what is built. A block without one may be built or open: check the code first. This file changes no source.
 Sources merged here: `docs/product/STOREFRONT-GAPS.md`, `docs/product/FEATURE-PROPOSALS.md`, `docs/product/WEB-REBUILD.md` (dated 2026-12-03 and 2026-12-04).

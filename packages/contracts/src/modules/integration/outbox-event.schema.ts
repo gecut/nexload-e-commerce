@@ -8,12 +8,10 @@ import {
   productEntity,
   productVariantEntity
 } from "@repo/schema";
-import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
 
 import { moneyAmountSchema } from "../../shared/lib/index";
 
-const customOrderEventPayloadSchema = z.object({ customOrderId: customOrderEntity.idSchema, });
 const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
 
 const returnEventPayloadSchema = orderEventPayloadSchema.extend({ returnId: orderReturnEntity.idSchema, });
@@ -94,18 +92,6 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
         variantId: productVariantEntity.idSchema,
       }),
       type: z.literal("inventory.low-stock"),
-    }),
-    z.object({
-      payload: customOrderEventPayloadSchema,
-      type: z.literal("custom-order.deposit-paid"),
-    }),
-    z.object({
-      payload: customOrderEventPayloadSchema,
-      type: z.literal("custom-order.balance-ready"),
-    }),
-    z.object({
-      payload: customOrderEventPayloadSchema,
-      type: z.literal("custom-order.shipped"),
     })
   ]
 );

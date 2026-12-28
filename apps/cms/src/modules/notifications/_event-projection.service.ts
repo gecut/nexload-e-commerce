@@ -1,7 +1,6 @@
 import type { NotificationOutboxEvent } from "@repo/contracts/cms";
 import type { PayloadRequest } from "payload";
 
-import { computeBalance } from "@repo/schema/custom-orders/pricing";
 import { match, P } from "ts-pattern";
 
 import {
@@ -78,58 +77,6 @@ async function orderContext(
   };
 }
 
-async function customOrderContext(
-  req: PayloadRequest,
-  rawCustomOrderId: string | number,
-): Promise<NonNullable<EventContext["customOrder"]>> {
-  const customOrderId = numericOrderId(rawCustomOrderId);
-  const customOrder = await req.payload.findByID({
-    collection: "custom-orders",
-    depth: 0,
-    id: customOrderId,
-    overrideAccess: true,
-    req,
-  });
-  const customerId = relationId(customOrder.customer);
-  const customer = await req.payload.findByID({
-    collection: "customers",
-    depth: 0,
-    id: customerId,
-    overrideAccess: true,
-    req,
-  });
-  const payments = await req.payload.find({
-    collection: "payments",
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    pagination: false,
-    req,
-    where: {
-      and: [
-        { customOrder: { equals: customOrderId, }, },
-        { purpose: { equals: "deposit", }, }
-      ],
-    },
-  });
-  const depositPaid = payments.docs[0]?.paidAmount ?? 0;
-
-  return {
-    balanceAmount: computeBalance({
-      adjustmentTotal: customOrder.adjustmentTotal,
-      depositPaid,
-      orderTotal: customOrder.orderTotal,
-      prepaidShipping: customOrder.shippingAmount,
-    }),
-    carrier: customOrder.shippingMethodSnapshot.title,
-    customerId,
-    customerPhone: customer.phone,
-    id: customOrder.id,
-    number: customOrder.number,
-    trackingCode: customOrder.trackingCode ?? null,
-  };
-}
-
 async function eventContext(
   req: PayloadRequest,
   event: NotificationOutboxEvent,
@@ -185,12 +132,6 @@ async function eventContext(
       { type: "return.requested", },
       async ({ payload, }) => ({ ...base, order: await orderContext(req, payload.orderId), })
     )
-    .with(
-      { type: "custom-order.deposit-paid", },
-      { type: "custom-order.balance-ready", },
-      { type: "custom-order.shipped", },
-      async ({ payload, }) => ({ ...base, customOrder: await customOrderContext(req, payload.customOrderId), })
-    )
     .exhaustive();
 }
 
@@ -243,7 +184,7 @@ async function ensureCustomerNotification(
   eventId: number,
   eventType: string,
   message: Extract<PlannedMessage, { audience: "customer" }>,
-  target: { balanceAmount?: number; id: number; number: string; trackingCode?: string | null },
+  target: { id: number; number: string; trackingCode?: string | null },
 ): Promise<number> {
   const eventKey = `outbox:${eventId}`;
   const existing = await req.payload.find({
@@ -262,14 +203,13 @@ async function ensureCustomerNotification(
     data: {
       actionUrl: copy.actionUrl,
       body: copy.body,
-      customOrder: "customOrderId" in message ? message.customOrderId : null,
       customer: message.customerId,
       eventKey,
       metadata: {
         outboxEventId: eventId,
         outboxEventType: eventType,
       },
-      order: "orderId" in message ? message.orderId : null,
+      order: message.orderId,
       readAt: null,
       routeKey: copy.routeKey,
       title: copy.title,
@@ -300,9 +240,6 @@ function adminDeliveryKey(eventId: number, event: NotificationOutboxEvent, recip
     .with(
       {
         type: P.union(
-          "custom-order.balance-ready",
-          "custom-order.deposit-paid",
-          "custom-order.shipped",
           "order.cancelled",
           "order.delivered",
           "order.expired",
@@ -336,10 +273,8 @@ export async function projectNotificationEvent(
 
     await match(message)
       .with({ audience: "customer", }, async (customer) => {
-        const target = "customOrderId" in customer ? context.customOrder : context.order;
-
-        if (!target) throw new Error("NOTIFICATION_CONTEXT_MISSING");
-        await ensureCustomerNotification(req, eventId, event.type, customer, target);
+        if (!context.order) throw new Error("NOTIFICATION_CONTEXT_MISSING");
+        await ensureCustomerNotification(req, eventId, event.type, customer, context.order);
 
         if (sends) await ensureSmsMessage(req, `outbox:${eventId}:sms:customer`, customer, settings);
       })

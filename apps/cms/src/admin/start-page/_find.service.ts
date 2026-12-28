@@ -8,7 +8,6 @@ export type FoundCount = { collection: SearchableCollection; count: null | numbe
 /** In the order of the results. */
 const searchedCollections: readonly SearchableCollection[] = [
   "orders",
-  "custom-orders",
   "order-returns",
   "customers",
   "inquiries",
@@ -30,7 +29,7 @@ function errorKinds(failure: unknown): string[] {
 }
 
 /**
- * How many orders, custom orders, returns, customers and messages match a typed text, for the collections that the person may
+ * How many orders, returns, customers and messages match a typed text, for the collections that the person may
  * read. The lists search with the same `searchWhere`, so the numbers are those of the lists. Empty when the text has
  * no word to search. Failed counts write one log line together.
  */

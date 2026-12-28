@@ -23,16 +23,11 @@ test("the queues stand in the order of the design", () => {
     ["order-refunds:pending", "waiting", "بازگشت وجه در انتظار واریز"],
     ["orders:paid", "waiting", "سفارش تازه"],
     ["orders:processing", "waiting", "سفارش در حال آماده‌سازی"],
-    ["custom-orders:deposit-paid", "waiting", "سفارش اختصاصی تازه"],
-    ["custom-orders:design-review", "waiting", "طرح در حال بررسی"],
-    ["custom-orders:ready-to-ship", "waiting", "سفارش اختصاصی آماده ارسال"],
     ["order-returns:pending", "waiting", "درخواست بازگرداندن کالا"],
     ["order-returns:approved", "waiting", "بازگرداندن کالا در انتظار بستن"],
     ["inquiries:new", "waiting", "پیام تازه"],
     ["reviews:pending", "waiting", "نظر تازه"],
-    ["custom-orders:in-production", "ongoing", "سفارش اختصاصی در حال تولید"],
     ["orders:shipped", "ongoing", "سفارش در راه"],
-    ["custom-orders:shipped", "ongoing", "سفارش اختصاصی در راه"],
     ["inquiries:in-review", "ongoing", "پیام در حال بررسی"],
   ]);
 });
@@ -47,7 +42,7 @@ test("only the refunds are for admins alone", () => {
 test("orange means a waiting queue and nothing else", async () => {
   const collections = [...new Set(workQueues.map((queue) => queue.collection))];
 
-  assert.equal(collections.length, 6);
+  assert.equal(collections.length, 5);
 
   for (const collection of collections) {
     const statuses = await statusesOf(collection);

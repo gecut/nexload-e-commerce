@@ -345,12 +345,8 @@
   }
 }
 
-/* Payload gives every column 150px. A count and a buyer need less, or the list of custom orders does not fit beside the rail. */
+/* Payload gives every column 150px. A buyer needs less, or the list of orders does not fit beside the rail. */
 @media (min-width: 769px) {
-  .table :is(#heading-totalQuantity, .cell-totalQuantity) {
-    min-width: 0;
-  }
-
   .table :is(#heading-customerSnapshot, .cell-customerSnapshot) {
     min-width: 140px;
   }
@@ -690,7 +686,6 @@ html:has(.collection-list__list-selection .list-selection),
     :is(
       .cell-stockQuantity,
       .cell-quantity,
-      .cell-totalQuantity,
       .cell-minimumOrderQuantity,
       .cell-rating,
       .cell-sortOrder,
@@ -723,7 +718,7 @@ html:has(.collection-list__list-selection .list-selection),
     --card-word: "موجودی";
   }
 
-  .table :is(.cell-quantity, .cell-totalQuantity) {
+  .table .cell-quantity {
     --card-word: "تعداد";
   }
 

@@ -1,62 +1,254 @@
 {
   "products": [
     {
-      "audience": [
-        "بچگانه"
+      "basePrice": 689000,
+      "brand": "nakhvar",
+      "categories": [
+        "clothing",
+        "clothing-wear"
       ],
-      "badges": [
-        "تخفیف ویژه"
-      ],
-      "basePrice": 169000,
-      "category": "شال و دستکش",
       "colors": [
         "زرد",
-        "قرمز",
-        "آبی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "سرمه‌ای",
+        "طوسی"
       ],
       "description": [
-        "کلاه تریکو نخ‌پنبه با چاپ عروسکی و پوم رنگی. داخلش خز دارد.",
-        "برای بچه‌های تا حدود دو سال مناسب است."
+        "دورس پنبه‌ای با جیب جلو و زیپ محکم؛ گرم، بدون سنگینی.",
+        "آستین و پایین لباس کشباف دارد و بعد از شستن فرمش را نگه می‌دارد."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه تریکو چاپی داخل خز لبوبو",
-          "src": "/images/products/klt-50574-1.webp"
+          "alt": "هودی نخی آزاد",
+          "src": "/images/products/zip-hoodie-loose-front.webp"
+        },
+        {
+          "alt": "هودی نخی آزاد در دو رنگ",
+          "src": "/images/products/zip-hoodie-loose-pair.webp"
         }
       ],
-      "id": "klt-prod-50574",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 15,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو نخ‌پنبه با چاپ عروسکی و پوم رنگی. داخلش خز دارد.",
+      "shortDescription": "دورس پنبه‌ای با جیب جلو و زیپ محکم؛ گرم، بدون سنگینی.",
       "sizes": [
-        "Free Size"
+        "متوسط",
+        "بزرگ",
+        "خیلی بزرگ"
       ],
-      "sku": "KLT-654",
-      "slug": "printed-fur-knit-beanie-50574",
-      "stock": 55,
-      "subcategory": "ست شال و کلاه",
+      "sku": "SMP-101",
+      "slug": "zip-hoodie-loose",
+      "stock": 48,
       "tags": [
-        "بافت و زمستانی"
+        "نخ پنبه",
+        "پاییز",
+        "یونی‌سکس"
       ],
-      "title": "کلاه تریکو چاپی داخل خز لبوبو",
+      "title": "هودی نخی آزاد",
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 620100
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 551200
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 482300
+        }
+      ]
+    },
+    {
+      "basePrice": 1290000,
+      "brand": "avaz",
+      "categories": [
+        "desk",
+        "desk-digital"
+      ],
+      "colors": [
+        "سبز",
+        "مشکی"
+      ],
+      "description": [
+        "با هر بار شارژ حدود سی ساعت پخش می‌کند و بالشتک‌های نرم دارد.",
+        "تا می‌شود و با کابل هم کار می‌کند؛ برای کار، سفر و مطالعه مناسب است."
+      ],
+      "gallery": [
+        {
+          "alt": "هدفون بی‌سیم روگوشی",
+          "src": "/images/products/wireless-headphones-front.webp"
+        },
+        {
+          "alt": "هدفون بی‌سیم روگوشی در دو رنگ",
+          "src": "/images/products/wireless-headphones-pair.webp"
+        }
+      ],
+      "shortDescription": "با هر بار شارژ حدود سی ساعت پخش می‌کند و بالشتک‌های نرم دارد.",
+      "sizes": [],
+      "sku": "SMP-102",
+      "slug": "wireless-headphones",
+      "stock": 36,
+      "tags": [
+        "بی‌سیم",
+        "پرفروش"
+      ],
+      "title": "هدفون بی‌سیم روگوشی",
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 1161000
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 1032000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 903000
+        }
+      ]
+    },
+    {
+      "basePrice": 749000,
+      "brand": "avaz",
+      "categories": [
+        "desk",
+        "desk-digital"
+      ],
+      "colors": [
+        "فیروزه‌ای",
+        "مشکی"
+      ],
+      "description": [
+        "یک گوشی معمولی را حدود دو بار کامل شارژ می‌کند و در جیب جا می‌شود.",
+        "چهار چراغ کوچک نشان می‌دهد چقدر شارژ مانده است."
+      ],
+      "gallery": [
+        {
+          "alt": "پاوربانک جیبی",
+          "src": "/images/products/pocket-power-bank-front.webp"
+        },
+        {
+          "alt": "پاوربانک جیبی در دو رنگ",
+          "src": "/images/products/pocket-power-bank-pair.webp"
+        }
+      ],
+      "shortDescription": "یک گوشی معمولی را حدود دو بار کامل شارژ می‌کند و در جیب جا می‌شود.",
+      "sizes": [],
+      "sku": "SMP-103",
+      "slug": "pocket-power-bank",
+      "stock": 64,
+      "tags": [
+        "بی‌سیم",
+        "سفر"
+      ],
+      "title": "پاوربانک جیبی",
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 674100
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 599200
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 524300
+        }
+      ]
+    },
+    {
+      "basePrice": 345000,
+      "brand": "koohgam",
+      "categories": [
+        "bags",
+        "bags-travel"
+      ],
+      "colors": [
+        "سبز",
+        "سرمه‌ای",
+        "قرمز"
+      ],
+      "description": [
+        "هشت پره محکم دارد و در باد برنمی‌گردد.",
+        "بسته‌اش اندازه یک بطری کوچک است و در کیف جا می‌گیرد."
+      ],
+      "gallery": [
+        {
+          "alt": "چتر تاشو",
+          "src": "/images/products/folding-umbrella-front.webp"
+        },
+        {
+          "alt": "چتر تاشو در دو رنگ",
+          "src": "/images/products/folding-umbrella-pair.webp"
+        }
+      ],
+      "shortDescription": "هشت پره محکم دارد و در باد برنمی‌گردد.",
+      "sizes": [],
+      "sku": "SMP-104",
+      "slug": "folding-umbrella",
+      "stock": 100,
+      "tags": [
+        "ضدآب",
+        "سفر",
+        "پاییز"
+      ],
+      "title": "چتر تاشو",
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 310500
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 276000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 241500
+        }
+      ]
+    },
+    {
+      "basePrice": 169000,
+      "brand": "nakhvar",
+      "categories": [
+        "clothing",
+        "clothing-wear"
+      ],
+      "colors": [
+        "آبی",
+        "زرد",
+        "قرمز"
+      ],
+      "description": [
+        "پارچه پنبه‌ای نرم و سبک با یقه گرد که کش نمی‌آید.",
+        "برای هر روز، زیر پیراهن یا ورزش سبک مناسب است."
+      ],
+      "gallery": [
+        {
+          "alt": "تی‌شرت نخی ساده",
+          "src": "/images/products/plain-cotton-tshirt-front.webp"
+        },
+        {
+          "alt": "تی‌شرت نخی ساده در دو رنگ",
+          "src": "/images/products/plain-cotton-tshirt-pair.webp"
+        }
+      ],
+      "shortDescription": "پارچه پنبه‌ای نرم و سبک با یقه گرد که کش نمی‌آید.",
+      "sizes": [
+        "کوچک",
+        "متوسط",
+        "بزرگ"
+      ],
+      "sku": "SMP-105",
+      "slug": "plain-cotton-tshirt",
+      "stock": 55,
+      "tags": [
+        "نخ پنبه",
+        "تابستان",
+        "یونی‌سکس"
+      ],
+      "title": "تی‌شرت نخی ساده",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -73,61 +265,44 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
       "basePrice": 199000,
-      "category": "شال و دستکش",
+      "brand": "chideman",
+      "categories": [
+        "home",
+        "home-decor"
+      ],
       "colors": [
-        "مشکی",
+        "فیروزه‌ای",
         "طوسی",
         "کرم"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه تریکو نخی دولایه با دو پوم و طرح خرس تدی. کشسانی خوبی دارد و برای پاییز مناسب است.",
-        "در دو اندازه است: تا ۳ سال و تا ۷ سال."
+        "رویه کتان با زیپ پنهان؛ رویه جدا و شسته می‌شود.",
+        "الیاف داخل آن پس از نشستن زود به شکل اول برمی‌گردد."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه تریکو دو پوم تدی",
-          "src": "/images/products/klt-50568-1.webp"
+          "alt": "کوسن کتان",
+          "src": "/images/products/linen-cushion-front.webp"
+        },
+        {
+          "alt": "کوسن کتان در دو رنگ",
+          "src": "/images/products/linen-cushion-pair.webp"
         }
       ],
-      "id": "klt-prod-50568",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 18,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو نخی دولایه با دو پوم و طرح خرس تدی. کشسانی خوبی دارد و برای پاییز مناسب است.",
+      "shortDescription": "رویه کتان با زیپ پنهان؛ رویه جدا و شسته می‌شود.",
       "sizes": [
-        "تا ۳ سال",
-        "تا ۷ سال"
+        "کوچک",
+        "بزرگ"
       ],
-      "sku": "KLT-50568",
-      "slug": "teddy-double-pom-knit-beanie-50568",
+      "sku": "SMP-106",
+      "slug": "linen-cushion",
       "stock": 60,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "کتان",
+        "چیدمان خانه"
       ],
-      "title": "کلاه تریکو دو پوم تدی",
+      "title": "کوسن کتان",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -144,62 +319,42 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
       "basePrice": 229000,
-      "category": "کلاه",
+      "brand": "chideman",
+      "categories": [
+        "home",
+        "home-kitchen"
+      ],
       "colors": [
         "مشکی",
-        "کرم",
-        "صورتی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "طوسی",
+        "کرم"
       ],
       "description": [
-        "کلاه تریکو دخترانه با چاپ پاپیون بزرگ و یک پوم نرم.",
-        "برای بچه‌های حدود ۲ تا ۴ سال مناسب است."
+        "لعاب مات، دسته بزرگ و گنجایش یک لیوان پر چای یا قهوه.",
+        "در ماشین ظرف‌شویی و مایکروفر هم می‌شود استفاده کرد."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه تریکو پاپیونی",
-          "src": "/images/products/klt-50560-1.webp"
+          "alt": "ماگ سرامیکی",
+          "src": "/images/products/ceramic-mug-front.webp"
+        },
+        {
+          "alt": "ماگ سرامیکی در دو رنگ",
+          "src": "/images/products/ceramic-mug-pair.webp"
         }
       ],
-      "id": "klt-prod-50560",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 21,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو دخترانه با چاپ پاپیون بزرگ و یک پوم نرم.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5900",
-      "slug": "trendy-bow-knit-beanie-50560",
+      "shortDescription": "لعاب مات، دسته بزرگ و گنجایش یک لیوان پر چای یا قهوه.",
+      "sizes": [],
+      "sku": "SMP-107",
+      "slug": "ceramic-mug",
       "stock": 65,
-      "subcategory": "بافت و زمستانی",
       "tags": [
-        "بافت و زمستانی"
+        "سرامیک",
+        "پرفروش",
+        "هدیه"
       ],
-      "title": "کلاه تریکو پاپیونی",
+      "title": "ماگ سرامیکی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -216,64 +371,40 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
       "basePrice": 219000,
-      "category": "شال و دستکش",
-      "colors": [
-        "صورتی",
-        "سرمه‌ای",
-        "طوسی"
+      "brand": "chideman",
+      "categories": [
+        "home",
+        "home-decor"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "زرشکی",
+        "سرمه‌ای",
+        "مشکی"
       ],
       "description": [
-        "کلاه تریکو نخ‌پنبه با چاپ و گلدوزی فانتزی و پوم رنگی.",
-        "برای بچه‌های حدود ۲ تا ۵ سال مناسب است."
+        "موتور بی‌صدا دارد و عددها از آن سوی اتاق هم خواناست.",
+        "با یک باتری قلمی کار می‌کند و پیچ نصب همراه آن است."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بچگانه فانتزی پاییزی",
-          "src": "/images/products/klt-50549-1.webp"
+          "alt": "ساعت دیواری گرد",
+          "src": "/images/products/round-wall-clock-front.webp"
         },
         {
-          "alt": "کلاه بچگانه فانتزی پاییزی، نمای دیگر",
-          "src": "/images/products/klt-50549-2.webp"
+          "alt": "ساعت دیواری گرد در دو رنگ",
+          "src": "/images/products/round-wall-clock-pair.webp"
         }
       ],
-      "id": "klt-prod-50549",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 24,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو نخ‌پنبه با چاپ و گلدوزی فانتزی و پوم رنگی.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50549",
-      "slug": "kids-autumn-fantasy-beanie-50549",
+      "shortDescription": "موتور بی‌صدا دارد و عددها از آن سوی اتاق هم خواناست.",
+      "sizes": [],
+      "sku": "SMP-108",
+      "slug": "round-wall-clock",
       "stock": 70,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "چیدمان خانه"
       ],
-      "title": "کلاه بچگانه فانتزی پاییزی",
+      "title": "ساعت دیواری گرد",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -290,64 +421,41 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
       "basePrice": 179000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "سفید",
-        "سرمه‌ای"
+      "brand": "daftarak",
+      "categories": [
+        "desk",
+        "desk-stationery"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "آبی",
+        "سبز",
+        "مشکی"
       ],
       "description": [
-        "کلاه تریکو سبک و کشسان با طرح پروانه روی همهٔ پارچه.",
-        "یک اندازه دارد و برای بچه‌های حدود ۳ تا ۷ سال مناسب است."
+        "کاغذ کرم بدون خط با کش نگه‌دارنده و نشانک.",
+        "صفحه‌ها کامل باز می‌شوند و جوهر به پشت کاغذ نمی‌زند."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بچگانه تریکو پاییزی طرح‌دار",
-          "src": "/images/products/klt-50535-1.webp"
+          "alt": "دفتر یادداشت جلد سخت",
+          "src": "/images/products/hardcover-notebook-front.webp"
         },
         {
-          "alt": "کلاه بچگانه تریکو پاییزی طرح‌دار، نمای دیگر",
-          "src": "/images/products/klt-50535-2.webp"
+          "alt": "دفتر یادداشت جلد سخت در دو رنگ",
+          "src": "/images/products/hardcover-notebook-pair.webp"
         }
       ],
-      "id": "klt-prod-50535",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 27,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو سبک و کشسان با طرح پروانه روی همهٔ پارچه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5896-5897-5898-5894",
-      "slug": "kids-patterned-autumn-knit-hat-50535",
+      "shortDescription": "کاغذ کرم بدون خط با کش نگه‌دارنده و نشانک.",
+      "sizes": [],
+      "sku": "SMP-109",
+      "slug": "hardcover-notebook",
       "stock": 75,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "کاغذ",
+        "پرفروش"
       ],
-      "title": "کلاه بچگانه تریکو پاییزی طرح‌دار",
+      "title": "دفتر یادداشت جلد سخت",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -364,66 +472,42 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
       "basePrice": 199000,
-      "category": "شال و دستکش",
-      "colors": [
-        "سرمه‌ای",
-        "سفید",
-        "مشکی"
+      "brand": "daftarak",
+      "categories": [
+        "desk",
+        "desk-stationery"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "نارنجی",
+        "آبی",
+        "سبز"
       ],
       "description": [
-        "کلاه تریکو نخ‌پنبه با دو پوم و طرح پاپیون روی همهٔ پارچه.",
-        "برای بچه‌های حدود ۳ تا ۵ سال مناسب است."
+        "مدادهای نرم و پررنگ که زود نمی‌شکنند.",
+        "جامدادی رومیزی از پارچه ضخیم است و روی میز می‌ایستد."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بچگانه تریکو پاییزی دوپوم",
-          "src": "/images/products/klt-50527-1.webp"
+          "alt": "مداد رنگی با جامدادی رومیزی",
+          "src": "/images/products/desk-pencil-set-front.webp"
         },
         {
-          "alt": "کلاه بچگانه تریکو پاییزی دوپوم، نمای دیگر",
-          "src": "/images/products/klt-50527-2.webp"
+          "alt": "مداد رنگی با جامدادی رومیزی در دو رنگ",
+          "src": "/images/products/desk-pencil-set-pair.webp"
         }
       ],
-      "id": "klt-prod-50527",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 30,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو نخ‌پنبه با دو پوم و طرح پاپیون روی همهٔ پارچه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50527",
-      "slug": "kids-double-pom-autumn-knit-hat-50527",
+      "shortDescription": "مدادهای نرم و پررنگ که زود نمی‌شکنند.",
+      "sizes": [],
+      "sku": "SMP-110",
+      "slug": "desk-pencil-set",
       "stock": 80,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "چوب",
+        "کودک",
+        "هدیه"
       ],
-      "title": "کلاه بچگانه تریکو پاییزی دوپوم",
+      "title": "مداد رنگی با جامدادی رومیزی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -440,59 +524,39 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
       "basePrice": 129000,
-      "category": "کلاه",
-      "colors": [
-        "مشکی"
+      "brand": "nakhvar",
+      "categories": [
+        "clothing",
+        "clothing-accessories"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "آبی"
       ],
       "description": [
-        "کلاه نقاب‌دار کتان با پشت توری خنک و گلدوزی جلوی کلاه.",
-        "اندازهٔ بزرگسال است و با چسبک پشت کلاه تنظیم می‌شود."
+        "کف حوله‌ای دارد و لبه‌اش پا را فشار نمی‌دهد.",
+        "پاشنه و پنجه دولایه است و دیرتر نازک می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه کتان پشت توری مشکی",
-          "src": "/images/products/klt-50487-1.webp"
+          "alt": "جوراب نخی راه‌راه",
+          "src": "/images/products/striped-socks-front.webp"
+        },
+        {
+          "alt": "جوراب نخی راه‌راه، دو عدد کنار هم",
+          "src": "/images/products/striped-socks-pair.webp"
         }
       ],
-      "id": "klt-prod-50487",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 33,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار کتان با پشت توری خنک و گلدوزی جلوی کلاه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5910",
-      "slug": "black-mesh-back-cotton-cap-50487",
+      "shortDescription": "کف حوله‌ای دارد و لبه‌اش پا را فشار نمی‌دهد.",
+      "sizes": [],
+      "sku": "SMP-111",
+      "slug": "striped-socks",
       "stock": 85,
-      "subcategory": "کپ و بیسبالی",
       "tags": [
-        "کپ و بیسبالی"
+        "نخ پنبه",
+        "یونی‌سکس"
       ],
-      "title": "کلاه کتان پشت توری مشکی",
+      "title": "جوراب نخی راه‌راه",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -509,556 +573,94 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
       "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "زرد",
-        "آبی",
-        "قرمز"
+      "brand": "koohgam",
+      "categories": [
+        "bags",
+        "bags-travel"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت راه‌راه با گوش‌پوش و بند. داخلش خز دارد.",
-        "برای بچه‌های تا حدود ۵ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت پسرانه گوش‌دار",
-          "src": "/images/products/klt-50484-1.webp"
-        }
-      ],
-      "id": "klt-prod-50484",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 36,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت راه‌راه با گوش‌پوش و بند. داخلش خز دارد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5983",
-      "slug": "boys-eared-knit-hat-50484",
-      "stock": 90,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت پسرانه گوش‌دار",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
       "colors": [
         "مشکی",
-        "زرشکی",
+        "آبی",
         "صورتی"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه بافت نرم با پوم و آستر خز، برای روزهای سرد.",
-        "برای نوجوان و بزرگسال مناسب است."
+        "نوشیدنی را ساعت‌ها سرد یا گرم نگه می‌دارد و چکه نمی‌کند.",
+        "دهانه‌اش پهن است؛ یخ داخل آن جا می‌شود و راحت شسته می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بافت اسپرت داخل خز",
-          "src": "/images/products/klt-50481-1.webp"
+          "alt": "قمقمه استیل",
+          "src": "/images/products/steel-water-bottle-front.webp"
+        },
+        {
+          "alt": "قمقمه استیل در دو رنگ",
+          "src": "/images/products/steel-water-bottle-pair.webp"
         }
       ],
-      "id": "klt-prod-50481",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 39,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت نرم با پوم و آستر خز، برای روزهای سرد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5984",
-      "slug": "sport-fleece-lined-knit-hat-50481",
+      "shortDescription": "نوشیدنی را ساعت‌ها سرد یا گرم نگه می‌دارد و چکه نمی‌کند.",
+      "sizes": [],
+      "sku": "SMP-112",
+      "slug": "steel-water-bottle",
       "stock": 95,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت اسپرت داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "زنانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "قرمز",
-        "صورتی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت نرم و لطیف با پوم و آستر خز.",
-        "برای نوجوان تا بزرگسال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه دخترانه بافت داخل خز",
-          "src": "/images/products/klt-50479-1.webp"
-        }
-      ],
-      "id": "klt-prod-50479",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 42,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت نرم و لطیف با پوم و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5986",
-      "slug": "girls-fleece-lined-knit-hat-50479",
-      "stock": 100,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه دخترانه بافت داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "قهوه‌ای",
-        "صورتی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت نرم با عروسک برجسته و پوم.",
-        "برای بچه‌های تا حدود ۵ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بچگانه بافت عروسکی",
-          "src": "/images/products/klt-50477-1.webp"
-        }
-      ],
-      "id": "klt-prod-50477",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 45,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت نرم با عروسک برجسته و پوم.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5987",
-      "slug": "kids-doll-knit-hat-50477",
-      "stock": 105,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بچگانه بافت عروسکی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
+        "استیل",
+        "سفر",
         "پرفروش"
       ],
+      "title": "قمقمه استیل",
+      "wholesaleTiers": [
+        {
+          "minQuantity": 6,
+          "unitPrice": 310500
+        },
+        {
+          "minQuantity": 12,
+          "unitPrice": 276000
+        },
+        {
+          "minQuantity": 24,
+          "unitPrice": 241500
+        }
+      ]
+    },
+    {
       "basePrice": 345000,
-      "category": "شال و دستکش",
+      "brand": "chideman",
+      "categories": [
+        "home",
+        "home-decor"
+      ],
       "colors": [
         "زرد",
-        "قرمز",
-        "آبی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت بنددار با گوش‌پوش و آستر خز که روی سر بچه می‌ماند.",
-        "برای بچه‌های تا حدود ۵ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت پسرانه بنددار",
-          "src": "/images/products/klt-50474-1.webp"
-        }
-      ],
-      "id": "klt-prod-50474",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 48,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت بنددار با گوش‌پوش و آستر خز که روی سر بچه می‌ماند.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5988",
-      "slug": "boys-strapped-knit-hat-50474",
-      "stock": 110,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت پسرانه بنددار",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "طوسی",
-        "مشکی",
-        "زرشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت پیچ با یک پوم، گلدوزی ظریف و آستر خز.",
-        "برای بچه‌های تا حدود ۱۲ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت دخترانه پوم‌دار داخل خز",
-          "src": "/images/products/klt-50472-1.webp"
-        }
-      ],
-      "id": "klt-prod-50472",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 51,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت پیچ با یک پوم، گلدوزی ظریف و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5989",
-      "slug": "girls-pom-fur-knit-hat-50472",
-      "stock": 115,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت دخترانه پوم‌دار داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "کرم",
-        "صورتی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت سبک با پوم و آستر خز. وزن آن حدود ۸۰ گرم است.",
-        "برای بچه‌های تا حدود ۷ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت بچگانه پوم‌دار داخل خز",
-          "src": "/images/products/klt-50469-1.webp"
-        }
-      ],
-      "id": "klt-prod-50469",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 54,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت سبک با پوم و آستر خز. وزن آن حدود ۸۰ گرم است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5990",
-      "slug": "kids-pom-fur-knit-hat-50469",
-      "stock": 120,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت بچگانه پوم‌دار داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "صورتی",
         "طوسی",
         "قرمز"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه بافت با گلدوزی گل بابونه، یک پوم و آستر خز.",
-        "برای بچه‌های تا حدود ۷ سال مناسب است."
+        "بدنه دست‌ساز با لعاب براق؛ برای گل تازه و خشک مناسب است.",
+        "کف سنگینی دارد و با چند شاخه بلند هم نمی‌افتد."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بافت بابونه داخل خز",
-          "src": "/images/products/klt-50467-1.webp"
+          "alt": "گلدان سرامیکی",
+          "src": "/images/products/flower-vase-front.webp"
+        },
+        {
+          "alt": "گلدان سرامیکی در دو رنگ",
+          "src": "/images/products/flower-vase-pair.webp"
         }
       ],
-      "id": "klt-prod-50467",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 12,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت با گلدوزی گل بابونه، یک پوم و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5991",
-      "slug": "daisy-fur-knit-hat-50467",
+      "shortDescription": "بدنه دست‌ساز با لعاب براق؛ برای گل تازه و خشک مناسب است.",
+      "sizes": [],
+      "sku": "SMP-113",
+      "slug": "flower-vase",
       "stock": 125,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "سرامیک",
+        "هدیه",
+        "چیدمان خانه"
       ],
-      "title": "کلاه بافت بابونه داخل خز",
+      "title": "گلدان سرامیکی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1075,479 +677,38 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "صورتی",
-        "مشکی",
-        "قهوه‌ای"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت مخملی و نرم با طرح لبخند و آستر خز.",
-        "برای سن حدود ۶ تا ۱۴ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت لبخند داخل خز",
-          "src": "/images/products/klt-50464-1.webp"
-        }
-      ],
-      "id": "klt-prod-50464",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 15,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت مخملی و نرم با طرح لبخند و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6002",
-      "slug": "smile-fur-knit-hat-50464",
-      "stock": 130,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت لبخند داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "صورتی",
-        "زرشکی",
-        "طوسی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت طرح لوزی با پوم و آستر خز. وزن آن حدود ۹۳ گرم است.",
-        "برای بچه‌های حدود ۴ تا ۵ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت بچگانه داخل خز",
-          "src": "/images/products/klt-50459-1.webp"
-        }
-      ],
-      "id": "klt-prod-50459",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 18,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت طرح لوزی با پوم و آستر خز. وزن آن حدود ۹۳ گرم است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6007",
-      "slug": "kids-fur-knit-hat-50459",
-      "stock": 135,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت بچگانه داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 345000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "صورتی",
-        "طوسی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت چندرنگ با یک پوم و آستر خز. بافت آن نرم و لطیف است.",
-        "برای بچه‌ها تا سن نوجوانی مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت تک‌پوم داخل خز",
-          "src": "/images/products/klt-50443-1.webp"
-        }
-      ],
-      "id": "klt-prod-50443",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 21,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت چندرنگ با یک پوم و آستر خز. بافت آن نرم و لطیف است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6006",
-      "slug": "single-pom-fur-knit-hat-50443",
-      "stock": 140,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت تک‌پوم داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 310500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 276000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 241500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "مردانه"
-      ],
-      "badges": [],
-      "basePrice": 255000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت ریز و سادهٔ مردانه با گلدوزی کوچک و آستر خز."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت مشکی مردانه گلدوزی نایک",
-          "src": "/images/products/klt-50430-1.webp"
-        }
-      ],
-      "id": "klt-prod-50430",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 24,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت ریز و سادهٔ مردانه با گلدوزی کوچک و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-1596",
-      "slug": "mens-black-nike-fur-knit-hat-50430",
-      "stock": 145,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت مشکی مردانه گلدوزی نایک",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 229500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 204000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 178500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "مردانه"
-      ],
-      "badges": [],
-      "basePrice": 229000,
-      "category": "شال و دستکش",
-      "colors": [
-        "سرمه‌ای",
-        "طوسی",
-        "کرم"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت ریز مردانه با لبهٔ برگشته و آستر خز."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت مردانه لبه‌دار نایک",
-          "src": "/images/products/klt-50427-1.webp"
-        }
-      ],
-      "id": "klt-prod-50427",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 27,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت ریز مردانه با لبهٔ برگشته و آستر خز.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5327",
-      "slug": "mens-nike-brimmed-fur-knit-hat-50427",
-      "stock": 150,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت مردانه لبه‌دار نایک",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 206100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 183200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 160300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش",
-        "تخفیف ویژه"
-      ],
       "basePrice": 88000,
-      "category": "شال و دستکش",
+      "brand": null,
+      "categories": [
+        "desk",
+        "desk-digital"
+      ],
       "colors": [
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه بافت مشکی با گلدوزی پرتراکم ضربان قلب.",
-        "یک اندازه دارد و کش می‌آید."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه بافت مشکی ضربان",
-          "src": "/images/products/klt-50425-1.webp"
-        }
-      ],
-      "id": "klt-prod-50425",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 30,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت مشکی با گلدوزی پرتراکم ضربان قلب.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50425",
-      "slug": "black-heartbeat-knit-hat-50425",
-      "stock": 155,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه بافت مشکی ضربان",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 79200
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 70400
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 61600
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 88000,
-      "category": "شال و دستکش",
-      "colors": [
-        "آبی",
-        "سرمه‌ای",
         "زرد"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه بافت با رنگ‌های شاد و گلدوزی روی لبه. طرح گلدوزی در هر رنگ فرق دارد.",
-        "یک اندازه دارد و کش می‌آید."
+        "روکش بافته دارد و گره نمی‌خورد.",
+        "هر دو سر آن یک‌شکل است و از هر طرف جا می‌رود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بافت رنگی گلدوزی میکس",
-          "src": "/images/products/klt-50421-1.webp"
+          "alt": "کابل شارژ بافته‌شده",
+          "src": "/images/products/usb-charging-cable-front.webp"
+        },
+        {
+          "alt": "کابل شارژ بافته‌شده، دو عدد کنار هم",
+          "src": "/images/products/usb-charging-cable-pair.webp"
         }
       ],
-      "id": "klt-prod-50421",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 33,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت با رنگ‌های شاد و گلدوزی روی لبه. طرح گلدوزی در هر رنگ فرق دارد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-3701",
-      "slug": "colorful-mix-knit-hat-50421",
-      "stock": 160,
-      "subcategory": "ست شال و کلاه",
+      "shortDescription": "روکش بافته دارد و گره نمی‌خورد.",
+      "sizes": [],
+      "sku": "SMP-114",
+      "slug": "usb-charging-cable",
+      "stock": 155,
       "tags": [
-        "بافت و زمستانی"
+        "سفر"
       ],
-      "title": "کلاه بافت رنگی گلدوزی میکس",
+      "title": "کابل شارژ بافته‌شده",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1564,62 +725,40 @@
       ]
     },
     {
-      "audience": [
-        "زنانه"
-      ],
-      "badges": [],
       "basePrice": 380000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی"
+      "brand": "nakhvar",
+      "categories": [
+        "clothing",
+        "clothing-accessories"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "نارنجی"
       ],
       "description": [
-        "اسکارف بافتنی کشسان که به سه شکل بسته می‌شود: اسکارف، یقه و رینگ.",
-        "وزن آن حدود ۷۹ گرم است."
+        "بافت ریز و نرم دارد و پوست را نمی‌خاراند.",
+        "بلند است و به سه شکل بسته می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "مینی اسکارف بافتنی سه‌حالته زنانه",
-          "src": "/images/products/klt-50416-1.webp"
+          "alt": "شال‌گردن نرم",
+          "src": "/images/products/soft-winter-scarf-front.webp"
         },
         {
-          "alt": "مینی اسکارف بافتنی سه‌حالته زنانه، نمای دیگر",
-          "src": "/images/products/klt-50416-2.webp"
+          "alt": "شال‌گردن نرم، دو عدد کنار هم",
+          "src": "/images/products/soft-winter-scarf-pair.webp"
         }
       ],
-      "id": "klt-prod-50416",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 36,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "اسکارف بافتنی کشسان که به سه شکل بسته می‌شود: اسکارف، یقه و رینگ.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6017",
-      "slug": "womens-three-way-knit-mini-scarf-50416",
+      "shortDescription": "بافت ریز و نرم دارد و پوست را نمی‌خاراند.",
+      "sizes": [],
+      "sku": "SMP-115",
+      "slug": "soft-winter-scarf",
       "stock": 165,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "اکسسوری و ملزومات"
+        "پشم",
+        "زمستان",
+        "هدیه"
       ],
-      "title": "مینی اسکارف بافتنی سه‌حالته زنانه",
+      "title": "شال‌گردن نرم",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1636,59 +775,40 @@
       ]
     },
     {
-      "audience": [
-        "مردانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
       "basePrice": 210000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی"
+      "brand": null,
+      "categories": [
+        "clothing",
+        "clothing-accessories"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "سبز"
       ],
       "description": [
-        "کلاه بافت ریز مردانه با آستر خز. وزن آن حدود ۶۲ گرم است."
+        "رویه پارچه‌ای سبک با زیره نرم و بند محکم.",
+        "برای پیاده‌روی روزانه مناسب است؛ کفی آن جدا می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه مردانه بافت مشکی داخل خز",
-          "src": "/images/products/klt-50413-1.webp"
+          "alt": "کفش پارچه‌ای",
+          "src": "/images/products/canvas-sneakers-front.webp"
+        },
+        {
+          "alt": "کفش پارچه‌ای، دو عدد کنار هم",
+          "src": "/images/products/canvas-sneakers-pair.webp"
         }
       ],
-      "id": "klt-prod-50413",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 39,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت ریز مردانه با آستر خز. وزن آن حدود ۶۲ گرم است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6016",
-      "slug": "mens-black-fur-knit-hat-50413",
+      "shortDescription": "رویه پارچه‌ای سبک با زیره نرم و بند محکم.",
+      "sizes": [],
+      "sku": "SMP-116",
+      "slug": "canvas-sneakers",
       "stock": 170,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "کتان",
+        "تابستان",
+        "یونی‌سکس"
       ],
-      "title": "کلاه مردانه بافت مشکی داخل خز",
+      "title": "کفش پارچه‌ای",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1705,59 +825,40 @@
       ]
     },
     {
-      "audience": [
-        "مردانه"
-      ],
-      "badges": [],
       "basePrice": 210000,
-      "category": "شال و دستکش",
+      "brand": "chideman",
+      "categories": [
+        "home",
+        "home-kitchen"
+      ],
       "colors": [
         "کرم",
         "طوسی",
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "زرشکی"
       ],
       "description": [
-        "کلاه بافت ریز مردانه با آستر خز، در رنگ‌های ساده و آرام."
+        "اندازه‌اش برای سوپ، سالاد و صبحانه مناسب است.",
+        "کاسه‌ها روی هم جا می‌گیرند و در ماشین ظرف‌شویی شسته می‌شوند."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه مردانه بافت رنگی داخل خز",
-          "src": "/images/products/klt-50408-1.webp"
+          "alt": "کاسه سرامیکی",
+          "src": "/images/products/ceramic-bowl-front.webp"
+        },
+        {
+          "alt": "کاسه سرامیکی در دو رنگ",
+          "src": "/images/products/ceramic-bowl-pair.webp"
         }
       ],
-      "id": "klt-prod-50408",
-      "materials": [
-        "بافت اکریلیک"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 42,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه بافت ریز مردانه با آستر خز، در رنگ‌های ساده و آرام.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5348",
-      "slug": "mens-colorful-fur-knit-hat-50408",
+      "shortDescription": "اندازه‌اش برای سوپ، سالاد و صبحانه مناسب است.",
+      "sizes": [],
+      "sku": "SMP-117",
+      "slug": "ceramic-bowl",
       "stock": 175,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "بافت و زمستانی"
+        "سرامیک"
       ],
-      "title": "کلاه مردانه بافت رنگی داخل خز",
+      "title": "کاسه سرامیکی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1774,62 +875,41 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
       "basePrice": 179000,
-      "category": "شال و دستکش",
-      "colors": [
-        "قهوه‌ای روشن",
-        "شیری"
+      "brand": null,
+      "categories": [
+        "clothing",
+        "clothing-accessories"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "نارنجی",
+        "مشکی"
       ],
       "description": [
-        "گوشگیر تدی پرپشت و نرم، تولید ایران. تا می‌شود و در جیب جا می‌گیرد."
+        "شیشه تیره دارد و قابش سبک است.",
+        "از وسط تا می‌شود و با کیف کوچک خودش می‌آید."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "گوشگیر تاشو تدی اعلا",
-          "src": "/images/products/klt-50391-1.webp"
+          "alt": "عینک آفتابی تاشو",
+          "src": "/images/products/folding-sunglasses-front.webp"
         },
         {
-          "alt": "گوشگیر تاشو تدی اعلا، نمای دیگر",
-          "src": "/images/products/klt-50391-2.webp"
+          "alt": "عینک آفتابی تاشو در دو رنگ",
+          "src": "/images/products/folding-sunglasses-pair.webp"
         }
       ],
-      "id": "klt-prod-50391",
-      "materials": [
-        "پلی‌استر"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 45,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "گوشگیر تدی پرپشت و نرم، تولید ایران. تا می‌شود و در جیب جا می‌گیرد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6003",
-      "slug": "teddy-folding-earmuffs-premium-50391",
+      "shortDescription": "شیشه تیره دارد و قابش سبک است.",
+      "sizes": [],
+      "sku": "SMP-118",
+      "slug": "folding-sunglasses",
       "stock": 180,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "اکسسوری و ملزومات"
+        "تابستان",
+        "سفر",
+        "یونی‌سکس"
       ],
-      "title": "گوشگیر تاشو تدی اعلا",
+      "title": "عینک آفتابی تاشو",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1846,62 +926,41 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
       "basePrice": 149000,
-      "category": "شال و دستکش",
+      "brand": "koohgam",
+      "categories": [
+        "bags",
+        "bags-carry"
+      ],
       "colors": [
-        "صورتی",
-        "طوسی",
+        "آبی",
+        "کرم",
         "مشکی"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "گوشگیر تدی نرم و سبک که تا می‌شود و جای کمی می‌گیرد.",
-        "برای نوجوان تا بزرگسال مناسب است."
+        "پارچه ضخیم با دسته‌های بلند که روی شانه می‌ماند.",
+        "خرید چند روز را نگه می‌دارد و تا شده‌اش در جیب جا می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "گوشگیر تاشو تدی",
-          "src": "/images/products/klt-50389-1.webp"
+          "alt": "کیف پارچه‌ای خرید",
+          "src": "/images/products/canvas-tote-bag-front.webp"
+        },
+        {
+          "alt": "کیف پارچه‌ای خرید در دو رنگ",
+          "src": "/images/products/canvas-tote-bag-pair.webp"
         }
       ],
-      "id": "klt-prod-50389",
-      "materials": [
-        "پلی‌استر"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 48,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "گوشگیر تدی نرم و سبک که تا می‌شود و جای کمی می‌گیرد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-6004",
-      "slug": "teddy-folding-earmuffs-50389",
+      "shortDescription": "پارچه ضخیم با دسته‌های بلند که روی شانه می‌ماند.",
+      "sizes": [],
+      "sku": "SMP-119",
+      "slug": "canvas-tote-bag",
       "stock": 185,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "اکسسوری و ملزومات"
+        "کتان",
+        "پرفروش"
       ],
-      "title": "گوشگیر تاشو تدی",
+      "title": "کیف پارچه‌ای خرید",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -1918,128 +977,41 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 99000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "اسکارف ویسکوز کشی برای گردن، صورت و سر. زنانه و مردانه است.",
-        "یک اندازه دارد."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "اسکارف کشی مشکی چندکاره",
-          "src": "/images/products/klt-50386-1.webp"
-        }
-      ],
-      "id": "klt-prod-50386",
-      "materials": [
-        "ویسکوز"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 51,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "اسکارف ویسکوز کشی برای گردن، صورت و سر. زنانه و مردانه است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5754",
-      "slug": "black-elastic-multi-scarf-50386",
-      "stock": 190,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "اسکارف کشی مشکی چندکاره",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 89100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 79200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 69300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "زنانه"
-      ],
-      "badges": [],
       "basePrice": 49000,
-      "category": "شال و دستکش",
-      "colors": [
-        "کرم",
-        "مشکی",
-        "سفید"
+      "brand": null,
+      "categories": [
+        "home",
+        "home-decor"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "قرمز",
+        "سرمه‌ای",
+        "سبز"
       ],
       "description": [
-        "هدبند پنبه‌ای کبریتی و کشسان برای ورزش و استفادهٔ روزانه.",
-        "یک اندازه دارد."
+        "مقوای محکم با درِ جدا و روبان آماده.",
+        "تخت فرستاده می‌شود و در چند ثانیه سر هم می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "هدبند کبریتی زنانه",
-          "src": "/images/products/klt-50379-1.webp"
+          "alt": "جعبه هدیه با روبان",
+          "src": "/images/products/ribbon-gift-box-front.webp"
+        },
+        {
+          "alt": "جعبه هدیه با روبان در دو رنگ",
+          "src": "/images/products/ribbon-gift-box-pair.webp"
         }
       ],
-      "id": "klt-prod-50379",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 54,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "هدبند پنبه‌ای کبریتی و کشسان برای ورزش و استفادهٔ روزانه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50379",
-      "slug": "womens-ribbed-headband-50379",
+      "shortDescription": "مقوای محکم با درِ جدا و روبان آماده.",
+      "sizes": [],
+      "sku": "SMP-120",
+      "slug": "ribbon-gift-box",
       "stock": 195,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "اکسسوری و ملزومات"
+        "کاغذ",
+        "هدیه"
       ],
-      "title": "هدبند کبریتی زنانه",
+      "title": "جعبه هدیه با روبان",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -2056,436 +1028,39 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 209000,
-      "category": "شال و دستکش",
-      "colors": [
-        "مشکی",
-        "کرم",
-        "طوسی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه تریکو پنبه‌ای دولایه با گلدوزی گوزن و یک پوم.",
-        "برای بچه‌های حدود یک سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه تریکو گلدوزی تک‌پوم",
-          "src": "/images/products/klt-50333-1.webp"
-        },
-        {
-          "alt": "کلاه تریکو گلدوزی تک‌پوم، نمای دیگر",
-          "src": "/images/products/klt-50333-2.webp"
-        }
-      ],
-      "id": "klt-prod-50333",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 12,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو پنبه‌ای دولایه با گلدوزی گوزن و یک پوم.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50333",
-      "slug": "single-pom-embroidered-knit-hat-50333",
-      "stock": 50,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه تریکو گلدوزی تک‌پوم",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 188100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 167200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 146300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 219000,
-      "category": "شال و دستکش",
-      "colors": [
-        "کرم",
-        "طوسی",
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه تریکو پنبه‌ای کشسان با نوک بلند، پوم و طرح صورت سگ.",
-        "برای بچه‌های حدود ۲ تا ۴ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه تریکو بچگانه شیطونی",
-          "src": "/images/products/klt-50298-1.webp"
-        },
-        {
-          "alt": "کلاه تریکو بچگانه شیطونی، نمای دیگر",
-          "src": "/images/products/klt-50298-2.webp"
-        }
-      ],
-      "id": "klt-prod-50298",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 15,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو پنبه‌ای کشسان با نوک بلند، پوم و طرح صورت سگ.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50298",
-      "slug": "kids-playful-printed-knit-hat-50298",
-      "stock": 55,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه تریکو بچگانه شیطونی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 197100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 175200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 153300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
       "basePrice": 189000,
-      "category": "شال و دستکش",
-      "colors": [
-        "طوسی",
-        "مشکی",
-        "سفید"
+      "brand": null,
+      "categories": [
+        "desk",
+        "desk-stationery"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "جلد سخت"
       ],
       "description": [
-        "کلاه تریکو پاییزی با دو پوم و نوشتهٔ برجسته."
+        "شصت دستور ساده با مواد همیشگی خانه و عکس هر مرحله.",
+        "اول هر دستور زمان آماده‌شدن و تعداد نفرات آمده است."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه تریکو پاییزی بچگانه",
-          "src": "/images/products/klt-50285-1.webp"
+          "alt": "کتاب آشپزی خانگی",
+          "src": "/images/products/illustrated-cookbook-front.webp"
         },
         {
-          "alt": "کلاه تریکو پاییزی بچگانه، نمای دیگر",
-          "src": "/images/products/klt-50285-2.webp"
+          "alt": "کتاب آشپزی خانگی، دو عدد کنار هم",
+          "src": "/images/products/illustrated-cookbook-pair.webp"
         }
       ],
-      "id": "klt-prod-50285",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 18,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو پاییزی با دو پوم و نوشتهٔ برجسته.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50285",
-      "slug": "kids-autumn-knit-hat-50285",
-      "stock": 60,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه تریکو پاییزی بچگانه",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 170100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 151200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 132300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 279000,
-      "category": "شال و دستکش",
-      "colors": [
-        "سفید",
-        "مشکی",
-        "کرم"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه تریکو نخ‌پنبه با طرح گاو و بند زیر چانه. آستر پولیشی آن گرم است.",
-        "برای نوزاد تا حدود یک سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نوزادی تریکو بنددار داخل خز",
-          "src": "/images/products/klt-50223-1.webp"
-        },
-        {
-          "alt": "کلاه نوزادی تریکو بنددار داخل خز، نمای دیگر",
-          "src": "/images/products/klt-50223-2.webp"
-        }
-      ],
-      "id": "klt-prod-50223",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 21,
-      "seasons": [
-        "پاییز",
-        "زمستان"
-      ],
-      "shortDescription": "کلاه تریکو نخ‌پنبه با طرح گاو و بند زیر چانه. آستر پولیشی آن گرم است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50223",
-      "slug": "baby-fur-strapped-knit-hat-50223",
-      "stock": 65,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "بافت و زمستانی"
-      ],
-      "title": "کلاه نوزادی تریکو بنددار داخل خز",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 251100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 223200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 195300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [],
-      "basePrice": 142000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف پول و جاکارتی دخترانه عمده"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف پول و جاکارتی دخترانه عمده",
-          "src": "/images/products/klt-50192-1.webp"
-        },
-        {
-          "alt": "کیف پول و جاکارتی دخترانه عمده",
-          "src": "/images/products/klt-50192-2.webp"
-        }
-      ],
-      "id": "klt-prod-50192",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 24,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف پول و جاکارتی دخترانه عمده طرح های فانتزی دخترانه هر طرح بسته بندی جداگانه دارد کمترین تعداد قابل سفارش از هر طرح حداقل 6عدد هر طرح در رنگبندی متنوع بسته بن",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50192",
-      "slug": "girls-wallet-card-holder-50192",
-      "stock": 70,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف پول و جاکارتی دخترانه عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 127800
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 113600
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 99400
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 189000,
-      "category": "کلاه",
-      "colors": [
-        "سفید"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه نقاب‌دار کتان با سوراخ‌های تهویهٔ هوا.",
-        "اندازهٔ بزرگسال است، زنانه و مردانه."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نقاب‌دار سفید کتان",
-          "src": "/images/products/klt-50189-1.webp"
-        }
-      ],
-      "id": "klt-prod-50189",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 27,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار کتان با سوراخ‌های تهویهٔ هوا.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5850",
-      "slug": "white-cotton-visored-cap-50189",
+      "shortDescription": "شصت دستور ساده با مواد همیشگی خانه و عکس هر مرحله.",
+      "sizes": [],
+      "sku": "SMP-121",
+      "slug": "illustrated-cookbook",
       "stock": 75,
-      "subcategory": "کپ و بیسبالی",
       "tags": [
-        "کپ و بیسبالی"
+        "کاغذ",
+        "هدیه"
       ],
-      "title": "کلاه نقاب‌دار سفید کتان",
+      "title": "کتاب آشپزی خانگی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -2502,204 +1077,38 @@
       ]
     },
     {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 259000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف دوشی برزنتی اداری عمده"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف دوشی برزنتی اداری عمده",
-          "src": "/images/products/klt-50157-1.webp"
-        }
-      ],
-      "id": "klt-prod-50157",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 30,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف دوشی برزنتی اداری عمده ابعاد داخل تصویر درج شده است دارای دو اتاقک اصلی و یک جیب جانبی تنظیم سایز بند",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5848",
-      "slug": "canvas-office-shoulder-bag-50157",
-      "stock": 80,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف دوشی  برزنتی اداری عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 233100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 207200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 181300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 105000,
-      "category": "کلاه",
-      "colors": [
-        "طوسی"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه نقاب‌دار ساده برای چاپ یا گلدوزی نشان شما.",
-        "برای نوجوان و بزرگسال است و با چسبک تنظیم می‌شود."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نقاب‌دار طوسی تبلیغاتی",
-          "src": "/images/products/klt-50097-1.webp"
-        }
-      ],
-      "id": "klt-prod-50097",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 33,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار ساده برای چاپ یا گلدوزی نشان شما.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-2866",
-      "slug": "grey-promotional-visored-cap-50097",
-      "stock": 85,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه نقاب‌دار طوسی تبلیغاتی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 94500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 84000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 73500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
       "basePrice": 150000,
-      "category": "کلاه",
-      "colors": [
-        "کرم"
+      "brand": null,
+      "categories": [
+        "home",
+        "home-decor"
       ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+      "colors": [
+        "گلدان سفالی"
       ],
       "description": [
-        "کلاه نقاب‌دار کتان کج‌راه با بغل توری و پشت‌گردنی، برای کار در آفتاب.",
-        "اندازهٔ بزرگسال است. نشان شرکت شما روی آن کار می‌شود."
+        "کم‌نور و کم‌آب هم می‌سازد؛ برای میز کار مناسب است.",
+        "با گلدان سفالی و زیرگلدانی فرستاده می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه مهندسی تبلیغاتی بغل تور",
-          "src": "/images/products/klt-50002-1.webp"
+          "alt": "گیاه رومیزی",
+          "src": "/images/products/potted-green-plant-front.webp"
+        },
+        {
+          "alt": "گیاه رومیزی، دو عدد کنار هم",
+          "src": "/images/products/potted-green-plant-pair.webp"
         }
       ],
-      "id": "klt-prod-50002",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 36,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار کتان کج‌راه با بغل توری و پشت‌گردنی، برای کار در آفتاب.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-50002",
-      "slug": "promotional-mesh-side-safety-hat-50002",
+      "shortDescription": "کم‌نور و کم‌آب هم می‌سازد؛ برای میز کار مناسب است.",
+      "sizes": [],
+      "sku": "SMP-122",
+      "slug": "potted-green-plant",
       "stock": 90,
-      "subcategory": "کپ و بیسبالی",
       "tags": [
-        "کپ و بیسبالی"
+        "چیدمان خانه"
       ],
-      "title": "کلاه مهندسی تبلیغاتی بغل تور",
+      "title": "گیاه رومیزی",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -2716,353 +1125,41 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 195000,
-      "category": "کلاه",
-      "colors": [
-        "مشکی"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه شش‌ترک کتان کج‌راه با لبهٔ ۷ سانتی‌متری، برای نشان سازمان شما."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه تبلیغاتی سازمانی",
-          "src": "/images/products/klt-49999-1.webp"
-        },
-        {
-          "alt": "کلاه تبلیغاتی سازمانی، نمای دیگر",
-          "src": "/images/products/klt-49999-2.webp"
-        }
-      ],
-      "id": "klt-prod-49999",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 39,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه شش‌ترک کتان کج‌راه با لبهٔ ۷ سانتی‌متری، برای نشان سازمان شما.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49999",
-      "slug": "corporate-promotional-cap-49999",
-      "stock": 95,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه تبلیغاتی سازمانی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 175500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 156000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 136500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 195000,
-      "category": "کلاه",
-      "colors": [
-        "آبی"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه کتان کج‌راه با گلدوزی وسط و عرق‌گیر نخی، برای طرح دلخواه شما."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نقاب‌دار سفارشی با گلدوزی",
-          "src": "/images/products/klt-49988-1.webp"
-        }
-      ],
-      "id": "klt-prod-49988",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 42,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه کتان کج‌راه با گلدوزی وسط و عرق‌گیر نخی، برای طرح دلخواه شما.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49988",
-      "slug": "custom-embroidered-visored-cap-49988",
-      "stock": 100,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه نقاب‌دار سفارشی با گلدوزی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 175500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 156000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 136500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [],
-      "basePrice": 359000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف کمری هفت رنگ شمعی عمده مدل ترکیبی با پارچه های رنگار نگ این کیف دارای یک فضای اصلی و دو جیب جانبی می باشد این کیف پر فروش و جذاب با پارچه جنس کجراه و شمعی اعلا تولید شده است ایننوع پارچه ها خاصیت ضداب بودن دارد برای استفاده روز مره و سفر و همچنین برای طبیعت گردی گزینه بسیار مناسبی هستند دارای لایه کاری محافظ ضربه گیر داخل تمام استردوزی خارجی"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف کمری هفت رنگ شمعی عمده",
-          "src": "/images/products/klt-49979-1.webp"
-        }
-      ],
-      "id": "klt-prod-49979",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 45,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف کمری هفت رنگ شمعی عمده دارای یک فضای اصلی و دو جیب جانبی جنس کجراه و شمعی اعلا دارای لایه کاری محافظ ضربه گیر داخل تمام استردوزی خارجی",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5725",
-      "slug": "rainbow-waist-bag-49979",
-      "stock": 105,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف کمری هفت رنگ شمعی عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 323100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 287200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 251300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 189000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف کمری اسپرت عمده جنس کجراه اعلا دارای جیب های متعدد بسیار کاربردی مناسب روزمره،سفر،طبیعت گردی"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف کمری اسپرت عمده",
-          "src": "/images/products/klt-49976-1.webp"
-        }
-      ],
-      "id": "klt-prod-49976",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 48,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف کمری اسپرت عمده جنس کجراه اعلا دارای جیب های متعدد بسیار کاربردی مناسب روزمره،سفر،طبیعت گردی",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-4168",
-      "slug": "sport-waist-bag-49976",
-      "stock": 110,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف کمری اسپرت عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 170100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 151200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 132300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
       "basePrice": 135000,
-      "category": "کلاه",
+      "brand": null,
+      "categories": [
+        "home",
+        "home-decor"
+      ],
       "colors": [
-        "کرم",
+        "نارنجی",
         "زرشکی",
         "طوسی"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه بیسبالی با جلوی فرم‌دار و گلدوزی ظریف، در رنگ‌های متنوع.",
-        "برای نوجوان و بزرگسال است و با چسبک تنظیم می‌شود."
+        "با هر بار روشن‌شدن آرام می‌سوزد و دود نمی‌کند.",
+        "بوی ملایمی دارد و ظرف شیشه‌ای‌اش بعداً به کار می‌آید."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه بیسبالی بزرگسال گلدوزی میکس",
-          "src": "/images/products/klt-49970-1.webp"
+          "alt": "شمع معطر",
+          "src": "/images/products/scented-candle-front.webp"
+        },
+        {
+          "alt": "شمع معطر در دو رنگ",
+          "src": "/images/products/scented-candle-pair.webp"
         }
       ],
-      "id": "klt-prod-49970",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 51,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه بیسبالی با جلوی فرم‌دار و گلدوزی ظریف، در رنگ‌های متنوع.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49970",
-      "slug": "adult-baseball-cap-mix-embroidery-49970",
+      "shortDescription": "با هر بار روشن‌شدن آرام می‌سوزد و دود نمی‌کند.",
+      "sizes": [],
+      "sku": "SMP-123",
+      "slug": "scented-candle",
       "stock": 115,
-      "subcategory": "کپ و بیسبالی",
       "tags": [
-        "کپ و بیسبالی"
+        "هدیه",
+        "چیدمان خانه"
       ],
-      "title": "کلاه بیسبالی بزرگسال گلدوزی میکس",
+      "title": "شمع معطر",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -3079,438 +1176,41 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 109000,
-      "category": "کلاه",
-      "colors": [
-        "سفید"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه نقاب‌دار سفید و ساده که نشان شما روی آن چاپ می‌شود.",
-        "برای نوجوان و بزرگسال است و با چسبک تنظیم می‌شود."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نقاب‌دار سفید تبلیغاتی",
-          "src": "/images/products/klt-49966-1.webp"
-        }
-      ],
-      "id": "klt-prod-49966",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 54,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار سفید و ساده که نشان شما روی آن چاپ می‌شود.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-1205",
-      "slug": "white-promotional-visored-cap-49966",
-      "stock": 120,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه نقاب‌دار سفید تبلیغاتی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 98100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 87200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 76300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 299000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف دوشی اداری چرم عمده جنس چرم مصنوعی دو طرح در ابعاد متفاوت دارای رنگبندی متنوع داخل هر بسته دارای اتاق اصلی و جیب های جانبی"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف دوشی اداری چرم عمده",
-          "src": "/images/products/klt-49906-1.webp"
-        },
-        {
-          "alt": "کیف دوشی اداری چرم عمده",
-          "src": "/images/products/klt-49906-2.webp"
-        }
-      ],
-      "id": "klt-prod-49906",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 12,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف دوشی اداری چرم عمده جنس چرم مصنوعی دو طرح در ابعاد متفاوت دارای رنگبندی متنوع داخل هر بسته دارای اتاق اصلی و جیب های جانبی",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49906",
-      "slug": "leather-office-shoulder-bag-49906",
-      "stock": 125,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف دوشی اداری چرم عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 269100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 239200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 209300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [],
-      "basePrice": 320000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف بادی بگ چرم اسپرت عمده جنس چرم صنعتی دارای یک فضای اصلی و یک جیب جانبی تنظیم سایز بند دوشی قابل استفاده برای خانم ها و اقایان"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف بادی بگ چرم اسپرت عمده",
-          "src": "/images/products/klt-49904-1.webp"
-        }
-      ],
-      "id": "klt-prod-49904",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 15,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف بادی بگ چرم اسپرت عمده جنس چرم صنعتی دارای یک فضای اصلی و یک جیب جانبی تنظیم سایز بند دوشی قابل استفاده برای خانم ها و اقایان",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5702",
-      "slug": "sport-leather-body-bag-49904",
-      "stock": 130,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "کیف بادی بگ چرم اسپرت عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 288000
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 256000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 224000
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [],
-      "basePrice": 269000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "بادی بگ مشکی دیبا اسپرت عمده جنس دیبا و نانسی کیفیت بسیار بالا ارتفاع:30سانتی متر طول:15سانتی متر دارای یک فضای اصلی و دو جیب جانبی"
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "بادی بگ مشکی دیبا اسپرت عمده جنس دیبا و نانسی  کیفیت بسیار بالا ارتفاع:30سانتی متر طول:15سانتی متر دارای یک فضای اصلی و دو جیب جانبی",
-          "src": "/images/products/klt-49900-1.webp"
-        }
-      ],
-      "id": "klt-prod-49900",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 18,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "بادی بگ مشکی دیبا اسپرت عمده جنس دیبا و نانسی کیفیت بسیار بالا ارتفاع:30سانتی متر طول:15سانتی متر دارای یک فضای اصلی و دو جیب جانبی",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5765",
-      "slug": "black-diba-sport-body-bag-49900",
-      "stock": 135,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب"
-      ],
-      "title": "بادی بگ مشکی دیبا اسپرت عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 242100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 215200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 188300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "عمومی",
-        "بزرگسال",
-        "یونی‌سکس"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 320000,
-      "category": "پوشاک و اکسسوری",
-      "colors": [
-        "مشکی",
-        "طوسی",
-        "کرم",
-        "سرمه‌ای"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کیف دوشی اداری برزنتی بزرگ عمده جنس برزنتی با کیفیت می باشد طول:20سانتی متر ارتفاع:27سانتی متر عرض:9سانتی متر ابعاد کیف حدودی است و ممکن یک تا دوسانتی متر خطای اندازه گیری داشته باشد دارای دو فضای اصلی و 4جیب جانبی بسیار کاربردی می باشد دارای استری ساتن با دئخت بسیار با کیفیت دارای بند دوشی دسته دوتایی که با چسبک به هم وصل می شوند سبک کیف اسپرت مناسب خانم واقا هست با توجه به وزن سبک کیف برای سفر و استفاده روزمره گزینه ی مناسبی هست."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کیف دوشی اداری برزنتی بزرگ عمده",
-          "src": "/images/products/klt-49890-1.webp"
-        }
-      ],
-      "id": "klt-prod-49890",
-      "materials": [
-        "پلی‌استر ضدآب",
-        "الیاف مقاوم"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 21,
-      "seasons": [
-        "چهارفصل"
-      ],
-      "shortDescription": "کیف دوشی اداری برزنتی بزرگ عمده جنس برزنتی طول:20سانتی متر ارتفاع:27سانتی متر عرض:9سانتی متر دارای دو فضای اصلی و 4جیب جانبی دارای استری دارای بند دوشی دسته دوت",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5708",
-      "slug": "large-canvas-office-shoulder-bag-49890",
-      "stock": 140,
-      "subcategory": "اکسسوری و ملزومات",
-      "tags": [
-        "اکسسوری و ملزومات",
-        "چهارفصل",
-        "پلی‌استر ضدآب",
-        "کیف های ارزان",
-        "کیف های پرفروش",
-        "کیف های کاربردی",
-        "کیف های مناسب اربعین"
-      ],
-      "title": "کیف دوشی اداری برزنتی بزرگ عمده",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 288000
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 256000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 224000
-        }
-      ]
-    },
-    {
-      "audience": [
-        "زنانه"
-      ],
-      "badges": [],
       "basePrice": 659000,
-      "category": "کلاه",
+      "brand": "avaz",
+      "categories": [
+        "clothing",
+        "clothing-accessories"
+      ],
       "colors": [
         "مشکی",
-        "کرم",
-        "شیری"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "قهوه‌ای",
+        "کرم"
       ],
       "description": [
-        "کلاه فرانسوی با لبهٔ کوتاه و آستر ساتن.",
-        "اندازهٔ بزرگسال است."
+        "صفحه خلوت، بدنه استیل و بند نرم که زود عوض می‌شود.",
+        "در برابر باران و شستن دست مقاوم است."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه فرانسوی زنانه",
-          "src": "/images/products/klt-49869-1.webp"
+          "alt": "ساعت مچی کلاسیک",
+          "src": "/images/products/classic-wrist-watch-front.webp"
+        },
+        {
+          "alt": "ساعت مچی کلاسیک در دو رنگ",
+          "src": "/images/products/classic-wrist-watch-pair.webp"
         }
       ],
-      "id": "klt-prod-49869",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 24,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه فرانسوی با لبهٔ کوتاه و آستر ساتن.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5780",
-      "slug": "womens-french-beret-49869",
+      "shortDescription": "صفحه خلوت، بدنه استیل و بند نرم که زود عوض می‌شود.",
+      "sizes": [],
+      "sku": "SMP-124",
+      "slug": "classic-wrist-watch",
       "stock": 145,
-      "subcategory": "فرانسوی و هنری",
       "tags": [
-        "فرانسوی و هنری"
+        "استیل",
+        "هدیه"
       ],
-      "title": "کلاه فرانسوی زنانه",
+      "title": "ساعت مچی کلاسیک",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -3527,493 +1227,39 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
+      "basePrice": 239000,
+      "brand": "daftarak",
+      "categories": [
+        "desk",
+        "desk-stationery"
       ],
-      "badges": [],
-      "basePrice": 195000,
-      "category": "کلاه",
       "colors": [
         "نارنجی",
-        "مشکی"
-      ],
-      "customizable": true,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "آبی"
       ],
       "description": [
-        "کلاه شش‌ترک کتان کج‌راه با رنگ و گلدوزی دلخواه شما.",
-        "اندازهٔ بزرگسال است."
+        "نور گرم و یکنواخت دارد و چشم را خسته نمی‌کند.",
+        "با زنجیر کوچک کنار حباب روشن و خاموش می‌شود."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه آفتابی با گلدوزی سفارشی",
-          "src": "/images/products/klt-49860-1.webp"
+          "alt": "چراغ مطالعه",
+          "src": "/images/products/reading-desk-lamp-front.webp"
+        },
+        {
+          "alt": "چراغ مطالعه در دو رنگ",
+          "src": "/images/products/reading-desk-lamp-pair.webp"
         }
       ],
-      "id": "klt-prod-49860",
-      "materials": [
-        "کتان کج‌راه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 27,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه شش‌ترک کتان کج‌راه با رنگ و گلدوزی دلخواه شما.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49860",
-      "slug": "custom-embroidered-sun-hat-49860",
-      "stock": 150,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه آفتابی با گلدوزی سفارشی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 175500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 156000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 136500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 135000,
-      "category": "کلاه",
-      "colors": [
-        "مشکی",
-        "سبز",
-        "کرم"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "آفتاب‌گیر لبه‌پهن که لول می‌شود و در کیف جا می‌گیرد. قابل شست‌وشو است.",
-        "اندازهٔ بزرگسال است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "نیم‌کلاه آفتاب‌گیر لول‌شو",
-          "src": "/images/products/klt-49853-1.webp"
-        },
-        {
-          "alt": "نیم‌کلاه آفتاب‌گیر لول‌شو، نمای دیگر",
-          "src": "/images/products/klt-49853-2.webp"
-        }
-      ],
-      "id": "klt-prod-49853",
-      "materials": [
-        "پلی‌استر"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 30,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "آفتاب‌گیر لبه‌پهن که لول می‌شود و در کیف جا می‌گیرد. قابل شست‌وشو است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49853",
-      "slug": "foldable-sun-visor-cap-49853",
-      "stock": 155,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "نیم‌کلاه آفتاب‌گیر لول‌شو",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 121500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 108000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 94500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 89000,
-      "category": "کلاه",
-      "colors": [
-        "قرمز",
-        "صورتی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "آفتاب‌گیر تلی با پارچهٔ گل‌دار.",
-        "برای بچه‌های حدود ۳ تا ۷ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "آفتاب‌گیر تابستانی دخترانه",
-          "src": "/images/products/klt-49835-1.webp"
-        }
-      ],
-      "id": "klt-prod-49835",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 33,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "آفتاب‌گیر تلی با پارچهٔ گل‌دار.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-2809",
-      "slug": "girls-summer-sun-visor-49835",
-      "stock": 160,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "آفتاب‌گیر تابستانی دخترانه",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 80100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 71200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 62300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [],
-      "basePrice": 28000,
-      "category": "شال و دستکش",
-      "colors": [
-        "شیری"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "لبهٔ پلاستیکی انعطاف‌پذیر با پهنای ۱۳ سانتی‌متر، برای دوخت کلاه آفتاب‌گیر."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "لبه پلاستیکی کلاه آفتاب‌گیر شال‌دار",
-          "src": "/images/products/klt-49810-1.webp"
-        },
-        {
-          "alt": "لبه پلاستیکی کلاه آفتاب‌گیر شال‌دار، نمای دیگر",
-          "src": "/images/products/klt-49810-2.webp"
-        }
-      ],
-      "id": "klt-prod-49810",
-      "materials": [
-        "پلاستیک فشرده"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 36,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "لبهٔ پلاستیکی انعطاف‌پذیر با پهنای ۱۳ سانتی‌متر، برای دوخت کلاه آفتاب‌گیر.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49810",
-      "slug": "honeycomb-shaded-sun-visor-brim-49810",
-      "stock": 165,
-      "subcategory": "ست شال و کلاه",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "لبه پلاستیکی کلاه آفتاب‌گیر شال‌دار",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 25200
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 22400
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 19600
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 18000,
-      "category": "کلاه",
-      "colors": [
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "تل پلاستیکی برای دوخت آفتاب‌گیر تابستانی و گوشگیر."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "تل پلاستیکی آفتاب‌گیر",
-          "src": "/images/products/klt-49807-1.webp"
-        }
-      ],
-      "id": "klt-prod-49807",
-      "materials": [
-        "پلاستیک فشرده"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 39,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "تل پلاستیکی برای دوخت آفتاب‌گیر تابستانی و گوشگیر.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-49807",
-      "slug": "plastic-sun-visor-headband-49807",
-      "stock": 170,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "تل پلاستیکی آفتاب‌گیر",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 16200
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 14400
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 12600
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 26000,
-      "category": "کلاه",
-      "colors": [
-        "سفید"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "لبهٔ پلاستیکی ۶ در ۱۹ سانتی‌متر، برای دوخت کلاه بچگانه."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "لبه پلاستیکی کلاه بچگانه",
-          "src": "/images/products/klt-49789-1.webp"
-        }
-      ],
-      "id": "klt-prod-49789",
-      "materials": [
-        "پلاستیک فشرده"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 42,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "لبهٔ پلاستیکی ۶ در ۱۹ سانتی‌متر، برای دوخت کلاه بچگانه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-3338",
-      "slug": "kids-plastic-cap-brim-49789",
-      "stock": 175,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "لبه پلاستیکی کلاه بچگانه",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 23400
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 20800
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 18200
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "تخفیف ویژه"
-      ],
-      "basePrice": 239000,
-      "category": "کلاه",
-      "colors": [
-        "آبی روشن",
-        "آبی تیره"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه نقاب‌دار لی با جلوی فرم‌دار و گلدوزی پرتراکم.",
-        "اندازهٔ بزرگسال است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه نقاب‌دار لی گلدوزی",
-          "src": "/images/products/klt-49775-1.webp"
-        },
-        {
-          "alt": "کلاه نقاب‌دار لی گلدوزی، نمای دیگر",
-          "src": "/images/products/klt-49775-2.webp"
-        }
-      ],
-      "id": "klt-prod-49775",
-      "materials": [
-        "لی"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.7,
-      "reviewCount": 45,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار لی با جلوی فرم‌دار و گلدوزی پرتراکم.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5740",
-      "slug": "embroidered-denim-visored-cap-49775",
+      "shortDescription": "نور گرم و یکنواخت دارد و چشم را خسته نمی‌کند.",
+      "sizes": [],
+      "sku": "SMP-125",
+      "slug": "reading-desk-lamp",
       "stock": 180,
-      "subcategory": "کپ و بیسبالی",
       "tags": [
-        "کپ و بیسبالی"
+        "چیدمان خانه"
       ],
-      "title": "کلاه نقاب‌دار لی گلدوزی",
+      "title": "چراغ مطالعه",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -4030,63 +1276,42 @@
       ]
     },
     {
-      "audience": [
-        "بزرگسال"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
       "basePrice": 329000,
-      "category": "شال و دستکش",
+      "brand": "koohgam",
+      "categories": [
+        "bags",
+        "bags-carry"
+      ],
       "colors": [
-        "کرم",
+        "سرمه‌ای",
         "قهوه‌ای",
         "طوسی"
       ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
       "description": [
-        "کلاه نخی خنک با لبهٔ پهن و شال پشت گردن. دکمه و بند دارد.",
-        "اندازهٔ بزرگسال است."
+        "جای لپ‌تاپ، دو جیب کناری و بندهای پهن دارد.",
+        "پارچه‌اش باران سبک را رد نمی‌کند و زیپ‌ها روان است."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه کوهنوردی شال‌دار",
-          "src": "/images/products/klt-49743-1.webp"
+          "alt": "کوله‌پشتی روزانه",
+          "src": "/images/products/daily-backpack-front.webp"
+        },
+        {
+          "alt": "کوله‌پشتی روزانه در دو رنگ",
+          "src": "/images/products/daily-backpack-pair.webp"
         }
       ],
-      "id": "klt-prod-49743",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 48,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نخی خنک با لبهٔ پهن و شال پشت گردن. دکمه و بند دارد.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5775",
-      "slug": "shaded-outdoor-hiking-hat-49743",
+      "shortDescription": "جای لپ‌تاپ، دو جیب کناری و بندهای پهن دارد.",
+      "sizes": [],
+      "sku": "SMP-126",
+      "slug": "daily-backpack",
       "stock": 185,
-      "subcategory": "ست شال و کلاه",
       "tags": [
-        "اکسسوری و ملزومات"
+        "ضدآب",
+        "سفر",
+        "پرفروش"
       ],
-      "title": "کلاه کوهنوردی شال‌دار",
+      "title": "کوله‌پشتی روزانه",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
@@ -4103,228 +1328,52 @@
       ]
     },
     {
-      "audience": [
-        "بچگانه"
+      "basePrice": 890000,
+      "brand": "avaz",
+      "categories": [
+        "desk",
+        "desk-digital"
       ],
-      "badges": [],
-      "basePrice": 125000,
-      "category": "کلاه",
-      "colors": [
-        "سرخابی",
-        "بنفش",
-        "مشکی"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "دستمال سر نخی مربعی با طرح روی همهٔ پارچه. هر ضلع آن ۵۰ سانتی‌متر است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "دستمال سر بچگانه نخی",
-          "src": "/images/products/klt-49732-1.webp"
-        },
-        {
-          "alt": "دستمال سر بچگانه نخی، نمای دیگر",
-          "src": "/images/products/klt-49732-2.webp"
-        }
-      ],
-      "id": "klt-prod-49732",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.8,
-      "reviewCount": 51,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "دستمال سر نخی مربعی با طرح روی همهٔ پارچه. هر ضلع آن ۵۰ سانتی‌متر است.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-1848",
-      "slug": "kids-cotton-bandana-49732",
-      "stock": 190,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "اکسسوری و ملزومات"
-      ],
-      "title": "دستمال سر بچگانه نخی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 112500
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 100000
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 87500
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [],
-      "basePrice": 109000,
-      "category": "کلاه",
       "colors": [
         "قرمز",
-        "سرمه‌ای",
-        "کرم"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
-      ],
-      "description": [
-        "کلاه نقاب‌دار با چاپ عروسکی روی همهٔ پارچه.",
-        "برای بچه‌های حدود ۲ تا ۳ سال مناسب است."
-      ],
-      "disabledOptions": [],
-      "gallery": [
-        {
-          "alt": "کلاه پسرانه نقاب‌دار چاپی",
-          "src": "/images/products/klt-49727-1.webp"
-        },
-        {
-          "alt": "کلاه پسرانه نقاب‌دار چاپی، نمای دیگر",
-          "src": "/images/products/klt-49727-2.webp"
-        }
-      ],
-      "id": "klt-prod-49727",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.9,
-      "reviewCount": 54,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار با چاپ عروسکی روی همهٔ پارچه.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5200",
-      "slug": "boys-printed-visored-cap-49727",
-      "stock": 195,
-      "subcategory": "کپ و بیسبالی",
-      "tags": [
-        "کپ و بیسبالی"
-      ],
-      "title": "کلاه پسرانه نقاب‌دار چاپی",
-      "wholesaleTiers": [
-        {
-          "minQuantity": 6,
-          "unitPrice": 98100
-        },
-        {
-          "minQuantity": 12,
-          "unitPrice": 87200
-        },
-        {
-          "minQuantity": 24,
-          "unitPrice": 76300
-        }
-      ]
-    },
-    {
-      "audience": [
-        "بچگانه"
-      ],
-      "badges": [
-        "پرفروش"
-      ],
-      "basePrice": 109000,
-      "category": "کلاه",
-      "colors": [
-        "صورتی",
         "مشکی",
-        "زرد"
-      ],
-      "customizable": false,
-      "customizationMethods": [
-        "گلدوزی اختصاصی",
-        "چاپ لوگو"
+        "آبی"
       ],
       "description": [
-        "کلاه نقاب‌دار با طرح عروسکی روی همهٔ پارچه و جلوی فرم‌دار.",
-        "برای بچه‌های حدود ۲ تا ۳ سال مناسب است."
+        "صدای پر و واضح برای یک اتاق یا دورهمی کوچک.",
+        "پاشیدن آب به آن آسیبی نمی‌زند."
       ],
-      "disabledOptions": [],
       "gallery": [
         {
-          "alt": "کلاه نقاب‌دار دخترانه تمام‌چاپ",
-          "src": "/images/products/klt-49716-1.webp"
+          "alt": "بلندگوی قابل‌حمل",
+          "src": "/images/products/portable-speaker-front.webp"
         },
         {
-          "alt": "کلاه نقاب‌دار دخترانه تمام‌چاپ، نمای دیگر",
-          "src": "/images/products/klt-49716-2.webp"
+          "alt": "بلندگوی قابل‌حمل در دو رنگ",
+          "src": "/images/products/portable-speaker-pair.webp"
         }
       ],
-      "id": "klt-prod-49716",
-      "materials": [
-        "نخ پنبه"
-      ],
-      "minimumOrderQuantity": 1,
-      "productionLeadTimeDays": [
-        3,
-        5
-      ],
-      "rating": 4.6,
-      "reviewCount": 12,
-      "seasons": [
-        "بهار",
-        "تابستان",
-        "پاییز"
-      ],
-      "shortDescription": "کلاه نقاب‌دار با طرح عروسکی روی همهٔ پارچه و جلوی فرم‌دار.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sku": "KLT-5650",
-      "slug": "girls-all-over-print-visored-cap-49716",
-      "stock": 50,
-      "subcategory": "کپ و بیسبالی",
+      "shortDescription": "صدای پر و واضح برای یک اتاق یا دورهمی کوچک.",
+      "sizes": [],
+      "sku": "SMP-127",
+      "slug": "portable-speaker",
+      "stock": 60,
       "tags": [
-        "کپ و بیسبالی"
+        "بی‌سیم"
       ],
-      "title": "کلاه نقاب‌دار دخترانه تمام‌چاپ",
+      "title": "بلندگوی قابل‌حمل",
       "wholesaleTiers": [
         {
           "minQuantity": 6,
-          "unitPrice": 98100
+          "unitPrice": 801000
         },
         {
           "minQuantity": 12,
-          "unitPrice": 87200
+          "unitPrice": 712000
         },
         {
           "minQuantity": 24,
-          "unitPrice": 76300
+          "unitPrice": 623000
         }
       ]
     }

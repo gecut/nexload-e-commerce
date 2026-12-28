@@ -5,11 +5,6 @@ import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import {
-  applyCustomOrderTransition,
-  type CustomOrderTransitionRequest,
-  logCustomOrderTransitioned,
-} from "@/modules/custom-orders";
 import { applyOrderTransition, logOrderTransitioned, type TransitionRequest } from "@/modules/orders";
 import { type InvoiceTarget, writeCmsError } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
@@ -27,11 +22,9 @@ import {
 } from "./_settlement.service";
 
 type OrderTarget = Extract<InvoiceTarget, { targetType: "order" }>;
-type CustomOrderTarget = Extract<InvoiceTarget, { targetType: "custom-order" }>;
 
 /** The lifecycle moves the handlers call; replaceable so a test can make one fail after the settlement row. */
 export type PaymentEventDependencies = {
-  applyCustomOrderTransition: typeof applyCustomOrderTransition;
   applyOrderTransition: typeof applyOrderTransition;
 };
 
@@ -40,7 +33,7 @@ type PaymentEventHandler = (event: PaymentEvent, req: PayloadRequest) => Promise
 /** The SDK events the shop settles; the plugin's `events` option takes them (`PaymentEventHandlers`). */
 export type ShopPaymentEventHandlers = Record<"onAttemptFailed" | "onInvoicePaid" | "onInvoicePaidLate", PaymentEventHandler>;
 
-const defaultDependencies: PaymentEventDependencies = { applyCustomOrderTransition, applyOrderTransition, };
+const defaultDependencies: PaymentEventDependencies = { applyOrderTransition, };
 
 const attemptIdSchema = z.string().regex(/^\d{1,12}$/u);
 
@@ -109,30 +102,6 @@ async function applyOrderPayment(
   return { applied: true, logTransition: () => logOrderTransitioned(request, transition.from), };
 }
 
-/** A captured deposit moves the custom order to `deposit-paid`, a captured balance to `ready-to-ship`. */
-async function applyCustomOrderPayment(
-  req: PayloadRequest,
-  dependencies: PaymentEventDependencies,
-  target: CustomOrderTarget,
-  provider: string,
-): Promise<Application> {
-  const request: CustomOrderTransitionRequest = {
-    actor: { kind: "system", },
-    actorId: null,
-    actorName: provider,
-    customOrderId: target.customOrderId,
-    to: match(target.purpose)
-      .with("deposit", () => "deposit-paid" as const)
-      .with("balance", () => "ready-to-ship" as const)
-      .exhaustive(),
-  };
-  const transition = await dependencies.applyCustomOrderTransition(req, request);
-
-  if ("refused" in transition) return { applied: false, };
-
-  return { applied: true, logTransition: () => logCustomOrderTransitioned(request, transition), };
-}
-
 /**
  * The shop's payment event handlers. Each runs in one transaction on the event's request and books the attempt in
  * `payment-settlements` first: a replayed event finds it booked and changes nothing. SDK events are delivered after
@@ -141,7 +110,7 @@ async function applyCustomOrderPayment(
 export function createPaymentEventHandlers(
   dependencies: PaymentEventDependencies = defaultDependencies,
 ): ShopPaymentEventHandlers {
-  /** `onInvoicePaid`: the target moves (order `paid`, custom order on), or takes the late path when it refuses. */
+  /** `onInvoicePaid`: the target moves (order `paid`), or takes the late path when it refuses. */
   async function onInvoicePaid(event: PaymentEvent, req: PayloadRequest): Promise<void> {
     const paid = parsePayload(paidPayloadSchema, event);
 
@@ -160,7 +129,6 @@ export function createPaymentEventHandlers(
       if (!captured.exact) return bookIncident(req, context, { amount: captured.amount, attemptId, kind: "mismatch", });
       const application = await match(context.target)
         .with({ targetType: "order", }, (target) => applyOrderPayment(req, dependencies, target, methodType))
-        .with({ targetType: "custom-order", }, (target) => applyCustomOrderPayment(req, dependencies, target, methodType))
         .exhaustive();
 
       if (!application.applied) {
@@ -170,12 +138,10 @@ export function createPaymentEventHandlers(
         return bookIncident(req, context, { amount: captured.amount, attemptId, kind: "late", });
       }
       await addCapture(req, context.paymentId, captured.amount, () => "paid");
-      if (context.target.targetType === "order") {
-        await writePaymentOutbox(req, context.paymentId, {
-          payload: { orderId: context.target.orderId, paymentId: context.paymentId, succeeded: true, },
-          type: "payment.verified",
-        });
-      }
+      await writePaymentOutbox(req, context.paymentId, {
+        payload: { orderId: context.target.orderId, paymentId: context.paymentId, succeeded: true, },
+        type: "payment.verified",
+      });
       runAfterCommit(req, `payment-settled:${attemptId}`, application.logTransition);
     });
   }
@@ -220,7 +186,6 @@ export function createPaymentEventHandlers(
     await inTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
 
-      if (context.target.targetType !== "order") return;
       await writePaymentOutbox(req, context.paymentId, {
         payload: { orderId: context.target.orderId, paymentId: context.paymentId, succeeded: false, },
         type: "payment.verified",

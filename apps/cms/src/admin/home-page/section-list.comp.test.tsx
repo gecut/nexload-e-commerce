@@ -39,7 +39,7 @@ const html = render(
 const rows = html.split("<li>").slice(1);
 
 void test("the first section stands above the others in the same list, with its shape and no other place", () => {
-  assert.equal(rows.length, 10);
+  assert.equal(rows.length, 8);
   assert.equal(textOf(rows[0] ?? ""), "|بخش اول|شکل بخش اول|همیشه اول است و پنهان نمی‌شود.|");
   assert.doesNotMatch(rows[0] ?? "", /<button[^>]*panel-button|type="checkbox"/u);
 });

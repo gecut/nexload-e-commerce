@@ -122,7 +122,7 @@ function productEntity(product: ProductSeoInput): SeoEntity | undefined {
 }
 
 function productDescription(title: string): string {
-  return `${title} در فروشگاه ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
+  return `${title} در ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 }
 
 export function productSeo(

@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { sql } from "@payloadcms/db-postgres/drizzle";
-import { customOrderStatuses } from "@repo/schema/custom-orders/custom-order";
 import { orderStatuses } from "@repo/schema/orders/order";
 import { returnStatuses } from "@repo/schema/returns/labels";
 
@@ -122,7 +121,6 @@ if (!neighbour) {
 
       assert.deepEqual(await statusesOf(payload, "orders"), [...orderStatuses].toSorted());
       assert.deepEqual(await statusesOf(payload, "order_returns"), [...returnStatuses].toSorted());
-      assert.deepEqual(await statusesOf(payload, "custom_orders"), [...customOrderStatuses].toSorted());
       assert.deepEqual(await statusesOf(payload, "stock_alerts"), ["cancelled", "notified", "waiting"]);
       assert.deepEqual(await statusesOf(payload, "reviews"), ["approved", "pending", "rejected"]);
       assert.deepEqual(await statusesOf(payload, "products"), ["draft", "published", "retired"]);
@@ -154,7 +152,6 @@ if (!neighbour) {
         [sql`DELETE FROM order_events WHERE order_id = 1 AND type = 'paid'`, /one paid event/u],
         [sql`UPDATE products SET rating_sum = rating_sum + 1 WHERE review_count > 0`, /approved reviews/u],
         [sql`UPDATE order_returns SET decided_at = created_at - interval '1 day' WHERE status = 'closed'`, /the answers and dates/u],
-        [sql`UPDATE custom_orders SET adjustment_total = adjustment_total + 1 WHERE id = 1`, /its changes/u],
       ] as const;
 
       await runSeed(payload, "demo", now);

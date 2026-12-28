@@ -22,9 +22,9 @@ caps it. Leave Ignore Cache-Control off for all three.
 
 | Host | Path | Cache level | Edge TTL | Browser TTL |
 | --- | --- | --- | --- | --- |
-| `kolahatbox.ir` | `/_next/static/*` | Without QueryString | 1 year / panel maximum | 1 year |
-| `kolahatbox.ir` | `/_assets/*` | Without QueryString | 1 year / panel maximum | 1 year |
-| `cdn.kolahatbox.ir` | `/media/*` | Without QueryString | 1 year / panel maximum | 1 year |
+| `example.com` | `/_next/static/*` | Without QueryString | 1 year / panel maximum | 1 year |
+| `example.com` | `/_assets/*` | Without QueryString | 1 year / panel maximum | 1 year |
+| `cdn.example.com` | `/media/*` | Without QueryString | 1 year / panel maximum | 1 year |
 
 The origin `/_assets` header is one-year immutable. The existing media
 origin sends `public, max-age=31536000, immutable, s-maxage=31536000` for
@@ -40,9 +40,9 @@ and deployments.
    from the image's Git SHA into Next.js `deploymentId`.
 2. Before enabling panel rules, upload a real Media image. Confirm the
    projection references `/media/<encoded-filename>` and its thumbnail,
-   card and large URLs. Check all four through `cdn.kolahatbox.ir`.
+   card and large URLs. Check all four through `cdn.example.com`.
 3. Fetch a real `/_next/static/...` and a manifest-listed `/_assets/...`
-   through `kolahatbox.ir`. Confirm HTTP 200 and expected immutable headers.
+   through `example.com`. Confirm HTTP 200 and expected immutable headers.
 4. Enable the three panel rules above, one hostname at a time.
 5. From one location, make several GET requests for each sample. Record
    status, `mc-cache-status`, `Cache-Control`, `Vary`, response length, and
@@ -55,7 +55,7 @@ and deployments.
 Example probe (replace paths with deployed files):
 
 ```bash
-curl -fsS -D /tmp/cdn-headers -o /tmp/cdn-body 'https://kolahatbox.ir/_assets/kolahatbox/logo-32-a34b7752df1493f9.webp'
+curl -fsS -D /tmp/cdn-headers -o /tmp/cdn-body 'https://example.com/_assets/shop/<name>-<width>-<digest>.webp'
 rg -i '^(HTTP/|cache-control:|vary:|mc-cache-status:|content-type:)' /tmp/cdn-headers
 shasum -a 256 /tmp/cdn-body
 ```

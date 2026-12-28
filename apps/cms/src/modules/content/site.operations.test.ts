@@ -252,7 +252,7 @@ test("the product page copy is split into trimmed non-empty lines", async () => 
 },);
 
 const channelRows = [
-  { handle: "kolahatbox", kind: "instagram", placements: ["footer", "banner",], },
+  { handle: "sampleshop", kind: "instagram", placements: ["footer", "banner",], },
   { handle: "abc", kind: "phone", placements: ["footer",], },
   { handle: "+989123456789", kind: "phone", placements: ["contact-page",], },
   { handle: "a@b.co", kind: "email", placements: [], },
@@ -260,8 +260,8 @@ const channelRows = [
 
 const expectedChannels = [
   {
-    handle: "kolahatbox",
-    href: "https://instagram.com/kolahatbox",
+    handle: "sampleshop",
+    href: "https://instagram.com/sampleshop",
     kind: "instagram",
     label: "اینستاگرام",
     placements: ["footer", "banner",],

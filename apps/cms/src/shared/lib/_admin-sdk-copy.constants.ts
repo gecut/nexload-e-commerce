@@ -103,7 +103,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
     labels: { plural: "خبرهای پرداخت", singular: "خبر پرداخت" },
   },
   "payment-invoices": {
-    description: "صورت‌حساب هر سفارش یا بیعانه، با مبلغ پرداخت‌شده و مبلغ بازگشت وجه.",
+    description: "صورت‌حساب هر سفارش، با مبلغ پرداخت‌شده و مبلغ بازگشت وجه.",
     fields: {
       amount: { label: "مبلغ" },
       "amount.amount": moneyAmount,
@@ -135,7 +135,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
       "paidAmount.unit": moneyUnit,
       paidAt: { label: "زمان پرداخت" },
       paidAttempt: { label: "پرداخت موفق" },
-      ref: { description: "سفارش یا بیعانه‌ای که این صورت‌حساب برای آن است.", label: "مربوط به" },
+      ref: { description: "سفارشی که این صورت‌حساب برای آن است.", label: "مربوط به" },
       "ref.refId": { label: "کد داخلی" },
       "ref.type": { label: "نوع" },
       refundAction: { label: "ثبت بازگشت وجه" },

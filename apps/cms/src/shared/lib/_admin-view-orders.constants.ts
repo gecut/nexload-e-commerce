@@ -36,78 +36,6 @@ const receiverAndShipping: FormEntry[] = [
 ];
 
 export const orderViews: Record<string, AdminView> = {
-  "custom-order-adjustments": {
-    form: ["customOrder", "amount", "reason", "actorName", { technical: ["actorId"] }],
-    list: { columns: ["customOrder", "amount", "reason", "actorName", "createdAt"] },
-  },
-  "custom-order-events": {
-    form: [
-      "customOrder",
-      "type",
-      "fromStatus",
-      "toStatus",
-      "actor",
-      "actorName",
-      "note",
-      { offForm: ["actorId", "metadata"] },
-    ],
-    list: { columns: ["type", "actorName", "createdAt"] },
-  },
-  "custom-order-files": {
-    form: [
-      "customOrder",
-      "placementCode",
-      "active",
-      { fields: ["type", "name", { offForm: ["actorId"] }], group: "uploadedBy" },
-      "replacementReason",
-      "replacedAt",
-    ],
-    list: { columns: ["placementCode", "active", "replacedAt"] },
-  },
-  "custom-orders": {
-    form: [
-      "customOrderActions",
-      cancellation,
-      {
-        tabs: [
-          {
-            fields: [
-              "totalQuantity",
-              ["goodsTotal", "taxAddedToTotal"],
-              ["orderTotal", "shippingAmount"],
-              "adjustmentTotal",
-              "notes",
-            ],
-            label: "کالاها و مبلغ",
-          },
-          { fields: receiverAndShipping, label: "گیرنده و ارسال" },
-          {
-            fields: [
-              { columns: ["purpose", "status", "amount", "paidAt"], join: "payments" },
-              ["depositAmount", "depositDeadline"],
-            ],
-            label: "پرداخت",
-          },
-        ],
-      },
-      {
-        technical: [
-          "number",
-          "idempotencyKey",
-          "depositRateBasisPoints",
-          "taxAmount",
-          "taxSnapshot",
-          "configurationSnapshot",
-        ],
-      },
-      { offForm: ["status", "events", "adjustments", "files", "createdAt"] },
-    ],
-    list: {
-      columns: ["number", "status", "customerSnapshot", "orderTotal", "createdAt", "totalQuantity"],
-      search: listSearchFields["custom-orders"],
-      tabs: ["deposit-paid", "design-review", "in-production", "ready-to-ship", "shipped"],
-    },
-  },
   "order-events": {
     form: ["order", "type", "actorType", "actorName", { offForm: ["actorId", "metadata"] }],
     list: { columns: ["type", "actorName", "createdAt"] },
@@ -225,7 +153,6 @@ export const orderViews: Record<string, AdminView> = {
       "targetType",
       "purpose",
       "order",
-      "customOrder",
       "invoice",
       "amount",
       "paidAmount",

@@ -27,8 +27,8 @@ export { singleFlight } from "./single-flight.util";
 export {
   brandAssets,
   fallbackNavigation,
-  portfolioImages,
   siteAssets,
   storeDescription,
+  storeTitle,
 } from "./site.constants";
 export { assetUrl, assetVariants } from "./static-assets.util";

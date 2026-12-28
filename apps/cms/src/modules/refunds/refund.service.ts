@@ -193,7 +193,7 @@ export async function lockPendingRefund(req: PayloadRequest, errors: PendingRefu
     req,
   });
 
-  // A custom-order payment has no order: this order-scoped lock does not serve it.
+  // The order of a payment is nullable in the database; without one there is nothing to lock.
   if (!found || typeof found.payment === "number" || !found.payment.order) throw errors.NOT_FOUND();
   const lockedRefundId = found.id;
   const paymentId = found.payment.id;

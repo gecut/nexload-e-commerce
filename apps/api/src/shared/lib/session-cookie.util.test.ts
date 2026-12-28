@@ -34,29 +34,29 @@ test("a missing cookie header reads as no guest", () => {
   assert.equal(readGuestId(null), null);
 });
 test("a production session cookie carries the domain and Secure", () => {
-  assert.equal(setCookieHeader({ domain: "kolahatbox.ir", name: "nexload_sid", secure: true }, "t", 604_800),
-    "nexload_sid=t; Max-Age=604800; Path=/; Domain=kolahatbox.ir; HttpOnly; Secure; SameSite=Lax");
+  assert.equal(setCookieHeader({ domain: "example.com", name: "nexload_sid", secure: true }, "t", 604_800),
+    "nexload_sid=t; Max-Age=604800; Path=/; Domain=example.com; HttpOnly; Secure; SameSite=Lax");
 });
 test("a local cookie has no domain and no Secure", () => {
   assert.equal(setCookieHeader({ domain: "", name: "nexload_gid", secure: false }, "g", 60),
     "nexload_gid=g; Max-Age=60; Path=/; HttpOnly; SameSite=Lax");
 });
 test("clearing a cookie sets Max-Age=0 with the same scope", () => {
-  assert.equal(clearCookieHeader({ domain: "kolahatbox.ir", name: "nexload_sid", secure: true }),
-    "nexload_sid=; Max-Age=0; Path=/; Domain=kolahatbox.ir; HttpOnly; Secure; SameSite=Lax");
+  assert.equal(clearCookieHeader({ domain: "example.com", name: "nexload_sid", secure: true }),
+    "nexload_sid=; Max-Age=0; Path=/; Domain=example.com; HttpOnly; Secure; SameSite=Lax");
 });
 test("an unset cookie domain is empty", () => {
   assert.equal(sessionCookieDomainSchema.parse(undefined), "");
 });
 test("a cookie domain is trimmed", () => {
-  assert.equal(sessionCookieDomainSchema.parse(" kolahatbox.ir "), "kolahatbox.ir");
+  assert.equal(sessionCookieDomainSchema.parse(" example.com "), "example.com");
 });
 test("a cookie domain with a scheme is rejected", () => {
-  assert.equal(sessionCookieDomainSchema.safeParse("https://kolahatbox.ir").success, false);
+  assert.equal(sessionCookieDomainSchema.safeParse("https://example.com").success, false);
 });
 test("a cookie domain with an attribute injection is rejected", () => {
   assert.equal(sessionCookieDomainSchema.safeParse("a.ir; HttpOnly").success, false);
 });
 test("a cookie domain with a leading dot is rejected", () => {
-  assert.equal(sessionCookieDomainSchema.safeParse(".kolahatbox.ir").success, false);
+  assert.equal(sessionCookieDomainSchema.safeParse(".example.com").success, false);
 });

@@ -290,7 +290,7 @@ export function HeaderBar({
       {/* Outside the header: its transform would make the header the containing block of the drawer's fixed layers. */}
       <MobileNavigationDrawer
         categories={categories}
-        logo={brandAssets.microMark}
+        logo={brandAssets.tile}
         navigation={navigation}
         onClose={(options) => closeOverlay(options)}
         onOpen={() => openOverlay("mobile-menu")}

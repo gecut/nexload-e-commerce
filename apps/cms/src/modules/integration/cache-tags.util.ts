@@ -98,7 +98,3 @@ export function shippingMethodTags(): string[] {
 export function globalTags(slug: string,): string[] {
   return [CACHE_TAGS.content, CACHE_TAGS.global(slug,),];
 }
-
-export function customOrderCatalogTags(): string[] {
-  return [CACHE_TAGS.customOrderCatalog,];
-}

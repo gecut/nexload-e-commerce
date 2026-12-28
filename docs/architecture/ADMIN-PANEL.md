@@ -40,7 +40,7 @@ Paths are relative to `apps/cms/src`.
 | Cards of the start page and their layout                               | `admin/widgets/dashboard.config.ts`                                                                         |
 | Numbers, amounts, dates and mobiles for staff                          | `shared/lib/staff-format.util.ts`; days in `shared/lib/tehran-day.util.ts`                                  |
 | Raw colours and all sizes                                              | `admin/theme/tokens.css`                                                                                    |
-| Panel of an order, a custom order, a return request                    | `admin/order-actions`, `admin/custom-orders`, `admin/order-returns`; shared parts in `shared/ui`            |
+| Panel of an order, a return request                                    | `admin/order-actions`, `admin/order-returns`; shared parts in `shared/ui`            |
 | Printed papers                                                         | `shared/ui/print-sheet.comp.tsx`; what stands on them beside the panel that prints them                     |
 | Sections, variants and defaults of the home page                       | `packages/schema/src/modules/content/home-sections.constants.ts`; the editor in `admin/home-page`           |
 | Customers who wait for a sold-out model                                | `admin/stock-alerts` (column and page of a model), `admin/widgets/awaited-variants.comp.tsx`                |
@@ -141,7 +141,7 @@ Red when wrong: the tests of the panels (`panel.comp.test.tsx`; for returns `_pa
 
 ### Change a printed paper
 
-An order has two papers: «چاپ فاکتور» and «چاپ برگه بسته‌بندی». A custom order has its workshop card.
+An order has two papers: «چاپ فاکتور» and «چاپ برگه بسته‌بندی».
 
 1. Lay it out with `PrintSheet`, `PrintSection` and `PrintLine`. The sheet stands beside the page and is seen only on paper.
 2. Read the order at the click, as `admin/order-actions/_print-order.comp.tsx` does, so a paper never shows older data. The amounts come from `orders.getStaffReceipt`; do not add them up in the panel.

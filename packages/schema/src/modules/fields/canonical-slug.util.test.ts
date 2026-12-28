@@ -12,7 +12,6 @@ import { tagEntity } from "../catalog/tag.entity";
 import { articleCategoryEntity } from "../content/article-category.entity";
 import { articleEntity } from "../content/article.entity";
 import { pageEntity } from "../content/page.entity";
-import { hatModelEntity } from "../custom-orders/hat-model.entity";
 import { canonicalSlug } from "./canonical-slug.util";
 
 const linkEntity = defineEntity({ name: "Link", fields: canonicalSlug(), });
@@ -138,7 +137,6 @@ const screens = [
   { fields: payloadFields(productEntity).all(), help: staysHelp, label: "لینک صفحه", screen: productEntity.name, },
   { fields: payloadFields(categoryEntity).all(), help: staysHelp, label: "لینک صفحه", screen: categoryEntity.name, },
   { fields: payloadFields(tagEntity).all(), help: staysHelp, label: "لینک صفحه", screen: tagEntity.name, },
-  { fields: payloadFields(hatModelEntity).all(), help: staysHelp, label: "لینک مدل", screen: hatModelEntity.name, },
   { fields: payloadFields(articleEntity).all(), help: followsHelp, label: "لینک صفحه", screen: articleEntity.name, },
   { fields: payloadFields(articleCategoryEntity).all(), help: staysHelp, label: "لینک صفحه", screen: articleCategoryEntity.name, },
   { fields: payloadFields(pageEntity).all(), help: staysHelp, label: "لینک صفحه", screen: pageEntity.name, },

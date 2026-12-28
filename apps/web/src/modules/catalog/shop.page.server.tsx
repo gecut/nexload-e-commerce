@@ -123,7 +123,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
                 ) : null}
               </>
             ) : (
-              <h1 className="sr-only">فروشگاه کلاه</h1>
+              <h1 className="sr-only">همه محصولات</h1>
             )}
           </div>
           {/* «قیمت‌ها را برای خرید چند عدد ببینم؟» is hidden for now (owner decision 2026-12-08). */}

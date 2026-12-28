@@ -6,7 +6,7 @@ import path from "node:path";
 import { writeCmsError } from "./logging.service";
 
 /** The upload collections whose files only an operation hands out. */
-export type PrivateFileCollection = "custom-order-files" | "return-photos";
+export type PrivateFileCollection = "return-photos";
 
 /** The files one create wrote to a private upload directory; deleted again when its transaction rolls back. */
 export type StagedFiles = {

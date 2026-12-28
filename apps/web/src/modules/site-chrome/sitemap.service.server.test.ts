@@ -15,12 +15,12 @@ mock.module("server-only", () => ({}));
 mock.module("next/font/google", () => ({ Vazirmatn: () => ({ variable: "" }) }));
 mock.module("@/shared/lib/env.constants.server", () => ({
   webEnv: {
-    apiInternalUrl: "https://api.kolahat.example/rpc",
-    cmsUrl: "https://cms.kolahat.example",
+    apiInternalUrl: "https://api.shop.example/rpc",
+    cmsUrl: "https://cms.shop.example",
     healthcheckToken: "",
     nodeEnv: "test",
     revalidationSecret: "s".repeat(32),
-    siteUrl: "https://kolahat.example",
+    siteUrl: "https://shop.example",
   },
 }));
 // The mocks keep every real export: bun module mocks are process-wide, so a partial mock would break other test files.
@@ -43,11 +43,11 @@ mock.module("@/modules/content/server", () => ({
 
 const { generateSitemap } = await import("./sitemap.service.server");
 
-test("generateSitemap includes the /custom-order entry", async () => {
+test("generateSitemap includes the /cooperation entry", async () => {
   const entries: MetadataRoute.Sitemap = await generateSitemap();
 
   assert.equal(
-    entries.some((entry) => entry.url === "https://kolahat.example/custom-order"),
+    entries.some((entry) => entry.url === "https://shop.example/cooperation"),
     true,
   );
 });

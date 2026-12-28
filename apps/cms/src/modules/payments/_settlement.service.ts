@@ -8,7 +8,6 @@ import { z } from "zod";
 import { lockPayment } from "@/modules/refunds";
 import {
   type InvoiceTarget,
-  lockCustomOrderForUpdate,
   lockOrderForUpdate,
   paymentWhere,
   postgresTransaction,
@@ -39,7 +38,7 @@ export function capturedToman(value: Money): CapturedToman {
 
 /**
  * Reads the invoice's target and its payment. The invoice ref names the target, not `payments.invoice`: a replaced
- * balance invoice is no longer linked, yet a late payment on it still belongs to that target. Throws on an invoice
+ * invoice is no longer linked, yet a late payment on it still belongs to that target. Throws on an invoice
  * the shop did not write or a target with no payment row; the event stays undispatched and visible to the admin.
  */
 export async function settlementContext(req: PayloadRequest, invoiceId: string): Promise<SettlementContext> {
@@ -72,7 +71,6 @@ export async function settlementContext(req: PayloadRequest, invoiceId: string):
 export async function lockTarget(req: PayloadRequest, target: InvoiceTarget): Promise<void> {
   const locked = await match(target)
     .with({ targetType: "order", }, ({ orderId, }) => lockOrderForUpdate(req, orderId))
-    .with({ targetType: "custom-order", }, ({ customOrderId, }) => lockCustomOrderForUpdate(req, customOrderId))
     .exhaustive();
 
   if (!locked) throw new Error("PAYMENT_EVENT_TARGET_MISSING");

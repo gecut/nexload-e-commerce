@@ -150,13 +150,13 @@ if (!payload) {
     const { home } = await landing();
 
     assert.equal(home.heroVariant, "full");
-    assert.equal(home.sections.length, 8);
+    assert.equal(home.sections.length, 7);
   });
 
   test("the preview of a page that was never saved is the default page", async () => {
     await clear();
     const { home } = await landing(createPreviewToken({ now: Date.now(), secret: cmsEnv.payloadSecret }));
 
-    assert.deepEqual([home.heroVariant, home.sections.length, home.bannerImage], ["full", 8, null]);
+    assert.deepEqual([home.heroVariant, home.sections.length, home.bannerImage], ["full", 7, null]);
   });
 }

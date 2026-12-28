@@ -69,7 +69,7 @@ void test("without a search there is one title and a form that works without Jav
 void test("each collection with a match has a row that opens its list with the same search", async () => {
   captureLogs("cms");
   const text = "مریم احمدی";
-  const html = await headerWith({ search: text }, { "custom-orders": 0, customers: null, inquiries: 1, orders: 2 });
+  const html = await headerWith({ search: text }, { customers: null, inquiries: 1, orders: 2 });
 
   assert.equal(attributesOf(html, "input").value, text);
   assert.ok(textOf(html).startsWith(`${TOP}${RESULTS}|`));
@@ -80,12 +80,6 @@ void test("each collection with a match has a row that opens its list with the s
   ]);
   // Orange is only for work that waits, and a match is none.
   assert.deepEqual(tonesOf(html), ["neutral", "neutral", "neutral"]);
-});
-
-void test("the row of a custom order has its own name", async () => {
-  const html = await headerWith({ search: "NXC" }, { "custom-orders": 1_200 });
-
-  assert.deepEqual(linksOf(html).map(({ text }) => text), ["۱٬۲۰۰ سفارش اختصاصی"]);
 });
 
 void test("a search without a word or without a match says that nothing was found", async () => {

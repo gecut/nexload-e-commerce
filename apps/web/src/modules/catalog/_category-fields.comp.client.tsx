@@ -21,8 +21,8 @@ const allValue = "";
 
 /**
  * The category filter beside price and features (owner decision 2026-12-08): one choice from the
- * two-level tree. A parent lists its children indented under it, so «کلاه زمستانی» and
- * «کلاه زنانه زمستانی» read as one family. The tree is folded by default and opens only when the
+ * two-level tree. A parent lists its children indented under it, so «کیف» and
+ * «کوله‌پشتی» read as one family. The tree is folded by default and opens only when the
  * visitor asks; the folded row names the current choice.
  */
 export function CatalogCategoryFields({ categories, disabled, onChange, value }: CatalogCategoryFieldsProps) {

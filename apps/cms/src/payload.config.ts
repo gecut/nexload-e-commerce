@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { fa } from "@payloadcms/translations/languages/fa";
 import { cmsOperations } from "@repo/contracts/cms";
+import { shopIdentity } from "@repo/schema/content/shop-identity";
 import { buildConfig, type JobsConfig } from "payload";
 import sharp from "sharp";
 
@@ -44,19 +45,6 @@ import {
   Pages,
   StoreSettingsGlobal,
 } from "@/modules/content";
-import {
-  CustomOrderAdjustments,
-  CustomOrderEvents,
-  customOrderExpiryJob,
-  CustomOrderFiles,
-  customOrderHandlers,
-  CustomOrders,
-  CustomOrderSettingsGlobal,
-  DecorationMethods,
-  Fabrics,
-  HatModels,
-  HatSizes,
-} from "@/modules/custom-orders";
 import { Addresses, customerHandlers } from "@/modules/customers";
 import { Inquiries, inquiryHandlers } from "@/modules/inquiries";
 import { OutboxEvents } from "@/modules/integration";
@@ -84,8 +72,6 @@ import { stockAlertHandlers, StockAlerts, stockAlertsJob } from "@/modules/stock
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   adminPresentationPlugin,
-  ARTWORK_OPERATION_MAX_BODY_BYTES,
-  artworkOperationAccess,
   cmsEnv,
   cmsOperationAccess,
   configurePersianValidation,
@@ -113,7 +99,6 @@ const jobs: JobsConfig = {
   ],
   tasks: [
     orderExpiryJob,
-    customOrderExpiryJob,
     notificationProjectorJob,
     smsHealthJob,
     searchSyncJob,
@@ -129,7 +114,6 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   catalog: { ...catalogHandlers, },
   checkout: { ...checkoutHandlers, },
   content: { ...contentHandlers, },
-  customOrders: { ...customOrderHandlers, },
   customers: { ...customerHandlers, },
   inquiries: { ...inquiryHandlers, },
   notifications: { ...notificationHandlers, },
@@ -147,20 +131,9 @@ const cmsOperationHandlers = instrumentCmsOperationHandlers(
 );
 
 /*
- * The operations that carry artwork bytes take a larger body than the 1 MB default, and one endpoint set has one
- * body limit, so they are mounted as their own set on the same base path.
+ * The operation that carries the photos of a return request takes a larger body than the 1 MB default, and one endpoint
+ * set has one body limit, so it is mounted as its own set on the same base path.
  */
-const {
-  create: createCustomOrderOperation,
-  replaceFile: replaceCustomOrderFileOperation,
-  ...customOrderOperations
-} = cmsOperations.customOrders;
-const {
-  create: createCustomOrderHandler,
-  replaceFile: replaceCustomOrderFileHandler,
-  ...customOrderOperationHandlers
-} = cmsOperationHandlers.customOrders;
-// The same for the photos of a return request, with a limit of its own.
 const { create: createReturnOperation, ...returnOperations } = cmsOperations.returns;
 const { create: createReturnHandler, ...returnOperationHandlers } = cmsOperationHandlers.returns;
 
@@ -171,18 +144,8 @@ const operationEndpoints = [
       overrides: cmsOperationAccess,
     },
     basePath: "/commerce",
-    handlers: { ...cmsOperationHandlers, customOrders: customOrderOperationHandlers, returns: returnOperationHandlers, },
-    operations: { ...cmsOperations, customOrders: customOrderOperations, returns: returnOperations, },
-  }),
-  ...createPayloadEndpoints({
-    access: {
-      default: serviceOperationAccess,
-      overrides: artworkOperationAccess,
-    },
-    basePath: "/commerce",
-    handlers: { customOrders: { create: createCustomOrderHandler, replaceFile: replaceCustomOrderFileHandler, }, },
-    maxBodyBytes: ARTWORK_OPERATION_MAX_BODY_BYTES,
-    operations: { customOrders: { create: createCustomOrderOperation, replaceFile: replaceCustomOrderFileOperation, }, },
+    handlers: { ...cmsOperationHandlers, returns: returnOperationHandlers, },
+    operations: { ...cmsOperations, returns: returnOperations, },
   }),
   ...createPayloadEndpoints({
     access: {
@@ -235,14 +198,6 @@ export const commerceCollections = [
   Pages,
   Faqs,
   Inquiries,
-  HatModels,
-  Fabrics,
-  HatSizes,
-  DecorationMethods,
-  CustomOrders,
-  CustomOrderFiles,
-  CustomOrderAdjustments,
-  CustomOrderEvents,
   OutboxEvents,
   SmsDispatchKeys,
 ];
@@ -255,7 +210,6 @@ export const commerceGlobals = [
   CommercePolicyGlobal,
   SmsSettingsGlobal,
   LegalPagesGlobal,
-  CustomOrderSettingsGlobal,
 ];
 
 configurePersianValidation();
@@ -279,8 +233,8 @@ export default buildConfig({
     dateFormat: "d MMMM yyyy، HH:mm",
     importMap: { baseDir: directory },
     meta: {
-      description: "پنل مدیریت فروشگاه کلاهت‌باکس",
-      titleSuffix: " - پنل مدیریت کلاهت‌باکس",
+      description: `پنل مدیریت ${shopIdentity.name}`,
+      titleSuffix: ` - پنل مدیریت ${shopIdentity.name}`,
     },
     theme: "light",
     user: "staff",

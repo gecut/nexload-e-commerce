@@ -80,7 +80,6 @@
 /* An order page has a card for each part: the cards of its panel, the body of its tabs, and each section beside them. */
 /* A return has its order and its customer in the last card. The column owns the space between them. */
 .collection-edit--orders:has(.tabs-field),
-.collection-edit--custom-orders:has(.tabs-field),
 .collection-edit--order-returns {
   & .document-fields__edit {
     padding: 0;
@@ -559,13 +558,6 @@
 
 .home-preview .live-preview-iframe {
   border: 1px solid var(--border);
-}
-
-/* One line for every chosen fabric on the page of a hat model. */
-.bolt-capacity ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /*

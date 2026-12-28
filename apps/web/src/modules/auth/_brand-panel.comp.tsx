@@ -25,9 +25,9 @@ function Perk({ children, icon }: PerkProps) {
 
 /**
  * The brand half of the auth card: solid accent blue, as on the home hero, with what an account
- * keeps for the visitor and the hero's two hat cutouts tossed in at the foot. Flat: colour and
+ * keeps for the visitor and the hero's two cutouts tossed in at the foot. Flat: colour and
  * space only, no edge and no shadow. Below lg it folds into a short band above the form, where the
- * gray hat sits whole and centred at the band's end: a crop there cut most of the hat away.
+ * large one sits whole and centred at the band's end: a crop there cut most of it away.
  */
 export function AuthBrandPanel() {
   return (
@@ -53,7 +53,7 @@ export function AuthBrandPanel() {
           className="absolute inset-e-5 top-1/2 h-auto w-20 -translate-y-1/2 -rotate-12 sm:inset-e-7 lg:-inset-e-6 lg:top-auto lg:-bottom-10 lg:w-60 lg:translate-y-0"
           height={540}
           sizes="(min-width: 1024px) 240px, 80px"
-          src={siteAssets.grayHat}
+          src={siteAssets.heroMain}
           width={540}
         />
         <StaticImage
@@ -61,7 +61,7 @@ export function AuthBrandPanel() {
           className="absolute -bottom-4 hidden h-auto w-36 rotate-12 lg:inset-s-10 lg:block"
           height={540}
           sizes="144px"
-          src={siteAssets.orangeHat}
+          src={siteAssets.heroSide}
           width={540}
         />
       </div>

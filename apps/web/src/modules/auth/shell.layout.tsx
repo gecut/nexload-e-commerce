@@ -30,10 +30,10 @@ export function AuthShell({ children, heading }: AuthShellProps) {
         >
           <Image
             alt=""
-            height={30}
-            src={brandAssets.brandmark}
+            height={32}
+            src={brandAssets.mark}
             unoptimized
-            width={40}
+            width={32}
           />
           <span className="type-body font-semibold">{BRAND_NAME}</span>
         </Link>

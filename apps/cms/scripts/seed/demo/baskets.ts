@@ -7,18 +7,18 @@ import { daysBefore, requiredMapValue, requiredSeedValue, upsert } from "../seed
 import { demoProducts as p } from "./order-scenarios";
 
 const carts = [
-  { buyer: "+989130000001", day: 0.1, lines: [[p.whiteCap, 0, 2], [p.earmuffsPremium, 0, 1]], },
-  { buyer: "+989120000011", day: 1.2, lines: [[p.heartbeat, 0, 6]], },
-  { buyer: "+989350000021", day: 3.4, lines: [[p.daisy, 0, 1], [p.teddyPom, 0, 1], [p.scarf, 0, 1]], },
-  { buyer: "+989130000103", day: 6.5, lines: [[p.baseball, 0, 1]], },
+  { buyer: "+989130000001", day: 0.1, lines: [[p.cookbook, 0, 2], [p.sunglasses, 0, 1]], },
+  { buyer: "+989120000011", day: 1.2, lines: [[p.cable, 0, 6]], },
+  { buyer: "+989350000021", day: 3.4, lines: [[p.vase, 0, 1], [p.cushion, 0, 1], [p.scarf, 0, 1]], },
+  { buyer: "+989130000103", day: 6.5, lines: [[p.candle, 0, 1]], },
 ] as const;
 
 const wishes = [
-  { buyer: "+989130000001", day: 9, slugs: [p.bow, p.denim, p.hiking], },
-  { buyer: "+989120000011", day: 14, slugs: [p.earmuffsPremium, p.baseball], },
-  { buyer: "+989350000021", day: 5, slugs: [p.sportFleece, p.printed], },
-  { buyer: "+989130000101", day: 21, slugs: [p.bow, p.sportFleece], },
-  { buyer: "+989130000105", day: 2, slugs: [p.daisy], },
+  { buyer: "+989130000001", day: 9, slugs: [p.mug, p.lamp, p.backpack], },
+  { buyer: "+989120000011", day: 14, slugs: [p.sunglasses, p.candle], },
+  { buyer: "+989350000021", day: 5, slugs: [p.bottle, p.tshirt], },
+  { buyer: "+989130000101", day: 21, slugs: [p.mug, p.bottle], },
+  { buyer: "+989130000105", day: 2, slugs: [p.vase], },
 ] as const;
 
 /** What people have in their cart and on their wishlist now. A cart that exists keeps what is in it. */

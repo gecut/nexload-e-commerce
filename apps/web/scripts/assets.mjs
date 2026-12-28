@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
+import { readFile, readdir, writeFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,15 +23,14 @@ async function files(directory) {
 }
 
 function widthsFor(relativePath) {
-  if (relativePath.includes("quality-frames/")) return [];
-  if (relativePath.endsWith("logo.png") || relativePath.endsWith("star.png")) return [48, 96, 192];
   if (relativePath.includes("brands/")) return [160, 320, 640];
-  if (relativePath.includes("brand-story/")) return [320, 640, 960, 1280];
   return [320, 640, 960, 1280, 1920];
 }
 
 async function build() {
   const manifest = {};
+  // Everything in the output is made here, so a file whose source is gone goes too.
+  await rm(outputRoot, { recursive: true, force: true });
   for (const absolute of await files(sourceRoot)) {
     const relative = path.relative(sourceRoot, absolute).split(path.sep).join("/");
     const logical = `/${relative}`;
@@ -53,7 +52,7 @@ async function build() {
     } else {
       const metadata = await sharp(source, { animated: true }).metadata();
       if (!metadata.width) throw new Error(`Missing image width: ${relative}`);
-      if (relative.includes("quality-frames/") || (metadata.pages ?? 1) > 1) {
+      if ((metadata.pages ?? 1) > 1) {
         await emit(source, metadata.width, extension.slice(1));
       } else {
         const widths = [...new Set([...widthsFor(relative).filter((width) => width < metadata.width), metadata.width])];
@@ -102,7 +101,7 @@ async function checkAssets() {
     } else {
       metadata = await sharp(source, { animated: true }).metadata();
       if (!metadata.width) throw new Error(`Missing image width: ${relative}`);
-      if (relative.includes("quality-frames/") || (metadata.pages ?? 1) > 1) {
+      if ((metadata.pages ?? 1) > 1) {
         expectedWidths = [metadata.width];
       } else {
         expectedWidths = [...new Set([...widthsFor(relative).filter((width) => width < metadata.width), metadata.width])];
@@ -129,7 +128,7 @@ async function checkAssets() {
       }
       if (extension === ".svg") {
         if (!actual.equals(source)) throw new Error(`Asset changed: ${outputRelative}`);
-      } else if (relative.includes("quality-frames/") || (metadata.pages ?? 1) > 1) {
+      } else if ((metadata.pages ?? 1) > 1) {
         if (!actual.equals(source)) throw new Error(`Asset changed: ${outputRelative}`);
       }
     }

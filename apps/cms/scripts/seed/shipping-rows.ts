@@ -1,7 +1,6 @@
-/** The shipping methods that a new shop starts with. A custom order goes by post or Tipax. */
+/** The shipping methods that a new shop starts with. */
 export const seedShippingRows = [
   {
-    availableIn: "storefront",
     code: "courier",
     paymentMode: "prepaid",
     provider: "courier",
@@ -12,7 +11,6 @@ export const seedShippingRows = [
     title: "پیک درون‌شهری",
   },
   {
-    availableIn: "both",
     code: "post",
     paymentMode: "prepaid",
     provider: "post",
@@ -23,7 +21,6 @@ export const seedShippingRows = [
     title: "پست پیشتاز",
   },
   {
-    availableIn: "both",
     code: "tipax",
     paymentMode: "prepaid",
     provider: "tipax",

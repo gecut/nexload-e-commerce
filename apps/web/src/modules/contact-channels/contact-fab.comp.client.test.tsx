@@ -86,7 +86,7 @@ test("the checkout flow shows no fab", () => {
 });
 
 test("the fab carries the offset utility and no route-guessed bar flag", () => {
-  for (const path of ["/cart", "/shop", "/shop/red-cap", "/profile/custom-orders/42"]) {
+  for (const path of ["/cart", "/shop", "/shop/red-cap", "/profile/orders/42"]) {
     withPath(path, () => {
       const markup = renderToStaticMarkup(<ContactFab channels={[telegram]} />);
 

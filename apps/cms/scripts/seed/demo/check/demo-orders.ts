@@ -1,14 +1,10 @@
 import type { PayloadRequest } from "payload";
 
-import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configuration-snapshot";
-import { quoteCustomOrder } from "@repo/schema/custom-orders/pricing";
-
-import type { CustomOrder, Order, ProductVariant } from "@/generated/payload-types";
+import type { Order, ProductVariant } from "@/generated/payload-types";
 
 import { quoteVariantLines } from "@/modules/catalog";
 
 import { requiredSeedValue } from "../../seed-helpers";
-import { customOrderScenarios } from "../custom-order-scenarios";
 import { demoUuid } from "../demo-uuid";
 import { orderScenarios } from "../order-scenarios";
 import { demoBuyers } from "../people";
@@ -58,7 +54,7 @@ export async function checkDemoOrders(req: PayloadRequest): Promise<string[]> {
   return problems;
 }
 
-type Snapshots = Pick<CustomOrder | Order, "customer" | "customerSnapshot" | "shippingAddressSnapshot" | "shippingMethodSnapshot">;
+type Snapshots = Pick<Order, "customer" | "customerSnapshot" | "shippingAddressSnapshot" | "shippingMethodSnapshot">;
 
 /** Whether an order of the demo wrote down the buyer, the address and the carrier of its story. */
 function keepsBuyer(order: Snapshots, buyer: string, shipping: string): boolean {
@@ -70,47 +66,4 @@ function keepsBuyer(order: Snapshots, buyer: string, shipping: string): boolean 
     && address.recipientLastName === person.lastName && address.postalCode === person.address.postalCode
     && address.city === person.address.city && address.addressLine === person.address.addressLine
     && order.shippingMethodSnapshot.code === shipping;
-}
-
-/** Prices the demo custom orders again, from the choices, prices and discounts that each one stored. */
-export async function checkDemoCustomOrders(req: PayloadRequest): Promise<string[]> {
-  const { docs } = await req.payload.find({
-    ...everything,
-    collection: "custom-orders",
-    req,
-    where: { idempotencyKey: { in: customOrderScenarios.map(({ key }) => demoUuid(key)), }, },
-  });
-  const problems = docs.length === customOrderScenarios.length ? [] : ["a demo custom order is missing"];
-
-  for (const order of docs) {
-    const scenario = requiredSeedValue(
-      customOrderScenarios.find(({ key }) => demoUuid(key) === order.idempotencyKey),
-      "the story of a custom order",
-    );
-
-    if (!keepsBuyer(order, scenario.buyer, "tipax")) problems.push(`custom order ${order.number} does not keep its buyer, address or carrier`);
-    const snapshot = configurationSnapshotSchema.parse(order.configurationSnapshot);
-    const quote = quoteCustomOrder({
-      colors: snapshot.colors.map(({ code, quantity }) => ({ colorCode: code, quantity, })),
-      config: {
-        depositRateBasisPoints: order.depositRateBasisPoints,
-        fullBoltDiscountBasisPoints: snapshot.fullBoltDiscountBasisPoints,
-        quantityTiers: snapshot.appliedTier ? [snapshot.appliedTier] : [],
-        tax: {
-          enabled: order.taxSnapshot?.rateBasisPoints != null,
-          pricesIncludeTax: order.taxSnapshot?.pricesIncludeTax ?? false,
-          rateBasisPoints: order.taxSnapshot?.rateBasisPoints ?? 0,
-        },
-      },
-      fabric: snapshot.fabric,
-      model: { ...snapshot.model, minimumOrderQuantity: 1, },
-      placementUnitPrices: snapshot.placements.map(({ unitPrice }) => unitPrice),
-    });
-
-    if (quote.kind === "quote" && quote.orderTotal === order.orderTotal && quote.depositAmount === order.depositAmount
-      && quote.lines.every(({ lineTotal }, index) => lineTotal === snapshot.colors[index]?.lineTotal)) continue;
-    problems.push(`the price of custom order ${order.number} is not that of its choices`);
-  }
-
-  return problems;
 }

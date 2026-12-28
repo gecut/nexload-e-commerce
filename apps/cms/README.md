@@ -21,7 +21,7 @@ admin panel as a provider in `sms-providers` and a method in `payment-methods`; 
 No SMS goes out until an admin activates a provider. The master switch and the event switches in the
 `sms-settings` global start off; the login code and the notice of an account change have no switch. The CMS
 queues event messages in `sms-messages`; the `smsHealth` job logs the queue backlog (`Commerce queue backlog
-snapshot`) and queues the failing alert. Payment events settle into orders and custom orders
+snapshot`) and queues the failing alert. Payment events settle into orders
 (`apps/cms/src/modules/payments`). After a baseline reset, enter the provider key and the merchant again. The
 full contracts, the retry rule, the template list and the operator steps are in
 `docs/operations/SMS.md` and `docs/operations/PAYMENTS.md`.

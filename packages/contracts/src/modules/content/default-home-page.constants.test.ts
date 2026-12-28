@@ -7,7 +7,7 @@ import { defaultHomePage } from "./default-home-page.constants";
 import { homePageProjectionSchema } from "./projection.schema";
 
 test("the default home page is a valid answer with every section that is visible by default, in order", () => {
-  const visible = Object.entries(homeSections)
+  const visible = Object.entries<{ defaultVisible: boolean; variants: readonly string[] }>(homeSections)
     .filter(([, { defaultVisible, }]) => defaultVisible)
     .map(([key, { variants, }]) => ({ key, variant: variants[0], }));
 

@@ -17,9 +17,6 @@ const shopTokens: Record<string, readonly string[]> = {
   "order-expired": ["token"],
   "payment-not-accepted": ["token"],
   "refund-issued": ["token", "token2"],
-  "custom-order-deposit-paid": ["token"],
-  "custom-order-balance-ready": ["token", "token2"],
-  "custom-order-shipped": ["token", "token10", "token2"],
   "return-approved": ["token"],
   "return-rejected": ["token"],
   "back-in-stock": ["token", "token10", "token20"],
@@ -33,8 +30,8 @@ const shopTokens: Record<string, readonly string[]> = {
   "admin-new-return": ["token"],
 };
 
-test("defines exactly the 24 shop template keys", () => {
-  assert.equal(smsTemplates.names.length, 24);
+test("defines exactly the 21 shop template keys", () => {
+  assert.equal(smsTemplates.names.length, 21);
   assert.deepEqual([...smsTemplates.names].sort(), [...SMS_TEMPLATE_KEYS].sort());
 });
 

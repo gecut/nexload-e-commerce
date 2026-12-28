@@ -2,25 +2,13 @@ import { sql } from "@payloadcms/db-postgres";
 
 import type { ShopRule } from "./rule";
 
-/** What was paid, booked and paid back, for orders and custom orders alike. */
+/** What was paid, booked and paid back. */
 export const paymentRules: readonly ShopRule[] = [
   {
     broken: sql`
       SELECT orders.id FROM orders LEFT JOIN payments AS payment ON payment.order_id = orders.id
       GROUP BY orders.id HAVING count(payment.id) <> 1 OR sum(payment.amount) <> orders.final_amount`,
     rule: "an order has one payment, of its total",
-  },
-  {
-    broken: sql`
-      SELECT custom.id FROM custom_orders AS custom
-      LEFT JOIN payments AS deposit ON deposit.custom_order_id = custom.id AND deposit.purpose = 'deposit'
-      LEFT JOIN payments AS balance ON balance.custom_order_id = custom.id AND balance.purpose = 'balance'
-      WHERE deposit.amount IS DISTINCT FROM custom.deposit_amount
-        OR (balance.id IS NOT NULL AND deposit.amount + balance.amount <> custom.order_total + custom.shipping_amount + custom.adjustment_total)
-        OR (custom.status IN ('awaiting-balance', 'ready-to-ship', 'shipped', 'delivered')) <> (balance.id IS NOT NULL)
-        OR (custom.status IN ('awaiting-deposit', 'expired')) <> (deposit.paid_at IS NULL)
-        OR (custom.status IN ('ready-to-ship', 'shipped', 'delivered')) <> (balance.paid_at IS NOT NULL)`,
-    rule: "the deposit and the balance of a custom order make its total, and are paid as far as its status says",
   },
   {
     broken: sql`
@@ -37,11 +25,8 @@ export const paymentRules: readonly ShopRule[] = [
     broken: sql`
       SELECT payment.id FROM payments AS payment
       LEFT JOIN orders ON orders.id = payment.order_id
-      LEFT JOIN custom_orders AS custom ON custom.id = payment.custom_order_id
       JOIN payment_invoices AS invoice ON invoice.id::text = payment.invoice_id::text
-      WHERE (invoice.status = 'open') <> (coalesce(orders.status::text = 'pending-payment', false)
-        OR coalesce(custom.status::text = 'awaiting-deposit' AND payment.purpose = 'deposit', false)
-        OR coalesce(custom.status::text = 'awaiting-balance' AND payment.purpose = 'balance', false))
+      WHERE (invoice.status = 'open') <> (coalesce(orders.status::text = 'pending-payment', false))
       UNION ALL
       SELECT invoice.id FROM payment_invoices AS invoice
       LEFT JOIN payments AS payment ON payment.invoice_id::text = invoice.id::text WHERE payment.id IS NULL`,

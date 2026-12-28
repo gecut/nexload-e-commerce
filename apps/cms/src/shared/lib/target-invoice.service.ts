@@ -7,27 +7,23 @@ import { isPaymentError } from "@nexload-sdk/payment";
 import { cancelInvoice, createInvoice } from "@nexload-sdk/payment/payload";
 import { money } from "@nexload-sdk/persian";
 
-import { capturedAmount, customOrderBalance, customOrderPayments } from "./custom-order-balance.service";
-import { lockCustomOrderForUpdate, lockOrderForUpdate } from "./postgres-transaction.service";
+import { lockOrderForUpdate } from "./postgres-transaction.service";
 import { relationId } from "./relation-id.util";
 import { type InvoiceRef, invoiceRefOf, invoicesOfRefs, type InvoiceTarget } from "./target-invoice-state.service";
 
 /** What a target owes now and until when, read under the target's row lock. */
 type TargetDue = { amount: number; customerId: number; expiresAt: string | null };
 
-/** The `payments` row of a target: an order has one `full` payment, a custom order one per purpose. */
+/** The `payments` row of a target: an order has one `full` payment. */
 export function paymentWhere(target: InvoiceTarget): Where {
   return match(target)
     .with({ targetType: "order", }, ({ orderId, }): Where => ({ order: { equals: orderId, }, }))
-    .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }): Where => ({
-      and: [{ customOrder: { equals: customOrderId, }, }, { purpose: { equals: purpose, }, }],
-    }))
     .exhaustive();
 }
 
 /**
- * Locks the target row and reads what it owes now: the order's `finalAmount` until `paymentDeadline`, the
- * custom order's deposit until `depositDeadline`, or its balance with no deadline. Throws when the row is gone.
+ * Locks the target row and reads what it owes now: the order's `finalAmount` until `paymentDeadline`.
+ * Throws when the row is gone.
  */
 async function lockTargetDue(req: PayloadRequest, target: InvoiceTarget): Promise<TargetDue> {
   return match(target)
@@ -38,28 +34,6 @@ async function lockTargetDue(req: PayloadRequest, target: InvoiceTarget): Promis
       const order = await req.payload.findByID({ collection: "orders", depth: 0, id: orderId, overrideAccess: true, req, });
 
       return { amount: locked.finalAmount, customerId: relationId(order.customer), expiresAt: locked.paymentDeadline, };
-    })
-    .with({ targetType: "custom-order", }, async ({ customOrderId, purpose, }): Promise<TargetDue> => {
-      const locked = await lockCustomOrderForUpdate(req, customOrderId);
-
-      if (!locked) throw new Error("CUSTOM_ORDER_NOT_FOUND");
-      const customOrder = await req.payload.findByID({
-        collection: "custom-orders",
-        depth: 0,
-        id: customOrderId,
-        overrideAccess: true,
-        req,
-      });
-      const customerId = relationId(customOrder.customer);
-
-      return match(purpose)
-        .with("deposit", (): TargetDue => ({ amount: locked.depositAmount, customerId, expiresAt: locked.depositDeadline, }))
-        .with("balance", async (): Promise<TargetDue> => ({
-          amount: customOrderBalance(locked, capturedAmount(await customOrderPayments(req, locked.id), "deposit")),
-          customerId,
-          expiresAt: null,
-        }))
-        .exhaustive();
     })
     .exhaustive();
 }
@@ -80,7 +54,7 @@ async function inTransaction<T>(req: PayloadRequest, work: () => Promise<T>): Pr
   }
 }
 
-/** What the target owes now, in Toman; zero or negative when nothing is due (a balance the deposit covers). */
+/** What the target owes now, in Toman; zero or negative when nothing is due. */
 export function targetAmountDue(req: PayloadRequest, target: InvoiceTarget): Promise<number> {
   return inTransaction(req, async () => (await lockTargetDue(req, target)).amount);
 }
@@ -100,11 +74,6 @@ async function targetPayment(req: PayloadRequest, target: InvoiceTarget, amount:
   if (!existing) {
     const key = match(target)
       .with({ targetType: "order", }, ({ orderId, }) => ({ order: orderId, purpose: "full" as const, targetType: "order" as const, }))
-      .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }) => ({
-        customOrder: customOrderId,
-        purpose,
-        targetType: "custom-order" as const,
-      }))
       .exhaustive();
 
     return req.payload.create({
@@ -161,7 +130,7 @@ function storedToman(amount: { amount?: number | null; unit?: string | null }): 
  * row first (target -> payment -> invoice), runs on the caller's transaction or its own.
  *
  * - An open invoice that matches the amount due (Toman, `IRT`) and the deadline is reused.
- * - An open invoice that no longer matches (a changed balance) is cancelled and replaced.
+ * - An open invoice that no longer matches (a changed amount) is cancelled and replaced.
  * - A cancelled invoice is replaced. Any other status (paid, refunded) is returned as is: the target already
  *   collected through it, and the caller decides whether it is still payable.
  *

@@ -6,8 +6,8 @@ import { currentTraceId, withApiJobLogging, withApiRequestLogging } from "./logg
 test(
   "outbound API responses forbid caching while preserving CORS and cookies", async () => {
     const response = await withApiRequestLogging(
-      new Request("https://api.kolahatbox.ir/rpc/cart"), async () => {
-        const headers = new Headers({ "Access-Control-Allow-Origin": "https://kolahatbox.ir", });
+      new Request("https://api.example.com/rpc/cart"), async () => {
+        const headers = new Headers({ "Access-Control-Allow-Origin": "https://example.com", });
         headers.append(
           "Set-Cookie", "one=1; HttpOnly"
         );
@@ -24,7 +24,7 @@ test(
       response.headers.get("Cache-Control"), "private, no-store"
     );
     assert.equal(
-      response.headers.get("Access-Control-Allow-Origin"), "https://kolahatbox.ir"
+      response.headers.get("Access-Control-Allow-Origin"), "https://example.com"
     );
     assert.equal(
       response.headers.getSetCookie().length, 2
@@ -35,7 +35,7 @@ test(
 test(
   "unhandled API errors also forbid caching", async () => {
     const response = await withApiRequestLogging(
-      new Request("https://api.kolahatbox.ir/rpc/cart"), async () => { throw new Error("test failure"); }
+      new Request("https://api.example.com/rpc/cart"), async () => { throw new Error("test failure"); }
     );
     assert.equal(
       response.status, 500

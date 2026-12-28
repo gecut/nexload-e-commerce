@@ -68,9 +68,7 @@ const allSections: HomeSection[] = [
   { key: "brands", variant: "marquee" },
   { key: "categories", variant: "tiles" },
   { key: "products", variant: "band" },
-  { key: "custom-order", variant: "panel" },
   { key: "banner", variant: "split" },
-  { key: "portfolio", variant: "gallery" },
   { key: "articles", variant: "carousel" },
   { key: "faq", variant: "hub" },
 ];
@@ -81,7 +79,7 @@ function compose(sections: HomeSection[], changes: Partial<LandingData> = {}) {
   return composeHome({ ...landing, ...changes, home: { ...landing.home, sections } });
 }
 
-/** Every order of the list, one at a time: nine sections have 362,880. */
+/** Every order of the list, one at a time: seven sections have 5,040. */
 function* ordersOf(sections: HomeSection[]): Generator<HomeSection[]> {
   if (sections.length <= 1) {
     yield sections;
@@ -102,7 +100,7 @@ test("in every order the arrow leads to the first section, and only a band at an
     const spaced = sections.flatMap(({ space }, index) => (space.after || space.before ? [index] : []));
     const band = sections[bandIndex];
 
-    // One plain condition: 362,880 deep comparisons would take most of a minute.
+    // One plain condition, because thousands of deep comparisons are slow.
     const isRight =
       heroTarget === order[0]?.key
       && sections.length === order.length
@@ -115,7 +113,7 @@ test("in every order the arrow leads to the first section, and only a band at an
     orders += 1;
   }
 
-  assert.equal(orders, 362_880);
+  assert.equal(orders, 5_040);
 });
 
 test("the products on white touch no blue, so they never get extra space", () => {
@@ -169,6 +167,6 @@ test("the default page without data keeps our own sections", () => {
 
   assert.deepEqual(
     sections.map(({ section }) => section.key),
-    ["about", "custom-order", "banner", "portfolio"],
+    ["about", "banner"],
   );
 });

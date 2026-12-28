@@ -55,7 +55,7 @@ ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
-# The uploads: public pictures, and the private files of custom orders and returns. A new volume that is mounted here
+# The uploads: public pictures, and the private photos of returns. A new volume that is mounted here
 # takes the owner of the folder.
 RUN mkdir -p /app/apps/cms/media /app/apps/cms/private && chown -R nextjs:nodejs /app/apps
 

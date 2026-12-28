@@ -8,7 +8,7 @@ export const settingsViews: Record<string, AdminView> = {
       { fields: ["title", ["code", "provider"], "description", "deliveryEstimate"], section: "معرفی" },
       { fields: [["price", "freeAbove"], "paymentMode"], section: "هزینه" },
       {
-        fields: ["availableIn", "provinces", ["minimumOrderAmount", "maximumOrderAmount"], "minimumItemCount"],
+        fields: ["provinces", ["minimumOrderAmount", "maximumOrderAmount"], "minimumItemCount"],
         section: "محدودیت‌ها",
       },
       { fields: ["trackingUrlTemplate"], section: "پیگیری مرسوله" },
@@ -35,12 +35,6 @@ export const settingsGlobalViews: Record<string, FormEntry[]> = {
     "inventory",
   ],
   "contact-channels": ["channels", "bannerText"],
-  "custom-order-settings": [
-    "quantityTiers",
-    "fullBoltDiscountBasisPoints",
-    { fields: [["depositRateBasisPoints", "depositTimeoutHours"]], section: "بیعانه" },
-    { fields: [["allowedFileExtensions", "maxFileSizeMb"]], section: "فایل طرح" },
-  ],
   "sms-settings": [
     { sidebar: ["enabled"] },
     // The component `smsCredit` shows it. As a field, every save would send the credit back that the form was opened with.
@@ -59,9 +53,6 @@ export const settingsGlobalViews: Record<string, FormEntry[]> = {
         "orderExpired",
         "paymentNotAccepted",
         "refundIssued",
-        "customOrderDepositPaid",
-        "customOrderBalanceReady",
-        "customOrderShipped",
         "returnApproved",
         "returnRejected",
         "backInStock",

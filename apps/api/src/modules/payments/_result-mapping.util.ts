@@ -9,7 +9,7 @@ export type DescribeAttemptOutput = Awaited<ReturnType<typeof cms.operations.pay
 
 /**
  * The query of the API -> web `/payment/result` redirect: the outcome, the target it is about, and the refusal reason.
- * An order reads `target=order&orderId=…`; a custom order reads `target=custom-order&customOrderId=…&purpose=…`.
+ * An order reads `target=order&orderId=…`.
  */
 export function paymentResultQuery (
   outcome: PaymentResultOutcome,
@@ -26,16 +26,6 @@ export function paymentResultQuery (
         { targetType: "order", }, ({ orderId, }) => { query.set(
           "orderId", String(orderId)
         ); }
-      )
-      .with(
-        { targetType: "custom-order", }, ({ customOrderId, purpose, }) => {
-          query.set(
-            "customOrderId", String(customOrderId)
-          );
-          query.set(
-            "purpose", purpose
-          );
-        }
       )
       .exhaustive();
   }

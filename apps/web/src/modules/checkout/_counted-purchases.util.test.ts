@@ -35,7 +35,7 @@ test("the marker holds order ids alone and does not grow without end", () => {
 test("a broken marker is replaced", () => {
   const storage = memoryStorage();
 
-  storage.setItem("kb:counted-purchases", "{oops");
+  storage.setItem("shop:counted-purchases", "{oops");
   assert.equal(countPurchase(42, storage), true);
   assert.equal(isPurchaseCounted(42, storage), true);
 });

@@ -7,7 +7,7 @@ const { maxLength, minLength, pattern } = orderBounds.trackingCode;
 
 /**
  * The tracking code as it is stored, or the sentence that says what is wrong with it. Digits become Latin, and the
- * spaces and the invisible direction marks of a copied code go. Custom orders have the same bounds.
+ * spaces and the invisible direction marks of a copied code go.
  */
 export function checkTrackingCode(
   text: string,

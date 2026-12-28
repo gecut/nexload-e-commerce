@@ -78,6 +78,10 @@ In this repository, apps reach `@nexload-sdk/logger` through `@repo/observabilit
 
 Detail: `docs/design/DESIGN-SKILLS.md` §1.1 and §5.
 
+### Shop identity
+
+This repository is a neutral template. The name, the texts and the two colours of the shop stand in `packages/schema/src/modules/content/shop-identity.constants.ts`, the logo in `brand/mark.svg` (`pnpm brand:build`), the pictures of the site in `apps/web/assets/source/shop`. Never write a shop name, a domain or a brand colour anywhere else. Keep `docs/operations/NEW-SHOP.md` true when one of these places changes.
+
 ### SDK ownership
 
 Each concern below has one owner package. The current adoption status of each package is in `docs/architecture/NEXLOAD-SDK-ADOPTION.md`. Do not add new hand-written code for a concern that has an owner; when the package is not adopted yet, follow the adoption plan instead of extending the local implementation.
@@ -162,6 +166,7 @@ pnpm check-cycles
 pnpm check-payload-schema-coverage
 pnpm check-nexload-adoption
 pnpm check-doctrine-names
+pnpm brand:check
 pnpm build:ci
 ```
 

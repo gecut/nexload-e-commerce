@@ -49,6 +49,11 @@
       "import": "./src/modules/returns/labels.constants.ts",
       "default": "./src/modules/returns/labels.constants.js"
     },
+    "./shop-identity": {
+      "types": "./src/modules/content/shop-identity.constants.ts",
+      "import": "./src/modules/content/shop-identity.constants.ts",
+      "default": "./src/modules/content/shop-identity.constants.js"
+    },
     "./sms-templates": {
       "types": "./src/modules/sms/templates.constants.ts",
       "import": "./src/modules/sms/templates.constants.ts",
@@ -58,11 +63,6 @@
       "types": "./src/modules/payments/zibal.constants.ts",
       "import": "./src/modules/payments/zibal.constants.ts",
       "default": "./src/modules/payments/zibal.constants.js"
-    },
-    "./custom-orders": {
-      "types": "./src/modules/custom-orders/index.ts",
-      "import": "./src/modules/custom-orders/index.ts",
-      "default": "./src/modules/custom-orders/index.js"
     }
   },
   "scripts": {

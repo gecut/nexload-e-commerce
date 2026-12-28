@@ -24,7 +24,7 @@ export function BannerPhoto({ media, sizes }: BannerPhotoProps) {
   if (media === null || media.url === failedUrl) {
     return (
       <StaticImage
-        alt="کلاه‌هایی در رنگ‌ها و پارچه‌های گوناگون"
+        alt="چند کالای فروشگاه کنار هم"
         className="object-cover"
         fill
         sizes={sizes}

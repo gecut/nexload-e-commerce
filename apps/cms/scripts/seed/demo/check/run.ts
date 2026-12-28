@@ -6,8 +6,7 @@ import { createLocalReq } from "payload";
 import type { SeedRuntime } from "../../seed-helpers";
 import type { ShopRule } from "./rule";
 
-import { customOrderRules } from "./custom-order-rules";
-import { checkDemoCustomOrders, checkDemoOrders } from "./demo-orders";
+import { checkDemoOrders } from "./demo-orders";
 import { orderRules } from "./order-rules";
 import { paymentRules } from "./payment-rules";
 import { shopRules } from "./shop-rules";
@@ -53,10 +52,9 @@ export async function checkDemoShop({ now, payload }: SeedRuntime, opening: Read
   const req = await createLocalReq({}, payload);
   const database = payload.db.drizzle;
   const problems = [
-    ...await checkRules(database, [...orderRules, ...paymentRules, ...customOrderRules, ...shopRules(now)]),
+    ...await checkRules(database, [...orderRules, ...paymentRules, ...shopRules(now)]),
     ...await checkStock(database, opening),
     ...await checkDemoOrders(req),
-    ...await checkDemoCustomOrders(req),
   ];
 
   if (problems.length > 0) throw new Error(`The demo shop does not agree with itself:\n- ${problems.join("\n- ")}`);

@@ -32,6 +32,6 @@ export async function generateCatalogIndexRouteMetadata({
     description: `محصولات منتشرشده ${BRAND_NAME} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`,
     robots: filtered ? { follow: true, index: false } : undefined,
     title:
-      page > 1 ? `فروشگاه کلاه - صفحه ${formatNumber(page)}` : "فروشگاه کلاه",
+      page > 1 ? `همه محصولات - صفحه ${formatNumber(page)}` : "همه محصولات",
   };
 }

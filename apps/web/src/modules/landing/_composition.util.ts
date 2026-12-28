@@ -27,7 +27,7 @@ function hasContent({ key }: HomeSection, landing: LandingData): boolean {
     .with("products", () => landing.featuredProducts.length > 0)
     .with("articles", () => landing.latestArticles.length > 0)
     .with("faq", () => landing.faqs.length > 0)
-    .with(P.union("about", "custom-order", "banner", "portfolio"), () => true)
+    .with(P.union("about", "banner"), () => true)
     .exhaustive();
 }
 

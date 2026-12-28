@@ -206,7 +206,6 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
 // The table of design section 2.2, written out here so that the test can disagree with the code.
 const menuGroups = {
   "محصولات و تخفیف": ["product-variants", "categories", "brands", "tags", "media", "discounts"],
-  "گزینه‌های سفارش اختصاصی": ["hat-models", "fabrics", "hat-sizes", "decoration-methods", "custom-order-settings"],
   "محتوای سایت": ["articles", "article-categories", "pages", "faqs", "home-page", "navigation", "contact-channels", "legal-pages"],
   "پرداخت و بازگشت وجه": [
     "order-refunds",
@@ -214,7 +213,6 @@ const menuGroups = {
     "payment-attempts",
     "payment-refunds",
     "payment-settlements",
-    "custom-order-adjustments",
   ],
   "تنظیمات فروشگاه": [
     "shipping-methods",
@@ -233,7 +231,7 @@ test("payload config groups the admin nav by task", async () => {
   const entities = [...config.collections, ...config.globals];
   const groupOf = (slug: string) => entities.find((entity) => entity.slug === slug)?.admin.group;
 
-  for (const slug of ["orders", "custom-orders", "order-returns", "reviews", "inquiries", "products", "customers"]) {
+  for (const slug of ["orders", "order-returns", "reviews", "inquiries", "products", "customers"]) {
     assert.equal(groupOf(slug), false, `${slug} stands in the daily block`);
   }
 
@@ -248,10 +246,9 @@ test("payload config groups the admin nav by task", async () => {
   ));
 
   assert.deepEqual(visibleElsewhere.map(({ slug }) => slug), []);
-  assert.equal(groupOf("custom-order-files"), undefined);
 });
 
-test("the menu shows the seven groups in their order", async () => {
+test("the menu shows the six groups in their order", async () => {
   const config = await configPromise;
   // Payload adds hidden collections of its own, with a group that nobody sees.
   const groups = config.collections
@@ -261,17 +258,12 @@ test("the menu shows the seven groups in their order", async () => {
   assert.deepEqual([...new Set(groups)], Object.keys(menuGroups));
 });
 
-test("support does not see the ten pages of B3", async () => {
+test("support does not see the five pages of B3", async () => {
   const config = await configPromise;
   const adminPages = [
-    "hat-models",
-    "fabrics",
-    "hat-sizes",
-    "decoration-methods",
     "notifications",
     "store-settings",
     "commerce-policy",
-    "custom-order-settings",
     "legal-pages",
     "staff",
   ];
@@ -322,7 +314,6 @@ test("the daily pages have the names of the menu", async () => {
   const config = await configPromise;
   const namesOf = (slug: string) => config.collections.find((collection) => collection.slug === slug)?.labels;
 
-  assert.deepEqual(namesOf("custom-orders"), { plural: "سفارش اختصاصی", singular: "سفارش اختصاصی" });
   assert.deepEqual(namesOf("reviews"), { plural: "نظرها", singular: "نظر" });
   assert.deepEqual(namesOf("inquiries"), { plural: "پیام‌ها", singular: "پیام" });
 });
@@ -344,19 +335,6 @@ test("nobody can type into the account of a stored refund", async () => {
     }, name);
     assert.equal(admin.readOnly, true, name);
   }
-});
-
-test("payload config names the parts of a custom order as its customer reads them", async () => {
-  const config = await configPromise;
-  const labelOf = (slug: string, name: string) => {
-    const field = config.collections.find((collection) => collection.slug === slug)?.flattenedFields.find((one) => one.name === name);
-
-    return field && "label" in field ? field.label : undefined;
-  };
-
-  // «مبلغ کل» of the panel is another amount: with the shipping and the changes.
-  assert.equal(labelOf("custom-orders", "orderTotal"), "جمع سفارش");
-  assert.equal(labelOf("custom-order-adjustments", "reason"), "دلیل تغییر مبلغ (مشتری این متن را می‌بیند)");
 });
 
 test("payload config gives the SDK collections Persian names and field labels", async () => {
@@ -383,7 +361,6 @@ test("payload config keeps the order of the collections that share an index name
   const position = (slug: string) => config.collections.findIndex((collection) => collection.slug === slug);
 
   assert.ok(position("wishlist-items") < position("reviews"));
-  assert.ok(position("orders") < position("custom-orders"));
 });
 
 // Payload adds these after the plugins ran, so the presentation plugin never sees them. Nobody is shown them.
@@ -488,7 +465,6 @@ test("the edit tab shows only beside the versions tab", async () => {
 
 const orderPages = [
   { panel: "orderActions", slug: "orders" },
-  { panel: "customOrderActions", slug: "custom-orders" },
 ];
 
 for (const { panel, slug } of orderPages) {

@@ -36,27 +36,21 @@ const fieldProps = (payload: object, role: "admin" | "employee", data: object = 
   { data, payload, req: { payload, user: fixtureStaffUser(role) } } as unknown as UIFieldServerProps
 );
 
-const targets = [
-  { href: "/admin/collections/orders/7", payment: { customOrder: null, order: 7 }, what: "an order" },
-  { href: "/admin/collections/custom-orders/9", payment: { customOrder: 9, order: null }, what: "a custom order" },
-];
+void test("a refund leads to its order from its row and from its own page", async () => {
+  const { payload } = shopWith({ order: 7 });
+  const cell = renderCard(await RefundOrderLinkCell(cellProps(payload, { id: 3, payment: 5 })));
+  const field = renderCard(await RefundOrderLinkField(fieldProps(payload, "admin")));
+  const link = { href: "/admin/collections/orders/7", text: "باز کردن سفارش" };
 
-for (const { href, payment, what } of targets) {
-  void test(`the refund of ${what} leads there from its row and from its own page`, async () => {
-    const { payload } = shopWith(payment);
-    const cell = renderCard(await RefundOrderLinkCell(cellProps(payload, { id: 3, payment: 5 })));
-    const field = renderCard(await RefundOrderLinkField(fieldProps(payload, "admin")));
-
-    assert.deepEqual(linksOf(cell), [{ href, text: "باز کردن سفارش" }]);
-    assert.ok(!cell.includes(HELP));
-    assert.deepEqual(linksOf(field), [{ href, text: "باز کردن سفارش" }]);
-    assert.ok(field.includes(HELP));
-  });
-}
+  assert.deepEqual(linksOf(cell), [link]);
+  assert.ok(!cell.includes(HELP));
+  assert.deepEqual(linksOf(field), [link]);
+  assert.ok(field.includes(HELP));
+});
 
 for (const status of ["paid", "rejected"]) {
   void test(`a refund that is ${status} keeps the button, without the help to settle it`, async () => {
-    const { payload } = shopWith({ customOrder: null, order: 7 });
+    const { payload } = shopWith({ order: 7 });
     const field = renderCard(await RefundOrderLinkField(fieldProps(payload, "admin", { ...pending, status })));
 
     assert.deepEqual(linksOf(field), [{ href: "/admin/collections/orders/7", text: "باز کردن سفارش" }]);
@@ -65,7 +59,7 @@ for (const status of ["paid", "rejected"]) {
 }
 
 void test("a row reads only the target of its payment, once", async () => {
-  const { calls, payload } = shopWith({ customOrder: null, order: 7 });
+  const { calls, payload } = shopWith({ order: 7 });
 
   await RefundOrderLinkCell(cellProps(payload, { id: 3, payment: 5 }));
 
@@ -75,12 +69,12 @@ void test("a row reads only the target of its payment, once", async () => {
     disableErrors: true,
     id: 5,
     overrideAccess: true,
-    select: { customOrder: true, order: true },
+    select: { order: true },
   }]);
 });
 
 void test("the page of a refund reads with the rights of the person who looks", async () => {
-  const { calls, payload } = shopWith({ customOrder: null, order: 7 });
+  const { calls, payload } = shopWith({ order: 7 });
   const props = fieldProps(payload, "admin");
 
   await RefundOrderLinkField(props);
@@ -96,7 +90,7 @@ void test("somebody who is no admin gets nothing on the page of a refund, and no
   assert.equal(await RefundOrderLinkField(fieldProps(payload, "employee")), null);
 });
 
-for (const [what, payment] of [["is gone", null], ["pays for nothing", { customOrder: null, order: null }]] as const) {
+for (const [what, payment] of [["is gone", null], ["pays for nothing", { order: null }]] as const) {
   void test(`a payment that ${what} leaves a dash and no link`, async () => {
     const { payload } = shopWith(payment);
     const cell = renderCard(await RefundOrderLinkCell(cellProps(payload, { id: 3, payment: 5 })));

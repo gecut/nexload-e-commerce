@@ -4,7 +4,7 @@ import test from "node:test";
 import { addRecentSearch, clearRecentSearches, readRecentSearches } from "./_recent-searches.util";
 
 function memoryStorage(initial?: string): Storage {
-  const data = new Map<string, string>(initial === undefined ? [] : [["kb:recent-searches", initial]]);
+  const data = new Map<string, string>(initial === undefined ? [] : [["shop:recent-searches", initial]]);
 
   return {
     clear: () => data.clear(),
@@ -43,7 +43,7 @@ test("blank, symbol-only, emoji-only and one-character queries are not saved", (
 
   for (const raw of ["   ", "؟؟", "😀😀", "!!", "ک"]) addRecentSearch(raw, storage);
   assert.deepEqual(readRecentSearches(storage), []);
-  assert.equal(storage.getItem("kb:recent-searches"), null);
+  assert.equal(storage.getItem("shop:recent-searches"), null);
 });
 
 test("corrupt JSON reads as []", () => {

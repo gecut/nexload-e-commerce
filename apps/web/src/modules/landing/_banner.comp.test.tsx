@@ -43,6 +43,6 @@ for (const variant of ["split", "overlay"] as const) {
 test("without a photo of staff the banner shows ours", () => {
   const html = renderToStaticMarkup(<BannerSection image={null} variant="split" />);
 
-  assert.match(html, /\/_assets\/kolahatbox\/banner-default-/);
+  assert.match(html, /\/_assets\/shop\/banner-default-/);
   assert.match(html, /<img[^>]*alt="[^"]+"/);
 });

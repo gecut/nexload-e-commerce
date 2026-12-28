@@ -372,7 +372,7 @@ html,
   background: var(--accent);
 }
 
-.admin-brand__tile svg {
+.admin-brand__tile img {
   width: 26px;
   height: auto;
 }
@@ -383,7 +383,7 @@ html,
   border-radius: var(--radius-soft-sm);
 }
 
-.admin-brand__tile--icon svg {
+.admin-brand__tile--icon img {
   width: 18px;
 }
 

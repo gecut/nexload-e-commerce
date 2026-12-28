@@ -29,29 +29,21 @@ test("every seed article has Persian text in its body and its excerpt", async ()
 
   const offenders = posts
     .filter((post) => !persianLetter.test(post.excerpt) || !persianLetter.test(post.blocks.map(blockText).join(" ")))
-    .map((post) => post.id);
+    .map((post) => post.slug);
 
   assert.deepEqual(offenders, []);
 });
 
-// A product must be publishable, and publishing needs at least one category (product publish invariant).
-test("every seed product is filed under at least one category", async () => {
-  const { products } = await loadSourceData();
-
-  assert.ok(products.length > 0);
-  assert.deepEqual(products.filter((product) => seedCategoryKeys(product).length === 0).map((product) => product.slug), []);
-});
-
 test("a seed asset name keeps no trailing -N for Payload to rewrite", () => {
-  assert.equal(seedAssetFilename("/images/products/klt-50574-1.webp"), "seed-products-klt-50574_1.webp");
+  assert.equal(seedAssetFilename("/images/products/mug-50574-1.webp"), "seed-products-mug-50574_1.webp");
   assert.equal(seedAssetFilename("/images/blog/cover.jpg"), "seed-blog-cover.jpg");
 });
 
 test("a seed upload matches its asset after a WebP conversion or a duplicate counter", () => {
-  assert.equal(isSeedAssetUpload("seed-products-klt-50574_1.webp", "seed-products-klt-50574_1.jpg"), true);
-  assert.equal(isSeedAssetUpload("seed-products-klt-50574_1-3.webp", "seed-products-klt-50574_1.jpg"), true);
-  assert.equal(isSeedAssetUpload("seed-products-klt-50574_2.webp", "seed-products-klt-50574_1.jpg"), false);
-  assert.equal(isSeedAssetUpload("seed-products-klt-50574_10.webp", "seed-products-klt-50574_1.jpg"), false);
+  assert.equal(isSeedAssetUpload("seed-products-mug-50574_1.webp", "seed-products-mug-50574_1.jpg"), true);
+  assert.equal(isSeedAssetUpload("seed-products-mug-50574_1-3.webp", "seed-products-mug-50574_1.jpg"), true);
+  assert.equal(isSeedAssetUpload("seed-products-mug-50574_2.webp", "seed-products-mug-50574_1.jpg"), false);
+  assert.equal(isSeedAssetUpload("seed-products-mug-50574_10.webp", "seed-products-mug-50574_1.jpg"), false);
 });
 
 test("no two seed assets can match the same upload", async () => {

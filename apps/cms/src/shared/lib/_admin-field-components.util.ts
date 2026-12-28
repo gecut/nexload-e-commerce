@@ -174,8 +174,6 @@ const withClass = (field: Field, name: string): Field => {
  */
 const copiedTexts = new Set(["code", "email", "phone", "receptor", "refNumber", "sku", "trackingCode"]);
 const codeTitledCollections = new Set<string>([
-  "custom-order-files",
-  "custom-orders",
   "customers",
   "discounts",
   "media",

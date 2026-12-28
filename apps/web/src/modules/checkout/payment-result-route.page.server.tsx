@@ -58,22 +58,13 @@ export async function PaymentResult({
   loadPayment = loadStoredPayment,
   searchParams,
 }: PaymentResultPageProps) {
-  const { customOrderNumber, result } = await confirmPaymentResult(readPaymentResult(await searchParams), loadPayment);
-  const { description, title, tone } = paymentResultCopy(result, customOrderNumber);
+  const result = await confirmPaymentResult(readPaymentResult(await searchParams), loadPayment);
+  const { description, title, tone } = paymentResultCopy(result);
   const mark = outcomeMark(tone);
   const countedOrderId = clientEnv.analytics === null ? null : purchasedOrderId(result);
-  const orderAction = match(result.target)
-    .with({ target: "order" }, ({ orderId }) => ({
-      href: orderId ? `/profile/orders/${encodeURIComponent(orderId)}` : "/profile/orders",
-      label: orderId ? "مشاهده سفارش" : "مشاهده سفارش‌ها",
-    }))
-    .with({ target: "custom-order" }, ({ customOrderId: rawId }) => ({
-      href: rawId
-        ? `/profile/custom-orders/${encodeURIComponent(rawId)}`
-        : "/profile/custom-orders",
-      label: rawId ? "مشاهدهٔ سفارش" : "مشاهدهٔ سفارش‌های اختصاصی",
-    }))
-    .exhaustive();
+  const orderAction = result.orderId
+    ? { href: `/profile/orders/${encodeURIComponent(result.orderId)}`, label: "مشاهده سفارش" }
+    : { href: "/profile/orders", label: "مشاهده سفارش‌ها" };
 
   return (
     <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">

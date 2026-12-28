@@ -26,7 +26,6 @@ type RailSetup = {
 
 const names = {
   customers: "مشتریان",
-  "custom-orders": "سفارش اختصاصی",
   inquiries: "پیام‌ها",
   orders: "سفارش‌ها",
   products: "محصولات",
@@ -83,13 +82,12 @@ const linkTo = (links: Awaited<ReturnType<typeof renderLinks>>, slug: string) =>
   return link;
 };
 
-void test("the start page comes first, then the six daily lists in their order", async () => {
+void test("the start page comes first, then the five daily lists in their order", async () => {
   const links = await renderLinks({});
 
   assert.deepEqual(links.map(({ href, text }) => [text, href]), [
     ["شروع کار", "/admin"],
     ["سفارش‌ها", "/admin/collections/orders"],
-    ["سفارش اختصاصی", "/admin/collections/custom-orders"],
     ["نظرها", "/admin/collections/reviews"],
     ["پیام‌ها", "/admin/collections/inquiries"],
     ["محصولات", "/admin/collections/products"],
@@ -100,15 +98,14 @@ void test("the start page comes first, then the six daily lists in their order",
 void test("a link carries the sum of its waiting queues, and zero shows nothing", async () => {
   const links = await renderLinks({
     counts: {
-      "custom-orders:deposit-paid": 1,
-      "custom-orders:ready-to-ship": 1,
+      "inquiries:new": 2,
       "orders:paid": 2,
       "orders:processing": 3,
     },
   });
 
   assert.equal(linkTo(links, "orders").text, "سفارش‌ها۵");
-  assert.equal(linkTo(links, "custom-orders").text, "سفارش اختصاصی۲");
+  assert.equal(linkTo(links, "inquiries").text, "پیام‌ها۲");
   assert.equal(linkTo(links, "reviews").text, "نظرها");
   assert.doesNotMatch(linkTo(links, "reviews").content, /rail-count/u);
 });

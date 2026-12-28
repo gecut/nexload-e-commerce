@@ -40,19 +40,14 @@ export async function writePaymentOutbox(
 function targetLogFields(target: InvoiceTarget) {
   return match(target)
     .with({ targetType: "order", }, ({ orderId, }) => ({ orderId, targetType: target.targetType, }))
-    .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }) => ({
-      customOrderId,
-      purpose,
-      targetType: target.targetType,
-    }))
     .exhaustive();
 }
 
 /**
  * Books a capture the target cannot take: paid late (target closed, already paid, invoice ended) or with a wrong
  * amount. The amount is added to `paidAmount` either way. An order gets a `verification-incident` refund of the
- * captured amount and, for a late payment, `payment.rejected` so the customer hears why; a custom order keeps
- * today's rule: the capture is recorded and refunded outside the site. Logs the incident after commit.
+ * captured amount and, for a late payment, `payment.rejected` so the customer hears why. Logs the
+ * incident after commit.
  */
 export async function bookIncident(
   req: PayloadRequest,
@@ -68,14 +63,9 @@ export async function bookIncident(
 
       return { orderId, paymentId, refundId, };
     })
-    .with({ targetType: "custom-order", }, async () => {
-      if (incident.amount > 0) await addCapture(req, paymentId, incident.amount, () => "paid");
-
-      return null;
-    })
     .exhaustive();
 
-  if (incident.kind === "late" && target.targetType === "order") {
+  if (incident.kind === "late") {
     await writePaymentOutbox(req, paymentId, {
       payload: { orderId: target.orderId, reason: await lateRejection(req, target), },
       type: "payment.rejected",

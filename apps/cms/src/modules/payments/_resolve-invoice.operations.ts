@@ -5,13 +5,11 @@ import { match } from "ts-pattern";
 
 import { requireCustomer } from "@/modules/auth";
 import {
-  customOrderInvoiceRefs,
   ensureTargetInvoice,
   hasPaidInvoice,
   hasVerifyingInvoiceAttempt,
   invoiceRefOf,
   type InvoiceTarget,
-  lockCustomOrderForUpdate,
   lockOrderForUpdate,
   relationId,
   targetAmountDue,
@@ -27,18 +25,12 @@ type ResolveErrors = ResolveArgs["errors"];
 function invoiceTargetOf(target: ResolveArgs["input"]["target"]): InvoiceTarget {
   return match(target)
     .with({ targetType: "order", }, ({ orderId, }): InvoiceTarget => ({ orderId: Number(orderId), purpose: "full", targetType: "order", }))
-    .with({ targetType: "custom-order", }, ({ customOrderId, purpose, }): InvoiceTarget => ({
-      customOrderId: Number(customOrderId),
-      purpose,
-      targetType: "custom-order",
-    }))
     .exhaustive();
 }
 
 /**
  * Checks the caller owns the target and locks it, then whether it takes a payment now: an order while
- * `pending-payment` before its deadline, a deposit while `awaiting-deposit` before its deadline, a balance while
- * `awaiting-balance`. Answers the target-wide invoice refs a running verification is looked up on.
+ * `pending-payment` before its deadline. Answers the target-wide invoice refs a running verification is looked up on.
  */
 async function lockPayableTarget(req: PayloadRequest, errors: ResolveErrors, target: InvoiceTarget, customerId: number) {
   return match(target)
@@ -55,28 +47,6 @@ async function lockPayableTarget(req: PayloadRequest, errors: ResolveErrors, tar
       if (!payable) throw errors.CONFLICT({ data: { reason: "not-payable", }, });
 
       return [invoiceRefOf(target)];
-    })
-    .with({ targetType: "custom-order", }, async ({ customOrderId, purpose, }) => {
-      const customOrder = await req.payload.findByID({
-        collection: "custom-orders",
-        depth: 0,
-        id: customOrderId,
-        overrideAccess: true,
-        req,
-      });
-
-      if (relationId(customOrder.customer) !== customerId) throw errors.FORBIDDEN();
-      const locked = await lockCustomOrderForUpdate(req, customOrderId);
-
-      if (!locked) throw errors.NOT_FOUND();
-      const payable = match(purpose)
-        .with("deposit", () => locked.status === "awaiting-deposit" && Date.parse(locked.depositDeadline) > Date.now())
-        .with("balance", () => locked.status === "awaiting-balance")
-        .exhaustive();
-
-      if (!payable) throw errors.CONFLICT({ data: { reason: "not-payable", }, });
-
-      return customOrderInvoiceRefs(customOrderId);
     })
     .exhaustive();
 }

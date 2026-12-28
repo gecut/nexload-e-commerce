@@ -1,105 +1,33 @@
 import type { TagGroup } from "@repo/schema/catalog/tag";
 
-import type { SourceProduct } from "./source-data";
+type SeedTag = { group: TagGroup; slug: string };
 
-import { seedSlug } from "./seed-helpers";
-
-/** The filter group of each seeded tag, by slug (owner decision 2026-12-09). */
-export const tagGroupBySlug: Record<string, TagGroup> = {
-  "accessories-and-essentials": "style",
-  "acrylic-knit": "material",
-  adult: "audience",
-  "affordable-bags": "promo",
-  autumn: "season",
-  "beret-artistic": "style",
-  bestsellers: "promo",
-  "bestselling-bags": "promo",
-  "caps-baseball": "style",
-  "cotton-yarn": "material",
-  "custom-embroidery": "customization",
-  "durable-fibers": "material",
-  "fleece-lined-cotton": "material",
-  "four-seasons": "season",
-  denim: "material",
-  general: "audience",
-  kids: "audience",
-  "knit-winter": "style",
-  "logo-print": "customization",
-  mens: "audience",
-  "milled-felt": "material",
-  "molded-plastic": "material",
-  "natural-wool": "material",
-  "pilgrimage-bags": "promo",
-  polyester: "material",
-  "practical-bags": "promo",
-  "scarf-and-hat-sets": "style",
-  "soft-wool": "material",
-  "special-discount": "promo",
-  spring: "season",
-  summer: "season",
-  "tripo-knit": "material",
-  "twill-cotton": "material",
-  unisex: "audience",
-  viscose: "material",
-  "waterproof-polyester": "material",
-  winter: "season",
-  womens: "audience",
+/** The slug and the filter group of every tag that the products of the source carry. */
+const seedTagsByTitle: Record<string, SeedTag> = {
+  "استیل": { group: "material", slug: "steel", },
+  "بی‌سیم": { group: "style", slug: "wireless", },
+  "پاییز": { group: "season", slug: "autumn", },
+  "پرفروش": { group: "promo", slug: "bestsellers", },
+  "پشم": { group: "material", slug: "wool", },
+  "تابستان": { group: "season", slug: "summer", },
+  "چوب": { group: "material", slug: "wood", },
+  "چیدمان خانه": { group: "style", slug: "home-styling", },
+  "زمستان": { group: "season", slug: "winter", },
+  "سرامیک": { group: "material", slug: "ceramic", },
+  "سفر": { group: "style", slug: "travel", },
+  "ضدآب": { group: "style", slug: "water-resistant", },
+  "کاغذ": { group: "material", slug: "paper", },
+  "کتان": { group: "material", slug: "linen", },
+  "کودک": { group: "audience", slug: "kids", },
+  "نخ پنبه": { group: "material", slug: "cotton", },
+  "هدیه": { group: "promo", slug: "gift-ideas", },
+  "یونی‌سکس": { group: "audience", slug: "unisex", },
 };
 
-/** The English slug of each seeded tag title; a title missing here gets a slug made from itself. */
-const tagSlugMap: Record<string, string> = {
-  "اکسسوری و ملزومات": "accessories-and-essentials",
-  "الیاف مقاوم": "durable-fibers",
-  "بافت اکریلیک": "acrylic-knit",
-  "بافت تریپو": "tripo-knit",
-  "بافت و زمستانی": "knit-winter",
-  "بزرگسال": "adult",
-  "بچگانه": "kids",
-  "بهار": "spring",
-  "پاییز": "autumn",
-  "پرفروش": "bestsellers",
-  "پشم طبیعی": "natural-wool",
-  "پشم نرم": "soft-wool",
-  "پلاستیک فشرده": "molded-plastic",
-  "پلی‌استر": "polyester",
-  "پلی‌استر ضدآب": "waterproof-polyester",
-  "تابستان": "summer",
-  "تخفیف ویژه": "special-discount",
-  "چاپ لوگو": "logo-print",
-  "چهارفصل": "four-seasons",
-  "زمستان": "winter",
-  "زنانه": "womens",
-  "ست شال و کلاه": "scarf-and-hat-sets",
-  "عمومی": "general",
-  "فرانسوی و هنری": "beret-artistic",
-  "فوتر کوبیده": "milled-felt",
-  "کپ و بیسبالی": "caps-baseball",
-  "کتان کج‌راه": "twill-cotton",
-  "کیف های ارزان": "affordable-bags",
-  "کیف های پرفروش": "bestselling-bags",
-  "کیف های کاربردی": "practical-bags",
-  "کیف های مناسب اربعین": "pilgrimage-bags",
-  "گلدوزی اختصاصی": "custom-embroidery",
-  "لی": "denim",
-  "مردانه": "mens",
-  "نخ پنبه": "cotton-yarn",
-  "نخ پنبه توکرک": "fleece-lined-cotton",
-  "ویسکوز": "viscose",
-  "یونی‌سکس": "unisex",
-};
+export function seedTag(title: string): SeedTag {
+  const tag = seedTagsByTitle[title];
 
-export function seedTagSlug(title: string): string {
-  return tagSlugMap[title] ?? seedSlug(title);
-}
+  if (!tag) throw new Error(`The seed tag ${title} has no slug and no group.`);
 
-/** The tag titles one source product carries, without repeats. */
-export function productTagTitles(product: SourceProduct): string[] {
-  return [...new Set([
-    ...product.tags,
-    ...product.audience,
-    ...product.seasons,
-    ...product.materials,
-    ...product.badges,
-    ...(product.customizable ? product.customizationMethods : []),
-  ])];
+  return tag;
 }

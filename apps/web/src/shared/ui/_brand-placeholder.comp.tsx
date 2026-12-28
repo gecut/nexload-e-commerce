@@ -1,4 +1,4 @@
-import { brandAssets } from "@/shared/lib";
+import { BRAND_NAME, brandAssets } from "@/shared/lib";
 
 type BrandPlaceholderProps = {
   /** The missing image's alt text. Empty means the image is decorative. */
@@ -23,7 +23,7 @@ function maskStyle(src: string): React.CSSProperties {
 
 /**
  * The stand-in for a product or article without a photo, built from the logo: a soft brand-navy
- * well with the cap-and-box mark and the wordmark under it, both in the brand navy. Sized from the
+ * well with the mark and the name of the shop under it, both in the brand navy. Sized from the
  * frame's own width (a size container), so it reads the same in a dense grid, a carousel slot or a
  * wide article header, in a square or a 16:10 frame. Flat: one tint, no edge, no shadow.
  */
@@ -38,13 +38,10 @@ export function BrandPlaceholder({ alt }: BrandPlaceholderProps) {
     >
       <div aria-hidden="true" className="flex w-2/5 max-w-48 flex-col items-center gap-2 @3xs:gap-3">
         <span
-          className="bg-accent/25 block aspect-780/592 w-1/2"
-          style={maskStyle(brandAssets.brandmarkBlack)}
+          className="bg-accent/25 block aspect-square w-1/2"
+          style={maskStyle(brandAssets.markBlack)}
         />
-        <span
-          className="bg-accent/25 block aspect-1227/169 w-full"
-          style={maskStyle(brandAssets.wordmarkBlack)}
-        />
+        <span className="type-label text-accent max-w-full opacity-50 truncate font-semibold">{BRAND_NAME}</span>
       </div>
     </div>
   );

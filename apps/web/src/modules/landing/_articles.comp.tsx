@@ -68,9 +68,9 @@ export function LatestArticlesSection({
               <ArrowLeft className="size-5" />
             </Link>
           }
-          description="فرم کلاه مناسب صورت، انتخاب جنس و نکته‌های نگهداری."
+          description="راهنمای انتخاب، نکته‌های نگهداری و تازه‌های فروشگاه."
           id="latest-articles-heading"
-          title="چطور کلاه مناسب را انتخاب و نگهداری کنیم؟"
+          title="بهتر انتخاب کنیم، بیشتر نگه داریم"
         />
       </div>
 

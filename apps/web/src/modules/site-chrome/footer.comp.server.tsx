@@ -36,7 +36,6 @@ const columns = [
     heading: BRAND_NAME,
     links: [
       ["درباره ما", "/about-us"],
-      ["نمونه‌کارها", "/portfolio"],
       ["مجله", "/blogs"],
       ["همکاری با تأمین‌کنندگان", "/cooperation"],
     ],
@@ -103,7 +102,7 @@ function FooterView({ chrome }: FooterViewProps) {
               <Image
                 alt=""
                 height={40}
-                src={brandAssets.microMark}
+                src={brandAssets.tile}
                 unoptimized
                 width={40}
               />

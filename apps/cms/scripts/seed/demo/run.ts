@@ -7,8 +7,6 @@ import type { DemoStaff } from "./staff";
 import { seedAlerts } from "./alerts";
 import { seedBaskets } from "./baskets";
 import { checkDemoShop } from "./check/run";
-import { seedCustomOrderCatalog } from "./custom-order-catalog";
-import { seedCustomOrders } from "./custom-orders";
 import { seedCustomers } from "./customers";
 import { seedDiscounts } from "./discounts";
 import { refuseRealShop } from "./guard";
@@ -48,8 +46,6 @@ export async function seedDemo(
   await seedDiscounts(runtime, clock, catalog);
   await seedOrders(runtime, shop);
   await seedReviews(runtime, shop);
-  await seedCustomOrderCatalog(runtime, catalog);
-  await seedCustomOrders(runtime, shop);
   await seedAlerts(runtime, clock, shop);
   await seedInquiries(runtime, shop);
   await seedBaskets(runtime, shop);

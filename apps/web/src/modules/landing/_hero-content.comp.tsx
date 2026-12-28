@@ -18,7 +18,7 @@ function heroCopyClasses(variant: HeroContentProps["variant"]): HeroCopyClasses 
 
 /**
  * The hero copy, centred at every width. The two actions sit side by side at every width, as equal halves
- * on a phone, so the copy stays short above the hats, and with less padding on the narrowest phones, where both labels
+ * on a phone, so the copy stays short above the cutouts, and with less padding on the narrowest phones, where both labels
  * would run over the edge; from sm they take their own width. On accent-blue ground the primary action is the
  * one white button with accent text; the secondary is a ghost that darkens the blue a little on
  * hover and press (black at 10%), which keeps its white label at 5.88:1. A white fill would drop it
@@ -31,12 +31,11 @@ export function HeroContent({ variant }: HeroContentProps) {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center text-center">
       <h1 className={cn("font-semibold text-balance", classes.title)}>
-        کلاه مناسبت را پیدا کن؛ تکی یا تعدادی، با قیمت روشن.
+        هرچه لازم داری، با قیمت روشن و موجودی واقعی.
       </h1>
 
       <p className={cn("type-body max-w-lg text-pretty", classes.line)}>
-        موجودی و قیمت هر پلهٔ تعداد را پیش از خرید ببین؛ سفارشت را آنلاین پیگیری
-        کن.
+        پیش از خرید موجودی و قیمت را ببین و سفارشت را تا تحویل آنلاین پیگیری کن.
       </p>
 
       <div className={cn("gap-inline flex w-full sm:w-auto sm:justify-center", classes.actions)}>

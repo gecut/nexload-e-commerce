@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 const links = [
   ["نمای کلی", "/profile"],
   ["سفارش‌ها", "/profile/orders"],
-  ["سفارش‌های اختصاصی", "/profile/custom-orders"],
   ["نشانی‌ها", "/profile/addresses"],
   ["علاقه‌مندی‌ها", "/profile/wish-list"],
   ["اعلان‌ها", "/profile/notifications"],

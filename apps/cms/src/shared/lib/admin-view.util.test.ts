@@ -88,12 +88,6 @@ test("a list without tabs keeps its slot", () => {
 
 // The words under the title come from the copy file, the columns from Appendix B of the design.
 const lists = {
-  "custom-orders": {
-    columns: ["number", "status", "customerSnapshot", "orderTotal", "createdAt", "totalQuantity"],
-    description:
-      "سفارش را باز کنید تا طرح، مبلغ‌ها و کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.",
-    tabs: ["deposit-paid", "design-review", "in-production", "ready-to-ship", "shipped"],
-  },
   customers: {
     columns: ["fullName", "status", "phone", "createdAt"],
     description: "مشتریان فروشگاه. برای پیدا کردن هر مشتری، شماره موبایل یا نام او را جست‌وجو کنید.",
@@ -113,7 +107,7 @@ const lists = {
   },
 } as const;
 
-for (const slug of ["custom-orders", "customers", "inquiries", "orders"] as const) {
+for (const slug of ["customers", "inquiries", "orders"] as const) {
   test(`the list of ${slug} has the options of its view entry`, async () => {
     const { collections } = await configPromise;
     const admin = collections.find((candidate) => candidate.slug === slug)?.admin;
@@ -128,13 +122,6 @@ for (const slug of ["custom-orders", "customers", "inquiries", "orders"] as cons
 
 // The words of the copy file, «زبانه‌های بالای فهرست‌ها»; «همه» belongs to the component.
 const tabWords = {
-  "custom-orders": {
-    "deposit-paid": "بیعانه پرداخت‌شده",
-    "design-review": "در حال بررسی طرح",
-    "in-production": "در حال تولید",
-    "ready-to-ship": "آماده ارسال",
-    shipped: "ارسال‌شده",
-  },
   inquiries: { "in-review": "در حال بررسی", new: "تازه", resolved: "رسیدگی‌شده" },
   "order-refunds": { paid: "واریزشده", pending: "در انتظار واریز", rejected: "ردشده" },
   orders: {
@@ -171,9 +158,6 @@ test("the list of refunds shows the way to the order and keeps its own search", 
 });
 
 const childLists = {
-  "custom-order-adjustments": ["customOrder", "amount", "reason", "actorName", "createdAt"],
-  "custom-order-events": ["type", "actorName", "createdAt"],
-  "custom-order-files": ["placementCode", "active", "replacedAt"],
   "order-events": ["type", "actorName", "createdAt"],
   "order-items": ["product", "quantity", "unitPrice", "lineTotal"],
   payments: ["purpose", "status", "paidAmount", "paidAt"],
@@ -190,8 +174,6 @@ test("the lists that open from an order have the columns of the design", async (
 
 // What the copy file marks «(فنی)», chapter 4.
 const technicalFields = {
-  "custom-order-events": ["actorId", "metadata"],
-  "custom-order-files": ["uploadedBy.actorId"],
   "order-events": ["actorId", "metadata"],
   "order-items": [
     "pricingSnapshot.discountBasisPoints",

@@ -13,7 +13,6 @@ import { statusTone } from "@/shared/lib/status-tones.constants";
 import { checkTrackingCode } from "@/shared/lib/tracking-code.util";
 import { CancelOrder } from "@/shared/ui/cancel-order.comp.client";
 import { NextStepCard } from "@/shared/ui/next-step-card.comp.client";
-import { sharedDeedTexts, sharedSteps } from "@/shared/ui/order-deeds.constants";
 import { usePanelBlock } from "@/shared/ui/panel-block.hook";
 import { PanelBlockedProvider } from "@/shared/ui/panel-blocked.provider";
 import { PanelButton } from "@/shared/ui/panel-button.comp";
@@ -24,6 +23,7 @@ import { cancelConsequence } from "./_cancel-consequence.util";
 import { OrderEvents } from "./_events.comp";
 import { type OrderMainAction, orderNextStep } from "./_next-step.util";
 import { cancelOrder, correctTrackingCode, moveOrder } from "./_operations.adapter";
+import { deedTexts, deliverySteps } from "./_order-deeds.constants";
 import { PrintOrder } from "./_print-order.comp";
 import { RefundCard, refundPlaces, type RefundRejection } from "./_refund-card.comp";
 
@@ -31,7 +31,7 @@ type StaffOrderView = z.output<typeof staffOrderViewSchema>;
 type StaffOrderAction = StaffOrderView["actions"][number];
 
 const mainSteps = {
-  ...sharedSteps,
+  ...deliverySteps,
   processing: { done: "آماده‌سازی شروع شد.", label: "شروع آماده‌سازی" },
 } as const satisfies Record<OrderMainAction, { done: string; label: string }>;
 
@@ -110,13 +110,13 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
   const cancel = (reason: string) => {
     void run(
       () => cancelOrder({ orderId, reason }),
-      { conflict: sharedDeedTexts.cancelConflict, done: sharedDeedTexts.cancelled, place: "cancel" },
+      { conflict: deedTexts.cancelConflict, done: deedTexts.cancelled, place: "cancel" },
     );
   };
 
   const saveCode = (trackingCode: string) => run(
     () => correctTrackingCode({ orderId, trackingCode }),
-    { done: sharedDeedTexts.codeSaved, place: "tracking" },
+    { done: deedTexts.codeSaved, place: "tracking" },
   );
 
   const mainButton = mainAction && (

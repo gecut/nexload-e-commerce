@@ -4,7 +4,6 @@ export {
   brandTags,
   categoryTags,
   contactChannelsTags,
-  customOrderCatalogTags,
   faqTags,
   globalTags,
   navigationTags,

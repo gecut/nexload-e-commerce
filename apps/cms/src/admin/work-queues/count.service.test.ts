@@ -12,7 +12,7 @@ type CountCall = { collection: string; req: { user: unknown }; where: { status: 
 
 const user = { collection: "staff", id: 1, role: "employee", status: "active" } as unknown as ServerProps["user"];
 
-const EMPLOYEE_COLLECTIONS = ["custom-orders", "inquiries", "orders", "reviews"];
+const EMPLOYEE_COLLECTIONS = ["inquiries", "orders", "reviews"];
 const ADMIN_COLLECTIONS = [...EMPLOYEE_COLLECTIONS, "order-refunds"];
 
 function permissionsFor(slugs: string[]): ServerProps["permissions"] {
@@ -43,9 +43,6 @@ const keysOf = (counts: Awaited<ReturnType<typeof countQueues>>) => (
 const EMPLOYEE_WAITING = [
   "orders:paid",
   "orders:processing",
-  "custom-orders:deposit-paid",
-  "custom-orders:design-review",
-  "custom-orders:ready-to-ship",
   "inquiries:new",
   "reviews:pending",
 ];
@@ -61,17 +58,17 @@ test("an employee gets no refund row and no refund count runs", async () => {
   const counts = await countQueues("waiting", payload, user, permissionsFor(EMPLOYEE_COLLECTIONS));
 
   assert.deepEqual(keysOf(counts), EMPLOYEE_WAITING);
-  assert.deepEqual(counts.map(({ count }) => count), [2, 2, 2, 2, 2, 2, 2]);
-  assert.equal(calls.length, 7);
+  assert.deepEqual(counts.map(({ count }) => count), [2, 2, 2, 2]);
+  assert.equal(calls.length, 4);
   assert.equal(capture.lines.length, 0);
 });
 
-test("an admin gets all eight waiting rows in order", async () => {
+test("an admin gets all five waiting rows in order", async () => {
   const { calls, payload } = stubPayload(() => 0);
   const counts = await countQueues("waiting", payload, user, permissionsFor(ADMIN_COLLECTIONS));
 
   assert.deepEqual(keysOf(counts), ["order-refunds:pending", ...EMPLOYEE_WAITING]);
-  assert.deepEqual(counts.map(({ count }) => count), [0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(counts.map(({ count }) => count), [0, 0, 0, 0, 0]);
   assert.deepEqual(calls[0], {
     collection: "order-refunds",
     overrideAccess: false,
@@ -80,13 +77,11 @@ test("an admin gets all eight waiting rows in order", async () => {
   });
 });
 
-test("the ongoing stage counts its own four rows, each as the person", async () => {
+test("the ongoing stage counts its own two rows, each as the person", async () => {
   const { calls, payload } = stubPayload(() => 1);
   const counts = await countQueues("ongoing", payload, user, permissionsFor(ADMIN_COLLECTIONS));
   const expected = [
-    ["custom-orders", "in-production"],
     ["orders", "shipped"],
-    ["custom-orders", "shipped"],
     ["inquiries", "in-review"],
   ];
 
@@ -109,7 +104,7 @@ test("one failed count is null and the others stay", async () => {
 
   const counts = await countQueues("waiting", payload, user, permissionsFor(EMPLOYEE_COLLECTIONS));
 
-  assert.deepEqual(counts.map(({ count }) => count), [4, 4, 4, 4, 4, null, 4]);
+  assert.deepEqual(counts.map(({ count }) => count), [4, 4, null, 4]);
 
   const [record, ...rest] = capture.records();
 
@@ -132,7 +127,7 @@ test("a count that never answers is null after 5 seconds, and the others stay", 
     countQueues("waiting", payload, user, permissionsFor(EMPLOYEE_COLLECTIONS))
   ));
 
-  assert.deepEqual(counts.map(({ count }) => count), [4, 4, 4, 4, 4, null, 4]);
+  assert.deepEqual(counts.map(({ count }) => count), [4, 4, null, 4]);
   assert.deepEqual(capture.records().map(({ event, failedQueues }) => [event, failedQueues]), [
     ["admin.work_queue.count_failed", ["inquiries:new"]],
   ]);
@@ -146,7 +141,7 @@ test("a database that is down writes one line", async () => {
 
   const counts = await countQueues("waiting", payload, user, permissionsFor(ADMIN_COLLECTIONS));
 
-  assert.deepEqual(counts.map(({ count }) => count), [null, null, null, null, null, null, null, null]);
+  assert.deepEqual(counts.map(({ count }) => count), [null, null, null, null, null]);
   assert.equal(capture.lines.length, 1);
   assert.deepEqual(capture.records()[0]?.failedQueues, ["order-refunds:pending", ...EMPLOYEE_WAITING]);
 });

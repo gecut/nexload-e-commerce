@@ -23,11 +23,9 @@ async function sqlOf(migrate: MigrateUp): Promise<string> {
 
 // The Payload config cannot express these parts, so a baseline that is generated again loses them without a word.
 const HAND_WRITTEN = [
-  // Read with nextval() by checkout and by custom orders: without them no order can be placed.
+  // Read with nextval() by checkout: without it no order can be placed.
   /CREATE SEQUENCE IF NOT EXISTS "commerce_order_number_seq" START WITH 1001;/u,
-  /CREATE SEQUENCE IF NOT EXISTS "commerce_custom_order_number_seq" START WITH 1;/u,
   /INDEX "order_purpose_idx" .*WHERE "order_id" IS NOT NULL;/u,
-  /INDEX "customOrder_purpose_idx" .*WHERE "custom_order_id" IS NOT NULL;/u,
 ];
 
 test("the migrations keep the parts that are written by hand", async () => {

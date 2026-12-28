@@ -144,6 +144,7 @@ jobs:
           pnpm check-payload-schema-coverage
           pnpm check-nexload-adoption
           pnpm check-doctrine-names
+          pnpm brand:check
 
       # Builds use the Turborepo cache: a task is replayed only when its input
       # hash (sources, dependencies, lockfile, env) is unchanged. A manual run

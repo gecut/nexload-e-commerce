@@ -133,23 +133,6 @@ test("an attempt request with only an orderId resolves the order invoice and sta
   ]);
 });
 
-test("a custom-order attempt request resolves the custom order invoice for its purpose", async () => {
-  const response = await createAttempt({ customOrderId: 12, idempotencyKey: randomUUID(), purpose: "deposit", targetType: "custom-order", });
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(calls[0], {
-    input: { customerId: 7, target: { customOrderId: 12, purpose: "deposit", targetType: "custom-order", }, },
-    operation: "payments.resolveInvoice",
-  });
-});
-
-test("a custom-order attempt request without a purpose is refused before any CMS call", async () => {
-  const response = await createAttempt({ customOrderId: 12, idempotencyKey: randomUUID(), targetType: "custom-order", });
-
-  assert.equal(response.status, 400);
-  assert.deepEqual(calls, []);
-});
-
 test("an invoice without a zibal method answers CONFLICT and starts nothing", async () => {
   stubs.set("paymentServer.listMethods", async () => listed([{ methodId: "5", type: "mock", }]));
   const response = await createAttempt({ idempotencyKey: randomUUID(), orderId: 9, });

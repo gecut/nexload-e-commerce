@@ -15,7 +15,6 @@ test("the query and the hash never leave the browser", () => {
 test("an id in the path becomes :id, on the receipt page too", () => {
   assert.equal(clean("/profile/orders/42"), "/profile/orders/:id");
   assert.equal(clean("/profile/orders/42/receipt"), "/profile/orders/:id/receipt");
-  assert.equal(clean("/profile/custom-orders/7"), "/profile/custom-orders/:id");
   assert.equal(clean("/profile/orders/NXC-00000042"), "/profile/orders/:id");
   assert.equal(clean("/x/8c4b1c1e-5d0f-4d53-9f0e-0a4a3b1c2d3e"), "/x/:id");
 });

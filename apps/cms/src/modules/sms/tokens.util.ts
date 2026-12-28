@@ -18,7 +18,6 @@ type TokenKind = "plain" | "spaced10" | "spaced20";
 const ORDER_NUMBER_KEYS = [
   "admin-new-return",
   "admin-order-cancelled",
-  "custom-order-deposit-paid",
   "order-cancelled",
   "order-delivered",
   "order-expired",
@@ -34,7 +33,6 @@ const ORDER_NUMBER_KEYS = [
 const ORDER_AMOUNT_KEYS = [
   "admin-new-order",
   "admin-refund-required",
-  "custom-order-balance-ready",
   "refund-issued",
 ] as const satisfies readonly SmsTemplateKey[];
 
@@ -43,7 +41,7 @@ export type SmsTokenData =
   | { change: string; key: Extract<SmsTemplateKey, "account-changed"> }
   | { code: string; key: Extract<SmsTemplateKey, "otp"> }
   | { key: (typeof ORDER_NUMBER_KEYS)[number]; orderNumber: string }
-  | { carrier: string; key: Extract<SmsTemplateKey, "custom-order-shipped" | "order-shipped">; orderNumber: string; trackingCode: string | null }
+  | { carrier: string; key: "order-shipped"; orderNumber: string; trackingCode: string | null }
   | { amount: number; key: (typeof ORDER_AMOUNT_KEYS)[number]; orderNumber: string }
   | { key: Extract<SmsTemplateKey, "admin-low-stock">; productName: string; quantity: number }
   | { key: Extract<SmsTemplateKey, "back-in-stock">; productTitle: string; variantTitle: string }
@@ -83,7 +81,7 @@ export function buildSmsTokens(data: SmsTokenData): SmsTokens {
       { key: P.union(...ORDER_NUMBER_KEYS) },
       ({ orderNumber }) => ({ token: token(orderNumber, "plain") })
     )
-    .with({ key: P.union("custom-order-shipped", "order-shipped") }, ({ carrier, orderNumber, trackingCode }) => ({
+    .with({ key: "order-shipped" }, ({ carrier, orderNumber, trackingCode }) => ({
       token: token(orderNumber, "plain"),
       token10: token(carrier, "spaced10"),
       token2: trackingCode === null ? EMPTY_TOKEN : token(trackingCode, "plain"),

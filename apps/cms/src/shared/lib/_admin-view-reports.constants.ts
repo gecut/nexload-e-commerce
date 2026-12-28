@@ -7,7 +7,7 @@ export const reportViews: Record<string, AdminView> = {
       "title",
       "body",
       "customer",
-      ["order", "customOrder"],
+      "order",
       { technical: ["actionUrl", "routeKey", "eventKey", "metadata"] },
     ],
     list: { columns: ["title", "type", "customer", "readAt", "createdAt"] },

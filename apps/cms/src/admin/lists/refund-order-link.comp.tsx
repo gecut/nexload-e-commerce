@@ -11,7 +11,7 @@ const LABEL = "باز کردن سفارش";
 /** What this needs of a refund: a list row and a form hold its payment as an id or as the whole document. */
 type Refund = { payment?: number | { id: number } | null };
 
-/** The page of the order, or custom order, that the refunded payment was for. */
+/** The page of the order that the refunded payment was for. */
 async function orderUrl(
   payload: Payload,
   { payment }: Refund,
@@ -25,12 +25,10 @@ async function orderUrl(
     depth: 0,
     disableErrors: true,
     id: relationId(payment),
-    select: { customOrder: true, order: true },
+    select: { order: true },
   });
 
-  if (target?.order) return `${listUrl("orders")}/${relationId(target.order)}`;
-
-  return target?.customOrder ? `${listUrl("custom-orders")}/${relationId(target.customOrder)}` : null;
+  return target?.order ? `${listUrl("orders")}/${relationId(target.order)}` : null;
 }
 
 /** The column of the refund list that opens the order. */

@@ -9,9 +9,7 @@ import { createSitemap } from "@nexload-sdk/seo/next";
 const publicRoutes = [
   "/",
   "/shop",
-  "/custom-order",
   "/blogs",
-  "/portfolio",
   "/about-us",
   "/contact",
   "/cooperation",

@@ -2,7 +2,7 @@ import { toSearchKey } from "@nexload-sdk/persian/text";
 
 import { normalizeSuggestionQuery } from "./_suggestions.util";
 
-const STORAGE_KEY = "kb:recent-searches";
+const STORAGE_KEY = "shop:recent-searches";
 const MAX_ENTRIES = 6;
 
 function resolveStorage(storage?: null | Storage): null | Storage {

@@ -69,10 +69,3 @@ test("safeLogFields keeps whether a tracking code was corrected, and drops the c
     { correction: true, event: "order.tracking-code.set", orderId: 3 },
   );
 });
-
-test("safeLogFields keeps the id of an amount change", () => {
-  assert.deepEqual(
-    safeLogFields({ adjustmentId: 4, customOrderId: 2, event: "custom-order.adjustment.added" }),
-    { adjustmentId: 4, customOrderId: 2, event: "custom-order.adjustment.added" },
-  );
-});

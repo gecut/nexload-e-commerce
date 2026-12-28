@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { listSearchFields, searchWhere, searchWords } from "./list-search.util";
+import { searchWhere, searchWords } from "./list-search.util";
 
 const typed: [text: string, words: string[]][] = [
   // A whole mobile number, in every form people write it.
@@ -85,7 +85,6 @@ test("orders are also searched by their buyer and tracking code", () => {
       },
     ],
   });
-  assert.deepEqual(listSearchFields["custom-orders"], listSearchFields.orders);
 });
 
 test("a text without any word gives no query", () => {

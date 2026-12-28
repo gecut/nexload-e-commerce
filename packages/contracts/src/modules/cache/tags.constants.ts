@@ -21,7 +21,6 @@ export const CACHE_TAGS = {
   contactChannels: "contact-channels",
   storeSettings: "store-settings",
   shippingMethods: "shipping-methods",
-  customOrderCatalog: "custom-order-catalog",
   global: (slug: string,) => `global:${slug}`,
   reviews: (productId: number | string,) => `reviews:${productId}`,
 } as const;

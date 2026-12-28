@@ -12,7 +12,7 @@ import { findEverywhere } from "./_find.service";
 
 type CountCall = { collection: string; overrideAccess?: boolean; req: { user: unknown }; where: object };
 
-const COLLECTIONS = ["orders", "custom-orders", "customers", "inquiries"] as const;
+const COLLECTIONS = ["orders", "customers", "inquiries"] as const;
 
 const user = { collection: "staff", id: 1, role: "employee", status: "active" } as unknown as ServerProps["user"];
 
@@ -50,7 +50,6 @@ test("every collection is counted in order, with the search of its list and the 
 
   assert.deepEqual(await findEverywhere(payload, user, permissionsFor(COLLECTIONS), "مریم احمدی"), [
     { collection: "orders", count: 6 },
-    { collection: "custom-orders", count: 13 },
     { collection: "customers", count: 9 },
     { collection: "inquiries", count: 9 },
   ]);
@@ -93,7 +92,7 @@ test("a failed count is null, and its log line names the collection but never wh
   });
   const found = await findEverywhere(payload, user, permissionsFor(COLLECTIONS), "مریم ۰۹۱۲۳۴۵");
 
-  assert.deepEqual(found.map(({ count }) => count), [2, 2, null, 2]);
+  assert.deepEqual(found.map(({ count }) => count), [2, null, 2]);
 
   const [record, ...rest] = capture.records();
 
@@ -116,7 +115,7 @@ test("a count that never answers is null after 5 seconds, and the others stay", 
     findEverywhere(payload, user, permissionsFor(COLLECTIONS), "مریم")
   ));
 
-  assert.deepEqual(found.map(({ count }) => count), [2, 2, null, 2]);
+  assert.deepEqual(found.map(({ count }) => count), [2, null, 2]);
   assert.deepEqual(capture.records().map(({ errorKinds, failedCollections }) => [errorKinds, failedCollections]), [
     [["TimeoutError"], ["customers"]],
   ]);
@@ -129,6 +128,6 @@ test("a database that is down writes one line", async () => {
   });
   const found = await findEverywhere(payload, user, permissionsFor(COLLECTIONS), "مریم");
 
-  assert.deepEqual(found.map(({ count }) => count), [null, null, null, null]);
+  assert.deepEqual(found.map(({ count }) => count), [null, null, null]);
   assert.deepEqual(capture.records().map(({ failedCollections }) => failedCollections), [[...COLLECTIONS]]);
 });

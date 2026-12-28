@@ -91,9 +91,6 @@ export interface Config {
     'return-photos': ReturnPhoto;
     reviews: Review;
     inquiries: Inquiry;
-    'custom-orders': CustomOrder;
-    'custom-order-files': CustomOrderFile;
-    'custom-order-events': CustomOrderEvent;
     'outbox-events': OutboxEvent;
     'sms-dispatch-keys': SmsDispatchKey;
     media: Media;
@@ -102,17 +99,12 @@ export interface Config {
     'product-variants': ProductVariant;
     tags: Tag;
     discounts: Discount;
-    'hat-models': HatModel;
-    fabrics: Fabric;
-    'hat-sizes': HatSize;
-    'decoration-methods': DecorationMethod;
     'article-categories': ArticleCategory;
     articles: Article;
     pages: Page;
     faqs: Faq;
     'order-refunds': OrderRefund;
     'payment-settlements': PaymentSettlement;
-    'custom-order-adjustments': CustomOrderAdjustment;
     'payment-invoices': PaymentInvoice;
     'payment-attempts': PaymentAttempt;
     'payment-refunds': PaymentRefund;
@@ -160,12 +152,6 @@ export interface Config {
     'order-returns': {
       photos: 'return-photos';
     };
-    'custom-orders': {
-      payments: 'payments';
-      events: 'custom-order-events';
-      adjustments: 'custom-order-adjustments';
-      files: 'custom-order-files';
-    };
     categories: {
       children: 'categories';
       products: 'product-categories';
@@ -198,9 +184,6 @@ export interface Config {
     'return-photos': ReturnPhotosSelect<false> | ReturnPhotosSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
-    'custom-orders': CustomOrdersSelect<false> | CustomOrdersSelect<true>;
-    'custom-order-files': CustomOrderFilesSelect<false> | CustomOrderFilesSelect<true>;
-    'custom-order-events': CustomOrderEventsSelect<false> | CustomOrderEventsSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
     'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -209,17 +192,12 @@ export interface Config {
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
-    'hat-models': HatModelsSelect<false> | HatModelsSelect<true>;
-    fabrics: FabricsSelect<false> | FabricsSelect<true>;
-    'hat-sizes': HatSizesSelect<false> | HatSizesSelect<true>;
-    'decoration-methods': DecorationMethodsSelect<false> | DecorationMethodsSelect<true>;
     'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'order-refunds': OrderRefundsSelect<false> | OrderRefundsSelect<true>;
     'payment-settlements': PaymentSettlementsSelect<false> | PaymentSettlementsSelect<true>;
-    'custom-order-adjustments': CustomOrderAdjustmentsSelect<false> | CustomOrderAdjustmentsSelect<true>;
     'payment-invoices': PaymentInvoicesSelect<false> | PaymentInvoicesSelect<true>;
     'payment-attempts': PaymentAttemptsSelect<false> | PaymentAttemptsSelect<true>;
     'payment-refunds': PaymentRefundsSelect<false> | PaymentRefundsSelect<true>;
@@ -251,7 +229,6 @@ export interface Config {
     'commerce-policy': CommercePolicy;
     'sms-settings': SmsSetting;
     'legal-pages': LegalPage;
-    'custom-order-settings': CustomOrderSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -262,7 +239,6 @@ export interface Config {
     'commerce-policy': CommercePolicySelect<false> | CommercePolicySelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
-    'custom-order-settings': CustomOrderSettingsSelect<false> | CustomOrderSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -281,7 +257,6 @@ export interface Config {
   jobs: {
     tasks: {
       expirePendingOrders: TaskExpirePendingOrders;
-      expireCustomOrderDeposits: TaskExpireCustomOrderDeposits;
       projectNotifications: TaskProjectNotifications;
       smsHealth: TaskSmsHealth;
       syncSearchIndex: TaskSyncSearchIndex;
@@ -655,7 +630,7 @@ export interface Brand {
 export interface Media {
   id: number;
   /**
-   * در چند کلمه بنویسید در تصویر چه دیده می‌شود؛ مثلاً «کلاه نقاب‌دار مشکی».
+   * در چند کلمه بنویسید در تصویر چه دیده می‌شود؛ مثلاً «ماگ سرامیکی مشکی».
    */
   alt: string;
   caption?: string | null;
@@ -888,10 +863,9 @@ export interface ProductMedia {
  */
 export interface Payment {
   id: number;
-  targetType: 'order' | 'custom-order';
-  purpose: 'full' | 'deposit' | 'balance';
+  targetType: 'order';
+  purpose: 'full';
   order?: (number | null) | Order;
-  customOrder?: (number | null) | CustomOrder;
   invoice?: (number | null) | PaymentInvoice;
   amount: number;
   paidAmount: number;
@@ -907,231 +881,7 @@ export interface Payment {
   createdAt: string;
 }
 /**
- * سفارش را باز کنید تا طرح، مبلغ‌ها و کار بعدی را ببینید. برای جست‌وجو، شماره سفارش، نام یا موبایل خریدار یا کد رهگیری را بنویسید.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-orders".
- */
-export interface CustomOrder {
-  id: number;
-  cancellationReason?: string | null;
-  cancelledAt?: string | null;
-  totalQuantity: number;
-  goodsTotal: number;
-  taxAddedToTotal: number;
-  orderTotal: number;
-  shippingAmount: number;
-  adjustmentTotal: number;
-  notes?: string | null;
-  shippingAddressSnapshot: {
-    recipientFirstName: string;
-    recipientLastName: string;
-    recipientPhone: string;
-    postalCode: string;
-    province: string;
-    city: string;
-    addressLine: string;
-    plaque: string;
-    unit?: string | null;
-  };
-  shippingMethodSnapshot: {
-    title: string;
-    price: number;
-    provider?: ('post' | 'tipax' | 'courier' | 'freight' | 'pickup' | 'other') | null;
-    paymentMode?: ('prepaid' | 'pay-on-delivery') | null;
-    deliveryEstimate: string;
-    code: string;
-    freeAbove?: number | null;
-    trackingUrlTemplate?: string | null;
-  };
-  trackingCode?: string | null;
-  shippedAt?: string | null;
-  deliveredAt?: string | null;
-  customer: number | Customer;
-  customerSnapshot: {
-    firstName: string;
-    lastName: string;
-    phone: string;
-  };
-  payments?: {
-    docs?: (number | Payment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  depositAmount: number;
-  /**
-   * اگر مشتری تا این زمان بیعانه را نپردازد، سفارش منقضی می‌شود.
-   */
-  depositDeadline: string;
-  number: string;
-  idempotencyKey: string;
-  depositRateBasisPoints: number;
-  taxAmount: number;
-  taxSnapshot?: {
-    rateBasisPoints: number | null;
-    pricesIncludeTax: boolean;
-  } | null;
-  configurationSnapshot:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  status?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  events?: {
-    docs?: (number | CustomOrderEvent)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  adjustments?: {
-    docs?: (number | CustomOrderAdjustment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  files?: {
-    docs?: (number | CustomOrderFile)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  createdAt: string;
-  updatedAt: string;
-}
-/**
- * هر کاری که روی این سفارش انجام شده، با زمان و نام انجام‌دهنده.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-events".
- */
-export interface CustomOrderEvent {
-  id: number;
-  customOrder: number | CustomOrder;
-  type:
-    | 'placed'
-    | 'deposit-attempted'
-    | 'deposit-rejected'
-    | 'deposit-paid'
-    | 'design-review'
-    | 'in-production'
-    | 'awaiting-balance'
-    | 'balance-attempted'
-    | 'balance-rejected'
-    | 'ready-to-ship'
-    | 'shipped'
-    | 'delivered'
-    | 'cancelled'
-    | 'expired'
-    | 'file-replaced'
-    | 'adjustment-added'
-    | 'refunded';
-  fromStatus?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  toStatus?:
-    | (
-        | 'awaiting-deposit'
-        | 'deposit-paid'
-        | 'design-review'
-        | 'in-production'
-        | 'awaiting-balance'
-        | 'ready-to-ship'
-        | 'shipped'
-        | 'delivered'
-        | 'cancelled'
-        | 'expired'
-      )
-    | null;
-  actor: 'customer' | 'staff' | 'system';
-  actorName: string;
-  note?: string | null;
-  actorId?: string | null;
-  metadata:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * مبلغ‌هایی که به سفارش اختصاصی اضافه یا از آن کم شده است. مورد تازه را داخل همان سفارش ثبت کنید.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-adjustments".
- */
-export interface CustomOrderAdjustment {
-  id: number;
-  customOrder: number | CustomOrder;
-  /**
-   * برای کم کردن مبلغ، عدد منفی وارد کنید.
-   */
-  amount: number;
-  reason: string;
-  actorName: string;
-  actorId: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * فایل‌های طرحی که برای سفارش‌های اختصاصی فرستاده شده است.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-files".
- */
-export interface CustomOrderFile {
-  id: number;
-  customOrder: number | CustomOrder;
-  placementCode: string;
-  active?: boolean | null;
-  uploadedBy: {
-    type: 'customer' | 'staff';
-    name: string;
-    actorId: string;
-  };
-  replacementReason?: string | null;
-  replacedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-}
-/**
- * صورت‌حساب هر سفارش یا بیعانه، با مبلغ پرداخت‌شده و مبلغ بازگشت وجه.
+ * صورت‌حساب هر سفارش، با مبلغ پرداخت‌شده و مبلغ بازگشت وجه.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payment-invoices".
@@ -1142,7 +892,7 @@ export interface PaymentInvoice {
   paidAt?: string | null;
   expiresAt?: string | null;
   /**
-   * سفارش یا بیعانه‌ای که این صورت‌حساب برای آن است.
+   * سفارشی که این صورت‌حساب برای آن است.
    */
   ref: {
     type: string;
@@ -1879,137 +1629,6 @@ export interface SmsProvider {
   createdAt: string;
 }
 /**
- * مدل‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-models".
- */
-export interface HatModel {
-  id: number;
-  /**
-   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
-   */
-  active?: boolean | null;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
-  title: string;
-  /**
-   * مشتری این تصویر را هنگام انتخاب مدل می‌بیند.
-   */
-  image: number | Media;
-  description?: string | null;
-  /**
-   * با تغییر لینک، لینک قبلی کار نمی‌کند.
-   */
-  slug: string;
-  consumptionCm: number;
-  laborPrice: number;
-  minimumOrderQuantity: number;
-  allowedFabrics: (number | Fabric)[];
-  allowedSizes: (number | HatSize)[];
-  /**
-   * جاهایی از کلاه که می‌شود روی آن‌ها چاپ یا گلدوزی کرد.
-   */
-  placements?:
-    | {
-        /**
-         * یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً front.
-         */
-        code: string;
-        /**
-         * مثلاً «جلوی کلاه».
-         */
-        title: string;
-        allowedMethods: (number | DecorationMethod)[];
-        id?: string | null;
-      }[]
-    | null;
-  slugLock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * پارچه‌ها و رنگ‌هایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "fabrics".
- */
-export interface Fabric {
-  id: number;
-  /**
-   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
-   */
-  active?: boolean | null;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
-  title: string;
-  boltLengthCm: number;
-  boltPrice: number;
-  colors: {
-    /**
-     * یک نام کوتاه انگلیسی و غیرتکراری؛ مثلاً black.
-     */
-    code: string;
-    title: string;
-    /**
-     * رنگی که مشتری در سایت می‌بیند؛ مثلاً ‎#1A1A1A برای مشکی.
-     */
-    hex: string;
-    /**
-     * اگر خاموش باشد، مشتری نمی‌تواند این رنگ را انتخاب کند.
-     */
-    available?: boolean | null;
-    id?: string | null;
-  }[];
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * سایزهایی که مشتری برای سفارش اختصاصی انتخاب می‌کند.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-sizes".
- */
-export interface HatSize {
-  id: number;
-  /**
-   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
-   */
-  active?: boolean | null;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
-  title: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * روش‌های چاپ و گلدوزی و هزینه هر کدام برای یک کلاه.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "decoration-methods".
- */
-export interface DecorationMethod {
-  id: number;
-  /**
-   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
-   */
-  active?: boolean | null;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
-  title: string;
-  unitPrice: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * دسته‌بندی مقاله‌ها. اگر یکی غیرفعال شود، مقاله‌های آن در سایت دیده نمی‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2260,7 +1879,6 @@ export interface ShippingMethod {
    * ارسال رایگان فقط با «همراه سفارش» کار می‌کند.
    */
   paymentMode: 'prepaid' | 'pay-on-delivery';
-  availableIn: 'storefront' | 'custom-order' | 'both';
   /**
    * خالی یعنی همه استان‌ها.
    */
@@ -2356,9 +1974,6 @@ export interface Notification {
     | 'order-expired'
     | 'payment-not-accepted'
     | 'refund-issued'
-    | 'custom-order-deposit-paid'
-    | 'custom-order-balance-ready'
-    | 'custom-order-shipped'
     | 'return-approved'
     | 'return-rejected';
   readAt?: string | null;
@@ -2367,9 +1982,8 @@ export interface Notification {
   body: string;
   customer: number | Customer;
   order?: (number | null) | Order;
-  customOrder?: (number | null) | CustomOrder;
   actionUrl?: string | null;
-  routeKey?: ('order-detail' | 'custom-order-detail') | null;
+  routeKey?: 'order-detail' | null;
   eventKey: string;
   metadata:
     | {
@@ -2557,7 +2171,6 @@ export interface PayloadJob {
         taskSlug:
           | 'inline'
           | 'expirePendingOrders'
-          | 'expireCustomOrderDeposits'
           | 'projectNotifications'
           | 'smsHealth'
           | 'syncSearchIndex'
@@ -2603,7 +2216,6 @@ export interface PayloadJob {
     | (
         | 'inline'
         | 'expirePendingOrders'
-        | 'expireCustomOrderDeposits'
         | 'projectNotifications'
         | 'smsHealth'
         | 'syncSearchIndex'
@@ -2726,18 +2338,6 @@ export interface PayloadLockedDocument {
         value: number | Inquiry;
       } | null)
     | ({
-        relationTo: 'custom-orders';
-        value: number | CustomOrder;
-      } | null)
-    | ({
-        relationTo: 'custom-order-files';
-        value: number | CustomOrderFile;
-      } | null)
-    | ({
-        relationTo: 'custom-order-events';
-        value: number | CustomOrderEvent;
-      } | null)
-    | ({
         relationTo: 'outbox-events';
         value: number | OutboxEvent;
       } | null)
@@ -2770,22 +2370,6 @@ export interface PayloadLockedDocument {
         value: number | Discount;
       } | null)
     | ({
-        relationTo: 'hat-models';
-        value: number | HatModel;
-      } | null)
-    | ({
-        relationTo: 'fabrics';
-        value: number | Fabric;
-      } | null)
-    | ({
-        relationTo: 'hat-sizes';
-        value: number | HatSize;
-      } | null)
-    | ({
-        relationTo: 'decoration-methods';
-        value: number | DecorationMethod;
-      } | null)
-    | ({
         relationTo: 'article-categories';
         value: number | ArticleCategory;
       } | null)
@@ -2808,10 +2392,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payment-settlements';
         value: number | PaymentSettlement;
-      } | null)
-    | ({
-        relationTo: 'custom-order-adjustments';
-        value: number | CustomOrderAdjustment;
       } | null)
     | ({
         relationTo: 'payment-invoices';
@@ -3235,7 +2815,6 @@ export interface PaymentsSelect<T extends boolean = true> {
   targetType?: T;
   purpose?: T;
   order?: T;
-  customOrder?: T;
   invoice?: T;
   amount?: T;
   paidAmount?: T;
@@ -3325,121 +2904,6 @@ export interface InquiriesSelect<T extends boolean = true> {
   monthlyCapacity?: T;
   website?: T;
   updatedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-orders_select".
- */
-export interface CustomOrdersSelect<T extends boolean = true> {
-  cancellationReason?: T;
-  cancelledAt?: T;
-  totalQuantity?: T;
-  goodsTotal?: T;
-  taxAddedToTotal?: T;
-  orderTotal?: T;
-  shippingAmount?: T;
-  adjustmentTotal?: T;
-  notes?: T;
-  shippingAddressSnapshot?:
-    | T
-    | {
-        recipientFirstName?: T;
-        recipientLastName?: T;
-        recipientPhone?: T;
-        postalCode?: T;
-        province?: T;
-        city?: T;
-        addressLine?: T;
-        plaque?: T;
-        unit?: T;
-      };
-  shippingMethodSnapshot?:
-    | T
-    | {
-        title?: T;
-        price?: T;
-        provider?: T;
-        paymentMode?: T;
-        deliveryEstimate?: T;
-        code?: T;
-        freeAbove?: T;
-        trackingUrlTemplate?: T;
-      };
-  trackingCode?: T;
-  shippedAt?: T;
-  deliveredAt?: T;
-  customer?: T;
-  customerSnapshot?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        phone?: T;
-      };
-  payments?: T;
-  depositAmount?: T;
-  depositDeadline?: T;
-  number?: T;
-  idempotencyKey?: T;
-  depositRateBasisPoints?: T;
-  taxAmount?: T;
-  taxSnapshot?:
-    | T
-    | {
-        rateBasisPoints?: T;
-        pricesIncludeTax?: T;
-      };
-  configurationSnapshot?: T;
-  status?: T;
-  events?: T;
-  adjustments?: T;
-  files?: T;
-  createdAt?: T;
-  updatedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-files_select".
- */
-export interface CustomOrderFilesSelect<T extends boolean = true> {
-  customOrder?: T;
-  placementCode?: T;
-  active?: T;
-  uploadedBy?:
-    | T
-    | {
-        type?: T;
-        name?: T;
-        actorId?: T;
-      };
-  replacementReason?: T;
-  replacedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-events_select".
- */
-export interface CustomOrderEventsSelect<T extends boolean = true> {
-  customOrder?: T;
-  type?: T;
-  fromStatus?: T;
-  toStatus?: T;
-  actor?: T;
-  actorName?: T;
-  note?: T;
-  actorId?: T;
-  metadata?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3617,79 +3081,6 @@ export interface DiscountsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-models_select".
- */
-export interface HatModelsSelect<T extends boolean = true> {
-  active?: T;
-  sortOrder?: T;
-  title?: T;
-  image?: T;
-  description?: T;
-  slug?: T;
-  consumptionCm?: T;
-  laborPrice?: T;
-  minimumOrderQuantity?: T;
-  allowedFabrics?: T;
-  allowedSizes?: T;
-  placements?:
-    | T
-    | {
-        code?: T;
-        title?: T;
-        allowedMethods?: T;
-        id?: T;
-      };
-  slugLock?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "fabrics_select".
- */
-export interface FabricsSelect<T extends boolean = true> {
-  active?: T;
-  sortOrder?: T;
-  title?: T;
-  boltLengthCm?: T;
-  boltPrice?: T;
-  colors?:
-    | T
-    | {
-        code?: T;
-        title?: T;
-        hex?: T;
-        available?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hat-sizes_select".
- */
-export interface HatSizesSelect<T extends boolean = true> {
-  active?: T;
-  sortOrder?: T;
-  title?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "decoration-methods_select".
- */
-export interface DecorationMethodsSelect<T extends boolean = true> {
-  active?: T;
-  sortOrder?: T;
-  title?: T;
-  unitPrice?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "article-categories_select".
  */
 export interface ArticleCategoriesSelect<T extends boolean = true> {
@@ -3789,19 +3180,6 @@ export interface PaymentSettlementsSelect<T extends boolean = true> {
   payment?: T;
   kind?: T;
   amount?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-adjustments_select".
- */
-export interface CustomOrderAdjustmentsSelect<T extends boolean = true> {
-  customOrder?: T;
-  amount?: T;
-  reason?: T;
-  actorName?: T;
-  actorId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3965,7 +3343,6 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
   price?: T;
   freeAbove?: T;
   paymentMode?: T;
-  availableIn?: T;
   provinces?: T;
   minimumOrderAmount?: T;
   maximumOrderAmount?: T;
@@ -4086,7 +3463,6 @@ export interface NotificationsSelect<T extends boolean = true> {
   body?: T;
   customer?: T;
   order?: T;
-  customOrder?: T;
   actionUrl?: T;
   routeKey?: T;
   eventKey?: T;
@@ -4259,20 +3635,8 @@ export interface HomePage {
    */
   sections?:
     | {
-        key:
-          'about' | 'brands' | 'categories' | 'products' | 'custom-order' | 'banner' | 'portfolio' | 'articles' | 'faq';
-        variant:
-          | 'story'
-          | 'marquee'
-          | 'tiles'
-          | 'grid'
-          | 'band'
-          | 'panel'
-          | 'split'
-          | 'overlay'
-          | 'gallery'
-          | 'carousel'
-          | 'hub';
+        key: 'about' | 'brands' | 'categories' | 'products' | 'banner' | 'articles' | 'faq';
+        variant: 'story' | 'marquee' | 'tiles' | 'grid' | 'band' | 'split' | 'overlay' | 'carousel' | 'hub';
         visible: boolean;
         id?: string | null;
       }[]
@@ -4533,15 +3897,6 @@ export interface SmsSetting {
     refundIssued?: {
       enabled?: boolean | null;
     };
-    customOrderDepositPaid?: {
-      enabled?: boolean | null;
-    };
-    customOrderBalanceReady?: {
-      enabled?: boolean | null;
-    };
-    customOrderShipped?: {
-      enabled?: boolean | null;
-    };
     returnApproved?: {
       enabled?: boolean | null;
     };
@@ -4674,41 +4029,6 @@ export interface LegalPage {
      */
     seoDescription?: string | null;
   };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * بیعانه، تخفیف خرید تعدادی و فایل‌های قابل قبول.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-settings".
- */
-export interface CustomOrderSetting {
-  id: number;
-  /**
-   * از کمترین تعداد شروع کنید.
-   */
-  quantityTiers?:
-    | {
-        minimumQuantity: number;
-        /**
-         * مثلاً ۱۵ یعنی ۱۵ درصد.
-         */
-        discountBasisPoints: number;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * اگر سفارش یک طاقه کامل را پر کند، مشتری این تخفیف را می‌گیرد. مثلاً ۵ یعنی ۵ درصد.
-   */
-  fullBoltDiscountBasisPoints: number;
-  /**
-   * مشتری اول این درصد از مبلغ سفارش را می‌پردازد. مثلاً ۳۰ یعنی ۳۰ درصد.
-   */
-  depositRateBasisPoints: number;
-  depositTimeoutHours: number;
-  allowedFileExtensions: ('png' | 'jpeg' | 'pdf' | 'ai' | 'svg' | 'eps')[];
-  maxFileSizeMb: number;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4936,21 +4256,6 @@ export interface SmsSettingsSelect<T extends boolean = true> {
           | {
               enabled?: T;
             };
-        customOrderDepositPaid?:
-          | T
-          | {
-              enabled?: T;
-            };
-        customOrderBalanceReady?:
-          | T
-          | {
-              enabled?: T;
-            };
-        customOrderShipped?:
-          | T
-          | {
-              enabled?: T;
-            };
         returnApproved?:
           | T
           | {
@@ -5038,27 +4343,6 @@ export interface LegalPagesSelect<T extends boolean = true> {
         seoTitle?: T;
         seoDescription?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-order-settings_select".
- */
-export interface CustomOrderSettingsSelect<T extends boolean = true> {
-  quantityTiers?:
-    | T
-    | {
-        minimumQuantity?: T;
-        discountBasisPoints?: T;
-        id?: T;
-      };
-  fullBoltDiscountBasisPoints?: T;
-  depositRateBasisPoints?: T;
-  depositTimeoutHours?: T;
-  allowedFileExtensions?: T;
-  maxFileSizeMb?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -5168,16 +4452,6 @@ export interface CollectionsWidget {
  * via the `definition` "TaskExpirePendingOrders".
  */
 export interface TaskExpirePendingOrders {
-  input?: unknown;
-  output: {
-    expired: number;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskExpireCustomOrderDeposits".
- */
-export interface TaskExpireCustomOrderDeposits {
   input?: unknown;
   output: {
     expired: number;

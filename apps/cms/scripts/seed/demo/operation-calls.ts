@@ -30,16 +30,12 @@ function callOf<Operation extends { errors: ErrorDefinitions }>(name: string, op
 }
 
 export const calls = {
-  addAdjustment: callOf("customOrders.addAdjustment", cmsOperations.customOrders.addAdjustment),
   approveReturn: callOf("returns.approve", cmsOperations.returns.approve),
   cancelByStaff: callOf("orders.cancelByStaff", cmsOperations.orders.cancelByStaff),
-  cancelCustomOrder: callOf("customOrders.cancel", cmsOperations.customOrders.cancel),
   cancelOrder: callOf("orders.cancel", cmsOperations.orders.cancel),
   closeReturn: callOf("returns.close", cmsOperations.returns.close),
-  createCustomOrder: callOf("customOrders.create", cmsOperations.customOrders.create),
   createReturn: callOf("returns.create", cmsOperations.returns.create),
   moderateReview: callOf("reviews.moderate", cmsOperations.reviews.moderate),
-  moveCustomOrder: callOf("customOrders.transition", cmsOperations.customOrders.transition),
   moveOrder: callOf("orders.transition", cmsOperations.orders.transition),
   placeOrder: callOf("checkout.placeOrder", cmsOperations.checkout.placeOrder),
   previewOrder: callOf("checkout.preview", cmsOperations.checkout.preview),

@@ -28,7 +28,7 @@ const visitorNames: ReadonlyArray<readonly [firstName: string, lastName: string]
   ["هانیه", "میرزایی"], ["یاسر", "قربانی"], ["ریحانه", "طاهری"], ["داوود", "بهرامی"], ["ساناز", "صالحی"], ["مجید", "امینی"],
 ];
 
-/** People who look around and wait for a sold-out hat, without an order yet. */
+/** People who look around and wait for a sold-out product, without an order yet. */
 const visitors: readonly DemoPerson[] = visitorNames.map(([firstName, lastName], index) => ({
   address: { ...tehran, addressLine: `خیابان آزادی، کوچه ${lastName}`, plaque: "۱۰", postalCode: "1345678912", },
   firstName,

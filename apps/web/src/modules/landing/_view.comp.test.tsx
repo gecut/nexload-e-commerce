@@ -93,7 +93,6 @@ test("the default page draws every default section in order, each under its own 
     "brands",
     "categories",
     "products",
-    "custom-order",
     "banner",
     "articles",
     "faq",
@@ -101,7 +100,6 @@ test("the default page draws every default section in order, each under its own 
 });
 
 const secondVariants: HomeSection[] = [
-  { key: "portfolio", variant: "gallery" },
   { key: "faq", variant: "hub" },
   { key: "articles", variant: "grid" },
   { key: "banner", variant: "overlay" },
@@ -113,17 +111,14 @@ test("the order and the second variants of staff reach the page, and the arrow l
   const html = render({}, secondVariants);
 
   assert.deepEqual(sectionIds(html), secondVariants.map(({ key }) => key));
-  assert.match(html, /aria-label="ادامه صفحه"[^>]*href="#portfolio"/);
+  assert.match(html, /aria-label="ادامه صفحه"[^>]*href="#faq"/);
 });
 
 test("every heading that names a section exists once on the page, with one h1", () => {
-  const html = render({}, [
-    ...landing.home.sections,
-    { key: "portfolio", variant: "gallery" },
-  ]);
+  const html = render();
   const names = [...html.matchAll(/<section\b[^>]*?aria-labelledby="([^"]+)"/g)].map(([, id]) => id);
 
-  assert.equal(names.length, 8);
+  assert.equal(names.length, 6);
   for (const name of names) assert.equal(html.split(`id="${name}"`).length, 2, name);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
 });
@@ -137,7 +132,7 @@ test("while the CMS does not answer, the page is our own sections and a banner w
     latestArticles: [],
   });
 
-  assert.deepEqual(sectionIds(html), ["about", "custom-order", "banner"]);
+  assert.deepEqual(sectionIds(html), ["about", "banner"]);
   assert.match(html, /banner-default/);
 });
 

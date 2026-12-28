@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 
-import { BRAND_NAME } from "@/shared/lib";
+import { shopIdentity } from "@repo/contracts/shop-identity";
+
+import { BRAND_NAME, storeDescription, storeTitle } from "@/shared/lib";
 
 export function generateWebManifest(): MetadataRoute.Manifest {
   return {
-    background_color: "#f7f9fc",
-    description:
-      "فروشگاه تخصصی کلاه با خرید تکی و قیمت‌گذاری شفاف برای تعداد بالاتر.",
+    background_color: "#ffffff",
+    description: storeDescription,
     dir: "rtl",
     display: "standalone",
     icons: [
@@ -27,9 +28,9 @@ export function generateWebManifest(): MetadataRoute.Manifest {
       { sizes: "any", src: "/icon.svg", type: "image/svg+xml" },
     ],
     lang: "fa-IR",
-    name: `${BRAND_NAME} | فروشگاه تخصصی کلاه`,
+    name: storeTitle,
     short_name: BRAND_NAME,
     start_url: "/",
-    theme_color: "#191f67",
+    theme_color: shopIdentity.colors.brand,
   };
 }

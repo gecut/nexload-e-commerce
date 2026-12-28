@@ -5,12 +5,10 @@ import test from "node:test";
 
 import { commitTransaction, createLocalReq, initTransaction } from "payload";
 
-import type { CustomOrder, Order } from "../../generated/payload-types";
+import type { Order } from "../../generated/payload-types";
 
 import {
   createFixtureCustomer,
-  createFixtureCustomOrder,
-  createFixtureCustomOrderPayment,
   createFixtureOrder,
   createFixtureSdkAttempt,
   createFixtureVariant,
@@ -86,39 +84,13 @@ if (!payload) {
     assert.equal(payment.invoice, Number(first.invoiceId));
   });
 
-  test("ensureTargetInvoice for a deposit uses ref custom-order-deposit and the deposit deadline", async () => {
+  test("a changed amount replaces the open invoice, and the payment follows it", async () => {
     const { ensureTargetInvoice } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, });
-
-    const result = await ensureTargetInvoice(await localReq(payload), {
-      customOrderId: customOrder.id,
-      purpose: "deposit",
-      targetType: "custom-order",
-    });
-    const invoice = await invoiceOf(payload, result.invoiceId);
-
-    assert.equal(invoice.ref.type, "custom-order-deposit");
-    assert.equal(invoice.ref.refId, String(customOrder.id));
-    assert.equal(invoice.amount.amount, customOrder.depositAmount);
-    assert.equal(Date.parse(invoice.expiresAt ?? ""), Date.parse(customOrder.depositDeadline));
-  });
-
-  test("a balance invoice has no expiry, collects the remaining balance, and is replaced when the balance changes", async () => {
-    const { ensureTargetInvoice } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, orderTotal: 1_000_000, status: "awaiting-balance", });
-
-    await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: 500_000, purpose: "deposit", });
-    const target = { customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", } as const;
+    const order = await pendingOrder(payload);
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
     const first = await ensureTargetInvoice(await localReq(payload), target);
-    const firstInvoice = await invoiceOf(payload, first.invoiceId);
 
-    assert.equal(firstInvoice.ref.type, "custom-order-balance");
-    assert.equal(firstInvoice.amount.amount, 500_000);
-    assert.equal(firstInvoice.expiresAt ?? null, null);
-
-    await payload.update({ collection: "custom-orders", data: { adjustmentTotal: 50_000, }, id: customOrder.id, overrideAccess: true, });
+    await payload.update({ collection: "orders", data: { finalAmount: ORDER_AMOUNT + 50_000, }, id: order.id, overrideAccess: true, });
     const second = await ensureTargetInvoice(await localReq(payload), target);
     const secondInvoice = await invoiceOf(payload, second.invoiceId);
     const payment = await payload.findByID({ collection: "payments", depth: 0, id: second.paymentId, overrideAccess: true, });
@@ -126,37 +98,23 @@ if (!payload) {
     assert.notEqual(second.invoiceId, first.invoiceId);
     assert.equal((await invoiceOf(payload, first.invoiceId)).status, "cancelled");
     assert.equal(secondInvoice.status, "open");
-    assert.equal(secondInvoice.amount.amount, 550_000);
+    assert.equal(secondInvoice.amount.amount, 300_000);
     assert.equal(payment.invoice, Number(second.invoiceId));
-    assert.equal(payment.amount, 550_000);
+    assert.equal(payment.amount, 300_000);
   });
 
-  test("entering awaiting-balance creates the balance invoice", async () => {
-    const { applyCustomOrderTransition } = await import("@/modules/custom-orders");
-    const { invoicesOfRefs, invoiceRefOf } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder: CustomOrder = await createFixtureCustomOrder(payload, {
-      customer,
-      orderTotal: 1_000_000,
-      status: "in-production",
-    });
+  test("a kept paid invoice answers its own amount, not the amount due now", async () => {
+    const { ensureTargetInvoice } = await import("@/shared/lib");
+    const order = await pendingOrder(payload);
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
+    const first = await ensureTargetInvoice(await localReq(payload), target);
 
-    await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: 500_000, purpose: "deposit", });
-    const result = await inTransaction(payload, (req) => applyCustomOrderTransition(req, {
-      actor: { kind: "staff", role: "employee", },
-      actorId: "1",
-      actorName: "کارمند",
-      customOrderId: customOrder.id,
-      to: "awaiting-balance",
-    }));
-    const invoices = await invoicesOfRefs(
-      await localReq(payload),
-      [invoiceRefOf({ customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", })],
-    );
+    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(first.invoiceId), overrideAccess: true, });
+    await payload.update({ collection: "orders", data: { finalAmount: ORDER_AMOUNT + 50_000, }, id: order.id, overrideAccess: true, });
+    const kept = await ensureTargetInvoice(await localReq(payload), target);
 
-    assert.ok(!("refused" in result));
-    assert.equal(invoices.length, 1);
-    assert.equal(invoices[0]?.status, "open");
+    assert.equal(kept.invoiceId, first.invoiceId);
+    assert.equal(kept.amount, ORDER_AMOUNT);
   });
 
   test("resolveInvoice for an expired order answers CONFLICT not-payable", async () => {
@@ -411,23 +369,6 @@ if (!payload) {
     );
     assert.equal((await describe(mismatched.id)).rejectionReason, "amount-mismatch");
   });
-  test("a kept paid invoice answers its own amount, not the amount due now", async () => {
-    const { ensureTargetInvoice } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, orderTotal: 1_000_000, status: "awaiting-balance", });
-
-    await createFixtureCustomOrderPayment(payload, { customOrder, paidAmount: 500_000, purpose: "deposit", });
-    const target = { customOrderId: customOrder.id, purpose: "balance", targetType: "custom-order", } as const;
-    const first = await ensureTargetInvoice(await localReq(payload), target);
-
-    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(first.invoiceId), overrideAccess: true, });
-    await payload.update({ collection: "custom-orders", data: { adjustmentTotal: 50_000, }, id: customOrder.id, overrideAccess: true, });
-    const kept = await ensureTargetInvoice(await localReq(payload), target);
-
-    assert.equal(kept.invoiceId, first.invoiceId);
-    assert.equal(kept.amount, 500_000);
-  });
-
   test("resolveInvoice answers payment-in-progress for an invoice the SDK already marked paid", async () => {
     const { paymentHandlers } = await import("./payment.operations");
     const { ensureTargetInvoice } = await import("@/shared/lib");
@@ -449,44 +390,4 @@ if (!payload) {
     );
   });
 
-  test("the deposit expiry job does not expire a custom order whose deposit invoice the SDK marked paid", async () => {
-    const { expireCustomOrder } = await import("@/modules/custom-orders");
-    const { ensureTargetInvoice } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, depositDeadline: new Date(Date.now() - 60_000).toISOString(), });
-    const { invoiceId, } = await ensureTargetInvoice(await localReq(payload), {
-      customOrderId: customOrder.id,
-      purpose: "deposit",
-      targetType: "custom-order",
-    });
-
-    await payload.update({ collection: "payment-invoices", data: { status: "paid", }, id: Number(invoiceId), overrideAccess: true, });
-
-    assert.equal(await expireCustomOrder(await localReq(payload), customOrder.id), false);
-    assert.equal((await payload.findByID({ collection: "custom-orders", depth: 0, id: customOrder.id, overrideAccess: true, })).status, "awaiting-deposit");
-  });
-
-  test("cancelling a custom order cancels its open invoices", async () => {
-    const { applyCustomOrderTransition } = await import("@/modules/custom-orders");
-    const { ensureTargetInvoice } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customOrder = await createFixtureCustomOrder(payload, { customer, });
-    const { invoiceId, } = await ensureTargetInvoice(await localReq(payload), {
-      customOrderId: customOrder.id,
-      purpose: "deposit",
-      targetType: "custom-order",
-    });
-
-    const result = await inTransaction(payload, (req) => applyCustomOrderTransition(req, {
-      actor: { kind: "staff", role: "admin", },
-      actorId: "1",
-      actorName: "مدیر",
-      customOrderId: customOrder.id,
-      reason: "درخواست مشتری",
-      to: "cancelled",
-    }));
-
-    assert.ok(!("refused" in result));
-    assert.equal((await invoiceOf(payload, invoiceId)).status, "cancelled");
-  });
 }

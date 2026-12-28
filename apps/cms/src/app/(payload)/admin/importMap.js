@@ -29,16 +29,14 @@ import { StatusTabs as StatusTabs_54c9e2a425b8e63a152a238373734d51 } from '@/adm
 import { OrderReturnPanel as OrderReturnPanel_f53162af93e038a3538fbb92b6361c33 } from '@/admin/order-returns/panel.comp'
 import { ModerationActions as ModerationActions_94a7aa479a0ebd24a40ae623d4364013 } from '@/admin/reviews/moderation-actions.comp.client'
 import { InquiryMenuRefresh as InquiryMenuRefresh_69e25bf1ac10801d4825c3219611285f } from '@/admin/inquiries/menu-refresh.comp.client'
-import { CustomOrderActionsPanel as CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874 } from '@/admin/custom-orders/panel.comp'
-import { AmountCell as AmountCell_5e25e185ee51c5e7801ec3d63597ea44 } from '@/admin/lists/amount-cell.comp.client'
 import { LogoCell as LogoCell_b479dc325cea18330e1fb5ade938ee33 } from '@/admin/lists/logo-cell.comp.client'
 import { WaitingCountCell as WaitingCountCell_09f2a9ed03cb7f1d1c720b9fb976bf5a } from '@/admin/stock-alerts/waiting-count.comp'
 import { WaitingCountField as WaitingCountField_09f2a9ed03cb7f1d1c720b9fb976bf5a } from '@/admin/stock-alerts/waiting-count.comp'
-import { BoltCapacityField as BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46 } from '@/admin/custom-orders/bolt-capacity.comp'
 import { RefundOrderLinkCell as RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
 import { RefundOrderLinkField as RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a } from '@/admin/lists/refund-order-link.comp'
 import { ValidatedTextFieldComponent as ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49 } from '@nexload-sdk/payload-fields/admin/validated-text-field'
 import { RefundAction as RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
+import { AmountCell as AmountCell_5e25e185ee51c5e7801ec3d63597ea44 } from '@/admin/lists/amount-cell.comp.client'
 import { CardReviewActions as CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
 import { SealedCredentialsField as SealedCredentialsField_993c0f8ea9de85215eeab2974746004d } from '@nexload-sdk/sms/payload/client'
 import { SealedCredentialsField as SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672 } from '@nexload-sdk/payment/payload/client'
@@ -100,16 +98,14 @@ export const importMap = {
   "@/admin/order-returns/panel.comp#OrderReturnPanel": OrderReturnPanel_f53162af93e038a3538fbb92b6361c33,
   "@/admin/reviews/moderation-actions.comp.client#ModerationActions": ModerationActions_94a7aa479a0ebd24a40ae623d4364013,
   "@/admin/inquiries/menu-refresh.comp.client#InquiryMenuRefresh": InquiryMenuRefresh_69e25bf1ac10801d4825c3219611285f,
-  "@/admin/custom-orders/panel.comp#CustomOrderActionsPanel": CustomOrderActionsPanel_d4b3bb37c19fc274a6d477970688e874,
-  "@/admin/lists/amount-cell.comp.client#AmountCell": AmountCell_5e25e185ee51c5e7801ec3d63597ea44,
   "@/admin/lists/logo-cell.comp.client#LogoCell": LogoCell_b479dc325cea18330e1fb5ade938ee33,
   "@/admin/stock-alerts/waiting-count.comp#WaitingCountCell": WaitingCountCell_09f2a9ed03cb7f1d1c720b9fb976bf5a,
   "@/admin/stock-alerts/waiting-count.comp#WaitingCountField": WaitingCountField_09f2a9ed03cb7f1d1c720b9fb976bf5a,
-  "@/admin/custom-orders/bolt-capacity.comp#BoltCapacityField": BoltCapacityField_95dfd32b950d4872ff1fca51a5bbcd46,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkCell": RefundOrderLinkCell_8f8d32bd8b4f983a65f2e0a15aea4f9a,
   "@/admin/lists/refund-order-link.comp#RefundOrderLinkField": RefundOrderLinkField_8f8d32bd8b4f983a65f2e0a15aea4f9a,
   "@nexload-sdk/payload-fields/admin/validated-text-field#ValidatedTextFieldComponent": ValidatedTextFieldComponent_7aa0243da6d0ea36cb63dddc03222f49,
   "@nexload-sdk/payment/payload/client#RefundAction": RefundAction_cbf3c1a61fa235860dfd5fbaab6ec672,
+  "@/admin/lists/amount-cell.comp.client#AmountCell": AmountCell_5e25e185ee51c5e7801ec3d63597ea44,
   "@nexload-sdk/payment/payload/client#CardReviewActions": CardReviewActions_cbf3c1a61fa235860dfd5fbaab6ec672,
   "@nexload-sdk/sms/payload/client#SealedCredentialsField": SealedCredentialsField_993c0f8ea9de85215eeab2974746004d,
   "@nexload-sdk/payment/payload/client#SealedCredentialsField": SealedCredentialsField_cbf3c1a61fa235860dfd5fbaab6ec672,

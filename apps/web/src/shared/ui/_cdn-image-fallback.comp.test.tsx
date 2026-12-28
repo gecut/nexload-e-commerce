@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { BRAND_NAME } from "@/shared/lib";
+
 import { CdnImageFallback } from "./_cdn-image-fallback.comp";
 
 test("a decorative image's fallback has no role or name, so it does not leak into a containing control's name", () => {
@@ -30,7 +32,7 @@ test("a product or an article without a photo shows the brand placeholder built 
   for (const fallbackType of ["product", "article"] as const) {
     const html = renderToStaticMarkup(<CdnImageFallback alt="" fallbackType={fallbackType} />);
 
-    assert.match(html, /kolahatbox-brandmark-black\.svg/);
-    assert.match(html, /kolahatbox-wordmark-black\.svg/);
+    assert.match(html, /\/brand\/mark-black\.svg/);
+    assert.ok(html.includes(BRAND_NAME));
   }
 });

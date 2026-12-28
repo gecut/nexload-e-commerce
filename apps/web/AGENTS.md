@@ -199,7 +199,7 @@ Do not introduce another general-purpose component system without explicit justi
 
 For storefront color, type, space, radius, elevation, layer, control and motion tokens,
 light-theme behavior, Button/Chip variant choices, RTL, icons and images,
-follow the [KolahatBox Web Design System](../../docs/design/DESIGN-SYSTEM.md).
+follow the [web design system](../../docs/design/DESIGN-SYSTEM.md).
 For design, redesign and motion work, follow the skill order and rules in
 [Design Skills](../../docs/design/DESIGN-SKILLS.md).
 

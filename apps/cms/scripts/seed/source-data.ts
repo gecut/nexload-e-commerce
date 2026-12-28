@@ -3,8 +3,6 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-import { seedCategoryKeys } from "./category-tree";
-
 const galleryItemSchema = z.object({
   alt: z.string().min(1),
   src: z.string().startsWith("/"),
@@ -16,29 +14,18 @@ const pricingTierSchema = z.object({
 });
 
 const productSchema = z.object({
-  audience: z.array(z.string()),
-  badges: z.array(z.string()),
-  basePrice: z.number().int().nonnegative(),
-  category: z.string().min(1),
+  basePrice: z.number().int().positive(),
+  /** The slug of its brand (`seedBrands`), or null. */
+  brand: z.string().nullable(),
+  categories: z.array(z.string()).min(1),
   colors: z.array(z.string()).min(1),
-  customizable: z.boolean(),
-  customizationMethods: z.array(z.string()),
   description: z.array(z.string().min(1)).min(1),
-  disabledOptions: z.array(z.string()),
   gallery: z.array(galleryItemSchema).min(1),
-  id: z.string().min(1),
-  materials: z.array(z.string()),
-  minimumOrderQuantity: z.number().int().positive(),
-  productionLeadTimeDays: z.array(z.number().int().positive()).default([]),
-  rating: z.number().min(0).max(5),
-  reviewCount: z.number().int().nonnegative(),
-  seasons: z.array(z.string()),
   shortDescription: z.string().min(1),
-  sizes: z.array(z.union([z.string(), z.number()])),
+  sizes: z.array(z.string()),
   sku: z.string().min(1),
   slug: z.string().min(1),
   stock: z.number().int().nonnegative(),
-  subcategory: z.string().min(1),
   tags: z.array(z.string()),
   title: z.string().min(1),
   wholesaleTiers: z.array(pricingTierSchema),
@@ -83,7 +70,6 @@ const quoteBlockSchema = z.object({
 });
 
 const blogPostSchema = z.object({
-  author: z.string().min(1),
   blocks: z.array(z.discriminatedUnion("type", [
     paragraphBlockSchema,
     headingBlockSchema,
@@ -93,22 +79,14 @@ const blogPostSchema = z.object({
     quoteBlockSchema,
   ])).min(1),
   category: z.string().min(1),
-  cover: z.object({
-    alt: z.string().min(1),
-    height: z.number().int().positive(),
-    src: z.string().startsWith("/"),
-    width: z.number().int().positive(),
-  }),
+  cover: galleryItemSchema,
   excerpt: z.string().min(1),
-  id: z.string().min(1),
-  isFeatured: z.boolean(),
-  relatedProductSlugs: z.array(z.string()),
   slug: z.string().min(1),
   title: z.string().min(1),
 });
 
 const productSourceSchema = z.object({ products: z.array(productSchema).min(1), });
-const blogSourceSchema = z.object({ posts: z.array(blogPostSchema).min(1), }).passthrough();
+const blogSourceSchema = z.object({ posts: z.array(blogPostSchema).min(1), });
 
 export type SourceBlogBlock = z.infer<typeof blogPostSchema>["blocks"][number];
 export type SourceBlogPost = z.infer<typeof blogPostSchema>;
@@ -126,10 +104,7 @@ export async function loadSourceData() {
 
   return {
     posts: blogSourceSchema.parse(blog).posts,
-    // A product the category tree does not file (a four-season bag, not a hat) cannot be
-    // published, so the seed does not create it.
-    products: productSourceSchema.parse(products).products
-      .filter((product) => seedCategoryKeys(product).length > 0),
+    products: productSourceSchema.parse(products).products,
   };
 }
 

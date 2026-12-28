@@ -106,7 +106,7 @@ const rows: {
 
 type LoadPayment = NonNullable<Parameters<typeof PaymentResult>[0]["loadPayment"]>;
 
-const paid: LoadPayment = async () => ({ customOrderNumber: null, paid: true });
+const paid: LoadPayment = async () => ({ paid: true });
 
 const pendingTitle = "پرداخت در حال بررسی است";
 const successTitle = "پرداخت با موفقیت تأیید شد";
@@ -149,8 +149,6 @@ test("a known order links to that order, an unknown one to the order list", asyn
 
 const successQueries: Record<string, string>[] = [
   { orderId: "42", outcome: "succeeded", target: "order" },
-  { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
-  { customOrderId: "42", outcome: "succeeded", purpose: "balance", target: "custom-order" },
 ];
 
 test("an address that says succeeded shows no success when the shop does not know the payment", async () => {
@@ -165,7 +163,7 @@ test("an address that says succeeded shows no success when the shop does not kno
 
 test("an order that is not paid shows its payment as pending", async () => {
   for (const query of successQueries) {
-    const html = await render(query, async () => ({ customOrderNumber: "NXC-00000042", paid: false }));
+    const html = await render(query, async () => ({ paid: false }));
 
     assert.ok(html.includes(`>${pendingTitle}</h1>`));
     assert.ok(!html.includes(successTitle));
@@ -176,14 +174,14 @@ test("a payment that cannot be read is pending, keeps the order link and warns o
   for (const failure of [new Error("ECONNRESET"), { code: "INTERNAL_SERVER_ERROR" }]) {
     warnings.length = 0;
     const html = await render(
-      { customOrderId: "42", outcome: "succeeded", purpose: "balance", target: "custom-order" },
+      { orderId: "42", outcome: "succeeded", target: "order" },
       async () => {
         throw failure;
       },
     );
 
     assert.ok(html.includes(`>${pendingTitle}</h1>`));
-    assert.match(html, /href="\/profile\/custom-orders\/42"/);
+    assert.match(html, /href="\/profile\/orders\/42"/);
     assert.deepEqual(warnings.map(({ event }) => event), ["payment.result_confirmation.failed"]);
   }
 });
@@ -193,7 +191,7 @@ test("only a succeeded address asks the shop", async () => {
   const load: LoadPayment = async () => {
     calls += 1;
 
-    return { customOrderNumber: null, paid: true };
+    return { paid: true };
   };
 
   for (const outcome of ["cancelled", "error", "failed", "pending", "rejected"]) {
@@ -202,33 +200,4 @@ test("only a succeeded address asks the shop", async () => {
   assert.equal(calls, 0);
   await render({ orderId: "42", outcome: "succeeded", target: "order" }, load);
   assert.equal(calls, 1);
-});
-
-test("a paid custom order is named by its number", async () => {
-  const html = await render(
-    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
-    async () => ({ customOrderNumber: "NXC-00000042", paid: true }),
-  );
-
-  assert.ok(html.includes("بیعانهٔ سفارش NXC-00000042 پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
-  assert.match(html, /href="\/profile\/custom-orders\/42"/);
-});
-
-test("a malformed purpose keeps the custom-order link with the copy that names no purpose", async () => {
-  for (const purpose of [undefined, "", "full", "DEPOSIT"]) {
-    const query: Record<string, string> = { customOrderId: "42", outcome: "succeeded", target: "custom-order" };
-
-    if (purpose !== undefined) query.purpose = purpose;
-    const html = await render(query);
-
-    assert.ok(html.includes("سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد."));
-    assert.doesNotMatch(html, /بیعانهٔ|باقی‌ماندهٔ سفارش/);
-    assert.match(html, /href="\/profile\/custom-orders\/42"/);
-    assert.match(html, /مشاهدهٔ سفارش</);
-  }
-
-  const withoutId = await render({ outcome: "succeeded", purpose: "x", target: "custom-order" });
-
-  assert.match(withoutId, /href="\/profile\/custom-orders"/);
-  assert.match(withoutId, /مشاهدهٔ سفارش‌های اختصاصی/);
 });

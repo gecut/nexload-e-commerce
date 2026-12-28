@@ -1,6 +1,7 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { ltrTextField } from "../fields/index";
+import { shopIdentity } from "./shop-identity.constants";
 
 // One source for the defaults: the entity applies them in the admin and the CMS reader falls back to them.
 export const storeSettingsTaxDefaults = {
@@ -11,8 +12,8 @@ export const storeSettingsTaxDefaults = {
 
 // The top-level defaults and bounds; the CMS reader falls back to and clamps by the same constants.
 export const storeSettingsDefaults = {
-  storeName: "کلاهت‌باکس",
-  orderNumberPrefix: "NX",
+  storeName: shopIdentity.name,
+  orderNumberPrefix: shopIdentity.orderNumberPrefix,
   paymentTimeoutMinutes: 15,
 } as const;
 

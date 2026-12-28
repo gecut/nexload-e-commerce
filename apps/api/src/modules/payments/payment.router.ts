@@ -15,9 +15,6 @@ export const paymentRouter = {
       .with(
         { targetType: "order", }, ({ orderId, }): PaymentTarget => ({ orderId, purpose: "full", targetType: "order", })
       )
-      .with(
-        { targetType: "custom-order", }, ({ customOrderId, purpose, }): PaymentTarget => ({ customOrderId, purpose, targetType: "custom-order", })
-      )
       .exhaustive();
     // CMS refuses a target that is not payable now; its CONFLICT passes through the procedure's CMS error mapping.
     const invoice = await cms.operations.payments.resolveInvoice(

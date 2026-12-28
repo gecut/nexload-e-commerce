@@ -11,7 +11,7 @@ type ShippingPaymentMode = NonNullable<
   ComponentProps<typeof ShippingAmount>["paymentMode"]
 >;
 
-/** A shipping method as plain data, so the checkout and the custom-order review share the tiles. */
+/** A shipping method as plain data. */
 export type CheckoutShippingOption = {
   deliveryEstimate: string;
   description?: null | string;

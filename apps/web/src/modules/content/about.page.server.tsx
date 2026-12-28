@@ -20,8 +20,8 @@ export function AboutPage() {
       <section className="site-container gap-block grid items-center lg:grid-cols-[1.05fr_.95fr]">
         <div>
           <PageHeader
-            description={`${BRAND_NAME} یک فروشگاه تخصصی برای خرید کلاه است؛ با تمرکز روی اطلاعات روشن محصول، موجودی واقعی و قیمت تعدادی که پیش از ثبت سفارش قابل مشاهده است.`}
-            title="انتخاب کلاه را ساده، شفاف و قابل اعتماد می‌کنیم"
+            description={`${BRAND_NAME} یک فروشگاه اینترنتی است؛ با تمرکز روی اطلاعات روشن محصول، موجودی واقعی و قیمتی که پیش از ثبت سفارش قابل مشاهده است.`}
+            title="انتخاب را ساده، شفاف و قابل اعتماد می‌کنیم"
           />
           <div className="gap-inline mt-8 flex flex-wrap">
             <LinkButton href="/shop" size="lg">
@@ -33,7 +33,7 @@ export function AboutPage() {
             </LinkButton>
           </div>
         </div>
-        {/* The brand's own colour and real cutouts, as on the home hero: a flat accent panel. */}
+        {/* The brand's own colour and cutouts, as on the home hero: a flat accent panel. */}
         <div
           aria-hidden="true"
           className="rounded-surface bg-accent relative isolate min-h-80 overflow-hidden lg:min-h-96"
@@ -44,7 +44,7 @@ export function AboutPage() {
             height={540}
             preload
             sizes="(min-width: 1024px) 256px, 192px"
-            src={siteAssets.grayHat}
+            src={siteAssets.heroMain}
             width={540}
           />
           <StaticImage
@@ -52,7 +52,7 @@ export function AboutPage() {
             className="absolute inset-s-8 -bottom-4 h-auto w-32 rotate-12 lg:w-40"
             height={540}
             sizes="(min-width: 1024px) 160px, 128px"
-            src={siteAssets.orangeHat}
+            src={siteAssets.heroSide}
             width={540}
           />
         </div>

@@ -22,15 +22,15 @@ function requestServing(channels: Row[], log: unknown[] = [], bannerText: string
 
 test("rows keep order and get hrefs and labels", async () => {
   const { req, } = requestServing([
-    { handle: "kolahatbox", kind: "instagram", placements: ["footer", "bogus",], },
+    { handle: "sampleshop", kind: "instagram", placements: ["footer", "bogus",], },
     { handle: "09121234567", kind: "phone", placements: ["banner",], },
   ], [],);
   const { channels, } = await readContactChannels(req, () => {},);
   const [first, second,] = channels as [ContactChannel, ContactChannel];
 
   assert.equal(first.kind, "instagram",);
-  assert.equal(first.handle, "kolahatbox",);
-  assert.equal(first.href, "https://instagram.com/kolahatbox",);
+  assert.equal(first.handle, "sampleshop",);
+  assert.equal(first.href, "https://instagram.com/sampleshop",);
   assert.equal(first.label, "اینستاگرام",);
   assert.deepEqual(first.placements, ["footer",],);
   assert.equal("bannerText" in first, false,);
@@ -47,7 +47,7 @@ test("a row whose handle fails the rule is skipped and warned about without the 
   const events: unknown[][] = [];
   const { req, } = requestServing([
     { handle: "123", kind: "phone", placements: ["footer",], },
-    { handle: "kolahatbox", kind: "instagram", placements: ["footer",], },
+    { handle: "sampleshop", kind: "instagram", placements: ["footer",], },
   ],);
   const result = await readContactChannels(req, (...args: unknown[]) => events.push(args,),);
 

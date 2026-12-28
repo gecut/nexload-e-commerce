@@ -21,13 +21,13 @@ type AlertGroup = {
 };
 
 const groups: readonly AlertGroup[] = [
-  { days: [0.2, 35], people: 17, slug: demoProducts.bow, status: "waiting", variant: 0, },
-  { days: [1.3, 19], people: 8, slug: demoProducts.bow, status: "waiting", variant: 1, },
-  { days: [0.6, 8], people: 3, slug: demoProducts.bow, status: "waiting", variant: 2, },
-  { days: [0.4, 9], people: 11, slug: demoProducts.sportFleece, status: "waiting", variant: 1, },
-  { days: [5, 30], people: 6, slug: demoProducts.beret, status: "notified", variant: 2, },
-  { days: [4, 15], people: 4, slug: demoProducts.daisy, status: "notified", variant: 0, },
-  { days: [2, 12], people: 4, slug: demoProducts.earmuffs, status: "cancelled", variant: 1, },
+  { days: [0.2, 35], people: 17, slug: demoProducts.mug, status: "waiting", variant: 0, },
+  { days: [1.3, 19], people: 8, slug: demoProducts.mug, status: "waiting", variant: 1, },
+  { days: [0.6, 8], people: 3, slug: demoProducts.mug, status: "waiting", variant: 2, },
+  { days: [0.4, 9], people: 11, slug: demoProducts.bottle, status: "waiting", variant: 1, },
+  { days: [5, 30], people: 6, slug: demoProducts.watch, status: "notified", variant: 2, },
+  { days: [4, 15], people: 4, slug: demoProducts.vase, status: "notified", variant: 0, },
+  { days: [2, 12], people: 4, slug: demoProducts.tote, status: "cancelled", variant: 1, },
 ];
 
 /** The shop told them this long after they asked. */

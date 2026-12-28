@@ -35,43 +35,8 @@ const receiver = {
   ],
 };
 
-// The nine screens around an order, as the design places them (4.3 and Appendix A).
+// The six screens around an order, as the design places them (4.3 and Appendix A).
 const outlines = {
-  "custom-order-adjustments": ["customOrder", "amount", "reason", "actorName", { "اطلاعات فنی": ["actorId"] }],
-  "custom-order-events": ["customOrder", "type", "fromStatus", "toStatus", "actor", "actorName", "note"],
-  "custom-order-files": [
-    "customOrder",
-    "placementCode",
-    "active",
-    { uploadedBy: ["type", "name"] },
-    "replacementReason",
-    "replacedAt",
-  ],
-  "custom-orders": [
-    "customOrderActions",
-    { "لغو سفارش": ["cancellationReason", "cancelledAt"] },
-    {
-      "کالاها و مبلغ": [
-        "totalQuantity",
-        ["goodsTotal", "taxAddedToTotal"],
-        ["orderTotal", "shippingAmount"],
-        "adjustmentTotal",
-        "notes",
-      ],
-    },
-    receiver,
-    { پرداخت: ["payments", ["depositAmount", "depositDeadline"]] },
-    {
-      "اطلاعات فنی": [
-        "number",
-        "idempotencyKey",
-        "depositRateBasisPoints",
-        "taxAmount",
-        { taxSnapshot: ["rateBasisPoints", "pricesIncludeTax"] },
-        "configurationSnapshot",
-      ],
-    },
-  ],
   "order-events": ["order", "type", "actorType", "actorName"],
   "order-items": [
     "order",
@@ -117,7 +82,6 @@ const outlines = {
     "targetType",
     "purpose",
     "order",
-    "customOrder",
     "invoice",
     "amount",
     "paidAmount",
@@ -128,16 +92,10 @@ const outlines = {
   ],
 };
 
-// Payload adds the fields of a file after the plugins ran.
-const addedByPayload = new Set(["file", "filename", "filesize", "focalX", "focalY", "height", "mimeType", "thumbnailURL", "url", "width"]);
-const isAddedByPayload = (slug: string, field: Field) => (
-  slug === "custom-order-files" && "name" in field && addedByPayload.has(field.name)
-);
-
 for (const [slug, expected] of Object.entries(outlines)) {
   test(`the page of ${slug} has the order of the design`, () => {
     const fields = collections.find((candidate) => candidate.slug === slug)?.fields as Field[];
 
-    assert.deepEqual(formOutline(fields.filter((field) => !isAddedByPayload(slug, field))), expected);
+    assert.deepEqual(formOutline(fields), expected);
   });
 }

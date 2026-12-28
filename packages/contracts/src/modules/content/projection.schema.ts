@@ -56,9 +56,7 @@ export const homeSectionProjectionSchema = z.discriminatedUnion("key", [
   homeSectionSchema("brands", homeSections.brands),
   homeSectionSchema("categories", homeSections.categories),
   homeSectionSchema("products", homeSections.products),
-  homeSectionSchema("custom-order", homeSections["custom-order"]),
   homeSectionSchema("banner", homeSections.banner),
-  homeSectionSchema("portfolio", homeSections.portfolio),
   homeSectionSchema("articles", homeSections.articles),
   homeSectionSchema("faq", homeSections.faq)
 ]);

@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 
 import { formatStaffDateTime, formatStaffMobile } from "@/shared/lib/staff-format.util";
-import { nextStepTexts } from "@/shared/ui/next-step.constants";
 import { PrintSection, PrintSheet } from "@/shared/ui/print-sheet.comp";
 import { toPersianDigits } from "@nexload-sdk/persian/digits";
 
 import type { readOrderToPrint } from "./_operations.adapter";
+
+import { nextStepTexts } from "./_next-step.constants";
 
 /** The receipt of an order and the status that it has now. */
 export type OrderToPrint = Awaited<ReturnType<typeof readOrderToPrint>>;

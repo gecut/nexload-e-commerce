@@ -1,4 +1,5 @@
 import { defaultHomeSections } from "@repo/schema/content/home-sections-rules";
+import { shopIdentity } from "@repo/schema/content/shop-identity";
 
 import type { ContactChannel } from "@/generated/payload-types";
 
@@ -16,8 +17,8 @@ export const seedNavigationItems = [
 export const seedHomeSections = defaultHomeSections.map((section) => ({ ...section, }));
 
 export const seedContactChannels: NonNullable<ContactChannel["channels"]> = [
-  { handle: "+982151701000", kind: "phone", placements: ["footer", "contact-page",], },
-  { handle: "support@kolahatbox.com", kind: "email", placements: ["footer", "contact-page",], },
+  { handle: "+982100000000", kind: "phone", placements: ["footer", "contact-page",], },
+  { handle: "support@example.com", kind: "email", placements: ["footer", "contact-page",], },
 ];
 
 // The days agree with the default of the return policy (`commercePolicyDefaults.returns.windowDays`).
@@ -30,16 +31,16 @@ const purchaseNotes = [
 ].join("\n");
 
 const careGuide = [
-  "کلاهی که پشت آن سگک، چسبک یا بند دارد، برای دور سر ۵۴ تا ۶۲ سانتی‌متر تنظیم می‌شود.",
-  "برای ماندگاری فرم، رنگ و دوخت، کلاه را با آب ولرم (کمتر از ۳۰ درجه) و ابر نرم بشویید و در ماشین لباسشویی نگذارید.",
-  "اگر کلاه خیس شد، داخل آن را با حوله نرم پر کنید تا بدون تغییر فرم خشک شود.",
+  "پیش از خرید، اندازه و جنس نوشته‌شده در توضیح کالا را ببینید.",
+  "پارچه را با آب خنک بشویید و در سایه خشک کنید.",
+  "وسایل برقی را از آب و گرمای زیاد دور نگه دارید.",
 ].join("\n");
 
 export const seedStoreSettings = {
-  defaultSeoDescription: "فروشگاه تخصصی کلاه با موجودی واقعی، قیمت تعدادی و ارسال سراسری.",
-  defaultSeoTitle: "کلاهت‌باکس | فروشگاه تخصصی کلاه",
-  orderNumberPrefix: "KBX",
+  defaultSeoDescription: shopIdentity.description,
+  defaultSeoTitle: `${shopIdentity.name} | ${shopIdentity.tagline}`,
+  orderNumberPrefix: shopIdentity.orderNumberPrefix,
   paymentTimeoutMinutes: 20,
   productPage: { careGuide, purchaseNotes, },
-  storeName: "کلاهت‌باکس",
+  storeName: shopIdentity.name,
 };

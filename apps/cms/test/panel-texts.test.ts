@@ -512,11 +512,10 @@ const at = (field: string, ...slugs: string[]) => slugs.map((slug) => `${slug}.$
 
 /** The help that several screens share, as the owner approved it. A longer list needs the owner's yes. */
 const repeatedHelpAllowed = [
-  at("slug", "products", "categories", "brands", "tags", "hat-models", "article-categories", "pages"),
-  at("active", "categories", "hat-models", "fabrics", "hat-sizes", "decoration-methods", "article-categories"),
+  at("slug", "products", "categories", "brands", "tags", "article-categories", "pages"),
+  at("active", "categories", "article-categories"),
   at(
-    "sortOrder", "categories", "product-media", "product-categories", "hat-models", "fabrics", "hat-sizes",
-    "decoration-methods", "faqs", "navigation.items", "shipping-methods", "payment-methods",
+    "sortOrder", "categories", "product-media", "product-categories", "faqs", "navigation.items", "shipping-methods", "payment-methods",
   ),
   ...["seoTitle", "seoDescription"].map((field) => (
     at(field, "articles", "pages", "legal-pages.terms", "legal-pages.privacy", "legal-pages.returns")
@@ -524,9 +523,7 @@ const repeatedHelpAllowed = [
   [
     "product-variants.pricingTiers.discountBasisPoints",
     "discounts.basisPoints",
-    "custom-order-settings.quantityTiers.discountBasisPoints",
   ],
-  ["order-events", "custom-order-events"],
   ["orders.paymentDeadline", "store-settings.paymentTimeoutMinutes"],
   ["reviews.title", "reviews.body", "inquiries.message"],
   ["addresses.recipientPhone", "sms-settings.adminPhones.phone"],
@@ -535,7 +532,7 @@ const repeatedHelpAllowed = [
 ];
 
 test("the walk sees the whole panel", () => {
-  assert.equal(screens.length, 62);
+  assert.equal(screens.length, 53);
   assert.ok(screens.flatMap(visibleFields).length > 600);
 });
 

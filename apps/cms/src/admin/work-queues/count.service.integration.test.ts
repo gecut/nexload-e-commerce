@@ -33,13 +33,13 @@ if (!payload) {
     return () => countQueues("waiting", database, user, permissions);
   }
 
-  test("an employee gets nine counts and an admin ten, from the real access rules", async () => {
+  test("an employee gets six counts and an admin seven, from the real access rules", async () => {
     const employeeCounts = await (await waitingCountsFor("employee"))();
     const adminCounts = await (await waitingCountsFor("admin"))();
 
-    assert.equal(employeeCounts.length, 9);
+    assert.equal(employeeCounts.length, 6);
     assert.ok(employeeCounts.every(({ queue }) => queue.collection !== "order-refunds"));
-    assert.equal(adminCounts.length, 10);
+    assert.equal(adminCounts.length, 7);
     assert.equal(adminCounts[0]?.queue.collection, "order-refunds");
     assert.ok([...employeeCounts, ...adminCounts].every(({ count }) => typeof count === "number"));
   });
