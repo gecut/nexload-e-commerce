@@ -4,3 +4,9 @@ e2f04433beab82d673c9b2f9c6fee5c6ef839ee2:apps/cms/src/modules/sms/sms-settings.t
 # Prose in the nexload-cto-review skill reference, not a key.
 084e0838a8f76cd0750bae75fd74c6f7d6f721de:.agents/skills/nexload-cto-review/references/architecture-and-decision-lenses.md:generic-api-key:162
 084e0838a8f76cd0750bae75fd74c6f7d6f721de:.claude/skills/nexload-cto-review/references/architecture-and-decision-lenses.md:generic-api-key:162
+# Fake provider keys in the tests of the SMS module, and in the plan that describes them.
+4b01335f657839596e40fb622bd248ff38d6b1f1:docs/superpowers/plans/2026-12-15-sms-payment-sdk-adoption.md:generic-api-key:121
+c09c2458bd35550b22c2c427588851cfddabaf29:apps/api/src/modules/sms/kavenegar.contract.test.ts:generic-api-key:11
+c09c2458bd35550b22c2c427588851cfddabaf29:apps/api/src/modules/sms/kavenegar.contract.test.ts:generic-api-key:46
+c09c2458bd35550b22c2c427588851cfddabaf29:apps/api/src/modules/sms/shop.service.test.ts:generic-api-key:54
+f480cad59f7e2b2fb48c158442b05d33a897f66f:apps/api/src/modules/sms/credit.job.test.ts:generic-api-key:25
