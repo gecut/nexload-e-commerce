@@ -11,7 +11,7 @@ import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operatio
 
 import { commerceOperationErrors, pageNumberSchema, pageSizeSchema } from "../../shared/lib/index";
 import { refundDestinationInputSchema } from "../refunds/index";
-import { orderDetailSchema, orderSummarySchema, staffOrderViewSchema } from "./projection.schema";
+import { orderDetailSchema, orderReceiptSchema, orderSummarySchema, staffOrderViewSchema } from "./projection.schema";
 
 /**
  * A shipment tracking code; `orders.transition` and `orders.setTrackingCode` share it. The bounds come from
@@ -53,6 +53,20 @@ export const ordersCmsContract = {
       orderId: orderEntity.idSchema,
     }),
     output: orderDetailSchema,
+  }),
+  /** Only for a paid order; any other order answers `CONFLICT`. */
+  getReceiptForCustomer: operation({
+    errors: commerceOperationErrors,
+    input: z.object({
+      customerId: customerEntity.idSchema,
+      orderId: orderEntity.idSchema,
+    }),
+    output: orderReceiptSchema,
+  }),
+  getStaffReceipt: operation({
+    errors: commerceOperationErrors,
+    input: z.object({ orderId: orderEntity.idSchema, }),
+    output: orderReceiptSchema,
   }),
   getStaffView: operation({
     errors: commerceOperationErrors,

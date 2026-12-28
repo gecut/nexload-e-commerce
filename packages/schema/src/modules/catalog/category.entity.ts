@@ -56,9 +56,18 @@ export const categoryEntity = defineEntity({
         label: "ترتیب نمایش",
       },
     }),
-    // No page of the shop reads the two texts for Google, so the panel does not show them.
-    seoTitle: field.text({ maxLength: 70, nullable: true, trim: true, }),
-    seoDescription: field.textarea({ maxLength: 170, nullable: true, trim: true, }),
+    seoTitle: field.text({
+      maxLength: 70,
+      nullable: true,
+      payload: { admin: { description: "حداکثر ۷۰ حرف. اگر خالی بماند، از نام دسته‌بندی ساخته می‌شود.", }, label: "عنوان در گوگل", },
+      trim: true,
+    }),
+    seoDescription: field.textarea({
+      maxLength: 170,
+      nullable: true,
+      payload: { admin: { description: "حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده دسته‌بندی‌ها نوشته می‌شود.", }, label: "توضیح در گوگل", },
+      trim: true,
+    }),
     children: inverseJoinField(
       "categories", "parent", "زیردسته‌ها"
     ),

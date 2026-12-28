@@ -8,6 +8,7 @@ export const CACHE_TAGS = {
   products: "products",
   product: (slug: string,) => `product:${slug}`,
   productById: (id: number | string,) => `product-id:${id}`,
+  brands: "brands",
   categories: "categories",
   category: (slug: string,) => `category:${slug}`,
   tags: "tags",

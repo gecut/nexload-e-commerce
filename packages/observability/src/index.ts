@@ -1,2 +1,2 @@
-export { type CMSLoggingTransport, type CMSLoggingTransportRequest, configureServiceLogger, createCMSLoggingPlugin, createServiceLogger, type Logger, safeLogFields, type SerializedLogError, serializeLogError, writeError, writeSuccess, writeTrace, writeWarn } from "./modules/logging/index";
+export { type CMSLoggingTransport, type CMSLoggingTransportRequest, configureServiceLogger, createCMSLoggingPlugin, createServiceLogger, type Logger, safeLogFields, type SerializedLogError, serializeLogError, writeDebug, writeError, writeSuccess, writeTrace, writeWarn } from "./modules/logging/index";
 export { attachTraceHeader, resolveTraceId, safePath, safeUrlOrigin, TRACE_HEADER, type TraceFields, traceHeaders, type TraceOutcome } from "./modules/tracing/index";

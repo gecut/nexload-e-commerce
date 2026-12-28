@@ -1,6 +1,14 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
-import { canonicalMoney } from "../fields/index";
+import { canonicalJalaliDate, canonicalMoney } from "../fields/index";
+
+const serverOnly = () => false;
+
+/**
+ * The storefront may name a sale only when it runs or is about to start, so an anonymous read gets none of these fields.
+ * A public operation reads the variant with `overrideAccess: true` and hands on what `activeSale` allows.
+ */
+const signedInOnly = ({ req, }: { req: { user?: unknown } }) => Boolean(req.user);
 
 export const variantPricingTierFields = {
   minimumQuantity: field.number({
@@ -49,11 +57,43 @@ export const productVariantEntity = defineEntity({
         label: "قیمت فروش",
       },
     }),
-    compareAtPrice: canonicalMoney("compareAtPrice", {
+    salePrice: canonicalMoney("salePrice", {
       nullable: true,
       overrides: {
-        admin: { description: "فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد.", },
-        label: "قیمت قبل از تخفیف",
+        access: { read: signedInOnly, },
+        admin: { description: "کمتر از قیمت فروش. شروع و پایان حراج را هم پر کنید. بدون حراج، هر سه را خالی بگذارید.", },
+        label: "قیمت حراج",
+      },
+    }),
+    saleFrom: canonicalJalaliDate("saleFrom", {
+      calendarYearsAhead: 1,
+      nullable: true,
+      overrides: {
+        access: { read: signedInOnly, },
+        admin: { description: "قیمت سایت در همین ساعت خودکار عوض می‌شود. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۰۷ ۱۰:۰۰.", },
+        label: "شروع حراج",
+      },
+      pickerAppearance: "dayAndTime",
+    }),
+    saleUntil: canonicalJalaliDate("saleUntil", {
+      calendarYearsAhead: 1,
+      nullable: true,
+      overrides: {
+        access: { read: signedInOnly, },
+        admin: { description: "از این ساعت، قیمت فروش برمی‌گردد. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۱۴ ۱۰:۰۰.", },
+        index: true,
+        label: "پایان حراج",
+      },
+      pickerAppearance: "dayAndTime",
+    }),
+    // What the job of the sale windows saw last. No price is read from it.
+    saleLive: field.boolean({
+      defaultValue: false,
+      payload: {
+        access: { create: serverOnly, update: serverOnly, },
+        admin: { hidden: true, },
+        index: true,
+        label: "حراج در حال اجرا",
       },
     }),
     stockQuantity: field.number({
@@ -92,14 +132,18 @@ export const productVariantMutationSchema = productVariantEntity.schema(({ pick,
     "sku",
     "title",
     "price",
-    "compareAtPrice",
+    "salePrice",
+    "saleFrom",
+    "saleUntil",
     "stockQuantity",
     "active",
     "pricingTiers"
   ], {
     optional: [
       "active",
-      "compareAtPrice",
+      "salePrice",
+      "saleFrom",
+      "saleUntil",
       "stockQuantity",
       "pricingTiers"
     ],

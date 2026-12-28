@@ -63,11 +63,18 @@ test("phone schema types stay plain strings", () => {
 });
 
 test("every api auth input refuses a phone longer than 32 characters", () => {
-  const body = { challengeToken: "challenge", code: "123456", password: "a-long-password", };
+  const body = {
+    challengeToken: "challenge",
+    code: "123456",
+    password: "a-long-password",
+    proof: { code: "123456", kind: "code", },
+  };
   const inputs = [
+    apiContract.auth.confirmPhoneChange,
     apiContract.auth.loginWithPassword,
     apiContract.auth.requestOtp,
     apiContract.auth.requestPasswordReset,
+    apiContract.auth.requestPhoneChange,
     apiContract.auth.resetPassword,
     apiContract.auth.verifyOtp,
   ].map((procedure) => procedure["~orpc"].inputSchema);

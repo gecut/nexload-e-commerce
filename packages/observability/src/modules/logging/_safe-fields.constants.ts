@@ -40,6 +40,7 @@ export const safeKeySet = new Set([
   "refundId",
   "revalidateReason",
   "renderSource",
+  "returnId",
   "routePath",
   "routeType",
   "scanned",

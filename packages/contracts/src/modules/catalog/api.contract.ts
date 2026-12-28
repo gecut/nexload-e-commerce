@@ -3,50 +3,32 @@ import { productEntity } from "@repo/schema";
 import { z } from "zod";
 
 import { pageInputSchema } from "../../shared/lib/index";
-import {
-  categoryProjectionSchema,
-  productCardSchema,
-  productVariantProjectionSchema,
-  storefrontFacetsSchema,
-  tagProjectionSchema
-} from "./projection.schema";
+import { productCardSchema, productPageSchema, productSortSchema, storefrontFacetsSchema } from "./projection.schema";
+
+/** A yes-or-no filter. A query string carries it as text; `z.coerce` would read the text "false" as true. */
+const queryFlagSchema = z.union([z.boolean(), z.stringbool()]).default(false);
+
+const queryPriceSchema = z.coerce.number().int()
+  .nonnegative()
+  .optional();
 
 export const catalogApiContract = {
   detail: oc.route({ method: "GET", path: "/catalog/products/{slug}", })
     .input(z.object({ slug: productEntity.fields.slug.schema, }))
-    .output(productCardSchema.extend({
-      categories: z.array(categoryProjectionSchema),
-      description: productEntity.fields.description.schema,
-      gallery: z.array(z.object({
-        alt: z.string(),
-        height: z.number().nullable(),
-        id: z.union([
-          z.string(),
-          z.number()
-        ]),
-        url: z.url(),
-        width: z.number().nullable(),
-      })),
-      tags: z.array(tagProjectionSchema),
-      variants: z.array(productVariantProjectionSchema),
-    })),
+    .output(productPageSchema),
   listing: oc.route({ method: "GET", path: "/catalog/products", })
     .input(pageInputSchema.extend({
+      brands: z.array(z.string().min(1)).max(20)
+        .default([]),
       category: z.string().optional(),
-      maximumPrice: z.number().int()
-        .nonnegative()
-        .optional(),
-      minimumPrice: z.number().int()
-        .nonnegative()
-        .optional(),
+      inStock: queryFlagSchema,
+      maximumPrice: queryPriceSchema,
+      minimumPrice: queryPriceSchema,
+      onSale: queryFlagSchema,
       query: z.string().trim()
         .max(200)
         .optional(),
-      sort: z.enum([
-        "newest",
-        "price-asc",
-        "price-desc"
-      ]).default("newest"),
+      sort: productSortSchema.default("newest"),
       tags: z.array(z.string()).max(20)
         .default([]),
     }))

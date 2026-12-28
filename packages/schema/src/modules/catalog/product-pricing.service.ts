@@ -1,21 +1,38 @@
-export type PricingSource = "base" | "tier";
+export type PricingSource = "base" | "sale" | "tier";
 
 export type VariantPricingTier = {
   discountBasisPoints: number
   minimumQuantity: number
 };
 
+/** A sale price and its window. The window includes `startsAt` and excludes `endsAt`. */
+export type VariantSale = {
+  endsAt: string
+  price: number
+  startsAt: string
+};
+
+/** The sale fields of a variant, as they are stored. */
+export type VariantSaleFields = {
+  saleFrom?: string | null
+  salePrice?: number | null
+  saleUntil?: string | null
+};
+
 export type ProductPricingItem = {
   baseUnitPrice: number
   pricingTiers: VariantPricingTier[]
   quantity: number
+  sale: VariantSale | null
   variantId: number
 };
 
 export type ProductPricingLineQuote = ProductPricingItem & {
+  /** The tier that made the unit price; null when the sale or the normal price made it. */
   appliedTier: VariantPricingTier | null
   effectiveUnitPrice: number
   lineTotal: number
+  /** The first tier above the quantity that costs less than the unit price of now. */
   nextTier: VariantPricingTier | null
   pricingSource: PricingSource
   savingsPerUnit: number
@@ -30,6 +47,7 @@ export type PricingConfigurationErrorCode
   = | "DUPLICATE_TIER"
     | "INVALID_MONEY"
     | "INVALID_QUANTITY"
+    | "INVALID_SALE"
     | "INVALID_TIER";
 
 export class PricingConfigurationError extends Error {
@@ -108,13 +126,6 @@ function findSelectedTier (
     .findLast((tier) => tier.minimumQuantity <= quantity) ?? null;
 }
 
-function findNextTier (
-  tiers: VariantPricingTier[],
-  quantity: number
-): VariantPricingTier | null {
-  return sortTiers(tiers).find((tier) => tier.minimumQuantity > quantity) ?? null;
-}
-
 function discountedUnitPrice (
   baseUnitPrice: number, tier: VariantPricingTier
 ): number {
@@ -127,6 +138,75 @@ function discountedUnitPrice (
   }
 
   return Number(discounted);
+}
+
+function findNextTier (
+  { baseUnitPrice, pricingTiers, quantity, }: ProductPricingItem,
+  unitPrice: number
+): VariantPricingTier | null {
+  return sortTiers(pricingTiers).find((tier) => (
+    tier.minimumQuantity > quantity
+    && discountedUnitPrice(
+      baseUnitPrice, tier
+    ) < unitPrice
+  )) ?? null;
+}
+
+/** The sale of a variant, or null unless all three fields are filled. */
+export function toVariantSale ({ saleFrom, salePrice, saleUntil, }: VariantSaleFields): VariantSale | null {
+  if (typeof salePrice !== "number" || !saleFrom || !saleUntil) return null;
+
+  return { endsAt: saleUntil, price: salePrice, startsAt: saleFrom, };
+}
+
+export function activeSale (
+  sale: VariantSale | null, now: Date
+): VariantSale | null {
+  if (sale === null) return null;
+  const time = now.getTime();
+
+  return Date.parse(sale.startsAt) <= time && time < Date.parse(sale.endsAt) ? sale : null;
+}
+
+/**
+ * The percent that a card and a product page show for a sale. It is rounded down, so the shop never promises more than
+ * it gives; null when less than one percent is left, or when the sale price is not lower.
+ */
+export function saleDiscountPercent (
+  price: number, salePrice: number
+): number | null {
+  if (salePrice >= price) return null;
+  const percent = Number(BigInt(price - salePrice) * 100n / BigInt(price));
+
+  return percent === 0 ? null : percent;
+}
+
+/** Throws unless the variant has no sale at all, or a whole one: below the normal price, in a window that ends after its start. */
+export function validateVariantSale (input: VariantSaleFields & { price: number }): void {
+  const values = [input.salePrice, input.saleFrom, input.saleUntil];
+
+  if (values.every((value) => value === null || value === undefined || value === "")) return;
+  const sale = toVariantSale(input);
+
+  if (sale === null) {
+    throw new PricingConfigurationError(
+      "INVALID_SALE", "A sale needs its price, its start and its end."
+    );
+  }
+  assertMoney(
+    sale.price, "Sale price"
+  );
+  if (sale.price >= input.price) {
+    throw new PricingConfigurationError(
+      "INVALID_SALE", "The sale price must be lower than the price."
+    );
+  }
+  // Written so that a date that cannot be read is refused too.
+  if (!(Date.parse(sale.startsAt) < Date.parse(sale.endsAt))) {
+    throw new PricingConfigurationError(
+      "INVALID_SALE", "A sale must end after it starts."
+    );
+  }
 }
 
 export function minimumVariantTierPrice (
@@ -152,23 +232,54 @@ export function minimumVariantTierPrice (
     );
 }
 
-export function quoteVariantPricing (productItems: ProductPricingItem[]): ProductPricingQuote {
+/** The unit price and what made it: the lower of the active sale and the tier price. They never combine. */
+function resolveUnitPrice (
+  { baseUnitPrice, pricingTiers, quantity, sale, }: ProductPricingItem,
+  now: Date
+): Pick<ProductPricingLineQuote, "appliedTier" | "effectiveUnitPrice" | "pricingSource"> {
+  const appliedTier = findSelectedTier(
+    pricingTiers, quantity
+  );
+  const tierUnitPrice = appliedTier === null
+    ? baseUnitPrice
+    : discountedUnitPrice(
+      baseUnitPrice, appliedTier
+    );
+  const salePrice = activeSale(
+    sale, now
+  )?.price ?? null;
+
+  if (salePrice !== null && salePrice < baseUnitPrice && salePrice <= tierUnitPrice) {
+    return { appliedTier: null, effectiveUnitPrice: salePrice, pricingSource: "sale", };
+  }
+
+  return {
+    appliedTier,
+    effectiveUnitPrice: tierUnitPrice,
+    pricingSource: appliedTier === null ? "base" : "tier",
+  };
+}
+
+/** The only place that decides what a unit costs at a moment. */
+export function quoteVariantPricing (
+  productItems: ProductPricingItem[], now: Date
+): ProductPricingQuote {
   let subtotal = 0;
   const lineQuotes = productItems.map((item): ProductPricingLineQuote => {
     assertQuantity(item.quantity);
     assertMoney(
       item.baseUnitPrice, "Base unit price"
     );
-    validateVariantPricingTiers(item.pricingTiers);
-    const appliedTier = findSelectedTier(
-      item.pricingTiers, item.quantity
-    );
-    const effectiveUnitPrice = appliedTier === null
-      ? item.baseUnitPrice
-      : discountedUnitPrice(
-        item.baseUnitPrice, appliedTier
+    if (item.sale !== null) {
+      assertMoney(
+        item.sale.price, "Sale price"
       );
-    const lineTotal = effectiveUnitPrice * item.quantity;
+    }
+    validateVariantPricingTiers(item.pricingTiers);
+    const unitPrice = resolveUnitPrice(
+      item, now
+    );
+    const lineTotal = unitPrice.effectiveUnitPrice * item.quantity;
     assertMoney(
       lineTotal, "Line total"
     );
@@ -179,14 +290,12 @@ export function quoteVariantPricing (productItems: ProductPricingItem[]): Produc
 
     return {
       ...item,
-      appliedTier,
-      effectiveUnitPrice,
+      ...unitPrice,
       lineTotal,
       nextTier: findNextTier(
-        item.pricingTiers, item.quantity
+        item, unitPrice.effectiveUnitPrice
       ),
-      pricingSource: appliedTier === null ? "base" : "tier",
-      savingsPerUnit: item.baseUnitPrice - effectiveUnitPrice,
+      savingsPerUnit: item.baseUnitPrice - unitPrice.effectiveUnitPrice,
     };
   });
 

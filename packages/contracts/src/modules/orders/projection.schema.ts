@@ -8,9 +8,10 @@ import {
 import { shippingPaymentModes, shippingProviders } from "@repo/schema/checkout/shipping-method";
 import { z } from "zod";
 
-import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
+import { canonicalPhoneSchema, isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { pricingSnapshotSchema } from "../catalog/index";
 import { addressOutputSchema, staffReceiverSchema } from "../customers/index";
+import { orderReturnSchema } from "../returns/index";
 
 export const orderSummarySchema = z.object({
   availableActions: z.array(z.enum(orderCustomerActions)),
@@ -22,8 +23,22 @@ export const orderSummarySchema = z.object({
   status: orderEntity.fields.status.schema,
 });
 
+const orderAddressSchema = addressOutputSchema.omit({ id: true, isDefault: true, label: true, });
+
+/** The buyer as the order recorded them; a later change of the account does not change the order. */
+const orderBuyerSchema = z.object({ name: z.string().min(1), phone: canonicalPhoneSchema, });
+
+/** The shipping method as the order recorded it; an order placed before providers existed has null ones. */
+const orderShippingMethodSchema = z.object({
+  deliveryEstimate: z.string(),
+  paymentMode: z.enum(shippingPaymentModes).nullable(),
+  provider: z.enum(shippingProviders).nullable(),
+  title: z.string(),
+});
+
 export const orderDetailSchema = orderSummarySchema.extend({
-  address: addressOutputSchema.omit({ id: true, isDefault: true, label: true, }),
+  address: orderAddressSchema,
+  customer: orderBuyerSchema,
   discountAmount: moneyAmountSchema,
   discountSnapshot: orderEntity.fields.discountSnapshot.schema,
   items: z.array(z.object({
@@ -34,21 +49,54 @@ export const orderDetailSchema = orderSummarySchema.extend({
     quantity: orderItemEntity.fields.quantity.schema,
     unitPrice: moneyAmountSchema,
   })),
+  /** Null until the payment is captured; the receipt exists from then on. */
+  paidAt: isoTimestampSchema.nullable(),
   refunds: z.array(refundProjectionSchema),
+  /** The return requests of the order, newest first. */
+  returns: z.array(orderReturnSchema),
   shippingAmount: moneyAmountSchema,
-  /** The shipping method as the order recorded it; an order placed before providers existed has null ones. */
-  shippingMethod: z.object({
-    deliveryEstimate: z.string(),
-    paymentMode: z.enum(shippingPaymentModes).nullable(),
-    provider: z.enum(shippingProviders).nullable(),
-    title: z.string(),
-  }),
+  shippingMethod: orderShippingMethodSchema,
   subtotal: moneyAmountSchema,
   taxAmount: moneyAmountSchema,
   taxIncludedInPrices: z.boolean(),
   trackingCode: z.string().nullable(),
   trackingUrl: z.url().nullable(),
 });
+
+/**
+ * The order as a document to print: the invoice of the customer, the invoice of the panel and the packing slip. It is
+ * called a receipt because an "invoice" is the record of the payment SDK.
+ */
+export const orderReceiptSchema = z.object({
+  address: orderAddressSchema,
+  buyer: orderBuyerSchema,
+  createdAt: isoTimestampSchema,
+  discountAmount: moneyAmountSchema,
+  finalAmount: moneyAmountSchema,
+  lines: z.array(z.object({
+    id: orderItemEntity.idSchema,
+    lineTotal: moneyAmountSchema,
+    quantity: orderItemEntity.fields.quantity.schema,
+    /** The stock code. */
+    sku: z.string().min(1),
+    title: z.string().min(1),
+    unitPrice: moneyAmountSchema,
+    variantTitle: z.string(),
+  })),
+  number: z.string().min(1),
+  /** Null only in the panel, where staff may print an order that is not paid. */
+  paidAt: isoTimestampSchema.nullable(),
+  /** Only money that has gone back to the customer. */
+  refunds: z.array(z.object({ amount: moneyAmountSchema, transferredAt: isoTimestampSchema.nullable(), })),
+  seller: z.object({ name: z.string().min(1), phone: z.string().nullable(), }),
+  shippingAmount: moneyAmountSchema,
+  shippingMethod: orderShippingMethodSchema,
+  subtotal: moneyAmountSchema,
+  taxAmount: moneyAmountSchema,
+  taxIncludedInPrices: z.boolean(),
+});
+
+export type OrderReceipt = z.infer<typeof orderReceiptSchema>;
 
 /**
  * What a staff member may do with an order: its moves, where `cancel` stands for the `cancelled` target, and

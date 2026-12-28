@@ -11,9 +11,6 @@ const returnsDefaults = {
   windowStartsAt: "delivered",
   conditionText: "کالا باید استفاده‌نشده و در بسته‌بندی اولیه باشد.",
   excludedCategories: [],
-  excludeCustomMade: true,
-  defectShippingPaidBy: "shop",
-  changeOfMindShippingPaidBy: "customer",
   acceptedReasons: [
     "defect",
     "wrong-item",
@@ -38,8 +35,11 @@ test("returns group rejects a window above 60 days", () => {
   assert.throws(() => commercePolicyEntity.fields.returns.schema.parse({ ...returnsDefaults, windowDays: 61, }));
 });
 
-test("returns group rejects a negative window", () => {
-  assert.throws(() => commercePolicyEntity.fields.returns.schema.parse({ ...returnsDefaults, windowDays: -1, }));
+test("returns group rejects a window below one day", () => {
+  assert.doesNotThrow(() => commercePolicyEntity.fields.returns.schema.parse({ ...returnsDefaults, windowDays: 1, }));
+  for (const windowDays of [0, -1]) {
+    assert.throws(() => commercePolicyEntity.fields.returns.schema.parse({ ...returnsDefaults, windowDays, }));
+  }
 });
 
 test("returns group rejects an unknown window start", () => {
@@ -79,7 +79,7 @@ test("reviews group accepts the defaults", () => {
 });
 
 test("inventory group accepts the defaults", () => {
-  assert.doesNotThrow(() => commercePolicyEntity.fields.inventory.schema.parse({ lowStockThreshold: 5, hideOutOfStock: false, }));
+  assert.doesNotThrow(() => commercePolicyEntity.fields.inventory.schema.parse({ lowStockThreshold: 5, }));
 });
 
 test("inventory group rejects a low stock threshold above 100000", () => {

@@ -36,6 +36,8 @@ export const customersCmsContract = {
       displayName: z.string().trim()
         .min(1)
         .nullable(),
+      /** False for a customer who signs in with codes only. */
+      hasPassword: z.boolean(),
       phone: canonicalPhoneSchema,
       profileComplete: z.boolean(),
       userId: customerEntity.idSchema,

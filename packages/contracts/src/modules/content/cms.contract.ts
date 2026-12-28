@@ -8,12 +8,13 @@ import { z } from "zod";
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
 
 import { commerceOperationErrors, pageNumberSchema, pageSizeSchema } from "../../shared/lib/index";
-import { categoryProjectionSchema, productCardSchema } from "../catalog/index";
+import { brandProjectionSchema, categoryProjectionSchema, mediaProjectionSchema, productCardSchema } from "../catalog/index";
 import {
   articleCardProjectionSchema,
   articleCategoryProjectionSchema,
   articleDetailProjectionSchema,
-  contactChannelProjectionSchema
+  contactChannelProjectionSchema,
+  homePageProjectionSchema
 } from "./projection.schema";
 
 const navigationItemSchema = z.object({
@@ -36,8 +37,16 @@ export const contentCmsContract = {
     output: articleDetailProjectionSchema,
   }),
   getLanding: operation({
-    input: z.object({}),
+    errors: commerceOperationErrors,
+    input: z.object({
+      /** The signed token of the panel preview: with it the answer is the draft; a bad or old one is `FORBIDDEN`. */
+      previewToken: z.string().min(1)
+        .max(1_000)
+        .optional(),
+    }),
     output: z.object({
+      /** Only brands with a logo. */
+      brands: z.array(brandProjectionSchema.extend({ logo: mediaProjectionSchema, })),
       categories: z.array(categoryProjectionSchema),
       faqs: z.array(z.object({
         answer: faqEntity.fields.answer.schema,
@@ -46,6 +55,7 @@ export const contentCmsContract = {
         question: faqEntity.fields.question.schema,
       })),
       featuredProducts: z.array(productCardSchema),
+      home: homePageProjectionSchema,
       latestArticles: z.array(articleCardProjectionSchema),
       contactChannels: z.array(contactChannelProjectionSchema),
       navigation: z.array(navigationItemSchema),

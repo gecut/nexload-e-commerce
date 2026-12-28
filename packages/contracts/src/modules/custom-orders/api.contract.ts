@@ -2,7 +2,7 @@ import { oc } from "@orpc/contract";
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
 
-import { emptyInputSchema, pageInputSchema } from "../../shared/lib/index";
+import { emptyInputSchema, jsonText, pageInputSchema } from "../../shared/lib/index";
 import {
   createCustomOrderInputSchema,
   customOrderCatalogSchema,
@@ -10,34 +10,6 @@ import {
   customOrderDetailSchema,
   customOrderSummarySchema
 } from "./custom-order.schema";
-
-/**
- * JSON text decoded and checked against `schema`. A multipart body carries every value as text and drops empty
- * arrays, so the order travels as one JSON field beside its files.
- */
-function jsonText<T extends z.core.$ZodType> (schema: T) {
-  return z.codec(
-    z.string(), schema, {
-      decode: (text, ctx) => {
-        try {
-          // The parsed value is checked against `schema` next, so the cast claims nothing unchecked.
-          return JSON.parse(text) as z.input<T>;
-        } catch {
-          // Bad JSON text is an input issue, not a server failure.
-          ctx.issues.push({
-            code: "invalid_format",
-            format: "json",
-            input: text,
-            message: "داده سفارش معتبر نیست.",
-          });
-
-          return z.NEVER;
-        }
-      },
-      encode: (value) => JSON.stringify(value),
-    }
-  );
-}
 
 /**
  * The create request: the order as JSON text, and one artwork file per selected placement keyed by placement code.

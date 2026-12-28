@@ -39,6 +39,16 @@
       "import": "./src/modules/customers/address-bounds.constants.ts",
       "default": "./src/modules/customers/address-bounds.constants.js"
     },
+    "./product-pricing": {
+      "types": "./src/modules/catalog/pricing.service.ts",
+      "import": "./src/modules/catalog/pricing.service.ts",
+      "default": "./src/modules/catalog/pricing.service.js"
+    },
+    "./return-labels": {
+      "types": "./src/modules/returns/labels.constants.ts",
+      "import": "./src/modules/returns/labels.constants.ts",
+      "default": "./src/modules/returns/labels.constants.js"
+    },
     "./sms-templates": {
       "types": "./src/modules/sms/templates.constants.ts",
       "import": "./src/modules/sms/templates.constants.ts",

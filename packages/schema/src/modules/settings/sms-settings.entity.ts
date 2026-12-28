@@ -1,7 +1,7 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { iranianMobileField } from "../fields/index";
-import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateLabels } from "../notifications/index";
+import { type SmsTemplateKey, smsTemplateLabels, SWITCHABLE_SMS_TEMPLATE_KEYS } from "../notifications/index";
 
 export const smsSettingsBounds = {
   adminPhones: { maxRows: 10, },
@@ -37,7 +37,7 @@ export const smsSettingsEntity = defineEntity({
         label: "پیامک‌ها فرستاده شوند",
         admin: {
           description:
-            "اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود مشتری همچنان فرستاده می‌شود.",
+            "اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود و خبر تغییر حساب همچنان فرستاده می‌شود.",
         },
       },
     }),
@@ -83,7 +83,7 @@ export const smsSettingsEntity = defineEntity({
     }),
     events: field.group({
       payload: { label: "کدام پیامک‌ها فرستاده شود؟", },
-      fields: Object.fromEntries(SMS_TEMPLATE_KEYS.map((key) => [smsEventFieldName(key), eventGroup(key)])),
+      fields: Object.fromEntries(SWITCHABLE_SMS_TEMPLATE_KEYS.map((key) => [smsEventFieldName(key), eventGroup(key)])),
     }),
   },
 });

@@ -37,6 +37,20 @@ export function writeError (
   }
 }
 
+export function writeDebug (
+  serviceLogger: Logger,
+  fields: Record<string, unknown>,
+  message: string
+): void {
+  try {
+    serviceLogger.debug(
+      safeLogFields(fields), message
+    );
+  } catch {
+    // Logging must never alter the request outcome.
+  }
+}
+
 export function writeWarn (
   serviceLogger: Logger,
   fields: Record<string, unknown>,

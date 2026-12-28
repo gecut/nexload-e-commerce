@@ -1,3 +1,4 @@
+export * from "./brand.entity";
 export * from "./category.entity";
 export * from "./media.entity";
 export * from "./product-category.entity";

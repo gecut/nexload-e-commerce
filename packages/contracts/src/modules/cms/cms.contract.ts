@@ -11,8 +11,10 @@ import { inquiriesCmsContract } from "../inquiries/index";
 import { notificationsCmsContract } from "../notifications/index";
 import { ordersCmsContract } from "../orders/index";
 import { paymentsCmsContract } from "../payments/index";
+import { returnsCmsContract } from "../returns/index";
 import { reviewsCmsContract } from "../reviews/index";
 import { smsCmsContract } from "../sms/index";
+import { stockAlertsCmsContract } from "../stock-alerts/index";
 import { wishlistCmsContract } from "../wishlist/index";
 
 export const cmsOperations = defineCMSOperations({
@@ -27,7 +29,9 @@ export const cmsOperations = defineCMSOperations({
   orders: ordersCmsContract,
   notifications: notificationsCmsContract,
   payments: paymentsCmsContract,
+  returns: returnsCmsContract,
   reviews: reviewsCmsContract,
   sms: smsCmsContract,
+  stockAlerts: stockAlertsCmsContract,
   wishlist: wishlistCmsContract,
 });

@@ -1,6 +1,7 @@
 import {
   inquiryEntity,
   orderEntity,
+  orderReturnEntity,
   paymentEntity,
   paymentRefundEntity,
   paymentRejectionReasonSchema,
@@ -13,6 +14,8 @@ import { moneyAmountSchema } from "../../shared/lib/index";
 
 const customOrderEventPayloadSchema = z.object({ customOrderId: customOrderEntity.idSchema, });
 const orderEventPayloadSchema = z.object({ orderId: orderEntity.idSchema, });
+
+const returnEventPayloadSchema = orderEventPayloadSchema.extend({ returnId: orderReturnEntity.idSchema, });
 
 const refundOutboxPayloadSchema = z.object({
   amount: moneyAmountSchema,
@@ -69,6 +72,14 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
     z.object({
       payload: refundOutboxPayloadSchema,
       type: z.literal("refund.settled"),
+    }),
+    z.object({
+      payload: returnEventPayloadSchema,
+      type: z.literal("return.requested"),
+    }),
+    z.object({
+      payload: returnEventPayloadSchema.extend({ status: z.enum(["approved", "rejected"]), }),
+      type: z.literal("return.decided"),
     }),
     z.object({
       payload: z.object({ inquiryId: inquiryEntity.idSchema, }),

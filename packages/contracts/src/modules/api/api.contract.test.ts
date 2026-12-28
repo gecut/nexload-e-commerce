@@ -30,3 +30,31 @@ test("the public reviews list coerces query-string page values", () => {
     { page: 2, pageSize: 5, productId: 1, },
   );
 });
+
+type CmsNode = { errors?: Record<string, { status: number }>; output?: unknown };
+
+/** The status of every error code that some CMS operation declares. */
+function cmsErrorStatuses(node: object, into = new Map<string, number>()) {
+  for (const child of Object.values(node) as (CmsNode & object)[]) {
+    if (child.output === undefined) cmsErrorStatuses(child, into);
+    else for (const [code, { status, }] of Object.entries(child.errors ?? {})) into.set(code, status);
+  }
+
+  return into;
+}
+
+test("the API declares every error code of the CMS, so none of them reaches the customer as an unknown failure", () => {
+  const declared = Object.keys(apiContract.orders.detail["~orpc"].errorMap);
+
+  assert.deepEqual([...cmsErrorStatuses(cmsOperations).keys()].filter((code) => !declared.includes(code)), []);
+});
+
+test("an error code that HTTP does not know carries its own status, on the CMS and on the API", () => {
+  const { errorMap, } = apiContract.orders.detail["~orpc"];
+  const statuses = cmsErrorStatuses(cmsOperations);
+
+  for (const code of ["PHONE_IN_USE", "PRICE_CHANGED", "RATE_LIMITED", "WRONG_CODE", "WRONG_PROOF"] as const) {
+    assert.equal(errorMap[code].status, statuses.get(code), code);
+    assert.notEqual(statuses.get(code), 401, "401 signs the customer out");
+  }
+});

@@ -14,7 +14,7 @@ test("product id tag prefixes a numeric id", () => {
 });
 
 test("global tag prefixes the global slug", () => {
-  assert.equal(CACHE_TAGS.global("landing-page"), "global:landing-page");
+  assert.equal(CACHE_TAGS.global("home-page"), "global:home-page");
 });
 
 test("every tag the map produces matches the receiver pattern", () => {
@@ -24,6 +24,7 @@ test("every tag the map produces matches the receiver pattern", () => {
     CACHE_TAGS.product("کلاه-نقابدار"),
     CACHE_TAGS.productById(12),
     CACHE_TAGS.productById("12"),
+    CACHE_TAGS.brands,
     CACHE_TAGS.categories,
     CACHE_TAGS.category("کلاه-زمستانی"),
     CACHE_TAGS.tags,
@@ -35,7 +36,7 @@ test("every tag the map produces matches the receiver pattern", () => {
     CACHE_TAGS.navigation,
     CACHE_TAGS.storeSettings,
     CACHE_TAGS.shippingMethods,
-    CACHE_TAGS.global("landing-page"),
+    CACHE_TAGS.global("home-page"),
     CACHE_TAGS.reviews(12),
     CACHE_TAGS.reviews("12"),
   ];

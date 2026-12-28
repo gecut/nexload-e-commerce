@@ -10,6 +10,9 @@ import {
 /** Field access for a value only the server reads or writes (through `overrideAccess: true`). */
 const serverOnly = () => false;
 
+/** Whoever writes one of these fields decides who can sign in as the customer, so the operations of the CMS alone do. */
+const signInFieldAccess = { create: serverOnly, read: serverOnly, update: serverOnly, };
+
 export const customerEntity = defineEntity({
   name: "Customer",
   fields: {
@@ -26,7 +29,7 @@ export const customerEntity = defineEntity({
       payload: {
         label: "رمز ذخیره‌شده",
         admin: { hidden: true, },
-        access: { read: serverOnly, },
+        access: signInFieldAccess,
       },
     }),
     passwordFailedAttempts: field.number({
@@ -36,7 +39,7 @@ export const customerEntity = defineEntity({
       payload: {
         label: "تلاش‌های ناموفق ورود",
         admin: { hidden: true, },
-        access: { read: serverOnly, },
+        access: signInFieldAccess,
       },
     }),
     passwordLockUntil: field.date({
@@ -44,7 +47,7 @@ export const customerEntity = defineEntity({
       payload: {
         label: "پایان قفل ورود",
         admin: { hidden: true, },
-        access: { read: serverOnly, },
+        access: signInFieldAccess,
       },
     }),
     passwordChangedAt: canonicalJalaliDate(
@@ -53,7 +56,7 @@ export const customerEntity = defineEntity({
         overrides: {
           label: "زمان تغییر رمز",
           admin: { hidden: true, },
-          access: { read: serverOnly, },
+          access: signInFieldAccess,
         },
       }
     ),
@@ -65,7 +68,7 @@ export const customerEntity = defineEntity({
       payload: {
         label: "شمارنده ورود",
         admin: { hidden: true, },
-        access: { read: serverOnly, update: serverOnly, },
+        access: signInFieldAccess,
       },
     }),
     firstName: field.text({
@@ -103,6 +106,7 @@ export const customerEntity = defineEntity({
         overrides: {
           label: "زمان تأیید شماره موبایل",
           admin: { readOnly: true, },
+          access: { create: serverOnly, update: serverOnly, },
         },
       }
     ),
