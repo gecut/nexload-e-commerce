@@ -1,24 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ContactChannel } from "./contact-channel.types";
 
-type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
-
-// "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
-const bunTestSpecifier = "bun:test";
-const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
-
-// Outside a router `usePathname` returns null; a test sets a path and puts it back. Bun module mocks are
-// process-wide, so every other export stays real.
-let pathname: string | null = null;
-const realNavigation = await import("next/navigation");
-
-mock.module("next/navigation", () => ({ ...realNavigation, usePathname: () => pathname }));
-
-const { ContactFab } = await import("./contact-fab.comp.client");
+import { ContactFab } from "./contact-fab.comp.client";
 
 const telegram: ContactChannel = {
   handle: "nexload",
@@ -44,15 +32,12 @@ const phone: ContactChannel = {
   label: "تلفن",
 };
 
-function withPath(path: string, run: () => void) {
-  pathname = path;
-
-  try {
-    run();
-  } finally {
-    pathname = null;
-  }
-}
+const renderAt = (path: string, channels: ContactChannel[]) =>
+  renderToStaticMarkup(
+    <PathnameContext.Provider value={path}>
+      <ContactFab channels={channels} />
+    </PathnameContext.Provider>,
+  );
 
 test("no fab channel renders nothing", () => {
   assert.equal(renderToStaticMarkup(<ContactFab channels={[]} />), "");
@@ -77,22 +62,16 @@ test("several channels are a closed menu button", () => {
 });
 
 test("the checkout flow shows no fab", () => {
-  withPath("/checkout", () => {
-    assert.equal(renderToStaticMarkup(<ContactFab channels={[telegram]} />), "");
-  });
-  withPath("/payment/callback", () => {
-    assert.equal(renderToStaticMarkup(<ContactFab channels={[telegram, phone]} />), "");
-  });
+  assert.equal(renderAt("/checkout", [telegram]), "");
+  assert.equal(renderAt("/payment/callback", [telegram, phone]), "");
 });
 
 test("the fab carries the offset utility and no route-guessed bar flag", () => {
   for (const path of ["/cart", "/shop", "/shop/red-cap", "/profile/orders/42"]) {
-    withPath(path, () => {
-      const markup = renderToStaticMarkup(<ContactFab channels={[telegram]} />);
+    const markup = renderAt(path, [telegram]);
 
-      // The lift above a mobile bar comes from the bar's own marker in globals.css.
-      assert.match(markup, /class="[^"]*contact-fab-offset/);
-      assert.doesNotMatch(markup, /data-above-/);
-    });
+    // The lift above a mobile bar comes from the bar's own marker in globals.css.
+    assert.match(markup, /class="[^"]*contact-fab-offset/);
+    assert.doesNotMatch(markup, /data-above-/);
   }
 });
