@@ -34,7 +34,7 @@ All six workspaces also load `doctrineConfig` from `@nexload-sdk/eslint-config/d
 - Apps do not import `@nexload-sdk/logger`. They use `@repo/observability`:
   - `configureServiceLogger(service)` runs once per runtime: `apps/api/src/index.ts`, and the `register` function in `apps/cms/src/instrumentation.ts` and `apps/web/src/instrumentation.ts`.
   - `createServiceLogger(service, component)` returns a child logger. Each app wraps it in its `logging.service.ts` module (`apps/web` splits it into `logging.service.server.ts` and `logging.service.client.ts`).
-- Each log carries stable `service`, `component` and `event` fields. Never log authorization values, cookies, OTPs, passwords, phone numbers, email addresses, request bodies or provider payloads. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
+- Each log carries stable `service`, `component` and `event` fields. An answer that the contract foresees (no stock, a changed price, a rate limit) is one `warn` line with its code; a wrong input is `debug`; `error` is for what nobody expected. Never log authorization values, cookies, OTPs, passwords, phone numbers, email addresses, request bodies or provider payloads. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
 
 ## Persian helpers
 
@@ -48,7 +48,8 @@ All six workspaces also load `doctrineConfig` from `@nexload-sdk/eslint-config/d
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
 - Define a money field with `canonicalMoney` from `packages/schema/src/modules/fields/canonical-money.util.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
 - Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.util.ts`.
-- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/_rial.util.ts`, called from `apps/api/src/modules/payments/payment.router.ts` and `apps/api/src/modules/payments/_gateway-completion.service.ts`).
+- Only the payment-provider boundary in `apps/api` converts between Toman and Rial (`apps/api/src/modules/payments/zibal/zibal.adapter.ts`).
+- `quoteVariantPricing` in `packages/schema/src/modules/catalog/product-pricing.service.ts` decides every catalog price. Do not compare a sale or a tier with a price anywhere else; the one exception is its SQL twin in `apps/cms/src/modules/catalog/_variant-offers.service.ts`.
 
 ## Cache invalidation
 

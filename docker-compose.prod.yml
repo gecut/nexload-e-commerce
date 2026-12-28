@@ -13,7 +13,8 @@
 # api ~60 MB). Swap is off for every service (memswap_limit == memory limit),
 # so one service cannot push the host into swap. Node heaps are capped below
 # the container limit so V8 collects before the kernel kills the process.
-# Steady state cap: ~2.0 GB. Migration job runs once, before the rest starts.
+# Steady state cap: ~2.0 GB (~2.5 GB with the optional Umami). Migration job
+# runs once, before the rest starts.
 # ==============================================================================
 
 x-logging: &default-logging
@@ -32,6 +33,8 @@ x-node-hardening: &node-hardening
 
 x-cms-env: &cms-env
   NODE_ENV: production
+  # Public storefront address, for the preview links of the panel. WEB_URL below is for the CMS itself.
+  SITE_URL: ${SITE_URL:-https://kolahatbox.ir}
   DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
   PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET is required}
   CUSTOMER_ASSERTION_SECRET: ${CUSTOMER_ASSERTION_SECRET:?CUSTOMER_ASSERTION_SECRET is required}
@@ -267,6 +270,44 @@ services:
         limits: { cpus: "0.25", memory: 64M, pids: 256 }
         reservations: { cpus: "0.02", memory: 16M }
     memswap_limit: 64M
+
+  # ----------------------------------------------------------------------------
+  # Umami: visitor statistics. Optional: it runs only with COMPOSE_PROFILES=analytics
+  # (docs/operations/ANALYTICS.md). Its own Dokploy database, never the shop one.
+  # Without the profile Compose still reads this block, so no variable is required here.
+  # Dokploy domain: a subdomain of the shop, such as stats.<shop domain> -> 3000
+  # ----------------------------------------------------------------------------
+  umami:
+    <<: *node-hardening
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [analytics]
+    restart: unless-stopped
+    expose: ["3000"]
+    labels:
+      - "traefik.docker.network=dokploy-network"
+    environment:
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      NODE_OPTIONS: --max-old-space-size=320
+      DATABASE_URL: ${UMAMI_DATABASE_URL:-}
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      # No call to outside services: no telemetry, no update check, no site icons.
+      PRIVATE_MODE: "1"
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/heartbeat >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    networks:
+      - dokploy-network
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 512M, pids: 256 }
+        reservations: { cpus: "0.02", memory: 128M }
+    memswap_limit: 512M
 
 volumes:
   cms_media:

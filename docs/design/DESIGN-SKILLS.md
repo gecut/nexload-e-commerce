@@ -276,8 +276,8 @@ not copy its tokens, its shapes or its motion. Where a pattern here meets a rule
   (the home hero) a button is white with accent text. It applies only on accent ground.
 - **Home hero:** ~~keep the current composition of `apps/web/src/modules/landing/_hero.comp.tsx`
   (heading, one line and the actions on the start side; product artwork on the end side)~~.
-  Superseded on 2026-12-07: the new hero is full accent blue, at least 90% of the viewport tall,
-  with no grid pattern. It keeps start-aligned copy (heading, one line, actions) but replaces the
+  Superseded on 2026-12-07: the new hero is full accent blue, at least 90% of the viewport tall on a
+  desktop (staff may pick a compact variant), with no grid pattern. It keeps start-aligned copy (heading, one line, actions) but replaces the
   artwork card with real hat cutouts floating across the blue, and ends in a soft white curve with
   a high-contrast arrow pointing down. It is still not a photo banner or a product grid.
 - **Customer reviews:** on the product page only. The home page has no reviews section and no
@@ -302,8 +302,8 @@ not copy its tokens, its shapes or its motion. Where a pattern here meets a rule
   chips with counts, reset); sort as a row of chips with the active one filled; the result count
   beside the sort. On a phone the filters open in a bottom sheet.
 - **Categories:** square tiles with a real product photograph and a one-word label.
-- **Custom-order band:** one light grey panel (`surface-secondary/60`) right after the
-  featured-products band, with the hat cutouts, the wizard's three choosing steps and one accent
+- **Custom-order band:** one light grey panel (`surface-secondary/60`) by default right
+  after the featured-products band (staff may move it), with the hat cutouts, the wizard's three choosing steps and one accent
   action, leading to the custom-order flow (`apps/web/src/modules/custom-orders`). Owner decision
   2026-12-13: it left its slot before the footer, where it merged with the blue footer. The header
   and the drawer always carry a «سفارش اختصاصی» entry.

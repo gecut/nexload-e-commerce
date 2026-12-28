@@ -30,7 +30,7 @@ Not implemented: Prometheus and OpenTelemetry export (`@nexload-sdk/healthcheck-
 
 Current flow (implemented with `@nexload-sdk/payload-revalidate` 1.0.0):
 
-1. Collection and global hooks from the single revalidator in `apps/cms/src/modules/integration/revalidation.adapter.ts` (`revalidator.hooks()` and `revalidator.globalHooks()`) compute cache tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents produce no tags. Seed and bulk writes pass `context: { skipRevalidate: true }`.
+1. Collection and global hooks from the single revalidator in `apps/cms/src/modules/integration/revalidation.adapter.ts` (`revalidator.hooks()` and `revalidator.globalHooks()`) compute cache tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents produce no tags. Seed and bulk writes pass `context: { skipRevalidate: true }`, and so does the stored SMS credit. A save of the SMS settings sends `catalog`, because product pages offer the back-in-stock request only while that message is on.
 2. The hooks batch the tags per transaction. `afterCommitPlugin` (installed by `nexloadPreset`) sends the batch once the transaction commits; a rollback discards it.
 3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`. The body is signed with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`.
 4. `apps/web/src/modules/content/revalidate.endpoint.server.ts` (mounted at `apps/web/src/app/api/revalidate/route.ts`) uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`. It checks the method, content type, body size, signature and the 60-second timestamp window, then calls `revalidateTag(tag, "max")` for each tag.
@@ -54,7 +54,7 @@ Web, API, and CMS use `@nexload-sdk/logger` through the shared `@repo/observabil
 
 - Normal traffic is quiet at the default level. Set `LOG_LEVEL=TRACE` temporarily during an incident to emit one completion event for each meaningful HTTP request, operation, provider call, or scheduled job.
 - `x-trace-id` is validated or replaced with a UUID, returned by API/CMS HTTP boundaries, and propagated across Browser -> API -> CMS and CMS -> Web invalidation calls.
-- Handled 4xx responses remain low-noise `TRACE` events with `outcome: "error"`. Exceptions, transport failures, and 5xx responses emit `ERROR` events with bounded `name`, `message`, `stack`, `cause`, `code`, and `status` data plus safe operation metadata.
+- The API logs a refused request once, with its code and without a stack: `warn` for every answer below 500, and `debug` for `BAD_REQUEST` (`logApiRefusal`, event `api.procedure`). The HTTP line of the same request stays a `TRACE` event with `outcome: "error"`. Exceptions, transport failures, and 5xx responses emit `ERROR` events with bounded `name`, `message`, `stack`, `cause`, `code`, and `status` data plus safe operation metadata.
 - Authorization, cookies, OTPs, passwords, phone numbers, email addresses, request bodies, operation input/output, provider payloads, callback values, merchant values, and URL queries are never accepted as context fields. Error text also receives bounded defensive redaction.
 - Successful health probes are intentionally not traced. Failed Bun API probes are logged at the HTTP boundary; thrown Next/Payload request failures are captured by the Next instrumentation or Payload boundary.
 

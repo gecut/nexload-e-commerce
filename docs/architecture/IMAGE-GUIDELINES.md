@@ -20,6 +20,22 @@ changing image metadata, and deleting a Media record are blocked. To replace
 an image, upload a new Media record and update the product/article reference.
 Keep the old files and variants at least one year; watch volume usage.
 
+Brand logos are Media records. The shop has no logo files of its own.
+
+The banner of the home page takes a Media record of at least 1280 × 720 whose
+shape is within 3% of 16:9; staff are asked for 1920 × 1080. The CMS refuses
+another photo when the page is saved (`homeBannerRule` in
+`packages/schema/src/modules/content/home-sections.constants.ts`). Without a
+photo the storefront shows `siteAssets.bannerDefault`. The banner uses `large`
+for a slot of up to 1280 pixels and the original above that.
+
+## Private files
+
+Files of custom orders and photos of returns are not media. They live in the
+`cms_private` volume, never on the CDN, and only the API or the panel hands
+them out after a check of the reader. Photos of returns are stored as new WebP
+files, so the location and other data of the camera are gone.
+
 ## Web images
 
 UI source images live in `apps/web/assets/source/kolahatbox`. Run
@@ -30,7 +46,7 @@ CMS-matched Sharp version, WebP quality 82, no enlargement, and a 16-digit
 SHA-256 digest of each output's bytes in the filename. Animated WebP frames
 are copied byte-for-byte. It never removes old hashed outputs.
 
-Use `siteAssets`, `brandLogos`, or `portfolioImages` and `StaticImage` for
+Use `siteAssets` or `portfolioImages` and `StaticImage` for
 project images. Its loader selects a generated width and serves `/_assets`
 directly; a single-size image is served without runtime optimization.
 Animation frames resolve through `assetUrl`. Preserve useful `sizes`, LCP

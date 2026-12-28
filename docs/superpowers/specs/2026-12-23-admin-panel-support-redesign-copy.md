@@ -76,7 +76,7 @@
 
 ### منو
 
-نام هر صفحه در منو همان نام جمع آن صفحه است. «شروع کار» و شش صفحه روزانه بعد از آن گروه ندارند.
+نام هر صفحه در منو همان نام جمع آن صفحه است. «شروع کار» و هفت صفحه روزانه بعد از آن گروه ندارند.
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
@@ -84,10 +84,11 @@
 | ورودی روزانه ۱ | داشبورد | شروع کار | — | shared/lib/daily-collections.constants.ts |
 | ورودی روزانه ۲ | سفارش‌ها | بدون تغییر | — | orders/order.collection.ts |
 | ورودی روزانه ۳ | سفارش‌های اختصاصی | سفارش اختصاصی | — | custom-orders/custom-order.collection.ts |
-| ورودی روزانه ۴ | دیدگاه‌ها | نظرها | — | reviews/review.collection.ts |
-| ورودی روزانه ۵ | پیام‌ها و درخواست‌های همکاری | پیام‌ها | — | inquiries/inquiry.collection.ts |
-| ورودی روزانه ۶ | محصولات | بدون تغییر | — | catalog/product.collection.ts |
-| ورودی روزانه ۷ | مشتریان | بدون تغییر | — | auth/customer.collection.ts |
+| ورودی روزانه ۴ | — | بازگرداندن کالا | — | returns/order-return.collection.ts |
+| ورودی روزانه ۵ | دیدگاه‌ها | نظرها | — | reviews/review.collection.ts |
+| ورودی روزانه ۶ | پیام‌ها و درخواست‌های همکاری | پیام‌ها | — | inquiries/inquiry.collection.ts |
+| ورودی روزانه ۷ | محصولات | بدون تغییر | — | catalog/product.collection.ts |
+| ورودی روزانه ۸ | مشتریان | بدون تغییر | — | auth/customer.collection.ts |
 | گروه ۱ | کاتالوگ محصولات / تخفیف‌ها | محصولات و تخفیف | — | shared/lib/_admin-navigation.constants.ts |
 | گروه ۲ | تعاریف سفارش اختصاصی | گزینه‌های سفارش اختصاصی | — | shared/lib/_admin-navigation.constants.ts |
 | گروه ۳ | محتوای سایت | بدون تغییر | — | shared/lib/_admin-navigation.constants.ts |
@@ -114,6 +115,8 @@
 | ردیف بیعانه پرداخت‌شده | — | سفارش اختصاصی تازه | — | admin/work-queues/queues.constants.ts |
 | ردیف بررسی طرح | — | طرح در حال بررسی | — | admin/work-queues/queues.constants.ts |
 | ردیف آماده ارسال | — | سفارش اختصاصی آماده ارسال | — | admin/work-queues/queues.constants.ts |
+| ردیف درخواست بررسی‌نشده | — | درخواست بازگرداندن کالا | — | admin/work-queues/queues.constants.ts |
+| ردیف درخواست تأییدشده | — | بازگرداندن کالا در انتظار بستن | — | admin/work-queues/queues.constants.ts |
 | ردیف پیام جدید | — | پیام تازه | — | admin/work-queues/queues.constants.ts |
 | ردیف نظر بررسی‌نشده | — | نظر تازه | — | admin/work-queues/queues.constants.ts |
 | ردیف تولید | — | سفارش اختصاصی در حال تولید | — | admin/work-queues/queues.constants.ts |
@@ -138,21 +141,24 @@
 | موجودی هر مدل | — | {۲} عدد / ناموجود | — | admin/widgets/low-stock.comp.tsx |
 | پیوند به فهرست | — | همه مدل‌های رو به پایان | — | admin/widgets/low-stock.comp.tsx |
 | کارت چهارم، بدون کالا | — | موجودی هیچ کالایی رو به پایان نیست. | — | admin/widgets/low-stock.comp.tsx |
-| کارت پنجم، فقط مدیر | — | دریافتی فروشگاه | پولی که مشتریان پرداخت کرده‌اند. پرداخت دیرهنگام یا با مبلغ نادرست در آن نیست. | admin/widgets/income.comp.tsx |
+| کارت پنجم | — | مشتری‌ها منتظر این مدل‌ها هستند | — | admin/widgets/awaited-variants.comp.tsx |
+| منتظرهای هر مدل | — | {۵} نفر | — | admin/widgets/awaited-variants.comp.tsx |
+| کارت پنجم، بدون منتظر | — | هیچ مشتری‌ای منتظر موجودشدن کالایی نیست. | — | admin/widgets/awaited-variants.comp.tsx |
+| کارت ششم، فقط مدیر | — | دریافتی فروشگاه | پولی که مشتریان پرداخت کرده‌اند. پرداخت دیرهنگام یا با مبلغ نادرست در آن نیست. | admin/widgets/income.comp.tsx |
 | سه عدد | — | امروز / ۷ روز گذشته / ۳۰ روز گذشته | — | admin/widgets/income.comp.tsx |
 | زیر هر عدد | — | {۱۲} پرداخت | — | admin/widgets/income.comp.tsx |
 | زیر هر عدد، اگر پولی برگشته باشد | — | بازگشت وجه: {مبلغ} تومان | — | admin/widgets/income.comp.tsx |
-| کارت ششم، فقط مدیر | — | پرفروش‌های ۳۰ روز گذشته | — | admin/widgets/best-sellers.comp.tsx |
+| کارت هفتم، فقط مدیر | — | پرفروش‌های ۳۰ روز گذشته | — | admin/widgets/best-sellers.comp.tsx |
 | فروش هر مدل | — | {۳۴} عدد | — | admin/widgets/best-sellers.comp.tsx |
-| کارت ششم، بدون فروش | — | در ۳۰ روز گذشته فروشی ثبت نشده است. | — | admin/widgets/best-sellers.comp.tsx |
-| کارت هفتم، فقط مدیر | — | پیامک و پرداخت | — | admin/widgets/system-health.comp.tsx |
+| کارت هفتم، بدون فروش | — | در ۳۰ روز گذشته فروشی ثبت نشده است. | — | admin/widgets/best-sellers.comp.tsx |
+| کارت هشتم، فقط مدیر | — | پیامک و پرداخت | — | admin/widgets/system-health.comp.tsx |
 | اعتبار پیامک | — | اعتبار پیامک: {۱۲٬۰۰۰} ریال | آخرین بررسی: {زمان} | admin/widgets/system-health.comp.tsx |
 | اعتبار پیامک، بدون مقدار | — | خوانده نشده است | — | admin/widgets/system-health.comp.tsx |
-| پیامک خاموش | — | ارسال پیامک خاموش است. فقط کد ورود فرستاده می‌شود. | — | admin/widgets/system-health.comp.tsx |
+| پیامک خاموش | — | ارسال پیامک خاموش است. فقط کد ورود و خبر تغییر رمز یا شماره مشتری فرستاده می‌شود. | — | admin/widgets/system-health.comp.tsx |
 | پیامک ناموفق | — | پیامک ناموفق در ۲۴ ساعت گذشته | — | admin/widgets/system-health.comp.tsx |
 | پرداخت نامعمول | — | پرداخت دیرهنگام یا با مبلغ نادرست در ۳۰ روز گذشته | — | admin/widgets/system-health.comp.tsx |
 | پرداخت ثبت‌نشده | — | پرداختی که هنوز روی سفارش ثبت نشده است | — | admin/widgets/system-health.comp.tsx |
-| کارت هفتم، بدون مشکل | — | مشکلی دیده نشد. | — | admin/widgets/system-health.comp.tsx |
+| کارت هشتم، بدون مشکل | — | مشکلی دیده نشد. | — | admin/widgets/system-health.comp.tsx |
 
 ### جست‌وجو در شروع کار
 
@@ -249,6 +255,7 @@
 | زبانه اول در هر فهرست | — | همه | — | admin/lists/status-tabs.comp.client.tsx |
 | سفارش‌ها | — | همه / پرداخت‌شده / در حال آماده‌سازی / ارسال‌شده / تحویل‌شده | — | shared/lib/_admin-view-orders.constants.ts |
 | سفارش اختصاصی | — | همه / بیعانه پرداخت‌شده / در حال بررسی طرح / در حال تولید / آماده ارسال / ارسال‌شده | — | shared/lib/_admin-view-orders.constants.ts |
+| بازگرداندن کالا | — | همه / در انتظار بررسی / تأییدشده / ردشده / بسته‌شده | — | shared/lib/_admin-view-orders.constants.ts |
 | بازگشت وجه | — | همه / در انتظار واریز / واریزشده / ردشده | — | shared/lib/_admin-view-payments.constants.ts |
 | نظرها | — | همه / در انتظار بررسی / تأییدشده / ردشده | — | shared/lib/_admin-view-customers.constants.ts |
 | پیام‌ها | — | همه / تازه / در حال بررسی / رسیدگی‌شده | — | shared/lib/_admin-view-customers.constants.ts |
@@ -457,10 +464,78 @@
 | حساب مشتری ثبت نشده است | مقصد بازپرداخت هنوز ثبت نشده است. | مشتری هنوز شماره شبا یا کارت نداده است. با او تماس بگیرید. | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر اول | شناسه انتقال | شماره پیگیری واریز | — | admin/order-actions/_refund-card.comp.tsx |
 | کادر دوم | تاریخ انتقال (خالی یعنی امروز) | تاریخ واریز | اگر خالی بماند، تاریخ امروز ثبت می‌شود. | admin/order-actions/_refund-card.comp.tsx |
-| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ معتبر نیست. مثلاً ۱۴۰۵/۰۷/۱۵ بنویسید. | — | admin/order-actions/_settlement-check.util.ts |
-| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | admin/order-actions/_settlement-check.util.ts |
+| تاریخ اشتباه | تاریخ معتبر نیست؛ آن را به شکل سال/ماه/روز بنویسید. | تاریخ باید از {اولین روز} تا {امروز} باشد. (اگر یک روز است: تاریخ فقط می‌تواند {امروز} باشد.) | — | shared/lib/settlement-check.util.ts |
+| شماره خالی | — | شماره پیگیری واریز را وارد کنید. | — | shared/lib/settlement-check.util.ts |
 | دکمه اصلی | ثبت پرداخت بازپرداخت | ثبت واریز | بعد از ثبت، دیگر نمی‌توانید آن را تغییر دهید. | admin/order-actions/_refund-card.comp.tsx |
 | دکمه آرام | رد بازپرداخت | رد بازگشت وجه | — | admin/order-actions/_refund-card.comp.tsx |
+
+### درخواست بازگرداندن کالا
+
+پشتیبان درخواست را می‌بیند؛ تصمیم و بستن فقط با مدیر است.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| در انتظار بررسی، مدیر | — | توضیح و عکس‌های مشتری را ببینید. بعد درخواست را تأیید یا رد کنید. | — | admin/order-returns/_next-step.util.ts |
+| تأییدشده، مدیر | — | درخواست تأیید شده است. وقتی کار کالا تمام شد، نتیجه را بنویسید و درخواست را ببندید. | — | admin/order-returns/_next-step.util.ts |
+| خط آرام برای پشتیبان | — | این کار را فقط مدیر انجام می‌دهد. به او خبر دهید. | — | admin/order-returns/_next-step.util.ts |
+| ردشده | — | درخواست رد شده است. کاری لازم نیست. | — | admin/order-returns/_next-step.util.ts |
+| بسته‌شده | — | کار این درخواست تمام شده است. کاری لازم نیست. | — | admin/order-returns/_next-step.util.ts |
+| خط وضعیت | — | ثبت درخواست | — | admin/order-returns/_panel-view.comp.tsx |
+| کارت اول | — | درخواست مشتری | — | admin/order-returns/_panel-view.comp.tsx |
+| ردیف‌های کارت اول | — | شماره سفارش / نام مشتری / شماره موبایل / کالا / کد کالا / تعداد / دلیل / توضیح مشتری | — | admin/order-returns/_panel-view.comp.tsx |
+| بدون عکس | — | مشتری عکسی نفرستاده است. | — | admin/order-returns/_photos.comp.tsx |
+| عکسی که باز نشد | — | این عکس خوانده نشد. صفحه را دوباره باز کنید. | — | admin/order-returns/_photos.comp.tsx |
+| عکسی که هنوز باز نشده است | — | کمی صبر کنید… | — | admin/order-returns/_photos.comp.tsx |
+| روی هر عکس | — | دیدن در اندازه بزرگ | — | admin/order-returns/_photos.comp.tsx |
+| کارت دوم | — | پاسخ فروشگاه | — | admin/order-returns/_panel-view.comp.tsx |
+| ردیف‌های کارت دوم | — | پاسخ به مشتری / تصمیم / نتیجه / پایان کار / پولی که برگشت / شماره پیگیری واریز / تاریخ واریز | — | admin/order-returns/_panel-view.comp.tsx |
+| دکمه اصلی | — | تأیید درخواست | — | admin/order-returns/_decision.comp.tsx |
+| نتیجه تأیید | — | به مشتری بگویید کالا را چطور بفرستد. با تأیید، هیچ پولی جابه‌جا نمی‌شود و موجودی کالا هم عوض نمی‌شود. | — | admin/order-returns/_decision.comp.tsx |
+| دکمه تأیید در پرسش | — | بله، درخواست تأیید شود | — | admin/order-returns/_decision.comp.tsx |
+| دکمه آرام | — | رد درخواست | — | admin/order-returns/_decision.comp.tsx |
+| نتیجه رد | — | این کار برگشت ندارد. مشتری تا پایان مهلت می‌تواند یک درخواست دیگر بفرستد. | — | admin/order-returns/_decision.comp.tsx |
+| دکمه قرمز رد | — | بله، درخواست رد شود | — | admin/order-returns/_decision.comp.tsx |
+| کادر پاسخ | — | پاسخ به مشتری (مشتری این متن را می‌بیند) | — | admin/order-returns/_decision.comp.tsx |
+| پاسخ خالی | — | پاسخ به مشتری را بنویسید. | — | admin/order-returns/_decision.comp.tsx |
+| دکمه اصلی، بعد از تأیید | — | بستن درخواست | — | admin/order-returns/_panel-view.comp.tsx |
+| کادر نتیجه | — | نتیجه (مشتری این متن را می‌بیند) | — | admin/order-returns/_close-form.comp.tsx |
+| نتیجه خالی | — | نتیجه را بنویسید. | — | admin/order-returns/_close-check.util.ts |
+| توضیح بالای فرم بستن | — | با بستن درخواست هیچ پولی جابه‌جا نمی‌شود و موجودی کالا هم عوض نمی‌شود. اگر پول مشتری باید برگردد، اول آن را در بانک واریز کنید و بعد این‌جا ثبت کنید. | — | admin/order-returns/_close-form.comp.tsx |
+| سفارشی که پولی برای برگشت ندارد | — | این سفارش پول قابل بازگشتی ندارد. | — | admin/order-returns/_close-form.comp.tsx |
+| دکمه‌های آرام | — | پول را واریز کرده‌ام / پولی واریز نکرده‌ام | — | admin/order-returns/_close-form.comp.tsx |
+| بخش واریز | — | پولی که واریز کرده‌اید | — | admin/order-returns/_close-form.comp.tsx |
+| ردیف‌های بخش واریز | — | قیمت هر عدد در سفارش / بیشترین مبلغ قابل بازگشت | — | admin/order-returns/_close-form.comp.tsx |
+| مبلغ واریز | — | مبلغ واریز به تومان | مبلغی که ثبت می‌شود: {مبلغ} | admin/order-returns/_close-form.comp.tsx |
+| مبلغ اشتباه | — | مبلغ را به تومان وارد کنید؛ صفر قبول نیست. | — | admin/order-returns/_close-check.util.ts |
+| مبلغ زیاد | — | این مبلغ از پول قابل بازگشت بیشتر است. | — | admin/order-returns/_close-check.util.ts |
+| شماره واریز | — | شماره پیگیری واریز | — | admin/order-returns/_close-form.comp.tsx |
+| تاریخ | — | تاریخ واریز | اگر خالی بماند، تاریخ امروز ثبت می‌شود. | admin/order-returns/_close-form.comp.tsx |
+| زیر دکمه بستن | — | بعد از بستن، دیگر نمی‌توانید چیزی را تغییر دهید. | — | admin/order-returns/_close-form.comp.tsx |
+| بعد از هر کار | — | درخواست تأیید شد. / درخواست رد شد. / درخواست بسته شد. | — | admin/order-returns/_panel-view.comp.tsx |
+| وقتی همکار دیگری زودتر کار را انجام داده است | — | ثبت نشد؛ وضعیت این درخواست عوض شده است. دوباره نگاه کنید. | — | admin/order-returns/_panel-view.comp.tsx |
+| ثبت واریزی که پذیرفته نشد | — | ثبت نشد. یا این شماره پیگیری قبلاً ثبت شده، یا مبلغ از پول قابل بازگشت بیشتر است، یا وضعیت درخواست عوض شده است. | — | admin/order-returns/_panel-view.comp.tsx |
+| خواندن ناموفق | — | اطلاعات درخواست خوانده نشد. | — | admin/order-returns/panel.comp.tsx |
+
+### چاپ در صفحه سفارش
+
+برگه بسته‌بندی قیمت ندارد. فاکتور برای مشتری است و فاکتور رسمی مالیاتی نیست.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| دکمه‌های آرام | — | چاپ برگه بسته‌بندی / چاپ فاکتور | — | admin/order-actions/_print-order.comp.tsx |
+| نام دو برگه | — | برگه بسته‌بندی | — | admin/order-actions/_packing-slip.comp.tsx |
+| ↳ | — | فاکتور | — | admin/order-actions/_invoice.comp.tsx |
+| بالای هر دو برگه | — | ثبت سفارش | — | admin/order-actions/_print-parts.comp.tsx |
+| بخش گیرنده | — | گیرنده / نام / شماره موبایل / نشانی / کد پستی / روش ارسال | — | admin/order-actions/_print-parts.comp.tsx |
+| سفارش پرداخت‌نشده | — | این سفارش پرداخت نشده است. | — | admin/order-actions/_print-parts.comp.tsx |
+| جدول برگه بسته‌بندی | — | تعداد / کالا / کد انبار | — | admin/order-actions/_packing-slip.comp.tsx |
+| زیر جدول برگه بسته‌بندی | — | تعداد کل | — | admin/order-actions/_packing-slip.comp.tsx |
+| بخش‌های فاکتور | — | فروشنده / خریدار / کالاها (قیمت‌ها به تومان) | — | admin/order-actions/_invoice.comp.tsx |
+| جدول فاکتور | — | کالا / کد انبار / تعداد / قیمت هر عدد / جمع | — | admin/order-actions/_invoice.comp.tsx |
+| مبلغ‌های فاکتور | — | جمع کالاها / تخفیف / هزینه ارسال / مالیات بر ارزش افزوده / مبلغ نهایی | — | admin/order-actions/_invoice.comp.tsx |
+| مالیات داخل قیمت | — | (داخل قیمت‌ها حساب شده است) | — | admin/order-actions/_invoice.comp.tsx |
+| هزینه ارسال، بدون مبلغ | — | رایگان / پرداخت هنگام تحویل | — | admin/order-actions/_invoice.comp.tsx |
+| پولی که برگشته است | — | بازگشت وجه در {تاریخ} | — | admin/order-actions/_invoice.comp.tsx |
 
 ### کارت «کلاه و طرح» در سفارش اختصاصی
 
@@ -636,6 +711,7 @@
 | `pricingSnapshot` | تصویر قیمت‌گذاری | قیمت هنگام خرید | — | orders/item.entity.ts |
 | `pricingSnapshot.source` | منبع | نوع قیمت | — | orders/item.entity.ts |
 | ↳ `base` | قیمت پایه | قیمت عادی | — | orders/item.entity.ts |
+| ↳ `sale` | — | قیمت حراج | — | orders/item.entity.ts |
 | ↳ `tier` | قیمت تعدادی | قیمت خرید تعدادی | — | orders/item.entity.ts |
 | `pricingSnapshot.baseUnitPrice` | قیمت پایه واحد | قیمت عادی هر عدد | — | orders/item.entity.ts |
 | `pricingSnapshot.effectiveUnitPrice` | قیمت نهایی واحد | قیمت نهایی هر عدد | — | orders/item.entity.ts |
@@ -674,6 +750,46 @@
 | `actorId` | شناسه عامل | کد داخلی انجام‌دهنده | (فنی) | orders/event.entity.ts |
 | `actorName` | نام عامل | انجام‌دهنده | — | orders/event.entity.ts |
 | `metadata` | اطلاعات تکمیلی | اطلاعات فنی | (فنی) | orders/event.entity.ts |
+
+### بازگرداندن کالا — `order-returns`
+
+بیشتر بخش‌ها داخل فرم نیستند، چون کارت بالای صفحه آن‌ها را نشان می‌دهد.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| نام صفحه | — | درخواست بازگرداندن کالا / بازگرداندن کالا | درخواست را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش یا نام یا موبایل مشتری را بنویسید. | returns/order-return.collection.ts |
+| `returnActions` | — | کار بعدی | — | returns/order-return.collection.ts |
+| `orderNumber` | — | شماره سفارش | — | returns/order-return.collection.ts |
+| `order` | — | سفارش | — | returns/order-return.entity.ts |
+| `orderItem` | — | کالا | — | returns/order-return.entity.ts |
+| `customer` | — | مشتری | — | returns/order-return.entity.ts |
+| `quantity` | — | تعداد | — | returns/order-return.entity.ts |
+| `reason` | — | دلیل مشتری | — | returns/order-return.entity.ts |
+| ↳ `defect` | — | عیب کالا | — | returns/order-return.entity.ts |
+| ↳ `wrong-item` | — | ارسال کالای اشتباه | — | returns/order-return.entity.ts |
+| ↳ `size` | — | نامناسب بودن اندازه | — | returns/order-return.entity.ts |
+| ↳ `change-of-mind` | — | انصراف از خرید | — | returns/order-return.entity.ts |
+| `description` | — | توضیح مشتری | — | returns/order-return.entity.ts |
+| `photos` | — | عکس‌های مشتری | — | returns/order-return.entity.ts |
+| `status` | — | وضعیت | با دکمه‌های همین صفحه عوض می‌شود. | returns/order-return.entity.ts |
+| ↳ `pending` | — | در انتظار بررسی | — | returns/order-return.entity.ts |
+| ↳ `approved` | — | تأییدشده | — | returns/order-return.entity.ts |
+| ↳ `rejected` | — | ردشده | — | returns/order-return.entity.ts |
+| ↳ `closed` | — | بسته‌شده | — | returns/order-return.entity.ts |
+| `staffReply` | — | پاسخ به مشتری | مشتری این متن را در صفحه سفارش می‌بیند. | returns/order-return.entity.ts |
+| `decidedAt` | — | زمان تصمیم | — | returns/order-return.entity.ts |
+| `decidedBy` | — | تصمیم‌گیرنده | — | returns/order-return.entity.ts |
+| `outcome` | — | نتیجه | در پایان چه شد؛ مثلاً کالا عوض شد. مشتری هم آن را می‌بیند. | returns/order-return.entity.ts |
+| `closedAt` | — | زمان بستن درخواست | — | returns/order-return.entity.ts |
+| `closedBy` | — | بسته‌شده توسط | — | returns/order-return.entity.ts |
+| `refund` | — | بازگشت وجه | فقط اگر هنگام بستن درخواست، واریز پول هم ثبت شده باشد. | returns/order-return.entity.ts |
+
+### عکس‌های بازگرداندن کالا — `return-photos` (در منو نیست)
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| نام صفحه | — | عکس بازگرداندن کالا / عکس‌های بازگرداندن کالا | عکس‌هایی که مشتری با درخواست بازگرداندن کالا فرستاده است. | returns/photo.collection.ts |
+| `orderReturn` | — | درخواست بازگرداندن کالا | — | returns/photo.entity.ts |
 
 ### پرداخت‌ها — `payments` (فقط داخل صفحه‌های دیگر دیده می‌شود)
 
@@ -1003,6 +1119,8 @@
 | ↳ `custom-order-deposit-paid` | پرداخت بیعانه سفارش اختصاصی | سفارش اختصاصی: بیعانه پرداخت شد | — | notifications/notification.entity.ts |
 | ↳ `custom-order-balance-ready` | آماده تسویه سفارش اختصاصی | سفارش اختصاصی: نوبت پرداخت باقی‌مانده | — | notifications/notification.entity.ts |
 | ↳ `custom-order-shipped` | ارسال سفارش اختصاصی | سفارش اختصاصی: ارسال شد | — | notifications/notification.entity.ts |
+| ↳ `return-approved` | — | درخواست بازگرداندن کالا تأیید شد | — | notifications/notification.entity.ts |
+| ↳ `return-rejected` | — | درخواست بازگرداندن کالا رد شد | — | notifications/notification.entity.ts |
 | `title` | عنوان | بدون تغییر | — | notifications/notification.entity.ts |
 | `body` | متن | بدون تغییر | — | notifications/notification.entity.ts |
 | `actionUrl` | پیوند اقدام | لینک اعلان | (فنی) | notifications/notification.entity.ts |
@@ -1095,6 +1213,7 @@
 | `searchKey` | کلید جست‌وجو | متن کمکی جست‌وجو | (فنی) | fields/search-key.util.ts |
 | زبانه | اطلاعات اصلی | نام و توضیحات | — | shared/lib/_admin-view-catalog.constants.ts |
 | `title` | عنوان | نام محصول | مشتری همین نام را در سایت می‌بیند. | catalog/product.entity.ts |
+| `brand` | — | برند | مشتری می‌تواند محصولات هر برند را جدا ببیند. اگر برند ندارد، خالی بگذارید. | catalog/product.entity.ts |
 | `slug` | نشانی (Slug) | لینک صفحه | با تغییر لینک، لینک قبلی کار نمی‌کند. | catalog/product.entity.ts |
 | `description` | توضیحات | بدون تغییر | آنچه مشتری قبل از خرید باید بداند؛ مثل جنس، اندازه و کاربرد. | catalog/product.entity.ts |
 | `categories` | دسته‌بندی‌ها | بدون تغییر | مشتری محصول را در این دسته‌بندی‌ها می‌بیند. حداقل یکی لازم است. | catalog/product.collection.ts |
@@ -1104,7 +1223,9 @@
 | `variants` | تنوع‌ها | مدل‌ها | برای هر رنگ یا سایز یک مدل بسازید و قیمت و موجودی آن را وارد کنید. محصول بدون مدل فروخته نمی‌شود. | catalog/product.collection.ts |
 | زبانه | رسانه | تصویرها | — | shared/lib/_admin-view-catalog.constants.ts |
 | `media` | رسانه | تصویرها | تصویرهای محصول را اضافه کنید و یکی را «تصویر اصلی» کنید. | catalog/product.collection.ts |
-| زبانه | سئو | لینک صفحه | — | shared/lib/_admin-view-catalog.constants.ts |
+| زبانه | سئو | لینک و گوگل | — | shared/lib/_admin-view-catalog.constants.ts |
+| `seoTitle` | — | عنوان در گوگل | حداکثر ۷۰ حرف. اگر خالی بماند، از نام محصول ساخته می‌شود. | catalog/product.entity.ts |
+| `seoDescription` | — | توضیح در گوگل | حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده محصولات نوشته می‌شود. | catalog/product.entity.ts |
 
 ### مدل‌های محصول — `product-variants`
 
@@ -1115,7 +1236,9 @@
 | `sku` | شناسه انبار (SKU) | کد انبار | کدی که این مدل را در انبار با آن می‌شناسید. کد هر مدل باید با بقیه فرق داشته باشد. | catalog/product-variant.entity.ts |
 | `title` | عنوان | نام مدل | مثلاً «مشکی، سایز بزرگ». | catalog/product-variant.entity.ts |
 | `price` | قیمت | قیمت فروش | قیمتی که مشتری برای یک عدد می‌پردازد. | catalog/product-variant.entity.ts |
-| `compareAtPrice` | قیمت پیش از تخفیف | قیمت قبل از تخفیف | فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد. | catalog/product-variant.entity.ts |
+| `salePrice` | — | قیمت حراج | کمتر از قیمت فروش. شروع و پایان حراج را هم پر کنید. بدون حراج، هر سه را خالی بگذارید. | catalog/product-variant.entity.ts |
+| `saleFrom` | — | شروع حراج | قیمت سایت در همین ساعت خودکار عوض می‌شود. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۰۷ ۱۰:۰۰. | catalog/product-variant.entity.ts |
+| `saleUntil` | — | پایان حراج | از این ساعت، قیمت فروش برمی‌گردد. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۱۴ ۱۰:۰۰. | catalog/product-variant.entity.ts |
 | `stockQuantity` | موجودی | بدون تغییر | تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. عدد را با رقم انگلیسی وارد کنید. | catalog/product-variant.entity.ts |
 | `active` | فعال | بدون تغییر | اگر خاموش باشد، مشتری این مدل را نمی‌بیند. | catalog/product-variant.entity.ts |
 | `pricingTiers` | سطح‌های قیمت تعدادی | تخفیف خرید تعدادی | از کمترین تعداد شروع کنید؛ مثلاً از ۱۰ عدد ۵ درصد و از ۵۰ عدد ۱۰ درصد. | catalog/product-variant.entity.ts |
@@ -1124,6 +1247,10 @@
 | `pricingTiers.discountBasisPoints` | درصد تخفیف | بدون تغییر | مثلاً ۱۵ یعنی ۱۵ درصد. | catalog/product-variant.entity.ts |
 | بخش | — | مشخصات | — | shared/lib/_admin-view-catalog.constants.ts |
 | بخش | — | قیمت و موجودی | — | shared/lib/_admin-view-catalog.constants.ts |
+| بخش | — | حراج | — | shared/lib/_admin-view-catalog.constants.ts |
+| `waitingAlerts` | — | مشتری‌های منتظر | — | catalog/product-variant.collection.ts |
+| ↳ زیر عدد | — | {۵} نفر | وقتی این مدل موجود شود، به این مشتری‌ها پیامک می‌رسد. | admin/stock-alerts/waiting-count.comp.tsx |
+| ↳ بدون منتظر | — | کسی منتظر این مدل نیست. | — | admin/stock-alerts/waiting-count.comp.tsx |
 
 ### دسته‌بندی‌ها — `categories`
 
@@ -1141,7 +1268,33 @@
 | `children` | زیردسته‌ها | بدون تغییر | — | catalog/category.collection.ts |
 | `products` | محصولات | بدون تغییر | — | catalog/category.collection.ts |
 | بخش | — | مشخصات | — | shared/lib/_admin-view-catalog.constants.ts |
-| بخش | — | لینک صفحه | — | shared/lib/_admin-view-catalog.constants.ts |
+| بخش | — | لینک و گوگل | — | shared/lib/_admin-view-catalog.constants.ts |
+| `seoTitle` | — | عنوان در گوگل | حداکثر ۷۰ حرف. اگر خالی بماند، از نام دسته‌بندی ساخته می‌شود. | catalog/category.entity.ts |
+| `seoDescription` | — | توضیح در گوگل | حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده دسته‌بندی‌ها نوشته می‌شود. | catalog/category.entity.ts |
+
+### برندها — `brands`
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| نام صفحه | — | برند / برندها | برندهای محصولات فروشگاه. لوگوی برندها در صفحه اصلی سایت دیده می‌شود. | catalog/brand.collection.ts |
+| `title` | — | نام برند | — | catalog/brand.entity.ts |
+| `logo` | — | لوگو | فقط برندی که لوگو دارد در صفحه اصلی دیده می‌شود. | catalog/brand.entity.ts |
+| `slug` | — | لینک صفحه | با تغییر لینک، لینک قبلی کار نمی‌کند. | catalog/brand.entity.ts |
+
+### خبرهای موجودشدن — `stock-alerts` (در منو نیست)
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| نام صفحه | — | خبر موجودشدن / خبرهای موجودشدن | مشتری‌هایی که می‌خواهند از موجودشدن یک مدل باخبر شوند. | stock-alerts/stock-alert.collection.ts |
+| `customer` | — | مشتری | — | stock-alerts/stock-alert.entity.ts |
+| `variant` | — | مدل محصول | — | stock-alerts/stock-alert.entity.ts |
+| `status` | — | وضعیت | — | stock-alerts/stock-alert.entity.ts |
+| ↳ `waiting` | — | منتظر موجودی | — | stock-alerts/stock-alert.entity.ts |
+| ↳ `notified` | — | پیامک فرستاده شد | — | stock-alerts/stock-alert.entity.ts |
+| ↳ `cancelled` | — | لغوشده | — | stock-alerts/stock-alert.entity.ts |
+| `requestedAt` | — | زمان درخواست | — | stock-alerts/stock-alert.entity.ts |
+| `notifiedAt` | — | زمان پیامک | — | stock-alerts/stock-alert.entity.ts |
+| `nextAttemptAt` | — | زمان تلاش بعدی | — | stock-alerts/stock-alert.entity.ts |
 
 ### برچسب‌ها — `tags`
 
@@ -1379,6 +1532,48 @@
 | `sortOrder` | ترتیب نمایش | بدون تغییر | عدد کوچک‌تر، زودتر دیده می‌شود. | content/faq.entity.ts |
 | `published` | منتشرشده | نمایش در سایت | — | content/faq.entity.ts |
 
+### صفحه اصلی — `home-page`
+
+متن‌های خود صفحه اصلی در پنل نیست. همکار فقط ترتیب، شکل، نمایش بخش‌ها و تصویر بنر را عوض می‌کند.
+
+| بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
+|---|---|---|---|---|
+| نام صفحه | — | صفحه اصلی | ترتیب، شکل و نمایش بخش‌های صفحه اصلی و تصویر بنر را این‌جا عوض کنید. دکمه چشم، پیش‌نمایش را کنار فرم باز می‌کند. مشتری تغییرها را بعد از «انتشار» می‌بیند. | content/home-page.global.ts |
+| `heroVariant` | — | شکل بخش اول | — | content/home-page.entity.ts |
+| ↳ `full` | — | تمام‌صفحه | — | content/home-page.entity.ts |
+| ↳ `compact` | — | کوتاه | — | content/home-page.entity.ts |
+| `sections` | — | بخش‌های صفحه اصلی | ترتیب بخش‌ها در سایت همین است. جای هر بخش را با «بالاتر» و «پایین‌تر» عوض کنید و بخشی را که لازم ندارید پنهان کنید. بخشی که هنوز مطلب کافی ندارد، در سایت دیده نمی‌شود. | content/home-page.entity.ts |
+| `sections.key` | — | بخش | — | content/home-page.entity.ts |
+| ↳ `about` | — | درباره ما | — | content/home-page.entity.ts |
+| ↳ `brands` | — | برندها | — | content/home-page.entity.ts |
+| ↳ `categories` | — | دسته‌بندی‌ها | — | content/home-page.entity.ts |
+| ↳ `products` | — | محصولات تازه | — | content/home-page.entity.ts |
+| ↳ `custom-order` | — | سفارش اختصاصی | — | content/home-page.entity.ts |
+| ↳ `banner` | — | بنر | — | content/home-page.entity.ts |
+| ↳ `portfolio` | — | نمونه‌کارها | — | content/home-page.entity.ts |
+| ↳ `articles` | — | مقاله‌ها | — | content/home-page.entity.ts |
+| ↳ `faq` | — | پرسش‌های متداول | — | content/home-page.entity.ts |
+| `sections.variant` | — | شکل | — | content/home-page.entity.ts |
+| ↳ `story` | — | متن و تصویر متحرک | — | content/home-page.entity.ts |
+| ↳ `marquee` | — | ردیف متحرک | — | content/home-page.entity.ts |
+| ↳ `tiles` | — | تصویرهای کوچک | — | content/home-page.entity.ts |
+| ↳ `grid` | — | کارت‌ها در چند ردیف | — | content/home-page.entity.ts |
+| ↳ `band` | — | یک ردیف با زمینه رنگی | — | content/home-page.entity.ts |
+| ↳ `panel` | — | کادر رنگی | — | content/home-page.entity.ts |
+| ↳ `split` | — | متن کنار تصویر | — | content/home-page.entity.ts |
+| ↳ `overlay` | — | متن در گوشه تصویر | — | content/home-page.entity.ts |
+| ↳ `gallery` | — | گالری تصویر | — | content/home-page.entity.ts |
+| ↳ `carousel` | — | یک ردیف ورق‌زدنی | — | content/home-page.entity.ts |
+| ↳ `hub` | — | پرسش‌ها با دسته‌بندی | — | content/home-page.entity.ts |
+| `sections.visible` | — | در صفحه اصلی دیده شود | — | content/home-page.entity.ts |
+| `bannerImage` | — | تصویر بنر | یک تصویر افقی با اندازه ۱۹۲۰ در ۱۰۸۰ انتخاب کنید. تصویر کوچک‌تر با همین شکل هم پذیرفته می‌شود، تا ۱۲۸۰ در ۷۲۰. اگر خالی بماند، تصویر آماده سایت دیده می‌شود. | content/home-page.entity.ts |
+| ردیف اول فهرست | — | بخش اول | همیشه اول است و پنهان نمی‌شود. | admin/home-page/_section-row.comp.client.tsx |
+| دکمه‌های هر ردیف | — | بالاتر / پایین‌تر | — | admin/home-page/_section-row.comp.client.tsx |
+| بعد از جابه‌جایی، برای صفحه‌خوان | — | «{بنر}» حالا بخش {۳} از {۱۰} است. | — | admin/home-page/_section-move.util.ts |
+| اندازه پیش‌نمایش | — | گوشی / رایانه | — | content/home-page.global.ts |
+| نام پیش‌نمایش، برای صفحه‌خوان | — | پیش‌نمایش صفحه اصلی | — | admin/home-page/preview-window.comp.client.tsx |
+| نام دکمه‌های اندازه، برای صفحه‌خوان | — | اندازه صفحه | — | admin/home-page/preview-window.comp.client.tsx |
+
 ### منوی سایت — `navigation`
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
@@ -1480,15 +1675,28 @@
 | بخش | — | فروشگاه | — | shared/lib/_admin-view-settings.constants.ts |
 | بخش | — | سفارش | — | shared/lib/_admin-view-settings.constants.ts |
 
-### قواعد خرید و لغو سفارش — `commerce-policy` (فقط مدیر)
+### قواعد خرید، لغو و بازگرداندن — `commerce-policy` (فقط مدیر)
 
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
-| نام صفحه | سیاست‌های فروشگاه | قواعد خرید و لغو سفارش | شرایط لغو سفارش، ارسال رایگان، ثبت نظر و سبد خرید. | settings/commerce-policy.global.ts |
+| نام صفحه | سیاست‌های فروشگاه | قواعد خرید، لغو و بازگرداندن | شرایط لغو سفارش، بازگرداندن کالا، ارسال رایگان، ثبت نظر و سبد خرید. | settings/commerce-policy.global.ts |
 | `cancellation` | لغو سفارش | بدون تغییر | — | settings/commerce-policy.entity.ts |
 | `cancellation.customerCancelUntil` | مهلت لغو توسط مشتری | مشتری تا کی می‌تواند لغو کند؟ | — | settings/commerce-policy.entity.ts |
 | ↳ `pending-payment` | تا پیش از پرداخت | فقط قبل از پرداخت | — | settings/commerce-policy.entity.ts |
 | ↳ `paid` | تا پس از پرداخت | تا قبل از شروع آماده‌سازی | — | settings/commerce-policy.entity.ts |
+| `returns` | — | بازگرداندن کالا | — | settings/commerce-policy.entity.ts |
+| `returns.enabled` | — | مشتری بتواند درخواست بازگرداندن کالا بدهد | اگر خاموش باشد، مشتری فرم درخواست را نمی‌بیند. درخواست‌های قبلی می‌مانند. | settings/commerce-policy.entity.ts |
+| `returns.windowDays` | — | مهلت درخواست (روز) | از ۱ تا ۶۰ روز. مشتری تا پایان روز آخر فرصت دارد. اگر خالی بماند، ۷ روز است. | settings/commerce-policy.entity.ts |
+| `returns.windowStartsAt` | — | مهلت از چه زمانی شروع شود؟ | — | settings/commerce-policy.entity.ts |
+| ↳ `delivered` | — | تحویل به مشتری | — | settings/commerce-policy.entity.ts |
+| ↳ `shipped` | — | ارسال سفارش | — | settings/commerce-policy.entity.ts |
+| `returns.acceptedReasons` | — | دلیل‌های قابل قبول | مشتری فقط یکی از همین دلیل‌ها را انتخاب می‌کند. اگر خالی بماند، مشتری نمی‌تواند درخواست بدهد. | settings/commerce-policy.entity.ts |
+| ↳ `defect` | — | عیب کالا | — | settings/commerce-policy.entity.ts |
+| ↳ `wrong-item` | — | ارسال کالای اشتباه | — | settings/commerce-policy.entity.ts |
+| ↳ `size` | — | نامناسب بودن اندازه | — | settings/commerce-policy.entity.ts |
+| ↳ `change-of-mind` | — | انصراف از خرید | — | settings/commerce-policy.entity.ts |
+| `returns.excludedCategories` | — | دسته‌بندی‌هایی که پس گرفته نمی‌شوند | محصولات زیردسته‌ها هم پس گرفته نمی‌شوند. | settings/commerce-policy.entity.ts |
+| `returns.conditionText` | — | شرایط بازگرداندن کالا | مشتری این متن را قبل از فرم می‌خواند. بنویسید هزینه پست با چه کسی است. حداکثر ۱۰۰۰ حرف. | settings/commerce-policy.entity.ts |
 | `shipping` | ارسال | بدون تغییر | — | settings/commerce-policy.entity.ts |
 | `shipping.freeShippingThreshold` | حداقل خرید برای ارسال رایگان | ارسال رایگان برای خرید از | فقط برای روش‌های ارسالی که مبلغ جداگانه ندارند. خالی یعنی این روش‌ها ارسال رایگان ندارند. | settings/commerce-policy.entity.ts |
 | `reviews` | نظرات | نظرها | — | settings/commerce-policy.entity.ts |
@@ -1527,7 +1735,7 @@
 | بخش | متن فعلی | متن تازه | راهنمای تازه | فایل |
 |---|---|---|---|---|
 | نام صفحه | تنظیمات پیامک | بدون تغییر | تعیین کنید کدام پیامک‌ها فرستاده شود و هشدارها به کدام مدیران برسد. | sms/settings.global.ts |
-| `enabled` | ارسال پیامک فعال است | پیامک‌ها فرستاده شوند | اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود مشتری همچنان فرستاده می‌شود. | settings/sms-settings.entity.ts |
+| `enabled` | ارسال پیامک فعال است | پیامک‌ها فرستاده شوند | اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود و خبر تغییر حساب همچنان فرستاده می‌شود. | settings/sms-settings.entity.ts |
 | `adminPhones` | شماره‌های مدیران | بدون تغییر | هشدارهای فروشگاه به این شماره‌ها می‌رسد؛ حداکثر ۱۰ شماره. | settings/sms-settings.entity.ts |
 | ↳ نام ردیف | شماره مدیر / شماره‌های مدیران | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `adminPhones.phone` | شماره همراه | شماره موبایل | با ۰۹ بنویسید. بعد از ذخیره با ‎+98 نمایش داده می‌شود. | settings/sms-settings.entity.ts |
@@ -1546,11 +1754,15 @@
 | `events.customOrderDepositPaid` | سفارش اختصاصی: پرداخت بیعانه | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `events.customOrderBalanceReady` | سفارش اختصاصی: آماده تسویه | سفارش اختصاصی: نوبت پرداخت باقی‌مانده | — | settings/sms-settings.entity.ts |
 | `events.customOrderShipped` | سفارش اختصاصی: ارسال | بدون تغییر | — | settings/sms-settings.entity.ts |
+| `events.returnApproved` | — | تأیید درخواست بازگرداندن کالا | — | settings/sms-settings.entity.ts |
+| `events.returnRejected` | — | رد درخواست بازگرداندن کالا | — | settings/sms-settings.entity.ts |
+| `events.backInStock` | — | موجودشدن کالا | — | settings/sms-settings.entity.ts |
 | `events.adminNewOrder` | مدیر: سفارش جدید | مدیر: سفارش تازه | — | settings/sms-settings.entity.ts |
 | `events.adminOrderCancelled` | مدیر: لغو سفارش | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `events.adminRefundRequired` | مدیر: نیاز به بازپرداخت | مدیر: نیاز به بازگشت وجه | — | settings/sms-settings.entity.ts |
 | `events.adminSmsFailing` | مدیر: خطای ارسال پیامک | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `events.adminNewInquiry` | مدیر: پیام تماس جدید | مدیر: پیام تازه | — | settings/sms-settings.entity.ts |
+| `events.adminNewReturn` | — | مدیر: درخواست بازگرداندن کالا | — | settings/sms-settings.entity.ts |
 | `smsTestSend` | ارسال پیامک آزمایشی | بدون تغییر | — | sms/settings.global.ts |
 | `smsCredit` | اعتبار پیامک | بدون تغییر | — | sms/settings.global.ts |
 | بخش | — | گیرنده‌ها | — | shared/lib/_admin-view-settings.constants.ts |
@@ -1794,7 +2006,7 @@
 |---|---|---|---|---|
 | نام صفحه | پیامک ارسالی / پیامک‌های ارسالی | پیامک / پیامک‌ها | پیامک‌هایی که برای مشتریان و مدیران فرستاده شده و نتیجه هر کدام. | SDK |
 | `template` | قالب پیام | نوع پیامک | — | SDK |
-| ↳ مقدار، در فهرست و فرم | کلید انگلیسی، مثل `order-shipped` | نام همان پیامک در «تنظیمات پیامک»، مثل «ارسال سفارش»؛ کلید ناشناخته همان‌طور می‌ماند | — | notifications/sms-template.schema.ts |
+| ↳ مقدار، در فهرست و فرم | کلید انگلیسی، مثل `order-shipped` | نام همان پیامک در «تنظیمات پیامک»، مثل «ارسال سفارش»؛ کلید ناشناخته همان‌طور می‌ماند | — | packages/schema/src/modules/notifications/sms-template.schema.ts |
 | `receptor` | گیرنده | شماره گیرنده | — | SDK |
 | `tokens` | مقادیر قالب | اطلاعات داخل پیامک | (فنی) برای پیامک‌های محرمانه، مثل کد ورود، نمایش داده نمی‌شود. | SDK |
 | `sensitive` | محتوای حساس | پیامک محرمانه | (فنی) | SDK |
@@ -1833,7 +2045,18 @@
 | تصویر، ویرایش گروهی | ویرایش گروهی فایل رسانه مجاز نیست. | تصویرها را یکی‌یکی ویرایش کنید. | — | catalog/media.collection.ts:28 |
 | تصویر محصول، انتخاب نامعتبر | رسانه محصول معتبر نیست. | این تصویر معتبر نیست؛ دوباره انتخاب کنید. | — | catalog/product-media.collection.ts:20 |
 | تصویر محصول، تصویر اصلی | برای تغییر تصویر اصلی، رسانه جدید را اصلی کنید. | برای تغییر تصویر اصلی، تصویر دیگری را «تصویر اصلی» کنید. | — | catalog/product-media.collection.ts:50 |
-| مدل محصول، قیمت قبل از تخفیف | قیمت پیش از تخفیف باید از قیمت بیشتر باشد. … | «قیمت قبل از تخفیف» باید از «قیمت فروش» بیشتر باشد. اگر تخفیف ندارید، آن را خالی بگذارید. | — | catalog/product-variant.collection.ts:48 |
+| مدل محصول، حراج نیمه‌کاره | — | برای حراج، قیمت، شروع و پایان آن را با هم پر کنید. اگر حراج ندارید، هر سه را خالی بگذارید. | — | catalog/product-variant.collection.ts |
+| مدل محصول، قیمت حراج | — | «قیمت حراج» باید از «قیمت فروش» کمتر باشد. | — | catalog/product-variant.collection.ts |
+| مدل محصول، تاریخ حراج | — | «پایان حراج» باید بعد از «شروع حراج» باشد. | — | catalog/product-variant.collection.ts |
+| مدل محصول، حذف وقتی در سبد خرید است | — | این مدل به سبد خرید مشتری‌ها اضافه شده و حذف نمی‌شود. به‌جای حذف، «فعال» را خاموش کنید. | — | catalog/_variant-delete.service.ts |
+| برند، حذف وقتی محصول دارد | — | این برند {۲} محصول دارد و حذف نمی‌شود. اول برند آن محصول‌ها را عوض یا خالی کنید. | — | catalog/_brand-delete.service.ts |
+| صفحه اصلی، فهرست خراب | — | فهرست بخش‌های صفحه اصلی درست نیست. صفحه را دوباره باز کنید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، بخش ناشناخته | — | یکی از بخش‌ها در صفحه اصلی وجود ندارد. صفحه را دوباره باز کنید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، بخش جاافتاده | — | این بخش‌ها در فهرست نیستند: {«بنر»}. به‌جای برداشتن یک بخش، آن را پنهان کنید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، بخش تکراری | — | بخش {«بنر»} دو بار آمده است. هر بخش فقط یک بار در صفحه اصلی می‌آید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، شکل نامعتبر | — | شکل یا نمایش بخش {«بنر»} درست نیست. دوباره انتخاب کنید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، اندازه بنر | — | اندازه این تصویر {۹۰۰} در {۱۲۰۰} است و برای بنر مناسب نیست. تصویری با اندازه {۱۹۲۰} در {۱۰۸۰} انتخاب کنید. | — | packages/schema/src/modules/content/home-sections.service.ts |
+| صفحه اصلی، تصویر بدون اندازه | — | اندازه این تصویر معلوم نیست. تصویر دیگری انتخاب کنید. | — | content/_home-page-rules.service.ts |
 | مدل محصول، پله‌های تخفیف | حداقل تعداد «…» در پله … تکراری است؛ … / ترتیب پله‌های قیمت نامعتبر است: … | تعداد هر پله باید از پله قبلی بیشتر باشد. پله {شماره} را درست کنید. | — | catalog/product-variant.collection.ts:68, :75 |
 | محصول، انتشار قبل از ذخیره | ابتدا محصول را ذخیره و حداقل یک تنوع فعال ایجاد کنید. | اول محصول را ذخیره کنید و یک مدل فعال بسازید، بعد منتشر کنید. | — | catalog/product.collection.ts:33 |
 | محصول، انتشار بدون مدل | انتشار محصول بدون تنوع فعال مجاز نیست. | برای انتشار، اول یک مدل فعال بسازید. | — | catalog/product.collection.ts:49 |
@@ -2149,14 +2372,10 @@
 
 | صفحه | بخش | کلید |
 |---|---|---|
-| قواعد خرید و لغو سفارش | همه بخش «مرجوعی» | `returns.*` |
-| قواعد خرید و لغو سفارش | اجباری بودن دلیل لغو (مشتری همیشه باید دلیل را بنویسد) | `cancellation.reasonRequired` |
-| قواعد خرید و لغو سفارش | پنهان کردن کالاهای ناموجود | `inventory.hideOutOfStock` |
-| قواعد خرید و لغو سفارش | نظر درباره فروشگاه | `reviews.storeReviewsEnabled` |
-| قواعد خرید و لغو سفارش | ماندگاری سبد خرید | `cart.cartLifetimeDays` |
+| قواعد خرید، لغو و بازگرداندن | اجباری بودن دلیل لغو (مشتری همیشه باید دلیل را بنویسد) | `cancellation.reasonRequired` |
+| قواعد خرید، لغو و بازگرداندن | نظر درباره فروشگاه | `reviews.storeReviewsEnabled` |
+| قواعد خرید، لغو و بازگرداندن | ماندگاری سبد خرید | `cart.cartLifetimeDays` |
 | مشخصات فروشگاه | عنوان و توضیح پیش‌فرض سئو | `defaultSeoTitle`، `defaultSeoDescription` |
-| محصولات | عنوان و توضیح سئو | `seoTitle`، `seoDescription` |
-| دسته‌بندی‌ها | عنوان و توضیح سئو | `seoTitle`، `seoDescription` |
 | تصویرها | توضیح تصویر (متن دوم) | `caption` |
 | صفحه‌های سایت | زمان انتشار | `publishedAt` |
 | تنظیمات پیامک | اعتبار پیامک به شکل دو خانه (همین صفحه آن را با زمان آخرین بررسی نشان می‌دهد) | `credit.value`، `credit.readAt` |
