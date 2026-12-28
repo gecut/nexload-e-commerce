@@ -4,7 +4,7 @@ import type { SourceProduct } from "./source-data";
 
 import { seedSlug } from "./seed-helpers";
 
-/** The filter group of each seeded tag, by slug (owner decision 2026-12-09). Both seeds use it. */
+/** The filter group of each seeded tag, by slug (owner decision 2026-12-09). */
 export const tagGroupBySlug: Record<string, TagGroup> = {
   "accessories-and-essentials": "style",
   "acrylic-knit": "material",
@@ -20,12 +20,17 @@ export const tagGroupBySlug: Record<string, TagGroup> = {
   "durable-fibers": "material",
   "fleece-lined-cotton": "material",
   "four-seasons": "season",
+  denim: "material",
   general: "audience",
+  kids: "audience",
   "knit-winter": "style",
   "logo-print": "customization",
+  mens: "audience",
   "milled-felt": "material",
+  "molded-plastic": "material",
   "natural-wool": "material",
   "pilgrimage-bags": "promo",
+  polyester: "material",
   "practical-bags": "promo",
   "scarf-and-hat-sets": "style",
   "soft-wool": "material",
@@ -35,8 +40,10 @@ export const tagGroupBySlug: Record<string, TagGroup> = {
   "tripo-knit": "material",
   "twill-cotton": "material",
   unisex: "audience",
+  viscose: "material",
   "waterproof-polyester": "material",
   winter: "season",
+  womens: "audience",
 };
 
 /** The English slug of each seeded tag title; a title missing here gets a slug made from itself. */
@@ -47,17 +54,21 @@ const tagSlugMap: Record<string, string> = {
   "بافت تریپو": "tripo-knit",
   "بافت و زمستانی": "knit-winter",
   "بزرگسال": "adult",
+  "بچگانه": "kids",
   "بهار": "spring",
   "پاییز": "autumn",
   "پرفروش": "bestsellers",
   "پشم طبیعی": "natural-wool",
   "پشم نرم": "soft-wool",
+  "پلاستیک فشرده": "molded-plastic",
+  "پلی‌استر": "polyester",
   "پلی‌استر ضدآب": "waterproof-polyester",
   "تابستان": "summer",
   "تخفیف ویژه": "special-discount",
   "چاپ لوگو": "logo-print",
   "چهارفصل": "four-seasons",
   "زمستان": "winter",
+  "زنانه": "womens",
   "ست شال و کلاه": "scarf-and-hat-sets",
   "عمومی": "general",
   "فرانسوی و هنری": "beret-artistic",
@@ -69,8 +80,11 @@ const tagSlugMap: Record<string, string> = {
   "کیف های کاربردی": "practical-bags",
   "کیف های مناسب اربعین": "pilgrimage-bags",
   "گلدوزی اختصاصی": "custom-embroidery",
+  "لی": "denim",
+  "مردانه": "mens",
   "نخ پنبه": "cotton-yarn",
   "نخ پنبه توکرک": "fleece-lined-cotton",
+  "ویسکوز": "viscose",
   "یونی‌سکس": "unisex",
 };
 

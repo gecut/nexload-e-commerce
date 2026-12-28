@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { match } from "ts-pattern";
 
-import { seedCategoryKeys } from "./category-tree";
+import { seedCategoryKeys, seedCategoryTree } from "./category-tree";
 import {
   isSeedAssetUpload,
   loadSourceData,
@@ -62,4 +62,32 @@ test("no two seed assets can match the same upload", async () => {
     .map((other) => `${name} ~ ${other}`));
 
   assert.deepEqual(clashes, []);
+});
+
+test("the seed copy holds no HTML entity, and every article teaser is a whole sentence", async () => {
+  const { posts, products } = await loadSourceData();
+
+  assert.deepEqual(JSON.stringify({ posts, products, }).match(/&(?:#\d+|#x[\da-f]+|[a-z]+);/giu), null);
+  assert.deepEqual(posts.filter(({ excerpt }) => !/[.؟!]$/u.test(excerpt)).map(({ slug }) => slug), []);
+});
+
+test("a product has a clean title and a description that says more than the title", async () => {
+  const { products } = await loadSourceData();
+
+  assert.deepEqual(products.filter(({ title }) => /\s{2}|\d/u.test(title)).map(({ title }) => title), []);
+  assert.deepEqual(products.filter(({ description, title }) => description.join(" ").includes(title)).map(({ slug }) => slug), []);
+  assert.deepEqual(products.filter(({ description, shortDescription }) => /\d/u.test(description.join(" ") + shortDescription)).map(({ slug }) => slug), []);
+});
+
+test("every category holds products and shows the photo of one of them, a different one each", async () => {
+  const { products } = await loadSourceData();
+  const photos = seedCategoryTree.map(({ key, photoOf }) => {
+    const product = products.find(({ slug }) => slug === photoOf);
+
+    assert.ok(product && seedCategoryKeys(product).includes(key), `${key} shows a photo of a product that is not in it`);
+
+    return product.gallery[0]?.src;
+  });
+
+  assert.equal(new Set(photos).size, seedCategoryTree.length);
 });

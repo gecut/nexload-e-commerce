@@ -1,6 +1,7 @@
-/** The shipping methods every seed creates; the development seed and the production seed both sync these rows. */
+/** The shipping methods that a new shop starts with. A custom order goes by post or Tipax. */
 export const seedShippingRows = [
   {
+    availableIn: "storefront",
     code: "courier",
     paymentMode: "prepaid",
     provider: "courier",
@@ -11,6 +12,7 @@ export const seedShippingRows = [
     title: "پیک درون‌شهری",
   },
   {
+    availableIn: "both",
     code: "post",
     paymentMode: "prepaid",
     provider: "post",
@@ -21,6 +23,7 @@ export const seedShippingRows = [
     title: "پست پیشتاز",
   },
   {
+    availableIn: "both",
     code: "tipax",
     paymentMode: "prepaid",
     provider: "tipax",

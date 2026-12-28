@@ -2,6 +2,7 @@ import type {
   CollectionSlug,
   DataFromCollectionSlug,
   Payload,
+  PayloadRequest,
   RequiredDataFromCollectionSlug,
   Where,
 } from "payload";
@@ -9,27 +10,53 @@ import type {
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
+
 import type { Media, Staff } from "@/generated/payload-types";
 
 import { formatSlug } from "@nexload-sdk/payload-fields";
 
 import { isSeedAssetUpload } from "./source-data";
+import { holdsData } from "./stored-data";
 
 export type SeedAction = "created" | "updated";
 
 export type SeedSummary = Record<string, { created: number; updated: number }>;
 
 export type SeedRuntime = {
-  admin: Staff
+  /** Null while the shop has no staff: the first admin of a real shop is made in the panel, after the first seed. */
+  admin: Staff | null
+  /** The time of the run; every date of the seed counts from it. */
+  now: Date
   payload: Payload
   summary: SeedSummary
 };
 
 /**
- * Context for seed writes to collections and globals that carry revalidation
- * hooks: it marks the write as a seed and keeps the revalidator silent.
+ * Context for seed writes. It keeps the revalidator silent, and it tells the hook of the product photos that the seed
+ * names the main photo itself: that hook reads and writes as the current user, and a new shop has no staff yet.
  */
-export const SEED_CONTEXT = { seed: true, skipRevalidate: true, } as const;
+export const SEED_CONTEXT = { "product-media-primary-sync": true, seed: true, skipRevalidate: true, } as const;
+
+/** Runs `work` on one request in one transaction, so a run that stops half way leaves no half-made record. */
+export async function inSeedTransaction<Result>(
+  { admin, payload }: Pick<SeedRuntime, "admin" | "payload">,
+  work: (req: PayloadRequest) => Promise<Result>,
+): Promise<Result> {
+  const req = await createLocalReq({ context: { ...SEED_CONTEXT, }, ...(admin ? { user: admin, } : {}), }, payload);
+
+  await initTransaction(req);
+  try {
+    const result = await work(req);
+
+    await commitTransaction(req);
+
+    return result;
+  } catch (error) {
+    await killTransaction(req);
+    throw error;
+  }
+}
 
 type SeedUpdate = <TSlug extends CollectionSlug>(options: {
   collection: TSlug
@@ -37,7 +64,8 @@ type SeedUpdate = <TSlug extends CollectionSlug>(options: {
   data: RequiredDataFromCollectionSlug<TSlug>
   id: DataFromCollectionSlug<TSlug>["id"]
   overrideAccess: true
-  user: Staff
+  req?: PayloadRequest
+  user: Staff | null
 }) => Promise<DataFromCollectionSlug<TSlug>>;
 
 export function seedSlug(value: string): string {
@@ -55,8 +83,9 @@ export function recordSeedAction(
 }
 
 /**
- * Creates the document, or updates the one `where` finds. `createOnly` holds
- * required fields that only a create writes, so a reseed keeps what they count.
+ * Creates the document, or updates the one `where` finds; a document that already holds the data is left alone.
+ * `createOnly` holds the fields that only a create writes, so a reseed keeps what they count or what staff chose.
+ * `req` joins the write to an open transaction.
  */
 export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends keyof RequiredDataFromCollectionSlug<TSlug> = never>(
   runtime: SeedRuntime,
@@ -64,17 +93,20 @@ export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends k
   where: Where,
   data: Omit<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
   createOnly?: Pick<RequiredDataFromCollectionSlug<TSlug>, TCreateOnly>,
+  req?: PayloadRequest,
 ): Promise<DataFromCollectionSlug<TSlug>> {
   const existing = await runtime.payload.find({
     collection,
     depth: 0,
     limit: 1,
     overrideAccess: true,
+    ...(req ? { req, } : {}),
     where,
   });
   const document = existing.docs[0];
 
   if (document) {
+    if (holdsData(document, data)) return document;
     // Payload's generic update overload cannot infer a single-document result
     // while the collection slug itself is generic, so narrow it for this helper.
     const updateDocument = runtime.payload.update.bind(runtime.payload) as unknown as SeedUpdate;
@@ -85,6 +117,7 @@ export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends k
       data: data as RequiredDataFromCollectionSlug<TSlug>,
       id: document.id,
       overrideAccess: true,
+      ...(req ? { req, } : {}),
       user: runtime.admin,
     });
     recordSeedAction(runtime.summary, collection, "updated");
@@ -97,6 +130,7 @@ export async function upsert<TSlug extends CollectionSlug, TCreateOnly extends k
     context: SEED_CONTEXT,
     data: { ...data, ...createOnly, } as RequiredDataFromCollectionSlug<TSlug>,
     overrideAccess: true,
+    ...(req ? { req, } : {}),
     user: runtime.admin,
   });
   recordSeedAction(runtime.summary, collection, "created");
@@ -127,9 +161,10 @@ export async function upsertMedia(
     typeof doc.filename === "string" && isSeedAssetUpload(doc.filename, input.filename));
 
   if (document) {
+    if (holdsData(document, { alt: input.alt, caption: input.caption, })) return document;
     const updated = await runtime.payload.update({
       collection: "media",
-      context: { seed: true, },
+      context: SEED_CONTEXT,
       data: { alt: input.alt, caption: input.caption ?? null, },
       id: document.id,
       overrideAccess: true,
@@ -143,7 +178,7 @@ export async function upsertMedia(
   const data = await readFile(input.filePath);
   const created = await runtime.payload.create({
     collection: "media",
-    context: { seed: true, },
+    context: SEED_CONTEXT,
     data: { alt: input.alt, caption: input.caption ?? null, },
     file: {
       data,
@@ -167,6 +202,19 @@ function mimeType(filePath: string): string {
   if (extension === ".webp") return "image/webp";
   if (extension === ".svg") return "image/svg+xml";
   throw new Error(`Unsupported seed asset type: ${extension}`);
+}
+
+/** The moment that lies `days` before the run; a negative number lies after it. */
+export function daysBefore(now: Date, days: number): Date {
+  return new Date(now.getTime() - Math.round(days * 86_400_000));
+}
+
+export function requiredMapValue<Key, Value>(map: Map<Key, Value>, key: Key): Value {
+  const value = map.get(key);
+
+  if (value === undefined) throw new Error(`Seed dependency was not found: ${String(key)}`);
+
+  return value;
 }
 
 export function requiredSeedValue<T>(value: T | undefined, label: string): T {

@@ -1,11 +1,14 @@
-import type { SeedCatalog } from "./catalog";
-import type { SeedRuntime } from "./seed-helpers";
+import type { CustomOrderSetting } from "@/generated/payload-types";
 
-import { requiredSeedValue, SEED_CONTEXT, upsert } from "./seed-helpers";
+import { seedGlobalOnce } from "@/modules/content";
 
-// Sample custom-order catalog for the development seed only. Every value here is business data
-// the owner enters in the admin panel (custom-order business design, §1), so the production seed
-// never writes it. The bolt and consumption figures follow the worked example of that document.
+import type { SeedCatalog } from "../catalog";
+import type { SeedRuntime } from "../seed-helpers";
+
+import { requiredSeedValue, SEED_CONTEXT, upsert } from "../seed-helpers";
+
+// Sample custom-order catalog for the demo only. Every value here is business data the owner enters
+// in the admin panel (custom-order business design, §1), so the other levels never write it. The bolt and consumption figures follow the worked example of that document.
 const sizes = ["S", "M", "L", "XL"] as const;
 
 const methods = [
@@ -123,18 +126,14 @@ export async function seedCustomOrderCatalog(
     });
   }
 
-  await runtime.payload.updateGlobal({
-    context: SEED_CONTEXT,
-    data: {
-      fullBoltDiscountBasisPoints: 500,
-      quantityTiers: [
-        { discountBasisPoints: 300, minimumQuantity: 200, },
-        { discountBasisPoints: 700, minimumQuantity: 500, },
-        { discountBasisPoints: 1_200, minimumQuantity: 1_000, },
-      ],
-    },
-    overrideAccess: true,
-    slug: "custom-order-settings",
-    user: runtime.admin,
-  });
+  const settings: Partial<CustomOrderSetting> = {
+    fullBoltDiscountBasisPoints: 500,
+    quantityTiers: [
+      { discountBasisPoints: 300, minimumQuantity: 200, },
+      { discountBasisPoints: 700, minimumQuantity: 500, },
+      { discountBasisPoints: 1_200, minimumQuantity: 1_000, },
+    ],
+  };
+
+  await seedGlobalOnce(runtime.payload, "custom-order-settings", settings, SEED_CONTEXT);
 }
