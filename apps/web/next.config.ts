@@ -4,6 +4,12 @@ import path from "node:path";
 
 const isProd = process.env.NODE_ENV === "production";
 
+/**
+ * The directives that need no list of hosts. There is no `script-src`: Next.js writes inline scripts into the prerendered
+ * pages, so it would need a nonce, and with it every page would be rendered on each request.
+ */
+const contentPolicy = "base-uri 'self'; form-action 'self'; object-src 'none'";
+
 const nextConfig: NextConfig = {
   ...(process.env.BUILD_REV ? { deploymentId: process.env.BUILD_REV } : {}),
   // Only produce standalone distribution and file tracing during production builds
@@ -46,7 +52,25 @@ const nextConfig: NextConfig = {
     const immutable = "public, max-age=31536000, immutable";
     const stable = "public, max-age=300, s-maxage=3600";
 
+    // A later entry replaces a header of the same name, so the general ones stand first.
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: contentPolicy },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+      // Every page but the preview, which the panel shows in a frame from an address that the storefront does not know.
+      {
+        source: "/((?!preview/).*)",
+        headers: [
+          { key: "Content-Security-Policy", value: `${contentPolicy}; frame-ancestors 'none'` },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
       { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
       // The preview address carries a token: no cache keeps the page, no other site learns the address.
       {
