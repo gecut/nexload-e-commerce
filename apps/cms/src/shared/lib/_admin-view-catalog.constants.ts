@@ -1,14 +1,17 @@
 import type { AdminView } from "./admin-view.util";
 
 export const catalogViews: Record<string, AdminView> = {
+  brands: {
+    form: ["title", "logo", "slug"],
+    list: { columns: ["title", "logo", "updatedAt"], search: ["title", "slug"] },
+  },
   categories: {
     form: [
       { sidebar: ["active", "showOnHome", "sortOrder"] },
       { fields: ["title", "parent", "image", "description"], section: "مشخصات" },
-      { fields: ["slug"], section: "لینک صفحه" },
+      { fields: ["slug", "seoTitle", "seoDescription"], section: "لینک و گوگل" },
       { canAdd: true, columns: ["title", "active"], join: "children" },
       { canAdd: true, columns: ["product", "sortOrder"], join: "products" },
-      { removed: ["seoTitle", "seoDescription"] },
     ],
     list: { columns: ["title", "active", "parent", "showOnHome"], search: ["title", "slug"] },
   },
@@ -75,12 +78,13 @@ export const catalogViews: Record<string, AdminView> = {
     form: [
       { sidebar: ["active"] },
       { fields: ["product", ["title", "sku"]], section: "مشخصات" },
-      { fields: [["price", "compareAtPrice"], "stockQuantity"], section: "قیمت و موجودی" },
+      { fields: ["price", "stockQuantity", "waitingAlerts"], section: "قیمت و موجودی" },
+      { fields: ["salePrice", ["saleFrom", "saleUntil"]], section: "حراج" },
       // A list is its own heading.
       "pricingTiers",
     ],
     list: {
-      columns: ["sku", "active", "product", "price", "stockQuantity", "title"],
+      columns: ["sku", "active", "product", "price", "stockQuantity", "waitingAlerts", "title"],
       search: ["sku", "title", "product.title"],
     },
   },
@@ -92,6 +96,7 @@ export const catalogViews: Record<string, AdminView> = {
           {
             fields: [
               "title",
+              "brand",
               "description",
               { canAdd: true, columns: ["category"], join: "categories" },
               { canAdd: true, columns: ["tag"], join: "tags" },
@@ -106,10 +111,10 @@ export const catalogViews: Record<string, AdminView> = {
             fields: [{ canAdd: true, columns: ["media", "isPrimary", "sortOrder"], join: "media" }],
             label: "تصویرها",
           },
-          { fields: ["slug"], label: "لینک صفحه" },
+          { fields: ["slug", "seoTitle", "seoDescription"], label: "لینک و گوگل" },
         ],
       },
-      { removed: ["seoTitle", "seoDescription", "ratingSum"] },
+      { removed: ["ratingSum"] },
     ],
     list: { columns: ["title", "status", "updatedAt"], search: ["title", "slug"] },
   },

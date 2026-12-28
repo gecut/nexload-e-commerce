@@ -30,7 +30,7 @@ All tokens live in `apps/web/src/styles/globals.css`. The tables below document 
 | `--event`                         | `oklch(68% 0.19 42)`         | Event colour: borders and fills of moments (tier price, discount, added, saved) |
 | `--event-soft-foreground`         | `oklch(50% 0.16 40)`         | Event-colour text on white                                                      |
 
-`--background-secondary` is defined by HeroUI 3.2.8 and redeclared as `#ffffff` in `globals.css`, because the owner rule forbids tinted page bands. Separate consecutive sections with spacing, not a band and not a hairline: text stands in space, and spacing separates. The event colour (`text-event-soft-foreground`, `border-event`, `bg-event`) marks moments only and is never a button, a surface or a section.
+`--background-secondary` is defined by HeroUI 3.2.8 and redeclared as `#ffffff` in `globals.css`, because the owner rule forbids tinted page bands. Separate consecutive sections with spacing, not a band and not a hairline: text stands in space, and spacing separates. The event colour (`text-event-soft-foreground`, `border-event`, `bg-event`, `tone-event`) marks moments only and is never a button, a surface or a section.
 
 The filled status colors retain the HeroUI hue roles, except `--danger` is `#c8292e` so white text on a destructive button reaches 4.5:1. The readable soft text roles `--success-soft-foreground: #246f4c` and `--warning-soft-foreground: #795525` are deliberate overrides: the default calculated values failed or nearly failed on the light inset surfaces.
 
@@ -93,7 +93,7 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 - `Input` and `InputGroup` support `primary` and `secondary` in the installed version. Inside a `.form-card` the variant only sets the white fill (the card rule overrides both); keep one variant within each form. Do not use Button variants to describe form fields.
 - Preserve a visible focus indicator. HeroUI state selectors and the global `:focus-visible` rule use `--focus`. Do not remove the ring to achieve a cleaner appearance.
 - Show inline feedback with `StatusMessage` (`shared/ui/status-message.comp.tsx`) and pass its `tone` (`danger`, `info`, `success`, `warning`) from the caller's own state; never choose the tone by searching the message text. `danger` is announced as an alert, the other tones as a polite status. Use text plus color. A plain text warning or success message should use the readable soft-foreground role rather than the bright filled-background color if contrast on white is insufficient.
-- An inline status message, a status badge or the active state of a status toggle uses one tone utility: `tone-danger`, `tone-success` or `tone-warning`. Each gives a tinted fill (a 10% tint of the status colour) and the `*-soft-foreground` text colour. Status messages and badges never add `border`: the fill alone frames them (flat language). Do not rebuild the treatment from `bg-<status>/<n>` and `text-<status>-soft-foreground`.
+- An inline status message, a status badge or the active state of a status toggle uses one tone utility: `tone-danger`, `tone-success` or `tone-warning`. Each gives a tinted fill (a 10% tint of the status colour) and the `*-soft-foreground` text colour. Status messages and badges never add `border`: the fill alone frames them (flat language). Do not rebuild the treatment from `bg-<status>/<n>` and `text-<status>-soft-foreground`. `tone-event` is the same treatment for a moment, such as the discount chip of a sale: its fill is opaque, because the chip can lie over a product photo.
 - Keep HeroUI's calculated `*-hover`, `*-soft`, and `*-soft-foreground` tokens unless a measured contrast failure calls for changing a semantic base or a local foreground role. Do not enable `data-vibrant-palette` without a contrast audit.
 - Text must reach WCAG AA 4.5:1 against its actual background; control boundaries and focus indicators must reach 3:1. Check normal, hover, focus, disabled, error, and loading states at supported mobile and desktop widths. Opacity utilities can lower effective contrast even when the base token passes.
 
@@ -160,7 +160,7 @@ A value that no scale token can express (a `max(…, env(safe-area-inset-bottom)
 
 | Token              | Class             | Value    | Role                                                                                                       |
 | ------------------ | ----------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| `--radius`         | (HeroUI base)     | 0.5rem   | HeroUI derives its component radii from it; do not use directly                                            |
+| `--radius`         | (HeroUI base)     | 0.375rem | HeroUI derives its component radii from it; do not use directly                                            |
 | `--radius-soft-sm` | `rounded-soft-sm` | 0.5rem   | Pressables and round things about 24–36px tall: chips, tags, small icon wells, count labels                |
 | `--radius-soft`    | `rounded-soft`    | 0.875rem | Pressables about 40–48px tall: buttons, single-line fields, the search bar, icon buttons, tabs, nav links  |
 | `--radius-soft-lg` | `rounded-soft-lg` | 1.125rem | Pressables and round things about 52–64px tall: large buttons, floating bars, tab tracks, large icon wells |
@@ -197,7 +197,23 @@ A card's padding and radii come from **the card's own width, not the viewport** 
 
 **View cue.** The price row ends in a small icon well (`rounded-soft-sm`, `size-8`, `@3xs:size-9`) with Solar Linear `ArrowLeftUp` in `text-muted`, filled with the photo frame's colour so it reads on both surfaces. It is decorative (`aria-hidden`): the stretched link is the action. On pointer hover the arrow turns accent and nudges 2px toward its point (colour only under reduced motion). No add-to-cart on the card: products have variants, chosen on the product page.
 
+**Price and state.** The price is `CardPrice`: one amount, and the normal price struck through in `text-muted` while a sale gives it. One chip lies over the start corner of the photo: «ناموجود» on white, or the discount percent in `tone-event`. The row keeps the room of the struck price and the chip lies on the photo, so a sale that starts or ends in an open page moves nothing.
+
 `ProductCard` (`shared/ui/product-card.comp.tsx`, `surface="muted" | "raised"`) is the reference. A new card (article, category, order) uses the same utilities rather than its own padding and radius.
+
+## Home page
+
+The home page is closed (owner decision 2026-12-27). Staff choose the order of the sections, one of the ready-made variants, what is shown, and the banner photo. Texts, colours and layout are code. The sections and variants are in `packages/schema/src/modules/content/home-sections.constants.ts`; `LandingView` in `apps/web/src/modules/landing` draws them.
+
+- **Hero:** always first. `full` takes 80svh, 90svh from `lg` (`landing-hero-min-height`); `compact` is the same hero without a height of its own. The arrow leads to the first section that is drawn.
+- **Every section works at every place.** A section brings its own outer space (`py-section`) and never relies on a neighbour. The rules that need a neighbour stand in `_composition.util.ts`: the accent band of the products gets white space when it is first or last, so it never touches the curve of the hero or of the footer.
+- **A section without enough content is not drawn:** no categories, products, articles or questions, or fewer than three brand logos.
+- **Banner:** the words stand on a solid panel, never on the photo, because staff can change the photo. The slot has its height before the photo arrives.
+- **Brand row:** a moving row has a visible stop button, and it stands still under reduced motion.
+
+## Printed pages
+
+The receipt of an order is an A4 page in its own route group `(print)`, without header and footer. Its buttons are not printed (`print:hidden`).
 
 ## Listing header: question steps
 
@@ -296,6 +312,8 @@ Use these components before building the same thing by hand. Paths are relative 
 | `PageHeader`      | The page `h1` with an optional description and actions; `size="display"` for a landing hero. Do not pass `eyebrow` | `shared/ui/page-header.comp.tsx`             |
 | `SectionHeader`   | A section `h2` inside a page, with an optional description and actions. Do not pass `eyebrow`                      | `shared/ui/section-header.comp.tsx`          |
 | `Breadcrumbs`     | The trail of `next/link` anchors above a page header                                                               | `shared/ui/breadcrumbs.comp.tsx`             |
+| `CardPrice`       | The one price of a card, with the struck normal price during a sale                                                | `shared/ui/card-price.comp.client.tsx`       |
+| `Marquee`         | A moving row; it needs a stop button that sets `data-marquee-paused` on an ancestor                                | `shared/ui/marquee.comp.tsx`                 |
 | `EmptyState`      | A list or page with nothing to show: title, description, decorative icon and one action                            | `shared/ui/empty-state.comp.tsx`             |
 | `Pagination`      | Page links for a URL-paged list, or page buttons for a state-paged list                                            | `shared/ui/pagination.comp.tsx`              |
 | `LinkButton`      | A navigation link styled as a button: one anchor, never a button inside a link                                     | `shared/ui/link-button.comp.tsx`             |

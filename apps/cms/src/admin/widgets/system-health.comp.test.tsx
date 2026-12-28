@@ -106,7 +106,7 @@ void test("a fault shows only its own row", async () => {
 });
 
 void test("with SMS off the card says so, keeps the credit, and never says that nothing is wrong", async () => {
-  const off = "ارسال پیامک خاموش است. فقط کد ورود فرستاده می‌شود.";
+  const off = "ارسال پیامک خاموش است. فقط کد ورود و خبر تغییر رمز یا شماره مشتری فرستاده می‌شود.";
 
   assert.equal(
     textOf(await cardOf(shopWith({ ...SMS_ON, enabled: false }))),

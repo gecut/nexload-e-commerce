@@ -1,7 +1,7 @@
 # Remediation backlog
 
 Date: 2026-12-04
-Status: **nothing implemented.** This file changes no source.
+Status: a **Status** line in a block says what is built. A block without one may be built or open: check the code first. This file changes no source.
 Sources merged here: `docs/product/STOREFRONT-GAPS.md`, `docs/product/FEATURE-PROPOSALS.md`, `docs/product/WEB-REBUILD.md` (dated 2026-12-03 and 2026-12-04).
 
 ## 1. Purpose and how to use this file
@@ -41,7 +41,7 @@ Owner decisions, 2026-12-04:
 | D-15 | A payment for an order that is expired, cancelled or otherwise not payable is never verified. The callback checks first, skips the gateway verify call, tells the customer the reason and that the money returns. The owner states Zibal returns an unverified payment after 20 minutes (owner statement, unverified: confirm in the Zibal documentation before the customer text is written). |
 | D-16 | Refunds are manual, by the finance manager. No gateway refund, no wallet. |
 | D-17 | No per-order progress steps. The fixed order statuses are enough. This overrides the BRD line about steps per order. |
-| D-18 | Every landing section and every fixed page (about, contact, terms, privacy and the like) is built and managed from admin globals. |
+| D-18 | Every landing section and every fixed page (about, contact, terms, privacy and the like) is built and managed from admin globals. For the home page, superseded by the owner on 2026-12-27: it is closed. The admin sets the order, variant and visibility of the sections and the banner photo; texts and look are code (LND-4). |
 | D-19 | Release of the staff order view (F-5) | Owner, 2026-12-04: the core is in release 1 (status actions, tracking code, event history, record of a manual refund). Internal staff notes and the order queue (P-ORD-1) are in release 2. |
 | D-20 | Release of the customer order detail (F-6) | Owner, 2026-12-04: release 1 shows order number, date, amount breakdown, shipping method and tracking code. The progress bar and the printable invoice are in release 2. |
 | D-21 | Release of profile editing (F-10) | Owner, 2026-12-04: release 1 has name editing only. Phone change (OTP on the new number) and password change while logged in are in release 2. |
@@ -324,7 +324,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
   | `refund-issued` | Refund recorded (F-3) | No | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
 
   - The source writes `\n` in the `payment-not-accepted` draft and `\n` in the others. Which is intended is not recorded in the sources.
-  - Not in the list: custom-order events (D-2); marketing messages (rejected, see "Do not build"); `back-in-stock` (rejected).
+  - Not in the list: custom-order events (D-2); marketing messages (rejected, see "Do not build"). The list as built, with the messages for custom orders, returns, stock and account changes, is in `docs/operations/SMS.md` section 11.
   - Carrier name for `token10` comes from the shipping `provider` list (SHIP-1).
 - **Needs approval before work:** schema change (new notification types `refund-issued`; rename `payment-late-confirmed` to `payment-not-accepted`). Recorded as approved in D-11.
 
@@ -404,13 +404,15 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change and migration (stored search column, trigram extension and index).
 
 ### CAT-6 — Wishlist and share hidden when out of stock
+- **Status:** **Implemented**, and extended on the owner's order of 2026-12-27: a sold-out variant also offers a message when it is back (F-12).
 - **Priority / release:** P2. Also listed in PG-2.
 - **Area:** `apps/web/src/modules/shop/product-purchase-panel.tsx:910-924`.
 - **Problem:** When every variant is out of stock, the wishlist and share buttons are hidden with the purchase controls.
-- **Need:** The owner rejected the back-in-stock request (P-RET-1). So CAT-6 is fixed by keeping wishlist and share only.
+- **Need:** The customer can keep a product that is sold out.
 - **Proposed solution:** Hide only the purchase controls when out of stock. Keep wishlist and share visible.
 
 ### CAT-7 — Landing categories and portfolio switched off in code
+- **Status:** **Implemented.** The `home-page` global shows or hides both sections (LND-4). Categories are shown by default, the portfolio is hidden.
 - **Priority / release:** P2. BRD lower-weight group.
 - **Area:** `apps/web/src/modules/landing/page.tsx:13`.
 - **Problem:** `discoveryEnabled = false` hides the category and portfolio sections of the landing page. It looks deliberate.
@@ -471,6 +473,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change and migration (new global).
 
 ### POL-2 — Returns settings
+- **Status:** **Implemented** in `commerce-policy.returns`: enabled, window, start of the window, accepted reasons, excluded categories, condition text. Left out on purpose: custom-made goods (custom orders have no returns) and who pays the post; the condition text says it.
 - **Priority / release:** Release 1.
 - **Area:** Policy global; used by F-8.
 - **Problem:** No return rules exist.
@@ -511,11 +514,12 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change (see POL-1).
 
 ### POL-7 — Inventory settings
+- **Status:** **Implemented in part:** the alert level (`lowStockThreshold`). There is no setting that hides sold-out products: they stay visible, and the customer can filter by stock or ask for a message.
 - **Priority / release:** Release 1.
 - **Area:** Policy global; used by P-INV-1.
 - **Problem:** No low-stock level or out-of-stock visibility setting.
 - **Need:** D-13.
-- **Proposed solution:** Settings: low-stock alert level; hide or show out-of-stock products. The source also lists "back-in-stock requests enabled"; that feature is rejected, so do not add it.
+- **Proposed solution:** Settings: low-stock alert level; hide or show out-of-stock products. The source also lists "back-in-stock requests enabled"; the switch of the `back-in-stock` SMS does this.
 - **Needs approval before work:** schema change (see POL-1).
 
 ### POL-8 — Cart settings
@@ -537,6 +541,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 ## 4.9 Absent features approved for build
 
 ### F-2 / P-SEO-2 — Product and category SEO fields
+- **Status:** **Implemented.** Staff edit both fields under «لینک و گوگل», and the metadata of products and categories uses them.
 - **Priority / release:** P-SEO-2 verdict Now; release 2. Effort S (author estimate).
 - **Area:** Product and category projections in `apps/cms` and `packages/contracts`; `apps/web` metadata through `@nexload-sdk/seo`.
 - **Problem:** Only articles use `seoTitle`. Products and categories define `seoTitle` and `seoDescription`, but the projections omit them.
@@ -554,6 +559,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Split (D-19):** Release 1: status actions through `orders.transition`, tracking code entry, event history, record of a manual refund (F-3, D-16). No schema change is expected for this part beyond what F-3 needs. Release 2: internal staff notes (schema change).
 
 ### F-6 — Order detail: progress bar, breakdown, invoice
+- **Status:** **Implemented, without the progress bar.** The customer prints a receipt at `/profile/orders/[id]/receipt`; staff print an invoice on the order page. Open: the progress bar.
 - **Priority / release:** D-20: first part in release 1; progress bar and invoice in release 2.
 - **Area:** `orderDetailSchema` in `packages/contracts/src/cms/index.ts`; `apps/web/src/modules/orders/order-detail-page.tsx` (one status chip today).
 - **Problem:** `orderDetailSchema` omits subtotal, shipping amount, shipping method, creation date, events and number. No invoice.
@@ -571,6 +577,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change and migration; contract change.
 
 ### F-8 — Returns
+- **Status:** **Implemented** on the owner's order of 2026-12-27: one request per order line with reason and photos, a decision by an admin, and an optional record of the transfer when it is closed. Stock does not come back by itself; staff change it in the panel.
 - **Priority / release:** Expected. Release not set.
 - **Area:** New entity in `apps/cms`; order page in `apps/web`.
 - **Problem:** No entity, status or UI.
@@ -587,6 +594,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** schema change and migration; contract change.
 
 ### F-10 — Profile editing
+- **Status:** **Implemented.** The customer changes the name, the phone (code to the new number) and the password. The last two need a proof of identity and end every other session.
 - **Priority / release:** D-21: name editing in release 1; phone and password change in release 2.
 - **Area:** `apps/cms` auth/customer operations; `apps/api`; `/profile` in `apps/web`.
 - **Problem:** Only the one-time `completeProfile`. No name change, no phone change, no password change while logged in.
@@ -595,7 +603,11 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Needs approval before work:** contract change; session change if a phone or password change must revoke sessions (the sources do not say).
 - **Split (D-21):** Release 1: edit the name only (contract change, no session change). Release 2: phone change with an OTP on the new number sent by `apps/cms` (SMS-1), and password change while logged in; both must state what happens to the other sessions (session change, needs approval). Until then the existing password reset flow (`/auth/password/reset/request`, `/auth/password/reset`) is the way to change a password.
 
+### F-12 / P-RET-1 — Back-in-stock request
+- **Status:** **Implemented** on the owner's order of 2026-12-27, which replaces the rejection of 2026-12-04. A signed-in customer asks for an SMS on a sold-out variant; the panel shows how many wait for each variant. The rules of the sending are in `docs/operations/SMS.md` section 10.
+
 ### F-13 / P-RPT-2 — Storefront analytics (Umami, self-hosted)
+- **Status:** **Implemented differently.** All four events come from the browser, the purchase included: a purchase from the server has no visitor, so the funnel would not join. Blocked scripts are missing from the numbers; the panel is the source for sales. See `docs/operations/ANALYTICS.md`.
 - **Priority / release:** P-RPT-2 verdict Next; release 4. Effort S to M (author estimate).
 - **Area:** `apps/web`; paid-order outbox event in `apps/cms`.
 - **Problem:** No script and no events.
@@ -603,6 +615,7 @@ Web track (`apps/web`). The sources do not place it in a release. PG-6 (payment 
 - **Proposed solution:** Funnel events: view, add to cart, checkout, purchase. Send the purchase event from the server from the paid-order outbox event, so an ad blocker does not lose it. Trade-off: one more service and database to run, back up and update; it reports traffic and events, not deep revenue per campaign. Umami needs no cookie banner by design. F-13 proposed "a client tag with consent"; with Umami the sources record no consent banner.
 
 ### F-14 — Catalog filters and card rating
+- **Status:** **Implemented, without the rating on the card.** Built: the filters `inStock`, `onSale` and brand, and the best-selling order (units sold in the last 30 days, counted every hour).
 - **Priority / release:** Expected. Release not set.
 - **Area:** Catalog contract and operations; product card.
 - **Problem:** No availability filter, no rating on cards, no best-selling sort.
@@ -709,6 +722,7 @@ The sources record explicit owner approval for release 1, CRM-A to CRM-F, and W-
 - **Proposed solution:** One view listing orders by what must be done: paid and waiting for preparation, in preparation, ready to ship, shipped without a tracking code, pending refunds. Each row has the next action as one button. Shipping asks for the tracking code and sends the SMS. A bulk action moves several orders at once. Trade-off: custom admin views must follow Payload upgrades; keep one view on `orders.transition` with no second source of status rules.
 
 ### P-ORD-2 — Packing slip and address label
+- **Status:** **Implemented in part:** the order page prints one packing slip with items, SKU, quantity, receiver, address and shipping method. Open: printing several orders at once, and an address label.
 - **Priority / release:** Verdict Now, with P-ORD-1; release 2. Effort S (author estimate).
 - **Area:** Printable admin page per order.
 - **Problem:** Packing from a screen causes wrong items; addresses are re-typed.
@@ -1232,6 +1246,7 @@ Order follows the money path. "Seen" states whether the source author saw the pa
 ## 4.16 Content and trust
 
 ### CT-1 — Brand logos of unconfirmed partners
+- **Status:** **Closed.** The logos are gone. The row shows the brands of the shop's own products that have a logo in the panel.
 - **Priority / release:** Not set.
 - **Area:** Landing section "cooperation with brands and organizations".
 - **Problem:** The section shows the logos of Stetson, Akubra and Borsalino.
@@ -1259,7 +1274,7 @@ Order follows the money path. "Seen" states whether the source author saw the pa
 
 ## 4.17 Landing and fixed pages from admin globals
 
-Current state: globals `navigation` and `store-settings`; collections `pages` (title, rich text, SEO fields) and `faqs`. Landing sections are code (hero, about with video, quality accordion, brands, FAQ hub); products and articles read data but their titles are code. About and portfolio pages are code.
+Current state: globals `navigation`, `store-settings`, `contact-channels`, `legal-pages` and `home-page`; collections `pages` (title, rich text, SEO fields) and `faqs`. The texts of the home page sections are code by the owner's decision (LND-4); order, variant, visibility and banner photo are in `home-page`. About and portfolio pages are code.
 
 ### LND-1 — Rules for all admin-managed pages
 - **Priority / release:** Applies to F-9 and LND-2 to LND-5.
@@ -1295,6 +1310,7 @@ Current state: globals `navigation` and `store-settings`; collections `pages` (t
 - **Needs approval before work:** schema change and migration; contract change.
 
 ### LND-4 — Landing global with ordered sections
+- **Status:** **Implemented differently**, by the owner's decision of 2026-12-27. The global `home-page` holds a closed list of sections: the admin sets the order, picks a ready-made variant, shows or hides a section and chooses the banner photo. The texts and the look are code, so the field table below was not built. Not built: the quality section and customer reviews. Spec: `docs/superpowers/specs/2026-12-27-shop-features-design.md` section 1.
 - **Priority / release:** Admin-global order step 3, hero first.
 - **Area:** `apps/web/src/modules/landing/*`; new global.
 - **Problem:** Sections are code; CAT-7 switch; no customer-review section.
@@ -1330,12 +1346,11 @@ Current state: globals `navigation` and `store-settings`; collections `pages` (t
 
 | Item | Source ID | Owner's reason, if recorded |
 | --- | --- | --- |
-| Back-in-stock request (and its `back-in-stock` SMS template and inventory setting) | F-12, P-RET-1 | Rejected 2026-12-04: no value for this shop. CAT-6 keeps wishlist and share only. |
 | Progress steps per order (and choobinooo `order-progress-updates`) | F-19 | D-17: fixed statuses are enough. |
 | Wholesale customer account | W-1 | D-5. |
 | Price list per customer group | W-2 | D-5: quantity tiers per variant are enough. |
 | Reorder and saved order lists | W-5, P-RET-5 | P-RET-5 rejected. No separate decision recorded for saved lists. |
-| Automatic, timed and first-order discounts | P-PROMO-1, R-7 | Rejected: discount codes stay the only promotion tool. The bundle part of R-7 continues as P-PROMO-2. |
+| Automatic and first-order discounts | P-PROMO-1, R-7 | Rejected 2026-12-04. The timed part is built since the owner's order of 2026-12-27, as a sale price per variant (`docs/architecture/CURRENCY-AND-PRICING.md`). The bundle part of R-7 continues as P-PROMO-2. |
 | Loyalty points, wallet, referral | P-RET-4, R-9 | D-16 avoids a wallet. P-RET-4 verdict "No, for now". |
 | Price-comparison and marketplace feeds (Torob, Emalls, Google Merchant) | O-3, P-SEO-1 | Rejected 2026-12-04: no interest in price-comparison sites. |
 | Marketing consent and SMS campaigns | O-8 | Rejected with CRM-G: no marketing SMS, so no consent flag. |
@@ -1433,7 +1448,7 @@ The manual refund flow (STOREFRONT-GAPS 12.3) is merged into F-3. The legal page
 | NOT | 2 | 2 | 0 | 0 | 2 |
 | OPS | 2 | 2 | 0 | 0 | 2 |
 | CAT | 7 | 7 | 0 | 0 | 7 |
-| F | 20 | 15 | 4 (F-4, F-11, F-12, F-19) | 1 (F-1) | 20 |
+| F | 20 | 16 | 3 (F-4, F-11, F-19) | 1 (F-1) | 20 |
 | W (ideas) | 11 | 5 (W-3, W-4, W-6, W-9, W-11) | 5 (W-1, W-2, W-5, W-7, W-8) | 1 (W-10) | 11 |
 | R | 13 | 6 (R-1, R-2, R-3, R-4, R-5, R-11) | 7 (R-6, R-7, R-8, R-9, R-10, R-12, R-13) | 0 | 13 |
 | O | 8 | 3 (O-1, O-2, O-4) | 5 (O-3, O-5, O-6, O-7, O-8) | 0 | 8 |
@@ -1442,7 +1457,7 @@ The manual refund flow (STOREFRONT-GAPS 12.3) is merged into F-3. The legal page
 | P-INV | 3 | 2 | 0 | 1 | 3 |
 | P-SRCH | 2 | 2 | 0 | 0 | 2 |
 | P-PROMO | 3 | 2 | 1 | 0 | 3 |
-| P-RET | 5 | 0 | 5 | 0 | 5 |
+| P-RET | 5 | 1 (P-RET-1) | 4 | 0 | 5 |
 | P-RPT | 2 | 1 | 1 | 0 | 2 |
 | P-SEO | 3 | 2 | 1 | 0 | 3 |
 | P-CRM | 1 | 1 | 0 | 0 | 1 |

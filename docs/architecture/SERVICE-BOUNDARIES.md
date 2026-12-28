@@ -26,6 +26,8 @@ Payment is split along the same line. `apps/api` owns the gateway calls (`reques
 
 The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. For a personalized server-side read, the web server forwards the `nexload_sid` cookie to the API and never verifies it itself ([session cookies](./decisions/2026-12-session-cookies.md)). Web must not import Payload, generated CMS types, or PostgreSQL code.
 
+An API call to the CMS ends after 5 seconds; `returns.create`, which carries photos, after 30 seconds (`apps/api/src/shared/lib/cms.adapter.ts`).
+
 ## SDK package boundaries
 
 Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption status per package is in [NEXLOAD-SDK-ADOPTION.md](./NEXLOAD-SDK-ADOPTION.md).
@@ -43,8 +45,8 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `payload-operations` (root, `/contract`) | `packages/contracts` | Operation contracts only. |
 | `payload-operations/server` | `apps/cms` | Operation handlers and Payload endpoints. |
 | `payload-operations/cms`, `/client`, `/plugins/timeout` | `apps/api`, `apps/web` (server only) | Service clients for CMS operations. |
-| `payload-operations/client` | `apps/cms` (admin components only) | Admin panel calls to the app's own `/api/commerce` operations with the staff session cookie. The SMS settings components, the order actions panel, the custom order panel and the review buttons use it, all through `apps/cms/src/shared/lib/panel-operations.adapter.ts`. |
-| `payload-operations/errors` | `packages/contracts`, `apps/api`, `apps/web` (server only), `apps/cms` | Declared error types; `apps/api` and `apps/web` use only `isDefinedError` to tell declared CMS errors from unexpected ones; in `apps/cms` the order and custom order panels use `isCMSOperationError` to choose their own Persian sentence for an error code, and the checkout and custom order modules use it to pass a declared error on; the operation log uses `isDefinedError`. |
+| `payload-operations/client` | `apps/cms` (admin components only) | Admin panel calls to the app's own `/api/commerce` operations with the staff session cookie. The SMS settings components, the panels of orders, custom orders and return requests, and the review buttons use it, all through `apps/cms/src/shared/lib/panel-operations.adapter.ts`. The operations of the `auth` domain accept only the service account of `apps/api` (`operation.access.ts`); an admin session gets 403. |
+| `payload-operations/errors` | `packages/contracts`, `apps/api`, `apps/web` (server only), `apps/cms` | Declared error types; `apps/api` and `apps/web` use only `isDefinedError` to tell declared CMS errors from unexpected ones; in `apps/cms` the panels of orders, custom orders and return requests use `isCMSOperationError` to choose their own Persian sentence for an error code, and the checkout and custom order modules use it to pass a declared error on; the operation log uses `isDefinedError`. |
 | `persian` | `packages/schema`, `packages/contracts`, all apps | Pure helpers with no framework dependency. |
 | `healthcheck` | all apps | Runtime-neutral health manager. |
 | `healthcheck-next`, `healthcheck-node` | `apps/cms`, `apps/web` | Next.js route adapters on the Node.js runtime. |
@@ -75,9 +77,32 @@ Custom Order is implemented across `apps/web`, `apps/api`, `apps/cms`, `packages
 
 ## Staff operations on normal orders
 
-Staff operate on normal orders in the panel at the top of the order page, through CMS operations (`orders.getStaffView`, `orders.transition`, `orders.cancelByStaff`, `orders.setTrackingCode`, `payments.settleRefund`, `payments.rejectRefund`). `decideTransition` in `apps/cms/src/modules/orders/lifecycle.service.ts` enforces the role rules:
+Staff operate on normal orders in the panel at the top of the order page, through CMS operations (`orders.getStaffView`, `orders.getStaffReceipt`, `orders.transition`, `orders.cancelByStaff`, `orders.setTrackingCode`, `payments.settleRefund`, `payments.rejectRefund`). `decideTransition` in `apps/cms/src/modules/orders/lifecycle.service.ts` enforces the role rules:
 
 - `employee` and `admin` move a paid order to `processing`, `shipped` and `delivered`, and may cancel an unpaid order. Only `admin` may cancel a `paid` or `processing` order.
 - The tracking code goes with the move to `shipped`. The move is refused without a code, except for the shipping providers `pickup` and `courier` or when the shipping method names no provider.
 - `employee` and `admin` may correct the code of a `shipped` order. The panel offers the correction when the order has a code. `orders.setTrackingCode` writes a second `shipped` event with `correction: true`. A delivered order takes no correction. The operation also accepts a code for a `processing` order; the panel does not offer that.
 - Only `admin` sees the refunds of an order and settles or rejects them (see [PAYMENTS.md](../operations/PAYMENTS.md)).
+- `orders.getStaffReceipt` gives `employee` and `admin` the same receipt that the customer prints, with the amount and date of the refunds that were paid. The panel prints the invoice and the packing slip from it.
+
+## Returns
+
+- **Request:** `Browser → API → CMS`. `returns.options` says which lines of an order can still go back and why the others cannot. `returns.create` is a multipart request with at most 3 photos of 5 MB. The API limits the rate per client and customer and checks the signature of each file (JPEG, PNG, WebP). The CMS checks the rules again on the locked order: the policy in `commerce-policy.returns`, the deadline, the open requests and the quantity.
+- **Photos** are private. The CMS stores them as new WebP files without metadata in `return-photos`, a collection that nobody reads directly. The customer opens a photo at `GET /rpc/returns/photos/:photoId` on `apps/api`, which needs the session cookie and answers 404 for the photo of somebody else. Staff get it through `returns.downloadStaffPhoto`.
+- **Decision:** `employee` and `admin` read a request (`returns.getStaffView`). Only `admin` approves, rejects and closes it (`returns.approve`, `returns.reject`, `returns.close`). No decision changes stock. Closing can record a transfer that the admin already made; it is the only money step (see [PAYMENTS.md](../operations/PAYMENTS.md)).
+
+## Stock alerts
+
+A signed-in customer asks for a message about a sold-out variant through the API (`stockAlerts.create`, `list`, `remove`). The CMS keeps one row for each customer and variant, and a CMS job queues the messages (see [SMS.md](../operations/SMS.md), section 10). `apps/api` sends them like every other queued message.
+
+## Changing the phone or the password
+
+The CMS decides everything: the proof (the current password, or a code to the current number), the code to a new number, the limits and the change. The API sends the codes and never gives one to the browser. A change raises the session version, so every session of the customer ends; the API then writes a new cookie for the browser that made the change. The limits and the notice are in [SMS.md](../operations/SMS.md), section 8.
+
+## Home page preview
+
+The panel shows the draft of the home page in a frame of the storefront. The CMS makes the address (`SITE_URL` + `/preview/home`) with a signed token that lives for at most an hour; its key is derived from `PAYLOAD_SECRET`. `apps/web` cannot read the token: it hands it to `content.getLanding`, and the CMS checks it before it gives out the draft. The page is not cached and not indexed.
+
+## Statistics
+
+The browser of the visitor talks to Umami directly. No app sends or stores statistics; see [ANALYTICS.md](../operations/ANALYTICS.md).

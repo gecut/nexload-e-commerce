@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from "payload";
+import type { CollectionBeforeChangeHook, Payload, PayloadRequest } from "payload";
 
 import assert from "node:assert/strict";
 import { randomInt, randomUUID } from "node:crypto";
@@ -99,6 +99,7 @@ if (!payload) {
 
     assert.deepEqual(profile, {
       displayName: "مشتری آزمایشی",
+      hasPassword: false,
       phone: customer.phone,
       profileComplete: true,
       userId: customer.id,
@@ -164,7 +165,89 @@ if (!payload) {
       req: await serviceReq(payload),
     });
 
+    const stored = await payload.findByID({ collection: "customers", depth: 0, id: verified.userId, overrideAccess: true, });
+
     assert.equal(verified.phone, phone);
+    assert.equal(verified.isNewCustomer, true);
+    assert.equal(verified.sessionVersion, 1);
+    assert.ok(stored.phoneVerifiedAt);
+  });
+
+  test("a phone change that commits during a sign-in with a code leaves no valid session for the old number", async () => {
+    const { authHandlers } = await import("./login.operations");
+    const { customerHandlers } = await import("@/modules/customers");
+    const { bumpSessionVersion } = await import("./session-version.service");
+    const customer = await createFixtureCustomer(payload);
+    const context = { skipRevalidate: true, };
+
+    // Verified already, so the sign-in writes nothing to the customer and holds no lock on the row.
+    await payload.update({
+      collection: "customers", context, data: { phoneVerifiedAt: new Date().toISOString(), }, id: customer.id, overrideAccess: true,
+    });
+    const requested = await authHandlers.requestOtp({
+      errors: fixtureOperationErrors,
+      input: { phone: customer.phone, purpose: "login", },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const hooks = payload.collections["auth-challenges"].config.hooks.beforeChange;
+    // The sign-in has found the customer by the old number when this hook runs.
+    const changePhoneMeanwhile: CollectionBeforeChangeHook = async ({ data }) => {
+      hooks.splice(hooks.indexOf(changePhoneMeanwhile), 1);
+      await payload.update({
+        collection: "customers", context, data: { phone: uniquePhone(), }, id: customer.id, overrideAccess: true,
+      });
+      await bumpSessionVersion(await createLocalReq({ context, }, payload), customer.id);
+
+      return data;
+    };
+
+    hooks.unshift(changePhoneMeanwhile);
+    const verified = await authHandlers.verifyOtp({
+      errors: fixtureOperationErrors,
+      input: { challengeToken: requested.challengeToken, code: requested.send?.code ?? "", phone: customer.phone, },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const stored = await payload.findByID({ collection: "customers", depth: 0, id: customer.id, overrideAccess: true, });
+
+    assert.equal(hooks.includes(changePhoneMeanwhile), false);
+    assert.equal(stored.sessionVersion, 2);
+    assert.equal(verified.sessionVersion, 1);
+    await assert.rejects(
+      customerHandlers.getSessionProfile({
+        errors: fixtureOperationErrors,
+        input: { customerId: customer.id, },
+        operation,
+        req: await serviceReq(payload, await customerAssertionHeaders(customer.id, verified.sessionVersion)),
+      }),
+      unauthorized,
+    );
+  });
+
+  test("a first sign-in with a code marks the phone of a known customer as verified and keeps the session version", async () => {
+    const { authHandlers } = await import("./login.operations");
+    const { bumpSessionVersion } = await import("./session-version.service");
+    const customer = await createFixtureCustomer(payload);
+
+    await bumpSessionVersion(await createLocalReq({}, payload), customer.id);
+    const requested = await authHandlers.requestOtp({
+      errors: fixtureOperationErrors,
+      input: { phone: customer.phone, purpose: "login", },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const verified = await authHandlers.verifyOtp({
+      errors: fixtureOperationErrors,
+      input: { challengeToken: requested.challengeToken, code: requested.send?.code ?? "", phone: customer.phone, },
+      operation,
+      req: await serviceReq(payload),
+    });
+    const stored = await payload.findByID({ collection: "customers", depth: 0, id: customer.id, overrideAccess: true, });
+
+    assert.equal(verified.isNewCustomer, false);
+    assert.equal(verified.sessionVersion, 2);
+    assert.ok(stored.phoneVerifiedAt);
   });
 
   test("requestOtp in test OTP mode returns no send and 111111 verifies", async () => {
@@ -243,15 +326,22 @@ if (!payload) {
     assert.deepEqual(result, { cancelled: false, });
   });
 
-  test("cancelChallenge is service access only: a customer token is refused", async () => {
+  test("every sign-in operation is for the API only: a customer and an admin are refused", async () => {
     const { cmsOperationAccess } = await import("@/shared/lib");
-    const customer = await createFixtureCustomer(payload);
-    const customerReq = await serviceReq(payload);
+    const { cmsOperations } = await import("@repo/contracts/cms");
+    const asUser = async (user: object) => Object.assign(await serviceReq(payload), { user, }) as PayloadRequest;
+    const customer = await asUser({ ...await createFixtureCustomer(payload), collection: "customers", status: "active", });
+    const admin = await asUser({ collection: "staff", id: 1, role: "admin", status: "active", });
+    const service = await serviceReq(payload);
 
-    customerReq.user = { ...customer, collection: "customers", status: "active", } as unknown as PayloadRequest["user"];
+    for (const name of Object.keys(cmsOperations.auth) as (keyof typeof cmsOperations.auth)[]) {
+      const access = cmsOperationAccess.auth?.[name];
 
-    assert.equal(await cmsOperationAccess.auth?.cancelChallenge?.({ req: customerReq, } as never), false);
-    assert.equal(await cmsOperationAccess.auth?.cancelChallenge?.({ req: await serviceReq(payload), } as never), true);
+      assert.ok(access, name);
+      assert.equal(await access({ req: customer, } as never), false, name);
+      assert.equal(await access({ req: admin, } as never), false, name);
+      assert.equal(await access({ req: service, } as never), true, name);
+    }
   });
 
   test("requestOtp answers RATE_LIMITED once the phone reached the daily limit", async () => {

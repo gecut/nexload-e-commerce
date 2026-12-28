@@ -8,11 +8,11 @@ import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
 
 function render(qty: number, quantityOptions = [{ quantity: 6, savingPercent: 10 }, { quantity: 24, savingPercent: 30 }]) {
   return renderToStaticMarkup(
-    <CatalogDataContext value={{ facets: { categories: [], priceRange: null, tags: [] }, quantityOptions, resultPage: 1, totalItems: 3, totalPages: 1 }}>
+    <CatalogDataContext value={{ facets: { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] }, quantityOptions, resultPage: 1, totalItems: 3, totalPages: 1 }}>
       <CatalogStatusContext
         value={{
           error: null,
-          filters: { category: null, max: null, min: null, page: 1, q: "", qty, sort: "newest", tag: [] },
+          filters: { brand: [], category: null, inStock: false, max: null, min: null, onSale: false, page: 1, q: "", qty, sort: "newest", tag: [] },
           identity: "test",
           pending: false,
           routeCategory: null,

@@ -25,3 +25,11 @@ test("the outbox event union accepts notification and search events", () => {
 test("the notification schema rejects a search event", () => {
   assert.equal(notificationOutboxEventSchema.safeParse(productSync).success, false);
 });
+
+test("a return decision is an approval or a refusal; closing a request sends no event", () => {
+  const decided = (status: string) => ({ payload: { orderId: 7, returnId: 3, status }, type: "return.decided" });
+
+  assert.equal(notificationOutboxEventSchema.safeParse(decided("approved")).success, true);
+  assert.equal(notificationOutboxEventSchema.safeParse(decided("rejected")).success, true);
+  assert.equal(notificationOutboxEventSchema.safeParse(decided("closed")).success, false);
+});

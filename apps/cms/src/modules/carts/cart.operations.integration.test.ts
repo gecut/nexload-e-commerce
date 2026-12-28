@@ -202,4 +202,59 @@ if (!payload) {
     assert.equal(storedCart.status, "active");
     assert.equal(guestItems.totalDocs, 1);
   });
+
+  test("a cart costs the sale price inside its window, and the tier price when that is lower", async () => {
+    const { resolveCartPricing } = await import("./_pricing.service");
+    const [from, until] = [new Date("2026-12-27T12:00:00.000Z"), new Date("2026-12-27T14:00:00.000Z")];
+    const variant = await createFixtureVariant(payload, {
+      published: true,
+      stockQuantity: 50,
+      variant: {
+        pricingTiers: [{ discountBasisPoints: 1_000, minimumQuantity: 2, }, { discountBasisPoints: 3_000, minimumQuantity: 10, }],
+        price: 100_000,
+        saleFrom: from.toISOString(),
+        salePrice: 90_000,
+        saleUntil: until.toISOString(),
+      },
+    });
+    const customer = await createFixtureCustomer(payload);
+    const priceOf = async (quantity: number, now: Date) => {
+      const cart = await createFixtureCart(payload, { customer, items: [{ quantity, variant, }], });
+      const req = await createLocalReq({}, payload);
+
+      // The principal of the shop: the sale fields are hidden from a request without a user.
+      req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+      const { projection: { items: [line], subtotal, }, } = await resolveCartPricing(req, cart, now);
+
+      return [line?.pricingSource, line?.unitPrice, line?.savingsAmount, subtotal];
+    };
+
+    assert.deepEqual(await priceOf(1, new Date(from.getTime() - 1)), ["base", 100_000, 0, 100_000]);
+    // The sale wins the tie with the step of two pieces.
+    assert.deepEqual(await priceOf(2, from), ["sale", 90_000, 20_000, 180_000]);
+    assert.deepEqual(await priceOf(10, from), ["tier", 70_000, 300_000, 700_000]);
+    assert.deepEqual(await priceOf(2, until), ["tier", 90_000, 20_000, 180_000]);
+    assert.deepEqual(await priceOf(1, until), ["base", 100_000, 0, 100_000]);
+  });
+
+  test("a cart line names its next quantity step only while the stock reaches it", async () => {
+    const { resolveCartPricing } = await import("./_pricing.service");
+    const customer = await createFixtureCustomer(payload);
+    const nextStepOf = async (stockQuantity: number) => {
+      const variant = await createFixtureVariant(payload, {
+        published: true,
+        stockQuantity,
+        variant: { pricingTiers: [{ discountBasisPoints: 1_000, minimumQuantity: 12, }], price: 100_000, },
+      });
+      const cart = await createFixtureCart(payload, { customer, items: [{ quantity: 1, variant, }], });
+      const req = await createLocalReq({}, payload);
+
+      req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+
+      return (await resolveCartPricing(req, cart, new Date())).projection.items[0]?.nextTier;
+    };
+
+    assert.deepEqual(await nextStepOf(12), { discountBasisPoints: 1_000, minimumQuantity: 12, });
+    assert.equal(await nextStepOf(11), null);
+  });
 }

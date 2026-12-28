@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext } from "react";
 import { loginRedirect } from "./login-redirect.util";
 
 /** Why an action needs an account; each reason has its own copy in the gate dialog. */
-export type AccountGateReason = "account" | "checkout" | "review" | "wishlist";
+export type AccountGateReason = "account" | "checkout" | "review" | "stock-alert" | "wishlist";
 
 export type AccountGateRequest = {
   /** Runs once the visitor signed in inside the gate; never after a dismissal. */

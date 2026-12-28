@@ -11,6 +11,7 @@ export async function generateRobots(): Promise<MetadataRoute.Robots> {
       "/cart",
       "/checkout",
       "/payment",
+      "/preview/",
       "/profile",
     ],
     site: await getSeoSite(),

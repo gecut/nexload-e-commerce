@@ -2,16 +2,17 @@
 
 import { ListBoxItem, Text } from "react-aria-components";
 
-import { formatNumber } from "@/shared/lib";
-import { CdnImage, type MediaLike, TomanIcon } from "@/shared/ui";
+import type { PricedCard } from "@/shared/lib/client";
+
+import { CardPrice, CdnImage, type MediaLike } from "@/shared/ui";
 
 import { highlightParts } from "./_highlight.util";
 import { optionClassName } from "./_option.constants";
 
-export type SearchResultProduct = {
+export type SearchResultProduct = PricedCard & {
   id: number | string;
   image: MediaLike | null;
-  minimumPrice: number;
+  inStock: boolean;
   slug: string;
   title: string;
 };
@@ -25,7 +26,8 @@ export type SearchResultRowProps = {
 /**
  * One product suggestion: an option of the suggestion list that links to the product page.
  * Colour: the title and the price in the page foreground, the price semibold as the row's one
- * figure, only the toman sign muted. The thumbnail frame is a step darker than the active row
+ * figure, the toman sign and the struck price muted. The struck price stands under the price, so the title keeps its
+ * room on a phone. A sold-out product stays in the list, faded and with its word. The thumbnail frame is a step darker than the active row
  * (surface-tertiary on surface-secondary), so it never melts into the row it sits on.
  * The active row swaps its background with no transition (see `optionClassName`): the list is
  * walked many times a day. Only the press scale animates.
@@ -39,7 +41,7 @@ export function SearchResultRow({ product, query }: SearchResultRowProps) {
       textValue={product.title}
     >
       <span className="bg-surface-tertiary relative size-12 shrink-0 overflow-hidden radius-nested">
-        <CdnImage alt="" className="object-cover" fallbackType="product" fill media={product.image} sizes="48px" variant="thumbnail" />
+        <CdnImage alt="" className={`object-cover ${product.inStock ? "" : "opacity-50"}`} fallbackType="product" fill media={product.image} sizes="48px" variant="thumbnail" />
       </span>
       {/* Label and description slots give the option its name (the title) and its price. */}
       <Text className="text-surface-foreground type-body min-w-0 flex-1 truncate" slot="label">
@@ -48,10 +50,9 @@ export function SearchResultRow({ product, query }: SearchResultRowProps) {
           part.match ? <span key={index} className="font-semibold">{part.text}</span> : part.text
         ))}
       </Text>
-      <Text className="text-surface-foreground type-caption inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums" slot="description">
-        {formatNumber(product.minimumPrice)}
-        <span className="sr-only">تومان</span>
-        <TomanIcon className="text-muted size-4" />
+      <Text className="text-surface-foreground grid shrink-0 justify-items-end" elementType="div" slot="description">
+        <CardPrice className="w-min justify-end" inStock={product.inStock} priceChange={product.priceChange} prices={product.prices} quantity={1} />
+        {product.inStock ? null : <span className="text-muted type-label">ناموجود</span>}
       </Text>
     </ListBoxItem>
   );

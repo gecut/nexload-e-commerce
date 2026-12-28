@@ -17,6 +17,7 @@ import {
 
 import type { CartItemData } from "./cart.provider.client";
 
+import { lineDiscountText } from "./_line-discount.util";
 import { nextTierHint } from "./_next-tier.util";
 
 export type CartItemRowProps = {
@@ -48,9 +49,7 @@ export function CartItemRow({
   onUpdateQuantity,
 }: CartItemRowProps) {
   const hint = nextTierHint(item);
-  const appliedPercent = item.appliedTier
-    ? Math.round(item.appliedTier.discountBasisPoints / 100)
-    : 0;
+  const discountText = lineDiscountText(item);
   const isDiscounted = item.baseUnitPrice > item.unitPrice;
   const productHref = `/shop/${item.product.slug}`;
 
@@ -117,12 +116,18 @@ export function CartItemRow({
           {isDiscounted ? (
             <>
               <del className="text-muted tabular-nums">
-                <span className="sr-only">قیمت پایه </span>
+                <span className="sr-only">قیمت پیش از تخفیف </span>
                 {formatNumber(item.baseUnitPrice)}
               </del>
-              {appliedPercent > 0 ? (
-                <span className="text-accent font-semibold">
-                  {formatNumber(appliedPercent)}٪ کمتر
+              {discountText ? (
+                // A sale is a moment and takes the event colour; a quantity price stays in the brand colour, as on the product page.
+                <span
+                  className={cn(
+                    "font-semibold",
+                    item.pricingSource === "sale" ? "text-event-soft-foreground" : "text-accent",
+                  )}
+                >
+                  {discountText}
                 </span>
               ) : null}
             </>
@@ -159,6 +164,7 @@ export function CartItemRow({
             {formatNumber(hint.missingQuantity)} عدد دیگر تا{" "}
             <span className="text-accent font-semibold">
               تخفیف {formatNumber(hint.discountPercent)}٪
+              {hint.isFromNormalPrice ? " از قیمت اصلی" : ""}
             </span>
           </p>
           <TextButton

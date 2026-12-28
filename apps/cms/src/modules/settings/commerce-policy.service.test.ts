@@ -52,8 +52,8 @@ test("a return window above the maximum is clamped to 60 days", () => {
   assert.equal(parseCommercePolicy({ returns: { windowDays: 999, }, },).returns.windowDays, 60,);
 },);
 
-test("a return window below the minimum is clamped to 0 days", () => {
-  assert.equal(parseCommercePolicy({ returns: { windowDays: -5, }, },).returns.windowDays, 0,);
+test("a return window below the minimum is clamped to 1 day", () => {
+  assert.equal(parseCommercePolicy({ returns: { windowDays: 0, }, },).returns.windowDays, 1,);
 },);
 
 test("a non-numeric return window reads as the default", () => {

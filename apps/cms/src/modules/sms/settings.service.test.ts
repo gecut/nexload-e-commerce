@@ -3,7 +3,7 @@ import type { PayloadRequest } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
+import { SWITCHABLE_SMS_TEMPLATE_KEYS } from "@repo/schema/notifications/sms-template";
 
 import {
   readSmsSettings,
@@ -12,7 +12,7 @@ import {
 } from "./settings.service";
 
 const events = Object.fromEntries(
-  SMS_TEMPLATE_KEYS.map((key) => [key, { enabled: true }]),
+  SWITCHABLE_SMS_TEMPLATE_KEYS.map((key) => [key, { enabled: true }]),
 ) as SmsRuntimeSettings["events"];
 
 const ready: SmsRuntimeSettings = {
@@ -24,21 +24,25 @@ const ready: SmsRuntimeSettings = {
 
 test("resolveSmsSend refuses when SMS is disabled, before any other reason", () => {
   assert.deepEqual(
-    resolveSmsSend({ ...ready, enabled: false, events: { ...events, otp: { enabled: false } } }, "otp"),
+    resolveSmsSend({ ...ready, enabled: false, events: { ...events, "order-shipped": { enabled: false } } }, "order-shipped"),
     { reason: "disabled", send: false },
   );
 });
 
 test("resolveSmsSend refuses an event that is switched off", () => {
   assert.deepEqual(
-    resolveSmsSend({ ...ready, events: { ...events, otp: { enabled: false } } }, "otp"),
+    resolveSmsSend({ ...ready, events: { ...events, "back-in-stock": { enabled: false } } }, "back-in-stock"),
     { reason: "event-off", send: false },
   );
 });
 
 test("resolveSmsSend allows an enabled event", () => {
-  assert.deepEqual(resolveSmsSend(ready, "otp"), { send: true });
   assert.deepEqual(resolveSmsSend(ready, "order-shipped"), { send: true });
+});
+
+test("resolveSmsSend sends what a customer must always get, also when SMS is disabled", () => {
+  assert.deepEqual(resolveSmsSend({ ...ready, enabled: false }, "otp"), { send: true });
+  assert.deepEqual(resolveSmsSend({ ...ready, enabled: false }, "account-changed"), { send: true });
 });
 
 const fakeRequest = (raw: Record<string, unknown>) => {
@@ -73,7 +77,8 @@ test("readSmsSettings reads the switch, the admin phones, the limit and each eve
   assert.equal(settings.dailyLimitPerPhone, 5);
   assert.equal(settings.enabled, true);
   assert.deepEqual(settings.events["order-shipped"], { enabled: true });
-  assert.deepEqual(settings.events.otp, { enabled: false });
+  assert.deepEqual(settings.events["return-approved"], { enabled: false });
+  assert.deepEqual(Object.keys(settings.events).toSorted(), SWITCHABLE_SMS_TEMPLATE_KEYS.toSorted());
 });
 
 test("readSmsSettings drops an admin phone that is not a mobile number and keeps the others", async () => {

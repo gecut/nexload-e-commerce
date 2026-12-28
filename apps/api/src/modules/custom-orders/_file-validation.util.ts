@@ -3,6 +3,13 @@ import type { z } from "zod";
 
 import { match } from "ts-pattern";
 
+import {
+  ascii,
+  hasSignature,
+  JPEG_SIGNATURE,
+  PNG_SIGNATURE
+} from "@/shared/lib";
+
 type CustomOrderCatalog = z.infer<typeof cmsOperations.customOrders.getCatalog.output>;
 
 export type ArtworkExtension = CustomOrderCatalog["settings"]["allowedFileExtensions"][number];
@@ -13,12 +20,6 @@ export type ArtworkVerdict = { mimeType: string; ok: true } | { ok: false; reaso
 
 const BYTES_PER_MB = 1_024 * 1_024;
 
-function ascii (text: string): number[] {
-  return Array.from(text, (character) => character.charCodeAt(0));
-}
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4E, 0x47];
-const JPEG_SIGNATURE = [0xFF, 0xD8, 0xFF];
 const PDF_SIGNATURE = ascii("%PDF-");
 const POSTSCRIPT_SIGNATURE = ascii("%!PS-Adobe");
 const DOS_EPS_SIGNATURE = [0xC5, 0xD0, 0xD3, 0xC6];
@@ -33,10 +34,6 @@ const CSS_URL = /url\(\s*["']?\s*([^)"'\s]*)/giu;
 const INTERNAL_REFERENCE = /^(?:#|data:image\/(?:png|jpe?g|gif|webp)[;,])/iu;
 /** The XML declaration, comments, a DOCTYPE without an internal subset, and whitespace before the root. */
 const PROLOG_PART = /^(?:<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>[]*>|\s+)/iu;
-
-function startsWith (bytes: Uint8Array, signature: readonly number[]): boolean {
-  return signature.length <= bytes.byteLength && signature.every((byte, index) => bytes[index] === byte);
-}
 
 function decodeCharacterReferences (text: string): string {
   return text.replace(
@@ -99,7 +96,7 @@ function svgVerdict (bytes: Uint8Array): ArtworkVerdict {
 function signatureVerdict (
   bytes: Uint8Array, mimeType: string, ...signatures: (readonly number[])[]
 ): ArtworkVerdict {
-  return signatures.some((signature) => startsWith(bytes, signature))
+  return signatures.some((signature) => hasSignature(bytes, signature))
     ? { mimeType, ok: true, }
     : { ok: false, reason: "signature", };
 }

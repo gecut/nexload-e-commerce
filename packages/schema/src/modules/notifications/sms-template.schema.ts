@@ -14,15 +14,32 @@ export const SMS_TEMPLATE_KEYS = [
   "custom-order-deposit-paid",
   "custom-order-balance-ready",
   "custom-order-shipped",
+  "return-approved",
+  "return-rejected",
+  "back-in-stock",
+  "account-changed",
   "admin-new-order",
   "admin-order-cancelled",
   "admin-refund-required",
   "admin-low-stock",
   "admin-sms-failing",
   "admin-new-inquiry",
+  "admin-new-return",
 ] as const;
 
 export type SmsTemplateKey = (typeof SMS_TEMPLATE_KEYS)[number];
+
+/** A customer must always get the login code and the notice about a changed account, so staff cannot switch them off. */
+const ALWAYS_SENT_SMS_TEMPLATE_KEYS = ["otp", "account-changed"] as const satisfies readonly SmsTemplateKey[];
+
+export type SwitchableSmsTemplateKey = Exclude<SmsTemplateKey, (typeof ALWAYS_SENT_SMS_TEMPLATE_KEYS)[number]>;
+
+export function isSwitchableSmsTemplate(key: SmsTemplateKey): key is SwitchableSmsTemplateKey {
+  return !(ALWAYS_SENT_SMS_TEMPLATE_KEYS as readonly SmsTemplateKey[]).includes(key);
+}
+
+/** The templates that have a switch in the SMS settings. */
+export const SWITCHABLE_SMS_TEMPLATE_KEYS = SMS_TEMPLATE_KEYS.filter(isSwitchableSmsTemplate);
 
 export const smsTemplateKeySchema = z.enum(SMS_TEMPLATE_KEYS);
 
@@ -41,12 +58,17 @@ export const smsTemplateLabels: Record<SmsTemplateKey, string> = {
   "custom-order-deposit-paid": "سفارش اختصاصی: پرداخت بیعانه",
   "custom-order-balance-ready": "سفارش اختصاصی: نوبت پرداخت باقی‌مانده",
   "custom-order-shipped": "سفارش اختصاصی: ارسال",
+  "return-approved": "تأیید درخواست بازگرداندن کالا",
+  "return-rejected": "رد درخواست بازگرداندن کالا",
+  "back-in-stock": "موجودشدن کالا",
+  "account-changed": "تغییر شماره موبایل یا رمز",
   "admin-new-order": "مدیر: سفارش تازه",
   "admin-order-cancelled": "مدیر: لغو سفارش",
   "admin-refund-required": "مدیر: نیاز به بازگشت وجه",
   "admin-low-stock": "مدیر: کمبود موجودی",
   "admin-sms-failing": "مدیر: خطای ارسال پیامک",
   "admin-new-inquiry": "مدیر: پیام تازه",
+  "admin-new-return": "مدیر: درخواست بازگرداندن کالا",
 };
 
 /** The label for a stored key, or the key itself: the log also keeps messages of templates that no longer exist. */

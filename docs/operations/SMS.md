@@ -121,18 +121,18 @@ The space limits are an owner input: confirm them against the template rules in 
 1. Read <https://kavenegar.com/rest.html> and confirm sections 3 to 5 (token rules, status table, `localid` absent from `verify/lookup`).
 2. Confirm the `token10` and `token20` space limits in the template editor of the Kavenegar panel.
 3. Confirm that each template text is approved by the provider before the template is enabled.
-4. Confirm that the provider accepts the templates of `admin-low-stock` and `admin-new-inquiry` without a `%token` placeholder. The shop always sends `token` (a dash when the text does not use it), and the adapter treats `432` as an unknown template.
+4. Confirm that the provider accepts the templates of `back-in-stock`, `admin-low-stock` and `admin-new-inquiry` without a `%token` placeholder. The shop always sends `token` (a dash when the text does not use it), and the adapter treats `432` as an unknown template.
 
 ## 8. Ownership and the two paths
 
 `apps/cms` owns SMS state: the providers (`sms-providers`), the queue and log (`sms-messages`), the settings global and the daily limit, through `smsPlugin` (`apps/cms/src/modules/sms/sms-plugin.config.ts`). `apps/api` owns every call to the provider: it runs `createSmsServer` (`apps/api/src/modules/sms/shop.service.ts`) with the Kavenegar and mock adapters and talks to the CMS through the SDK's `smsContract` operations, authenticated with `SMS_SERVICE_TOKEN`. The CMS makes no outbound SMS call. Provider credentials are sealed with the CMS public key and opened only by the API (section 9). No SMS is sent inside a database transaction.
 
-The templates are one shared module, `packages/contracts/src/modules/sms/templates.constants.ts` (19 keys, section 11). Each key is its own Kavenegar `pattern` and its own mock template name. Only `otp` is `sensitive`.
+The templates are one shared module, `packages/contracts/src/modules/sms/templates.constants.ts` (24 keys, section 11). It holds the keys and the tokens; the message texts exist only in the Kavenegar panel and in section 11. Each key is its own Kavenegar `pattern` and its own mock template name. Only `otp` is `sensitive`.
 
 | Path | Used for | How it sends | Result |
 | --- | --- | --- | --- |
-| Direct | Login code (`otp`) | `auth.requestOtp` (CMS) creates the challenge and returns the code to `apps/api` over the service RPC, never to the browser. `apps/api` calls `smsServer.sendNow` once and waits for the provider's answer. No queue and no retry: a code must arrive in seconds. | `sent`, `skipped` or `failed`. On `failed` the API calls `auth.cancelChallenge`, which deletes the challenge, and answers `SMS_DELIVERY_FAILED`. |
-| Queued | Every event message to a customer or to an admin, the failing alert and the admin test send | The CMS calls `enqueueSms` on the request's transaction, so a rolled-back write leaves no message. The API worker (`smsServer.worker`, every 10 seconds) claims due messages, sends them one at a time and reports each result. | `sms-messages` status `queued`, `claimed`, `sent` or `failed`. |
+| Direct | Every code (`otp`): login, password reset, and the two codes of an account change | `auth.requestOtp` or `auth.requestIdentityCode` / `auth.requestPhoneChange` (CMS) creates the challenge and returns the code to `apps/api` over the service RPC, never to the browser. `apps/api` calls `smsServer.sendNow` once and waits for the provider's answer. No queue and no retry: a code must arrive in seconds. | `sent`, `skipped` or `failed`. On `failed` the API calls `auth.cancelChallenge`, which deletes the challenge, and answers `SMS_DELIVERY_FAILED`. |
+| Queued | Every event message to a customer or to an admin, the back-in-stock message, the notice about a changed account, the failing alert and the admin test send | The CMS calls `enqueueSms` on the request's transaction, so a rolled-back write leaves no message. The API worker (`smsServer.worker`, every 10 seconds) claims due messages, sends them one at a time and reports each result. | `sms-messages` status `queued`, `claimed`, `sent` or `failed`. |
 
 Login-code result details (`apps/api/src/modules/auth/_login-code.service.ts`):
 
@@ -142,17 +142,21 @@ Login-code result details (`apps/api/src/modules/auth/_login-code.service.ts`):
 
 The login code is not stored in the clear in `sms-messages`: `otp` is a `sensitive` template, so an immediate send stores `[redacted]` in place of the token, and the message cannot be retried from the admin.
 
-The master switch and the event switches (section 9) gate event messages only. The login code does not read them: it is sent whenever a provider is active.
+The master switch and the event switches (section 9) gate event messages only. Two templates have no switch: `otp` is sent whenever a provider is active, and `account-changed` is always queued. A thief who changes an account must not be able to do it in silence.
 
 With no active provider the worker claims nothing to send and event messages stay `queued`; they go out once a provider is activated. Event messages have no time to live; only `otp` has one (10 minutes, the SDK default for a `sensitive` template).
 
-**Test OTP mode.** With `CMS_TEST_OTP_ENABLED=true` the CMS sends no login-code SMS: every login and password-reset code is `111111`, and `auth.requestOtp` returns no code to send, so the API answers `skipped` in any `NODE_ENV`, production included. Each such request logs `auth.login_code.test_mode_used` at `warn`. The 60-second and daily limits still apply. Use it only on a test environment: on the public site anyone could sign in to any account.
+**Test OTP mode.** With `CMS_TEST_OTP_ENABLED=true` the CMS sends no login-code SMS: every code is `111111` (login, password reset and account change), and the CMS returns no code to send, so the API answers `skipped` in any `NODE_ENV`, production included. Each such request logs `auth.login_code.test_mode_used` at `warn`. The 60-second and daily limits still apply. Use it only on a test environment: on the public site anyone could sign in to any account.
+
+### Codes of an account change
+
+To change the phone or the password, a signed-in customer first proves who they are, with the current password or with a code to the current number (`confirm-identity`). A new number is proved with a second code, sent to that number (`change-phone`). Both use the `otp` template, so these customers also read the text of the login code. A customer gets at most 5 codes per hour for each of the two purposes, whatever the phone. After the change the CMS queues `account-changed` to the number the account had before it. That message ignores the switches and the daily limit, but it counts in the daily count of the phone.
 
 ### Daily limit per phone
 
-`requestOtp` refuses with `RATE_LIMITED` when a challenge for the phone and purpose was created in the last 60 seconds, or when the phone reached `dailyLimitPerPhone` in the last 24 hours. The count (`apps/cms/src/modules/sms/phone-count.service.ts`) is the sum of:
+The CMS refuses a code with `RATE_LIMITED` when a challenge for the phone and purpose was created in the last 60 seconds, or when the phone reached `dailyLimitPerPhone` in the last 24 hours. The count (`apps/cms/src/modules/sms/phone-count.service.ts`) is the sum of:
 
-- the `auth-challenges` rows for the phone (one per requested login code), and
+- the `auth-challenges` rows for the phone (one per requested code, of every purpose), and
 - the `sms-messages` rows for the receptor that are not `failed` and whose template is not `otp`.
 
 A failed login-code send is not counted: the API deletes the challenge, and `otp` rows of `sms-messages` are never counted (the challenge already stands for the code, so counting both would charge one code twice). A failed event message is not counted either. A login code counts for every phone, admin phones included. Event messages to an admin phone skip the limit. When the limit stops an event message the projector logs `sms.daily_limit.reached` and queues nothing.
@@ -164,9 +168,9 @@ Admin-editable values live in the `sms-settings` global. The provider and its ke
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | Enabled | Master switch for event messages and the failing alert. Off: none are queued. | off |
-| Switch per event | One per template key (section 11). Off: that event queues nothing. | off |
+| Switch per event | One per template key (section 11), except `otp` and `account-changed`. Off: that event queues nothing. | off |
 | Admin phones | Receivers of the `admin-*` alerts (at most 10). | empty |
-| Daily limit per phone | Login codes and event messages per phone in 24 hours (1 to 100). | 10 |
+| Daily limit per phone | Codes and event messages per phone in 24 hours (1 to 100). A back-in-stock message goes out only below half of it. | 10 |
 | Remaining credit | Read-only snapshot the API stores every 15 minutes (section 4). | empty |
 | Test send | Admin action: queues the `admin-sms-failing` template with a count of 0 to one number. It does not read the master switch or the event switch, and the answer is `queued` or `invalid-receptor`. | none |
 
@@ -200,15 +204,21 @@ Delivery is at-least-once: a timed-out send may have reached the provider and is
 
 **Event projection.** The notification projector (CMS, queue `commerce-notifications`) turns each outbox event into messages. A dispatch key row in `sms_dispatch_keys` (`ON CONFLICT DO NOTHING`) makes a replayed event queue nothing. A new-inquiry alert goes to each admin phone at most once per hour.
 
+**Back in stock.** The `sendStockAlerts` CMS job (every minute, queue `commerce-notifications`) reads the waiting rows of `stock-alerts` whose variant can be bought again. It looks at the stock, not at events, so every way in which units come back is covered.
+
+- One run queues at most 50 messages, and for one variant no more messages than it has units. The customer who waits longest is first. Nothing is reserved: while units are left, the next run writes to the next customers.
+- A message goes out only while the daily count of the phone is below half of the daily limit (at least 1), so an alert never uses up the login codes. Otherwise the row is tried again after an hour.
+- `notified` means that the message was queued. While the master switch or the `back-in-stock` switch is off, the rows keep waiting, and the shop offers no new alert on the product page.
+
 ## 11. Templates
 
-The texts are drafts; the provider must approve each one. Variables are `%token`, `%token2`, `%token3`, `%token10` and `%token20`. `token`, `token2` and `token3` hold no spaces; `token10` and `token20` hold a limited number of spaces (section 6). An empty value is sent as `-`. The source writes `\n` for a line break; which form the provider accepts is not recorded, so use a real line break in the template editor.
+Register one template per key, with the key as its name. The texts are drafts; the provider must approve each one. A changed text is safe while its variables stay the same. Variables are `%token`, `%token2`, `%token3`, `%token10` and `%token20`. `token`, `token2` and `token3` hold no spaces; `token10` and `token20` hold a limited number of spaces (section 6). An empty value is sent as `-`. The source writes `\n` for a line break; which form the provider accepts is not recorded, so use a real line break in the template editor.
 
 ### Customer templates
 
 | Key | Event | Tokens | Draft text |
 | --- | --- | --- | --- |
-| `otp` | Login or sign-up code (direct path, not a notification) | `token` = code | کلاهت‌باکس\nکد ورود شما: %token |
+| `otp` | Every code: login, sign-up, password reset, account change (direct path, not a notification) | `token` = code | کلاهت‌باکس\nکد ورود شما: %token |
 | `order-placed` | Order created, waiting for payment | `token` = order number | کلاهت‌باکس\nسفارش %token ثبت شد. برای نهایی شدن، پرداخت را کامل کنید. |
 | `payment-confirmed` | Payment captured and booked (`payment.verified`, succeeded) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token تأیید شد. |
 | `order-processing` | Staff started preparation | `token` = order number | کلاهت‌باکس\nسفارش %token در حال آماده‌سازی است. |
@@ -217,10 +227,14 @@ The texts are drafts; the provider must approve each one. Variables are `%token`
 | `order-cancelled` | Order cancelled | `token` = order number | کلاهت‌باکس\nسفارش %token لغو شد. |
 | `order-expired` | Payment deadline passed | `token` = order number | کلاهت‌باکس\nمهلت پرداخت سفارش %token تمام شد و سفارش لغو شد. |
 | `payment-not-accepted` | A captured payment the order could not take, or a wrong amount (`payment.rejected`, `docs/operations/PAYMENTS.md` section 2) | `token` = order number | کلاهت‌باکس\nپرداخت سفارش %token ثبت نشد. مبلغ به‌صورت خودکار به حساب شما برمی‌گردد. |
-| `refund-issued` | Refund settled by an admin (`refund.settled`) | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
+| `refund-issued` | Refund settled by an admin, or recorded while a return is closed (`refund.settled`) | `token` = order number, `token2` = amount in Toman | کلاهت‌باکس\nمبلغ %token2 تومان بابت سفارش %token به حساب شما بازگردانده شد. |
 | `custom-order-deposit-paid` | Custom-order deposit paid (`custom-order.deposit-paid`) | `token` = custom-order number | کلاهت‌باکس\nسفارش اختصاصی %token ثبت شد. |
 | `custom-order-balance-ready` | Custom order ready for balance payment | `token` = custom-order number, `token2` = balance in Toman | کلاهت‌باکس\nسفارش اختصاصی %token آماده است. باقی‌مانده: %token2 تومان |
 | `custom-order-shipped` | Custom order handed to the carrier | `token` = custom-order number, `token2` = tracking code, `token10` = carrier | کلاهت‌باکس\nسفارش اختصاصی %token با %token10 ارسال شد.\nکد رهگیری: %token2 |
+| `return-approved` | An admin approved a return request (`return.decided`) | `token` = order number | کلاهت‌باکس\nدرخواست بازگرداندن کالای سفارش %token تأیید شد. پاسخ فروشگاه را در صفحه سفارش بخوانید. |
+| `return-rejected` | An admin rejected a return request (`return.decided`) | `token` = order number | کلاهت‌باکس\nدرخواست بازگرداندن کالای سفارش %token رد شد. دلیل آن را در صفحه سفارش بخوانید. |
+| `back-in-stock` | A variant the customer waits for can be bought again (section 10) | `token` = `-`, `token10` = product title, `token20` = variant title | کلاهت‌باکس\n%token10، مدل %token20 دوباره موجود شد. این پیام به معنی رزرو کالا نیست. |
+| `account-changed` | The password or the phone of the account changed; sent to the number before the change | `token` = `رمز` or `شماره` | کلاهت‌باکس\n%token ورود به حساب شما تغییر کرد. اگر این کار شما نبود، فوری با پشتیبانی تماس بگیرید. |
 
 `order-shipped` sends the order tracking code as `token2`. An order without a code (a carrier that needs none, such as pickup, or an order shipped without one) sends `-`.
 
@@ -234,12 +248,13 @@ The texts are drafts; the provider must approve each one. Variables are `%token`
 | `admin-low-stock` | Stock reached the alert level (the template and its tokens exist; no event queues it yet) | `token` = `-`, `token10` = product name, `token2` = quantity | موجودی %token10 به %token2 عدد رسید. |
 | `admin-sms-failing` | Repeated delivery failures | `token` = failed count | ارسال %token پیامک ناموفق بود. تنظیمات پیامک را بررسی کنید. |
 | `admin-new-inquiry` | Contact or supplier form submitted (at most once per hour per admin phone) | `token` = `-`, `token10` = sender name | پیام جدید از %token10 در فرم سایت ثبت شد. |
+| `admin-new-return` | A customer asked to return an item (`return.requested`) | `token` = order number | درخواست بازگرداندن کالا برای سفارش %token ثبت شد. |
 
-Not in the list: marketing messages and back-in-stock messages.
+Not in the list: marketing messages.
 
 ## 12. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261216_194156_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261227_162407_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
 
 1. **Generate the seal key pair once** (X25519, from `apps/api/.env.example`):
 
@@ -255,4 +270,4 @@ The project is not in production. Any deployed database from before the SDK adop
 5. Paste the draft text, keeping the `%token` placeholders exactly as listed. A template with a variable the request lacks is refused (`428`, a permanent failure). Submit each template for approval; an unapproved template is refused (`424`).
 6. In the admin panel create a provider in `sms-providers`: type `kavenegar`, a title, the API key as credentials (sealed in the browser), then activate it. The key must be entered again after the baseline reset and after any change of the seal key pair.
 7. Open the SMS settings global: add the admin phones, check the daily limit, turn on the master switch and the `admin-sms-failing` switch.
-8. Use Test send to queue one message (the `admin-sms-failing` template with a count of 0) to your own number. The API worker sends it within about 10 seconds. Check the `sms-messages` list for the `sent` row and the remaining credit line in the global (it fills within 15 minutes of the API start). Then enable the other events one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.
+8. Use Test send to queue one message (the `admin-sms-failing` template with a count of 0) to your own number. The API worker sends it within about 10 seconds. Check the `sms-messages` list for the `sent` row and the remaining credit line in the global (it fills within 15 minutes of the API start). Then enable the other events, the return and back-in-stock events included, one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.

@@ -1,6 +1,7 @@
 import type { cmsOperations } from "@repo/contracts/cms";
 
 import { customOrderSettingsBounds } from "@repo/schema/custom-orders/settings";
+import { orderReturnBounds } from "@repo/schema/returns/labels";
 
 import type {
   CMSOperationAccess,
@@ -18,6 +19,12 @@ export const paymentVerificationOperationAccess: CMSOperationAccess = ({ req }) 
 const adminOperationAccess: CMSOperationAccess = ({ req }) => isAdmin(req.user);
 
 export const serviceOperationAccess = commerceOperationAccess;
+
+/**
+ * Only `apps/api`. The sign-in operations answer with codes and password results of customers,
+ * so not even an admin may call them.
+ */
+const apiOnlyOperationAccess: CMSOperationAccess = ({ req }) => isService(req.user, "commerce:write");
 
 export const staffOperationAccess: CMSOperationAccess = ({ req }) => isStaff(req.user);
 
@@ -57,10 +64,28 @@ export const artworkOperationAccess = {
   },
 } as const satisfies CMSOperationAccessOverrides<typeof cmsOperations>;
 
+/** The body limit of `returns.create`: every photo at its largest, base64-encoded, plus 1 MB for the rest of the body. */
+export const RETURN_OPERATION_MAX_BODY_BYTES =
+  Math.ceil((orderReturnBounds.photos * orderReturnBounds.photoBytes * 4) / 3) + BYTES_PER_MB;
+
+/** Access of the operation that carries the photos of a return request; mounted apart, as the artwork operations are. */
+export const returnPhotoOperationAccess = {
+  // The default (`apps/api` for the customer, whose assertion the handler checks).
+  returns: { create: commerceOperationAccess, },
+} as const satisfies CMSOperationAccessOverrides<typeof cmsOperations>;
+
 export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperations> = {
   auth: {
-    // Only `apps/api` (a service account) cancels a challenge whose login code it could not send; no customer token reaches it.
-    cancelChallenge: serviceOperationAccess,
+    authenticatePassword: apiOnlyOperationAccess,
+    cancelChallenge: apiOnlyOperationAccess,
+    changePassword: apiOnlyOperationAccess,
+    confirmPhoneChange: apiOnlyOperationAccess,
+    requestIdentityCode: apiOnlyOperationAccess,
+    requestOtp: apiOnlyOperationAccess,
+    requestPhoneChange: apiOnlyOperationAccess,
+    revokeSessions: apiOnlyOperationAccess,
+    setPassword: apiOnlyOperationAccess,
+    verifyOtp: apiOnlyOperationAccess,
   },
   catalog: {
     createProductQuick: staffOperationAccess,
@@ -89,6 +114,7 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
   },
   orders: {
     cancelByStaff: staffOperationAccess,
+    getStaffReceipt: staffOperationAccess,
     getStaffView: staffOperationAccess,
     setTrackingCode: staffOperationAccess,
     transition: staffOperationAccess,
@@ -98,6 +124,14 @@ export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperation
     describeAttempt: paymentVerificationOperationAccess,
     rejectRefund: adminOperationAccess,
     settleRefund: adminOperationAccess,
+  },
+  returns: {
+    // Support only reads the requests: an admin decides, closes and records a refund.
+    approve: adminOperationAccess,
+    close: adminOperationAccess,
+    downloadStaffPhoto: staffOperationAccess,
+    getStaffView: staffOperationAccess,
+    reject: adminOperationAccess,
   },
   reviews: {
     listForProduct: publicOperationAccess,

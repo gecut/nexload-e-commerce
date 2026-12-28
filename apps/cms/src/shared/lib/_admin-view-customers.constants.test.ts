@@ -52,6 +52,7 @@ const outlines = {
     { "خریدار و محصول": [["customer", "product"], "orderItem", "verifiedPurchase"] },
     "createdAt",
   ],
+  "stock-alerts": ["customer", "variant", "status", "requestedAt", "notifiedAt", "nextAttemptAt"],
   "wishlist-items": ["customer", "product"],
 };
 

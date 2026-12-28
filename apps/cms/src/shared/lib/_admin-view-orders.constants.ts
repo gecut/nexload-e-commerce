@@ -137,6 +137,37 @@ export const orderViews: Record<string, AdminView> = {
     ],
     list: { columns: ["product", "quantity", "unitPrice", "lineTotal"] },
   },
+  "order-returns": {
+    // The panel shows the whole request, because only its buttons change it.
+    form: [
+      "returnActions",
+      ["order", "customer"],
+      {
+        offForm: [
+          "orderNumber",
+          "orderItem",
+          "quantity",
+          "reason",
+          "description",
+          "photos",
+          "status",
+          "staffReply",
+          "decidedAt",
+          "decidedBy",
+          "outcome",
+          "closedAt",
+          "closedBy",
+          "refund",
+          "createdAt",
+        ],
+      },
+    ],
+    list: {
+      columns: ["order", "status", "reason", "customer", "quantity", "createdAt"],
+      search: listSearchFields["order-returns"],
+      tabs: ["pending", "approved", "rejected", "closed"],
+    },
+  },
   orders: {
     form: [
       "orderActions",

@@ -18,6 +18,7 @@ test("root and testing entries expose exactly the captured runtime keys", () => 
       "safeUrlOrigin",
       "serializeLogError",
       "traceHeaders",
+      "writeDebug",
       "writeError",
       "writeSuccess",
       "writeTrace",

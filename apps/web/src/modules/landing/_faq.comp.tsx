@@ -15,7 +15,7 @@ export function FaqSection({ faqs, supportChannel }: FaqSectionProps) {
   return (
     <section
       aria-labelledby="faq-heading"
-      className="site-container py-section"
+      className="site-container py-section scroll-mt-header"
       id="faq"
     >
       <FaqHub faqs={faqs} supportChannel={supportChannel} />

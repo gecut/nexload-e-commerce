@@ -1,13 +1,12 @@
 import type { PayloadRequest } from "payload";
 
 import { requireCustomer } from "@/modules/auth";
-import { capturedAmount, customOrderPayments, isStaff, relationId } from "@/shared/lib";
+import { capturedAmount, customOrderPayments, isStaff, readPrivateFile, relationId } from "@/shared/lib";
 
 import type { CustomOrder, CustomOrderFile } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
 import { createCustomOrder } from "./_create.operations";
-import { readArtworkFile } from "./_file.service";
 import { toCustomOrderDetail, toCustomOrderSummary } from "./custom-order.mapper";
 
 type CustomerHandlers = Pick<CustomOrderHandlers, "create" | "downloadFile" | "getForCustomer" | "listForCustomer">;
@@ -75,7 +74,7 @@ export const customerHandlers: CustomerHandlers = {
     if (!file?.filename || !file.mimeType) throw errors.NOT_FOUND();
 
     return {
-      contentBase64: Buffer.from(await readArtworkFile(req, file)).toString("base64"),
+      contentBase64: Buffer.from(await readPrivateFile(req, "custom-order-files", file)).toString("base64"),
       filename: file.filename,
       mimeType: file.mimeType,
     };

@@ -1,16 +1,16 @@
-import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
-
-import type { ContactChannel, LegalPage, Staff } from "@/generated/payload-types";
-
-import { seedGlobalOnce } from "@/modules/content";
-
 import type { SeedCatalog } from "./catalog";
+import type { SeedClock } from "./seed-clock";
 import type { SeedRuntime } from "./seed-helpers";
 import type { SourceBlogPost } from "./source-data";
 
 import { richTextFromBlogBlocks, richTextFromParagraphs } from "./rich-text";
-import { recordSeedAction, SEED_CONTEXT, seedSlug, upsert } from "./seed-helpers";
-import { seedNavigationItems, seedStoreSettings } from "./site-globals";
+import { daysBefore, requiredMapValue, seedSlug, upsert } from "./seed-helpers";
+
+/** The articles went out one by one: the newest two days before the run, and one every nine days before that. */
+const NEWEST_ARTICLE_DAYS = 2;
+const ARTICLE_INTERVAL_DAYS = 9;
+
+const articleCategorySlugs: Record<string, string> = { "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide", };
 
 const faqItems = [
   [
@@ -53,147 +53,29 @@ const pages = [
   },
 ] as const;
 
+/** Articles, the page about the shop and the questions. What the staff take off the site stays off it on a later run. */
 export async function seedContent(
   runtime: SeedRuntime,
+  clock: SeedClock,
   posts: SourceBlogPost[],
-  catalog: SeedCatalog,
-  staffByDisplayName: Map<string, Staff>,
+  mediaByPath: SeedCatalog["mediaByPath"],
 ): Promise<void> {
-  await runtime.payload.updateGlobal({
-    context: SEED_CONTEXT,
-    data: {
-      items: seedNavigationItems,
-    },
-    overrideAccess: true,
-    slug: "navigation",
-    user: runtime.admin,
-  });
-  recordSeedAction(runtime.summary, "global:navigation", "updated");
-
-  await runtime.payload.updateGlobal({
-    context: SEED_CONTEXT,
-    data: seedStoreSettings,
-    overrideAccess: true,
-    slug: "store-settings",
-    user: runtime.admin,
-  });
-  recordSeedAction(runtime.summary, "global:store-settings", "updated");
-
-  // Once only: the owner manages the channels, and a re-run never overwrites them.
-  const contactChannelsData: Omit<ContactChannel, "id"> = {
-    channels: [
-      { handle: "+982151701000", kind: "phone", placements: ["footer", "contact-page",], },
-      { handle: "support@kolahatbox.com", kind: "email", placements: ["footer", "contact-page",], },
-    ],
-  };
-  const contactChannelsCreated = await seedGlobalOnce(
-    runtime.payload, "contact-channels", contactChannelsData, SEED_CONTEXT,
-  );
-
-  if (contactChannelsCreated) {
-    recordSeedAction(runtime.summary, "global:contact-channels", "created");
-  }
-
-  // Empty data: field defaults create the row; owner edits survive a re-run.
-  await runtime.payload.updateGlobal({
-    context: SEED_CONTEXT,
-    data: {},
-    overrideAccess: true,
-    slug: "commerce-policy",
-    user: runtime.admin,
-  });
-  recordSeedAction(runtime.summary, "global:commerce-policy", "updated");
-
-  // Titles only: the owner writes the legal text, and a re-run never overwrites it.
-  const legalPagesData: Omit<LegalPage, "id"> = {
-    privacy: { title: legalPageDefaultTitles.privacy, },
-    returns: { title: legalPageDefaultTitles.returns, },
-    terms: { title: legalPageDefaultTitles.terms, },
-  };
-  const legalPagesCreated = await seedGlobalOnce(runtime.payload, "legal-pages", legalPagesData, SEED_CONTEXT,);
-
-  if (legalPagesCreated) {
-    recordSeedAction(runtime.summary, "global:legal-pages", "created");
-  }
-
-  const articleCategorySlugMap: Record<string, string> = {
-    "راهنمای استایل و انتخاب کلاه": "style-and-hat-guide",
-  };
-
-  const articleCategories = new Map<string, number>();
-
-  for (const title of new Set(posts.map((post) => post.category))) {
-
-    const category = await upsert(
-      runtime,
-      "article-categories",
-      { title: { equals: title, }, },
-      {
-        active: true,
-        description: `مقاله‌ها و راهنماهای کلاهت‌باکس در موضوع ${title}.`,
-        slug: articleCategorySlugMap[title] ?? seedSlug(title),
-        slugLock: false,
-        title,
-      },
-    );
-    articleCategories.set(title, category.id);
-  }
-
-  for (const [index, post] of posts.entries()) {
-    const category = articleCategories.get(post.category);
-    const author = staffByDisplayName.get(post.author) ?? runtime.admin;
-    const featuredImage = catalog.mediaByPath.get(post.cover.src);
-
-    if (!category || !featuredImage) {
-      throw new Error(`Article dependencies not found: ${post.slug}`);
-    }
-    await upsert(
-      runtime,
-      "articles",
-      {
-        or: [
-          { slug: { equals: post.slug, }, },
-          { title: { equals: post.title, }, },
-        ],
-      },
-      {
-        _status: "published",
-        author: author.id,
-        category,
-        content: richTextFromBlogBlocks(post.blocks),
-        excerpt: post.excerpt,
-        featuredImage: featuredImage.id,
-        publishedAt: new Date(Date.UTC(2026, 7, 30 - index, 8, 0)).toISOString(),
-        publishedBy: runtime.admin.id,
-        seoDescription: post.excerpt.slice(0, 170),
-        seoTitle: post.title.slice(0, 70),
-        slug: post.slug,
-        slugLock: false,
-        title: post.title,
-      },
-    );
-  }
+  await seedArticles(runtime, clock, posts, mediaByPath);
 
   for (const page of pages) {
     await upsert(
       runtime,
       "pages",
+      { slug: { equals: page.slug, }, },
       {
-        or: [
-          { slug: { equals: page.slug, }, },
-          { title: { equals: page.title, }, },
-        ],
-      },
-      {
-        _status: "published",
         content: richTextFromParagraphs([...page.paragraphs]),
-        publishedAt: new Date(Date.UTC(2026, 7, 15, 8, 0)).toISOString(),
         seoDescription: page.description,
         seoTitle: page.title,
         slug: page.slug,
         slugLock: false,
         title: page.title,
       },
+      { _status: "published", publishedAt: runtime.now.toISOString(), },
     );
   }
 
@@ -202,13 +84,56 @@ export async function seedContent(
       runtime,
       "faqs",
       { question: { equals: question, }, },
-      {
-        answer: richTextFromParagraphs([answer]),
-        category,
-        published: true,
-        question,
-        sortOrder,
-      },
+      { answer: richTextFromParagraphs([answer]), category, question, sortOrder, },
+      { published: true, },
     );
   }
+}
+
+async function seedArticles(
+  runtime: SeedRuntime,
+  clock: SeedClock,
+  posts: SourceBlogPost[],
+  mediaByPath: SeedCatalog["mediaByPath"],
+): Promise<void> {
+  const categories = new Map<string, number>();
+
+  for (const title of new Set(posts.map((post) => post.category))) {
+    const category = await upsert(
+      runtime,
+      "article-categories",
+      { title: { equals: title, }, },
+      {
+        description: `مقاله‌ها و راهنماهای کلاهت‌باکس در موضوع ${title}.`,
+        slug: articleCategorySlugs[title] ?? seedSlug(title),
+        slugLock: false,
+        title,
+      },
+      { active: true, },
+    );
+    categories.set(title, category.id);
+  }
+
+  for (const [index, post] of posts.entries()) {
+    // The collection stamps the publication with the time of the save.
+    clock.moveTo(daysBefore(runtime.now, NEWEST_ARTICLE_DAYS + index * ARTICLE_INTERVAL_DAYS));
+    await upsert(
+      runtime,
+      "articles",
+      { slug: { equals: post.slug, }, },
+      {
+        category: requiredMapValue(categories, post.category),
+        content: richTextFromBlogBlocks(post.blocks),
+        excerpt: post.excerpt,
+        featuredImage: requiredMapValue(mediaByPath, post.cover.src).id,
+        seoDescription: post.excerpt.slice(0, 170).trimEnd(),
+        seoTitle: post.title.slice(0, 70).trimEnd(),
+        slug: post.slug,
+        slugLock: false,
+        title: post.title,
+      },
+      { _status: "published", author: runtime.admin?.id ?? null, },
+    );
+  }
+  clock.moveTo(runtime.now);
 }

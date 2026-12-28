@@ -174,6 +174,14 @@ test("a list shows people by name and mobile", () => {
   assert.equal(cellOf({ name: "product", type: "relationship", relationTo: "products" }), undefined);
 });
 
+test("a list shows a logo whole", () => {
+  assert.equal(
+    cellOf({ name: "logo", type: "upload", relationTo: "media" }),
+    "@/admin/lists/logo-cell.comp.client#LogoCell",
+  );
+  assert.equal(cellOf({ name: "image", type: "upload", relationTo: "media" }), undefined);
+});
+
 test("a list shows every other number with Persian digits", () => {
   assert.equal(cellOf({ name: "stockQuantity", type: "number" }), "@/admin/lists/number-cell.comp.client#NumberCell");
   assert.equal(cellOf({ name: "basisPoints", type: "number" }), undefined, "a percent is no column");
@@ -235,7 +243,7 @@ test("a relationship to an entry whose title is a code or a mobile is read from 
     ...(className === undefined ? {} : { admin: { className } }),
   } as Field);
 
-  for (const slug of ["customers", "custom-orders", "discounts", "orders", "product-variants", "sms-messages"]) {
+  for (const slug of ["customers", "custom-orders", "discounts", "order-returns", "orders", "product-variants", "sms-messages"]) {
     assert.equal(classOf(to(slug)), "ltr-field", slug);
   }
   for (const slug of ["articles", "categories", "products", "staff"]) {

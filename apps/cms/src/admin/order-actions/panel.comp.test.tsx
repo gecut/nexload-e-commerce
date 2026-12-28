@@ -73,13 +73,15 @@ const inStatus = (status: Status, order: Partial<StaffOrderView["order"]> = {}) 
 });
 
 const buttonsOf = (html: string) => [...html.matchAll(/<button[^>]*>(?<text>[^<]*)<\/button>/gu)].map(({ groups }) => groups?.text);
+const INVOICE = "چاپ فاکتور";
+const PAPERS = ["چاپ برگه بسته‌بندی", INVOICE];
 const countOf = (html: string, text: string) => html.split(text).length - 1;
 
 void test("an employee sees the next step of a paid order, its button and who may cancel", () => {
   const html = draw();
 
   assert.ok(html.includes("مبلغ پرداخت شده است. آماده‌سازی را شروع کنید."));
-  assert.deepEqual(buttonsOf(html), ["شروع آماده‌سازی"]);
+  assert.deepEqual(buttonsOf(html), ["شروع آماده‌سازی", ...PAPERS]);
   assert.match(html, /<button[^>]*class="[^"]*panel-button--main[^"]*"[^>]*>شروع آماده‌سازی</u);
   assert.ok(html.includes("برای لغو این سفارش به مدیر بگویید."));
   assert.equal(html.includes("گیرنده"), false);
@@ -89,7 +91,7 @@ void test("an employee sees the next step of a paid order, its button and who ma
 void test("an admin may cancel a paid order and needs no line about it", () => {
   const html = draw({ actions: ["processing", "cancel"] }, { isAdmin: true });
 
-  assert.deepEqual(buttonsOf(html), ["شروع آماده‌سازی", "لغو سفارش"]);
+  assert.deepEqual(buttonsOf(html), ["شروع آماده‌سازی", ...PAPERS, "لغو سفارش"]);
   assert.equal(html.includes("به مدیر بگویید"), false);
 });
 
@@ -100,7 +102,7 @@ void test("the parcel needs the receiver, and the code only when the shipping me
 
   for (const html of [withCode, withoutCode]) {
     assert.ok(html.includes("سارا احمدی") && html.includes("0912 123 4567"));
-    assert.deepEqual(buttonsOf(html), ["ثبت ارسال"]);
+    assert.deepEqual(buttonsOf(html), ["ثبت ارسال", ...PAPERS]);
   }
   assert.ok(textOf(withCode).includes("|کد رهگیری|"));
   assert.equal(withoutCode.includes("<input"), false);
@@ -116,12 +118,12 @@ void test("a shipped order has the link of the carrier and the correction of its
   const order = inStatus("shipped", { trackingCode: "1234-AB", trackingUrl: "https://example.com/?code=1234-AB" });
   const html = draw({ actions: ["delivered", "set-tracking-code"], order });
 
-  assert.deepEqual(buttonsOf(html).sort(), ["اصلاح کد رهگیری", "ثبت تحویل"]);
+  assert.deepEqual(buttonsOf(html), ["ثبت تحویل", ...PAPERS, "اصلاح کد رهگیری"]);
   assert.match(html, /<a [^>]*href="https:\/\/example\.com\/\?code=1234-AB"[^>]*rel="noreferrer"[^>]*>پیگیری مرسوله</u);
 
   const readOnly = draw({ actions: ["delivered"], order });
 
-  assert.deepEqual(buttonsOf(readOnly), ["ثبت تحویل"]);
+  assert.deepEqual(buttonsOf(readOnly), ["ثبت تحویل", ...PAPERS]);
   assert.ok(readOnly.includes("پیگیری مرسوله"));
 });
 
@@ -136,13 +138,26 @@ void test("the link of the carrier waits for the shipping", () => {
 });
 
 void test("a parcel without a code, such as a pickup, has no code to correct", () => {
-  assert.deepEqual(buttonsOf(draw({ actions: ["delivered", "set-tracking-code"], order: inStatus("shipped") })), ["ثبت تحویل"]);
+  assert.deepEqual(buttonsOf(draw({ actions: ["delivered", "set-tracking-code"], order: inStatus("shipped") })), ["ثبت تحویل", ...PAPERS]);
+});
+
+void test("every order has an invoice, and one that nobody will pack has no packing slip", () => {
+  for (const status of ["pending-payment", "paid", "processing", "shipped", "delivered"] as const) {
+    assert.deepEqual(buttonsOf(draw({ actions: [], order: inStatus(status) })), PAPERS, status);
+  }
+  for (const status of ["cancelled", "expired"] as const) {
+    assert.deepEqual(buttonsOf(draw({ actions: [], order: inStatus(status) })), [INVOICE], status);
+  }
+});
+
+void test("no paper stands on the page before somebody asks for one", () => {
+  assert.equal(draw().includes("print-sheet"), false);
 });
 
 void test("the server decides about the main button, not the status", () => {
   const html = draw({ actions: [], order: inStatus("processing"), trackingRequired: true });
 
-  assert.deepEqual(buttonsOf(html), []);
+  assert.deepEqual(buttonsOf(html), PAPERS);
   assert.equal(html.includes("<input"), false);
 });
 
@@ -154,10 +169,10 @@ void test("unsaved changes of the form stop every button, and the cards say why"
   assert.equal(countOf(html, 'role="alert"'), 1);
   assert.equal(countOf(html, blocked), 2, "the first card and the refund card");
   assert.ok(textOf(html).includes(`|بازگشت وجه|${blocked}|`), textOf(html));
-  assert.equal(buttonsOf(html).length, 4);
-  assert.equal(countOf(html, 'aria-disabled="true"'), 4);
+  assert.equal(buttonsOf(html).length, 6);
+  assert.equal(countOf(html, 'aria-disabled="true"'), 6);
   assert.ok(id);
-  assert.equal(countOf(html, `aria-describedby="${id}"`), 4);
+  assert.equal(countOf(html, `aria-describedby="${id}"`), 6);
   // Nothing waits in the card of a closed refund.
   assert.equal(countOf(draw({ refunds: [{ ...pendingRefund, status: "rejected" }] }, { blocked, isAdmin: true }), blocked), 1);
 });
@@ -169,7 +184,7 @@ void test("unsaved changes do not hide a refusal", () => {
 });
 
 void test("a refusal without a block on the screen stands in the first card", () => {
-  for (const place of ["main", "cancel", "tracking", "refund-3-settle", "refund-3-reject"]) {
+  for (const place of ["main", "print", "cancel", "tracking", "refund-3-settle", "refund-3-reject"]) {
     const html = draw({}, { refusal: { place, text: "انجام نشد." } });
 
     assert.equal(countOf(html, "انجام نشد."), 1, place);
@@ -213,7 +228,7 @@ void test("an open refund says what to pay, to which account, and takes the tran
   assert.ok(text.includes("|شماره پیگیری واریز|") && text.includes("|تاریخ واریز|"));
   assert.ok(text.includes("|اگر خالی بماند، تاریخ امروز ثبت می‌شود.|"));
   assert.ok(text.includes("|بعد از ثبت، دیگر نمی‌توانید آن را تغییر دهید.|"));
-  assert.deepEqual(buttonsOf(html), ["ثبت واریز", "رد بازگشت وجه"]);
+  assert.deepEqual(buttonsOf(html), [INVOICE, "ثبت واریز", "رد بازگشت وجه"]);
 });
 
 void test("with two open refunds, each box and button belongs to a named amount", () => {
@@ -246,7 +261,7 @@ void test("a paid refund shows its receipt and takes nothing more", () => {
   assert.ok(textOf(html).includes("|واریزشده|شماره پیگیری واریز|8842|تاریخ واریز|۳ دی ۱۴۰۵|"), textOf(html));
   assert.ok(html.includes('<bdi dir="ltr">8842</bdi>'));
   assert.equal(html.includes("<input"), false);
-  assert.deepEqual(buttonsOf(html), []);
+  assert.deepEqual(buttonsOf(html), [INVOICE]);
 });
 
 void test("the history names each event, and a corrected code with the code", () => {

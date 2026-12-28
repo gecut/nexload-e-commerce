@@ -16,7 +16,9 @@ export const notificationTypeSchema = z.enum([
   "refund-issued",
   "custom-order-deposit-paid",
   "custom-order-balance-ready",
-  "custom-order-shipped"
+  "custom-order-shipped",
+  "return-approved",
+  "return-rejected"
 ]);
 
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
@@ -57,6 +59,8 @@ export const notificationEntity = defineEntity({
         "custom-order-deposit-paid": "سفارش اختصاصی: بیعانه پرداخت شد",
         "custom-order-balance-ready": "سفارش اختصاصی: نوبت پرداخت باقی‌مانده",
         "custom-order-shipped": "سفارش اختصاصی: ارسال شد",
+        "return-approved": "درخواست بازگرداندن کالا تأیید شد",
+        "return-rejected": "درخواست بازگرداندن کالا رد شد",
       },
       payload: { index: true, label: "نوع اعلان", },
       required: true,

@@ -41,6 +41,8 @@ const legalPageTab = (key: LegalPageKey) => ({
 });
 
 export const contentGlobalViews: Record<string, FormEntry[]> = {
+  // The list of the sections draws the shape of the first one, too.
+  "home-page": [{ offForm: ["heroVariant"] }, "sections", "bannerImage"],
   "legal-pages": [{ tabs: legalPageKeys.map(legalPageTab) }],
   navigation: ["items"],
 };

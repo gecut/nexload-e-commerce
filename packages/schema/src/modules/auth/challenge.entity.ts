@@ -2,6 +2,11 @@ import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { iranianMobileField, ltrTextField } from "../fields/index";
 
+/** What a code proves. A code is good for its own purpose only. */
+export const authChallengePurposes = ["login", "reset-password", "confirm-identity", "change-phone"] as const;
+
+export type AuthChallengePurpose = (typeof authChallengePurposes)[number];
+
 export const authChallengeEntity = defineEntity({
   name: "AuthChallenge",
   fields: {
@@ -15,17 +20,12 @@ export const authChallengeEntity = defineEntity({
     purpose: field.select({
       labels: {
         login: "ورود",
-        signup: "ثبت‌نام",
-        "change-password": "تغییر رمز",
         "reset-password": "بازیابی رمز",
+        "confirm-identity": "تأیید هویت",
+        "change-phone": "تغییر شماره موبایل",
       },
       payload: { index: true, label: "هدف", },
-      values: [
-        "login",
-        "signup",
-        "change-password",
-        "reset-password"
-      ] as const,
+      values: authChallengePurposes,
     }),
     codeHash: ltrTextField({ label: "هش کد", required: true, }),
     attempts: field.number({ defaultValue: 0, integer: true, minimum: 0, }),

@@ -1,6 +1,7 @@
 export { AccountAccessState } from "./account-access-state.comp";
 export type { BreadcrumbItem } from "./breadcrumbs.comp";
 export { Breadcrumbs } from "./breadcrumbs.comp";
+export { CardPrice } from "./card-price.comp.client";
 export type { MediaLike } from "./cdn-image.comp.client";
 export { CdnImage } from "./cdn-image.comp.client";
 export { CLOSE_LABEL, CLOSE_MENU_LABEL } from "./close-labels.constants";

@@ -3,7 +3,7 @@ import type { Where } from "payload";
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 import { stripInvisible } from "@nexload-sdk/persian/text";
 
-export type SearchableCollection = "custom-orders" | "customers" | "inquiries" | "orders";
+export type SearchableCollection = "custom-orders" | "customers" | "inquiries" | "order-returns" | "orders";
 
 const MOBILE_DIGITS = 10;
 const WHOLE_MOBILE = /^(?:\+98|0098|98|0)?9\d{9}$/;
@@ -25,6 +25,7 @@ export const listSearchFields: Record<SearchableCollection, readonly string[]> =
   "custom-orders": orderSearchFields,
   customers: ["firstName", "lastName", "phone"],
   inquiries: ["fullName", "phone", "email", "businessName"],
+  "order-returns": ["order.number", "customer.phone", "customer.firstName", "customer.lastName"],
   orders: orderSearchFields,
 };
 

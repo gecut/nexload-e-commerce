@@ -1,5 +1,3 @@
-import { randomInt, randomUUID } from "node:crypto";
-
 import { type cmsOperations } from "@repo/contracts/cms";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 import {
@@ -10,28 +8,22 @@ import {
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { isUnderSmsDailyLimit, readSmsSettings } from "@/modules/sms";
-import { cmsEnv, writeCmsEvent } from "@/shared/lib";
-
-import {
-  challengeCodeHash,
-  challengePurpose,
-  readVerificationToken,
-} from "./_challenge.service";
+import { issueChallenge } from "./_challenge-issue.service";
+import { challengePurpose, readVerificationToken } from "./_challenge.service";
+import { checkCustomerPassword } from "./_password-check.service";
 import { verifyOtpHandler } from "./_verify-otp.operations";
+import { accountHandlers } from "./account.operations";
 import { requireCustomer } from "./customer-assertion.service";
-import {
-  hashCustomerPassword,
-  passwordAttemptState,
-  verifyCustomerPassword,
-} from "./customer-credentials.service";
+import { hashCustomerPassword } from "./customer-credentials.service";
+import { lockCustomer } from "./customer-lock.service";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile.util";
-import { loginCode } from "./request-otp.util";
 import { bumpSessionVersion } from "./session-version.service";
 
 type AuthHandlers = CMSOperationHandlers<typeof cmsOperations>["auth"];
 
 export const authHandlers: AuthHandlers = {
+  ...accountHandlers,
+
   async authenticatePassword({ errors, input, req }) {
     let phone: string;
 
@@ -50,47 +42,14 @@ export const authHandlers: AuthHandlers = {
     });
     const customer = customers.docs[0];
 
+    // One answer for every reason, so nobody learns which numbers have an account.
     if (
       !customer
       || customer.status !== "active"
-      || !customer.passwordHash
-      || (
-        customer.passwordLockUntil
-        && Date.parse(customer.passwordLockUntil) > Date.now()
-      )
+      || await checkCustomerPassword(req, customer.id, input.password) !== "correct"
     ) {
       throw errors.UNAUTHORIZED();
     }
-
-    const matches = await verifyCustomerPassword(
-      input.password, customer.passwordHash
-    );
-
-    if (!matches) {
-      await req.payload.update({
-        collection: "customers",
-        data: passwordAttemptState(
-          customer.passwordFailedAttempts ?? 0,
-          new Date()
-        ),
-        id: customer.id,
-        overrideAccess: true,
-        req,
-      });
-      throw errors.UNAUTHORIZED();
-    }
-
-    await req.payload.update({
-      collection: "customers",
-      data: passwordAttemptState(
-        customer.passwordFailedAttempts ?? 0,
-        new Date(),
-        true
-      ),
-      id: customer.id,
-      overrideAccess: true,
-      req,
-    });
 
     return {
       displayName: customerDisplayName(customer),
@@ -122,61 +81,11 @@ export const authHandlers: AuthHandlers = {
       throw errors.BAD_REQUEST({ cause: error });
     }
 
-    const recent = await req.payload.count({
-      collection: "auth-challenges",
-      overrideAccess: false,
-      req,
-      where: {
-        and: [
-          { phone: { equals: phone } },
-          { purpose: { equals: challengePurpose(input.purpose) } },
-          {
-            createdAt: {
-              greater_than: new Date(Date.now() - 60_000).toISOString(),
-            },
-          },
-        ],
-      },
-    });
+    const challenge = await issueChallenge(req, { phone, purpose: challengePurpose(input.purpose), });
 
-    if (recent.totalDocs > 0) throw errors.RATE_LIMITED();
+    if (!challenge) throw errors.RATE_LIMITED();
 
-    const settings = await readSmsSettings(req);
-
-    // A login code counts against the limit of every phone, admin phones included.
-    if (!await isUnderSmsDailyLimit(req, settings, phone, { exemptAdminPhones: false, })) throw errors.RATE_LIMITED();
-
-    const challengeToken = randomUUID();
-    const code = loginCode(cmsEnv.testOtpEnabled, () => randomInt(0, 1_000_000));
-    const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
-    const challenge = await req.payload.create({
-      collection: "auth-challenges",
-      data: {
-        attempts: 0,
-        codeHash: challengeCodeHash(challengeToken, code),
-        expiresAt,
-        phone,
-        purpose: challengePurpose(input.purpose),
-        token: challengeToken,
-      },
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
-
-    if (cmsEnv.testOtpEnabled) {
-      // Test OTP mode: the code is the fixed test code, so `apps/api` sends no SMS.
-      writeCmsEvent(
-        "warn",
-        { challengeId: challenge.id, event: "auth.login_code.test_mode_used", },
-        "Login code not sent: test OTP mode is on",
-      );
-
-      return { challengeToken, expiresAt, send: null, };
-    }
-
-    // The code goes to `apps/api` over the authenticated service RPC, which sends it. It is never logged or stored in the clear.
-    return { challengeToken, expiresAt, send: { code, }, };
+    return challenge;
   },
 
   async revokeSessions({ errors, input, req }) {
@@ -197,6 +106,10 @@ export const authHandlers: AuthHandlers = {
     const started = await initTransaction(req);
 
     try {
+      const customer = await lockCustomer(req, verification.userId);
+
+      // The token is from before another change, or it was used already.
+      if (customer?.sessionVersion !== verification.sessionVersion) throw errors.UNAUTHORIZED();
       await req.payload.update({
         collection: "customers",
         data: {

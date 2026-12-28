@@ -3,6 +3,25 @@ import { z } from "zod";
 
 import { enforceSecrets, secretSchema } from "./_secret.util";
 
+const localHosts = new Set(["127.0.0.1", "[::1]", "localhost"]);
+
+// Same rule as SITE_URL of apps/web: an https origin (http only on localhost), no credentials, path, query or hash.
+function isSiteOrigin(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  const secure = url.protocol === "https:" || (url.protocol === "http:" && localHosts.has(url.hostname));
+
+  return secure
+    && url.username === ""
+    && url.password === ""
+    && url.pathname === "/"
+    && url.search === ""
+    && url.hash === "";
+}
+
+const siteUrlSchema = z.string()
+  .refine(isSiteOrigin, "SITE_URL must be an https origin (http only on localhost) without path, query or hash");
+
 const enforce = enforceSecrets(process.env);
 
 const env = createEnv({
@@ -21,8 +40,11 @@ const env = createEnv({
     NODE_ENV: z.string().default("development"),
     PAYLOAD_SECRET: secretSchema(enforce),
     PAYMENT_SERVICE_TOKEN: secretSchema(enforce),
+    // The public storefront: the preview links open it in the browser of the staff. Production has no default for it.
+    SITE_URL: enforce ? siteUrlSchema : siteUrlSchema.default("http://localhost:3000"),
     SMS_SERVICE_TOKEN: secretSchema(enforce),
     WEB_REVALIDATION_SECRET: secretSchema(enforce),
+    // The storefront as the CMS reaches it, for the revalidation call only. It may be a container name.
     WEB_URL: z.string().default("http://localhost:3000"),
   },
 });
@@ -37,6 +59,7 @@ export const cmsEnv = {
   nodeEnv: env.NODE_ENV,
   paymentServiceToken: env.PAYMENT_SERVICE_TOKEN,
   sealPublicKey: env.NEXLOAD_SEAL_PUBLIC_KEY,
+  siteUrl: env.SITE_URL,
   smsServiceToken: env.SMS_SERVICE_TOKEN,
   testOtpEnabled: env.CMS_TEST_OTP_ENABLED,
   payloadSecret: env.PAYLOAD_SECRET,

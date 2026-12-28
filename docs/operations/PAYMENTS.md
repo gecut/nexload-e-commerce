@@ -179,7 +179,7 @@ The shop does not use the SDK's provider refund action: it is hidden on invoices
 
 ### Lifecycle
 
-A refund (`order-refunds`) belongs to one payment and starts `pending`. It ends `paid` (settled) or `rejected`; both are final. The refund money moves outside the gateway, by bank transfer to the destination the customer gives.
+A refund (`order-refunds`) belongs to one payment and starts `pending`, except the refund of a return, which is written `paid` at once. It ends `paid` (settled) or `rejected`; both are final. The refund money moves outside the gateway, by bank transfer to the destination the customer gives.
 
 | Status | Meaning |
 | --- | --- |
@@ -191,11 +191,14 @@ A refund opens in the same transaction as its cause:
 
 - Cause `order-cancelled`: a cancel of a `paid` or `processing` order (by the customer, while `commerce-policy.cancellation.customerCancelUntil` allows it, or by an admin through `orders.cancelByStaff`) cancels the order, restores stock and opens one refund of what is still refundable on the order's payment. Its reason is the cancel reason, or «لغو سفارش». An order with no payment, or with nothing left to refund, opens none and the cancel proceeds. With `customerCancelUntil: "pending-payment"` the customer cancel of a paid order answers `CONFLICT` and opens nothing.
 - Cause `verification-incident`: a captured payment the order cannot take: it arrived late, was a second capture, or had the wrong amount (section 2, "Events and the settlement ledger"). A non-whole-Toman capture is refunded rounded up.
-- There is no manual refund: no operation opens a refund with the cause `other`, and nobody can create a row of `order-refunds` in the panel.
+- Cause `return`: when an admin closes an approved return (`returns.close`), they may record a transfer they already made: amount, transfer reference and date. The row is written `paid` at once (`recordTransferredRefund`, `apps/cms/src/modules/refunds/settlement.service.ts`), in the transaction that closes the return. Nothing is `pending`, and nobody is asked for a bank account. An amount above the refundable amount, or a reference that another refund has, answers `CONFLICT` and closes nothing. Approving or closing a return without these fields moves no money.
+- There is no other manual refund: no operation opens a refund with the cause `other`, and nobody can create a row of `order-refunds` in the panel.
 
 An admin settles or rejects a pending refund in the card «بازگشت وجه» on the order page (`apps/cms/src/admin/order-actions/_refund-card.comp.tsx`), which calls the two operations below. The list `order-refunds` shows every refund and links to its order.
 
-Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
+The panel accepts a transfer date from the day of the order (for a return, the day of the request) to today (`apps/cms/src/shared/lib/settlement-check.util.ts`). The operations do not check it.
+
+Every opening writes an `order-events` row `refunded` (`metadata.stage: "opened"`) and a `refund.opened` outbox row; settling, and recording the refund of a return, writes `stage: "settled"` and a `refund.settled` outbox row; rejecting writes `stage: "rejected"`. Milestone logs `payment.refund.opened`, `payment.refund.settled` and `payment.refund.rejected` carry `orderId`, `paymentId` and `refundId` only, after commit. No log carries an amount, a destination, a Sheba, a card number, a holder name or a request body.
 
 Lock order: the order (the target), then the payment, then the refund, in every writer.
 
@@ -203,9 +206,9 @@ Lock order: the order (the target), then the payment, then the refund, in every 
 
 | Actor | May |
 | --- | --- |
-| Customer (through `apps/api`) | See the refunds of their own order on the order page, and submit a refund destination (`orders.submitRefundDestination`: Sheba preferred, or card number, with holder name) for a `pending` refund of their own order. A refund of another customer's order answers `FORBIDDEN`; a refund that is no longer pending answers `CONFLICT`. |
-| Admin | Settle (`payments.settleRefund`, with a unique transfer reference and the transfer time) or reject (`payments.rejectRefund`, with a note) a `pending` refund. A settled or rejected refund answers `CONFLICT`. |
-| Employee | Neither: settle and reject answer `FORBIDDEN` (403). An employee also cannot cancel a paid order (`orders.cancelByStaff` answers 403). |
+| Customer (through `apps/api`) | See the refunds of their own order on the order page, the paid ones also on the receipt, and submit a refund destination (`orders.submitRefundDestination`: Sheba preferred, or card number, with holder name) for a `pending` refund of their own order. A refund of another customer's order answers `FORBIDDEN`; a refund that is no longer pending answers `CONFLICT`. |
+| Admin | Settle (`payments.settleRefund`, with a unique transfer reference and the transfer time) or reject (`payments.rejectRefund`, with a note) a `pending` refund. A settled or rejected refund answers `CONFLICT`. Record the refund of a return while closing it (`returns.close`). |
+| Employee | Neither: settle and reject answer `FORBIDDEN` (403). An employee also cannot cancel a paid order (`orders.cancelByStaff` answers 403) or decide on a return. The invoice an employee prints does show the amount and date of the paid refunds. |
 
 The destination is cleared (Sheba, card number and holder name set to null) when the refund is settled and when it is rejected, so no bank detail outlives the refund.
 
@@ -239,7 +242,7 @@ The API to web `/payment/result` redirect (section 2) carries `outcome`, `reason
 
 ## 5. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261216_194156_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
+The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261227_162407_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no gateway merchant survives.
 
 1. Generate the seal key pair and set `NEXLOAD_SEAL_PUBLIC_KEY` on the CMS and `NEXLOAD_SEAL_PRIVATE_KEY` on the API only (`docs/operations/SMS.md` section 12, step 1). SMS and payment share the pair.
 2. Set `PAYMENT_SERVICE_TOKEN` to the same random value (at least 32 characters) on the CMS and the API.

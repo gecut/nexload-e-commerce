@@ -1,6 +1,6 @@
 import { InputOTP } from "@heroui/react";
 
-import { OTP_LENGTH } from "./_otp-length.constants";
+import { OTP_LENGTH } from "./otp-length.constants";
 
 /**
  * One slot per code digit, for an `InputOTP` with `maxLength={OTP_LENGTH}`. The slots fill the

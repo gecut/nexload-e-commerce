@@ -47,6 +47,15 @@ export function tagCollectionTags(): string[] {
   return [CACHE_TAGS.catalog, CACHE_TAGS.tags,];
 }
 
+export function brandTags(): string[] {
+  return [CACHE_TAGS.catalog, CACHE_TAGS.brands,];
+}
+
+/** The product page says whether the back-in-stock request is offered, and that follows the SMS switches. */
+export function smsSettingsTags(): string[] {
+  return [CACHE_TAGS.catalog,];
+}
+
 export function pageTags(doc: SluggedDoc, previousDoc?: SluggedDoc,): string[] {
   return [CACHE_TAGS.content, ...slugTags(CACHE_TAGS.page, doc, previousDoc,),];
 }

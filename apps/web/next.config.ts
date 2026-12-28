@@ -48,13 +48,20 @@ const nextConfig: NextConfig = {
 
     return [
       { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
+      // The preview address carries a token: no cache keeps the page, no other site learns the address.
+      {
+        source: "/preview/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
       ...[
         "/favicon.ico", "/icon.svg", "/apple-touch-icon.png", "/brand/:path*",
         "/icon-192.png", "/icon-192-maskable.png", "/icon-512.png",
         "/icon-512-maskable.png", "/manifest.webmanifest", "/og-image.png",
-        "/images/:path*", "/fonts/:path*", "/about-us-intro.mp4",
-        "/background-idea-section.png", "/gecut-typography.webp",
-        "/peson.png",
+        "/gecut-typography.webp",
       ].map((source) => ({ source, headers: [{ key: "Cache-Control", value: stable }] })),
     ];
   },

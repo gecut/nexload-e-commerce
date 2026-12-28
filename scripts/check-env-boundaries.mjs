@@ -17,6 +17,7 @@ const explicitlyShared = new Set([
   "CMS_URL",
   "CUSTOMER_ASSERTION_SECRET",
   "PAYMENT_SERVICE_TOKEN",
+  "SITE_URL",
   "SMS_SERVICE_TOKEN",
   "WEB_REVALIDATION_SECRET",
 ]);

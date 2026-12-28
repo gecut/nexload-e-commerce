@@ -96,13 +96,13 @@ test("postalCodeField snapshots Payload config from address entity options", () 
 
 test("canonicalMoney snapshots Payload config and validates integer non-negative amounts", () => {
   const price = canonicalMoney("price");
-  const compareAtPrice = canonicalMoney(
-    "compareAtPrice", { nullable: true, }
+  const salePrice = canonicalMoney(
+    "salePrice", { nullable: true, }
   );
 
   const entity = defineEntity({
     name: "MoneySnapshot",
-    fields: { price, compareAtPrice, },
+    fields: { price, salePrice, },
   });
   const compiled = payloadFields(entity);
 
@@ -113,7 +113,7 @@ test("canonicalMoney snapshots Payload config and validates integer non-negative
     index: undefined,
     className: undefined,
   });
-  assertPayloadSnapshot(compiled.field("compareAtPrice"), {
+  assertPayloadSnapshot(compiled.field("salePrice"), {
     type: "number",
     required: false,
     unique: undefined,

@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 
-import { quotePricingItems, StockError } from "@/modules/catalog";
+import { quoteVariantLines, StockError } from "@/modules/catalog";
 import { readCommercePolicy, readStoreSettings } from "@/modules/settings";
 import { lockProductsForPricing, relationId } from "@/shared/lib";
 
@@ -58,6 +58,7 @@ export async function resolveCheckout(
     customerId,
     discountCode,
     lockPricing = false,
+    now,
   }: ResolveCheckoutOptions,
 ): Promise<ResolvedCheckout> {
   const carts = await req.payload.find({
@@ -178,14 +179,7 @@ export async function resolveCheckout(
       return { ...item, product: variant.product, variant };
     });
   }
-  const pricing = quotePricingItems(
-    baseItems.map(({ quantity, variant }) => ({
-      baseUnitPrice: variant.price,
-      pricingTiers: variant.pricingTiers ?? [],
-      quantity,
-      variantId: variant.id,
-    })),
-  );
+  const pricing = quoteVariantLines(baseItems, now);
   const items: ResolvedItem[] = baseItems.map((item, index) => {
     const line = pricing.lineQuotes[index];
 
@@ -209,6 +203,7 @@ export async function resolveCheckout(
       productId: product.id,
     })),
     lockDiscount: lockPricing,
+    now: now.toISOString(),
     req,
   });
   const settings = await readStoreSettings(req);

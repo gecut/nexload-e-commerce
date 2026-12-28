@@ -37,7 +37,7 @@ function TagLinks({ tags }: TagLinksProps) {
   return tags.map((tag, index) => (
     <Fragment key={String(tag.id)}>
       {index > 0 ? "، " : null}
-      <Link className={linkClassName} href={`/shop?tags=${tag.slug}`}>
+      <Link className={linkClassName} href={`/shop?tag=${encodeURIComponent(tag.slug)}`}>
         {tag.title}
       </Link>
     </Fragment>
@@ -74,6 +74,13 @@ export function ProductDetails({ careGuide, product }: ProductDetailsProps) {
           </h2>
           {/* Flat language: space separates the rows, not hairlines. */}
           <dl className="type-body mt-4 grid gap-3">
+            {product.brand ? (
+              <SpecRow label="برند">
+                <Link className={linkClassName} href={`/shop?brand=${encodeURIComponent(product.brand.slug)}`}>
+                  {product.brand.title}
+                </Link>
+              </SpecRow>
+            ) : null}
             {skus.length > 0 ? (
               <SpecRow label="کد">
                 <CodeText>{skus.join(" / ")}</CodeText>

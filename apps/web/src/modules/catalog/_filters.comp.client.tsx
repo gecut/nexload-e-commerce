@@ -5,12 +5,15 @@ import { type ReactNode, useState } from "react";
 
 import { TextButton } from "@/shared/ui";
 
+import { CatalogAvailabilityFields } from "./_availability-fields.comp.client";
+import { CatalogBrandFields } from "./_brand-fields.comp.client";
 import { CatalogCategoryFields } from "./_category-fields.comp.client";
 import {
   useCatalogCommands,
   useCatalogData,
   useCatalogStatus,
 } from "./_context.hook.client";
+import { activeFilters } from "./_filter-labels.util";
 import { CatalogPriceField } from "./_price-field.comp.client";
 import { CatalogTagFields } from "./_tag-fields.comp.client";
 
@@ -67,13 +70,7 @@ export function CatalogFilters() {
     commit({ type: "reset" });
   };
 
-  const hasActiveFilters = Boolean(
-    filters.category ||
-    filters.tag.length > 0 ||
-    filters.min !== null ||
-    filters.max !== null ||
-    filters.q,
-  );
+  const hasActiveFilters = activeFilters(filters, facets).length > 0;
 
   return (
     // The panel takes the brand navy (owner decision 2026-12-08). tone-on-accent turns the semantic
@@ -106,6 +103,27 @@ export function CatalogFilters() {
           />
         </FilterSection>
       ) : null}
+
+      {facets.brands.length > 0 ? (
+        <FilterSection title="برند">
+          <CatalogBrandFields
+            brands={facets.brands}
+            disabled={pending}
+            onChange={(brand) => commit({ patch: { brand }, type: "filters" })}
+            selectedBrands={filters.brand}
+          />
+        </FilterSection>
+      ) : null}
+
+      <FilterSection title="نمایش">
+        <CatalogAvailabilityFields
+          disabled={pending}
+          hasSale={facets.hasSale}
+          inStock={filters.inStock}
+          onChange={(availability) => commit({ patch: availability, type: "filters" })}
+          onSale={filters.onSale}
+        />
+      </FilterSection>
 
       <FilterSection title="قیمت هر عدد (تومان)">
         <CatalogPriceField

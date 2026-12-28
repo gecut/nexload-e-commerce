@@ -32,9 +32,12 @@ export async function categoryPageMetadata(
   const page = requestedPage(params, pageOverride);
   const filtered = hasCatalogFilters(params);
   const path = `/shop/c/${encodeURIComponent(slug)}`;
-  const title = category?.title ?? "دسته‌بندی محصولات";
-  const description = category?.description
-    ?? `محصولات دسته ${title} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`;
+  const name = category?.title ?? "دسته‌بندی محصولات";
+  const title = category?.seoTitle || name;
+  // An emptied panel field can hold an empty text, so every fallback is on "nothing written".
+  const description = category?.seoDescription
+    || category?.description
+    || `محصولات دسته ${name} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`;
 
   return {
     alternates: { canonical: !filtered && page > 1 ? `${path}?page=${page}` : path },

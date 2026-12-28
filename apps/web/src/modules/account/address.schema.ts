@@ -1,7 +1,7 @@
 import { addressBounds } from "@repo/contracts/address-bounds";
 import { z } from "zod";
 
-import { formatNumber } from "@/shared/lib";
+import { formatMobile, formatNumber } from "@/shared/lib";
 import { findProvince, IRAN_PROVINCES } from "@nexload-sdk/persian/geo";
 import { iranMobileSchema, postalCodeSchema } from "@nexload-sdk/persian/zod";
 
@@ -152,7 +152,7 @@ export function addressFormValues(
     province: findProvince(address.province)?.nameFa ?? "",
     recipientFirstName: address.recipientFirstName ?? firstName,
     recipientLastName: address.recipientLastName ?? lastName,
-    recipientPhone: address.recipientPhone ?? address.phone,
+    recipientPhone: formatMobile(address.recipientPhone ?? address.phone),
     unit: address.unit ?? "",
   };
 }

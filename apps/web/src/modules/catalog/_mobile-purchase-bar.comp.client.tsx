@@ -40,7 +40,7 @@ export function MobilePurchaseBar({
     // flat-exception: floating layer. The bar floats over the page, so it takes shadow-overlay and no edge line.
     <div
       data-mobile-purchase-bar=""
-      className="z-sticky-bar bg-background/95 shadow-overlay purchase-bar-safe-padding fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 px-6 pt-3 backdrop-blur-md lg:hidden"
+      className="z-sticky-bar bg-background/95 shadow-overlay purchase-bar-safe-padding fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 px-6 pt-3 max-[23rem]:px-5 backdrop-blur-md lg:hidden"
     >
       <div className="min-w-0 flex-1">
         <span className="text-muted type-caption block truncate">
@@ -54,20 +54,24 @@ export function MobilePurchaseBar({
       </div>
       {isInCart ? (
         <div className="flex items-center gap-2">
-          <QuantityStepper
-            isDisabled={isItemPending}
-            label="تعداد در سبد خرید"
-            max={max}
-            onChange={onQuantityChange}
-            onRemove={onRemove}
-            value={inCartQuantity}
-          />
+          {/* The total keeps its room: a narrow phone drops the icon of the link, and the narrowest one this stepper,
+              whose work the stepper of the page does too. */}
+          <div className="max-[22.5rem]:hidden">
+            <QuantityStepper
+              isDisabled={isItemPending}
+              label="تعداد در سبد خرید"
+              max={max}
+              onChange={onQuantityChange}
+              onRemove={onRemove}
+              value={inCartQuantity}
+            />
+          </div>
 
           <CheckoutLink
             className="type-body rounded-soft min-h-11 gap-1.5 px-4 font-semibold"
             {...cartFocusReturnProps("replacement")}
           >
-            <Bag aria-hidden="true" className="size-4" />
+            <Bag aria-hidden="true" className="size-4 max-[25rem]:hidden" />
             <span>تسویه</span>
           </CheckoutLink>
         </div>

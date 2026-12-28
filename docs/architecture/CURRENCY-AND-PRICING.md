@@ -15,7 +15,7 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 ## System Rules
 
 1. **Storage & Database Boundary**:
-   - All price and financial amount fields (`product-variants.price`, `orders.subtotal`, `orders.finalAmount`, `discounts`, `shipping-methods`, `payments.amount`, etc.) are stored in **Tomans** as non-negative safe integers.
+   - All price and financial amount fields (`product-variants.price`, `product-variants.salePrice`, `orders.subtotal`, `orders.finalAmount`, `discounts`, `shipping-methods`, `payments.amount`, etc.) are stored in **Tomans** as non-negative safe integers.
    - Minor units for `IRT` have `fractionDigits: 0`, so 1 stored unit equals 1 Toman.
 
 2. **Payload CMS & Admin Panel**:
@@ -24,7 +24,7 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
    - Operations, hooks, and validations execute exclusively in Tomans.
 
 3. **Web Storefront & Customer Experience**:
-   - Every price displayed in the storefront (product cards, product detail, cart, checkout, profile, orders) is in **Tomans**.
+   - Every price displayed in the storefront (product cards, product detail, cart, checkout, profile, orders, receipt) is in **Tomans**.
    - The formatter `formatMoney(value)` formats integers in Tomans with the `تومان` suffix.
    - Catalog price filters (`min`, `max`) and price sliders operate directly on integer Toman values without any conversion factors.
 
@@ -39,6 +39,25 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
 ## Quantity-based pricing
 
 `ProductVariant.pricingTiers` is implemented. Each tier has a strictly increasing `minimumQuantity` and a `discountBasisPoints` value from 1 to 10,000. For a cart line, the highest tier whose minimum quantity is met determines the effective unit price; the cart and order retain the applied tier and pricing source in their snapshots. Tier configuration is validated in `packages/schema/src/modules/catalog/product-pricing.service.ts` and recalculated by CMS operations.
+
+## Timed sale
+
+A variant can have a sale: `salePrice`, `saleFrom` and `saleUntil`, all three or none. The sale price is lower than the price. `quoteVariantPricing(items, now)` in `product-pricing.service.ts` is the only place that decides what a unit costs at a moment:
+
+- The sale runs from `saleFrom` (included) to `saleUntil` (excluded).
+- The tier price is always computed from the normal price. The customer pays the lower of the sale price and the tier price. They never combine, and at the same amount the sale wins.
+- `pricingSource` is `base`, `sale` or `tier`. `appliedTier` is `null` when the sale wins.
+- `nextTier` is the next tier that costs less than the unit price of now. The cart hides it when the stock cannot reach it.
+- A discount code applies afterwards, on the subtotal.
+- The percent that a card shows is rounded down (`saleDiscountPercent`) and is not shown under 1%.
+
+Lists, filters and sorting need the same answer in SQL: `apps/cms/src/modules/catalog/_variant-offers.service.ts`. Its integration test compares it with the rule above. Change both together. The storefront imports the rule from `@repo/contracts/product-pricing`, so an open page changes its price at the right moment.
+
+The shop names a future sale only within one hour of its start. Before that, no public answer contains it.
+
+`checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended.
+
+## Custom-order pricing
 
 Custom-order pricing is implemented in `packages/schema/src/modules/custom-orders/pricing.service.ts` and recalculated authoritatively by `apps/cms` on order creation:
 

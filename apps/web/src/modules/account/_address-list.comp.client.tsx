@@ -3,6 +3,7 @@
 import { Button, Card } from "@heroui/react";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
+import { formatMobile } from "@/shared/lib";
 import { EmptyState, Ltr, SectionHeader } from "@/shared/ui";
 
 import type { AccountAddress } from "./profile.types";
@@ -55,7 +56,7 @@ export function AddressList({
                 </Card.Header>
                 <Card.Content className="pt-0">
                   <p className="type-caption text-muted">
-                    <Ltr>{address.phone}</Ltr> · <Ltr>{address.postalCode}</Ltr>
+                    <Ltr>{formatMobile(address.phone)}</Ltr> · <Ltr>{address.postalCode}</Ltr>
                   </p>
                 </Card.Content>
                 <Card.Footer className="gap-inline flex flex-wrap">

@@ -36,6 +36,7 @@ export const customerHandlers: CustomerHandlers = {
 
     return {
       displayName: customerDisplayName(customer),
+      hasPassword: Boolean(customer.passwordHash),
       phone: customer.phone,
       profileComplete: isCustomerProfileComplete(customer),
       userId: customer.id,

@@ -2,7 +2,7 @@ import type { Payload } from "payload";
 
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 
-import { commerceOperationErrors } from "@repo/contracts/cms";
+import { cmsOperations, commerceOperationErrors } from "@repo/contracts/cms";
 import { createLocalReq } from "payload";
 
 import type {
@@ -14,6 +14,7 @@ import type {
   Payment,
   PaymentAttempt,
   PaymentSettlement,
+  Product,
   ProductVariant,
   ShippingMethod,
   Staff,
@@ -30,10 +31,19 @@ import { CMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 const FIXTURE_CONTEXT = { skipRevalidate: true, } as const;
 
-/** A variant of a new product; `published` also files the product in a new category and publishes it. */
+/**
+ * A variant of a new product; `published` also files the product in a new category and publishes it. `product` and
+ * `variant` override fields of the two rows.
+ */
 export async function createFixtureVariant(
   payload: Payload,
-  input: { active?: boolean; published?: boolean; stockQuantity: number },
+  input: {
+    active?: boolean;
+    product?: Partial<Pick<Product, "brand" | "createdAt" | "salesScore" | "title">>;
+    published?: boolean;
+    stockQuantity: number;
+    variant?: Partial<Pick<ProductVariant, "price" | "pricingTiers" | "saleFrom" | "saleLive" | "salePrice" | "saleUntil">>;
+  },
 ): Promise<ProductVariant> {
   const { EMPTY_REVIEW_AGGREGATES } = await import("@/modules/reviews");
   const suffix = randomUUID();
@@ -42,10 +52,12 @@ export async function createFixtureVariant(
     context: FIXTURE_CONTEXT,
     data: {
       ...EMPTY_REVIEW_AGGREGATES,
+      salesScore: 0,
       slug: `fixture-${suffix}`,
       slugLock: false,
       status: "draft",
       title: "محصول آزمایشی",
+      ...input.product,
     },
     overrideAccess: true,
   });
@@ -59,6 +71,7 @@ export async function createFixtureVariant(
       sku: `FIXTURE-${suffix}`,
       stockQuantity: input.stockQuantity,
       title: "پیش‌فرض",
+      ...input.variant,
     },
     overrideAccess: true,
   });
@@ -552,22 +565,30 @@ export async function cartMergeAssertionHeaders(
   return headers;
 }
 
-type CommerceErrorCode = keyof typeof commerceOperationErrors;
+type ErrorDefinitions = Record<string, { message: string; status: number }>;
 
 /**
- * The defined-error factories a handler receives for an operation that declares `commerceOperationErrors`.
+ * The defined-error factories a handler receives for an operation that declares `definitions`.
  * A factory keeps the `data` an operation declares for its code (e.g. the `createAttempt` CONFLICT reason).
  */
-export const fixtureOperationErrors = Object.fromEntries(
-  Object.entries(commerceOperationErrors).map(([code, definition]) => [
-    code,
-    (options?: { cause?: unknown; data?: unknown }) => new CMSOperationError({
-      cause: options?.cause,
+function errorFactories<Definitions extends ErrorDefinitions>(definitions: Definitions) {
+  return Object.fromEntries(
+    Object.entries(definitions).map(([code, definition]) => [
       code,
-      data: options?.data,
-      defined: true,
-      message: definition.message,
-      status: definition.status,
-    }),
-  ]),
-) as { [TCode in CommerceErrorCode]: (options?: { cause?: unknown; data?: unknown }) => CMSOperationError<TCode, never, true> };
+      (options?: { cause?: unknown; data?: unknown }) => new CMSOperationError({
+        cause: options?.cause,
+        code,
+        data: options?.data,
+        defined: true,
+        message: definition.message,
+        status: definition.status,
+      }),
+    ]),
+  ) as {
+    [TCode in Extract<keyof Definitions, string>]: (options?: { cause?: unknown; data?: unknown }) => CMSOperationError<TCode, never, true>
+  };
+}
+
+export const fixtureOperationErrors = errorFactories(commerceOperationErrors);
+
+export const fixturePlaceOrderErrors = errorFactories(cmsOperations.checkout.placeOrder.errors);

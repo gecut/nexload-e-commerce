@@ -78,7 +78,14 @@ const toAdmins = (context: EventContext, sms: SmsTokenData): PlannedMessage[] =>
 /** An order-status message whose only token is the order number. */
 function orderStatusMessage(
   context: EventContext,
-  key: "order-delivered" | "order-expired" | "order-placed" | "order-processing" | "payment-not-accepted",
+  key:
+    | "order-delivered"
+    | "order-expired"
+    | "order-placed"
+    | "order-processing"
+    | "payment-not-accepted"
+    | "return-approved"
+    | "return-rejected",
 ): PlannedMessage[] {
   const order = required(context.order);
 
@@ -141,6 +148,14 @@ export function planEventMessages(
         orderNumber: order.number,
       })];
     })
+    .with({ type: "return.requested", }, () => toAdmins(context, {
+      key: "admin-new-return",
+      orderNumber: required(context.order).number,
+    }))
+    .with({ type: "return.decided", }, ({ payload, }) => match(payload.status)
+      .with("approved", () => orderStatusMessage(context, "return-approved"))
+      .with("rejected", () => orderStatusMessage(context, "return-rejected"))
+      .exhaustive())
     .with({ type: "inquiry.submitted", }, () => toAdmins(context, {
       key: "admin-new-inquiry",
       senderName: required(context.inquiry).fullName,
@@ -212,6 +227,14 @@ const ORDER_NOTIFICATION_COPY = {
     body: "مبلغ بازگشتی این سفارش به حساب شما واریز شد.",
     title: "بازگشت وجه انجام شد",
   },
+  "return-approved": {
+    body: "درخواست بازگرداندن کالا تأیید شد. پاسخ فروشگاه را در صفحه سفارش بخوانید.",
+    title: "درخواست بازگرداندن کالا تأیید شد",
+  },
+  "return-rejected": {
+    body: "درخواست بازگرداندن کالا رد شد. دلیل آن را در صفحه سفارش بخوانید.",
+    title: "درخواست بازگرداندن کالا رد شد",
+  },
 } as const;
 
 type OrderNotificationType = keyof typeof ORDER_NOTIFICATION_COPY;
@@ -268,6 +291,8 @@ export function notificationCopy(
       "payment-confirmed",
       "payment-not-accepted",
       "refund-issued",
+      "return-approved",
+      "return-rejected",
       (orderType) => orderCopy(orderType, order),
     )
     .exhaustive();

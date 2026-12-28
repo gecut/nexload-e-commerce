@@ -5,15 +5,17 @@ import {
   CloseCircle,
   DangerTriangle,
 } from "@solar-icons/react-perf/category/ui/Linear";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { match } from "ts-pattern";
 
 import { loadCustomOrder } from "@/modules/custom-orders/server";
-import { parseOrderId } from "@/shared/lib";
-import { getSession, logWebWarn } from "@/shared/lib/server";
+import { hasSessionCookie, parseOrderId } from "@/shared/lib";
+import { clientEnv, getSession, logWebWarn } from "@/shared/lib/server";
 import { LinkButton, RouteLoading } from "@/shared/ui";
 
-import { paymentResultCopy, readPaymentResult } from "./payment-result.util";
+import { PurchaseEvent } from "./_purchase-event.comp.client";
+import { paymentResultCopy, purchasedOrderId, readPaymentResult } from "./payment-result.util";
 
 export const paymentResultRouteMetadata: Metadata = {
   robots: { follow: false, index: false },
@@ -83,6 +85,11 @@ function outcomeMark(tone: "danger" | "success" | "warning") {
     .exhaustive();
 }
 
+/** Counts the purchase for a customer who can read the order; a visitor without a session would only get a refusal. */
+async function SignedInPurchaseEvent({ orderId }: { orderId: number }) {
+  return hasSessionCookie((await cookies()).getAll()) ? <PurchaseEvent orderId={orderId} /> : null;
+}
+
 /** The result itself; exported for tests, which render it without the Suspense shell. */
 export async function PaymentResult({
   loadCustomOrderNumber = loadCustomOrderNumberFromSession,
@@ -101,6 +108,7 @@ export async function PaymentResult({
     : await customOrderNumberOrNull(loadCustomOrderNumber, customOrderId);
   const { description, title, tone } = paymentResultCopy(result, customOrderNumber);
   const mark = outcomeMark(tone);
+  const countedOrderId = clientEnv.analytics === null ? null : purchasedOrderId(result);
   const orderAction = match(result.target)
     .with({ target: "order" }, ({ orderId }) => ({
       href: orderId ? `/profile/orders/${encodeURIComponent(orderId)}` : "/profile/orders",
@@ -116,6 +124,11 @@ export async function PaymentResult({
 
   return (
     <div className="site-container page-state-min-height pb-section pt-header-clear grid place-items-center">
+      {countedOrderId === null ? null : (
+        <Suspense fallback={null}>
+          <SignedInPurchaseEvent orderId={countedOrderId} />
+        </Suspense>
+      )}
       {/* One flat card: the mark, the result as the h1, one muted line, then the next steps. */}
       <section className="rounded-surface bg-surface-secondary grid w-full max-w-xl justify-items-center gap-6 px-6 py-10 text-center sm:px-10 sm:py-14">
         <span
@@ -135,10 +148,10 @@ export async function PaymentResult({
           </p>
         </div>
         <div className="grid w-full gap-3 sm:flex sm:w-auto sm:justify-center">
-          <LinkButton href={orderAction.href} size="lg">
+          <LinkButton className="w-full sm:w-auto" href={orderAction.href} size="lg">
             {orderAction.label}
           </LinkButton>
-          <LinkButton href="/shop" size="lg" variant="outline">
+          <LinkButton className="w-full sm:w-auto" href="/shop" size="lg" variant="outline">
             بازگشت به فروشگاه
           </LinkButton>
         </div>

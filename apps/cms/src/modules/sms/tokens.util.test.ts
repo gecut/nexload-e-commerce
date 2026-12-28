@@ -94,6 +94,27 @@ test("an inquiry alert carries the sender name", () => {
   );
 });
 
+test("every message about a return carries only the order number", () => {
+  for (const key of ["return-approved", "return-rejected", "admin-new-return"] as const) {
+    assert.deepEqual(buildSmsTokens({ key, orderNumber: "NX-00001001" }), { token: "NX-00001001" });
+  }
+});
+
+test("a back-in-stock message names the product and its model", () => {
+  assert.deepEqual(
+    buildSmsTokens({ key: "back-in-stock", productTitle: "ساعت  مچی", variantTitle: "مشکی بزرگ" }),
+    { token: "-", token10: "ساعت مچی", token20: "مشکی بزرگ" }
+  );
+});
+
+test("the notice about a changed account says what was changed in one token", () => {
+  assert.deepEqual(buildSmsTokens({ change: "رمز", key: "account-changed" }), { token: "رمز" });
+  assert.deepEqual(
+    buildSmsTokens({ change: "شماره موبایل", key: "account-changed" }),
+    { token: `شماره${ZWNJ}موبایل` }
+  );
+});
+
 test("a token that is empty after sanitizing becomes a dash", () => {
   assert.deepEqual(
     buildSmsTokens({ carrier: "  ", key: "order-shipped", orderNumber: "NX-1", trackingCode: " " }),

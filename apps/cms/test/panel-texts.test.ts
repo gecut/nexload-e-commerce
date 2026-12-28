@@ -512,7 +512,7 @@ const at = (field: string, ...slugs: string[]) => slugs.map((slug) => `${slug}.$
 
 /** The help that several screens share, as the owner approved it. A longer list needs the owner's yes. */
 const repeatedHelpAllowed = [
-  at("slug", "products", "categories", "tags", "hat-models", "article-categories", "pages"),
+  at("slug", "products", "categories", "brands", "tags", "hat-models", "article-categories", "pages"),
   at("active", "categories", "hat-models", "fabrics", "hat-sizes", "decoration-methods", "article-categories"),
   at(
     "sortOrder", "categories", "product-media", "product-categories", "hat-models", "fabrics", "hat-sizes",
@@ -535,7 +535,7 @@ const repeatedHelpAllowed = [
 ];
 
 test("the walk sees the whole panel", () => {
-  assert.equal(screens.length, 57);
+  assert.equal(screens.length, 62);
   assert.ok(screens.flatMap(visibleFields).length > 600);
 });
 

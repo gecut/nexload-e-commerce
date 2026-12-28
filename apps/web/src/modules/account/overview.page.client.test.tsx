@@ -13,7 +13,7 @@ const overview = {
   addressCount: 1,
   latestOrder: null,
   unreadCount: 0,
-  user: { displayName: "مریم رضایی", phone: "+989120000000" },
+  user: { displayName: "مریم رضایی", hasPassword: true, phone: "+989120000000" },
   wishlistCount: 1,
 } as unknown as ProfileOverviewData;
 
@@ -50,4 +50,21 @@ test("the wishlist link is a control tall", () => {
   const link = /<a class="([^"]*)" href="\/profile\/wish-list"/.exec(html)?.[1] ?? "";
 
   assert.match(link, /\bmin-h-control-sm\b/);
+});
+
+function render(user: Partial<ProfileOverviewData["user"]>) {
+  return renderToStaticMarkup(
+    <AppRouterContext.Provider value={router}>
+      <ProfileOverview initial={{ ...overview, user: { ...overview.user, ...user } }} />
+    </AppRouterContext.Provider>,
+  );
+}
+
+test("the security cards offer a change of the phone and the password, and a first password when there is none", () => {
+  assert.match(render({ hasPassword: true }), /تغییر شماره[\s\S]*تغییر رمز/);
+  assert.match(render({ hasPassword: false }), /تغییر شماره[\s\S]*تعیین رمز/);
+});
+
+test("the security cards ask for nothing until one is opened", () => {
+  assert.doesNotMatch(render({}), /type="password"/);
 });

@@ -10,15 +10,22 @@ import { normalizeSuggestionQuery, type ProductCard } from "./_suggestions.util"
 
 function product(id: number, title: string, minimumPrice: number): ProductCard {
   return {
+    brand: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     hasTierPricing: false,
     hoverImage: null,
     id,
     image: null,
-    maximumPrice: minimumPrice,
-    minimumPrice,
-    minimumTierPrice: null,
-    quantityPrices: [],
+    inStock: true,
+    priceChange: null,
+    prices: {
+      basePrice: null,
+      discountPercent: null,
+      maximumPrice: minimumPrice,
+      minimumPrice,
+      minimumTierPrice: null,
+      quantityPrices: [],
+    },
     rating: null,
     slug: `hat-${id}`,
     title,

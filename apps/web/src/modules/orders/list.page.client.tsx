@@ -35,7 +35,7 @@ export function OrdersPage({ initial }: { initial: OrderPage }) {
     <div className="grid gap-6">
       <PageHeader
         className="pb-2"
-        description="وضعیت هر سفارش از سیستم اصلی فروشگاه خوانده می‌شود."
+        description="وضعیت و جزئیات سفارش‌هایتان را اینجا ببینید."
         title="سفارش‌های من"
         titleRef={focusRefFor("heading")}
       />

@@ -657,6 +657,43 @@ details.panel-card {
   font-weight: 600;
 }
 
+/* The photos of a return request. Each box has its size before the photo comes. */
+.return-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.return-photos > li {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+  text-align: center;
+}
+
+.return-photos p {
+  margin: 0;
+  padding: var(--space-8);
+}
+
+.return-photos a {
+  width: 100%;
+  height: 100%;
+}
+
+.return-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* The history: a line that opens, on the ground of the page */
 .timeline > summary {
   width: fit-content;

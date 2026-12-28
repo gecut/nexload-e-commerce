@@ -5,10 +5,11 @@ import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operatio
 
 import { commerceOperationErrors, moneyAmountSchema, pageNumberSchema, pageSizeSchema } from "../../shared/lib/index";
 import {
+  brandProjectionSchema,
   categoryProjectionSchema,
-  mediaProjectionSchema,
   productCardSchema,
-  productVariantProjectionSchema,
+  productPageSchema,
+  productSortSchema,
   storefrontFacetsSchema,
   tagProjectionSchema
 } from "./projection.schema";
@@ -42,18 +43,19 @@ export const catalogCmsContract = {
   getProductPage: operation({
     errors: commerceOperationErrors,
     input: z.object({ slug: productEntity.fields.slug.schema, }),
-    output: productCardSchema.extend({
-      categories: z.array(categoryProjectionSchema),
-      description: productEntity.fields.description.schema,
-      gallery: z.array(mediaProjectionSchema),
-      tags: z.array(tagProjectionSchema),
-      variants: z.array(productVariantProjectionSchema),
-    }),
+    output: productPageSchema,
   }),
   listStorefrontFacets: operation({
     input: z.object({}),
     output: z.object({
+      /** Only brands of published products, with the number of these products. */
+      brands: z.array(brandProjectionSchema.pick({ slug: true, title: true, }).extend({
+        count: z.number().int()
+          .positive(),
+      })),
       categories: z.array(categoryProjectionSchema),
+      /** At least one published product has a sale active now and stock; only then the shop offers the on-sale filter. */
+      hasSale: z.boolean(),
       priceRange: z.object({
         maximumPrice: moneyAmountSchema,
         minimumPrice: moneyAmountSchema,
@@ -63,19 +65,21 @@ export const catalogCmsContract = {
   }),
   listStorefrontProducts: operation({
     input: z.object({
+      brands: z.array(z.string().min(1)).max(20)
+        .default([]),
       category: categoryEntity.fields.slug.schema.optional(),
+      /** At least one active variant with stock. */
+      inStock: z.boolean().default(false),
       maximumPrice: moneyAmountSchema.optional(),
       minimumPrice: moneyAmountSchema.optional(),
+      /** At least one active variant with stock and a sale active now. */
+      onSale: z.boolean().default(false),
       page: pageNumberSchema,
       pageSize: pageSizeSchema,
       query: z.string().trim()
         .max(200)
         .optional(),
-      sort: z.enum([
-        "newest",
-        "price-asc",
-        "price-desc"
-      ]).default("newest"),
+      sort: productSortSchema.default("newest"),
       tags: z.array(z.string().min(1)).max(20)
         .default([]),
     }),

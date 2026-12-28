@@ -2,67 +2,67 @@ import type { PayloadRequest } from "payload";
 
 import { relationId } from "@/shared/lib";
 
-import type { Product, ProductVariant } from "../../generated/payload-types";
+import type { Product } from "../../generated/payload-types";
 
 import { toProductCard } from "./product-card.mapper";
 
-/** Cards for already-loaded products, in the given order: active variants and media come from Postgres. */
-export async function toProductCards(
-  req: PayloadRequest,
-  products: Product[],
-): Promise<Array<ReturnType<typeof toProductCard>>> {
-  const productIds = products.map((product) => product.id);
-  const [variantsResult, mediaResult] = productIds.length === 0
-    ? [
-      { docs: [] as ProductVariant[], },
-      { docs: [], },
-    ]
-    : await Promise.all([
-      req.payload.find({
-        collection: "product-variants",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: {
-          and: [
-            { product: { in: productIds, }, },
-            { active: { equals: true, }, }
-          ],
-        },
-      }),
-      req.payload.find({
-        collection: "product-media",
-        depth: 1,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        sort: "sortOrder",
-        where: { product: { in: productIds, }, },
-      }),
-    ]);
+type ProductCard = ReturnType<typeof toProductCard>;
 
-  return products.map((product) => toProductCard(
-    product,
-    variantsResult.docs.filter((variant) => relationId(variant.product) === product.id),
-    mediaResult.docs.filter((item) => relationId(item.product) === product.id),
-    req.url,
-  ));
+function groupByProduct<Row extends { product: number | { id: number } }>(rows: Row[]): Map<number, Row[]> {
+  return Map.groupBy(rows, (row) => relationId(row.product));
 }
 
 /**
- * Cards for `productIds`, keeping that order. Ids that are not published in
+ * Cards for already-loaded products, in the given order, with the prices of `now`. The reads name what the public may
+ * see and skip the access rules, because those hide the sale of a variant from a visitor.
+ */
+async function toProductCards(req: PayloadRequest, products: Product[], now: Date): Promise<ProductCard[]> {
+  const productIds = products.map((product) => product.id);
+  const brandIds = [...new Set(products.flatMap(({ brand }) => (brand == null ? [] : [relationId(brand)])))];
+  const read = { overrideAccess: true, pagination: false, req, } as const;
+  const [variants, media, brands] = await Promise.all([
+    req.payload.find({
+      ...read,
+      collection: "product-variants",
+      depth: 0,
+      where: { and: [{ product: { in: productIds, }, }, { active: { equals: true, }, }], },
+    }),
+    req.payload.find({
+      ...read,
+      collection: "product-media",
+      depth: 1,
+      sort: "sortOrder",
+      where: { product: { in: productIds, }, },
+    }),
+    brandIds.length === 0
+      ? { docs: [], }
+      : req.payload.find({ ...read, collection: "brands", depth: 0, where: { id: { in: brandIds, }, }, }),
+  ]);
+  const variantsByProduct = groupByProduct(variants.docs);
+  const mediaByProduct = groupByProduct(media.docs);
+  const brandById = new Map(brands.docs.map((brand) => [brand.id, brand]));
+
+  return products.map((product) => toProductCard({
+    brand: product.brand == null ? null : brandById.get(relationId(product.brand)) ?? null,
+    media: mediaByProduct.get(product.id) ?? [],
+    now,
+    product,
+    requestURL: req.url,
+    variants: variantsByProduct.get(product.id) ?? [],
+  }));
+}
+
+/**
+ * Cards for `productIds`, keeping that order, with the prices of `now`. Ids that are not published in
  * Postgres are dropped, so a stale search index never shows a hidden product.
  */
-export async function loadProductCards(
-  req: PayloadRequest,
-  productIds: number[],
-): Promise<Array<ReturnType<typeof toProductCard>>> {
+export async function loadProductCards(req: PayloadRequest, productIds: number[], now: Date): Promise<ProductCard[]> {
   if (productIds.length === 0) return [];
   const found = await req.payload.find({
     collection: "products",
     depth: 0,
-    overrideAccess: false,
+    joins: false,
+    overrideAccess: true,
     pagination: false,
     req,
     where: { and: [{ id: { in: productIds, }, }, { status: { equals: "published", }, }], },
@@ -72,5 +72,6 @@ export async function loadProductCards(
   return toProductCards(
     req,
     productIds.flatMap((id) => byId.get(id) ?? []),
+    now,
   );
 }

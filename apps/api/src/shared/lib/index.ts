@@ -1,8 +1,10 @@
 export { cms } from "./cms.adapter";
 export { clearCookie, clearLegacyCookie, writeCookie } from "./cookie-writer.util";
 export { apiEnv } from "./env.constants";
+export { ascii, hasSignature, JPEG_SIGNATURE, PNG_SIGNATURE } from "./file-signature.util";
 export { logApiError, logApiTrace, withApiJobLogging, withApiRequestLogging } from "./logging.service";
 export { phoneRateKey } from "./phone-rate-key.util";
+export { createPrivateDownloadHandler } from "./private-download.endpoint";
 export {
   apiBase,
   cartCmsOptions,

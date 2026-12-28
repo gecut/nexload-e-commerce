@@ -12,6 +12,9 @@ import { formatNumber } from "@/shared/lib";
 import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
 
 import type { CartDiscount } from "./_discount.service";
+import type { CartSavings } from "./_savings.util";
+
+const noSavings: CartSavings = { sale: 0, tier: 0 };
 
 export type CartOrderSummaryProps = {
   applyDiscount: (event: FormEvent<HTMLFormElement>) => Promise<void>;
@@ -28,10 +31,10 @@ export type CartOrderSummaryProps = {
   flushPendingUpdates?: () => Promise<void>;
   /** Store-wide purchase terms from the CMS, one per entry; empty hides the list. */
   notes?: readonly string[];
+  /** What the sales and the quantity tiers already take off the normal prices of the lines. */
+  savings?: CartSavings;
   setDiscountCode: (value: string) => void;
   subtotal: number;
-  /** What the quantity tiers already take off the base prices of the lines. */
-  tierSavings?: number;
   totalQuantity: number;
 };
 
@@ -77,7 +80,7 @@ function Row({ children, label, tone = "default" }: RowProps) {
 }
 
 /**
- * The order summary: base prices, what the tiers and a code take off, and the payable amount,
+ * The order summary: normal prices, what sales, tiers and a code take off, and the payable amount,
  * then the code field folded behind its question, the one accent action and the store's terms.
  * One soft panel, no icons in the heading and no edge lines.
  */
@@ -91,14 +94,15 @@ export function CartOrderSummary({
   feedback,
   flushPendingUpdates,
   notes = [],
+  savings = noSavings,
   setDiscountCode,
   subtotal,
-  tierSavings = 0,
   totalQuantity,
 }: CartOrderSummaryProps) {
   const payable = appliedDiscount?.discountedSubtotal ?? subtotal;
   const codeSavings = Math.max(0, subtotal - payable);
-  const totalSavings = tierSavings + codeSavings;
+  const lineSavings = savings.sale + savings.tier;
+  const totalSavings = lineSavings + codeSavings;
   // Open while a code is applied, typed or answered, so the visitor never loses sight of it.
   const isCodeOpen =
     appliedDiscount !== null || feedback !== null || discountCode.trim() !== "";
@@ -118,12 +122,18 @@ export function CartOrderSummary({
 
       <dl className="type-body grid gap-2.5">
         <Row label={`قیمت کالاها (${formatNumber(totalQuantity)} عدد)`}>
-          <Amount amount={subtotal + tierSavings} />
+          <Amount amount={subtotal + lineSavings} />
         </Row>
-        {tierSavings > 0 ? (
+        {savings.sale > 0 ? (
+          <Row label="تخفیف حراج" tone="saving">
+            <span aria-hidden="true">− </span>
+            <Amount amount={savings.sale} />
+          </Row>
+        ) : null}
+        {savings.tier > 0 ? (
           <Row label="تخفیف تعداد" tone="saving">
             <span aria-hidden="true">− </span>
-            <Amount amount={tierSavings} />
+            <Amount amount={savings.tier} />
           </Row>
         ) : null}
         {appliedDiscount && codeSavings > 0 ? (

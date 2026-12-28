@@ -24,6 +24,7 @@ mock.module("./cms-reads.service.server", () => ({
   getArticleCategories: async () => [],
   getArticles: async () => ({ items: [], totalPages: 0 }),
   getLandingData: async () => null,
+  getLandingPreview: async () => null,
   getLegalPage: async () => null,
   getSiteChrome: async () => null,
   getContentPage: () => (cmsFailure ? Promise.reject(cmsFailure) : Promise.resolve(cmsPage)),

@@ -11,6 +11,13 @@ test("price draft only commits prices; resetting it cannot remove category or ta
   assert.equal(cleared.category, "hats");
   assert.deepEqual(cleared.tag, ["red"]);
 });
+test("the sheet commits brands, stock and sale with the rest, and clears all of them", () => {
+  const initial = filterDraft(readCatalogState(new URLSearchParams("brand=b&inStock=1&onSale=1&min=10")));
+  assert.deepEqual(draftPatch("all", { ...initial, brand: ["b", "c"] }, initial), {
+    brand: ["b", "c"], inStock: true, max: null, min: 10, onSale: true, tag: [],
+  });
+  assert.deepEqual(emptyDraft("all", initial), filterDraft(readCatalogState(new URLSearchParams())));
+});
 test("draft clones tags and reopening starts from the committed state", () => {
   const applied = readCatalogState(new URLSearchParams("tag=red&min=0"));
   const draft = filterDraft(applied);

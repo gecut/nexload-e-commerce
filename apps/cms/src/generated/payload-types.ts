@@ -79,6 +79,7 @@ export interface Config {
     carts: Cart;
     'cart-items': CartItem;
     'wishlist-items': WishlistItem;
+    'stock-alerts': StockAlert;
     'discount-products': DiscountProduct;
     'discount-categories': DiscountCategory;
     'discount-redemptions': DiscountRedemption;
@@ -86,6 +87,8 @@ export interface Config {
     'order-items': OrderItem;
     'order-events': OrderEvent;
     payments: Payment;
+    'order-returns': OrderReturn;
+    'return-photos': ReturnPhoto;
     reviews: Review;
     inquiries: Inquiry;
     'custom-orders': CustomOrder;
@@ -95,6 +98,7 @@ export interface Config {
     'sms-dispatch-keys': SmsDispatchKey;
     media: Media;
     categories: Category;
+    brands: Brand;
     'product-variants': ProductVariant;
     tags: Tag;
     discounts: Discount;
@@ -153,6 +157,9 @@ export interface Config {
     payments: {
       refunds: 'order-refunds';
     };
+    'order-returns': {
+      photos: 'return-photos';
+    };
     'custom-orders': {
       payments: 'payments';
       events: 'custom-order-events';
@@ -179,6 +186,7 @@ export interface Config {
     carts: CartsSelect<false> | CartsSelect<true>;
     'cart-items': CartItemsSelect<false> | CartItemsSelect<true>;
     'wishlist-items': WishlistItemsSelect<false> | WishlistItemsSelect<true>;
+    'stock-alerts': StockAlertsSelect<false> | StockAlertsSelect<true>;
     'discount-products': DiscountProductsSelect<false> | DiscountProductsSelect<true>;
     'discount-categories': DiscountCategoriesSelect<false> | DiscountCategoriesSelect<true>;
     'discount-redemptions': DiscountRedemptionsSelect<false> | DiscountRedemptionsSelect<true>;
@@ -186,6 +194,8 @@ export interface Config {
     'order-items': OrderItemsSelect<false> | OrderItemsSelect<true>;
     'order-events': OrderEventsSelect<false> | OrderEventsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    'order-returns': OrderReturnsSelect<false> | OrderReturnsSelect<true>;
+    'return-photos': ReturnPhotosSelect<false> | ReturnPhotosSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'custom-orders': CustomOrdersSelect<false> | CustomOrdersSelect<true>;
@@ -195,6 +205,7 @@ export interface Config {
     'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    brands: BrandsSelect<false> | BrandsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
@@ -233,6 +244,7 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'home-page': HomePage;
     navigation: Navigation;
     'contact-channels': ContactChannel;
     'store-settings': StoreSetting;
@@ -243,6 +255,7 @@ export interface Config {
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     'contact-channels': ContactChannelsSelect<false> | ContactChannelsSelect<true>;
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
@@ -258,6 +271,7 @@ export interface Config {
     'ongoing-work': OngoingWorkWidget;
     'oldest-orders': OldestOrdersWidget;
     'low-stock': LowStockWidget;
+    'awaited-variants': AwaitedVariantsWidget;
     income: IncomeWidget;
     'best-sellers': BestSellersWidget;
     'system-health': SystemHealthWidget;
@@ -271,6 +285,9 @@ export interface Config {
       projectNotifications: TaskProjectNotifications;
       smsHealth: TaskSmsHealth;
       syncSearchIndex: TaskSyncSearchIndex;
+      applySaleBoundaries: TaskApplySaleBoundaries;
+      refreshSalesScores: TaskRefreshSalesScores;
+      sendStockAlerts: TaskSendStockAlerts;
       'payment-redispatch-events': TaskPaymentRedispatchEvents;
       'payment-card-review-overdue': TaskPaymentCardReviewOverdue;
       schedulePublish: TaskSchedulePublish;
@@ -501,7 +518,7 @@ export interface OrderItem {
   unitPrice: number;
   lineTotal: number;
   pricingSnapshot: {
-    source: 'base' | 'tier';
+    source: 'base' | 'sale' | 'tier';
     baseUnitPrice: number;
     effectiveUnitPrice: number;
     minimumQuantity?: number | null;
@@ -535,6 +552,10 @@ export interface Product {
    * مشتری همین نام را در سایت می‌بیند.
    */
   title: string;
+  /**
+   * مشتری می‌تواند محصولات هر برند را جدا ببیند. اگر برند ندارد، خالی بگذارید.
+   */
+  brand?: (number | null) | Brand;
   /**
    * آنچه مشتری قبل از خرید باید بداند؛ مثل جنس، اندازه و کاربرد.
    */
@@ -589,74 +610,38 @@ export interface Product {
    * با تغییر لینک، لینک قبلی کار نمی‌کند.
    */
   slug: string;
+  /**
+   * حداکثر ۷۰ حرف. اگر خالی بماند، از نام محصول ساخته می‌شود.
+   */
   seoTitle?: string | null;
+  /**
+   * حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده محصولات نوشته می‌شود.
+   */
   seoDescription?: string | null;
   ratingSum: number;
   slugLock?: boolean | null;
   searchKey?: string | null;
+  salesScore: number;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * دسته‌بندی‌هایی که این محصول در آن‌ها دیده می‌شود.
+ * برندهای محصولات فروشگاه. لوگوی برندها در صفحه اصلی سایت دیده می‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-categories".
+ * via the `definition` "brands".
  */
-export interface ProductCategory {
+export interface Brand {
   id: number;
-  product: number | Product;
-  category: number | Category;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * دسته‌بندی‌هایی که مشتری محصولات را با آن‌ها پیدا می‌کند.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  /**
-   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
-   */
-  active?: boolean | null;
-  showOnHome?: boolean | null;
-  /**
-   * عدد کوچک‌تر، زودتر دیده می‌شود.
-   */
-  sortOrder?: number | null;
   title: string;
   /**
-   * اگر زیرمجموعه دسته‌بندی دیگری است، آن را انتخاب کنید. وگرنه خالی بگذارید.
+   * فقط برندی که لوگو دارد در صفحه اصلی دیده می‌شود.
    */
-  parent?: (number | null) | Category;
-  /**
-   * مشتری این تصویر را کنار نام دسته‌بندی می‌بیند.
-   */
-  image?: (number | null) | Media;
-  description?: string | null;
+  logo?: (number | null) | Media;
   /**
    * با تغییر لینک، لینک قبلی کار نمی‌کند.
    */
   slug: string;
-  children?: {
-    docs?: (number | Category)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  products?: {
-    docs?: (number | ProductCategory)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  seoTitle?: string | null;
-  seoDescription?: string | null;
   slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -711,6 +696,76 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * دسته‌بندی‌هایی که این محصول در آن‌ها دیده می‌شود.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories".
+ */
+export interface ProductCategory {
+  id: number;
+  product: number | Product;
+  category: number | Category;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * دسته‌بندی‌هایی که مشتری محصولات را با آن‌ها پیدا می‌کند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  /**
+   * اگر خاموش باشد، مشتری آن را نمی‌بیند.
+   */
+  active?: boolean | null;
+  showOnHome?: boolean | null;
+  /**
+   * عدد کوچک‌تر، زودتر دیده می‌شود.
+   */
+  sortOrder?: number | null;
+  title: string;
+  /**
+   * اگر زیرمجموعه دسته‌بندی دیگری است، آن را انتخاب کنید. وگرنه خالی بگذارید.
+   */
+  parent?: (number | null) | Category;
+  /**
+   * مشتری این تصویر را کنار نام دسته‌بندی می‌بیند.
+   */
+  image?: (number | null) | Media;
+  description?: string | null;
+  /**
+   * با تغییر لینک، لینک قبلی کار نمی‌کند.
+   */
+  slug: string;
+  /**
+   * حداکثر ۷۰ حرف. اگر خالی بماند، از نام دسته‌بندی ساخته می‌شود.
+   */
+  seoTitle?: string | null;
+  /**
+   * حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده دسته‌بندی‌ها نوشته می‌شود.
+   */
+  seoDescription?: string | null;
+  children?: {
+    docs?: (number | Category)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  products?: {
+    docs?: (number | ProductCategory)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * برچسب‌های این محصول.
@@ -772,13 +827,21 @@ export interface ProductVariant {
    */
   price: number;
   /**
-   * فقط اگر تخفیف دارد پر کنید. باید از قیمت فروش بیشتر باشد.
-   */
-  compareAtPrice?: number | null;
-  /**
    * تعدادی که الان می‌توانید بفروشید. با عدد صفر، این مدل ناموجود می‌شود. عدد را با رقم انگلیسی وارد کنید.
    */
   stockQuantity?: number | null;
+  /**
+   * کمتر از قیمت فروش. شروع و پایان حراج را هم پر کنید. بدون حراج، هر سه را خالی بگذارید.
+   */
+  salePrice?: number | null;
+  /**
+   * قیمت سایت در همین ساعت خودکار عوض می‌شود. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۰۷ ۱۰:۰۰.
+   */
+  saleFrom?: string | null;
+  /**
+   * از این ساعت، قیمت فروش برمی‌گردد. تاریخ و ساعت را با هم بنویسید؛ مثلاً ۱۴۰۵/۱۰/۱۴ ۱۰:۰۰.
+   */
+  saleUntil?: string | null;
   /**
    * از کمترین تعداد شروع کنید؛ مثلاً از ۱۰ عدد ۵ درصد و از ۵۰ عدد ۱۰ درصد.
    */
@@ -792,6 +855,7 @@ export interface ProductVariant {
         id?: string | null;
       }[]
     | null;
+  saleLive?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1461,11 +1525,28 @@ export interface AuthChallenge {
   token: string;
   customer?: (number | null) | Customer;
   phone: string;
-  purpose?: ('login' | 'signup' | 'change-password' | 'reset-password') | null;
+  purpose?: ('login' | 'reset-password' | 'confirm-identity' | 'change-phone') | null;
   codeHash: string;
   attempts?: number | null;
   expiresAt: string;
   consumedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * مشتری‌هایی که می‌خواهند از موجودشدن یک مدل باخبر شوند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-alerts".
+ */
+export interface StockAlert {
+  id: number;
+  customer: number | Customer;
+  variant: number | ProductVariant;
+  status: 'waiting' | 'notified' | 'cancelled';
+  requestedAt: string;
+  notifiedAt?: string | null;
+  nextAttemptAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1578,6 +1659,70 @@ export interface DiscountRedemption {
   amount: number;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * درخواست را باز کنید تا کار بعدی را ببینید. برای جست‌وجو، شماره سفارش یا نام یا موبایل مشتری را بنویسید.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-returns".
+ */
+export interface OrderReturn {
+  id: number;
+  order: number | Order;
+  customer: number | Customer;
+  orderNumber?: string | null;
+  orderItem: number | OrderItem;
+  quantity: number;
+  reason: 'defect' | 'wrong-item' | 'size' | 'change-of-mind';
+  description: string;
+  photos?: {
+    docs?: (number | ReturnPhoto)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * با دکمه‌های همین صفحه عوض می‌شود.
+   */
+  status: 'pending' | 'approved' | 'rejected' | 'closed';
+  /**
+   * مشتری این متن را در صفحه سفارش می‌بیند.
+   */
+  staffReply?: string | null;
+  decidedAt?: string | null;
+  decidedBy?: (number | null) | Staff;
+  /**
+   * در پایان چه شد؛ مثلاً کالا عوض شد. مشتری هم آن را می‌بیند.
+   */
+  outcome?: string | null;
+  closedAt?: string | null;
+  closedBy?: (number | null) | Staff;
+  /**
+   * فقط اگر هنگام بستن درخواست، واریز پول هم ثبت شده باشد.
+   */
+  refund?: (number | null) | OrderRefund;
+  createdAt: string;
+  updatedAt: string;
+}
+/**
+ * عکس‌هایی که مشتری با درخواست بازگرداندن کالا فرستاده است.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "return-photos".
+ */
+export interface ReturnPhoto {
+  id: number;
+  orderReturn: number | OrderReturn;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * پیام‌هایی که از فرم تماس یا فرم همکاری سایت رسیده است. بعد از جواب دادن، وضعیت را «رسیدگی‌شده» کنید.
@@ -2213,7 +2358,9 @@ export interface Notification {
     | 'refund-issued'
     | 'custom-order-deposit-paid'
     | 'custom-order-balance-ready'
-    | 'custom-order-shipped';
+    | 'custom-order-shipped'
+    | 'return-approved'
+    | 'return-rejected';
   readAt?: string | null;
   createdAt: string;
   title: string;
@@ -2414,6 +2561,9 @@ export interface PayloadJob {
           | 'projectNotifications'
           | 'smsHealth'
           | 'syncSearchIndex'
+          | 'applySaleBoundaries'
+          | 'refreshSalesScores'
+          | 'sendStockAlerts'
           | 'payment-redispatch-events'
           | 'payment-card-review-overdue'
           | 'schedulePublish';
@@ -2457,6 +2607,9 @@ export interface PayloadJob {
         | 'projectNotifications'
         | 'smsHealth'
         | 'syncSearchIndex'
+        | 'applySaleBoundaries'
+        | 'refreshSalesScores'
+        | 'sendStockAlerts'
         | 'payment-redispatch-events'
         | 'payment-card-review-overdue'
         | 'schedulePublish'
@@ -2525,6 +2678,10 @@ export interface PayloadLockedDocument {
         value: number | WishlistItem;
       } | null)
     | ({
+        relationTo: 'stock-alerts';
+        value: number | StockAlert;
+      } | null)
+    | ({
         relationTo: 'discount-products';
         value: number | DiscountProduct;
       } | null)
@@ -2551,6 +2708,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payments';
         value: number | Payment;
+      } | null)
+    | ({
+        relationTo: 'order-returns';
+        value: number | OrderReturn;
+      } | null)
+    | ({
+        relationTo: 'return-photos';
+        value: number | ReturnPhoto;
       } | null)
     | ({
         relationTo: 'reviews';
@@ -2587,6 +2752,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'brands';
+        value: number | Brand;
       } | null)
     | ({
         relationTo: 'product-variants';
@@ -2796,6 +2965,7 @@ export interface ProductsSelect<T extends boolean = true> {
   status?: T;
   reviewCount?: T;
   title?: T;
+  brand?: T;
   description?: T;
   categories?: T;
   tags?: T;
@@ -2807,6 +2977,7 @@ export interface ProductsSelect<T extends boolean = true> {
   ratingSum?: T;
   slugLock?: T;
   searchKey?: T;
+  salesScore?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2893,6 +3064,20 @@ export interface CartItemsSelect<T extends boolean = true> {
 export interface WishlistItemsSelect<T extends boolean = true> {
   customer?: T;
   product?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-alerts_select".
+ */
+export interface StockAlertsSelect<T extends boolean = true> {
+  customer?: T;
+  variant?: T;
+  status?: T;
+  requestedAt?: T;
+  notifiedAt?: T;
+  nextAttemptAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3060,6 +3245,48 @@ export interface PaymentsSelect<T extends boolean = true> {
   refunds?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "order-returns_select".
+ */
+export interface OrderReturnsSelect<T extends boolean = true> {
+  order?: T;
+  customer?: T;
+  orderNumber?: T;
+  orderItem?: T;
+  quantity?: T;
+  reason?: T;
+  description?: T;
+  photos?: T;
+  status?: T;
+  staffReply?: T;
+  decidedAt?: T;
+  decidedBy?: T;
+  outcome?: T;
+  closedAt?: T;
+  closedBy?: T;
+  refund?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "return-photos_select".
+ */
+export interface ReturnPhotosSelect<T extends boolean = true> {
+  orderReturn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3309,10 +3536,22 @@ export interface CategoriesSelect<T extends boolean = true> {
   image?: T;
   description?: T;
   slug?: T;
-  children?: T;
-  products?: T;
   seoTitle?: T;
   seoDescription?: T;
+  children?: T;
+  products?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  title?: T;
+  logo?: T;
+  slug?: T;
   slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3327,8 +3566,10 @@ export interface ProductVariantsSelect<T extends boolean = true> {
   title?: T;
   sku?: T;
   price?: T;
-  compareAtPrice?: T;
   stockQuantity?: T;
+  salePrice?: T;
+  saleFrom?: T;
+  saleUntil?: T;
   pricingTiers?:
     | T
     | {
@@ -3336,6 +3577,7 @@ export interface ProductVariantsSelect<T extends boolean = true> {
         discountBasisPoints?: T;
         id?: T;
       };
+  saleLive?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4004,6 +4246,46 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * ترتیب، شکل و نمایش بخش‌های صفحه اصلی و تصویر بنر را این‌جا عوض کنید. دکمه چشم، پیش‌نمایش را کنار فرم باز می‌کند. مشتری تغییرها را بعد از «انتشار» می‌بیند.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  heroVariant: 'full' | 'compact';
+  /**
+   * ترتیب بخش‌ها در سایت همین است. جای هر بخش را با «بالاتر» و «پایین‌تر» عوض کنید و بخشی را که لازم ندارید پنهان کنید. بخشی که هنوز مطلب کافی ندارد، در سایت دیده نمی‌شود.
+   */
+  sections?:
+    | {
+        key:
+          'about' | 'brands' | 'categories' | 'products' | 'custom-order' | 'banner' | 'portfolio' | 'articles' | 'faq';
+        variant:
+          | 'story'
+          | 'marquee'
+          | 'tiles'
+          | 'grid'
+          | 'band'
+          | 'panel'
+          | 'split'
+          | 'overlay'
+          | 'gallery'
+          | 'carousel'
+          | 'hub';
+        visible: boolean;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * یک تصویر افقی با اندازه ۱۹۲۰ در ۱۰۸۰ انتخاب کنید. تصویر کوچک‌تر با همین شکل هم پذیرفته می‌شود، تا ۱۲۸۰ در ۷۲۰. اگر خالی بماند، تصویر آماده سایت دیده می‌شود.
+   */
+  bannerImage?: (number | null) | Media;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * لینک‌هایی که مشتری در منوی بالای سایت می‌بیند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4133,7 +4415,7 @@ export interface StoreSetting {
   createdAt?: string | null;
 }
 /**
- * شرایط لغو سفارش، ارسال رایگان، ثبت نظر و سبد خرید.
+ * شرایط لغو سفارش، بازگرداندن کالا، ارسال رایگان، ثبت نظر و سبد خرید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "commerce-policy".
@@ -4143,6 +4425,29 @@ export interface CommercePolicy {
   cancellation?: {
     customerCancelUntil?: ('pending-payment' | 'paid') | null;
     reasonRequired?: boolean | null;
+  };
+  returns?: {
+    /**
+     * اگر خاموش باشد، مشتری فرم درخواست را نمی‌بیند. درخواست‌های قبلی می‌مانند.
+     */
+    enabled?: boolean | null;
+    /**
+     * از ۱ تا ۶۰ روز. مشتری تا پایان روز آخر فرصت دارد. اگر خالی بماند، ۷ روز است.
+     */
+    windowDays?: number | null;
+    windowStartsAt?: ('delivered' | 'shipped') | null;
+    /**
+     * مشتری فقط یکی از همین دلیل‌ها را انتخاب می‌کند. اگر خالی بماند، مشتری نمی‌تواند درخواست بدهد.
+     */
+    acceptedReasons?: ('defect' | 'wrong-item' | 'size' | 'change-of-mind')[] | null;
+    /**
+     * محصولات زیردسته‌ها هم پس گرفته نمی‌شوند.
+     */
+    excludedCategories?: (number | Category)[] | null;
+    /**
+     * مشتری این متن را قبل از فرم می‌خواند. بنویسید هزینه پست با چه کسی است. حداکثر ۱۰۰۰ حرف.
+     */
+    conditionText?: string | null;
   };
   shipping?: {
     /**
@@ -4164,45 +4469,6 @@ export interface CommercePolicy {
      * مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.
      */
     lowStockThreshold?: number | null;
-    hideOutOfStock?: boolean | null;
-  };
-  returns?: {
-    /**
-     * اگر خاموش باشد، مشتری نمی‌تواند درخواست مرجوعی ثبت کند.
-     */
-    enabled?: boolean | null;
-    /**
-     * تعداد روز مهلت مرجوعی از زمان تحویل یا ارسال
-     */
-    windowDays?: number | null;
-    /**
-     * مهلت مرجوعی از زمان تحویل سفارش یا از زمان ارسال آن شروع می‌شود.
-     */
-    windowStartsAt?: ('delivered' | 'shipped') | null;
-    /**
-     * متنی که قبل از ثبت درخواست به مشتری نشان داده می‌شود؛ حداکثر ۱۰۰۰ نویسه.
-     */
-    conditionText?: string | null;
-    /**
-     * کالاهای این دسته‌ها مشمول مرجوعی نمی‌شوند.
-     */
-    excludedCategories?: (number | Category)[] | null;
-    /**
-     * کالاهایی که بنا به سفارش مشتری ساخته می‌شوند مشمول مرجوعی نیستند.
-     */
-    excludeCustomMade?: boolean | null;
-    /**
-     * پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل عیب کالا
-     */
-    defectShippingPaidBy?: ('shop' | 'customer') | null;
-    /**
-     * پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل انصراف از خرید
-     */
-    changeOfMindShippingPaidBy?: ('shop' | 'customer') | null;
-    /**
-     * مشتری فقط می‌تواند یکی از دلایل انتخاب‌شده را برای مرجوعی ثبت کند.
-     */
-    acceptedReasons?: ('defect' | 'wrong-item' | 'size' | 'change-of-mind')[] | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -4216,7 +4482,7 @@ export interface CommercePolicy {
 export interface SmsSetting {
   id: number;
   /**
-   * اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود مشتری همچنان فرستاده می‌شود.
+   * اگر خاموش باشد، پیامک‌های سفارش و هشدارها فرستاده نمی‌شود. کد ورود و خبر تغییر حساب همچنان فرستاده می‌شود.
    */
   enabled?: boolean | null;
   credit?: {
@@ -4276,6 +4542,15 @@ export interface SmsSetting {
     customOrderShipped?: {
       enabled?: boolean | null;
     };
+    returnApproved?: {
+      enabled?: boolean | null;
+    };
+    returnRejected?: {
+      enabled?: boolean | null;
+    };
+    backInStock?: {
+      enabled?: boolean | null;
+    };
     adminNewOrder?: {
       enabled?: boolean | null;
     };
@@ -4285,13 +4560,13 @@ export interface SmsSetting {
     adminRefundRequired?: {
       enabled?: boolean | null;
     };
+    adminNewReturn?: {
+      enabled?: boolean | null;
+    };
     adminSmsFailing?: {
       enabled?: boolean | null;
     };
     adminNewInquiry?: {
-      enabled?: boolean | null;
-    };
-    otp?: {
       enabled?: boolean | null;
     };
     adminLowStock?: {
@@ -4457,6 +4732,26 @@ export interface PayloadJobsStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heroVariant?: T;
+  sections?:
+    | T
+    | {
+        key?: T;
+        variant?: T;
+        visible?: T;
+        id?: T;
+      };
+  bannerImage?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation_select".
  */
 export interface NavigationSelect<T extends boolean = true> {
@@ -4537,6 +4832,16 @@ export interface CommercePolicySelect<T extends boolean = true> {
         customerCancelUntil?: T;
         reasonRequired?: T;
       };
+  returns?:
+    | T
+    | {
+        enabled?: T;
+        windowDays?: T;
+        windowStartsAt?: T;
+        acceptedReasons?: T;
+        excludedCategories?: T;
+        conditionText?: T;
+      };
   shipping?:
     | T
     | {
@@ -4559,20 +4864,6 @@ export interface CommercePolicySelect<T extends boolean = true> {
     | T
     | {
         lowStockThreshold?: T;
-        hideOutOfStock?: T;
-      };
-  returns?:
-    | T
-    | {
-        enabled?: T;
-        windowDays?: T;
-        windowStartsAt?: T;
-        conditionText?: T;
-        excludedCategories?: T;
-        excludeCustomMade?: T;
-        defectShippingPaidBy?: T;
-        changeOfMindShippingPaidBy?: T;
-        acceptedReasons?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4660,6 +4951,21 @@ export interface SmsSettingsSelect<T extends boolean = true> {
           | {
               enabled?: T;
             };
+        returnApproved?:
+          | T
+          | {
+              enabled?: T;
+            };
+        returnRejected?:
+          | T
+          | {
+              enabled?: T;
+            };
+        backInStock?:
+          | T
+          | {
+              enabled?: T;
+            };
         adminNewOrder?:
           | T
           | {
@@ -4675,17 +4981,17 @@ export interface SmsSettingsSelect<T extends boolean = true> {
           | {
               enabled?: T;
             };
+        adminNewReturn?:
+          | T
+          | {
+              enabled?: T;
+            };
         adminSmsFailing?:
           | T
           | {
               enabled?: T;
             };
         adminNewInquiry?:
-          | T
-          | {
-              enabled?: T;
-            };
-        otp?:
           | T
           | {
               enabled?: T;
@@ -4809,6 +5115,16 @@ export interface LowStockWidget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "awaited-variants_widget".
+ */
+export interface AwaitedVariantsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "income_widget".
  */
 export interface IncomeWidget {
@@ -4900,6 +5216,39 @@ export interface TaskSyncSearchIndex {
     removed: number;
     rebuilt: boolean;
     failed: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskApplySaleBoundaries".
+ */
+export interface TaskApplySaleBoundaries {
+  input?: unknown;
+  output: {
+    failed: number;
+    synced: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRefreshSalesScores".
+ */
+export interface TaskRefreshSalesScores {
+  input?: unknown;
+  output: {
+    synced: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSendStockAlerts".
+ */
+export interface TaskSendStockAlerts {
+  input?: unknown;
+  output: {
+    failed: number;
+    scanned: number;
+    sent: number;
   };
 }
 /**

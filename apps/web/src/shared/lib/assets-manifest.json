@@ -21,6 +21,28 @@
       "url": "/_assets/kolahatbox/about-poster-1374-569eb9d2383792bc.webp"
     }
   ],
+  "/kolahatbox/banner-default.jpg": [
+    {
+      "width": 320,
+      "url": "/_assets/kolahatbox/banner-default-320-fb071fc7c9a5ac51.webp"
+    },
+    {
+      "width": 640,
+      "url": "/_assets/kolahatbox/banner-default-640-7be990808795be9a.webp"
+    },
+    {
+      "width": 960,
+      "url": "/_assets/kolahatbox/banner-default-960-aacb52a9efea06f2.webp"
+    },
+    {
+      "width": 1280,
+      "url": "/_assets/kolahatbox/banner-default-1280-cf026d8bc885721d.webp"
+    },
+    {
+      "width": 1920,
+      "url": "/_assets/kolahatbox/banner-default-1920-59324e6a16bf555d.webp"
+    }
+  ],
   "/kolahatbox/blog-hero.webp": [
     {
       "width": 320,

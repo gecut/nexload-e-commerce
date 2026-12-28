@@ -42,6 +42,9 @@ const lexicalDocumentSchema = z
 
 const serverOnly = () => false;
 
+/** The storefront shows the order of the best sellers, never how many units were sold. */
+const signedInOnly = ({ req, }: { req: { user?: unknown } }) => Boolean(req.user);
+
 /** An approved-review aggregate: only the reviews collection hooks change it, through one SQL increment. */
 function reviewAggregateField(label: string) {
   return field.number({
@@ -79,6 +82,16 @@ export const productEntity = defineEntity({
       },
       schema: lexicalDocumentSchema,
     }),
+    brand: field.relationship({
+      nullable: true,
+      payload: {
+        admin: { description: "مشتری می‌تواند محصولات هر برند را جدا ببیند. اگر برند ندارد، خالی بگذارید.", },
+        index: true,
+        label: "برند",
+        maxDepth: 1,
+      },
+      relationTo: "brands",
+    }),
     status: field.select({
       defaultValue: "draft",
       labels: {
@@ -99,11 +112,16 @@ export const productEntity = defineEntity({
         "retired"
       ] as const,
     }),
-    // No page of the shop reads the two texts for Google, so the panel does not show them.
-    seoTitle: field.text({ maxLength: 70, nullable: true, trim: true, }),
+    seoTitle: field.text({
+      maxLength: 70,
+      nullable: true,
+      payload: { admin: { description: "حداکثر ۷۰ حرف. اگر خالی بماند، از نام محصول ساخته می‌شود.", }, label: "عنوان در گوگل", },
+      trim: true,
+    }),
     seoDescription: field.textarea({
       maxLength: 170,
       nullable: true,
+      payload: { admin: { description: "حداکثر ۱۷۰ حرف. اگر خالی بماند، متن آماده محصولات نوشته می‌شود.", }, label: "توضیح در گوگل", },
       trim: true,
     }),
     variants: inverseJoinField(
@@ -132,6 +150,19 @@ export const productEntity = defineEntity({
     ),
     reviewCount: reviewAggregateField("تعداد نظرهای تأییدشده"),
     ratingSum: reviewAggregateField("مجموع امتیازها"),
+    // Units sold in the last 30 days, for the order «پرفروش‌ترین». Only the job of the catalog writes it.
+    salesScore: field.number({
+      defaultValue: 0,
+      integer: true,
+      minimum: 0,
+      payload: {
+        access: { create: serverOnly, read: signedInOnly, update: serverOnly, },
+        admin: { hidden: true, },
+        index: true,
+        label: "فروش ۳۰ روز گذشته",
+      },
+      required: true,
+    }),
   },
 });
 

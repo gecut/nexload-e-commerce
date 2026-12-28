@@ -4,14 +4,31 @@ import test from "node:test";
 import { ListBox } from "react-aria-components";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { SearchResultRow } from "./_result-row.comp.client";
+import { type SearchResultProduct, SearchResultRow } from "./_result-row.comp.client";
 
-const product = { id: 7, image: null, minimumPrice: 109000, slug: "visor-girls", title: "کلاه نقاب‌دار دخترانه" };
+const prices = {
+  basePrice: null,
+  discountPercent: null,
+  maximumPrice: 109_000,
+  minimumPrice: 109_000,
+  minimumTierPrice: null,
+  quantityPrices: [],
+};
 
-function render(query: string) {
+const product: SearchResultProduct = {
+  id: 7,
+  image: null,
+  inStock: true,
+  priceChange: null,
+  prices,
+  slug: "visor-girls",
+  title: "کلاه نقاب‌دار دخترانه",
+};
+
+function render(query: string, changes: Partial<SearchResultProduct> = {}) {
   return renderToStaticMarkup(
     <ListBox aria-label="پیشنهادها">
-      <SearchResultRow product={product} query={query} />
+      <SearchResultRow product={{ ...product, ...changes }} query={query} />
     </ListBox>,
   );
 }
@@ -43,6 +60,18 @@ test("the price is the base price in Persian digits with the toman sign", () => 
 
   assert.match(html, /۱۰۹٬۰۰۰/);
   assert.match(html, /<span class="sr-only">تومان<\/span>/);
+});
+
+test("a sale shows its price with the normal price struck through", () => {
+  const html = render("کلاه", { prices: { ...prices, basePrice: 109_000, discountPercent: 20, maximumPrice: 87_000, minimumPrice: 87_000 } });
+
+  assert.match(html, /۸۷٬۰۰۰/);
+  assert.match(html, /<del aria-hidden="false"[^>]*>.*۱۰۹٬۰۰۰<\/del>/);
+});
+
+test("a sold-out product says so", () => {
+  assert.match(render("کلاه", { inStock: false }), /ناموجود/);
+  assert.doesNotMatch(render("کلاه"), /ناموجود/);
 });
 
 test("keyboard focus adds an accent bar on the inline-start edge, with no transition", () => {

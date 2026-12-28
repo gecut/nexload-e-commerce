@@ -153,6 +153,25 @@ void test("the confirmation shows the consequence, the reason, the red button an
   assert.match(html, /<textarea[^>]*maxLength="500"/u);
 });
 
+void test("a confirmation can take a longer text and be no ending step", () => {
+  const html = renderToStaticMarkup(
+    <ConfirmBlock
+      busy={false}
+      confirmKind="main"
+      confirmLabel="بله، تأیید شود"
+      consequence="مشتری پاسخ را می‌بیند."
+      onCancel={noop}
+      onConfirm={noop}
+      reasonField={{ maxLength: 1_000, missing: "پاسخ را بنویسید." }}
+      reasonLabel="پاسخ"
+      refusal={null}
+    />,
+  );
+
+  assert.match(html, /<textarea[^>]*maxLength="1000"/u);
+  assert.match(html, /panel-button--main[^>]*>بله، تأیید شود</u);
+});
+
 void test("unsaved changes of the form stop a deed and its boxes, but not the way back", () => {
   const html = renderToStaticMarkup(
     <PanelBlockedProvider blocked="اول ذخیره کنید.">

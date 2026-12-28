@@ -27,11 +27,34 @@ test("a step that is not larger than the one before it is refused by its number"
   }
 });
 
-test("the price before a discount must be higher, also when only one of the two is sent", async () => {
-  const refusal = { message: "«قیمت قبل از تخفیف» باید از «قیمت فروش» بیشتر باشد. اگر تخفیف ندارید، آن را خالی بگذارید." };
+const sale = { saleFrom: "2026-12-27T08:00:00.000Z", salePrice: 80, saleUntil: "2026-12-28T08:00:00.000Z" };
 
-  await assert.rejects(save({ compareAtPrice: 100, price: 100 }), refusal);
-  await assert.rejects(save({ price: 200 }, { compareAtPrice: 150, price: 100 }), refusal);
-  await assert.doesNotReject(save({ compareAtPrice: null }, { compareAtPrice: 150, price: 200 }));
-  await assert.doesNotReject(save({ compareAtPrice: 300, price: 200 }));
+test("a model without a sale, or with a whole one below its price, is saved", async () => {
+  await assert.doesNotReject(save({ price: 100 }));
+  await assert.doesNotReject(save({ price: 100, saleFrom: null, salePrice: null, saleUntil: null }));
+  await assert.doesNotReject(save({ ...sale, price: 100 }));
+});
+
+test("a sale needs its price, its start and its end together, also when only one of them is sent", async () => {
+  const refusal = {
+    message: "برای حراج، قیمت، شروع و پایان آن را با هم پر کنید. اگر حراج ندارید، هر سه را خالی بگذارید.",
+    status: 400,
+  };
+
+  await assert.rejects(save({ price: 100, salePrice: 80 }), refusal);
+  await assert.rejects(save({ saleUntil: null }, { ...sale, price: 100 }), refusal);
+  await assert.doesNotReject(save({ saleFrom: null, salePrice: null, saleUntil: null }, { ...sale, price: 100 }));
+});
+
+test("the sale price must be lower than the price, also when only the price is sent", async () => {
+  const refusal = { message: "«قیمت حراج» باید از «قیمت فروش» کمتر باشد." };
+
+  await assert.rejects(save({ ...sale, price: 80 }), refusal);
+  await assert.rejects(save({ price: 70 }, { ...sale, price: 100 }), refusal);
+});
+
+test("a sale must end after it starts", async () => {
+  await assert.rejects(save({ ...sale, price: 100, saleUntil: sale.saleFrom }), {
+    message: "«پایان حراج» باید بعد از «شروع حراج» باشد.",
+  });
 });

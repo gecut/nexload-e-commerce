@@ -7,18 +7,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { announceSignedOut, formatNumber } from "@/shared/lib";
+import { announceSignedOut, formatMobile, formatNumber } from "@/shared/lib";
 import { browserApi } from "@/shared/lib/client";
 import { LinkButton, Ltr, Money, PageHeader } from "@/shared/ui";
 
 import type { ProfileOverviewData } from "./profile.types";
 
 import { ProfileNameForm } from "./_profile-name-form.comp.client";
+import { AccountSecuritySection } from "./_security-section.comp.client";
 import { AccountSurface } from "./surface.comp";
 
 export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
   const router = useRouter();
   const [data, setData] = useState(initial);
+
+  const updateUser = (change: Partial<ProfileOverviewData["user"]>) =>
+    setData((previous) => ({
+      ...previous,
+      user: { ...previous.user, ...change },
+    }));
 
   async function signOut() {
     await browserApi.auth.signOut({}).catch(() => undefined);
@@ -37,7 +44,7 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
           </Button>
         }
         className="pb-2"
-        description={<Ltr>{data.user.phone}</Ltr>}
+        description={<Ltr>{formatMobile(data.user.phone)}</Ltr>}
         title={data.user.displayName ?? "حساب من"}
       />
 
@@ -120,16 +127,18 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
           <Card.Content>
             <ProfileNameForm
               currentName={data.user.displayName ?? null}
-              onUpdated={(fullName) =>
-                setData((previous) => ({
-                  ...previous,
-                  user: { ...previous.user, displayName: fullName },
-                }))
-              }
+              onUpdated={(fullName) => updateUser({ displayName: fullName })}
             />
           </Card.Content>
         </AccountSurface>
       </div>
+
+      <AccountSecuritySection
+        hasPassword={data.user.hasPassword}
+        onPasswordSet={() => updateUser({ hasPassword: true })}
+        onPhoneChanged={(phone) => updateUser({ phone })}
+        phone={data.user.phone}
+      />
     </div>
   );
 }

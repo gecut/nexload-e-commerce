@@ -40,6 +40,11 @@ Paths are relative to `apps/cms/src`.
 | Cards of the start page and their layout                               | `admin/widgets/dashboard.config.ts`                                                                         |
 | Numbers, amounts, dates and mobiles for staff                          | `shared/lib/staff-format.util.ts`; days in `shared/lib/tehran-day.util.ts`                                  |
 | Raw colours and all sizes                                              | `admin/theme/tokens.css`                                                                                    |
+| Panel of an order, a custom order, a return request                    | `admin/order-actions`, `admin/custom-orders`, `admin/order-returns`; shared parts in `shared/ui`            |
+| Printed papers                                                         | `shared/ui/print-sheet.comp.tsx`; what stands on them beside the panel that prints them                     |
+| Sections, variants and defaults of the home page                       | `packages/schema/src/modules/content/home-sections.constants.ts`; the editor in `admin/home-page`           |
+| Customers who wait for a sold-out model                                | `admin/stock-alerts` (column and page of a model), `admin/widgets/awaited-variants.comp.tsx`                |
+| The whole logo in the list of brands                                   | `admin/lists/logo-cell.comp.client.tsx`                                                                     |
 
 One plugin, `shared/lib/admin-presentation-plugin.config.ts`, applies all of it. Its order 500 is chosen: after the SDK plugins (0), so their collections exist, and before the field and audit plugins of the preset (900 and 1000).
 
@@ -91,7 +96,7 @@ Red when wrong: the schema check, and `apps/cms/test/panel-texts.test.ts` for a 
 1. Add it in the entity with its Persian name.
 2. Decide its colour in `status-tones.constants.ts`. Grey needs no line. Orange (`waiting`) means that staff can act now.
 3. For orange, or for work in progress, add a row to `queues.constants.ts`. The menu, the start page and the list links follow from that row.
-4. For an order, extend `admin/order-actions/_next-step.util.ts` or `admin/custom-orders/_next-step.util.ts`.
+4. For an order or a return request, extend the `_next-step.util.ts` of its panel.
 5. Check the schema: a new value needs a migration, a new colour or queue does not.
 
 Red when wrong: `admin/work-queues/queues.constants.test.ts` («orange means a waiting queue and nothing else»), the test of the next step, and the type check of an exhaustive `match`.
@@ -125,14 +130,34 @@ Change it at its home from section 2 and in the copy file. The words staff use f
 
 Red when wrong: `pnpm check-design-tokens`; `apps/cms/test/theme-layers.test.ts`. No test sees an ugly page, so step 4 is part of the work.
 
-### Add or change an action on an order
+### Add or change an action on an order or a return
 
 1. The operation belongs to the CMS module and its contract. The panel only calls it.
 2. The view decides which actions exist. Draw the main action only when `view.actions` holds it.
 3. Run it with `run` of `useStaffPanel` (`shared/ui/staff-panel.hook.ts`), which allows one deed at a time. `panel.comp.tsx` loads and runs; the pure `_panel-view.comp.tsx` draws.
 4. Give it a `conflict` sentence when another person may have been faster. Give it `onLost` when sending twice would do the deed twice: the form then closes and forgets its amount.
 
-Red when wrong: the tests of the two `panel.comp.tsx` files.
+Red when wrong: the tests of the panels (`panel.comp.test.tsx`; for returns `_panel-view.comp.test.tsx`).
+
+### Change a printed paper
+
+An order has two papers: «چاپ فاکتور» and «چاپ برگه بسته‌بندی». A custom order has its workshop card.
+
+1. Lay it out with `PrintSheet`, `PrintSection` and `PrintLine`. The sheet stands beside the page and is seen only on paper.
+2. Read the order at the click, as `admin/order-actions/_print-order.comp.tsx` does, so a paper never shows older data. The amounts come from `orders.getStaffReceipt`; do not add them up in the panel.
+3. The invoice works in every status and says so when the order is not paid or is closed. A cancelled or expired order has no packing slip. The packing slip shows no price.
+
+Red when wrong: `shared/ui/print-sheet.comp.test.tsx`, `admin/order-actions/_print-order.comp.test.tsx`. No test sees the paper: look at the print preview.
+
+### Change the home page editor
+
+The home page is closed. Staff may order the sections, pick a ready-made variant, show or hide a section and change the banner photo. Everything else is code. Do not add a text, a colour or a free block: the owner decided this.
+
+1. Change the list in `home-sections.constants.ts`. A new section needs a Persian name, its variants and its default; the storefront has to draw it (`apps/web/src/modules/landing`).
+2. The rules stand at the fields (`modules/content/_home-page-rules.service.ts`), so a draft is refused too, with the sentence below its field.
+3. The preview shows the last saved draft at the size of a phone or a computer, on the address in `SITE_URL`.
+
+Red when wrong: `home-sections.service.test.ts` in `packages/schema`, `admin/home-page/section-list.comp.test.tsx`, and the type check of the storefront.
 
 ## 4. Traps
 
@@ -178,10 +203,16 @@ Leave these as they are, or ask the owner.
 | `customers.phone` looks locked by a CSS selector, not by `readOnly`           | Staff may create customers, and `readOnly` would lock the required phone of a new one |
 | «اصلاح کد رهگیری» is missing on a pickup order                                | Staff must not see a button without a use                                             |
 | An employee does not see the section «بازگشت وجه» of a payment                | Only admins may read refunds; an empty table would say that there is none             |
+| The invoice that an employee prints shows the refunds that were paid          | It is the paper of the customer, who sees them too. It names no bank account          |
+| Approving or closing a return moves no money and no stock                     | The shop pays by bank and counts what came back. The panel says so before each step   |
+| Support reads a return request and has no buttons                             | Only an admin decides, because a decision can cost money                              |
+| Only an admin deletes a brand, and only one without products                  | The database would empty the brand of every product without a word                    |
+| A model that is in a cart cannot be deleted                                   | The customer would lose the item without a word. Its alerts are deleted with it       |
+| A home page section without enough content is missing on the site             | An empty row looks broken. Its place in the editor stays                              |
 | The faults on the start page are no links                                     | The list would show other numbers than the last 24 hours                              |
 | «مشکلی دیده نشد.» is missing although no fault is listed                      | The SMS credit is 0 or was not read                                                   |
 | No sorting by column up to 768 px                                             | Newest first, tabs and search cover the daily work                                    |
-| The transfer date of a refund must lie between the day of the order and today | A wrong date would be stored for good                                                 |
+| The transfer date of a refund must lie between the day of the order and today | A wrong date would be stored for good. For a return it starts at the day it was asked |
 | The panel refuses a reduction greater than the total                          | The server has no lower limit yet                                                     |
 | Headings outside level 2 and 3 become level 3 when an article is saved        | The editor does the same after any edit; otherwise an old article cannot be published |
 | Raw provider codes on payment and SMS records                                 | Admins only, open text of the SDK                                                     |
@@ -215,7 +246,7 @@ As reported to the owner on 2026-12-26. Check the code before you act on a line,
 - No workflow runs `bun test`, and the image build does not run `generate:importmap` first (section 4, "Looking and building").
 - The server bundle of the storefront holds about 78 kB of `payload`, through a lazy import in `@nexload-sdk/payload-fields`.
 
-**Limits of Payload that staff may notice:** Latin digits in its counters and row names, a Latin comma in the search box, English texts in the API key dialog, long filter names, and the Tab key behind the open menu on a phone.
+**Limits of Payload that staff may notice:** Latin digits in its counters and row names, a Latin comma in the search box, English texts in the API key dialog, long filter names, Gregorian dates in the list of versions, the column «ID» in the refund list, and the Tab key behind the open menu on a phone. A new form shows the sentence of a wrong field only after the first refused save.
 
 Not looked at yet: Safari, Firefox, VoiceOver and a real phone.
 

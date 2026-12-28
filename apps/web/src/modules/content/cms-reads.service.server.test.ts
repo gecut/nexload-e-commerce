@@ -9,6 +9,9 @@ const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
 
 const cacheLifeCalls: string[] = [];
 let pageFailure: unknown = null;
+const defaultLandingFailure = new Error("CMS unavailable");
+const landingInputs: unknown[] = [];
+let readLanding = (): Promise<unknown> => Promise.reject(defaultLandingFailure);
 const loggedEvents: Array<{ durationMs: number; event: string }> = [];
 const cacheTagCalls: string[][] = [];
 const listArticlesInputs: unknown[] = [];
@@ -32,7 +35,11 @@ mock.module("@/shared/lib/cms.adapter.server", () => ({
   cms: {
     operations: {
       content: {
-        getLanding: () => Promise.reject(new Error("CMS unavailable")),
+        getLanding: (input: unknown) => {
+          landingInputs.push(input);
+
+          return readLanding();
+        },
         getPage: () => Promise.reject(pageFailure),
         getSiteChrome: () => new Promise((_resolve, reject) => {
           setTimeout(() => reject(new Error("CMS unavailable")), 20);
@@ -54,7 +61,7 @@ mock.module("@/shared/lib/cms.adapter.server", () => ({
 
 // Bun module mocks are process-wide and another test mocks this module, so the real one loads under a distinct specifier.
 const isolatedContentServer = "./cms-reads.service.server.ts?isolated";
-const { getArticleCategories, getArticles, getContentPage, getLandingData, getSiteChrome } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
+const { getArticleCategories, getArticles, getContentPage, getLandingData, getLandingPreview, getSiteChrome } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
 const { CMSOperationError } = await import("@nexload-sdk/payload-operations/errors");
 
 test("a CMS failure returns the fallback chrome under the short cache profile only and logs the measured duration once", async () => {
@@ -70,7 +77,7 @@ test("a CMS failure returns the fallback chrome under the short cache profile on
   assert.ok(logged.durationMs >= 15);
 });
 
-test("a CMS failure returns the empty landing under the short cache profile only and logs once", async () => {
+test("a CMS failure returns the default landing under the short cache profile only and logs once", async () => {
   cacheLifeCalls.length = 0;
   loggedEvents.length = 0;
 
@@ -78,9 +85,56 @@ test("a CMS failure returns the empty landing under the short cache profile only
 
   assert.deepEqual(landing.featuredProducts, []);
   assert.deepEqual(landing.latestArticles, []);
+  assert.deepEqual(landing.brands, []);
+  assert.equal(landing.home.heroVariant, "full");
+  assert.equal(landing.home.bannerImage, null);
+  assert.deepEqual(
+    landing.home.sections.map(({ key }) => key),
+    ["about", "brands", "categories", "products", "custom-order", "banner", "articles", "faq"],
+  );
   assert.equal(cacheLifeCalls.at(-1), "volatile");
   assert.equal(loggedEvents.length, 1);
   assert.equal(loggedEvents[0]?.event, "content.landing.failed");
+});
+
+test("the cached landing is refreshed by a change of the home page or of a brand", async () => {
+  cacheTagCalls.length = 0;
+  await getLandingData();
+
+  assert.ok(cacheTagCalls.flat().includes("global:home-page"));
+  assert.ok(cacheTagCalls.flat().includes("brands"));
+});
+
+test("the preview reads the draft with its token and stays out of every cache", async () => {
+  const draft = { home: { sections: [] } };
+  readLanding = () => Promise.resolve(draft);
+  cacheLifeCalls.length = 0;
+  cacheTagCalls.length = 0;
+  landingInputs.length = 0;
+
+  assert.deepEqual(await getLandingPreview("signed"), { landing: draft, state: "ready" });
+  assert.deepEqual(landingInputs, [{ previewToken: "signed" }]);
+  assert.deepEqual([...cacheLifeCalls, ...cacheTagCalls], []);
+});
+
+test("a refused preview token is an expected answer, so nothing is logged", async () => {
+  loggedEvents.length = 0;
+  readLanding = () => Promise.reject(
+    new CMSOperationError({ code: "FORBIDDEN", defined: true, message: "Forbidden", status: 403 }),
+  );
+
+  assert.deepEqual(await getLandingPreview("old"), { state: "denied" });
+  assert.equal(loggedEvents.length, 0);
+});
+
+test("a preview that the CMS cannot answer is unavailable, never the default page, and is logged once without the token", async () => {
+  loggedEvents.length = 0;
+  readLanding = () => Promise.reject(defaultLandingFailure);
+
+  assert.deepEqual(await getLandingPreview("secret-token"), { state: "unavailable" });
+  assert.equal(loggedEvents.length, 1);
+  assert.equal(loggedEvents[0]?.event, "content.landing_preview.failed");
+  assert.doesNotMatch(JSON.stringify(loggedEvents), /secret-token/);
 });
 
 test("a missing CMS page becomes null", async () => {

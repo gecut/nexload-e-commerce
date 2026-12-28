@@ -20,16 +20,21 @@ const shopTokens: Record<string, readonly string[]> = {
   "custom-order-deposit-paid": ["token"],
   "custom-order-balance-ready": ["token", "token2"],
   "custom-order-shipped": ["token", "token10", "token2"],
+  "return-approved": ["token"],
+  "return-rejected": ["token"],
+  "back-in-stock": ["token", "token10", "token20"],
+  "account-changed": ["token"],
   "admin-new-order": ["token", "token2"],
   "admin-order-cancelled": ["token"],
   "admin-refund-required": ["token", "token2"],
   "admin-low-stock": ["token", "token10", "token2"],
   "admin-sms-failing": ["token"],
   "admin-new-inquiry": ["token", "token10"],
+  "admin-new-return": ["token"],
 };
 
-test("defines exactly the 19 shop template keys", () => {
-  assert.equal(smsTemplates.names.length, 19);
+test("defines exactly the 24 shop template keys", () => {
+  assert.equal(smsTemplates.names.length, 24);
   assert.deepEqual([...smsTemplates.names].sort(), [...SMS_TEMPLATE_KEYS].sort());
 });
 

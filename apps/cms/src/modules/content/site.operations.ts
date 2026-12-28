@@ -1,19 +1,16 @@
-import type { PayloadRequest, Where } from "payload";
+import type { cmsOperations } from "@repo/contracts/cms";
 
-import { cmsOperations } from "@repo/contracts/cms";
 import { legalPageKeys } from "@repo/schema/content/legal-pages";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { catalogHandlers, toMedia } from "@/modules/catalog";
+import { toMedia } from "@/modules/catalog";
 import { readStoreSettings, type StoreSettings } from "@/modules/settings";
 import { relationId } from "@/shared/lib";
 
-import {
-  articleCardProjection,
-  articleCategoryProjection,
-  articleDetailProjection,
-} from "./_article.mapper";
+import { listPublishedArticles } from "./_article-listing.service";
+import { articleCategoryProjection, articleDetailProjection } from "./_article.mapper";
+import { getLanding } from "./_landing.operations";
 import { readContactChannels } from "./contact-channels.service";
 import { readLegalPages } from "./legal-pages.service";
 import { isEmptyRichText } from "./managed-global.service";
@@ -36,38 +33,6 @@ function trustBadges(trust: StoreSettings["trust"],) {
 // One entry per non-empty line, trimmed; null reads as no lines.
 function textLines(text: string | null,): string[] {
   return (text ?? "").split(/\r?\n/u,).map((line,) => line.trim(),).filter((line,) => line !== "",);
-}
-
-async function listPublishedArticles(
-  req: PayloadRequest,
-  input: { categorySlug?: string; page: number; pageSize: number; query?: string },
-) {
-  const filters: Where[] = [
-    { _status: { equals: "published", }, },
-    ...(input.categorySlug
-      ? [{ "category.slug": { equals: input.categorySlug, }, } satisfies Where]
-      : []),
-    { "category.active": { equals: true, }, },
-    ...(input.query ? [{ title: { contains: input.query, }, } satisfies Where] : []),
-  ];
-  const result = await req.payload.find({
-    collection: "articles",
-    depth: 1,
-    limit: input.pageSize,
-    overrideAccess: false,
-    page: input.page,
-    req,
-    sort: ["-publishedAt", "-id"],
-    where: { and: filters, },
-  });
-
-  return {
-    items: result.docs.map((article) => articleCardProjection(article, req.url)),
-    page: result.page ?? input.page,
-    pageSize: input.pageSize,
-    totalItems: result.totalDocs,
-    totalPages: result.totalPages,
-  };
 }
 
 export const contentHandlers: ContentHandlers = {
@@ -93,63 +58,7 @@ export const contentHandlers: ContentHandlers = {
     return articleDetailProjection(article, req.url);
   },
 
-  async getLanding({ req, }) {
-    const [navigation, settings, channels, featuredProducts, latestArticles, facets, faqs] = await Promise.all([
-      readNavigation(req),
-      readStoreSettings(req),
-      readContactChannels(req),
-      catalogHandlers.listStorefrontProducts({
-        errors: {},
-        input: {
-          page: 1,
-          pageSize: 8,
-          sort: "newest",
-          tags: [],
-        },
-        operation: {
-          definition: cmsOperations.catalog.listStorefrontProducts,
-          name: "catalog.listStorefrontProducts",
-          path: "/commerce/catalog/listStorefrontProducts",
-        },
-        req,
-      }),
-      listPublishedArticles(req, { page: 1, pageSize: 6, }),
-      catalogHandlers.listStorefrontFacets({
-        errors: {},
-        input: {},
-        operation: {
-          definition: cmsOperations.catalog.listStorefrontFacets,
-          name: "catalog.listStorefrontFacets",
-          path: "/commerce/catalog/listStorefrontFacets",
-        },
-        req,
-      }),
-      req.payload.find({
-        collection: "faqs",
-        depth: 0,
-        limit: 20,
-        overrideAccess: false,
-        req,
-        sort: "sortOrder",
-        where: { published: { equals: true, }, },
-      }),
-    ]);
-
-    return {
-      categories: facets.categories.filter((category) => category.showOnHome),
-      faqs: faqs.docs.map((faq) => ({
-        answer: faq.answer,
-        category: faq.category,
-        id: faq.id,
-        question: faq.question,
-      })),
-      contactChannels: channels.channels,
-      featuredProducts: featuredProducts.items,
-      latestArticles: latestArticles.items,
-      navigation,
-      storeName: settings.storeName,
-    };
-  },
+  getLanding,
 
   async getLegalPage({ errors, input, req, }) {
     const pages = await readLegalPages(req,);

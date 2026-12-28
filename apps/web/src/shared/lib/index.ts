@@ -4,6 +4,7 @@ export { clampQuantity } from "./clamp-quantity.util";
 export {
   formatDate,
   formatDecimal,
+  formatMobile,
   formatMoney,
   formatNumber,
   formatPaddedNumber,
@@ -25,7 +26,6 @@ export { announceSignedOut, signedOutEvent } from "./signed-out.util";
 export { singleFlight } from "./single-flight.util";
 export {
   brandAssets,
-  brandLogos,
   fallbackNavigation,
   portfolioImages,
   siteAssets,

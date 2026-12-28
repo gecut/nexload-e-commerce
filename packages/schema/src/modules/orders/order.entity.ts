@@ -76,7 +76,7 @@ export const orderStatuses = [
 ] as const;
 
 // The actions an order summary offers its customer; the CMS lifecycle and the order contracts use the same list.
-export const orderCustomerActions = ["cancel", "pay", "submit-refund-destination"] as const;
+export const orderCustomerActions = ["cancel", "pay", "request-return", "submit-refund-destination"] as const;
 
 export const orderBounds = {
   cancellationReason: { maxLength: 500, },

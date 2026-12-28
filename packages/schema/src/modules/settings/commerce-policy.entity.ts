@@ -1,23 +1,12 @@
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { canonicalMoney } from "../fields/index";
+import { returnReasonLabels, returnReasons } from "../returns/index";
 
 // The value lists and bounds the fields accept; the CMS reader builds its schema from the same constants.
-export const returnReasons = [
-  "defect",
-  "wrong-item",
-  "size",
-  "change-of-mind"
-] as const;
-
 export const returnWindowStarts = [
   "delivered",
   "shipped"
-] as const;
-
-export const shippingPayers = [
-  "shop",
-  "customer"
 ] as const;
 
 export const customerCancelStages = [
@@ -27,7 +16,7 @@ export const customerCancelStages = [
 
 export const commercePolicyBounds = {
   returns: {
-    windowDays: { minimum: 0, maximum: 60, },
+    windowDays: { minimum: 1, maximum: 60, },
     conditionText: { maxLength: 1000, },
   },
   inventory: { lowStockThreshold: { minimum: 0, maximum: 100_000, }, },
@@ -45,15 +34,12 @@ export const commercePolicyDefaults = {
     windowStartsAt: "delivered",
     conditionText: "کالا باید استفاده‌نشده و در بسته‌بندی اولیه باشد.",
     excludedCategories: [] as number[],
-    excludeCustomMade: true,
-    defectShippingPaidBy: "shop",
-    changeOfMindShippingPaidBy: "customer",
     acceptedReasons: [...returnReasons],
   },
   cancellation: { customerCancelUntil: "paid", reasonRequired: true, },
   shipping: { freeShippingThreshold: null, },
   reviews: { buyersOnly: true, storeReviewsEnabled: false, approvalRequired: true, },
-  inventory: { lowStockThreshold: 5, hideOutOfStock: false, },
+  inventory: { lowStockThreshold: 5, },
   cart: { maxQuantityPerLine: 1000, cartLifetimeDays: 30, },
 } as const;
 
@@ -64,13 +50,13 @@ export const commercePolicyEntity = defineEntity({
   name: "CommercePolicy",
   fields: {
     returns: field.group({
-      payload: { label: "مرجوعی", },
+      payload: { label: "بازگرداندن کالا", },
       fields: {
         enabled: field.boolean({
           defaultValue: defaults.returns.enabled,
           payload: {
-            label: "مرجوعی فعال است",
-            admin: { description: "اگر خاموش باشد، مشتری نمی‌تواند درخواست مرجوعی ثبت کند.", },
+            label: "مشتری بتواند درخواست بازگرداندن کالا بدهد",
+            admin: { description: "اگر خاموش باشد، مشتری فرم درخواست را نمی‌بیند. درخواست‌های قبلی می‌مانند.", },
           },
         }),
         windowDays: field.number({
@@ -78,74 +64,44 @@ export const commercePolicyEntity = defineEntity({
           ...bounds.returns.windowDays,
           integer: true,
           payload: {
-            label: "مهلت مرجوعی (روز)",
-            admin: { description: "تعداد روز مهلت مرجوعی از زمان تحویل یا ارسال", },
+            label: "مهلت درخواست (روز)",
+            admin: { description: "از ۱ تا ۶۰ روز. مشتری تا پایان روز آخر فرصت دارد. اگر خالی بماند، ۷ روز است.", },
           },
         }),
         windowStartsAt: field.select({
           defaultValue: defaults.returns.windowStartsAt,
           labels: { delivered: "تحویل به مشتری", shipped: "ارسال سفارش", },
-          payload: {
-            label: "شروع مهلت مرجوعی",
-            admin: { description: "مهلت مرجوعی از زمان تحویل سفارش یا از زمان ارسال آن شروع می‌شود.", },
-          },
+          payload: { label: "مهلت از چه زمانی شروع شود؟", },
           values: returnWindowStarts,
+        }),
+        acceptedReasons: field.select({
+          defaultValue: [...defaults.returns.acceptedReasons],
+          hasMany: true,
+          labels: returnReasonLabels,
+          payload: {
+            label: "دلیل‌های قابل قبول",
+            admin: { description: "مشتری فقط یکی از همین دلیل‌ها را انتخاب می‌کند. اگر خالی بماند، مشتری نمی‌تواند درخواست بدهد.", },
+          },
+          values: returnReasons,
+        }),
+        excludedCategories: field.relationship({
+          hasMany: true,
+          payload: {
+            label: "دسته‌بندی‌هایی که پس گرفته نمی‌شوند",
+            admin: { description: "محصولات زیردسته‌ها هم پس گرفته نمی‌شوند.", },
+          },
+          relationTo: "categories",
         }),
         conditionText: field.textarea({
           defaultValue: defaults.returns.conditionText,
           ...bounds.returns.conditionText,
           payload: {
-            label: "شرایط مرجوعی",
-            admin: { description: "متنی که قبل از ثبت درخواست به مشتری نشان داده می‌شود؛ حداکثر ۱۰۰۰ نویسه.", },
+            label: "شرایط بازگرداندن کالا",
+            admin: {
+              description:
+                "مشتری این متن را قبل از فرم می‌خواند. بنویسید هزینه پست با چه کسی است. حداکثر ۱۰۰۰ حرف.",
+            },
           },
-        }),
-        excludedCategories: field.relationship({
-          hasMany: true,
-          payload: {
-            label: "دسته‌های غیرقابل مرجوعی",
-            admin: { description: "کالاهای این دسته‌ها مشمول مرجوعی نمی‌شوند.", },
-          },
-          relationTo: "categories",
-        }),
-        excludeCustomMade: field.boolean({
-          defaultValue: defaults.returns.excludeCustomMade,
-          payload: {
-            label: "کالای سفارشی‌ساز غیرقابل مرجوعی است",
-            admin: { description: "کالاهایی که بنا به سفارش مشتری ساخته می‌شوند مشمول مرجوعی نیستند.", },
-          },
-        }),
-        defectShippingPaidBy: field.select({
-          defaultValue: defaults.returns.defectShippingPaidBy,
-          labels: { customer: "مشتری", shop: "فروشگاه", },
-          payload: {
-            label: "هزینه ارسال مرجوعی کالای معیوب",
-            admin: { description: "پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل عیب کالا", },
-          },
-          values: shippingPayers,
-        }),
-        changeOfMindShippingPaidBy: field.select({
-          defaultValue: defaults.returns.changeOfMindShippingPaidBy,
-          labels: { customer: "مشتری", shop: "فروشگاه", },
-          payload: {
-            label: "هزینه ارسال مرجوعی انصراف از خرید",
-            admin: { description: "پرداخت‌کننده هزینه ارسال در مرجوعی به‌دلیل انصراف از خرید", },
-          },
-          values: shippingPayers,
-        }),
-        acceptedReasons: field.select({
-          defaultValue: [...defaults.returns.acceptedReasons],
-          hasMany: true,
-          labels: {
-            "change-of-mind": "انصراف از خرید",
-            defect: "عیب کالا",
-            size: "نامناسب بودن اندازه",
-            "wrong-item": "ارسال کالای اشتباه",
-          },
-          payload: {
-            label: "دلایل قابل قبول مرجوعی",
-            admin: { description: "مشتری فقط می‌تواند یکی از دلایل انتخاب‌شده را برای مرجوعی ثبت کند.", },
-          },
-          values: returnReasons,
         }),
       },
     }),
@@ -210,10 +166,6 @@ export const commercePolicyEntity = defineEntity({
                 "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.",
             },
           },
-        }),
-        hideOutOfStock: field.boolean({
-          defaultValue: defaults.inventory.hideOutOfStock,
-          payload: { label: "پنهان کردن کالاهای ناموجود", },
         }),
       },
     }),

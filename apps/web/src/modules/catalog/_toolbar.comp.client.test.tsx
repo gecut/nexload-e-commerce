@@ -17,7 +17,7 @@ function renderPendingToolbar() {
     <OverlayProvider>
       <CatalogDataContext
         value={{
-          facets: { categories: [], priceRange: null, tags: [] },
+          facets: { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] },
           quantityOptions: [{ quantity: 6, savingPercent: 10 }],
           resultPage: 1,
           totalItems: 3,
@@ -28,9 +28,12 @@ function renderPendingToolbar() {
           value={{
             error: null,
             filters: {
+              brand: [],
               category: null,
+              inStock: false,
               max: null,
               min: null,
+              onSale: false,
               page: 1,
               q: "",
               qty: 1,
@@ -60,8 +63,8 @@ function buttons(html: string) {
 test("a pending update keeps the sort and mobile filter buttons focusable", () => {
   const found = buttons(renderPendingToolbar());
 
-  // Three desktop sort buttons and two mobile triggers (filters, sort).
-  assert.equal(found.length, 5);
+  // Four desktop sort buttons and two mobile triggers (filters, sort).
+  assert.equal(found.length, 6);
   for (const button of found) {
     assert.doesNotMatch(button, /\sdisabled(="")?[\s/>]/);
     assert.match(button, /aria-disabled="true"/);

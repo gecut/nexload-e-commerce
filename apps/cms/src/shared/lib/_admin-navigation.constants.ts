@@ -31,6 +31,7 @@ export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
   "product-variants": "محصولات و تخفیف",
   categories: "محصولات و تخفیف",
   tags: "محصولات و تخفیف",
+  brands: "محصولات و تخفیف",
   media: "محصولات و تخفیف",
   discounts: "محصولات و تخفیف",
 
@@ -69,6 +70,7 @@ export const adminCollectionGroups: Record<string, AdminNavGroup | false> = {
 export const adminGlobalGroups: Record<string, AdminNavGroup> = {
   "custom-order-settings": "گزینه‌های سفارش اختصاصی",
 
+  "home-page": "محتوای سایت",
   navigation: "محتوای سایت",
   "contact-channels": "محتوای سایت",
   "legal-pages": "محتوای سایت",

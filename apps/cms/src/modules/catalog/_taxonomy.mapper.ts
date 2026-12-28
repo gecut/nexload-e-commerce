@@ -10,6 +10,9 @@ export function toCatalogCategory(category: Category, requestURL?: string) {
     id: category.id,
     image: toMedia(category.image, requestURL),
     parentId: category.parent == null ? null : relationId(category.parent),
+    // An empty text means the automatic one, as null does.
+    seoDescription: category.seoDescription || null,
+    seoTitle: category.seoTitle || null,
     showOnHome: category.showOnHome ?? false,
     slug: category.slug,
     title: category.title,

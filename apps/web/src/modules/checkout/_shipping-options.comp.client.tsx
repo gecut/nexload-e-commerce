@@ -25,6 +25,8 @@ export type CheckoutShippingOption = {
 export type CheckoutShippingOptionsProps = {
   /** As `CheckoutAddressOptions`: `soft` in the checkout card, `option` on the open builder page. */
   appearance?: "option" | "soft";
+  /** The choice is made, for example because the order is already placed. */
+  isDisabled?: boolean;
   methods: ReadonlyArray<CheckoutShippingOption>;
   onChange: (shippingMethodId: string) => void;
   value: string;
@@ -37,6 +39,7 @@ export type CheckoutShippingOptionsProps = {
  */
 export function CheckoutShippingOptions({
   appearance = "soft",
+  isDisabled = false,
   methods,
   onChange,
   value,
@@ -57,6 +60,7 @@ export function CheckoutShippingOptions({
     <RadioGroup
       aria-label="روش ارسال"
       className={`${appearance === "option" ? "mt-3" : "mt-5"} grid gap-3`}
+      isDisabled={isDisabled}
       name="shipping"
       onChange={onChange}
       value={value}

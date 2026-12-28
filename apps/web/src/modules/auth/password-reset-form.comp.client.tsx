@@ -10,15 +10,16 @@ import { useState } from "react";
 import type { StatusMessageTone } from "@/shared/ui";
 
 import { authReturnParam, formatNumber, getSafeReturnUrl } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi } from "@/shared/lib/client";
 import { StatusMessage } from "@/shared/ui";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { authDestination } from "./_destination.util";
-import { OTP_LENGTH } from "./_otp-length.constants";
 import { OtpSlots } from "./_otp-slots.comp";
 import { useSignInCompletion } from "./_sign-in-completion.hook.client";
+import { signInRefusal } from "./_sign-in-refusal.util";
 import { AuthField } from "./field.comp.client";
+import { OTP_LENGTH } from "./otp-length.constants";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
@@ -89,7 +90,7 @@ export function PasswordResetForm() {
 
       completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
+      setMessage({ text: signInRefusal(error, "code"), tone: "danger" });
       setPending(false);
     }
   }

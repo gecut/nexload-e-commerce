@@ -146,6 +146,38 @@ if (!payload) {
     assert.equal(await rebuildCount(), baseline + 1);
   });
 
+  test("a brand that changes its name or address rebuilds the index once, another logo does not", async () => {
+    const startedAt = new Date().toISOString();
+    const context = { skipRevalidate: true, };
+    const rebuildCount = async () => (await payload.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { type: { equals: "search.catalog.rebuild", }, },
+    })).totalDocs;
+    const brand = await payload.create({
+      collection: "brands",
+      context,
+      data: { slug: `brand-${randomUUID()}`, slugLock: false, title: "برند", },
+      overrideAccess: true,
+    });
+    const baseline = await rebuildCount();
+
+    cleanup.push(() => payload.delete({ collection: "brands", id: brand.id, overrideAccess: true, }));
+    cleanup.push(() => payload.delete({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { createdAt: { greater_than_equal: startedAt, }, type: { equals: "search.catalog.rebuild", }, },
+    }));
+    for (const [data, rebuilds] of [
+      [{ title: "برند تازه", }, 1],
+      [{ slug: `brand-${randomUUID()}`, }, 2],
+      [{ logo: null, }, 2]
+    ] as const) {
+      await payload.update({ collection: "brands", context, data, id: brand.id, overrideAccess: true, });
+      assert.equal(await rebuildCount(), baseline + rebuilds);
+    }
+  });
+
   test("deleting a product enqueues a product sync row", async () => {
     const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
     const productId = typeof variant.product === "number" ? variant.product : variant.product.id;

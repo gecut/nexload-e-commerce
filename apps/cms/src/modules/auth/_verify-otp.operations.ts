@@ -1,15 +1,14 @@
-import { sql } from "@payloadcms/db-postgres";
 import { type cmsOperations } from "@repo/contracts/cms";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
-import { postgresTransaction } from "@/shared/lib";
-
 import {
+  consumeChallenge,
   consumeChallengeAttempt,
   matchesChallengeDigest,
+  signInPurpose,
   signVerificationToken,
 } from "./_challenge.service";
 import { customerDisplayName, isCustomerProfileComplete } from "./customer-profile.util";
@@ -39,8 +38,10 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
     },
   });
   const challenge = challenges.docs[0];
+  const purpose = signInPurpose(challenge?.purpose);
 
-  if (!challenge || Date.parse(challenge.expiresAt) <= Date.now()) {
+  // Refused before the attempt is counted: a code of the account change stays good for its own step.
+  if (!challenge || !purpose || Date.parse(challenge.expiresAt) <= Date.now()) {
     throw errors.UNAUTHORIZED();
   }
 
@@ -63,22 +64,15 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
       throw errors.UNAUTHORIZED();
     }
 
-    const consumed = await postgresTransaction(req).execute<{ id: number }>(sql`
-        UPDATE auth_challenges
-        SET consumed_at = now(), updated_at = now()
-        WHERE id = ${challenge.id}
-          AND consumed_at IS NULL
-          AND expires_at > now()
-        RETURNING id
-      `);
+    if (!(await consumeChallenge(req, challenge.id))) throw errors.UNAUTHORIZED();
 
-    if (consumed.rows.length !== 1) throw errors.UNAUTHORIZED();
-
+    // Phone, status and session version come from one read, which needs `overrideAccess`: a phone change that commits
+    // after it leaves the old version in the answer, and `requireCustomer` refuses that session.
     const customers = await req.payload.find({
       collection: "customers",
       depth: 0,
       limit: 1,
-      overrideAccess: false,
+      overrideAccess: true,
       req,
       where: { phone: { equals: phone } },
     });
@@ -87,6 +81,7 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
     if (existing && existing.status !== "active") {
       throw errors.UNAUTHORIZED();
     }
+    const sessionVersion = existing?.sessionVersion ?? 1;
     const customer =
       existing
         ? existing.phoneVerifiedAt
@@ -95,7 +90,7 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
               collection: "customers",
               data: { phoneVerifiedAt: new Date().toISOString() },
               id: existing.id,
-              overrideAccess: false,
+              overrideAccess: true,
               req,
               user: req.user,
             })
@@ -104,10 +99,10 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
             data: {
               phone,
               phoneVerifiedAt: new Date().toISOString(),
-              sessionVersion: 1,
+              sessionVersion,
               status: "active",
             },
-            overrideAccess: false,
+            overrideAccess: true,
             req,
             user: req.user,
           });
@@ -119,19 +114,9 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
         customer: customer.id,
       },
       id: challenge.id,
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
-
-    // The session version is not readable through access control.
-    const { sessionVersion } = await req.payload.findByID({
-      collection: "customers",
-      depth: 0,
-      id: customer.id,
       overrideAccess: true,
       req,
-      select: { sessionVersion: true },
+      user: req.user,
     });
 
     if (started) await commitTransaction(req);
@@ -145,7 +130,8 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
       userId: customer.id,
       verificationToken: signVerificationToken({
         expiresAt: Date.now() + 10 * 60_000,
-        purpose: challenge.purpose === "login" ? "login" : "set-password",
+        purpose,
+        sessionVersion,
         userId: customer.id,
       }),
     };

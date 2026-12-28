@@ -21,7 +21,11 @@ const customOrderSteps: readonly CustomOrderStep[] = [
  */
 export function CustomOrderBand() {
   return (
-    <section aria-labelledby="custom-order-heading" className="site-container py-section">
+    <section
+      aria-labelledby="custom-order-heading"
+      className="site-container py-section scroll-mt-header"
+      id="custom-order"
+    >
       <div className="bg-surface-secondary/60 rounded-surface gap-block flex flex-col-reverse overflow-hidden p-6 sm:p-8 lg:flex-row lg:items-center lg:p-12">
         <div className="min-w-0 flex-1">
           <h2 className="type-section-title font-semibold text-balance" id="custom-order-heading">

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   articleCategoryTags,
   articleTags,
+  brandTags,
   categoryTags,
   contactChannelsTags,
   faqTags,
@@ -14,6 +15,7 @@ import {
   productRelationTags,
   reviewTags,
   shippingMethodTags,
+  smsSettingsTags,
   storeSettingsTags,
   tagCollectionTags,
 } from "./cache-tags.util";
@@ -57,6 +59,10 @@ test("a tag invalidates the catalog tag list", () => {
   assert.deepEqual(tagCollectionTags(), ["catalog", "tags",],);
 });
 
+test("a brand invalidates the catalog and the brand list", () => {
+  assert.deepEqual(brandTags(), ["catalog", "brands",],);
+});
+
 test("a page invalidates content and its own slug", () => {
   assert.deepEqual(pageTags({ slug: "terms", },), ["content", "page:terms",],);
 });
@@ -90,6 +96,10 @@ test("navigation invalidates the navigation tag", () => {
 
 test("store settings invalidate catalog and content", () => {
   assert.deepEqual(storeSettingsTags(), ["catalog", "content", "store-settings",],);
+});
+
+test("the SMS settings invalidate the catalog, whose pages offer the back-in-stock request", () => {
+  assert.deepEqual(smsSettingsTags(), ["catalog",],);
 });
 
 test("a review invalidates its product reviews and the product", () => {

@@ -21,7 +21,6 @@ const productSchema = z.object({
   basePrice: z.number().int().nonnegative(),
   category: z.string().min(1),
   colors: z.array(z.string()).min(1),
-  compareAtPrice: z.number().int().positive().optional(),
   customizable: z.boolean(),
   customizationMethods: z.array(z.string()),
   description: z.array(z.string().min(1)).min(1),
@@ -128,7 +127,7 @@ export async function loadSourceData() {
   return {
     posts: blogSourceSchema.parse(blog).posts,
     // A product the category tree does not file (a four-season bag, not a hat) cannot be
-    // published, so neither seed creates it.
+    // published, so the seed does not create it.
     products: productSourceSchema.parse(products).products
       .filter((product) => seedCategoryKeys(product).length > 0),
   };

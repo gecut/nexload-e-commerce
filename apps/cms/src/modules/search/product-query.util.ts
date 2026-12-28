@@ -6,13 +6,16 @@ import type { ProductSearchRequest } from "./product-index.types";
 
 /** The parsed `listStorefrontProducts` input fields the index request reads. */
 export type ListStorefrontProductsInput = {
+  brands: string[];
   category?: string | undefined;
+  inStock: boolean;
   maximumPrice?: number | undefined;
   minimumPrice?: number | undefined;
+  onSale: boolean;
   page: number;
   pageSize: number;
   query?: string | undefined;
-  sort: "newest" | "price-asc" | "price-desc";
+  sort: "best-selling" | "newest" | "price-asc" | "price-desc";
   tags: string[];
 };
 
@@ -46,13 +49,17 @@ export function toProductSearchRequest(input: ListStorefrontProductsInput): Prod
   return {
     filter: [
       ...(input.category ? [`categorySlugs = ${quoteFilterValue(input.category)}`] : []),
+      ...(input.brands.length > 0 ? [`brandSlug IN [${input.brands.map(quoteFilterValue).join(", ")}]`] : []),
       ...input.tags.map((tag) => `tagSlugs = ${quoteFilterValue(tag)}`),
-      ...priceFilter(input.minimumPrice, input.maximumPrice)
+      ...priceFilter(input.minimumPrice, input.maximumPrice),
+      ...(input.inStock ? ["inStock = true"] : []),
+      ...(input.onSale ? ["onSale = true"] : [])
     ],
     page: input.page,
     pageSize: input.pageSize,
     sort: match(input.sort)
       .with("newest", () => [])
+      .with("best-selling", () => ["salesScore:desc", "createdAt:desc"])
       .with("price-asc", () => ["minPrice:asc"])
       .with("price-desc", () => ["minPrice:desc"])
       .exhaustive(),

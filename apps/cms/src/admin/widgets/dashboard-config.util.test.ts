@@ -22,9 +22,10 @@ const everybody = [
   ["ongoing-work", "small"],
   ["oldest-orders", "medium"],
   ["low-stock", "medium"],
+  ["awaited-variants", "full"],
 ];
 
-void test("everybody on the staff sees the work first, then the oldest orders beside the low stock", async () => {
+void test("everybody on the staff sees the work first, then the oldest orders beside the low stock, then who waits", async () => {
   assert.deepEqual(await layoutFor("employee"), everybody);
 });
 
@@ -43,7 +44,7 @@ void test("the layout names only registered widgets", async () => {
   for (const [slug] of await layoutFor("admin")) assert.ok(registered.includes(slug as string));
 });
 
-void test("the built config has the title with the search, the seven cards and their layout", async () => {
+void test("the built config has the title with the search, the eight cards and their layout", async () => {
   const { admin } = await configPromise;
   const built = admin.dashboard.widgets.map(({ slug }) => slug);
 
@@ -51,7 +52,8 @@ void test("the built config has the title with the search, the seven cards and t
   assert.equal(admin.dashboard.defaultLayout, shopDashboard.defaultLayout);
   // The last one is Payload's own. It must not reach the array of the shop, so the config gets a copy.
   assert.deepEqual(built, [
-    "waiting-work", "ongoing-work", "oldest-orders", "low-stock", "income", "best-sellers", "system-health", "collections",
+    "waiting-work", "ongoing-work", "oldest-orders", "low-stock", "awaited-variants", "income", "best-sellers",
+    "system-health", "collections",
   ]);
-  assert.equal(shopDashboard.widgets.length, 7);
+  assert.equal(shopDashboard.widgets.length, 8);
 });

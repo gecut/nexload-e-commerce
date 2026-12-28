@@ -11,7 +11,8 @@ export type FaqCategoryFilterProps = {
 /**
  * One-of-many category chips that filter the FAQ list. A single-selection
  * toggle group, not tabs: the filtered list sits in another column, so there
- * is no tab panel for a tab to control.
+ * is no tab panel for a tab to control. The row starts at the start edge: a centred row that overflows on a phone
+ * would cut its first chip where no scroll reaches it.
  */
 export function FaqCategoryFilter({
   categories,
@@ -21,7 +22,7 @@ export function FaqCategoryFilter({
   return (
     <ToggleButtonGroup
       aria-label="دسته‌بندی موضوعی پرسش‌ها"
-      className="hide-scrollbar -mx-1 flex w-auto gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap"
+      className="hide-scrollbar -mx-1 flex w-auto justify-start gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap"
       disallowEmptySelection
       isDetached
       onSelectionChange={(keys) => {

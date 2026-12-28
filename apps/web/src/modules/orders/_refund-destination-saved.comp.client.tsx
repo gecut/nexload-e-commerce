@@ -24,6 +24,8 @@ export function RefundDestinationSaved() {
     // once, then the text.
     <div
       aria-labelledby={titleId}
+      // The focus indicator follows the corners of the message inside.
+      className="rounded-soft-lg"
       ref={region}
       role="group"
       tabIndex={-1}

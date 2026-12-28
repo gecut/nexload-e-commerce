@@ -1,5 +1,6 @@
 import type { CustomOrderDetail } from "@repo/contracts/custom-orders";
 
+import { formatMobile } from "@/shared/lib";
 import { CodeText, Ltr, SectionHeader } from "@/shared/ui";
 
 export type CustomOrderShippingProps = Pick<
@@ -49,7 +50,7 @@ export function CustomOrderShipping({
           </p>
           <p className="type-caption text-muted">
             {/* A Persian comma, not a middle dot: `·` next to a Persian digit reads as the zero «۰». */}
-            <Ltr>{address.phone}</Ltr>، <Ltr>{address.postalCode}</Ltr>
+            <Ltr>{formatMobile(address.phone)}</Ltr>، <Ltr>{address.postalCode}</Ltr>
           </p>
         </div>
       </div>

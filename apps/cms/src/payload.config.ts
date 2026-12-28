@@ -11,6 +11,7 @@ import { shopDashboard } from "@/admin/widgets/dashboard.config";
 import { AuthChallenges, authHandlers, Customers, ServiceAccounts, Staff } from "@/modules/auth";
 import { cartHandlers, CartItems, Carts } from "@/modules/carts";
 import {
+  Brands,
   catalogHandlers,
   Categories,
   Media,
@@ -19,6 +20,8 @@ import {
   Products,
   ProductTags,
   ProductVariants,
+  saleBoundariesJob,
+  salesScoreJob,
   Tags,
 } from "@/modules/catalog";
 import {
@@ -35,6 +38,7 @@ import {
   ContactChannelsGlobal,
   contentHandlers,
   Faqs,
+  HomePageGlobal,
   LegalPagesGlobal,
   Navigation,
   Pages,
@@ -71,10 +75,12 @@ import {
   PaymentSettlements,
 } from "@/modules/payments";
 import { PaymentRefunds } from "@/modules/refunds";
+import { OrderReturns, returnHandlers, ReturnPhotos } from "@/modules/returns";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { searchSyncJob } from "@/modules/search";
 import { CommercePolicyGlobal } from "@/modules/settings";
 import { createShopSmsPlugin, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
+import { stockAlertHandlers, StockAlerts, stockAlertsJob } from "@/modules/stock-alerts";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   adminPresentationPlugin,
@@ -85,6 +91,8 @@ import {
   configurePersianValidation,
   createShopEditor,
   instrumentCmsOperationHandlers,
+  RETURN_OPERATION_MAX_BODY_BYTES,
+  returnPhotoOperationAccess,
   serviceOperationAccess,
 } from "@/shared/lib";
 import { type CMSOperationHandlers, createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
@@ -96,6 +104,7 @@ const jobs: JobsConfig = {
   autoRun: [
     { queue: "default", },
     { queue: "commerce-orders", },
+    { queue: "commerce-catalog", },
     { queue: "commerce-notifications", },
     { queue: "commerce-notifications-sms", },
     { queue: PAYMENT_QUEUE, },
@@ -107,7 +116,10 @@ const jobs: JobsConfig = {
     customOrderExpiryJob,
     notificationProjectorJob,
     smsHealthJob,
-    searchSyncJob
+    searchSyncJob,
+    saleBoundariesJob,
+    salesScoreJob,
+    stockAlertsJob
   ],
 };
 
@@ -123,8 +135,10 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   notifications: { ...notificationHandlers, },
   orders: { ...orderHandlers, },
   payments: { ...paymentHandlers, },
+  returns: { ...returnHandlers, },
   reviews: { ...reviewHandlers, },
   sms: { ...smsHandlers, },
+  stockAlerts: { ...stockAlertHandlers, },
   wishlist: { ...wishlistHandlers, },
 };
 
@@ -146,6 +160,9 @@ const {
   replaceFile: replaceCustomOrderFileHandler,
   ...customOrderOperationHandlers
 } = cmsOperationHandlers.customOrders;
+// The same for the photos of a return request, with a limit of its own.
+const { create: createReturnOperation, ...returnOperations } = cmsOperations.returns;
+const { create: createReturnHandler, ...returnOperationHandlers } = cmsOperationHandlers.returns;
 
 const operationEndpoints = [
   ...createPayloadEndpoints({
@@ -154,8 +171,8 @@ const operationEndpoints = [
       overrides: cmsOperationAccess,
     },
     basePath: "/commerce",
-    handlers: { ...cmsOperationHandlers, customOrders: customOrderOperationHandlers, },
-    operations: { ...cmsOperations, customOrders: customOrderOperations, },
+    handlers: { ...cmsOperationHandlers, customOrders: customOrderOperationHandlers, returns: returnOperationHandlers, },
+    operations: { ...cmsOperations, customOrders: customOrderOperations, returns: returnOperations, },
   }),
   ...createPayloadEndpoints({
     access: {
@@ -167,6 +184,16 @@ const operationEndpoints = [
     maxBodyBytes: ARTWORK_OPERATION_MAX_BODY_BYTES,
     operations: { customOrders: { create: createCustomOrderOperation, replaceFile: replaceCustomOrderFileOperation, }, },
   }),
+  ...createPayloadEndpoints({
+    access: {
+      default: serviceOperationAccess,
+      overrides: returnPhotoOperationAccess,
+    },
+    basePath: "/commerce",
+    handlers: { returns: { create: createReturnHandler, }, },
+    maxBodyBytes: RETURN_OPERATION_MAX_BODY_BYTES,
+    operations: { returns: { create: createReturnOperation, }, },
+  }),
 ];
 
 export const commerceCollections = [
@@ -176,6 +203,7 @@ export const commerceCollections = [
   AuthChallenges,
   Media,
   Categories,
+  Brands,
   Products,
   ProductVariants,
   ProductCategories,
@@ -186,6 +214,7 @@ export const commerceCollections = [
   Carts,
   CartItems,
   WishlistItems,
+  StockAlerts,
   ShippingMethods,
   Discounts,
   DiscountProducts,
@@ -197,6 +226,8 @@ export const commerceCollections = [
   Payments,
   PaymentRefunds,
   PaymentSettlements,
+  OrderReturns,
+  ReturnPhotos,
   Reviews,
   Notifications,
   ArticleCategories,
@@ -217,6 +248,7 @@ export const commerceCollections = [
 ];
 
 export const commerceGlobals = [
+  HomePageGlobal,
   Navigation,
   ContactChannelsGlobal,
   StoreSettingsGlobal,
@@ -270,7 +302,7 @@ export default buildConfig({
     ...nexloadPreset({
       audit: {
         // these collections are written by jobs on every event; auditing them only adds log volume
-        exclude: ["outbox-events", "auth-challenges", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks"],
+        exclude: ["outbox-events", "auth-challenges", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks", "stock-alerts"],
       },
     }),
     createShopSmsPlugin(),

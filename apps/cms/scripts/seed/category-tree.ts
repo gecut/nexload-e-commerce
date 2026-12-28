@@ -1,10 +1,12 @@
 import type { SourceProduct } from "./source-data";
 
 // The storefront category tree (owner decision 2026-12-08): two seasons, each split by who
-// wears the hat. Both seeds create exactly these rows and file every product by this table.
+// wears the hat. The seed creates exactly these rows and files every product by this table.
 export type SeedCategoryNode = {
   key: string
   parentKey: null | string
+  /** The product whose first photo shows the category. */
+  photoOf: string
   showOnHome: boolean
   slug: string
   sortOrder: number
@@ -22,10 +24,30 @@ const seasons = [
   { key: "winter", slug: "winter", title: "زمستانی", parentTitle: "کلاه زمستانی", },
 ] as const;
 
+const photoByKey: Record<string, string> = {
+  "summer": "adult-baseball-cap-mix-embroidery-49970",
+  "summer-kids": "boys-printed-visored-cap-49727",
+  "summer-men": "black-mesh-back-cotton-cap-50487",
+  "summer-women": "womens-french-beret-49869",
+  "winter": "sport-fleece-lined-knit-hat-50481",
+  "winter-kids": "teddy-double-pom-knit-beanie-50568",
+  "winter-men": "mens-colorful-fur-knit-hat-50408",
+  "winter-women": "girls-fleece-lined-knit-hat-50479",
+};
+
+function photoOf(key: string): string {
+  const slug = photoByKey[key];
+
+  if (slug === undefined) throw new Error(`No photo is chosen for the seed category ${key}.`);
+
+  return slug;
+}
+
 export const seedCategoryTree: readonly SeedCategoryNode[] = seasons.flatMap((season, seasonIndex) => [
   {
     key: season.key,
     parentKey: null,
+    photoOf: photoOf(season.key),
     showOnHome: true,
     slug: `${season.slug}-hats`,
     sortOrder: seasonIndex,
@@ -34,6 +56,7 @@ export const seedCategoryTree: readonly SeedCategoryNode[] = seasons.flatMap((se
   ...audiences.map((audience, audienceIndex) => ({
     key: `${season.key}-${audience.key}`,
     parentKey: season.key,
+    photoOf: photoOf(`${season.key}-${audience.key}`),
     showOnHome: true,
     slug: `${season.slug}-${audience.slug}-hats`,
     sortOrder: audienceIndex,
@@ -43,8 +66,7 @@ export const seedCategoryTree: readonly SeedCategoryNode[] = seasons.flatMap((se
 
 /**
  * The tree keys a product is filed under: its season parents and, under each, the audiences it
- * fits. Seed products carry no gender, so a unisex or adult product goes under both women and
- * men; a four-season accessory («چهارفصل» only) is not a hat and stays out of the tree.
+ * fits. A product for adults of no named gender goes under both women and men; a four-season accessory («چهارفصل» only) is not a hat and stays out of the tree.
  */
 export function seedCategoryKeys(product: Pick<SourceProduct, "audience" | "seasons">): string[] {
   const seasonKeys = [

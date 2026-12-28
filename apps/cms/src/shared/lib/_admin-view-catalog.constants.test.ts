@@ -12,10 +12,11 @@ const { adminOf, collection, fieldOf, fieldsOf } = pagesOf(config);
 
 // Appendix A of the design. What opens only from a parent keeps the order of its entity.
 const outlines = {
+  brands: ["title", "logo", "slug"],
   categories: [
     { sidebar: ["active", "showOnHome", "sortOrder"] },
     { مشخصات: ["title", "parent", "image", "description"] },
-    { "لینک صفحه": ["slug"] },
+    { "لینک و گوگل": ["slug", "seoTitle", "seoDescription"] },
     "children",
     "products",
   ],
@@ -35,16 +36,17 @@ const outlines = {
   "product-variants": [
     { sidebar: ["active"] },
     { مشخصات: ["product", ["title", "sku"]] },
-    { "قیمت و موجودی": [["price", "compareAtPrice"], "stockQuantity"] },
+    { "قیمت و موجودی": ["price", "stockQuantity", "waitingAlerts"] },
+    { حراج: ["salePrice", ["saleFrom", "saleUntil"]] },
     // The list is its own heading, so it stands in no section.
     "pricingTiers",
   ],
   products: [
     { sidebar: ["status", "reviewCount"] },
-    { "نام و توضیحات": ["title", "description", "categories", "tags"] },
+    { "نام و توضیحات": ["title", "brand", "description", "categories", "tags"] },
     { "مدل‌ها، قیمت و موجودی": ["variants"] },
     { تصویرها: ["media"] },
-    { "لینک صفحه": ["slug"] },
+    { "لینک و گوگل": ["slug", "seoTitle", "seoDescription"] },
   ],
   tags: [["title", "group"], "slug"],
 };
@@ -56,25 +58,34 @@ for (const [slug, expected] of Object.entries(outlines)) {
   });
 }
 
+test("a sale starts and ends at a day and a time", () => {
+  for (const name of ["saleFrom", "saleUntil"]) {
+    const { date } = adminOf("product-variants", name) as { date?: { pickerAppearance?: string } };
+
+    assert.equal(date?.pickerAppearance, "dayAndTime", name);
+  }
+});
+
 test("the four jobs of a product page are tabs", () => {
   const [tabs, ...others] = collection("products").fields.filter(({ type }) => type === "tabs");
 
   assert.ok(tabs?.type === "tabs");
   assert.deepEqual(
     tabs.tabs.map(({ label }) => label),
-    ["نام و توضیحات", "مدل‌ها، قیمت و موجودی", "تصویرها", "لینک صفحه"],
+    ["نام و توضیحات", "مدل‌ها، قیمت و موجودی", "تصویرها", "لینک و گوگل"],
   );
   assert.deepEqual(others, []);
 });
 
 // Appendix B, with the search fields and the sorts of before where it says so.
 const lists = {
+  brands: { columns: ["title", "logo", "updatedAt"], search: ["title", "slug"], sort: "title" },
   categories: { columns: ["title", "active", "parent", "showOnHome"], search: ["title", "slug"], sort: "sortOrder" },
   discounts: { columns: ["code", "active", "kind", "scope", "endsAt"], search: ["code"], sort: "-createdAt" },
   // Nothing says how the pictures are sorted: Payload takes the newest first.
   media: { columns: ["filename", "alt", "createdAt"], search: ["filename", "alt"], sort: undefined },
   "product-variants": {
-    columns: ["sku", "active", "product", "price", "stockQuantity", "title"],
+    columns: ["sku", "active", "product", "price", "stockQuantity", "waitingAlerts", "title"],
     search: ["sku", "title", "product.title"],
     sort: "sku",
   },
@@ -212,12 +223,8 @@ test("the link of a page stands in the main area", () => {
 
 test("what no page of the shop reads is stored, but stands nowhere in the panel", () => {
   for (const path of [
-    "categories.seoDescription",
-    "categories.seoTitle",
     "media.caption",
     "products.ratingSum",
-    "products.seoDescription",
-    "products.seoTitle",
   ]) {
     const [slug = "", name = ""] = path.split(".");
     const admin = adminOf(slug, name);

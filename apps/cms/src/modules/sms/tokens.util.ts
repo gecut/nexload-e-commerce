@@ -16,6 +16,7 @@ type TokenKind = "plain" | "spaced10" | "spaced20";
 
 // Templates whose only value is the order number.
 const ORDER_NUMBER_KEYS = [
+  "admin-new-return",
   "admin-order-cancelled",
   "custom-order-deposit-paid",
   "order-cancelled",
@@ -25,6 +26,8 @@ const ORDER_NUMBER_KEYS = [
   "order-processing",
   "payment-confirmed",
   "payment-not-accepted",
+  "return-approved",
+  "return-rejected",
 ] as const satisfies readonly SmsTemplateKey[];
 
 // Templates that carry the order number and an amount.
@@ -36,11 +39,14 @@ const ORDER_AMOUNT_KEYS = [
 ] as const satisfies readonly SmsTemplateKey[];
 
 export type SmsTokenData =
+  /** `change` is the word for what was changed, such as «رمز». */
+  | { change: string; key: Extract<SmsTemplateKey, "account-changed"> }
   | { code: string; key: Extract<SmsTemplateKey, "otp"> }
   | { key: (typeof ORDER_NUMBER_KEYS)[number]; orderNumber: string }
   | { carrier: string; key: Extract<SmsTemplateKey, "custom-order-shipped" | "order-shipped">; orderNumber: string; trackingCode: string | null }
   | { amount: number; key: (typeof ORDER_AMOUNT_KEYS)[number]; orderNumber: string }
   | { key: Extract<SmsTemplateKey, "admin-low-stock">; productName: string; quantity: number }
+  | { key: Extract<SmsTemplateKey, "back-in-stock">; productTitle: string; variantTitle: string }
   | { failedCount: number; key: Extract<SmsTemplateKey, "admin-sms-failing"> }
   | { key: Extract<SmsTemplateKey, "admin-new-inquiry">; senderName: string };
 
@@ -72,6 +78,7 @@ const numberToken = (value: number): string => token(formatNumber(value), "plain
 export function buildSmsTokens(data: SmsTokenData): SmsTokens {
   return match(data)
     .with({ key: "otp" }, ({ code }) => ({ token: token(code, "plain") }))
+    .with({ key: "account-changed" }, ({ change }) => ({ token: token(change, "plain") }))
     .with(
       { key: P.union(...ORDER_NUMBER_KEYS) },
       ({ orderNumber }) => ({ token: token(orderNumber, "plain") })
@@ -93,6 +100,12 @@ export function buildSmsTokens(data: SmsTokenData): SmsTokens {
       token: EMPTY_TOKEN,
       token10: token(productName, "spaced10"),
       token2: numberToken(quantity),
+    }))
+    // `token` is required by the provider; this template uses only token10 and token20.
+    .with({ key: "back-in-stock" }, ({ productTitle, variantTitle }) => ({
+      token: EMPTY_TOKEN,
+      token10: token(productTitle, "spaced10"),
+      token20: token(variantTitle, "spaced20"),
     }))
     .with({ key: "admin-sms-failing" }, ({ failedCount }) => ({ token: numberToken(failedCount) }))
     // `token` is required by the provider; this template uses only token10.

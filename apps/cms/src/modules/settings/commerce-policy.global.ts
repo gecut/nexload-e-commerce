@@ -8,10 +8,10 @@ import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
 export const CommercePolicyGlobal: GlobalConfig = {
   slug: "commerce-policy",
-  label: "قواعد خرید و لغو سفارش",
+  label: "قواعد خرید، لغو و بازگرداندن",
   access: { read: staffOnly, update: adminOnly },
   admin: {
-    description: "شرایط لغو سفارش، ارسال رایگان، ثبت نظر و سبد خرید.",
+    description: "شرایط لغو سفارش، بازگرداندن کالا، ارسال رایگان، ثبت نظر و سبد خرید.",
     hidden: hiddenUnlessAdmin,
   },
   fields: payloadFields(commercePolicyEntity).all(),

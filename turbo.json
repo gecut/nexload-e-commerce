@@ -3,7 +3,6 @@
   "ui": "tui",
   "globalEnv": [
     "CMS_SEED_ADMIN_PASSWORD",
-    "CMS_SEED_ALLOW_PRODUCTION",
     "CMS_SEED_SERVICE_API_KEY",
     "CMS_URL",
     "BUILD_REV",

@@ -7,9 +7,9 @@ import { ChipLink } from "./_chip-link.comp";
 
 test("a chip link is at least a control tall and wide around its small chip", () => {
   const markup = renderToStaticMarkup(
-    <ChipLink href="/shop?tags=autumn">پاییز</ChipLink>,
+    <ChipLink href="/shop?tag=autumn">پاییز</ChipLink>,
   );
-  const link = /<a class="([^"]*)" href="\/shop\?tags=autumn"/.exec(markup)?.[1] ?? "";
+  const link = /<a class="([^"]*)" href="\/shop\?tag=autumn"/.exec(markup)?.[1] ?? "";
 
   assert.match(link, /\bmin-h-control-sm\b/);
   assert.match(link, /\bmin-w-control-sm\b/);

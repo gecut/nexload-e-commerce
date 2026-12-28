@@ -15,12 +15,14 @@ export const pricingSnapshotFields = {
   source: field.select({
     labels: {
       base: "قیمت عادی",
+      sale: "قیمت حراج",
       tier: "قیمت خرید تعدادی",
     },
     payload: { label: "نوع قیمت", },
     required: true,
     values: [
       "base",
+      "sale",
       "tier"
     ] as const,
   }),

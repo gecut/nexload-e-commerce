@@ -139,6 +139,23 @@ test("refund.settled yields the refund-issued customer message only", () => {
   );
 });
 
+const returnPayload = { orderId: 42, returnId: 6 };
+
+test("return.requested tells only the admins", () => {
+  assert.deepEqual(planEventMessages({ payload: returnPayload, type: "return.requested" }, withOrder()), [
+    admin(ADMIN, { key: "admin-new-return", orderNumber: "NX-00001001" }),
+  ]);
+});
+
+test("return.decided tells only the customer, with the message of the decision", () => {
+  for (const [status, key] of [["approved", "return-approved"], ["rejected", "return-rejected"]] as const) {
+    assert.deepEqual(
+      planEventMessages({ payload: { ...returnPayload, status }, type: "return.decided" }, withOrder()),
+      [customer(key, { key, orderNumber: "NX-00001001" })],
+    );
+  }
+});
+
 test("inquiry.submitted yields admin-new-inquiry only", () => {
   assert.deepEqual(
     planEventMessages(
@@ -175,6 +192,21 @@ test("notificationCopy pins the order-placed copy", () => {
     body: "سفارش شما با موفقیت ثبت شد. شماره سفارش: NX-00001001",
     routeKey: "order-detail",
     title: "سفارش ثبت شد",
+  });
+});
+
+test("notificationCopy sends the customer of a return to the order, where the answer stands", () => {
+  assert.deepEqual(notificationCopy("return-approved", { id: 42, number: "NX-00001001" }), {
+    actionUrl: "/profile/orders/42",
+    body: "درخواست بازگرداندن کالا تأیید شد. پاسخ فروشگاه را در صفحه سفارش بخوانید. شماره سفارش: NX-00001001",
+    routeKey: "order-detail",
+    title: "درخواست بازگرداندن کالا تأیید شد",
+  });
+  assert.deepEqual(notificationCopy("return-rejected", { id: 42, number: "NX-00001001" }), {
+    actionUrl: "/profile/orders/42",
+    body: "درخواست بازگرداندن کالا رد شد. دلیل آن را در صفحه سفارش بخوانید. شماره سفارش: NX-00001001",
+    routeKey: "order-detail",
+    title: "درخواست بازگرداندن کالا رد شد",
   });
 });
 

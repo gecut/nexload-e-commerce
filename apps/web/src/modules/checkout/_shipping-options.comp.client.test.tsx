@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { radioInputs } from "@/shared/lib";
+
 import { CheckoutShippingOptions } from "./_shipping-options.comp.client";
 
 // Literal fixture: a method as the checkout preview offers it.
@@ -32,6 +34,15 @@ test("a pay-on-delivery method is paid on delivery, not free", () => {
   assert.ok(html.includes("پرداخت هنگام تحویل"));
   assert.ok(!html.includes("رایگان"));
   assert.ok(!html.includes("پس‌کرایه"));
+});
+
+test("the methods of an order that is already placed cannot be changed", () => {
+  const html = renderToStaticMarkup(
+    <CheckoutShippingOptions isDisabled methods={[method]} onChange={() => {}} value="41" />,
+  );
+
+  assert.ok(radioInputs(html).length > 0);
+  assert.ok(radioInputs(html).every((input) => /\sdisabled/.test(input)));
 });
 
 test("a prepaid method of zero is free", () => {

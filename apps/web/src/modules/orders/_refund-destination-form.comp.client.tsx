@@ -117,18 +117,18 @@ export function RefundDestinationForm({
           >
             <Label>نوع حساب</Label>
             <Radio value="sheba">
-              <Radio.Control>
-                <Radio.Indicator />
-              </Radio.Control>
-              <Radio.Content>
+              <Radio.Content className="min-h-control-sm w-full">
+                <Radio.Control>
+                  <Radio.Indicator />
+                </Radio.Control>
                 <Label>شماره شبا</Label>
               </Radio.Content>
             </Radio>
             <Radio value="cardNumber">
-              <Radio.Control>
-                <Radio.Indicator />
-              </Radio.Control>
-              <Radio.Content>
+              <Radio.Content className="min-h-control-sm w-full">
+                <Radio.Control>
+                  <Radio.Indicator />
+                </Radio.Control>
                 <Label>شماره کارت</Label>
               </Radio.Content>
             </Radio>

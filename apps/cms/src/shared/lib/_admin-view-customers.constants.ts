@@ -130,6 +130,10 @@ export const customerViews: Record<string, AdminView> = {
       tabs: ["pending", "approved", "rejected"],
     },
   },
+  "stock-alerts": {
+    form: ["customer", "variant", "status", "requestedAt", "notifiedAt", "nextAttemptAt"],
+    list: { columns: ["variant", "status", "customer", "requestedAt"] },
+  },
   "wishlist-items": {
     form: ["customer", "product"],
     list: { columns: ["product", "createdAt"] },

@@ -8,13 +8,21 @@ import { match } from "ts-pattern";
 import { requireCustomer } from "@/modules/auth";
 import { availableShippingMethods, resolveProvinceCode, shippingCost, toShippingOption } from "@/modules/checkout";
 import { readCommercePolicy } from "@/modules/settings";
-import { ensureTargetInvoice, isUniqueViolation, nextCustomOrderNumber, relationId, writeCmsEvent } from "@/shared/lib";
+import {
+  cleanupStagedFiles,
+  ensureTargetInvoice,
+  isUniqueViolation,
+  nextCustomOrderNumber,
+  relationId,
+  stagedFiles,
+  writeCmsEvent,
+} from "@/shared/lib";
 import { isCMSOperationError } from "@nexload-sdk/payload-operations/errors";
 
 import type { CustomOrder } from "../../generated/payload-types";
 import type { CustomOrderHandlers } from "./custom-order.types";
 
-import { type ArtworkUpload, cleanupStagedFiles, stageArtworkFile, stagedFiles } from "./_file.service";
+import { type ArtworkUpload, stageArtworkFile } from "./_file.service";
 import { CustomOrderSelectionError, resolveSelection } from "./_selection.service";
 import { readCustomOrderCatalog } from "./catalog.operations";
 import { toCustomOrderSummary } from "./custom-order.mapper";
@@ -61,7 +69,7 @@ export async function createCustomOrder({
   const firstName = customer.firstName?.trim() ?? "";
   const lastName = customer.lastName?.trim() ?? "";
   const started = await initTransaction(req);
-  const staged = stagedFiles(req);
+  const staged = stagedFiles(req, "custom-order-files");
 
   try {
     const existing = await findByIdempotencyKey(req, customerId, input.idempotencyKey);

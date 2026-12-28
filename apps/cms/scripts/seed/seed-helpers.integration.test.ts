@@ -14,12 +14,13 @@ if (!payload) {
   test("a product upsert starts with empty review aggregates and keeps the counts on a reseed", async () => {
     const { EMPTY_REVIEW_AGGREGATES } = await import("@/modules/reviews");
     const admin = await createFixtureStaff(payload, "admin");
-    const runtime = { admin, payload, summary: {}, };
+    const runtime = { admin, now: new Date(), payload, summary: {}, };
     const slug = `seed-${randomUUID()}`;
     const row = { slug, slugLock: false, status: "draft", title: "محصول بذر", } as const;
+    const createOnly = { ...EMPTY_REVIEW_AGGREGATES, salesScore: 0, };
     const where = { slug: { equals: slug, }, };
 
-    const created = await upsert(runtime, "products", where, row, EMPTY_REVIEW_AGGREGATES);
+    const created = await upsert(runtime, "products", where, row, createOnly);
 
     assert.deepEqual({ ratingSum: created.ratingSum, reviewCount: created.reviewCount, }, { ratingSum: 0, reviewCount: 0, });
 
@@ -31,7 +32,7 @@ if (!payload) {
       overrideAccess: true,
     });
 
-    const reseeded = await upsert(runtime, "products", where, row, EMPTY_REVIEW_AGGREGATES);
+    const reseeded = await upsert(runtime, "products", where, row, createOnly);
 
     assert.deepEqual({ ratingSum: reseeded.ratingSum, reviewCount: reseeded.reviewCount, }, { ratingSum: 9, reviewCount: 2, });
   });

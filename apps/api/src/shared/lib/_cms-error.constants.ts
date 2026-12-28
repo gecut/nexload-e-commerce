@@ -4,8 +4,12 @@ export const cmsMappedErrorCodes = [
   "CONFLICT",
   "FORBIDDEN",
   "NOT_FOUND",
+  "PHONE_IN_USE",
+  "PRICE_CHANGED",
   "RATE_LIMITED",
-  "UNAUTHORIZED"
+  "UNAUTHORIZED",
+  "WRONG_CODE",
+  "WRONG_PROOF"
 ] as const;
 
 /** The declared API errors only the API raises: a CMS error never maps to them. */

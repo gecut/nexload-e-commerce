@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { HeroSection } from "./_hero.comp";
 
-const markup = renderToStaticMarkup(<HeroSection />);
+const markup = renderToStaticMarkup(<HeroSection target="about" variant="full" />);
+const compact = renderToStaticMarkup(<HeroSection target="products" variant="compact" />);
 
 test("the hero clears the fixed header with the header-clear token", () => {
   assert.match(markup, /pt-header-clear/);
@@ -18,7 +19,7 @@ test("the hero is full accent blue, at least 90svh, with no grid pattern", () =>
   assert.doesNotMatch(markup, /linear-gradient/);
 });
 
-test("the hero ends in a curve with a down arrow linking to the about section", () => {
+test("the hero ends in a curve with a down arrow linking to the first section below", () => {
   assert.match(
     markup,
     /<svg[^>]*aria-hidden="true"[^>]*preserveAspectRatio="none"|<svg[^>]*preserveAspectRatio="none"[^>]*aria-hidden="true"/,
@@ -39,4 +40,27 @@ test("the primary action is a white button with accent text", () => {
     markup,
     /<a\b(?=[^>]*href="\/shop")(?=[^>]*class="[^"]*\bbg-white\b)(?=[^>]*class="[^"]*\btext-accent\b)/,
   );
+});
+
+test("the arrow follows the first section, and a page without sections has no arrow", () => {
+  assert.match(compact, /href="#products"/);
+  assert.doesNotMatch(compact, /href="#about"/);
+  assert.doesNotMatch(
+    renderToStaticMarkup(<HeroSection target={null} variant="full" />),
+    /href="#/,
+  );
+});
+
+test("the compact hero keeps the title, the actions, the hats and the ground the header reads", () => {
+  assert.match(compact, /data-landing-hero/);
+  assert.match(compact, /pt-header-clear/);
+  assert.match(compact, /bg-accent/);
+  assert.equal((compact.match(/<h1\b/g) ?? []).length, 1);
+  assert.equal((compact.match(/data-hero-hat/g) ?? []).length, 2);
+  assert.match(compact, /href="\/shop"/);
+  assert.match(compact, /href="\/about-us"/);
+});
+
+test("only the full hero claims the height of the screen", () => {
+  assert.doesNotMatch(compact, /min-height/);
 });

@@ -5,6 +5,7 @@ import { match, P } from "ts-pattern";
 
 import type { LegalLink } from "@/modules/content/client";
 
+import { useVisitEvent } from "@/shared/lib/client";
 import { SectionHeader } from "@/shared/ui";
 
 import type { CheckoutState } from "./_state.service";
@@ -46,8 +47,19 @@ export function CheckoutPanel({
     setDiscountInput,
     setShippingMethodId,
     shippingMethodId,
+    unpaidOrderId,
     updatePreview,
   } = useCheckoutPanelState(initial);
+  // The goods alone: the total with delivery is not known before there is an address.
+  useVisitEvent(
+    cart.items.length === 0
+      ? null
+      : {
+          amount: cart.subtotal,
+          itemCount: cart.items.reduce((count, item) => count + item.quantity, 0),
+          name: "begin-checkout",
+        },
+  );
 
   if (loading)
     return (
@@ -76,7 +88,7 @@ export function CheckoutPanel({
       .with(P.union(null, { kind: "failed" }), (failure) => (
         <CheckoutNotice
           actionLabel="تلاش دوباره"
-          message={message ?? failure?.message ?? null}
+          message={message?.text ?? failure?.message ?? null}
           onAction={() => void load()}
           title="پیش‌نمایش سفارش آماده نشد"
         />
@@ -96,6 +108,9 @@ export function CheckoutPanel({
   const selectedShippingMethod = preview.availableShippingMethods.find(
     (item) => String(item.id) === shippingMethodId,
   );
+
+  // The placed order keeps its address, method and code, and its cart is gone, so no new preview can be read.
+  const isOrderPlaced = unpaidOrderId !== null;
 
   return (
     <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
@@ -117,6 +132,7 @@ export function CheckoutPanel({
           />
           <CheckoutAddressOptions
             addresses={addresses}
+            isDisabled={isOrderPlaced}
             onChange={(nextId) => {
               setAddressId(nextId);
               resetCheckoutIntent();
@@ -129,6 +145,7 @@ export function CheckoutPanel({
         <section className="rounded-surface bg-surface-secondary p-5 md:p-7">
           <SectionHeader step={2} title="روش ارسال" />
           <CheckoutShippingOptions
+            isDisabled={isOrderPlaced}
             methods={preview.availableShippingMethods}
             onChange={(nextId) => {
               setShippingMethodId(nextId);
@@ -139,7 +156,7 @@ export function CheckoutPanel({
           />
         </section>
 
-        <CheckoutItemsReview cart={cart} />
+        <CheckoutItemsReview cart={cart} isEditable={!isOrderPlaced} />
       </div>
 
       <CheckoutPaymentSummary
@@ -159,6 +176,7 @@ export function CheckoutPanel({
         preview={preview}
         previewPending={previewPending}
         selectedShippingMethod={selectedShippingMethod}
+        unpaidOrderId={unpaidOrderId}
       />
     </div>
   );

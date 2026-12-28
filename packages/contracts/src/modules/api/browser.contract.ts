@@ -19,17 +19,29 @@ const procedure = (
  */
 export const browserApiContract = {
   auth: {
+    changePassword: procedure(
+      "POST", "/auth/password/change"
+    ),
+    confirmPhoneChange: procedure(
+      "POST", "/auth/phone/change"
+    ),
     loginWithPassword: procedure(
       "POST", "/auth/password/login"
     ),
     me: procedure(
       "GET", "/auth/me"
     ),
+    requestIdentityCode: procedure(
+      "POST", "/auth/identity/code"
+    ),
     requestOtp: procedure(
       "POST", "/auth/otp/request"
     ),
     requestPasswordReset: procedure(
       "POST", "/auth/password/reset/request"
+    ),
+    requestPhoneChange: procedure(
+      "POST", "/auth/phone/change/request"
     ),
     resetPassword: procedure(
       "POST", "/auth/password/reset"
@@ -151,6 +163,9 @@ export const browserApiContract = {
     list: procedure(
       "GET", "/orders"
     ),
+    receipt: procedure(
+      "GET", "/orders/{orderId}/receipt"
+    ),
     submitRefundDestination: procedure(
       "POST", "/orders/{orderId}/refunds/{refundId}/destination"
     ),
@@ -160,12 +175,31 @@ export const browserApiContract = {
       "POST", "/payments/attempts"
     ),
   },
+  returns: {
+    create: procedure(
+      "POST", "/orders/{orderId}/returns"
+    ),
+    options: procedure(
+      "GET", "/orders/{orderId}/returns/options"
+    ),
+  },
   reviews: {
     list: procedure(
       "GET", "/products/{productId}/reviews"
     ),
     submit: procedure(
       "POST", "/products/{productId}/reviews"
+    ),
+  },
+  stockAlerts: {
+    create: procedure(
+      "POST", "/stock-alerts"
+    ),
+    list: procedure(
+      "GET", "/stock-alerts"
+    ),
+    remove: procedure(
+      "DELETE", "/stock-alerts/{variantId}"
     ),
   },
   wishlist: {

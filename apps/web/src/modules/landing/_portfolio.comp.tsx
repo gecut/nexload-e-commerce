@@ -6,20 +6,25 @@ import { SectionHeader, StaticImage } from "@/shared/ui";
 
 export function PortfolioSection() {
   return (
-    <section className="site-container">
+    <section
+      aria-labelledby="portfolio-heading"
+      className="site-container py-section scroll-mt-header"
+      id="portfolio"
+    >
       <SectionHeader
         actions={
           <Link
-            className="text-accent inline-flex items-center gap-2 font-semibold"
+            className="text-accent min-h-control-sm inline-flex items-center gap-2 font-semibold"
             href="/portfolio"
           >
             همه نمونه‌کارها
             <ArrowLeft className="size-5" />
           </Link>
         }
+        id="portfolio-heading"
         title="کلاه‌ها در قاب واقعی"
       />
-      <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mt-block grid grid-cols-2 gap-4 md:grid-cols-4">
         {portfolioImages.slice(0, 8).map((src, index) => (
           <div
             key={src}

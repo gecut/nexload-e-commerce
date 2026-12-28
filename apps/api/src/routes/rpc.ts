@@ -17,7 +17,9 @@ import { inquiryRouter } from "@/modules/inquiries";
 import { notificationRouter } from "@/modules/notifications";
 import { orderRouter } from "@/modules/orders";
 import { paymentRouter } from "@/modules/payments";
+import { returnRouter } from "@/modules/returns";
 import { reviewRouter } from "@/modules/reviews";
+import { stockAlertRouter } from "@/modules/stock-alerts";
 import { wishlistRouter } from "@/modules/wishlists";
 import { apiBase, apiEnv } from "@/shared/lib";
 
@@ -33,7 +35,9 @@ export const apiRouter = apiBase.router({
   notifications: notificationRouter,
   orders: orderRouter,
   payments: paymentRouter,
+  returns: returnRouter,
   reviews: reviewRouter,
+  stockAlerts: stockAlertRouter,
   wishlist: wishlistRouter,
 });
 

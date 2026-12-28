@@ -3,7 +3,7 @@ import { type cmsOperations } from "@repo/contracts/cms";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { requireCustomer } from "@/modules/auth";
-import { toProductCard } from "@/modules/catalog";
+import { loadProductCards } from "@/modules/catalog";
 import { relationId } from "@/shared/lib";
 
 type WishlistHandlers = CMSOperationHandlers<typeof cmsOperations>["wishlist"];
@@ -13,52 +13,14 @@ export const wishlistHandlers: WishlistHandlers = {
     await requireCustomer(req, errors, input.customerId);
     const links = await req.payload.find({
       collection: "wishlist-items",
-      depth: 1,
+      depth: 0,
       limit: 100,
       overrideAccess: false,
       req,
       where: { customer: { equals: input.customerId, }, },
     });
 
-    const products = links.docs.flatMap((link) => {
-      if (typeof link.product === "number" || link.product.status !== "published") return [];
-
-      return [link.product];
-    });
-
-    if (products.length === 0) return [];
-    const productIds = products.map((product) => product.id);
-    const [variants, media] = await Promise.all([
-        req.payload.find({
-          collection: "product-variants",
-          depth: 0,
-          overrideAccess: false,
-          pagination: false,
-          req,
-          where: {
-            and: [
-              { product: { in: productIds, }, },
-              { active: { equals: true, }, },
-            ],
-          },
-        }),
-        req.payload.find({
-          collection: "product-media",
-          depth: 1,
-          overrideAccess: false,
-          pagination: false,
-          req,
-          sort: "sortOrder",
-          where: { product: { in: productIds, }, },
-        }),
-      ]);
-
-    return products.map((product) => toProductCard(
-      product,
-      variants.docs.filter((variant) => relationId(variant.product) === product.id),
-      media.docs.filter((item) => relationId(item.product) === product.id),
-      req.url,
-    ));
+    return loadProductCards(req, links.docs.map((link) => relationId(link.product)), new Date());
   },
 
   async toggle({ errors, input, req, }) {

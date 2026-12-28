@@ -3,27 +3,18 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { PurchaseVariant } from "./_purchase-state.util";
-
 import { TierRuler } from "./_tier-ruler.comp.client";
 
 // Literal fixture: track B has no seeded database.
-const variant: PurchaseVariant = {
-  active: true,
-  id: 31,
-  price: 109_000,
-  pricingTiers: [
-    { discountBasisPoints: 2018, minimumQuantity: 12, unitPrice: 87_000 },
-    { discountBasisPoints: 1009, minimumQuantity: 6, unitPrice: 98_000 },
-  ],
-  sku: "SKU-31",
-  stockQuantity: 10,
-  title: "کرم",
-};
+const stops = [
+  { minimumQuantity: 1, unitPrice: 109_000 },
+  { minimumQuantity: 6, unitPrice: 98_000 },
+  { minimumQuantity: 12, unitPrice: 87_000 },
+];
 
-function render(quantity: number) {
+function render(quantity: number, max = 10) {
   return renderToStaticMarkup(
-    <TierRuler max={variant.stockQuantity} onQuantityChange={() => {}} quantity={quantity} variant={variant} />,
+    <TierRuler max={max} onQuantityChange={() => {}} quantity={quantity} stops={stops} />,
   );
 }
 
@@ -48,9 +39,15 @@ test("a tier above the stock is disabled", () => {
   assert.match(render(1), /disabled=""[^>]*aria-label="خرید ۱۲ عدد|aria-label="خرید ۱۲ عدد[^>]*disabled=""/);
 });
 
-test("a variant without tiers renders no ruler", () => {
+test("a sold-out variant keeps its prices to read, and no stop can be pressed", () => {
+  const html = render(1, 0);
+
+  assert.equal(html.match(/<button[^>]*disabled=""/g)?.length, stops.length);
+});
+
+test("one price for every quantity renders no ruler", () => {
   const html = renderToStaticMarkup(
-    <TierRuler max={10} onQuantityChange={() => {}} quantity={1} variant={{ ...variant, pricingTiers: [] }} />,
+    <TierRuler max={10} onQuantityChange={() => {}} quantity={1} stops={stops.slice(0, 1)} />,
   );
 
   assert.equal(html, "");

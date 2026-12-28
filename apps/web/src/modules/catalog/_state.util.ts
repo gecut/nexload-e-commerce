@@ -20,15 +20,27 @@ const nonnegativeInteger = createParser({
   serialize: String,
 });
 
+/** A filter that is on or absent: `inStock=1`. Any other value reads as off. */
+const flag = createParser<boolean>({
+  parse: (value) => (value === "1" ? true : null),
+  serialize: () => "1",
+}).withDefault(false);
+
 export const catalogParsers = {
   q: parseAsString.withDefault(""),
   category: parseAsString,
   min: nonnegativeInteger,
   max: nonnegativeInteger,
   tag: parseAsNativeArrayOf(parseAsString),
-  sort: parseAsStringLiteral(["newest", "price-asc", "price-desc"]).withDefault(
+  brand: parseAsNativeArrayOf(parseAsString),
+  inStock: flag,
+  onSale: flag,
+  sort: parseAsStringLiteral([
     "newest",
-  ),
+    "best-selling",
+    "price-asc",
+    "price-desc",
+  ]).withDefault("newest"),
   page: nonnegativeInteger.withDefault(1),
   /** The units the visitor plans to buy: cards show the unit price that quantity reaches. */
   qty: nonnegativeInteger.withDefault(1),
@@ -37,7 +49,7 @@ export const catalogParsers = {
 export type CatalogState = inferParserType<typeof catalogParsers>;
 export type CatalogFilterValues = Pick<
   CatalogState,
-  "category" | "min" | "max" | "tag"
+  "brand" | "category" | "inStock" | "max" | "min" | "onSale" | "tag"
 >;
 export type CatalogAction =
   | { type: "filters"; patch: Partial<CatalogFilterValues> }
@@ -52,6 +64,13 @@ export const serializeCatalogState = createSerializer(catalogParsers);
 
 // The catalog listing contract rejects a longer query, which would send /shop to its error page.
 const MAX_QUERY_LENGTH = 200;
+
+// The same contract takes at most this many tags and this many brands.
+const MAX_LIST_LENGTH = 20;
+
+function clampList(slugs: readonly string[]): string[] {
+  return [...new Set(slugs.filter(Boolean))].slice(0, MAX_LIST_LENGTH);
+}
 
 /** Clamps the search to the contract's limit; a trailing lone high surrogate the cut leaves behind is dropped. */
 function clampQuery(q: string): string {
@@ -71,7 +90,8 @@ export function normalizeCatalogState(state: CatalogState): CatalogState {
     category: state.category || null,
     min: inverted ? null : state.min,
     max: inverted ? null : state.max,
-    tag: [...new Set(state.tag.filter(Boolean))],
+    tag: clampList(state.tag),
+    brand: clampList(state.brand),
     page: Math.max(1, state.page),
     qty: Math.max(1, state.qty),
   };

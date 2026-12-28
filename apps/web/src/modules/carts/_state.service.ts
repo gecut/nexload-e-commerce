@@ -175,7 +175,15 @@ export function visibleCart(state: CartState): CartData | null {
     if (quantity === item.quantity) return [item];
 
     return quantity > 0
-      ? [{ ...item, lineTotal: item.unitPrice * quantity, quantity }]
+      ? [
+          {
+            ...item,
+            lineTotal: item.unitPrice * quantity,
+            quantity,
+            // Until the server answers with the price of the new quantity, line and saving use the same known prices.
+            savingsAmount: (item.baseUnitPrice - item.unitPrice) * quantity,
+          },
+        ]
       : [];
   });
 

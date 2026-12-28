@@ -8,8 +8,10 @@ import {
   resolveTraceId,
   safePath,
   TRACE_HEADER,
+  writeDebug,
   writeError,
-  writeTrace
+  writeTrace,
+  writeWarn
 } from "@repo/observability";
 
 const rootLogger = createServiceLogger(
@@ -191,5 +193,31 @@ export function logApiError (
       service: "api",
       traceId: state?.traceId ?? resolveTraceId(undefined),
     }, error, message
+  );
+}
+
+/**
+ * One line for a request that the API answered as the contract says: input that does not fit at `debug`, every other
+ * refusal (no session, no stock, a changed price, a wrong code, a rate limit) at `warn`. It has the code and no stack.
+ */
+export function logApiRefusal (
+  fields: ApiErrorFields,
+  refusal: { code: string; status: number },
+  message: string
+): void {
+  const state = requestStorage.getStore();
+  const { component, ...rest } = fields;
+  const write = refusal.code === "BAD_REQUEST" ? writeDebug : writeWarn;
+
+  write(
+    state?.logger ?? rootLogger, {
+      ...rest,
+      component: component ?? "runtime",
+      outcome: "failure",
+      reason: refusal.code,
+      service: "api",
+      status: refusal.status,
+      traceId: state?.traceId ?? resolveTraceId(undefined),
+    }, message
   );
 }

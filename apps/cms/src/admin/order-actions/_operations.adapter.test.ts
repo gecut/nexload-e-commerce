@@ -5,6 +5,7 @@ import {
   cancelOrder,
   correctTrackingCode,
   moveOrder,
+  readOrderToPrint,
   rejectRefund,
   settleRefund,
 } from "./_operations.adapter";
@@ -74,3 +75,11 @@ for (const { body, call, name, path } of cases) {
     assert.deepEqual(sent, [{ body, path }]);
   });
 }
+
+void test("a print reads the receipt and the status of this moment, not of the open page", async () => {
+  await assert.rejects(readOrderToPrint({ orderId: 7 }));
+  assert.deepEqual(sent.map(({ body, path }) => [path, body]).sort(), [
+    ["/api/commerce/orders/getStaffReceipt", { orderId: 7 }],
+    ["/api/commerce/orders/getStaffView", { orderId: 7 }],
+  ]);
+});

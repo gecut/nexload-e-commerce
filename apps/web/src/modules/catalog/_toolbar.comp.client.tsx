@@ -37,15 +37,15 @@ export function CatalogToolbar() {
       {/* aria-disabled, not isDisabled: a disabled button drops keyboard focus to the body while the update is pending; commit ignores presses until it ends. */}
       <nav
         aria-label="مرتب‌سازی محصولات"
-        className="hidden items-center gap-2 lg:flex"
+        className="hidden shrink-0 items-center gap-1 lg:flex xl:gap-2"
       >
-        <span className="text-muted type-caption me-2">مرتب‌سازی:</span>
+        <span className="text-muted type-caption me-2 hidden xl:inline">مرتب‌سازی:</span>
         {catalogSortOptions.map((option) => (
           <Button
             key={option.value}
             aria-disabled={pending}
             aria-pressed={filters.sort === option.value}
-            className="text-muted aria-pressed:bg-accent-soft aria-pressed:text-accent rounded-soft type-caption px-4 font-semibold"
+            className="text-muted aria-pressed:bg-accent-soft aria-pressed:text-accent rounded-soft type-caption px-3 font-semibold xl:px-4"
             onPress={() => commit({ type: "sort", sort: option.value })}
             size="sm"
             variant="ghost"

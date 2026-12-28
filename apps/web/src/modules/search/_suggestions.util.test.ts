@@ -7,6 +7,7 @@ import {
   normalizeSuggestionQuery,
   type ProductCard,
   reduceSuggestions,
+  SUGGESTION_LIFETIME_MS,
 } from "./_suggestions.util";
 
 const item = (id: number) => ({ id, title: `p${id}` }) as unknown as ProductCard;
@@ -107,4 +108,15 @@ test("cache evicts the least recently used entry beyond its limit", () => {
 
   assert.ok(cache.get("a"));
   assert.equal(cache.get("b"), undefined);
+});
+
+test("the cache forgets an answer after its lifetime, also when it was read in between", () => {
+  let now = 0;
+  const cache = createSuggestionCache(2, () => now);
+
+  cache.set("a", { items: [], total: 3 });
+  now = SUGGESTION_LIFETIME_MS - 1;
+  assert.deepEqual(cache.get("a"), { items: [], total: 3 });
+  now = SUGGESTION_LIFETIME_MS;
+  assert.equal(cache.get("a"), undefined);
 });
