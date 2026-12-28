@@ -70,7 +70,10 @@ const expectedKeys = {
     "customOrderSummarySchema",
     "customOrdersApiContract",
     "customOrdersCmsContract",
+    "isShippingMethodOffered",
     "quoteCustomOrder",
+    "resolveProvinceCode",
+    "shippingCost",
     "staffCustomOrderActions"
   ],
   "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],

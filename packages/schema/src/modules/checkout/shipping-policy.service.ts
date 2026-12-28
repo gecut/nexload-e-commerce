@@ -1,22 +1,23 @@
-import type { shippingPaymentModes } from "@repo/schema/checkout/shipping-method";
-
 import { match } from "ts-pattern";
 
 import { findProvince, type ProvinceCode } from "@nexload-sdk/persian/geo";
 import { normalizePersianText } from "@nexload-sdk/persian/text";
 
-export type ShippingRule = {
-  active: boolean;
+import type { shippingPaymentModes } from "./shipping-method.entity";
+
+/** The price and the limits of one method, as far as an order decides them. */
+export type ShippingTerms = {
   freeAbove: number | null;
-  id: number;
   maximumOrderAmount: number | null;
   minimumItemCount: number | null;
   minimumOrderAmount: number | null;
   paymentMode: (typeof shippingPaymentModes)[number];
   price: number;
-  provinces: ProvinceCode[];
-  sortOrder: number;
+  /** Empty means every province. */
+  provinces: readonly string[];
 };
+
+export type ShippingRule = ShippingTerms & { active: boolean; id: number; sortOrder: number };
 
 export type ShippingContext = {
   discountedSubtotal: number;
@@ -35,7 +36,8 @@ export function resolveProvinceCode(text: string): ProvinceCode | null {
   return findProvince(normalized)?.code ?? null;
 }
 
-function matches(method: ShippingRule, context: ShippingContext): boolean {
+/** Whether the address and the goods of an order allow the method. */
+export function isShippingMethodOffered(method: ShippingTerms, context: ShippingContext): boolean {
   const { discountedSubtotal, itemCount, provinceCode } = context;
 
   if (method.provinces.length > 0 && (provinceCode === null || !method.provinces.includes(provinceCode))) return false;
@@ -49,7 +51,7 @@ function matches(method: ShippingRule, context: ShippingContext): boolean {
 /** Active methods that match the context, sorted by sortOrder, then id. */
 export function availableShippingMethods<T extends ShippingRule>(methods: T[], context: ShippingContext): T[] {
   return methods
-    .filter((method) => method.active && matches(method, context))
+    .filter((method) => method.active && isShippingMethodOffered(method, context))
     .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
 }
 
@@ -57,21 +59,21 @@ export function availableShippingMethods<T extends ShippingRule>(methods: T[], c
  * What checkout charges for a method before the free-shipping rule: a pay-on-delivery method is paid
  * at the door, so checkout charges nothing and offers no threshold.
  */
-function checkoutCharge(method: ShippingRule, context: ShippingContext): { freeThreshold: number | null; price: number } {
+function checkoutCharge(method: ShippingTerms, context: ShippingContext): { freeThreshold: number | null; price: number } {
   return match(method.paymentMode)
     .with("pay-on-delivery", () => ({ freeThreshold: null, price: 0, }))
     .with("prepaid", () => ({ freeThreshold: method.freeAbove ?? context.globalFreeThreshold, price: method.price, }))
     .exhaustive();
 }
 
-export function shippingCost(method: ShippingRule, context: ShippingContext): number {
+export function shippingCost(method: ShippingTerms, context: ShippingContext): number {
   const { freeThreshold, price, } = checkoutCharge(method, context);
 
   return freeThreshold !== null && context.discountedSubtotal >= freeThreshold ? 0 : price;
 }
 
 /** How much more the customer must spend for free shipping; null when the method offers none. */
-export function freeShippingGap(method: ShippingRule, context: ShippingContext): number | null {
+export function freeShippingGap(method: ShippingTerms, context: ShippingContext): number | null {
   const { freeThreshold, } = checkoutCharge(method, context);
 
   return freeThreshold === null ? null : Math.max(0, freeThreshold - context.discountedSubtotal);

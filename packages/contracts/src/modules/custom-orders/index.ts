@@ -22,6 +22,12 @@ export {
   staffCustomOrderActions
 } from "./custom-order.schema";
 export {
+  isShippingMethodOffered,
+  resolveProvinceCode,
+  type ShippingContext,
+  shippingCost
+} from "@repo/schema/checkout/shipping-policy";
+export {
   type CustomOrderPricingInput,
   quoteCustomOrder
 } from "@repo/schema/custom-orders/pricing";

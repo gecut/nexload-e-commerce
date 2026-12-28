@@ -72,7 +72,12 @@ export function CustomOrderWizard({ catalog, legalLinks }: CustomOrderWizardProp
   const submit = useCustomOrderSubmit({ onConflict: (quote) => dispatch({ quote, type: "price-changed" }) });
   const { draft, hydrated, stage } = state;
   const estimate = estimateFor(stage, draft, catalog, state.serverQuote);
-  const choice = reviewChoice(account.status === "ready" ? account.addresses : [], catalog.shippingMethods, picked);
+  const choice = reviewChoice(
+    account.status === "ready" ? account.addresses : [],
+    catalog.shippingMethods,
+    estimate.kind === "quote" ? estimate.quote : { goodsTotal: 0, totalQuantity: draft.totalQuantity },
+    picked,
+  );
   const edit = (next: WizardDraft) => dispatch({ draft: next, type: "edit" });
   const reachTier = (quantity: number) => edit({ ...draft, totalQuantity: quantity });
 

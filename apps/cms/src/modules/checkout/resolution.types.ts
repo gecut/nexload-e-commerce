@@ -1,4 +1,5 @@
 import type { DiscountEvaluationResult, PricingSource } from "@repo/schema";
+import type { ShippingContext, ShippingRule } from "@repo/schema/checkout/shipping-policy";
 
 import type { TaxSnapshot } from "@/modules/orders";
 import type { StoreSettings } from "@/modules/settings";
@@ -13,7 +14,6 @@ import type {
   ProductVariant,
   ShippingMethod,
 } from "../../generated/payload-types";
-import type { ShippingContext, ShippingRule } from "./shipping-policy.util";
 
 export type ResolvedItem = {
   appliedTier: {

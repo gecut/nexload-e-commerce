@@ -1,5 +1,7 @@
 import type { PayloadRequest } from "payload";
 
+import { freeShippingGap, shippingCost } from "@repo/schema/checkout/shipping-policy";
+
 import { requireCustomer } from "@/modules/auth";
 import { toAddress } from "@/modules/customers";
 
@@ -9,7 +11,6 @@ import type { CheckoutHandlers } from "./order-placement.types";
 import { placeOrderHandler } from "./_place-order.operations";
 import { checkoutTotals, findShippingOption, resolveCheckout } from "./_resolve.service";
 import { previewOperationError } from "./conflict.errors";
-import { freeShippingGap, shippingCost } from "./shipping-policy.util";
 
 /** The customer's addresses, the default first, then the newest. */
 async function listCustomerAddresses(req: PayloadRequest, customerId: string | number): Promise<Address[]> {

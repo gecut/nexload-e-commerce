@@ -63,7 +63,11 @@ const catalogFixture: CustomOrderCatalog = {
     {
       deliveryEstimate: "۲ تا ۴ روز کاری",
       description: null,
+      freeAbove: null,
       id: 5,
+      maximumOrderAmount: null,
+      minimumItemCount: null,
+      minimumOrderAmount: null,
       paymentMode: "prepaid",
       price: 120_000,
       provider: "post",

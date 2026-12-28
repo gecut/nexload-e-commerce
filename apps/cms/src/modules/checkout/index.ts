@@ -7,5 +7,4 @@ export { resolveDiscountEvaluation } from "./discount.service";
 export { checkoutHandlers } from "./order-placement.operations";
 export type { ShippingOption } from "./resolution.types";
 export { ShippingMethods } from "./shipping-method.collection";
-export { availableShippingMethods, resolveProvinceCode, shippingCost } from "./shipping-policy.util";
 export { isShippingMethodAvailableFor } from "./shipping-scope.util";

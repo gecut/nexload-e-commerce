@@ -73,7 +73,7 @@ Custom-order pricing is implemented in `packages/schema/src/modules/custom-order
 
 ## Free-shipping thresholds
 
-A prepaid method is free when `discountedSubtotal >= freeAbove` (the method threshold, else the commerce policy `freeShippingThreshold`): a threshold of 0 means shipping is always free, and `null` means there is no threshold.
+A prepaid method is free when `discountedSubtotal >= freeAbove` (the method threshold, else the commerce policy `freeShippingThreshold`): a threshold of 0 means shipping is always free, and `null` means there is no threshold. The rule is in `packages/schema/src/modules/checkout/shipping-policy.service.ts`; the CMS and the custom-order wizard of the storefront use the same functions.
 
 ## Tax (VAT)
 

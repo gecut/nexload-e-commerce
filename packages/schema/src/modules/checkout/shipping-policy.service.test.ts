@@ -8,7 +8,7 @@ import {
   type ShippingContext,
   shippingCost,
   type ShippingRule,
-} from "./shipping-policy.util";
+} from "./shipping-policy.service";
 
 const rule: ShippingRule = {
   active: true,

@@ -60,7 +60,11 @@ const catalog: CustomOrderCatalog = {
     {
       deliveryEstimate: "۲ تا ۴ روز کاری",
       description: null,
+      freeAbove: null,
       id: 5,
+      maximumOrderAmount: null,
+      minimumItemCount: null,
+      minimumOrderAmount: null,
       paymentMode: "prepaid",
       price: 120_000,
       provider: "post",
@@ -120,7 +124,7 @@ function renderReview(state: WizardState, account: ReviewAccount, overrides: Par
       <CustomOrderStepReview
         account={account}
         catalog={catalog}
-        choice={reviewChoice(addresses, catalog.shippingMethods, { addressId: "", shippingMethodId: "" })}
+        choice={reviewChoice(addresses, catalog.shippingMethods, { goodsTotal: 0, totalQuantity: 320 }, { addressId: "", shippingMethodId: "" })}
         draft={state.draft}
         files={state.files}
         legalLinks={[]}

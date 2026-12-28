@@ -1,5 +1,7 @@
 import type { PayloadRequest } from "payload";
 
+import { availableShippingMethods, resolveProvinceCode, type ShippingContext, shippingCost } from "@repo/schema/checkout/shipping-policy";
+
 import { quoteVariantLines, StockError } from "@/modules/catalog";
 import { readCommercePolicy, readStoreSettings } from "@/modules/settings";
 import { lockProductsForPricing, relationId } from "@/shared/lib";
@@ -8,7 +10,6 @@ import type { ShippingMethod } from "../../generated/payload-types";
 import type { ResolveCheckoutOptions, ResolvedCheckout, ResolvedItem, ShippingOption } from "./resolution.types";
 
 import { resolveDiscountEvaluation } from "./discount.service";
-import { availableShippingMethods, resolveProvinceCode, type ShippingContext, shippingCost } from "./shipping-policy.util";
 import { isShippingMethodAvailableFor } from "./shipping-scope.util";
 import { computeTax } from "./tax-policy.util";
 

@@ -15,7 +15,13 @@ export async function loadCustomOrderCatalog(): Promise<CustomOrderCatalog | nul
   "use cache";
 
   cacheLife("catalog");
-  cacheTag(CACHE_TAGS.customOrderCatalog);
+  // The catalog also holds the shipping methods, the free-shipping threshold and the tax of the shop.
+  cacheTag(
+    CACHE_TAGS.customOrderCatalog,
+    CACHE_TAGS.shippingMethods,
+    CACHE_TAGS.storeSettings,
+    CACHE_TAGS.global("commerce-policy"),
+  );
 
   const startedAt = performance.now();
 

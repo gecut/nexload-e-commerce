@@ -393,6 +393,25 @@ if (!payload) {
     assert.equal((await filesOf(payload, customOrder.id)).length, 0);
   });
 
+  test("the catalog gives a method without its own free-shipping threshold the one of the shop", async () => {
+    const own = await createShippingMethod(payload, "custom-order");
+    const inherited = await createShippingMethod(payload, "custom-order");
+
+    await payload.update({ collection: "shipping-methods", context: FIXTURE_CONTEXT, data: { freeAbove: null, }, id: inherited.id, overrideAccess: true, });
+    const before = await payload.findGlobal({ overrideAccess: true, slug: "commerce-policy", });
+
+    try {
+      await payload.updateGlobal({ context: FIXTURE_CONTEXT, data: { shipping: { freeShippingThreshold: 7_000_000, }, }, overrideAccess: true, slug: "commerce-policy", });
+      const { shippingMethods, } = await getCatalog(payload);
+      const freeAbove = (id: number) => shippingMethods.find((method) => method.id === id)?.freeAbove;
+
+      assert.equal(freeAbove(inherited.id), 7_000_000);
+      assert.equal(freeAbove(own.id), NEVER_FREE);
+    } finally {
+      await payload.updateGlobal({ context: FIXTURE_CONTEXT, data: { shipping: before.shipping, }, overrideAccess: true, slug: "commerce-policy", });
+    }
+  });
+
   test("catalog hides custom-order-incompatible shipping", async () => {
     const fixture = await createCatalogFixture(payload);
     const storefrontOnly = await createShippingMethod(payload, "storefront");

@@ -1,5 +1,9 @@
-import type { CustomOrderQuote } from "@repo/contracts/custom-orders";
-
+import {
+  type CustomOrderQuote,
+  isShippingMethodOffered,
+  resolveProvinceCode,
+  shippingCost,
+} from "@repo/contracts/custom-orders";
 import { match } from "ts-pattern";
 
 import { formatDecimal, formatNumber } from "@/shared/lib";
@@ -252,19 +256,30 @@ type ShippingMethod = CustomOrderCatalog["shippingMethods"][number];
 
 /**
  * The address and shipping method the review step uses: the visitor's pick while it is still
- * offered, else the default address and the first method that serves its province.
+ * offered, else the default address and the first method that serves it. The rules and the cost are
+ * the ones the CMS stores the order with, so the price here is the price of the order.
  */
 export function reviewChoice<Address extends { id: number | string; isDefault?: boolean | null; province: string }>(
   addresses: readonly Address[],
   methods: readonly ShippingMethod[],
+  order: { goodsTotal: number; totalQuantity: number },
   picked: { addressId: string; shippingMethodId: string },
 ): { address: Address | null; method: ShippingMethod | null; shippingMethods: ShippingMethod[] } {
   const address = addresses.find((item) => String(item.id) === picked.addressId)
     ?? addresses.find((item) => item.isDefault)
     ?? addresses[0]
     ?? null;
+  const context = {
+    discountedSubtotal: order.goodsTotal,
+    // The catalog has already put the threshold of the shop into every method without its own.
+    globalFreeThreshold: null,
+    itemCount: order.totalQuantity,
+    provinceCode: address && resolveProvinceCode(address.province),
+  };
   const shippingMethods = address
-    ? methods.filter((method) => method.provinces.length === 0 || method.provinces.includes(address.province))
+    ? methods
+      .filter((method) => isShippingMethodOffered(method, context))
+      .map((method) => ({ ...method, price: shippingCost(method, context) }))
     : [];
   const method = shippingMethods.find((item) => String(item.id) === picked.shippingMethodId) ?? shippingMethods[0] ?? null;
 

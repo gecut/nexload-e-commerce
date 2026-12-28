@@ -1,12 +1,13 @@
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 
+import { availableShippingMethods, resolveProvinceCode, shippingCost } from "@repo/schema/checkout/shipping-policy";
 import { configurationSnapshotSchema } from "@repo/schema/custom-orders/configuration-snapshot";
 import { quoteCustomOrder } from "@repo/schema/custom-orders/pricing";
 import { commitTransaction, initTransaction, killTransaction, NotFound } from "payload";
 import { match } from "ts-pattern";
 
 import { requireCustomer } from "@/modules/auth";
-import { availableShippingMethods, resolveProvinceCode, shippingCost, toShippingOption } from "@/modules/checkout";
+import { toShippingOption } from "@/modules/checkout";
 import { readCommercePolicy } from "@/modules/settings";
 import {
   cleanupStagedFiles,

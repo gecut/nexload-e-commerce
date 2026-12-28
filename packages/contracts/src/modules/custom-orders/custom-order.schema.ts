@@ -94,7 +94,14 @@ export const customOrderCatalogSchema = z.object({
   shippingMethods: z.array(z.object({
     deliveryEstimate: z.string(),
     description: z.string().nullable(),
+    /** Goods from this amount ship free: the threshold of the method, or else the one of the shop. */
+    freeAbove: moneyAmountSchema.nullable(),
     id: shippingMethodEntity.idSchema,
+    maximumOrderAmount: moneyAmountSchema.nullable(),
+    minimumItemCount: z.number().int()
+      .min(0)
+      .nullable(),
+    minimumOrderAmount: moneyAmountSchema.nullable(),
     paymentMode: z.enum(shippingPaymentModes),
     price: moneyAmountSchema,
     provider: z.enum(shippingProviders),

@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { toMedia } from "@/modules/catalog";
 import { isShippingMethodAvailableFor } from "@/modules/checkout";
-import { readSettingsGlobal, readStoreSettings, settingInteger, settingRowList } from "@/modules/settings";
+import { readCommercePolicy, readSettingsGlobal, readStoreSettings, settingInteger, settingRowList } from "@/modules/settings";
 import { relationId } from "@/shared/lib";
 
 import type {
@@ -177,7 +177,7 @@ function uniqueById<Doc extends { id: number }>(docs: Doc[]): Doc[] {
 }
 
 export const getCatalogHandler: CustomOrderHandlers["getCatalog"] = async ({ req, }) => {
-  const catalog = await readCustomOrderCatalog(req);
+  const [catalog, policy] = await Promise.all([readCustomOrderCatalog(req), readCommercePolicy(req)]);
   const models = catalog.models.flatMap((entry) => {
     const image = toMedia(entry.image, req.url);
 
@@ -220,7 +220,11 @@ export const getCatalogHandler: CustomOrderHandlers["getCatalog"] = async ({ req
     shippingMethods: catalog.shippingMethods.map((method) => ({
       deliveryEstimate: method.deliveryEstimate,
       description: method.description ?? null,
+      freeAbove: method.freeAbove ?? policy.shipping.freeShippingThreshold,
       id: method.id,
+      maximumOrderAmount: method.maximumOrderAmount ?? null,
+      minimumItemCount: method.minimumItemCount ?? null,
+      minimumOrderAmount: method.minimumOrderAmount ?? null,
       paymentMode: method.paymentMode,
       price: method.price,
       provider: method.provider,
