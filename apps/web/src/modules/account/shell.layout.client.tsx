@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const links = [
   ["نمای کلی", "/profile"],
@@ -14,6 +15,20 @@ const links = [
 
 export function ProfileShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On a phone the sections are wider than the screen, so the current one is brought to the middle of the row.
+  // Only the row scrolls: `scrollIntoView` could move the page too. The distance is physical, so it holds in RTL.
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector('[aria-current="page"]');
+
+    if (!nav || !current) return;
+    const row = nav.getBoundingClientRect();
+    const link = current.getBoundingClientRect();
+
+    nav.scrollBy({ left: link.left + link.width / 2 - (row.left + row.width / 2) });
+  }, [pathname]);
 
   return (
     <div className="pb-section pt-header-clear">
@@ -24,6 +39,7 @@ export function ProfileShell({ children }: { children: React.ReactNode }) {
             حساب کاربری
           </p>
           <nav
+            ref={navRef}
             aria-label="بخش‌های حساب"
             className="hide-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:grid lg:overflow-visible lg:px-0"
           >
