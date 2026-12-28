@@ -87,7 +87,7 @@ pnpm check-unused
 pnpm build:ci
 ```
 
-Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`.
+Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`. The CMS integration tests need a disposable PostgreSQL database in both `DATABASE_URL` and `TEST_DATABASE_URL`; without `TEST_DATABASE_URL` they are skipped. CI runs all suites with a database.
 
 ## Documentation
 

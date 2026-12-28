@@ -138,6 +138,13 @@ jobs:
       - name: Run boundary checks
         run: pnpm check-boundaries
 
+      - name: Run structure checks
+        run: |
+          pnpm check-cycles
+          pnpm check-payload-schema-coverage
+          pnpm check-nexload-adoption
+          pnpm check-doctrine-names
+
       # Builds use the Turborepo cache: a task is replayed only when its input
       # hash (sources, dependencies, lockfile, env) is unchanged. A manual run
       # does a fresh, uncached build through build:ci.
@@ -164,3 +171,104 @@ jobs:
 
       - name: Job summary
         run: echo "Build, lint, type, boundary, and env checks completed." >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    name: Tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      # The CMS integration tests migrate and fill this database. It lives as long as the job.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: ci_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    # Placeholders for the env checks of the apps. Not secrets: no test calls an outside service.
+    env:
+      PAYLOAD_SECRET: test-only-placeholder-not-a-secret-0000
+      PAYMENT_SERVICE_TOKEN: test-only-placeholder-not-a-secret-0000
+      SMS_SERVICE_TOKEN: test-only-placeholder-not-a-secret-0000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.3.14
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A key pair of this run alone, so no private key stands in the repository.
+      - name: Create a throw-away seal key pair
+        run: |
+          openssl genpkey -algorithm X25519 -out "$RUNNER_TEMP/seal.pem"
+          {
+            echo "NEXLOAD_SEAL_PRIVATE_KEY<<SEAL_KEY_END"
+            cat "$RUNNER_TEMP/seal.pem"
+            echo "SEAL_KEY_END"
+            echo "NEXLOAD_SEAL_PUBLIC_KEY<<SEAL_KEY_END"
+            openssl pkey -in "$RUNNER_TEMP/seal.pem" -pubout
+            echo "SEAL_KEY_END"
+          } >> "$GITHUB_ENV"
+
+      # Every suite runs, also after one of them failed, so one run shows all failures.
+      - name: Test packages/schema
+        if: ${{ !cancelled() }}
+        working-directory: packages/schema
+        run: bun test
+
+      - name: Test packages/contracts
+        if: ${{ !cancelled() }}
+        working-directory: packages/contracts
+        run: bun test
+
+      - name: Test packages/observability
+        if: ${{ !cancelled() }}
+        working-directory: packages/observability
+        run: bun test
+
+      - name: Test apps/api
+        if: ${{ !cancelled() }}
+        working-directory: apps/api
+        run: bun test
+
+      - name: Test apps/web
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+        run: bun test
+
+      # Both addresses: modules that read the env at import must see the test database too.
+      - name: Test apps/cms with its database
+        if: ${{ !cancelled() }}
+        working-directory: apps/cms
+        env:
+          DATABASE_URL: postgres://postgres@127.0.0.1:5432/ci_test
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/ci_test
+        run: bun test
