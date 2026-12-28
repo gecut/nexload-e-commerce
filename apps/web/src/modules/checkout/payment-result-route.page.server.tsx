@@ -9,11 +9,11 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { match } from "ts-pattern";
 
-import { loadCustomOrder } from "@/modules/custom-orders/server";
-import { hasSessionCookie, parseOrderId } from "@/shared/lib";
-import { clientEnv, getSession, logWebWarn } from "@/shared/lib/server";
+import { hasSessionCookie } from "@/shared/lib";
+import { clientEnv } from "@/shared/lib/server";
 import { LinkButton, RouteLoading } from "@/shared/ui";
 
+import { confirmPaymentResult, loadStoredPayment, type LoadStoredPayment } from "./_payment-confirmation.service.server";
 import { PurchaseEvent } from "./_purchase-event.comp.client";
 import { paymentResultCopy, purchasedOrderId, readPaymentResult } from "./payment-result.util";
 
@@ -22,47 +22,10 @@ export const paymentResultRouteMetadata: Metadata = {
   title: "نتیجه پرداخت",
 };
 
-type LoadCustomOrderNumber = (customOrderId: number) => Promise<string | null>;
-
 type PaymentResultPageProps = {
-  loadCustomOrderNumber?: LoadCustomOrderNumber;
+  loadPayment?: LoadStoredPayment;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
-
-/** The number of the signed-in customer's custom order; `null` when signed out or not found. */
-async function loadCustomOrderNumberFromSession(customOrderId: number): Promise<string | null> {
-  if ((await getSession()) === null) return null;
-
-  return (await loadCustomOrder(customOrderId))?.number ?? null;
-}
-
-/**
- * The number only names the order in the copy, so any failure falls back to the copy without it: the success
- * page never errors because of it. The failure is handled here, so it is logged here, once.
- */
-async function customOrderNumberOrNull(
-  load: LoadCustomOrderNumber,
-  customOrderId: number,
-): Promise<string | null> {
-  const startedAt = performance.now();
-
-  try {
-    return await load(customOrderId);
-  } catch (error) {
-    logWebWarn(
-      {
-        component: "checkout",
-        customOrderId,
-        durationMs: Math.round(performance.now() - startedAt),
-        event: "custom-order.number_lookup.failed",
-      },
-      error,
-      "Custom-order number unavailable; rendering the payment result without it",
-    );
-
-    return null;
-  }
-}
 
 /**
  * The outcome mark. A paid order is the store's biggest moment, so it takes the filled event
@@ -92,20 +55,10 @@ async function SignedInPurchaseEvent({ orderId }: { orderId: number }) {
 
 /** The result itself; exported for tests, which render it without the Suspense shell. */
 export async function PaymentResult({
-  loadCustomOrderNumber = loadCustomOrderNumberFromSession,
+  loadPayment = loadStoredPayment,
   searchParams,
 }: PaymentResultPageProps) {
-  const result = readPaymentResult(await searchParams);
-  // Only the succeeded copy of a known purpose names the order, so only that case reads the number.
-  const customOrderId = result.outcome === "succeeded"
-    && result.target.target === "custom-order"
-    && result.target.purpose !== null
-    && result.target.customOrderId
-    ? parseOrderId(result.target.customOrderId)
-    : null;
-  const customOrderNumber = customOrderId === null
-    ? null
-    : await customOrderNumberOrNull(loadCustomOrderNumber, customOrderId);
+  const { customOrderNumber, result } = await confirmPaymentResult(readPaymentResult(await searchParams), loadPayment);
   const { description, title, tone } = paymentResultCopy(result, customOrderNumber);
   const mark = outcomeMark(tone);
   const countedOrderId = clientEnv.analytics === null ? null : purchasedOrderId(result);

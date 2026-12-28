@@ -11,7 +11,7 @@ type ModuleMocker = {
 const bunTestSpecifier = "bun:test";
 const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
-// The page reads the custom-order number with the server session; the tests inject the loader instead.
+// The page confirms a success with the server session; the tests inject what the shop has stored instead.
 mock.module("server-only", () => ({}));
 
 const warnings: { event: unknown; message: string }[] = [];
@@ -104,12 +104,17 @@ const rows: {
   },
 ];
 
-async function render(
-  query: Record<string, string>,
-  loadCustomOrderNumber?: (customOrderId: number) => Promise<string | null>,
-) {
+type LoadPayment = NonNullable<Parameters<typeof PaymentResult>[0]["loadPayment"]>;
+
+const paid: LoadPayment = async () => ({ customOrderNumber: null, paid: true });
+
+const pendingTitle = "پرداخت در حال بررسی است";
+const successTitle = "پرداخت با موفقیت تأیید شد";
+const unknownTitle = "نتیجه پرداخت مشخص نشد";
+
+async function render(query: Record<string, string>, loadPayment: LoadPayment = paid) {
   return renderToStaticMarkup(
-    await PaymentResult({ loadCustomOrderNumber, searchParams: Promise.resolve(query) }),
+    await PaymentResult({ loadPayment, searchParams: Promise.resolve(query) }),
   );
 }
 
@@ -142,26 +147,33 @@ test("a known order links to that order, an unknown one to the order list", asyn
   assert.match(known, /بازگشت به فروشگاه/);
 });
 
-test("custom-order succeeded shows the order number when available and falls back without it when signed out or not found", async () => {
-  const withNumber = await render(
-    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
-    async (id) => (id === 42 ? "NXC-00000042" : null),
-  );
+const successQueries: Record<string, string>[] = [
+  { orderId: "42", outcome: "succeeded", target: "order" },
+  { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
+  { customOrderId: "42", outcome: "succeeded", purpose: "balance", target: "custom-order" },
+];
 
-  assert.ok(withNumber.includes("بیعانهٔ سفارش NXC-00000042 پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
-  assert.match(withNumber, /href="\/profile\/custom-orders\/42"/);
+test("an address that says succeeded shows no success when the shop does not know the payment", async () => {
+  for (const query of [...successQueries, { outcome: "succeeded" }]) {
+    const html = await render(query, async () => null);
 
-  const withoutNumber = await render(
-    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
-    async () => null,
-  );
-
-  assert.ok(withoutNumber.includes("بیعانهٔ سفارش پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
-  assert.doesNotMatch(withoutNumber, /NXC-00000042/);
+    assert.ok(html.includes(`>${unknownTitle}</h1>`));
+    assert.ok(!html.includes(successTitle));
+    assert.doesNotMatch(html, /\bbg-event\b/);
+  }
 });
 
-test("a failed custom-order number lookup falls back to the copy without the number and warns once", async () => {
-  for (const failure of [new Error("ECONNRESET"), { code: "INTERNAL_SERVER_ERROR" }, new TypeError("boom")]) {
+test("an order that is not paid shows its payment as pending", async () => {
+  for (const query of successQueries) {
+    const html = await render(query, async () => ({ customOrderNumber: "NXC-00000042", paid: false }));
+
+    assert.ok(html.includes(`>${pendingTitle}</h1>`));
+    assert.ok(!html.includes(successTitle));
+  }
+});
+
+test("a payment that cannot be read is pending, keeps the order link and warns once", async () => {
+  for (const failure of [new Error("ECONNRESET"), { code: "INTERNAL_SERVER_ERROR" }]) {
     warnings.length = 0;
     const html = await render(
       { customOrderId: "42", outcome: "succeeded", purpose: "balance", target: "custom-order" },
@@ -170,51 +182,52 @@ test("a failed custom-order number lookup falls back to the copy without the num
       },
     );
 
-    assert.ok(html.includes("باقی‌ماندهٔ سفارش پرداخت شد؛ سفارش برای ارسال آماده می‌شود."));
+    assert.ok(html.includes(`>${pendingTitle}</h1>`));
     assert.match(html, /href="\/profile\/custom-orders\/42"/);
-    assert.equal(warnings.length, 1);
-    assert.equal(warnings[0]?.event, "custom-order.number_lookup.failed");
+    assert.deepEqual(warnings.map(({ event }) => event), ["payment.result_confirmation.failed"]);
   }
 });
 
-test("a successful or empty lookup logs nothing, and only a succeeded result reads the number", async () => {
-  warnings.length = 0;
+test("only a succeeded address asks the shop", async () => {
   let calls = 0;
-  const load = async () => {
+  const load: LoadPayment = async () => {
     calls += 1;
 
-    return null;
+    return { customOrderNumber: null, paid: true };
   };
 
-  await render({ customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" }, load);
-  await render({ customOrderId: "42", outcome: "failed", purpose: "deposit", target: "custom-order" }, load);
-
+  for (const outcome of ["cancelled", "error", "failed", "pending", "rejected"]) {
+    await render({ orderId: "42", outcome, target: "order" }, load);
+  }
+  assert.equal(calls, 0);
+  await render({ orderId: "42", outcome: "succeeded", target: "order" }, load);
   assert.equal(calls, 1);
-  assert.equal(warnings.length, 0);
+});
+
+test("a paid custom order is named by its number", async () => {
+  const html = await render(
+    { customOrderId: "42", outcome: "succeeded", purpose: "deposit", target: "custom-order" },
+    async () => ({ customOrderNumber: "NXC-00000042", paid: true }),
+  );
+
+  assert.ok(html.includes("بیعانهٔ سفارش NXC-00000042 پرداخت شد؛ تولید پس از بررسی طرح آغاز می‌شود."));
+  assert.match(html, /href="\/profile\/custom-orders\/42"/);
 });
 
 test("a malformed purpose keeps the custom-order link with the copy that names no purpose", async () => {
-  let calls = 0;
-  const load = async () => {
-    calls += 1;
-
-    return "NXC-00000042";
-  };
-
   for (const purpose of [undefined, "", "full", "DEPOSIT"]) {
     const query: Record<string, string> = { customOrderId: "42", outcome: "succeeded", target: "custom-order" };
 
     if (purpose !== undefined) query.purpose = purpose;
-    const html = await render(query, load);
+    const html = await render(query);
 
     assert.ok(html.includes("سفارش شما ثبت شده و وضعیت پرداخت آن در حساب کاربری به‌روزرسانی شد."));
     assert.doesNotMatch(html, /بیعانهٔ|باقی‌ماندهٔ سفارش/);
     assert.match(html, /href="\/profile\/custom-orders\/42"/);
     assert.match(html, /مشاهدهٔ سفارش</);
   }
-  assert.equal(calls, 0);
 
-  const withoutId = await render({ outcome: "succeeded", purpose: "x", target: "custom-order" }, load);
+  const withoutId = await render({ outcome: "succeeded", purpose: "x", target: "custom-order" });
 
   assert.match(withoutId, /href="\/profile\/custom-orders"/);
   assert.match(withoutId, /مشاهدهٔ سفارش‌های اختصاصی/);
