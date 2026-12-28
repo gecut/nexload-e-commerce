@@ -4,6 +4,7 @@ import { sql } from "@payloadcms/db-postgres";
 
 import { productRelationTags, revalidator } from "@/modules/integration";
 import { enqueueProductSearchSync } from "@/modules/search";
+import { readCommercePolicy } from "@/modules/settings";
 import { postgresTransaction } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
@@ -37,6 +38,34 @@ function revalidateProductAfterCommit(req: PayloadRequest, productId: number): v
   );
 }
 
+/**
+ * Queues the alert of the admins when a sale takes the stock from above the alert level to it or below. The sales after
+ * that queue nothing, and neither does a number that staff type into the form of the model: they know it already.
+ */
+async function queueLowStockAlert(
+  req: PayloadRequest,
+  { delta, quantity, variantId, }: { delta: number; quantity: number; variantId: number },
+): Promise<void> {
+  if (delta > 0) return;
+  const { inventory: { lowStockThreshold, }, } = await readCommercePolicy(req);
+
+  if (quantity > lowStockThreshold || quantity - delta <= lowStockThreshold) return;
+  await req.payload.create({
+    collection: "outbox-events",
+    data: {
+      aggregate: "product-variant",
+      aggregateId: String(variantId),
+      nextAttemptAt: new Date().toISOString(),
+      payload: { quantity, variantId, },
+      status: "pending",
+      type: "inventory.low-stock",
+    },
+    // System write: the customer who places the order cannot create outbox rows.
+    overrideAccess: true,
+    req,
+  });
+}
+
 /** Runs in the caller's transaction. Throws StockError("INSUFFICIENT_STOCK") when a negative delta cannot be applied. */
 export async function adjustStock(
   req: PayloadRequest,
@@ -45,20 +74,20 @@ export async function adjustStock(
   const { delta, variantId, } = input;
 
   if (delta === 0) throw new RangeError("STOCK_DELTA_ZERO");
-  const result = await postgresTransaction(req).execute<{ id: number; product_id: number }>(delta < 0
+  const result = await postgresTransaction(req).execute<{ id: number; product_id: number; stock_quantity: number | string }>(delta < 0
     ? sql`
       UPDATE product_variants
       SET stock_quantity = stock_quantity + ${delta}, updated_at = now()
       WHERE id = ${variantId}
         AND active = true
         AND stock_quantity + ${delta} >= 0
-      RETURNING id, product_id
+      RETURNING id, product_id, stock_quantity
     `
     : sql`
       UPDATE product_variants
       SET stock_quantity = stock_quantity + ${delta}, updated_at = now()
       WHERE id = ${variantId}
-      RETURNING id, product_id
+      RETURNING id, product_id, stock_quantity
     `);
   const row = result.rows[0];
 
@@ -69,6 +98,7 @@ export async function adjustStock(
   }
   // The search filters by stock, and this write passes no hook of the collection.
   await enqueueProductSearchSync(req, row.product_id);
+  await queueLowStockAlert(req, { delta, quantity: Number(row.stock_quantity), variantId, });
   revalidateProductAfterCommit(req, row.product_id);
 }
 

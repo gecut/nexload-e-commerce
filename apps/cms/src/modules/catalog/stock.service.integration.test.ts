@@ -95,6 +95,32 @@ if (!payload) {
     assert.equal(await rows(), before + 1);
   });
 
+  test("a sale that takes the stock to the alert level queues one alert; the sales before and after it queue none", async () => {
+    const { adjustStock } = await import("./stock.service");
+    const policy = await payload.findGlobal({ overrideAccess: true, slug: "commerce-policy", });
+    const level = policy.inventory?.lowStockThreshold ?? 5;
+    const variant = await createFixtureVariant(payload, { stockQuantity: level + 3, });
+    const change = (delta: number) => inTransaction(payload, (req) => adjustStock(req, {
+      actor: systemActor,
+      delta,
+      reason: delta < 0 ? "order-placed" : "order-cancelled",
+      variantId: variant.id,
+    }));
+    const alerts = async () => (await payload.find({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: { aggregateId: { equals: String(variant.id), }, type: { equals: "inventory.low-stock", }, },
+    })).docs.map((event) => event.payload);
+
+    await change(-2);
+    assert.deepEqual(await alerts(), []);
+    await change(-1);
+    assert.deepEqual(await alerts(), [{ quantity: level, variantId: variant.id, }]);
+    await change(-1);
+    await change(1);
+    assert.equal((await alerts()).length, 1);
+  });
+
   test("a decrement on an inactive variant is refused", async () => {
     const { adjustStock } = await import("./stock.service");
     const variant = await createFixtureVariant(payload, { active: false, stockQuantity: 5, });

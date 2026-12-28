@@ -2,7 +2,7 @@ import type { NotificationOutboxEvent } from "@repo/contracts/cms";
 import type { PayloadRequest } from "payload";
 
 import { computeBalance } from "@repo/schema/custom-orders/pricing";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import {
   buildSmsTokens,
@@ -24,6 +24,7 @@ import {
 } from "./message-plan.util";
 
 const INQUIRY_ALERT_WINDOW_MS = 60 * 60_000;
+const LOW_STOCK_ALERT_WINDOW_MS = 24 * 60 * 60_000;
 
 function numericOrderId(value: string | number): number {
   const orderId = typeof value === "number" ? value : Number(value);
@@ -148,6 +149,24 @@ async function eventContext(
 
       return { ...base, inquiry: { fullName: inquiry.fullName, }, };
     })
+    .with({ type: "inventory.low-stock", }, async ({ payload, }) => {
+      const variant = await req.payload.findByID({
+        collection: "product-variants",
+        depth: 0,
+        id: payload.variantId,
+        overrideAccess: true,
+        req,
+      });
+      const product = await req.payload.findByID({
+        collection: "products",
+        depth: 0,
+        id: relationId(variant.product),
+        overrideAccess: true,
+        req,
+      });
+
+      return { ...base, variant: { name: `${product.title} ${variant.title}`, }, };
+    })
     .with({ type: "refund.opened", }, { type: "refund.settled", }, async ({ payload, }) => ({
       ...base,
       order: await orderContext(req, payload.orderId),
@@ -265,12 +284,42 @@ async function ensureCustomerNotification(
 
 /**
  * A new-inquiry alert goes to each admin phone at most once per hour, so public inquiries cannot flood admin
- * phones; later inquiries in the same hour stay visible in the admin panel.
+ * phones; later inquiries in the same hour stay visible in the admin panel. A low-stock alert goes out at most once
+ * per day for each model: orders that are placed and cancelled take the stock across the level again and again.
  */
-function adminDeliveryKey(eventId: number, admin: PlannedMessage, now: Date): string {
-  return admin.sms.key === "admin-new-inquiry"
-    ? `inquiry-alert:${Math.floor(now.getTime() / INQUIRY_ALERT_WINDOW_MS)}:${admin.recipient}`
-    : `outbox:${eventId}:sms:admin:${admin.recipient}`;
+function adminDeliveryKey(eventId: number, event: NotificationOutboxEvent, recipient: string, now: Date): string {
+  const window = (milliseconds: number) => Math.floor(now.getTime() / milliseconds);
+
+  return match(event)
+    .with({ type: "inquiry.submitted", }, () => `inquiry-alert:${window(INQUIRY_ALERT_WINDOW_MS)}:${recipient}`)
+    .with(
+      { type: "inventory.low-stock", },
+      ({ payload, }) => `low-stock-alert:${window(LOW_STOCK_ALERT_WINDOW_MS)}:${payload.variantId}:${recipient}`,
+    )
+    // Every other event is one alert of its own.
+    .with(
+      {
+        type: P.union(
+          "custom-order.balance-ready",
+          "custom-order.deposit-paid",
+          "custom-order.shipped",
+          "order.cancelled",
+          "order.delivered",
+          "order.expired",
+          "order.placed",
+          "order.processing",
+          "order.shipped",
+          "payment.rejected",
+          "payment.verified",
+          "refund.opened",
+          "refund.settled",
+          "return.decided",
+          "return.requested",
+        ),
+      },
+      () => `outbox:${eventId}:sms:admin:${recipient}`,
+    )
+    .exhaustive();
 }
 
 export async function projectNotificationEvent(
@@ -295,7 +344,7 @@ export async function projectNotificationEvent(
         if (sends) await ensureSmsMessage(req, `outbox:${eventId}:sms:customer`, customer, settings);
       })
       .with({ audience: "admin", }, async (admin) => {
-        if (sends) await ensureSmsMessage(req, adminDeliveryKey(eventId, admin, now), admin, settings);
+        if (sends) await ensureSmsMessage(req, adminDeliveryKey(eventId, event, admin.recipient, now), admin, settings);
       })
       .exhaustive();
   }

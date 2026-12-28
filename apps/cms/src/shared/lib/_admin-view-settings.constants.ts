@@ -71,7 +71,7 @@ export const settingsGlobalViews: Record<string, FormEntry[]> = {
         "adminNewReturn",
         "adminSmsFailing",
         "adminNewInquiry",
-        { removed: ["adminLowStock"] },
+        "adminLowStock",
       ],
       group: "events",
     },

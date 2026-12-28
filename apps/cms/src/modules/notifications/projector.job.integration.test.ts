@@ -327,4 +327,39 @@ if (!payload) {
     assert.equal(await projectClaimedNotificationEvent(await jobReq(payload), event.id, workerId), "delivered");
     assert.equal(await messagesFor(payload, customer.phone, "custom-order-deposit-paid"), 1);
   });
+
+  test("inventory.low-stock alerts each admin phone once a day for the same model", async () => {
+    const { projectClaimedNotificationEvent } = await import("./projector.job");
+    const adminPhones = await freshAdminPhones(payload, { events: { adminLowStock: { enabled: true, }, }, });
+    const workerId = randomUUID();
+    const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
+    const project = async (variantId: number, now: Date) => {
+      const event = await payload.create({
+        collection: "outbox-events",
+        data: {
+          aggregate: "product-variant",
+          aggregateId: String(variantId),
+          attempts: 1,
+          claimedAt: new Date().toISOString(),
+          claimedBy: workerId,
+          nextAttemptAt: new Date().toISOString(),
+          payload: { quantity: 3, variantId, },
+          status: "processing",
+          type: "inventory.low-stock",
+        },
+        overrideAccess: true,
+      });
+
+      return projectClaimedNotificationEvent(await jobReq(payload), event.id, workerId, now);
+    };
+    const queued = () => Promise.all(adminPhones.map((phone) => messagesFor(payload, phone, "admin-low-stock")));
+    const morning = new Date("2026-12-28T06:00:00Z");
+
+    assert.equal(await project(variant.id, morning), "delivered");
+    assert.deepEqual(await queued(), [1, 1]);
+    assert.equal(await project(variant.id, new Date(morning.getTime() + 2 * HOUR_MS)), "delivered");
+    assert.deepEqual(await queued(), [1, 1]);
+    assert.equal(await project(variant.id, new Date(morning.getTime() + 24 * HOUR_MS)), "delivered");
+    assert.deepEqual(await queued(), [2, 2]);
+  });
 }

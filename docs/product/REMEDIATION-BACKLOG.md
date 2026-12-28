@@ -777,7 +777,7 @@ The sources record explicit owner approval for release 1, CRM-A to CRM-F, and W-
 - **Proposed solution:** "Same category" and "recently viewed" rows. Rule-based only; no recommendation engine.
 
 ### P-INV-1 / O-1 — Inventory ledger and low-stock alert
-- **Status:** **Only the panel list is implemented**, on the owner's order of 2026-12-23. The start page shows all staff the five active variants of published products with the lowest stock, at or below `commerce-policy.inventory.lowStockThreshold`, with a link to the full list. Open: the ledger, a level per variant, and the `admin-low-stock` SMS, which no code queues.
+- **Status:** **The panel list and the SMS are implemented.** The list is on the owner's order of 2026-12-23. The start page shows all staff the five active variants of published products with the lowest stock, at or below `commerce-policy.inventory.lowStockThreshold`, with a link to the full list. A sale that takes a variant to that level queues `inventory.low-stock`, which sends the `admin-low-stock` SMS when its switch is on. Open: the ledger and a level per variant.
 - **Priority / release:** Verdict Now; release 2. Rank 5. Effort M (author estimate).
 - **Area:** Every stock-changing path in `apps/cms` (including `reserveStock` in `apps/cms/src/modules/checkout/checkout.operations.ts`).
 - **Problem:** Stock is one number per variant with no record of why it changed.

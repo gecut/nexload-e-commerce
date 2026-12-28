@@ -30,6 +30,7 @@ export type EventContext = {
     wasPaid: boolean;
   };
   refund?: { amount: number };
+  variant?: { name: string };
 };
 
 export type PlannedMessage =
@@ -159,6 +160,11 @@ export function planEventMessages(
     .with({ type: "inquiry.submitted", }, () => toAdmins(context, {
       key: "admin-new-inquiry",
       senderName: required(context.inquiry).fullName,
+    }))
+    .with({ type: "inventory.low-stock", }, ({ payload, }) => toAdmins(context, {
+      key: "admin-low-stock",
+      productName: required(context.variant).name,
+      quantity: payload.quantity,
     }))
     .with({ type: "custom-order.deposit-paid", }, () => {
       const customOrder = required(context.customOrder);

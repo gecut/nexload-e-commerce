@@ -166,6 +166,16 @@ test("inquiry.submitted yields admin-new-inquiry only", () => {
   );
 });
 
+test("inventory.low-stock tells the admins which model runs out and how many are left", () => {
+  assert.deepEqual(
+    planEventMessages(
+      { payload: { quantity: 4, variantId: 9 }, type: "inventory.low-stock" },
+      { adminPhones: [ADMIN], variant: { name: "کلاه نقاب‌دار مشکی" } },
+    ),
+    [admin(ADMIN, { key: "admin-low-stock", productName: "کلاه نقاب‌دار مشکی", quantity: 4 })],
+  );
+});
+
 test("two admin phones yield two admin messages", () => {
   assert.deepEqual(
     planEventMessages(

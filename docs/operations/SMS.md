@@ -245,7 +245,7 @@ Register one template per key, with the key as its name. The texts are drafts; t
 | `admin-new-order` | A payment was captured for an order (`payment.verified`) | `token` = order number, `token2` = amount in Toman | سفارش جدید %token\nمبلغ: %token2 تومان |
 | `admin-order-cancelled` | A paid order was cancelled (`order.cancelled`, only when a payment had been captured) | `token` = order number | سفارش %token لغو شد. |
 | `admin-refund-required` | A refund record was opened | `token` = order number, `token2` = amount in Toman | سفارش %token نیاز به بازگشت وجه دارد.\nمبلغ: %token2 تومان |
-| `admin-low-stock` | Stock reached the alert level (the template and its tokens exist; no event queues it yet) | `token` = `-`, `token10` = product name, `token2` = quantity | موجودی %token10 به %token2 عدد رسید. |
+| `admin-low-stock` | A sale took the stock of a model to `commerce-policy.inventory.lowStockThreshold` or below (`inventory.low-stock`; at most once per day for each model and admin phone; a number that staff type in the panel sends nothing) | `token` = `-`, `token10` = product and variant title, `token2` = quantity left | موجودی %token10 به %token2 عدد رسید. |
 | `admin-sms-failing` | Repeated delivery failures | `token` = failed count | ارسال %token پیامک ناموفق بود. تنظیمات پیامک را بررسی کنید. |
 | `admin-new-inquiry` | Contact or supplier form submitted (at most once per hour per admin phone) | `token` = `-`, `token10` = sender name | پیام جدید از %token10 در فرم سایت ثبت شد. |
 | `admin-new-return` | A customer asked to return an item (`return.requested`) | `token` = order number | درخواست بازگرداندن کالا برای سفارش %token ثبت شد. |

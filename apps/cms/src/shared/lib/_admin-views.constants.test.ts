@@ -260,6 +260,7 @@ const globalOutlines = {
         "adminNewReturn",
         "adminSmsFailing",
         "adminNewInquiry",
+        "adminLowStock",
       ].map(event),
     },
   ],
@@ -350,7 +351,7 @@ test("the limit of the low stock can be set, with the words of the copy file", (
   assert.equal(fieldOf("commerce-policy", "inventory.lowStockThreshold").label, "از چه تعدادی «رو به پایان» است؟");
   assert.equal(
     adminOf("commerce-policy", "inventory.lowStockThreshold")?.description,
-    "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند.",
+    "مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. اگر پیامک آن در «تنظیمات پیامک» روشن باشد، برای مدیر هم پیامک می‌رود. این عدد چیزی را در سایت عوض نمی‌کند.",
   );
 });
 
@@ -362,7 +363,6 @@ test("a setting without an effect is stored, but stands nowhere in the panel", (
     ["store-settings", "defaultSeoTitle"],
     ["store-settings", "defaultSeoDescription"],
     ["sms-settings", "credit"],
-    ["sms-settings", "events.adminLowStock"],
   ] as const;
 
   for (const [slug, name] of removed) {

@@ -1703,7 +1703,7 @@
 | `reviews.buyersOnly` | فقط خریداران نظر بدهند | فقط خریداران نظر بنویسند | — | settings/commerce-policy.entity.ts |
 | `reviews.approvalRequired` | نظرات پس از تأیید منتشر شوند | نظرها بعد از تأیید شما نمایش داده شوند | — | settings/commerce-policy.entity.ts |
 | `inventory` | موجودی | بدون تغییر | — | settings/commerce-policy.entity.ts |
-| `inventory.lowStockThreshold` | آستانه کمبود موجودی | از چه تعدادی «رو به پایان» است؟ | مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. این عدد چیزی را در سایت عوض نمی‌کند. | settings/commerce-policy.entity.ts |
+| `inventory.lowStockThreshold` | آستانه کمبود موجودی | از چه تعدادی «رو به پایان» است؟ | مدلی که موجودی آن به این عدد یا کمتر برسد، در «شروع کار» دیده می‌شود. اگر پیامک آن در «تنظیمات پیامک» روشن باشد، برای مدیر هم پیامک می‌رود. این عدد چیزی را در سایت عوض نمی‌کند. | settings/commerce-policy.entity.ts |
 | `cart` | سبد خرید | بدون تغییر | — | settings/commerce-policy.entity.ts |
 | `cart.maxQuantityPerLine` | حداکثر تعداد هر ردیف سبد | حداکثر تعداد از هر کالا در سبد | — | settings/commerce-policy.entity.ts |
 
@@ -1763,6 +1763,7 @@
 | `events.adminSmsFailing` | مدیر: خطای ارسال پیامک | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `events.adminNewInquiry` | مدیر: پیام تماس جدید | مدیر: پیام تازه | — | settings/sms-settings.entity.ts |
 | `events.adminNewReturn` | — | مدیر: درخواست بازگرداندن کالا | — | settings/sms-settings.entity.ts |
+| `events.adminLowStock` | مدیر: کمبود موجودی | بدون تغییر | — | settings/sms-settings.entity.ts |
 | `smsTestSend` | ارسال پیامک آزمایشی | بدون تغییر | — | sms/settings.global.ts |
 | `smsCredit` | اعتبار پیامک | بدون تغییر | — | sms/settings.global.ts |
 | بخش | — | گیرنده‌ها | — | shared/lib/_admin-view-settings.constants.ts |
@@ -2380,7 +2381,6 @@
 | صفحه‌های سایت | زمان انتشار | `publishedAt` |
 | تنظیمات پیامک | اعتبار پیامک به شکل دو خانه (همین صفحه آن را با زمان آخرین بررسی نشان می‌دهد) | `credit.value`، `credit.readAt` |
 | تنظیمات پیامک | کد ورود (کد ورود همیشه فرستاده می‌شود) | `events.otp` |
-| تنظیمات پیامک | مدیر: کمبود موجودی | `events.adminLowStock` |
 
 ## پیوست ۲. متن‌هایی که نباید عوض شوند
 

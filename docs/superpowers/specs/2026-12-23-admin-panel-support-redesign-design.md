@@ -714,8 +714,8 @@ the field in front (`shared/lib/_validation-messages.util.ts`).
 - **Settings that no code reads disappear from the panel** _(my call)_; the columns stay: all
   `commerce-policy.returns.*` and `inventory.hideOutOfStock`, `reviews.storeReviewsEnabled`, `cart.cartLifetimeDays`,
   `store-settings.defaultSeoTitle` and `defaultSeoDescription`, `seoTitle` and `seoDescription` of products
-  and categories, `media.caption`, `pages.publishedAt`, `sms-settings.events.adminLowStock` and
-  `sms-settings.events.otp`. So does `commerce-policy.cancellation.reasonRequired`: the order service reads it, but the
+  and categories, `media.caption`, `pages.publishedAt` and
+  `sms-settings.events.otp`. (`sms-settings.events.adminLowStock` is back since a sale queues that message.) So does `commerce-policy.cancellation.reasonRequired`: the order service reads it, but the
   shop never sends a cancellation without a reason. `sms-settings.credit` leaves the form for another
   reason: `smsCredit` shows it with its time, and as a field every save sent an old credit back. None is required (checked). The login code is always sent, also when the SMS switch is off; the help text of
   the switch says so.
@@ -1020,7 +1020,7 @@ Admin-only payment and SMS screens:
 | contact-channels      | channels, bannerText                                                                                                                                                                                                                                 |
 | store-settings        | «فروشگاه»: storeName. «سفارش»: orderNumberPrefix + paymentTimeoutMinutes. Then tax, productPage, trust. Removed: defaultSeoTitle, defaultSeoDescription                                                                                              |
 | commerce-policy       | cancellation (customerCancelUntil), shipping, reviews (buyersOnly, approvalRequired), cart (maxQuantityPerLine), inventory (lowStockThreshold). Removed: returns, cancellation.reasonRequired, hideOutOfStock, storeReviewsEnabled, cartLifetimeDays |
-| sms-settings          | Sidebar: enabled. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: credit (smsCredit shows it), otp, adminLowStock                                                       |
+| sms-settings          | Sidebar: enabled. «گیرنده‌ها»: adminPhones, dailyLimitPerPhone. «اعتبار و پیامک آزمایشی»: smsCredit, smsTestSend. «رویدادها»: events. Removed: credit (smsCredit shows it), otp                                                                      |
 | legal-pages           | Tabs terms, privacy, returns. Each: title + updatedOn, content, seoTitle, seoDescription                                                                                                                                                             |
 | custom-order-settings | quantityTiers (a list with its own heading), fullBoltDiscountBasisPoints. «بیعانه»: depositRateBasisPoints + depositTimeoutHours. «فایل طرح»: allowedFileExtensions + maxFileSizeMb                                                                  |
 

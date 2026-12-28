@@ -5,7 +5,8 @@ import {
   paymentEntity,
   paymentRefundEntity,
   paymentRejectionReasonSchema,
-  productEntity
+  productEntity,
+  productVariantEntity
 } from "@repo/schema";
 import { customOrderEntity } from "@repo/schema/custom-orders/custom-order";
 import { z } from "zod";
@@ -84,6 +85,15 @@ export const notificationOutboxEventSchema = z.discriminatedUnion(
     z.object({
       payload: z.object({ inquiryId: inquiryEntity.idSchema, }),
       type: z.literal("inquiry.submitted"),
+    }),
+    z.object({
+      payload: z.object({
+        /** The stock that was left when it reached the alert level. */
+        quantity: z.number().int()
+          .min(0),
+        variantId: productVariantEntity.idSchema,
+      }),
+      type: z.literal("inventory.low-stock"),
     }),
     z.object({
       payload: customOrderEventPayloadSchema,
