@@ -42,6 +42,9 @@ export async function startIntegrationPayload(
   assertTestDatabase(configuredDatabaseUrl, databaseUrl);
   const payload = await getPayload({ config });
 
+  // A request handler of Payload starts the cron of the config on this shared instance, and its jobs would then take
+  // rows and write log lines in the middle of a test. Tests run their jobs themselves.
+  payload._initializeCrons = () => Promise.resolve();
   await payload.db.migrate();
 
   return payload;
