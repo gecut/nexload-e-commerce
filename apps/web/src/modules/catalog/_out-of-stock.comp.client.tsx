@@ -11,8 +11,8 @@ type OutOfStockProps = {
 };
 
 /**
- * No variant has stock: no selector, stepper, tier list, add button or mobile
- * bar. The wishlist stays so the visitor can still keep the product; share sits beside the title.
+ * The product has no variant on sale at all, so there is no selector and nothing to ask a back-in-stock SMS for. A
+ * sold-out variant is another case: `SoldOutVariant`. The wishlist stays so the visitor can still keep the product; share sits beside the title.
  */
 export function OutOfStock({ productId }: OutOfStockProps) {
   return (

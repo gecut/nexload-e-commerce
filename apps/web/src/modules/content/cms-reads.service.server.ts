@@ -1,4 +1,5 @@
 import { CACHE_TAGS } from "@repo/contracts/cache-tags";
+import { defaultHomePage } from "@repo/contracts/cms";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -21,7 +22,9 @@ export async function getLandingData() {
     CACHE_TAGS.catalog,
     CACHE_TAGS.products,
     CACHE_TAGS.categories,
+    CACHE_TAGS.brands,
     CACHE_TAGS.contactChannels,
+    CACHE_TAGS.global("home-page"),
   );
 
   const startedAt = performance.now();
@@ -38,18 +41,48 @@ export async function getLandingData() {
         event: "content.landing.failed",
       },
       error,
-      "Landing data unavailable; using the empty landing",
+      "Landing data unavailable; using the default landing",
     );
 
     return {
+      brands: [],
       categories: [],
       contactChannels: [],
       faqs: [],
       featuredProducts: [],
+      home: defaultHomePage,
       latestArticles: [],
       navigation: [...fallbackNavigation],
       storeName: BRAND_NAME,
     };
+  }
+}
+
+/** The draft of the home page, or why there is none: `denied` is a bad or old token. */
+export type LandingPreview =
+  | { landing: Awaited<ReturnType<typeof cms.operations.content.getLanding>>; state: "ready" }
+  | { state: "denied" }
+  | { state: "unavailable" };
+
+/** Reads the home page draft for the panel preview. Never cached: every refresh must show the last save. */
+export async function getLandingPreview(previewToken: string): Promise<LandingPreview> {
+  const startedAt = performance.now();
+
+  try {
+    return { landing: await cms.operations.content.getLanding({ previewToken }), state: "ready" };
+  } catch (error) {
+    if (isDefinedError(error, "FORBIDDEN")) return { state: "denied" };
+    logWebError(
+      {
+        component: "content",
+        durationMs: Math.round(performance.now() - startedAt),
+        event: "content.landing_preview.failed",
+      },
+      error,
+      "Home page preview unavailable",
+    );
+
+    return { state: "unavailable" };
   }
 }
 

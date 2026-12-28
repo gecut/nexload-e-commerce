@@ -18,6 +18,7 @@ type AuthFieldProps = Omit<
   className?: string;
   isRequired?: boolean;
   description?: string;
+  error?: string;
   inputProps?: InputProps;
   label: string;
   prefixIcon?: React.ReactNode;

@@ -6,13 +6,16 @@ import { safeDecodeSlug } from "@/shared/lib";
 import { cms } from "@/shared/lib/server";
 
 export type CatalogQuery = {
+  brands?: string[]
   category?: string
+  inStock?: boolean
   maximumPrice?: number
   minimumPrice?: number
+  onSale?: boolean
   page?: number
   pageSize?: number
   query?: string
-  sort?: "newest" | "price-asc" | "price-desc"
+  sort?: "best-selling" | "newest" | "price-asc" | "price-desc"
   tags?: string[]
 };
 
@@ -22,6 +25,9 @@ export async function getCatalog(query: CatalogQuery = {}) {
   cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products);
 
   const result = await cms.operations.catalog.listStorefrontProducts({
+    brands: query.brands ?? [],
+    inStock: query.inStock ?? false,
+    onSale: query.onSale ?? false,
     page: query.page ?? 1,
     pageSize: query.pageSize ?? 24,
     sort: query.sort ?? "newest",
@@ -57,7 +63,7 @@ export async function getCatalogFacets() {
   "use cache";
 
   cacheLife("catalog");
-  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.categories);
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.brands, CACHE_TAGS.categories);
 
   return cms.operations.catalog.listStorefrontFacets({});
 }

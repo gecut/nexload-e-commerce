@@ -12,24 +12,25 @@ export function ProductPageSkeleton() {
         {/* Breadcrumb Skeleton */}
         <div className="bg-surface-secondary rounded-card mb-6 h-5 w-52" />
 
-        {/* 12-Column Showcase: the same 6/6 split as the page */}
+        {/* The same 5/7 split and grey buy card as the page */}
         <div className="gap-block grid items-start lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-6">
+          <div className="mx-auto w-full max-w-xl min-w-0 lg:col-span-5 lg:mx-0">
             <div className="bg-surface-secondary rounded-surface aspect-square" />
           </div>
 
-          <div className="grid min-w-0 gap-6 lg:col-span-6">
+          <div className="bg-surface-secondary rounded-surface grid min-w-0 gap-6 p-5 lg:col-span-7 lg:p-8">
             <div className="grid gap-2">
-              <div className="bg-surface-secondary rounded-card h-10 w-3/4" />
-              <div className="bg-surface-secondary rounded-soft-sm h-4 w-32" />
+              <div className="bg-surface rounded-card h-10 w-3/4" />
+              <div className="bg-surface rounded-soft-sm h-4 w-32" />
             </div>
-            <div className="bg-surface-secondary rounded-soft h-12 w-48" />
             <div className="flex gap-2">
-              <div className="bg-surface-secondary h-9 w-28 rounded-full" />
-              <div className="bg-surface-secondary h-9 w-28 rounded-full" />
+              <div className="bg-surface min-h-control-sm w-28 rounded-full" />
+              <div className="bg-surface min-h-control-sm w-28 rounded-full" />
             </div>
-            <div className="bg-surface-secondary rounded-card h-16" />
-            <div className="bg-surface-secondary rounded-soft h-13" />
+            <div className="grid gap-4">
+              <div className="bg-surface rounded-card h-28" />
+              <div className="bg-surface rounded-soft min-h-control-lg" />
+            </div>
           </div>
         </div>
 

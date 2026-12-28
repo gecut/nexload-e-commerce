@@ -58,16 +58,27 @@ function mutations(options: {
   };
 }
 
-test("an add the API rejects answers the readable failure after the rollback", async () => {
+test("an add over the stock says so after the rollback", async () => {
   const { cart, state } = mutations({ send: () => Promise.reject(outOfStock) });
 
   const outcome = await cart.addItem({ quantity: 1, variantId: 7 });
 
   assert.deepEqual(outcome, {
-    message: "درخواست با وضعیت فعلی سازگار نیست.",
+    message: "این تعداد از این مدل موجود نیست.",
     ok: false,
   });
   assert.deepEqual(state().pending, {});
+});
+
+test("any other refusal of a line answers the text of the API", async () => {
+  const { cart } = mutations({
+    send: () => Promise.reject(new ORPCError("RATE_LIMITED", { defined: true, message: "کمی بعد دوباره تلاش کنید." })),
+  });
+
+  assert.deepEqual(await cart.updateQuantity(7, 2), {
+    message: "کمی بعد دوباره تلاش کنید.",
+    ok: false,
+  });
 });
 
 test("an accepted add answers ok", async () => {

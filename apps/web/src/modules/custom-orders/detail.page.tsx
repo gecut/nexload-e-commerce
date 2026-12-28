@@ -44,8 +44,8 @@ export function CustomOrderDetailPage({ downloadBaseUrl, initial: order }: Custo
         title="جزئیات سفارش اختصاصی"
       />
       <CustomOrderProgress cancellationReason={order.cancellationReason} status={order.status} />
-      <div className="gap-block grid items-start lg:grid-cols-3">
-        <div className="grid gap-8 lg:col-span-2">
+      <div className="gap-block grid items-start xl:grid-cols-3">
+        <div className="grid gap-8 xl:col-span-2">
           <section className="grid gap-4">
             <SectionHeader title="انتخاب‌ها" />
             <dl className="type-body grid gap-2 sm:grid-cols-2">
@@ -101,7 +101,7 @@ export function CustomOrderDetailPage({ downloadBaseUrl, initial: order }: Custo
           />
         </div>
 
-        <aside className="lg:sticky lg:top-header-sticky">
+        <aside className="xl:sticky xl:top-header-sticky">
           <CustomOrderDetailSummary order={order} />
         </aside>
       </div>

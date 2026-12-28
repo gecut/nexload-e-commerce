@@ -4,7 +4,9 @@ import { Vazirmatn } from "next/font/google";
 
 import { BRAND_NAME, storeDescription } from "@/shared/lib";
 import "@/styles/globals.css";
-import { webEnv } from "@/shared/lib/server";
+import { clientEnv, webEnv } from "@/shared/lib/server";
+
+import { AnalyticsScript } from "./_analytics-script.comp.client";
 
 const vazirmatn = Vazirmatn({
   display: "swap",
@@ -58,6 +60,7 @@ export function RootLayout({ children }: { children: React.ReactNode }) {
     >
       <body className="bg-background text-foreground min-h-svh overflow-x-clip font-sans">
         {children}
+        <AnalyticsScript settings={clientEnv.analytics} />
       </body>
     </html>
   );

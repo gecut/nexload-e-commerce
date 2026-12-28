@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { type PaymentRejectionReason, type PaymentResultOutcome, paymentResultOutcomes } from "@repo/contracts/cms";
 
-import { paymentResultCopy, readPaymentResult } from "./payment-result.util";
+import { paymentResultCopy, purchasedOrderId, readPaymentResult } from "./payment-result.util";
 
 const refund = "مبلغ به‌صورت خودکار به حساب شما برمی‌گردد.";
 
@@ -224,5 +224,21 @@ test("paymentResultCopy for custom-order uses purpose copy", () => {
       title: "پرداخت با موفقیت تأیید شد",
       tone: "success",
     },
+  );
+});
+
+test("only a paid or pending payment of a shop order may count as a purchase", () => {
+  const order = (outcome: string, orderId?: string) =>
+    purchasedOrderId(readPaymentResult({ orderId, outcome, target: "order" }));
+
+  assert.equal(order("succeeded", "42"), 42);
+  // The shop can book the payment while the customer still reads the page.
+  assert.equal(order("pending", "42"), 42);
+  for (const outcome of ["cancelled", "failed", "rejected", "error", "invented"]) assert.equal(order(outcome, "42"), null);
+  assert.equal(order("succeeded"), null);
+  assert.equal(order("succeeded", "0"), null);
+  assert.equal(
+    purchasedOrderId(readPaymentResult({ customOrderId: "42", outcome: "succeeded", purpose: "balance", target: "custom-order" })),
+    null,
   );
 });

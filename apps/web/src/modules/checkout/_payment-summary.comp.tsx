@@ -1,6 +1,7 @@
 import { Button } from "@heroui/react";
 
 import type { LegalLink } from "@/modules/content/client";
+import type { StatusMessageState } from "@/shared/ui";
 
 import {
   FormField,
@@ -16,6 +17,7 @@ import {
 import type { CheckoutPreview } from "./_state.service";
 
 import { CheckoutLegalConsent } from "./_legal-consent.comp";
+import { CheckoutMessage } from "./_message.comp.client";
 
 export function CheckoutPaymentSummary({
   appliedDiscountCode,
@@ -31,13 +33,14 @@ export function CheckoutPaymentSummary({
   preview,
   previewPending,
   selectedShippingMethod,
+  unpaidOrderId,
 }: {
   appliedDiscountCode: string | undefined;
   discountError: string | undefined;
   discountInput: string;
   discountNotice: string | null;
   legalLinks: ReadonlyArray<LegalLink>;
-  message: string | null;
+  message: null | StatusMessageState;
   onApplyDiscount: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;
   onDiscountInputChange: (value: string) => void;
   onPay: () => Promise<void>;
@@ -46,6 +49,7 @@ export function CheckoutPaymentSummary({
   previewPending: boolean;
   selectedShippingMethod:
     CheckoutPreview["availableShippingMethods"][number] | undefined;
+  unpaidOrderId: null | number | string;
 }) {
   return (
     <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-header-sticky">
@@ -94,6 +98,7 @@ export function CheckoutPaymentSummary({
       >
         <FormField
           error={discountError}
+          isDisabled={unpaidOrderId !== null}
           label="کد تخفیف"
           onChange={onDiscountInputChange}
           value={discountInput}
@@ -102,7 +107,7 @@ export function CheckoutPaymentSummary({
             <FormInput className="min-w-0 flex-1" />
             <Button
               className="shrink-0 font-semibold"
-              isDisabled={previewPending}
+              isDisabled={previewPending || unpaidOrderId !== null}
               type="submit"
               variant="secondary"
             >
@@ -120,11 +125,7 @@ export function CheckoutPaymentSummary({
           {discountNotice}
         </StatusMessage>
       ) : null}
-      {message ? (
-        <StatusMessage className="mt-4" tone="danger">
-          {message}
-        </StatusMessage>
-      ) : null}
+      <CheckoutMessage message={message} unpaidOrderId={unpaidOrderId} />
       <CheckoutLegalConsent legalLinks={legalLinks} />
       <SubmitButton
         className="mt-6 w-full"

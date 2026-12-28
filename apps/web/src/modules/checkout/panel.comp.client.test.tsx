@@ -3,7 +3,9 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { CartProvider } from "@/modules/carts";
 import { radioInputs } from "@/shared/lib";
+import { OverlayProvider } from "@/shared/ui";
 
 import type { CheckoutState } from "./_state.service";
 
@@ -62,6 +64,16 @@ function state(options: {
   } as unknown as CheckoutState;
 }
 
+function render(initial: CheckoutState): string {
+  return renderToStaticMarkup(
+    <OverlayProvider>
+      <CartProvider>
+        <CheckoutPanel initial={initial} legalLinks={[]} />
+      </CartProvider>
+    </OverlayProvider>,
+  );
+}
+
 function payButton(html: string): string {
   const button = [
     ...html.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g),
@@ -73,12 +85,7 @@ function payButton(html: string): string {
 }
 
 test("no shipping method for the address keeps the address picker and disables pay", () => {
-  const html = renderToStaticMarkup(
-    <CheckoutPanel
-      initial={state({ methods: [], shippingAmount: 0, shippingMethodId: "" })}
-      legalLinks={[]}
-    />,
-  );
+  const html = render(state({ methods: [], shippingAmount: 0, shippingMethodId: "" }));
 
   assert.ok(radioInputs(html).some((input) => input.includes('value="11"')));
   assert.ok(html.includes("روش ارسال فعالی وجود ندارد"));
@@ -86,30 +93,24 @@ test("no shipping method for the address keeps the address picker and disables p
 });
 
 test("a selected shipping method enables pay", () => {
-  const html = renderToStaticMarkup(
-    <CheckoutPanel
-      initial={state({
-        methods: [{ id: 31, paymentMode: "prepaid", price: 80_000 }],
-        shippingAmount: 80_000,
-        shippingMethodId: "31",
-      })}
-      legalLinks={[]}
-    />,
+  const html = render(
+    state({
+      methods: [{ id: 31, paymentMode: "prepaid", price: 80_000 }],
+      shippingAmount: 80_000,
+      shippingMethodId: "31",
+    }),
   );
 
   assert.doesNotMatch(payButton(html), /disabled/);
 });
 
 test("a pay-on-delivery method shows the delivery payment note in the summary, not free", () => {
-  const html = renderToStaticMarkup(
-    <CheckoutPanel
-      initial={state({
-        methods: [{ id: 32, paymentMode: "pay-on-delivery", price: 80_000 }],
-        shippingAmount: 0,
-        shippingMethodId: "32",
-      })}
-      legalLinks={[]}
-    />,
+  const html = render(
+    state({
+      methods: [{ id: 32, paymentMode: "pay-on-delivery", price: 80_000 }],
+      shippingAmount: 0,
+      shippingMethodId: "32",
+    }),
   );
 
   assert.ok(html.includes('<dd class="font-semibold">پرداخت هنگام تحویل</dd>'));
@@ -117,12 +118,7 @@ test("a pay-on-delivery method shows the delivery payment note in the summary, n
 });
 
 test("the main column can shrink below a long product title so both columns fill the row", () => {
-  const html = renderToStaticMarkup(
-    <CheckoutPanel
-      initial={state({ methods: [], shippingAmount: 0, shippingMethodId: "" })}
-      legalLinks={[]}
-    />,
-  );
+  const html = render(state({ methods: [], shippingAmount: 0, shippingMethodId: "" }));
   const mainColumn = /^<div class="[^"]*"><div class="([^"]*)"/.exec(html)?.[1] ?? "";
 
   assert.match(mainColumn, /\bmin-w-0\b/);
@@ -130,12 +126,7 @@ test("the main column can shrink below a long product title so both columns fill
 });
 
 test("the section header links to addresses and to the cart are a control tall", () => {
-  const html = renderToStaticMarkup(
-    <CheckoutPanel
-      initial={state({ methods: [], shippingAmount: 0, shippingMethodId: "" })}
-      legalLinks={[]}
-    />,
-  );
+  const html = render(state({ methods: [], shippingAmount: 0, shippingMethodId: "" }));
 
   for (const href of ["/profile/addresses", "/cart"]) {
     const link = new RegExp(`<a class="([^"]*)" href="${href}"`).exec(html)?.[1] ?? "";
@@ -152,7 +143,7 @@ test("a conflicting first preview explains itself and links back to the cart", (
     preview: null,
     previewFailure: { kind: "conflict", message: "درخواست با وضعیت فعلی سازگار نیست." },
   };
-  const html = renderToStaticMarkup(<CheckoutPanel initial={initial} legalLinks={[]} />);
+  const html = render(initial);
 
   assert.ok(html.includes("پیش‌نمایش سفارش آماده نشد"));
   assert.ok(html.includes("درخواست با وضعیت فعلی سازگار نیست."));

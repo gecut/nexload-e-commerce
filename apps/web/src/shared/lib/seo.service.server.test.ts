@@ -11,7 +11,9 @@ import {
 // Snapshot of the metadata, sitemap and robots output recorded from the
 // hand-written implementation before the @nexload-sdk/seo swap (plan P6-T4
 // step 2). The expected values below are literals: never edit them to fit a
-// new implementation.
+// new implementation. Changed on purpose since then: products and categories
+// take their search title and description from the panel (shop features spec,
+// 2026-12-27), and the automatic texts stay as recorded when those are empty.
 
 type ModuleMocker = {
   module: (specifier: string, factory: () => Record<string, unknown>) => void;
@@ -32,13 +34,23 @@ const feltHatImage = {
 };
 
 const productBase = {
+  asOf: "2026-12-27T08:00:00.000Z",
+  brand: null,
   categories: [],
   description: null,
   gallery: [],
   hasTierPricing: false,
-  maximumPrice: 1_250_000,
-  minimumPrice: 1_250_000,
-  minimumTierPrice: null,
+  inStock: true,
+  priceChange: null,
+  prices: {
+    basePrice: null,
+    discountPercent: null,
+    maximumPrice: 1_250_000,
+    minimumPrice: 1_250_000,
+    minimumTierPrice: null,
+    quantityPrices: [],
+  },
+  stockAlertsOffered: false,
   tags: [],
   variants: [
     {
@@ -46,6 +58,7 @@ const productBase = {
       id: 31,
       price: 1_250_000,
       pricingTiers: [],
+      sale: null,
       sku: "FELT-BLK-58",
       stockQuantity: 4,
       title: "مشکی ۵۸",
@@ -55,6 +68,7 @@ const productBase = {
 
 const productWithSeo = {
   ...productBase,
+  brand: { id: 3, logo: null, slug: "borsalino", title: "بورسالینو" },
   id: 1,
   image: feltHatImage,
   seoDescription: "خرید کلاه شاپو نمدی مشکی با ارسال سریع.",
@@ -113,6 +127,8 @@ const categories = [
     description: "کلاه‌های فدورا با لبه پهن.",
     id: 41,
     image: null,
+    seoDescription: null,
+    seoTitle: null,
     slug: "fedora",
     title: "فدورا",
   },
@@ -120,8 +136,20 @@ const categories = [
     description: null,
     id: 42,
     image: null,
+    // A cleared panel field can be an empty text as well as null.
+    seoDescription: "",
+    seoTitle: "",
     slug: "کلاه-بافتنی",
     title: "کلاه بافتنی",
+  },
+  {
+    description: "کلاه‌های لبه‌دار.",
+    id: 43,
+    image: null,
+    seoDescription: "خرید کلاه کپ با ارسال سریع.",
+    seoTitle: "خرید کلاه کپ",
+    slug: "cap",
+    title: "کپ",
   },
 ];
 
@@ -153,7 +181,9 @@ mock.module("@/modules/catalog/storefront.service.server", () => ({
     totalPages: catalogPages.length,
   }),
   getCatalogFacets: async () => ({
+    brands: [],
     categories,
+    hasSale: false,
     priceRange: { maximumPrice: 0, minimumPrice: 0 },
     tags: [],
   }),
@@ -168,6 +198,7 @@ mock.module("@/modules/content/cms-reads.service.server", () => ({
   }),
   getContentPage: async () => null,
   getLandingData: async () => null,
+  getLandingPreview: async () => ({ state: "unavailable" }),
   getLegalPage: async () => null,
   getSiteChrome: async () => ({
     contactChannels: [
@@ -246,8 +277,9 @@ async function routeMetadata(
   return route.generateMetadata({ params: Promise.resolve({ slug }) });
 }
 
-test("product metadata with seoTitle and seoDescription matches the recorded snapshot", async () => {
-  const description = `کلاه شاپو نمدی ${storeDescriptionSuffix}`;
+test("product metadata takes the seoTitle and seoDescription of the panel", async () => {
+  const description = "خرید کلاه شاپو نمدی مشکی با ارسال سریع.";
+  const title = "کلاه شاپو نمدی مشکی | خرید آنلاین";
 
   assert.deepEqual(
     snapshotKeys(await routeMetadata(productRoute, "felt-fedora")),
@@ -261,16 +293,16 @@ test("product metadata with seoTitle and seoDescription matches the recorded sna
           url: "https://cms.kolahat.example/api/media/file/felt-hat.webp",
         },
       ],
-      openGraphTitle: "کلاه شاپو نمدی",
+      openGraphTitle: title,
       openGraphType: "website",
       openGraphUrl: "/shop/felt-fedora",
       robots: undefined,
-      title: "کلاه شاپو نمدی",
+      title,
       twitter: {
         card: "summary_large_image",
         description,
         images: ["https://cms.kolahat.example/api/media/file/felt-hat.webp"],
-        title: "کلاه شاپو نمدی",
+        title,
       },
     },
   );
@@ -361,6 +393,15 @@ test("category metadata on page 2 matches the recorded snapshot", async () => {
   );
 });
 
+test("category metadata takes the seoTitle and seoDescription of the panel, with the page number after them", async () => {
+  const first = await categoryPageMetadata("cap", {});
+  const second = await categoryPageMetadata("cap", {}, "2");
+
+  assert.equal(first.title, "خرید کلاه کپ");
+  assert.equal(first.description, "خرید کلاه کپ با ارسال سریع.");
+  assert.equal(second.title, "خرید کلاه کپ - صفحه ۲");
+});
+
 test("filtered category metadata matches the recorded snapshot", async () => {
   assert.deepEqual(
     snapshotKeys(
@@ -398,6 +439,7 @@ const expectedSitemapUrls = [
   "https://kolahat.example/blogs/hat-care",
   "https://kolahat.example/shop/c/fedora",
   "https://kolahat.example/shop/c/%DA%A9%D9%84%D8%A7%D9%87-%D8%A8%D8%A7%D9%81%D8%AA%D9%86%DB%8C",
+  "https://kolahat.example/shop/c/cap",
 ];
 
 test("sitemap lists the recorded URLs in the recorded order", async () => {
@@ -424,6 +466,7 @@ test("robots.txt matches the recorded text", async () => {
       "Disallow: /cart",
       "Disallow: /checkout",
       "Disallow: /payment",
+      "Disallow: /preview/",
       "Disallow: /profile",
       "",
       "Sitemap: https://kolahat.example/sitemap.xml",
@@ -443,7 +486,8 @@ test("productSeo adds escaped Product JSON-LD without a price offer", async () =
 
   assert.ok(jsonLd);
   assert.equal(jsonLd.includes("</script"), false);
-  assert.equal(metadata.title, "کلاه </script><b>");
+  // The panel title is for search results; the product keeps its own name in the JSON-LD.
+  assert.equal(metadata.title, "کلاه شاپو نمدی مشکی | خرید آنلاین");
   assert.equal(jsonLd.includes("IRR"), false);
 
   const graph = (
@@ -457,6 +501,19 @@ test("productSeo adds escaped Product JSON-LD without a price offer", async () =
   assert.deepEqual(product.image, [
     "https://cms.kolahat.example/api/media/file/felt-hat.webp",
   ]);
+});
+
+test("the JSON-LD names the brand, escaped, and a product without a brand has none", async () => {
+  const site = await getSeoSite();
+  const productNode = (jsonLd: string | null) =>
+    (JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"]
+      .find((node) => node["@type"] === "Product");
+  const title = 'کلاه & "بورسا" </script><b>';
+  const { jsonLd } = productSeo({ ...productWithSeo, brand: { title } }, site);
+
+  assert.equal(/<|>|&/.test(jsonLd ?? "<"), false);
+  assert.deepEqual(productNode(jsonLd)?.brand, { "@type": "Brand", name: title });
+  assert.equal(productNode(productSeo(productWithoutSeo, site).jsonLd)?.brand, undefined);
 });
 
 test("productSeo adds only metadataBase and openGraph.siteName next to the recorded keys", async () => {

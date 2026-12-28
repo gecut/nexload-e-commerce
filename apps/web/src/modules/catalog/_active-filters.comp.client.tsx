@@ -1,94 +1,31 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import { Chip } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
-import { formatNumber } from "@/shared/lib";
-import { TomanIcon } from "@/shared/ui";
-
-import type { CatalogAction } from "./_state.util";
-
 import { CatalogActionLink } from "./_action-link.comp.client";
 import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
+import { activeFilters } from "./_filter-labels.util";
 
-type FilterChip = {
-  action: CatalogAction;
-  ariaLabel: string;
-  key: string;
-  label: ReactNode;
-};
-
+/** One chip per active filter; a press takes that filter off. The category is missing here: the page title names it. */
 export function CatalogActiveFilters() {
   const { filters } = useCatalogStatus();
   const { facets } = useCatalogData();
-  const chips: FilterChip[] = [];
+  const active = activeFilters({ ...filters, category: null }, facets);
 
-  if (filters.q) {
-    const qLabel = `جست‌وجو: ${filters.q}`;
-    chips.push({
-      action: { type: "search", query: "" },
-      ariaLabel: `حذف ${qLabel}`,
-      key: "q",
-      label: qLabel,
-    });
-  }
-  if (filters.min !== null) {
-    chips.push({
-      action: { type: "filters", patch: { min: null } },
-      ariaLabel: `حذف از ${formatNumber(filters.min)} تومان`,
-      key: "min",
-      label: (
-        <span className="inline-flex items-center gap-1">
-          <span>از {formatNumber(filters.min)}</span>
-          <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3" />
-        </span>
-      ),
-    });
-  }
-  if (filters.max !== null) {
-    chips.push({
-      action: { type: "filters", patch: { max: null } },
-      ariaLabel: `حذف تا ${formatNumber(filters.max)} تومان`,
-      key: "max",
-      label: (
-        <span className="inline-flex items-center gap-1">
-          <span>تا {formatNumber(filters.max)}</span>
-          <span className="sr-only">تومان</span>
-          <TomanIcon className="size-3" />
-        </span>
-      ),
-    });
-  }
-  for (const tag of filters.tag) {
-    const tagLabel =
-      facets.tags.find((item) => item.slug === tag)?.title ?? tag;
-    chips.push({
-      action: {
-        type: "filters",
-        patch: { tag: filters.tag.filter((item) => item !== tag) },
-      },
-      ariaLabel: `حذف برچسب ${tagLabel}`,
-      key: `tag:${tag}`,
-      label: tagLabel,
-    });
-  }
-
-  if (!chips.length && filters.sort === "newest") return null;
+  if (active.length === 0) return null;
 
   return (
     <nav
       aria-label="فیلترهای فعال"
       className="flex flex-wrap items-center gap-2 py-4"
     >
-      {chips.map((chip) => (
+      {active.map((filter) => (
         <CatalogActionLink
-          key={chip.key}
-          action={chip.action}
-          aria-label={chip.ariaLabel}
+          key={filter.key}
+          action={filter.remove}
+          aria-label={`برداشتن فیلتر ${filter.label}`}
           className="group min-h-control-sm inline-flex max-w-full items-center aria-disabled:opacity-50"
         >
           <Chip
@@ -97,31 +34,24 @@ export function CatalogActiveFilters() {
             variant="soft"
           >
             <span className="min-w-0 wrap-anywhere whitespace-normal">
-              {chip.label}
+              {filter.label}
             </span>
-            <span
-              aria-hidden="true"
-              className="bg-accent/20 text-accent group-hover:bg-accent group-hover:text-accent-foreground flex size-4 shrink-0 items-center justify-center rounded-full transition-colors"
-            >
-              <CloseCircle className="size-2.5" />
-            </span>
+            <CloseCircle aria-hidden="true" className="size-4 shrink-0" />
           </Chip>
         </CatalogActionLink>
       ))}
 
-      {chips.length > 0 ? (
-        <CatalogActionLink
-          action={{ type: "reset" }}
-          className={buttonVariants({
-            className:
-              "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
-            size: "sm",
-            variant: "tertiary",
-          })}
-        >
-          پاک کردن همه
-        </CatalogActionLink>
-      ) : null}
+      <CatalogActionLink
+        action={{ type: "reset" }}
+        className={buttonVariants({
+          className:
+            "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
+          size: "sm",
+          variant: "tertiary",
+        })}
+      >
+        پاک کردن همه
+      </CatalogActionLink>
     </nav>
   );
 }

@@ -1,4 +1,4 @@
-import type { ContractRouterClient, InferContractRouterOutputs } from "@orpc/contract";
+import type { ContractRouterClient, InferContractRouterInputs, InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
 import { ORPCError } from "@orpc/client";
@@ -42,6 +42,16 @@ export function checkoutStateFrom(cart: CheckoutCart, preview: CheckoutPreview):
 
 function withoutPreview(cart: CheckoutCart, previewFailure: CheckoutPreviewFailure | null): CheckoutState {
   return { addressId: "", addresses: [], cart, preview: null, previewFailure, shippingMethodId: "" };
+}
+
+/** The address, shipping method and code to price; empty for the server's own defaults. */
+export type CheckoutSelection = InferContractRouterInputs<ApiContract>["checkout"]["preview"];
+
+/** The cart and the preview of `selection`, read together: the lines and the total always come from the same prices. */
+export async function readCheckoutState(client: CheckoutClient, selection: CheckoutSelection): Promise<CheckoutState> {
+  const [cart, preview] = await Promise.all([client.cart.get({}), client.checkout.preview(selection)]);
+
+  return checkoutStateFrom(cart, preview);
 }
 
 /**

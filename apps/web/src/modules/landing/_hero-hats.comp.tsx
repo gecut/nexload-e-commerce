@@ -3,6 +3,8 @@ import { match } from "ts-pattern";
 import { siteAssets } from "@/shared/lib";
 import { StaticImage } from "@/shared/ui";
 
+import type { LandingData } from "./_data.types";
+
 export type HeroHat = {
   alt: string;
   size: "lg" | "md" | "sm";
@@ -26,19 +28,34 @@ type HatSize = {
   sizes: string;
 };
 
-function hatSize(size: HeroHat["size"]): HatSize {
-  return match(size)
-    .with("lg", () => ({
+type HeroVariant = LandingData["home"]["heroVariant"];
+
+/** The compact hero carries the same hats smaller, so they fit its lower band. */
+function hatSize(size: HeroHat["size"], variant: HeroVariant): HatSize {
+  return match({ size, variant })
+    .with({ size: "lg", variant: "full" }, () => ({
       className: "w-52 xl:w-64",
       sizes: "(min-width: 1280px) 256px, 208px",
     }))
-    .with("md", () => ({
+    .with({ size: "md", variant: "full" }, () => ({
       className: "w-32 lg:w-36 xl:w-44",
       sizes: "(min-width: 1280px) 176px, (min-width: 1024px) 144px, 128px",
     }))
-    .with("sm", () => ({
+    .with({ size: "sm", variant: "full" }, () => ({
       className: "w-20 lg:w-28 xl:w-32",
       sizes: "(min-width: 1280px) 128px, (min-width: 1024px) 112px, 80px",
+    }))
+    .with({ size: "lg", variant: "compact" }, () => ({
+      className: "w-28 lg:w-44 xl:w-52",
+      sizes: "(min-width: 1280px) 208px, (min-width: 1024px) 176px, 112px",
+    }))
+    .with({ size: "md", variant: "compact" }, () => ({
+      className: "w-20 lg:w-28 xl:w-36",
+      sizes: "(min-width: 1280px) 144px, (min-width: 1024px) 112px, 80px",
+    }))
+    .with({ size: "sm", variant: "compact" }, () => ({
+      className: "w-16 lg:w-20 xl:w-24",
+      sizes: "(min-width: 1280px) 96px, (min-width: 1024px) 80px, 64px",
     }))
     .exhaustive();
 }
@@ -70,11 +87,11 @@ const enterSide = (slot: HeroHat["slot"]) => (slot % 2 === 1 ? "end" : "start");
  * white glow (`hero-hat-glow`), its own, following the cutout.
  * Each slides in from its own side on load; the float runs on the inner element.
  */
-export function HeroHats() {
+export function HeroHats({ variant }: { variant: HeroVariant }) {
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       {heroHats.map((hat) => {
-        const size = hatSize(hat.size);
+        const size = hatSize(hat.size, variant);
 
         return (
           <div

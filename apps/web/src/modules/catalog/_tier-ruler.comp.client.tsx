@@ -5,28 +5,25 @@ import { SelectionIndicator } from "react-aria-components";
 
 import { formatNumber } from "@/shared/lib";
 
-import type { PurchaseVariant } from "./_purchase-state.util";
-
-import { activeTier, sortedTiers } from "./_purchase-state.util";
+import type { PriceStop } from "./_purchase-state.util";
 
 export type TierRulerProps = {
   max: number;
   onQuantityChange: (quantity: number) => void;
   quantity: number;
-  variant: PurchaseVariant;
+  /** From `priceStops`: one piece first, then every quantity with a lower price. */
+  stops: readonly PriceStop[];
 };
 
 /**
  * The variant's quantity tiers on the same segmented ruler the shop uses (`.quantity-ruler` in
- * globals.css): one stop per tier with its unit price. The stop of the current quantity is selected;
- * pressing a stop sets the quantity to its minimum, capped by the stock.
+ * globals.css): one stop per lower price, a running sale included. The stop of the current quantity is selected;
+ * pressing a stop sets the quantity to its minimum, capped by the stock. With no stock the prices stay to
+ * read and no stop can be pressed.
  */
-export function TierRuler({ max, onQuantityChange, quantity, variant }: TierRulerProps) {
-  const tiers = sortedTiers(variant);
-
-  if (tiers.length === 0) return null;
-  const stops = [{ minimumQuantity: 1, unitPrice: variant.price }, ...tiers];
-  const current = activeTier(variant, quantity)?.minimumQuantity ?? 1;
+export function TierRuler({ max, onQuantityChange, quantity, stops }: TierRulerProps) {
+  if (stops.length < 2) return null;
+  const current = stops.findLast((stop) => stop.minimumQuantity <= quantity)?.minimumQuantity ?? 1;
 
   return (
     <div className="grid gap-2">

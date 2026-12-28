@@ -12,6 +12,8 @@ export const fallbackNavigation = [
 
 export const siteAssets = {
   aboutPoster: assetUrl("/kolahatbox/about-poster.jpg"),
+  /** The banner of the home page until staff choose a photo. */
+  bannerDefault: assetUrl("/kolahatbox/banner-default.jpg"),
   grayHat: assetUrl("/kolahatbox/gray-hat.png"),
   heroBackground: assetUrl("/kolahatbox/hero-bg.png"),
   orangeHat: assetUrl("/kolahatbox/orange-hat.png"),
@@ -37,9 +39,6 @@ export const brandAssets = {
   /** A 1024px raster of the micro-mark for structured data, which wants a bitmap logo. */
   organizationLogo: "/brand/png/kolahatbox-micro-mark-color.png",
 } as const;
-
-// No partner logo is shown until the owner confirms the partnership.
-export const brandLogos: readonly string[] = [];
 
 export const portfolioImages = [
   "b5a3952bf12ec16ef0dfb92bac90e9fa1a73d6e5.png",

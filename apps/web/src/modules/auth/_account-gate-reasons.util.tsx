@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Heart } from "@solar-icons/react-perf/category/like/Linear";
 import { Pen } from "@solar-icons/react-perf/category/messages/Linear";
+import { Bell } from "@solar-icons/react-perf/category/notifications/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import { match } from "ts-pattern";
@@ -32,6 +33,11 @@ export function accountGateCopy(reason: AccountGateReason): AccountGateCopy {
       body: "نظر فقط از خریداران واقعی پذیرفته می‌شود تا برای بقیه قابل اعتماد باشد.",
       icon: <Pen />,
       title: "نظرتان را با نام خودتان ثبت کنید",
+    }))
+    .with("stock-alert", () => ({
+      body: "تا پیامک موجود شدن به شماره خودتان برسد و هر وقت خواستید درخواست را لغو کنید.",
+      icon: <Bell />,
+      title: "وقتی موجود شد خبرتان می‌کنیم",
     }))
     .exhaustive();
 }

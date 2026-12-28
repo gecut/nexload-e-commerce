@@ -41,6 +41,17 @@ test("the account kind has one radio input per option, Sheba checked", () => {
   assert.deepEqual(checkedRadioValues(html), ["sheba"]);
 });
 
+test("each radio stands beside its label, inside one press target", () => {
+  const targets =
+    render([pendingRefund]).match(
+      /<label [^>]*data-slot="radio-content"[^>]*>[\s\S]*?<\/label>/g,
+    ) ?? [];
+
+  assert.equal(targets.length, 2);
+  for (const target of targets)
+    assert.match(target, /data-slot="radio-control"/);
+});
+
 test("both required fields carry the shared required mark", () => {
   const html = render([pendingRefund]);
 

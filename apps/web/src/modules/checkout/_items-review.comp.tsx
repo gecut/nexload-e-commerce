@@ -5,17 +5,25 @@ import { CdnImage, Money, SectionHeader } from "@/shared/ui";
 
 import type { CheckoutCart } from "./_state.service";
 
-export function CheckoutItemsReview({ cart }: { cart: CheckoutCart }) {
+type CheckoutItemsReviewProps = {
+  cart: CheckoutCart;
+  /** False once the order is placed: its cart is gone, so there is nothing to edit. */
+  isEditable: boolean;
+};
+
+export function CheckoutItemsReview({ cart, isEditable }: CheckoutItemsReviewProps) {
   return (
     <section className="rounded-surface bg-surface-secondary p-5 md:p-7">
       <SectionHeader
         actions={
-          <Link
-            className="type-label text-accent min-h-control-sm inline-flex items-center"
-            href="/cart"
-          >
-            ویرایش سبد
-          </Link>
+          isEditable ? (
+            <Link
+              className="type-label text-accent min-h-control-sm inline-flex items-center"
+              href="/cart"
+            >
+              ویرایش سبد
+            </Link>
+          ) : undefined
         }
         step={3}
         title="مرور اقلام"

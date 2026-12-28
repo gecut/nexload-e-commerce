@@ -8,6 +8,8 @@ import { customOrderPaymentPurposeSchema } from "@repo/contracts/custom-orders";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
 
+import { parseOrderId } from "@/shared/lib";
+
 type QueryValue = string | string[] | undefined;
 
 const idSchema = z.string().regex(/^\d{1,12}$/).nullable().catch(null);
@@ -64,6 +66,16 @@ export function readPaymentResult(query: Record<string, QueryValue>): PaymentRes
     : { orderId: null, target: "order" };
 
   return { outcome, reason, target };
+}
+
+/**
+ * The shop order that may count as a purchase, or null. The payment of a custom order is not one, and an order that was
+ * already paid counts on the page of its own payment. The address is untrusted: the server still has to say it is paid.
+ */
+export function purchasedOrderId({ outcome, target }: PaymentResultQuery): null | number {
+  if (target.target !== "order" || target.orderId === null) return null;
+
+  return outcome === "succeeded" || outcome === "pending" ? parseOrderId(target.orderId) : null;
 }
 
 function rejectionSentence(reason: null | PaymentRejectionReason): string {

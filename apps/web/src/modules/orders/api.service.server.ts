@@ -23,3 +23,24 @@ export async function loadOrder(id: number): Promise<ApiOutputs["orders"]["detai
     throw error;
   }
 }
+
+/**
+ * What the customer may send back, or `null` for an order that has not left the shop. A failure must not take the order
+ * page down: the server API adapter has logged it, and the form reads the options again when the customer opens it.
+ */
+export async function loadReturnOptions(
+  order: Pick<ApiOutputs["orders"]["detail"], "id" | "status">,
+): Promise<ApiOutputs["returns"]["options"] | null> {
+  if (order.status !== "shipped" && order.status !== "delivered") return null;
+
+  try {
+    return await (await serverApi()).returns.options({ orderId: order.id });
+  } catch {
+    return null;
+  }
+}
+
+/** The receipt of a paid order. The page has read the order first, so any refusal here is an error of the route. */
+export async function loadReceipt(orderId: ApiOutputs["orders"]["detail"]["id"]): Promise<ApiOutputs["orders"]["receipt"]> {
+  return (await serverApi()).orders.receipt({ orderId });
+}

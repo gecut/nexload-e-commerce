@@ -1,11 +1,10 @@
-import { buttonVariants } from "@heroui/styles";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/shared/ui";
 
-import { CatalogActionLink } from "./_action-link.comp.client";
 import { CatalogActiveFilters } from "./_active-filters.comp.client";
+import { CatalogEmptyResults } from "./_empty-results.comp.client";
 import { CatalogFilters } from "./_filters.comp.client";
 import { CatalogProvider } from "./_listing.provider.client";
 import { CatalogPagination } from "./_pagination.comp.client";
@@ -48,7 +47,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
       raw.append(key, item);
   }
   const applied = readCatalogState(raw);
-  const { page, q: query, min, max, sort, tag: tags } = applied;
+  const { brand: brands, inStock, max, min, onSale, page, q: query, sort, tag: tags } = applied;
   const minimumPrice = min ?? undefined;
   const maximumPrice = max ?? undefined;
 
@@ -59,9 +58,12 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
 
   const [catalog, facets] = await Promise.all([
     getCatalog({
+      brands,
       category: normalizedCategorySlug,
+      inStock,
       maximumPrice,
       minimumPrice,
+      onSale,
       page,
       pageSize: 24,
       query,
@@ -153,19 +155,9 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
             <CatalogResults>
               <div className="@container pt-6">
                 <ProductGrid
+                  empty={<CatalogEmptyResults />}
                   products={catalog.items}
                   quantity={applied.qty}
-                  resetControl={
-                    <CatalogActionLink
-                      action={{ type: "reset" }}
-                      className={buttonVariants({
-                        size: "lg",
-                        variant: "primary",
-                      })}
-                    >
-                      مشاهده همه محصولات
-                    </CatalogActionLink>
-                  }
                 />
               </div>
               <CatalogPagination />

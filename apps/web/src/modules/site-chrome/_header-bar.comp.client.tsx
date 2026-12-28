@@ -27,7 +27,7 @@ import { useBrowserThemeColor } from "./_browser-theme-color.hook.client";
 import { formatCartLabel } from "./_cart-label.util";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 import { desktopNavigation } from "./_header-navigation.util";
-import { isHeaderOnHero } from "./_header-on-hero.util";
+import { isHeaderOnHero, isHomePath } from "./_header-on-hero.util";
 import { MobileNavigationDrawer } from "./_mobile-navigation-drawer.comp.client";
 
 type HeaderBarProps = {
@@ -71,7 +71,7 @@ export function HeaderBar({
     openOverlay,
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
-  const isHomePath = pathname === "/";
+  const startsWithHero = isHomePath(pathname);
 
   const refreshAccount = useCallback(() => {
     void fetchAccountSnapshot()
@@ -100,7 +100,7 @@ export function HeaderBar({
   }, [refreshAccount]);
 
   useEffect(() => {
-    if (!isHomePath) return;
+    if (!startsWithHero) return;
 
     const sentinel = document.createElement("span");
     sentinel.ariaHidden = "true";
@@ -116,12 +116,12 @@ export function HeaderBar({
       observer.disconnect();
       sentinel.remove();
     };
-  }, [isHomePath]);
+  }, [startsWithHero]);
 
   // Transparent with white content over the blue home hero; the white surface with dark content
   // everywhere else, after a scroll, and while any menu, sheet or drawer is open.
   const onHero = isHeaderOnHero({
-    isHomePath,
+    isHomePath: startsWithHero,
     overlayOpen: activeOverlay !== null,
     scrolled,
   });
@@ -143,7 +143,7 @@ export function HeaderBar({
           // fades in behind the bar when it leaves the hero or a menu opens (header-fade).
           // Over the hero every focus indicator turns white, since the accent one would vanish on the blue.
           // flat-exception: focus ring. focus-on-accent only recolours the focus indicator; it adds no line.
-          isHomePath ? "header-fade" : "bg-surface",
+          startsWithHero ? "header-fade" : "bg-surface",
           onHero ? "focus-on-accent" : null,
           offset,
         )}
@@ -277,7 +277,7 @@ export function HeaderBar({
               {cartCount > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="bg-accent text-accent-foreground type-label absolute -inset-s-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full px-1"
+                  className="bg-accent text-accent-foreground type-label absolute -inset-s-2 -top-1 inline-flex min-w-5 items-center justify-center rounded-full px-1 lg:-top-2"
                 >
                   {formatNumber(cartCount)}
                 </span>

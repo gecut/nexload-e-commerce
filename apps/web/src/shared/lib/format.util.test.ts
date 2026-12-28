@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   formatDate,
   formatDecimal,
+  formatMobile,
   formatMoney,
   formatNumber,
   formatPaddedNumber,
@@ -72,4 +73,10 @@ test("formatPaddedNumber zero-pads fa-IR integers without grouping", () => {
 test("formatDecimal renders Persian digits with the given fraction digits", () => {
   assert.equal(formatDecimal(4.3, 1), "۴٫۳");
   assert.equal(formatDecimal(4.25, 1), "۴٫۳");
+});
+
+test("formatMobile shows an Iranian mobile the way customers write it, and keeps any other number", () => {
+  assert.equal(formatMobile("+989130000005"), "09130000005");
+  assert.equal(formatMobile("09130000005"), "09130000005");
+  assert.equal(formatMobile("+4915112345678"), "+4915112345678");
 });

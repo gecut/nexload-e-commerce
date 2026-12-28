@@ -11,7 +11,7 @@ test("each sort option is a full-width row at least a control tall", () => {
   );
   const rows = [...markup.matchAll(/<label data-slot="radio-content"[^>]*class="([^"]*)"/g)].map((m) => m[1] ?? "");
 
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
   for (const row of rows) {
     assert.match(row, /\bmin-h-control-sm\b/);
     assert.match(row, /\bw-full\b/);

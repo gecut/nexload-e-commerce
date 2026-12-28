@@ -8,8 +8,11 @@ import { formatNumber } from "@/shared/lib";
 import { QuantityStepper, TextButton, TomanIcon } from "@/shared/ui";
 
 import type { PurchaseVariant } from "./_purchase-state.util";
+import type { UnitPriceProps } from "./_unit-price.comp";
 
 import { LOW_STOCK_THRESHOLD } from "./_purchase-state.util";
+import { SaleEnd } from "./_sale-end.comp";
+import { UnitPrice } from "./_unit-price.comp";
 
 export type PurchaseSummaryProps = {
   /** The command row, set beside the stepper from the small breakpoint on. */
@@ -23,15 +26,16 @@ export type PurchaseSummaryProps = {
   onQuantityChange: (next: number) => void;
   onRemove: () => void;
   /** The price of one unit at the current quantity. */
-  unitPrice: number;
+  price: UnitPriceProps;
+  /** The end of the variant's running sale, else null. */
+  saleEndsAt: null | string;
   variant: PurchaseVariant;
 };
 
 /**
  * The last step of the product page (owner decision 2026-12-08): the unit price and the total read
- * together in one block, then the quantity stepper with the command row beside it. The unit price
- * shows the base price it beats and the stock; each number is keyed by its value so a change fades
- * in instead of snapping (`.price-swap` in globals.css).
+ * together in one block, with the end of a running sale under them, then the quantity stepper with the
+ * command row beside it. The sale line depends on the variant only, so a step of the quantity moves nothing.
  */
 export function PurchaseSummary({
   children,
@@ -43,53 +47,42 @@ export function PurchaseSummary({
   onOpenCart,
   onQuantityChange,
   onRemove,
-  unitPrice,
+  price,
+  saleEndsAt,
   variant,
 }: PurchaseSummaryProps) {
   const isInCart = inCartQuantity > 0;
-  const savingPercent =
-    variant.price > 0 ? Math.round(((variant.price - unitPrice) * 100) / variant.price) : 0;
   const isLowStock = variant.stockQuantity <= LOW_STOCK_THRESHOLD;
 
   return (
     <div className="grid gap-4">
-      {/* One white block with two figures: what one costs, and what the chosen count costs. */}
-      <dl className="bg-surface rounded-card grid grid-cols-2 gap-4 p-4">
-        <div className="grid content-start gap-1">
-          <dt className="text-muted type-caption">قیمت هر عدد</dt>
-          <dd className="text-foreground flex items-baseline gap-1">
-            <span key={unitPrice} className="price-swap type-section-title font-semibold tabular-nums">
-              {formatNumber(unitPrice)}
-            </span>
-            <TomanIcon aria-label="تومان" className="text-muted size-4 self-center" />
-          </dd>
-          {savingPercent > 0 ? (
-            <dd className="type-caption inline-flex items-center gap-2">
-              <del className="text-muted tabular-nums">{formatNumber(variant.price)}</del>
-              <span className="text-accent font-semibold">{formatNumber(savingPercent)}٪ کمتر</span>
+      {/* One white block with two figures: what one costs, and what the chosen count costs. Each column is as wide as
+          its number, and under 360 px the total goes below, so a total of millions never leaves the block. */}
+      <div className="bg-surface rounded-card grid gap-3 p-4">
+        <dl className="grid gap-4 min-[22.5rem]:grid-cols-[auto_auto] min-[22.5rem]:justify-between">
+          <UnitPrice {...price} />
+          <div className="grid content-start gap-1 min-[22.5rem]:text-end">
+            <dt className="text-muted type-caption">
+              جمع {formatNumber(currentQuantity)} عدد
+            </dt>
+            <dd className="text-accent flex items-baseline gap-1 min-[22.5rem]:justify-end">
+              <span key={lineTotal} className="price-swap type-section-title font-semibold tabular-nums">
+                {formatNumber(lineTotal)}
+              </span>
+              <TomanIcon aria-label="تومان" className="size-4 self-center" />
             </dd>
-          ) : null}
-        </div>
-        <div className="grid content-start gap-1 text-end">
-          <dt className="text-muted type-caption">
-            جمع {formatNumber(currentQuantity)} عدد
-          </dt>
-          <dd className="text-accent flex items-baseline justify-end gap-1">
-            <span key={lineTotal} className="price-swap type-section-title font-semibold tabular-nums">
-              {formatNumber(lineTotal)}
-            </span>
-            <TomanIcon aria-label="تومان" className="size-4 self-center" />
-          </dd>
-          {/* The event colour marks the one moment that asks for a quick decision: little stock left. */}
-          <dd
-            className={`type-caption ${isLowStock ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
-          >
-            {isLowStock
-              ? `فقط ${formatNumber(variant.stockQuantity)} عدد باقی مانده`
-              : `${formatNumber(variant.stockQuantity)} عدد موجود`}
-          </dd>
-        </div>
-      </dl>
+            {/* The event colour marks the one moment that asks for a quick decision: little stock left. */}
+            <dd
+              className={`type-caption ${isLowStock ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
+            >
+              {isLowStock
+                ? `فقط ${formatNumber(variant.stockQuantity)} عدد باقی مانده`
+                : `${formatNumber(variant.stockQuantity)} عدد موجود`}
+            </dd>
+          </div>
+        </dl>
+        {saleEndsAt === null ? null : <SaleEnd endsAt={saleEndsAt} />}
+      </div>
 
       {isInCart ? (
         <p className="bg-accent/10 type-caption text-foreground rounded-soft flex items-center justify-between gap-3 px-3 py-2">

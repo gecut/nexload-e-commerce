@@ -20,6 +20,7 @@ export function sanitizePhoneNumber(input: string): string {
 
 type PhoneFieldProps = {
   disabled?: boolean;
+  error?: string;
   isRequired?: boolean;
   label?: string;
   name?: string;
@@ -34,6 +35,7 @@ type PhoneFieldProps = {
  */
 export function PhoneField({
   disabled = false,
+  error,
   isRequired = true,
   label = "شماره موبایل",
   name = "phone",
@@ -49,6 +51,7 @@ export function PhoneField({
 
   return (
     <FormField
+      error={error}
       isDisabled={disabled}
       isRequired={isRequired}
       label={label}

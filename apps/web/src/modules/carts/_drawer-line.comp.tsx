@@ -114,6 +114,7 @@ export function CartDrawerLine({
               {formatNumber(hint.missingQuantity)} عدد دیگر تا{" "}
               <span className="text-accent font-semibold">
                 تخفیف {formatNumber(hint.discountPercent)}٪
+                {hint.isFromNormalPrice ? " از قیمت اصلی" : ""}
               </span>
             </span>
             <TextButton

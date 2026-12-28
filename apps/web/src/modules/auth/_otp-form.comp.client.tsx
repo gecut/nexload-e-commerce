@@ -1,26 +1,12 @@
 "use client";
 
-import { InputOTP } from "@heroui/react";
-
-import { formatNumber } from "@/shared/lib";
-import { StatusRegion, TextButton } from "@/shared/ui";
-import { toPersianDigits } from "@nexload-sdk/persian/digits";
+import { StatusRegion } from "@/shared/ui";
 
 import type { OtpSignIn } from "./_otp-sign-in.hook.client";
 
-import { OTP_LENGTH } from "./_otp-length.constants";
-import { OtpSlots } from "./_otp-slots.comp";
+import { AuthCodeField } from "./code-field.comp.client";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
-
-function formatCountdown(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  return toPersianDigits(
-    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
-  );
-}
 
 export type OtpFormProps = {
   /** The OTP state from `useOtpSignIn`; the card owns it and renders the step title. */
@@ -72,57 +58,15 @@ export function OtpForm({ otp }: OtpFormProps) {
     </form>
   ) : (
     <div className="grid gap-5">
-      <div className="grid gap-3">
-        <label className="sr-only" htmlFor="otp-input">
-          کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
-        </label>
-        {/* The slots read left to right, as the digits arrive in the SMS. */}
-        <div className="flex justify-center" dir="ltr">
-          <InputOTP
-            autoFocus
-            id="otp-input"
-            inputMode="numeric"
-            isDisabled={isOtpPending}
-            maxLength={OTP_LENGTH}
-            onChange={handleCodeChange}
-            value={code}
-            variant="secondary"
-          >
-            <OtpSlots />
-          </InputOTP>
-        </div>
-        <div className="grid">
-          <p
-            aria-live="polite"
-            className="type-caption text-muted min-h-control-sm flex items-center justify-center gap-1.5"
-          >
-            {countdown > 0 ? (
-              <>
-                ارسال دوباره کد تا{" "}
-                <span className="text-foreground font-semibold tabular-nums">
-                  {formatCountdown(countdown)}
-                </span>
-              </>
-            ) : (
-              <>
-                کد نرسید؟
-                <TextButton
-                  className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
-                  isDisabled={isOtpPending}
-                  onPress={() => void handleResendOtp()}
-                  type="button"
-                >
-                  ارسال دوباره
-                </TextButton>
-              </>
-            )}
-          </p>
-          <StatusRegion
-            className={message ? "mt-2" : undefined}
-            message={message}
-          />
-        </div>
-      </div>
+      <AuthCodeField
+        code={code}
+        countdown={countdown}
+        error={otpMessage}
+        id="otp-input"
+        isPending={isOtpPending}
+        onChange={handleCodeChange}
+        onResend={() => void handleResendOtp()}
+      />
 
       <AuthSubmitButton
         isPending={isOtpPending}

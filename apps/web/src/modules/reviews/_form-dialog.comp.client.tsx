@@ -84,8 +84,8 @@ export function ReviewFormDialog({
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={changeOpen} variant="blur">
       <Modal.Container placement="center" scroll="inside" size="lg">
-        {/* flat-exception: floating layer. */}
-        <Modal.Dialog className="bg-background rounded-surface shadow-overlay max-w-lg overflow-hidden p-0">
+        {/* flat-exception: floating layer. The grey card is the form's boundary (.form-card): white fields, no lines. */}
+        <Modal.Dialog className="form-card bg-surface-secondary rounded-surface shadow-overlay max-w-lg overflow-hidden p-0">
           <ModalCloseTrigger />
           <Modal.Header className="px-6 pt-5 pb-4">
             <Modal.Heading className="text-foreground type-body font-semibold">
@@ -111,7 +111,7 @@ export function ReviewFormDialog({
           >
             <Modal.Body className="grid gap-4.5 p-6">
               {/* Interactive Star Rating */}
-              <div className="bg-surface-secondary rounded-card p-4">
+              <div className="bg-surface rounded-card p-4">
                 <span className="text-foreground type-label mb-2 block">
                   امتیاز شما به کیفیت کالا:
                 </span>
@@ -181,7 +181,7 @@ export function ReviewFormDialog({
                 انصراف
               </Button>
               <SubmitButton
-                className="rounded-soft px-5 font-semibold"
+                className="rounded-soft min-w-0 flex-1 px-5 font-semibold sm:w-auto sm:flex-none"
                 isPending={pending}
                 pendingLabel="در حال ثبت…"
               >

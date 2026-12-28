@@ -11,7 +11,8 @@ import {
 import type { SignInCompletion } from "./_sign-in-completion.hook.client";
 
 import { authDestination } from "./_destination.util";
-import { OTP_LENGTH } from "./_otp-length.constants";
+import { signInRefusal } from "./_sign-in-refusal.util";
+import { OTP_LENGTH } from "./otp-length.constants";
 
 const OTP_COUNTDOWN_SECONDS = 120;
 
@@ -106,7 +107,7 @@ export function useOtpSignIn({
 
         completeSignIn(destination, result.skippedCartItems);
       } catch (error) {
-        setOtpMessage(readableApiError(error));
+        setOtpMessage(signInRefusal(error, "code"));
         setIsOtpPending(false);
       }
     },

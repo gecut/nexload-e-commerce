@@ -5,6 +5,7 @@ import type { SeoEntity, SeoSite } from "@nexload-sdk/seo";
 import { toSeoDocument, toSeoSite } from "@nexload-sdk/seo";
 import { resolveSeo } from "@nexload-sdk/seo/next";
 
+import { withProductBrand } from "./_product-brand.util";
 import { webEnv } from "./env.constants.server";
 import "server-only";
 
@@ -15,8 +16,12 @@ import { brandAssets } from "./site.constants";
 type SeoImageInput = { alt: string; url: string } | null;
 
 export type ProductSeoInput = {
+  brand: { title: string } | null;
   id: number | string;
   image: SeoImageInput;
+  /** Written in the panel; empty means the automatic text. */
+  seoDescription?: string | null;
+  seoTitle?: string | null;
   slug: string;
   title: string;
   variants: ReadonlyArray<{
@@ -130,7 +135,7 @@ export function productSeo(
     {
       id: product.id,
       meta: {
-        description: productDescription(product.title),
+        description: product.seoDescription || productDescription(product.title),
         image: seoImage(product.image),
       },
       title: product.title,
@@ -142,11 +147,12 @@ export function productSeo(
   });
 
   return {
-    jsonLd,
+    jsonLd: jsonLd === null ? null : withProductBrand(jsonLd, product.brand),
+    // The panel title is for search results only: in the JSON-LD the product keeps its own name.
     metadata: legacyMetadataOverrides(metadata, {
       canonical: path,
       openGraphType: "website",
-      title: product.title,
+      title: product.seoTitle || product.title,
     }),
   };
 }

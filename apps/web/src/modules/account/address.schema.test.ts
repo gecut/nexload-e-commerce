@@ -144,7 +144,7 @@ test("a legacy address prefills by splitting the name and asks for the province 
     province: "",
     recipientFirstName: "سارا",
     recipientLastName: "رضایی نژاد",
-    recipientPhone: "+989121112233",
+    recipientPhone: "09121112233",
     unit: "",
   });
 });

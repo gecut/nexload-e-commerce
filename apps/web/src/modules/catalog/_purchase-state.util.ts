@@ -1,32 +1,33 @@
+import { activeSale, type ProductPricingLineQuote, quoteVariantPricing } from "@repo/contracts/product-pricing";
+
 import type { AwaitedProduct } from "./awaited.types";
 
 export type PurchaseVariant = AwaitedProduct["variants"][number];
-export type PurchaseTier = PurchaseVariant["pricingTiers"][number];
 
-/** Variants a customer can buy: active and with stock. */
-export function availableVariants(
-  variants: readonly PurchaseVariant[],
-): PurchaseVariant[] {
-  return variants.filter(
-    (variant) => variant.active && variant.stockQuantity > 0,
-  );
+/** One stop of the quantity ruler: from this many units on, one unit costs this much. */
+export type PriceStop = { minimumQuantity: number; unitPrice: number };
+
+/** The variants the page lists: a sold-out one stays, so a customer can see it and ask for it. */
+export function offeredVariants(variants: readonly PurchaseVariant[]): PurchaseVariant[] {
+  return variants.filter((variant) => variant.active);
 }
 
-/** The available variant with this id, or the first available one. */
+export function isSoldOut(variant: PurchaseVariant): boolean {
+  return variant.stockQuantity <= 0;
+}
+
+/** The listed variant with this id, else the first one to buy now, else the first one listed. */
 export function selectedVariant(
   variants: readonly PurchaseVariant[],
   selectedId: string,
 ): PurchaseVariant | undefined {
-  const available = availableVariants(variants);
+  const offered = offeredVariants(variants);
 
   return (
-    available.find((variant) => String(variant.id) === selectedId) ??
-    available[0]
+    offered.find((variant) => String(variant.id) === selectedId) ??
+    offered.find((variant) => !isSoldOut(variant)) ??
+    offered[0]
   );
-}
-
-export function isOutOfStock(variants: readonly PurchaseVariant[]): boolean {
-  return availableVariants(variants).length === 0;
 }
 
 /**
@@ -44,28 +45,43 @@ export function maxQuantity(variant: PurchaseVariant): number {
   return variant.stockQuantity;
 }
 
-/** The variant's tiers, lowest minimum quantity first. */
-export function sortedTiers(variant: PurchaseVariant): PurchaseTier[] {
-  return [...variant.pricingTiers].sort(
-    (a, b) => a.minimumQuantity - b.minimumQuantity,
-  );
+/** What `quantity` units of the variant cost at `now`, by the price rule the server uses for the cart and the order. */
+export function variantQuote(variant: PurchaseVariant, quantity: number, now: Date): ProductPricingLineQuote {
+  const [quote] = quoteVariantPricing(
+    [
+      {
+        baseUnitPrice: variant.price,
+        // The rule refuses tiers out of order, and a render must not throw.
+        pricingTiers: variant.pricingTiers.toSorted((a, b) => a.minimumQuantity - b.minimumQuantity),
+        quantity,
+        sale: variant.sale,
+        variantId: Number(variant.id),
+      },
+    ],
+    now,
+  ).lineQuotes;
+
+  if (!quote) throw new Error("A quote of one variant must have one line");
+
+  return quote;
 }
 
-/** The highest tier whose minimum the quantity reaches. */
-export function activeTier(
-  variant: PurchaseVariant,
-  quantity: number,
-): PurchaseTier | undefined {
-  return sortedTiers(variant).findLast(
-    (tier) => quantity >= tier.minimumQuantity,
-  );
+/** The end of the variant's sale while it runs at `now`, else null. */
+export function saleEnd(variant: PurchaseVariant, now: Date): null | string {
+  return activeSale(variant.sale, now)?.endsAt ?? null;
 }
 
-export function unitPrice(variant: PurchaseVariant, quantity: number): number {
-  return activeTier(variant, quantity)?.unitPrice ?? variant.price;
-}
+/**
+ * The unit price of one piece and of every tier that is really cheaper than the stop before it. During a sale a tier above
+ * the sale price gives nothing, so it is no stop.
+ */
+export function priceStops(variant: PurchaseVariant, now: Date): PriceStop[] {
+  const quantities = [1, ...variant.pricingTiers.map((tier) => tier.minimumQuantity).sort((a, b) => a - b)];
 
-/** The line total before the item is in the cart; the cart owns the in-cart total. */
-export function lineTotal(variant: PurchaseVariant, quantity: number): number {
-  return unitPrice(variant, quantity) * quantity;
+  return quantities.reduce<PriceStop[]>((stops, minimumQuantity) => {
+    const unitPrice = variantQuote(variant, minimumQuantity, now).effectiveUnitPrice;
+    const previous = stops.at(-1);
+
+    return previous && unitPrice >= previous.unitPrice ? stops : [...stops, { minimumQuantity, unitPrice }];
+  }, []);
 }

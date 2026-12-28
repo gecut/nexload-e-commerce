@@ -22,6 +22,8 @@ export type CheckoutAddressOptionsProps = {
    * builder look (`RadioTile` `option`), solid accent once selected.
    */
   appearance?: "option" | "soft";
+  /** The choice is made, for example because the order is already placed. */
+  isDisabled?: boolean;
   onChange: (addressId: string) => void;
   value: string;
 };
@@ -30,6 +32,7 @@ export type CheckoutAddressOptionsProps = {
 export function CheckoutAddressOptions({
   addresses,
   appearance = "soft",
+  isDisabled = false,
   onChange,
   value,
 }: CheckoutAddressOptionsProps) {
@@ -37,6 +40,7 @@ export function CheckoutAddressOptions({
     <RadioGroup
       aria-label="نشانی تحویل"
       className={`${appearance === "option" ? "mt-3" : "mt-5"} grid gap-3 sm:grid-cols-2`}
+      isDisabled={isDisabled}
       name="address"
       onChange={onChange}
       value={value}

@@ -8,6 +8,7 @@ import { loadProductReviews } from "@/modules/reviews/server";
 import { logWebWarn } from "@/shared/lib/server";
 import { Breadcrumbs } from "@/shared/ui";
 
+import { ProductView } from "./_product-view.comp.client";
 import { ProductPageSkeleton } from "./_product.skeleton";
 import { RelatedProducts } from "./_related-products.comp";
 import { ProductDetails } from "./product-details.comp";
@@ -64,6 +65,7 @@ async function ProductContent({ params }: ProductPageProps) {
 
   return (
     <article className="pt-header-clear pb-section">
+      <ProductView key={String(product.id)} productId={product.id} />
       <div className="site-container">
         <Breadcrumbs
           className="mb-6"

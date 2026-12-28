@@ -1,3 +1,5 @@
+import { ORPCError } from "@orpc/client";
+
 import type { CartLineQueue } from "./_sync.service";
 
 import {
@@ -17,7 +19,6 @@ export type CartAddItemInput = {
   productTitle?: string;
   /** The number of units to add to the current quantity. */
   quantity: number;
-  unitPrice?: number;
   variantId: CartVariantId;
   variantTitle?: string;
 };
@@ -33,6 +34,13 @@ export type CartMutationDeps = {
   readableError: (error: unknown) => string;
   readState: () => CartState;
 };
+
+const NOT_AVAILABLE = "این تعداد از این مدل موجود نیست.";
+
+/** The API answers a line that cannot be sold in this quantity with the general text of a conflict; here the reason is known. */
+function isStockRefusal(error: unknown): boolean {
+  return error instanceof ORPCError && error.defined && error.code === "CONFLICT";
+}
 
 /** The provider's cart mutations: each one applies its actions and answers a `CartOutcome`, never a rejection. */
 export function createCartMutations(deps: CartMutationDeps) {
@@ -71,7 +79,7 @@ export function createCartMutations(deps: CartMutationDeps) {
 
       return ok;
     } catch (error) {
-      const message = deps.readableError(error);
+      const message = isStockRefusal(error) ? NOT_AVAILABLE : deps.readableError(error);
       deps.apply({ message, sequence, type: "request-failed", variantId });
 
       return { message, ok: false };

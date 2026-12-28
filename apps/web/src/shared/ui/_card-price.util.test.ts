@@ -1,71 +1,67 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cardPrice } from "./_card-price.util";
+import { cardDiscount, cardPrice } from "./_card-price.util";
 
-const tiers = [
+const prices = {
+  basePrice: null,
+  discountPercent: null,
+  maximumPrice: 100_000,
+  minimumPrice: 100_000,
+  minimumTierPrice: null,
+  quantityPrices: [],
+};
+
+const quantityPrices = [
   { minimumQuantity: 6, unitPrice: 90_000 },
   { minimumQuantity: 24, unitPrice: 70_000 },
 ];
 
 test("a product with a price range shows its entry price with «از»", () => {
-  assert.deepEqual(
-    cardPrice({
-      maximumPrice: 500_000,
-      minimumPrice: 300_000,
-      quantityPrices: [],
-    }),
-    {
-      amount: 300_000,
-      baseAmount: null,
-      nextTier: null,
-      prefix: "از",
-      tier: null,
-    },
-  );
+  assert.deepEqual(cardPrice({ ...prices, maximumPrice: 500_000 }), {
+    amount: 100_000,
+    baseAmount: null,
+    prefix: "از",
+  });
 });
 
 test("a product with one price shows that price without a prefix", () => {
+  assert.equal(cardPrice(prices)?.prefix, null);
+});
+
+test("a quantity between thresholds takes the lower threshold", () => {
+  const tiered = { ...prices, quantityPrices };
+
+  assert.equal(cardPrice(tiered, 1)?.amount, 100_000);
+  assert.equal(cardPrice(tiered, 12)?.amount, 90_000);
+  assert.equal(cardPrice(tiered, 50)?.amount, 70_000);
+});
+
+test("a sale strikes the normal price of the variant it belongs to", () => {
+  const onSale = { ...prices, basePrice: 125_000, discountPercent: 20 };
+
+  assert.deepEqual(cardPrice(onSale), { amount: 100_000, baseAmount: 125_000, prefix: null });
+});
+
+test("a quantity price that replaced the sale price strikes nothing", () => {
+  const onSale = { ...prices, basePrice: 125_000, discountPercent: 20, quantityPrices };
+
+  assert.equal(cardPrice(onSale, 6)?.baseAmount, null);
+  // The sale stays the lower price at six units: the quantity price is the sale price itself.
   assert.equal(
-    cardPrice({
-      maximumPrice: 300_000,
-      minimumPrice: 300_000,
-      quantityPrices: [],
-    }).prefix,
-    null,
+    cardPrice({ ...onSale, quantityPrices: [{ minimumQuantity: 6, unitPrice: 100_000 }] }, 6)?.baseAmount,
+    125_000,
   );
 });
 
-test("one unit leads with the entry price and points at the deepest quantity price", () => {
-  const price = cardPrice({
-    maximumPrice: 100_000,
-    minimumPrice: 100_000,
-    quantityPrices: tiers,
-  });
-
-  assert.equal(price.amount, 100_000);
-  assert.equal(price.tier, null);
-  assert.deepEqual(price.nextTier, tiers[1]);
+test("a product without a variant to sell has no price, never a price of zero", () => {
+  assert.equal(cardPrice({ ...prices, maximumPrice: 0, minimumPrice: 0 }), null);
 });
 
-test("a quantity between thresholds takes the lower threshold and strikes the single price", () => {
-  const price = cardPrice(
-    { maximumPrice: 100_000, minimumPrice: 100_000, quantityPrices: tiers },
-    12,
-  );
-
-  assert.equal(price.amount, 90_000);
-  assert.equal(price.baseAmount, 100_000);
-  assert.deepEqual(price.tier, tiers[0]);
-  assert.deepEqual(price.nextTier, tiers[1]);
-});
-
-test("the deepest quantity price has nothing further to point at", () => {
-  const price = cardPrice(
-    { maximumPrice: 100_000, minimumPrice: 100_000, quantityPrices: tiers },
-    50,
-  );
-
-  assert.equal(price.amount, 70_000);
-  assert.equal(price.nextTier, null);
+test("the chip says «تا» only when the shown price has another discount than the largest", () => {
+  assert.equal(cardDiscount(prices), null);
+  assert.deepEqual(cardDiscount({ ...prices, basePrice: 125_000, discountPercent: 20 }), { isUpTo: false, percent: 20 });
+  assert.deepEqual(cardDiscount({ ...prices, basePrice: 125_000, discountPercent: 35 }), { isUpTo: true, percent: 35 });
+  // The cheapest variant is not on sale, another one is.
+  assert.deepEqual(cardDiscount({ ...prices, discountPercent: 35 }), { isUpTo: true, percent: 35 });
 });

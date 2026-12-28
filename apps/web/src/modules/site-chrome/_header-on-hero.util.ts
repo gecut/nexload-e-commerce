@@ -1,3 +1,8 @@
+/** The pages that start with the home hero: the home page and its preview in the panel. */
+export function isHomePath(pathname: string): boolean {
+  return pathname === "/" || pathname === "/preview/home";
+}
+
 type HeaderOnHeroState = {
   isHomePath: boolean;
   overlayOpen: boolean;

@@ -44,7 +44,7 @@ export function InlineNameForm({ onSaved }: InlineNameFormProps) {
   return (
     <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
       <p className="type-body text-muted">
-        نام و نام خانوادگی خود را وارد کنید تا سفارش به همین نام ثبت شود.
+        نام شما روی سفارش‌ها و فاکتورها می‌آید.
       </p>
       {/* The fields and their message share one block: an empty live region adds no gap. */}
       <div className="grid">

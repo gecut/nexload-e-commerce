@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AccountGateInvite } from "./_account-gate-dialog.comp.client";
 import { accountGateCopy } from "./_account-gate-reasons.util";
 
-const reasons = ["account", "checkout", "review", "wishlist"] as const;
+const reasons = ["account", "checkout", "review", "stock-alert", "wishlist"] as const;
 
 test("every gate reason has a title and a line on why", () => {
   for (const reason of reasons) {

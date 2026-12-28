@@ -419,6 +419,12 @@
       box-shadow: none;
     }
 
+    /* The select keeps HeroUI's own focus and invalid indicators; only its edge goes. */
+    & .select__trigger {
+      border-width: 0;
+      background-color: var(--form-card-field, var(--surface));
+    }
+
     & .input-group__prefix,
     & .input-group__suffix {
       border-width: 0;
@@ -1579,6 +1585,12 @@
 @utility tone-warning {
   background-color: --alpha(var(--color-warning) / 10%);
   color: var(--color-warning-soft-foreground);
+}
+
+/* The soft event tone: a discount chip. Opaque, because the chip can lie over a product photo. */
+@utility tone-event {
+  background-color: color-mix(in oklch, var(--event) 16%, #ffffff);
+  color: var(--event-soft-foreground);
 }
 
 /*

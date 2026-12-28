@@ -22,6 +22,37 @@ test("round trips repeated tags and explicit zero toman prices", () => {
   assert.deepEqual(readCatalogState(new URLSearchParams(encoded)), state);
 });
 
+test("round trips brands, stock, sale and the best-selling sort in the agreed URL form", () => {
+  const search = "?brand=borsalino&brand=stetson&inStock=1&onSale=1&sort=best-selling";
+  const state = readCatalogState(new URLSearchParams(search));
+
+  assert.deepEqual(state.brand, ["borsalino", "stetson"]);
+  assert.equal(state.inStock, true);
+  assert.equal(state.onSale, true);
+  assert.equal(state.sort, "best-selling");
+  assert.equal(serializeCatalogState(state).split("&").sort().join("&"), search.split("&").sort().join("&"));
+});
+
+test("only 1 turns a flag on, and an absent flag leaves no parameter", () => {
+  for (const search of ["inStock=0&onSale=true", "inStock=&onSale=yes", ""]) {
+    const state = readCatalogState(new URLSearchParams(search));
+
+    assert.equal(state.inStock, false);
+    assert.equal(state.onSale, false);
+    assert.equal(serializeCatalogState(state), "");
+  }
+});
+
+test("more brands or tags than the contract takes are cut instead of failing the shop", () => {
+  const many = Array.from({ length: 30 }, (_, index) => index);
+  const state = readCatalogState(
+    new URLSearchParams(many.flatMap((index) => [["brand", `b${index}`], ["tag", `t${index}`]])),
+  );
+
+  assert.equal(state.brand.length, 20);
+  assert.equal(state.tag.length, 20);
+});
+
 test("rejects malformed numbers and sort, deduplicates tags", () => {
   const state = readCatalogState(
     new URLSearchParams("min=12oops&max=-1&page=1.5&sort=other&tag=a&tag=a"),
@@ -91,7 +122,7 @@ test("legacy category pagination normalizes on first action", () => {
 test("reset clears all filters and navigates back to /shop", () => {
   const result = catalogNavigation(
     "/shop/c/hats",
-    "category=wrong&q=x&min=0&tag=a&sort=price-asc&page=2&utm_source=test",
+    "category=wrong&q=x&min=0&tag=a&brand=b&inStock=1&onSale=1&sort=price-asc&page=2&utm_source=test",
     { type: "reset" },
   );
   assert.equal(result.pathname, "/shop");

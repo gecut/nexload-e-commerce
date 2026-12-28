@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@heroui/react";
-import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 
-import { EmptyState, LinkButton, ProductCard } from "@/shared/ui";
+import { ProductCard } from "@/shared/ui";
 
 import type { AwaitedCatalog } from "./awaited.types";
 
@@ -11,36 +10,15 @@ import type { AwaitedCatalog } from "./awaited.types";
 const preloadedCardCount = 4;
 
 type ProductGridProps = {
+  /** Shown instead of the grid when there is no product. */
+  empty: ReactNode;
   products: AwaitedCatalog["items"];
   /** The units the visitor plans to buy; the cards price that quantity. */
   quantity?: number;
-  resetHref?: string;
-  resetControl?: ReactNode;
 };
 
-export function ProductGrid({
-  products,
-  quantity,
-  resetHref = "/shop",
-  resetControl,
-}: ProductGridProps) {
-  if (products.length === 0) {
-    return (
-      <EmptyState
-        action={
-          resetControl ?? (
-            <LinkButton href={resetHref} size="lg">
-              مشاهده همه محصولات
-            </LinkButton>
-          )
-        }
-        className="min-h-80"
-        description="فیلترها را تغییر دهید یا عبارت دیگری جست‌وجو کنید."
-        icon={<Magnifer className="size-8" />}
-        title="محصولی پیدا نشد"
-      />
-    );
-  }
+export function ProductGrid({ empty, products, quantity }: ProductGridProps) {
+  if (products.length === 0) return empty;
 
   return (
     <ul

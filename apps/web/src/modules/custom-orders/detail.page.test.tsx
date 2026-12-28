@@ -238,3 +238,11 @@ test("detail renders static title, shows order number once in description, and u
   assert.match(html, /NXC-00000042<\/span><\/span>، /);
   assert.doesNotMatch(html, /NXC-00000042<\/code>\s*·/);
 });
+
+test("the mobile number of the address reads the way customers write it", () => {
+  const order = makeOrder("in-production");
+  const html = renderDetail({ ...order, address: { ...order.address, phone: "+989123456789" } });
+
+  assert.ok(html.includes("09123456789"));
+  assert.ok(!html.includes("+98"));
+});

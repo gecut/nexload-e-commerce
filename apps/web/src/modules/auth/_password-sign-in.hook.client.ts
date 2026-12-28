@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi } from "@/shared/lib/client";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import type { SignInCompletion } from "./_sign-in-completion.hook.client";
 
 import { authDestination } from "./_destination.util";
+import { signInRefusal } from "./_sign-in-refusal.util";
 
 /** The password sign-in state; the card owns it so a tab switch keeps the typed phone. */
 export function usePasswordSignIn({
@@ -54,7 +55,7 @@ export function usePasswordSignIn({
 
       completeSignIn(destination, result.skippedCartItems);
     } catch (error) {
-      setPasswordMessage(readableApiError(error));
+      setPasswordMessage(signInRefusal(error, "password"));
       setIsPasswordPending(false);
     }
   }

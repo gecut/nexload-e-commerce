@@ -25,11 +25,12 @@ export type CustomOrderDetailSummaryProps = {
   >;
 };
 
+/** A long amount goes under its label instead of over the edge of the panel, and stays at the end side. */
 function Row({ children, className, label }: { children: ReactNode; className?: string; label: ReactNode }) {
   return (
-    <div className={`flex justify-between gap-3 ${className ?? ""}`}>
+    <div className={`flex flex-wrap justify-between gap-x-3 ${className ?? ""}`}>
       <dt>{label}</dt>
-      <dd className="shrink-0 font-semibold tabular-nums">{children}</dd>
+      <dd className="ms-auto shrink-0 font-semibold tabular-nums">{children}</dd>
     </div>
   );
 }

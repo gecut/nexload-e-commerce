@@ -85,7 +85,7 @@ test("a failed request after an applied code answers in the danger tone", () => 
   assert.ok(!html.includes("تخفیف اعمال‌شده"));
 });
 
-test("the tier savings show beside the base total, and the payable amount stays the subtotal", () => {
+test("the savings show under their own reason, and the payable amount stays the subtotal", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
       applyDiscount={async () => {}}
@@ -95,14 +95,15 @@ test("the tier savings show beside the base total, and the payable amount stays 
       discountPending={false}
       feedback={null}
       notes={["ارسال به سراسر کشور"]}
+      savings={{ sale: 20000, tier: 45400 }}
       setDiscountCode={() => {}}
       subtotal={588600}
-      tierSavings={65400}
       totalQuantity={6}
     />,
   );
 
-  assert.match(html, /تخفیف تعداد/);
+  assert.match(html, /تخفیف حراج<\/dt>[^۰-۹]*۲۰٬۰۰۰/);
+  assert.match(html, /تخفیف تعداد<\/dt>[^۰-۹]*۴۵٬۴۰۰/);
   assert.match(html, /۶۵۴٬۰۰۰/);
   assert.match(html, /سود شما از این خرید: ۶۵٬۴۰۰ تومان/);
   assert.match(html, /aria-label="شرایط خرید"[\s\S]*ارسال به سراسر کشور/);
@@ -125,4 +126,24 @@ test("an applied code keeps the code field open", () => {
   );
 
   assert.match(html, /<details[^>]* open/);
+});
+
+test("a cart on sale never calls its saving a quantity discount", () => {
+  const html = renderToStaticMarkup(
+    <CartOrderSummary
+      applyDiscount={async () => {}}
+      appliedDiscount={null}
+      checkoutHref="/checkout"
+      discountCode=""
+      discountPending={false}
+      feedback={null}
+      savings={{ sale: 20000, tier: 0 }}
+      setDiscountCode={() => {}}
+      subtotal={80000}
+      totalQuantity={1}
+    />,
+  );
+
+  assert.match(html, /تخفیف حراج/);
+  assert.doesNotMatch(html, /تخفیف تعداد/);
 });

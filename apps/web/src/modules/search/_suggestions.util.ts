@@ -78,23 +78,26 @@ export function reduceSuggestions(store: SuggestionStore, action: SuggestionActi
 
 type CacheValue = { items: ProductCard[]; total: number };
 
-export function createSuggestionCache(limit = 20) {
-  const entries = new Map<string, CacheValue>();
+/** An answer names the price changes of the next hour only, so it is kept for much less than that. */
+export const SUGGESTION_LIFETIME_MS = 5 * 60 * 1000;
+
+export function createSuggestionCache(limit = 20, now: () => number = Date.now) {
+  const entries = new Map<string, CacheValue & { expiresAt: number }>();
 
   return {
     get(key: string): CacheValue | undefined {
-      const value = entries.get(key);
+      const entry = entries.get(key);
 
-      if (value) {
-        entries.delete(key);
-        entries.set(key, value);
-      }
+      if (!entry) return undefined;
+      entries.delete(key);
+      if (entry.expiresAt <= now()) return undefined;
+      entries.set(key, entry);
 
-      return value;
+      return { items: entry.items, total: entry.total };
     },
     set(key: string, value: CacheValue): void {
       entries.delete(key);
-      entries.set(key, value);
+      entries.set(key, { ...value, expiresAt: now() + SUGGESTION_LIFETIME_MS });
       while (entries.size > limit) {
         const oldest = entries.keys().next();
 

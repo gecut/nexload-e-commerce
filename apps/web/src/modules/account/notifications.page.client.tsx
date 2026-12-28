@@ -11,14 +11,34 @@ import {
   readableApiError,
   usePagedList,
 } from "@/shared/lib/client";
-import { EmptyState, PageHeader, Pagination, StatusMessage } from "@/shared/ui";
+import {
+  CodeText,
+  EmptyState,
+  PageHeader,
+  Pagination,
+  StatusMessage,
+} from "@/shared/ui";
 
 import type { NotificationsResult } from "./profile.types";
 
+import { notificationLink } from "./_notification-link.util";
 import { AccountAsyncState } from "./async-state.comp";
 import { AccountSurface } from "./surface.comp";
 
 type Notification = NotificationsResult["items"][number];
+
+/** An order number inside a sentence, such as `KBX-00001018`: the prefix is the shop's own, the digits Latin or Persian. */
+const orderNumber = /(\S+-[\d۰-۹]+)/u;
+
+/** The words of a notification, with each order number in one piece: a line never breaks at its hyphen. */
+function NotificationText({ text }: { text: string }) {
+  // Splitting by a group puts each number at an odd place.
+  return text
+    .split(orderNumber)
+    .map((part, index) =>
+      index % 2 === 1 ? <CodeText key={index}>{part}</CodeText> : part,
+    );
+}
 
 export function NotificationsPage({
   initial,
@@ -95,9 +115,7 @@ export function NotificationsPage({
           tabIndex={-1}
         >
           {result.items.map((item) => {
-            const safeUrl = item.actionUrl?.startsWith("/")
-              ? item.actionUrl
-              : null;
+            const link = notificationLink(item);
 
             return (
               <li key={String(item.id)}>
@@ -114,16 +132,16 @@ export function NotificationsPage({
                   </Card.Header>
                   <Card.Content className="pt-0">
                     <p className="type-body text-muted break-words">
-                      {item.body}
+                      <NotificationText text={item.body} />
                     </p>
                   </Card.Content>
                   <Card.Footer className="flex flex-wrap gap-4">
-                    {safeUrl ? (
+                    {link ? (
                       <Link
-                        className="type-body text-accent font-semibold hover:underline"
-                        href={safeUrl}
+                        className="type-body text-accent min-h-control-sm inline-flex items-center font-semibold hover:underline"
+                        href={link.href}
                       >
-                        مشاهده جزئیات
+                        {link.label}
                       </Link>
                     ) : null}
                     {!item.readAt ? (

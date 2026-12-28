@@ -99,8 +99,8 @@ export async function Header() {
             />
           </span>
           {/* Same size and weight as the navigation links beside it. */}
-          {/* Below 360px only the mark stays in the centre, so the name never runs under the buttons. */}
-          <span className="type-body font-semibold max-[22.5rem]:sr-only">
+          {/* Below 368px only the mark stays in the centre, so the name never runs under the buttons. */}
+          <span className="type-body font-semibold max-[23rem]:sr-only">
             {storeName}
           </span>
         </Link>
@@ -143,7 +143,7 @@ export function HeaderFallback() {
             unoptimized
             width={40}
           />
-          <span className="type-body font-semibold max-[22.5rem]:sr-only">
+          <span className="type-body font-semibold max-[23rem]:sr-only">
             {BRAND_NAME}
           </span>
         </Link>

@@ -1,5 +1,6 @@
 import { formatJalali } from "@nexload-sdk/persian/date";
 import * as persianDigits from "@nexload-sdk/persian/digits";
+import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
 import * as persianMoney from "@nexload-sdk/persian/money";
 
 const numberFormatter = new Intl.NumberFormat("fa-IR", {
@@ -34,4 +35,9 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return "";
 
   return formatJalali(value, { format: "medium" }) ?? "";
+}
+
+/** A mobile number as customers write it, `09…`; the API answers in E.164. Any other number stays as it is. */
+export function formatMobile(value: string): string {
+  return normalizeIranMobile(value) ?? value;
 }

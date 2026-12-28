@@ -20,6 +20,7 @@ import {
 } from "./_discount.service";
 import { CartLoadError } from "./_load-error.comp";
 import { useCartRowErrors } from "./_row-errors.hook";
+import { cartSavings } from "./_savings.util";
 import { cartView } from "./_view.util";
 import { useCart } from "./cart.provider.client";
 import { CartClearDialog } from "./clear-dialog.comp.client";
@@ -156,10 +157,6 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
       reason: "checkout",
     });
   }
-  const tierSavings = cart.items.reduce(
-    (sum, item) => sum + item.savingsAmount,
-    0,
-  );
   const payable = shownDiscount?.applied?.discountedSubtotal ?? cart.subtotal;
 
   return (
@@ -235,9 +232,9 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
               flushPendingUpdates={flushPendingUpdates}
               notes={notes}
               onSignInCheckout={guestCheckout}
+              savings={cartSavings(cart.items)}
               setDiscountCode={setDiscountCode}
               subtotal={cart.subtotal}
-              tierSavings={tierSavings}
               totalQuantity={itemCount}
             />
           </div>
