@@ -217,7 +217,8 @@ if (!payload) {
   test("the syncSearchIndex task can be queued", async () => {
     const job = await database.jobs.queue({ input: {}, queue: "search", task: "syncSearchIndex", });
 
-    cleanup.push(() => database.delete({ collection: "payload-jobs", id: job.id, overrideAccess: true, }));
+    // The cron of the config may run and remove the job first; a delete by `where` accepts that, a delete by id throws.
+    cleanup.push(() => database.delete({ collection: "payload-jobs", overrideAccess: true, where: { id: { equals: job.id, }, }, }));
     assert.equal(job.taskSlug, "syncSearchIndex");
     assert.equal(job.queue, "search");
   });
