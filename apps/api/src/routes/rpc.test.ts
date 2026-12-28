@@ -162,10 +162,14 @@ function procedurePaths (router: object, prefix: string[] = []): string[] {
 test(
   "root router exposes the same procedure paths", () => {
     assert.deepEqual(procedurePaths(apiRouter), [
+      "auth.changePassword",
+      "auth.confirmPhoneChange",
       "auth.loginWithPassword",
       "auth.me",
+      "auth.requestIdentityCode",
       "auth.requestOtp",
       "auth.requestPasswordReset",
+      "auth.requestPhoneChange",
       "auth.resetPassword",
       "auth.signOut",
       "auth.verifyOtp",
@@ -200,10 +204,16 @@ test(
       "orders.cancel",
       "orders.detail",
       "orders.list",
+      "orders.receipt",
       "orders.submitRefundDestination",
       "payments.createAttempt",
+      "returns.create",
+      "returns.options",
       "reviews.list",
       "reviews.submit",
+      "stockAlerts.create",
+      "stockAlerts.list",
+      "stockAlerts.remove",
       "wishlist.list",
       "wishlist.toggle",
     ]);
@@ -380,6 +390,7 @@ test(
     cmsStubs.set(
       "customers.getSessionProfile", async () => ({
         displayName: "Sara Ahmadi",
+        hasPassword: false,
         phone: "+989120000000",
         profileComplete: false,
         userId: 7,
@@ -393,6 +404,7 @@ test(
     assert.deepEqual(
       await response.json(), {
         displayName: "Sara Ahmadi",
+        hasPassword: false,
         id: 7,
         phone: "+989120000000",
         requiresProfileCompletion: true,
@@ -449,6 +461,64 @@ test(
     );
   }
 );
+
+function cmsRefusal (
+  code: string, status: number
+) {
+  return async () => {
+    throw new CMSOperationError({ code, defined: true, message: "Refused", status, });
+  };
+}
+
+const orderDetail = () => call(
+  "GET", "/orders/41", { cookie: sessionCookie, }
+);
+
+/** Every way a procedure ends without a result: what the client gets, and the one record it leaves. */
+const failures: {
+  level: string
+  name: string
+  reason?: string
+  send: () => Promise<Response>
+  status: number
+  stub?: CmsStub
+}[] = [
+  { level: "warn", name: "a refusal of the CMS", reason: "CONFLICT", send: orderDetail, status: 409, stub: cmsRefusal("CONFLICT", 409), },
+  { level: "warn", name: "a changed price", reason: "PRICE_CHANGED", send: orderDetail, status: 409, stub: cmsRefusal("PRICE_CHANGED", 409), },
+  { level: "warn", name: "a wrong code", reason: "WRONG_CODE", send: orderDetail, status: 400, stub: cmsRefusal("WRONG_CODE", 400), },
+  { level: "warn", name: "a visitor without a session", reason: "UNAUTHORIZED", send: () => call("GET", "/auth/me"), status: 401, },
+  { level: "debug", name: "input that the CMS cannot use", reason: "BAD_REQUEST", send: orderDetail, status: 400, stub: cmsRefusal("BAD_REQUEST", 400), },
+  {
+    level: "debug",
+    name: "input that breaks the contract",
+    reason: "BAD_REQUEST",
+    send: () => call("POST", "/auth/otp/request", { body: { phone: 7, }, }),
+    status: 400,
+  },
+  { level: "error", name: "a CMS code that the API does not know", send: orderDetail, status: 500, stub: cmsRefusal("SOMETHING_NEW", 409), },
+  { level: "error", name: "a CMS that does not answer", send: orderDetail, status: 500, stub: async () => { throw new Error("CMS unavailable"); }, },
+];
+
+for (const { level, name, reason, send, status, stub, } of failures) {
+  test(
+    `${name} is logged once, at ${level}`, async () => {
+      logs = captureLogs("api", "debug");
+      if (stub) cmsStubs.set("orders.getForCustomer", stub);
+
+      const response = await send();
+      const [record, ...rest] = logs.records().filter(({ event, }) => event === "api.procedure");
+
+      assert.equal(response.status, status);
+      assert.equal(rest.length, 0);
+      assert.ok(record);
+      assert.equal(record.level, level);
+      assert.equal(record.reason, reason);
+      // A refusal carries its code and no stack; a failure carries the error.
+      assert.equal(record.status, reason ? status : undefined);
+      assert.equal("error" in record, !reason);
+    }
+  );
+}
 
 const LOGIN_CODE = "482913";
 const otpAnswer = async () => ({

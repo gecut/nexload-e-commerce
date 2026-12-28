@@ -14,9 +14,11 @@ import {
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import { deliverLoginCode } from "./_login-code.service";
+import { accountRouter } from "./account.router";
 import { logInCustomer } from "./login.service";
 
 export const authRouter = {
+  ...accountRouter,
   loginWithPassword: publicProcedures.auth.loginWithPassword.handler(async ({ context, errors, input, }) => {
     const identity = requestClientIdentity(context);
 
@@ -45,6 +47,7 @@ export const authRouter = {
 
     return {
       displayName: profile.displayName,
+      hasPassword: profile.hasPassword,
       id: profile.userId,
       phone: profile.phone,
       requiresProfileCompletion: !profile.profileComplete,

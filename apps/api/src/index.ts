@@ -18,6 +18,7 @@ import {
   paymentServer,
   SDK_CALLBACK_PATH
 } from "./modules/payments";
+import { handleReturnPhoto, RETURN_CREATE_PATH, RETURN_PHOTO_PATH } from "./modules/returns";
 import { smsServer, startCreditJob } from "./modules/sms";
 import { rpcHandler } from "./routes/rpc";
 import { apiEnv, logApiError, withApiRequestLogging } from "./shared/lib";
@@ -73,6 +74,17 @@ const server = Bun.serve({
           request, Number(artworkDownload[1])
         );
       }
+      const returnPhoto = request.method === "GET" ? RETURN_PHOTO_PATH.exec(url.pathname) : null;
+
+      if (returnPhoto) {
+        return handleReturnPhoto(
+          request, Number(returnPhoto[1])
+        );
+      }
+      // By default Bun may close a connection that is silent for 10 seconds; the CMS call of this route may take 30.
+      if (request.method === "POST" && RETURN_CREATE_PATH.test(url.pathname)) server.timeout(
+        request, 40
+      );
       const { matched, response, } = await rpcHandler.handle(
         request, {
           context: { clientAddress, },

@@ -16,6 +16,9 @@ export const orderRouter = {
   list: protectedProcedures.orders.list.handler(({ context, input, }) => cms.operations.orders.listForCustomer(
     { customerId: context.session.userId, ...input, }, customerCmsOptions(context)
   )),
+  receipt: protectedProcedures.orders.receipt.handler(({ context, input, }) => cms.operations.orders.getReceiptForCustomer(
+    { customerId: context.session.userId, ...input, }, customerCmsOptions(context)
+  )),
   submitRefundDestination: protectedProcedures.orders.submitRefundDestination.handler(({ context, errors, input, }) => {
     const identity = requestClientIdentity(context);
 

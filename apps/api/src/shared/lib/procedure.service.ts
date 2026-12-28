@@ -1,4 +1,4 @@
-import { implement } from "@orpc/server";
+import { implement, ORPCError } from "@orpc/server";
 import { apiContract } from "@repo/contracts/api";
 import { match, P } from "ts-pattern";
 
@@ -14,7 +14,7 @@ import {
   writeCookie
 } from "./cookie-writer.util";
 import { apiEnv } from "./env.constants";
-import { logApiError } from "./logging.service";
+import { logApiError, logApiRefusal } from "./logging.service";
 import { clientIdentity } from "./rate-limit.service";
 import {
   GUEST_COOKIE,
@@ -64,18 +64,27 @@ const requestLogging = apiBase.middleware(async ({ next, path, }) => {
   try {
     return await next();
   } catch (error) {
-    logApiError(
-      {
-        component: "rpc",
-        durationMs: Math.max(
-          0, Date.now() - startedAt
-        ),
-        event: "api.procedure",
-        operation: path.join(".").slice(
-          0, 256
-        ),
-      }, error, "API procedure failed"
-    );
+    const fields = {
+      component: "rpc",
+      durationMs: Math.max(
+        0, Date.now() - startedAt
+      ),
+      event: "api.procedure",
+      operation: path.join(".").slice(
+        0, 256
+      ),
+    };
+
+    // An oRPC error below 500 is an answer the client expects. Everything else reaches the client as a 5xx.
+    if (error instanceof ORPCError && error.status < 500) {
+      logApiRefusal(
+        fields, error, "API procedure refused"
+      );
+    } else {
+      logApiError(
+        fields, error, "API procedure failed"
+      );
+    }
     throw error;
   }
 });
