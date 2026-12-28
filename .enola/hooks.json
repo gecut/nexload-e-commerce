@@ -9,11 +9,11 @@
     },
     "stop": {
       "first_fired": "2026-12-03T15:51:32Z",
-      "last_fired": "2026-12-27T20:54:40Z",
-      "count": 637,
+      "last_fired": "2026-12-28T14:36:01Z",
+      "count": 641,
       "last_outcome": "declined",
       "last_reason": "ignore_globs,version_mismatch",
-      "last_session": "c5c7ff04-8e2d-4b1f-8005-091101edc825"
+      "last_session": "3e7948e7-c5a4-46a1-9407-e7bbcb55740b"
     }
   }
 }
