@@ -78,9 +78,10 @@
 }
 
 /* An order page has a card for each part: the cards of its panel, the body of its tabs, and each section beside them. */
-/* The column owns the space between them. */
+/* A return has its order and its customer in the last card. The column owns the space between them. */
 .collection-edit--orders:has(.tabs-field),
-.collection-edit--custom-orders:has(.tabs-field) {
+.collection-edit--custom-orders:has(.tabs-field),
+.collection-edit--order-returns {
   & .document-fields__edit {
     padding: 0;
     border-radius: 0;
@@ -98,7 +99,8 @@
   }
 
   & .tabs-field__content-wrap,
-  & .document-fields__fields > :is(.group-field, .collapsible-field) {
+  & .document-fields__fields > :is(.group-field, .collapsible-field),
+  &.collection-edit--order-returns .document-fields__fields > .row {
     padding: var(--card-pad);
     border-radius: var(--radius-card);
     background: var(--surface-secondary);
@@ -423,6 +425,140 @@
   direction: ltr;
   text-align: end;
   unicode-bidi: plaintext;
+}
+
+/* The closed list of the home page: a card for each section, with its choices and its two buttons on one line. */
+.section-list__rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+}
+
+.section-list__name {
+  flex: 1 1 160px;
+  font-weight: 600;
+}
+
+.section-list__fixed {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* One size for every choice, so the cards line up. */
+.section-list__row > .select {
+  flex: 0 1 240px;
+  width: auto;
+  min-width: 0;
+}
+
+.section-list__moves {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Only for screen readers */
+.section-list__which {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The eye button that opens the preview: as large as a finger, and filled while the preview is open. */
+.live-preview-toggler {
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  border: var(--box-edge, 0);
+  border-radius: var(--radius-control);
+  background: var(--surface-tertiary);
+}
+
+.live-preview-toggler--active,
+.live-preview-toggler--active:hover {
+  background: var(--accent);
+  color: var(--background);
+}
+
+.live-preview-toggler--active .icon .stroke {
+  stroke: currentColor;
+}
+
+/* The preview of the home page beside the form. It stays on the screen while the form scrolls. */
+.home-preview:not([hidden]) {
+  position: sticky;
+  top: var(--doc-controls-height);
+  display: flex;
+  flex: 0 0 60%;
+  flex-direction: column;
+  gap: var(--space-12);
+  /* The device inside is wider than the window until it shrinks. */
+  min-width: 0;
+  height: calc(100dvh - var(--doc-controls-height));
+  padding: var(--space-12) var(--space-24);
+}
+
+/* A narrow screen has no place for two columns, so the preview comes above the form. */
+@media (max-width: 1024px) {
+  .collection-edit__main-wrapper:has(> .home-preview:not([hidden])) {
+    flex-direction: column;
+
+    & > .collection-edit__main {
+      width: 100%;
+    }
+  }
+
+  .home-preview:not([hidden]) {
+    position: static;
+    flex-basis: auto;
+    order: -1;
+    height: 75dvh;
+    padding-inline: var(--page-edge);
+  }
+
+  .home-preview > .status-tabs {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+
+.home-preview__pane {
+  flex: 1;
+  min-height: 0;
+}
+
+.home-preview .live-preview-window {
+  position: static;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+/* Payload measures the device from the left, also in a page that reads from the right. */
+.home-preview .live-preview-window__main {
+  padding: 0;
+  direction: ltr;
+}
+
+.home-preview .live-preview-toolbar {
+  display: none;
+}
+
+.home-preview .live-preview-iframe {
+  border: 1px solid var(--border);
 }
 
 /* One line for every chosen fabric on the page of a hat model. */

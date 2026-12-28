@@ -4,19 +4,20 @@ import test from "node:test";
 import { cmsEnv } from "./env.constants";
 import { storefrontPreview } from "./storefront-preview.util";
 
-function withWebUrl(webUrl: string, run: () => void): void {
-  const original = cmsEnv.webUrl;
+/** The addresses of a production shop: `WEB_URL` is a name inside the container network, which no browser can open. */
+function withStorefront(siteUrl: string, run: () => void): void {
+  const original = { siteUrl: cmsEnv.siteUrl, webUrl: cmsEnv.webUrl, };
 
-  cmsEnv.webUrl = webUrl;
+  Object.assign(cmsEnv, { siteUrl, webUrl: "http://web:3000", });
   try {
     run();
   } finally {
-    cmsEnv.webUrl = original;
+    Object.assign(cmsEnv, original);
   }
 }
 
-test("a preview link points at the storefront URL, not localhost", () => {
-  withWebUrl("https://shop.example.ir", () => {
+test("a preview link points at the public storefront, not at the internal WEB_URL", () => {
+  withStorefront("https://shop.example.ir", () => {
     assert.equal(storefrontPreview("/shop")({ slug: "red-cap", }), "https://shop.example.ir/shop/red-cap");
     assert.equal(storefrontPreview("/blogs")({ slug: "care-guide", }), "https://shop.example.ir/blogs/care-guide");
     assert.equal(storefrontPreview("")({ slug: "about", }), "https://shop.example.ir/about");
@@ -24,7 +25,7 @@ test("a preview link points at the storefront URL, not localhost", () => {
 });
 
 test("a document without a slug has no preview link", () => {
-  withWebUrl("https://shop.example.ir", () => {
+  withStorefront("https://shop.example.ir", () => {
     assert.equal(storefrontPreview("/shop")({ slug: null, }), null);
     assert.equal(storefrontPreview("/shop")({ slug: "", }), null);
     assert.equal(storefrontPreview("/shop")({}), null);

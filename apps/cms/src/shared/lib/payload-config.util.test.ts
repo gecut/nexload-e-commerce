@@ -205,9 +205,9 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
 
 // The table of design section 2.2, written out here so that the test can disagree with the code.
 const menuGroups = {
-  "محصولات و تخفیف": ["product-variants", "categories", "tags", "media", "discounts"],
+  "محصولات و تخفیف": ["product-variants", "categories", "brands", "tags", "media", "discounts"],
   "گزینه‌های سفارش اختصاصی": ["hat-models", "fabrics", "hat-sizes", "decoration-methods", "custom-order-settings"],
-  "محتوای سایت": ["articles", "article-categories", "pages", "faqs", "navigation", "contact-channels", "legal-pages"],
+  "محتوای سایت": ["articles", "article-categories", "pages", "faqs", "home-page", "navigation", "contact-channels", "legal-pages"],
   "پرداخت و بازگشت وجه": [
     "order-refunds",
     "payment-invoices",
@@ -233,7 +233,7 @@ test("payload config groups the admin nav by task", async () => {
   const entities = [...config.collections, ...config.globals];
   const groupOf = (slug: string) => entities.find((entity) => entity.slug === slug)?.admin.group;
 
-  for (const slug of ["orders", "custom-orders", "reviews", "inquiries", "products", "customers"]) {
+  for (const slug of ["orders", "custom-orders", "order-returns", "reviews", "inquiries", "products", "customers"]) {
     assert.equal(groupOf(slug), false, `${slug} stands in the daily block`);
   }
 
@@ -545,6 +545,14 @@ test("every form goes to its first wrong field after a refused save, and keeps t
     beforeDocumentControls: ["@/a#A", step],
     SaveButton: "@/b#B",
   });
+});
+
+// Payload writes «ID» in the search box, the tab and the way back of a list whose title is the number of the entry.
+test("a request to return goods is called by its order number", async () => {
+  const returns = (await configPromise).collections.find(({ slug }) => slug === "order-returns");
+  const title = returns?.flattenedFields.find(({ name }) => name === returns.admin.useAsTitle);
+
+  assert.partialDeepStrictEqual(title, { label: "شماره سفارش", type: "text", virtual: "order.number" });
 });
 
 test("the title of a page and a relationship to it are read in the same direction", async () => {

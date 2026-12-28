@@ -369,12 +369,13 @@ if (!payload) {
     assert.deepEqual([...await storedFileNames(payload)].filter((name) => !namesBefore.has(name)), []);
 
     // A file written inside a transaction that then rolls back is deleted from disk again.
-    const { cleanupStagedFiles, stageArtworkFile, stagedFiles, } = await import("./_file.service");
+    const { stageArtworkFile, } = await import("./_file.service");
+    const { cleanupStagedFiles, stagedFiles, } = await import("@/shared/lib");
     const customOrder = await createFixtureCustomOrder(payload, { customer, });
     const req = await serviceReq(payload, customer.id);
 
     await initTransaction(req);
-    const staged = stagedFiles(req);
+    const staged = stagedFiles(req, "custom-order-files");
 
     await stageArtworkFile(req, staged, {
       customOrderId: customOrder.id,

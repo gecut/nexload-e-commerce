@@ -13,15 +13,17 @@ import {
   ordersNeedingRefundDestination,
   refundProjection,
 } from "@/modules/refunds";
+import { customerOrderReturns, ordersTakingReturns } from "@/modules/returns";
 import { readCommercePolicy } from "@/modules/settings";
-import { relationId } from "@/shared/lib";
+import { relationId, staffActor } from "@/shared/lib";
 
+import { getReceiptForCustomerHandler, getStaffReceiptHandler } from "./_receipt.operations";
 import { getStaffViewHandler } from "./_staff-view.operations";
 import { applyTrackingCode, logTrackingCodeSet } from "./_tracking-code.service";
 import { runStaffTransition, runTransition, writeOrderInTransaction } from "./_transition-runner.service";
 import { toOrderDetail, toOrderSummary } from "./order.mapper";
+import { orderPaidAt } from "./paid-at.service";
 import { hasVerifyingAttempt, orderSummaryContext, verifyingOrderIds } from "./summary-context.service";
-import { staffActor } from "./transition.service";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 
@@ -78,6 +80,8 @@ export const orderHandlers: OrderHandlers = {
       limit: 100,
       overrideAccess: false,
       req,
+      // The order in which the customer placed them, as on the receipt; the default is the newest first.
+      sort: "id",
       where: { order: { equals: order.id, }, },
     });
     const refunds = await customerOrderRefunds(req, order.id);
@@ -85,12 +89,19 @@ export const orderHandlers: OrderHandlers = {
     return toOrderDetail(order, {
       context: orderSummaryContext(policy, {
         needsRefundDestination: awaitsRefundDestination(refunds),
+        takesReturns: (await ordersTakingReturns(req, policy.returns, [order])).has(order.id),
         verifying: await hasVerifyingAttempt(req, order.id),
       }),
       items: items.docs,
+      paidAt: await orderPaidAt(req, order.id),
       refunds,
+      returns: await customerOrderReturns(req, order.id, items.docs),
     });
   },
+
+  getReceiptForCustomer: getReceiptForCustomerHandler,
+
+  getStaffReceipt: getStaffReceiptHandler,
 
   getStaffView: getStaffViewHandler,
 
@@ -111,12 +122,14 @@ export const orderHandlers: OrderHandlers = {
     const orderIds = result.docs.map((order) => order.id);
     const verifying = await verifyingOrderIds(req, orderIds);
     const needingDestination = await ordersNeedingRefundDestination(req, orderIds);
+    const takingReturns = await ordersTakingReturns(req, policy.returns, result.docs);
 
     return {
       items: result.docs.map((order) => toOrderSummary(
         order,
         orderSummaryContext(policy, {
           needsRefundDestination: needingDestination.has(order.id),
+          takesReturns: takingReturns.has(order.id),
           verifying: verifying.has(order.id),
         }),
       )),

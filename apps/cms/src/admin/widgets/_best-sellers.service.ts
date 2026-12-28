@@ -2,7 +2,8 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres/drizzle";
 
-import { readPostgres, startOfTehranDay } from "@/shared/lib";
+import { recentlySoldItems } from "@/modules/catalog";
+import { readPostgres } from "@/shared/lib";
 
 /** `title` is the one of the model. */
 export type BestSeller = { product: string; quantity: number; title: string; variantId: string };
@@ -15,19 +16,13 @@ export type BestSeller = { product: string; quantity: number; title: string; var
  * the ones of its newest order.
  */
 export async function readBestSellers(req: PayloadRequest, now = new Date(), limit = 5): Promise<BestSeller[]> {
-  const last30Days = startOfTehranDay(now, 29).toISOString();
-  const tomorrow = startOfTehranDay(now, -1).toISOString();
-
   const rows = await readPostgres<Record<keyof BestSeller, string>>(req.payload, sql`
     SELECT
       item.product_snapshot_variant_id AS "variantId",
       sum(item.quantity) AS quantity,
       (array_agg(item.product_snapshot_title ORDER BY orders.created_at DESC, item.id DESC))[1] AS product,
       (array_agg(item.product_snapshot_variant_title ORDER BY orders.created_at DESC, item.id DESC))[1] AS title
-    FROM order_items AS item
-    JOIN orders ON orders.id = item.order_id
-    WHERE orders.status IN ('paid', 'processing', 'shipped', 'delivered')
-      AND orders.created_at >= ${last30Days} AND orders.created_at < ${tomorrow}
+    ${recentlySoldItems(now)}
     GROUP BY item.product_snapshot_variant_id
     ORDER BY sum(item.quantity) DESC, item.product_snapshot_variant_id
     LIMIT ${limit}

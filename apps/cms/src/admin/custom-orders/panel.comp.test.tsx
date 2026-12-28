@@ -125,7 +125,7 @@ const withPlacement = { ...baseView.configurationSnapshot, placements: [placemen
 const buttonsOf = (html: string) => [...html.matchAll(/<button[^>]*>(?<text>[^<]*)<\/button>/gu)].map(({ groups }) => groups?.text);
 const countOf = (html: string, text: string) => html.split(text).length - 1;
 /** The panel without the workshop card, which has texts of its own. */
-const screenOf = (html: string) => html.slice(0, html.indexOf('class="custom-order-print-card"'));
+const screenOf = (html: string) => html.slice(0, html.indexOf('class="print-sheet"'));
 
 const PRINT = "چاپ کارت کارگاه";
 

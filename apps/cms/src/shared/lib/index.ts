@@ -17,6 +17,8 @@ export {
   ARTWORK_OPERATION_MAX_BODY_BYTES,
   artworkOperationAccess,
   cmsOperationAccess,
+  RETURN_OPERATION_MAX_BODY_BYTES,
+  returnPhotoOperationAccess,
   serviceOperationAccess,
 } from "./operation.access";
 export { panelRead, withinPanelLimit } from "./panel-read.service";
@@ -54,9 +56,16 @@ export {
   staffOnly,
   staffOnlyField,
 } from "./principal.access";
+export {
+  cleanupStagedFiles,
+  readPrivateFile,
+  type StagedFiles,
+  stagedFiles,
+} from "./private-files.service";
 export { quietFileFields } from "./quiet-file-fields.util";
 export { relationId } from "./relation-id.util";
 export { configureRichTextEditor, createShopEditor } from "./rich-text-editor.util";
+export { type StaffActor, staffActor } from "./staff-actor.util";
 export { formatStaffNumber } from "./staff-format.util";
 export { storefrontPreview } from "./storefront-preview.util";
 export {

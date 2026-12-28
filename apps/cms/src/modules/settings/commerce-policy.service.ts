@@ -1,13 +1,12 @@
 import type { PayloadRequest } from "payload";
 import type { z } from "zod";
 
+import { returnReasons } from "@repo/schema/returns/labels";
 import {
   commercePolicyBounds,
   commercePolicyDefaults,
   customerCancelStages,
-  returnReasons,
   returnWindowStarts,
-  shippingPayers,
 } from "@repo/schema/settings/commerce-policy";
 
 import {
@@ -32,9 +31,6 @@ const commercePolicySchema = settingGroup({
     windowStartsAt: settingEnum(returnWindowStarts, defaults.returns.windowStartsAt,),
     conditionText: settingText(defaults.returns.conditionText, bounds.returns.conditionText.maxLength,),
     excludedCategories: settingRelationIds(),
-    excludeCustomMade: settingBoolean(defaults.returns.excludeCustomMade,),
-    defectShippingPaidBy: settingEnum(shippingPayers, defaults.returns.defectShippingPaidBy,),
-    changeOfMindShippingPaidBy: settingEnum(shippingPayers, defaults.returns.changeOfMindShippingPaidBy,),
     acceptedReasons: settingEnumList(returnReasons, defaults.returns.acceptedReasons,),
   },).transform(({ excludedCategories, ...returns }) => ({ ...returns, excludedCategoryIds: excludedCategories, }),),
   cancellation: settingGroup({
@@ -49,7 +45,6 @@ const commercePolicySchema = settingGroup({
   },),
   inventory: settingGroup({
     lowStockThreshold: settingInteger(bounds.inventory.lowStockThreshold, defaults.inventory.lowStockThreshold,),
-    hideOutOfStock: settingBoolean(defaults.inventory.hideOutOfStock,),
   },),
   cart: settingGroup({
     maxQuantityPerLine: settingInteger(bounds.cart.maxQuantityPerLine, defaults.cart.maxQuantityPerLine,),

@@ -7,7 +7,9 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { stockOperationError } from "@/modules/catalog";
 import { needsRefundDestination } from "@/modules/refunds";
+import { ordersTakingReturns } from "@/modules/returns";
 import { type CommercePolicy, readCommercePolicy } from "@/modules/settings";
+import { staffActor } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./lifecycle.service";
@@ -15,7 +17,7 @@ import type { TransitionRequest } from "./transition.service";
 
 import { toOrderSummary } from "./order.mapper";
 import { hasVerifyingAttempt, orderSummaryContext } from "./summary-context.service";
-import { applyOrderTransition, logOrderTransitioned, staffActor } from "./transition.service";
+import { applyOrderTransition, logOrderTransitioned } from "./transition.service";
 
 type OrderHandlers = CMSOperationHandlers<typeof cmsOperations>["orders"];
 
@@ -43,11 +45,16 @@ export async function writeOrderInTransaction<T extends { order: Order }>(
     const result = await steps.apply();
     const verifying = await hasVerifyingAttempt(req, result.order.id);
     const needsDestination = await needsRefundDestination(req, result.order.id);
+    const takingReturns = await ordersTakingReturns(req, policy.returns, [result.order]);
 
     if (started) await commitTransaction(req);
     steps.log(result);
 
-    return toOrderSummary(result.order, orderSummaryContext(policy, { needsRefundDestination: needsDestination, verifying, }));
+    return toOrderSummary(result.order, orderSummaryContext(policy, {
+      needsRefundDestination: needsDestination,
+      takesReturns: takingReturns.has(result.order.id),
+      verifying,
+    }));
   } catch (error) {
     if (started) await killTransaction(req);
 

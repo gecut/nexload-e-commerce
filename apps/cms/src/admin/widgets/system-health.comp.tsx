@@ -46,7 +46,7 @@ export async function SystemHealthWidget({ req }: WidgetServerProps) {
           </li>
           {!smsEnabled && (
             <li className="widget-row">
-              <span className="widget-row__text">ارسال پیامک خاموش است. فقط کد ورود فرستاده می‌شود.</span>
+              <span className="widget-row__text">ارسال پیامک خاموش است. فقط کد ورود و خبر تغییر رمز یا شماره مشتری فرستاده می‌شود.</span>
             </li>
           )}
           {faults.map(({ count, title }) => (

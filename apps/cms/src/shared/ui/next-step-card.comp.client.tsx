@@ -31,6 +31,8 @@ type NextStepCardProps = {
   /** What the main button needs first, such as the tracking code. */
   children?: ReactNode;
   createdAt: string;
+  /** What was made at that time. */
+  createdLabel?: string;
   /** What this person has to leave to an admin. */
   followUp?: string;
   mainButton?: ReactNode;
@@ -43,10 +45,11 @@ type NextStepCardProps = {
   status: { label: string; tone: StatusTone };
 };
 
-/** The first card of an order page: where the order stands, what to do next, and the button for it. */
+/** The first card of the page of an order or a request: where it stands, what to do next, and the button for it. */
 export function NextStepCard({
   children,
   createdAt,
+  createdLabel = "ثبت سفارش",
   followUp,
   mainButton,
   notice,
@@ -61,7 +64,7 @@ export function NextStepCard({
     <div className="next-step">
       <p className="next-step__status">
         <span className={`status-label status-label--${status.tone}`}>{status.label}</span>
-        <span>ثبت سفارش: <time dateTime={createdAt}>{formatStaffDateTime(createdAt)}</time></span>
+        <span>{createdLabel}: <time dateTime={createdAt}>{formatStaffDateTime(createdAt)}</time></span>
       </p>
       <section className="panel-card">
         <h2 className="panel-card__title" tabIndex={-1}>کار بعدی</h2>

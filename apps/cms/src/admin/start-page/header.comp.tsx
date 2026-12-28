@@ -18,6 +18,7 @@ const resultTitles: Record<SearchableCollection, string> = {
   "custom-orders": "سفارش اختصاصی",
   customers: "مشتری",
   inquiries: "پیام",
+  "order-returns": "درخواست بازگرداندن کالا",
   orders: "سفارش",
 };
 

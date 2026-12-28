@@ -50,7 +50,11 @@ function findOrderBySourceCart(req: PayloadRequest, customerId: number, sourceCa
 
 /** A new order has no payment attempt; a replay answers the summary of the same checkout, so it reports none either. */
 async function orderSummary(req: PayloadRequest, order: Order) {
-  return toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req), { needsRefundDestination: false, verifying: false, }));
+  return toOrderSummary(order, orderSummaryContext(await readCommercePolicy(req), {
+    needsRefundDestination: false,
+    takesReturns: false,
+    verifying: false,
+  }));
 }
 
 async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<string> {
@@ -66,7 +70,10 @@ async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<str
   return `${prefix}-${value.padStart(8, "0")}`;
 }
 
-export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors, input, req }) => {
+type PlaceOrderArgs = Parameters<CheckoutHandlers["placeOrder"]>[0];
+
+/** Places the order with the prices of `now`, the moment the call arrived: waiting for a lock changes no price. */
+export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: Date) {
   await requireCustomer(req, errors, input.customerId);
   const customerId = Number(input.customerId);
   const started = await initTransaction(req);
@@ -107,12 +114,16 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
       customerId: input.customerId,
       discountCode: input.discountCode,
       lockPricing: true,
+      now,
     });
     const { address, settings, } = checkout;
-    // An order ships only with the requested method; without an address no method is available.
+
+    if (!address) throw new Error("SHIPPING_METHOD_UNAVAILABLE");
+    // An order ships only with the requested method. The method and the code were good for the amounts the customer saw,
+    // so one that no longer fits, as after the start of a sale, is a changed price: a new preview shows what is left.
     const shipping = findShippingOption(checkout.shippingOptions, input.shippingMethodId);
 
-    if (!address || !shipping) throw new Error("SHIPPING_METHOD_UNAVAILABLE");
+    if (!shipping) throw errors.PRICE_CHANGED();
     const { finalAmount, shippingAmount, } = checkoutTotals(checkout, shipping);
 
     if (
@@ -120,8 +131,10 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
       (checkout.discount === null ||
         checkout.discountResult.status !== "applied")
     ) {
-      throw new Error("DISCOUNT_REJECTED");
+      throw errors.PRICE_CHANGED();
     }
+    // The replay of a placed order was answered above, so a sale that ended since then never refuses it.
+    if (finalAmount !== input.expectedTotal) throw errors.PRICE_CHANGED();
     const number = await nextOrderNumber(req, settings.orderNumberPrefix);
     const selectedDiscount = checkout.discount;
 
@@ -145,12 +158,15 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
         req,
         user: req.user,
       });
+    }
+    // Every change of several variants takes them in id order, or two of them could wait for each other for ever.
+    for (const { quantity, variant } of checkout.items.toSorted((left, right) => left.variant.id - right.variant.id)) {
       await adjustStock(req, {
         actor: { id: String(input.customerId), type: "customer", },
-        delta: -resolved.quantity,
+        delta: -quantity,
         orderId: order.id,
         reason: "order-placed",
-        variantId: resolved.variant.id,
+        variantId: variant.id,
       });
     }
 
@@ -231,4 +247,6 @@ export const placeOrderHandler: CheckoutHandlers["placeOrder"] = async ({ errors
     }
     throw checkoutOperationError(errors, error);
   }
-};
+}
+
+export const placeOrderHandler: CheckoutHandlers["placeOrder"] = (args) => placeOrderAt(args, new Date());

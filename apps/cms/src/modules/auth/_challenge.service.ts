@@ -1,15 +1,21 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { sql } from "@payloadcms/db-postgres";
+import { type AuthChallengePurpose } from "@repo/schema/auth/auth-challenge";
 import { type PayloadRequest } from "payload";
+import { match, P } from "ts-pattern";
 
 import { cmsEnv, postgresTransaction } from "@/shared/lib";
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
 
+type SignInPurpose = "login" | "set-password";
+
+/** `sessionVersion` makes a token worthless as soon as the password or the phone changes. */
 type VerificationPayload = {
   expiresAt: number;
-  purpose: "login" | "set-password";
+  purpose: SignInPurpose;
+  sessionVersion: number;
   userId: number;
 };
 
@@ -19,7 +25,7 @@ function digest(value: string): string {
     .digest("base64url");
 }
 
-/** The stored hash of a login code; a challenge matches when `verifyOtp` recomputes the same value. */
+/** The stored hash of a code; a challenge matches when the check recomputes the same value. */
 export function challengeCodeHash(challengeToken: string, code: string): string {
   return digest(`${challengeToken}:${code}`);
 }
@@ -52,6 +58,7 @@ export function readVerificationToken(token: string): VerificationPayload | null
     if (
       typeof value.expiresAt !== "number" ||
       typeof value.userId !== "number" ||
+      typeof value.sessionVersion !== "number" ||
       (value.purpose !== "login" && value.purpose !== "set-password") ||
       value.expiresAt <= Date.now()
     )
@@ -63,10 +70,22 @@ export function readVerificationToken(token: string): VerificationPayload | null
   }
 }
 
-export function challengePurpose(purpose: "login" | "set-password") {
+export function challengePurpose(purpose: SignInPurpose) {
   return purpose === "set-password"
     ? ("reset-password" as const)
     : ("login" as const);
+}
+
+/**
+ * What the public sign-in may do with a code of this purpose; null for the codes of a signed-in customer. Taking one
+ * of those would let a phone or password change end in a sign-in or a password reset.
+ */
+export function signInPurpose(purpose: AuthChallengePurpose | null | undefined): SignInPurpose | null {
+  return match(purpose)
+    .with("login", () => "login" as const)
+    .with("reset-password", () => "set-password" as const)
+    .with(P.union("change-phone", "confirm-identity", P.nullish), () => null)
+    .exhaustive();
 }
 
 /**
@@ -86,4 +105,18 @@ export async function consumeChallengeAttempt(
   `);
 
   return counted.rows.length === 1;
+}
+
+/** Uses the code up in a single statement, so it is good once. Returns `false` when it was used or is too old. */
+export async function consumeChallenge(req: PayloadRequest, challengeId: number): Promise<boolean> {
+  const consumed = await postgresTransaction(req).execute<{ id: number }>(sql`
+    UPDATE auth_challenges
+    SET consumed_at = now(), updated_at = now()
+    WHERE id = ${challengeId}
+      AND consumed_at IS NULL
+      AND expires_at > now()
+    RETURNING id
+  `);
+
+  return consumed.rows.length === 1;
 }

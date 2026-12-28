@@ -1,8 +1,8 @@
-import { writeCmsEvent } from "@/shared/lib";
+import { cleanupStagedFiles, stagedFiles, writeCmsEvent } from "@/shared/lib";
 
 import type { CustomOrderHandlers } from "./custom-order.types";
 
-import { artworkExtension, cleanupStagedFiles, stageArtworkFile, stagedFiles } from "./_file.service";
+import { artworkExtension, stageArtworkFile } from "./_file.service";
 import {
   findStaffCustomOrder,
   lockOrRefuse,
@@ -28,7 +28,7 @@ export const replaceFileHandler: CustomOrderHandlers["replaceFile"] = async ({ e
   const extension = artworkExtension(upload, await readArtworkRules(req));
 
   if (!extension) throw errors.BAD_REQUEST();
-  const staged = stagedFiles(req);
+  const staged = stagedFiles(req, "custom-order-files");
 
   return writeCustomOrder(req, {
     async apply() {

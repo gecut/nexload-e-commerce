@@ -1,6 +1,7 @@
 export {
   articleCategoryTags,
   articleTags,
+  brandTags,
   categoryTags,
   contactChannelsTags,
   customOrderCatalogTags,
@@ -12,6 +13,7 @@ export {
   productRelationTags,
   reviewTags,
   shippingMethodTags,
+  smsSettingsTags,
   storeSettingsTags,
   tagCollectionTags,
 } from "./cache-tags.util";

@@ -39,6 +39,7 @@ export const checkoutHandlers: CheckoutHandlers = {
         addressId: input.addressId ?? addresses[0]?.id,
         customerId: input.customerId,
         discountCode: input.discountCode,
+        now: new Date(startedAt),
       });
       // A preview never rejects a method: it falls back to the first available one and reports the choice.
       const shipping = findShippingOption(checkout.shippingOptions, input.shippingMethodId)

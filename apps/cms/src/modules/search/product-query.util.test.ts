@@ -5,7 +5,15 @@ import type { ListStorefrontProductsInput } from "./product-query.util";
 
 import { quoteFilterValue, toProductSearchRequest } from "./product-query.util";
 
-const base: ListStorefrontProductsInput = { page: 1, pageSize: 12, sort: "newest", tags: [], };
+const base: ListStorefrontProductsInput = {
+  brands: [],
+  inStock: false,
+  onSale: false,
+  page: 1,
+  pageSize: 12,
+  sort: "newest",
+  tags: [],
+};
 
 test("blank query gives null", () => {
   assert.equal(toProductSearchRequest({ ...base, query: "  ", }), null);
@@ -38,6 +46,13 @@ test("category slug is quoted and escaped", () => {
   assert.equal(quoteFilterValue('ca"p\\s'), '"ca\\"p\\\\s"');
 });
 
+test("one of the brands is enough, and stock and sale are filters of their own", () => {
+  assert.deepEqual(
+    toProductSearchRequest({ ...base, brands: ["nex", 'b"x'], inStock: true, onSale: true, query: "x", })?.filter,
+    ['brandSlug IN ["nex", "b\\"x"]', "inStock = true", "onSale = true"],
+  );
+});
+
 test("price bounds", () => {
   assert.deepEqual(toProductSearchRequest({ ...base, minimumPrice: 100, query: "x", })?.filter, ["prices >= 100"]);
   assert.deepEqual(toProductSearchRequest({ ...base, maximumPrice: 300, query: "x", })?.filter, ["prices <= 300"]);
@@ -51,5 +66,10 @@ test("sort and paging map to the index request", () => {
   assert.deepEqual(toProductSearchRequest({ ...base, query: "x", })?.sort, []);
   assert.deepEqual(toProductSearchRequest({ ...base, query: "x", sort: "price-asc", })?.sort, ["minPrice:asc"]);
   assert.deepEqual(toProductSearchRequest({ ...base, page: 2, query: "x", sort: "price-desc", })?.sort, ["minPrice:desc"]);
+  // Equal numbers go to the newest product.
+  assert.deepEqual(
+    toProductSearchRequest({ ...base, query: "x", sort: "best-selling", })?.sort,
+    ["salesScore:desc", "createdAt:desc"],
+  );
   assert.equal(toProductSearchRequest({ ...base, page: 2, query: "x", })?.page, 2);
 });

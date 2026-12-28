@@ -31,7 +31,16 @@ if (!payload) {
   const cleanup: (() => Promise<unknown>)[] = [];
   const { createListStorefrontProductsHandler } = await import("./_storefront-products.operations");
 
-  const input = { page: 1, pageSize: 12, query: "کلاه", sort: "newest" as const, tags: [] as string[], };
+  const input = {
+    brands: [] as string[],
+    inStock: false,
+    onSale: false,
+    page: 1,
+    pageSize: 12,
+    query: "کلاه",
+    sort: "newest" as const,
+    tags: [] as string[],
+  };
 
   async function readReq(): Promise<PayloadRequest> {
     return createLocalReq({ context, }, database);
@@ -110,8 +119,10 @@ if (!payload) {
     ["never resolves", () => new Promise<ProductSearchResult>(() => {})]
   ] as const) {
     test(`index that ${name} falls back to Postgres`, async () => {
-      const handler = createListStorefrontProductsHandler(() => fakePort(search));
-      const baseline = await createListStorefrontProductsHandler(() => null)({ input, req: await readReq(), } as never);
+      const now = new Date();
+      const clock = () => now;
+      const handler = createListStorefrontProductsHandler(() => fakePort(search), clock);
+      const baseline = await createListStorefrontProductsHandler(() => null, clock)({ input, req: await readReq(), } as never);
       const capture = captureLogs("cms", "trace");
       const result = await handler({ input, req: await readReq(), } as never);
       const warnings = capture.records().filter((record) => record.event === "catalog.search.fallback");

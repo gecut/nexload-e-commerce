@@ -9,6 +9,7 @@ const context = {
   customerCancelUntil: "paid",
   hasVerifyingAttempt: false,
   needsRefundDestination: false,
+  takesReturns: false,
 } as const;
 
 const order: Order = {
@@ -83,7 +84,7 @@ const refund: OrderRefund = {
 };
 
 test("the detail carries the number, date, amounts, shipping method and tracking link", () => {
-  const detail = toOrderDetail(order, { context, items: [item], refunds: [refund], });
+  const detail = toOrderDetail(order, { context, items: [item], paidAt: "2026-12-01T09:00:00.000Z", refunds: [refund], returns: [], });
 
   assert.equal(detail.number, "NX-00001001");
   assert.equal(detail.createdAt, "2026-12-01T08:30:00.000Z");
@@ -101,6 +102,9 @@ test("the detail carries the number, date, amounts, shipping method and tracking
   });
   assert.equal(detail.trackingCode, "ABC-1");
   assert.equal(detail.trackingUrl, "https://tracking.post.ir/?id=ABC-1");
+  assert.equal(detail.paidAt, "2026-12-01T09:00:00.000Z");
+  assert.equal(detail.customer.phone, order.customerSnapshot.phone);
+  assert.equal(detail.customer.name, `${order.customerSnapshot.firstName} ${order.customerSnapshot.lastName}`);
   assert.equal(detail.address.fullAddress, "خیابان آزادی، پلاک 12، واحد 3");
   assert.equal(detail.address.receiverName, "سارا احمدی");
   assert.deepEqual(detail.items.map(({ id, lineTotal, }) => ({ id, lineTotal, })), [{ id: 51, lineTotal: 1_000_000, }]);
@@ -119,7 +123,7 @@ test("an old order with no provider, payment mode or tracking code yields nulls"
     taxSnapshot: null,
     trackingCode: null,
   };
-  const detail = toOrderDetail(old, { context, items: [], refunds: [], });
+  const detail = toOrderDetail(old, { context, items: [], paidAt: null, refunds: [], returns: [], });
 
   assert.deepEqual(detail.shippingMethod, {
     deliveryEstimate: "یک هفته",
@@ -135,7 +139,7 @@ test("an old order with no provider, payment mode or tracking code yields nulls"
 test("an old order whose stored tax snapshot is the empty group reports no tax included", () => {
   const detail = toOrderDetail(
     { ...order, taxSnapshot: { pricesIncludeTax: false, rateBasisPoints: null, }, },
-    { context, items: [], refunds: [], },
+    { context, items: [], paidAt: null, refunds: [], returns: [], },
   );
 
   assert.equal(detail.taxIncludedInPrices, false);
@@ -144,7 +148,7 @@ test("an old order whose stored tax snapshot is the empty group reports no tax i
 test("a tax snapshot with prices including tax reports it", () => {
   const detail = toOrderDetail(
     { ...order, taxSnapshot: { pricesIncludeTax: true, rateBasisPoints: 1000, }, },
-    { context, items: [], refunds: [], },
+    { context, items: [], paidAt: null, refunds: [], returns: [], },
   );
 
   assert.equal(detail.taxIncludedInPrices, true);
@@ -153,7 +157,7 @@ test("a tax snapshot with prices including tax reports it", () => {
 test("a template that does not give a valid URL yields no tracking link", () => {
   const detail = toOrderDetail(
     { ...order, shippingMethodSnapshot: { ...order.shippingMethodSnapshot, trackingUrlTemplate: "track {code}", }, },
-    { context, items: [], refunds: [], },
+    { context, items: [], paidAt: null, refunds: [], returns: [], },
   );
 
   assert.equal(detail.trackingCode, "ABC-1");

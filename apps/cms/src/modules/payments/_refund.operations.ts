@@ -1,14 +1,14 @@
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { staffActor } from "@/modules/orders";
 import {
+  bookSettledRefund,
   CLEARED_DESTINATION,
+  isRefundReferenceUsed,
   lockPendingRefund,
   logRefundMilestone,
-  paymentStatusAfterRefund,
   refundProjection,
 } from "@/modules/refunds";
-import { isAdmin } from "@/shared/lib";
+import { isAdmin, staffActor } from "@/shared/lib";
 
 import type { PaymentHandlers } from "./payment.types";
 
@@ -65,15 +65,8 @@ export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ err
 
   try {
     const { orderId, payment, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
-    // Deliberate overrideAccess exception: refunds are admin-read only; the admin check above guards it.
-    const duplicate = await req.payload.count({
-      collection: "order-refunds",
-      overrideAccess: true,
-      req,
-      where: { providerReference: { equals: input.transferReference, }, },
-    });
 
-    if (duplicate.totalDocs > 0) throw errors.CONFLICT();
+    if (await isRefundReferenceUsed(req, input.transferReference)) throw errors.CONFLICT();
     // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
     const settled = await req.payload.update({
       collection: "order-refunds",
@@ -87,43 +80,7 @@ export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ err
       overrideAccess: true,
       req,
     });
-    const refundedAmount = payment.refundedAmount + refund.amount;
-    await req.payload.update({
-      collection: "payments",
-      data: { refundedAmount, status: paymentStatusAfterRefund(payment.paidAmount, refundedAmount), },
-      id: paymentId,
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
-    await req.payload.create({
-      collection: "order-events",
-      data: {
-        actorId: admin.actorId,
-        actorName: admin.actorName,
-        actorType: "staff",
-        metadata: { refundId: refund.id, stage: "settled", },
-        order: orderId,
-        type: "refunded",
-      },
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
-    await req.payload.create({
-      collection: "outbox-events",
-      data: {
-        aggregate: "refund",
-        aggregateId: String(refund.id),
-        nextAttemptAt: new Date().toISOString(),
-        payload: { amount: refund.amount, orderId, paymentId, refundId: refund.id, },
-        status: "pending",
-        type: "refund.settled",
-      },
-      overrideAccess: false,
-      req,
-      user: req.user,
-    });
+    await bookSettledRefund(req, { actor: admin, orderId, payment, paymentId, refund, });
 
     if (started) await commitTransaction(req);
     logRefundMilestone("settled", { orderId, paymentId, refundId: refund.id, });

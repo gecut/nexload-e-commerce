@@ -13,7 +13,9 @@ import {
   createFixturePaidPayment,
   createFixtureStaff,
   createFixtureVariant,
+  customerAssertionHeaders,
   fixtureOperationErrors,
+  fixtureServiceUser,
   fixtureStaffUser,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
@@ -77,6 +79,32 @@ if (!payload) {
 
     return { admin, order, refundId: refund.id, };
   }
+
+  test("getForCustomer lists the lines in the order in which they were placed, as the receipt does", async () => {
+    const { orderHandlers } = await import("./order.operations");
+    const first = await createFixtureVariant(database, { stockQuantity: 3, });
+    const second = await createFixtureVariant(database, { stockQuantity: 3, });
+    const customer = await createFixtureCustomer(database);
+    const order = await createFixtureOrder(database, {
+      customer,
+      items: [{ quantity: 1, variant: first, }, { quantity: 2, variant: second, }],
+      status: "processing",
+    });
+    const req = await createLocalReq({
+      context: { skipRevalidate: true, },
+      req: { headers: await customerAssertionHeaders(customer.id), },
+    }, database);
+
+    req.user = fixtureServiceUser() as unknown as PayloadRequest["user"];
+    const detail = await orderHandlers.getForCustomer({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, orderId: order.id, },
+      operation,
+      req,
+    });
+
+    assert.deepEqual(detail.items.map(({ quantity }) => quantity), [1, 2]);
+  });
 
   test("getStaffView gives an employee the moves of a paid post order and its tracking need", async () => {
     const { orderHandlers } = await import("./order.operations");

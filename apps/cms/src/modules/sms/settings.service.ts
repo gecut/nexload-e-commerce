@@ -1,6 +1,11 @@
 import type { PayloadRequest } from "payload";
 
-import { SMS_TEMPLATE_KEYS, type SmsTemplateKey, smsTemplateKeySchema } from "@repo/schema/notifications/sms-template";
+import {
+  isSwitchableSmsTemplate,
+  type SmsTemplateKey,
+  SWITCHABLE_SMS_TEMPLATE_KEYS,
+  type SwitchableSmsTemplateKey,
+} from "@repo/schema/notifications/sms-template";
 import {
   smsEventFieldName,
   smsSettingsBounds,
@@ -21,7 +26,7 @@ export type SmsRuntimeSettings = {
   adminPhones: string[];
   dailyLimitPerPhone: number;
   enabled: boolean;
-  events: Record<SmsTemplateKey, { enabled: boolean }>;
+  events: Record<SwitchableSmsTemplateKey, { enabled: boolean }>;
 };
 
 export type SmsSendPlan =
@@ -37,9 +42,9 @@ const eventsSchema = z.preprocess(
   (stored,) => {
     const group = storedEventsGroup.parse(stored,);
 
-    return Object.fromEntries(SMS_TEMPLATE_KEYS.map((key,) => [key, group[smsEventFieldName(key,)],],),);
+    return Object.fromEntries(SWITCHABLE_SMS_TEMPLATE_KEYS.map((key,) => [key, group[smsEventFieldName(key,)],],),);
   },
-  z.record(smsTemplateKeySchema, eventSettingSchema,),
+  z.record(z.enum(SWITCHABLE_SMS_TEMPLATE_KEYS,), eventSettingSchema,),
 );
 
 // The entity's phone field; a stored row also carries Payload's row `id`, which the entity row schema rejects.
@@ -62,7 +67,9 @@ export async function readSmsSettings(req: PayloadRequest,): Promise<SmsRuntimeS
   return readSettingsGlobal(req, "sms-settings", parseSmsSettings,);
 }
 
+/** The login code and the notice about a changed account have no switch: they go out whatever the settings say. */
 export function resolveSmsSend(settings: SmsRuntimeSettings, key: SmsTemplateKey,): SmsSendPlan {
+  if (!isSwitchableSmsTemplate(key,)) return { send: true, };
   const event = settings.events[key];
 
   if (!settings.enabled) return { reason: "disabled", send: false, };

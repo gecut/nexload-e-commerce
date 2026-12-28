@@ -24,6 +24,7 @@ import { cancelConsequence } from "./_cancel-consequence.util";
 import { OrderEvents } from "./_events.comp";
 import { type OrderMainAction, orderNextStep } from "./_next-step.util";
 import { cancelOrder, correctTrackingCode, moveOrder } from "./_operations.adapter";
+import { PrintOrder } from "./_print-order.comp";
 import { RefundCard, refundPlaces, type RefundRejection } from "./_refund-card.comp";
 
 type StaffOrderView = z.output<typeof staffOrderViewSchema>;
@@ -63,7 +64,7 @@ export type OrderPanelViewProps = {
   view: StaffOrderView;
 };
 
-/** What stands above the form of an order: the next step with its button, the refunds of an admin, and the history. */
+/** What stands above the form of an order: the next step with its button, the papers to print, the refunds of an admin, and the history. */
 export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, view }: OrderPanelViewProps) {
   const { actions, order, receiver, trackingRequired } = view;
   const orderId = order.id;
@@ -169,8 +170,9 @@ export function OrderPanelView({ blocked, busy, dismiss, isAdmin, refusal, run, 
           ],
           refusal,
         })}
-        quietButtons={(cancelPart || trackingPart) && (
+        quietButtons={(
           <>
+            <PrintOrder busy={busy} order={order} run={run} />
             {cancelPart}
             {trackingPart}
           </>

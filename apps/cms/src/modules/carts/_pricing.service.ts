@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 
-import { quotePricingItems, toMedia } from "@/modules/catalog";
+import { quoteVariantLines, toMedia } from "@/modules/catalog";
 import { relationId } from "@/shared/lib";
 
 import type {
@@ -9,7 +9,8 @@ import type {
   ProductVariant,
 } from "../../generated/payload-types";
 
-export async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
+/** The lines and the subtotal of a cart with the prices of `now`. */
+export async function resolveCartPricing(req: PayloadRequest, cart: Cart, now: Date) {
   const result = await req.payload.find({
     collection: "cart-items",
     depth: 2,
@@ -70,13 +71,9 @@ export async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
       },
     ];
   });
-  const quote = quotePricingItems(
-    resolvedItems.map(({ item, variant }) => ({
-      baseUnitPrice: variant.price,
-      pricingTiers: variant.pricingTiers ?? [],
-      quantity: item.quantity,
-      variantId: variant.id,
-    })),
+  const quote = quoteVariantLines(
+    resolvedItems.map(({ item, variant }) => ({ quantity: item.quantity, variant })),
+    now,
   );
   const items = resolvedItems.map(({ item, product, variant }, index) => {
     const line = quote.lineQuotes[index];
@@ -95,7 +92,8 @@ export async function resolveCartPricing(req: PayloadRequest, cart: Cart) {
       baseUnitPrice: line.baseUnitPrice,
       id: item.id,
       lineTotal: line.lineTotal,
-      nextTier: tierReference(line.nextTier),
+      // A step the stock cannot reach would only lead the customer to a refusal.
+      nextTier: (variant.stockQuantity ?? 0) < (line.nextTier?.minimumQuantity ?? 0) ? null : tierReference(line.nextTier),
       pricingSource: line.pricingSource,
       product,
       quantity: item.quantity,

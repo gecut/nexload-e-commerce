@@ -162,6 +162,8 @@ async function eventContext(
       { type: "order.shipped", },
       { type: "payment.rejected", },
       { type: "payment.verified", },
+      { type: "return.decided", },
+      { type: "return.requested", },
       async ({ payload, }) => ({ ...base, order: await orderContext(req, payload.orderId), })
     )
     .with(

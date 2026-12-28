@@ -17,15 +17,15 @@ function previewOf(collection: CollectionConfig, slug: string): unknown {
   return preview({ slug, }, {} as never);
 }
 
-test("staff preview links open the storefront, not localhost", () => {
-  const original = cmsEnv.webUrl;
+test("staff preview links open the public storefront, not the internal WEB_URL", () => {
+  const original = { siteUrl: cmsEnv.siteUrl, webUrl: cmsEnv.webUrl, };
 
-  cmsEnv.webUrl = "https://shop.example.ir";
+  Object.assign(cmsEnv, { siteUrl: "https://shop.example.ir", webUrl: "http://web:3000", });
   try {
     assert.equal(previewOf(Products, "red-cap"), "https://shop.example.ir/shop/red-cap");
     assert.equal(previewOf(Articles, "care-guide"), "https://shop.example.ir/blogs/care-guide");
     assert.equal(previewOf(Pages, "about"), "https://shop.example.ir/about");
   } finally {
-    cmsEnv.webUrl = original;
+    Object.assign(cmsEnv, original);
   }
 });

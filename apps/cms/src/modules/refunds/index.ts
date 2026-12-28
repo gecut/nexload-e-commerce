@@ -16,3 +16,10 @@ export {
   staffOrderRefunds,
   SYSTEM_REFUND_ACTOR,
 } from "./refund.service";
+export {
+  bookSettledRefund,
+  isRefundReferenceUsed,
+  orderRefundableAmount,
+  recordTransferredRefund,
+  type TransferredRefundRefusal,
+} from "./settlement.service";

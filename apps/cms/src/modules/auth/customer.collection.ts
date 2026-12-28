@@ -5,6 +5,7 @@ import { customerEntity } from "@repo/schema/auth/customer";
 import { hiddenUnlessStaff, nobody, ownCustomerRecord, serviceOrStaff, staffListSearch } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { omitUnchangedSignInFields, withPhoneValidation } from "./_sign-in-fields.service";
 import {
   bumpSessionVersionOnLeavingActive,
   omitSessionVersionOnUpdate,
@@ -27,10 +28,10 @@ export const Customers: CollectionConfig = {
     hidden: hiddenUnlessStaff,
     useAsTitle: "phone",
   },
-  fields: withSessionVersionValidation(payloadFields(customerEntity).all()),
+  fields: withPhoneValidation(withSessionVersionValidation(payloadFields(customerEntity).all())),
   hooks: {
     afterChange: [bumpSessionVersionOnLeavingActive],
-    beforeChange: [omitSessionVersionOnUpdate],
+    beforeChange: [omitSessionVersionOnUpdate, omitUnchangedSignInFields],
     beforeOperation: [staffListSearch("customers")],
   },
 };

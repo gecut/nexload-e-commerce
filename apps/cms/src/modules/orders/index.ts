@@ -13,6 +13,5 @@ export { trackingUrl } from "./tracking.util";
 export {
   applyOrderTransition,
   logOrderTransitioned,
-  staffActor,
   type TransitionRequest,
 } from "./transition.service";

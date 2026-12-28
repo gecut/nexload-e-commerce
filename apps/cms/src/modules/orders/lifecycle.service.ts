@@ -210,6 +210,8 @@ export function customerActions(input: {
   customerCancelUntil: CustomerCancelUntil;
   hasVerifyingAttempt: boolean;
   needsRefundDestination: boolean;
+  /** Whether the shop would take a request to send something back now; the rule belongs to the returns. */
+  takesReturns: boolean;
 }): CustomerAction[] {
   const canCancel = (): boolean =>
     decideTransition({
@@ -226,8 +228,9 @@ export function customerActions(input: {
     .with("paid", () => (canCancel() ? (["cancel"] as CustomerAction[]) : []))
     .with(P.union("processing", "shipped", "delivered", "cancelled", "expired"), () => [])
     .exhaustive();
+  const returnActions: CustomerAction[] = input.takesReturns ? ["request-return"] : [];
   // A verification incident can open a refund on an order in any status, so every status takes a destination.
   const refundActions: CustomerAction[] = input.needsRefundDestination ? ["submit-refund-destination"] : [];
 
-  return [...lifecycleActions, ...refundActions];
+  return [...lifecycleActions, ...returnActions, ...refundActions];
 }

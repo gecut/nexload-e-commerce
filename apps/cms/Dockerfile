@@ -55,7 +55,9 @@ ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
-RUN mkdir -p /app/media && chown -R nextjs:nodejs /app/media
+# The uploads: public pictures, and the private files of custom orders and returns. A new volume that is mounted here
+# takes the owner of the folder.
+RUN mkdir -p /app/apps/cms/media /app/apps/cms/private && chown -R nextjs:nodejs /app/apps
 
 # Next.js standalone distribution
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/.next/standalone ./
@@ -63,11 +65,12 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/.next/static ./apps/cms/
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/public ./apps/cms/public
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/public /app/public
 
-# Supporting payload migration CLI execution from the same image
+# The same image runs the Payload CLI: the migrations and the seed levels essential and catalog
 COPY --from=builder --chown=nextjs:nodejs /app/package.json /app/pnpm-workspace.yaml /app/pnpm-lock.yaml ./
 COPY --from=builder --chown=nextjs:nodejs /app/packages ./packages
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/package.json /app/apps/cms/tsconfig.json ./apps/cms/
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/src ./apps/cms/src
+COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/scripts/seed ./apps/cms/scripts/seed
 COPY --from=builder --chown=nextjs:nodejs /app/apps/cms/node_modules ./apps/cms/node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
 

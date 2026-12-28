@@ -3,6 +3,7 @@ import type { PayloadRequest } from "payload";
 import { sql } from "@payloadcms/db-postgres";
 
 import { productRelationTags, revalidator } from "@/modules/integration";
+import { enqueueProductSearchSync } from "@/modules/search";
 import { postgresTransaction } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
@@ -11,7 +12,8 @@ import { StockError } from "./stock.errors";
 /**
  * The only module that changes `product_variants.stock_quantity`. Every change
  * runs in the caller's transaction as one conditional statement, so parallel
- * decrements can never drive stock below zero.
+ * decrements can never drive stock below zero. A transaction that changes
+ * several variants takes them in id order, or two of them could deadlock.
  */
 
 export type StockReason = "order-placed" | "order-cancelled" | "order-expired" | "refund-restock" | "return" | "manual-count" | "correction";
@@ -65,6 +67,8 @@ export async function adjustStock(
     if (delta > 0) return;
     throw new StockError("INSUFFICIENT_STOCK");
   }
+  // The search filters by stock, and this write passes no hook of the collection.
+  await enqueueProductSearchSync(req, row.product_id);
   revalidateProductAfterCommit(req, row.product_id);
 }
 

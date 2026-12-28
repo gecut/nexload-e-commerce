@@ -21,11 +21,15 @@ const index = createMeilisearchProductIndex(url ?? "http://localhost:7700", proc
 
 function document(id: number, title: string, prices: number[]): ProductSearchDocument {
   return {
+    brandSlug: null,
     categorySlugs: [],
     createdAt: Date.now(),
     id,
+    inStock: true,
     minPrice: Math.min(...prices),
+    onSale: false,
     prices,
+    salesScore: 0,
     searchText: title,
     skus: [`SKU-${id}`],
     tagSlugs: [],

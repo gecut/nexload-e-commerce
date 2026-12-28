@@ -7,8 +7,8 @@ import { formatSlug } from "@nexload-sdk/payload-fields";
 import type { CatalogHandlers } from "./product.types";
 
 import { getProductPageHandler } from "./_product-page.operations";
+import { readStorefrontFacets } from "./_storefront-facets.service";
 import { listStorefrontProductsHandler } from "./_storefront-products.operations";
-import { toCatalogCategory, toCatalogTag } from "./_taxonomy.mapper";
 
 export const catalogHandlers: CatalogHandlers = {
   async createProductQuick({ errors, input, req, }) {
@@ -18,8 +18,9 @@ export const catalogHandlers: CatalogHandlers = {
       const product = await req.payload.create({
         collection: "products",
         data: {
-          // Field access drops both aggregates; the stored row keeps the default 0.
+          // Field access drops the three numbers; the stored row keeps the default 0.
           ...EMPTY_REVIEW_AGGREGATES,
+          salesScore: 0,
           slug: input.slug ?? formatSlug(input.title),
           slugLock: input.slugLock ?? true,
           status: "draft",
@@ -81,63 +82,7 @@ export const catalogHandlers: CatalogHandlers = {
   getProductPage: getProductPageHandler,
 
   async listStorefrontFacets({ req, }) {
-    const [categories, tags, publishedProducts] = await Promise.all([
-      req.payload.find({
-        collection: "categories",
-        depth: 1,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        sort: ["sortOrder", "title"],
-        where: { active: { equals: true, }, },
-      }),
-      req.payload.find({
-        collection: "tags",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        sort: "title",
-      }),
-      req.payload.find({
-        collection: "products",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: { status: { equals: "published", }, },
-      }),
-    ]);
-    const productIds = publishedProducts.docs.map((product) => product.id);
-    const activeVariants = productIds.length > 0
-      ? await req.payload.find({
-        collection: "product-variants",
-        depth: 0,
-        overrideAccess: false,
-        pagination: false,
-        req,
-        where: {
-          and: [
-            { active: { not_equals: false, }, },
-            { product: { in: productIds, }, },
-          ],
-        },
-      })
-      : undefined;
-    const prices = activeVariants?.docs.flatMap((variant) => (
-      typeof variant.price === "number" ? [variant.price] : []
-    )) ?? [];
-
-    return {
-      categories: categories.docs.map((category) => toCatalogCategory(category, req.url)),
-      priceRange: prices.length > 0
-        ? {
-          maximumPrice: Math.max(...prices),
-          minimumPrice: Math.min(...prices),
-        }
-        : null,
-      tags: tags.docs.map(toCatalogTag),
-    };
+    return readStorefrontFacets(req, new Date());
   },
 
   listStorefrontProducts: listStorefrontProductsHandler,

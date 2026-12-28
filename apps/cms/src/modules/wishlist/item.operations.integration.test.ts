@@ -108,6 +108,34 @@ if (!payload) {
     assert.match(card.image?.url ?? "", /^http:\/\/localhost:3000\/media\/fixture-.+\.webp$/u);
   });
 
+  test("the list shows the price of a running sale", async () => {
+    const hour = 60 * 60_000;
+    const customer = await createFixtureCustomer(payload);
+    const variant = await createFixtureVariant(payload, {
+      published: true,
+      stockQuantity: 1,
+      variant: {
+        price: 100_000,
+        saleFrom: new Date(Date.now() - hour).toISOString(),
+        salePrice: 75_000,
+        saleUntil: new Date(Date.now() + 2 * hour).toISOString(),
+      },
+    });
+
+    await toggle(customer.id, productId(variant.product));
+    const [card] = await wishlistHandlers.list({
+      errors: fixtureOperationErrors,
+      input: { customerId: customer.id, },
+      operation,
+      req: await customerReq(payload, customer.id),
+    });
+
+    assert.deepEqual(
+      [card?.prices.minimumPrice, card?.prices.basePrice, card?.prices.discountPercent],
+      [75_000, 100_000, 25],
+    );
+  });
+
   test("toggling an unknown product answers 404", async () => {
     const customer = await createFixtureCustomer(payload);
 

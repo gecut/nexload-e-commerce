@@ -23,6 +23,7 @@ const statusTones: ToneMap = {
   customers: { active: "success" },
   inquiries: { new: "waiting", resolved: "success" },
   "order-refunds": { paid: "success", pending: "waiting" },
+  "order-returns": { approved: "waiting", closed: "success", pending: "waiting" },
   orders: { delivered: "success", paid: "waiting", processing: "waiting" },
   "payment-attempts": { failed: "danger", paid: "success" },
   "payment-invoices": { paid: "success" },

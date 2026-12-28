@@ -10,6 +10,8 @@ import { PanelButton } from "./panel-button.comp";
 
 type PanelFrameProps<View> = {
   children: (view: View) => ReactNode;
+  /** What stands there after a failed read. */
+  failure?: string;
   /** Stands beside the failed read: the card that would show it is not there. */
   refusal: PanelRefusal | null;
   retry: () => void;
@@ -17,7 +19,13 @@ type PanelFrameProps<View> = {
 };
 
 /** What stands at the top of an order page while its view loads, when that failed, and when it is there. */
-export function PanelFrame<View>({ children, refusal, retry, state }: PanelFrameProps<View>) {
+export function PanelFrame<View>({
+  children,
+  failure = "اطلاعات سفارش خوانده نشد.",
+  refusal,
+  retry,
+  state,
+}: PanelFrameProps<View>) {
   const { onFocus, root } = useKeptFocus(state);
 
   // The sentence of a closed form stands in the first card, and on a phone nobody would see it from the last one.
@@ -35,7 +43,7 @@ export function PanelFrame<View>({ children, refusal, retry, state }: PanelFrame
         .with({ kind: "failed" }, () => (
           <div className="panel-card" tabIndex={-1}>
             {refusal && <p className="panel-error" role="alert">{refusal.text}</p>}
-            <p className="panel-error" role="alert">اطلاعات سفارش خوانده نشد.</p>
+            <p className="panel-error" role="alert">{failure}</p>
             <div className="panel-actions">
               <PanelButton kind="quiet" onClick={retry}>تلاش دوباره</PanelButton>
             </div>

@@ -8,12 +8,13 @@ import type { SummaryContext } from "./order.mapper";
 
 export function orderSummaryContext(
   policy: CommercePolicy,
-  state: { needsRefundDestination: boolean; verifying: boolean },
+  state: { needsRefundDestination: boolean; takesReturns: boolean; verifying: boolean },
 ): SummaryContext {
   return {
     customerCancelUntil: policy.cancellation.customerCancelUntil,
     hasVerifyingAttempt: state.verifying,
     needsRefundDestination: state.needsRefundDestination,
+    takesReturns: state.takesReturns,
   };
 }
 

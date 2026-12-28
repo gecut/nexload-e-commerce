@@ -6,6 +6,7 @@ import { type PayloadRequest } from "payload";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { awaitsRefundDestination, refundProjection, staffOrderRefunds } from "@/modules/refunds";
+import { ordersTakingReturns } from "@/modules/returns";
 import { readCommercePolicy } from "@/modules/settings";
 import { isAdmin } from "@/shared/lib";
 
@@ -89,6 +90,7 @@ export const getStaffViewHandler: OrderHandlers["getStaffView"] = async ({ error
     order: {
       ...toOrderSummary(order, orderSummaryContext(policy, {
         needsRefundDestination: awaitsRefundDestination(refunds),
+        takesReturns: (await ordersTakingReturns(req, policy.returns, [order])).has(order.id),
         verifying,
       })),
       trackingCode: order.trackingCode ?? null,

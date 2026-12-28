@@ -19,7 +19,7 @@ import { countSkippedByReason } from "./merge-plan.util";
 type CartHandlers = CMSOperationHandlers<typeof cmsOperations>["carts"];
 
 async function renderCart(req: PayloadRequest, cart: Cart) {
-  return (await resolveCartPricing(req, cart)).projection;
+  return (await resolveCartPricing(req, cart, new Date())).projection;
 }
 
 export const cartHandlers: CartHandlers = {
@@ -77,11 +77,13 @@ export const cartHandlers: CartHandlers = {
   async quote({ errors, input, req }) {
     await requireCartOwner(req, errors, input);
     const cart = await requireCart(req, input);
-    const pricedCart = await resolveCartPricing(req, cart);
+    const now = new Date();
+    const pricedCart = await resolveCartPricing(req, cart, now);
     const discount = await resolveDiscountEvaluation({
       customerId: input.customerId ?? 0,
       discountCode: input.discountCode,
       items: pricedCart.discountItems,
+      now: now.toISOString(),
       req,
     });
 

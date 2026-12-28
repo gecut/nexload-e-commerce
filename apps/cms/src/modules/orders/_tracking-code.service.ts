@@ -2,10 +2,9 @@ import type { PayloadRequest } from "payload";
 
 import { orderEntity } from "@repo/schema/orders/order";
 
-import { lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
+import { lockOrderForUpdate, type StaffActor, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
-import type { staffActor } from "./transition.service";
 
 import { trackingCodeWrite } from "./lifecycle.service";
 
@@ -17,7 +16,7 @@ export type TrackingCodeRefusal = "conflict" | "not-found";
  */
 export async function applyTrackingCode(
   req: PayloadRequest,
-  request: { actor: NonNullable<ReturnType<typeof staffActor>>; orderId: number; trackingCode: string },
+  request: { actor: StaffActor; orderId: number; trackingCode: string },
 ): Promise<{ correction: boolean; order: Order } | { refused: TrackingCodeRefusal }> {
   const locked = await lockOrderForUpdate(req, request.orderId);
 

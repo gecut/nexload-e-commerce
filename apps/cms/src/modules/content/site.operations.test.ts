@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { legalPageDefaultTitles } from "@repo/schema/content/legal-pages";
 
+import { createStubDatabase } from "../../../test/dashboard-fixtures";
 import { contentHandlers } from "./site.operations";
 
 type Globals = Partial<Record<"contact-channels" | "legal-pages" | "navigation" | "store-settings", unknown>>;
@@ -37,6 +38,7 @@ function requestServing(globals: Globals, categories: CategoryDoc[] = [],) {
   return {
     url: "https://cms.test/api/x",
     payload: {
+      db: createStubDatabase(),
       find: findServing(categories,),
       findGlobal: ({ slug, }: { slug: keyof Globals },) => Promise.resolve(globals[slug] ?? {},),
     },
@@ -293,6 +295,7 @@ test("the site chrome carries the banner text, null when empty", async () => {
 
 test("the landing carries the contact channels and no support phone or email", async () => {
   const landing = await contentHandlers.getLanding({
+    input: {},
     req: requestServing({ "contact-channels": { channels: channelRows, }, },),
   } as unknown as Handler<"getLanding">,);
 

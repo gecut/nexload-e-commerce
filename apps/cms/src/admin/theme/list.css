@@ -405,6 +405,20 @@
   min-width: 0;
 }
 
+/* The logo says which brand it is; the name of its file says nothing. */
+.collection-list--brands .table .file__filename {
+  display: none;
+}
+
+/* Every logo has the same place, whatever its shape, and none is cut. */
+.table .logo-cell {
+  display: block;
+  width: 96px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  object-fit: contain;
+}
+
 .relationship-table .paginator {
   margin-block-start: var(--space-8);
 }

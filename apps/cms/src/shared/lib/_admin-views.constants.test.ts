@@ -27,6 +27,7 @@ test("every screen of the menu has an entry and every visible field is placed on
     "payload-locked-documents",
     "payload-migrations",
     "payload-preferences",
+    "return-photos",
     "sms-dispatch-keys",
   ]);
   assert.deepEqual(
@@ -204,6 +205,15 @@ const event = (name: string) => ({ [name]: ["enabled"] });
 const globalOutlines = {
   "commerce-policy": [
     { cancellation: ["customerCancelUntil"] },
+    {
+      returns: [
+        "enabled",
+        ["windowDays", "windowStartsAt"],
+        "acceptedReasons",
+        "excludedCategories",
+        "conditionText",
+      ],
+    },
     { shipping: ["freeShippingThreshold"] },
     { reviews: ["buyersOnly", "approvalRequired"] },
     { cart: ["maxQuantityPerLine"] },
@@ -216,6 +226,7 @@ const globalOutlines = {
     { بیعانه: [["depositRateBasisPoints", "depositTimeoutHours"]] },
     { "فایل طرح": [["allowedFileExtensions", "maxFileSizeMb"]] },
   ],
+  "home-page": ["sections", "bannerImage"],
   "legal-pages": [
     { "قوانین و مقررات": [{ terms: legalPage }] },
     { "حریم خصوصی": [{ privacy: legalPage }] },
@@ -240,9 +251,13 @@ const globalOutlines = {
         "customOrderDepositPaid",
         "customOrderBalanceReady",
         "customOrderShipped",
+        "returnApproved",
+        "returnRejected",
+        "backInStock",
         "adminNewOrder",
         "adminOrderCancelled",
         "adminRefundRequired",
+        "adminNewReturn",
         "adminSmsFailing",
         "adminNewInquiry",
       ].map(event),
@@ -275,7 +290,7 @@ for (const [slug, expected] of Object.entries(globalOutlines)) {
     const page = config.globals.find((candidate) => candidate.slug === slug);
 
     assert.ok(page);
-    assert.deepEqual(formOutline(without(page.fields as Field[], ["updatedAt", "createdAt"])), expected);
+    assert.deepEqual(formOutline(without(page.fields as Field[], ["_status", "updatedAt", "createdAt"])), expected);
   });
 }
 
@@ -341,15 +356,12 @@ test("the limit of the low stock can be set, with the words of the copy file", (
 
 test("a setting without an effect is stored, but stands nowhere in the panel", () => {
   const removed = [
-    ["commerce-policy", "returns"],
     ["commerce-policy", "cancellation.reasonRequired"],
-    ["commerce-policy", "inventory.hideOutOfStock"],
     ["commerce-policy", "reviews.storeReviewsEnabled"],
     ["commerce-policy", "cart.cartLifetimeDays"],
     ["store-settings", "defaultSeoTitle"],
     ["store-settings", "defaultSeoDescription"],
     ["sms-settings", "credit"],
-    ["sms-settings", "events.otp"],
     ["sms-settings", "events.adminLowStock"],
   ] as const;
 

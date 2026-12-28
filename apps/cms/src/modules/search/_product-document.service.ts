@@ -13,10 +13,12 @@ type ProductSearchDocumentChanges = {
   removals: number[];
 };
 
-/** Builds the documents of `products` with their variants, categories and tags in four reads per relation. */
+/** Builds the documents of `products` with their variants, categories, tags and brand, and with the prices of now. */
 async function documentsOf(req: PayloadRequest, products: Product[]): Promise<ProductSearchDocument[]> {
   if (products.length === 0) return [];
+  const now = new Date();
   const productIds = products.map((product) => product.id);
+  const brandIds = [...new Set(products.flatMap(({ brand }) => (brand == null ? [] : [relationId(brand)])))];
   const read = { depth: 0, overrideAccess: true, pagination: false, req, } as const;
   const [variants, categoryLinks, tagLinks] = await Promise.all([
     req.payload.find({ ...read, collection: "product-variants", where: { product: { in: productIds, }, }, }),
@@ -25,9 +27,10 @@ async function documentsOf(req: PayloadRequest, products: Product[]): Promise<Pr
   ]);
   const categoryIds = [...new Set(categoryLinks.docs.map((link) => relationId(link.category)))];
   const tagIds = [...new Set(tagLinks.docs.map((link) => relationId(link.tag)))];
-  const [categories, tags] = await Promise.all([
+  const [categories, tags, brands] = await Promise.all([
     req.payload.find({ ...read, collection: "categories", where: { id: { in: categoryIds, }, }, }),
     req.payload.find({ ...read, collection: "tags", where: { id: { in: tagIds, }, }, }),
+    req.payload.find({ ...read, collection: "brands", where: { id: { in: brandIds, }, }, }),
   ]);
   const parentIds = [...new Set(categories.docs.flatMap((category) => (category.parent == null ? [] : [relationId(category.parent)])))];
   const parents = await req.payload.find({ ...read, collection: "categories", where: { id: { in: parentIds, }, }, });
@@ -39,10 +42,14 @@ async function documentsOf(req: PayloadRequest, products: Product[]): Promise<Pr
   }]));
   const tagById = new Map(tags.docs.map((tag) => [tag.id, { slug: tag.slug, title: tag.title, }]));
 
+  const brandById = new Map(brands.docs.map((brand) => [brand.id, { slug: brand.slug, title: brand.title, }]));
+
   return products.map((product) => toProductSearchDocument({
+    brand: product.brand == null ? null : brandById.get(relationId(product.brand)) ?? null,
     categories: categoryLinks.docs
       .filter((link) => relationId(link.product) === product.id)
       .flatMap((link) => categoryById.get(relationId(link.category)) ?? []),
+    now,
     product,
     tags: tagLinks.docs
       .filter((link) => relationId(link.product) === product.id)

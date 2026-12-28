@@ -83,7 +83,7 @@ if (!payload) {
         counts.filter(({ count }) => count === null).map(({ queue }) => queue.collection),
         ["order-refunds"],
       );
-      assert.equal(counts.length, 8);
+      assert.equal(counts.length, 10);
       assert.deepEqual(income, { status: "failed" });
       assert.equal(bestSellers.status, "ready");
       assert.equal(await waitingQueries(), 0);

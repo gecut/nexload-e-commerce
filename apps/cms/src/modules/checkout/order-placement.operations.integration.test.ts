@@ -16,6 +16,7 @@ import {
   createFixtureVariant,
   customerAssertionHeaders,
   fixtureOperationErrors,
+  fixturePlaceOrderErrors,
   fixtureServiceUser,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
@@ -66,15 +67,16 @@ async function preview(
 
 async function placeOrder(
   database: Payload,
-  input: { addressId: number; customer: Pick<Customer, "id">; shippingMethodId: number },
+  input: { addressId: number; customer: Pick<Customer, "id">; expectedTotal: number; shippingMethodId: number },
 ) {
   const { checkoutHandlers } = await import("./order-placement.operations");
 
   return checkoutHandlers.placeOrder({
-    errors: fixtureOperationErrors,
+    errors: fixturePlaceOrderErrors,
     input: {
       addressId: input.addressId,
       customerId: input.customer.id,
+      expectedTotal: input.expectedTotal,
       idempotencyKey: randomUUID(),
       shippingMethodId: input.shippingMethodId,
     },
@@ -86,7 +88,7 @@ async function placeOrder(
 if (!payload) {
   test.skip("TEST_DATABASE_URL is not set", () => {});
 } else {
-  test("a method limited to another province is not offered and placing an order with it answers 409", async () => {
+  test("a method limited to another province is not offered and placing an order with it answers a changed price", async () => {
     const { customer, } = await cartFixture(payload);
     const address = await createFixtureAddress(payload, customer);
     const isfahanOnly = await createFixtureShippingMethod(payload, { provinces: ["isfahan"], });
@@ -98,8 +100,8 @@ if (!payload) {
     assert.equal(offered.includes(isfahanOnly.id), false);
     assert.equal(offered.includes(tehranOnly.id), true);
     await assert.rejects(
-      placeOrder(payload, { addressId: address.id, customer, shippingMethodId: isfahanOnly.id, }),
-      (error: unknown) => (error as { status?: number }).status === 409,
+      placeOrder(payload, { addressId: address.id, customer, expectedTotal: 250_000, shippingMethodId: isfahanOnly.id, }),
+      { code: "PRICE_CHANGED", status: 409, },
     );
   });
 
@@ -112,7 +114,12 @@ if (!payload) {
       provider: "tipax",
     });
 
-    const summary = await placeOrder(payload, { addressId: address.id, customer, shippingMethodId: method.id, });
+    const summary = await placeOrder(payload, {
+      addressId: address.id,
+      customer,
+      expectedTotal: 200_000,
+      shippingMethodId: method.id,
+    });
     const order = await payload.findByID({ collection: "orders", depth: 0, id: summary.id, overrideAccess: true, });
 
     assert.equal(order.shippingAmount, 0);
@@ -142,7 +149,12 @@ if (!payload) {
       const method = await createFixtureShippingMethod(payload, { freeAbove: NEVER_FREE, price: 50_000, });
 
       const shown = await preview(payload, { addressId: address.id, customer, shippingMethodId: method.id, });
-      const summary = await placeOrder(payload, { addressId: address.id, customer, shippingMethodId: method.id, });
+      const summary = await placeOrder(payload, {
+        addressId: address.id,
+        customer,
+        expectedTotal: shown.finalAmount,
+        shippingMethodId: method.id,
+      });
       const order = await payload.findByID({ collection: "orders", depth: 0, id: summary.id, overrideAccess: true, });
 
       assert.deepEqual(

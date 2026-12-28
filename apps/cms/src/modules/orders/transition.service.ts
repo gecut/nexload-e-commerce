@@ -5,7 +5,7 @@ import { match, P } from "ts-pattern";
 
 import { releaseOrderStock } from "@/modules/catalog";
 import { logRefundMilestone } from "@/modules/refunds";
-import { cancelOpenInvoices, invoiceRefOf, isStaff, lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
+import { cancelOpenInvoices, invoiceRefOf, lockOrderForUpdate, writeCmsEvent } from "@/shared/lib";
 
 import type { Order } from "../../generated/payload-types";
 
@@ -30,24 +30,6 @@ export type TransitionRequest = {
   reason?: string;
   trackingCode?: string;
 };
-
-type StaffUser = { firstName?: string | null; id: number | string; lastName?: string | null; role: "admin" | "employee" };
-
-/** An active staff user: `isStaff` checks the collection, the role and the status. */
-function isStaffUser(user: unknown): user is StaffUser {
-  return isStaff(user);
-}
-
-/** The lifecycle actor of an active staff user; null for anyone else. */
-export function staffActor(user: unknown): { actor: LifecycleActor; actorId: string; actorName: string } | null {
-  if (!isStaffUser(user)) return null;
-
-  return {
-    actor: { kind: "staff", role: user.role, },
-    actorId: String(user.id),
-    actorName: [user.firstName, user.lastName].filter(Boolean).join(" ") || "کارمند",
-  };
-}
 
 function releaseReason(to: ClosingTarget): "order-cancelled" | "order-expired" {
   return match(to)

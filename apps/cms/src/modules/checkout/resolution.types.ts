@@ -1,4 +1,4 @@
-import type { DiscountEvaluationResult } from "@repo/schema";
+import type { DiscountEvaluationResult, PricingSource } from "@repo/schema";
 
 import type { TaxSnapshot } from "@/modules/orders";
 import type { StoreSettings } from "@/modules/settings";
@@ -24,7 +24,7 @@ export type ResolvedItem = {
   item: CartItem;
   lineTotal: number;
   product: Product;
-  pricingSource: "base" | "tier";
+  pricingSource: PricingSource;
   quantity: number;
   unitPrice: number;
   variant: ProductVariant;
@@ -60,4 +60,6 @@ export type ResolveCheckoutOptions = {
   discountCode?: string;
   /** Locks the cart's products for pricing until the transaction ends. */
   lockPricing?: boolean;
+  /** The server time of the call; it decides every price of the checkout. */
+  now: Date;
 };

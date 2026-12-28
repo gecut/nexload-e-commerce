@@ -11,6 +11,7 @@ import {
   createFixtureVariant,
 } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
+import { isVariantFree, openTransaction, untilLockWait } from "../../../test/lock-fixtures";
 
 const payload = await integrationPayload();
 
@@ -65,6 +66,35 @@ if (!payload) {
     assert.equal(await storedStock(payload, variant.id), 0);
   });
 
+  test("a stock change enqueues a search sync that a rollback takes back", async () => {
+    const { adjustStock } = await import("./stock.service");
+    const { relationId } = await import("@/shared/lib");
+    const variant = await createFixtureVariant(payload, { stockQuantity: 1, });
+    const rows = async () => (await payload.count({
+      collection: "outbox-events",
+      overrideAccess: true,
+      where: {
+        aggregateId: { equals: String(relationId(variant.product)), },
+        type: { equals: "search.product.sync", },
+      },
+    })).totalDocs;
+    const before = await rows();
+    const sell = (req: PayloadRequest) => adjustStock(req, {
+      actor: systemActor,
+      delta: -1,
+      reason: "order-placed",
+      variantId: variant.id,
+    });
+
+    await assert.rejects(inTransaction(payload, async (req) => {
+      await sell(req);
+      throw new Error("later step failed");
+    }), { message: "later step failed", });
+    assert.equal(await rows(), before);
+    await inTransaction(payload, sell);
+    assert.equal(await rows(), before + 1);
+  });
+
   test("a decrement on an inactive variant is refused", async () => {
     const { adjustStock } = await import("./stock.service");
     const variant = await createFixtureVariant(payload, { active: false, stockQuantity: 5, });
@@ -105,6 +135,35 @@ if (!payload) {
     assert.equal(await storedStock(payload, first.id), 5);
     assert.equal(await storedStock(payload, second.id), 4);
     assert.equal(typeof released.stockReleasedAt, "string");
+  });
+
+  test("releasing an order takes its models in id order, whatever the order of its lines is", async () => {
+    const { adjustStock, releaseOrderStock } = await import("./stock.service");
+    const low = await createFixtureVariant(payload, { stockQuantity: 1, });
+    const high = await createFixtureVariant(payload, { stockQuantity: 1, });
+    const order = await createFixtureOrder(payload, {
+      customer: await createFixtureCustomer(payload),
+      items: [{ quantity: 1, variant: high, }, { quantity: 1, variant: low, }],
+    });
+    const holder = await openTransaction(payload);
+
+    try {
+      await adjustStock(holder, { actor: systemActor, delta: 1, reason: "correction", variantId: low.id, });
+      const released = inTransaction(payload, (req) => releaseOrderStock(req, {
+        actor: systemActor,
+        orderId: order.id,
+        reason: "order-expired",
+      }));
+
+      await untilLockWait(payload, "product_variants");
+      const isHighFree = await isVariantFree(payload, high.id);
+
+      await commitTransaction(holder);
+      await released;
+      assert.equal(isHighFree, true);
+    } finally {
+      await killTransaction(holder);
+    }
   });
 
   test("a second release of the same order is refused", async () => {

@@ -93,6 +93,7 @@ const outlines = {
     "providerReference",
     "rejectionNote",
   ],
+  "order-returns": ["returnActions", ["order", "customer"]],
   orders: [
     "orderActions",
     { "لغو سفارش": ["cancellationReason", "cancelledAt"] },

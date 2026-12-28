@@ -48,6 +48,11 @@
   -webkit-text-fill-color: currentColor;
 }
 
+/* The date field of the SDK always writes `yyyy/MM/dd HH:mm` here. The help text of these two has an example instead. */
+.collection-edit--product-variants .jalali-date-field {
+  --box-placeholder: transparent;
+}
+
 /* A long text and a select with several values grow. */
 .textarea-outer > textarea,
 textarea.panel-input,
@@ -300,7 +305,8 @@ form:not([data-form-ready="true"]) .field-type {
 
 /* Label, then the message, then the box, then the help text */
 label.field-label:not(.unstyled),
-.bolt-capacity > .field-label {
+.bolt-capacity > .field-label,
+.waiting-count > .field-label {
   padding-block-end: var(--space-8);
   color: var(--foreground);
   font-size: var(--text-field-label);
@@ -435,6 +441,7 @@ label.field-label:not(.unstyled),
     .collection-edit--customers,
     .collection-edit--discounts,
     .collection-edit--media,
+    .collection-edit--order-returns,
     .collection-edit--orders,
     .collection-edit--product-variants,
     .collection-edit--sms-messages

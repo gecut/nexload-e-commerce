@@ -1,6 +1,9 @@
 import type { PayloadRequest } from "payload";
 
+import { sql } from "@payloadcms/db-postgres";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import { postgresTransaction } from "@/shared/lib";
 
 /**
  * Adds a `search.product.sync` outbox row. It joins the caller's transaction
@@ -21,6 +24,22 @@ export async function enqueueProductSearchSync(req: PayloadRequest, productId: n
     overrideAccess: true,
     req,
   });
+}
+
+/**
+ * One `search.product.sync` row per product, in one statement: the caller holds locks on many rows that checkout
+ * may be waiting for. Runs in the caller's transaction.
+ */
+export async function enqueueProductSearchSyncs(req: PayloadRequest, productIds: number[]): Promise<void> {
+  if (productIds.length === 0) return;
+  const rows = productIds.map((productId) => sql`(
+    'search.product.sync', 'product', ${String(productId)}, ${JSON.stringify({ productId, })}::jsonb, 'pending', now()
+  )`);
+
+  await postgresTransaction(req).execute(sql`
+    INSERT INTO outbox_events (type, aggregate, aggregate_id, payload, status, next_attempt_at)
+    VALUES ${sql.join(rows, sql`, `)}
+  `);
 }
 
 /** Adds a `search.catalog.rebuild` outbox row in the caller's transaction. */

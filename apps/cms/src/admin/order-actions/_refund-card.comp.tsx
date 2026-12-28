@@ -9,6 +9,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import type { PanelBlock } from "@/shared/ui/panel-block.hook";
 import type { PanelRefusal, RunPanelCall } from "@/shared/ui/staff-panel.hook";
 
+import { checkSettlement } from "@/shared/lib/settlement-check.util";
 import { formatStaffDate, formatToman, NO_VALUE } from "@/shared/lib/staff-format.util";
 import { statusTone } from "@/shared/lib/status-tones.constants";
 import { ConfirmBlock } from "@/shared/ui/confirm-block.comp.client";
@@ -20,7 +21,6 @@ import { SummaryList } from "@/shared/ui/summary-list.comp";
 import { formatCardNumber, formatSheba } from "@nexload-sdk/persian/bank";
 
 import { rejectRefund, settleRefund } from "./_operations.adapter";
-import { checkSettlement } from "./_settlement-check.util";
 
 type StaffRefund = z.output<typeof staffOrderViewSchema>["refunds"][number];
 type RefundId = StaffRefund["id"];
@@ -81,7 +81,7 @@ const RefundDeeds = ({ busy, dismiss, orderedAt, refundId, refusal, rejection, r
   const places = refundPlaces(refundId);
 
   const settle = () => {
-    const checked = checkSettlement({ date, reference }, { now: new Date(), orderedAt });
+    const checked = checkSettlement({ date, reference }, { earliest: orderedAt, now: new Date() });
 
     if (!checked.ok) {
       dismiss();

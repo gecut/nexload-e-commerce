@@ -102,6 +102,7 @@ const readableCell = (field: Field) => match(field)
   }))
   .with({ name: "template", type: "text" }, () => listCell("sms-template-cell.comp.client#SmsTemplateCell"))
   .with({ relationTo: "customers", type: "relationship" }, () => listCell("customer-cell.comp.client#CustomerCell"))
+  .with({ name: "logo", type: "upload" }, () => listCell("logo-cell.comp.client#LogoCell"))
   .with({ name: P.union("adjustmentTotal", "amount"), type: "number" }, () => listCell("amount-cell.comp.client#AmountCell"))
   .with({ type: "number" }, () => listCell("number-cell.comp.client#NumberCell"))
   // Fields are open: every other type and name keeps the cell of Payload.
@@ -178,6 +179,7 @@ const codeTitledCollections = new Set<string>([
   "customers",
   "discounts",
   "media",
+  "order-returns",
   "orders",
   "product-variants",
   "sms-messages",
