@@ -1538,10 +1538,11 @@
   }
 }
 
-/* Minimum height of a whole-page state (loading, empty, error, result), so */
-/* the footer does not ride up under a short message. */
+/* Minimum height of a whole-page state (loading, empty, error, result): the */
+/* whole screen, so the footer never shows under a loading state and then */
+/* jumps away when the content arrives. */
 @utility page-state-min-height {
-  min-height: 70svh;
+  min-height: 100svh;
 }
 
 /* Minimum height of a page hero band below the header. */

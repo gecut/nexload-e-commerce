@@ -1,13 +1,14 @@
 import { createEnv } from "@t3-oss/env-nextjs";
-import { z } from "zod";
+// zod/mini: this file is in the first load of every page, and the whole of zod is 31 KB of it.
+import * as z from "zod/mini";
 
 import { analyticsSettings } from "./_analytics-settings.util";
 
 const env = createEnv({
   client: {
-    NEXT_PUBLIC_API_URL: z.url().default("http://localhost:3002/rpc"),
-    NEXT_PUBLIC_UMAMI_URL: z.url({ protocol: /^https?$/ }).optional(),
-    NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.uuid().optional(),
+    NEXT_PUBLIC_API_URL: z._default(z.url(), "http://localhost:3002/rpc"),
+    NEXT_PUBLIC_UMAMI_URL: z.optional(z.url({ protocol: /^https?$/ })),
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.optional(z.uuid()),
   },
   // An empty build arg must fall back to the default instead of failing as a URL.
   emptyStringAsUndefined: true,

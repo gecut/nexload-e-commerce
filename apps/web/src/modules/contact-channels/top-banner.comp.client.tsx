@@ -4,15 +4,14 @@ import { BellBing } from "@solar-icons/react-perf/category/notifications/Linear"
 
 import { PathnameBoundary } from "@/shared/ui";
 
-import type { ContactChannel } from "./contact-channel.types";
+import type { ContactChannelWithIcon } from "./contact-channel.types";
 
-import { ChannelIcon } from "./channel-icon.comp";
 import { ChannelLink } from "./channel-link.comp";
 import { isCheckoutFlowPath } from "./chrome-routes.util";
 
 export type TopBannerProps = {
   /** The channels with the `banner` placement, in staff order, shown as icons after the text. */
-  channels: ContactChannel[];
+  channels: ContactChannelWithIcon[];
   /** The staff-written announcement; `null` hides the banner, whatever channels it has. */
   text: string | null;
 };
@@ -55,10 +54,10 @@ function Announcement({ channels, text }: AnnouncementProps) {
               <li key={`${channel.kind}:${channel.handle}`}>
                 <ChannelLink
                   channel={channel}
-                  className="rounded-soft flex size-11 items-center justify-center pointer-fine:hover:bg-white/15"
+                  className="rounded-soft flex size-11 items-center [&_svg]:size-5 justify-center pointer-fine:hover:bg-white/15"
                   iconOnly
                 >
-                  <ChannelIcon className="size-5" kind={channel.kind} />
+                  {channel.icon}
                 </ChannelLink>
               </li>
             ))}

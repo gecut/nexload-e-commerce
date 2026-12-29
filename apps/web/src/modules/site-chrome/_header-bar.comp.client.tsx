@@ -11,13 +11,14 @@ import {
   HamburgerMenu,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { cartFocusReturnProps, useCart } from "@/modules/carts";
-import { DesktopSearch, MobileSearchSheet } from "@/modules/search/client";
+import { DeferredDesktopSearch, DeferredMobileSearchSheet } from "@/modules/search/client";
 import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
-import { fetchCurrentUser } from "@/shared/lib/client";
+import { fetchCurrentUser, useAfterLoad } from "@/shared/lib/client";
 import { CLOSE_MENU_LABEL, PathnameBoundary, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
@@ -27,7 +28,12 @@ import { formatCartLabel } from "./_cart-label.util";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 import { desktopNavigation } from "./_header-navigation.util";
 import { isHeaderOnHero, isHomePath } from "./_header-on-hero.util";
-import { MobileNavigationDrawer } from "./_mobile-navigation-drawer.comp.client";
+
+// Closed when the page opens, so they come after the page or with the first opening.
+const MobileNavigationDrawer = dynamic(
+  () => import("./_mobile-navigation-drawer.comp.client").then((module) => module.MobileNavigationDrawer),
+  { ssr: false },
+);
 
 type HeaderBarProps = {
   categories: HeaderCategory[];
@@ -78,6 +84,7 @@ function HeaderBarFrame({
     openOverlay,
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
+  const afterLoad = useAfterLoad();
   const startsWithHero = pathname !== null && isHomePath(pathname);
 
   const refreshAccount = useCallback(() => {
@@ -228,7 +235,7 @@ function HeaderBarFrame({
           {/* From lg the search sits compact beside the account and cart controls, all three one control tall. */}
           {/* gap-2 below lg: the centred brand needs the room beside the search and cart buttons. */}
           <div className="lg:gap-inline ms-auto flex shrink-0 items-center gap-2">
-            <DesktopSearch categories={categories} />
+            <DeferredDesktopSearch categories={categories} />
             {/* Below lg: opens the full-screen search sheet (`data-search-trigger`) and its keyboard. */}
             <Button
               aria-haspopup="dialog"
@@ -295,20 +302,22 @@ function HeaderBarFrame({
       </header>
 
       {/* Outside the header: its transform would make the header the containing block of the drawer's fixed layers. */}
-      <MobileNavigationDrawer
-        categories={categories}
-        logo={brandAssets.tile}
-        navigation={navigation}
-        onClose={(options) => closeOverlay(options)}
-        onOpen={() => openOverlay("mobile-menu")}
-        open={open}
-        pathname={pathname}
-        storeName={storeName}
-        userName={userName}
-      />
+      {afterLoad || open ? (
+        <MobileNavigationDrawer
+          categories={categories}
+          logo={brandAssets.tile}
+          navigation={navigation}
+          onClose={(options) => closeOverlay(options)}
+          onOpen={() => openOverlay("mobile-menu")}
+          open={open}
+          pathname={pathname}
+          storeName={storeName}
+          userName={userName}
+        />
+      ) : null}
 
       {/* Opens from the header's search button (`data-search-trigger`); portalled to <body> after hydration. */}
-      <MobileSearchSheet categories={categories} pathname={pathname} />
+      <DeferredMobileSearchSheet categories={categories} pathname={pathname} />
     </>
   );
 }

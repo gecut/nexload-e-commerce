@@ -12,6 +12,7 @@ import type { SearchCategory } from "./_category-tiles.comp";
 import type { SuggestionState } from "./_suggestions.util";
 
 import { SearchAnnouncement, SearchBody } from "./_body.comp.client";
+import { desktopFieldGroupClassName, desktopFieldIconClassName, desktopFieldInputClassName } from "./_desktop-field.constants";
 import {
   closedPanel,
   dismissToField,
@@ -29,6 +30,8 @@ import { isVisible } from "./_visibility.util";
 
 export type DesktopSearchProps = {
   categories: readonly SearchCategory[];
+  /** What the visitor did in the plain field before this one was loaded: it goes on with the same text and the focus. */
+  takeOver?: { query: string };
 };
 
 // Mirrors SearchBody: a load that has nothing listed yet still shows the idle body.
@@ -44,15 +47,6 @@ const viewOf = (state: SuggestionState) =>
     )
     .exhaustive();
 
-// Flat, like the account button beside it: a soft fill, no edge and no focus halo, in every state. The
-// fill is the boundary (surface-secondary on the white bar, white over the blue home hero), so
-// focus changes nothing around the field: the caret, the widening and the panel show it. The `!`
-// beats HeroUI's own hover and focus-within rules, which draw the field edge and a 2px halo.
-// Same tone as the account button beside it: surface-secondary on the white bar; over the blue hero
-// a faint glass (white at 10% over a blur), so the field still separates from the ground.
-const groupClassName =
-  "header-search__field pointer-events-auto h-control! w-full rounded-soft border-0! [box-shadow:none]! bg-surface-secondary! group-data-[on-hero=true]/header:bg-white/10! group-data-[on-hero=true]/header:backdrop-blur-md";
-
 /**
  * The desktop header search: a real GET form to `/shop` (it works before hydration and without
  * JavaScript) whose field opens a suggestion panel under it. React Aria's `Autocomplete` gives the
@@ -62,10 +56,10 @@ const groupClassName =
  * closes the panel and the second clears the field. The panel only animates when a pointer opened
  * it: `/`, ⌘K, Ctrl+K, Tab and typing open it instantly.
  */
-export function DesktopSearch({ categories }: DesktopSearchProps) {
+export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(takeOver?.query ?? "");
   const [panel, setPanel] = useState(closedPanel);
   const [recent, setRecent] = useState<string[]>([]);
   const state = useSuggestions(query, 6);
@@ -79,6 +73,12 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
     if (!panel.open) setRecent(readRecentSearches());
     setPanel((current) => nextPanel(current, event));
   };
+
+  // Once, on the mount that replaces a plain field somebody already stands in.
+  useEffect(() => {
+    if (takeOver) inputRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a later render must never take the focus.
+  }, []);
 
   // A press ends wherever the pointer is released, so a later Tab or shortcut focus is never read as a pointer focus.
   useEffect(() => {
@@ -180,13 +180,13 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
             className="w-full"
             name="q"
           >
-            <SearchField.Group className={groupClassName}>
-              <SearchField.SearchIcon className="header-search__shift text-muted group-data-[on-hero=true]/header:text-accent-foreground ms-4 size-5 shrink-0 group-data-[on-hero=true]/header:opacity-80" />
+            <SearchField.Group className={desktopFieldGroupClassName}>
+              <SearchField.SearchIcon className={desktopFieldIconClassName} />
               <SearchField.Input
                 ref={inputRef}
                 aria-expanded={isOpen}
                 aria-keyshortcuts="/ Control+K Meta+K"
-                className="header-search__shift type-body placeholder:text-muted group-data-[on-hero=true]/header:text-accent-foreground group-data-[on-hero=true]/header:placeholder:text-accent-foreground h-full min-w-0 px-3 group-data-[on-hero=true]/header:placeholder:opacity-75"
+                className={desktopFieldInputClassName}
                 onClick={() => send({ type: "pointer-click" })}
                 onFocus={() => send({ type: "focus" })}
                 onPointerDown={() => send({ type: "pointer-down" })}

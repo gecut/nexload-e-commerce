@@ -6,62 +6,38 @@ import type { ApiContract } from "@repo/contracts/api";
 import { createORPCClient, ORPCError } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { browserApiContract } from "@repo/contracts/api/client";
-import { safePath } from "@repo/observability";
+import { resolveTraceId, TRACE_HEADER } from "@repo/observability/tracing";
 
 import { browserApiFailureLevel } from "./_api-failure-level.util";
 import { clientEnv } from "./_env.constants.client";
-import {
-  browserTraceId,
-  logBrowserFailure,
-  logBrowserTrace,
-} from "./logging.service.client";
+import { logBrowserFailure } from "./browser-log.service.client";
 import { announceSignedOut } from "./signed-out.util";
 
 const link = new OpenAPILink(browserApiContract, {
   fetch: async (request, init, _options, path) => {
-    const traceId = browserTraceId(request.headers);
-    const startedAt = Date.now();
+    const traceId = resolveTraceId(request.headers.get(TRACE_HEADER));
     const operation = path.join(".").slice(0, 256);
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-trace-id", traceId);
+    requestHeaders.set(TRACE_HEADER, traceId);
     try {
       const response = await globalThis.fetch(request, {
         ...init,
         credentials: "include",
         headers: requestHeaders,
       });
-      const durationMs = Math.max(0, Date.now() - startedAt);
-      const fields = {
-        component: "browser-api",
-        durationMs,
-        event: "web.api",
-        method: request.method,
-        operation,
-        path: safePath(new URL(request.url).pathname),
-        status: response.status,
-        traceId,
-      };
 
       if (response.status >= 500) {
         logBrowserFailure(
           browserApiFailureLevel(response.status),
           {
-            component: fields.component,
-            event: fields.event,
+            component: "browser-api",
+            event: "web.api",
             operation,
             status: response.status,
             traceId,
           },
           new Error(`API request returned HTTP ${response.status}.`),
           "Browser API request failed",
-        );
-      } else {
-        logBrowserTrace(
-          {
-            ...fields,
-            outcome: response.ok ? "success" : "error",
-          },
-          "Browser API request completed",
         );
       }
 

@@ -1,4 +1,4 @@
-import type { ContactChannel } from "@/modules/contact-channels";
+import { channelsWithIcons, type ContactChannel } from "@/modules/contact-channels";
 
 import type { LandingData } from "./_data.types";
 
@@ -11,6 +11,7 @@ export type FaqSectionProps = {
 
 export function FaqSection({ faqs, supportChannel }: FaqSectionProps) {
   if (faqs.length === 0) return null;
+  const [channel = null] = channelsWithIcons(supportChannel ? [supportChannel] : []);
 
   return (
     <section
@@ -18,7 +19,7 @@ export function FaqSection({ faqs, supportChannel }: FaqSectionProps) {
       className="site-container py-section scroll-mt-header"
       id="faq"
     >
-      <FaqHub faqs={faqs} supportChannel={supportChannel} />
+      <FaqHub faqs={faqs} supportChannel={channel} />
     </section>
   );
 }

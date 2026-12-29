@@ -96,10 +96,11 @@ export function ProductCard({
               variant="card"
             />
             {swaps ? (
+              // Not displayed at all where no pointer can hover, so a phone never downloads the second photo.
               <CdnImage
                 alt=""
                 className="object-cover"
-                containerClassName="absolute inset-0 opacity-0 transition-opacity duration-base ease-standard pointer-fine:group-hover:opacity-100"
+                containerClassName="absolute inset-0 hidden opacity-0 pointer-fine:block transition-opacity duration-base ease-standard pointer-fine:group-hover:opacity-100"
                 fill
                 media={product.hoverImage}
                 showSkeleton={false}

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ContactChannel } from "./contact-channel.types";
 
+import { channelsWithIcons } from "./channels-with-icons.util";
 import { ContactFab } from "./contact-fab.comp.client";
 
 const telegram: ContactChannel = {
@@ -35,7 +36,7 @@ const phone: ContactChannel = {
 const renderAt = (path: string, channels: ContactChannel[]) =>
   renderToStaticMarkup(
     <PathnameContext.Provider value={path}>
-      <ContactFab channels={channels} />
+      <ContactFab channels={channelsWithIcons(channels)} />
     </PathnameContext.Provider>,
   );
 
@@ -44,7 +45,7 @@ test("no fab channel renders nothing", () => {
 });
 
 test("one channel is a single link named by its kind, with no menu", () => {
-  const markup = renderToStaticMarkup(<ContactFab channels={[telegram]} />);
+  const markup = renderToStaticMarkup(<ContactFab channels={channelsWithIcons([telegram])} />);
 
   assert.equal(markup.match(/<a /g)?.length, 1);
   assert.match(markup, /<a [^>]*aria-label="تلگرام"[^>]*href="https:\/\/t\.me\/nexload"/);
@@ -53,7 +54,7 @@ test("one channel is a single link named by its kind, with no menu", () => {
 });
 
 test("several channels are a closed menu button", () => {
-  const markup = renderToStaticMarkup(<ContactFab channels={[telegram, instagram, phone]} />);
+  const markup = renderToStaticMarkup(<ContactFab channels={channelsWithIcons([telegram, instagram, phone])} />);
 
   assert.match(markup, /<button[^>]*aria-expanded="false"/);
   assert.match(markup, /<button[^>]*aria-label="راه‌های ارتباطی"/);

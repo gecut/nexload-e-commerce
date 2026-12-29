@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ContactChannel } from "./contact-channel.types";
 
+import { channelsWithIcons } from "./channels-with-icons.util";
 import { TopBanner } from "./top-banner.comp.client";
 
 const telegram: ContactChannel = {
@@ -27,7 +28,7 @@ const instagram: ContactChannel = {
 const TEXT = "ارسال رایگان برای سفارش‌های بالای یک میلیون تومان";
 
 test("no banner text renders nothing, even with banner channels", () => {
-  assert.equal(renderToStaticMarkup(<TopBanner channels={[telegram]} text={null} />), "");
+  assert.equal(renderToStaticMarkup(<TopBanner channels={channelsWithIcons([telegram])} text={null} />), "");
 });
 
 test("the banner shows the text after a decorative notification icon", () => {
@@ -39,7 +40,7 @@ test("the banner shows the text after a decorative notification icon", () => {
 });
 
 test("every banner channel follows the text as an icon link named by its kind", () => {
-  const markup = renderToStaticMarkup(<TopBanner channels={[telegram, instagram]} text={TEXT} />);
+  const markup = renderToStaticMarkup(<TopBanner channels={channelsWithIcons([telegram, instagram])} text={TEXT} />);
 
   assert.match(markup, /<a aria-label="تلگرام"[^>]*href="https:\/\/t\.me\/nexload"/);
   assert.match(markup, /<a aria-label="اینستاگرام"[^>]*href="https:\/\/instagram\.com\/nexload"/);
@@ -48,7 +49,7 @@ test("every banner channel follows the text as an icon link named by its kind", 
 });
 
 test("the banner has no close button and no pre-paint script", () => {
-  const markup = renderToStaticMarkup(<TopBanner channels={[telegram]} text={TEXT} />);
+  const markup = renderToStaticMarkup(<TopBanner channels={channelsWithIcons([telegram])} text={TEXT} />);
 
   assert.doesNotMatch(markup, /<button/);
   assert.doesNotMatch(markup, /<script/);
@@ -57,7 +58,7 @@ test("the banner has no close button and no pre-paint script", () => {
 test("the checkout flow shows no banner", () => {
   const markup = renderToStaticMarkup(
     <PathnameContext.Provider value="/checkout">
-      <TopBanner channels={[telegram]} text={TEXT} />
+      <TopBanner channels={channelsWithIcons([telegram])} text={TEXT} />
     </PathnameContext.Provider>,
   );
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEventListener } from "@reactuses/core/useEventListener";
 import { usePathname } from "next/navigation";
 import {
   createContext,
@@ -8,6 +7,7 @@ import {
   Suspense,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -99,27 +99,26 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
     [activeOverlay],
   );
 
-  // Handle browser back gesture / button to close the overlay without leaving the page
-  const handlePopState = useCallback(() => {
-    if (activeOverlay) {
+  // Plain listeners: `useEventListener` of @reactuses/core brings a deep comparison along, 4 KB on every page.
+  useEffect(() => {
+    if (activeOverlay === null) return;
+    // The browser's back gesture or button closes the overlay without leaving the page.
+    const closeOnBack = () => {
       historyPushedRef.current = false;
       setActiveOverlay(null);
-    }
-  }, [activeOverlay]);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeOverlay();
+    };
 
-  useEventListener("popstate", handlePopState);
+    window.addEventListener("popstate", closeOnBack);
+    window.addEventListener("keydown", closeOnEscape);
 
-  // Handle ESC key to dismiss current overlay
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape" && activeOverlay) {
-        closeOverlay();
-      }
-    },
-    [activeOverlay, closeOverlay],
-  );
-
-  useEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("popstate", closeOnBack);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [activeOverlay, closeOverlay]);
 
   const value = useMemo<OverlayContextValue>(
     () => ({

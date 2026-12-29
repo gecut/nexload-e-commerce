@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { RouterProvider } from "react-aria-components";
 
 import { AccountGateProvider } from "@/modules/auth/client";
-import { CartDrawer, CartProvider } from "@/modules/carts";
+import { CartProvider, DeferredCartDrawer } from "@/modules/carts";
 import { signedOutEvent } from "@/shared/lib";
 import { OverlayProvider, PersianLocaleProvider } from "@/shared/ui";
 
@@ -36,7 +36,7 @@ export function StorefrontProviders({ children }: StorefrontProvidersProps) {
           <AccountGateProvider>
             <CartProvider>
               {children}
-              <CartDrawer />
+              <DeferredCartDrawer />
             </CartProvider>
           </AccountGateProvider>
         </OverlayProvider>

@@ -89,7 +89,8 @@ const enterSide = (slot: HeroCutout["slot"]) => (slot % 2 === 1 ? "end" : "start
  */
 export function HeroCutouts({ variant }: { variant: HeroVariant }) {
   return (
-    <div className="pointer-events-none absolute inset-0 select-none">
+    // contain-paint: the cutouts slide in from outside of the hero, and the browser would count that as a layout shift.
+    <div className="pointer-events-none absolute inset-0 select-none contain-paint">
       {heroCutouts.map((cutout) => {
         const size = cutoutSize(cutout.size, variant);
 

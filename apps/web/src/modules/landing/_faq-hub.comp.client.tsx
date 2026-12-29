@@ -6,9 +6,9 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import type { ContactChannel } from "@/modules/contact-channels";
+import type { ContactChannelWithIcon } from "@/modules/contact-channels";
 
-import { channelDisplayText, ChannelIcon } from "@/modules/contact-channels";
+import { channelDisplayText } from "@/modules/contact-channels";
 import { BRAND_NAME, formatPaddedNumber } from "@/shared/lib";
 import { CmsRichText, Ltr, SectionHeader } from "@/shared/ui";
 
@@ -31,12 +31,12 @@ const FAQ_CATEGORIES: readonly FaqCategory[] = [
 
 export type FaqHubProps = {
   faqs: LandingData["faqs"];
-  supportChannel?: ContactChannel | null;
+  supportChannel?: ContactChannelWithIcon | null;
 };
 
 type SupportCardProps = {
   className?: string;
-  supportChannel?: ContactChannel | null;
+  supportChannel?: ContactChannelWithIcon | null;
 };
 
 function SupportCard({ className = "", supportChannel }: SupportCardProps) {
@@ -77,10 +77,7 @@ function SupportCard({ className = "", supportChannel }: SupportCardProps) {
             size="sm"
             variant="outline"
           >
-            <ChannelIcon
-              className="text-muted size-3.5"
-              kind={supportChannel.kind}
-            />
+            <span className="text-muted [&_svg]:size-3.5">{supportChannel.icon}</span>
             <Ltr>{channelDisplayText(supportChannel)}</Ltr>
           </Button>
         ) : null}

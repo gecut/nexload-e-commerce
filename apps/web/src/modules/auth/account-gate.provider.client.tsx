@@ -2,13 +2,18 @@
 
 import type { ReactNode } from "react";
 
+import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
 
 import type { AccountGateRequest, OpenAccountGate } from "@/shared/lib/client";
 
-import { AccountGateContext } from "@/shared/lib/client";
+import { AccountGateContext, useAfterLoad } from "@/shared/lib/client";
 
-import { AccountGateDialog } from "./_account-gate-dialog.comp.client";
+// The dialog holds the whole sign-in form, so it comes after the page or with the first request.
+const AccountGateDialog = dynamic(
+  () => import("./_account-gate-dialog.comp.client").then((module) => module.AccountGateDialog),
+  { ssr: false },
+);
 
 /**
  * Mounts the storefront's single account gate and serves `useAccountGate()` to everything below it.
@@ -27,6 +32,7 @@ import { AccountGateDialog } from "./_account-gate-dialog.comp.client";
 export function AccountGateProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<AccountGateRequest | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const afterLoad = useAfterLoad();
 
   const open = useCallback<OpenAccountGate>((next) => {
     setRequest(next);
@@ -41,12 +47,14 @@ export function AccountGateProvider({ children }: { children: ReactNode }) {
   return (
     <AccountGateContext.Provider value={open}>
       {children}
-      <AccountGateDialog
-        isOpen={isOpen}
-        onOpenChange={setOpen}
-        onSignedIn={signedIn}
-        reason={request?.reason ?? null}
-      />
+      {afterLoad || request !== null ? (
+        <AccountGateDialog
+          isOpen={isOpen}
+          onOpenChange={setOpen}
+          onSignedIn={signedIn}
+          reason={request?.reason ?? null}
+        />
+      ) : null}
     </AccountGateContext.Provider>
   );
 }
