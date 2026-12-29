@@ -243,7 +243,7 @@ test(
     );
 
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -281,7 +281,7 @@ test(
       response.status, 401
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -332,7 +332,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -351,7 +351,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
     assert.deepEqual(
       errorEvents(), []
@@ -373,7 +373,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
     assert.deepEqual(
       errorEvents(), ["auth.sign_out.revoke"]

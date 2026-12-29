@@ -63,6 +63,16 @@ export function readGuestId (cookieHeader: string | null): { legacy: boolean; va
   return readWithFallback(cookieHeader, GUEST_COOKIE, LEGACY_GUEST_COOKIE);
 }
 
+/**
+ * The readable companion of a cookie that scripts cannot read. It holds `1` and lives exactly as long, so the storefront
+ * knows without a call whether there is a session or a guest cart to load. It proves nothing: the API never reads it.
+ * `apps/web/src/shared/lib/visitor-hint.util.ts` reads it.
+ */
+export function hintCookieHeader (attributes: CookieAttributes, maxAgeSeconds: number): string {
+  return setCookieHeader({ ...attributes, name: `${attributes.name}_set`, }, maxAgeSeconds > 0 ? "1" : "", maxAgeSeconds)
+    .replace("; HttpOnly", "");
+}
+
 /** The scope of a cookie: every `Set-Cookie` of one name carries the same attributes, whatever its value. */
 export type CookieAttributes = { domain: string; name: string; secure: boolean };
 

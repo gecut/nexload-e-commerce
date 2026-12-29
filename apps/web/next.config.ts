@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     root: path.resolve(process.cwd(), "../.."),
   },
   cacheComponents: true,
+  // A link loads the shell that its route shares, and a stored page of its own URL replaces that shell after the first visit.
+  partialPrefetching: true,
   cacheLife: {
     catalog: { expire: 3_600, revalidate: 300, stale: 60 },
     content: { expire: 86_400, revalidate: 3_600, stale: 300 },

@@ -14,6 +14,7 @@ import {
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
 import { useCartDrawerState } from "./_drawer-state.hook.client";
+import { CartFirstLoad } from "./_first-load.comp.client";
 import {
   type CartAddItemInput,
   type CartMutations,
@@ -79,7 +80,10 @@ export type CartProviderProps = {
   children: ReactNode;
 };
 
-/** Holds the cart. It does not fetch on mount: `CartSeed` hands it the cart the server loaded. */
+/**
+ * Holds the cart. The browser loads it, so that no page has to wait for a visitor's cookie and every public page can be
+ * stored complete. The cart page alone seeds it from the server (`CartSeed`).
+ */
 export function CartProvider({ children }: CartProviderProps) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
   // Mirrors the reducer state synchronously, so two clicks in one frame read each other's quantity.
@@ -103,7 +107,7 @@ export function CartProvider({ children }: CartProviderProps) {
     dispatch(action);
   }, []);
 
-  const { ensureReady, lineQueue, refreshCart, seed } = useCartServerSync({
+  const { ensureReady, lineQueue, loadFirst, refreshCart, seed } = useCartServerSync({
     apply,
     serverCartRef,
     stateRef,
@@ -207,7 +211,10 @@ export function CartProvider({ children }: CartProviderProps) {
 
   return (
     <CartSeedContext.Provider value={seed}>
-      <CartContext.Provider value={value}>{children}</CartContext.Provider>
+      <CartContext.Provider value={value}>
+        <CartFirstLoad load={loadFirst} />
+        {children}
+      </CartContext.Provider>
     </CartSeedContext.Provider>
   );
 }

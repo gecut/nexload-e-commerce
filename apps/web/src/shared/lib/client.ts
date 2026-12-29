@@ -18,4 +18,5 @@ export { logBrowserError, logBrowserFailure } from "./logging.service.client";
 export { usePagedList } from "./paged-list.hook.client";
 export { usePassedMoment } from "./passed-moment.hook.client";
 export { useVisitEvent } from "./visit-event.hook.client";
+export { type VisitorHint, visitorHint } from "./visitor-hint.util";
 export { useWishlist, type WishlistToggleResult } from "./wishlist.hook.client";

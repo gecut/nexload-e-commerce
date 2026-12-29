@@ -3,7 +3,7 @@
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 
 import { signedInEvent, signedOutEvent } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi, readableApiError, visitorHint } from "@/shared/lib/client";
 
 import type {
   CartAction,
@@ -14,6 +14,8 @@ import type {
 
 import { type CartLineQueue, createCartLineQueue } from "./_sync.service";
 
+const emptyCart: CartData = { id: "", items: [], subtotal: 0 };
+
 export type CartServerSyncInput = {
   apply: (action: CartAction) => void;
   /** The newest cart the API returned; `send` reads line ids from it, ahead of the reducer. */
@@ -22,7 +24,7 @@ export type CartServerSyncInput = {
   stateRef: RefObject<CartState>;
 };
 
-/** Server sync of the cart: the line queue, the load, the signed-out reset and the seed. */
+/** Server sync of the cart: the line queue, the first load, the signed-out reset and the seed. */
 export function useCartServerSync({
   apply,
   serverCartRef,
@@ -131,5 +133,15 @@ export function useCartServerSync({
     [apply, stateRef],
   );
 
-  return { ensureReady, lineQueue, refreshCart, seed };
+  /**
+   * The first load of a page. A visitor without a session and without a guest cookie has no cart, and asking for one
+   * would make the API create a guest for everybody who only looks.
+   */
+  const loadFirst = useCallback(() => {
+    if (stateRef.current.status !== "idle") return;
+    if (visitorHint(document.cookie).cart) void loadCart();
+    else seed(emptyCart);
+  }, [loadCart, seed, stateRef]);
+
+  return { ensureReady, lineQueue, loadFirst, refreshCart, seed };
 }
