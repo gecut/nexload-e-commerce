@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Avoid multi-gigabyte disk cache accumulation in dev; use fast in-memory compilation
     turbopackFileSystemCacheForDev: false,
+    // The `instant()` tests need it (scripts/rig). It stays off everywhere else, the container image included.
+    exposeTestingApiInProductionBuild: process.env.WEB_TESTING_API === "1",
   },
   async headers() {
     const immutable = "public, max-age=31536000, immutable";

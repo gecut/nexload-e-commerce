@@ -65,8 +65,8 @@ with every phase that does not depend on the answer.
 
 | # | Question | Recommendation | State |
 | - | -------- | -------------- | ----- |
-| 1 | Can the four `revalidate=false` pages (`/`, `/shop`, `/blogs`, `/privacy`) receive real content after a deploy? | Settled in Phase 0 | open |
-| 2 | LCP, INP, CLS and behaviour under load: no number exists. | Settled in Phase 0 | open |
+| 1 | Can the four `revalidate=false` pages (`/`, `/shop`, `/blogs`, `/privacy`) receive real content after a deploy? | Yes, see "Proof of the central assumption" | settled |
+| 2 | LCP, INP, CLS and behaviour under load: no number exists. | See "Baseline" | settled |
 | 3 | What compresses HTML, RSC and JavaScript at the real edge? `compress: false`, and nothing in the repository says. | Owner checks the edge: `curl -sI -H 'accept-encoding: br, gzip' https://<shop>/` | for the owner |
 
 ## What was known before the start (commit `c681c208`)
@@ -111,12 +111,12 @@ after cache warming phase" stands 12 times in the build log (14 after the experi
 
 ## Phase 0: ground, baseline and proof
 
-- [ ] 0.1 Skills `next-partial-prefetching-adoption`, `next-cache-components-optimizer` present, committed alone.
-- [ ] 0.2 Machine: Node 24, pnpm of `package.json`, Bun 1.4.4, PostgreSQL started.
-- [ ] 0.3 Gates on the untouched checkout, failures recorded before the first change.
-- [ ] 0.4 Real stack in production mode (seed `demo`, standalone web, compressing proxy, production limits).
-- [ ] 0.5 Proof of the central assumption, for the four pages and for the generic shells, flag off and on.
-- [ ] 0.6 Rig and baseline: home, listing, category, product, article, cart; phone and desktop; cold and warm; median and
+- [x] 0.1 Skills `next-partial-prefetching-adoption`, `next-cache-components-optimizer` present, committed alone.
+- [x] 0.2 Machine: Node 24, pnpm of `package.json`, Bun 1.4.4, PostgreSQL started.
+- [x] 0.3 Gates on the untouched checkout, failures recorded before the first change.
+- [x] 0.4 Real stack in production mode (seed `demo`, standalone web, compressing proxy, production limits).
+- [x] 0.5 Proof of the central assumption, for the four pages and for the generic shells, flag off and on.
+- [x] 0.6 Rig and baseline: home, listing, category, product, article, cart; phone and desktop; cold and warm; median and
       spread; TTFB, LCP, CLS, INP proxy, transferred HTML/RSC/JS, shell bytes, CMS/API requests per navigation, memory
       and latency under load; a visitor without cookies and one with a guest cart. `instant()` tests in a separate test
       build switched by an environment variable that is off by default.
@@ -188,4 +188,168 @@ was not measured or not reproduced.
 ---
 
 # Results and decisions
+
+## Phase 0 results
+
+### Skills and machine (0.1, 0.2)
+
+- Both skills installed with `skills add` and committed alone. The newer installer rewrote the whole `skills-lock.json` in
+  its version 2 format; the committed lock keeps format 1 and gains only the two entries.
+- 4 CPU, 16 GB, Node 24.24.0 (production image: 24.16.0), pnpm 10.26.0, Bun 1.4.4 (machine: 1.4.5, not used), PostgreSQL
+  16.16 (CI: 17), Chrome for Testing 159. No Docker daemon.
+- Reproduced production limits of the web container: 1 CPU and 512 MB through cgroups, 384 MB heap. Not reproduced: the
+  shared host, swap settings, the real edge, Meilisearch (search uses its Postgres path).
+
+### Gates on the untouched checkout (0.3)
+
+Green: boundaries, cycles, schema coverage, adoption, doctrine names, brand, env check, env audit, types (35 s), lint
+(60 s), `build:ci` (109 s), tests of schema (251), contracts (79), observability (17), api (263), web (877).
+
+`bun test` in `apps/cms`: 1575 pass, 3 skip, **1 fail before any change**: `home-page-tags.global.integration.test.ts`,
+"only a publish tells the storefront to read the home page again" (`catalog` arrives where nothing is expected). Alone it
+passes. Another test of the same process sends its tags through the mocked `fetch`, so this is a leak between test files,
+not a product fault.
+
+### Real stack (0.4)
+
+`apps/web/scripts/rig`: `pnpm --filter web rig prepare | build <name> | up <name> | web <name> | down`. Own ports (43xx), so
+a web build finds no CMS on the default address. HTTP/2 edge with Brotli 4 or gzip 5 before web and API, a media host, and
+counting relays web to CMS, web to API and API to CMS.
+
+### Proof of the central assumption (0.5): yes
+
+Build without a CMS, then the seeded CMS. "Stored" is the page cache on disk after the deploy.
+
+| Build | `/`, `/shop`, `/blogs`, `/privacy` | Product, category, article | Generic shells |
+| --- | --- | --- | --- |
+| As it was | Never replaced, not after visits, not after the tags | Never stored | Never replaced, empty |
+| `partialPrefetching: true` alone | Never replaced | Never stored | Never replaced |
+| Fallback profile + `generateStaticParams`, flag off | Real menu, footer and content | Never stored | Real footer |
+| Fallback profile + `generateStaticParams`, flag on | Real menu, footer and content | Stored after the first visit | Real footer; the menu waits for `usePathname` (Phase 2) |
+
+Why, from the code of Next.js 16.5 (`build/templates/app-page-runtime.js`, `server/use-cache/use-cache-wrapper.js`):
+
+1. When the CMS fails, the chrome and the home page fall back to `volatile` (`expire: 60`). An `expire` under 300 leaves
+   the entry out of the prerender. The page is then stored **without its tags and with `revalidate: false`**, so neither
+   a tag nor time ever reaches it. A fallback profile with `expire: 300`, `stale: 300` and a short `revalidate` enters the
+   prerender, hands the page its tags and its lifetime, and the first request after that time replaces it.
+2. The same change removes all 12 "Unexpected cache miss after cache warming phase" errors: the short-lived entry was
+   there in the first pass of the prerender and left out of the second.
+3. A generic shell is upgraded to a page of its own URL only when the route exports `generateStaticParams`, which must
+   return at least one value. Without a CMS that is a placeholder that ends in `notFound()` and reads nothing.
+4. The first visitor of a page from the image still gets the fallback, because the resumed render reuses the data stored
+   with the page. Only the warm-up, or an image older than `expire`, spares the first visitor.
+5. After a tag, Next.js reads the stale cached functions again while it renders the page anew, so page and data agree.
+
+Seen once in about 40 rounds and not reproduced: after the tags all pages were stored with the fallback chrome, which is
+what a failed CMS call at that moment does. The cause of that call is not known. The danger is real in any case: **a
+fallback must never replace good content** (task of Phase 5).
+
+A missing product answers 200, on the first and on every later visit, and is never stored.
+
+### Baseline (0.6)
+
+`pnpm --filter web measure [pages|deploy|navigation|load|shells] [--runs=3] [--out=<name>]`; raw numbers in
+`apps/web/scripts/rig/results/2026-12-29-before.json`. Median (lowest to highest) of three runs, a new browser each time.
+Phone: 390 px, CPU four times slower, 150 ms and 1.6 Mbit/s. Desktop: 40 ms and 10 Mbit/s. `deploy` is the first visitor
+five seconds after a new container turned healthy, on the phone. `Interaction` is the longest event of one press on the
+menu button. The whole set takes about eleven minutes, a single part between half a minute and four.
+
+Limits of the rig: throttling happens in the browser, and the edge of the rig does not follow HTTP/2 priorities, so style
+sheets, fonts and scripts share the line equally. An edge that does shows earlier first paints, before and after alike.
+
+**deploy**
+
+| | TTFB ms | HTML done ms | FCP ms | LCP ms | CLS |
+| --- | --- | --- | --- | --- | --- |
+| home | 237 (217–245) | 2837 (2816–2915) | 3772 (3712–3808) | 5796 (5648–5824) | 0.382 |
+| listing | 216 (214–286) | 2501 (2494–2601) | 3868 (3812–3968) | 6868 (6244–7192) | 0 |
+| category | 247 (204–284) | 2523 (2483–2548) | 4228 (4016–4440) | 6308 (6308–6312) | 0 |
+| product | 239 (225–251) | 2488 (2477–2508) | 4272 (4220–4308) | 5772 (5452–5884) | 0 |
+| article | 244 (241–254) | 1999 (1957–2015) | 4120 (3964–4176) | 5464 (5360–5816) | 0 |
+| cart | 220 (209–248) | 1269 (1161–1339) | 3520 (3492–3540) | 5036 (4624–5040) | 0.067 |
+
+**load**
+
+| | Pages/s | p50 ms | p95 ms | Memory MB | Peak MB | Failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| idle | – | – | – | 170 | 179 | – |
+| pages | 23 | 901 | 1109 | 234 | 235 | 0 |
+| new filters | 16 | 1309 | 1606 | 276 | 276 | 0 |
+
+**navigation**
+
+| | Frame ms | Content ms | RSC before click KB | RSC after click KB | API calls per page | API calls per click | CMS calls per click |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| visitor: home to listing | 349 (212–581) | 1386 (1122–1499) | 11 (6.077–11) | 8.742 (8.741–14) | 0 | 0 | 0 |
+| visitor: listing to product | 296 (289–300) | 1032 (981–1095) | 16 | 7.822 (7.796–7.846) | 0 | 0 | 0 |
+| visitor: product to category | 348 (324–423) | 1047 (887–1129) | 13 | 5.789 (5.789–5.928) | 0 | 0 | 0 (0–1) |
+| visitor: magazine to article | 152 (138–221) | 696 (654–721) | 8.442 (8.42–8.442) | 6.163 (6.063–6.381) | 0 | 0 | 0 (0–1) |
+| guest cart: home to listing | 335 (321–401) | 1396 (1135–1473) | 6.1 (6.077–11) | 15 (8.856–15) | 1 | 0 | 0 (0–2) |
+| guest cart: listing to product | 317 (295–390) | 1051 (1009–1130) | 16 | 8.137 (7.801–8.16) | 1 | 0 | 0 |
+| guest cart: product to category | 371 (351–416) | 1005 (983–1057) | 13 | 5.785 (5.784–5.788) | 1 | 0 | 0 |
+| guest cart: magazine to article | 203 (153–223) | 680 (668–721) | 8.42 (8.42–8.442) | 6.063 (6.062–6.179) | 1 | 0 | 0 (0–1) |
+
+**pages**
+
+| | TTFB ms | FCP ms | LCP ms | CLS | Interaction ms | HTML KB | RSC KB | JS KB | CSS KB | Font KB | Image KB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phone home | 155 (154–156) | 3484 (3484–3524) | 5548 (5528–5624) | 0 | 640 (640–1032) | 32 | 11 | 465 | 61 | 79 | 95 |
+| phone listing | 155 (154–158) | 3608 (3596–3620) | 6808 (3596–7092) | 0 | 680 (656–776) | 30 | 16 (6.621–16) | 478 | 61 | 79 | 126 |
+| phone category | 155 (154–157) | 4052 (4012–4080) | 6008 (5832–7464) | 0 | 616 (400–696) | 27 | 18 | 478 | 61 | 79 | 69 (69–78) |
+| phone product | 155 (154–156) | 3942 (3864–4020) | 4020 (4020–5816) | 0 | 824 (424–872) | 27 | 0 (0–13) | 471 | 61 | 79 | 21 (8.305–30) |
+| phone article | 156 (155–162) | 3824 (3764–3832) | 5208 (5084–5348) | 0 | 480 (408–1112) | 22 | 8.737 (8.715–8.737) | 444 | 61 | 79 | 47 (47–57) |
+| phone cart | 157 (156–160) | 3368 (3336–3388) | 4704 (4680–4868) | 0.067 | 448 (320–488) | 16 | 16 | 450 | 61 | 79 | 10 |
+| desktop home | 44 | 680 (632–756) | 1340 (1100–1428) | 0.019 (0.009–0.019) | 168 (136–184) | 32 | 24 (23–24) | 512 | 61 | 79 | 110 (100–110) |
+| desktop listing | 45 (44–45) | 656 (648–680) | 1576 (1544–1676) | 0 | 120 (104–120) | 30 | 28 | 525 | 61 | 79 | 248 |
+| desktop category | 45 (44–46) | 984 (980–1004) | 1592 (1572–1604) | 0 | 80 (72–104) | 27 | 24 | 525 (524–525) | 61 | 79 | 90 |
+| desktop product | 46 (45–48) | 760 (672–968) | 1020 (988–1200) | 0 | 72 (64–88) | 27 | 20 | 518 | 61 | 79 | 42 |
+| desktop article | 46 (44–46) | 932 (632–932) | 1312 (1120–1332) | 0 | 56 | 22 | 21 (21–22) | 491 | 61 | 79 | 59 |
+| desktop cart | 47 (44–49) | 608 (600–628) | 1028 (1020–1064) | 0.004 | 56 (48–64) | 16 | 34 (33–35) | 498 | 61 | 79 | 23 |
+
+**shells**
+
+| | Bytes | Frame | gzip |
+| --- | --- | --- | --- |
+| /[slug] | 3794 | – | 1062 |
+| /about-us | 22561 | header main footer | 5781 |
+| /auth | 36032 | header main | 7523 |
+| /auth/complete-profile | 36638 | header main | 7635 |
+| /auth/login-otp | 14791 | – | 3453 |
+| /auth/login-password | 14840 | – | 3465 |
+| /auth/reset-password | 36942 | header main | 7727 |
+| /auth/verify | 14785 | – | 3450 |
+| /blogs | 14325 | header main footer | 3827 |
+| /blogs/[slug] | 3887 | – | 1073 |
+| /cart | 15951 | header main footer | 4170 |
+| /checkout | 15955 | header main footer | 4178 |
+| /contact | 16034 | header main footer | 4232 |
+| /cooperation | 25798 | header main footer | 5957 |
+| / | 16173 | header main footer | 4195 |
+| /payment/result | 15976 | header main footer | 4188 |
+| /preview/home | 16521 | header main footer | 4296 |
+| /privacy | 14746 | header main footer | 3932 |
+| /profile | 15923 | header main footer | 4160 |
+| /profile/addresses | 15923 | header main footer | 4160 |
+| /profile/notifications | 15923 | header main footer | 4160 |
+| /profile/orders | 15923 | header main footer | 4160 |
+| /profile/orders/[id] | 4943 | – | 1433 |
+| /profile/orders/[id]/receipt | 4366 | main | 1359 |
+| /profile/wish-list | 15923 | header main footer | 4160 |
+| /returns | 14746 | header main footer | 3932 |
+| /shop | 19779 | header main footer | 4768 |
+| /shop/[slug] | 4073 | – | 1096 |
+| /shop/c/[slug] | 4073 | – | 1096 |
+| /shop/c/[slug]/page/[page] | 4073 | – | 1096 |
+| /terms | 14746 | header main footer | 3932 |
+
+What the numbers say:
+
+1. **The phone waits for files, not for the server.** The HTML is complete after 0.3 s; the first paint comes after 3.4 to
+   4.1 s and the largest paint after 4.0 to 6.8 s. 444 to 478 KB of compressed JavaScript, 61 KB of CSS and 79 KB of fonts
+   share the line.
+2. One press on the menu costs 450 to 820 ms on the phone.
+3. After a deploy the HTML needs 1.3 to 2.8 s instead of 0.3 s, and the home page jumps (CLS 0.38).
+4. One CPU serves 23 pages per second, because every page of every visitor is rendered in part on each request.
+5. A click shows the next frame after 150 to 370 ms and its content after 0.7 to 1.4 s.
 

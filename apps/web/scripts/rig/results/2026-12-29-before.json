@@ -1,0 +1,1617 @@
+{
+ "shells": {
+  "/[slug]": {
+   "bytes": 3794,
+   "frame": "",
+   "gzip": 1062
+  },
+  "/about-us": {
+   "bytes": 22561,
+   "frame": "header main footer",
+   "gzip": 5781
+  },
+  "/auth": {
+   "bytes": 36032,
+   "frame": "header main",
+   "gzip": 7523
+  },
+  "/auth/complete-profile": {
+   "bytes": 36638,
+   "frame": "header main",
+   "gzip": 7635
+  },
+  "/auth/login-otp": {
+   "bytes": 14791,
+   "frame": "",
+   "gzip": 3453
+  },
+  "/auth/login-password": {
+   "bytes": 14840,
+   "frame": "",
+   "gzip": 3465
+  },
+  "/auth/reset-password": {
+   "bytes": 36942,
+   "frame": "header main",
+   "gzip": 7727
+  },
+  "/auth/verify": {
+   "bytes": 14785,
+   "frame": "",
+   "gzip": 3450
+  },
+  "/blogs": {
+   "bytes": 14325,
+   "frame": "header main footer",
+   "gzip": 3827
+  },
+  "/blogs/[slug]": {
+   "bytes": 3887,
+   "frame": "",
+   "gzip": 1073
+  },
+  "/cart": {
+   "bytes": 15951,
+   "frame": "header main footer",
+   "gzip": 4170
+  },
+  "/checkout": {
+   "bytes": 15955,
+   "frame": "header main footer",
+   "gzip": 4178
+  },
+  "/contact": {
+   "bytes": 16034,
+   "frame": "header main footer",
+   "gzip": 4232
+  },
+  "/cooperation": {
+   "bytes": 25798,
+   "frame": "header main footer",
+   "gzip": 5957
+  },
+  "/": {
+   "bytes": 16173,
+   "frame": "header main footer",
+   "gzip": 4195
+  },
+  "/payment/result": {
+   "bytes": 15976,
+   "frame": "header main footer",
+   "gzip": 4188
+  },
+  "/preview/home": {
+   "bytes": 16521,
+   "frame": "header main footer",
+   "gzip": 4296
+  },
+  "/privacy": {
+   "bytes": 14746,
+   "frame": "header main footer",
+   "gzip": 3932
+  },
+  "/profile": {
+   "bytes": 15923,
+   "frame": "header main footer",
+   "gzip": 4160
+  },
+  "/profile/addresses": {
+   "bytes": 15923,
+   "frame": "header main footer",
+   "gzip": 4160
+  },
+  "/profile/notifications": {
+   "bytes": 15923,
+   "frame": "header main footer",
+   "gzip": 4160
+  },
+  "/profile/orders": {
+   "bytes": 15923,
+   "frame": "header main footer",
+   "gzip": 4160
+  },
+  "/profile/orders/[id]": {
+   "bytes": 4943,
+   "frame": "",
+   "gzip": 1433
+  },
+  "/profile/orders/[id]/receipt": {
+   "bytes": 4366,
+   "frame": "main",
+   "gzip": 1359
+  },
+  "/profile/wish-list": {
+   "bytes": 15923,
+   "frame": "header main footer",
+   "gzip": 4160
+  },
+  "/returns": {
+   "bytes": 14746,
+   "frame": "header main footer",
+   "gzip": 3932
+  },
+  "/shop": {
+   "bytes": 19779,
+   "frame": "header main footer",
+   "gzip": 4768
+  },
+  "/shop/[slug]": {
+   "bytes": 4073,
+   "frame": "",
+   "gzip": 1096
+  },
+  "/shop/c/[slug]": {
+   "bytes": 4073,
+   "frame": "",
+   "gzip": 1096
+  },
+  "/shop/c/[slug]/page/[page]": {
+   "bytes": 4073,
+   "frame": "",
+   "gzip": 1096
+  },
+  "/terms": {
+   "bytes": 14746,
+   "frame": "header main footer",
+   "gzip": 3932
+  }
+ },
+ "pages": {
+  "phone home": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6171875,
+    "median": 60.5703125,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 3524,
+    "median": 3484,
+    "min": 3484
+   },
+   "fontKb": {
+    "max": 79.068359375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 319.30000000004657,
+    "median": 319.19999999995343,
+    "min": 317.80000000004657
+   },
+   "htmlKb": {
+    "max": 32.3544921875,
+    "median": 32.345703125,
+    "min": 32.345703125
+   },
+   "imageKb": {
+    "max": 94.71875,
+    "median": 94.6962890625,
+    "min": 94.6962890625
+   },
+   "interaction": {
+    "max": 1032,
+    "median": 640,
+    "min": 640
+   },
+   "lcp": {
+    "max": 5624,
+    "median": 5548,
+    "min": 5528
+   },
+   "rscKb": {
+    "max": 11.298828125,
+    "median": 11.2763671875,
+    "min": 11.2763671875
+   },
+   "scriptKb": {
+    "max": 465.423828125,
+    "median": 465.267578125,
+    "min": 465.2568359375
+   },
+   "ttfb": {
+    "max": 156.30000000004657,
+    "median": 154.60000000009313,
+    "min": 154.30000000004657
+   },
+   "lcpElement": "IMG alhost:4300/_assets/shop/hero-main-640-adec0c87c89a38bc.webp"
+  },
+  "phone listing": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5380859375,
+    "median": 60.533203125,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 3620,
+    "median": 3608,
+    "min": 3596
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 303.60000000009313,
+    "median": 301.70000000018626,
+    "min": 299.69999999995343
+   },
+   "htmlKb": {
+    "max": 30.1806640625,
+    "median": 30.1806640625,
+    "min": 30.1806640625
+   },
+   "imageKb": {
+    "max": 125.908203125,
+    "median": 125.8857421875,
+    "min": 125.8857421875
+   },
+   "interaction": {
+    "max": 776,
+    "median": 680,
+    "min": 656
+   },
+   "lcp": {
+    "max": 7092,
+    "median": 6808,
+    "min": 3596
+   },
+   "rscKb": {
+    "max": 16.083984375,
+    "median": 16.083984375,
+    "min": 6.62109375
+   },
+   "scriptKb": {
+    "max": 478.080078125,
+    "median": 478.0478515625,
+    "min": 477.93359375
+   },
+   "ttfb": {
+    "max": 158,
+    "median": 154.5,
+    "min": 153.9000000001397
+   },
+   "lcpElement": "IMG 4303/media/seed-products-zip-hoodie-loose-front-640x640.webp"
+  },
+  "phone category": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 4080,
+    "median": 4052,
+    "min": 4012
+   },
+   "fontKb": {
+    "max": 79.068359375,
+    "median": 79.068359375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 289.70000000018626,
+    "median": 289.39999999990687,
+    "min": 288.5
+   },
+   "htmlKb": {
+    "max": 27.404296875,
+    "median": 27.404296875,
+    "min": 27.404296875
+   },
+   "imageKb": {
+    "max": 78.0126953125,
+    "median": 68.6708984375,
+    "min": 68.611328125
+   },
+   "interaction": {
+    "max": 696,
+    "median": 616,
+    "min": 400
+   },
+   "lcp": {
+    "max": 7464,
+    "median": 6008,
+    "min": 5832
+   },
+   "rscKb": {
+    "max": 17.5908203125,
+    "median": 17.568359375,
+    "min": 17.568359375
+   },
+   "scriptKb": {
+    "max": 478.0361328125,
+    "median": 478.0166015625,
+    "min": 478.0146484375
+   },
+   "ttfb": {
+    "max": 157.39999999990687,
+    "median": 154.80000000004657,
+    "min": 153.9000000001397
+   },
+   "lcpElement": "IMG 4303/media/seed-products-zip-hoodie-loose-front-640x640.webp"
+  },
+  "phone product": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5751953125,
+    "median": 60.54296875,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 4020,
+    "median": 3942,
+    "min": 3864
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 288.5,
+    "median": 288.0999999998603,
+    "min": 287.10000000009313
+   },
+   "htmlKb": {
+    "max": 27.3203125,
+    "median": 27.3203125,
+    "min": 27.3203125
+   },
+   "imageKb": {
+    "max": 30.4072265625,
+    "median": 20.6787109375,
+    "min": 8.3046875
+   },
+   "interaction": {
+    "max": 872,
+    "median": 824,
+    "min": 424
+   },
+   "lcp": {
+    "max": 5816,
+    "median": 4020,
+    "min": null,
+    "note": "one run reported no LCP; kept out of the range"
+   },
+   "rscKb": {
+    "max": 13.134765625,
+    "median": 0,
+    "min": 0
+   },
+   "scriptKb": {
+    "max": 471.474609375,
+    "median": 471.4541015625,
+    "min": 471.4501953125
+   },
+   "ttfb": {
+    "max": 155.9000000001397,
+    "median": 154.5,
+    "min": 154.0999999998603
+   },
+   "lcpElement": "IMG 303/media/seed-products-canvas-tote-bag-front-1000x1000.webp"
+  },
+  "phone article": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.54296875,
+    "median": 60.5107421875,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 3832,
+    "median": 3824,
+    "min": 3764
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 268.9000000001397,
+    "median": 260.19999999995343,
+    "min": 258.60000000009313
+   },
+   "htmlKb": {
+    "max": 21.6552734375,
+    "median": 21.6552734375,
+    "min": 21.6552734375
+   },
+   "imageKb": {
+    "max": 57.0234375,
+    "median": 47.2724609375,
+    "min": 47.212890625
+   },
+   "interaction": {
+    "max": 1112,
+    "median": 480,
+    "min": 408
+   },
+   "lcp": {
+    "max": 5348,
+    "median": 5208,
+    "min": 5084
+   },
+   "rscKb": {
+    "max": 8.7373046875,
+    "median": 8.7373046875,
+    "min": 8.71484375
+   },
+   "scriptKb": {
+    "max": 444.0380859375,
+    "median": 443.9384765625,
+    "min": 443.8505859375
+   },
+   "ttfb": {
+    "max": 162,
+    "median": 155.9000000001397,
+    "min": 154.80000000004657
+   },
+   "lcpElement": "IMG calhost:4303/media/seed-blog-care-for-ceramics-1280x800.webp"
+  },
+  "phone cart": {
+   "cls": {
+    "max": 0.067,
+    "median": 0.067,
+    "min": 0.067
+   },
+   "cssKb": {
+    "max": 60.54296875,
+    "median": 60.54296875,
+    "min": 60.54296875
+   },
+   "fcp": {
+    "max": 3388,
+    "median": 3368,
+    "min": 3336
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 241.39999999990687,
+    "median": 236.29999999981374,
+    "min": 232.39999999990687
+   },
+   "htmlKb": {
+    "max": 15.9384765625,
+    "median": 15.9384765625,
+    "min": 15.9384765625
+   },
+   "imageKb": {
+    "max": 10.4658203125,
+    "median": 10.443359375,
+    "min": 10.443359375
+   },
+   "interaction": {
+    "max": 488,
+    "median": 448,
+    "min": 320
+   },
+   "lcp": {
+    "max": 4868,
+    "median": 4704,
+    "min": 4680
+   },
+   "rscKb": {
+    "max": 15.91015625,
+    "median": 15.91015625,
+    "min": 15.91015625
+   },
+   "scriptKb": {
+    "max": 449.9521484375,
+    "median": 449.8134765625,
+    "min": 449.7626953125
+   },
+   "ttfb": {
+    "max": 160,
+    "median": 156.79999999981374,
+    "min": 156.0999999998603
+   },
+   "lcpElement": "P ده‌اید. از فروشگاه شروع کنید، یا یکی از دسته‌ها را باز کنید."
+  },
+  "desktop home": {
+   "cls": {
+    "max": 0.019,
+    "median": 0.019,
+    "min": 0.009
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.5302734375
+   },
+   "fcp": {
+    "max": 756,
+    "median": 680,
+    "min": 632
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 82,
+    "median": 79.69999999995343,
+    "min": 75.30000000004657
+   },
+   "htmlKb": {
+    "max": 32.3525390625,
+    "median": 32.345703125,
+    "min": 32.345703125
+   },
+   "imageKb": {
+    "max": 109.537109375,
+    "median": 109.537109375,
+    "min": 99.8173828125
+   },
+   "interaction": {
+    "max": 184,
+    "median": 168,
+    "min": 136
+   },
+   "lcp": {
+    "max": 1428,
+    "median": 1340,
+    "min": 1100
+   },
+   "rscKb": {
+    "max": 23.9375,
+    "median": 23.9375,
+    "min": 22.810546875
+   },
+   "scriptKb": {
+    "max": 511.927734375,
+    "median": 511.9052734375,
+    "min": 511.6533203125
+   },
+   "ttfb": {
+    "max": 44.4000000001397,
+    "median": 44.299999999813735,
+    "min": 44
+   },
+   "lcpElement": "IMG alhost:4300/_assets/shop/hero-side-320-e03ae8976dc5360a.webp"
+  },
+  "desktop listing": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6015625,
+    "median": 60.5107421875,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 680,
+    "median": 656,
+    "min": 648
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 79.0458984375,
+    "min": 78.9921875
+   },
+   "htmlEnd": {
+    "max": 388.5,
+    "median": 285.10000000009313,
+    "min": 83.4000000001397
+   },
+   "htmlKb": {
+    "max": 30.193359375,
+    "median": 30.1806640625,
+    "min": 30.1806640625
+   },
+   "imageKb": {
+    "max": 248.35546875,
+    "median": 248.3330078125,
+    "min": 248.3330078125
+   },
+   "interaction": {
+    "max": 120,
+    "median": 120,
+    "min": 104
+   },
+   "lcp": {
+    "max": 1676,
+    "median": 1576,
+    "min": 1544
+   },
+   "rscKb": {
+    "max": 27.974609375,
+    "median": 27.974609375,
+    "min": 27.974609375
+   },
+   "scriptKb": {
+    "max": 524.8056640625,
+    "median": 524.5546875,
+    "min": 524.529296875
+   },
+   "ttfb": {
+    "max": 45.300000000046566,
+    "median": 44.5,
+    "min": 44.199999999953434
+   },
+   "lcpElement": "IMG 3/media/seed-products-plain-cotton-tshirt-front-640x640.webp"
+  },
+  "desktop category": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6015625,
+    "median": 60.564453125,
+    "min": 60.54296875
+   },
+   "fcp": {
+    "max": 1004,
+    "median": 984,
+    "min": 980
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 78.9921875,
+    "min": 78.9921875
+   },
+   "htmlEnd": {
+    "max": 85.5,
+    "median": 81.80000000004657,
+    "min": 76.69999999995343
+   },
+   "htmlKb": {
+    "max": 27.41796875,
+    "median": 27.404296875,
+    "min": 27.404296875
+   },
+   "imageKb": {
+    "max": 90.1474609375,
+    "median": 90.1474609375,
+    "min": 90.1474609375
+   },
+   "interaction": {
+    "max": 104,
+    "median": 80,
+    "min": 72
+   },
+   "lcp": {
+    "max": 1604,
+    "median": 1592,
+    "min": 1572
+   },
+   "rscKb": {
+    "max": 24.1357421875,
+    "median": 24.1357421875,
+    "min": 24.11328125
+   },
+   "scriptKb": {
+    "max": 524.6611328125,
+    "median": 524.603515625,
+    "min": 524.408203125
+   },
+   "ttfb": {
+    "max": 46.300000000046566,
+    "median": 44.89999999990687,
+    "min": 44.199999999953434
+   },
+   "lcpElement": "IMG 4303/media/seed-products-zip-hoodie-loose-front-640x640.webp"
+  },
+  "desktop product": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6181640625,
+    "median": 60.5966796875,
+    "min": 60.5107421875
+   },
+   "fcp": {
+    "max": 968,
+    "median": 760,
+    "min": 672
+   },
+   "fontKb": {
+    "max": 79.0458984375,
+    "median": 78.9921875,
+    "min": 78.9921875
+   },
+   "htmlEnd": {
+    "max": 78.19999999995343,
+    "median": 72.69999999995343,
+    "min": 70.9000000001397
+   },
+   "htmlKb": {
+    "max": 27.3203125,
+    "median": 27.3203125,
+    "min": 27.3203125
+   },
+   "imageKb": {
+    "max": 41.9609375,
+    "median": 41.916015625,
+    "min": 41.9013671875
+   },
+   "interaction": {
+    "max": 88,
+    "median": 72,
+    "min": 64
+   },
+   "lcp": {
+    "max": 1200,
+    "median": 1020,
+    "min": 988
+   },
+   "rscKb": {
+    "max": 20.4501953125,
+    "median": 20.4501953125,
+    "min": 20.427734375
+   },
+   "scriptKb": {
+    "max": 518.1455078125,
+    "median": 517.9560546875,
+    "min": 517.7998046875
+   },
+   "ttfb": {
+    "max": 47.5,
+    "median": 45.89999999990687,
+    "min": 44.800000000046566
+   },
+   "lcpElement": "IMG 303/media/seed-products-canvas-tote-bag-front-1000x1000.webp"
+  },
+  "desktop article": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6015625,
+    "median": 60.564453125,
+    "min": 60.564453125
+   },
+   "fcp": {
+    "max": 932,
+    "median": 932,
+    "min": 632
+   },
+   "fontKb": {
+    "max": 78.9921875,
+    "median": 78.9921875,
+    "min": 78.9921875
+   },
+   "htmlEnd": {
+    "max": 69.89999999990687,
+    "median": 68.39999999990687,
+    "min": 68.10000000009313
+   },
+   "htmlKb": {
+    "max": 21.6552734375,
+    "median": 21.6552734375,
+    "min": 21.6552734375
+   },
+   "imageKb": {
+    "max": 59.4296875,
+    "median": 59.421875,
+    "min": 59.4072265625
+   },
+   "interaction": {
+    "max": 56,
+    "median": 56,
+    "min": 56
+   },
+   "lcp": {
+    "max": 1332,
+    "median": 1312,
+    "min": 1120
+   },
+   "rscKb": {
+    "max": 21.9921875,
+    "median": 20.8203125,
+    "min": 20.8203125
+   },
+   "scriptKb": {
+    "max": 491.1552734375,
+    "median": 491.09375,
+    "min": 491.04296875
+   },
+   "ttfb": {
+    "max": 46.199999999953434,
+    "median": 45.60000000009313,
+    "min": 43.800000000046566
+   },
+   "lcpElement": "IMG calhost:4303/media/seed-blog-care-for-ceramics-1280x800.webp"
+  },
+  "desktop cart": {
+   "cls": {
+    "max": 0.004,
+    "median": 0.004,
+    "min": 0.004
+   },
+   "cssKb": {
+    "max": 60.6015625,
+    "median": 60.5966796875,
+    "min": 60.5478515625
+   },
+   "fcp": {
+    "max": 628,
+    "median": 608,
+    "min": 600
+   },
+   "fontKb": {
+    "max": 79.068359375,
+    "median": 78.9921875,
+    "min": 78.9921875
+   },
+   "htmlEnd": {
+    "max": 63,
+    "median": 61.9000000001397,
+    "min": 59.10000000009313
+   },
+   "htmlKb": {
+    "max": 15.9384765625,
+    "median": 15.9384765625,
+    "min": 15.9296875
+   },
+   "imageKb": {
+    "max": 22.7001953125,
+    "median": 22.677734375,
+    "min": 22.677734375
+   },
+   "interaction": {
+    "max": 64,
+    "median": 56,
+    "min": 48
+   },
+   "lcp": {
+    "max": 1064,
+    "median": 1028,
+    "min": 1020
+   },
+   "rscKb": {
+    "max": 35.14453125,
+    "median": 33.97265625,
+    "min": 32.8232421875
+   },
+   "scriptKb": {
+    "max": 498.37890625,
+    "median": 498.2333984375,
+    "min": 498.189453125
+   },
+   "ttfb": {
+    "max": 48.5,
+    "median": 46.60000000009313,
+    "min": 44
+   },
+   "lcpElement": "P ده‌اید. از فروشگاه شروع کنید، یا یکی از دسته‌ها را باز کنید."
+  }
+ },
+ "navigation": {
+  "visitor: home to listing": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cmsPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1498.6999999999534,
+    "median": 1386.1000000000931,
+    "min": 1122
+   },
+   "frame": {
+    "max": 581.1999999999534,
+    "median": 349.4000000001397,
+    "min": 212.20000000018626
+   },
+   "rscClickKb": {
+    "max": 14.103515625,
+    "median": 8.7421875,
+    "min": 8.7412109375
+   },
+   "rscPrefetchKb": {
+    "max": 11.298828125,
+    "median": 11.2763671875,
+    "min": 6.0771484375
+   }
+  },
+  "visitor: listing to product": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cmsPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1095.1999999999534,
+    "median": 1032,
+    "min": 981.3999999999069
+   },
+   "frame": {
+    "max": 299.5,
+    "median": 295.80000000004657,
+    "min": 288.80000000004657
+   },
+   "rscClickKb": {
+    "max": 7.845703125,
+    "median": 7.822265625,
+    "min": 7.7958984375
+   },
+   "rscPrefetchKb": {
+    "max": 16.083984375,
+    "median": 16.083984375,
+    "min": 16.083984375
+   }
+  },
+  "visitor: product to category": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cmsPerClick": {
+    "max": 1,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1129,
+    "median": 1046.5999999998603,
+    "min": 886.6000000000931
+   },
+   "frame": {
+    "max": 423.39999999990687,
+    "median": 348.30000000004657,
+    "min": 323.5
+   },
+   "rscClickKb": {
+    "max": 5.927734375,
+    "median": 5.7890625,
+    "min": 5.7890625
+   },
+   "rscPrefetchKb": {
+    "max": 13.134765625,
+    "median": 13.1123046875,
+    "min": 13.1123046875
+   }
+  },
+  "visitor: magazine to article": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cmsPerClick": {
+    "max": 1,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 720.8000000000466,
+    "median": 696.1999999999534,
+    "min": 653.8000000000466
+   },
+   "frame": {
+    "max": 220.89999999990687,
+    "median": 152.19999999995343,
+    "min": 137.5
+   },
+   "rscClickKb": {
+    "max": 6.380859375,
+    "median": 6.1630859375,
+    "min": 6.0625
+   },
+   "rscPrefetchKb": {
+    "max": 8.4423828125,
+    "median": 8.4423828125,
+    "min": 8.419921875
+   }
+  },
+  "guest cart: home to listing": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 1,
+    "median": 1,
+    "min": 1
+   },
+   "cmsPerClick": {
+    "max": 2,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1472.5,
+    "median": 1395.8000000000466,
+    "min": 1135.3000000000466
+   },
+   "frame": {
+    "max": 400.5999999998603,
+    "median": 335.39999999990687,
+    "min": 320.69999999995343
+   },
+   "rscClickKb": {
+    "max": 15.4501953125,
+    "median": 15.4287109375,
+    "min": 8.8564453125
+   },
+   "rscPrefetchKb": {
+    "max": 11.2763671875,
+    "median": 6.099609375,
+    "min": 6.0771484375
+   }
+  },
+  "guest cart: listing to product": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 1,
+    "median": 1,
+    "min": 1
+   },
+   "cmsPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1130.1999999999534,
+    "median": 1050.8000000000466,
+    "min": 1008.5999999998603
+   },
+   "frame": {
+    "max": 390.10000000009313,
+    "median": 316.89999999990687,
+    "min": 294.89999999990687
+   },
+   "rscClickKb": {
+    "max": 8.16015625,
+    "median": 8.13671875,
+    "min": 7.80078125
+   },
+   "rscPrefetchKb": {
+    "max": 16.083984375,
+    "median": 16.083984375,
+    "min": 16.083984375
+   }
+  },
+  "guest cart: product to category": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 1,
+    "median": 1,
+    "min": 1
+   },
+   "cmsPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 1057.3000000000466,
+    "median": 1004.8999999999069,
+    "min": 983.3000000000466
+   },
+   "frame": {
+    "max": 416,
+    "median": 371.10000000009313,
+    "min": 351
+   },
+   "rscClickKb": {
+    "max": 5.7880859375,
+    "median": 5.78515625,
+    "min": 5.7841796875
+   },
+   "rscPrefetchKb": {
+    "max": 13.1123046875,
+    "median": 13.1123046875,
+    "min": 13.1123046875
+   }
+  },
+  "guest cart: magazine to article": {
+   "apiPerClick": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "apiPerPage": {
+    "max": 1,
+    "median": 1,
+    "min": 1
+   },
+   "cmsPerClick": {
+    "max": 1,
+    "median": 0,
+    "min": 0
+   },
+   "content": {
+    "max": 721.4000000001397,
+    "median": 680.0999999998603,
+    "min": 667.5999999998603
+   },
+   "frame": {
+    "max": 223.10000000009313,
+    "median": 202.89999999990687,
+    "min": 152.69999999995343
+   },
+   "rscClickKb": {
+    "max": 6.1787109375,
+    "median": 6.0634765625,
+    "min": 6.0615234375
+   },
+   "rscPrefetchKb": {
+    "max": 8.4423828125,
+    "median": 8.419921875,
+    "min": 8.419921875
+   }
+  }
+ },
+ "load": {
+  "idle": {
+   "peakMb": 179,
+   "rssMb": 170
+  },
+  "pages": {
+   "failed": 0,
+   "p50": 901.3392919999897,
+   "p95": 1108.6890910000075,
+   "perSecond": 22.583333333333332,
+   "peakMb": 235,
+   "rssMb": 234
+  },
+  "new filters": {
+   "failed": 0,
+   "p50": 1308.8902499999967,
+   "p95": 1606.2336129999603,
+   "perSecond": 15.833333333333334,
+   "peakMb": 276,
+   "rssMb": 276
+  }
+ },
+ "deploy": {
+  "home": {
+   "cls": {
+    "max": 0.382,
+    "median": 0.382,
+    "min": 0.382
+   },
+   "cssKb": {
+    "max": 60.658203125,
+    "median": 60.5703125,
+    "min": 60.5703125
+   },
+   "fcp": {
+    "max": 3808,
+    "median": 3772,
+    "min": 3712
+   },
+   "fontKb": {
+    "max": 79.044921875,
+    "median": 79.044921875,
+    "min": 79.044921875
+   },
+   "htmlEnd": {
+    "max": 2915.3000000000466,
+    "median": 2837,
+    "min": 2815.5
+   },
+   "htmlKb": {
+    "max": 33.001953125,
+    "median": 32.857421875,
+    "min": 32.7373046875
+   },
+   "imageKb": {
+    "max": 94.716796875,
+    "median": 94.6943359375,
+    "min": 94.6669921875
+   },
+   "interaction": {
+    "max": 1152,
+    "median": 848,
+    "min": 656
+   },
+   "lcp": {
+    "max": 5824,
+    "median": 5796,
+    "min": 5648
+   },
+   "rscKb": {
+    "max": 11.298828125,
+    "median": 11.2763671875,
+    "min": 6.0771484375
+   },
+   "scriptKb": {
+    "max": 465.275390625,
+    "median": 465.2021484375,
+    "min": 464.2998046875
+   },
+   "ttfb": {
+    "max": 245.10000000009313,
+    "median": 236.80000000004657,
+    "min": 217.19999999995343
+   }
+  },
+  "listing": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.54296875
+   },
+   "fcp": {
+    "max": 3968,
+    "median": 3868,
+    "min": 3812
+   },
+   "fontKb": {
+    "max": 79.0693359375,
+    "median": 79.046875,
+    "min": 79.044921875
+   },
+   "htmlEnd": {
+    "max": 2600.899999999907,
+    "median": 2501,
+    "min": 2493.5
+   },
+   "htmlKb": {
+    "max": 31.015625,
+    "median": 30.9853515625,
+    "min": 30.9833984375
+   },
+   "imageKb": {
+    "max": 125.9267578125,
+    "median": 125.908203125,
+    "min": 125.9072265625
+   },
+   "interaction": {
+    "max": 960,
+    "median": 584,
+    "min": 568
+   },
+   "lcp": {
+    "max": 7192,
+    "median": 6868,
+    "min": 6244
+   },
+   "rscKb": {
+    "max": 16.083984375,
+    "median": 16.083984375,
+    "min": 16.083984375
+   },
+   "scriptKb": {
+    "max": 478.2822265625,
+    "median": 478.26171875,
+    "min": 478.1298828125
+   },
+   "ttfb": {
+    "max": 285.79999999981374,
+    "median": 216,
+    "min": 213.80000000004657
+   }
+  },
+  "category": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.54296875
+   },
+   "fcp": {
+    "max": 4440,
+    "median": 4228,
+    "min": 4016
+   },
+   "fontKb": {
+    "max": 79.0693359375,
+    "median": 79.0673828125,
+    "min": 79.044921875
+   },
+   "htmlEnd": {
+    "max": 2548.2999999998137,
+    "median": 2522.5,
+    "min": 2483
+   },
+   "htmlKb": {
+    "max": 27.955078125,
+    "median": 27.9091796875,
+    "min": 27.849609375
+   },
+   "imageKb": {
+    "max": 68.693359375,
+    "median": 68.6337890625,
+    "min": 16.1474609375
+   },
+   "interaction": {
+    "max": 1112,
+    "median": 664,
+    "min": 448
+   },
+   "lcp": {
+    "max": 6312,
+    "median": 6308,
+    "min": null,
+    "note": "one run reported no LCP; kept out of the range"
+   },
+   "rscKb": {
+    "max": 17.568359375,
+    "median": 17.5458984375,
+    "min": 0
+   },
+   "scriptKb": {
+    "max": 478.3125,
+    "median": 478.16796875,
+    "min": 478.1474609375
+   },
+   "ttfb": {
+    "max": 283.60000000009313,
+    "median": 246.89999999990687,
+    "min": 204.10000000009313
+   }
+  },
+  "product": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.5478515625
+   },
+   "fcp": {
+    "max": 4308,
+    "median": 4272,
+    "min": 4220
+   },
+   "fontKb": {
+    "max": 79.068359375,
+    "median": 79.0673828125,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 2508.0999999996275,
+    "median": 2487.600000000093,
+    "min": 2477
+   },
+   "htmlKb": {
+    "max": 27.576171875,
+    "median": 27.576171875,
+    "min": 27.576171875
+   },
+   "imageKb": {
+    "max": 21.0654296875,
+    "median": 20.6787109375,
+    "min": 20.6416015625
+   },
+   "interaction": {
+    "max": 456,
+    "median": 424,
+    "min": 408
+   },
+   "lcp": {
+    "max": 5884,
+    "median": 5772,
+    "min": 5452
+   },
+   "rscKb": {
+    "max": 13.134765625,
+    "median": 13.1123046875,
+    "min": 13.1123046875
+   },
+   "scriptKb": {
+    "max": 471.5146484375,
+    "median": 471.5087890625,
+    "min": 471.474609375
+   },
+   "ttfb": {
+    "max": 251.09999999962747,
+    "median": 239,
+    "min": 224.70000000018626
+   }
+  },
+  "article": {
+   "cls": {
+    "max": 0,
+    "median": 0,
+    "min": 0
+   },
+   "cssKb": {
+    "max": 60.6064453125,
+    "median": 60.5703125,
+    "min": 60.5703125
+   },
+   "fcp": {
+    "max": 4176,
+    "median": 4120,
+    "min": 3964
+   },
+   "fontKb": {
+    "max": 79.046875,
+    "median": 79.0458984375,
+    "min": 79.0458984375
+   },
+   "htmlEnd": {
+    "max": 2015,
+    "median": 1998.7000000001863,
+    "min": 1956.6000000000931
+   },
+   "htmlKb": {
+    "max": 22.0810546875,
+    "median": 22.0810546875,
+    "min": 22.05859375
+   },
+   "imageKb": {
+    "max": 57,
+    "median": 47.2724609375,
+    "min": 47.2353515625
+   },
+   "interaction": {
+    "max": 472,
+    "median": 448,
+    "min": 352
+   },
+   "lcp": {
+    "max": 5816,
+    "median": 5464,
+    "min": 5360
+   },
+   "rscKb": {
+    "max": 8.759765625,
+    "median": 8.7373046875,
+    "min": 8.7373046875
+   },
+   "scriptKb": {
+    "max": 444.1572265625,
+    "median": 443.9697265625,
+    "min": 443.962890625
+   },
+   "ttfb": {
+    "max": 253.5,
+    "median": 244,
+    "min": 241.39999999990687
+   }
+  },
+  "cart": {
+   "cls": {
+    "max": 0.067,
+    "median": 0.067,
+    "min": 0.067
+   },
+   "cssKb": {
+    "max": 60.5478515625,
+    "median": 60.5478515625,
+    "min": 60.5478515625
+   },
+   "fcp": {
+    "max": 3540,
+    "median": 3520,
+    "min": 3492
+   },
+   "fontKb": {
+    "max": 79.046875,
+    "median": 79.046875,
+    "min": 79.044921875
+   },
+   "htmlEnd": {
+    "max": 1339,
+    "median": 1269,
+    "min": 1160.6000000000931
+   },
+   "htmlKb": {
+    "max": 16.158203125,
+    "median": 16.158203125,
+    "min": 16.158203125
+   },
+   "imageKb": {
+    "max": 10.46484375,
+    "median": 10.443359375,
+    "min": 10.4423828125
+   },
+   "interaction": {
+    "max": 344,
+    "median": 320,
+    "min": 272
+   },
+   "lcp": {
+    "max": 5040,
+    "median": 5036,
+    "min": 4624
+   },
+   "rscKb": {
+    "max": 15.91015625,
+    "median": 15.91015625,
+    "min": 15.8876953125
+   },
+   "scriptKb": {
+    "max": 450.1123046875,
+    "median": 450.0498046875,
+    "min": 449.927734375
+   },
+   "ttfb": {
+    "max": 248.20000000018626,
+    "median": 219.59999999962747,
+    "min": 208.5
+   }
+  }
+ },
+ "machine": {
+  "limits": "cgroup: 1 CPU, 512 MB",
+  "node": "v24.24.0"
+ }
+}
